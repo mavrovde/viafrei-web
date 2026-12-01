@@ -103,9 +103,9 @@ describe("AC2: viafrei-api passes; viafrei-mcp passes only for the example asks,
   });
 
   it.each<[string, string, string]>([
-    ["the MCP address used by another page", "export const go = (e: { mcpInternalUrl?: string }) => e.mcpInternalUrl;\n", "mcpInternalUrl carries viafrei-mcp's address and is used outside the example asks, wherever the site shows them (decision 4)"],
-    ["the MCP service named by another file", 'export const go = () => fetch("http://mcp:8788/internal/examples");\n', "mcp:8788 is viafrei-mcp, named outside the example asks, wherever the site shows them (decision 4)"],
-    ["the MCP variable read by another file", 'export const go = (env: Record<string, string>) => env["MCP_INTERNAL_URL"];\n', "MCP_INTERNAL_URL is viafrei-mcp's address, read outside the example asks, wherever the site shows them (decision 4)"],
+    ["the MCP address used by another page", "export const go = (e: { mcpInternalUrl?: string }) => e.mcpInternalUrl;\n", "mcpInternalUrl carries viafrei-mcp's address and is used outside the example asks, wherever the site shows them; decision 4"],
+    ["the MCP service named by another file", 'export const go = () => fetch("http://mcp:8788/internal/examples");\n', "mcp:8788 is viafrei-mcp, named outside the example asks, wherever the site shows them; decision 4"],
+    ["the MCP variable read by another file", 'export const go = (env: Record<string, string>) => env["MCP_INTERNAL_URL"];\n', "MCP_INTERNAL_URL is viafrei-mcp's address, read outside the example asks, wherever the site shows them; decision 4"],
   ])("%s fails", (_n, code, says) => {
     const v = judge((r) => { put(r, "packages/web/src/lib/news-planted.ts", code); });
     expect(v.code).toBe(1);
@@ -144,7 +144,7 @@ describe("the allow list stays honest", () => {
   it.each<[string, string, string]>([
     ["a pending entry with no issue", "pending  host:weather\n", "names the issue that removes it"],
     ["an until on a non-pending entry", "api  host:weather  until=#13\n", "only a pending entry has until="],
-    ["an mcp entry with no scope", "mcp  host:mcp2\n", "scoped to the example asks, wherever the site shows them (decision 4)"],
+    ["an mcp entry with no scope", "mcp  host:mcp2\n", "scoped to the example asks, wherever the site shows them; decision 4"],
     ["an unknown class", "maybe  host:weather\n", "unknown class 'maybe'"],
     ["an unknown kind", "api  url:weather\n", "is not <kind>:<value>"],
     ["an unknown option", "api  host:weather  why=because\n", "is neither scope="],

@@ -99,7 +99,7 @@ export function parseAllow(text: string): Entry[] {
     }
     if (cls === "pending" && until === undefined) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: a pending entry names the issue that removes it (until=#N)`);
     if (cls !== "pending" && until !== undefined) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: only a pending entry has until=`);
-    if (cls === "mcp" && (scope === undefined || scope.length === 0)) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: an mcp entry is scoped to the example asks, wherever the site shows them (decision 4) (scope=…)`);
+    if (cls === "mcp" && (scope === undefined || scope.length === 0)) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: an mcp entry is scoped to the example asks, wherever the site shows them; decision 4 (scope=…)`);
     if (scope !== undefined && scope.length === 0) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: an empty scope`);
     out.push({ cls: cls as BackendClass, kind: m[1] as EntryKind, value: m[2] ?? "", scope, until, line: n });
   });
@@ -195,15 +195,15 @@ export function checkBackends(root: string): Verdict {
 
   const judgeEnv = (name: string, where: string, file: string | undefined): void => {
     const e = findEnv(name);
-    if (e === undefined) { fail(where, `the environment variable ${name} is not in ${ALLOW_FILE}: the site reaches viafrei-api only (and viafrei-mcp for the example asks, wherever the site shows them (decision 4))`); return; }
+    if (e === undefined) { fail(where, `the environment variable ${name} is not in ${ALLOW_FILE}: the site reaches viafrei-api only (and viafrei-mcp for the example asks, wherever the site shows them; decision 4)`); return; }
     used.add(e);
-    if (file !== undefined && !inScope(e, file)) fail(where, `${name} is viafrei-mcp's address, read outside the example asks, wherever the site shows them (decision 4) (its scope in ${ALLOW_FILE})`);
+    if (file !== undefined && !inScope(e, file)) fail(where, `${name} is viafrei-mcp's address, read outside the example asks, wherever the site shows them; decision 4 (its scope in ${ALLOW_FILE})`);
   };
   const judgeHost = (host: string, where: string, file: string | undefined): void => {
     const e = findHost(host);
-    if (e === undefined) { fail(where, `the host ${host} is not in ${ALLOW_FILE}: the site reaches viafrei-api only (and viafrei-mcp for the example asks, wherever the site shows them (decision 4))`); return; }
+    if (e === undefined) { fail(where, `the host ${host} is not in ${ALLOW_FILE}: the site reaches viafrei-api only (and viafrei-mcp for the example asks, wherever the site shows them; decision 4)`); return; }
     used.add(e);
-    if (file !== undefined && !inScope(e, file)) fail(where, `${host} is viafrei-mcp, named outside the example asks, wherever the site shows them (decision 4) (its scope in ${ALLOW_FILE})`);
+    if (file !== undefined && !inScope(e, file)) fail(where, `${host} is viafrei-mcp, named outside the example asks, wherever the site shows them; decision 4 (its scope in ${ALLOW_FILE})`);
   };
 
   // --- 1. the runtime code ---------------------------------------------------------------------------
@@ -243,7 +243,7 @@ export function checkBackends(root: string): Verdict {
           const names2 = named?.[1]?.split(",").map((s) => s.trim().replace(/^type\s+/u, "").split(/\s+as\s+/u)[0] ?? "").filter((s) => s !== "");
           if (names2 !== undefined && names2.length > 0 && names2.every((s) => NET_HELPERS.has(s))) continue;
         }
-        fail(where, `the network module ${spec} is not in ${ALLOW_FILE}: the site opens no connection but to viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them (decision 4))`);
+        fail(where, `the network module ${spec} is not in ${ALLOW_FILE}: the site opens no connection but to viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them; decision 4)`);
       }
     });
     for (const e of fields) {
@@ -252,7 +252,7 @@ export function checkBackends(root: string): Verdict {
       used.add(e);
       if (!inScope(e, file)) {
         const at = lines.findIndex((l) => re.test(l));
-        fail(`${file}:${String(at + 1)}`, `${e.value} carries viafrei-mcp's address and is used outside the example asks, wherever the site shows them (decision 4) (its scope in ${ALLOW_FILE})`);
+        fail(`${file}:${String(at + 1)}`, `${e.value} carries viafrei-mcp's address and is used outside the example asks, wherever the site shows them; decision 4 (its scope in ${ALLOW_FILE})`);
       }
     }
   }
@@ -298,7 +298,7 @@ export function checkBackends(root: string): Verdict {
 
   const pending = entries.filter((e) => e.cls === "pending");
   if (problems.length === 0) {
-    return { code: 0, lines: [`✓ backends — ${String(files.length)} runtime file(s), the web service and the Dockerfile name no backend but viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them (decision 4)); ${String(pending.length)} pending entr${pending.length === 1 ? "y" : "ies"} still to remove (${[...new Set(pending.map((e) => e.until))].join(", ")})`] };
+    return { code: 0, lines: [`✓ backends — ${String(files.length)} runtime file(s), the web service and the Dockerfile name no backend but viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them; decision 4); ${String(pending.length)} pending entr${pending.length === 1 ? "y" : "ies"} still to remove (${[...new Set(pending.map((e) => e.until))].join(", ")})`] };
   }
   return { code: 1, lines: [...problems, `✗ backends: ${String(problems.length)} problem(s)`] };
 }
