@@ -31,7 +31,7 @@
  * the API for at least the window first (a prepared statement's first runs on a connection are planned with
  * their values); this gate only reads.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { API_GET_OPERATIONS } from "../src/generated/api-operations.js";
@@ -145,17 +145,20 @@ export function parseStatements(body: unknown): OpsAnswer {
 /** The budgets file, read strictly: every endpoint a contract path, every budget a positive number. */
 export function parseBudgets(raw: unknown): StatementBudgets {
   if (!isObj(raw)) throw new Unjudgeable("api-statements.json is not an object");
-  for (const [path, e] of Object.entries(raw)) {
-    if (path.startsWith("$")) continue;
-    if (!(path in API_GET_OPERATIONS)) throw new Unjudgeable(`api-statements.json: ${path} is not a GET operation of the contract`);
-    const st = isObj(e) ? e["statements"] : undefined;
-    if (!isObj(st)) throw new Unjudgeable(`api-statements.json: ${path} has no statements object`);
-    for (const [n, b] of Object.entries(st)) {
-      const ms = isObj(b) ? b["execMsPerCall"] : undefined;
-      if (typeof ms !== "number" || !(ms > 0)) throw new Unjudgeable(`api-statements.json: ${path} ${n} has no positive execMsPerCall`);
-    }
-  }
+  for (const [path, e] of Object.entries(raw)) if (!path.startsWith("$")) checkBudgetEntry(path, e);
   return Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("$"))) as StatementBudgets;
+}
+
+/** One endpoint of the budgets file: a GET operation of the contract with a positive budget per statement. */
+function checkBudgetEntry(path: string, e: unknown): void {
+  if (!(path in API_GET_OPERATIONS)) throw new Unjudgeable(`api-statements.json: ${path} is not a GET operation of the contract`);
+  const st = isObj(e) ? e["statements"] : undefined;
+  if (!isObj(st)) throw new Unjudgeable(`api-statements.json: ${path} has no statements object`);
+  for (const [n, b] of Object.entries(st)) {
+    const ms = isObj(b) ? b["execMsPerCall"] : undefined;
+    // NaN is refused too, as the old `!(ms > 0)` did
+    if (typeof ms !== "number" || Number.isNaN(ms) || ms <= 0) throw new Unjudgeable(`api-statements.json: ${path} ${n} has no positive execMsPerCall`);
+  }
 }
 
 const CONTRACT_PATH_RE = /["'`](\/v1\/[A-Za-z0-9_{}/-]+)["'`]/gu;
@@ -168,18 +171,19 @@ const CONTRACT_PATH_RE = /["'`](\/v1\/[A-Za-z0-9_{}/-]+)["'`]/gu;
 export function calledEndpoints(srcDir: string): string[] {
   const out = new Set<string>();
   const walk = (dir: string): void => {
-    for (const n of readdirSync(dir)) {
+    for (const d of readdirSync(dir, { withFileTypes: true })) {
+      const n = d.name;
       const p = join(dir, n);
-      if (statSync(p).isDirectory()) {
+      if (d.isDirectory()) {
         if (n !== "generated") walk(p);
         continue;
       }
-      if (!/\.(?:ts|astro|mjs|js)$/u.test(n) || /\.test\.ts$/u.test(n)) continue;
+      if (!/\.(?:ts|astro|mjs|js)$/u.test(n) || n.endsWith(".test.ts")) continue;
       for (const m of readFileSync(p, "utf8").matchAll(CONTRACT_PATH_RE)) if (m[1] !== undefined && m[1] in API_GET_OPERATIONS) out.add(m[1]);
     }
   };
   walk(srcDir);
-  return [...out].sort();
+  return [...out].sort((a, b) => a.localeCompare(b, "en"));
 }
 
 /** Why a statement's figures cannot be judged at all, or null when they can. */
@@ -202,49 +206,63 @@ function unjudgedPlan(s: StatementStats): string[] {
 const pct = (n: number): string => `${n.toFixed(1)} %`;
 const f1 = (n: number): string => n.toFixed(1);
 
+/** Rule 4 for one listed endpoint: the site calls it, and it lists statements. */
+function judgeListed(path: string, names: readonly string[], called: readonly string[], red: string[]): void {
+  if (!called.includes(path)) red.push(`✗ ${path}: listed in api-statements.json, and the site does not call it (stale)`);
+  if (names.length === 0) red.push(`✗ ${path}: no statements listed`);
+}
+
+interface Findings {
+  readonly red: string[];
+  readonly unjudged: string[];
+  readonly lines: string[];
+}
+
+/** Rules 1-3 for one listed statement of one endpoint. */
+function judgeStatement(path: string, name: string, budget: number, s: StatementStats | undefined, to: number, f: Findings): void {
+  if (s === undefined) {
+    f.red.push(`✗ ${path} ${name}: the API reports no such statement`);
+    return;
+  }
+  const planWhy = unjudgedPlan(s);
+  for (const why of planWhy) f.unjudged.push(`? ${path} ${name}: ${why}, not judged`);
+  if (planWhy.length === 0) {
+    for (const t of s.seqScans) if (t.rows! > SEQ_SCAN_MAX_ROWS) f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(t.rows)} rows)`);
+  }
+  const figuresWhy = unjudgedFigures(s);
+  if (figuresWhy !== null) {
+    f.unjudged.push(`? ${path} ${name}: ${figuresWhy}, not judged`);
+    f.lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)}`);
+    return;
+  }
+  // `since` is window.from, or later when the statement was explained anew inside the window: its own span.
+  const spanS = Math.max(1, Math.round((to - Date.parse(s.since!)) / 1000));
+  const replanned = (s.plans / s.calls) * 100;
+  const perCall = s.execMs / s.calls;
+  const temp = s.tempBlocksRead + s.tempBlocksWritten;
+  f.lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)} ${String(s.plans).padStart(8)} ${pct(replanned).padStart(11)} ${f1(s.planMs / spanS).padStart(10)} ${f1(s.execMs / spanS).padStart(10)} ${f1(perCall).padStart(13)}`);
+  if (s.plans > 0) f.red.push(`✗ ${path} ${name}: re-planned ${pct(replanned)} (${String(s.plans)} plans in ${String(s.calls)} calls)`);
+  if (temp > 0) f.red.push(`✗ ${path} ${name}: ${String(temp)} temp blocks (${String(s.tempBlocksRead)} read, ${String(s.tempBlocksWritten)} written)`);
+  if (perCall > budget) f.red.push(`✗ ${path} ${name}: exec ${f1(perCall)} ms per call, over its budget of ${String(budget)} ms`);
+}
+
 /** The verdict: rules 1-4 over one ops answer, the budgets and the endpoints the site calls. */
 export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonly string[]): Verdict {
-  const red: string[] = [];
-  const unjudged: string[] = [];
   const to = Date.parse(ops.window.to);
-  const lines: string[] = [
-    `  window ${String(ops.window.seconds)} s, ${ops.window.from} to ${ops.window.to}`,
-    "  statement                                  calls    plans  re-planned  plan ms/s  exec ms/s  exec ms/call",
-  ];
-  for (const path of called) if (budgets[path] === undefined) red.push(`✗ ${path}: the site calls it, and api-statements.json lists no statements for it`);
+  const f: Findings = {
+    red: [],
+    unjudged: [],
+    lines: [
+      `  window ${String(ops.window.seconds)} s, ${ops.window.from} to ${ops.window.to}`,
+      "  statement                                  calls    plans  re-planned  plan ms/s  exec ms/s  exec ms/call",
+    ],
+  };
+  for (const path of called) if (budgets[path] === undefined) f.red.push(`✗ ${path}: the site calls it, and api-statements.json lists no statements for it`);
   for (const [path, entry] of Object.entries(budgets)) {
-    if (!called.includes(path)) red.push(`✗ ${path}: listed in api-statements.json, and the site does not call it (stale)`);
-    const names = Object.keys(entry.statements);
-    if (names.length === 0) red.push(`✗ ${path}: no statements listed`);
-    for (const name of names) {
-      const s = ops.statements.get(name);
-      if (s === undefined) {
-        red.push(`✗ ${path} ${name}: the API reports no such statement`);
-        continue;
-      }
-      const planWhy = unjudgedPlan(s);
-      for (const why of planWhy) unjudged.push(`? ${path} ${name}: ${why}, not judged`);
-      if (planWhy.length === 0) {
-        for (const t of s.seqScans) if (t.rows! > SEQ_SCAN_MAX_ROWS) red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(t.rows)} rows)`);
-      }
-      const figuresWhy = unjudgedFigures(s);
-      if (figuresWhy !== null) {
-        unjudged.push(`? ${path} ${name}: ${figuresWhy}, not judged`);
-        lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)}`);
-        continue;
-      }
-      // `since` is window.from, or later when the statement was explained anew inside the window: its own span.
-      const spanS = Math.max(1, Math.round((to - Date.parse(s.since!)) / 1000));
-      const replanned = (s.plans / s.calls) * 100;
-      const perCall = s.execMs / s.calls;
-      const temp = s.tempBlocksRead + s.tempBlocksWritten;
-      const budget = entry.statements[name]!.execMsPerCall;
-      lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)} ${String(s.plans).padStart(8)} ${pct(replanned).padStart(11)} ${f1(s.planMs / spanS).padStart(10)} ${f1(s.execMs / spanS).padStart(10)} ${f1(perCall).padStart(13)}`);
-      if (s.plans > 0) red.push(`✗ ${path} ${name}: re-planned ${pct(replanned)} (${String(s.plans)} plans in ${String(s.calls)} calls)`);
-      if (temp > 0) red.push(`✗ ${path} ${name}: ${String(temp)} temp blocks (${String(s.tempBlocksRead)} read, ${String(s.tempBlocksWritten)} written)`);
-      if (perCall > budget) red.push(`✗ ${path} ${name}: exec ${f1(perCall)} ms per call, over its budget of ${String(budget)} ms`);
-    }
+    judgeListed(path, Object.keys(entry.statements), called, f.red);
+    for (const [name, b] of Object.entries(entry.statements)) judgeStatement(path, name, b.execMsPerCall, ops.statements.get(name), to, f);
   }
+  const { red, unjudged, lines } = f;
   if (red.length > 0) return { code: 1, lines: [...lines, ...red, ...unjudged, `✗ api plan gate: ${String(red.length)} problem(s)`] };
   if (unjudged.length > 0) return { code: 2, lines: [...lines, ...unjudged, `✗ api plan gate: could not check — ${String(unjudged.length)} finding(s) not judged`] };
   return { code: 0, lines: [...lines, `✓ api plan gate: ${String(called.length)} endpoint(s), every statement planned once, no large scan, no temp blocks, inside its budget`] };
