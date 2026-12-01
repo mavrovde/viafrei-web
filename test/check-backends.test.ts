@@ -7,8 +7,11 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
-import { ALLOW_FILE, checkBackends, codeLines, hostMatches, MIN_CODE_FILES, parseAllow } from "../scripts/check_backends.js";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import {
+  ALLOW_FILE, checkBackends, codeLines, cutTrailingComment, destructuredEnv, envBody, envKeys, envNames, hostMatches, importedName, main,
+  MIN_CODE_FILES, netHelpersOnly, parseAllow, stripAllowComment,
+} from "../scripts/check_backends.js";
 import { REPO } from "./helpers.js";
 
 const TMP = mkdtempSync(join(tmpdir(), "vf-backends-"));
@@ -53,6 +56,25 @@ describe("the real tree", () => {
   });
 });
 
+describe("the CLI in process", () => {
+  it("prints a pass to stdout and returns 0, a problem to stderr and returns 1", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      expect(main(REPO)).toBe(0);
+      expect(log).toHaveBeenCalledWith(expect.stringMatching(/^✓ backends — /u));
+      expect(err).not.toHaveBeenCalled();
+      const root = copy((r) => { put(r, PLANT, 'export const go = () => fetch("https://weather.example.org/v1");\n'); });
+      expect(main(root)).toBe(1);
+      expect(err).toHaveBeenCalledWith(expect.stringContaining(`✗ ${PLANT}:1: the host weather.example.org`));
+      expect(err).toHaveBeenLastCalledWith("✗ backends: 1 problem(s)");
+    } finally {
+      log.mockRestore();
+      err.mockRestore();
+    }
+  });
+});
+
 describe("AC1: a call to any other host or service, in code or configuration, fails", () => {
   it.each<[string, (root: string) => void, string]>([
     ["a fetch of a public host", (r) => { put(r, PLANT, 'export const go = () => fetch("https://weather.example.org/v1");\n'); }, "the host weather.example.org"],
@@ -81,6 +103,31 @@ describe("AC1: a call to any other host or service, in code or configuration, fa
 
   it("a URL in a comment is prose, not a call", () => {
     expect(judge((r) => { put(r, PLANT, '// fetch("http://weather:9000")\n/**\n * http://weather:9000\n */\nexport const x = 1; // http://weather:9000\n'); }).code).toBe(0);
+  });
+
+  it("an allowed module is judged by its scope alone: in scope it passes, outside it fails once, never also as unlisted", () => {
+    const scoped = (r: string): void => { edit(r, ALLOW_FILE, (s) => s.replace("module:node:dns/promises until=#55", "module:node:dns/promises until=#55 scope=packages/web/src/lib/planted.ts")); };
+    expect(judge((r) => { scoped(r); put(r, PLANT, 'import { lookup } from "node:dns/promises";\nexport const go = lookup;\n'); }).code).toBe(1);
+    const v = judge((r) => { scoped(r); put(r, "packages/web/src/lib/other.ts", 'import { lookup } from "node:dns/promises";\nexport const go = lookup;\n'); });
+    const here = v.lines.filter((l) => l.includes("packages/web/src/lib/other.ts:1:"));
+    expect(here).toEqual(["  ✗ packages/web/src/lib/other.ts:1: node:dns/promises is imported outside its scope in scripts/backends.allow"]);
+  });
+
+  it("node:net's address helpers alone pass, a type import and a rename included", () => {
+    expect(judge((r) => { put(r, PLANT, 'import { isIP, type BlockList as B } from "node:net";\nexport const go = [isIP];\n'); }).code).toBe(0);
+  });
+
+  it("a property read with optional chaining, an environment read by index and a destructured default all count", () => {
+    const v = judge((r) => { put(r, PLANT, 'export const a = process.env?.RAIN_URL;\nexport const b = import.meta.env["SNOW_URL"];\nexport const { HAIL_URL = "x", FOG_URL: fog } = import.meta.env;\n'); });
+    expect(v.code).toBe(1);
+    for (const n of ["RAIN_URL", "SNOW_URL", "HAIL_URL", "FOG_URL"]) expect(v.lines.join("\n")).toContain(`the environment variable ${n}`);
+  });
+
+  it("an ENV of the Dockerfile in the legacy `ENV KEY value` form is judged by its key", () => {
+    const v = judge((r) => { edit(r, "Dockerfile", (s) => s.replace("USER 10001:10001\n", "ENV WEATHER_URL http://weather:9000\nUSER 10001:10001\n")); });
+    expect(v.code).toBe(1);
+    expect(v.lines.join("\n")).toContain("the environment variable WEATHER_URL");
+    expect(v.lines.join("\n")).toContain("the host weather:9000");
   });
 
   it("a public link in a file that makes no call is a link the page prints", () => {
@@ -169,6 +216,16 @@ describe("could not check is exit 2, never a pass", () => {
     expect(v.lines[0]).toContain(says);
   });
 
+  it("an allow list that cannot be read is an error, not a verdict", () => {
+    const root = copy((r) => { rmSync(join(r, ALLOW_FILE)); mkdirSync(join(r, ALLOW_FILE)); });
+    expect(() => checkBackends(root)).toThrow(/EISDIR/u);
+  });
+
+  it("node_modules and dist under a code directory are not runtime code", () => {
+    const code = 'export const go = () => fetch("http://weather:9000");\n';
+    expect(judge((r) => { put(r, "packages/web/src/node_modules/x/index.ts", code); put(r, "packages/web/src/dist/x.js", code); }).code).toBe(0);
+  });
+
   it("the floor of runtime files is well under the real count", () => {
     expect(MIN_CODE_FILES).toBeLessThan(100);
   });
@@ -182,6 +239,58 @@ describe("the helpers", () => {
     expect(hostMatches("127.0.0.1:8792", "127.0.0.1:8791")).toBe(false);
     expect(hostMatches("*.clarity.ms", "www.clarity.ms")).toBe(true);
     expect(hostMatches("*.clarity.ms", "evilclarity.ms")).toBe(false);
+  });
+
+  it("stripAllowComment: a comment runs from the first `#` that is no issue number, never across a line terminator", () => {
+    expect(stripAllowComment("api  host:api  # the API")).toBe("api  host:api  ");
+    expect(stripAllowComment("pending  host:x  until=#13  # why")).toBe("pending  host:x  until=#13  ");
+    expect(stripAllowComment("pending  host:x  until=#13")).toBe("pending  host:x  until=#13");
+    expect(stripAllowComment("api host:api #")).toBe("api host:api ");
+    expect(stripAllowComment("a # b\r")).toBe("a # b\r");
+    expect(stripAllowComment("a # b\r# c")).toBe("a # b\r");
+  });
+
+  it("cutTrailingComment: a `//` after white space and before white space or the end; a URL's `//` stays", () => {
+    expect(cutTrailingComment('go("http://x") // why')).toBe('go("http://x")');
+    expect(cutTrailingComment("a = 1 //")).toBe("a = 1");
+    expect(cutTrailingComment("a = 1 //x // y")).toBe("a = 1 //x");
+    expect(cutTrailingComment("//x")).toBe("//x");
+    expect(cutTrailingComment("a // b\r c")).toBe("a // b\r c");
+    expect(cutTrailingComment("a = b")).toBe("a = b");
+  });
+
+  it("envNames: property, optional, index, constant and destructured names, in the order the line holds them", () => {
+    expect([...envNames('f(env["B_URL"], env.A, process.env?.C, "D_TOKEN")')]).toEqual(["B_URL", "A", "C", "D_TOKEN"]);
+    expect([...envNames("const { A, B: b, C = 1, } = process.env")]).toEqual(["A", "B", "C"]);
+    expect([...envNames("const x = 1")]).toEqual([]);
+  });
+
+  it("destructuredEnv: the `{` after the previous `}`, and nothing without one", () => {
+    expect(destructuredEnv("{a} {B} = process.env")).toEqual(["B"]);
+    expect(destructuredEnv("} = process.env")).toEqual([]);
+    expect(destructuredEnv("{A} = process.envX")).toEqual([]);
+    expect(destructuredEnv("x {A}} = import.meta.env")).toEqual([]);
+  });
+
+  it("importedName and netHelpersOnly", () => {
+    expect(importedName(" type BlockList  as  B ")).toBe("BlockList");
+    expect(importedName("isIP")).toBe("isIP");
+    expect(netHelpersOnly('import { isIP, isIPv6 as v6 } from "net";')).toBe(true);
+    expect(netHelpersOnly('import { connect } from "node:net";')).toBe(false);
+    expect(netHelpersOnly('import { } from "node:net";')).toBe(false);
+    expect(netHelpersOnly('import net from "node:net";')).toBe(false);
+  });
+
+  it("envBody and envKeys read a Dockerfile ENV line as docker does", () => {
+    expect(envBody("ENV A=1 B=2")).toBe("A=1 B=2");
+    expect(envBody("ENV   ")).toBe(" ");
+    expect(envBody("ENVA=1")).toBeUndefined();
+    expect(envBody("ENV")).toBeUndefined();
+    expect(envBody("RUN x")).toBeUndefined();
+    expect(envBody("ENV A=1\r")).toBeUndefined();
+    expect(envKeys("A=1 B_2=\"x y\" 9C=3")).toEqual(["A", "B_2", "C"]);
+    expect(envKeys("KEY some value")).toEqual(["KEY"]);
+    expect(envKeys("9=1")).toEqual(["9=1"]);
   });
 
   it("codeLines blanks comment lines and keeps line numbers", () => {

@@ -72,37 +72,66 @@ const CALL_RE = /\bfetch\s*\(|\.request\s*\(|\bnew\s+(?:WebSocket|EventSource|XM
 const URL_RE = /\b(?:https?|wss?):\/\/([A-Za-z0-9*][A-Za-z0-9*._-]*(?::\d+)?)(\/[^\s"'`<>)]*)?/gu;
 /** XML namespace names: identifiers that look like URLs and are never fetched. */
 const NAMESPACE_RE = /^www\.w3\.org\/(?:2000\/svg|1999\/xhtml|1999\/xlink|XML\/1998\/namespace|2000\/xmlns\/)$/u;
-const ENV_READ_RE = /(?:process\.env|import\.meta\.env|\benv)\s*(?:\??\.\s*([A-Z][A-Z0-9_]*)\b|\[\s*["'`]([A-Z][A-Z0-9_]*)["'`]\s*\])/gu;
-const ENV_DESTRUCTURE_RE = /\{([^}]*)\}\s*=\s*(?:process\.env|import\.meta\.env)\b/gu;
+/** An environment variable read as a property (`env.X`, `process.env?.X`) or by index (`env["X"]`). */
+const ENV_DOT_RE = /(?:process\.env|import\.meta\.env|\benv)\s*\??\.\s*([A-Z][A-Z0-9_]*)\b/gu;
+const ENV_INDEX_RE = /(?:process\.env|import\.meta\.env|\benv)\s*\[\s*["'`]([A-Z][A-Z0-9_]*)["'`]\s*\]/gu;
+/** The `} = process.env` that closes a destructuring of the environment; its `{` is found by destructuredEnv. */
+const ENV_DESTRUCTURE_TAIL_RE = /\}\s*=\s*(?:process\.env|import\.meta\.env)\b/gu;
 const ENV_CONST_RE = /["'`]([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:URL|URI|ORIGIN|HOST|HOSTNAME|ENDPOINT|ADDR|ADDRESS|KEY|TOKEN|DSN|SECRET))["'`]/gu;
-const IMPORT_RE = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*["']([^"'\s]+)["']/gu;
+const IMPORT_RE = /(?:\bfrom|\bimport|\brequire)\s*(?:\(\s*)?["']([^"'\s]+)["']/gu;
 /** import(x) or require(x) of a computed name could load any module: refused, so the import rule cannot be walked around. */
 const COMPUTED_IMPORT_RE = /\b(?:import|require)\s*\(\s*(?!["'\s)])/u;
 const NET_NAMED_RE = /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](?:node:)?net["']/u;
+/** The characters a regular expression's `.` does not match: a `.*$` never runs past one. */
+const LINE_TERMINATORS = ["\n", "\r", " ", " "];
+const hasLineTerminator = (s: string): boolean => LINE_TERMINATORS.some((c) => s.includes(c));
+const isSpace = (c: string): boolean => c !== "" && c.trim() === "";
+const isWordChar = (c: string): boolean => /^\w$/u.test(c);
+
+/**
+ * An allow-list line without its comment: from the first `#` that is not an issue number (`until=#13`) to
+ * the end of the line. A comment never spans a line terminator.
+ */
+export function stripAllowComment(raw: string): string {
+  const from = Math.max(...LINE_TERMINATORS.map((c) => raw.lastIndexOf(c))) + 1;
+  for (let i = raw.indexOf("#", from); i !== -1; i = raw.indexOf("#", i + 1)) {
+    if (!/\d/u.test(raw.charAt(i + 1))) return raw.slice(0, i);
+  }
+  return raw;
+}
+
+function parseOptions(rest: readonly string[], n: number): { scope: string[] | undefined; until: string | undefined } {
+  let scope: string[] | undefined;
+  let until: string | undefined;
+  for (const r of rest) {
+    if (r.startsWith("scope=") && scope === undefined) scope = r.slice(6).split(",").filter((p) => p !== "");
+    else if (/^until=#\d+$/u.test(r) && until === undefined) until = r.slice(6);
+    else throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: '${r}' is neither scope=<paths> nor until=#<issue>, or repeats one`);
+  }
+  return { scope, until };
+}
+
+function checkOptions(cls: string, scope: readonly string[] | undefined, until: string | undefined, n: number): void {
+  if (cls === "pending" && until === undefined) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: a pending entry names the issue that removes it (until=#N)`);
+  if (cls !== "pending" && until !== undefined) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: only a pending entry has until=`);
+  if (cls === "mcp" && (scope === undefined || scope.length === 0)) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: an mcp entry is scoped to the example asks, wherever the site shows them; decision 4 (scope=…)`);
+  if (scope?.length === 0) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: an empty scope`);
+}
+
+function parseAllowLine(raw: string, n: number): Entry | undefined {
+  const line = stripAllowComment(raw).trim();
+  if (line === "") return undefined;
+  const [cls, spec, ...rest] = line.split(/\s+/u);
+  if (cls === undefined || !(CLASSES as readonly string[]).includes(cls)) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: unknown class '${cls ?? ""}' (${CLASSES.join(", ")})`);
+  const m = /^([a-z]+):(.+)$/u.exec(spec ?? "");
+  if (m === null || !(KINDS as readonly string[]).includes(m[1] ?? "")) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: '${spec ?? ""}' is not <kind>:<value> (${KINDS.join(", ")})`);
+  const { scope, until } = parseOptions(rest, n);
+  checkOptions(cls, scope, until, n);
+  return { cls: cls as BackendClass, kind: m[1] as EntryKind, value: m[2] ?? "", scope, until, line: n };
+}
 
 export function parseAllow(text: string): Entry[] {
-  const out: Entry[] = [];
-  text.split("\n").forEach((raw, i) => {
-    const line = raw.replace(/#(?!\d).*$/u, "").trim();
-    if (line === "") return;
-    const [cls, spec, ...rest] = line.split(/\s+/u);
-    const n = i + 1;
-    if (cls === undefined || !(CLASSES as readonly string[]).includes(cls)) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: unknown class '${cls ?? ""}' (${CLASSES.join(", ")})`);
-    const m = /^([a-z]+):(.+)$/u.exec(spec ?? "");
-    if (m === null || !(KINDS as readonly string[]).includes(m[1] ?? "")) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: '${spec ?? ""}' is not <kind>:<value> (${KINDS.join(", ")})`);
-    let scope: string[] | undefined;
-    let until: string | undefined;
-    for (const r of rest) {
-      if (r.startsWith("scope=") && scope === undefined) scope = r.slice(6).split(",").filter((p) => p !== "");
-      else if (/^until=#\d+$/u.test(r) && until === undefined) until = r.slice(6);
-      else throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: '${r}' is neither scope=<paths> nor until=#<issue>, or repeats one`);
-    }
-    if (cls === "pending" && until === undefined) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: a pending entry names the issue that removes it (until=#N)`);
-    if (cls !== "pending" && until !== undefined) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: only a pending entry has until=`);
-    if (cls === "mcp" && (scope === undefined || scope.length === 0)) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: an mcp entry is scoped to the example asks, wherever the site shows them; decision 4 (scope=…)`);
-    if (scope !== undefined && scope.length === 0) throw new Unjudgeable(`${ALLOW_FILE}:${String(n)}: an empty scope`);
-    out.push({ cls: cls as BackendClass, kind: m[1] as EntryKind, value: m[2] ?? "", scope, until, line: n });
-  });
+  const out = text.split("\n").flatMap((raw, i) => parseAllowLine(raw, i + 1) ?? []);
   if (out.length === 0) throw new Unjudgeable(`${ALLOW_FILE} lists nothing`);
   const seen = new Set<string>();
   for (const e of out) {
@@ -111,6 +140,19 @@ export function parseAllow(text: string): Entry[] {
     seen.add(k);
   }
   return out;
+}
+
+/**
+ * A code line without its trailing `// …` comment: a `//` after white space, followed by nothing or by white
+ * space, cut with the white space before it. A `//` inside a URL (`https://…`) follows no white space and stays.
+ */
+export function cutTrailingComment(l: string): string {
+  for (let k = l.indexOf("//"); k !== -1; k = l.indexOf("//", k + 1)) {
+    const rest = l.slice(k + 2);
+    const commentAfter = rest === "" || (isSpace(rest.charAt(0)) && !hasLineTerminator(rest.slice(1)));
+    if (isSpace(l.charAt(k - 1)) && commentAfter) return l.slice(0, k).trimEnd();
+  }
+  return l;
 }
 
 /** The code of a file with its comment lines blanked (line numbers kept) and trailing `// …` comments cut. */
@@ -127,8 +169,74 @@ export function codeLines(text: string): string[] {
       return "";
     }
     if (t.startsWith("//") || t.startsWith("*")) return "";
-    return l.replace(/\s+\/\/(?:\s.*)?$/u, "");
+    return cutTrailingComment(l);
   });
+}
+
+/** The name a destructuring item binds from the environment: `A`, `A: a` and `A = "x"` all read A. */
+const destructuredName = (item: string): string => {
+  const t = item.trim();
+  const cut = t.search(/[:=]/u);
+  return (cut === -1 ? t : t.slice(0, cut)).trimEnd();
+};
+
+/**
+ * The names a line destructures from the environment (`const { A, B: b } = process.env`). The `{` is the
+ * first one after the previous `}`, so the braces of an earlier object on the line are not read.
+ */
+export function destructuredEnv(l: string): string[] {
+  const out: string[] = [];
+  for (const m of l.matchAll(ENV_DESTRUCTURE_TAIL_RE)) {
+    const close = m.index;
+    const open = l.indexOf("{", l.lastIndexOf("}", close - 1) + 1);
+    if (open === -1 || open > close) continue;
+    for (const item of l.slice(open + 1, close).split(",")) out.push(destructuredName(item));
+  }
+  return out;
+}
+
+/** Every environment variable a code line names, in the order the gate reports them. */
+export function envNames(l: string): Set<string> {
+  const names = new Set<string>();
+  const reads = [...l.matchAll(ENV_DOT_RE), ...l.matchAll(ENV_INDEX_RE)].sort((a, b) => a.index - b.index);
+  for (const m of reads) names.add(m[1] ?? "");
+  for (const m of l.matchAll(ENV_CONST_RE)) names.add(m[1] ?? "");
+  for (const k of destructuredEnv(l)) names.add(k);
+  names.delete("");
+  return names;
+}
+
+/** The name an import item binds from its module: `type A as B` imports A. */
+export function importedName(item: string): string {
+  const t = item.trim().replace(/^type\s+/u, "");
+  const as = /\sas\s/u.exec(t);
+  return as === null ? t : t.slice(0, as.index).trimEnd();
+}
+
+/** A line importing node:net's address helpers and nothing else from it. */
+export function netHelpersOnly(l: string): boolean {
+  const names = NET_NAMED_RE.exec(l)?.[1]?.split(",").map(importedName).filter((s) => s !== "");
+  return names !== undefined && names.length > 0 && names.every((s) => NET_HELPERS.has(s));
+}
+
+/** What follows `ENV` and white space on a Dockerfile line, or undefined when it is no ENV line. */
+export function envBody(l: string): string | undefined {
+  if (!l.startsWith("ENV") || !isSpace(l.charAt(3))) return undefined;
+  const rest = l.slice(3);
+  const body = rest.trimStart() === "" ? rest.slice(-1) : rest.trimStart();
+  return hasLineTerminator(body) ? undefined : body;
+}
+
+/** The keys an ENV line sets: each `KEY=`, or the first word of the legacy `ENV KEY value` form. */
+export function envKeys(body: string): string[] {
+  const keys: string[] = [];
+  for (const piece of body.split("=").slice(0, -1)) {
+    let j = piece.length;
+    while (j > 0 && isWordChar(piece.charAt(j - 1))) j--;
+    const key = piece.slice(j).replace(/^\d+/u, "");
+    if (key !== "") keys.push(key);
+  }
+  return keys.length > 0 ? keys : [body.split(/\s+/u)[0] ?? ""];
 }
 
 const normModule = (m: string): string => m.replace(/^node:/u, "");
@@ -174,137 +282,192 @@ export function composeService(text: string, name: string): { readonly line: num
 
 export type Verdict = { readonly code: 0 | 1 | 2; readonly lines: readonly string[] };
 
-export function checkBackends(root: string): Verdict {
-  let entries: Entry[];
+const ONLY_API = "the site reaches viafrei-api only (and viafrei-mcp for the example asks, wherever the site shows them; decision 4)";
+
+/** One sweep over the code and the configuration: the problems it found and the allow-list entries it used. */
+class Sweep {
+  readonly used = new Set<Entry>();
+  readonly problems: string[] = [];
+  readonly entries: readonly Entry[];
+
+  constructor(entries: readonly Entry[]) {
+    this.entries = entries;
+  }
+
+  byKind(k: EntryKind): Entry[] {
+    return this.entries.filter((e) => e.kind === k);
+  }
+
+  fail(where: string, what: string): void {
+    this.problems.push(`  ✗ ${where}: ${what}`);
+  }
+
+  findHost(host: string): Entry | undefined {
+    return this.byKind("host").find((e) => hostMatches(e.value, host));
+  }
+
+  judgeEnv(name: string, where: string, file: string | undefined): void {
+    const e = this.byKind("env").find((x) => x.value === name);
+    if (e === undefined) { this.fail(where, `the environment variable ${name} is not in ${ALLOW_FILE}: ${ONLY_API}`); return; }
+    this.used.add(e);
+    if (file !== undefined && !inScope(e, file)) this.fail(where, `${name} is viafrei-mcp's address, read outside the example asks, wherever the site shows them; decision 4 (its scope in ${ALLOW_FILE})`);
+  }
+
+  judgeHost(host: string, where: string, file: string | undefined): void {
+    const e = this.findHost(host);
+    if (e === undefined) { this.fail(where, `the host ${host} is not in ${ALLOW_FILE}: ${ONLY_API}`); return; }
+    this.used.add(e);
+    if (file !== undefined && !inScope(e, file)) this.fail(where, `${host} is viafrei-mcp, named outside the example asks, wherever the site shows them; decision 4 (its scope in ${ALLOW_FILE})`);
+  }
+
+  /** A URL in the code: judged in a file that makes a call or when its host is internal; else a printed link. */
+  judgeUrl(host: string, path: string, where: string, file: string, calls: boolean): void {
+    if (NAMESPACE_RE.test(`${host}${path}`)) return;
+    if (calls || isInternalHost(host)) { this.judgeHost(host, where, file); return; }
+    const e = this.findHost(host);
+    if (e !== undefined) this.used.add(e);
+  }
+
+  /** A listed module is judged by its scope alone; node:net passes for its address helpers alone. */
+  judgeImport(spec: string, l: string, where: string, file: string): void {
+    if (!NETWORK_MODULES.has(normModule(spec))) return;
+    const e = this.byKind("module").find((x) => normModule(x.value) === normModule(spec));
+    if (e !== undefined) {
+      this.used.add(e);
+      if (!inScope(e, file)) this.fail(where, `${spec} is imported outside its scope in ${ALLOW_FILE}`);
+      return;
+    }
+    if (normModule(spec) === "net" && netHelpersOnly(l)) return;
+    this.fail(where, `the network module ${spec} is not in ${ALLOW_FILE}: the site opens no connection but to viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them; decision 4)`);
+  }
+
+  judgeCodeLine(l: string, where: string, file: string, calls: boolean): void {
+    for (const n of envNames(l)) this.judgeEnv(n, where, file);
+    for (const m of l.matchAll(URL_RE)) this.judgeUrl(m[1] ?? "", m[2] ?? "", where, file, calls);
+    if (COMPUTED_IMPORT_RE.test(l)) this.fail(where, "an import or require of a computed name: the gate cannot tell which module it loads; name the module");
+    for (const m of l.matchAll(IMPORT_RE)) this.judgeImport(m[1] ?? "", l, where, file);
+  }
+
+  judgeFields(file: string, lines: readonly string[]): void {
+    const whole = lines.join("\n");
+    for (const e of this.byKind("field")) {
+      const re = new RegExp(String.raw`\b${e.value}\b`, "u");
+      if (!re.test(whole)) continue;
+      this.used.add(e);
+      if (inScope(e, file)) continue;
+      const at = lines.findIndex((l) => re.test(l));
+      this.fail(`${file}:${String(at + 1)}`, `${e.value} carries viafrei-mcp's address and is used outside the example asks, wherever the site shows them; decision 4 (its scope in ${ALLOW_FILE})`);
+    }
+  }
+
+  judgeCode(file: string, text: string): void {
+    const lines = codeLines(text);
+    const calls = lines.some((l) => CALL_RE.test(l));
+    lines.forEach((l, i) => {
+      if (l !== "") this.judgeCodeLine(l, `${file}:${String(i + 1)}`, file, calls);
+    });
+    this.judgeFields(file, lines);
+  }
+
+  judgeComposeLine(section: string, text: string, where: string): void {
+    if (section === "environment") {
+      const kv = /^ {6}(?:- )?([A-Za-z_]\w*)\s*[:=]/u.exec(text);
+      if (kv !== null) this.judgeEnv(kv[1] ?? "", where, undefined);
+    } else if (section === "depends_on") {
+      const dep = /^ {6}(?:- )?([A-Za-z0-9_-]+)/u.exec(text);
+      if (dep !== null) this.judgeHost(dep[1] ?? "", where, undefined);
+    }
+  }
+
+  judgeCompose(web: readonly { readonly line: number; readonly text: string }[]): void {
+    let section = "";
+    for (const { line, text } of web) {
+      const where = `docker-compose.yml:${String(line)}`;
+      const t = text.trim();
+      if (t === "" || t.startsWith("#")) continue;
+      const top = /^ {4}([a-z_]+):/u.exec(text);
+      if (top === null) this.judgeComposeLine(section, text, where);
+      else section = top[1] ?? "";
+      for (const m of t.matchAll(URL_RE)) this.judgeHost(m[1] ?? "", where, undefined);
+    }
+  }
+
+  judgeDockerfile(text: string): void {
+    text.split("\n").forEach((l, i) => {
+      const where = `Dockerfile:${String(i + 1)}`;
+      const body = envBody(l);
+      if (body !== undefined) for (const k of envKeys(body)) this.judgeEnv(k, where, undefined);
+      if (/^(?:ENV|HEALTHCHECK|CMD|ENTRYPOINT)\b/u.test(l)) for (const m of l.matchAll(URL_RE)) this.judgeHost(m[1] ?? "", where, undefined);
+    });
+  }
+
+  /** An entry nothing used is stale. */
+  judgeStale(): void {
+    for (const e of this.entries) {
+      if (!this.used.has(e)) this.fail(`${ALLOW_FILE}:${String(e.line)}`, `${e.cls} ${e.kind}:${e.value} is stale: nothing in the code or the configuration uses it any more; remove the line`);
+    }
+  }
+}
+
+const couldNot = (why: string): Verdict => ({ code: 2, lines: [`✗ backends: could not check — ${why}`] });
+
+function readAllow(root: string): Entry[] | Verdict {
+  const allow = join(root, ALLOW_FILE);
+  if (!existsSync(allow)) return couldNot(`no ${ALLOW_FILE}`);
   try {
-    const allow = join(root, ALLOW_FILE);
-    if (!existsSync(allow)) throw new Unjudgeable(`no ${ALLOW_FILE}`);
-    entries = parseAllow(readFileSync(allow, "utf8"));
+    return parseAllow(readFileSync(allow, "utf8"));
   } catch (e) {
-    if (e instanceof Unjudgeable) return { code: 2, lines: [`✗ backends: could not check — ${e.message}`] };
+    if (e instanceof Unjudgeable) return couldNot(e.message);
     throw e;
   }
-  const byKind = (k: EntryKind): Entry[] => entries.filter((e) => e.kind === k);
-  const used = new Set<Entry>();
-  const problems: string[] = [];
-  const fail = (where: string, what: string): void => { problems.push(`  ✗ ${where}: ${what}`); };
+}
 
-  const findEnv = (name: string): Entry | undefined => byKind("env").find((e) => e.value === name);
-  const findHost = (host: string): Entry | undefined => byKind("host").find((e) => hostMatches(e.value, host));
-  const findModule = (m: string): Entry | undefined => byKind("module").find((e) => normModule(e.value) === normModule(m));
-
-  const judgeEnv = (name: string, where: string, file: string | undefined): void => {
-    const e = findEnv(name);
-    if (e === undefined) { fail(where, `the environment variable ${name} is not in ${ALLOW_FILE}: the site reaches viafrei-api only (and viafrei-mcp for the example asks, wherever the site shows them; decision 4)`); return; }
-    used.add(e);
-    if (file !== undefined && !inScope(e, file)) fail(where, `${name} is viafrei-mcp's address, read outside the example asks, wherever the site shows them; decision 4 (its scope in ${ALLOW_FILE})`);
-  };
-  const judgeHost = (host: string, where: string, file: string | undefined): void => {
-    const e = findHost(host);
-    if (e === undefined) { fail(where, `the host ${host} is not in ${ALLOW_FILE}: the site reaches viafrei-api only (and viafrei-mcp for the example asks, wherever the site shows them; decision 4)`); return; }
-    used.add(e);
-    if (file !== undefined && !inScope(e, file)) fail(where, `${host} is viafrei-mcp, named outside the example asks, wherever the site shows them; decision 4 (its scope in ${ALLOW_FILE})`);
-  };
-
-  // --- 1. the runtime code ---------------------------------------------------------------------------
+function runtimeFiles(root: string): string[] {
   const files: string[] = [];
   for (const d of CODE_DIRS) walk(join(root, d), files);
   for (const f of CODE_FILES) if (existsSync(join(root, f))) files.push(join(root, f));
-  if (files.length < MIN_CODE_FILES) return { code: 2, lines: [`✗ backends: could not check — found only ${String(files.length)} runtime file(s); a sweep over nothing would pass`] };
+  return files;
+}
 
-  const fields = byKind("field");
-  for (const abs of files) {
-    const file = relative(root, abs).split("\\").join("/");
-    const lines = codeLines(readFileSync(abs, "utf8"));
-    const calls = lines.some((l) => CALL_RE.test(l));
-    const whole = lines.join("\n");
-    lines.forEach((l, i) => {
-      if (l === "") return;
-      const where = `${file}:${String(i + 1)}`;
-      const names = new Set<string>();
-      for (const m of l.matchAll(ENV_READ_RE)) names.add(m[1] ?? m[2] ?? "");
-      for (const m of l.matchAll(ENV_CONST_RE)) names.add(m[1] ?? "");
-      for (const m of l.matchAll(ENV_DESTRUCTURE_RE)) for (const k of (m[1] ?? "").split(",")) names.add(k.trim().split(/\s*[:=]\s*/u)[0] ?? "");
-      for (const n of names) if (n !== "") judgeEnv(n, where, file);
-      for (const m of l.matchAll(URL_RE)) {
-        const host = m[1] ?? "";
-        if (NAMESPACE_RE.test(`${host}${m[2] ?? ""}`)) continue;
-        if (calls || isInternalHost(host)) judgeHost(host, where, file);
-        else { const e = findHost(host); if (e !== undefined) used.add(e); }
-      }
-      if (COMPUTED_IMPORT_RE.test(l)) fail(where, "an import or require of a computed name: the gate cannot tell which module it loads; name the module");
-      for (const m of l.matchAll(IMPORT_RE)) {
-        const spec = m[1] ?? "";
-        if (!NETWORK_MODULES.has(normModule(spec))) continue;
-        const e = findModule(spec);
-        if (e !== undefined) { used.add(e); if (!inScope(e, file)) fail(where, `${spec} is imported outside its scope in ${ALLOW_FILE}`); continue; }
-        if (normModule(spec) === "net") {
-          const named = NET_NAMED_RE.exec(l);
-          const names2 = named?.[1]?.split(",").map((s) => s.trim().replace(/^type\s+/u, "").split(/\s+as\s+/u)[0] ?? "").filter((s) => s !== "");
-          if (names2 !== undefined && names2.length > 0 && names2.every((s) => NET_HELPERS.has(s))) continue;
-        }
-        fail(where, `the network module ${spec} is not in ${ALLOW_FILE}: the site opens no connection but to viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them; decision 4)`);
-      }
-    });
-    for (const e of fields) {
-      const re = new RegExp(`\\b${e.value}\\b`, "u");
-      if (!re.test(whole)) continue;
-      used.add(e);
-      if (!inScope(e, file)) {
-        const at = lines.findIndex((l) => re.test(l));
-        fail(`${file}:${String(at + 1)}`, `${e.value} carries viafrei-mcp's address and is used outside the example asks, wherever the site shows them; decision 4 (its scope in ${ALLOW_FILE})`);
-      }
-    }
-  }
+function verdict(entries: readonly Entry[], fileCount: number, problems: readonly string[]): Verdict {
+  if (problems.length > 0) return { code: 1, lines: [...problems, `✗ backends: ${String(problems.length)} problem(s)`] };
+  const pending = entries.filter((e) => e.cls === "pending");
+  const issues = [...new Set(pending.map((e) => e.until))].join(", ");
+  return { code: 0, lines: [`✓ backends — ${String(fileCount)} runtime file(s), the web service and the Dockerfile name no backend but viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them; decision 4); ${String(pending.length)} pending entr${pending.length === 1 ? "y" : "ies"} still to remove (${issues})`] };
+}
+
+export function checkBackends(root: string): Verdict {
+  const entries = readAllow(root);
+  if (!Array.isArray(entries)) return entries;
+
+  // --- 1. the runtime code ---------------------------------------------------------------------------
+  const files = runtimeFiles(root);
+  if (files.length < MIN_CODE_FILES) return couldNot(`found only ${String(files.length)} runtime file(s); a sweep over nothing would pass`);
+  const sweep = new Sweep(entries);
+  for (const abs of files) sweep.judgeCode(relative(root, abs).replaceAll("\\", "/"), readFileSync(abs, "utf8"));
 
   // --- 2. the configuration ----------------------------------------------------------------------------
   const compose = join(root, "docker-compose.yml");
-  if (!existsSync(compose)) return { code: 2, lines: ["✗ backends: could not check — no docker-compose.yml"] };
+  if (!existsSync(compose)) return couldNot("no docker-compose.yml");
   const web = composeService(readFileSync(compose, "utf8"), "web");
-  if (web.length === 0) return { code: 2, lines: ["✗ backends: could not check — docker-compose.yml has no 'web' service"] };
-  let section = "";
-  for (const { line, text } of web) {
-    const where = `docker-compose.yml:${String(line)}`;
-    const t = text.trim();
-    if (t === "" || t.startsWith("#")) continue;
-    const top = /^ {4}([a-z_]+):/u.exec(text);
-    if (top !== null) section = top[1] ?? "";
-    else if (section === "environment") {
-      const kv = /^ {6}(?:- )?([A-Za-z_][A-Za-z0-9_]*)\s*[:=]/u.exec(text);
-      if (kv !== null) judgeEnv(kv[1] ?? "", where, undefined);
-    } else if (section === "depends_on") {
-      const dep = /^ {6}(?:- )?([A-Za-z0-9_-]+)/u.exec(text);
-      if (dep !== null) judgeHost(dep[1] ?? "", where, undefined);
-    }
-    for (const m of t.matchAll(URL_RE)) judgeHost(m[1] ?? "", where, undefined);
-  }
+  if (web.length === 0) return couldNot("docker-compose.yml has no 'web' service");
+  sweep.judgeCompose(web);
   const dockerfile = join(root, "Dockerfile");
-  if (!existsSync(dockerfile)) return { code: 2, lines: ["✗ backends: could not check — no Dockerfile"] };
-  readFileSync(dockerfile, "utf8").split("\n").forEach((l, i) => {
-    const where = `Dockerfile:${String(i + 1)}`;
-    const env = /^ENV\s+(.+)$/u.exec(l);
-    if (env !== null) {
-      const body = env[1] ?? "";
-      const pairs = [...body.matchAll(/([A-Za-z_][A-Za-z0-9_]*)=/gu)].map((m) => m[1] ?? "");
-      for (const k of pairs.length > 0 ? pairs : [body.split(/\s+/u)[0] ?? ""]) judgeEnv(k, where, undefined);
-    }
-    if (/^(?:ENV|HEALTHCHECK|CMD|ENTRYPOINT)\b/u.test(l)) for (const m of l.matchAll(URL_RE)) judgeHost(m[1] ?? "", where, undefined);
-  });
+  if (!existsSync(dockerfile)) return couldNot("no Dockerfile");
+  sweep.judgeDockerfile(readFileSync(dockerfile, "utf8"));
 
   // --- 3. the allow list holds nothing stale -----------------------------------------------------------
-  for (const e of entries) {
-    if (!used.has(e)) fail(`${ALLOW_FILE}:${String(e.line)}`, `${e.cls} ${e.kind}:${e.value} is stale: nothing in the code or the configuration uses it any more; remove the line`);
-  }
+  sweep.judgeStale();
+  return verdict(entries, files.length, sweep.problems);
+}
 
-  const pending = entries.filter((e) => e.cls === "pending");
-  if (problems.length === 0) {
-    return { code: 0, lines: [`✓ backends — ${String(files.length)} runtime file(s), the web service and the Dockerfile name no backend but viafrei-api (and viafrei-mcp for the example asks, wherever the site shows them; decision 4); ${String(pending.length)} pending entr${pending.length === 1 ? "y" : "ies"} still to remove (${[...new Set(pending.map((e) => e.until))].join(", ")})`] };
-  }
-  return { code: 1, lines: [...problems, `✗ backends: ${String(problems.length)} problem(s)`] };
+/** The CLI: judges `root`, prints the verdict (a pass to stdout, anything else to stderr), returns the exit code. */
+export function main(root: string): number {
+  const v = checkBackends(root);
+  for (const l of v.lines) (v.code === 0 ? console.log : console.error)(l);
+  return v.code;
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const v = checkBackends(process.env["BACKENDS_ROOT"] ?? join(fileURLToPath(new URL(".", import.meta.url)), ".."));
-  for (const l of v.lines) (v.code === 0 ? console.log : console.error)(l);
-  process.exit(v.code);
+  process.exit(main(process.env["BACKENDS_ROOT"] ?? join(fileURLToPath(new URL(".", import.meta.url)), "..")));
 }
