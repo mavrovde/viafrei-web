@@ -383,6 +383,16 @@ describe("the workflows", () => {
   });
 });
 
+describe("the coverage report", () => {
+  it("covers every source SonarCloud analyses: a source left out of the lcov reads as never run (#51)", () => {
+    const sources = /^sonar\.sources=(.+)$/mu.exec(read("sonar-project.properties"))?.[1]?.split(",") ?? [];
+    expect(sources.length).toBeGreaterThan(0);
+    const coverage = read("vitest.config.ts").split("coverage: {")[1] ?? "";
+    const include = [...(/^ *include: \[([^\]\n]*)\]/mu.exec(coverage)?.[1] ?? "").matchAll(/"([^"]+)"/gu)].map((m) => m[1]);
+    for (const dir of sources) expect(include, `vitest.config.ts coverage.include names ${dir}/**`).toContain(`${dir.trim()}/**`);
+  });
+});
+
 describe("dependabot", () => {
   it("proposes no TypeScript beyond typescript-eslint's peer range", () => {
     const lock = JSON.parse(read("package-lock.json")) as { packages: Record<string, { peerDependencies?: Record<string, string> }> };
