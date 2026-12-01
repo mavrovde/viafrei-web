@@ -4,9 +4,9 @@
  */
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { describe, expect, it } from "vitest";
-import { createApiCache, cacheKey, DEFAULT_BUDGET_BYTES, ENTRY_OVERHEAD_BYTES, type ApiCacheOptions } from "../src/api/cache.js";
-import { API_MAX_TIMEOUT_MS, type ApiFetch } from "../src/api/client.js";
+import { describe, expect, it, vi } from "vitest";
+import { createApiCache, cacheClassOf, cacheKey, isDefinitive4xx, CONSENT_PARAM, DEFAULT_BUDGET_BYTES, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, NEVER_CACHED, type ApiCacheOptions } from "../src/api/cache.js";
+import { API_GET_OPERATIONS, API_MAX_TIMEOUT_MS, type ApiFetch, type ApiGetPath } from "../src/api/client.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 type Call = { readonly url: string; readonly headers: Record<string, string>; readonly signal: AbortSignal };
@@ -43,6 +43,22 @@ function collect(): void {
 }
 const base = (o: Partial<ApiCacheOptions> & Pick<ApiCacheOptions, "fetchImpl">): ApiCacheOptions => ({ baseUrl: "http://api.test", env, defaultRule: { freshMs: 30_000, maxStaleMs: 600_000 }, ...o });
 const env1 = (data: unknown) => ({ data, meta: { attribution: "x" } });
+
+/** An envelope shaped like the API's list answers: records with strings, numbers, booleans and nulls. */
+function fixtureEnvelope(rows: number, rnd: () => number): unknown {
+  const data = Array.from({ length: rows }, () => ({
+    id: `st-${String(Math.floor(rnd() * 1e9))}`,
+    name: `Station ${String(Math.floor(rnd() * 1e6))} Nord`,
+    lat: 52 + rnd(),
+    lon: 13 + rnd(),
+    price: rnd() < 0.2 ? null : Math.round(rnd() * 2000) / 1000,
+    open: rnd() < 0.5,
+    distance_m: Math.floor(rnd() * 5000),
+    brand: rnd() < 0.3 ? null : "ARAL",
+    updated_at: "2026-12-01T17:00:00Z",
+  }));
+  return { data, meta: { attribution: "Tankerkönig, CC BY 4.0", freshness: { age_s: Math.floor(rnd() * 300) } }, links: { self: "/v1/fuel-options" } };
+}
 
 describe("AC1: fresh from the heap; expired revalidates, a 304 keeps it", () => {
   it("serves a fresh entry without an API call", async () => {
@@ -102,7 +118,7 @@ describe("AC2: the heap budget", () => {
 
   it("evicts the least recently used entry at the budget and never grows past it", async () => {
     const api = fakeApi((c) => ({ status: 200, body: big(Number(new URL(c.url).searchParams.get("limit"))) }));
-    const one = Buffer.byteLength(JSON.stringify(big(1000))) + ENTRY_OVERHEAD_BYTES + 200;
+    const one = Math.ceil(Buffer.byteLength(JSON.stringify(big(1000))) * HEAP_FACTOR) + ENTRY_OVERHEAD_BYTES + 200;
     const cache = createApiCache(base({ fetchImpl: api.fetchImpl, budgetBytes: one * 3 }));
     for (const limit of [1000, 1000, 1000]) await cache.get("/v1/fuel-options", { limit, at: `${String(limit)}a${String(cache.stats().entries)}` }, { siteLang: "de" });
     expect(cache.stats().entries).toBe(3);
@@ -125,25 +141,31 @@ describe("AC2: the heap budget", () => {
     expect(cache.stats()).toMatchObject({ entries: 0, bytes: 0 });
   });
 
-  it("under load (5 000 distinct reads of 2 to 20 KB) stays inside the budget, and the heap stays bounded", async () => {
-    const budget = 4 * 1024 * 1024;
+  it("under load (5 000 distinct fixture-shaped answers) holds no more heap than its budget, and the count is not loose", async () => {
+    const budget = 8 * 1024 * 1024;
     let seed = 7;
     const rnd = () => { seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648; return seed / 2_147_483_648; };
-    const api = fakeApi(() => ({ status: 200, body: big(2_000 + Math.floor(rnd() * 18_000)) }));
-    const cache = createApiCache(base({ fetchImpl: api.fetchImpl, budgetBytes: budget }));
-    collect();
-    const before = process.memoryUsage().heapUsed;
+    // each answer is serialised and parsed again, as a real response is, so no two entries share an object
+    const api = fakeApi(() => ({ status: 200, body: JSON.parse(JSON.stringify(fixtureEnvelope(5 + Math.floor(rnd() * 60), rnd))) as unknown }));
+    let cache: ReturnType<typeof createApiCache> | null = createApiCache(base({ fetchImpl: api.fetchImpl, budgetBytes: budget }));
     let max = 0;
     for (let i = 0; i < 5_000; i++) {
       await cache.get("/v1/fuel-options", { at: `p${String(i)}` }, { siteLang: LIVE_LANGS[i % LIVE_LANGS.length]! });
       max = Math.max(max, cache.stats().bytes);
+      if (i % 500 === 499) api.calls.length = 0;
     }
     expect(max).toBeLessThanOrEqual(budget);
     expect(cache.stats().entries).toBeLessThan(5_000);
     api.calls.length = 0;
+    // what the cache holds is the heap that goes when the cache goes (the read's timers and the harness stay)
     collect();
-    // about 55 MB went through the cache; what the heap still holds is the budget the cache keeps, and little more
-    expect(process.memoryUsage().heapUsed - before).toBeLessThan(budget * 2);
+    const withCache = process.memoryUsage().heapUsed;
+    cache = null;
+    collect();
+    const held = withCache - process.memoryUsage().heapUsed;
+    // the counted bytes bound the heap the cache holds, and are not a loose bound
+    expect(held, `held ${String(held)} of a ${String(budget)} budget`).toBeLessThanOrEqual(budget);
+    expect(held, `held ${String(held)} of a ${String(budget)} budget`).toBeGreaterThan(budget * 0.6);
   });
 
   it("refuses a budget of zero and a rule whose stale limit is under its fresh time", () => {
@@ -152,6 +174,7 @@ describe("AC2: the heap budget", () => {
     expect(() => createApiCache(base({ fetchImpl, defaultRule: { freshMs: 10, maxStaleMs: 5 } }))).toThrow(/freshMs <= maxStaleMs/u);
     expect(() => createApiCache(base({ fetchImpl, rules: { "/v1/germany": { freshMs: -1, maxStaleMs: 5 } } }))).toThrow(/\/v1\/germany/u);
     expect(DEFAULT_BUDGET_BYTES).toBe(64 * 1024 * 1024);
+    expect(HEAP_FACTOR).toBe(1.5);
   });
 });
 
@@ -196,10 +219,51 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
   });
 
   it("caps the caller's deadline at the site's two seconds", async () => {
-    const api = fakeApi(() => ({ status: 200, body: env1(1) }));
+    const spy = vi.spyOn(AbortSignal, "timeout");
+    try {
+      const api = fakeApi(() => ({ status: 200, body: env1(1) }));
+      const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
+      await cache.get("/v1/germany", undefined, { siteLang: "de", timeoutMs: 60_000 });
+      await cache.get("/v1/germany", undefined, { siteLang: "en", timeoutMs: 300 });
+      await cache.get("/v1/germany", undefined, { siteLang: "fr" });
+      await cache.get("/v1/germany", undefined, { siteLang: "it", visitor: true, timeoutMs: 60_000 });
+      expect(spy.mock.calls.map((c) => c[0])).toEqual([API_MAX_TIMEOUT_MS, 300, API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS]);
+      expect(API_MAX_TIMEOUT_MS).toBe(2_000);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("a hanging API asked with 60 s answers within the two-second cap", async () => {
+    const api = fakeApi(() => "hang");
     const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
-    await cache.get("/v1/germany", undefined, { siteLang: "de", timeoutMs: 60_000 });
-    expect(api.calls[0]?.signal.aborted).toBe(false);
+    const t0 = Date.now();
+    expect(await cache.get("/v1/germany", undefined, { siteLang: "de", timeoutMs: 60_000 })).toEqual({ state: "error" });
+    const took = Date.now() - t0;
+    expect(took).toBeGreaterThanOrEqual(API_MAX_TIMEOUT_MS - 50);
+    expect(took).toBeLessThan(API_MAX_TIMEOUT_MS + 1_000);
+  });
+});
+
+describe("a definitive 4xx drops the copy; a passing one serves it stale", () => {
+  for (const [status, state] of [[404, "not-found"], [410, "not-found"], [400, "error"], [401, "error"], [403, "error"], [422, "error"], [408, "stale"], [429, "stale"], [500, "stale"], [503, "stale"]] as const) {
+    it(`${String(status)} after a good copy: ${state}`, async () => {
+      const c = clock();
+      const api = fakeApi((_c, n) => (n === 1 ? { status: 200, body: env1(1) } : { status }));
+      const cache = createApiCache(base({ fetchImpl: api.fetchImpl, now: c.now }));
+      await cache.get("/v1/germany", undefined, { siteLang: "de" });
+      c.advance(60_000);
+      expect((await cache.get("/v1/germany", undefined, { siteLang: "de" })).state).toBe(state);
+      expect(cache.stats().entries).toBe(state === "stale" ? 1 : 0);
+      expect(isDefinitive4xx(status)).toBe(state !== "stale");
+    });
+  }
+
+  it("a visitor read and a never path answer not-found on a 404 too", async () => {
+    const api = fakeApi(() => ({ status: 404 }));
+    const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
+    expect(await cache.get("/v1/germany", undefined, { siteLang: "de", visitor: true })).toEqual({ state: "not-found" });
+    expect(await cache.get("/v1/key", undefined, { siteLang: "de" })).toEqual({ state: "not-found" });
   });
 });
 
@@ -265,6 +329,88 @@ describe("AC6: per-visitor answers are never cached", () => {
     const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
     await cache.get("/v1/germany", undefined, { siteLang: "de" });
     expect(await cache.get("/v1/germany", undefined, { siteLang: "de", visitor: true })).toMatchObject({ envelope: { data: 2 } });
+  });
+});
+
+describe("AC6: the built-in classes", () => {
+  /** Every GET operation of the contract and its class, stated here: a new operation fails until it is placed. */
+  const CLASSES: Readonly<Record<ApiGetPath, "shared" | "never">> = {
+    "/v1/addresses": "shared",
+    "/v1/affected-stations": "shared",
+    "/v1/charging-options": "shared",
+    "/v1/charging-options/{chargingId}": "shared",
+    "/v1/driving-rules": "shared",
+    "/v1/fuel-options": "shared",
+    "/v1/fuel-options/{fuelId}": "shared",
+    "/v1/germany": "shared",
+    "/v1/hydrogen-options": "shared",
+    "/v1/key": "never",
+    "/v1/location": "never",
+    "/v1/lorry-rules": "shared",
+    "/v1/meta": "shared",
+    "/v1/motorways": "shared",
+    "/v1/motorways/{road}/conditions": "shared",
+    "/v1/motorways/{road}/parking-options": "shared",
+    "/v1/nearby": "shared",
+    "/v1/parking-bays": "shared",
+    "/v1/parking-options": "shared",
+    "/v1/places": "shared",
+    "/v1/places/{placeId}/overview": "shared",
+    "/v1/places/coverage": "shared",
+    "/v1/pois": "shared",
+    "/v1/pressure": "never",
+    "/v1/refreshes/{id}": "never",
+    "/v1/road-conditions": "shared",
+    "/v1/road-situations/{situationId}": "shared",
+    "/v1/sharing-options": "shared",
+    "/v1/sources": "shared",
+    "/v1/speed-cameras": "shared",
+    "/v1/states/{state}/road-conditions": "shared",
+    "/v1/states/{state}/service-alerts": "shared",
+    "/v1/states/{state}/weather": "shared",
+    "/v1/stations": "shared",
+    "/v1/stations/{stationId}/departures": "shared",
+    "/v1/stations/{stationId}/facilities": "shared",
+    "/v1/train-boards/{eva}": "shared",
+    "/v1/transit-disruptions": "shared",
+    "/v1/watch": "never",
+    "/v1/weather-risk": "shared",
+  };
+
+  it("places every GET operation of the contract in a class", () => {
+    expect(Object.keys(CLASSES).sort()).toEqual(Object.keys(API_GET_OPERATIONS).sort());
+    for (const [p, c] of Object.entries(CLASSES) as [ApiGetPath, "shared" | "never"][]) expect(cacheClassOf(p), p).toBe(c);
+    expect([...NEVER_CACHED].sort()).toEqual(["/v1/key", "/v1/location", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
+  });
+
+  it("never keeps a never path, even when the caller's rules say otherwise", async () => {
+    const api = fakeApi((_c, n) => ({ status: 200, body: env1(n) }));
+    const cache = createApiCache(base({ fetchImpl: api.fetchImpl, rules: { "/v1/key": { freshMs: 60_000, maxStaleMs: 60_000 } } }));
+    for (const p of ["/v1/key", "/v1/pressure", "/v1/watch"] as const) {
+      await cache.get(p, undefined, { siteLang: "de" });
+      await cache.get(p, undefined, { siteLang: "de" });
+    }
+    await cache.get("/v1/refreshes/{id}", { id: "r1" }, { siteLang: "de" });
+    await cache.get("/v1/location", { at: "52.5,13.4" }, { siteLang: "de" });
+    expect(api.calls).toHaveLength(8);
+    expect(cache.stats().entries).toBe(0);
+  });
+
+  it("never keeps a read that carries the visitor's acceptance of the terms", async () => {
+    const api = fakeApi((_c, n) => ({ status: 200, body: env1(n) }));
+    const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
+    expect(CONSENT_PARAM).toBe("accept_terms");
+    for (let i = 0; i < 2; i++) {
+      await cache.get("/v1/parking-options", { at: "52.5,13.4", accept_terms: true }, { siteLang: "de" });
+      await cache.get("/v1/motorways/{road}/parking-options", { road: "A9", accept_terms: true }, { siteLang: "de" });
+      await cache.get("/v1/places/{placeId}/overview", { placeId: "p1", accept_terms: false }, { siteLang: "de" });
+    }
+    expect(api.calls).toHaveLength(6);
+    expect(cache.stats().entries).toBe(0);
+    // without it, the same read is shared
+    await cache.get("/v1/parking-options", { at: "52.5,13.4" }, { siteLang: "de" });
+    await cache.get("/v1/parking-options", { at: "52.5,13.4" }, { siteLang: "de" });
+    expect(api.calls).toHaveLength(7);
   });
 });
 

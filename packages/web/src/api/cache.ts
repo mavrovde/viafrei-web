@@ -5,18 +5,23 @@
  *
  * - **Fresh** (younger than its rule's `freshMs`): served from the heap with no API call.
  * - **Expired**: revalidated with `If-None-Match`. A 304 keeps the copy and restarts its clock; a 200 replaces it.
- * - **The API fails or misses its deadline**: the last good copy is served as `stale` with its age, as long as
- *   it is no older than the rule's `maxStaleMs`. Past that, and with no copy at all, the answer is `error`, and
- *   the card shows its error state.
- * - **Heap budget**: every entry is counted by its serialised size plus its key. At the budget the least recently
- *   used entries are evicted first, so the cache never grows past it. An entry larger than the whole budget is
- *   served but not kept.
+ * - **The API fails or misses its deadline** (a network error, a 5xx, a 408 or a 429): the last good copy is
+ *   served as `stale` with its age, as long as it is no older than the rule's `maxStaleMs`. Past that, and with
+ *   no copy at all, the answer is `error`, and the card shows its error state.
+ * - **A definitive 4xx** (any other than 408 and 429): the copy is dropped, never served stale. A 404 or a 410
+ *   answers `not-found`; every other 4xx answers `error`.
+ * - **Heap budget**: each entry is counted as the heap it holds. That is its serialised size times
+ *   `HEAP_FACTOR`, plus its key and `ENTRY_OVERHEAD_BYTES`. The factor is measured on fixture-shaped envelopes
+ *   (`test/api-cache.test.ts`, AC2). At the budget the least recently used entries are evicted first, so the
+ *   cache never grows past it. An entry larger than the whole budget is served but not kept.
  * - **Keys**: the site language (all 22, not only the API's `lang`) plus the exact request URL. An omitted
  *   parameter and a `0` are different URLs, so different keys. The stored envelope is the API's own, so a `null`
  *   stays `null` and a `0` stays `0`.
- * - **Per-visitor reads** (`visitor: true`, or a path whose rule is `"never"`, such as a position or the
- *   consent-gated occupancy): fetched every time, never stored, never served from the heap.
- * - **Concurrent reads of one key** share one API call.
+ * - **Per-visitor reads** are fetched every time, never stored and never served from the heap. A read is per
+ *   visitor when it passes `visitor: true` (a position the visitor gave), carries `accept_terms` (the
+ *   consent-gated occupancy), or reads a path in `NEVER_CACHED`.
+ * - **Concurrent reads of one key** share one API call, and with it the FIRST caller's deadline. A later caller
+ *   with a shorter `timeoutMs` waits as long as the first one does, never longer than `API_MAX_TIMEOUT_MS`.
  *
  * Server side only, like `client.ts`, whose URL and header rules it reuses. The page's own response headers are
  * not set here. The page reads `ageMs` and keeps the headers the edge reads today, so this cache never hands the
@@ -31,14 +36,36 @@ export type CacheRule = { readonly freshMs: number; readonly maxStaleMs: number 
 export type CachePolicy = CacheRule | "never";
 
 export const DEFAULT_RULE: CacheRule = { freshMs: 30_000, maxStaleMs: 10 * 60_000 };
-/** 64 MiB of serialised answers: about a tenth of the web pod's memory limit. */
+/** 64 MiB of held heap. The pod's memory limit is the infra project's; this is the cache's own share. */
 export const DEFAULT_BUDGET_BYTES = 64 * 1024 * 1024;
+/**
+ * Heap held per serialised byte of a parsed envelope. Measured at 1.37 on fixture-shaped envelopes (records
+ * with strings, numbers, booleans and nulls) under Node 26; 1.5 leaves room above that.
+ */
+export const HEAP_FACTOR = 1.5;
 /** What one entry costs beyond its body and key: the entry object, the map slot and the ETag. */
 export const ENTRY_OVERHEAD_BYTES = 256;
+
+/**
+ * Paths never kept, whatever the caller says:
+ * - the key's own account (`/v1/key`);
+ * - a visitor's watch (`/v1/watch`) and a visitor's refresh (`/v1/refreshes/{id}`);
+ * - the API's live pressure word (`/v1/pressure`), which a copy would hide;
+ * - a description of a position (`/v1/location`), which is the visitor's.
+ */
+export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/location"]);
+/** The query parameter that carries a visitor's acceptance of the terms: a read with it is the visitor's own. */
+export const CONSENT_PARAM = "accept_terms";
+
+/** A path's cache class: `never` when no read of it is ever kept, `shared` when its reads may be. */
+export function cacheClassOf(path: ApiGetPath): "shared" | "never" {
+  return NEVER_CACHED.has(path) ? "never" : "shared";
+}
 
 export type CachedAnswer<T> =
   | { readonly state: "fresh"; readonly envelope: ApiEnvelope<T>; readonly ageMs: number }
   | { readonly state: "stale"; readonly envelope: ApiEnvelope<T>; readonly ageMs: number }
+  | { readonly state: "not-found" }
   | { readonly state: "error" };
 
 export type CachedReadOptions = {
@@ -67,7 +94,16 @@ export type ApiCache = {
 };
 
 type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number };
-type Read = { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number } | { readonly kind: "not-modified" } | { readonly kind: "fail" };
+type Read =
+  | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number }
+  | { readonly kind: "not-modified" }
+  | { readonly kind: "fail" }
+  | { readonly kind: "gone"; readonly notFound: boolean };
+
+/** A 4xx that settles the answer: every one but 408 (timeout) and 429 (rate limit), which are passing. */
+export function isDefinitive4xx(status: number): boolean {
+  return status >= 400 && status <= 499 && status !== 408 && status !== 429;
+}
 
 function checkRule(path: string, r: CacheRule): void {
   if (!(r.freshMs >= 0) || !(r.maxStaleMs >= r.freshMs)) throw new Error(`api cache: the rule of ${path} needs 0 <= freshMs <= maxStaleMs`);
@@ -120,6 +156,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     try {
       const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
       if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified" };
+      if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
       if (res.status < 200 || res.status > 299) return { kind: "fail" };
       if (!(res.headers.get("content-type") ?? "").includes("json")) return { kind: "fail" };
       const body: unknown = await res.json();
@@ -138,8 +175,12 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     }
     const r = await read(url, held?.etag ?? null, timeoutMs);
     if (r.kind === "ok") {
-      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: r.bytes + key.length * 2 + ENTRY_OVERHEAD_BYTES });
+      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES });
       return { state: "fresh", envelope: r.envelope, ageMs: 0 };
+    }
+    if (r.kind === "gone") {
+      drop(key);
+      return r.notFound ? { state: "not-found" } : { state: "error" };
     }
     const last = entries.get(key);
     if (last === undefined) return { state: "error" };
@@ -157,9 +198,11 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const url = apiUrlOf(o.baseUrl, path, params, opt.apiLang);
       const timeoutMs = Math.min(opt.timeoutMs ?? API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS);
       const policy = o.rules?.[path] ?? defaultRule;
-      if (opt.visitor === true || policy === "never") {
+      const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
+      if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
         const r = await read(url, null, timeoutMs);
-        return (r.kind === "ok" ? { state: "fresh", envelope: r.envelope, ageMs: 0 } : { state: "error" }) as CachedAnswer<T>;
+        if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
+        return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
       }
       const key = cacheKey(opt.siteLang, url);
       const running = inflight.get(key);
