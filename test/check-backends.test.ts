@@ -130,6 +130,12 @@ describe("AC1: a call to any other host or service, in code or configuration, fa
     expect(v.lines.join("\n")).toContain("the host weather:9000");
   });
 
+  it("a CRLF Dockerfile is judged as docker reads it: the ENV keys of its lines are not hidden by the \\r", () => {
+    const v = judge((r) => { edit(r, "Dockerfile", (s) => s.replace("USER 10001:10001\n", "ENV WEATHER_HOST=weather\nUSER 10001:10001\n").replaceAll("\n", "\r\n")); });
+    expect(v.code).toBe(1);
+    expect(v.lines.join("\n")).toContain("the environment variable WEATHER_HOST");
+  });
+
   it("a public link in a file that makes no call is a link the page prints", () => {
     expect(judge((r) => { put(r, PLANT, 'export const SOURCE = "https://www.example.org/licence";\n'); }).code).toBe(0);
   });
@@ -281,7 +287,7 @@ describe("the helpers", () => {
     expect(netHelpersOnly('import net from "node:net";')).toBe(false);
   });
 
-  it("envBody and envKeys read a Dockerfile ENV line as docker does", () => {
+  it("envBody and envKeys read one Dockerfile ENV line (the Dockerfile is split on CRLF or LF first)", () => {
     expect(envBody("ENV A=1 B=2")).toBe("A=1 B=2");
     expect(envBody("ENV   ")).toBe(" ");
     expect(envBody("ENVA=1")).toBeUndefined();

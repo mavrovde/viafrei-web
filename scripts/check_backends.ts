@@ -83,7 +83,7 @@ const IMPORT_RE = /(?:\bfrom|\bimport|\brequire)\s*(?:\(\s*)?["']([^"'\s]+)["']/
 const COMPUTED_IMPORT_RE = /\b(?:import|require)\s*\(\s*(?!["'\s)])/u;
 const NET_NAMED_RE = /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["'](?:node:)?net["']/u;
 /** The characters a regular expression's `.` does not match: a `.*$` never runs past one. */
-const LINE_TERMINATORS = ["\n", "\r", " ", " "];
+const LINE_TERMINATORS = ["\n", "\r", "\u2028", "\u2029"];
 const hasLineTerminator = (s: string): boolean => LINE_TERMINATORS.some((c) => s.includes(c));
 const isSpace = (c: string): boolean => c !== "" && c.trim() === "";
 const isWordChar = (c: string): boolean => /^\w$/u.test(c);
@@ -393,7 +393,8 @@ class Sweep {
   }
 
   judgeDockerfile(text: string): void {
-    text.split("\n").forEach((l, i) => {
+    // docker reads a CRLF Dockerfile too, so a line's \r is no part of it
+    text.split(/\r?\n/u).forEach((l, i) => {
       const where = `Dockerfile:${String(i + 1)}`;
       const body = envBody(l);
       if (body !== undefined) for (const k of envKeys(body)) this.judgeEnv(k, where, undefined);
