@@ -1,28 +1,35 @@
 /**
  * The API plan gate (viafrei-web#63). The owner, 2026-12-01: the site checks that the API runs optimised SQL
  * and never re-plans. The site never reads the database, so the gate reads the API's own per-statement
- * statistics: its ops endpoint (viafrei-api#340), with a key that has the ops scope. It judges every statement
+ * statistics: its ops endpoint `GET /v1/ops/statements` (viafrei-api#340, operation `listStatementStats`), with
+ * a key of its own that has the ops scope (`VIAFREI_OPS_KEY`, not the site's key). It judges every statement
  * behind every endpoint the site calls.
  *
  * Rules, each over one window of deltas (the API measures them; at most 300 s):
  *  1. re-planned 0 %: plans / calls;
- *  2. no sequential scan on a table over `SEQ_SCAN_MAX_ROWS` rows, and no temp blocks;
+ *  2. no sequential scan on a relation over `SEQ_SCAN_MAX_ROWS` rows (the planner's estimate the API reports
+ *     as `seqScans[].rows`), and no temp blocks (`tempBlocksRead + tempBlocksWritten`);
  *  3. exec ms per call at or below the statement's budget in `api-statements.json`;
  *  4. every endpoint the site calls is listed there with its statements. A contract path named in the site's
  *     code but missing from that file fails, and so does a listed statement the API does not report.
  *
- * The report lists each statement's calls, plans, re-planned %, plan ms/s and exec ms/s.
- * Exits: 0 green; 1 red (a release and a page group's cutover stop); 2 could not check (no URL or key, the
- * API did not answer, an answer of another shape, or a listed statement with no calls in the window, which
- * cannot be judged). A 2 blocks as a 1 does.
+ * The report lists each statement's calls, plans, re-planned %, plan ms/s and exec ms/s, the rates over the
+ * statement's own span (from its `since` to the window's end).
  *
- * The answer's shape is this repository's reading of viafrei-api#340, which describes the fields but publishes
- * no schema yet: `{ data: { window_s, statements: [{ name, calls, plans, plan_ms, exec_ms, rows,
- * shared_blks_read, temp_blks, seq_scans: [{ table, rows }] }] } }`. `parseStatements` is the one place to
- * change when the API publishes its own schema.
+ * Exits: 0 green; 1 red (a release and a page group's cutover stop); 2 could not check. A 2 blocks as a 1
+ * does. Could not check: no URL or key; the API did not answer, refused the key or answered another shape; the
+ * window it holds is shorter than the one asked; or a listed statement cannot be judged: no calls in the
+ * window, `held: false` (the database holds no statistics for it), `since: null` (only the newest sample asked
+ * for it), `explainError` set, an empty plan, or a sequential scan whose size (`bytes` or `rows`) is unknown.
  *
- * The run: VIAFREI_API_URL, VIAFREI_OPS_KEY, optional PLAN_GATE_WINDOW_S (default 60). The caller warms the
- * API first; this gate only reads.
+ * The answer is read as the API's published schema (`StatementStatsEnvelope` in its OpenAPI document);
+ * `test/fixtures/api-ops/listStatementStats.json` is a byte copy of the API's own example of it, and the tests
+ * are built from that copy. `parseStatements` is the one place to change when the schema moves.
+ *
+ * The run: VIAFREI_API_URL, VIAFREI_OPS_KEY, optional PLAN_GATE_WINDOW_S (default 60). The API answers from
+ * the samples it keeps in memory and holds no request open, so the read is one quick call. The caller warms
+ * the API for at least the window first (a prepared statement's first runs on a connection are planned with
+ * their values); this gate only reads.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -33,81 +40,122 @@ export const OPS_PATH = "/v1/ops/statements";
 export const SEQ_SCAN_MAX_ROWS = 10_000;
 export const WINDOW_MAX_S = 300;
 export const DEFAULT_WINDOW_S = 60;
+export const READ_TIMEOUT_MS = 30_000;
 
+export type PlanNode = { readonly type: string; readonly relation: string | null };
+export type SeqScan = { readonly relation: string; readonly bytes: number | null; readonly rows: number | null };
 export type StatementStats = {
   readonly name: string;
+  readonly queryId: string | null;
+  readonly since: string | null;
+  readonly held: boolean;
   readonly calls: number;
   readonly plans: number;
   readonly planMs: number;
   readonly execMs: number;
   readonly rows: number;
-  readonly sharedBlksRead: number;
-  readonly tempBlks: number;
-  readonly seqScans: readonly { readonly table: string; readonly rows: number }[];
+  readonly sharedBlocksRead: number;
+  readonly tempBlocksRead: number;
+  readonly tempBlocksWritten: number;
+  readonly plan: readonly PlanNode[];
+  readonly seqScans: readonly SeqScan[];
+  readonly explainError: string | null;
 };
-export type OpsAnswer = { readonly windowS: number; readonly statements: ReadonlyMap<string, StatementStats> };
+export type OpsWindow = { readonly seconds: number; readonly from: string; readonly to: string };
+export type OpsAnswer = { readonly window: OpsWindow; readonly statements: ReadonlyMap<string, StatementStats> };
 /** `api-statements.json`: per endpoint the site calls, its statements and each one's exec budget. */
 export type StatementBudgets = Readonly<Record<string, { readonly statements: Readonly<Record<string, { readonly execMsPerCall: number }>> }>>;
 export type Verdict = { readonly code: 0 | 1 | 2; readonly lines: readonly string[] };
 
 export class Unjudgeable extends Error {}
 
-const num = (o: Record<string, unknown>, k: string, where: string): number => {
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => v !== null && typeof v === "object" && !Array.isArray(v);
+
+const num = (o: Obj, k: string, where: string): number => {
   const v = o[k];
   if (typeof v !== "number" || !Number.isFinite(v) || v < 0) throw new Unjudgeable(`${where}: ${k} is not a non-negative number`);
   return v;
 };
+const numOrNull = (o: Obj, k: string, where: string): number | null => (o[k] === null ? null : num(o, k, where));
+const str = (o: Obj, k: string, where: string): string => {
+  const v = o[k];
+  if (typeof v !== "string" || v === "") throw new Unjudgeable(`${where}: ${k} is not a non-empty string`);
+  return v;
+};
+const strOrNull = (o: Obj, k: string, where: string): string | null => (o[k] === null ? null : str(o, k, where));
+const instant = (o: Obj, k: string, where: string): string => {
+  const v = str(o, k, where);
+  if (!Number.isFinite(Date.parse(v))) throw new Unjudgeable(`${where}: ${k} is not a time`);
+  return v;
+};
+const instantOrNull = (o: Obj, k: string, where: string): string | null => (o[k] === null ? null : instant(o, k, where));
+const list = (o: Obj, k: string, where: string): unknown[] => {
+  const v = o[k];
+  if (!Array.isArray(v)) throw new Unjudgeable(`${where}: ${k} is not a list`);
+  return v as unknown[];
+};
 
-/** The ops answer, read strictly: any field missing or of another type is `Unjudgeable`, never a pass. */
+/** The ops answer, read strictly as `StatementStatsEnvelope`: any field missing or of another type is `Unjudgeable`, never a pass. */
 export function parseStatements(body: unknown): OpsAnswer {
-  const data = (body as { data?: unknown } | null)?.data;
-  if (data === null || typeof data !== "object") throw new Unjudgeable("the ops answer has no data object");
-  const d = data as Record<string, unknown>;
-  const windowS = num(d, "window_s", "the ops answer");
-  if (windowS === 0) throw new Unjudgeable("the ops answer's window is 0 s");
-  if (!Array.isArray(d["statements"])) throw new Unjudgeable("the ops answer has no statements list");
+  const data = isObj(body) ? body["data"] : undefined;
+  if (!isObj(data)) throw new Unjudgeable("the ops answer has no data object");
+  const w = data["window"];
+  if (!isObj(w)) throw new Unjudgeable("the ops answer has no window object");
+  const window: OpsWindow = { seconds: num(w, "seconds", "the window"), from: instant(w, "from", "the window"), to: instant(w, "to", "the window") };
+  if (window.seconds === 0) throw new Unjudgeable("the ops answer's window is 0 s");
   const statements = new Map<string, StatementStats>();
-  for (const [i, raw] of (d["statements"] as unknown[]).entries()) {
-    if (raw === null || typeof raw !== "object") throw new Unjudgeable(`statement ${String(i)} is not an object`);
-    const s = raw as Record<string, unknown>;
-    const name = s["name"];
-    if (typeof name !== "string" || name === "") throw new Unjudgeable(`statement ${String(i)} has no name`);
+  for (const [i, raw] of list(data, "statements", "the ops answer").entries()) {
+    if (!isObj(raw)) throw new Unjudgeable(`statement ${String(i)} is not an object`);
+    const name = str(raw, "name", `statement ${String(i)}`);
     if (statements.has(name)) throw new Unjudgeable(`statement ${name} is reported twice`);
-    if (!Array.isArray(s["seq_scans"])) throw new Unjudgeable(`${name}: seq_scans is not a list`);
-    const seqScans = (s["seq_scans"] as unknown[]).map((x, j) => {
-      const t = x as Record<string, unknown> | null;
-      if (t === null || typeof t !== "object" || typeof t["table"] !== "string") throw new Unjudgeable(`${name}: seq_scans[${String(j)}] has no table`);
-      return { table: t["table"], rows: num(t, "rows", `${name}: seq_scans[${String(j)}]`) };
+    const held = raw["held"];
+    if (typeof held !== "boolean") throw new Unjudgeable(`${name}: held is not a boolean`);
+    const plan = list(raw, "plan", name).map((x, j): PlanNode => {
+      const where = `${name}: plan[${String(j)}]`;
+      if (!isObj(x)) throw new Unjudgeable(`${where} is not an object`);
+      return { type: str(x, "type", where), relation: strOrNull(x, "relation", where) };
+    });
+    const seqScans = list(raw, "seqScans", name).map((x, j): SeqScan => {
+      const where = `${name}: seqScans[${String(j)}]`;
+      if (!isObj(x)) throw new Unjudgeable(`${where} is not an object`);
+      return { relation: str(x, "relation", where), bytes: numOrNull(x, "bytes", where), rows: numOrNull(x, "rows", where) };
     });
     statements.set(name, {
       name,
-      calls: num(s, "calls", name),
-      plans: num(s, "plans", name),
-      planMs: num(s, "plan_ms", name),
-      execMs: num(s, "exec_ms", name),
-      rows: num(s, "rows", name),
-      sharedBlksRead: num(s, "shared_blks_read", name),
-      tempBlks: num(s, "temp_blks", name),
+      queryId: strOrNull(raw, "queryId", name),
+      since: instantOrNull(raw, "since", name),
+      held,
+      calls: num(raw, "calls", name),
+      plans: num(raw, "plans", name),
+      planMs: num(raw, "planMs", name),
+      execMs: num(raw, "execMs", name),
+      rows: num(raw, "rows", name),
+      sharedBlocksRead: num(raw, "sharedBlocksRead", name),
+      tempBlocksRead: num(raw, "tempBlocksRead", name),
+      tempBlocksWritten: num(raw, "tempBlocksWritten", name),
+      plan,
       seqScans,
+      explainError: strOrNull(raw, "explainError", name),
     });
   }
-  return { windowS, statements };
+  return { window, statements };
 }
 
 /** The budgets file, read strictly: every endpoint a contract path, every budget a positive number. */
 export function parseBudgets(raw: unknown): StatementBudgets {
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) throw new Unjudgeable("api-statements.json is not an object");
-  for (const [path, e] of Object.entries(raw as Record<string, unknown>)) {
+  if (!isObj(raw)) throw new Unjudgeable("api-statements.json is not an object");
+  for (const [path, e] of Object.entries(raw)) {
     if (path.startsWith("$")) continue;
     if (!(path in API_GET_OPERATIONS)) throw new Unjudgeable(`api-statements.json: ${path} is not a GET operation of the contract`);
-    const st = (e as { statements?: unknown } | null)?.statements;
-    if (st === null || typeof st !== "object" || Array.isArray(st)) throw new Unjudgeable(`api-statements.json: ${path} has no statements object`);
-    for (const [n, b] of Object.entries(st as Record<string, unknown>)) {
-      const ms = (b as { execMsPerCall?: unknown } | null)?.execMsPerCall;
+    const st = isObj(e) ? e["statements"] : undefined;
+    if (!isObj(st)) throw new Unjudgeable(`api-statements.json: ${path} has no statements object`);
+    for (const [n, b] of Object.entries(st)) {
+      const ms = isObj(b) ? b["execMsPerCall"] : undefined;
       if (typeof ms !== "number" || !(ms > 0)) throw new Unjudgeable(`api-statements.json: ${path} ${n} has no positive execMsPerCall`);
     }
   }
-  return Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter(([k]) => !k.startsWith("$"))) as StatementBudgets;
+  return Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("$"))) as StatementBudgets;
 }
 
 const CONTRACT_PATH_RE = /["'`](\/v1\/[A-Za-z0-9_{}/-]+)["'`]/gu;
@@ -134,6 +182,23 @@ export function calledEndpoints(srcDir: string): string[] {
   return [...out].sort();
 }
 
+/** Why a statement's figures cannot be judged at all, or null when they can. */
+function unjudgedFigures(s: StatementStats): string | null {
+  if (!s.held) return "the database holds no statistics for it at the window's end (held: false)";
+  if (s.since === null) return "only the newest sample asked for it, so its figures are zero (since: null)";
+  if (s.calls === 0) return "no calls in the window";
+  return null;
+}
+
+/** Why a statement's plan cannot be judged; empty when it can. */
+function unjudgedPlan(s: StatementStats): string[] {
+  if (s.explainError !== null) return [`its last explain failed (${s.explainError})`];
+  if (s.plan.length === 0) return ["no plan explained yet (an empty plan)"];
+  return s.seqScans
+    .filter((t) => t.bytes === null || t.rows === null)
+    .map((t) => `sequential scan on ${t.relation} of unknown size (${t.bytes === null ? "bytes" : "rows"}: null)`);
+}
+
 const pct = (n: number): string => `${n.toFixed(1)} %`;
 const f1 = (n: number): string => n.toFixed(1);
 
@@ -141,7 +206,11 @@ const f1 = (n: number): string => n.toFixed(1);
 export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonly string[]): Verdict {
   const red: string[] = [];
   const unjudged: string[] = [];
-  const lines: string[] = [`  window ${String(ops.windowS)} s`, "  statement                                  calls    plans  re-planned  plan ms/s  exec ms/s  exec ms/call"];
+  const to = Date.parse(ops.window.to);
+  const lines: string[] = [
+    `  window ${String(ops.window.seconds)} s, ${ops.window.from} to ${ops.window.to}`,
+    "  statement                                  calls    plans  re-planned  plan ms/s  exec ms/s  exec ms/call",
+  ];
   for (const path of called) if (budgets[path] === undefined) red.push(`✗ ${path}: the site calls it, and api-statements.json lists no statements for it`);
   for (const [path, entry] of Object.entries(budgets)) {
     if (!called.includes(path)) red.push(`✗ ${path}: listed in api-statements.json, and the site does not call it (stale)`);
@@ -153,42 +222,55 @@ export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonl
         red.push(`✗ ${path} ${name}: the API reports no such statement`);
         continue;
       }
-      if (s.calls === 0) {
-        unjudged.push(`? ${path} ${name}: no calls in the window, not judged`);
-        lines.push(`  ${name.padEnd(40)} ${"0".padStart(7)}`);
+      const planWhy = unjudgedPlan(s);
+      for (const why of planWhy) unjudged.push(`? ${path} ${name}: ${why}, not judged`);
+      if (planWhy.length === 0) {
+        for (const t of s.seqScans) if (t.rows! > SEQ_SCAN_MAX_ROWS) red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(t.rows)} rows)`);
+      }
+      const figuresWhy = unjudgedFigures(s);
+      if (figuresWhy !== null) {
+        unjudged.push(`? ${path} ${name}: ${figuresWhy}, not judged`);
+        lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)}`);
         continue;
       }
+      // `since` is window.from, or later when the statement was explained anew inside the window: its own span.
+      const spanS = Math.max(1, Math.round((to - Date.parse(s.since!)) / 1000));
       const replanned = (s.plans / s.calls) * 100;
       const perCall = s.execMs / s.calls;
+      const temp = s.tempBlocksRead + s.tempBlocksWritten;
       const budget = entry.statements[name]!.execMsPerCall;
-      lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)} ${String(s.plans).padStart(8)} ${pct(replanned).padStart(11)} ${f1(s.planMs / ops.windowS).padStart(10)} ${f1(s.execMs / ops.windowS).padStart(10)} ${f1(perCall).padStart(13)}`);
+      lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)} ${String(s.plans).padStart(8)} ${pct(replanned).padStart(11)} ${f1(s.planMs / spanS).padStart(10)} ${f1(s.execMs / spanS).padStart(10)} ${f1(perCall).padStart(13)}`);
       if (s.plans > 0) red.push(`✗ ${path} ${name}: re-planned ${pct(replanned)} (${String(s.plans)} plans in ${String(s.calls)} calls)`);
-      for (const t of s.seqScans) if (t.rows > SEQ_SCAN_MAX_ROWS) red.push(`✗ ${path} ${name}: sequential scan on ${t.table} (${String(t.rows)} rows)`);
-      if (s.tempBlks > 0) red.push(`✗ ${path} ${name}: ${String(s.tempBlks)} temp blocks`);
+      if (temp > 0) red.push(`✗ ${path} ${name}: ${String(temp)} temp blocks (${String(s.tempBlocksRead)} read, ${String(s.tempBlocksWritten)} written)`);
       if (perCall > budget) red.push(`✗ ${path} ${name}: exec ${f1(perCall)} ms per call, over its budget of ${String(budget)} ms`);
     }
   }
   if (red.length > 0) return { code: 1, lines: [...lines, ...red, ...unjudged, `✗ api plan gate: ${String(red.length)} problem(s)`] };
-  if (unjudged.length > 0) return { code: 2, lines: [...lines, ...unjudged, `✗ api plan gate: could not check — ${String(unjudged.length)} statement(s) without calls`] };
+  if (unjudged.length > 0) return { code: 2, lines: [...lines, ...unjudged, `✗ api plan gate: could not check — ${String(unjudged.length)} finding(s) not judged`] };
   return { code: 0, lines: [...lines, `✓ api plan gate: ${String(called.length)} endpoint(s), every statement planned once, no large scan, no temp blocks, inside its budget`] };
 }
 
 export type OpsFetch = (url: string, init: { readonly headers: Record<string, string>; readonly signal: AbortSignal }) => Promise<{ readonly status: number; json(): Promise<unknown> }>;
 
-/** One read of the ops endpoint over `windowS` seconds; the API holds the request open for the window. */
+/**
+ * One read of the ops endpoint over `windowS` seconds. The API answers at once from its samples, with the
+ * newest sampled window of at least that length, or the longest one it holds; a shorter one cannot be judged.
+ */
 export async function readOps(baseUrl: string, key: string, windowS: number, fetchImpl: OpsFetch): Promise<OpsAnswer> {
-  if (!(windowS > 0 && windowS <= WINDOW_MAX_S)) throw new Unjudgeable(`the window must be 1-${String(WINDOW_MAX_S)} s, got ${String(windowS)}`);
+  if (!(Number.isInteger(windowS) && windowS > 0 && windowS <= WINDOW_MAX_S)) throw new Unjudgeable(`the window must be a whole 1-${String(WINDOW_MAX_S)} s, got ${String(windowS)}`);
   const u = new URL(OPS_PATH, baseUrl);
-  u.searchParams.set("window_s", String(windowS));
+  u.searchParams.set("windowS", String(windowS));
   let res: Awaited<ReturnType<OpsFetch>>;
   try {
-    res = await fetchImpl(u.toString(), { headers: { accept: "application/json", authorization: `Bearer ${key}` }, signal: AbortSignal.timeout((windowS + 30) * 1000) });
+    res = await fetchImpl(u.toString(), { headers: { accept: "application/json", authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
   } catch (e) {
     throw new Unjudgeable(`the ops endpoint did not answer: ${(e as Error).message}`);
   }
   if (res.status === 401 || res.status === 403) throw new Unjudgeable(`the ops endpoint refused the key (${String(res.status)}): it needs the ops scope`);
   if (res.status !== 200) throw new Unjudgeable(`the ops endpoint answered ${String(res.status)}`);
-  return parseStatements(await res.json());
+  const ops = parseStatements(await res.json());
+  if (ops.window.seconds < windowS) throw new Unjudgeable(`the API holds a window of ${String(ops.window.seconds)} s, shorter than the ${String(windowS)} s asked`);
+  return ops;
 }
 
 const here = fileURLToPath(new URL(".", import.meta.url));
