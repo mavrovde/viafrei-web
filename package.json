@@ -31,6 +31,7 @@
     "web:inline": "VF_INLINE_WRITE=1 vitest run packages/web/test/inline-scripts.test.ts",
     "web:lighthouse": "tsx packages/web/scripts/lighthouse.ts",
     "web:latency": "tsx packages/web/scripts/latency.ts",
+    "web:plan-gate": "tsx packages/web/scripts/api-plan-gate.ts",
     "web:visual": "tsx packages/web/scripts/visual.ts",
     "web:site-map": "tsx packages/web/scripts/site-map.ts",
     "coverage": "vitest run --coverage"
