@@ -238,7 +238,7 @@ const stationCountWords = (lang: string): string => {
  */
 const templateRe = (tpl: string, slot: string): RegExp => new RegExp(`(?:^|>|·)\\s*${tpl.split(slot).map((w) => escapeRe(w)).join("\\d[\\d\\s.,:]*")}`, "i");
 /** The fixture's synthetic Tankerkönig-shaped stations near Köln: names, brands, streets, postcodes. */
-const STATION = /Beispiel-Tankstelle 1(?:15|49)|Beispielweg 1(?:15|49)/;
+const STATION = /Beispiel-Tankstelle|Beispielweg|Beispielstadt|50000|\bBeispiel\b/;
 const FIGURE = /\b[12][.,]\d{3}\s*(?:€|EUR)|€\/l|EUR\/l|tankerk|MTS-K|Markttransparenzstelle|Verbraucherinformation/i;
 /** The head's crawlable text: the title, every meta content, every JSON-LD block. */
 const headParts = (html: string): string[] => [

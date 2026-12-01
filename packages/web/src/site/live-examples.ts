@@ -670,7 +670,7 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
   fuelCard(
     "fuelcity",
     "connectPage.live.fuelcity.q",
-    // find_cheapest_fuel {place: "Köln", fuel: "e10"}, asked ONCE 2026-11-02 14:22: current prices, ranked — "1.
+    // find_cheapest_fuel {place: "Köln", fuel: "e10"}, asked ONCE 2026-11-02 14:22: current prices, ranked — "1. Beispiel
     // Beispiel-Tankstelle 2, Beispielweg 2, 50000 Beispielstadt — 2,010 €/l (Stand 14:20)", tied with another. 2026-11-18: no current price, so the "no new price" sentence. Stations, addresses, prices and times are synthetic.
     { station: "Beispiel", address: "Beispielweg 1, 50000 Beispielstadt" },
     { euro: "1", cent: "870", reported: "17.11., 20:30", asOf: "18.11.2026, 14:30" },
@@ -687,9 +687,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
   fuelCard(
     "fuelland",
     "connectPage.live.fuelland.q",
-    // find_cheapest_fuel {place: "Stuttgart", fuel: "e10"}, asked ONCE 2026-11-02 14:23 (station, address, price and times synthetic): "kein Preis aus den letzten 30 Minuten … Beispiel,
+    // find_cheapest_fuel {place: "Stuttgart", fuel: "e10"}, asked ONCE 2026-11-02 14:23: "kein Preis aus den letzten 30 Minuten … Beispiel,
     // Beispielweg 159, 50000 Beispielstadt — 1,990 €/l … (Preis von 02.11. 03:30) — neuer Preis wird gerade abgefragt" (the lowest, with
-    // two others).
+    // two others). Station, address, price and times are synthetic.
     { station: "Beispiel", address: "Beispielweg 160, 50000 Beispielstadt" },
     { euro: "1", cent: "930", reported: "14.11., 13:10", asOf: "18.11.2026, 14:30" },
   ),
