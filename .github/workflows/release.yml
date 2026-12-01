@@ -238,10 +238,8 @@ jobs:
           password: ${{ secrets.GHCR_READ_TOKEN }}
       - run: npm run pinned
       # The browsers are Playwright's own, with their system dependencies; the version comes from the
-      # lockfile, never "latest". Chromium runs the suite; Firefox only for first-screen-1174.e2e.ts,
-      # the one browser here without scroll timelines (the action bar's script path). No other
-      # browser is installed.
-      - name: Install Chromium and Firefox for the browser checks
+      # lockfile, never "latest". Chromium only; no other browser is installed.
+      - name: Install Chromium for the browser checks
         run: npm run web:browsers
       - name: The site builds
         run: npm run web:build
@@ -283,10 +281,8 @@ jobs:
           password: ${{ secrets.GHCR_READ_TOKEN }}
       - run: npm run pinned
       # The browsers are Playwright's own, with their system dependencies; the version comes from the
-      # lockfile, never "latest". Chromium runs the suite; Firefox only for first-screen-1174.e2e.ts,
-      # the one browser here without scroll timelines (the action bar's script path). No other
-      # browser is installed.
-      - name: Install Chromium and Firefox for the browser checks
+      # lockfile, never "latest". Chromium only; no other browser is installed.
+      - name: Install Chromium for the browser checks
         run: npm run web:browsers
       - name: The site builds
         run: npm run web:build
