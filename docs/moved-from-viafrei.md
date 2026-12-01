@@ -275,3 +275,18 @@ catalogues (105 in total), and each must be killed.
   `lighthouse-budget.test.ts`), which render through the digest;
 - the catalogue generator, which reads the main app's MCP package;
 - the browser suite's harness (`e2e/real-digest.ts`), which runs the digest.
+- **88 test files** that import the main app's packages (`@viafrei/digest`, `ingest`, `mcp`) or read
+  `.pinned/app` directly or through `test/pinned-source.ts`. That is 68 unit tests and test supports
+  under `packages/web/test/` (`test/digest-support/*` among them) and 20 files of the browser suite
+  under `packages/web/e2e/`. Examples: `slug.test.ts`, `road-pages-1027`, `station-routes`,
+  `states-1074`, `privacy-*`, `overload`, `e2e/energy-autohof.ts`, `e2e/station-top-1087`. They pin
+  the site's output to the digest's, and they end with #13 as the pages move to the API.
+- **Three scripts:** `packages/web/scripts/budget.ts`, `packages/web/scripts/generate-register.ts`
+  (the licence register from `@viafrei/ingest`), and `scripts/visual-container.sh`, which links the
+  image's packages into the container.
+- **Two fetch tools:** `scripts/pinned-app.sh` and `scripts/pinned-types.mjs` fetch the image; they
+  go when nothing above reads it.
+
+The list comes from
+`git grep -lE '\.pinned/app|pinned-source|@viafrei/(digest|ingest|mcp|status)'`, reading
+only import lines (runtime files under `src/` name these packages in comments only).
