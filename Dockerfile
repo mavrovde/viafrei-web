@@ -62,9 +62,9 @@ RUN node packages/web/scripts/carry-assets.ts /tmp/web-assets-previous packages/
 FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
 # tini forwards SIGTERM and reaps. npm and npx are removed: the shell never runs them, and npm's own
 # bundled dependencies are what an image scan reports (viafrei-database's measurement).
-# libssl3/libcrypto3 3.5.9-r2: the base image ships r0, which carries CVE-2026-124709 (HIGH, fixed in r2).
-# Drop these two pins once the node base image itself carries r2 or newer.
-RUN apk add --no-cache tini=0.19.0-r3 libssl3=3.5.9-r2 libcrypto3=3.5.9-r2 \
+# libssl3/libcrypto3 3.5.10-r0: the base image ships 3.5.9-r0, which carries CVE-2026-124709 (HIGH, fixed since 3.5.9-r2).
+# Drop these two pins once the node base image itself carries the fix.
+RUN apk add --no-cache tini=0.19.0-r3 libssl3=3.5.10-r0 libcrypto3=3.5.10-r0 \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
  && addgroup -g 10001 -S viafrei && adduser -u 10001 -S -G viafrei -H -h /tmp viafrei
 WORKDIR /app
