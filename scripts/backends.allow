@@ -1,9 +1,11 @@
 # backends.allow: the one reviewed list of what the site may reach (viafrei-web#51).
 #
 # The owner's decisions 4, 6 and 7 (viafrei-web#55): the site's server side reaches viafrei-api and
-# nothing else, except viafrei-mcp for the connect-page examples. Browser scripts behind consent and
-# map assets are out of that rule and are listed here as `browser`. scripts/check_backends.ts reads
-# this file. A backend that is not listed here fails the gate, and so does an entry that nothing uses
+# nothing else, except viafrei-mcp for the example asks, wherever the site shows them (decision 4).
+# Browser scripts behind consent and map assets are out of that rule and are listed here as `browser`.
+# The `browser` class is trusted by review, not enforced: the gate checks that each entry is used,
+# but it cannot tell a script loaded behind consent from one loaded without it.
+# scripts/check_backends.ts reads this file. A backend that is not listed here fails the gate, and so does an entry that nothing uses
 # any more, so the list never holds a backend the site has stopped reaching.
 #
 # One entry per line:  <class> <kind>:<value> [scope=<path>[,<path>…]] [until=#<issue>]
@@ -27,7 +29,7 @@ api      env:VIAFREI_API_URL
 api      env:VIAFREI_API_KEY
 api      host:api
 
-# --- viafrei-mcp: the connect-page examples only (decision 4) -------------------------------------
+# --- viafrei-mcp: the example asks only, wherever the site shows them (decision 4) -------------------------------------
 # The example asks and the live try-it call; the pages and the fragment that show those examples
 # are the only ones that hand the address on.
 mcp      env:MCP_INTERNAL_URL  scope=packages/web/src/lib/env.ts
