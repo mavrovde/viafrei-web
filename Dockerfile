@@ -33,14 +33,14 @@
 #   --build-arg WEB_ASSETS_PREVIOUS="<image>@sha256:… …"
 # (a named build context replaces the stage of the same name). carry-assets.ts fails the build when the
 # two disagree, so a named image that did not arrive is never a silent "nothing to carry".
-FROM --platform=$BUILDPLATFORM node:26.13.0-alpine3.24@sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216 AS web-assets-previous
+FROM --platform=$BUILDPLATFORM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS web-assets-previous
 RUN mkdir -p /app/packages/web/dist && touch /app/packages/web/dist/NO-PREVIOUS-RELEASE
 
 # The build stage runs on the BUILD platform, never under emulation: it ships only dist/ (JavaScript
 # and assets, the same bytes on every architecture; npm ci runs with --ignore-scripts, so no native
 # module is built). Under QEMU the linux/arm64 build ran past release.yml's 40-minute publish limit
 # (v0.1.0's first run, cancelled 2026-11-16).
-FROM --platform=$BUILDPLATFORM node:26.13.0-alpine3.24@sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216 AS build
+FROM --platform=$BUILDPLATFORM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
 WORKDIR /src
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 ASTRO_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json tsconfig.base.json ./
@@ -59,7 +59,7 @@ COPY --from=web-assets-previous /app/packages/web/dist /tmp/web-assets-previous
 RUN node packages/web/scripts/carry-assets.ts /tmp/web-assets-previous packages/web/dist "$WEB_ASSETS_PREVIOUS" \
  && rm -rf /tmp/web-assets-previous
 
-FROM node:26.13.0-alpine3.24@sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216
+FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
 # tini forwards SIGTERM and reaps. npm and npx are removed: the shell never runs them, and npm's own
 # bundled dependencies are what an image scan reports (viafrei-database's measurement).
 RUN apk add --no-cache tini=0.19.0-r3 \
