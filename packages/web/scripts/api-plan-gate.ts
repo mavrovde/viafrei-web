@@ -1,0 +1,318 @@
+/**
+ * The API plan gate (viafrei-web#63). The owner, 2026-12-01: the site checks that the API runs optimised SQL
+ * and never re-plans. The site never reads the database, so the gate reads the API's own per-statement
+ * statistics: its ops endpoint `GET /v1/ops/statements` (viafrei-api#340, operation `listStatementStats`), with
+ * a key of its own that has the ops scope (`VIAFREI_OPS_KEY`, not the site's key). It judges every statement
+ * behind every endpoint the site calls.
+ *
+ * Rules, each over one window of deltas (the API measures them; at most 300 s):
+ *  1. re-planned 0 %: plans / calls;
+ *  2. no sequential scan on a relation over `SEQ_SCAN_MAX_ROWS` rows (the planner's estimate the API reports
+ *     as `seqScans[].rows`), and no temp blocks (`tempBlocksRead + tempBlocksWritten`);
+ *  3. exec ms per call at or below the statement's budget in `api-statements.json`;
+ *  4. every endpoint the site calls is listed there with its statements. A contract path named in the site's
+ *     code but missing from that file fails, and so does a listed statement the API does not report.
+ *
+ * The report lists each statement's calls, plans, re-planned %, plan ms/s and exec ms/s, the rates over the
+ * statement's own span (from its `since` to the window's end).
+ *
+ * Exits: 0 green; 1 red (a release and a page group's cutover stop); 2 could not check. A 2 blocks as a 1
+ * does. Could not check: no URL or key; the API did not answer, refused the key or answered another shape; the
+ * window it holds is shorter than the one asked; or a listed statement cannot be judged: no calls in the
+ * window, `held: false` (the database holds no statistics for it), `since: null` (only the newest sample asked
+ * for it), `explainError` set, an empty plan, or a sequential scan whose size (`bytes` or `rows`) is unknown.
+ *
+ * The answer is read as the API's published schema (`StatementStatsEnvelope` in its OpenAPI document);
+ * `test/fixtures/api-ops/listStatementStats.json` is a byte copy of the API's own example of it, and the tests
+ * are built from that copy. `parseStatements` is the one place to change when the schema moves.
+ *
+ * The run: VIAFREI_API_URL, VIAFREI_OPS_KEY, optional PLAN_GATE_WINDOW_S (default 60). The API answers from
+ * the samples it keeps in memory and holds no request open, so the read is one quick call. The caller warms
+ * the API for at least the window first (a prepared statement's first runs on a connection are planned with
+ * their values); this gate only reads.
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { API_GET_OPERATIONS } from "../src/generated/api-operations.js";
+
+export const OPS_PATH = "/v1/ops/statements";
+export const SEQ_SCAN_MAX_ROWS = 10_000;
+export const WINDOW_MAX_S = 300;
+export const DEFAULT_WINDOW_S = 60;
+export const READ_TIMEOUT_MS = 30_000;
+
+export type PlanNode = { readonly type: string; readonly relation: string | null };
+export type SeqScan = { readonly relation: string; readonly bytes: number | null; readonly rows: number | null };
+export type StatementStats = {
+  readonly name: string;
+  readonly queryId: string | null;
+  readonly since: string | null;
+  readonly held: boolean;
+  readonly calls: number;
+  readonly plans: number;
+  readonly planMs: number;
+  readonly execMs: number;
+  readonly rows: number;
+  readonly sharedBlocksRead: number;
+  readonly tempBlocksRead: number;
+  readonly tempBlocksWritten: number;
+  readonly plan: readonly PlanNode[];
+  readonly seqScans: readonly SeqScan[];
+  readonly explainError: string | null;
+};
+export type OpsWindow = { readonly seconds: number; readonly from: string; readonly to: string };
+export type OpsAnswer = { readonly window: OpsWindow; readonly statements: ReadonlyMap<string, StatementStats> };
+/** `api-statements.json`: per endpoint the site calls, its statements and each one's exec budget. */
+export type StatementBudgets = Readonly<Record<string, { readonly statements: Readonly<Record<string, { readonly execMsPerCall: number }>> }>>;
+export type Verdict = { readonly code: 0 | 1 | 2; readonly lines: readonly string[] };
+
+export class Unjudgeable extends Error {}
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => v !== null && typeof v === "object" && !Array.isArray(v);
+
+const num = (o: Obj, k: string, where: string): number => {
+  const v = o[k];
+  if (typeof v !== "number" || !Number.isFinite(v) || v < 0) throw new Unjudgeable(`${where}: ${k} is not a non-negative number`);
+  return v;
+};
+const numOrNull = (o: Obj, k: string, where: string): number | null => (o[k] === null ? null : num(o, k, where));
+const str = (o: Obj, k: string, where: string): string => {
+  const v = o[k];
+  if (typeof v !== "string" || v === "") throw new Unjudgeable(`${where}: ${k} is not a non-empty string`);
+  return v;
+};
+const strOrNull = (o: Obj, k: string, where: string): string | null => (o[k] === null ? null : str(o, k, where));
+const instant = (o: Obj, k: string, where: string): string => {
+  const v = str(o, k, where);
+  if (!Number.isFinite(Date.parse(v))) throw new Unjudgeable(`${where}: ${k} is not a time`);
+  return v;
+};
+const instantOrNull = (o: Obj, k: string, where: string): string | null => (o[k] === null ? null : instant(o, k, where));
+const list = (o: Obj, k: string, where: string): unknown[] => {
+  const v = o[k];
+  if (!Array.isArray(v)) throw new Unjudgeable(`${where}: ${k} is not a list`);
+  return v as unknown[];
+};
+
+/** The ops answer, read strictly as `StatementStatsEnvelope`: any field missing or of another type is `Unjudgeable`, never a pass. */
+export function parseStatements(body: unknown): OpsAnswer {
+  const data = isObj(body) ? body["data"] : undefined;
+  if (!isObj(data)) throw new Unjudgeable("the ops answer has no data object");
+  const w = data["window"];
+  if (!isObj(w)) throw new Unjudgeable("the ops answer has no window object");
+  const window: OpsWindow = { seconds: num(w, "seconds", "the window"), from: instant(w, "from", "the window"), to: instant(w, "to", "the window") };
+  if (window.seconds === 0) throw new Unjudgeable("the ops answer's window is 0 s");
+  const statements = new Map<string, StatementStats>();
+  for (const [i, raw] of list(data, "statements", "the ops answer").entries()) {
+    if (!isObj(raw)) throw new Unjudgeable(`statement ${String(i)} is not an object`);
+    const name = str(raw, "name", `statement ${String(i)}`);
+    if (statements.has(name)) throw new Unjudgeable(`statement ${name} is reported twice`);
+    const held = raw["held"];
+    if (typeof held !== "boolean") throw new Unjudgeable(`${name}: held is not a boolean`);
+    const plan = list(raw, "plan", name).map((x, j): PlanNode => {
+      const where = `${name}: plan[${String(j)}]`;
+      if (!isObj(x)) throw new Unjudgeable(`${where} is not an object`);
+      return { type: str(x, "type", where), relation: strOrNull(x, "relation", where) };
+    });
+    const seqScans = list(raw, "seqScans", name).map((x, j): SeqScan => {
+      const where = `${name}: seqScans[${String(j)}]`;
+      if (!isObj(x)) throw new Unjudgeable(`${where} is not an object`);
+      return { relation: str(x, "relation", where), bytes: numOrNull(x, "bytes", where), rows: numOrNull(x, "rows", where) };
+    });
+    statements.set(name, {
+      name,
+      queryId: strOrNull(raw, "queryId", name),
+      since: instantOrNull(raw, "since", name),
+      held,
+      calls: num(raw, "calls", name),
+      plans: num(raw, "plans", name),
+      planMs: num(raw, "planMs", name),
+      execMs: num(raw, "execMs", name),
+      rows: num(raw, "rows", name),
+      sharedBlocksRead: num(raw, "sharedBlocksRead", name),
+      tempBlocksRead: num(raw, "tempBlocksRead", name),
+      tempBlocksWritten: num(raw, "tempBlocksWritten", name),
+      plan,
+      seqScans,
+      explainError: strOrNull(raw, "explainError", name),
+    });
+  }
+  return { window, statements };
+}
+
+/** The budgets file, read strictly: every endpoint a contract path, every budget a positive number. */
+export function parseBudgets(raw: unknown): StatementBudgets {
+  if (!isObj(raw)) throw new Unjudgeable("api-statements.json is not an object");
+  for (const [path, e] of Object.entries(raw)) if (!path.startsWith("$")) checkBudgetEntry(path, e);
+  return Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith("$"))) as StatementBudgets;
+}
+
+/** One endpoint of the budgets file: a GET operation of the contract with a positive budget per statement. */
+function checkBudgetEntry(path: string, e: unknown): void {
+  if (!(path in API_GET_OPERATIONS)) throw new Unjudgeable(`api-statements.json: ${path} is not a GET operation of the contract`);
+  const st = isObj(e) ? e["statements"] : undefined;
+  if (!isObj(st)) throw new Unjudgeable(`api-statements.json: ${path} has no statements object`);
+  for (const [n, b] of Object.entries(st)) {
+    const ms = isObj(b) ? b["execMsPerCall"] : undefined;
+    // NaN is refused too, as the old `!(ms > 0)` did
+    if (typeof ms !== "number" || Number.isNaN(ms) || ms <= 0) throw new Unjudgeable(`api-statements.json: ${path} ${n} has no positive execMsPerCall`);
+  }
+}
+
+const CONTRACT_PATH_RE = /["'`](\/v1\/[A-Za-z0-9_{}/-]+)["'`]/gu;
+
+/**
+ * The endpoints the site calls: every contract path named in the site's runtime code (`packages/web/src`,
+ * not its generated contract and not its tests). A path named only to be refused is still named, and so it
+ * is listed: the gate errs towards judging more.
+ */
+export function calledEndpoints(srcDir: string): string[] {
+  const out = new Set<string>();
+  const walk = (dir: string): void => {
+    for (const d of readdirSync(dir, { withFileTypes: true })) {
+      const n = d.name;
+      const p = join(dir, n);
+      if (d.isDirectory()) {
+        if (n !== "generated") walk(p);
+        continue;
+      }
+      if (!/\.(?:ts|astro|mjs|js)$/u.test(n) || n.endsWith(".test.ts")) continue;
+      for (const m of readFileSync(p, "utf8").matchAll(CONTRACT_PATH_RE)) if (m[1] !== undefined && m[1] in API_GET_OPERATIONS) out.add(m[1]);
+    }
+  };
+  walk(srcDir);
+  return [...out].sort((a, b) => a.localeCompare(b, "en"));
+}
+
+/** Why a statement's figures cannot be judged at all, or null when they can. */
+function unjudgedFigures(s: StatementStats): string | null {
+  if (!s.held) return "the database holds no statistics for it at the window's end (held: false)";
+  if (s.since === null) return "only the newest sample asked for it, so its figures are zero (since: null)";
+  if (s.calls === 0) return "no calls in the window";
+  return null;
+}
+
+/** Why a statement's plan cannot be judged; empty when it can. */
+function unjudgedPlan(s: StatementStats): string[] {
+  if (s.explainError !== null) return [`its last explain failed (${s.explainError})`];
+  if (s.plan.length === 0) return ["no plan explained yet (an empty plan)"];
+  return s.seqScans
+    .filter((t) => t.bytes === null || t.rows === null)
+    .map((t) => `sequential scan on ${t.relation} of unknown size (${t.bytes === null ? "bytes" : "rows"}: null)`);
+}
+
+const pct = (n: number): string => `${n.toFixed(1)} %`;
+const f1 = (n: number): string => n.toFixed(1);
+
+/** Rule 4 for one listed endpoint: the site calls it, and it lists statements. */
+function judgeListed(path: string, names: readonly string[], called: readonly string[], red: string[]): void {
+  if (!called.includes(path)) red.push(`✗ ${path}: listed in api-statements.json, and the site does not call it (stale)`);
+  if (names.length === 0) red.push(`✗ ${path}: no statements listed`);
+}
+
+interface Findings {
+  readonly red: string[];
+  readonly unjudged: string[];
+  readonly lines: string[];
+}
+
+/** Rules 1-3 for one listed statement of one endpoint. */
+function judgeStatement(path: string, name: string, budget: number, s: StatementStats | undefined, to: number, f: Findings): void {
+  if (s === undefined) {
+    f.red.push(`✗ ${path} ${name}: the API reports no such statement`);
+    return;
+  }
+  const planWhy = unjudgedPlan(s);
+  for (const why of planWhy) f.unjudged.push(`? ${path} ${name}: ${why}, not judged`);
+  if (planWhy.length === 0) {
+    for (const t of s.seqScans) if (t.rows! > SEQ_SCAN_MAX_ROWS) f.red.push(`✗ ${path} ${name}: sequential scan on ${t.relation} (${String(t.rows)} rows)`);
+  }
+  const figuresWhy = unjudgedFigures(s);
+  if (figuresWhy !== null) {
+    f.unjudged.push(`? ${path} ${name}: ${figuresWhy}, not judged`);
+    f.lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)}`);
+    return;
+  }
+  // `since` is window.from, or later when the statement was explained anew inside the window: its own span.
+  const spanS = Math.max(1, Math.round((to - Date.parse(s.since!)) / 1000));
+  const replanned = (s.plans / s.calls) * 100;
+  const perCall = s.execMs / s.calls;
+  const temp = s.tempBlocksRead + s.tempBlocksWritten;
+  f.lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)} ${String(s.plans).padStart(8)} ${pct(replanned).padStart(11)} ${f1(s.planMs / spanS).padStart(10)} ${f1(s.execMs / spanS).padStart(10)} ${f1(perCall).padStart(13)}`);
+  if (s.plans > 0) f.red.push(`✗ ${path} ${name}: re-planned ${pct(replanned)} (${String(s.plans)} plans in ${String(s.calls)} calls)`);
+  if (temp > 0) f.red.push(`✗ ${path} ${name}: ${String(temp)} temp blocks (${String(s.tempBlocksRead)} read, ${String(s.tempBlocksWritten)} written)`);
+  if (perCall > budget) f.red.push(`✗ ${path} ${name}: exec ${f1(perCall)} ms per call, over its budget of ${String(budget)} ms`);
+}
+
+/** The verdict: rules 1-4 over one ops answer, the budgets and the endpoints the site calls. */
+export function judge(ops: OpsAnswer, budgets: StatementBudgets, called: readonly string[]): Verdict {
+  const to = Date.parse(ops.window.to);
+  const f: Findings = {
+    red: [],
+    unjudged: [],
+    lines: [
+      `  window ${String(ops.window.seconds)} s, ${ops.window.from} to ${ops.window.to}`,
+      "  statement                                  calls    plans  re-planned  plan ms/s  exec ms/s  exec ms/call",
+    ],
+  };
+  for (const path of called) if (budgets[path] === undefined) f.red.push(`✗ ${path}: the site calls it, and api-statements.json lists no statements for it`);
+  for (const [path, entry] of Object.entries(budgets)) {
+    judgeListed(path, Object.keys(entry.statements), called, f.red);
+    for (const [name, b] of Object.entries(entry.statements)) judgeStatement(path, name, b.execMsPerCall, ops.statements.get(name), to, f);
+  }
+  const { red, unjudged, lines } = f;
+  if (red.length > 0) return { code: 1, lines: [...lines, ...red, ...unjudged, `✗ api plan gate: ${String(red.length)} problem(s)`] };
+  if (unjudged.length > 0) return { code: 2, lines: [...lines, ...unjudged, `✗ api plan gate: could not check — ${String(unjudged.length)} finding(s) not judged`] };
+  return { code: 0, lines: [...lines, `✓ api plan gate: ${String(called.length)} endpoint(s), every statement planned once, no large scan, no temp blocks, inside its budget`] };
+}
+
+export type OpsFetch = (url: string, init: { readonly headers: Record<string, string>; readonly signal: AbortSignal }) => Promise<{ readonly status: number; json(): Promise<unknown> }>;
+
+/**
+ * One read of the ops endpoint over `windowS` seconds. The API answers at once from its samples, with the
+ * newest sampled window of at least that length, or the longest one it holds; a shorter one cannot be judged.
+ */
+export async function readOps(baseUrl: string, key: string, windowS: number, fetchImpl: OpsFetch): Promise<OpsAnswer> {
+  if (!(Number.isInteger(windowS) && windowS > 0 && windowS <= WINDOW_MAX_S)) throw new Unjudgeable(`the window must be a whole 1-${String(WINDOW_MAX_S)} s, got ${String(windowS)}`);
+  const u = new URL(OPS_PATH, baseUrl);
+  u.searchParams.set("windowS", String(windowS));
+  let res: Awaited<ReturnType<OpsFetch>>;
+  try {
+    res = await fetchImpl(u.toString(), { headers: { accept: "application/json", authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
+  } catch (e) {
+    throw new Unjudgeable(`the ops endpoint did not answer: ${(e as Error).message}`);
+  }
+  if (res.status === 401 || res.status === 403) throw new Unjudgeable(`the ops endpoint refused the key (${String(res.status)}): it needs the ops scope`);
+  if (res.status !== 200) throw new Unjudgeable(`the ops endpoint answered ${String(res.status)}`);
+  const ops = parseStatements(await res.json());
+  if (ops.window.seconds < windowS) throw new Unjudgeable(`the API holds a window of ${String(ops.window.seconds)} s, shorter than the ${String(windowS)} s asked`);
+  return ops;
+}
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+export const BUDGETS_FILE = join(here, "api-statements.json");
+export const SRC_DIR = join(here, "..", "src");
+
+/** The whole gate, every input injectable: what the CLI runs. */
+export async function runGate(o: { readonly env: Readonly<Record<string, string | undefined>>; readonly fetchImpl: OpsFetch; readonly budgetsJson: string; readonly called: readonly string[] }): Promise<Verdict> {
+  try {
+    const url = (o.env["VIAFREI_API_URL"] ?? "").trim();
+    const key = (o.env["VIAFREI_OPS_KEY"] ?? "").trim();
+    if (url === "") throw new Unjudgeable("VIAFREI_API_URL is not set");
+    if (key === "") throw new Unjudgeable("VIAFREI_OPS_KEY is not set");
+    const windowS = Number(o.env["PLAN_GATE_WINDOW_S"] ?? DEFAULT_WINDOW_S);
+    const budgets = parseBudgets(JSON.parse(o.budgetsJson) as unknown);
+    return judge(await readOps(url, key, windowS, o.fetchImpl), budgets, o.called);
+  } catch (e) {
+    if (e instanceof Unjudgeable || e instanceof SyntaxError) return { code: 2, lines: [`✗ api plan gate: could not check — ${e.message}`] };
+    throw e;
+  }
+}
+
+if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const v = await runGate({ env: process.env, fetchImpl: (u, i) => fetch(u, i), budgetsJson: readFileSync(BUDGETS_FILE, "utf8"), called: calledEndpoints(SRC_DIR) });
+  for (const l of v.lines) console.log(l);
+  process.exit(v.code);
+}
