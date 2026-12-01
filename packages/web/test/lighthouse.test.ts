@@ -1,0 +1,71 @@
+/**
+ * The Lighthouse gate's pure pieces (scripts/lighthouse.ts): each page is measured in its own language, a run that
+ * ended on another page is refused, and the medians of RUNS runs are judged against the floors.
+ */
+import { describe, expect, it } from "vitest";
+import { LIVE_LANGS } from "../src/site/pages.js";
+import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, lighthouseConfig, median, type Scores } from "../scripts/lighthouse.js";
+
+const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };
+const runsOf = (s: Scores): Scores[] => Array.from({ length: RUNS }, () => s);
+
+describe("the Lighthouse gate's language", () => {
+  it("is the page's own, for every page the gate measures", () => {
+    for (const p of PAGES) expect(acceptLanguageOf(p), p).toBe(p.split("/")[1]);
+    expect(acceptLanguageOf("/en")).toBe("en");
+    expect(acceptLanguageOf("/de/connect")).toBe("de");
+  });
+  it("is every live language", () => {
+    for (const l of LIVE_LANGS) expect(acceptLanguageOf(`/${l}/fuel`)).toBe(l);
+  });
+  it("throws on a path with no live language", () => {
+    for (const p of ["/", "", "/xx", "/fuel/de", "/DE"]) expect(() => acceptLanguageOf(p), p).toThrow(/no live language in its path/u);
+  });
+});
+
+describe("the config of one run", () => {
+  it("sends the page's language and skips meta-refresh only on a home page", () => {
+    expect(lighthouseConfig("/de", true)).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": "de" }, skipAudits: ["meta-refresh"] } });
+    const other = lighthouseConfig("/en/connect", false);
+    expect(other).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": "en" } } });
+    expect("skipAudits" in other.settings).toBe(false);
+  });
+  it("throws for a page with no live language", () => {
+    expect(() => lighthouseConfig("/xx", false)).toThrow(/no live language/u);
+  });
+});
+
+describe("the page judged", () => {
+  it("passes when the run ended on the page asked, whatever the host, query or hash", () => {
+    expect(() => { assertJudgedPage("/de", "http://127.0.0.1:18960/de"); }).not.toThrow();
+    expect(() => { assertJudgedPage("/de/fuel", "http://127.0.0.1:18960/de/fuel?x=1#top"); }).not.toThrow();
+  });
+  it("throws when the run was redirected to another page, naming where it ended", () => {
+    expect(() => { assertJudgedPage("/de", "http://127.0.0.1:18960/en"); }).toThrow("/de: Lighthouse ended on http://127.0.0.1:18960/en");
+    expect(() => { assertJudgedPage("/de/connect", "http://127.0.0.1:18960/de/connect/"); }).toThrow(/ended on/u);
+  });
+});
+
+describe("the median and the judgement", () => {
+  it("measures RUNS = 5 runs and takes the middle one", () => {
+    expect(RUNS).toBe(5);
+    expect(median([5, 1, 4, 2, 3])).toBe(3);
+    expect(median([91, 99, 99, 60, 99])).toBe(99);
+  });
+  it("passes when every median is at or above its floor", () => {
+    const edge: Scores = { ...FLOORS };
+    const v = judge(new Map([["/de", runsOf(ok)], ["/en", runsOf(edge)]]));
+    expect(v.code).toBe(0);
+    expect(v.lines.at(-1)).toMatch(/^✓ lighthouse: 2 page\(s\) × 5 runs/u);
+  });
+  it("is red on a median one under, and absorbs two slow runs of five", () => {
+    expect(judge(new Map([["/de", runsOf({ ...ok, performance: 94 })]])).code).toBe(1);
+    const slow = { ...ok, performance: 80 };
+    expect(judge(new Map([["/de", [slow, ok, slow, ok, ok]]])).code).toBe(0);
+    expect(judge(new Map([["/de", [slow, ok, slow, slow, ok]]])).code).toBe(1);
+  });
+  it("could not check: nothing measured, or fewer runs than RUNS", () => {
+    expect(judge(new Map()).code).toBe(2);
+    expect(judge(new Map([["/de", runsOf(ok).slice(1)]])).code).toBe(2);
+  });
+});

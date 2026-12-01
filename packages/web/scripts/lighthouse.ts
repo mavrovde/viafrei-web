@@ -49,6 +49,22 @@ export function acceptLanguageOf(page: string): string {
   return lang;
 }
 
+/**
+ * The config one Lighthouse run of `page` takes: the default config, the page's own `Accept-Language`, and on a
+ * home page the `meta-refresh` audit skipped (the home's refresh is the gate's own check, above the runs).
+ */
+export function lighthouseConfig(page: string, home: boolean): { extends: "lighthouse:default"; settings: { extraHeaders: Record<string, string>; skipAudits?: string[] } } {
+  return {
+    extends: "lighthouse:default",
+    settings: { extraHeaders: { "Accept-Language": acceptLanguageOf(page) }, ...(home ? { skipAudits: ["meta-refresh"] } : {}) },
+  };
+}
+
+/** A run that ended anywhere but where it was asked judged another page: it throws, naming where it ended. */
+export function assertJudgedPage(page: string, finalDisplayedUrl: string): void {
+  if (new URL(finalDisplayedUrl).pathname !== page) throw new Error(`${page}: Lighthouse ended on ${finalDisplayedUrl}`);
+}
+
 export function median(xs: readonly number[]): number {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)]!;
@@ -99,13 +115,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         const r = await lighthouse(
           `http://127.0.0.1:${port}${page}`,
           { port: chrome.port, output: "json", logLevel: "error" },
-          {
-            extends: "lighthouse:default",
-            settings: { extraHeaders: { "Accept-Language": acceptLanguageOf(page) }, ...(home ? { skipAudits: ["meta-refresh"] } : {}) },
-          },
+          lighthouseConfig(page, home),
         );
-        // a page that ended anywhere but where it was asked was not the page judged
-        if (r && new URL(r.lhr.finalDisplayedUrl).pathname !== page) throw new Error(`${page}: Lighthouse ended on ${r.lhr.finalDisplayedUrl}`);
+        if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         const cats = r?.lhr.categories;
         if (!cats) continue;
         const s = Object.fromEntries((Object.keys(FLOORS) as Category[]).map((c) => [c, Math.round((cats[c]?.score ?? Number.NaN) * 100)])) as Record<Category, number>;
