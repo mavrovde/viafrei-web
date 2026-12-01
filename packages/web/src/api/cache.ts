@@ -18,7 +18,7 @@
  *   parameter and a `0` are different URLs, so different keys. The stored envelope is the API's own, so a `null`
  *   stays `null` and a `0` stays `0`.
  * - **Per-visitor reads** are fetched every time, never stored and never served from the heap. A read is per
- *   visitor when it passes `visitor: true` (a position the visitor gave), carries `accept_terms` (the
+ *   visitor when it passes `visitor: true` (a position the visitor gave), carries `accept_terms` (either value: the
  *   consent-gated occupancy), or reads a path in `NEVER_CACHED`.
  * - **Concurrent reads of one key** share one API call, and with it the FIRST caller's deadline. A later caller
  *   with a shorter `timeoutMs` waits as long as the first one does, never longer than `API_MAX_TIMEOUT_MS`.
