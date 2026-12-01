@@ -7,8 +7,9 @@ import { defineConfig } from "vitest/config";
  *
  * "Never a live provider call in tests/CI" is enforced, not merely intended: the
  * offline guard runs inside every test file and fails any socket to a host
- * outside the allow-list. It is the guard of the pinned viafrei-app release
- * (`scripts/pinned-app.sh`), the same file viafrei's suite installs.
+ * outside the allow-list. It is this repository's own copy (`test/offline-guard.ts`,
+ * viafrei-web#53), so the gates and the unit suite load nothing from the main app
+ * for it.
  *
  * `test/` is the release tooling's suite, mirrored from viafrei-database
  * (ci-gate, approve-release-runs, ghcr-not-released, zap-verdict, workflows).
@@ -28,7 +29,7 @@ export default defineConfig({
       "packages/web/test/station-describe-parity.test.ts", // fixtures/stada/station-pages.json
       "packages/web/test/place-asks.test.ts", // packages/mcp/src/server/site-examples.fixture.json
     ],
-    setupFiles: ["./.pinned/app/packages/ingest/dist/platform/offline-setup.js"],
+    setupFiles: ["./test/offline-setup.ts"],
     testTimeout: 20_000,
     hookTimeout: 30_000,
     // This repository's own code only: the pinned viafrei-app under .pinned/ is private compiled code,

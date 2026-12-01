@@ -236,3 +236,33 @@ tighter padding).
 - **Byte-identical source copies** (`src/site/slug.ts`, `src/lib/log-mask.ts`): no side checks them
   against the ingest originals any more. viafrei should keep that check until the copies retire.
 - **The status console's privacy assertions** stay in viafrei with the console.
+
+## The second carry: the design package and the UI gates (viafrei-web#53)
+
+The owner's decision 16 (viafrei-web#55): the design package and every UI gate and test live here,
+and the main app deletes its copies. #2 had already moved them at `ea91377ba`. #53 compared each
+path again with the main app at release 2.6.57 (`25ac10921`), three ways, with `ea91377ba` as the
+base. Most of the main app's later changes were already here, carried with the pages and adapted
+to this repository. The table names the rest.
+
+| main-app path | here | what #53 did | evidence |
+|---|---|---|---|
+| `packages/design/brand.css` | the same path | carried: the header comment no longer names the retired status and admin pages | `node scripts/web-contrast.mjs` |
+| `packages/design/src/index.ts` | the same path | carried: the comment no longer names the status page | design tests |
+| `packages/design/test/map.test.ts` | the same path | carried: a Chromium-based Linux user agent instead of a Firefox one | design tests |
+| `packages/design/test/leaf.test.ts` | the same path | carried: the restricted-import example names `@viafrei/ingest` | design tests |
+| `packages/design/test/class-vocabulary.test.ts` | the same path | carried: the comment no longer names the status page | design tests |
+| `packages/design/src/{http-idle,land-names,page-description,page-head,page-head-copy,sources-names}.ts` and their tests, `class-vocabulary.allow.txt`, `all-none.test.ts`, `page-head.test.ts`, `markup-pins.allow.tsv` | the same paths | already here; this repository's copies are the newer ones (linear scans, this repository's scopes) | design tests |
+| the `markup-pins.allow.tsv` rows of the status console and the MCP server's home page | not here | not carried: they name files this repository does not hold | the markup-pin test |
+| `scripts/web-contrast.mjs`, `scripts/web-contrast.test.sh`, `scripts/site-pages.txt` | the same paths | byte-identical to the main app | `npm run gates` |
+| `scripts/check_web_boundary.sh` and its self-test | the same paths | kept: the main app's later change drops `@viafrei/status` from the forbidden imports (the console is retired there) and adds the prod overlay rule, which is the infra's. Here the import stays forbidden | its self-test |
+| `scripts/check_lastmod_commits.sh`, `scripts/web-i18n-mutation.sh`, `scripts/geoip-build.mjs` | the same paths | kept: unchanged in the main app since `ea91377ba`; the copies here are adapted (Release Please, four shards) | their self-tests, `--shard k/4` |
+| `packages/ingest/src/platform/offline.ts`, `offline-setup.ts` (the test guard) | `test/offline-guard.ts`, `test/offline-setup.ts` | **copied**: the unit suite's setup file was the pinned image's compiled copy. It is now this repository's own, so the gates load nothing from the main app for it. One door (`net.Socket.prototype.connect`) instead of two: the undici dispatcher needs a package this repository does not depend on, and `fetch` is refused through the socket door too (`test/offline-guard.test.ts`) | `test/offline-guard.test.ts` |
+
+`packages/web/scripts/release-date.ts` holds `releaseDateOf`, taken out of the catalogue generator,
+so the lastmod gate's test imports nothing from the main app.
+
+**Still read from the main app's pinned image** (until the pages render from the API, #13): the
+page-weight and Lighthouse checks and their unit tests (`budget.test.ts`, `lighthouse-budget.test.ts`)
+render through the digest; the catalogue generator reads the main app's MCP package; the browser
+suite's harness runs the digest.
