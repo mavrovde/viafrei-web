@@ -55,6 +55,14 @@ runs that job alone on a branch and publishes nothing.
   viafrei-infra's rule.
 - **No test reaches the network** (`test/offline-guard.ts`, the unit suite's setup file). Loopback
   and the `.test` TLD only. A blocked connection names its host and port.
+- **The site reaches viafrei-api and nothing else** (`scripts/check_backends.ts`, viafrei-web#51).
+  The code and the configuration name no backend but the API, and the MCP only for the
+  example asks, wherever the site shows them (decision 4). Browser scripts behind consent and map
+  assets are listed as `browser`; that class is trusted by review, not enforced.
+  The one reviewed list is `scripts/backends.allow`; a backend the site still reaches today is
+  `pending`, with the issue that removes it, and an entry nothing uses fails as stale.
+- **Every job stays at or under 30 minutes** (`timeout-minutes` on every job, `test/workflows.test.ts`);
+  a longer one is split into parallel jobs.
 - **The lastmod map changes only at a release** (`scripts/check_lastmod_commits.sh`; see
   [RELEASING](docs/RELEASING.md#the-lastmod-map-at-the-cut)).
 - **Every colour pair is declared and passes the contrast check** in both themes: 4.5:1, and 7:1

@@ -9,5 +9,5 @@
     "emitDeclarationOnly": true,
     "types": ["node"]
   },
-  "include": ["scripts/ci-gate.ts", "scripts/zap-verdict.ts", "test/**/*.ts"]
+  "include": ["scripts/ci-gate.ts", "scripts/check_backends.ts", "scripts/zap-verdict.ts", "test/**/*.ts"]
 }

@@ -18,7 +18,8 @@ merge of the release pull request into main
   -> a draft GitHub release, then the annotated tag vX.Y.Z on that commit
      (CI and Security checked again first; an existing tag is refused, never moved)
   -> release.yml, started on that tag:
-     gate -> the browser job (Web: build, browser suite, page weight, Lighthouse, latency, visual)
+     gate -> the browser jobs, side by side, each at most 30 minutes: the browser suite in four
+             file shards, and the judgements (page weight, Lighthouse, latency, visual); `Web` gathers them
      -> build linux/amd64 + linux/arm64 -> checks of the image -> push by digest
      -> cosign sign (keyless) -> SLSA build provenance -> SPDX SBOM
      -> verify (pull, cosign verify, both attestations against the tag's commit, boot, /healthz)

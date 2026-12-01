@@ -21,7 +21,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:pins": "bash scripts/pins.test.sh",
-    "gates": "node scripts/web-contrast.mjs && bash scripts/web-contrast.test.sh && bash scripts/check_web_boundary.sh && bash scripts/check_web_boundary.test.sh",
+    "gates": "node scripts/web-contrast.mjs && bash scripts/web-contrast.test.sh && bash scripts/check_web_boundary.sh && bash scripts/check_web_boundary.test.sh && node scripts/check_backends.ts",
     "web:build": "npm run build -w @viafrei/web",
     "web:test": "npm run build -w @viafrei/web && vitest run --config packages/web/vitest.e2e.config.ts",
     "web:dev": "npm run dev -w @viafrei/web",
