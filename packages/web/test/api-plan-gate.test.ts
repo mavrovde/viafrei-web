@@ -134,7 +134,7 @@ describe("AC4: every endpoint the site calls is listed with its statements", () 
     const real = calledEndpoints(SRC_DIR);
     expect(real).toContain("/v1/pressure");
     const file = parseBudgets(JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as unknown);
-    for (const p of real) expect(Object.keys(file), p).toContain(p);
+    expect(Object.keys(file).sort()).toEqual([...real].sort());
   });
 });
 
@@ -224,6 +224,7 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
   it("the real budgets file is red today: it names no statements yet", async () => {
     const v = await runGate({ env, fetchImpl: stub(200, answer()), budgetsJson: readFileSync(BUDGETS_FILE, "utf8"), called: calledEndpoints(SRC_DIR) });
     expect(v.code).toBe(1);
+    for (const p of calledEndpoints(SRC_DIR)) expect(v.lines).toContain(`✗ ${p}: no statements listed`);
   });
 });
 
