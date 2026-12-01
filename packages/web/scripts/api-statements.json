@@ -1,0 +1,8 @@
+{
+  "$comment": "viafrei-web#63: per endpoint the site calls, the API's named statements behind it and each one's exec budget in ms per call (scripts/api-plan-gate.ts). The statement names come from the API's ops endpoint (viafrei-api#340) once it ships; until then an endpoint lists none, and the gate is red on it, by design.",
+  "/v1/key": { "statements": {} },
+  "/v1/location": { "statements": {} },
+  "/v1/pressure": { "statements": {} },
+  "/v1/refreshes/{id}": { "statements": {} },
+  "/v1/watch": { "statements": {} }
+}
