@@ -1,9 +1,9 @@
 /**
  * `@viafrei/design` (#922): the site's typed UI building blocks — the tile
  * contract, the class names a stylesheet answers for, and the pure string
- * builders of the tile frame — shared by the digest, the web shell and the
- * status page. A leaf: it depends on no workspace and no package, so every
- * one of them can import it and it can import none of them. The CSS beside it
+ * builders of the tile frame — shared by the digest and the web shell. A leaf:
+ * it depends on no workspace and no package, so every one of them can import it
+ * and it can import none of them. The CSS beside it
  * (`tokens.css`, `brand.css`) is shared by path as before. The parsed-DOM test
  * helpers are `@viafrei/design/testing`, never imported here.
  */

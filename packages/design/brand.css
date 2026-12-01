@@ -1,9 +1,7 @@
 /*
- * The ViaFrei header: ONE definition for viafrei.de, status.viafrei.de and
- * admin.viafrei.de (owner 2026-10-12: "All pages must have the same icon and
- * style, main, status, admin"). The site imports this file (Base.astro); the
- * status process carries it through packages/status/src/generated/design-tokens.ts
- * (generate-sources.ts, drift-tested). Colours come from tokens.css only.
+ * The ViaFrei header: ONE definition for every page of viafrei.de (owner
+ * 2026-10-12: "All pages must have the same icon and style"). The site imports
+ * this file (Base.astro). Colours come from tokens.css only.
  */
 .site-head { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
 .site-head__row { display: flex; align-items: center; gap: var(--s-4); min-height: 64px; width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }

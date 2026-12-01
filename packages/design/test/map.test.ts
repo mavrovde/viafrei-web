@@ -9,7 +9,7 @@ import { MAP_LABEL_MAX, MAP_PLATFORMS, appMapLink, appMapUrl, esc, mapLinks, map
 const UA = {
   chromeWindows: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
   safariMac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15",
-  firefoxLinux: "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0",
+  operaLinux: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0",
   chromeAndroid: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
   samsungAndroid: "Mozilla/5.0 (Linux; Android 13; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36",
   safariIphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
@@ -22,7 +22,7 @@ describe("condition 9: the User-Agent is reduced to android | ios | other", () =
   it("maps each kind of browser to its platform", () => {
     expect(mapPlatformOfUserAgent(UA.chromeWindows)).toBe("other");
     expect(mapPlatformOfUserAgent(UA.safariMac)).toBe("other");
-    expect(mapPlatformOfUserAgent(UA.firefoxLinux)).toBe("other");
+    expect(mapPlatformOfUserAgent(UA.operaLinux)).toBe("other");
     expect(mapPlatformOfUserAgent(UA.googlebot)).toBe("other");
     expect(mapPlatformOfUserAgent(UA.chromeAndroid)).toBe("android");
     expect(mapPlatformOfUserAgent(UA.samsungAndroid)).toBe("android");

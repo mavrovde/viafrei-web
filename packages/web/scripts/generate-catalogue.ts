@@ -24,7 +24,7 @@ import { RATE_LIMITED_CODE, SESSION_NOT_FOUND } from "../../../.pinned/app/packa
 import { serverCard, type ServerCard } from "../../../.pinned/app/packages/mcp/dist/src/server/server-card.js";
 import { licenceClassOf, type LicenceClass } from "../src/site/licence-classes.js";
 import { connectInMemory } from "../../../.pinned/app/packages/mcp/dist/src/server/testing.js";
-import { berlinDay } from "../src/site/lastmod-map.js";
+import { releaseDateOf } from "./release-date.js";
 
 export type Catalogue = {
   readonly release: { readonly version: string; readonly date: string; readonly anchor: string };
@@ -124,24 +124,6 @@ export function oneLine(s: string | undefined): string {
   }
   if (first.length <= 240) return first;
   return `${first.slice(0, 240).replace(/\s+\S*$/, "")}…`;
-}
-
-/**
- * The release's day: its CHANGELOG heading's date; else the date this version's
- * catalogue was FIRST regenerated with (the committed `catalogue.json` when it is
- * for the same version); else the Berlin day of this regeneration. A patch of a
- * line carries no CHANGELOG block until the milestone closes (owner 2026-10-26),
- * and the regeneration runs in the release commit, so that first day IS the
- * release day — the rule the lastmod map applies to a moved page. Kept, not
- * recomputed: a date taken from the clock on every build made the drift test
- * (`pages-content.test.ts`) pass only on the day of the cut (2.4.1 review B1).
- * Never null: `site/lastmod.ts` falls back to it for a build without APP_BUILT_AT.
- */
-export function releaseDateOf(changelog: string, version: string, now: Date, committed?: { readonly version?: unknown; readonly date?: unknown } | null): string {
-  const m = new RegExp(`^## \\[${version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\] — (\\d{4}-\\d{2}-\\d{2})`, "m").exec(changelog);
-  if (m !== null) return m[1]!;
-  if (committed?.version === version && typeof committed.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(committed.date)) return committed.date;
-  return berlinDay(now);
 }
 
 /** The committed catalogue's release block, or null when there is none to read. */

@@ -1,6 +1,6 @@
 /**
- * #922 D2: a `class="…"` literal in the runtime code of the digest, the
- * status page or the site shell names either a member of the shared
+ * #922 D2: a `class="…"` literal in the runtime code of the digest or the
+ * site shell names either a member of the shared
  * vocabulary — `C`, `HOOK`, a tile state's class — or a class on
  * `class-vocabulary.allow.txt`. The list is the vocabulary as measured when
  * the lint was introduced (2.3.19): 669 names the three packages write for
@@ -27,7 +27,7 @@ import { C, HOOK, TILE_STATES } from "../src/index.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "../../..");
-// viafrei-web#2: the site is the one consumer here; the digest and the status console are swept in viafrei
+// viafrei-web#2: the site is the one consumer here; the digest is swept in the main app
 const SCOPES = ["packages/web/src"] as const;
 const RUNTIME = /\.(ts|astro|svelte)$/;
 const NOT_RUNTIME = /\.test\.ts$|\/__golden__\//;
