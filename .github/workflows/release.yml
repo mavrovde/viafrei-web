@@ -189,20 +189,28 @@ jobs:
           # the runs AND every required job of each: a run of skipped jobs concludes success too
           bash scripts/ci-gate.sh "$SHA"
 
-  # The browser job, the only run of the browser suite in CI: browser tests once, as the
-  # pre-release. Every step runs a declared `npm run` script, never `npx`. It reads the pinned
-  # viafrei-app release, a private package of another repository, so it logs in with
+  # The browser jobs, the only run of the browser suite in CI: browser tests once, as the
+  # pre-release. Every step runs a declared `npm run` script, never `npx`. They read the pinned
+  # viafrei-app release, a private package of another repository, so they log in with
   # GHCR_READ_TOKEN (a read:packages token kept for that one pull, docs/RELEASING.md), never with
-  # GITHUB_TOKEN, and it needs nothing but contents: read. No npm cache: like the gate, it restores
+  # GITHUB_TOKEN, and need nothing but contents: read. No npm cache: like the gate, they restore
   # nothing another run wrote.
-  web:
-    name: Web (the site shell, built and judged)
+  #
+  # Every job here is capped at 30 minutes (viafrei-web#51, the owner's decision 18 in #55). The
+  # suite took 40 minutes in one job (release runs 43794891967 and 44390295238: 40.6 and 40.1 min,
+  # a11y.e2e.ts alone ~13), so it runs as four file shards side by side (`--shard k/4`: disjoint,
+  # together every file), and the judgements (page weight, Lighthouse, latency, visual: ~9 min)
+  # in a fifth job beside them. `web` is the fan-in publish needs, under the name it always had.
+  web-e2e:
+    name: Web browser suite shard
     needs: gate
     if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'
     runs-on: ubuntu-24.04
-    # Measured on PR #15 (run 43731345008): 74 of 103 e2e files took ~27 min,
-    # and a11y.e2e.ts alone (930 tests) takes ~13 min more; 45 cancelled it.
-    timeout-minutes: 75
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     permissions:
       contents: read
     steps:
@@ -237,8 +245,51 @@ jobs:
         run: npm run web:browsers
       - name: The site builds
         run: npm run web:build
-      - name: Browser suite (CSP, consent, tiles, legal, routes, links, hreflang, axe in both schemes)
-        run: npm run web:e2e
+      - name: Browser suite (CSP, consent, tiles, legal, routes, links, hreflang, axe in both schemes), one shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: npm run web:e2e -- --shard="$SHARD/4"
+
+  web-judge:
+    name: Web judged (page weight, Lighthouse, latency, visual)
+    needs: gate
+    if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the gate's commit on a release; the branch's on a browser-only dispatch
+          ref: ${{ needs.gate.outputs.commit || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1 # the Node of the image (Dockerfile)
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: GHCR_READ_TOKEN must be set
+        env:
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+        run: |
+          if [ -z "$GHCR_READ_TOKEN" ]; then
+            echo "::error::the repository secret GHCR_READ_TOKEN is not set; the pinned viafrei-app cannot be pulled (docs/RELEASING.md)"
+            exit 1
+          fi
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_READ_TOKEN }}
+      - run: npm run pinned
+      # The browsers are Playwright's own, with their system dependencies; the version comes from the
+      # lockfile, never "latest". Chromium runs the suite; Firefox only for first-screen-1174.e2e.ts,
+      # the one browser here without scroll timelines (the action bar's script path). No other
+      # browser is installed.
+      - name: Install Chromium and Firefox for the browser checks
+        run: npm run web:browsers
+      - name: The site builds
+        run: npm run web:build
       - name: Page weight (raw ≤ 700 KB, gzip < 200 KB, 2 requests, no third party)
         run: npm run web:budget
       - name: Lighthouse (perf ≥ 95, a11y 100, SEO ≥ 95, best ≥ 95, median of 5)
@@ -263,6 +314,27 @@ jobs:
           path: ${{ runner.temp }}/visual-baselines
           retention-days: 1
 
+  # The fan-in: green only when every shard and the judgements finished green. It runs unless the run
+  # was cancelled, so a job that failed, timed out or never started (its result is then failure,
+  # cancelled or skipped, never success) fails it, and publish, which needs it, never starts.
+  web:
+    name: Web (the site shell, built and judged)
+    needs: [gate, web-e2e, web-judge]
+    if: "!cancelled() && (needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Every browser shard and the judgements finished green
+        env:
+          SHARDS: ${{ needs.web-e2e.result }}
+          JUDGED: ${{ needs.web-judge.result }}
+        run: |
+          [[ $SHARDS == success ]] || { echo "::error::the browser suite shards ended '$SHARDS', not success (see the Web browser suite shard jobs)"; exit 1; }
+          [[ $JUDGED == success ]] || { echo "::error::the judgements ended '$JUDGED', not success (see the Web judged job)"; exit 1; }
+          echo "every browser suite shard and the judgements finished green"
+
   # Snyk once per release, on the commit about to be published (snyk.yml; it also runs weekly on
   # main). A high or critical advisory stops the release, as the browser suite does.
   snyk:
@@ -283,7 +355,8 @@ jobs:
     needs: [gate, web, snyk]
     if: needs.gate.outputs.publish == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    # measured 2.3 min (release run 43794891967); capped at 30 with every job here (viafrei-web#51)
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write

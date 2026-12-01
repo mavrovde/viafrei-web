@@ -34,11 +34,13 @@ export default defineConfig({
     hookTimeout: 30_000,
     // This repository's own code only: the pinned viafrei-app under .pinned/ is private compiled code,
     // and a coverage report is uploaded (an artifact, the SonarCloud analysis) from a public repository.
+    // `include` names what sonar.sources names (packages, scripts): a source the report leaves out is
+    // read by SonarCloud as never run, however well its tests cover it (scripts/check_backends.ts, #51).
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
-      include: ["packages/**"],
+      include: ["packages/**", "scripts/**"],
       exclude: [".pinned/**", "**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.e2e.ts"],
     },
   },
