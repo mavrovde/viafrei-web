@@ -262,7 +262,16 @@ to this repository. The table names the rest.
 `packages/web/scripts/release-date.ts` holds `releaseDateOf`, taken out of the catalogue generator,
 so the lastmod gate's test imports nothing from the main app.
 
-**Still read from the main app's pinned image** (until the pages render from the API, #13): the
-page-weight and Lighthouse checks and their unit tests (`budget.test.ts`, `lighthouse-budget.test.ts`)
-render through the digest; the catalogue generator reads the main app's MCP package; the browser
-suite's harness runs the digest.
+The browser suite's config (`packages/web/vitest.e2e.config.ts`) loads the same guard. Its harness
+reaches only the servers it starts on loopback, and it has no database, so the main app's database
+host entry is not needed.
+
+The i18n gates cover all 22 languages. German (`de.json`) is the key source that the parity test
+compares every other catalogue against. The mutant run plants five mutants in each of the other 21
+catalogues (105 in total), and each must be killed.
+
+**Still read from the main app's pinned image** (until the pages render from the API, #13):
+- the page-weight and Lighthouse checks and their unit tests (`budget.test.ts`,
+  `lighthouse-budget.test.ts`), which render through the digest;
+- the catalogue generator, which reads the main app's MCP package;
+- the browser suite's harness (`e2e/real-digest.ts`), which runs the digest.
