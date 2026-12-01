@@ -198,16 +198,18 @@ describe("the workflows", () => {
     // GHCR_READ_TOKEN behind the same check, and the publish job logs in again to push
     const r = text("release.yml");
     expect(r.split("password: ${{ secrets.GITHUB_TOKEN }}").length - 1).toBe(4);
-    expect(r.split("password: ${{ secrets.GHCR_READ_TOKEN }}").length - 1).toBe(2);
-    expect(r.split("- name: GHCR_READ_TOKEN must be set").length - 1).toBe(2);
+    expect(r.split("password: ${{ secrets.GHCR_READ_TOKEN }}").length - 1).toBe(3);
+    expect(r.split("- name: GHCR_READ_TOKEN must be set").length - 1).toBe(3);
     const pub = job(r, "publish");
     expect(pub.indexOf("- name: GHCR_READ_TOKEN must be set")).toBeLessThan(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}"));
     expect(pub.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}")).toBeLessThan(pub.indexOf("scripts/carry-previous.sh"));
     expect(pub).toContain("WEB_ASSETS_PREVIOUS=${{ steps.carry.outputs.refs }}");
-    const web = job(r, "web");
-    expect(web).toContain("password: ${{ secrets.GHCR_READ_TOKEN }}");
-    expect(web.indexOf("- name: GHCR_READ_TOKEN must be set")).toBeGreaterThan(-1);
-    expect(web.indexOf("- name: GHCR_READ_TOKEN must be set")).toBeLessThan(web.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}"));
+    for (const id of ["web-e2e", "web-judge"]) {
+      const web = job(r, id);
+      expect(web, id).toContain("password: ${{ secrets.GHCR_READ_TOKEN }}");
+      expect(web.indexOf("- name: GHCR_READ_TOKEN must be set"), id).toBeGreaterThan(-1);
+      expect(web.indexOf("- name: GHCR_READ_TOKEN must be set"), id).toBeLessThan(web.indexOf("password: ${{ secrets.GHCR_READ_TOKEN }}"));
+    }
   });
 
   // Owner 2026-11-15: Snyk weekly on main and once per release, never on a pull request or a push.
@@ -281,32 +283,57 @@ describe("the workflows", () => {
     ].join("\n"));
   });
 
-  it("run the browser suite once per release: release.yml's web job, which publish needs, and no CI job", () => {
+  it("run the browser suite once per release: release.yml's browser jobs, whose fan-in publish needs, and no CI job", () => {
     const ci = text("ci.yml");
-    expect(ci, "ci.yml has a web job").not.toMatch(/^ {2}web:$/mu);
+    expect(ci, "ci.yml has a web job").not.toMatch(/^ {2}web(?:-e2e|-judge)?:$/mu);
     expect(ci, "ci.yml names the Web job").not.toContain("Web (the site shell, built and judged)");
     for (const s of ["web:e2e", "web:browsers", "web:build", "web:budget", "web:lighthouse", "web:latency", "web:visual"]) {
       for (const f of files.filter((x) => x !== "release.yml")) expect(text(f), `${f} runs ${s}`).not.toContain(`npm run ${s}`);
     }
     const r = text("release.yml");
-    const web = job(r, "web");
-    expect(web).toMatch(/^ {4}name: Web \(the site shell, built and judged\)\n {4}needs: gate\n/u);
-    expect(web).toContain("    if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'\n");
-    // the measured ceiling, with its measurement beside it
-    expect(web).toMatch(/ {4}# Measured on PR #15 [^\n]+\n(?: {4}#[^\n]*\n)* {4}timeout-minutes: 75\n/u);
-    // contents: read and nothing else
-    expect(web).toMatch(/\n {4}permissions:\n {6}contents: read\n {4}steps:\n/u);
-    expect(web).not.toMatch(/cache: npm/u);
-    expect(web).toContain("ref: ${{ needs.gate.outputs.commit || github.sha }}");
-    // every check, in order, and none of them conditional but the bootstrap
-    const order = ["npm run pinned", "npm run web:browsers", "npm run web:build", "npm run web:e2e\n", "npm run web:budget", "npm run web:lighthouse", "npm run web:latency", "npm run web:visual\n", "npm run web:visual -- --update", "name: visual-baselines-linux"];
+    const when = "    if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'\n";
+    // the two browser jobs: same start, contents: read and nothing else, no npm cache, the gate's commit
+    const setup = ["npm run pinned", "npm run web:browsers", "npm run web:build"];
+    for (const id of ["web-e2e", "web-judge"]) {
+      const w = job(r, id);
+      expect(w, id).toMatch(/^ {4}name: [^\n]+\n {4}needs: gate\n/u);
+      expect(w, id).toContain(when);
+      expect(w, id).toContain("    timeout-minutes: 30\n");
+      expect(w, id).toMatch(/\n {4}permissions:\n {6}contents: read\n {4}steps:\n/u);
+      expect(w, id).not.toMatch(/cache: npm/u);
+      expect(w, id).toContain("ref: ${{ needs.gate.outputs.commit || github.sha }}");
+      let at = -1;
+      for (const st of setup) {
+        const i = w.indexOf(st);
+        expect(i, `${id} runs ${st} after the step before`).toBeGreaterThan(at);
+        at = i;
+      }
+    }
+    // the suite in four disjoint file shards, every shard reported (no fail-fast)
+    const e2e = job(r, "web-e2e");
+    expect(e2e).toMatch(/^ {4}name: Web browser suite shard\n/u);
+    expect(e2e).toContain("    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4]\n");
+    expect(e2e).toContain("          SHARD: ${{ matrix.shard }}\n        run: npm run web:e2e -- --shard=\"$SHARD/4\"\n");
+    for (const st of ["web:budget", "web:lighthouse", "web:latency", "web:visual"]) expect(e2e, `the shards run ${st}`).not.toContain(`npm run ${st}`);
+    // the judgements, in order, none conditional but the bootstrap
+    const judge = job(r, "web-judge");
+    expect(judge).not.toContain("npm run web:e2e");
+    const order = ["npm run web:build", "npm run web:budget", "npm run web:lighthouse", "npm run web:latency", "npm run web:visual\n", "npm run web:visual -- --update", "name: visual-baselines-linux"];
     let at = -1;
-    for (const s of order) {
-      const i = web.indexOf(s);
-      expect(i, `the web job runs ${s} after the step before`).toBeGreaterThan(at);
+    for (const st of order) {
+      const i = judge.indexOf(st);
+      expect(i, `web-judge runs ${st} after the step before`).toBeGreaterThan(at);
       at = i;
     }
-    expect(web.split("\n        if:").length - 1, "only the two bootstrap steps are conditional").toBe(2);
+    expect(judge.split("\n        if:").length - 1, "only the two bootstrap steps are conditional").toBe(2);
+    // the fan-in keeps the name and fails on anything but two successes, a cancelled run aside
+    const web = job(r, "web");
+    expect(web).toMatch(/^ {4}name: Web \(the site shell, built and judged\)\n {4}needs: \[gate, web-e2e, web-judge\]\n/u);
+    expect(web).toContain(`    if: "!cancelled() && (needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true')"\n`);
+    expect(web).toContain("[[ $SHARDS == success ]] || {");
+    expect(web).toContain("[[ $JUDGED == success ]] || {");
+    expect(web).toContain("SHARDS: ${{ needs.web-e2e.result }}");
+    expect(web).toContain("JUDGED: ${{ needs.web-judge.result }}");
     // publish needs it, so a failure blocks the signed image; verify, tag and the page need publish
     expect(job(r, "publish")).toMatch(/^ {4}name: [^\n]+\n {4}needs: \[gate, web, snyk\]\n {4}if: needs\.gate\.outputs\.publish == 'true'\n/u);
     for (const j of ["verify", "tag", "release-page"]) expect(job(r, j), j).toMatch(/^ {4}name: [^\n]+\n {4}needs: \[gate, publish[\],]/u);
@@ -318,6 +345,26 @@ describe("the workflows", () => {
     expect(r).toContain("  group: ${{ github.ref_type == 'branch' && format('browser-{0}', github.ref) || 'release' }}\n");
     // the gate does not wait for a CI job that no longer exists
     expect(Object.values(REQUIRED_JOBS).flat()).not.toContain("Web (the site shell, built and judged)");
+  });
+
+  // viafrei-web#51 (the owner's decision 18 in #55): every test pipeline here stays at or under 30 minutes.
+  it("cap every job of every workflow at 30 minutes; a job that calls a workflow is capped by that workflow's jobs", () => {
+    let n = 0;
+    for (const f of files) {
+      const t = text(f);
+      const body = /^jobs:\n([\s\S]*)$/mu.exec(t)?.[1] ?? "";
+      const ids = [...body.matchAll(/^ {2}([A-Za-z0-9_-]+):\n/gmu)].map((m) => m[1] ?? "");
+      expect(ids.length, `${f} has jobs`).toBeGreaterThan(0);
+      for (const id of ids) {
+        const j = job(t, id);
+        if (/^ {4}uses: \.\/\.github\/workflows\/[\w-]+\.yml$/mu.test(j)) continue;
+        const m = /^ {4}timeout-minutes: (\d+)$/mu.exec(j);
+        expect(m, `${f} ${id} has timeout-minutes`).not.toBeNull();
+        expect(Number(m?.[1]), `${f} ${id}`).toBeLessThanOrEqual(30);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(20);
   });
 
   it("send a prose file a test reads through the suites (scripts/changes.sh TESTED_PROSE)", () => {

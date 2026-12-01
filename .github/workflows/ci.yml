@@ -211,6 +211,10 @@ jobs:
         run: node scripts/web-contrast.mjs && bash scripts/web-contrast.test.sh
       - name: The site reads no database, the tile route is internal, and the self-test
         run: bash scripts/check_web_boundary.sh && bash scripts/check_web_boundary.test.sh
+      # viafrei-web#51: code and configuration name no backend but viafrei-api, and viafrei-mcp only for the
+      # connect-page examples (scripts/backends.allow); its planted cases are test/check-backends.test.ts (Unit tests).
+      - name: The site reaches viafrei-api only (viafrei-mcp for the connect-page examples)
+        run: node scripts/check_backends.ts
       - name: The fallback and preview pages (one sentence, no figure, legal links, nothing external) and the self-test
         run: bash scripts/check_static_pages.sh && bash scripts/check_static_pages.test.sh
       - name: The lastmod map changes only in a release commit, and is current at the cut, and the self-test
