@@ -36,7 +36,7 @@ import { newestNewsDate } from "../src/news/entries.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { berlinDay, fromParsed, readMap as parseMap, writeMap } from "../src/site/lastmod-map.js";
 import { lastmodFrom, lastmodOf, releaseDay } from "../src/site/lastmod.js";
-import { releaseDateOf } from "../scripts/generate-catalogue.js";
+import { releaseDateOf } from "../scripts/release-date.js";
 import { LIVE_LANGS, PAGES } from "../src/site/pages.js";
 
 const committedText = readFileSync(LASTMOD_FILE, "utf8");

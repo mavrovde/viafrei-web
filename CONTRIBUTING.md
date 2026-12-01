@@ -53,6 +53,8 @@ runs that job alone on a branch and publishes nothing.
 - **The shell reads no database** (`scripts/check_web_boundary.sh`). Live content comes from the
   digest's fragments over the internal network; that the edge routes nothing under `/internal` is
   viafrei-infra's rule.
+- **No test reaches the network** (`test/offline-guard.ts`, the unit suite's setup file). Loopback
+  and the `.test` TLD only. A blocked connection names its host and port.
 - **The lastmod map changes only at a release** (`scripts/check_lastmod_commits.sh`; see
   [RELEASING](docs/RELEASING.md#the-lastmod-map-at-the-cut)).
 - **Every colour pair is declared and passes the contrast check** in both themes: 4.5:1, and 7:1
