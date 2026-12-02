@@ -391,7 +391,7 @@ export const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=jUqCmjmgZc7SVATg6yb5ainO
 /**
  * The server card's two `/.well-known/` paths (#734). Both hosts answer both,
  * with the one document above: mcp.viafrei.de's `SERVER_CARD_PATHS`
- * (the MCP server's `src/server/server-card.ts` (before its move to viafrei-mcp in the main app's 2.6.60)) holds the same two, and
+ * (viafrei-mcp) holds the same two, and
  * `test/discovery.test.ts` fails when they part.
  */
 export const CARD_WELL_KNOWN_PATHS = ["/.well-known/mcp/server-card.json", "/.well-known/mcp.json"] as const;

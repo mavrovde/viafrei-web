@@ -3,10 +3,9 @@
  * fuel doors: when the MCP process answers `paused` (the site door's request budget is spent, no request was made),
  * each door answers 200 with the held prices the digest renders — said `paused` to the digest, so the card carries the
  * line — and is NOT wrapped to be re-read: the pause is final for this view, never an error, an empty card or a loop.
- * The shell holds no provider client at all; that no provider request is made is the MCP side's acceptance
- * (the MCP server's `src/tools/fuel-refresh.db.test.ts` (before its move to viafrei-mcp in the main app's 2.6.60) for the two tools, the MCP server's `src/server/internal.db.test.ts` (before its move to viafrei-mcp in the main app's 2.6.60)
- * for the site door), the held prices with their times the digest's (`presentation/place-tiles.test.ts`,
- * `server/energy-routes.test.ts`), and the opening-hours cycle's `packages/ingest/src/schedulers/tankerkoenig.test.ts`.
+ * The shell holds no provider client at all; that no provider request is made is tested where the request is
+ * made (viafrei-mcp for the two tools, viafrei-api for the site door), and the held prices with their times
+ * where they are kept, not here.
  */
 import { describe, expect, it } from "vitest";
 import { placeRoute } from "../src/lib/fragment-route.js";
