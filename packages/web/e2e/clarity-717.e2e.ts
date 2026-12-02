@@ -254,7 +254,7 @@ describe("the steward ruling's conditions in the browser (C-3, C-4, C-5)", () =>
     expect(r.status()).toBe(200);
     // the precondition: the page carries the consent bar's host (GA is measured there, G1)
     const html = await r.text();
-    expect(html).toContain("<vf-consent data-config=");
+    expect(html).toMatch(/<vf-consent data-config=/u);
     expect(html).not.toContain(FIXTURE);
     const { page, csp } = await open(ctx, ON, "/de/autobahn/a7");
     expect(csp).toContain("googletagmanager");
