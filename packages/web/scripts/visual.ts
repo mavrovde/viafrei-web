@@ -220,8 +220,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     // The shell must honour the frozen clock: a shell built without the seam (`npm run build -w @viafrei/web`, the
     // image's build) renders the connect page at the real clock, and its shots would hold the calendar again.
     const connectHtml = await (await fetch(`http://127.0.0.1:18990${pathFor("connect", "de")}`)).text();
-    const cardsSeen = [...connectHtml.matchAll(/<article class="card answer" aria-labelledby="ans-([a-z0-9]+)"/g)].map((m) => m[1]).sort().join(",");
-    const cardsWant = connectExamples(FROZEN_AT).map((e) => e.key).sort().join(",");
+    const cardsSeen = [...connectHtml.matchAll(/<article class="card answer" aria-labelledby="ans-([a-z0-9]+)"/g)].map((m) => m[1] ?? "").sort((x, y) => x.localeCompare(y)).join(",");
+    const cardsWant = connectExamples(FROZEN_AT).map((e) => e.key).sort((x, y) => x.localeCompare(y)).join(",");
     if (cardsSeen !== cardsWant) throw new Error(`the shell's connect page holds the cards [${cardsSeen}], the frozen clock's are [${cardsWant}]: build it with \`npm run web:build\` (VF_TEST_BUILD=1)`);
     for (const p of PAGES) for (const lang of LANGS) for (const width of WIDTHS) for (const scheme of SCHEMES) {
       const path = pathFor(p.id, lang);
