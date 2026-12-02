@@ -434,7 +434,7 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(tuning).toContain("export const FUEL_STATION_FLOOR_S = 300;");
     // the queue is the request table of the released stack (live ingestor v0.1.0, database migration 0315): a pending row survives a restart,
     // one waiting over ten minutes is refused; in memory only the public centre and radius of each list request and the ids of failed price requests, five minutes
-    expect(tanken).toContain("dieser bestimmt daraus im Arbeitsspeicher die nächstgelegene Gemeinde (auf einer Autobahnseite den festen Punkt des Abschnitts) und legt nur deren Gemeindeschlüssel beziehungsweise die Kennung des Autobahnpunkts als Auftrag in der Datenbank ab, wie im Abschnitt über die Werkzeuge beschrieben; die Gebietskennung selbst speichert oder protokolliert er nicht.");
+    expect(tanken).toContain("dieser bestimmt daraus im Arbeitsspeicher die nächstgelegene Gemeinde (auf einer Autobahnseite den festen Punkt des Abschnitts) und legt nur deren Gemeindeschlüssel beziehungsweise die Kennung des Autobahnpunkts als Auftrag in der Datenbank ab, wie im Abschnitt über die Werkzeuge beschrieben; die Gebietskennung selbst speichert er nicht.");
     expect(tanken).toContain("Der Auftrag wartet in der Datenbank auf seine Reihe und bleibt dort auch bei einem Neustart unseres Servers erhalten; ein Auftrag, der länger als zehn Minuten wartet, wird abgewiesen.");
     expect(tanken).toContain("ein Auftrag enthält nur den Gemeindeschlüssel oder die Kennung des Autobahnpunkts, keine Angabe zu Ihnen.");
     expect(tanken).toContain("Im Arbeitsspeicher behält der Dienst, der die Abfragen stellt, außer dem oben genannten Mittelpunkt der Abfrage im Umkreis von 25 Kilometern (bis zu 30 Minuten) nur den öffentlichen Mittelpunkt und den Suchradius jeder gesendeten Gebietsabfrage und die Kennungen der Tankstellen, deren Preisabfrage gescheitert ist, jeweils fünf Minuten lang, um dasselbe Gebiet nicht zweimal abzufragen.");
@@ -472,8 +472,10 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(live).toContain("Diese Abfragen bei Tankerkönig stellt unser Server — für die Werkzeuge — nacheinander über eine Warteschlange");
     expect(live).toContain("ein Neustart unseres Servers leert die Warteschlange.");
     // the request table is the website's; the tools do not write it yet
-    expect(live).toContain("Die Abfragen der Werkzeuge laufen derzeit noch nicht über einen solchen Auftrag.");
-    expect(live).toContain("Fragt die Website aktuelle Kraftstoffpreise an, legt unser Server dafür in seiner Datenbank einen Auftrag an. Dieser enthält allein den achtstelligen amtlichen Gemeindeschlüssel der dem gezeigten Ort nächstgelegenen Gemeinde oder bei einer Autobahn die Kennung des öffentlichen Autobahnpunkts: nie den Ort selbst, keine Koordinaten und keinen Bezug zu Ihnen. Dazu kommen der Zeitpunkt des Auftrags, dessen Ergebnis und die Angabe, welcher unserer eigenen Dienste ihn gestellt hat. Gleichzeitige Aufträge für dieselbe Gemeinde oder denselben Autobahnpunkt fasst er zu einem zusammen. Diese Aufträge löschen wir nach 30 Tagen.");
+    // the main app's 2.6.60 (data-steward R5 ruling): the stored order is the tools' as the website's, so the sentence
+    // that the tools' asks run without one is gone, and the order names which of our own services placed it
+    expect(live).not.toContain("Die Abfragen der Werkzeuge laufen derzeit noch nicht über einen solchen Auftrag.");
+    expect(live).toContain("Fragt die Website aktuelle Kraftstoffpreise an, legt unser Server dafür in seiner Datenbank einen Auftrag an. Dieser enthält allein den achtstelligen amtlichen Gemeindeschlüssel der dem gezeigten Ort nächstgelegenen Gemeinde oder bei einer Autobahn die Kennung des öffentlichen Autobahnpunkts: nie den Ort selbst, keine Koordinaten und keinen Bezug zu Ihnen. Dazu kommen der Zeitpunkt des Auftrags, dessen Ergebnis und die Angabe, welcher unserer eigenen Dienste (die Website oder unser MCP-Server) ihn gestellt hat. Gleichzeitige Aufträge für dieselbe Gemeinde oder denselben Autobahnpunkt fasst er zu einem zusammen. Diese Aufträge löschen wir nach 30 Tagen.");
     expect(live).not.toContain("Fragt die Website oder ein Werkzeug");
     expect(live).toContain("Die Tankkarte der Website fragt Tankerkönig auf dem unter „Aktuelle Preise für Ihren Ort“ beschriebenen Weg ab; dieser weicht von dem der Werkzeuge ab.");
     expect(live).not.toContain("Dieselbe Preisabfrage");
@@ -497,8 +499,16 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(page).not.toContain("Fragt die Website oder ein Werkzeug aktuelle Kraftstoffpreise an");
   });
 
-  it("says the area is not logged", () => {
-    expect(tanken).toContain("die Gebietskennung selbst speichert oder protokolliert er nicht");
+  it("says the area is not logged, and the site's ask goes to our own service inside our servers (the main app's 2.6.60, data-steward R5 ruling)", () => {
+    expect(tanken).toContain("Die Gebietskennung protokolliert keiner dieser Dienste.");
+    expect(tanken).toContain("innerhalb unserer Server die Gebietskennung, die die Karten ohnehin lädt");
+    expect(tanken).toContain("vom Webserver an unseren eigenen Abfragedienst, an keinen Dritten");
+    expect(tanken).not.toContain("speichert oder protokolliert er nicht");
+    expect(tanken).not.toContain("vom Webserver an den Dienst, der die Abfrage stellt");
+  });
+
+  it("the main app's 2.6.60 (data-steward R5 ruling): says the web server asks our own refresh service and the page service our own MCP server, inside our servers", () => {
+    expect(flat(src)).toContain("Dabei fragt der Webserver unseren eigenen Abfragedienst und unser Dienst für die Seiteninhalte unseren eigenen MCP-Server, jeweils innerhalb unserer Server; an Dritte geht dabei nichts.");
   });
 
   it("says crawlers trigger nothing — and the shell's trigger refuses a crawler", () => {
