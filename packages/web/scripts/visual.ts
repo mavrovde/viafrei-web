@@ -140,6 +140,16 @@ async function settled(page: Page): Promise<void> {
 }
 
 /** A page in a fresh context whose `Date.now()` is `FROZEN_AT` from the first script on (timers still run). */
+/** Takes everything laid out before `where` out of the flow, level by level up to `body`, so `where` starts the page. */
+async function anchorFoot(page: Page, where: string): Promise<void> {
+  await page.locator(where).evaluate((foot) => {
+    for (let n: Element | null = foot; n !== null && n !== document.body; n = n.parentElement) {
+      for (let s = n.previousElementSibling; s !== null; s = s.previousElementSibling) (s as HTMLElement).style.display = "none";
+    }
+  });
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 export async function frozenPage(ctx: BrowserContext): Promise<Page> {
   const page = await ctx.newPage();
   await page.clock.setFixedTime(FROZEN_AT);
@@ -214,6 +224,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18990${pathFor("start", lang)}`, { waitUntil: "networkidle" });
       await settled(page);
+      // The foot's menu is anchored (review N1): everything laid out before the footer is taken out of the flow, so
+      // the footer starts at the page's top and its panel lands on the same pixels whatever the home's height above
+      // it is (a change above it once moved the panel by a sub-pixel and failed all six foot shots).
+      if (where === ".site-foot") await anchorFoot(page, where);
       await page.click(`${where} .langmenu__summary`);
       const png = await page.locator(`${where} .langmenu__panel`).screenshot({ animations: "disabled" });
       await ctx.close();
