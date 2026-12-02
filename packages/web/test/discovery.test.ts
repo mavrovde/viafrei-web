@@ -258,6 +258,7 @@ describe("/llms.txt and /llms-full.txt (#531, the llmstxt.org shape)", () => {
   // THIS repository's package.json version and CHANGELOG.md, while the committed files carry the main app's release and
   // its CHANGELOG's contract releases. A fresh build here says release 0.2.x and no contract releases; it can equal the
   // committed copy only where the main app's release history is read.
+  // cross-repo(viafrei): the main app's release and CHANGELOG contract releases, which this repository does not hold.
   it.skip("the committed catalogue equals a fresh build: the release, the credits and the carried server half (the main app's 2.6.60)", () => {
     expect(JSON.parse(JSON.stringify(buildCatalogue()))).toEqual(catalogue);
   });

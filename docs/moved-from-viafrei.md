@@ -122,8 +122,6 @@ line above:
 | `packages/web/test/slug.test.ts` | cross-repo | 1 | a byte-identical copy of an ingest source file |
 | `packages/web/test/station-near-1182.test.ts` | cross-repo | 2 | the edge's access-log format — viafrei-infra's configuration |
 | `packages/web/test/station-page-246.test.ts` | cross-repo | 1 | the edge's access-log marker — viafrei-infra's configuration |
-| `packages/web/test/city-jams-agreement.test.ts` | cross-repo | file | viafrei's recorded Mobilithek payloads and a migrated database |
-| `packages/web/test/station-describe-parity.test.ts` | cross-repo | file | viafrei's recorded StaDa station pages |
 | `packages/web/test/place-asks.test.ts` | cross-repo | file | the MCP server's site-examples fixture |
 <!-- skips:end -->
 

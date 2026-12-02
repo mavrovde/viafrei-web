@@ -118,6 +118,7 @@ describe("developer page catalogue (#143)", () => {
   // THIS repository's package.json version and CHANGELOG.md, while the committed files carry the main app's release and
   // its CHANGELOG's contract releases. A fresh build here says release 0.2.x and no contract releases; it can equal the
   // committed copy only where the main app's release history is read.
+  // cross-repo(viafrei): the main app's release and CHANGELOG contract releases, which this repository does not hold.
   it.skip("equals a fresh build, so a stale release, credit or carried tool line is not missed (the main app's 2.6.60)", () => {
     const live = buildCatalogue();
     // whole objects — a changed title or description makes the committed page stale too
