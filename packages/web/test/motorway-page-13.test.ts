@@ -167,6 +167,42 @@ describe("the motorway page from the API", () => {
     expect(html).toContain(fill(BLOCKS_COPY.en.entries.footnote, { n: 1 }));
   });
 
+  it("a roadworks report that blocks the road is a closure, one that does not a roadwork, any other kind a warning, each in its card", () => {
+    const base = conditions();
+    const d = base.data as { situations: Record<string, unknown>[] };
+    const [a, b, c] = d.situations.filter((x) => x["kind"] === "closure");
+    // "queue" is no kind the document names: its enumeration is open, so a new kind is a warning in the words for "other"
+    d.situations = [{ ...a, kind: "roadworks", blocked: true }, { ...b, kind: "roadworks", blocked: false }, { ...c, kind: "queue", blocked: false }];
+    const html = htmlOf(renderMotorwayPage("en", "A3", { cond: blockOf(base), list: blockOf(motorways()), timeline: null, crossings: null, weather: null, roadWeather: null, places: null }, undefined, NOW));
+    const ids = (sel: string): string[] => all(html, `${sel} li[id]`).map((e) => e.attrs["id"] ?? "");
+    expect(ids("#mwk-closures")).toEqual(["mw-c0"]);
+    expect(ids("#mwk-roadworks")).toEqual(["mw-b0"]);
+    expect(ids("#mwk-warnings")).toEqual(["mw-w0"]);
+    expect(text(first(html, "#mw-w0") ?? { text: "" })).toContain(BLOCKS_COPY.en.entries.kinds.other);
+    expect(first(html, "#mwk-jams")).toBeNull();
+  });
+
+  it("the hours' levels: none, one, two or three, more; a day without a jam says it was quiet", () => {
+    const h = (hour: number, jams: number) => ({ hour, observed: true, reached: true, jams, items: jams === 0 ? [] : [{ headline: "Stau", subtitle: null }] });
+    const html = timelineHtml("en", { hours: [h(0, 0), h(1, 1), h(2, 3), h(3, 4)] });
+    expect(all(html, ".timeline__bar").map((e) => (e.attrs["class"] ?? "").split(" ")[1])).toEqual(["timeline__bar--l0", "timeline__bar--l1", "timeline__bar--l2", "timeline__bar--l3"]);
+    expect(first(html, ".timeline__quiet")).toBeNull();
+    const quiet = timelineHtml("en", { hours: [h(0, 0), h(1, 0)] });
+    expect(text(first(quiet, ".timeline__quiet") ?? { text: "" })).toBe(BLOCKS_COPY.en.mw.timeline.timelineQuiet);
+  });
+
+  it("the towns: a big, a middle and a small town by population; no page, no link; no exit, no exit words", () => {
+    const town = (id: string, population: number | null, o: Record<string, unknown> = {}) => ({ id, name: `Beispielstadt ${id}`, population, distanceM: 1200, junction: { number: "7", name: "Beispielkreuz" }, website: null, lamp: null, slug: null, ...o });
+    const r = blockOf({ data: [town("1", 150_000, { slug: "beispielstadt" }), town("2", 30_000), town("3", 5_000, { junction: null }), town("4", null)], meta: conditions().meta });
+    const html = citiesCard("en", "A3", r, NOW);
+    const c = BLOCKS_COPY.en.mw.cities;
+    expect(["1", "2", "3", "4"].map((id) => text(first(html, `#mw-city-${id} .mwcity__cls`) ?? { text: "" }))).toEqual([c.big, c.mid, "", ""]);
+    expect(all(html, "#mw-city-1 a").map((e) => e.attrs["href"])).toEqual(["/en/place/beispielstadt"]);
+    expect(all(html, "#mw-city-2 a")).toEqual([]);
+    expect(text(first(html, "#mw-city-2") ?? { text: "" })).toContain("Beispielkreuz (7)");
+    expect(text(first(html, "#mw-city-3") ?? { text: "" })).not.toContain("Beispielkreuz");
+  });
+
   it("the hours of the day: an hour said twice (the clock turned back) is marked so", () => {
     const h = (hour: number) => ({ hour, observed: true, reached: true, jams: 1, items: [{ headline: "Stau", subtitle: null }] });
     const html = timelineHtml("en", { hours: [h(1), h(2), h(2), h(3)] });
@@ -197,6 +233,16 @@ describe("the exit page from the API", () => {
     expect(head.intro).toMatch(/^Bei AS Passau-Nord auf der A3 jetzt gemeldet: /u);
     expect(liftAmpel(head.html).ampel).toContain(fill(BLOCKS_COPY.de.mw.ampel.scope.choice, { road: "A3" }));
     expect(head.html).not.toContain('id="mw-tl"');
+  });
+
+  it("an exit with nothing reported says so in its intro", async () => {
+    const quiet = conditions();
+    Object.assign(quiet.data as object, { situations: [], roadWide: { closures: 0, jams: 0, warnings: 0, roadworks: 0 } });
+    const q = await page("en", { respond: { getMotorwayConditions: () => ok(quiet) } }, "exit-115-passau-nord");
+    const head = motorwayHeadOf("A3", htmlOf(q.r), "en");
+    const [before, after] = BLOCKS_COPY.en.mw.exitSeo.introQuiet.replace("{junction}", "AS Passau-Nord").replace("{road}", "A3").split("{stand}");
+    expect((head.intro ?? "").startsWith(before ?? "?")).toBe(true);
+    expect((head.intro ?? "").endsWith(after ?? "?")).toBe(true);
   });
 
   it("is not found for an exit the junctions do not hold, and unavailable when they cannot be read", async () => {

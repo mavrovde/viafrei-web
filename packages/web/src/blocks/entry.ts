@@ -157,8 +157,11 @@ export function delayText(lang: Lang, s: Situation): string {
   return s.kind !== "jam" || s.delayMin === null || s.delayMin <= 0 ? "" : esc(fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: s.delayMin }));
 }
 
-/** Line 5: what it is — the kind in the page's words. */
-export const whatText = (lang: Lang, s: Situation): string => BLOCKS_COPY[lang].entries.kinds[s.kind];
+/** Line 5: what it is — the kind in the page's words; a kind the API added since (its enumeration is open) is "other". */
+export const whatText = (lang: Lang, s: Situation): string => {
+  const kinds: Readonly<Record<string, string | undefined>> = BLOCKS_COPY[lang].entries.kinds;
+  return kinds[s.kind] ?? BLOCKS_COPY[lang].entries.kinds.other;
+};
 
 /** The publisher's wording, quoted once: its headline and text, German on a translated page. */
 export function wordingHtml(lang: Lang, s: Situation): string {

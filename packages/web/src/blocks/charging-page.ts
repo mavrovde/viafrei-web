@@ -56,19 +56,22 @@ const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 const noTranslate = (s: string): string => `<span translate="no">${esc(s)}</span>`;
 const link = (href: string, text: string): string => `<a href="${esc(href)}" translate="no">${esc(text)}</a>`;
 
-// --- plugs: the main app's `connectorsOf` (only the feed values it names; nothing inferred from the power)
+// --- plugs: the main app's `connectorsOf`, read from the API's labels. `ChargingConnector.type` is the plug's name in the
+// answer's language (CCS2, Typ 2 / Type 2, CHAdeMO, ...), not the feed's value; a label it does not name is no plug
+// (nothing inferred from the power). Compared without case or spaces.
 export const CONNECTORS = ["ccs2", "type2", "chademo", "mcs"] as const;
 export type Connector = (typeof CONNECTORS)[number];
-const CONNECTOR_FEED_VALUES: Readonly<Record<Connector, readonly string[]>> = {
-  ccs2: ["iec62196T2COMBO", "iec62196T2Combo", "iec62196t2combo", "combo", "ccs"],
-  type2: ["iec62196T2", "iec62196t2", "type2"],
-  chademo: ["chademo", "chaDemo", "CHAdeMO"],
+const CONNECTOR_LABELS: Readonly<Record<Connector, readonly string[]>> = {
+  ccs2: ["ccs2", "ccs"],
+  type2: ["typ2", "type2"],
+  chademo: ["chademo"],
   mcs: ["mcs"],
 };
 const CONNECTOR_NAME: Readonly<Record<Connector, string | null>> = { ccs2: "CCS2", type2: null, chademo: "CHAdeMO", mcs: "MCS" };
-export function connectorsOf(values: readonly string[]): Connector[] {
-  const held = new Set(values);
-  return CONNECTORS.filter((c) => CONNECTOR_FEED_VALUES[c].some((v) => held.has(v)));
+const labelKey = (label: string): string => label.replace(/\s+/gu, "").toLowerCase();
+export function connectorsOf(labels: readonly string[]): Connector[] {
+  const held = new Set(labels.map(labelKey));
+  return CONNECTORS.filter((c) => CONNECTOR_LABELS[c].some((v) => held.has(v)));
 }
 /** A plug's label: Type 2 in the page's spelling, every other plug by its own name. */
 const plugHtml = (lang: Lang, p: Connector): string => {

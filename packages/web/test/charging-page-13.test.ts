@@ -10,7 +10,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
-import { connectorsOf, ENERGY_ALTERNATIVES_SHOWN, fitHeading, placeHeading, readChargingPage, renderChargingPage, siteOf, streetLine } from "../src/blocks/charging-page.js";
+import { connectorsOf, ENERGY_ALTERNATIVES_SHOWN, ENERGY_POINTS_SHOWN, fitHeading, placeHeading, readChargingPage, renderChargingPage, siteOf, streetLine } from "../src/blocks/charging-page.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { energyHeadOf, resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { API_SOURCE_GROUPS } from "../src/lib/env.js";
@@ -35,7 +35,7 @@ const siteAnswer = (o: { slug?: string | null; states?: (string | null)[] } = {}
   s.data["address"] = { street: "Ludwigstr.", number: "6", postcode: "50667", city: "Köln" };
   s.data.chargePoints = (s.data.chargePoints ?? []).map((p, i) => {
     const st = o.states?.[i];
-    return { ...p, connectors: [{ type: "iec62196T2", powerKw: 22, count: 1 }], ...(st === undefined ? {} : { availability: st === null ? null : { state: st, observedAt: "2026-12-01T18:40:00Z" } }) };
+    return { ...p, connectors: [{ type: "Typ 2", powerKw: 22, count: 1 }], ...(st === undefined ? {} : { availability: st === null ? null : { state: st, observedAt: "2026-12-01T18:40:00Z" } }) };
   });
   return s;
 };
@@ -183,8 +183,11 @@ describe("a charging site's page from the API", () => {
     expect(p.a.area.kind).not.toBe("none");
   });
 
-  it("the main app's small rules: plugs only by their feed values, the street once, the heading in two lines", () => {
-    expect(connectorsOf(["iec62196T2COMBO", "iec62196T2", "schuko"])).toEqual(["ccs2", "type2"]);
+  it("the main app's small rules: plugs only by the API's labels, the street once, the heading in two lines", () => {
+    // the API's labels in either language, without case or spaces; a feed value or a label it does not name is no plug
+    expect(connectorsOf(["CCS2", "Typ 2", "Schuko"])).toEqual(["ccs2", "type2"]);
+    expect(connectorsOf(["Type 2", "CHAdeMO", "MCS"])).toEqual(["type2", "chademo", "mcs"]);
+    expect(connectorsOf(["iec62196T2COMBO", "iec62196T2", "Typ 2 (Kabel)"])).toEqual([]);
     expect(streetLine("Stefan-Heym-Platz 3", "3")).toBe("Stefan-Heym-Platz 3");
     expect(streetLine("Luisenstraße *", "0")).toBe("Luisenstraße");
     expect(placeHeading("Köln", "Ludwigstr.")).toBe("Köln, Ludwigstr.");
@@ -233,6 +236,24 @@ describe("a site answer that does not hold, and a status from yesterday", () => 
     expect(a).toEqual({ kind: "failed" });
     const site = { data: [], meta: { ...siteAnswer().meta, notesByFamily: {} }, heldMs: 0, stale: false } as unknown as Parameters<typeof renderChargingPage>[1]["site"];
     expect(renderChargingPage("de", { site, slug: SLUG, location: null, near: null }, NOW)).toBeNull();
+  });
+
+  it("a bare site: no operator, name, address or point is named by its id, without a town; its points past the cap are counted, a point without plugs or power says so", async () => {
+    const s = siteAnswer();
+    const id = String(s.data["id"]);
+    Object.assign(s.data, { operator: null, name: null, address: null, location: null, place: null });
+    s.data.chargePoints = Array.from({ length: ENERGY_POINTS_SHOWN + 3 }, (_, i) => ({ id: `beispiel-${String(i)}`, maxPowerKw: null, connectors: [] }));
+    const { m, html } = await page("en", { getChargingSite: () => ok(s) });
+    // no point, so neither the whereabouts nor the sites around are asked
+    expect(m.calls.map((c) => c.operationId)).toEqual(["getChargingSite"]);
+    expect(energyHeadOf(html, "charging", SLUG)?.title).toBe(`${BLOCKS_COPY.en.energy.chargingTitleNoTown.replace("{name}", id)} – ViaFrei`);
+    expect(first(html, ".energypage__who")).toBeNull();
+    const rows = all(html, ".evpts tbody tr");
+    expect(rows).toHaveLength(ENERGY_POINTS_SHOWN);
+    expect(all(rows[0]!, "td").slice(0, 2).map((e) => text(e))).toEqual(["–", "–"]);
+    expect(all(html, "p").map((e) => text(e))).toContain("+3");
+    expect(tx(html, ".energypage__nolive")).toBe(BLOCKS_COPY.en.energy.noLive);
+    expect(all(html, "li").map((e) => text(e))).toContain(`${BLOCKS_COPY.en.energy.address}: –`);
   });
 
   it("a point last seen yesterday is said with yesterday's word and its time", async () => {

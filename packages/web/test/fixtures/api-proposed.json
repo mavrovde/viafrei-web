@@ -4090,6 +4090,31 @@
     }
   },
   "x-api-fixes": {
+    "getChargingSite.retiredSlug": {
+      "description": "A charging site's retired slug, asked without its key, answers 404 (reported by the API lane 2026-12-02) until a viafrei-database grant lets the API read the slug history. Until then, once getChargingSite takes a slug, a retired slug gives the site's 404 page on the API path. The fix is the grant and the API answering the current slug (data.slug), which the site already follows with a 301.",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
+    "getChargingSite.registerTwins": {
+      "description": "The API does not move a cross-source register twin or copy to its twin: it answers the record itself, the lowest id with an open point at one source and coordinate (reported by the API lane 2026-12-02). The live site's renderer moves a twin's address to the twin's page (301). On the API path the site follows only data.slug, so a twin's address renders its own record's page instead of redirecting. The fix is the API naming the twin's slug in data.slug, which the site already turns into a 301.",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
+    "ChargingConnector.type": {
+      "description": "A language label (CCS2, Typ 2 / Type 2, CHAdeMO, ...) where the main app's renderer reads the feed's raw value (iec62196T2COMBO, iec62196T2, ...). Handled in the site: connectorsOf maps the labels (blocks/charging-page.ts). The document says so already; listed so the MCP side reads the labels too.",
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
     "punctuality.level": {
       "description": "The document's enum says state/district; production answers all, land, city and kreis. The fix is to the document (production already answers these values), so no consumer breaks.",
       "x-consumers": [

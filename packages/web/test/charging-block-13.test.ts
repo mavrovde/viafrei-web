@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { chargerBayHtml, chargingAvailabilityHtml, chargingBlockHtml, endedSourceLine, powerClassOf, REGISTER_FAMILY, siteOf, type Site } from "../src/blocks/charging-page.js";
+import { CHARGING_DOTS_MAX, chargerBayHtml, chargingAvailabilityHtml, chargingBlockHtml, endedSourceLine, powerClassOf, REGISTER_FAMILY, siteOf, type Site } from "../src/blocks/charging-page.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 
@@ -39,10 +39,15 @@ describe("the charging block's power class", () => {
   });
 
   it("prints the class beside the highest power, untranslated", () => {
-    const html = chargingBlockHtml("de", site([{ kw: 50, plugs: ["iec62196T2COMBO"] }, { kw: 300, plugs: ["iec62196T2COMBO"] }]), NOW, "");
+    const html = chargingBlockHtml("de", site([{ kw: 50, plugs: ["CCS2"] }, { kw: 300, plugs: ["CCS2"] }]), NOW, "");
     expect(tx(html, ".evst__max")).toBe("bis 300 kW");
     expect(first(html, ".evst__class")?.attrs["translate"]).toBe("no");
     expect(tx(html, ".evst__class")).toBe("HPC");
+  });
+
+  it("reads the plugs from the API's labels: 43 kW with a CCS2 plug is DC, with Type 2 alone AC", () => {
+    expect(tx(chargingBlockHtml("de", site([{ kw: 43, plugs: ["Typ 2", "CCS2"] }]), NOW, ""), ".evst__class")).toBe("DC");
+    expect(tx(chargingBlockHtml("en", site([{ kw: 43, plugs: ["Type 2"] }]), NOW, ""), ".evst__class")).toBe("AC");
   });
 });
 
@@ -97,5 +102,26 @@ describe("the bay beside the charger and an ended source", () => {
       expect(w[k].trim(), `${lang} ${k}`).not.toBe("");
     }
     expect(fill(w.chargerMany, { parts: "x", t: "y" })).toContain("x");
+  });
+});
+
+describe("the charging block's counts beyond the usual", () => {
+  it("at most CHARGING_DOTS_MAX dots, then +n; a site with no point has no power line, a site with no power names its points only", () => {
+    const many = chargingBlockHtml("en", site(Array.from({ length: CHARGING_DOTS_MAX + 2 }, () => ({ state: "available", kw: 22 }))), NOW, "");
+    expect(all(many, ".evst__dot")).toHaveLength(CHARGING_DOTS_MAX);
+    expect(tx(many, ".evst__more")).toBe("+2");
+    expect(first(chargingBlockHtml("en", site([]), NOW, ""), ".evst__power")).toBeNull();
+    const unpowered = chargingBlockHtml("en", site([{ kw: 0 }, { kw: 0 }]), NOW, "");
+    expect(first(unpowered, ".evst__max")).toBeNull();
+    expect(tx(unpowered, ".evst__pts")).toMatch(/2/u);
+  });
+
+  it("several bay sensors: the ones with no reading are counted after free and occupied; no time, no time said", () => {
+    const w = BLOCKS_COPY.en.place.charging;
+    const at = new Date("2026-12-01T18:30:00Z");
+    expect(text(first(chargerBayHtml("en", { sensors: 3, free: 1, occupied: 1, unknown: 1, asOf: at }, NOW), "span") ?? { text: "" })).toBe(
+      fill(w.chargerMany, { parts: [fill(w.freeN, { n: 1 }), fill(w.occupiedN, { n: 1 }), fill(w.unknownN, { n: 1 })].join(", "), t: "19:30" }),
+    );
+    expect(chargerBayHtml("en", { sensors: 2, free: 2, occupied: 0, unknown: 0, asOf: null }, NOW)).toContain(fill(w.chargerMany, { parts: [fill(w.freeN, { n: 2 }), fill(w.occupiedN, { n: 0 })].join(", "), t: "" }));
   });
 });

@@ -14,7 +14,7 @@ import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { citiesCard, lampOf, renderStatePage, STATE_LIMITS, stationsBlock, weekBlock, type StateReads } from "../src/blocks/state-page.js";
+import { citiesCard, factsCard, lampOf, longestJams, railCard, renderStatePage, STATE_LIMITS, stationsBlock, trafficCard, weekBlock, type StateReads } from "../src/blocks/state-page.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -441,6 +441,15 @@ describe("the Land's roadworks of the week and its most affected stations (the m
     expect(all(html, "a").filter((x) => x.attrs["translate"] === "no").map((x) => x.attrs["href"])).toEqual(["/de/autobahn/a1", "/de/autobahn/a3", "/de/autobahn/a2", "/de/autobahn/a43", "/de/autobahn/a44"]);
   });
 
+  it("at the same start the road decides, then the id; under the cap and with no estimate, no count and no method line", () => {
+    const at = "2026-12-03T06:00:00Z";
+    const html = weekBlock("de", "05", blockOfW({ situations: [sit("c", "A3", at), sit("z", "A1", at), sit("b", "A3", at)] }, ["autobahn"]), NOW_W);
+    expect(all(html, "li").map((x) => text(x).split(" ")[0])).toEqual(["A1", "A3", "A3"]);
+    expect(all(html, "li").map((x) => (/Beispielbaustelle (\w)/u.exec(text(x)) ?? [])[1])).toEqual(["z", "b", "c"]);
+    expect(first(html, ".statepage__more")).toBeNull();
+    expect(first(html, ".statepage__method")).toBeNull();
+  });
+
   it("says none, and a failed read, each as itself", () => {
     expect(text(one(weekBlock("de", "05", blockOfW({ situations: [sit("a", "A1", "2026-11-30T10:00:00Z")] }, ["autobahn"]), NOW_W), ".statepage__none"))).toBe(fill(W.weekNone, { land: "Nordrhein-Westfalen" }));
     expect(text(one(weekBlock("de", "05", null, NOW_W), ".statepage__failed"))).toBe(W.sectionFailed);
@@ -499,5 +508,41 @@ describe("the Land page's readers of malformed rows (SYNTHETIC rows)", () => {
     expect(h).not.toContain("statepage__method");
     expect(citiesCard("en", blockOf({ ...facts, data: { cities: [] } }))).toBe("");
     expect(citiesCard("en", blockOf({ ...facts, data: [] }))).toBe("");
+  });
+});
+
+describe("the Land page's orders and its parts left out (SYNTHETIC rows)", () => {
+  it("the longest jams: by length, then by delay, then by road; one without a length after those with one", () => {
+    const jam = (id: string, road: string, lengthM: number | null, delayMin: number | null) => ({ id, kind: "jam", road, sourceFamily: "autobahn", headline: null, subtitle: null, lengthM, delayMin, validity: { from: "2026-12-01T18:00:00Z" }, location: null });
+    const r = blockOf({ ...jamsOf(), data: { situations: [jam("a", "A3", 2000, 10), jam("b", "A1", 2000, 10), jam("c", "A4", 2000, 30), jam("d", "A2", null, 60), jam("e", "A5", 5000, null)] } });
+    expect(longestJams(r).map((s) => s.id)).toEqual(["e", "c", "b", "a", "d"]);
+  });
+
+  it("the motorways: most closures first, then jams, then all reports, then the road; roads without a report left out", () => {
+    const road = (r: string, closures: number, jams: number, warnings: number) => ({ road: r, closures, jams, warnings, roadworks: 0 });
+    const body = roadsBody();
+    (body.data as Record<string, unknown>)["roads"] = [road("A3", 1, 0, 0), road("A1", 1, 0, 0), road("A4", 1, 2, 0), road("A2", 0, 2, 5), road("A40", 0, 2, 1), road("A57", 0, 0, 0)];
+    const html = trafficCard("de", "05", reads({ roads: blockOf(body) }), NOW);
+    expect(all(html, ".statepage__roads li a").map(text)).toEqual(["A4", "A1", "A3", "A2", "A40"]);
+  });
+
+  it("the most-late towns: by share, then by the trips counted, then by code; a town without a name is said by its code", () => {
+    const nat = nationalBody();
+    const city = (code: string, trips: number, late: number, name: string | null = `Beispielstadt ${code}`) => ({ level: "city", code, name, trips, late, slug: null, sourceFamily: "tripupdates" });
+    (nat.data as { punctuality: unknown[] }).punctuality = [city("05111000", 100, 10), city("05112000", 200, 20), city("05113000", 200, 20, null), city("05114000", 50, 25)];
+    const html = railCard("de", "05", reads({ national: blockOf(nat) }), NOW);
+    expect(all(html, ".statepage__railcities li").map((x) => text(x).split(" · ")[0])).toEqual(["Beispielstadt 05114000", "Beispielstadt 05112000", "05113000", "Beispielstadt 05111000"]);
+  });
+
+  it("the facts: no capital and no neighbour, no line for either; the area alone", () => {
+    const html = factsCard("de", "05", blockOf({ ...exampleOf<Env>("getStateFacts"), data: { state: "05", areaKm2: 34_112.44, capitals: [], neighbours: ["17", 3] } }));
+    expect(all(html, ".statepage__facts li").map(text)).toEqual(["Fläche: 34.112,44 km²"]);
+  });
+
+  it("the alerts: no more than the page shows, no count of the rest", () => {
+    const s = snap("listStateServiceAlerts");
+    const html = railCard("de", "05", reads({ alerts: blockOf({ ...s, data: { state: "05", alerts: [{ header: "Störung 1", lines: [], sourceFamilies: ["service_alerts_siri_sx"], until: null }], total: 1 } }) }), NOW);
+    expect(all(html, ".statepage__alerts li")).toHaveLength(1);
+    expect(first(html, ".statepage__more")).toBeNull();
   });
 });
