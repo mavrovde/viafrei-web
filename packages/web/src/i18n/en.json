@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Where is E10 petrol cheapest in Munich right now?",
-        "why": "A price can be from the evening before: for Munich that afternoon ViaFrei held no new price, gave the cheapest with its time from the evening before and asked for new ones.",
-        "a": "No new price yet — the lowest last known: €{euro}.{cent} per litre at {station}, {address}, reported on {reported}; ViaFrei is asking for a new one."
+        "why": "Not every station reports a new price every hour: ViaFrei gives each price with the time its station reported it, so you can see how old it is."
       },
       "leipzig": {
         "q": "Where is E5 petrol cheapest in Leipzig right now?",
-        "why": "The nearest station is not always the cheapest: ViaFrei gives the distance with each price.",
-        "a": "€{euro}.{cent} per litre at {station}, {address} — reported at {reported}."
+        "why": "The nearest station is not always the cheapest: ViaFrei gives the distance with each price."
       },
       "nuernberg": {
         "q": "Where is diesel cheapest in Nuremberg right now?",
-        "why": "A price can be hours old: ViaFrei says when the station reported each price.",
-        "a": "No new price yet — the lowest last known: €{euro}.{cent} per litre at {station}, {address}, reported on {reported}; ViaFrei is asking for a new one."
+        "why": "The cheapest price depends on the fuel: ViaFrei compares the stations' latest reported prices for the fuel you ask about, cheapest first."
       }
     },
     "fuelAll": "Up to three filling stations per state, with address and price",
@@ -387,7 +384,6 @@
       "heading": "Answers, as they came",
       "lead": "Shortened, with the time of the data and its sources. The figures are a snapshot of that moment, not a live display.",
       "asOf": "As of {asOf}",
-      "fuelExample": "Example answer of {asOf} — prices are different today",
       "stadtbahn": {
         "title": "Lifts and escalators on the Stadtbahn",
         "q": "What is out of service at the {stop} Stadtbahn stop in Cologne right now?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "The cheapest E10 in town",
-        "q": "Where is Super E10 cheapest in Cologne right now?",
-        "a": "No new price yet — the lowest last known: €{euro}.{cent} per litre at {station}, {address}, reported on {reported}; ViaFrei is asking for a new one.",
-        "note": "Fuel prices change every few minutes: this figure is an example from that afternoon, not today's price. ViaFrei says when the station reported every price it gives."
+        "q": "Where is Super E10 cheapest in Cologne right now?"
       },
       "charger": {
         "a": "At {site}: {points} charging points, Type 2, up to {kw}.{kwd} kW, €{euro}.{cent}/kWh before VAT. Last status from {t}: {free} free, {busy} occupied, {out} out of order, none for {unknown} — possibly out of date.",
@@ -557,16 +551,12 @@
         "note": "When the Deutsche Bahn timetable interface gives no live times, ViaFrei adds regional and S-Bahn trains from DELFI SIRI ET – in a block of their own, never mixed into the railway's lines."
       },
       "fuelroad": {
-        "a": "No new price yet — the lowest last known: €{euro}.{cent} per litre at {station}, {address}, reported on {reported}; ViaFrei is asking for a new one.",
         "title": "Diesel on the way, by the motorway",
-        "q": "I'm driving the A3 past Würzburg tonight: where is diesel cheapest nearby?",
-        "note": "Fuel prices change every few minutes: this figure is an example from that afternoon, not today's price. ViaFrei says when the station reported every price it gives."
+        "q": "I'm driving the A3 past Würzburg tonight: where is diesel cheapest nearby?"
       },
       "fuelland": {
-        "a": "No new price yet — the lowest last known: €{euro}.{cent} per litre at {station}, {address}, reported on {reported}; ViaFrei is asking for a new one.",
         "title": "The cheapest price in a state capital",
-        "q": "Where is E10 cheapest in Stuttgart, Baden-Württemberg, right now?",
-        "note": "Fuel prices change every few minutes: this figure is an example from that afternoon, not today's price. ViaFrei says when the station reported every price it gives."
+        "q": "Where is E10 cheapest in Stuttgart, Baden-Württemberg, right now?"
       },
       "carpark": {
         "title": "A car park with free spaces",

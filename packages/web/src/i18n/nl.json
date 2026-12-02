@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Waar is Euro 95 E10 in München nu het goedkoopst?",
-        "why": "Een prijs kan van de avond ervoor zijn: voor München had ViaFrei die middag geen nieuwe prijs, noemde de goedkoopste met het tijdstip van de avond ervoor en vroeg nieuwe op.",
-        "a": "Nog geen nieuwe prijs – laatst bekend als goedkoopst: € {euro},{cent} per liter bij {station}, {address}, gemeld op {reported}; ViaFrei vraagt een nieuwe op."
+        "why": "Niet elk tankstation meldt elk uur een nieuwe prijs: ViaFrei noemt bij elke prijs het tijdstip waarop het station die meldde, zodat u ziet hoe oud hij is."
       },
       "leipzig": {
         "q": "Waar is Euro 95 E5 in Leipzig nu het goedkoopst?",
-        "why": "Het dichtstbijzijnde tankstation is niet altijd het goedkoopste: ViaFrei geeft bij elke prijs de afstand.",
-        "a": "€ {euro},{cent} per liter bij {station}, {address} – gemeld om {reported}."
+        "why": "Het dichtstbijzijnde tankstation is niet altijd het goedkoopste: ViaFrei geeft bij elke prijs de afstand."
       },
       "nuernberg": {
         "q": "Waar is diesel in Neurenberg nu het goedkoopst?",
-        "why": "Een prijs kan uren oud zijn: ViaFrei zegt bij elke prijs wanneer het station die meldde.",
-        "a": "Nog geen nieuwe prijs – laatst bekend als goedkoopst: € {euro},{cent} per liter bij {station}, {address}, gemeld op {reported}; ViaFrei vraagt een nieuwe op."
+        "why": "De laagste prijs hangt af van de brandstof: ViaFrei vergelijkt de laatst gemelde prijzen van de stations voor de brandstof waarnaar u vraagt, de goedkoopste eerst."
       }
     },
     "fuelAll": "Per deelstaat tot drie tankstations met adres en prijs",
@@ -387,7 +384,6 @@
       "heading": "Antwoorden, zoals ze kwamen",
       "lead": "Ingekort, met het tijdstip van de gegevens en hun bronnen. De cijfers zijn een momentopname, geen live weergave.",
       "asOf": "Bijgewerkt: {asOf}",
-      "fuelExample": "Voorbeeldantwoord van {asOf} — de prijzen zijn vandaag anders",
       "stadtbahn": {
         "title": "Liften en roltrappen van de sneltram",
         "q": "Wat is er bij sneltramhalte {stop} in Keulen nu buiten gebruik?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "De goedkoopste E10 in de stad",
-        "q": "Waar is Euro 95 E10 in Keulen nu het goedkoopst?",
-        "a": "Nog geen nieuwe prijs – laatst het goedkoopst: € {euro},{cent}/l bij {station}, {address}, gemeld op {reported}; ViaFrei vraagt een nieuwe op.",
-        "note": "Brandstofprijzen veranderen om de paar minuten: dit cijfer is een voorbeeld van die middag, niet de prijs van vandaag. ViaFrei zegt bij elke prijs wanneer het station die meldde."
+        "q": "Waar is Euro 95 E10 in Keulen nu het goedkoopst?"
       },
       "charger": {
         "a": "Bij {site}: {points} laadpunten, type 2, tot {kw},{kwd} kW, € {euro},{cent}/kWh excl. Laatste status van {t}: {free} vrij, {busy} bezet, {out} defect, voor {unknown} geen – mogelijk verouderd.",
@@ -557,16 +551,12 @@
         "note": "Geeft de dienstregelingsinterface van Deutsche Bahn geen realtime tijden, dan noemt ViaFrei regionale en S-Bahn-treinen uit DELFI SIRI ET – in een eigen blok, nooit gemengd met de regels van de spoorwegen."
       },
       "fuelroad": {
-        "a": "Nog geen nieuwe prijs – laatst het goedkoopst: € {euro},{cent}/l bij {station}, {address}, gemeld op {reported}; ViaFrei vraagt een nieuwe op.",
         "title": "Diesel onderweg, langs de snelweg",
-        "q": "Ik rijd vanavond over de A3 langs Würzburg: waar is diesel in de buurt het goedkoopst?",
-        "note": "Brandstofprijzen veranderen om de paar minuten: dit cijfer is een voorbeeld van die middag, niet de prijs van vandaag. ViaFrei zegt bij elke prijs wanneer het station die meldde."
+        "q": "Ik rijd vanavond over de A3 langs Würzburg: waar is diesel in de buurt het goedkoopst?"
       },
       "fuelland": {
-        "a": "Nog geen nieuwe prijs – laatst het goedkoopst: € {euro},{cent}/l bij {station}, {address}, gemeld op {reported}; ViaFrei vraagt een nieuwe op.",
         "title": "De laagste prijs in een deelstaathoofdstad",
-        "q": "Waar tank ik E10 in Stuttgart, Baden-Württemberg, nu het goedkoopst?",
-        "note": "Brandstofprijzen veranderen om de paar minuten: dit cijfer is een voorbeeld van die middag, niet de prijs van vandaag. ViaFrei zegt bij elke prijs wanneer het station die meldde."
+        "q": "Waar tank ik E10 in Stuttgart, Baden-Württemberg, nu het goedkoopst?"
       },
       "carpark": {
         "title": "Parkeergarage met vrije plaatsen",

@@ -1,0 +1,31 @@
+---
+/**
+ * A public fuel example's answer, LIVE (owner decision 2026-12-02, viafrei-web#13; `blocks/example-fuel.ts`): the
+ * answer's frame with no price — the slot the page's script fills from `/fragment/example-fuel` on a person's view.
+ * The document never carries a figure; the answer names its own time and carries the Tankerkönig line and the MTS-K
+ * note as the API gives them. Under it stands the "works only with ViaFrei connected" note (#1001).
+ */
+import { t } from "../i18n/index.js";
+import { connectNoteHtml } from "../lib/connect-note.js";
+import { exampleFuelScript, exampleFuelSlot, type ExampleFuelKey } from "../blocks/example-fuel.js";
+import type { ConnectSource } from "@viafrei/design";
+import type { Lang } from "../site/pages.js";
+
+interface Props {
+  lang: Lang;
+  ex: ExampleFuelKey;
+  class?: string;
+  source: ConnectSource;
+  /** Whether the connect note follows (a card that prints its own passes false). */
+  note?: boolean;
+}
+const { lang, ex, class: cls, source, note = true } = Astro.props;
+Astro.locals.hasScript = true;
+---
+
+<div class:list={["qa-answer", "qa-answer--live", cls]}>
+  <p class="qa-answer__head"><strong>{t(lang, "day.answer.label")}</strong></p>
+  <Fragment set:html={exampleFuelSlot(lang, ex)} />
+</div>
+{note && <Fragment set:html={connectNoteHtml(lang, source)} />}
+<script is:inline set:html={exampleFuelScript()} />

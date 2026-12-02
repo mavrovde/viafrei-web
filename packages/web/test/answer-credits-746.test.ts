@@ -114,6 +114,11 @@ describe("#746: an answer names the publishers whose lines stand above it on the
   for (const [what, id] of WHOLE) {
     it(`a ${what} line in \`above\` keeps its full CreditItem in the later answer`, async () => {
       const ans: MomentAnswer = { ...a3, credits: [id, ...nameable] };
+      if (id === "tankerkoenig") {
+        // owner 2026-12-02: a fuel answer is live (FuelLive), never a recorded Answer — refused, not printed without its note
+        await expect(render(ans, answerKey(jam, 3), ans.credits)).rejects.toThrow(/a fuel answer is live/u);
+        return;
+      }
       const html = await render(ans, answerKey(jam, 3), ans.credits);
       const whole = all(html, 'ul.qa-answer__credits li[lang="de"]').map((li) => text(li));
       expect(whole.some((t) => t.includes(head(id))), id).toBe(true);

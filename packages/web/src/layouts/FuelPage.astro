@@ -34,7 +34,9 @@
 import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
 import { t } from "../i18n/index.js";
-import { readEnv } from "../lib/env.js";
+import { fromApi, readEnv } from "../lib/env.js";
+import { fuelHereFromApi } from "../blocks/place-fuel.js";
+import { siteApiCache } from "../home/from-api.js";
 import { fetchFuelBoard } from "../lib/tiles.js";
 import { PANEL_DEADLINE_MS } from "../lib/fill.js";
 import { boardWithheld, fuelBoardSectionHtml, fuelCitiesHtml, fuelHereHtml, fuelHereOf } from "../lib/fuel-index.js";
@@ -50,8 +52,14 @@ const withheld = boardWithheld(Astro.request.headers.get("user-agent") ?? "");
 // #1205 review B1: the board is decided by the user agent and the here-panel by the address: a render about one client
 Astro.locals.perVisitor = true;
 const [board, here] = await Promise.all([
-  withheld ? Promise.resolve(null) : fetchFuelBoard(lang, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }),
-  fuelHereOf(Astro.request.headers, lang, { baseUrl: env.digestUrl, timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS), geoipFile: env.geoipFile }),
+  withheld
+    ? Promise.resolve(null)
+    : fromApi(env, "fuel") // viafrei-web#13: behind WEB_API_SOURCES=fuel (off by default): national fuel withheld for good (viafrei-api#345), the not-available line as live
+      ? Promise.resolve(null)
+      : fetchFuelBoard(lang, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }),
+  fromApi(env, "fuel")
+    ? fuelHereFromApi(Astro.request.headers, lang, { cache: siteApiCache(env.apiUrl), timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS), geoipFile: env.geoipFile })
+    : fuelHereOf(Astro.request.headers, lang, { baseUrl: env.digestUrl, timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS), geoipFile: env.geoipFile }),
 ]);
 const fuelScript = PLACE_FUEL_FRAGMENT_ON && here !== null;
 if (fuelScript) Astro.locals.hasScript = true;

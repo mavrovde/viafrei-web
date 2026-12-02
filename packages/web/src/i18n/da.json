@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Hvor er blyfri 95 E10 billigst i München lige nu?",
-        "why": "En pris kan være fra aftenen før: for München havde ViaFrei den eftermiddag ingen ny pris, oplyste den billigste med sit klokkeslæt fra aftenen før og bad om nye.",
-        "a": "Ingen ny pris endnu – senest billigst: {euro},{cent} €/l hos {station}, {address}, meldt den {reported}; ViaFrei henter netop en ny."
+        "why": "Ikke alle tankstationer melder en ny pris hver time: ViaFrei angiver ved hver pris, hvornår stationen meldte den, så du kan se, hvor gammel den er."
       },
       "leipzig": {
         "q": "Hvor er blyfri 95 E5 billigst i Leipzig lige nu?",
-        "why": "Den nærmeste tankstation er ikke altid den billigste: ViaFrei oplyser afstanden ved hver pris.",
-        "a": "{euro},{cent} €/l hos {station}, {address} – meldt kl. {reported}."
+        "why": "Den nærmeste tankstation er ikke altid den billigste: ViaFrei oplyser afstanden ved hver pris."
       },
       "nuernberg": {
         "q": "Hvor er diesel billigst i Nürnberg lige nu?",
-        "why": "En pris kan være timer gammel: ViaFrei siger ved hver pris, hvornår stationen meldte den.",
-        "a": "Ingen ny pris endnu – senest billigst: {euro},{cent} €/l hos {station}, {address}, meldt den {reported}; ViaFrei henter netop en ny."
+        "why": "Den laveste pris afhænger af brændstoffet: ViaFrei sammenligner stationernes senest meldte priser for det brændstof, du spørger om, billigste først."
       }
     },
     "fuelAll": "Op til tre tankstationer pr. delstat med adresse og pris",
@@ -387,7 +384,6 @@
       "heading": "Svar, som de kom",
       "lead": "Forkortet, med tidspunktet for dataene og deres kilder. Tallene er et øjebliksbillede, ikke en live-visning.",
       "asOf": "Opdateret: {asOf}",
-      "fuelExample": "Eksempel på svar fra {asOf} — priserne er anderledes i dag",
       "stadtbahn": {
         "title": "Elevatorer og rulletrapper på letbanen",
         "q": "Hvad er ude af drift ved letbanestoppestedet {stop} i Köln lige nu?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "Den billigste E10 i byen",
-        "q": "Hvor er blyfri 95 E10 billigst i Köln lige nu?",
-        "a": "Ingen ny pris endnu – senest billigst: {euro},{cent} €/l hos {station}, {address}, meldt den {reported}; ViaFrei henter netop en ny.",
-        "note": "Brændstofpriser ændrer sig med få minutters mellemrum: dette tal er et eksempel fra den eftermiddag, ikke dagens pris. ViaFrei siger ved hver pris, hvornår stationen meldte den."
+        "q": "Hvor er blyfri 95 E10 billigst i Köln lige nu?"
       },
       "charger": {
         "a": "Ved {site}: {points} ladepunkter, type 2, op til {kw},{kwd} kW, {euro},{cent} €/kWh ekskl. Sidste status fra {t}: {free} ledige, {busy} optaget, {out} ude af drift, for {unknown} ingen – måske forældet.",
@@ -557,16 +551,12 @@
         "note": "Giver Deutsche Bahns køreplansgrænseflade ingen realtid, nævner ViaFrei regional- og S-Bahn-tog fra DELFI SIRI ET – i deres egen blok, aldrig blandet ind i jernbanens linjer."
       },
       "fuelroad": {
-        "a": "Ingen ny pris endnu – senest billigst: {euro},{cent} €/l hos {station}, {address}, meldt den {reported}; ViaFrei henter netop en ny.",
         "title": "Diesel på vejen, ved motorvejen",
-        "q": "Jeg kører i aften ad A3 forbi Würzburg: hvor er diesel billigst i nærheden?",
-        "note": "Brændstofpriser ændrer sig med få minutters mellemrum: dette tal er et eksempel fra den eftermiddag, ikke dagens pris. ViaFrei siger ved hver pris, hvornår stationen meldte den."
+        "q": "Jeg kører i aften ad A3 forbi Würzburg: hvor er diesel billigst i nærheden?"
       },
       "fuelland": {
-        "a": "Ingen ny pris endnu – senest billigst: {euro},{cent} €/l hos {station}, {address}, meldt den {reported}; ViaFrei henter netop en ny.",
         "title": "Den laveste pris i en delstatshovedstad",
-        "q": "Hvor tanker jeg E10 billigst i Stuttgart i Baden-Württemberg lige nu?",
-        "note": "Brændstofpriser ændrer sig med få minutters mellemrum: dette tal er et eksempel fra den eftermiddag, ikke dagens pris. ViaFrei siger ved hver pris, hvornår stationen meldte den."
+        "q": "Hvor tanker jeg E10 billigst i Stuttgart i Baden-Württemberg lige nu?"
       },
       "carpark": {
         "title": "Parkeringshus med ledige pladser",

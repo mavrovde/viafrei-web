@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Hol a legolcsóbb most az E10 benzin Münchenben?",
-        "why": "Egy ár lehet előző esti is: Münchenre azon a délutánon a ViaFrei nem ismert új árat, a legolcsóbbat az előző esti időpontjával adta meg, és újakat kért.",
-        "a": "Még nincs új ár — a legalacsonyabb utolsó ismert: {euro},{cent} € literenként: {station}, {address}, jelentve: {reported}; a ViaFrei újat kér."
+        "why": "Nem minden kút jelent minden órában új árat: a ViaFrei minden árnál megadja, mikor jelentette a kút, így látja, mennyire régi."
       },
       "leipzig": {
         "q": "Hol a legolcsóbb most az E5 benzin Lipcsében?",
-        "why": "A legközelebbi kút nem mindig a legolcsóbb: a ViaFrei minden árhoz megadja a távolságot.",
-        "a": "{euro},{cent} € literenként: {station}, {address} — jelentve: {reported}."
+        "why": "A legközelebbi kút nem mindig a legolcsóbb: a ViaFrei minden árhoz megadja a távolságot."
       },
       "nuernberg": {
         "q": "Hol a legolcsóbb most a dízel Nürnbergben?",
-        "why": "Egy ár lehet órákkal korábbi is: a ViaFrei megmondja, mikor jelentette a kút az egyes árakat.",
-        "a": "Még nincs új ár — a legalacsonyabb utolsó ismert: {euro},{cent} € literenként: {station}, {address}, jelentve: {reported}; a ViaFrei újat kér."
+        "why": "A legalacsonyabb ár az üzemanyagtól függ: a ViaFrei a kutak legutóbb jelentett árait hasonlítja össze a kérdezett üzemanyagra, a legolcsóbbal kezdve."
       }
     },
     "fuelAll": "Tartományonként legfeljebb három benzinkút, címmel és árral",
@@ -387,7 +384,6 @@
       "heading": "Válaszok, ahogy érkeztek",
       "lead": "Rövidítve, az adatok időpontjával és forrásaival. A számok annak a pillanatnak a pillanatképei, nem élő kijelzés.",
       "asOf": "Állapot: {asOf}",
-      "fuelExample": "Mintaválasz, időpont: {asOf} — az árak ma mások",
       "stadtbahn": {
         "title": "A Stadtbahn liftjei és mozgólépcsői",
         "q": "Mi nem üzemel most Kölnben a(z) {stop} Stadtbahn-megállóban?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "A legolcsóbb E10 a városban",
-        "q": "Hol a legolcsóbb most a Super E10 Kölnben?",
-        "a": "Még nincs új ár – utoljára a legolcsóbb: {euro},{cent} €/l, {station}, {address}, jelentve: {reported}; a ViaFrei éppen újra lekérdezi.",
-        "note": "Az üzemanyagárak percenként változnak: ez a szám egy példa arról a délutánról, nem a mai ár. A ViaFrei minden árhoz megadja, mikor jelentette a kút."
+        "q": "Hol a legolcsóbb most a Super E10 Kölnben?"
       },
       "charger": {
         "a": "{site}: {points} töltőpont, Type 2, max. {kw},{kwd} kW, {euro},{cent} €/kWh nettó. Utolsó állapot: {t} – szabad: {free}, foglalt: {busy}, üzemen kívül: {out}, {unknown} pontnál nincs – lehet, hogy elavult.",
@@ -557,16 +551,12 @@
         "note": "Ha a Deutsche Bahn menetrendi interfésze nem ad valós idejű adatot, a ViaFrei a DELFI SIRI ET-ből nevezi meg a regionális és S-Bahn-vonatokat – külön blokkban, soha nem keverve a vasút soraiba."
       },
       "fuelroad": {
-        "a": "Még nincs új ár – utoljára a legolcsóbb: {euro},{cent} €/l, {station}, {address}, jelentve: {reported}; a ViaFrei éppen újra lekérdezi.",
         "title": "Dízel útközben, az autópálya mellett",
-        "q": "Ma este az A3-on haladok el Würzburg mellett: hol a legolcsóbb a dízel a közelben?",
-        "note": "Az üzemanyagárak percenként változnak: ez a szám egy példa arról a délutánról, nem a mai ár. A ViaFrei minden árhoz megadja, mikor jelentette a kút."
+        "q": "Ma este az A3-on haladok el Würzburg mellett: hol a legolcsóbb a dízel a közelben?"
       },
       "fuelland": {
-        "a": "Még nincs új ár – utoljára a legolcsóbb: {euro},{cent} €/l, {station}, {address}, jelentve: {reported}; a ViaFrei éppen újra lekérdezi.",
         "title": "A legolcsóbb ár egy tartományi fővárosban",
-        "q": "Hol tankolhatok most a legolcsóbban E10-et Stuttgartban, Baden-Württembergben?",
-        "note": "Az üzemanyagárak percenként változnak: ez a szám egy példa arról a délutánról, nem a mai ár. A ViaFrei minden árhoz megadja, mikor jelentette a kút."
+        "q": "Hol tankolhatok most a legolcsóbban E10-et Stuttgartban, Baden-Württembergben?"
       },
       "carpark": {
         "title": "Parkolóház szabad helyekkel",

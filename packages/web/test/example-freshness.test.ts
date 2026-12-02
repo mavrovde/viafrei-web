@@ -26,13 +26,14 @@ function asOfInstant(asOf: string): Date {
 
 const recorded: readonly (readonly [string, string])[] = [
   ...MOMENTS.flatMap((m) => m.answers.map((a: MomentAnswer, i): [string, string] => [`moment ${m.key} a${String(i + 1)}`, a.values.asOf])),
-  ...FUEL_ASKS.map((f): [string, string] => [`fuel request ${f.key}`, f.answer.values.asOf]),
-  ...LIVE_EXAMPLES.map((e): [string, string] => [`connect card ${e.key}`, e.values["asOf"] ?? ""]),
+  // the fuel examples are answered live (owner 2026-12-02): nothing recorded, so nothing to age
+  ...LIVE_EXAMPLES.filter((e) => e.domain !== "fuel").map((e): [string, string] => [`connect card ${e.key}`, e.values["asOf"] ?? ""]),
 ];
 
 describe(`every recorded example is at most ${String(MAX_AGE_DAYS)} days old, against the real clock (#746)`, () => {
   it("reads a date from every example — a gate over nothing passes nothing (§5b)", () => {
-    expect(recorded.length).toBe(MOMENTS.length * 3 + FUEL_ASKS.length + LIVE_EXAMPLES.length);
+    expect(recorded.length).toBe(MOMENTS.length * 3 + LIVE_EXAMPLES.filter((e) => e.domain !== "fuel").length);
+    expect(FUEL_ASKS.every((f) => !("values" in f.answer)), "a fuel request keeps a recorded answer").toBe(true);
     expect(recorded.length).toBeGreaterThan(50);
   });
 

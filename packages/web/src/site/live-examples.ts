@@ -181,7 +181,13 @@ export type LiveKey =
   | "lift" | "alert" | "enbw" | "ecomove" | "ocpdb" | "lsr" | "charger" | "hamburg" | "hhworks" | "muenster" | "carpark"
   | "motorway" | "citywork" | "landroad" | "saxony" | "bwroad" | "roadworks" | "kiel"
   | "truckstop" | "lorry" | "parkride" | "platform" | "train" | "region" | "tomorrow" | "closure" | "weather"
-  | "fuelcity" | "fuelroad" | "fuelland";
+  | LiveFuelKey;
+/** The fuel cards: answered live (owner decision 2026-12-02), so the deck holds their question and title only. */
+export type LiveFuelKey = "fuelcity" | "fuelroad" | "fuelland";
+/** A card whose answer is recorded: the deck holds its title, question, answer and note. */
+export type RecordedKey = Exclude<LiveKey, LiveFuelKey>;
+export type RecordedExample = LiveExample & { readonly key: RecordedKey };
+export const isRecorded = (e: LiveExample): e is RecordedExample => e.domain !== "fuel";
 
 /**
  * The domain a card shows — the examples page (#747) groups by it: bus, train and station
@@ -221,8 +227,8 @@ export type LiveExample = {
   readonly recheck?: "v1.8.1" | "v1.8.2" | "v1.8.9" | "v1.8.10" | "v1.9.14";
 };
 
-/** A fuel card (v1.8.2): find_cheapest_fuel's answer for a place, with the Tankerkönig credit. */
-const fuelCard = (key: LiveKey, question: MessageKey, names: Readonly<Record<string, string>>, values: Readonly<Record<string, string>>): LiveExample => ({
+/** A fuel card (v1.8.2): its question, answered LIVE (owner decision 2026-12-02, `blocks/example-fuel.ts`); no recorded figure or name. */
+const fuelCard = (key: LiveFuelKey, question: MessageKey): LiveExample => ({
   key,
   domain: "fuel",
   added: "v1.8.2",
@@ -230,8 +236,8 @@ const fuelCard = (key: LiveKey, question: MessageKey, names: Readonly<Record<str
   sign: "fuel",
   question,
   credits: ["tankerkoenig"],
-  names,
-  values,
+  names: {},
+  values: {},
 });
 
 export const LIVE_EXAMPLES: readonly LiveExample[] = [
@@ -667,32 +673,9 @@ export const LIVE_EXAMPLES: readonly LiveExample[] = [
     // Stand 14:43. Reworded: severe storm gusts, level 2 of 4.
     values: { alt: "1500", day: "19.11.", to: "00:00", level: "2", asOf: "18.11.2026, 14:43" },
   },
-  fuelCard(
-    "fuelcity",
-    "connectPage.live.fuelcity.q",
-    // find_cheapest_fuel {place: "Köln", fuel: "e10"}, asked ONCE 2026-11-02 14:22: current prices, ranked — "1.
-    // Beispiel-Tankstelle 2, Beispielweg 2, 50000 Beispielstadt — 2,010 €/l (Stand 14:20)", tied with another. 2026-11-18: no current price, so the "no new price" sentence. Stations, addresses, prices and times are synthetic.
-    { station: "Beispiel", address: "Beispielweg 1, 50000 Beispielstadt" },
-    { euro: "1", cent: "870", reported: "17.11., 20:30", asOf: "18.11.2026, 14:30" },
-  ),
-  fuelCard(
-    "fuelroad",
-    "connectPage.live.fuelroad.q",
-    // find_cheapest_fuel {place: "Würzburg", fuel: "diesel", radius_km: 10}, asked ONCE 2026-11-02 14:23: "kein Preis aus den letzten 30
-    // Minuten … Beispiel, Beispielweg 158, 50000 Beispielhausen — 2,240 €/l … (Preis von 31.10. 20:00) — neuer Preis wird gerade abgefragt"
-    // (the lowest of the five, with another). Station, address, price and times are synthetic.
-    { station: "Beispiel", address: "Beispielweg 158, 50000 Beispielhausen" },
-    { euro: "2", cent: "290", reported: "16.11., 12:40", asOf: "18.11.2026, 14:30" },
-  ),
-  fuelCard(
-    "fuelland",
-    "connectPage.live.fuelland.q",
-    // find_cheapest_fuel {place: "Stuttgart", fuel: "e10"}, asked ONCE 2026-11-02 14:23 (station, address, price and times synthetic): "kein Preis aus den letzten 30 Minuten … Beispiel,
-    // Beispielweg 159, 50000 Beispielstadt — 1,990 €/l … (Preis von 02.11. 03:30) — neuer Preis wird gerade abgefragt" (the lowest, with
-    // two others).
-    { station: "Beispiel", address: "Beispielweg 160, 50000 Beispielstadt" },
-    { euro: "1", cent: "930", reported: "14.11., 13:10", asOf: "18.11.2026, 14:30" },
-  ),
+  fuelCard("fuelcity", "connectPage.live.fuelcity.q"),
+  fuelCard("fuelroad", "connectPage.live.fuelroad.q"),
+  fuelCard("fuelland", "connectPage.live.fuelland.q"),
 ];
 
 /**

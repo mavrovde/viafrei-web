@@ -296,79 +296,21 @@ export const MOMENTS: readonly Moment[] = [
 
 /**
  * The example requests under the fuel tile (owner 2026-10-05: "add some
- * request/reasons"): what a driver asks, a short reason why it is worth
- * asking, and production's answer.
- *
- * #746: all four asked of production on 2026-10-16 between 21:15:39 and 21:15:44
- * Europe/Berlin, ONCE each and never in a loop — Tankerkönig is asked only on a
- * person's request, and this one-off ask for the site is that (owner 2026-10-15).
- * Görlitz had current prices; München, Leipzig and Nürnberg had none from the last
- * 30 minutes, so the tool named the last known ones with their times, unranked,
- * and asked for new ones — and the answers say exactly that. Every REASON is now a
- * reading of the answer itself, not of a watch list (the fuel worker keeps none
- * since #712): the spread between the stations it listed. Görlitz, München and
- * Leipzig came back from v1.8.16's rotation; Nürnberg was the driving moment's
- * third question until then, and is a fuel request here because a Tankerkönig
- * figure stands only in this fold.
- *
- * Re-asked on 2026-11-02 at 14:10 Europe/Berlin (2.5.4), again ONCE each: now
- * Nürnberg had current prices and Görlitz, München and Leipzig had none from the
- * last 30 minutes, so Görlitz takes the "no new price yet" sentence and Nürnberg
- * the current one (each entry says so). Consumer information only (MTS-K), with
- * the Tankerkönig line.
- *
- * Re-asked on 2026-11-18 at 14:29 Europe/Berlin, ONCE each: Görlitz had a current price again and Nürnberg none,
- * so the two swap sentences back. Leipzig's lowest last-known price was at a station named "Access", a word the
- * JSON-LD guard of #531 finds in every page's JSON-LD, so the first re-ask left Leipzig at its 02.11 answer.
- * Asked again at 14:41-14:46: Leipzig (twice) and Dresden had current prices, so the "no new price" sentence does
- * not hold; Leipzig takes Görlitz's current-price sentence and why, and that answer.
+ * request/reasons"): what a driver asks and a short reason why it is worth
+ * asking. The ANSWER is live (owner decision 2026-12-02, viafrei-web#13): no
+ * recorded price, station or time is kept here; the page's script asks the
+ * area-bounded `listFuelOptions` at the question's point when a person looks
+ * (`blocks/example-fuel.ts`, `EXAMPLE_FUEL`), and the answer names its own
+ * time and carries the Tankerkönig line and the MTS-K note as the API gives
+ * them. Consumer information only (MTS-K).
  */
 export type FuelAskKey = "goerlitz" | "muenchen" | "leipzig" | "nuernberg";
-export type FuelAsk = { readonly key: FuelAskKey; readonly tool: "find_cheapest_fuel"; readonly answer: MomentAnswer };
+export type FuelAsk = { readonly key: FuelAskKey; readonly tool: "find_cheapest_fuel"; readonly answer: { readonly credits: readonly string[] } };
 
-/** One fuel request under the fuel tile: find_cheapest_fuel's answer (price euro,cent; when reported; the Stand) at a station, credited to Tankerkönig. */
-const fuelAsk = (key: FuelAskKey, euro: string, cent: string, reported: string, asOf: string, station: string, address: string): FuelAsk => ({
-  key,
-  tool: "find_cheapest_fuel",
-  answer: { values: { euro, cent, reported, asOf }, names: { station, address }, credits: FUEL },
-});
+/** One fuel request under the fuel tile: find_cheapest_fuel's question, answered live, credited to Tankerkönig. */
+const fuelAsk = (key: FuelAskKey): FuelAsk => ({ key, tool: "find_cheapest_fuel", answer: { credits: FUEL } });
 
-export const FUEL_ASKS: readonly FuelAsk[] = [
-  fuelAsk(
-    "goerlitz",
-    // find_cheapest_fuel {place: "Görlitz", fuel: "diesel"}, asked ONCE 2026-11-02 14:10: no price from the last 30 minutes — "zuletzt
-    // bekannte Preise … Beispiel, Beispielweg 153, 50000 Beispieldorf — 2,170 €/l … (Preis von 23.10. 21:30) — neuer Preis wird gerade
-    // abgefragt". 2026-11-18 14:29: a current price, so the current-price sentence holds. Station, address, price and times are synthetic.
-    "2", "310", "14:20", "18.11.2026, 14:29",
-    "Beispiel", "Beispielweg 153, 50000 Beispieldorf",
-  ),
-  fuelAsk(
-    "muenchen",
-    // find_cheapest_fuel {place: "München", fuel: "e10"}, asked ONCE 2026-11-02 14:10: "kein Preis aus den letzten 30 Minuten — zuletzt
-    // bekannte Preise, je mit Uhrzeit, nicht nach Preis gerankt … Beispiel, Beispielweg 154, 50000 Beispielstadt — 1,920 €/l … (Preis von
-    // 02.11. 07:30)"; the five listed span 1,920 to 1,990 €/l. Station, address, price and times are synthetic.
-    "1", "780", "17.11., 23:20", "18.11.2026, 14:29",
-    "Beispiel", "Beispielweg 154, 50000 Beispielstadt",
-  ),
-  fuelAsk(
-    "leipzig",
-    // find_cheapest_fuel {place: "Leipzig", fuel: "e5"}, asked ONCE 2026-11-02 14:10: "kein Preis aus den letzten 30 Minuten … Beispiel,
-    // Beispielweg 155, 50000 Beispielstadt — 1,990 €/l … (Preis von 02.11. 09:20)" — the lowest of the five.
-    // Asked again 2026-11-18 14:45: current prices, ranked — "1. Beispiel, Beispielweg 155, 50000 Beispielstadt — 2,050 €/l, 4,6 km,
-    // zuletzt offen (Stand 14:30)". Station, address, price and times are synthetic. The "no new price" sentence no longer holds, so the request takes Görlitz's current-price
-    // sentence and its why (in every language).
-    "2", "050", "14:30", "18.11.2026, 14:45",
-    "Beispiel", "Beispielweg 155, 50000 Beispielstadt",
-  ),
-  fuelAsk(
-    "nuernberg",
-    // find_cheapest_fuel {place: "Nürnberg", fuel: "diesel"}, asked ONCE 2026-11-02 14:10: current prices, ranked — "1. Beispiel, Beispielweg
-    // 156, 50000 Beispielstadt — 2,250 €/l, 3,6 km (Stand 14:00) 2. Beispiel, Beispielweg 157 — 2,260 €/l, 2,5 km". Reworded: a current
-    // price (the Görlitz shape of 2026-10-16); the nearer station is the dearer one.
-    "2", "340", "16.11., 12:40", "18.11.2026, 14:29",
-    "Beispiel", "Beispielweg 156, 50000 Beispielstadt",
-  ),
-];
+export const FUEL_ASKS: readonly FuelAsk[] = [fuelAsk("goerlitz"), fuelAsk("muenchen"), fuelAsk("leipzig"), fuelAsk("nuernberg")];
 
 /**
  * The fuel requests the home renders: those `RETIRED_FUEL` does not hold off (data-steward Verdict 2, at

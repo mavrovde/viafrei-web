@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Kde je v Mníchove práve najlacnejší benzín E10?",
-        "why": "Cena môže byť z predchádzajúceho večera: pre Mníchov nemal ViaFrei v to popoludnie novú cenu, uviedol najlacnejšiu s časom z predchádzajúceho večera a vyžiadal si nové.",
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova."
+        "why": "Nie každá čerpacia stanica hlási novú cenu každú hodinu: ViaFrei pri každej cene uvádza čas, keď ju stanica nahlásila, takže vidíte, aká je stará."
       },
       "leipzig": {
         "q": "Kde je v Lipsku práve najlacnejší benzín E5?",
-        "why": "Najbližšia čerpacia stanica nie je vždy najlacnejšia: ViaFrei pri každej cene uvedie vzdialenosť.",
-        "a": "{euro},{cent} €/l: {station}, {address} – nahlásené o {reported}."
+        "why": "Najbližšia čerpacia stanica nie je vždy najlacnejšia: ViaFrei pri každej cene uvedie vzdialenosť."
       },
       "nuernberg": {
         "q": "Kde je v Norimbergu práve najlacnejšia nafta?",
-        "why": "Cena môže byť hodiny stará: ViaFrei pri každej cene uvedie, kedy ju stanica nahlásila.",
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova."
+        "why": "Najnižšia cena závisí od druhu paliva: ViaFrei porovnáva naposledy nahlásené ceny staníc pre palivo, na ktoré sa pýtate, od najlacnejšej."
       }
     },
     "fuelAll": "Až tri čerpacie stanice v každej spolkovej krajine, s adresou a cenou",
@@ -387,7 +384,6 @@
       "heading": "Odpovede, ako prišli",
       "lead": "Skrátené, s časom dát a ich zdrojmi. Čísla sú snímkou toho okamihu, nie živým zobrazením.",
       "asOf": "Stav: {asOf}",
-      "fuelExample": "Vzorová odpoveď z {asOf} – dnešné ceny sú iné",
       "stadtbahn": {
         "title": "Výťahy a eskalátory na Stadtbahn",
         "q": "Čo je práve mimo prevádzky na zastávke Stadtbahn {stop} v Kolíne nad Rýnom?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "Najlacnejší E10 v meste",
-        "q": "Kde je v Kolíne nad Rýnom práve najlacnejší Super E10?",
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova.",
-        "note": "Ceny palív sa menia každých pár minút: toto číslo je príklad z toho popoludnia, nie dnešná cena. ViaFrei pri každej cene uvedie, kedy ju stanica nahlásila."
+        "q": "Kde je v Kolíne nad Rýnom práve najlacnejší Super E10?"
       },
       "charger": {
         "a": "{site}: nabíjacie body: {points}, Typ 2, do {kw},{kwd} kW, {euro},{cent} €/kWh bez DPH. Posledný stav z {t}: voľné {free}, obsadené {busy}, mimo prevádzky {out}, pri {unknown} žiadny – možno zastaraný.",
@@ -557,16 +551,12 @@
         "note": "Keď rozhranie cestovného poriadku Deutsche Bahn nedá živé časy, doplní ViaFrei regionálne vlaky a S-Bahn z DELFI SIRI ET – vo vlastnom bloku, nikdy nezmiešané s riadkami železnice."
       },
       "fuelroad": {
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova.",
         "title": "Nafta po ceste, pri diaľnici",
-        "q": "Dnes večer idem po A3 popri Würzburgu: kde je v okolí najlacnejšia nafta?",
-        "note": "Ceny palív sa menia každých pár minút: toto číslo je príklad z toho popoludnia, nie dnešná cena. ViaFrei pri každej cene uvedie, kedy ju stanica nahlásila."
+        "q": "Dnes večer idem po A3 popri Würzburgu: kde je v okolí najlacnejšia nafta?"
       },
       "fuelland": {
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova.",
         "title": "Najnižšia cena v hlavnom meste spolkovej krajiny",
-        "q": "Kde je v Stuttgarte v Bádensku-Württembersku práve najlacnejší E10?",
-        "note": "Ceny palív sa menia každých pár minút: toto číslo je príklad z toho popoludnia, nie dnešná cena. ViaFrei pri každej cene uvedie, kedy ju stanica nahlásila."
+        "q": "Kde je v Stuttgarte v Bádensku-Württembersku práve najlacnejší E10?"
       },
       "carpark": {
         "title": "Parkovací dom s voľnými miestami",

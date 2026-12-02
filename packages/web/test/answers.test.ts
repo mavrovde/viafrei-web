@@ -18,6 +18,7 @@ import { t, type MessageKey } from "../src/i18n/index.js";
 import { CONNECT_PROMPTS, answerFor } from "../src/site/connect-prompts.js";
 import { FUEL_ASKS, MOMENTS, type MomentAnswer } from "../src/site/examples.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { EXAMPLE_FUEL } from "../src/blocks/example-fuel.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const LIVE_CREDITS = new Set(catalogue.credits.map((c) => c.id));
@@ -89,27 +90,17 @@ describe("the page data: one answer per question (owner 2026-10-05)", () => {
   });
 
   for (const f of FUEL_ASKS) {
-    it(`fuel request ${f.key}: an answer for the place and fuel it names, marked "Preise heute anders"`, () => {
-      dated(f.answer, f.key);
+    it(`fuel request ${f.key}: answered live at its own point and grade (owner 2026-12-02), credited to Tankerkönig, nothing recorded`, () => {
       expect(f.answer.credits).toContain("tankerkoenig");
-      const seen = new Map<string, string>();
-      for (const lang of LIVE_LANGS) {
-        const text = words(lang, `day.fuelAsks.${f.key}.a` as MessageKey, f.answer);
-        const why = t(lang, `day.fuelAsks.${f.key}.why` as MessageKey, f.answer.values);
-        const head = t(lang, "connectPage.live.fuelExample", f.answer.values);
-        const all = `${why} ${head} ${text}`;
-        for (const [k, v] of Object.entries(f.answer.values)) if (k !== "asOf") expect(all, `${lang}: ${f.key} drops ${k}=${v}`).toContain(v);
-        for (const n of Object.values(f.answer.names)) expect(text, `${lang}: ${f.key} drops ${n}`).toContain(n);
-        expect(seen.get(text), `${lang}: ${f.key} is ${seen.get(text)}'s text`).toBeUndefined();
-        seen.set(text, lang);
-      }
+      expect(Object.keys(f.answer)).toEqual(["credits"]);
+      expect(EXAMPLE_FUEL[f.key].at).toMatch(/^\d{2}\.\d{5},\d{1,2}\.\d{5}$/u);
+      for (const lang of LIVE_LANGS) expect(t(lang, `day.fuelAsks.${f.key}.why` as MessageKey), `${lang}: ${f.key}`).not.toMatch(/\{[a-zA-Z]+\}/u);
     });
   }
 
   it("no answer is a neighbour's answer reused: every answer's figures and names differ from every other's", () => {
     const all: [string, MomentAnswer][] = [
       ...MOMENTS.flatMap((m) => m.answers.map((a, i): [string, MomentAnswer] => [`${m.key}.a${String(i + 1)}`, a])),
-      ...FUEL_ASKS.map((f): [string, MomentAnswer] => [`fuel.${f.key}`, f.answer]),
       ...CONNECT_PROMPTS.flatMap((p): [string, MomentAnswer][] => [
         [`connect.${p.tool}`, p.answer],
         [`connect.${p.tool}.en`, p.answerEn],
@@ -121,7 +112,7 @@ describe("the page data: one answer per question (owner 2026-10-05)", () => {
       expect(seen.get(fp), `${k} repeats ${seen.get(fp)}`).toBeUndefined();
       seen.set(fp, k);
     }
-    expect(all.length).toBe(MOMENTS.reduce((n, m) => n + m.answers.length, 0) + FUEL_ASKS.length + CONNECT_PROMPTS.length * 2);
+    expect(all.length).toBe(MOMENTS.reduce((n, m) => n + m.answers.length, 0) + CONNECT_PROMPTS.length * 2);
   });
 });
 
@@ -137,7 +128,8 @@ describe("the templates: every question element is followed directly by its answ
       const next = src.slice(close + m[1]!.length + 3).trimStart();
       // the connect page closes the `.ask` inside its `.qa` pair, then a comment, then the Answer
       const after = next.replace(/^\{\/\*[\s\S]*?\*\/\}\s*/, "");
-      if (after.startsWith("<Answer ")) answered += 1;
+      // a fuel request is answered live (owner 2026-12-02): its answer is the FuelLive slot
+      if (after.startsWith("<Answer ") || after.startsWith("<FuelLive ")) answered += 1;
     }
     return { asks, answered };
   };
