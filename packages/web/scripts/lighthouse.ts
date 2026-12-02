@@ -4,10 +4,10 @@
  * fed by the real digest renderer over the fixture snapshot. Floors:
  * performance ≥ 95, accessibility = 100, SEO ≥ 95, best practices ≥ 95.
  *
- * ONE exception, the same one `e2e/a11y.e2e.ts` makes and for the same owner
- * decision (2026-10-03, D3 amended): on the two home pages the `meta-refresh`
- * audit is skipped, and only after the page is read and its refresh is exactly
- * HOME_REFRESH_S — a home with any other refresh fails here.
+ * No audit is skipped. The home's 20-minute reload (owner 2026-10-03, D3 amended) is a script since the perf round
+ * of 2026-12-02 (`lib/auto-reload.ts`), so the `meta-refresh` audit is judged on the home like on every page; the gate
+ * still reads each home first and refuses one whose reload is gone (its `<noscript>` refresh is exactly
+ * HOME_REFRESH_CONTENT and the reload script is there).
  *
  * The pages are fetched through `e2e/gzip-front.ts`, the edge's compression rule read from `the edge configuration`
  * (2.5.2): the shell compresses nothing, and Lighthouse's simulated slow-4G paint times over its raw ~270 KB pages
@@ -29,6 +29,7 @@ import { startGzipFront } from "../e2e/gzip-front.js";
 import { startRealDigest } from "../e2e/real-digest.js";
 import { startShell } from "../e2e/server.js";
 import { HOME_REFRESH_CONTENT, LIVE_LANGS, pathFor } from "../src/site/pages.js";
+import { homeReload } from "../src/lib/auto-reload.js";
 
 // #747 (2.1.24): the examples page joins the gate, the longest page of answer cards beside the connect page
 export const PAGES = ["/de", "/en", "/de/connect", "/de/developers", "/de/business", "/de/fuel", "/de/examples"] as const;
@@ -49,15 +50,9 @@ export function acceptLanguageOf(page: string): string {
   return lang;
 }
 
-/**
- * The config one Lighthouse run of `page` takes: the default config, the page's own `Accept-Language`, and on a
- * home page the `meta-refresh` audit skipped (the home's refresh is the gate's own check, above the runs).
- */
-export function lighthouseConfig(page: string, home: boolean): { extends: "lighthouse:default"; settings: { extraHeaders: Record<string, string>; skipAudits?: string[] } } {
-  return {
-    extends: "lighthouse:default",
-    settings: { extraHeaders: { "Accept-Language": acceptLanguageOf(page) }, ...(home ? { skipAudits: ["meta-refresh"] } : {}) },
-  };
+/** The config one Lighthouse run of `page` takes: the default config and the page's own `Accept-Language`; no audit skipped. */
+export function lighthouseConfig(page: string): { extends: "lighthouse:default"; settings: { extraHeaders: Record<string, string> } } {
+  return { extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": acceptLanguageOf(page) } } };
 }
 
 /** A run that ended anywhere but where it was asked judged another page: it throws, naming where it ended. */
@@ -105,8 +100,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const home = LIVE_LANGS.some((l) => page === pathFor("start", l));
       if (home) {
         const html = await (await fetch(`http://127.0.0.1:${port}${page}`)).text();
-        const refresh = /<meta http-equiv="refresh" content="([^"]+)"/.exec(html)?.[1];
-        if (refresh !== HOME_REFRESH_CONTENT) throw new Error(`${page}: refresh is ${refresh ?? "absent"}, the excepted value is ${HOME_REFRESH_CONTENT}`);
+        const reload = homeReload(html);
+        if (reload.noscript !== HOME_REFRESH_CONTENT || !reload.script) throw new Error(`${page}: the reload is gone (noscript refresh ${reload.noscript ?? "absent"}, script ${String(reload.script)}); the home reloads by ${HOME_REFRESH_CONTENT}`);
       }
       // A run Lighthouse returns without every category is retried, at most twice per page — and said.
       let attempts = 0;
@@ -115,7 +110,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         const r = await lighthouse(
           `http://127.0.0.1:${port}${page}`,
           { port: chrome.port, output: "json", logLevel: "error" },
-          lighthouseConfig(page, home),
+          lighthouseConfig(page),
         );
         if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         const cats = r?.lhr.categories;
