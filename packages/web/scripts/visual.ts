@@ -139,7 +139,6 @@ async function settled(page: Page): Promise<void> {
   });
 }
 
-/** A page in a fresh context whose `Date.now()` is `FROZEN_AT` from the first script on (timers still run). */
 /** Takes everything laid out before `where` out of the flow, level by level up to `body`, so `where` starts the page. */
 async function anchorFoot(page: Page, where: string): Promise<void> {
   await page.locator(where).evaluate((foot) => {
@@ -150,6 +149,7 @@ async function anchorFoot(page: Page, where: string): Promise<void> {
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
+/** A page in a fresh context whose `Date.now()` is `FROZEN_AT` from the first script on (timers still run). */
 export async function frozenPage(ctx: BrowserContext): Promise<Page> {
   const page = await ctx.newPage();
   await page.clock.setFixedTime(FROZEN_AT);

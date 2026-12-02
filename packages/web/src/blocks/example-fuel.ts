@@ -180,7 +180,7 @@ export function exampleFuelScript(): string {
     `const one=s=>{const o=s.querySelector(".fuelex-out"),j=s.querySelector(".fuelex-js"),w=s.querySelector(".fuelex-wait"),f=s.querySelector(".fuelex-failed"),ex=s.getAttribute("data-ex")||"",lang=s.getAttribute("data-lang")||"";` +
     `if(!o||!/^[a-z]{1,16}$/.test(ex)||!/^[a-z]{2}$/.test(lang))return;` +
     `const go=async()=>{await shown();if(j)j.hidden=true;if(w)w.hidden=false;try{const r=await fetch(${JSON.stringify(EXAMPLE_FUEL_PATH)}+"?"+new URLSearchParams({ex,lang}).toString(),{credentials:"same-origin",headers:{accept:"text/html"}});const t=await r.text();` +
-    `if(!r.ok||!t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')||/<(?:script|style|iframe|img|svg|object|embed)\\b|javascript:|\\son[a-z]+\\s*=/i.test(t))throw new Error("shape");o.innerHTML=t}catch(x){if(f)f.hidden=false}finally{if(w)w.hidden=true}};` +
+    `if(!r.ok||!t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')||/<(?:script|style|iframe|img|svg|object|embed)\\b|javascript:|[\\s/]on[a-z]+\\s*=/i.test(t))throw new Error("shape");o.innerHTML=t}catch(x){if(f)f.hidden=false}finally{if(w)w.hidden=true}};` +
     `if(typeof IntersectionObserver!=="function"){go();return}const v=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){v.disconnect();go()}});v.observe(s)};` +
     `const seen=new WeakSet();const all=()=>{for(const s of document.querySelectorAll(".fuelex-slot")){if(seen.has(s))continue;seen.add(s);one(s)}};` +
     `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",all,{once:true});else all()})();`
