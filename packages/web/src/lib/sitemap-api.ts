@@ -1,0 +1,175 @@
+/**
+ * The sitemaps' lists from viafrei-api (viafrei-web#13, `WEB_API_SOURCES` `sitemaps`): the same files, the same
+ * addresses and the same lastmod as the digest's lists give them (`site/sitemaps.ts` writes both), read from
+ * GET /v1/catalogue/{kind} (places, exits, stations, roads, states) and the released GET /v1/motorways.
+ *
+ * - **What is listed**: the de and en files robots.txt names, nothing else (viafrei-web#49): the place, motorway, exit, station,
+ *   road and Land files and the index. No charging kind is ever read: the charging site pages are in no sitemap.
+ * - **The days**: an exit's is the Europe/Berlin day its live state last moved (the digest's exit register), a
+ *   station's, road's and Land's the UTC day its record last changed (the digest's lists); the place and motorway
+ *   files keep their template's day. A record without one (`lastModified: null`) gives the template's day or none.
+ * - **The site's own cache** (the owner's decision 12): one cache for these lists alone, so a page's reads never evict
+ *   them and they never evict a page's. A list is asked at most every `CATALOGUE_RULE.freshMs` (hours), revalidated by
+ *   its ETag, and kept for `maxStaleMs` while the API fails; its heap is bounded by `SITEMAP_API_BUDGET_BYTES`. The API
+ *   reads the exits live, so the hours are the site's (owner decision). A list read with the deadline the digest's
+ *   lists had (`SITEMAP_API_TIMEOUT_MS`): no visitor waits on a sitemap.
+ * - **Failing**: a list the API does not give (and the cache no longer holds) is null, and the route answers what the
+ *   digest's path answers then: the last body this process built, else the 503 (`sitemap-held.ts`). A list whose
+ *   pages do not add up to the stated total, or with a record the page rules refuse, is no list: never a shorter
+ *   urlset, which would tell an index that pages had gone.
+ * - **Skipped, not refused**: an exit record that is not `<road>/<segment>` in the register's shape is skipped and
+ *   the rest of the exit file stands, as the digest's exit register skips a malformed line (`exitEntriesOf`); so are a
+ *   place slug no place page takes (`placeSlugsOf`) and a motorway that is no road number (`readMotorwayRoads`). The station, road and Land files refuse their whole list for one bad record.
+ */
+import { createApiCache, type ApiCache, type CacheRule } from "../api/cache.js";
+import { STATES, isStateSlug } from "../site/states.js";
+import { isPlaceSlug } from "../site/places.js";
+import { isStationSlug } from "../site/stations.js";
+import { isRoadId } from "../site/roads.js";
+import { MOTORWAY_NUMBER } from "../site/motorways.js";
+import { berlinDay } from "../site/lastmod-map.js";
+import { PLACE_SITEMAP_MIN_POPULATION } from "../site/discovery.js";
+import { EXIT_SEGMENT, type ExitRegisterEntry } from "./motorway.js";
+
+/** The catalogue's kinds a sitemap lists; `charging` is not one (viafrei-web#49 A). */
+export type SitemapCatalogueKind = "places" | "exits" | "stations" | "roads" | "states";
+export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
+export const MOTORWAYS_PATH = "/v1/motorways" as const;
+
+/** Asked at most every three hours; the last good list kept a day while the API fails. */
+export const CATALOGUE_RULE: CacheRule = { freshMs: 3 * 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
+/** The lists' own heap: every list of every kind at once (the stations' ~8,500 records are about 0.6 MB of JSON), with room. */
+export const SITEMAP_API_BUDGET_BYTES = 24 * 1024 * 1024;
+/** The digest's lists were read with 8 s (`INDEX_TIMEOUT_MS`); the API's are given the same. */
+export const SITEMAP_API_TIMEOUT_MS = 8_000;
+/** The most the API gives in one page, and the most pages followed (a cursor that never ends is no list). */
+export const CATALOGUE_PAGE_LIMIT = 50_000;
+export const CATALOGUE_MAX_PAGES = 20;
+
+let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
+
+/** The sitemaps' own cache per API origin, for the life of the process. */
+export function sitemapApiCache(apiUrl: string): ApiCache {
+  if (shared?.url !== apiUrl) {
+    shared = {
+      url: apiUrl,
+      cache: createApiCache({ baseUrl: apiUrl, budgetBytes: SITEMAP_API_BUDGET_BYTES, maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, rules: { [CATALOGUE_PATH]: CATALOGUE_RULE, [MOTORWAYS_PATH]: CATALOGUE_RULE } }),
+    };
+  }
+  return shared.cache;
+}
+
+/** One record of the catalogue as the API states it. */
+export type CatalogueRow = { readonly slug: string; readonly lastModified: string | null };
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+/** An instant the API states (RFC 3339 with its zone), or null; anything else is no instant. */
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
+const instantOf = (v: unknown): Date | null | undefined => {
+  if (v === null) return null;
+  if (typeof v !== "string" || !INSTANT.test(v)) return undefined;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? undefined : d;
+};
+
+/**
+ * Every record of `kind`, following the catalogue's cursor; null when a page is not given, is not the kind asked, holds
+ * a record without a slug or with a lastModified that is no instant, or when the pages do not add up to the stated
+ * total. The language is not part of the answer (slugs and instants): one read serves both sitemap languages.
+ */
+export async function readCatalogue(cache: ApiCache, kind: SitemapCatalogueKind, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<readonly CatalogueRow[] | null> {
+  const rows: CatalogueRow[] = [];
+  let cursor: string | undefined;
+  let total: number | null = null;
+  for (let page = 0; page < CATALOGUE_MAX_PAGES; page++) {
+    const params = { kind, limit: CATALOGUE_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }), ...(kind === "places" ? { min_population: PLACE_SITEMAP_MIN_POPULATION } : {}) };
+    const a = await cache.get<unknown, typeof CATALOGUE_PATH>(CATALOGUE_PATH, params, { siteLang: "de", timeoutMs });
+    if (a.state !== "fresh" && a.state !== "stale") return null;
+    const d = a.envelope.data;
+    if (!isObj(d) || d["kind"] !== kind || !Array.isArray(d["items"]) || typeof d["total"] !== "number" || !Number.isInteger(d["total"]) || d["total"] < 0) return null;
+    if (total !== null && d["total"] !== total) return null;
+    total = d["total"];
+    for (const it of d["items"]) {
+      if (!isObj(it) || typeof it["slug"] !== "string" || it["slug"] === "") return null;
+      const at = instantOf(it["lastModified"]);
+      if (at === undefined) return null;
+      rows.push({ slug: it["slug"], lastModified: at === null ? null : at.toISOString() });
+    }
+    const p = (a.envelope.meta as { readonly page?: unknown }).page;
+    const next = isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null;
+    if (next === null) return rows.length === total ? rows : null;
+    cursor = next;
+  }
+  return null;
+}
+
+/** The UTC day of an instant (the digest's station, road and Land lists: `toISOString().slice(0, 10)`). */
+const utcDay = (iso: string | null): string | null => (iso === null ? null : iso.slice(0, 10));
+
+/** The place file's slugs, in the catalogue's order (largest first); null for none (the digest's rule: no empty file). */
+export function placeSlugsOf(rows: readonly CatalogueRow[]): readonly string[] | null {
+  const slugs = rows.map((r) => r.slug).filter(isPlaceSlug);
+  return slugs.length === 0 ? null : slugs;
+}
+
+/**
+ * The exit file's entries: `<road>/<segment>` read as the digest's register reads its lines (a record in no such
+ * shape is left out, never guessed), the day the Berlin day of the record's last change.
+ */
+export function exitEntriesOf(rows: readonly CatalogueRow[]): readonly ExitRegisterEntry[] {
+  const out: ExitRegisterEntry[] = [];
+  for (const r of rows) {
+    const [road, segment, ...rest] = r.slug.split("/");
+    const upper = (road ?? "").toUpperCase();
+    if (segment === undefined || rest.length > 0 || !MOTORWAY_NUMBER.test(upper) || !EXIT_SEGMENT.test(segment)) continue;
+    out.push({ road: upper, slug: segment, day: r.lastModified === null ? null : berlinDay(new Date(r.lastModified)) });
+  }
+  return out;
+}
+
+/** The station file's entries; null when a record is no station page or none is listed (the digest's list: one bad line, no list). */
+export function stationEntriesOf(rows: readonly CatalogueRow[]): readonly { readonly slug: string; readonly day: string | null }[] | null {
+  if (rows.length === 0 || rows.some((r) => !isStationSlug(r.slug))) return null;
+  return rows.map((r) => ({ slug: r.slug, day: utcDay(r.lastModified) }));
+}
+
+/** The road file's entries; null when a record is no road page or none is listed. */
+export function roadEntriesOf(rows: readonly CatalogueRow[]): readonly { readonly id: string; readonly day: string | null }[] | null {
+  if (rows.length === 0 || rows.some((r) => !isRoadId(r.slug))) return null;
+  return rows.map((r) => ({ id: r.slug, day: utcDay(r.lastModified) }));
+}
+
+/** The Land file's sixteen in their official order; null unless the catalogue gives exactly the sixteen. */
+export function stateEntriesOf(rows: readonly CatalogueRow[]): readonly { readonly slug: string; readonly day: string | null }[] | null {
+  if (rows.length !== STATES.length || new Set(rows.map((r) => r.slug)).size !== STATES.length || rows.some((r) => !isStateSlug(r.slug))) return null;
+  const order = new Map(STATES.map((s, i) => [s.slug, i]));
+  return [...rows].sort((a, b) => (order.get(a.slug) ?? 0) - (order.get(b.slug) ?? 0)).map((r) => ({ slug: r.slug, day: utcDay(r.lastModified) }));
+}
+
+/** The motorway file's roads from GET /v1/motorways (by road number, as the register lists them); null for none. */
+export async function readMotorwayRoads(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<readonly string[] | null> {
+  const a = await cache.get<unknown, typeof MOTORWAYS_PATH>(MOTORWAYS_PATH, {}, { siteLang: "de", apiLang: "de", timeoutMs });
+  if ((a.state !== "fresh" && a.state !== "stale") || !Array.isArray(a.envelope.data)) return null;
+  const roads = a.envelope.data.flatMap((m: unknown) => (isObj(m) && typeof m["road"] === "string" && MOTORWAY_NUMBER.test(m["road"]) ? [m["road"]] : []));
+  return roads.length === 0 ? null : roads;
+}
+
+/** The newest day of a file's entries, or null when none is known (the index's lastmod of the file). */
+export const newestOf = (xs: readonly { readonly day: string | null }[] | null): string | null =>
+  xs === null ? null : (xs.map((x) => x.day).filter((d): d is string => d !== null).sort().at(-1) ?? null);
+
+/** The kinds the index reads to date its files (the place and motorway files keep their template's day). */
+export async function readIndexDays(cache: ApiCache): Promise<{ readonly exits: string | null; readonly stations: string | null; readonly roads: string | null; readonly states: string | null }> {
+  const [exits, stations, roads, states] = await Promise.all([readCatalogue(cache, "exits"), readCatalogue(cache, "stations"), readCatalogue(cache, "roads"), readCatalogue(cache, "states")]);
+  return {
+    exits: exits === null ? null : newestOf(exitEntriesOf(exits)),
+    stations: stations === null ? null : newestOf(stationEntriesOf(stations)),
+    roads: roads === null ? null : newestOf(roadEntriesOf(roads)),
+    states: states === null ? null : newestOf(stateEntriesOf(states)),
+  };
+}
+
+/** Forget the sitemaps' cache (tests: each starts from an empty process). */
+export function clearSitemapApiCache(): void {
+  shared = null;
+}

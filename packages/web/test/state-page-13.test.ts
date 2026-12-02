@@ -1,0 +1,503 @@
+/**
+ * The Land pages from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=state`): `listStateRoadConditions` (the Land's
+ * motorways, and its jams), `getNationalSummary`'s punctuality, `listStateServiceAlerts` and `listStateWeatherWarnings`
+ * as recorded for Nordrhein-Westfalen (`api-snapshots/`), with the proposed `StateConditionsData.roads`,
+ * `AreaPunctuality.slug` and `getStateFacts` (their SYNTHETIC examples). The jams read is the recorded answer with its
+ * situations made jams (the recording held none): a fixture, said so where it is built. Every outcome: the page, no
+ * Land (404), another spelling (301), the motorways read failing (503), each other part failing, empty and stale; the
+ * index with a Land that does not answer and with none; no fuel figure anywhere.
+ */
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it } from "vitest";
+import { all, first, text } from "@viafrei/design/testing";
+import { PAGE_HEAD_COPY } from "@viafrei/design";
+import { createApiCache } from "../src/api/cache.js";
+import type { BlockRead } from "../src/blocks/common.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import { citiesCard, lampOf, renderStatePage, STATE_LIMITS, stationsBlock, weekBlock, type StateReads } from "../src/blocks/state-page.js";
+import { liftPlaceFirst } from "../src/lib/place-head.js";
+import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
+import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
+import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, withProposedFields, type ApiMock, type MockReply } from "./api-mock.js";
+
+type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
+const snap = (id: string): Env => {
+  const s = snapshotOf<Env>(id);
+  if (s === undefined) throw new Error(`no recorded ${id}`);
+  return structuredClone(s);
+};
+const ok = (body: unknown): MockReply => ({ status: 200, body });
+const NOW = new Date(snap("listStateRoadConditions").meta.generatedAt);
+const NRW = "nordrhein-westfalen";
+const FIELDS = ["StateConditionsData.roads", "AreaPunctuality.slug"];
+/** Every Tankerkönig marker a page could carry: the name, the domain, the credit, and the price card's own classes. */
+const FUEL = /tankerk(?:ö|oe)nig|MTS-K|creativecommons\.tankerkoenig|fuel-price|fuelst|place-fuel--|\be10\b|diesel|super e5/iu;
+
+type Sit = Record<string, unknown>;
+/** FIXTURE, SYNTHETIC: the recording held no jam; its first situation as Autobahn GmbH jams, with invented texts, a length, a delay and a start. */
+const jamsOf = (): Env => {
+  const s = snap("listStateRoadConditions");
+  const d = s.data as { situations: Sit[] };
+  const base = d.situations[0] ?? {};
+  const jam = (road: string, headline: string, subtitle: string, lengthM: number | null, delayMin: number | null, from: string): Sit => ({ ...base, id: `fixture:${road}:${headline}`, kind: "jam", severity: "major", road, sourceFamily: "autobahn", headline, subtitle, lengthM, delayMin, validity: { from, fromLocal: from, until: null, untilLocal: null } });
+  d.situations = [
+    jam("A3", "A3 | Beispielort 3 - Musterort 3", "Beispielstadt -> Musterstadt", 1300, 2, "2026-12-01T18:11:00Z"),
+    jam("A1", "A1 | Beispielort 1 - Musterort 1", "Beispielstadt -> Musterstadt", 2900, 14, "2026-12-01T18:12:00Z"),
+    { ...jam("A44", "A44 | Beispielort 4", "Beispielstadt -> Musterstadt", 900, null, "2026-12-01T18:30:00Z"), sourceFamily: "traffic_nrw" },
+    jam("A1", "A1 | Beispielort 2 - Musterort 2", "Beispielstadt -> Musterstadt", 2200, 11, "2026-12-01T17:56:00Z"),
+  ];
+  return s;
+};
+/** The recorded Land answer for the asked Land, with the proposed roads where the test's API carries them. */
+const roadsFor = (fields: readonly string[]) => (url: URL): MockReply => {
+  if (url.searchParams.get("kinds") === "jam") return ok(jamsOf());
+  const s = snap("listStateRoadConditions");
+  (s.data as { state: string }).state = url.pathname.split("/")[3] ?? "";
+  return ok(withProposedFields("listStateRoadConditions", s, fields.filter((f) => f.startsWith("StateConditionsData."))));
+};
+const factsFor = (url: URL): MockReply => (url.pathname === "/v1/states/05/facts" ? ok(exampleOf("getStateFacts")) : problem(404, "not-found"));
+
+let mocks: ApiMock[] = [];
+afterEach(() => {
+  for (const m of mocks) m.assertClean();
+  mocks = [];
+});
+type Respond = Readonly<Record<string, (url: URL) => MockReply>>;
+const apiOf = (respond: Respond = {}, fields: readonly string[] = FIELDS, offered: readonly string[] = ["getStateFacts"]) => {
+  const m = createApiMock({ fields, offered, respond: { listStateRoadConditions: roadsFor(fields), ...(offered.includes("getStateFacts") ? { getStateFacts: factsFor } : {}), ...respond } });
+  mocks.push(m);
+  return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW } };
+};
+const page = async (lang: Lang, respond: Respond = {}, fields?: readonly string[], offered?: readonly string[]) => {
+  const { m, api } = apiOf(respond, fields, offered);
+  const a = await resolveStatePageFromApi(lang, NRW, api);
+  if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+  return { m, a, html: a.head.html };
+};
+const one = (html: string | ReturnType<typeof first>, sel: string) => {
+  const e = first(html ?? "", sel);
+  if (e === null) throw new Error(`no ${sel}`);
+  return e;
+};
+/** The i-th element of a list, or the test fails there. */
+const at = <T,>(xs: readonly T[], i: number): T => {
+  const x = xs[i];
+  if (x === undefined) throw new Error(`no element ${String(i)}`);
+  return x;
+};
+const card = (html: string, id: string) => one(html, `#state-${id}`);
+const blockOf = (body: unknown, stale = false): BlockRead => {
+  const e = body as { data: unknown; meta: BlockRead["meta"] };
+  return { data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale };
+};
+const roadsBody = (): Env => withProposedFields("listStateRoadConditions", snap("listStateRoadConditions"), FIELDS.slice(0, 1));
+const nationalBody = (): Env => withProposedFields("getNationalSummary", snap("getNationalSummary"), FIELDS.slice(1));
+const reads = (o: Partial<StateReads> = {}): StateReads => ({
+  roads: blockOf(roadsBody()),
+  jams: blockOf(jamsOf()),
+  national: blockOf(nationalBody()),
+  alerts: blockOf(snap("listStateServiceAlerts")),
+  weather: blockOf(snap("listStateWeatherWarnings")),
+  facts: blockOf(exampleOf("getStateFacts")),
+  ...o,
+});
+const render = (lang: Lang, o: Partial<StateReads> = {}): string => {
+  const r = renderStatePage(lang, NRW, reads(o), NOW);
+  if (r === null) throw new Error("no page");
+  return r;
+};
+const first3 = (html: string) => liftPlaceFirst(html).first ?? "";
+
+describe("the Land page from the API", () => {
+  it("writes the head and the first block in the main app's contract, from the Land's motorways", async () => {
+    const { a, m, html } = await page("de");
+    expect(a.slug).toBe(NRW);
+    expect(a.path).toBe("/de/state/nordrhein-westfalen");
+    expect(a.head).toMatchObject({ name: "Nordrhein-Westfalen", title: "Nordrhein-Westfalen: Autobahnen jetzt, Städte und Fakten – ViaFrei", lastmod: "2026-12-01" });
+    expect(a.head.description).toMatch(/Nordrhein-Westfalen/u);
+    const f = first3(html);
+    // the proposed roads' sum (SYNTHETIC: the live page's totals), the recorded lamp and Stand
+    expect(text(one(f, ".statusline__text"))).toBe("Autobahnen in Nordrhein-Westfalen: Vollsperrungen: 71, Staus: 3, Warnungen: 1, Baustellen: 531 · Stand 19:43");
+    expect(one(f, ".statusline").attrs["class"]).toBe("statusline statusline--red");
+    // the recorded closures (Autobahn GmbH's) come first and fill the block (its desk length), each linked to its motorway
+    const rows = all(f, ".topitems__row");
+    expect(rows.map((r) => (r.attrs["class"] ?? "").split(" ")[1])).toEqual(Array.from({ length: 5 }, () => "topitems__row--closure"));
+    expect(text(one(at(rows, 0), ".topitems__where"))).toBe("A1");
+    expect(all(f, ".jumps__chip").map((x) => [x.attrs["href"], text(x)])).toEqual([
+      ["#state-traffic", "Straßen 606"],
+      ["#state-rail", "Bahn und Nahverkehr"],
+      ["#state-weather", "Wetter 2"],
+      ["#state-cities", "Die größten Städte 10"],
+      ["#state-facts", "Fakten"],
+    ]);
+    // one read of each, by the Land's code; no fuel operation asked
+    const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
+    expect(q("listStateRoadConditions").sort()).toEqual([`/v1/states/05/road-conditions?kinds=jam&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=roadworks&horizon_days=7&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=closure&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de&min_age_h=24`].sort());
+    expect(q("getNationalSummary")).toEqual(["/v1/germany?lang=de"]);
+    expect(q("listStateServiceAlerts")).toEqual([`/v1/states/05/service-alerts?limit=${String(STATE_LIMITS.alerts)}&lang=de`]);
+    expect(q("listStateWeatherWarnings")).toEqual(["/v1/states/05/weather?lang=de"]);
+    expect(q("getStateFacts")).toEqual(["/v1/states/05/facts?lang=de"]);
+    expect(q("listAffectedStations")).toEqual([`/v1/affected-stations?limit=${String(STATE_LIMITS.affected)}&lang=de`]);
+    expect(m.calls.map((c) => c.operationId).filter((id) => /fuel/iu.test(id))).toEqual([]);
+  });
+
+  it("writes the roads card: the counts, the longest jams with the publisher's words in German, the motorways worst first", async () => {
+    const { html } = await page("de");
+    const c = card(html, "traffic");
+    expect(text(one(c, ".section__title"))).toBe("Straßen 606");
+    expect(text(one(c, ".statepage__counts"))).toBe("Vollsperrungen: 71, Staus: 3, Warnungen: 1, Baustellen: 531 · Stand 19:43");
+    expect(all(c, ".statepage__jams li").map(text)).toEqual([
+      "A1 · A1 | Beispielort 1 - Musterort 1 · Beispielstadt -> Musterstadt · 2,9 km · +14 Min. · seit 19:12 · Karte",
+      "A1 · A1 | Beispielort 2 - Musterort 2 · Beispielstadt -> Musterstadt · 2,2 km · +11 Min. · seit 18:56 · Karte",
+      "A3 · A3 | Beispielort 3 - Musterort 3 · Beispielstadt -> Musterstadt · 1,3 km · +2 Min. · seit 19:11 · Karte",
+    ]);
+    // each jam: its motorway's page, and the main app's map link at the jam's own point (the recorded rows share one)
+    const osm = "https://www.openstreetmap.org/?mlat=50.76467&mlon=6.82091#map=15/50.76467/6.82091";
+    expect(all(c, ".statepage__jams a").map((x) => x.attrs["href"])).toEqual(["/de/autobahn/a1", osm, "/de/autobahn/a1", osm, "/de/autobahn/a3", osm]);
+    const roads = all(c, ".statepage__roads li").map(text);
+    expect(roads[0]).toBe("A45 · Vollsperrungen: 12, Baustellen: 64");
+    expect(roads[1]).toBe("A1 · Vollsperrungen: 9, Staus: 2, Baustellen: 111");
+    expect(roads.length).toBe(12);
+    expect(text(one(c, ".statepage__method"))).toBe(fill(BLOCKS_COPY.de.state.method, { km: 20 }));
+    // only the Autobahn GmbH's credit and the gazetteer's, never another family the read names
+    expect(text(one(c, ".statepage__src"))).toMatch(/Autobahn GmbH/u);
+    expect(text(one(c, ".statepage__src"))).not.toMatch(/Mobilithek|DWD|Wetterdienst/u);
+    // the English page: no publisher's words, the facts only
+    const en = card((await page("en")).html, "traffic");
+    expect(all(en, ".statepage__jams li").map(text)[0]).toBe("A1 · 2.9 km · +14 min · since 19:12 · Map");
+  });
+
+  it("writes the rail card: no Land line (the Länder withheld), its most-late kreisfreie Städte linked by the proposed slug, the alerts", async () => {
+    const { html } = await page("de");
+    const c = card(html, "rail");
+    // the national answer carries no Land row (national plus at most ten cities): no count, and never "no trip reported"
+    expect(first(c, ".statepage__counts")).toBeNull();
+    expect(all(c, ".statepage__none").map(text)).not.toContain(BLOCKS_COPY.de.state.railNone);
+    expect(all(c, ".statepage__railcities li").map(text)).toEqual(["Düsseldorf · 138 von 520 verspätet (27 %)", "Bonn · 125 von 474 verspätet (26 %)", "Duisburg · 37 von 176 verspätet (21 %)", "Krefeld · 9 von 43 verspätet (21 %)", "Mönchengladbach · 10 von 53 verspätet (19 %)"]);
+    // Krefeld's code has no slug in the example: named, not linked
+    expect(all(c, ".statepage__railcities a").map((x) => x.attrs["href"])).toEqual(["/de/place/duesseldorf", "/de/place/bonn", "/de/place/duisburg", "/de/place/moenchengladbach"]);
+    expect(all(c, "h3").map(text)).toEqual([BLOCKS_COPY.de.state.railCities, BLOCKS_COPY.de.state.stationsHead, BLOCKS_COPY.de.state.alertsHead]);
+    expect(text(all(c, ".statepage__none").at(-1) ?? one(c, "h3"))).toBe(fill(BLOCKS_COPY.de.state.alertsNone, { land: "Nordrhein-Westfalen" }));
+    expect(text(c)).toMatch(/DELFI|Mobilithek/u);
+    // today's API: no slug, every town named, none linked
+    expect(all(card((await page("de", {}, FIELDS.slice(0, 1))).html, "rail"), ".statepage__railcities a")).toEqual([]);
+  });
+
+  it("writes the alerts: the publisher's headline in German, the lines, the end, the rest counted; in English the word and the note", () => {
+    const s = snap("listStateServiceAlerts");
+    const alert = (n: number) => ({ header: `Störung ${String(n)}`, lines: ["S11", "RE1"], sourceFamilies: ["service_alerts_siri_sx"], until: n === 1 ? "2026-12-01T21:00:00Z" : null });
+    const body = { ...s, data: { state: "05", alerts: [1, 2, 3, 4, 5].map(alert), total: 7 } };
+    const de = card(render("de", { alerts: blockOf(body) }), "rail");
+    expect(all(de, ".statepage__alerts li").map(text)[0]).toBe(`Störung 1 · ${fill(BLOCKS_COPY.de.state.alert.alertLines, { lines: "S11, RE1" })} · ${fill(BLOCKS_COPY.de.state.alert.alertUntil, { t: "22:00" })}`);
+    expect(text(one(de, ".statepage__more"))).toBe(fill(BLOCKS_COPY.de.state.alert.alertsMore, { n: 2 }));
+    const en = card(render("en", { alerts: blockOf(body) }), "rail");
+    expect(text(one(en, ".statepage__alerts li strong"))).toBe(BLOCKS_COPY.en.state.alert.alert);
+    // the publisher's words stay off the English page (its credit line is the API's, as given)
+    expect(text(one(en, ".statepage__alerts"))).not.toMatch(/Störung/u);
+    expect(text(en)).toContain(BLOCKS_COPY.en.state.alert.germanOnly);
+  });
+
+  it("writes the weather, the honest lines, the fuel link, the towns with their lamps and the facts", async () => {
+    const { html } = await page("de");
+    expect(all(card(html, "weather"), ".statepage__warn").map(text)).toEqual(["frost · Stufe 1, 63 Warngebiete", "icy surfaces · Stufe 1, 43 Warngebiete"]);
+    expect(text(card(html, "weather"))).toMatch(/Deutscher Wetterdienst/u);
+    expect(all(card(html, "elsewhere"), "li").length).toBe(3);
+    expect(one(card(html, "fuel"), "a").attrs["href"]).toBe("/de/fuel");
+    const towns = all(card(html, "cities"), "li");
+    expect(towns.map(text)[0]).toBe("Köln · Vollsperrungen: 1, Staus: 1, Baustellen: 18");
+    expect(towns.map((t) => t.attrs["class"])[1]).toBe("statepage__city statepage__city--green");
+    expect(text(at(towns, 1))).toBe("Düsseldorf");
+    expect(one(at(towns, 9), "a").attrs["href"]).toBe("/de/place/muenster-nordrhein-westfalen");
+    const facts = card(html, "facts");
+    expect(all(facts, "li").map(text)).toEqual(["Fläche: 34.112,65 km²", "Landeshauptstadt: Düsseldorf", "Nachbarländer: Niedersachsen, Hessen, Rheinland-Pfalz"]);
+    expect(all(facts, ".statepage__facts a").map((x) => x.attrs["href"])).toEqual(["/de/place/duesseldorf", "/de/state/niedersachsen", "/de/state/hessen", "/de/state/rheinland-pfalz"]);
+    expect(text(facts)).toMatch(/Destatis/u);
+    expect(text(facts)).toMatch(/BKG/u);
+    // the cards in the main app's order, the map left out (no API answer draws it)
+    expect(all(html, ".statepage__card").map((x) => x.attrs["id"])).toEqual(["state-traffic", "state-rail", "state-weather", "state-elsewhere", "state-fuel", "state-cities", "state-facts"]);
+  });
+
+  it("answers 404 for no Land, 301 for another spelling, both without a read, and 503 when the motorways read fails", async () => {
+    for (const [raw, kind, to] of [["nowhere", "missing", undefined], ["", "missing", undefined], ["NRW", "missing", undefined], ["nw", "redirect", "/de/state/nordrhein-westfalen"], ["Bayern", "redirect", "/de/state/bayern"], ["thuringen", "redirect", "/de/state/thueringen"]] as const) {
+      const { m, api } = apiOf();
+      const a = await resolveStatePageFromApi("de", raw, api);
+      expect(a.kind, raw).toBe(kind);
+      if (to !== undefined) expect(a, raw).toMatchObject({ to });
+      expect(m.calls, raw).toEqual([]);
+    }
+    for (const reply of [problem(500, "internal"), problem(503, "unavailable"), ok({ data: null })]) {
+      const { api } = apiOf({ listStateRoadConditions: (u) => (u.searchParams.get("kinds") === "jam" ? ok(jamsOf()) : reply) });
+      expect((await resolveStatePageFromApi("de", NRW, api)).kind).toBe("unavailable");
+    }
+  });
+
+  it("stands with today's API: no counts (the lamp unknown, said so), no towns, no facts, the towns of the rail card unlinked", async () => {
+    const { html, m } = await page("de", {}, [], []);
+    const f = first3(html);
+    expect(one(f, ".statusline").attrs["class"]).toBe("statusline statusline--unknown");
+    expect(text(one(f, ".statusline__text"))).toMatch(new RegExp(`^${PAGE_HEAD_COPY.de.error} · Stand`, "u"));
+    expect(all(f, ".topitems__row")).toEqual([]);
+    expect(text(one(card(html, "traffic"), ".statepage__failed"))).toBe(BLOCKS_COPY.de.state.sectionFailed);
+    expect(first(html, "#state-cities")).toBeNull();
+    expect(text(one(card(html, "facts"), ".statepage__failed"))).toBe(BLOCKS_COPY.de.state.sectionFailed);
+    expect(all(card(html, "rail"), ".statepage__railcities li").length).toBe(5);
+    expect(m.calls.filter((c) => c.operationId === "getStateFacts").length).toBe(1);
+  });
+
+  it("says each other part that fails in its own card, the page standing", async () => {
+    const fail = () => problem(503, "unavailable");
+    const { html } = await page("de", {
+      listStateRoadConditions: (u) => (u.searchParams.get("kinds") === "jam" ? fail() : roadsFor(FIELDS)(u)),
+      getNationalSummary: fail,
+      listStateServiceAlerts: fail,
+      listStateWeatherWarnings: fail,
+      getStateFacts: fail,
+    });
+    const t = BLOCKS_COPY.de.state;
+    expect(all(card(html, "traffic"), ".statepage__failed").map(text)).toEqual([t.sectionFailed]);
+    expect(all(card(html, "rail"), ".statepage__failed").map(text)).toEqual([t.railFailed, t.sectionFailed]);
+    expect(text(one(card(html, "weather"), ".statepage__failed"))).toBe(t.weatherFailed);
+    expect(first(html, "#state-cities")).toBeNull();
+    expect(text(one(card(html, "facts"), ".statepage__failed"))).toBe(t.sectionFailed);
+    // the chips: the weather's uncounted (as the main app's when its read failed), no towns
+    expect(all(first3(html), ".jumps__chip").map((x) => x.attrs["href"])).toEqual(["#state-traffic", "#state-rail", "#state-weather", "#state-facts"]);
+  });
+
+  it("a Land row, should the API answer one, is said as itself: its count, or 'no trip' when it counted none", () => {
+    const withLand = (trips: number, late: number): StateReads["national"] => {
+      const nat = nationalBody();
+      const p = (nat.data as { punctuality: Record<string, unknown>[] }).punctuality;
+      p.splice(1, 0, { level: "land", code: "05", name: null, trips, late, medianDelayS: 60, sourceFamily: "tripupdates" });
+      return blockOf(nat);
+    };
+    const t = BLOCKS_COPY.de.state;
+    const counted = card(render("de", { national: withLand(6760, 796) }), "rail");
+    expect(text(one(counted, ".statepage__counts"))).toBe("Pünktlichkeit: 796 von 6760 Fahrten mehr als 5 Minuten verspätet, in den letzten 30 Minuten.");
+    expect(all(counted, ".statepage__railcities li")).toHaveLength(5);
+    const none = card(render("de", { national: withLand(0, 0) }), "rail");
+    expect(first(none, ".statepage__counts")).toBeNull();
+    expect(text(one(none, ".statepage__none"))).toBe(t.railNone);
+    // another Land's row is not this Land's: no line
+    const other = nationalBody();
+    (other.data as { punctuality: Record<string, unknown>[] }).punctuality.push({ level: "land", code: "09", name: null, trips: 9, late: 1, sourceFamily: "tripupdates" });
+    expect(first(card(render("de", { national: blockOf(other) }), "rail"), ".statepage__counts")).toBeNull();
+  });
+
+  it("says empty parts as empty: nothing on the motorways, no warning, no town of the rail card, no punctuality", () => {
+    const roads = roadsBody();
+    (roads.data as { roads: unknown[]; situations: unknown[] }).roads = [];
+    (roads.data as { situations: unknown[] }).situations = [];
+    const nat = nationalBody();
+    (nat.data as { punctuality: unknown[] }).punctuality = [];
+    const w = snap("listStateWeatherWarnings");
+    (w.data as { events: unknown[] }).events = [];
+    const html = render("de", { roads: blockOf(roads), jams: blockOf({ ...jamsOf(), data: { ...(jamsOf().data as object), situations: [] } }), national: blockOf(nat), weather: blockOf(w) });
+    const t = BLOCKS_COPY.de.state;
+    expect(text(one(first3(html), ".statusline__text"))).toBe(`${fill(t.firstLine, { land: "Nordrhein-Westfalen", counts: PAGE_HEAD_COPY.de.now.nothing })} · Stand 19:43`);
+    expect(text(one(card(html, "traffic"), ".statepage__none"))).toBe(`${fill(t.nothing, { land: "Nordrhein-Westfalen" })} Stand 19:43`);
+    expect(first(card(html, "traffic"), ".statepage__jams")).toBeNull();
+    expect(first(card(html, "traffic"), ".statepage__roads")).toBeNull();
+    expect(text(one(card(html, "rail"), ".statepage__none"))).toBe(t.railNone);
+    expect(first(card(html, "rail"), ".statepage__railcities")).toBeNull();
+    expect(text(one(card(html, "weather"), ".statepage__none"))).toBe(fill(t.weatherNone, { land: "Nordrhein-Westfalen" }));
+    expect(all(first3(html), ".jumps__chip").map((x) => x.attrs["href"])).toEqual(["#state-rail", "#state-cities", "#state-facts"]);
+  });
+
+  it("says a kept answer past its life as old: the lamp unknown, the weather's state unknown", () => {
+    const html = render("de", { roads: blockOf(roadsBody(), true), weather: blockOf(snap("listStateWeatherWarnings"), true) });
+    expect(one(first3(html), ".statusline").attrs["class"]).toBe("statusline statusline--unknown");
+    expect(text(one(first3(html), ".statusline__text"))).toBe(`${PAGE_HEAD_COPY.de.stale} · Stand 19:43`);
+    expect(all(first3(html), ".topitems__row")).toEqual([]);
+    expect(text(one(card(html, "weather"), ".statepage__failed"))).toBe(BLOCKS_COPY.de.state.weatherStale);
+    // the counts are still the counts the answer gave, with their Stand
+    expect(text(one(card(html, "traffic"), ".statepage__counts"))).toMatch(/^Vollsperrungen: 71/u);
+  });
+
+  it("lists the longest Autobahn GmbH jams among the top items when no closure fills the block, with their delay and start", () => {
+    const roads = roadsBody();
+    (roads.data as { situations: unknown[] }).situations = [];
+    const f = first3(render("de", { roads: blockOf(roads) }));
+    expect(all(f, ".topitems__row--jam").map((r) => text(one(r, ".topitems__where")))).toEqual(["A1 · +14 Min.", "A1 · +11 Min.", "A3 · +2 Min."]);
+    expect(all(f, ".topitems__row--jam").map((r) => r.attrs["data-vf-key"])).toEqual(["jam|A1|A1 | Beispielort 1 - Musterort 1", "jam|A1|A1 | Beispielort 2 - Musterort 2", "jam|A3|A3 | Beispielort 3 - Musterort 3"]);
+  });
+
+  it("lists warnings of level 2 and above among the top items, highest first, and a city-state's own town as such", () => {
+    const w = snap("listStateWeatherWarnings");
+    (w.data as { events: unknown[] }).events = [
+      { event: "GLÄTTE", level: 1, notices: 1, cells: 43, until: null },
+      { event: "STURMBÖEN", level: 2, notices: 3, cells: 12, until: null },
+      { event: "ORKANBÖEN", level: 3, notices: 1, cells: 2, until: null },
+    ];
+    const quiet = roadsBody();
+    (quiet.data as { situations: unknown[] }).situations = [];
+    const html = render("de", { weather: blockOf(w) });
+    const top = first3(render("de", { roads: blockOf(quiet), jams: null, weather: blockOf(w) }));
+    expect(all(top, ".topitems__row--info").map((r) => text(one(r, ".topitems__where")))).toEqual(["Stufe 3, 2 Warngebiete", "Stufe 2, 12 Warngebiete"]);
+    expect(all(card(html, "weather"), ".statepage__warn").map((x) => x.attrs["class"])).toEqual(["statepage__warn statepage__warn--3", "statepage__warn statepage__warn--2", "statepage__warn statepage__warn--1"]);
+    const hh = renderStatePage("de", "hamburg", reads({ facts: blockOf({ ...exampleOf<Env>("getStateFacts"), data: { state: "02", areaKm2: 755.09, capitals: [{ name: "Hamburg", slug: "hamburg" }], neighbours: ["01", "03"], cities: [] } }) }), NOW) ?? "";
+    expect(all(card(hh, "facts"), "li").map(text)).toEqual(["Fläche: 755,09 km²", "Stadtstaat: Hamburg", "Nachbarländer: Schleswig-Holstein, Niedersachsen"]);
+    expect(first(hh, "#state-cities")).toBeNull();
+  });
+
+  it.each(["de", "en"] as const)("%s: carries no fuel figure, no Tankerkönig line, on the page or the index", async (lang) => {
+    const { html } = await page(lang);
+    expect(html).not.toMatch(FUEL);
+    const { api } = apiOf();
+    const idx = await resolveStateIndexFromApi(lang, api);
+    expect(idx.kind === "page" ? idx.html : "").not.toMatch(FUEL);
+  });
+
+  it("answers from the API only behind WEB_API_SOURCES=state", () => {
+    const p = readFileSync(new URL("../src/pages/[lang]/state/[slug].astro", import.meta.url), "utf8");
+    expect(p).toMatch(/const a = fromApi\(env, "state"\) \? await resolveStatePageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\) : await resolveStatePage\(/u);
+    const i = readFileSync(new URL("../src/pages/[lang]/states.astro", import.meta.url), "utf8");
+    expect(i).toMatch(/const a = fromApi\(env, "state"\) \? await resolveStateIndexFromApi\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\) : await resolveStateIndex\(/u);
+  });
+});
+
+describe("the index of the sixteen from the API", () => {
+  it("reads each Land's motorways once and writes each row with its lamp in words and its counts", async () => {
+    const { api, m } = apiOf();
+    const a = await resolveStateIndexFromApi("de", api);
+    if (a.kind !== "page") throw new Error(a.kind);
+    expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual(Array.from({ length: 16 }, (_, i) => `/v1/states/${String(i + 1).padStart(2, "0")}/road-conditions?road_class=motorway&limit=1&lang=de`));
+    const rows = all(a.html, ".stateindex__row");
+    expect(rows.length).toBe(16);
+    expect(text(at(rows, 4))).toBe("Nordrhein-Westfalen · Rot · Vollsperrungen: 71, Staus: 3, Warnungen: 1, Baustellen: 531");
+    // every other Land: the example gives its roads 'otherwise' (none), the recorded lamp
+    expect(text(at(rows, 8))).toBe(`Bayern · Rot · ${BLOCKS_COPY.de.state.indexNothing}`);
+    expect(one(at(rows, 4), "a").attrs["href"]).toBe("/de/state/nordrhein-westfalen");
+    expect(a.html).not.toMatch(/data-title|data-description|data-robots|data-path/u);
+    expect(text(one(a.html, ".statepage__src"))).toMatch(/Autobahn GmbH/u);
+  });
+
+  it("writes a Land that does not answer as unknown, today's API without counts, and 503 when none answers", async () => {
+    const { api } = apiOf({ listStateRoadConditions: (u) => (u.pathname.startsWith("/v1/states/09/") ? problem(503, "unavailable") : roadsFor(FIELDS)(u)) });
+    const a = await resolveStateIndexFromApi("de", api);
+    if (a.kind !== "page") throw new Error(a.kind);
+    const by = at(all(a.html, ".stateindex__row"), 8);
+    expect(by.attrs["class"]).toBe("stateindex__row stateindex__row--unknown");
+    expect(text(by)).toBe(`Bayern · ${PAGE_HEAD_COPY.de.lamp.unknown}`);
+    const today = await resolveStateIndexFromApi("de", apiOf({}, [], []).api);
+    expect(all(today.kind === "page" ? today.html : "", ".stateindex__counts")).toEqual([]);
+    const none = await resolveStateIndexFromApi("de", apiOf({ listStateRoadConditions: () => problem(500, "internal") }).api);
+    expect(none.kind).toBe("unavailable");
+  });
+});
+
+describe("the Land pages' words", () => {
+  const holes = (x: string): string[] => [...x.matchAll(/\{(\w+)\}/gu)].map((m) => at(m, 1)).sort();
+  const flat = (v: unknown, p = ""): [string, string][] =>
+    typeof v === "string" ? [[p, v]] : typeof v === "object" && v !== null ? Object.entries(v).flatMap(([k, x]) => flat(x, `${p}.${k}`)) : [];
+  it.each([...LANGS])("%s holds every German key of the state section, with its placeholders, none empty where the German is not", (lang: Lang) => {
+    const de = new Map(flat(BLOCKS_COPY.de.state));
+    const own = new Map(flat(BLOCKS_COPY[lang].state));
+    expect([...own.keys()].sort(), lang).toEqual([...de.keys()].sort());
+    for (const [k, v] of de) {
+      expect(holes(own.get(k) ?? ""), `${lang} state${k}`).toEqual(holes(v));
+      if (v !== "") expect(own.get(k), `${lang} state${k}`).toMatch(/\S/u);
+    }
+  });
+
+  it("matches the golden of the German and English Land page and index from the recorded and proposed answers", async () => {
+    const lines: string[] = [];
+    for (const lang of ["de", "en"] as const) {
+      const { html } = await page(lang);
+      lines.push(`${lang}\tpage\t${html.replace(/\n/gu, "\\n")}`);
+      const idx = await resolveStateIndexFromApi(lang, apiOf().api);
+      lines.push(`${lang}\tindex\t${(idx.kind === "page" ? idx.html : idx.kind).replace(/\n/gu, "\\n")}`);
+    }
+    await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__golden__/state-page-13.tsv");
+  });
+});
+
+describe("the Land's roadworks of the week and its most affected stations (the main app's blocks)", () => {
+  const NOW_W = new Date("2026-12-01T18:45:00Z");
+  const meta = (families: string[]) => {
+    const m = snapshotOf<{ meta: BlockRead["meta"] }>("listStateRoadConditions")?.meta as BlockRead["meta"];
+    return { ...m, attribution: [...m.attribution.filter((a) => families.includes(a.family)), ...(families.includes("roadworks_akd") ? [{ ...m.attribution[0], family: "roadworks_akd" } as BlockRead["meta"]["attribution"][number]] : [])], notesByFamily: {} };
+  };
+  const blockOfW = (data: unknown, families: string[]): BlockRead => ({ data, meta: meta(families), heldMs: 0, stale: false });
+  const sit = (id: string, road: string, from: string, family = "autobahn", kind = "roadworks") => ({ id, kind, severity: null, road, roadType: "motorway", direction: "unknown", directionText: null, location: { lat: 51, lon: 7 }, validity: { from, until: null }, lanes: null, delayMin: null, lengthM: null, headline: `${road} Beispielbaustelle ${id}`, description: null, textLanguage: "de", subtitle: null, blocked: false, closureScope: null, position: null, sourceFamily: family });
+  const W = BLOCKS_COPY.de.state;
+
+  it("lists the roadworks that begin after now and within seven days, the earliest first, five shown and the rest counted", () => {
+    const rows = [
+      sit("a", "A1", "2026-12-01T10:00:00Z"),
+      sit("b", "A3", "2026-12-03T06:00:00Z"),
+      sit("c", "A1", "2026-12-02T06:00:00Z", "roadworks_akd"),
+      sit("d", "A4", "2026-12-09T06:00:00Z"),
+      sit("e", "A2", "2026-12-04T06:00:00Z"),
+      sit("f", "A43", "2026-12-05T06:00:00Z"),
+      sit("g", "A44", "2026-12-06T06:00:00Z"),
+      sit("h", "A45", "2026-12-07T06:00:00Z"),
+      sit("i", "A46", "2026-12-02T08:00:00Z", "autobahn", "closure"),
+    ];
+    const html = weekBlock("de", "05", blockOfW({ situations: rows }, ["autobahn", "roadworks_akd"]), NOW_W);
+    expect(text(one(html, "h3"))).toBe(W.weekHead);
+    expect(all(html, "li").map((x) => text(x).split(" ")[0])).toEqual(["A1", "A3", "A2", "A43", "A44"]);
+    expect(text(one(html, ".statepage__more"))).toBe(fill(W.akd.more, { n: 1 }));
+    expect(text(one(html, ".statepage__method"))).toBe(W.akd.note);
+    expect(all(html, "a").filter((x) => x.attrs["translate"] === "no").map((x) => x.attrs["href"])).toEqual(["/de/autobahn/a1", "/de/autobahn/a3", "/de/autobahn/a2", "/de/autobahn/a43", "/de/autobahn/a44"]);
+  });
+
+  it("says none, and a failed read, each as itself", () => {
+    expect(text(one(weekBlock("de", "05", blockOfW({ situations: [sit("a", "A1", "2026-11-30T10:00:00Z")] }, ["autobahn"]), NOW_W), ".statepage__none"))).toBe(fill(W.weekNone, { land: "Nordrhein-Westfalen" }));
+    expect(text(one(weekBlock("de", "05", null, NOW_W), ".statepage__failed"))).toBe(W.sectionFailed);
+    expect(text(one(stationsBlock("de", "05", null), ".statepage__failed"))).toBe(W.sectionFailed);
+  });
+
+  it("cuts the national ranked stations to the Land's by district, five at most, those with cancellations or delays, each a link with its chips", () => {
+    const st = (name: string, districtCode: string, cancelled: number, late: number, slug: string | null) => ({ id: name, name, slug, districtCode, cancelled, late, alerts: 0, liftsOut: 0, sourceFamily: "delfi_static" });
+    const data = [st("Beispiel Hbf", "05111", 3, 2, "beispiel-hbf"), st("Anderswo Hbf", "09162", 9, 9, "anderswo-hbf"), st("Musterbahnhof", "05315", 0, 4, null), st("Ruhig Bf", "05124", 0, 0, "ruhig-bf")];
+    const html = stationsBlock("de", "05", blockOfW(data, ["delfi_static"]));
+    expect(text(one(html, "h3"))).toBe(W.stationsHead);
+    expect(all(html, ".sttop__n").map(text)).toEqual(["Beispiel Hbf", "Musterbahnhof"]);
+    expect(all(html, "a.sttop").map((x) => x.attrs["href"])).toEqual(["/de/station/beispiel-hbf"]);
+    expect(all(html, ".sttop__chip").map((x) => x.attrs["data-kind"])).toEqual(["cancelled", "late", "late"]);
+    expect(text(one(stationsBlock("de", "05", blockOfW([st("Anderswo Hbf", "09162", 9, 9, "anderswo-hbf")], ["delfi_static"])), ".statepage__none"))).toBe(fill(W.stationsNone, { land: "Nordrhein-Westfalen" }));
+  });
+});
+
+describe("the Land page's readers of malformed rows (SYNTHETIC rows)", () => {
+  it("the API's lamp: yellow is amber, anything unknown is unknown; a slug that is no Land is no page", () => {
+    expect(["red", "amber", "green", "yellow", "blue", null].map(lampOf)).toEqual(["red", "amber", "green", "amber", "unknown", "unknown"]);
+    expect(renderStatePage("de", "atlantis", reads(), NOW)).toBeNull();
+  });
+
+  it("a situation without a road or a kind, a warning without a level, a punctuality row without its trips, a town without a name: each left out", () => {
+    const roads = roadsBody();
+    const d = roads.data as { situations: unknown[] };
+    const sit = d.situations[0] as Record<string, unknown>;
+    d.situations = [null, { ...sit, road: null }, { ...sit, kind: "" }, { ...sit, id: "fixture:rw", kind: "roadworks", road: "A1", validity: null, location: null }];
+    const nat = nationalBody();
+    const nd = nat.data as { punctuality: Record<string, unknown>[] };
+    const city = { ...(nd.punctuality.find((r) => r["level"] === "city") ?? {}), code: "05111000", name: "Beispielstadt", trips: 900, late: 300, slug: "../x" };
+    nd.punctuality = [null as unknown as Record<string, unknown>, { ...city, trips: null }, city];
+    const weather = snap("listStateWeatherWarnings");
+    (weather.data as Record<string, unknown>)["events"] = [null, { event: "FROST", level: null, cells: 2 }, { event: "FROST", level: 2, cells: 4 }];
+    const facts = exampleOf<Env>("getStateFacts");
+    const fd = facts.data as Record<string, unknown>;
+    fd["cities"] = [null, { name: " " }, { name: "Beispielstadt", slug: "beispielstadt", lamp: null }];
+    const html = render("de", { roads: blockOf(roads), national: blockOf(nat), weather: blockOf(weather), facts: blockOf(facts) });
+    // the one roadworks report is a top item, linked to its motorway
+    expect(first3(html)).toContain(PAGE_HEAD_COPY.de.what.roadworks);
+    expect(first(first3(html), 'a[href="/de/autobahn/a1"]')).not.toBeNull();
+    expect(all(card(html, "weather"), ".statepage__warn").map((e) => text(e))).toEqual([`FROST · ${fill(BLOCKS_COPY.de.state.weatherRow, { level: 2, n: 4 })}`]);
+    const rail = card(html, "rail");
+    expect(all(rail, ".statepage__railcities li").length).toBe(1);
+    // a slug that is no place page's names the city without a link
+    expect(first(rail, ".statepage__railcities a")).toBeNull();
+    expect(all(card(html, "cities"), ".statepage__cities li").map((e) => text(e))).toEqual(["Beispielstadt"]);
+  });
+
+  it("the towns card: a town without a lamp is its name alone, no counts; no towns, no card", () => {
+    const facts = exampleOf<Env>("getStateFacts");
+    const r = blockOf({ ...facts, data: { ...(facts.data as object), cities: [{ name: "Beispielstadt", slug: "beispielstadt", lamp: null, counts: { closures: 1 } }] } });
+    const h = citiesCard("en", r);
+    expect(all(h, ".statepage__cities li").map((e) => e.attrs["class"] ?? "")).toEqual([""]);
+    expect(h).not.toContain("statepage__method");
+    expect(citiesCard("en", blockOf({ ...facts, data: { cities: [] } }))).toBe("");
+    expect(citiesCard("en", blockOf({ ...facts, data: [] }))).toBe("");
+  });
+});

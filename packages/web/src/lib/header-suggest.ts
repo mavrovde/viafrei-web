@@ -20,6 +20,7 @@ import { fetchSuggest } from "./place.js";
 import { t } from "../i18n/index.js";
 import { esc } from "./answer-html.js";
 import { renderNone, renderResults, score, siteSearch, type Group, type Kind, type Results } from "./site-search.js";
+import type { ApiSearchOptions } from "../blocks/site-search.js";
 
 /** The site search's kinds the header lists beside the places (the places, areas and POIs are the place list's). */
 export const HEADER_SITE_KINDS: readonly Kind[] = ["motorway", "road", "station", "exit", "page", "news"];
@@ -97,10 +98,10 @@ export function mergeSuggest(lang: Lang, q: string, placeHtml: string | null, si
  * Both asks in parallel, each under the header's own deadline (`HEADER_SUGGEST_TIMEOUT_MS`): one that does not answer
  * leaves its groups out. Null only for what is no question (fewer than 2 or more than 80 characters).
  */
-export async function headerSuggest(lang: Lang, q: string, o: TileFetchOptions): Promise<string | null> {
+export async function headerSuggest(lang: Lang, q: string, o: TileFetchOptions, api?: ApiSearchOptions): Promise<string | null> {
   const typed = q.trim();
   if (typed.length < 2 || typed.length > 80) return null;
   const fast: TileFetchOptions = { ...o, timeoutMs: Math.min(o.timeoutMs, HEADER_SUGGEST_TIMEOUT_MS) };
-  const [p, s] = await Promise.all([fetchSuggest(typed, lang, fast), siteSearch(lang, typed, fast, { mode: "suggest" })]);
+  const [p, s] = await Promise.all([fetchSuggest(typed, lang, fast), siteSearch(lang, typed, fast, { mode: "suggest" }, api)]);
   return mergeSuggest(lang, typed, p, s);
 }
