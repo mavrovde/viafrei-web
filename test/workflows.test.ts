@@ -24,7 +24,7 @@ const job = (t: string, id: string): string => {
 const SIBLING_PINS: Record<string, string> = {
   "actions/attest-build-provenance": "4d101475d8b20a2381f78447822ac1eab6504dd8",
   "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
-  "actions/dependency-review-action": "a1d282b36b6f3519aa1f3fc636f609c47dddb294",
+  "actions/dependency-review-action": "bbc44d14a204704ccc493733616cd1e93a0321ec",
   "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
   "actions/setup-node": "949feb2413d6458794dcd2491c4babbbce0c15c1",
   "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
@@ -39,8 +39,8 @@ const SIBLING_PINS: Record<string, string> = {
   "googleapis/release-please-action": "45996ed1f6d02564a971a2fa1b5860e934307cf7",
   "ossf/scorecard-action": "fa7117db83c52d787ae5a89f350999701505d78e",
   "sigstore/cosign-installer": "756fe2d284c7292c4e9b62c8a28f1e5629c59532",
-  // v8.4.1, the commit of the upstream tag v8.4.1, newer than viafrei-api main's v8.4.0 (4d1dc0c…).
-  "SonarSource/sonarqube-scan-action": "e805d875275f728fac1885b413934be6d7c63f65",
+  // v8.5.1, the commit of the upstream tag v8.5.1, newer than viafrei-api main's v8.4.0 (4d1dc0c…).
+  "SonarSource/sonarqube-scan-action": "70bad232163b09d998ea0707ee80c0ec80798c16",
 };
 
 describe("the workflows", () => {
