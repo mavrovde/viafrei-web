@@ -113,7 +113,6 @@ describe("quotation marks are the page language's own (#449)", () => {
 });
 
 describe("developer page catalogue (#143)", () => {
-  // cross-repo(viafrei): reads viafrei's CHANGELOG.md, the MCP server's release history; the catalogue it checks is generated in viafrei (scripts/generate-catalogue.ts) and arrives here as src/generated/*.json (viafrei-web#2, docs/moved-from-viafrei.md)
   // Still skipped though buildCatalogue/buildContract boot no server (checked 2026-12-02, run unskipped: red): they read
   // THIS repository's package.json version and CHANGELOG.md, while the committed files carry the main app's release and
   // its CHANGELOG's contract releases. A fresh build here says release 0.2.x and no contract releases; it can equal the

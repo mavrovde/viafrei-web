@@ -125,11 +125,10 @@ line above:
 | `packages/web/test/place-asks.test.ts` | cross-repo | file | the MCP server's site-examples fixture |
 <!-- skips:end -->
 
-51 cases in 26 files, and 3 whole files. Of them, 34 read viafrei-infra's configuration
+51 cases in 27 files, and 1 whole file. Of them, 34 read viafrei-infra's configuration
 (the edge, the deploy, the host jobs) — this repository carries no copy of it, and viafrei-infra holds
-those agreements. The recorded fixtures are provider payloads whose terms
-are viafrei's, and this repository is public. So they do not travel, and the files
-that read them stay excluded.
+those agreements. The one whole file reads the site-examples fixture of the main app's digest, which
+this repository does not hold, so it stays excluded.
 
 ## The proof
 
