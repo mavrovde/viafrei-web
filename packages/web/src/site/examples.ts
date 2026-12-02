@@ -216,7 +216,7 @@ export const MOMENTS: readonly Moment[] = [
   },
   // #432: what a watch can report — a closure lifted on a road, a region's late share crossing a
   // threshold, a DWD warning. The answers are the confirmations watch_situation returned on production
-  // (2026-11-02, 14:09-14:10; each watch stopped again with stop_watch right after), asked with the
+  // (re-asked 2026-11-16, 12:40-12:41; each watch stopped again with stop_watch right after), asked with the
   // `kind`/`key` schema: the A7 with condition {event: "reopen"}, the region by its AGS 05315 (Köln) with
   // {late_share: 0.25}, the weather by the place name "Köln", which the server resolved to the DWD warn cell
   // 705315101 (Köln-Innenstadt). A watch runs three hours now. Never asked by the site's engine: a watch is a write.
