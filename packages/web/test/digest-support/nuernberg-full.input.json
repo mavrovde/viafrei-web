@@ -255,7 +255,7 @@
      "street": "Beispielweg",
      "house_no": "125",
      "postcode": "50000",
-     "city": "Beispielstadt",
+     "city": "Nürnberg",
      "metres": 1200
     },
     {
@@ -273,7 +273,7 @@
      "street": "Beispielweg",
      "house_no": "125",
      "postcode": "50000",
-     "city": "Beispielstadt",
+     "city": "Nürnberg",
      "metres": 2600
     }
    ]
@@ -850,7 +850,7 @@
      "street": "Beispielweg",
      "house_no": "125",
      "postcode": "50000",
-     "city": "Beispielstadt",
+     "city": "Nürnberg",
      "e5": "1.699",
      "e10": "1.639",
      "diesel": "1.589",
@@ -867,7 +867,7 @@
      "street": "Beispielweg",
      "house_no": "150",
      "postcode": "50000",
-     "city": "Beispielstadt",
+     "city": "Nürnberg",
      "e5": "1.699",
      "e10": "1.659",
      "diesel": "1.589",
