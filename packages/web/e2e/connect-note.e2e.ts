@@ -194,6 +194,41 @@ describe("#1001 inventory: every rendered example answer carries exactly one not
   }
 });
 
+describe("the one how-to: a reference's link opens it (lib/connect-how.ts)", () => {
+  const inView = String.raw`(() => {
+    const t = document.getElementById("connect-how");
+    const box = t && t.closest("details");
+    const r = t ? t.getBoundingClientRect() : null;
+    return { open: box ? box.open : null, inView: r !== null && r.bottom > 0 && r.top < innerHeight && r.height > 0, focused: document.activeElement === t, hash: location.hash };
+  })()`;
+  type Seen = { open: boolean | null; inView: boolean; focused: boolean; hash: string };
+  for (const path of [pathFor("start", "de"), pathFor("business", "en")]) {
+    it(`${path}: a click on a reference opens the closed details, the target is in view and focused, the address carries #connect-how`, async () => {
+      const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 390, height: 844 } });
+      try {
+        const page = await visit(ctx, path);
+        expect((await page.evaluate<Seen>(inView)).open, path).toBe(false);
+        const ref = page.locator(".connect-note--ref a.connect-note__link").last();
+        await ref.scrollIntoViewIfNeeded();
+        await ref.click();
+        await expect.poll(() => page.evaluate<Seen>(inView), { timeout: 5000 }).toEqual({ open: true, inView: true, focused: true, hash: "#connect-how" });
+      } finally {
+        await ctx.close();
+      }
+    });
+  }
+
+  it("a page opened at #connect-how shows the how-to open and in view", async () => {
+    const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 390, height: 844 } });
+    try {
+      const page = await visit(ctx, `${pathFor("start", "de")}#connect-how`);
+      await expect.poll(async () => { const v = await page.evaluate<Seen>(inView); return { open: v.open, inView: v.inView }; }, { timeout: 5000 }).toEqual({ open: true, inView: true });
+    } finally {
+      await ctx.close();
+    }
+  });
+});
+
 describe("#1001 the expansion", () => {
   it("opens and closes from the keyboard, and its summary has an accessible name; the guide link reaches /de/connect#clients", async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
