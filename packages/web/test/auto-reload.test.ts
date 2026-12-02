@@ -9,7 +9,7 @@ import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL } from "../src/site/pages.js";
 
 type Listener = () => void;
-type FakeEl = { tagName: string; type?: string; isContentEditable?: boolean };
+type FakeEl = { tagName: string; type?: string; isContentEditable?: boolean; value?: string };
 
 /** A window with what the script touches: listeners, a document with `hidden` and `activeElement`, timers, a location. */
 function fakeWindow() {
@@ -19,6 +19,11 @@ function fakeWindow() {
   const document = {
     hidden: false,
     activeElement: null as FakeEl | null,
+    fields: [] as FakeEl[],
+    querySelectorAll(sel: string): FakeEl[] {
+      expect(sel).toBe("input, textarea");
+      return this.fields;
+    },
     addEventListener: (n: string, f: Listener) => (docOn[n] ??= []).push(f),
   };
   const w = {
@@ -82,7 +87,7 @@ describe.each(runs)("the automatic reload (%s)", (_, run) => {
   it("waits while the person touches the page, and goes once they are idle for idleMs", () => {
     const f = fakeWindow();
     run(f.w, C);
-    for (const n of ["keydown", "pointerdown", "wheel", "touchstart", "input"]) expect(f.listens(n), n).toBe(1);
+    for (const n of ["keydown", "pointerdown", "wheel", "touchstart", "input", "focusin", "scroll"]) expect(f.listens(n), n).toBe(1);
     vi.advanceTimersByTime(C.afterMs - 10_000);
     f.fire("pointerdown");
     vi.advanceTimersByTime(10_000);
@@ -105,6 +110,41 @@ describe.each(runs)("the automatic reload (%s)", (_, run) => {
     f.w.document.activeElement = null;
     vi.advanceTimersByTime(AUTO_RELOAD_RETRY_MS);
     expect(f.w.location.replace).toHaveBeenCalledOnce();
+  });
+
+  it("a screen reader's browse mode moves focus and scrolls without a key: either keeps the page", () => {
+    for (const n of ["focusin", "scroll"]) {
+      const f = fakeWindow();
+      run(f.w, C);
+      vi.advanceTimersByTime(C.afterMs - 1000);
+      f.fire(n);
+      vi.advanceTimersByTime(AUTO_RELOAD_IDLE_MS - 2000);
+      expect(f.w.location.replace, n).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(AUTO_RELOAD_RETRY_MS);
+      expect(f.w.location.replace, n).toHaveBeenCalledOnce();
+    }
+  });
+
+  it("text typed into any field, focused or not, keeps the page until the field is empty again", () => {
+    const f = fakeWindow();
+    run(f.w, C);
+    const typed: FakeEl = { tagName: "TEXTAREA", value: "half a question" };
+    f.w.document.fields = [{ tagName: "INPUT", type: "hidden", value: "x" }, { tagName: "INPUT", type: "checkbox", value: "on" }, { tagName: "INPUT", type: "search", value: "" }, typed];
+    vi.advanceTimersByTime(C.afterMs + 10 * MIN);
+    expect(f.w.location.replace).not.toHaveBeenCalled();
+    typed.value = "";
+    vi.advanceTimersByTime(AUTO_RELOAD_RETRY_MS);
+    expect(f.w.location.replace).toHaveBeenCalledOnce();
+  });
+
+  it("a field outside focus holding a value: an input of text kinds counts, a box, a hidden field or a button does not", () => {
+    for (const [el, waits] of [[{ tagName: "input", type: "text", value: "Kö" }, true], [{ tagName: "INPUT", type: "", value: "a" }, true], [{ tagName: "INPUT", type: "HIDDEN", value: "a" }, false], [{ tagName: "INPUT", type: "submit", value: "Go" }, false], [{ tagName: "INPUT", type: "radio", value: "1" }, false]] as const) {
+      const f = fakeWindow();
+      run(f.w, C);
+      f.w.document.fields = [el];
+      vi.advanceTimersByTime(C.afterMs);
+      expect(f.w.location.replace, JSON.stringify(el)).toHaveBeenCalledTimes(waits ? 0 : 1);
+    }
   });
 
   it("a focused button, box, slider or link is no field: a click leaves focus there and the page still reloads", () => {
