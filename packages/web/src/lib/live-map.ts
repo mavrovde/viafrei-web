@@ -409,10 +409,17 @@ fetch("${LIVE_MAP_FIGURE_ROUTE}?lang=" + C.lang, { credentials: "omit", headers:
   })
   .catch(function () {});`;
 
-/** The live map script's version: its minified text's hash, so a file kept a day is never an old script. */
+/**
+ * The live map script's version: its minified text's hash. The file's body is that text and the `lang` of its address,
+ * nothing else, so one address is one body for ever and the file is kept a year, immutable (the perf round of
+ * 2026-12-02: a day's lifetime made every visitor of the next day ask for the same bytes again).
+ */
 export function liveMapScriptVersion(): string {
   return createHash("sha256").update(INLINE_SCRIPTS.lmap).digest("base64url").slice(0, 12);
 }
+
+/** The script file's lifetime: its address names its body (`liveMapScriptVersion`), so it never changes under it. */
+export const LIVE_MAP_SCRIPT_CACHE = "public, max-age=31536000, immutable";
 
 /** The home's call of the loader. */
 export function liveMapLoaderScript(lang: Lang): string {
@@ -421,14 +428,14 @@ export function liveMapLoaderScript(lang: Lang): string {
 
 /**
  * GET `/fragment/live-map.js?lang=<l>&v=<version>`: the live map's script as a file — the inline one's exact text, so
- * the home runs the same code as the index. Kept a day under its version; any other version or parameter is refused.
+ * the home runs the same code as the index. Kept a year, immutable, under its version; any other version or parameter is refused.
  */
 export function liveMapScriptFile(req: Request): Response {
   if (req.method !== "GET") return empty(405, { allow: "GET" });
   const q = new URL(req.url).searchParams;
   const lang = q.get("lang") ?? "";
   if (!isLang(lang) || q.get("v") !== liveMapScriptVersion() || [...q.keys()].some((k) => k !== "lang" && k !== "v")) return empty(400);
-  return new Response(liveMapScript(lang), { status: 200, headers: { "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "public, max-age=86400" } });
+  return new Response(liveMapScript(lang), { status: 200, headers: { "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": LIVE_MAP_SCRIPT_CACHE } });
 }
 
 /** The home's figure as the digest renders it: one live map, under the home's id, nothing that runs. */
