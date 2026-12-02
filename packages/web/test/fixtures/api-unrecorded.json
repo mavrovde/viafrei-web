@@ -1,0 +1,818 @@
+{
+  "x-source": {
+    "comment": "What the contract (api-openapi.json, viafrei-api 6e134ad8, after release 2.1.4) serves that the recorded production answers (api-snapshots/, 2.1.4) predate. Every value here is SYNTHETIC, moved from api-proposed.json when the API took the proposal; none is a recorded row. test/api-mock.ts answers an operation here with its first answer when none was recorded, and adds a field here to the recorded rows exactly as it adds a proposed field (fields). Each entry leaves once the answers are recorded again from an API that serves it.",
+    "answers": "By operationId: the operation's synthetic answers, by example name, in the contract's shape.",
+    "fields": "By <Schema>.<field>: a field the contract declares and the recorded answers lack, with its synthetic example (rows, by, values and otherwise as in api-proposed.json; without otherwise, a row the example does not name is left without the field, as the contract leaves it absent)."
+  },
+  "answers": {
+    "getGermanyNow": {
+      "example": {
+        "summary": "SYNTHETIC, no recorded answer yet: Every live tile of the home, for the site key (illustrative figures; car parks empty, jams unavailable)",
+        "value": {
+          "data": {
+            "topics": {
+              "reports": {
+                "outcome": "ok",
+                "cadenceSeconds": 60,
+                "seen": {
+                  "at": "2026-03-29T23:56:00Z",
+                  "ageS": 240,
+                  "staleAfterS": 1800,
+                  "stale": false
+                },
+                "sources": [
+                  "roads_alpha"
+                ],
+                "missingSources": [],
+                "figures": {
+                  "items": [
+                    {
+                      "rank": 1,
+                      "kind": "closure",
+                      "what": "Vollsperrung",
+                      "whatVerbatim": "A9 - Vollsperrung",
+                      "road": "A9",
+                      "place": {
+                        "kind": "junction",
+                        "text": null,
+                        "name": "Allershausen",
+                        "metres": 1200,
+                        "why": null,
+                        "exitSlugs": [
+                          "allershausen"
+                        ]
+                      },
+                      "direction": {
+                        "from": "Nürnberg",
+                        "to": "München"
+                      },
+                      "whereRaw": null,
+                      "since": "2026-03-29T21:00:00Z",
+                      "until": "2026-03-30T05:00:00Z",
+                      "delaySeconds": null,
+                      "seen": {
+                        "at": "2026-03-29T23:56:00Z",
+                        "ageS": 240,
+                        "staleAfterS": 1800,
+                        "stale": false
+                      },
+                      "sourceFamily": "roads_alpha",
+                      "alsoSourceFamilies": [],
+                      "location": {
+                        "lat": 48.4312,
+                        "lon": 11.6178
+                      }
+                    },
+                    {
+                      "rank": 2,
+                      "kind": "roadworks",
+                      "what": null,
+                      "whatVerbatim": "A3",
+                      "road": "A3",
+                      "place": {
+                        "kind": "none",
+                        "text": null,
+                        "name": null,
+                        "metres": null,
+                        "why": "no_coordinates",
+                        "exitSlugs": []
+                      },
+                      "direction": null,
+                      "whereRaw": "Würzburg-Heidingsfeld → Randersacker",
+                      "since": null,
+                      "until": null,
+                      "delaySeconds": null,
+                      "seen": {
+                        "at": "2026-03-29T23:51:00Z",
+                        "ageS": 540,
+                        "staleAfterS": 1800,
+                        "stale": false
+                      },
+                      "sourceFamily": "roads_alpha",
+                      "alsoSourceFamilies": [],
+                      "location": null
+                    }
+                  ]
+                }
+              },
+              "punctuality": {
+                "outcome": "ok",
+                "cadenceSeconds": 60,
+                "seen": {
+                  "at": "2026-03-29T23:58:00Z",
+                  "ageS": 120,
+                  "staleAfterS": 900,
+                  "stale": false
+                },
+                "sources": [
+                  "delfi_rt_tu",
+                  "delfi_static",
+                  "bkg_gvisys"
+                ],
+                "missingSources": [],
+                "figures": {
+                  "windowMinutes": 30,
+                  "reporting": 2,
+                  "trips": 5210,
+                  "stops": 8120,
+                  "lands": [
+                    {
+                      "code": "01",
+                      "name": null,
+                      "observed": 0,
+                      "late": 0,
+                      "sharePct": 0,
+                      "skipped": 0,
+                      "typicalDelayMin": null,
+                      "stops": 0,
+                      "untimed": 0,
+                      "withheld": null,
+                      "seen": {
+                        "at": null,
+                        "ageS": null,
+                        "staleAfterS": 900,
+                        "stale": true
+                      },
+                      "slug": null
+                    },
+                    {
+                      "code": "04",
+                      "name": null,
+                      "observed": 233,
+                      "late": 120,
+                      "sharePct": 52,
+                      "skipped": 0,
+                      "typicalDelayMin": null,
+                      "stops": 210,
+                      "untimed": 260,
+                      "withheld": "untimed",
+                      "seen": {
+                        "at": "2026-03-29T23:58:00Z",
+                        "ageS": 120,
+                        "staleAfterS": 900,
+                        "stale": false
+                      },
+                      "slug": null
+                    },
+                    {
+                      "code": "11",
+                      "name": null,
+                      "observed": 3101,
+                      "late": 403,
+                      "sharePct": 13,
+                      "skipped": 12,
+                      "typicalDelayMin": 2,
+                      "stops": 4890,
+                      "untimed": 0,
+                      "withheld": null,
+                      "seen": {
+                        "at": "2026-03-29T23:58:00Z",
+                        "ageS": 120,
+                        "staleAfterS": 900,
+                        "stale": false
+                      },
+                      "slug": null
+                    }
+                  ],
+                  "cities": [
+                    {
+                      "code": "11000",
+                      "name": "Berlin",
+                      "observed": 3101,
+                      "late": 403,
+                      "sharePct": 13,
+                      "skipped": 12,
+                      "typicalDelayMin": 2,
+                      "stops": 4890,
+                      "untimed": 0,
+                      "withheld": null,
+                      "seen": null,
+                      "slug": "berlin"
+                    }
+                  ]
+                }
+              },
+              "jams": {
+                "outcome": "unavailable",
+                "cadenceSeconds": 60,
+                "seen": {
+                  "at": null,
+                  "ageS": null,
+                  "staleAfterS": 1800,
+                  "stale": true
+                },
+                "sources": [],
+                "missingSources": []
+              },
+              "station": {
+                "outcome": "ok",
+                "cadenceSeconds": 60,
+                "seen": {
+                  "at": "2026-03-29T23:58:00Z",
+                  "ageS": 120,
+                  "staleAfterS": 900,
+                  "stale": false
+                },
+                "sources": [
+                  "delfi_rt_tu",
+                  "delfi_static"
+                ],
+                "missingSources": [],
+                "figures": {
+                  "windowMinutes": 30,
+                  "reporting": 1,
+                  "stations": [
+                    {
+                      "dhid": "de:11000:900003201",
+                      "name": "Berlin Hbf",
+                      "observed": 412,
+                      "late": 61,
+                      "sharePct": 15,
+                      "skipped": 2,
+                      "typicalDelayMin": 3,
+                      "untimed": 0,
+                      "stopsKnown": 12,
+                      "withheld": null,
+                      "slug": "berlin-hbf"
+                    },
+                    {
+                      "dhid": "de:02000:10950",
+                      "name": "Hamburg Hbf",
+                      "observed": 0,
+                      "late": 0,
+                      "sharePct": 0,
+                      "skipped": 0,
+                      "typicalDelayMin": null,
+                      "untimed": 0,
+                      "stopsKnown": 0,
+                      "withheld": null,
+                      "slug": "hamburg-hbf"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "meta": {
+            "requestId": "example-request-0001",
+            "generatedAt": "2026-03-30T00:00:00Z",
+            "language": "en",
+            "asOf": "2026-03-29T23:52:30Z",
+            "freshness": [
+              {
+                "family": "afir_alpha",
+                "dataAsOf": "2026-03-29T23:55:00Z",
+                "ageS": 300,
+                "staleAfterS": 1800,
+                "stale": false,
+                "lastCheckedAt": "2026-03-29T23:55:00Z"
+              },
+              {
+                "family": "bkg_gvisys",
+                "dataAsOf": null,
+                "ageS": null,
+                "staleAfterS": 9007199254740991,
+                "stale": false,
+                "lastCheckedAt": null
+              },
+              {
+                "family": "delfi_rt_tu",
+                "dataAsOf": "2026-03-29T23:59:30Z",
+                "ageS": 30,
+                "staleAfterS": 180,
+                "stale": false,
+                "lastCheckedAt": "2026-03-29T23:59:30Z"
+              },
+              {
+                "family": "delfi_static",
+                "dataAsOf": "2026-03-29T12:00:00Z",
+                "ageS": 43200,
+                "staleAfterS": 259200,
+                "stale": false,
+                "lastCheckedAt": "2026-03-29T12:00:00Z"
+              },
+              {
+                "family": "openstation_siri_fm",
+                "dataAsOf": "2026-03-29T23:52:30Z",
+                "ageS": 450,
+                "staleAfterS": 2700,
+                "stale": false,
+                "lastCheckedAt": "2026-03-29T23:52:30Z"
+              },
+              {
+                "family": "park_alpha",
+                "dataAsOf": "2026-03-29T23:57:30Z",
+                "ageS": 150,
+                "staleAfterS": 900,
+                "stale": false,
+                "lastCheckedAt": "2026-03-29T23:57:30Z"
+              },
+              {
+                "family": "roads_alpha",
+                "dataAsOf": "2026-03-29T23:57:30Z",
+                "ageS": 150,
+                "staleAfterS": 900,
+                "stale": false,
+                "lastCheckedAt": "2026-03-29T23:57:30Z"
+              },
+              {
+                "family": "tankerkoenig_gamma",
+                "dataAsOf": "2026-03-29T23:57:30Z",
+                "ageS": 150,
+                "staleAfterS": 900,
+                "stale": false,
+                "lastCheckedAt": "2026-03-29T23:57:30Z"
+              }
+            ],
+            "attribution": [
+              {
+                "family": "afir_alpha",
+                "domain": "energy",
+                "publisher": "Kleber Datenwerk",
+                "text": "Synthetic data from family alpha, licence CC BY 4.0.",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://licences.example/cc-by-4-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://alpha.example/terms/afir_alpha",
+                "sourceUrl": "https://alpha.example/terms/afir_alpha"
+              },
+              {
+                "family": "bkg_gvisys",
+                "domain": "places",
+                "publisher": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "text": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "licence": "dl-de/by-2-0",
+                "licenceUrl": "https://licences.example/dl-de-by-2-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html",
+                "sourceUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html"
+              },
+              {
+                "family": "delfi_rt_tu",
+                "domain": "transit",
+                "publisher": "Echtzeitdaten: DELFI e.V. via Mobilithek, CC BY-SA, bearbeitet",
+                "text": "Echtzeitdaten: DELFI e.V. via Mobilithek, CC BY-SA, bearbeitet",
+                "licence": "CC BY-SA",
+                "licenceUrl": "https://www.dcat-ap.de/def/licenses/cc-by-sa",
+                "shareAlike": true,
+                "shareAlikeOffer": "https://viafrei.de/impressum",
+                "termsUrl": "https://mobilithek.info/offers/858688352316981248",
+                "sourceUrl": "https://mobilithek.info/offers/858688352316981248"
+              },
+              {
+                "family": "delfi_static",
+                "domain": "transit",
+                "publisher": "Fahrplandaten: DELFI e.V., CC BY 4.0, bearbeitet",
+                "text": "Fahrplandaten: DELFI e.V., CC BY 4.0, bearbeitet",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://licences.example/cc-by-4-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://www.opendata-oepnv.de",
+                "sourceUrl": "https://www.opendata-oepnv.de"
+              },
+              {
+                "family": "openstation_siri_fm",
+                "domain": "accessibility",
+                "publisher": "Bengdün Datenwerk",
+                "text": "Synthetic data from family alpha, licence CC BY 4.0.",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://licences.example/cc-by-4-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://alpha.example/terms/openstation_siri_fm",
+                "sourceUrl": "https://alpha.example/terms/openstation_siri_fm"
+              },
+              {
+                "family": "park_alpha",
+                "domain": "parking",
+                "publisher": "Fäpung Datenwerk",
+                "text": "Synthetic data from family alpha, licence CC BY 4.0.",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://licences.example/cc-by-4-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://alpha.example/terms/park_alpha",
+                "sourceUrl": "https://alpha.example/terms/park_alpha"
+              },
+              {
+                "family": "roads_alpha",
+                "domain": "roads",
+                "publisher": "Nimbruß Datenwerk",
+                "text": "Synthetic data from family alpha, licence CC BY 4.0.",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://licences.example/cc-by-4-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://alpha.example/terms/roads_alpha",
+                "sourceUrl": "https://alpha.example/terms/roads_alpha"
+              },
+              {
+                "family": "tankerkoenig_gamma",
+                "domain": "energy",
+                "publisher": "Zausklaum Datenwerk",
+                "text": "Synthetic data from family gamma, licence CC BY 4.0.",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://licences.example/cc-by-4-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://gamma.example/terms/tankerkoenig_gamma",
+                "sourceUrl": "https://gamma.example/terms/tankerkoenig_gamma"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": [
+                "For consumer information only (synthetic)."
+              ]
+            },
+            "warnings": [
+              {
+                "code": "partial",
+                "detail": "At least one asked tile failed or timed out; its outcome says which."
+              }
+            ],
+            "notesByFamily": {
+              "tankerkoenig_gamma": {
+                "condition": [],
+                "purpose": [
+                  "For consumer information only (synthetic)."
+                ]
+              }
+            }
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/germany/now"
+          }
+        }
+      }
+    },
+    "listCatalogue": {
+      "stations": {
+        "summary": "SYNTHETIC, no recorded answer yet: the first three station pages",
+        "value": {
+          "data": {
+            "kind": "stations",
+            "total": 8488,
+            "items": [
+              {
+                "slug": "aachen-hbf",
+                "lastModified": "2026-12-01T18:40:00Z"
+              },
+              {
+                "slug": "berlin-friedrichstrasse",
+                "lastModified": "2026-12-01T18:41:00Z"
+              },
+              {
+                "slug": "koeln-hbf",
+                "lastModified": null
+              }
+            ]
+          },
+          "meta": {
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "generatedAt": "2026-12-01T19:00:00Z",
+            "language": "de",
+            "asOf": null,
+            "freshness": [],
+            "attribution": [],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "page": {
+              "limit": 3,
+              "hasMore": true,
+              "nextCursor": "3"
+            },
+            "notesByFamily": {}
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/catalogue/stations?limit=3"
+          }
+        }
+      }
+    }
+  },
+  "fields": {
+    "MotorwayRow.counts": {
+      "description": "The motorway's situations in force now by the four kinds the home's 'most affected' list ranks and shows; null when the motorway's summary is stale or unread (it then ranks last and is never 'most affected').",
+      "x-example": {
+        "operationId": "listMotorways",
+        "rows": "data",
+        "by": "road",
+        "values": {
+          "A7": {
+            "closures": 12,
+            "jams": 1,
+            "warnings": 0,
+            "roadworks": 79
+          },
+          "A3": {
+            "closures": 6,
+            "jams": 7,
+            "warnings": 2,
+            "roadworks": 83
+          },
+          "A1": {
+            "closures": 9,
+            "jams": 2,
+            "warnings": 0,
+            "roadworks": 111
+          },
+          "A100": {
+            "closures": 9,
+            "jams": 0,
+            "warnings": 0,
+            "roadworks": 19
+          },
+          "A81": {
+            "closures": 8,
+            "jams": 0,
+            "warnings": 0,
+            "roadworks": 28
+          },
+          "A2": {
+            "closures": 0,
+            "jams": 0,
+            "warnings": 0,
+            "roadworks": 12
+          }
+        },
+        "otherwise": {
+          "closures": 0,
+          "jams": 0,
+          "warnings": 0,
+          "roadworks": 0
+        },
+        "summary": "SYNTHETIC, a proposed field has no real value yet: the values each recorded row gets, by its road; every other row gets 'otherwise'."
+      }
+    },
+    "MotorwayRow.worstDelayS": {
+      "description": "The longest delay, in seconds, any jam on the motorway carries now; null when none states one. The second key of the 'most affected' ranking and the '+18 min' of its row.",
+      "x-example": {
+        "operationId": "listMotorways",
+        "rows": "data",
+        "by": "road",
+        "values": {
+          "A7": 1080,
+          "A3": 1020,
+          "A1": 780,
+          "A100": null,
+          "A81": null,
+          "A2": null
+        },
+        "otherwise": null,
+        "summary": "SYNTHETIC, a proposed field has no real value yet: the values each recorded row gets, by its road; every other row gets 'otherwise'."
+      }
+    },
+    "MotorwayRow.ends": {
+      "description": "The motorway's two end junctions by their register names, in kilometre order (A7: Fuessen, Flensburg/Harrislee); null when the register holds none.",
+      "x-example": {
+        "operationId": "listMotorways",
+        "rows": "data",
+        "by": "road",
+        "values": {
+          "A7": {
+            "from": "Füssen",
+            "to": "Flensburg/Harrislee"
+          },
+          "A3": {
+            "from": "Pocking",
+            "to": "Elten"
+          },
+          "A1": {
+            "from": "Kreisel-Ludwigsberg",
+            "to": "B207"
+          },
+          "A100": {
+            "from": "Seestraße",
+            "to": "Grenzallee"
+          },
+          "A81": {
+            "from": "Gottmadingen",
+            "to": "Würzburg-West"
+          },
+          "A2": {
+            "from": "Oberhausen",
+            "to": "Werder"
+          }
+        },
+        "otherwise": null,
+        "summary": "SYNTHETIC, a proposed field has no real value yet: the values each recorded row gets, by its road; every other row gets 'otherwise'."
+      }
+    },
+    "AffectedStation.slug": {
+      "description": "The station's stable slug (berlin-friedrichstrasse), the key of its reference record; null for a stop without one.",
+      "x-example": {
+        "operationId": "listAffectedStations",
+        "rows": "data",
+        "by": "id",
+        "values": {
+          "1:de:11000:900100001": "berlin-friedrichstrasse",
+          "1:de:08111:6056": "stuttgart-stadtmitte",
+          "1:de:08111:6221": "stuttgart-feuersee",
+          "1:de:06412:1008": "frankfurt-main-hoechst",
+          "1:de:11000:900024102": "berlin-westkreuz",
+          "1:de:08111:6295": "stuttgart-nordbahnhof",
+          "1:de:11000:900058101": "berlin-suedkreuz",
+          "1:de:05124:11376": "wuppertal-hbf",
+          "1:de:05124:11396": "wuppertal-steinbeck",
+          "1:de:05124:11151": null
+        },
+        "otherwise": null,
+        "summary": "SYNTHETIC, a proposed field has no real value yet: the values each recorded row gets, by its id; every other row gets 'otherwise'."
+      }
+    },
+    "AffectedStation.displayName": {
+      "description": "The station's common name as travellers know it (Berlin Friedrichstraße), where the stop's own name differs (S+U Friedrichstr. Bhf (Berlin)); null when no station record names it.",
+      "x-example": {
+        "operationId": "listAffectedStations",
+        "rows": "data",
+        "by": "id",
+        "values": {
+          "1:de:11000:900100001": "Berlin Friedrichstraße",
+          "1:de:08111:6056": "Stuttgart Stadtmitte",
+          "1:de:08111:6221": "Stuttgart Feuersee",
+          "1:de:06412:1008": "Frankfurt (Main) Höchst",
+          "1:de:11000:900024102": "Berlin Westkreuz",
+          "1:de:08111:6295": "Stuttgart Nordbahnhof",
+          "1:de:11000:900058101": "Berlin Südkreuz",
+          "1:de:05124:11376": "Wuppertal Hbf",
+          "1:de:05124:11396": "Wuppertal-Steinbeck",
+          "1:de:05124:11151": null
+        },
+        "otherwise": null,
+        "summary": "SYNTHETIC, a proposed field has no real value yet: the values each recorded row gets, by its id; every other row gets 'otherwise'."
+      }
+    },
+    "StateConditionsData.roads": {
+      "description": "Every motorway with an Autobahn GmbH situation in force in the Land (the Land rule of situations), with those situations by four kinds (closures, jams, warnings, roadworks), in road order; empty when none. The Land's counts are their sum. Only the family autobahn is counted, as the page's method line states; the filters of the request do not change it.",
+      "x-example": {
+        "operationId": "listStateRoadConditions",
+        "rows": "data",
+        "by": "state",
+        "values": {
+          "05": [
+            {
+              "road": "A1",
+              "closures": 9,
+              "jams": 2,
+              "warnings": 0,
+              "roadworks": 111
+            },
+            {
+              "road": "A3",
+              "closures": 6,
+              "jams": 1,
+              "warnings": 1,
+              "roadworks": 83
+            },
+            {
+              "road": "A4",
+              "closures": 5,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 41
+            },
+            {
+              "road": "A40",
+              "closures": 4,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 37
+            },
+            {
+              "road": "A43",
+              "closures": 3,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 29
+            },
+            {
+              "road": "A44",
+              "closures": 5,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 48
+            },
+            {
+              "road": "A45",
+              "closures": 12,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 64
+            },
+            {
+              "road": "A46",
+              "closures": 7,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 31
+            },
+            {
+              "road": "A57",
+              "closures": 4,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 22
+            },
+            {
+              "road": "A59",
+              "closures": 6,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 19
+            },
+            {
+              "road": "A560",
+              "closures": 3,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 11
+            },
+            {
+              "road": "A565",
+              "closures": 7,
+              "jams": 0,
+              "warnings": 0,
+              "roadworks": 35
+            }
+          ]
+        },
+        "otherwise": [],
+        "summary": "SYNTHETIC, a proposed field has no real value yet: the roads Nordrhein-Westfalen (05) gets, shaped like the live Land page of 2026-12-01 (its totals: closures 71, jams 3, warnings 1, roadworks 531); any other Land gets 'otherwise'."
+      }
+    },
+    "AreaPunctuality.slug": {
+      "description": "District rows of a kreisfreie Stadt (level city): the town's stable key, the key of its place record, as listCatalogue kind=places names it; null on every other row.",
+      "x-example": {
+        "operationId": "getNationalSummary",
+        "rows": "data.punctuality",
+        "by": "code",
+        "values": {
+          "05111": "duesseldorf",
+          "05112": "duisburg",
+          "05113": "essen",
+          "05116": "moenchengladbach",
+          "05122": "solingen",
+          "05124": "wuppertal",
+          "05314": "bonn",
+          "05315": "koeln",
+          "05913": "dortmund"
+        },
+        "otherwise": null,
+        "summary": "SYNTHETIC, a proposed field has no real value yet: the slugs Nordrhein-Westfalen's recorded kreisfreie Städte get, by their code (the live Land page's links at 2026-12-01); every other row gets 'otherwise'."
+      }
+    },
+    "PlaceItem.slug": {
+      "description": "For a municipality with a place page, that page's slug (koeln, the key getPlaceOverview takes, as LocationData.gemeinde.slug proposes for a position's Gemeinde); absent for any other place.",
+      "x-example": {
+        "summary": "SYNTHETIC: the place page slug of the recorded municipality row; absent elsewhere",
+        "operationId": "listPlaces",
+        "rows": "data",
+        "by": "id",
+        "values": {
+          "86990": "koeln"
+        }
+      }
+    },
+    "Poi.id": {
+      "description": "The place of interest's stable id, the key a client links it by (the site's home at it: ?at=poi:<id>), as the platform's place search keys it.",
+      "x-example": {
+        "summary": "SYNTHETIC: an id for every recorded row",
+        "operationId": "listPois",
+        "rows": "data",
+        "by": "name",
+        "values": {
+          "Dom Apotheke": 330001,
+          "Apotheke im Hauptbahnhof": 330002,
+          "Augustiner-Apotheke": 330003,
+          "Gürzenich-Apotheke": 330004,
+          "Eigelstein-Apotheke": 330005,
+          "Schwanen-Apotheke": 330006,
+          "Schwanen Apotheke": 330007,
+          "Apotheke am Neumarkt": 330008,
+          "Apotheke im Haubrichforum": 330009,
+          "Rhein-Apotheke": 330010
+        }
+      }
+    },
+    "RoadSituation.eventKey": {
+      "description": "The platform's own key of the event, stable across ticks: its source, the source record and the publisher's key (source:sourceId#sourceKey). A client that keeps a permalink to an event (the site's #traffic-… anchors on the News page) hashes it, so a link made before keeps landing on the same entry; null where the platform holds none.",
+      "x-example": {
+        "summary": "SYNTHETIC: a key of the platform's shape for the first recorded closure; every other row null",
+        "operationId": "listStateRoadConditions",
+        "rows": "data.situations",
+        "by": "id",
+        "values": {
+          "autobahn:beispiel-110": "autobahn:A1-closure#beispiel-110"
+        },
+        "otherwise": null
+      }
+    }
+  }
+}

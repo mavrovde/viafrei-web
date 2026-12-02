@@ -1,6 +1,6 @@
 /**
- * The GET operations of viafrei-api the site already renders from, which no released contract holds yet
- * (viafrei-web#13). `src/generated/api-operations.ts` is generated from the newest released contract (the copy
+ * The GET operations of viafrei-api the site already renders from, which the contract does not hold yet
+ * (viafrei-web#13). `src/generated/api-operations.ts` is generated from the contract (the copy
  * `test/fixtures/api-openapi.json`), so an
  * operation that is still on a viafrei-api branch is written here, by hand, in the generator's own shape, and the
  * client merges it in (`client.ts`). Only a page that a switch keeps off production reads one of these.
@@ -11,10 +11,6 @@
  * Today's API answers a proposed path 404, which a page reads as its error state.
  */
 export const PENDING_GET_OPERATIONS = {
-  /** The home's tiles no released operation answers, and the fuel page's board (the shape starts from viafrei-api#100's draft). */
-  "/v1/germany/now": { operationId: "getGermanyNow", path: [], query: ["needs", "lang"] },
-  /** The reference records of a kind with their count and last change: the station block's total, the sitemaps' lists. */
-  "/v1/catalogue/{kind}": { operationId: "listCatalogue", path: ["kind"], query: ["limit", "cursor", "min_population", "lang"] },
   /** The motorway page's hour-by-hour strip of today's jams and closures. */
   "/v1/motorways/{road}/timeline": { operationId: "getMotorwayTimeline", path: ["road"], query: ["lang"] },
   /** Where a motorway meets others: its interchanges with the roads there and their lamps. */
@@ -49,19 +45,14 @@ export const PENDING_GET_PARAMETERS = {
    * board's filters (`travel`, `platform`, `to`, `line`, `issues`, `step_free`) with what each choice keeps.
    */
   "/v1/stations/{stationId}/departures": { operationId: "listStationDepartures", path: ["stationId"], query: ["from", "duration_min", "modes", "categories", "limit", "lang", "direction", "travel", "platform", "to", "line", "issues", "step_free"] },
-  /**
-   * The situations with a stated end at least so many hours away from their start (`min_duration_h`: the News page's
-   * long closures), or in force at least so many hours (`min_age_h`: the Land page's long closures).
-   */
-  "/v1/states/{state}/road-conditions": { operationId: "listStateRoadConditions", path: ["state"], query: ["kinds", "min_severity", "horizon_days", "from", "to", "road_class", "limit", "cursor", "lang", "min_duration_h", "min_age_h"] },
 } as const;
 /** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
-export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { listMotorways: ["with_exits"], listChargingOptions: ["road"], listSpeedCameras: ["road"], listStateRoadConditions: ["min_duration_h", "min_age_h"], listStationDepartures: ["direction", "travel", "platform", "to", "line", "issues", "step_free"] };
+export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { listMotorways: ["with_exits"], listChargingOptions: ["road"], listSpeedCameras: ["road"], listStationDepartures: ["direction", "travel", "platform", "to", "line", "issues", "step_free"] };
 
 /**
  * Released operations whose path parameter the site proposes should also take a record's stable key
  * (`api-proposed.json`, `x-proposed-parameters`: `getPlaceOverview.placeId` takes `koeln`, `getStationPage.stationId`
- * `koeln-hbf`, `getChargingSite.chargingId` the site's key). Until the API releases one, its 404 for a key says "this
+ * `koeln-hbf`). `getChargingSite.chargingId` takes the site's slug since the contract at 6e134ad8: its 404 is the 404 page. Until the API releases one, its 404 for a key says "this
  * API does not take keys yet", not "no such record": a page reads it as unavailable (503), never as the 404 page that
  * would tell an index the page is gone. `test/api-mock.test.ts` holds this list equal to those proposals; once the
  * released document takes the key, the proposal and its entry here are deleted and the 404 is the 404 page again.
@@ -69,7 +60,6 @@ export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { lis
 export const PENDING_KEY_PARAMETERS: Readonly<Record<string, string>> = {
   getPlaceOverview: "placeId",
   getStationPage: "stationId",
-  getChargingSite: "chargingId",
   listStationDepartures: "stationId",
   listStationFacilities: "stationId",
 };

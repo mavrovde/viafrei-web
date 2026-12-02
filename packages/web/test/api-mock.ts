@@ -1,9 +1,10 @@
 /**
- * viafrei-api as the site's tests see it (viafrei-web#13): every operation of the released contract
+ * viafrei-api as the site's tests see it (viafrei-web#13): every operation of the contract
  * (`fixtures/api-openapi.json`, viafrei-api's own document) and of the site's proposals (`fixtures/api-proposed.json`,
  * each marked `x-proposed`). An operation answers its RECORDED production answer (`fixtures/api-snapshots/`, read-only
  * recordings of the production API, their request and date in `RECORDED.json`) and, where none was recorded, its
- * contract's first 200 example (synthetic; every proposed operation's are).
+ * synthetic answer from `fixtures/api-unrecorded.json` (an operation the contract took from the proposals after the
+ * recording), else its contract's first 200 example (synthetic; every proposed operation's are).
  *
  * The rules are the API's own, so a page that asks for something the API does not offer fails its test:
  *  - a request no operation matches is recorded in `unhandled` and answered with a thrown error; the site's client
@@ -31,7 +32,7 @@ type Doc = {
 };
 
 const read = (name: string): Doc => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Doc;
-/** The API's own document, as viafrei-api's main branch holds it (`api/openapi.json`). */
+/** The API's own document (`api/openapi.json`), at the commit `src/generated/api-operations.ts` names. */
 export const RELEASED: Doc = read("api-openapi.json");
 /** The site's proposals: operations and fields no released API has yet. */
 export const PROPOSED: Doc = read("api-proposed.json");
@@ -57,7 +58,8 @@ export function snapshotOf<T = { data: unknown; meta: Record<string, unknown> }>
   return structuredClone(snapshots.get(id)) as T;
 }
 
-type FieldExample = { readonly summary: string; readonly operationId: string; readonly rows: "data" | "data.stops" | "data.punctuality" | "data.window"; readonly by: string; readonly values: Readonly<Record<string, unknown>>; readonly otherwise: unknown };
+/** A field's SYNTHETIC example: its value by the row's `by` property; `otherwise` for any other row, or no field there when absent. */
+type FieldExample = { readonly summary: string; readonly operationId: string; readonly rows: "data" | "data.stops" | "data.punctuality" | "data.window"; readonly by: string; readonly values: Readonly<Record<string, unknown>>; readonly otherwise?: unknown };
 
 /** The rows a proposed field's example names: `data` itself, or a list inside it (`data.stops`); an object there is one row; none otherwise. */
 export function rowsOf(body: unknown, rows: FieldExample["rows"]): Record<string, unknown>[] {
@@ -71,19 +73,32 @@ type ProposedField = { readonly description: string; readonly "x-example"?: Fiel
 export const PROPOSED_FIELDS = ((PROPOSED as unknown as { "x-proposed-fields"?: Readonly<Record<string, ProposedField>> })["x-proposed-fields"] ?? {}) as Readonly<Record<string, ProposedField>>;
 
 /**
- * An answer as the API would give it once it carries the proposed fields: each row (`data`, or the list the example's
- * `rows` names inside it) gets each proposed field
- * of that operation (all, or only `keys`) from the field's example, keyed by the row's `by` property, its `otherwise`
- * for a row the example does not name. The recorded rows stay as recorded; only the proposed fields are added.
+ * What the contract serves that the recorded answers predate (`fixtures/api-unrecorded.json`): the synthetic answers
+ * of operations it took from the proposals, and the fields it declares that the recorded rows lack, each with its
+ * synthetic example. Each entry leaves once the answers are recorded again.
  */
-export function withProposedFields<T>(operationId: string, body: T, keys?: readonly string[]): T {
-  for (const [k, f] of Object.entries(PROPOSED_FIELDS)) {
+export const UNRECORDED = JSON.parse(readFileSync(new URL("./fixtures/api-unrecorded.json", import.meta.url), "utf8")) as {
+  readonly answers: Readonly<Record<string, Readonly<Record<string, { readonly summary: string; readonly value: unknown }>>>>;
+  readonly fields: Readonly<Record<string, ProposedField>>;
+};
+/** The fields a test may add to the recorded rows: the proposed ones and the contract's unrecorded ones. */
+export const ADDED_FIELDS: Readonly<Record<string, ProposedField>> = { ...PROPOSED_FIELDS, ...UNRECORDED.fields };
+
+/**
+ * An answer as the API gives it with the added fields (`ADDED_FIELDS`: proposed, or served after the recording): each
+ * row (`data`, or the list the example's `rows` names inside it) gets each such field of that operation (all, or only
+ * `keys`) from the field's example, keyed by the row's `by` property, its `otherwise` for a row the example does not
+ * name (none when the example has no `otherwise`). The recorded rows stay as recorded; only those fields are added.
+ */
+export function withAddedFields<T>(operationId: string, body: T, keys?: readonly string[]): T {
+  for (const [k, f] of Object.entries(ADDED_FIELDS)) {
     const ex = f["x-example"];
     if (ex === undefined || ex.operationId !== operationId || (keys !== undefined && !keys.includes(k))) continue;
     const field = k.split(".").pop() ?? "";
     for (const row of rowsOf(body, ex.rows)) {
       const key = String(row[ex.by]);
-      row[field] = structuredClone(Object.hasOwn(ex.values, key) ? ex.values[key] : ex.otherwise);
+      if (Object.hasOwn(ex.values, key)) row[field] = structuredClone(ex.values[key]);
+      else if (Object.hasOwn(ex, "otherwise")) row[field] = structuredClone(ex.otherwise);
     }
   }
   return body;
@@ -104,14 +119,20 @@ const PROPOSED_PARAMS: Readonly<Record<string, readonly string[]>> = Object.keys
 
 const resolve = (p: Param): Param => (p.$ref === undefined ? p : (SPEC.components?.parameters?.[p.$ref.split("/").pop() ?? ""] ?? p));
 
-/** Every GET operation of the contract, with its declared query parameters and its 200 examples by name. */
+/** Every GET operation of the contract, with its declared query parameters and its 200 examples by name (its unrecorded synthetic answers where it has some). */
 export const OPS: readonly MockOp[] = Object.entries(SPEC.paths).flatMap(([path, item]) => {
   const op = item["get"] as OpDoc | undefined;
   if (op?.operationId === undefined) return [];
   const shared = (item["parameters"] ?? []) as readonly Param[];
   const query = [...shared, ...(op.parameters ?? [])].map(resolve).filter((p) => p.in === "query").map((p) => p.name ?? "");
   const content = op.responses?.["200"]?.content?.["application/json"];
-  const examples = content?.example !== undefined ? { example: content.example } : Object.fromEntries(Object.entries(content?.examples ?? {}).map(([k, v]) => [k, v.value]));
+  const unrecorded = UNRECORDED.answers[op.operationId];
+  const examples =
+    unrecorded !== undefined
+      ? Object.fromEntries(Object.entries(unrecorded).map(([k, v]) => [k, v.value]))
+      : content?.example !== undefined
+        ? { example: content.example }
+        : Object.fromEntries(Object.entries(content?.examples ?? {}).map(([k, v]) => [k, v.value]));
   const proposedQuery = (PROPOSED_PARAMS[op.operationId] ?? []).filter((n) => !query.includes(n));
   return [{ operationId: op.operationId, path, query: [...query, ...proposedQuery], proposedQuery, examples, proposed: op["x-proposed"] === true }];
 });
@@ -122,7 +143,7 @@ export function opById(id: string): MockOp {
   return op;
 }
 
-/** One example of an operation, deep-copied so a test may change it (its first when `name` is not given). */
+/** One example of an operation (its unrecorded synthetic answer where it has one), deep-copied so a test may change it (its first when `name` is not given). */
 export function exampleOf<T = { data: unknown; meta: Record<string, unknown> }>(id: string, name?: string): T {
   const ex = opById(id).examples;
   const v = name === undefined ? Object.values(ex)[0] : ex[name];
@@ -160,7 +181,7 @@ export const problem = (status: number, code: string, detail = code): MockReply 
 /**
  * A mock API. `offered`: the proposed operations this API serves (none, as today's), and its proposed parameters as
  * `<operationId>.<name>`. `fields`: the proposed fields of
- * released operations it carries (`withProposedFields`; none, as today's, or `"all"`). `respond`: a test's own answer
+ * released operations it carries, proposed or served after the recording (`withAddedFields`; none, as recorded, or `"all"`). `respond`: a test's own answer
  * for one operation, by id; it runs after the parameter check, as the API's own handler would.
  */
 export function createApiMock(o: { readonly offered?: readonly string[]; readonly fields?: readonly string[] | "all"; readonly respond?: Readonly<Record<string, (url: URL) => MockReply>> } = {}): ApiMock {
@@ -189,7 +210,7 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
     if (own !== undefined) return Promise.resolve(reply(own(url)));
     if (op.proposed && !(o.offered ?? []).includes(op.operationId)) return Promise.resolve(reply({ status: 404, body: { type: "about:blank", status: 404, title: "Not Found", detail: `no operation at ${url.pathname}` } }));
     const recorded = snapshotOf<unknown>(op.operationId);
-    const body = recorded === undefined ? Object.values(op.examples)[0] : o.fields === undefined ? recorded : withProposedFields(op.operationId, recorded, o.fields === "all" ? undefined : o.fields);
+    const body = recorded === undefined ? Object.values(op.examples)[0] : o.fields === undefined ? recorded : withAddedFields(op.operationId, recorded, o.fields === "all" ? undefined : o.fields);
     return Promise.resolve(body === undefined ? reply(problem(500, "no_example")) : reply({ status: 200, body }));
   };
   return {

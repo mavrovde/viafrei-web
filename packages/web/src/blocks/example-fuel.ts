@@ -60,7 +60,7 @@ export async function readExampleFuel(cache: ApiCache, lang: Lang, key: ExampleF
   const answer = await cache.get<unknown>("/v1/fuel-options", params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
   // owner 2026-12-02: no stale or invented values — only the API's own fresh answer is shown
   if (answer.state !== "fresh") return null;
-  const meta = metaOf((answer.envelope as unknown as Record<string, unknown>)["meta"], "/v1/fuel-options");
+  const meta = metaOf((answer.envelope as unknown as Record<string, unknown>)["meta"]);
   return meta === null ? null : { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: false };
 }
 

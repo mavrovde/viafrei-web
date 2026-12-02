@@ -25,7 +25,7 @@ export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lan
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope;
   if (!isObj(e) || !isObj(e["meta"])) return null;
-  const meta = metaOf(e["meta"], path);
+  const meta = metaOf(e["meta"]);
   return meta === null ? null : { data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
 }
 

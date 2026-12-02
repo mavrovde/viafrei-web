@@ -362,6 +362,7 @@ describe("AC6: the built-in classes", () => {
     "/v1/motorways/{road}/conditions": "shared",
     "/v1/motorways/{road}/parking-options": "shared",
     "/v1/nearby": "shared",
+    "/v1/ops/statements": "shared",
     "/v1/parking-bays": "shared",
     "/v1/parking-options": "shared",
     "/v1/places": "shared",

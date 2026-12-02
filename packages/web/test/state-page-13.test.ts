@@ -18,7 +18,7 @@ import { citiesCard, factsCard, lampOf, longestJams, railCard, renderStatePage, 
 import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, withProposedFields, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -53,7 +53,7 @@ const roadsFor = (fields: readonly string[]) => (url: URL): MockReply => {
   if (url.searchParams.get("kinds") === "jam") return ok(jamsOf());
   const s = snap("listStateRoadConditions");
   (s.data as { state: string }).state = url.pathname.split("/")[3] ?? "";
-  return ok(withProposedFields("listStateRoadConditions", s, fields.filter((f) => f.startsWith("StateConditionsData."))));
+  return ok(withAddedFields("listStateRoadConditions", s, fields.filter((f) => f.startsWith("StateConditionsData."))));
 };
 const factsFor = (url: URL): MockReply => (url.pathname === "/v1/states/05/facts" ? ok(exampleOf("getStateFacts")) : problem(404, "not-found"));
 
@@ -90,8 +90,8 @@ const blockOf = (body: unknown, stale = false): BlockRead => {
   const e = body as { data: unknown; meta: BlockRead["meta"] };
   return { data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale };
 };
-const roadsBody = (): Env => withProposedFields("listStateRoadConditions", snap("listStateRoadConditions"), FIELDS.slice(0, 1));
-const nationalBody = (): Env => withProposedFields("getNationalSummary", snap("getNationalSummary"), FIELDS.slice(1));
+const roadsBody = (): Env => withAddedFields("listStateRoadConditions", snap("listStateRoadConditions"), FIELDS.slice(0, 1));
+const nationalBody = (): Env => withAddedFields("getNationalSummary", snap("getNationalSummary"), FIELDS.slice(1));
 const reads = (o: Partial<StateReads> = {}): StateReads => ({
   roads: blockOf(roadsBody()),
   jams: blockOf(jamsOf()),
@@ -132,7 +132,7 @@ describe("the Land page from the API", () => {
     ]);
     // one read of each, by the Land's code; no fuel operation asked
     const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
-    expect(q("listStateRoadConditions").sort()).toEqual([`/v1/states/05/road-conditions?kinds=jam&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=roadworks&horizon_days=7&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=closure&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de&min_age_h=24`].sort());
+    expect(q("listStateRoadConditions").sort()).toEqual([`/v1/states/05/road-conditions?kinds=jam&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=roadworks&horizon_days=7&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=closure&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&min_age_h=24&lang=de`].sort());
     expect(q("getNationalSummary")).toEqual(["/v1/germany?lang=de"]);
     expect(q("listStateServiceAlerts")).toEqual([`/v1/states/05/service-alerts?limit=${String(STATE_LIMITS.alerts)}&lang=de`]);
     expect(q("listStateWeatherWarnings")).toEqual(["/v1/states/05/weather?lang=de"]);

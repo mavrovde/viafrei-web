@@ -1,16 +1,16 @@
 /**
  * The site search from viafrei-api (viafrei-web#13, `WEB_API_SOURCES` `search`): the digest's kinds (motorways, roads,
  * places, stations, exits, addresses, points of interest) read from the API and written in the digest's answer, merged
- * with the shell's own kinds as before. Each outcome: found, empty, no query, the API down, one kind failing, today's API
- * (the proposals not yet released: those kinds said missing, never guessed), and a family whose line the answer does
+ * with the shell's own kinds as before. Each outcome: found, empty, no query, the API down, one kind failing, the API
+ * without the proposals (those kinds said missing, never guessed), and a family whose line the answer does
  * not carry (withheld: not named). The words in all 22 languages, no fuel anywhere, and one generated golden.
  *
- * FIXTURE: the API has not released the proposed catalogue, `with_exits` or the entry fields; their answers here are
- * built from the recorded ones (the motorway list, the station list's attribution) with SYNTHETIC rows, said where.
+ * FIXTURE: the API serves the catalogue (since group 1) but not yet the proposed station entry fields, `with_exits` or
+ * the place and point-of-interest fields; their answers here are built from the recorded ones (the motorway list, the station list's attribution) with SYNTHETIC rows, said where.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { API_SEARCH_KINDS, apiSiteSearch, createSearchApiCache, SEARCH_RESULTS_DEADLINE_MS, type ApiSearchAsk } from "../src/blocks/site-search.js";
+import { API_SEARCH_KINDS, apiSiteSearch, createSearchApiCache, namesStations, SEARCH_RESULTS_DEADLINE_MS, type ApiSearchAsk } from "../src/blocks/site-search.js";
 import { t } from "../src/i18n/index.js";
 import { API_SOURCE_GROUPS } from "../src/lib/env.js";
 import { resolveSearchPage } from "../src/lib/search-page.js";
@@ -64,7 +64,7 @@ afterEach(() => {
   for (const m of mocks) m.assertClean();
   mocks = [];
 });
-/** The API as it will be (the proposals offered), or as today's (`today`: none of them). */
+/** The API as it will be (the proposals offered), or as the contract serves it (`today`: none of them). */
 const apiOf = (r: Respond = {}, today = false) => {
   const m = createApiMock({
     offered: today ? [] : OFFERED,
@@ -193,13 +193,22 @@ describe("the site search from the API", () => {
     expect(a?.partial).toEqual(["place"]);
   });
 
-  it("today's API: the kinds that need a proposal are said missing, never guessed; the motorways answer", async () => {
+  it("the contract's API: the kinds that need a proposal are said missing, never guessed; the motorways answer", async () => {
     const { a } = await search("de", "Köln", {}, true);
-    expect(a?.partial).toEqual(["road", "station", "exit"]);
+    // the catalogue answers, the road pages with it; its station entries carry no name, and with_exits is refused
+    expect(a?.partial).toEqual(["station", "exit"]);
     // without the proposed slug and id a Gemeinde and a point of interest have no address to link: not listed
     expect(a?.groups.map((g) => g.kind)).toEqual([]);
     const { a: road } = await search("de", "A3", {}, true);
     expect(road?.groups.map((g) => g.kind)).toEqual(["motorway"]);
+  });
+
+  it("namesStations: an empty catalogue or one naming a station can be searched; entries without a name cannot", () => {
+    expect(namesStations({ items: [] })).toBe(true);
+    expect(namesStations({ items: [{ slug: "beispielstadt-hbf", name: "Beispielstadt Hbf" }, { slug: "x" }] })).toBe(true);
+    expect(namesStations({ items: [{ slug: "beispielstadt-hbf", lastModified: null }] })).toBe(false);
+    expect(namesStations({ items: [{ slug: "beispielstadt-hbf", name: "" }] })).toBe(false);
+    expect(namesStations(null)).toBe(true);
   });
 
   it("withheld: a name whose family's line the answer does not carry is not named", async () => {

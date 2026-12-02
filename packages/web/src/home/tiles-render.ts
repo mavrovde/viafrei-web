@@ -9,7 +9,7 @@
  *  - every credit line is the part's `sources`, in their order, printed from `meta.attribution` as it arrives, with
  *    a licence-text link and, beside a share-alike source, the licence of our adapted figures; a source whose
  *    attribution is missing makes the tile show nothing (no figure without its source);
- *  - a licence note is printed in the credit line of the family it belongs to (`meta.notesByFamily`, proposed); an
+ *  - a licence note is printed in the credit line of the family it belongs to (`meta.notesByFamily`, on every data answer); an
  *    answer that does not split its notes has each of them printed on every credit line, never dropped;
  *  - every age is the part's `ageS` plus how long the site's cache has held the answer.
  */
@@ -148,9 +148,9 @@ function notesOf(c: RenderContext, family: string): readonly string[] {
 }
 
 /**
- * The notes of an answer that does not split them by family (the released API's today): each printed once, after a
+ * The notes of an answer that does not split them by family (an answer without `meta.notesByFamily`): each printed once, after a
  * tile's credit lines, never dropped. They then also stand under a tile whose sources they do not concern, which the
- * proposed `meta.notesByFamily` ends.
+ * `meta.notesByFamily` ends.
  */
 export function looseNotes(c: RenderContext): string {
   if (Object.keys(c.meta.notesByFamily).length > 0) return "";
@@ -691,7 +691,7 @@ function transitTile(c: RenderContext, part: NowTiles["transit"]): Rendered | nu
 /** The home's tiles in the order the page embeds them (the main app's MOMENT and EXTRA tiles). */
 export const HOME_TILES = ["punctuality", "lifts", "reports", "jams", "lorry", "charging", "station", "fuel", "carparks"] as const;
 export type HomeTileId = (typeof HOME_TILES)[number];
-/** What the home asks the proposed GET /v1/germany/now for: the tiles no released operation answers (`national.ts`). */
+/** What the home asks GET /v1/germany/now for: the tiles no released operation answers (`national.ts`). */
 export const HOME_NEEDS = ["reports", "fuel", "punctuality", "jams", "station"] as const satisfies readonly (keyof NowTiles)[];
 /**
  * The transit slot's part: the site's own. The digest's transit slot has one state, "arriving" (a feed being

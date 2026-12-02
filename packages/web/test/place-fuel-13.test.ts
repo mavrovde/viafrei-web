@@ -36,7 +36,7 @@ import { fuelBoardSectionHtml, fuelCitiesHtml, fuelHereHtml } from "../src/lib/f
 import type { GeoIp } from "../src/location/geoip.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { carriesPager } from "../src/lib/card-more.js";
-import { API_BASE, RELEASED, createApiMock, onceKeysReleased, problem, snapshotOf, withProposedFields, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, RELEASED, createApiMock, onceKeysReleased, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Fuel = { data: Record<string, unknown>[]; osmWithoutPrice?: unknown; meta: { generatedAt: string; attribution: Record<string, unknown>[]; notes: { condition: string[]; purpose: string[] } } & Record<string, unknown> };
 const recorded = (): Fuel => {
@@ -138,10 +138,12 @@ describe("the fuel fragment from the API: a person's view", () => {
       expect(Number(c.url.searchParams.get("radius_m"))).toBeLessThanOrEqual(FUEL_MAX_RADIUS_M);
       expect(Number(c.url.searchParams.get("limit"))).toBeLessThanOrEqual(FUEL_STATIONS_READ);
     }
-    // the bounds, said in numbers: no read above the released operation's own limit cap (10) or the ruling's 25 km
+    // the bounds, said in numbers: no read above the operation's own limit cap (25 since group 1, 10 before) or the ruling's 25 km;
+    // the site reads 10, as the main app does
     expect(FUEL_MAX_RADIUS_M).toBeLessThanOrEqual(25_000);
     expect(FUEL_STATIONS_READ).toBeLessThanOrEqual(fuelLimitMax());
-    expect(fuelLimitMax()).toBe(10);
+    expect(fuelLimitMax()).toBe(25);
+    expect(FUEL_STATIONS_READ).toBe(10);
     expect(body).toContain(fill(BLOCKS_COPY.de.fuel.nearest, { d: "10 km" }));
   });
 
@@ -278,7 +280,7 @@ describe("the fuel fragment from the API: a person's view", () => {
   });
 
   it("with the proposed fields: each station's address, and its name links its own page", async () => {
-    const { body } = await call(PATH, PERSON, { listFuelOptions: () => ok(withProposedFields("listFuelOptions", recorded())) });
+    const { body } = await call(PATH, PERSON, { listFuelOptions: () => ok(withAddedFields("listFuelOptions", recorded())) });
     expect(all(body, 'span.pcard__addr span[translate="no"]').map(text)).toContain("Beispielweg 1, 50000 Beispielstadt");
     expect(all(body, "a.fuelst__page").map((a) => a.attrs["href"])).toContain("/de/fuel/beispiel-beispielstadt-beispielweg-1-a0b1c2d3e4");
   });
@@ -354,7 +356,7 @@ describe("the fuel fragment from the API: never for a crawler", () => {
 
 describe("the fuel card's words in every language", () => {
   const card = async (lang: Lang): Promise<string> => {
-    const { cache } = setup({ listFuelOptions: () => ok(withProposedFields("listFuelOptions", recorded())) });
+    const { cache } = setup({ listFuelOptions: () => ok(withAddedFields("listFuelOptions", recorded())) });
     const f = await readPlaceFuel(cache, lang, "50.93333,6.95000");
     if (f === null) throw new Error("no read");
     return renderPlaceFuel(lang, f, null, NOW);

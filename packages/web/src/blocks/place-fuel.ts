@@ -52,9 +52,10 @@ export const FUEL_MAX_RADIUS_M = 25_000;
 export const FUEL_CARD_NEAREST = 3;
 /**
  * The stations the card reads and considers: the cheapest current price of a grade is found among these, so the card
- * shows the nearest three plus every one of them holding one. The released `listFuelOptions` caps `limit` at 10 for
- * every key (a larger one is refused), so the card considers the 10 nearest where the main app considers 25
- * (`FUEL_STATIONS_CONSIDERED`, the ruling's bound) — a known difference until data-steward rules on the site's key.
+ * shows the nearest three plus every one of them holding one. `listFuelOptions` caps `limit` at 10 for a key without
+ * the scope `site`; since group 1 a key with it may ask up to 25 within 10 km. The card still considers the 10 nearest
+ * where the main app considers 25 (`FUEL_STATIONS_CONSIDERED`, the ruling's bound): it moves to 25 once the site's key
+ * holds the scope `site`, a known difference until then.
  */
 export const FUEL_STATIONS_READ = 10;
 /** The pump's column order (the main app's `FUEL_GRADE_ORDER`). */
@@ -287,7 +288,7 @@ async function readFuelEnvelope(cache: ApiCache, lang: Lang, at: string, radiusM
   const answer = await cache.get<unknown>("/v1/fuel-options", params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope as unknown as Record<string, unknown>;
-  const meta = metaOf(e["meta"], "/v1/fuel-options");
+  const meta = metaOf(e["meta"]);
   return meta === null ? null : { data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale", osm: e["osmWithoutPrice"] };
 }
 
@@ -330,7 +331,7 @@ export async function placeFuelApiRoute(req: Request, o: PlaceFuelApiOptions): P
 
 /**
  * The fuel index's place on the API path (`fuelHereOf`'s): the visitor's IP cell described by `describeLocation`, its
- * Gemeinde's name and (proposed, `LocationData.gemeinde.slug`) its place page. A per-visitor read, never kept; no
+ * Gemeinde's name and (`LocationData.gemeinde.slug`) its place page. A per-visitor read, never kept; no
  * fuel datum is read here.
  */
 export async function fuelHereFromApi(

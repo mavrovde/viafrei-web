@@ -4,7 +4,7 @@
  * where it reads them. Three reads, in parallel and under the panel deadline:
  *  - the released GET /v1/germany, from which the site derives the charging, lorry, car-park and lifts tiles and the
  *    charging and lorry facts, and GET /v1/motorways, whose per-motorway reports sum to the roads fact (`national.ts`);
- *  - the proposed GET /v1/germany/now for what no released operation answers: the reports, fuel, punctuality, jams
+ *  - GET /v1/germany/now for what no released operation answers: the reports, fuel, punctuality, jams
  *    and main-station tiles (the punctuality fact is the punctuality tile's lead Land).
  * The transit slot is the site's own. A tile of an answer that did not arrive is the home's kept last good one
  * (`withKept`) and, without one, the slot's error tile (no figure, no credit); a fact of a missing answer is the
@@ -87,7 +87,7 @@ export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowR
 }
 
 /** The transit slot states no source and no time, so it needs no answer's frame: an empty one stands in. */
-export const EMPTY_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], query: { view: "national", needs: [] }, notesByFamily: {} };
+export const EMPTY_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} };
 
 /** The punctuality fact: the punctuality tile's lead Land (the largest late share), under the tile's own sources. */
 function punctualityFact(part: NowTiles["punctuality"]): NowFacts {

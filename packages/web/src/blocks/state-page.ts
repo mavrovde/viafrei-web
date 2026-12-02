@@ -7,10 +7,10 @@
  * app's order — roads, rail and public transport, weather, charging/parking/lorries, fuel (a plain link), towns, facts.
  *
  * The reads, each by the Land's code (01 to 16):
- *   - `listStateRoadConditions` on the Land's motorways: the lamp, the Stand and the situations; its proposed `roads`
+ *   - `listStateRoadConditions` on the Land's motorways: the lamp, the Stand and the situations; its `roads`
  *     (the Autobahn GmbH situations by road and kind) gives the counts. The page stands or falls with this read.
  *   - the same, jams only: the longest jams.
- *   - the same, closures in force for more than a day (the proposed `min_age_h=24`, "Land long closures"): the oldest
+ *   - the same, closures in force for more than a day (`min_age_h=24`, "Land long closures"): the oldest
  *     five, the main app's "Full closures for more than a day".
  *   - `getNationalSummary`: the Land's regional punctuality and its kreisfreie Städte (their links the proposed
  *     `AreaPunctuality.slug`).
@@ -71,7 +71,7 @@ function countsOf(v: unknown): KindCounts | null {
   return n.every((x): x is number => x !== null && x >= 0) ? { closures: n[0] ?? 0, jams: n[1] ?? 0, warnings: n[2] ?? 0, roadworks: n[3] ?? 0 } : null;
 }
 
-/** The proposed `roads` of a Land's answer; null when the answer does not carry it (today's API). */
+/** The `roads` of a Land's answer; null when the answer does not carry it (an answer recorded before group 1). */
 export function roadsOf(data: unknown): readonly RoadCounts[] | null {
   if (!isObj(data) || !Array.isArray(data["roads"])) return null;
   return data["roads"].flatMap((r) => {
@@ -180,7 +180,7 @@ export type StateReads = {
   readonly week?: BlockRead | null;
   /** The stations ranked by what affects them now (`listAffectedStations`, the home's list at its most). */
   readonly stations?: BlockRead | null;
-  /** The Land's motorway closures in force for at least a day (the proposed `min_age_h`). */
+  /** The Land's motorway closures in force for at least a day (`min_age_h`). */
   readonly long?: BlockRead | null;
 };
 

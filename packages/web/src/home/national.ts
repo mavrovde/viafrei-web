@@ -13,7 +13,7 @@
  *    its figure every lift and escalator of it not working (inactive or unknown), as `analysis/facilities.ts` counted;
  *  - a charging register (the proposed `register`) is no part of the charging count: the digest left the monthly
  *    Ladesaeulenregister out of the tile and fact (the main app's `queries/places.sql.ts`);
- *  - the roads fact is the reports on the motorways, credited per source: the proposed `onMotorways` of
+ *  - the roads fact is the reports on the motorways, credited per source: `onMotorways` of
  *    /v1/germany's situations; while the API names none, the sum of GET /v1/motorways' per-motorway situations
  *    (credited to the source those rows name; /v1/germany's own counts are every road's, not the motorways');
  *  - every part's age is its sources' freshness, the newest for a sum, the lead's for a lead.
@@ -57,7 +57,7 @@ const part = <F>(sources: readonly string[], seen: NowSeen, figures: F | null): 
 /** The parts from GET /v1/germany's answer; null when its frame does not hold. */
 export function asNational(envelope: unknown): National | null {
   if (!isObj(envelope) || !isObj(envelope["data"]) || !isObj(envelope["meta"])) return null;
-  const meta = metaOf(envelope["meta"], "national");
+  const meta = metaOf(envelope["meta"]);
   if (meta === null) return null;
   const d = envelope["data"];
   const seenOf = ((m) => (family: string): NowSeen => m.get(family) ?? UNSEEN)(freshnessOf(envelope["meta"]));
@@ -142,7 +142,7 @@ export type MotorwaysRead = { readonly roads: Part<NowFact>; readonly meta: NowM
 /** The roads fact from GET /v1/motorways' answer: every motorway's situations in force, summed; null when the frame does not hold. */
 export function asMotorwayReports(envelope: unknown): { readonly roads: Part<NowFact>; readonly meta: NowMeta } | null {
   if (!isObj(envelope) || !isObj(envelope["meta"])) return null;
-  const meta = metaOf(envelope["meta"], "motorways");
+  const meta = metaOf(envelope["meta"]);
   if (meta === null) return null;
   const list = rows<{ readonly situations: number; readonly sourceFamily: string }>(envelope["data"], (x) => num(x["situations"]) && str(x["sourceFamily"]));
   const seenOf = ((m) => (family: string): NowSeen => m.get(family) ?? UNSEEN)(freshnessOf(envelope["meta"]));

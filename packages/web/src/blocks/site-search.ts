@@ -14,13 +14,13 @@
  *    held an hour like the digest's junction index and matched in code; an interchange links the page of its point on
  *    the motorway first in natural order, the motorways it joins beside it; "a96 karbach" asks the place read for
  *    "karbach" and lists the A96's junctions nearest it;
- *  - road: the proposed catalogue's `roads` (the road pages' ids), held, a typed B, L or S number matched in code;
- *  - station: the proposed catalogue's `stations` with the proposed entry fields `name`, `town`, `category` and
+ *  - road: the catalogue's `roads` (the road pages' ids), held, a typed B, L or S number matched in code;
+ *  - station: the catalogue's `stations` with the proposed entry fields `name`, `town`, `category` and
  *    `sourceFamily` (the digest's station index), held and matched in code: by name, then by town, the larger station
  *    first on a tie;
- *  - place: the released `listPlaces` (municipalities) with the proposed `PlaceItem.slug`: its place page, the home's
+ *  - place: `listPlaces` (municipalities) with `PlaceItem.slug`: its place page, the home's
  *    cards at its AGS beside it, its Kreis and Land said;
- *  - poi: the released `listPois` by name with the proposed `Poi.id`: the home at that point of interest (`?at=poi:`);
+ *  - poi: `listPois` by name with `Poi.id`: the home at that point of interest (`?at=poi:`);
  *  - area: the released `listAddresses` for a typed street and number: the home at its POSTCODE, never at the point (an
  *    address is a person's and travels in no URL).
  *
@@ -126,20 +126,20 @@ export function within<T>(p: Promise<T>, ms: number): Promise<T | typeof LATE> {
 /** A held list: read as the German site (one copy for every language: names and codes only), with its own long deadline. */
 async function readHeld<P extends ApiGetPath>(cache: ApiCache, path: P, params: ApiParams<P>): Promise<BlockRead | null> {
   const a = await cache.get<unknown>(path, params, { siteLang: "de", apiLang: "de", timeoutMs: SEARCH_HELD_TIMEOUT_MS });
-  return frameOf(a, path);
+  return frameOf(a);
 }
 
 /** A per-query read: what was typed is the visitor's, so the answer is never stored. */
 async function readTyped<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P>, timeoutMs: number): Promise<BlockRead | null> {
   const a = await cache.get<unknown>(path, params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", timeoutMs, visitor: true });
-  return frameOf(a, path);
+  return frameOf(a);
 }
 
-function frameOf(a: Awaited<ReturnType<ApiCache["get"]>>, path: string): BlockRead | null {
+function frameOf(a: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null {
   if (a.state !== "fresh" && a.state !== "stale") return null;
   const e = a.envelope;
   if (!isObj(e) || !isObj(e["meta"])) return null;
-  const meta = metaOf(e["meta"], path);
+  const meta = metaOf(e["meta"]);
   return meta === null ? null : { data: e["data"], meta, heldMs: a.ageMs, stale: a.state === "stale" };
 }
 
@@ -281,7 +281,7 @@ export function roadHits(lang: Lang, ids: readonly string[], text: string): Sear
   return out.sort((a, b) => b.hit.score - a.hit.score || a.sort.localeCompare(b.sort, "de", { numeric: true })).map((x) => x.hit);
 }
 
-/** One station of the held index (the catalogue's station records with their proposed fields). */
+/** One station of the held index (the catalogue's station records with their proposed fields `name`, `town`, `category`, `sourceFamily`). */
 type StationEntry = { readonly slug: string; readonly name: string; readonly town: string | null; readonly category: number | null; readonly family: string | null; readonly key: string; readonly townKey: string | null };
 
 export function stationIndex(data: unknown): readonly StationEntry[] {
@@ -294,6 +294,12 @@ export function stationIndex(data: unknown): readonly StationEntry[] {
     const town = str(x["town"]);
     return [{ slug, name, town, category: num(x["category"]), family: str(x["sourceFamily"]), key: searchKey(name), townKey: town === null ? null : searchKey(town) }];
   });
+}
+
+/** Whether the catalogue's station entries can be searched: none listed, or at least one carrying its name. */
+export function namesStations(data: unknown): boolean {
+  const items = isObj(data) ? arr(data["items"]) : [];
+  return items.length === 0 || items.some((x) => isObj(x) && str(x["name"]) !== null);
 }
 
 /** The stations a query finds: by name, then by town (at most a 1); the larger station first on a tie (the digest's `stationHits`). */
@@ -459,6 +465,8 @@ function searchAsks(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number,
   if (want("exit")) asks.push({ kinds: ["exit"], run: async () => ({ exit: await exitHitsOf(lang, q, o, ms) }) });
   if (want("station")) asks.push({ kinds: ["station"], run: async () => {
     const r = need(await readHeld(o.cache, CATALOGUE_PATH, { kind: "stations" }));
+    // a catalogue whose entries carry no name (the proposed `CatalogueEntry.name` not served) finds nothing: missing, never guessed
+    if (!namesStations(r.data)) throw new Error("the stations' catalogue names no station");
     return { station: stationHits(lang, stationIndex(r.data), r, q) };
   } });
   if (want("place")) asks.push({ kinds: ["place"], run: async () => ({ place: placeHits(lang, need(await readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "municipality", limit: PLACES_LIMIT }, ms)), q) }) });

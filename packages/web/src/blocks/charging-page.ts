@@ -10,8 +10,8 @@
  *   - `getChargingSite` by the page's slug (the proposed `getChargingSite.chargingId`), with the proposed
  *     `ChargingSite.slug`, `ChargingSite.address` and `ChargePoint.connectors`. The page stands or falls with it: its
  *     404 is the 404 page once the API takes slugs (a 503 while that is proposed, `keyNotFound`), another slug in the answer a 301, any other failure a 503.
- *   - `describeLocation` at the site's point: the town (its place page by the proposed `LocationData.gemeinde.slug`),
- *     the Land, the nearest junction (its exit page by the proposed `LocationData.junction.number`), each credited to
+ *   - `describeLocation` at the site's point: the town (its place page by `LocationData.gemeinde.slug`),
+ *     the Land, the nearest junction (its exit page by `LocationData.junction.number`), each credited to
  *     the family the answer names for it.
  *   - `listChargingOptions` at the point within `ENERGY_NEAR_M`: the other sites nearby, each a link to its own page,
  *     each with its own feed's line.
@@ -523,10 +523,10 @@ function chargingFirst(lang: Lang, s: Site, t: Tally, now: Date): string {
 /** What the page's address resolves to: the page, the 404 page, a 301 to the site's current slug, or a 503. */
 export type ChargingResolved = { readonly kind: "page"; readonly html: string; readonly at: string | null; readonly name: string } | { readonly kind: "missing" } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "failed" };
 
-const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>, path: string): BlockRead | null => {
+const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null => {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope as { readonly data?: unknown; readonly meta?: unknown };
-  const meta = metaOf(e.meta, path);
+  const meta = metaOf(e.meta);
   return meta === null ? null : { data: e.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
 };
 
@@ -537,7 +537,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { siteLang: lang, apiLang, ...t });
   // while getChargingSite.chargingId taking a slug is proposed, the API's 404 is "no slugs yet" (503), never the 404 page
   if (answer.state === "not-found") return keyNotFound("getChargingSite") === "missing" ? { kind: "missing" } : { kind: "failed" };
-  const site = blockOf(answer, CHARGING_SITE_PATH);
+  const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);
   if (site === null || s === null) return { kind: "failed" };
   if (s.slug !== null && s.slug !== slug) return { kind: "moved", slug: s.slug };
@@ -546,8 +546,8 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
     at === null
       ? [null, null]
       : await Promise.all([
-          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a, LOCATION_PATH)),
-          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, { at, radius_m: ENERGY_NEAR_M, limit: ENERGY_ALTERNATIVES_SHOWN + 1 }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a, CHARGING_NEAR_PATH)),
+          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
+          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, { at, radius_m: ENERGY_NEAR_M, limit: ENERGY_ALTERNATIVES_SHOWN + 1 }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
   return html === null ? { kind: "failed" } : { kind: "page", html, at, name: s.operator ?? s.name ?? slug };

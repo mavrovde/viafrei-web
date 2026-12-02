@@ -1,11 +1,11 @@
 /**
  * The News page's long closures from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=news`): the released
- * `listStateRoadConditions` for all of Germany (`state=de`, closures) with the proposed `min_duration_h` ("News long
- * closures"). The answer is the recorded one's frame and its recorded attribution lines (Autobahn GmbH's from the
+ * `listStateRoadConditions` for all of Germany (`state=de`, closures) with `min_duration_h` ("News long closures",
+ * served since group 1). The answer is the recorded one's frame and its recorded attribution lines (Autobahn GmbH's from the
  * Land answer, the NMS's and the Cologne events' from the national summary); its situations are a FIXTURE, said so
  * where they are built: the recording held no long closure of those publishers. Every outcome: the list, the none
- * line, a kept answer whose closure has ended since (stale), no answer, an answer the frame refuses (error), today's API
- * refusing the proposed parameter, several pages; the main app's rule (stated end, a day long, not 2099, one event
+ * line, a kept answer whose closure has ended since (stale), no answer, an answer the frame refuses (error), an API before
+ * group 1 refusing the parameter, several pages; the main app's rule (stated end, a day long, not 2099, one event
  * once, the longest first, eight at most); the words in all 22 languages; no fuel anywhere.
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -61,20 +61,19 @@ const answerOf = (situations: readonly Sit[] = SITUATIONS, page: Record<string, 
   return s;
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
-const OFFER = ["listStateRoadConditions.min_duration_h"];
 
 let mocks: ApiMock[] = [];
 afterEach(() => {
   for (const m of mocks) m.assertClean();
   mocks = [];
 });
-const apiOf = (respond: (url: URL) => MockReply = () => ok(answerOf()), offered: readonly string[] = OFFER, now: () => number = Date.now) => {
-  const m = createApiMock({ offered, respond: { listStateRoadConditions: respond } });
+const apiOf = (respond: (url: URL) => MockReply = () => ok(answerOf()), now: () => number = Date.now) => {
+  const m = createApiMock({ respond: { listStateRoadConditions: respond } });
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, now }) };
 };
-const fragment = async (lang: Lang, respond?: (url: URL) => MockReply, offered?: readonly string[]) => {
-  const { m, cache } = apiOf(respond, offered);
+const fragment = async (lang: Lang, respond?: (url: URL) => MockReply) => {
+  const { m, cache } = apiOf(respond);
   return { m, html: await newsTrafficFromApi(lang, { cache, now: () => NOW }) };
 };
 /** The text of the first match, or null when none. */
@@ -87,7 +86,7 @@ const read = (body: Env, stale = false): BlockRead => ({ data: body.data, meta: 
 describe("the long closures from the API", () => {
   it("asks all of Germany's closures a day long, once, and writes the main app's fragment", async () => {
     const { m, html } = await fragment("de");
-    expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual(["/v1/states/de/road-conditions?kinds=closure&limit=100&lang=de&min_duration_h=24"]);
+    expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual(["/v1/states/de/road-conditions?kinds=closure&limit=100&min_duration_h=24&lang=de"]);
     expect(html.startsWith('<ul class="news-list news-traffic">')).toBe(true);
     const rows = all(html, "li.news-entry--traffic");
     // the longest first: the A1 (27 days, folded), the Cologne one (25 days), the A3 (5), the A4 (5 days from now, 2 long); none of the four refused
@@ -127,7 +126,7 @@ describe("the long closures from the API", () => {
   it("stale: a kept answer is judged with the render's clock, a closure ended since is not printed", async () => {
     let t = 0;
     let down = false;
-    const { cache, m } = apiOf(() => (down ? problem(503, "unavailable") : ok(answerOf())), OFFER, () => t);
+    const { cache, m } = apiOf(() => (down ? problem(503, "unavailable") : ok(answerOf())), () => t);
     const at = (ms: number) => () => new Date(NOW.getTime() + ms);
     expect(all(await newsTrafficFromApi("de", { cache, now: at(0) }), "li")).toHaveLength(4);
     down = true;
@@ -144,10 +143,10 @@ describe("the long closures from the API", () => {
     expect((await fragment("de", () => problem(500, "error"))).html).toBe(unread);
     // an answer whose frame does not hold (no attribution list)
     expect((await fragment("de", () => ok({ ...answerOf(), meta: { generatedAt: NOW.toISOString() } }))).html).toBe(unread);
-    // today's API: the proposed parameter refused with 400
-    const today = await fragment("de", undefined, []);
-    expect(today.html).toBe(unread);
-    expect(today.m.calls).toHaveLength(1);
+    // an API before group 1: the parameter refused with 400
+    const before = await fragment("de", () => problem(400, "bad-request"));
+    expect(before.html).toBe(unread);
+    expect(before.m.calls).toHaveLength(1);
   });
 
   it("withheld: a closure whose publisher's line the answer does not carry is not printed", () => {
@@ -157,7 +156,7 @@ describe("the long closures from the API", () => {
     expect(all(html, "li").map((r) => r.attrs["id"])).toEqual(["autobahn:a1-beispiel", "autobahn:a3-leverkusen", "autobahn:a4-future"].map(announcementId));
   });
 
-  it("anchors an entry by the platform's event key where the answer carries one (the proposed eventKey): the main app's #traffic-… links keep landing", () => {
+  it("anchors an entry by the platform's event key where the answer carries one (its eventKey): the main app's #traffic-… links keep landing", () => {
     const keyed = SITUATIONS.map((x) => (x["id"] === "autobahn:a3-leverkusen" ? { ...x, eventKey: "autobahn:A3-closure#beispiel-3" } : x));
     const html = renderNewsTraffic("de", { pages: [read(answerOf(keyed))] }, NOW);
     const ids = all(html, "li.news-entry--traffic").map((r) => r.attrs["id"]);

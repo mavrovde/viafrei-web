@@ -4,8 +4,8 @@
  * naming what it counts ("label: number", so no language needs a plural); the station search; the link to every
  * station with their count; the sources.
  *
- * It reads GET /v1/affected-stations (released) with the proposed row fields `slug` and `displayName`, and the count
- * from the proposed GET /v1/catalogue/stations (`api-proposed.json`). Each outcome says itself: no answer is the
+ * It reads GET /v1/affected-stations with its row fields `slug` and `displayName`, and the count from
+ * GET /v1/catalogue/stations. Each outcome says itself: no answer is the
  * block's error state (the site's own, `stationTopError`); a row without a slug is named but not linked; without the catalogue the link carries no count.
  * Whether the real-time departures are live is read off the answer's stand (`meta.asOf`), not off its rows, as the main
  * app reads its newest real-time check: a quiet hour with live feeds counts nothing and is still live.

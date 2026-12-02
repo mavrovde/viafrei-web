@@ -9,7 +9,7 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { berlinInstant, boardChoicesOf, boardFilterForm, boardFilterOf, boardFilterQuery, boardHref, boardParams, boardStartOf, clockChoices, isFiltered, NO_FILTER, placeText, type BoardChoices } from "../src/blocks/station-board-filter.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
-import { API_BASE, PROPOSED, createApiMock, problem, snapshotOf, withProposedFields, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, PROPOSED, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -37,7 +37,7 @@ const pageOf = (): Env => {
 };
 /** The recorded board with the proposed choices, or as recorded (`plain`); `departures` replaces the rows. */
 const boardOf = (o: { readonly plain?: boolean; readonly departures?: unknown[] } = {}): Env => {
-  const s = o.plain === true ? snap("listStationDepartures") : withProposedFields("listStationDepartures", snap("listStationDepartures"), ["BoardWindow.choices"]);
+  const s = o.plain === true ? snap("listStationDepartures") : withAddedFields("listStationDepartures", snap("listStationDepartures"), ["BoardWindow.choices"]);
   if (o.departures !== undefined) (s.data as { departures: unknown[] }).departures = o.departures;
   return s;
 };
