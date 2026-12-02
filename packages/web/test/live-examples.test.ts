@@ -342,7 +342,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     // 2.6.63: L111, a Landesstraße of Niedersachsen (the B3 answer spanned Germany).
     expect(credits["roadworks"]).toEqual(["mobilithek_roadworks_ald_ni", "mobilithek_roadworks_nlstbv"]);
     // 2.5.4 (2026-11-02): the ferry message had ended and no SH police message stood near Kiel, so the card is the city of
-    // Kiel's own roadworks register, credited alone; the answer's other credits came from rows the card does not show (#785).
+    // Kiel's own roadworks register, credited alone; the answer's other credits came from rows the card does not show.
     // 2.6.19 (#746): the card credits the answer's whole Quelle line.
     expect(credits["kiel"]).toEqual(["bkg_gvisys", "kiel_baustellen", "sh_baustellen"]);
     // #474: the Berlin card, as production v1.8.10 answered it by place (2026-10-06T04:31:20Z).
