@@ -484,7 +484,7 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(live).not.toContain("Die Abfragen der Werkzeuge laufen derzeit noch nicht über einen solchen Auftrag.");
     expect(live).toContain("Fragt die Website oder ein KI-Assistent über unseren MCP-Server aktuelle Kraftstoffpreise an, legt unser Abfragedienst dafür in der Datenbank einen Auftrag an. Dieser enthält als Angabe zum Ort allein den achtstelligen amtlichen Gemeindeschlüssel der dem gezeigten oder abgefragten Ort nächstgelegenen Gemeinde oder bei einer Autobahn die Kennung des öffentlichen Autobahnpunkts: nie den Ort selbst, keine Koordinaten, keine IP-Adresse und keinen Bezug zu Ihnen.");
     expect(live).not.toContain("Fragt die Website oder ein Werkzeug");
-    expect(live).toContain("Die Tankkarte der Website fragt Tankerkönig auf demselben Weg ab, der unter „Aktuelle Preise für Ihren Ort“ beschrieben ist; nur die Gebietskennung, aus der der Abfragedienst die Gemeinde bestimmt, kommt bei der Website vom Webserver, bei den Werkzeugen vom MCP-Server.");
+    expect(live).toContain("Die Tankkarte der Website fragt Tankerkönig auf demselben Weg ab, der unter „Aktuelle Preise für Ihren Ort“ beschrieben ist; bei der Website kommt die Gebietskennung (wie dort beschrieben) vom Webserver, bei den Werkzeugen die Position des Ortes (ohne Rundung) vom MCP-Server; in beiden Fällen bestimmt der Abfragedienst daraus die Gemeinde und legt nur deren Gemeindeschlüssel beziehungsweise die Kennung des Autobahnpunkts als Auftrag ab.");
     expect(live).not.toContain("dieser weicht von dem der Werkzeuge ab");
     expect(live).not.toContain("Dieselbe Preisabfrage");
     expect(live).not.toContain("oder nicht die nächstgelegenen kennen");
@@ -596,7 +596,7 @@ describe("data-steward ruling 2 of 2026-12-02: the MCP server asks our query ser
     "Die Aufträge laufen über dieselbe Warteschlange und dieselbe Tabelle wie die Tankstellen-Aufträge; gleichzeitige Aufträge für denselben Bahnhof fasst der Abfragedienst zusammen, und wir löschen sie wie jene 30 Tage nach ihrem Eingang, mit der Schlüsselkennung und dem Zeitpunkt der Anfrage.",
     "Unser Dienst übermittelt dafür an die DB API Marketplace der Deutschen Bahn (apis.deutschebahn.com) die Nummer des Bahnhofs und die Stunden, deren Abfahrten er braucht (Datum und Stunde); an Dritte geht sonst nichts.",
     "Aufzüge und Fahrtreppen (check_station_facilities): Dieses Werkzeug löst keine Abfrage bei einem Anbieter aus, es antwortet aus den bei uns gespeicherten Angaben.",
-    "Die Tankkarte der Website fragt Tankerkönig auf demselben Weg ab, der unter „Aktuelle Preise für Ihren Ort“ beschrieben ist; nur die Gebietskennung, aus der der Abfragedienst die Gemeinde bestimmt, kommt bei der Website vom Webserver, bei den Werkzeugen vom MCP-Server.",
+    "Die Tankkarte der Website fragt Tankerkönig auf demselben Weg ab, der unter „Aktuelle Preise für Ihren Ort“ beschrieben ist; bei der Website kommt die Gebietskennung (wie dort beschrieben) vom Webserver, bei den Werkzeugen die Position des Ortes (ohne Rundung) vom MCP-Server; in beiden Fällen bestimmt der Abfragedienst daraus die Gemeinde und legt nur deren Gemeindeschlüssel beziehungsweise die Kennung des Autobahnpunkts als Auftrag ab.",
     "Bei den Anbietern kommt jeweils nur an, was den abgefragten Ort betrifft — Tankstellen-Kennungen, der öffentliche Mittelpunkt einer Gemeinde mit dem Suchradius oder eine Bahnhofsnummer mit Datum und Stunde —, niemals der eingegebene Text, die Koordinate Ihres Ortes oder einer Anschrift, Ihre IP-Adresse, eine Sitzungskennung oder eine sonstige Angabe zu Ihrer Person; die Anfrage stellt unser Dienst unter eigener Kennung, mit unserem eigenen Zugangsschlüssel.",
     "Die übermittelten Angaben werden bei uns nicht mit Angaben zum Fragenden verknüpft.",
   ])("carries, verbatim: %s", (sentence) => {
@@ -629,6 +629,8 @@ describe("data-steward ruling 2 of 2026-12-02: the MCP server asks our query ser
     "Vier Werkzeuge des MCP-Endpunkts",
     "bei Tankerkönig kommen nur die weiter oben genannten Angaben an",
     "Die übermittelten Orte und Tankstellen-Kennungen",
+    // ruling 3 of 2026-12-02: the tools hand over the position, not an area id
+    "nur die Gebietskennung, aus der der Abfragedienst die Gemeinde bestimmt, kommt bei der Website vom Webserver, bei den Werkzeugen vom MCP-Server",
   ])("no longer says: %s", (claim) => {
     expect(page).not.toContain(claim);
   });
