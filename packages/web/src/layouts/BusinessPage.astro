@@ -44,7 +44,7 @@ const deadline = Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS);
 const o = { baseUrl: env.digestUrl, timeoutMs: deadline, mapPlatform: Astro.locals.mapPlatform };
 
 const [held, factsRead, tilesRead] = await Promise.all([
-  fetchAsks({ baseUrl: env.mcpInternalUrl, timeoutMs: deadline }),
+  fetchAsks({ baseUrl: env.digestUrl, timeoutMs: deadline }),
   Promise.all(FACTS.map((id) => fetchFact(id, lang, o))),
   Promise.all(BUSINESS_CASES.map((c) => fetchTile(c.tile, lang, o))),
 ]);

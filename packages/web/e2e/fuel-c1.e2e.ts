@@ -27,16 +27,16 @@ let shell: ChildProcess;
 let digest: Awaited<ReturnType<typeof startStubDigest>>;
 let mcp: { url: string; refreshes: string[]; close(): Promise<void> };
 
-/** The MCP internal listener: records every fuel refresh it is asked and answers it `refreshed`; no local answers. */
+/** viafrei-api's refresh door (#1373): records every fuel refresh it is asked and answers it `refreshed`; no local answers. */
 async function startMcp(): Promise<typeof mcp> {
   const refreshes: string[] = [];
   const server = createServer((req, res) => {
-    if (req.method === "POST" && req.url === "/internal/fuel/refresh") {
+    if (req.method === "POST" && req.url === "/v1/refreshes") {
       let body = "";
       req.on("data", (c: Buffer) => (body += c.toString("utf8")));
       req.on("end", () => {
         refreshes.push(body);
-        res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ state: "refreshed", settledAt: Date.now(), reused: false }));
+        res.writeHead(201, { "content-type": "application/json" }).end(JSON.stringify({ data: { id: "1", source: "fuel-prices-de", state: "refreshed", createdAt: new Date().toISOString(), settledAt: new Date().toISOString(), reason: null, reused: false, queue: null } }));
       });
       return;
     }
@@ -75,7 +75,7 @@ function rawPost(path: string, headers: Record<string, string>, body: string): P
 beforeAll(async () => {
   digest = await startStubDigest({}, 5000, { fullCards: true });
   mcp = await startMcp();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, MCP_INTERNAL_URL: mcp.url, FUEL_REFRESH_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { DIGEST_URL: digest.url, VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: "test-site-key-0123456789", WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
@@ -124,7 +124,7 @@ describe("a place page's document render never asks Tankerkönig (#981 C1)", () 
     await page.goto(`${BASE}${PATH}`, { waitUntil: "networkidle" });
     await page.locator("#pcard-fuel .pcard__fuelslot").scrollIntoViewIfNeeded();
     await page.waitForSelector("#pcard-fuel .pcard__fuelout .pcard__fresh--refreshed", { timeout: 10_000 });
-    expect(mcp.refreshes).toEqual([JSON.stringify({ at: `ags:${PLACE.ags}` })]);
+    expect(mcp.refreshes).toEqual([JSON.stringify({ source: "fuel-prices-de", subject: { at: `ags:${PLACE.ags}` } })]);
     expect(gets).toHaveLength(1);
     expect(gets[0]).toContain(`/fragment/place-fuel?place=${popularSlug(PLACE)}&lang=de`);
     // the cards themselves are not re-read: no fill marker, no POST
@@ -154,6 +154,6 @@ describe("a place page's document render never asks Tankerkönig (#981 C1)", () 
     expect(mcp.refreshes).toEqual([]);
     // the control: the same POST in the shape a page script sends it
     expect((await rawPost("/fragment/place", { "user-agent": CHROME, "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" }, body)).status).toBe(200);
-    expect(mcp.refreshes).toEqual([JSON.stringify({ at: `ags:${PLACE.ags}` })]);
+    expect(mcp.refreshes).toEqual([JSON.stringify({ source: "fuel-prices-de", subject: { at: `ags:${PLACE.ags}` } })]);
   });
 });

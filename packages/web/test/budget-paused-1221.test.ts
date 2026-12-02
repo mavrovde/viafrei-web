@@ -14,6 +14,7 @@ import { FUEL_STATION_PATH, fuelStationRoute } from "../src/lib/fuel-station.js"
 import { MOTORWAY_FUEL_PATH, motorwayFuelRoute } from "../src/lib/motorway-fuel.js";
 import type { PostLike } from "../src/lib/fuel-refresh.js";
 import type { FetchLike } from "../src/lib/tiles.js";
+import { API, BUDGET_REASONS, apiAnswer } from "./refresh-api.js";
 
 const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 /** What the digest holds: a dated price, echoed with the note it was told. */
@@ -23,7 +24,7 @@ function mcpPaused() {
   const asked: string[] = [];
   const f: PostLike = (url, init) => {
     asked.push(`${url} ${init.body}`);
-    return Promise.resolve({ status: 200, json: () => Promise.resolve({ state: "paused", settledAt: null, reused: false }) });
+    return Promise.resolve(apiAnswer({ state: "refused", reason: BUDGET_REASONS[0] }));
   };
   return { asked, f };
 }
@@ -40,7 +41,7 @@ function digest(wrap: (inner: string) => string, ask: string | null) {
   return { asked, f };
 }
 
-const opts = (d: ReturnType<typeof digest>, m: ReturnType<typeof mcpPaused>) => ({ baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: "http://mcp:8788", refreshFetch: m.f });
+const opts = (d: ReturnType<typeof digest>, m: ReturnType<typeof mcpPaused>) => ({ baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f });
 
 function expectHeldAnswer(status: number, body: string): void {
   expect(status).toBe(200);
@@ -70,7 +71,7 @@ describe("#1221 a spent budget: every shell door answers with the held prices an
     const d = digest((x) => `<div class="fuel-station">${x}</div>`, "pt:49.4500,11.0600");
     const res = await fuelStationRoute(new Request(`https://viafrei.de${FUEL_STATION_PATH}?station=${slug}&lang=de`, { headers: PERSON }), opts(d, m));
     expectHeldAnswer(res.status, await res.text());
-    expect(m.asked).toEqual(['http://mcp:8788/internal/fuel/refresh {"at":"pt:49.4500,11.0600"}']);
+    expect(m.asked).toEqual(['http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"pt:49.4500,11.0600"}}']);
     expect(d.asked).toEqual([`http://digest/internal/fuel/${slug}/prices?lang=de`, `http://digest/internal/fuel/${slug}/prices?lang=de&fuel=paused`]);
   });
 

@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
 import { startStubDigest } from "./stub-digest.js";
-import { startAsksStub } from "./asks-stub.js";
+import { startAsksStub, withAsks } from "./asks-stub.js";
 
 const PORT = 8807;
 let browser: Browser;
@@ -28,7 +28,7 @@ beforeAll(async () => {
   stub = await startStubDigest();
   // #744: with production's live assistant answers, so the "Heute" pairs are held to the same rule as every question
   asks = await startAsksStub();
-  shell = await startShell(PORT, { DIGEST_URL: stub.url, MCP_INTERNAL_URL: asks.url });
+  shell = await startShell(PORT, { DIGEST_URL: (await withAsks(stub.url, asks.url)).url });
 });
 afterAll(async () => {
   await browser?.close();

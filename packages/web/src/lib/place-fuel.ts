@@ -60,7 +60,7 @@
 import { isLang } from "../i18n/index.js";
 import { isPlaceSlug } from "../site/places.js";
 import { isEnergySlug } from "../site/energy.js";
-import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fuelQuery as noteQuery, personAsks, type FuelNote, type PostLike } from "./fuel-refresh.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fuelQuery as noteQuery, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
 import { fuelAnswer, fuelLoaderJs, isFragmentOf, readFuelFragment, refillOf } from "./fuel-fragment.js";
 import { placeKeyOfSlug } from "./place.js";
 import { mapQuery, type TileFetchOptions } from "./tiles.js";
@@ -91,7 +91,7 @@ export function isPlaceFuelFragment(body: string): boolean {
   return isFragmentOf(ROOT, body) || isFragmentOf(NONE, body);
 }
 
-export type PlaceFuelOptions = TileFetchOptions & { readonly refreshUrl?: string | undefined; readonly refreshFetch?: PostLike };
+export type PlaceFuelOptions = TileFetchOptions & { readonly refreshUrl?: RefreshTarget | undefined; readonly refreshFetch?: PostLike };
 
 /**
  * The query: a stored place slug, a site language, `held=1` (ask nothing), and (#1061) the pager's `from` and `v` —

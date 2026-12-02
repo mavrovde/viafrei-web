@@ -22,6 +22,7 @@ import { MOTORWAY_FORM_MARK, MOTORWAY_LAYERS, MOTORWAY_SEARCH_FORM_MARK, carries
 import { contentSecurityPolicy } from "../src/security/csp.js";
 import { MOTORWAY_REGISTER, motorwayPageAt, motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { API, apiAnswer, type RefreshOutcome } from "./refresh-api.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const NONCE = "abcdefghijklmnopqrstuv";
@@ -657,16 +658,16 @@ describe("a click on an empty fuel layer asks, through the same queue (#712)", (
     };
     return { asked, f };
   }
-  function mcp(answer: Record<string, unknown>) {
+  function mcp(answer: RefreshOutcome) {
     const asked: string[] = [];
     const f: PostLike = (url, init) => {
       asked.push(`${url} ${init.body}`);
-      return Promise.resolve({ status: 200, json: () => Promise.resolve(answer) });
+      return Promise.resolve(apiAnswer(answer));
     };
     return { asked, f };
   }
   const call = (path: string, headers: Record<string, string>, d: ReturnType<typeof digest>, m: ReturnType<typeof mcp>) =>
-    motorwayFuelRoute(new Request(`https://viafrei.de${path}`, { headers }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: "http://mcp:8788", refreshFetch: m.f });
+    motorwayFuelRoute(new Request(`https://viafrei.de${path}`, { headers }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f });
   const PATH = `${MOTORWAY_FUEL_PATH}?road=A4&lang=de&stretch=koeln-ost-to-koeln-sued`;
 
   it("a person's click on an empty stretch asks the site door about the ONE point the digest named, and the layer says the queue place, wrapped to be re-read", async () => {
@@ -675,7 +676,7 @@ describe("a click on an empty fuel layer asks, through the same queue (#712)", (
     const res = await call(PATH, PERSON, d, m);
     expect(res.status).toBe(200);
     // #775 W3: the body says the point is the stretch's public anchor, so a wide refresh is sent about it as it is
-    expect(m.asked).toEqual([`http://mcp:8788/internal/fuel/refresh {"at":"${ASK}","anchor":true}`]);
+    expect(m.asked).toEqual([`http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"${ASK}","anchor":true}}`]);
     expect(d.asked).toEqual(["http://digest/internal/motorway/A4/fuel?lang=de&stretch=koeln-ost-to-koeln-sued", "http://digest/internal/motorway/A4/fuel?lang=de&stretch=koeln-ost-to-koeln-sued&fuel=pending&fuelPos=2&fuelEta=118"]);
     const body = await res.text();
     expect(body).toBe('<div class="motorway-fuel" data-vf-refill="119500" data-vf-polls="1" data-vf-head="0"><p class="pcard__fresh pcard__fresh--pending">2/118</p></div>');
@@ -707,7 +708,7 @@ describe("a click on an empty fuel layer asks, through the same queue (#712)", (
       expect(d.asked).toEqual(["http://digest/internal/motorway/A4/fuel?lang=de&refused=1"]);
     }
     const m = mcp({ state: "pending" });
-    await motorwayFuelRoute(new Request(`https://viafrei.de${PATH}`, { method: "HEAD", headers: PERSON }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest().f, refreshUrl: "http://mcp:8788", refreshFetch: m.f });
+    await motorwayFuelRoute(new Request(`https://viafrei.de${PATH}`, { method: "HEAD", headers: PERSON }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest().f, refreshUrl: API, refreshFetch: m.f });
     expect(m.asked).toEqual([]);
   });
 

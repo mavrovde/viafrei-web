@@ -41,12 +41,12 @@ let geoDir: string;
 async function startMcp(): Promise<typeof mcp> {
   const refreshes: string[] = [];
   const server = createServer((req, res) => {
-    if (req.method === "POST" && req.url === "/internal/fuel/refresh") {
+    if (req.method === "POST" && req.url === "/v1/refreshes") {
       let body = "";
       req.on("data", (c: Buffer) => (body += c.toString("utf8")));
       req.on("end", () => {
         refreshes.push(body);
-        res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ state: "refreshed", settledAt: Date.now(), reused: false }));
+        res.writeHead(201, { "content-type": "application/json" }).end(JSON.stringify({ data: { id: "1", source: "fuel-prices-de", state: "refreshed", createdAt: new Date().toISOString(), settledAt: new Date().toISOString(), reason: null, reused: false, queue: null } }));
       });
       return;
     }
@@ -65,7 +65,7 @@ beforeAll(async () => {
   geoDir = mkdtempSync(join(tmpdir(), "vf-1065-geo-"));
   const here = fileURLToPath(new URL(".", import.meta.url));
   execFileSync("node", [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, MCP_INTERNAL_URL: mcp.url, FUEL_REFRESH_URL: mcp.url, GEOIP_FILE: join(geoDir, "geoip.vfgeo"), WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { DIGEST_URL: digest.url, VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: "test-site-key-0123456789", GEOIP_FILE: join(geoDir, "geoip.vfgeo"), WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
@@ -174,7 +174,7 @@ describe("#1065: a person's view shows the prices with no click", () => {
     expect(asked).toHaveLength(1);
     expect(asked[0]).toContain(`${PLACE_FUEL_PATH}?place=koeln&lang=de`);
     expect(mcp.refreshes).toHaveLength(1);
-    expect(mcp.refreshes[0]).toBe(JSON.stringify({ at: "ags:05315000" }));
+    expect(mcp.refreshes[0]).toBe(JSON.stringify({ source: "fuel-prices-de", subject: { at: "ags:05315000" } }));
     await ctx.close();
   });
 

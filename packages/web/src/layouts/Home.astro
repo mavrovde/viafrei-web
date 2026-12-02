@@ -66,11 +66,11 @@ const o = { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs, mapPlatform: A
 const api = env.homeSource === "api" && env.apiUrl !== undefined ? { cache: siteApiCache(env.apiUrl), timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) } : null;
 const [tiles, here, top, asks, stationTop] = await Promise.all([
   api !== null ? fetchTilesFromApi(lang, api) : fetchTiles(lang, { ...o, deadlineMs: PANEL_DEADLINE_MS }),
-  homePlace(Astro.request.headers, lang, { ...o, geoipFile: env.geoipFile, asksUrl: env.mcpInternalUrl, method: Astro.request.method, url: Astro.request.url, ev }),
+  homePlace(Astro.request.headers, lang, { ...o, geoipFile: env.geoipFile, asksUrl: env.digestUrl, method: Astro.request.method, url: Astro.request.url, ev }),
   api !== null
     ? fetchMotorwayTopFromApi(lang, api.cache, api).then((b) => ({ kind: "ok" as const, html: b.html }))
     : fetchMotorwayTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
-  fetchAsks({ baseUrl: env.mcpInternalUrl, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
+  fetchAsks({ baseUrl: env.digestUrl, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
   api !== null ? fetchStationTopFromApi(lang, api.cache, api) : fetchStationTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
 ]);
 // The home differs by visitor now: no shared cache may keep one person's place for another.

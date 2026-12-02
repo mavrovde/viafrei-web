@@ -74,9 +74,9 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
 
   it("reads VIAFREI_API_URL as an origin, and the key is never a WebEnv field", () => {
     expect(readEnv({}).apiUrl).toBeUndefined();
-    const e = readEnv({ VIAFREI_API_URL: "http://api:8080", [API_KEY_ENV]: "secret-value" });
+    const e = readEnv({ VIAFREI_API_URL: "http://api:8080", [API_KEY_ENV]: "secret-value-of-the-site" });
     expect(e.apiUrl).toBe("http://api:8080");
-    expect(JSON.stringify(e)).not.toContain("secret-value");
+    expect(JSON.stringify(e)).not.toContain("secret-value-of-the-site");
     expect(() => readEnv({ VIAFREI_API_URL: "http://api:8080/v1" })).toThrow(/VIAFREI_API_URL must be an origin/);
   });
 

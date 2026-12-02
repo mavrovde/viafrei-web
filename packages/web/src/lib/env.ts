@@ -46,24 +46,13 @@ export type WebEnv = {
    */
   readonly geoipFile: string | undefined;
   /**
-   * The MCP process's INTERNAL listener (`http://mcp:8788`, #564): where the
-   * fuel card's on-demand refresh is asked. Not a provider and not a key — the
-   * key and the guards live in that process. Undefined: no refresh, the card
-   * answers from held prices (a laptop).
-   */
-  readonly fuelRefreshUrl?: string | undefined;
-  /**
-   * The MCP process's INTERNAL listener again (#743/#744), for a different
-   * job: the site's live assistant answers (`/internal/examples`). Its own
-   * variable, because it has nothing to do with fuel — the two only share the
-   * port. Undefined: every card shows its question without a live answer.
-   */
-  readonly mcpInternalUrl?: string | undefined;
-  /**
    * viafrei-api's base URL (`VIAFREI_API_URL`, an origin), where the shell reads the data it renders itself
-   * (`api/client.ts`). Undefined: every such read is asked of the digest, as before. The site's API key is
-   * deliberately NOT a field here: `api/client.ts` reads `VIAFREI_API_KEY` itself and keeps it inside its own
-   * request headers, so no template, island or log line can be handed it.
+   * (`api/client.ts`) and where the fuel card's on-demand refresh is asked (#1373, `POST /v1/refreshes`, which the
+   * live-ingestor serves under the Tankerkönig key's guards; `refreshTarget` in `api/client.ts`). Undefined: every
+   * such read is asked of the digest, as before, and no refresh is asked (a laptop): the fuel card answers from held
+   * prices. The site's live assistant answers (#1372) are the digest's (`digestUrl`), as in the main app since 2.6.60.
+   * The site's API key is deliberately NOT a field here: `api/client.ts` reads `VIAFREI_API_KEY` itself and keeps it
+   * inside its own request headers, so no template, island or log line can be handed it.
    */
   readonly apiUrl?: string | undefined;
   /**
@@ -120,12 +109,12 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   const clarity = staging ? undefined : clarityConfigOf(env);
   const geo = (env["GEOIP_FILE"] ?? "").trim();
   if (geo !== "" && !geo.startsWith("/")) throw new Error(`GEOIP_FILE must be an absolute path, got '${geo}'`);
-  const refresh = (env["FUEL_REFRESH_URL"] ?? "").trim();
-  if (refresh !== "" && !/^https?:\/\/[^/\s]+$/.test(refresh)) throw new Error(`FUEL_REFRESH_URL must be an origin like http://mcp:8788, got '${refresh}'`);
-  const mcp = (env["MCP_INTERNAL_URL"] ?? "").trim();
-  if (mcp !== "" && !/^https?:\/\/[^/\s]+$/.test(mcp)) throw new Error(`MCP_INTERNAL_URL must be an origin like http://mcp:8788, got '${mcp}'`);
   const api = (env["VIAFREI_API_URL"] ?? "").trim();
   if (api !== "" && !/^https?:\/\/[^/\s]+$/.test(api)) throw new Error(`VIAFREI_API_URL must be an origin like http://api:8080, got '${api}'`);
+  // #1373: the site key is checked here and kept nowhere (`api/client.ts` reads it per call); a message names its length only
+  const apiKey = (env["VIAFREI_API_KEY"] ?? "").trim();
+  if (apiKey !== "" && !/^[\x21-\x7e]{16,512}$/u.test(apiKey)) throw new Error(`VIAFREI_API_KEY must be 16 to 512 visible ASCII characters (got ${String(apiKey.length)})`);
+  if (apiKey !== "" && api === "") throw new Error("VIAFREI_API_KEY needs VIAFREI_API_URL");
   const homeOwn = (env["WEB_HOME_SOURCE"] ?? "").trim() || "digest";
   if (homeOwn !== "digest" && homeOwn !== "api") throw new Error(`WEB_HOME_SOURCE must be digest or api, got '${homeOwn}'`);
   if (homeOwn === "api" && api === "") throw new Error("WEB_HOME_SOURCE=api needs VIAFREI_API_URL");
@@ -136,8 +125,6 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   return {
     digestUrl, tileTimeoutMs, placeTimeoutMs, googleTag: tag === "" ? undefined : tag, geoipFile: geo === "" ? undefined : geo,
     ...(frag === "" || frag === digestUrl ? {} : { fragmentUrl: frag }),
-    ...(refresh === "" ? {} : { fuelRefreshUrl: refresh }),
-    ...(mcp === "" ? {} : { mcpInternalUrl: mcp }),
     ...(api === "" ? {} : { apiUrl: api }),
     ...(homeSource === "api" ? { homeSource } : {}),
     ...(sources.length === 0 ? {} : { apiSources: new Set(sources as ApiSourceGroup[]) }),

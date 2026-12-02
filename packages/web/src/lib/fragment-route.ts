@@ -12,7 +12,7 @@
 import { isLang, t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { placeFill } from "./fill.js";
-import { askRefresh, fillCounter, FUEL_FILL_HEAD_STEPS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, FUEL_REFRESH_BG_MS, fillOf, fragmentAsks, personAsks, type FuelNote, type PostLike } from "./fuel-refresh.js";
+import { askRefresh, fillCounter, FUEL_FILL_HEAD_STEPS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, FUEL_REFRESH_BG_MS, fillOf, fragmentAsks, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
 import { FUEL_PRIVATE_HEADERS } from "./fuel-fragment.js";
 import { farPlaceHtml, fetchPlaceAnswer, placeKeyOfSlug, placePointOfPick } from "./place.js";
 import { isPickKey } from "../location/ladder.js";
@@ -86,11 +86,11 @@ const html = (body: string, extra: Record<string, string> = {}, base: Readonly<R
 
 const langOf = (b: Record<string, unknown>): Lang | null => (typeof b["lang"] === "string" && isLang(b["lang"]) ? b["lang"] : null);
 
-/** Where the fuel refresh is asked (the MCP process's internal listener), and an injectable fetch for the tests. */
+/** Where the fuel refresh is asked (viafrei-api, #1373), and an injectable fetch for the tests. */
 export type RefreshOptions = {
-  readonly refreshUrl?: string | undefined;
+  readonly refreshUrl?: RefreshTarget | undefined;
   readonly refreshFetch?: PostLike;
-  /** The same listener's live answers for the cards (#745), and an injectable fetch for the tests. */
+  /** The live answers for the cards (#745; the digest since #1372), and an injectable fetch for the tests. */
   readonly asksUrl?: string | undefined;
   readonly asksFetch?: FetchLike;
 };

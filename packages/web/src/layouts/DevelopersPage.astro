@@ -48,7 +48,7 @@ const { lang } = Astro.props;
 const env = readEnv();
 const now = new Date();
 const deadline = Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS);
-const [held, call] = await Promise.all([fetchAsks({ baseUrl: env.mcpInternalUrl, timeoutMs: deadline }), fetchTryIt({ baseUrl: env.mcpInternalUrl, timeoutMs: deadline, now })]);
+const [held, call] = await Promise.all([fetchAsks({ baseUrl: env.digestUrl, timeoutMs: deadline }), fetchTryIt({ baseUrl: env.digestUrl, timeoutMs: deadline, now })]);
 /** #992: no example older than a day — an older answer is left out, never shown as stale. */
 const asks = withinDay(held, now);
 const deployed = (process.env["APP_VERSION"] ?? "").trim().replace(/^v/, "");
