@@ -149,6 +149,30 @@ async function anchorFoot(page: Page, where: string): Promise<void> {
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
+/**
+ * The foot's panel opens upwards: with the footer at the page's top it would start above the page and be cut off
+ * (review B3). Measures how far the open panel reaches above the page's top and puts a spacer of exactly that height
+ * before the footer's top-level ancestor, so the whole panel lies on the page — still the same pixels whatever the
+ * height of the content `anchorFoot` took out.
+ */
+async function roomAbove(page: Page, where: string, panel: string): Promise<void> {
+  await page.locator(where).evaluate((foot, sel) => {
+    const p = foot.querySelector(sel);
+    if (p === null) throw new Error(`no ${sel} in the footer`);
+    const over = Math.ceil(-(p.getBoundingClientRect().top + window.scrollY));
+    if (over <= 0) return;
+    let top: Element = foot;
+    while (top.parentElement !== null && top.parentElement !== document.body) top = top.parentElement;
+    const spacer = document.createElement("div");
+    spacer.style.height = `${over}px`;
+    top.before(spacer);
+  }, panel);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // the spacer moved the panel under the pointer that opened it: rest the pointer on the menu's button again, so no
+  // language in the shot carries a hover
+  await page.locator(`${where} .langmenu__summary`).hover();
+}
+
 /** A page in a fresh context whose `Date.now()` is `FROZEN_AT` from the first script on (timers still run). */
 export async function frozenPage(ctx: BrowserContext): Promise<Page> {
   const page = await ctx.newPage();
@@ -227,8 +251,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       // The foot's menu is anchored (review N1): everything laid out before the footer is taken out of the flow, so
       // the footer starts at the page's top and its panel lands on the same pixels whatever the home's height above
       // it is (a change above it once moved the panel by a sub-pixel and failed all six foot shots).
+      // Once open, the panel opens upwards: roomAbove puts back exactly the room it needs above the footer (review B3).
       if (where === ".site-foot") await anchorFoot(page, where);
       await page.click(`${where} .langmenu__summary`);
+      if (where === ".site-foot") await roomAbove(page, where, ".langmenu__panel");
       const png = await page.locator(`${where} .langmenu__panel`).screenshot({ animations: "disabled" });
       await ctx.close();
       shots++;
