@@ -4,6 +4,8 @@
  * Svelte islands (`Consent.svelte`, `ConsentSettings.svelte`, `ConsentPanel.svelte`): the same markup, the same
  * behaviour, the same moment of the page view — the module runs when the document is parsed, as `client:load` did —
  * and no framework runtime on the page.
+ * The module is one bundle for both modes, so a page without analytics (the privacy-settings dialog) ships the gtag
+ * and Clarity code too, but never runs it: `mountSettings` calls neither, and R4 is held at run time, not by the bundle.
  *
  * The bar — the only code on the site that ever loads gtag.js (#375 A6; GA rules 1, 2, 5; #54). Consent Mode v2,
  * basic: every storage denied by default, nothing fetched from Google until the accept control is clicked, the
