@@ -18,7 +18,7 @@ import { newestNewsDate } from "../src/news/entries.js";
 import { SECURITY_TXT_URL, SERVER_CARD_PATHS, serverCard as mcpServerCard } from "../../../.pinned/app/packages/mcp/dist/src/server/server-card.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 import { SERVER_VERSION } from "../../../.pinned/app/packages/mcp/dist/src/server/server.js";
-import { AI_ASSISTANTS } from "../src/site/crawlers.js";
+import { AI_ASSISTANTS, EDGE_PRIORITY_BOTS } from "../src/site/crawlers.js";
 import { AI_CRAWLERS, CARD_HEADERS, CARD_WELL_KNOWN_PATHS, CORPUS_CRAWLERS, SECURITY_TXT_DAYS, SECURITY_TXT_PATH, TEXT_HEADERS, securityTxt, FRAGMENT_DISALLOW, MCP_REGISTRY_AUTH, PACED_CRAWLERS, SEO_CLASS_TOKENS, SEO_CRAWLERS, SEO_CRAWL_DELAY_S, llmsFullTxt, llmsTxt, robotsTxt, serverCard, wholeWords } from "../src/site/discovery.js";
 import { MOTORWAY_FUEL_PATH } from "../src/lib/motorway-fuel.js";
 import { PLACE_FUEL_PATH } from "../src/lib/place-fuel.js";
@@ -52,6 +52,18 @@ describe("robots.txt (#531)", () => {
   it("keeps User-agent: * / Allow: / and the Sitemap line", () => {
     expect(txt).toContain("User-agent: *\nAllow: /\n");
     expect(txt).toMatch(new RegExp(`^Sitemap: ${SITE_ORIGIN}/sitemap\\.xml$`, "m"));
+  });
+  it("EDGE_PRIORITY_BOTS (owner 2026-11-21) is a lane, not a permission: robots.txt allows each as before, and the fuel board stays closed to the corpus crawler among them", () => {
+    expect(new Set(EDGE_PRIORITY_BOTS).size).toBe(EDGE_PRIORITY_BOTS.length);
+    const assistants = AI_ASSISTANTS.map((x) => x.toLowerCase());
+    for (const bot of EDGE_PRIORITY_BOTS) {
+      expect(bot, "lower-case, as nginx writes it").toBe(bot.toLowerCase());
+      expect(assistants, `${bot} is the edge's list alone, not an assistant the app verifies`).not.toContain(bot);
+      // its own group, if it has one, opens with Allow: /; else `*` (Allow: /) answers it
+      const own = groups.find((g) => g.toLowerCase().startsWith(`user-agent: ${bot}\n`));
+      if (own !== undefined) expect(own.split("\n")[1], bot).toBe("Allow: /");
+    }
+    expect(CORPUS_CRAWLERS as readonly string[]).toContain("Google-CloudVertexBot");
   });
   it("names every AI crawler with its own group opening with Allow: /", () => {
     expect(AI_CRAWLERS).toHaveLength(SEARCH_AGENTS.length + CORPUS_EXPECTED.length);

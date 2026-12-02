@@ -119,6 +119,27 @@ export const AI_ASSISTANTS = [
   "ShapBot",
 ] as const;
 /**
+ * The bots the EDGE serves on the verified lane beside `AI_ASSISTANTS`: other search engines, the link-preview fetchers
+ * and Google's Vertex fetcher, set on prod by the owner on 2026-11-21 and carried into the edge's nginx maps, as in the
+ * main app. A rate-limit list only: robots.txt does not read it (every one of them is allowed there already, by `*` or
+ * by its own group), and neither does the app's verification, which keeps `AI_ASSISTANTS`. Lower-case, as nginx writes
+ * them; the edge configuration's own tests hold both nginx maps to the union of the two lists.
+ */
+export const EDGE_PRIORITY_BOTS = [
+  "applebot",
+  "duckduckbot",
+  "qwantbot",
+  "yandexbot",
+  "google-cloudvertexbot",
+  "facebookexternalhit",
+  "twitterbot",
+  "linkedinbot",
+  "slackbot",
+  "discordbot",
+  "whatsapp",
+  "telegrambot",
+] as const;
+/**
  * #1077: the day the operators' own crawler pages were last read against these lists, each page named:
  * OpenAI developers.openai.com/api/docs/bots (OAI-SearchBot, GPTBot, ChatGPT-User; OAI-AdsBot only visits ad landing
  * pages and is not listed), Anthropic support.claude.com article 8896518 (ClaudeBot, Claude-User, Claude-SearchBot),
