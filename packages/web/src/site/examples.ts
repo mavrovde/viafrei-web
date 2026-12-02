@@ -85,6 +85,10 @@ export type Moment = {
  * `test/example-freshness.test.ts` fails a recorded answer older than 14 days
  * against the real clock: the release re-asks them, never the build.
  *
+ * Re-asked on 2026-11-30 in daytime, on production, once per question (owner decision 2026-11-30, option A): the main
+ * app's reviewed recording of that day (2.6.63), carried here moment by moment with its words in all 22 languages; each
+ * answer's comment quotes it. What follows is the history before it.
+ *
  * Re-asked on 2026-11-18 between 14:28 and 14:31 Europe/Berlin, on production, once per question, `language`
  * "de", the same tools and arguments (the A2 weekend is 21./22.11.). Every answer whose sentence still holds took
  * that day's figures and Stand (the per-entry comments above still quote the 02.11 answers). Answers the sentence no
@@ -109,14 +113,7 @@ export const answerKey = (m: Moment, i: 1 | 2 | 3): MessageKey => `day.moments.$
 /** The deck key of a moment's question `i` (1-based). */
 export const questionKey = (m: Moment, i: 1 | 2 | 3): MessageKey => `day.moments.${m.key}.q${String(i)}` as MessageKey;
 
-const DB = ["db_timetables", "db_stada"] as const;
-/** #746 re-ask of 2026-11-16: get_train_departures now credits the station's NeTEx, the DELFI timetable and stop register and the DELFI real-time feed beside the DB's two lines. */
-const DEPARTURES = [...DB, "mobilithek_openstation_netex", "delfi_static", "delfi_zhv", "delfi_rt_tu"] as const;
-const OPENSTATION = ["db_stada", "mobilithek_openstation_netex", "mobilithek_openstation_siri_fm"] as const;
-/** #746 re-ask of 2026-11-16: find_roadworks_ahead now counts the BASt's works with the Autobahn GmbH's two MIA feeds and credits all three. */
-const ROADWORKS = ["mobilithek_roadworks_bast", "mobilithek_ald_14d", "mobilithek_roadworks_akd"] as const;
 const FUEL = ["tankerkoenig"] as const;
-const WATCH = ["viafrei_watch"] as const;
 
 /**
  * "Ihr Tag mit ViaFrei" (#379, owner 2026-10-03, second ask; #430-#432 added jam,
@@ -127,77 +124,45 @@ export const MOMENTS: readonly Moment[] = [
   {
     key: "commute", sign: "stop", tile: "punctuality", live: "transit", tools: ["check_transit_disruption", "get_train_departures", "get_train_departures"],
     answers: [
-      // check_transit_disruption {region: "Hamburg"}, 2026-11-02: "Hamburg: 4 % der beobachteten Fahrten mehr als 5 Minuten zu spät (120
-      // von 2.770 Fahrten in den letzten 60 Minuten …) … Trend: etwa wie in den 60 Minuten davor (4 %)." Stand 13:58.
-      { values: { share: "12", before: "8", asOf: "18.11.2026, 14:25" }, names: {}, credits: ["delfi_rt_tu", "delfi_static"] },
-      // get_train_departures {station: "Hannover Hbf"}, 2026-11-02: "14:03 S S2 → Haste, Gleis 1, +4 min (ca. 14:07) · 14:04 S S7 → Celle,
-      // Gleis 14, pünktlich · 14:05 S S5 → Hannover Flughafen, +3 min …". Stand 14:03. Delay figures synthetic.
-      // REPLACED 2026-11-18 (Hannover's first two were both late at 14:40 and 14:45): get_train_departures {station: "Leipzig Hbf"},
-      // asked 14:40: "14:38 ICE 1559 → Dresden Hbf, ab Leipzig Hbf, Gleis 14, +10 min (ca. 14:48) · 14:42 S3 → Halle-Nietleben, ab Leipzig
-      // Hbf (tief), Gleis 2, pünktlich". Stand 14:40. Delay figures synthetic. The question names Leipzig Hbf in every language.
-      { values: { t1: "14:38", p1: "14", delay: "10", exp: "14:48", l2: "S3", t2: "14:42", asOf: "18.11.2026, 14:40" }, names: { l1: "ICE 1559", d1: "Dresden Hbf", d2: "Halle-Nietleben" }, credits: DEPARTURES },
-      // get_train_departures {station: "Köln Hbf", duration_min: 60}, 2026-11-02: ten departures shown (52 more), none cancelled, the
-      // latest "14:14 S S11"; the largest delay "13:53 ICE 2857 → Nürnberg Hbf, Gleis 7 D-G, +18 min (ca. 14:11)". Stand 14:03. Delay figures synthetic. Reworded:
-      // no platform change today, so the sentence names the largest delay.
-      { values: { n: "10", last: "14:38", delay: "18", asOf: "18.11.2026, 14:28" }, names: { l1: "S11", d1: "Bergisch Gladbach" }, credits: DEPARTURES },
+      // check_transit_disruption {region: "Hamburg"}, re-asked 2026-11-30 12:01: "Hamburg: 5 % der beobachteten Fahrten mindestens einmal verspätet (65 von 1.379 Fahrten in den letzten 30 Minuten …); außerdem 12 Fahrten lassen mindestens einen Halt aus". Stand 12:00.
+      { values: { share: "5", late: "65", trips: "1379", skipped: "12", asOf: "30.11.2026, 12:00" }, names: { }, credits: ["delfi_rt_tu"] },
+      // get_train_departures {station: "Hannover Hbf"}, re-asked 2026-11-30 12:01: "11:22 ICE 555 → Berlin Gesundbrunnen, Gleis 7 (statt 9), +45 min (ca. 12:07)" and "12:04 S7 → Celle, Gleis 14, pünktlich". Stand 12:01.
+      { values: { t1: "11:22", p1: "7", delay: "45", exp: "12:07", l2: "S7", t2: "12:04", asOf: "30.11.2026, 12:01" }, names: { l1: "ICE 555", d1: "Berlin Gesundbrunnen", d2: "Celle" }, credits: ["db_stada", "delfi_static", "db_timetables", "delfi_rt_tu"] },
+      // get_train_departures {station: "Köln Hbf", duration_min: 60}, re-asked 2026-11-30 12:01: ten departures shown up to 12:10, one cancelled ("12:05 RB26 → Köln Messe/Deutz, fällt aus"); the largest delay "11:36 RB48 → Bonn-Mehlem, +44 min". Stand 12:01.
+      { values: { t0: "12:05", n: "10", last: "12:10", delay: "44", asOf: "30.11.2026, 12:01" }, names: { l0: "RB26", d0: "Köln Messe/Deutz", l1: "RB48", d1: "Bonn-Mehlem" }, credits: ["db_stada", "delfi_static", "db_timetables", "delfi_rt_tu"] },
     ],
   },
   {
     key: "bus", sign: "stop", tile: null, pending: "transit", tools: ["find_nearby", "get_train_departures", "get_train_departures"],
     answers: [
-      // find_nearby {place: "Kölner Dom", categories: ["station"]}, 2026-11-02: resolved to "Dom, Köln"; "Bahnhöfe: Köln Hbf; Köln
-      // Hansaring; Köln Messe/Deutz" — this answer carries coordinates only, so the 0,2 km is computed from them (Köln Hbf to the Dom).
-      // Stand 14:03.
-      { values: { km: "0", kmd: "2", asOf: "18.11.2026, 14:28" }, names: { s1: "Köln Hbf", s2: "Köln Hansaring", s3: "Köln Messe/Deutz" }, credits: ["db_stada", "osm"] },
-      // get_train_departures {station: "Frankfurt (Main) Hauptwache"}, 2026-11-02: "14:05 S S3 → Bad Soden (Taunus), Gleis 3, pünktlich · …
-      // 14:11 S S3 → Frankfurt (Main) Süd, Gleis 2, +2 min (ca. 14:13)" — every other one on time. Stand 14:03. Reworded: the next one is
-      // on time, a later one is late (delay figures synthetic).
-      // 2026-11-18, asked 14:45: "14:38 S1 → Frankfurt-Höchst, Gleis 3, +10 min (ca. 14:48) · 14:44 S2 → Dietzenbach Bahnhof, Gleis 2,
-      // +10 min (ca. 14:54)" — the rest of the board late as well. Stand 14:45. Delay figures synthetic. Reworded: the next two are both late.
-      { values: { l1: "S1", t1: "14:38", p1: "3", delay1: "10", exp1: "14:48", l2: "S2", delay2: "10", exp2: "14:54", asOf: "18.11.2026, 14:45" }, names: { d1: "Frankfurt-Höchst", d2: "Dietzenbach Bahnhof" }, credits: DEPARTURES },
-      // get_train_departures {station: "Leipzig Hbf"}, 2026-11-02: of ten departures, "14:06 S S6 → Naumburg (Saale) Hbf, Gleis 7, +12 min"
-      // and "14:12 ICE 508 → Hamburg-Altona, Gleis 11, +4 min"; the other eight "pünktlich", no platform change. Stand 14:03. Delay figures synthetic.
-      // REPLACED 2026-11-18 (Leipzig had three and six late at 14:40 and 14:45): get_train_departures {station: "Dresden Hbf"}, asked
-      // 14:51: "14:53 RJ 176 → Hamburg-Altona, Gleis 3, +5 min (ca. 14:58) · 14:59 S1 → Bad Schandau, Gleis 13, +2 min (ca. 15:01)"; the
-      // other eight of the ten "pünktlich". Stand 14:51. Delay figures synthetic. The question names Dresden's main station in every language.
-      { values: { l1: "RJ 176", dl1: "5", p1: "3", l2: "S1", dl2: "2", n: "8", asOf: "18.11.2026, 14:51" }, names: { d1: "Hamburg-Altona", d2: "Bad Schandau" }, credits: DEPARTURES },
+      // find_nearby {place: "Kölner Dom", categories: ["station"]}, re-asked 2026-11-30 12:01: "Bahnhöfe: Köln Hbf (0,2 km); Köln Hansaring (0,8 km); Köln Messe/Deutz (1,4 km)".
+      { values: { km: "0", kmd: "2", asOf: "30.11.2026, 12:01" }, names: { s1: "Köln Hbf", s2: "Köln Hansaring", s3: "Köln Messe/Deutz" }, credits: ["db_stada", "delfi_static", "osm"] },
+      // get_train_departures {station: "Frankfurt (Main) Hauptwache"}, re-asked 2026-11-30 12:01: "12:11 S3 → Frankfurt (Main) Süd, Gleis 2, pünktlich" and "12:08 S1 → Wiesbaden Hbf, Gleis 3, +11 min (ca. 12:19)". Stand 12:01.
+      { values: { l1: "S3", t1: "12:11", p1: "2", l2: "S1", t2: "12:08", delay2: "11", exp2: "12:19", asOf: "30.11.2026, 12:01" }, names: { d1: "Frankfurt (Main) Süd", d2: "Wiesbaden Hbf" }, credits: ["db_stada", "delfi_static", "db_timetables", "delfi_rt_tu"] },
+      // get_train_departures {station: "Leipzig Hbf"}, re-asked 2026-11-30 12:02: of ten departures four late — "11:46 S4 → Falkenberg (Elster), Gleis 2, +24 min", "12:03 S1 … +4", "12:13 S4 → Wurzen, Gleis 1, +25 min", "12:16 S4 … +4" — and six on time. Stand 11:59.
+      { values: { late: "4", total: "10", dl1: "24", p1: "2", dl2: "25", n: "6", asOf: "30.11.2026, 11:59" }, names: { l1: "S4", d1: "Falkenberg (Elster)", l2: "S4", d2: "Wurzen" }, credits: ["db_stada", "delfi_static", "db_timetables", "delfi_rt_tu"] },
     ],
   },
   {
     key: "station", sign: "train", tile: "lifts", extra: "station", tools: ["check_station_facilities", "check_station_facilities", "get_train_departures"],
     answers: [
-      // check_station_facilities {station: "Köln Hbf", facility: "elevator"}, 2026-11-02: 8 lifts, 6 in Betrieb, 1 außer Betrieb (zu Gleis
-      // 8/9, Anlage 10801910), 1 without status (zu Gleis 8/9, Anlage 10849189, "wird nicht überwacht"). Stand 13:44. Reworded: one is out
-      // of service now.
-      // 2026-11-18, asked 14:40: 8 lifts, 7 in Betrieb, none außer Betrieb, 1 without status (zu Gleis 8/9, Anlage 10849189, "wird nicht
-      // überwacht"). Stand 14:38. Reworded: none is out of service.
-      { values: { working: "7", total: "8", asOf: "18.11.2026, 14:38" }, names: { station: "Köln Hbf" }, credits: [...OPENSTATION, "delfi_zhv", "kvb_lifts"] },
-      // check_station_facilities {station: "Erlangen", facility: "elevator"}, 2026-11-02: "Aufzug zu Gleis 2/3: in Betrieb". Stand 13:44.
-      { values: { platforms: "2/3", asOf: "18.11.2026, 14:17" }, names: { station: "Erlangen" }, credits: OPENSTATION },
-      // get_train_departures {station: "Nürnberg Hbf", duration_min: 120, categories: ["ICE"]}, 2026-11-02: "14:05 ICE 506 → Kiel Hbf,
-      // Gleis 6, pünktlich". Stand 14:03.
-      // 2026-11-18, asked 14:46: "13:29 ICE 1007 → München Hbf, Gleis 8, +137 min (ca. 15:46) · 15:04 ICE 706 → Hamburg-Altona, Gleis 7,
-      // pünktlich · 15:29 ICE 1009 fällt aus". Stand 14:46. The next ICE to leave is ICE 706; the sentence holds as written.
-      { values: { t: "15:04", p: "7", asOf: "18.11.2026, 14:46" }, names: { train: "ICE 706", dest: "Hamburg-Altona" }, credits: [...DB, "mobilithek_openstation_netex"] },
+      // check_station_facilities {station: "Köln Hbf", facility: "elevator"}, re-asked 2026-11-30 12:02: "7 von 7 gemeldeten Anlagen mit bekanntem Status in Betrieb. Bei 1 Anlage meldet die Bahn keinen Status" (8 lifts). Stand 11:53.
+      { values: { working: "7", total: "8", asOf: "30.11.2026, 11:53" }, names: { station: "Köln Hbf" }, credits: ["db_fasta", "delfi_static", "mobilithek_openstation_netex", "mobilithek_openstation_siri_fm"] },
+      // check_station_facilities {station: "Erlangen", facility: "elevator"}, re-asked 2026-11-30 12:02: "Aufzug zu Gleis 2/3: in Betrieb". Stand 12:02.
+      { values: { platforms: "2/3", asOf: "30.11.2026, 12:02" }, names: { station: "Erlangen" }, credits: ["db_fasta", "delfi_static"] },
+      // get_train_departures {station: "Nürnberg Hbf", duration_min: 120, categories: ["ICE"]}, re-asked 2026-11-30 12:02: "12:28 ICE 1206 → Hamburg-Altona, Gleis 6, +4 min". Stand 12:02.
+      { values: { t: "12:28", p: "6", delay: "4", asOf: "30.11.2026, 12:02" }, names: { train: "ICE 1206", dest: "Hamburg-Altona" }, credits: ["db_stada", "delfi_static", "db_timetables", "delfi_rt_tu"] },
     ],
   },
   {
     key: "driving", sign: "autobahn", tile: "reports", extra: "fuel", live: "roads", tools: ["check_autobahn_traffic", "find_roadworks_ahead", "find_roadworks_ahead"],
     answers: [
-      // check_autobahn_traffic {roads: ["A8"]}, 2026-11-02: "A8: 0 Staus, 1 Warnmeldung, 3 Sperrungen, 61 Baustellen" — Stand 14:01 — and
-      // the police message "A8 Stuttgart Richtung München zwischen Günzburg (67) und Burgau (69): Unfall, Gefahr durch Personen auf der
-      // Fahrbahn, Standstreifen blockiert" (since 13:19). Reworded: towards München, an accident.
-      // 2026-11-18, asked 14:40: "A8: 3 Staus, 3 Sperrungen, 71 Baustellen" — the jams Karlsruhe -> Stuttgart, München -> Salzburg and
-      // München -> Stuttgart, none towards München, no police message. Stand 14:39. Reworded: nothing reported towards München.
-      { values: { jams: "3", closures: "3", works: "71", asOf: "18.11.2026, 14:39" }, names: {}, credits: ["autobahn"], more: true },
-      // find_roadworks_ahead {road: "A7"}, 2026-11-02: "A7: 92 Arbeitsstellen laut BASt zwischen 02.11.2026 und 09.11.2026: 49 laufend …
-      // • Baustelle: A7 zw. Hammelburg → Bad Kissingen/Oberthulba 1,0 km (+3 weitere Abschnitte) — Brückenneubau, 1 von 3 Fahrstreifen
-      // gesperrt, Tempo 80 — bis 30.09.2027". The BASt data's Stand: 12:27.
-      { values: { count: "99", to: "25.11.2026", speed: "80", until: "30.09.2027", asOf: "18.11.2026, 14:20" }, names: { a: "Hammelburg", b: "Bad Kissingen/Oberthulba" }, credits: ROADWORKS },
-      // find_roadworks_ahead {road: "A2", from: "2026-11-07", to: "2026-11-08", limit: 1} (asked with limit 1), 2026-11-02: "A2: 25
-      // Arbeitsstellen laut BASt zwischen 07.11.2026 und 08.11.2026: 22 laufend … • A2, Dortmund-Nordost, Rampe 0,2 km — Erneuerung an der
-      // Tragschicht/Oberbau, voll gesperrt (1 von 1 Fahrstreifen), bis 04.03.2027". Stand 12:27. Reworded: a ramp at one junction.
-      { values: { count: "22", from: "21.11.2026", to: "22.11.2026", until: "04.03.2027", asOf: "18.11.2026, 14:20" }, names: { a: "Dortmund-Nordost" }, credits: ROADWORKS },
+      // check_autobahn_traffic {roads: ["A8"]}, re-asked 2026-11-30 12:02: "A8 — 4 Staus: A8 Karlsruhe -> Stuttgart +38 min …"; "A8, gesamte Strecke: 1 Stau, 1 Warnmeldung, 3 Sperrungen, 62 Baustellen" — Stand 12:00. Reworded: towards München the traffic stands between Karlsruhe and Stuttgart.
+      { values: { closures: "3", works: "62", delay: "38", asOf: "30.11.2026, 11:31" }, names: { a: "Karlsruhe", b: "Stuttgart" }, credits: ["mobilithek_ald_14d", "autobahn", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern", "dwd", "dwd_road"], more: true },
+      // find_roadworks_ahead {road: "A7"}, re-asked 2026-11-30 16:48: "Im Zeitraum 30.11.2026–07.12.2026 mindestens 20 Baustellen; … A7: Baustelle · km 346,2 · 23.03.2023 – 27.07.2029". Reworded to the terse answer shape.
+      { values: { count: "20", from: "30.11.2026", to: "07.12.2026", until: "27.07.2029", asOf: "30.11.2026, 16:22" }, names: { }, credits: ["mobilithek_ald_14d", "autobahn", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"] },
+      // find_roadworks_ahead {road: "A2", from: "2026-12-05", to: "2026-12-06", limit: 1}, re-asked 2026-11-30 16:48: "Im Zeitraum 05.12.2026–06.12.2026 mindestens 2 Baustellen; … A2: Baustelle · Ort nicht angegeben · 12.04.2021, 05:00 – 31.12.2026, 19:00".
+      { values: { count: "2", from: "05.12.2026", to: "06.12.2026", until: "31.12.2026", asOf: "30.11.2026, 16:22" }, names: { }, credits: ["mobilithek_ald_14d", "autobahn", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast"] },
     ],
   },
   // #430: jams incl. the motorways inside the cities — city streets are not in the
@@ -207,69 +172,46 @@ export const MOMENTS: readonly Moment[] = [
   {
     key: "jam", sign: "autobahn", tile: "jams", tools: ["check_autobahn_traffic", "check_autobahn_traffic", "check_road_status"],
     answers: [
-      // check_autobahn_traffic {roads: ["A3"]}, 2026-11-02: "A3: 4 Staus, 6 Warnmeldungen, 4 Sperrungen, 99 Baustellen" — Stand 14:01 —
-      // a jam of +60 min over 8,7 km towards Frankfurt (the provider's text is not quoted here), and the police: an accident.
-      // Reworded: the A3 towards Frankfurt is jammed now.
-      // 2026-11-18, asked 14:52: "A3: 5 Staus, 3 Warnmeldungen, 6 Sperrungen, 103 Baustellen" — a jam of ca. 3,3 km,
-      // +41 min, towards Würzburg (the provider's text is not quoted here), no accident named. Stand 14:50. Reworded: towards Würzburg, no accident.
-      { values: { jams: "5", delay: "41", closures: "6", works: "103", asOf: "18.11.2026, 14:50" }, names: { a: "Kohlsberg-Nord", b: "Marktheidenfeld" }, credits: ["autobahn", "mobilithek_los_nrw", "bast_lcl", "mobilithek_nms_events", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "bkg_gvisys", "dwd", "dwd_road"], more: true },
-      // check_autobahn_traffic {roads: ["A1", "A3", "A4"]}, 2026-11-02: counts.jams 9 (A1 3, A3 4, A4 2) — slow traffic on the A4
-      // towards Köln, +4 min, 4,2 km (the provider's text is not quoted here). Stand 14:01. Reworded: there is one at Köln now.
-      // 2026-11-18, asked 14:40: counts.jams 15, and the police message "A4 Heerlen/Aachen Richtung Köln zwischen Kreuz Köln-West und
-      // Köln-Eifeltor 4 km Stau". Stand 14:39. Reworded: the police report the jam.
-      { values: { km: "4", n: "15", asOf: "18.11.2026, 14:39" }, names: { a: "Köln-West", b: "Köln-Eifeltor" }, credits: ["autobahn", "mobilithek_los_nrw", "bast_lcl", "mobilithek_nms_events", "polizei_hamburg_lms", "mobilithek_traffic_sh", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "bkg_gvisys", "dwd", "dwd_road"] },
-      // check_road_status {road: "A7", horizon_days: 1, limit: 11}, 2026-11-02: "A7: 21 Sperrungen … • Sperrung: A7, AS HH-Volkspark - AS
-      // HH-Othmarschen, achtstreifige Erweiterung und Neubau Altonatunnel" (this phase to 31.10.27). Stand 14:01.
-      { values: { n: "14", asOf: "18.11.2026, 14:28" }, names: { a: "HH-Volkspark", b: "HH-Othmarschen", tunnel: "Altonatunnel" }, credits: ["autobahn", "mobilithek_roadworks_bast", "mobilithek_ald_14d", "mobilithek_bab_messages", "mobilithek_traffic_sh", "mobilithek_roadworks_akd", "bast_lcl", "bkg_gvisys"] },
+      // check_autobahn_traffic {roads: ["A3"]}, re-asked 2026-11-30 12:02: "A3, gesamte Strecke: 4 Staus, 1 Warnmeldung, 6 Sperrungen, 105 Baustellen … Stand 12:00" — "• Stau: A3 | Oberhausen-West - Kaiserberg · Oberhausen -> Köln, seit 11:15, +11 min"; none between Frankfurt and Würzburg (the Würzburg jam is Nürnberg -> Würzburg).
+      { values: { jams: "4", delay: "11", closures: "6", works: "105", asOf: "30.11.2026, 11:31" }, names: { a: "Oberhausen-West", b: "Kaiserberg", dir: "Köln" }, credits: ["mobilithek_ald_14d", "autobahn", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern", "mobilithek_los_nrw", "mobilithek_los_nrw_lanes", "dwd", "dwd_road"], more: true },
+      // check_autobahn_traffic {roads: ["A1", "A3", "A4"]}, re-asked 2026-11-30 12:02: gesamte Strecke A1 8 Staus, A3 4 Staus, A4 none = 12; no jam towards Köln on the A1 now, the A3 has "Oberhausen-West - Kaiserberg · Oberhausen -> Köln, +11 min". Reworded: on the A3.
+      { values: { delay: "11", n: "12", asOf: "30.11.2026, 11:31" }, names: { a: "Oberhausen-West", b: "Kaiserberg" }, credits: ["mobilithek_ald_14d", "autobahn", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern", "mobilithek_los_nrw", "mobilithek_los_nrw_lanes", "mobilithek_traffic_sh", "mobilithek_roadworks_nrw_lvz", "mobilithek_sperrinfosys_sn", "dwd", "dwd_road"] },
+      // check_road_status {road: "A7", horizon_days: 1, limit: 11}, re-asked 2026-11-30 16:49: "A7: im Zeitraum teilweise gesperrt — 20 Sperrungen …" — "• Sperrung: A7, AS HH-Volkspark - AS HH-Othmarschen, achtstreifige Erweiterung und Neubau Altonatunnel".
+      { values: { n: "20", asOf: "30.11.2026, 16:22" }, names: { a: "HH-Volkspark", b: "HH-Othmarschen", tunnel: "Altonatunnel" }, credits: ["mobilithek_ald_14d", "autobahn", "mobilithek_bab_messages", "mobilithek_roadworks_akd", "mobilithek_roadworks_bast", "mobilithek_roadworks_bayern"] },
     ],
   },
   {
     key: "parking", sign: "parking", tile: "lorry", extra: "carparks", live: "parking", tools: ["find_parking", "find_parking", "find_parking"],
     answers: [
-      // find_parking {place: "Köln Hbf", kind: "car_park"}, 2026-11-02 14:06: "Am Dom — Parkhaus, 0,3 km, 220 Plätze, 12 frei · Philharmonie —
-      // Parkhaus, 0,3 km, 459 Plätze, 353 frei", both published 13:48 and flagged as no longer current (the Köln feed was last read 13:49),
-      // the other two rows a closed car park and one from the day before. Reworded: "zuletzt … gemeldet"; `asOf` is their Stand.
-      { values: { f1: "9", t1: "220", f2: "260", t2: "459", asOf: "18.11.2026, 14:18" }, names: { p1: "Am Dom", p2: "Philharmonie" }, credits: ["mobilithek_park_koeln_static", "mobilithek_park_koeln_dyn", "mobilithek_park_nrw_parken", "osm", "mobilithek_afir_chargecloud_stat", "mobilithek_afir_ecomovement", "db_stada"] },
-      // find_parking {road: "A9", kind: "truck"}, 2026-11-02: "1. 24-TOTAL Autohof Leipzig Flughafen — Lkw-Parkplatz, davon 151 für Lkw,
-      // keine Belegungsdaten veröffentlicht 2. Aral Autohof Bad Berneck — davon 120 für Lkw 3. Aral Autohof Zorbau — davon 56 für Lkw".
-      // Stand 14:05.
-      { values: { n1: "151", n2: "120", n3: "56", asOf: "18.11.2026, 14:29" }, names: { p1: "24-TOTAL Autohof Leipzig Flughafen", p2: "Aral Autohof Bad Berneck", p3: "Aral Autohof Zorbau" }, credits: ["mobilithek_truckpark_static_geonutzv", "osm", "mobilithek_afir_tesla_stat", "mobilithek_afir_ecomovement", "bast_lcl"] },
-      // find_parking {place: "Essen Hbf", kind: "park_and_ride"}, 2026-11-02: "— aus P+R NRW (CC BY-SA), separat geführt … 1. Essen West S —
-      // P+R, 2,5 km, Belegung übernehmen wir nicht 2. Essen Frohnhausen S — P+R, 3,5 km …". Stand 14:05.
-      { values: { k1: "2", k1d: "5", k2: "3", k2d: "5", asOf: "18.11.2026, 14:29" }, names: { p1: "Essen West S", p2: "Essen Frohnhausen S" }, credits: ["vrr_park_ride", "mobilithek_park_nrw_pr", "osm", "mobilithek_afir_ecomovement", "db_stada"] },
+      // find_parking {place: "Köln Hbf", kind: "car_park"}, re-asked 2026-11-30 12:02: "Am Dom — Parkhaus, 0,3 km, 220 Plätze, 0 frei, … voll (Stand 11:57)" and "Philharmonie — … 459 Plätze, 186 frei (Stand 11:57)".
+      { values: { f1: "0", t1: "220", f2: "186", t2: "459", asOf: "30.11.2026, 11:57" }, names: { p1: "Am Dom", p2: "Philharmonie" }, credits: ["mobilithek_park_koeln_static", "mobilithek_park_koeln_dyn", "mobilithek_park_nrw_parken", "osm", "db_stada"] },
+      // find_parking {road: "A9", kind: "truck"}, re-asked 2026-11-30 12:03: the same three Autohöfe first, each "Lkw-Parkplatz, keine Belegungsdaten veröffentlicht" — the answer names no number of spaces now. Reworded: names only.
+      { values: { asOf: "30.11.2026, 12:03" }, names: { p1: "24-TOTAL Autohof Leipzig Flughafen", p2: "Aral Autohof Bad Berneck", p3: "Aral Autohof Zorbau" }, credits: ["mobilithek_truckpark_static_geonutzv", "osm", "bast_lcl"] },
+      // find_parking {place: "Essen Hbf", kind: "park_and_ride"}, re-asked 2026-11-30 12:03: "Essen West S — P+R, 2,5 km, keine Belegungsdaten veröffentlicht" and "Essen Frohnhausen S — P+R, 3,5 km, …".
+      { values: { k1: "2", k1d: "5", k2: "3", k2d: "5", asOf: "30.11.2026, 12:03" }, names: { p1: "Essen West S", p2: "Essen Frohnhausen S" }, credits: ["vrr_park_ride", "mobilithek_park_nrw_pr", "osm", "db_stada"] },
     ],
   },
   {
     key: "charging", sign: "charging", tile: "charging", live: "charging", tools: ["find_charging_station", "find_charging_station", "find_charging_station"],
     answers: [
-      // find_charging_station {place: "Leipzig", min_power_kw: 150}, 2026-11-02: "1. JOLT LEJ00440, Leplaystraße 9, 04103 Leipzig — 0,4 km,
-      // bis 300 kW, Status vom 31.10. … 2. Friedrich-Ebert-Str. 51, 04109 Leipzig (Stadtwerke Leipzig GmbH) — 1,1 km, CCS2, bis 170 kW,
-      // keine Statusdaten, laut Ladesäulenregister". Stand 14:09. Reworded: "zum Beispiel", since it is not the nearest any more.
-      { values: { kw: "170", asOf: "18.11.2026, 14:13" }, names: { site: "Stadtwerke Leipzig GmbH", address: "Friedrich-Ebert-Str. 51, 04109 Leipzig" }, credits: ["mobilithek_afir_ecomovement", "mobilithek_afir_ecomovement_dyn", "bnetza_lsr", "bkg_gvisys"], more: true },
-      // find_charging_station {place: "Ingolstadt", min_power_kw: 150}, 2026-11-02: "1. Hallenbad Parkplatz - öffentlicher Ladepunkt,
-      // Jahnstraße  0, 85049 Ingolstadt (Stadtwerke Ingolstadt Beteiligungen GmbH) — CCS2, bis 150 kW, 4 von 4 frei (Stand 14:08) … Eviny
-      // Germany Ingolstadt Frühlingsstraße, Frühlingstraße 31, 85055 Ingolstadt (Eviny) — bis 400 kW, … möglicherweise veraltet". Stand 14:08.
-      { values: { kw1: "150", free1: "4", total1: "4", kw2: "400", asOf: "18.11.2026, 14:29" }, names: { op1: "Stadtwerke Ingolstadt Beteiligungen GmbH", a1: "Jahnstraße 0, 85049 Ingolstadt", s2: "Eviny Germany Ingolstadt Frühlingsstraße", a2: "Frühlingstraße 31, 85055 Ingolstadt" }, credits: ["mobilithek_afir_chargecloud_stat", "ocpdb_chargecloud", "mobilithek_afir_ecomovement", "mobilithek_afir_ecomovement_dyn", "mobilithek_afir_ewe_stat", "mobilithek_afir_ewe_dyn", "bkg_gvisys"] },
-      // find_charging_station {place: "Hilden", min_power_kw: 150, limit: 10}, 2026-11-02: "10. Hilden, Germany, Nordpark 2-4, 40724 Hilden
-      // (Tesla, Inc.) — CCS2, bis 250 kW, Status vom 01.11. 14:56 — möglicherweise veraltet". Stand 14:09. Reworded: the status is from the
-      // day before, so the sentence carries its date.
-      { values: { kw: "250", t: "16.11., 22:15", asOf: "18.11.2026, 14:29" }, names: { brand: "Tesla", address: "Nordpark 2-4, 40724 Hilden" }, credits: ["mobilithek_afir_road_stat", "mobilithek_afir_ecomovement", "bnetza_lsr", "mobilithek_afir_ecomovement_dyn", "mobilithek_afir_ewe_stat", "mobilithek_afir_ewe_dyn", "mobilithek_afir_tesla_stat", "mobilithek_afir_tesla_dyn", "geonames"] },
+      // find_charging_station {place: "Leipzig", min_power_kw: 150}, re-asked 2026-11-30 12:03: "2. Friedrich-Ebert-Str. 51, 04109 Leipzig (Stadtwerke Leipzig GmbH) — 1,1 km, CCS2, bis 170 kW, keine Statusdaten, laut Ladesäulenregister".
+      { values: { kw: "170", asOf: "30.11.2026, 11:52" }, names: { site: "Stadtwerke Leipzig GmbH", address: "Friedrich-Ebert-Str. 51, 04109 Leipzig" }, credits: ["mobilithek_afir_ecomovement", "mobilithek_afir_ecomovement_dyn", "mobilithek_afir_eround_dyn", "mobilithek_afir_eround_stat", "mobilithek_afir_lichtblick_stat", "mobilithek_afir_tesla_dyn", "mobilithek_afir_tesla_stat", "bnetza_lsr", "bkg_gvisys"], more: true },
+      // find_charging_station {place: "Ingolstadt", min_power_kw: 150}, re-asked 2026-11-30 12:03 (credits below): rows 4 and 5 have no current status (Status von 10:34 / 04:55, "möglicherweise veraltet"); reworded: "Zum Beispiel", not "Am nächsten", because the nearest three report a current status.
+      { values: { kw1: "150", kw2: "400", asOf: "30.11.2026, 11:48" }, names: { op1: "DE*EWE", a1: "Nürnberger Straße 12, 85055 Ingolstadt", s2: "Eviny Germany Ingolstadt Frühlingstraße", a2: "Frühlingstraße 31, 85055 Ingolstadt" }, credits: ["mobilithek_afir_chargecloud_stat", "mobilithek_afir_ecomovement", "mobilithek_afir_ecomovement_dyn", "mobilithek_afir_enbw_stat", "mobilithek_afir_eround_dyn", "mobilithek_afir_eround_stat", "mobilithek_afir_ewe_dyn", "mobilithek_afir_ewe_stat", "mobilithek_afir_vaylens_dyn", "mobilithek_afir_vaylens_stat", "bnetza_lsr", "ocpdb_chargecloud", "bkg_gvisys"] },
+      // find_charging_station {place: "Hilden", min_power_kw: 150, limit: 10}, re-asked 2026-11-30 12:03: "10. Hilden, Germany, Nordpark 2-4, 40724 Hilden (Tesla, Inc.) — 2,6 km, CCS2, bis 250 kW, … Status von 29.11. 23:31 (vor 12 h 32 min) — möglicherweise veraltet".
+      { values: { kw: "250", t: "29.11., 23:31", asOf: "30.11.2026, 11:48" }, names: { brand: "Tesla", address: "Nordpark 2-4, 40724 Hilden" }, credits: ["mobilithek_afir_ecomovement", "mobilithek_afir_ecomovement_dyn", "mobilithek_afir_ewe_dyn", "mobilithek_afir_ewe_stat", "mobilithek_afir_road_stat", "mobilithek_afir_tesla_dyn", "mobilithek_afir_tesla_stat", "bnetza_lsr", "geonames"] },
     ],
   },
   // #431: a thing by its NAME to its address, and a coordinate back to words.
   {
     key: "places", sign: "info", tile: null, tools: ["describe_location", "find_poi", "find_poi"],
     answers: [
-      // describe_location {lat: 50.1109, lon: 8.6821}, 2026-11-02: "Nächste Adresse: Braubachstraße 41, 60311 Frankfurt am Main (10 m) …
-      // Anschlussstelle: Frankfurt-Miquelallee (2,9 km)". Stand 14:09, address data 2026-10-06.
-      { values: { m: "10", km: "2", kmd: "9", asOf: "18.11.2026, 14:29" }, names: { address: "Braubachstraße 41, 60311 Frankfurt am Main", junction: "Frankfurt-Miquelallee" }, credits: ["bkg_gvisys", "osm", "bast_lcl"] },
-      // find_poi {name: "Apotheke", in: "Fulda", category: "healthcare"}, 2026-11-02: "1. Löwen Apotheke — Unterm Heilig Kreuz 9, 36037
-      // Fulda 2. Apotheke am Heertor — Rabanusstraße 1a, 36037 Fulda 3. Altstadt Apotheke — Robert-Kircher-Straße 9, 36037 Fulda". OSM
-      // data 2026-10-06; Stand 14:09.
-      { values: { osm: "27.10.2026", asOf: "18.11.2026, 14:29" }, names: { p1: "Löwen Apotheke", a1: "Unterm Heilig Kreuz 9, 36037 Fulda", p2: "Apotheke am Heertor", a2: "Rabanusstraße 1a, 36037 Fulda", p3: "Altstadt Apotheke", a3: "Robert-Kircher-Straße 9, 36037 Fulda" }, credits: ["osm", "bkg_gvisys"] },
-      // find_poi {name: "Elbphilharmonie", in: "Hamburg"}, 2026-11-02: "1. Elbphilharmonie — Theater, Platz der Deutschen Einheit 1, 20457
-      // Hamburg". OSM data 2026-10-06; Stand 14:09.
-      { values: { osm: "27.10.2026", asOf: "18.11.2026, 14:29" }, names: { poi: "Elbphilharmonie", address: "Platz der Deutschen Einheit 1, 20457 Hamburg" }, credits: ["osm", "geonames"] },
+      // describe_location {lat: 50.1109, lon: 8.6821}, re-asked 2026-11-30 12:03: "Nächste Adresse: Braubachstraße 41, 60311 Frankfurt am Main (10 m)"; "Anschlussstelle: Frankfurt-Miquelallee (A66) (2,9 km)".
+      { values: { m: "10", km: "2", kmd: "9", asOf: "30.11.2026, 12:03" }, names: { address: "Braubachstraße 41, 60311 Frankfurt am Main", junction: "Frankfurt-Miquelallee" }, credits: ["bast_lcl", "bkg_gvisys", "osm", "uba_umweltzonen"] },
+      // find_poi {name: "Apotheke", in: "Fulda"}, re-asked 2026-11-30 12:09 (the category healthcare answers "Keine Orte gefunden" now, so the ask has no category): "1. Apotheke am Heertor — Apotheke, Rabanusstraße 1a, 36037 Fulda" … "22 Treffer"; OSM-Stand 2026-10-27.
+      { values: { osm: "27.10.2026", asOf: "30.11.2026, 12:03" }, names: { p1: "Apotheke am Heertor", a1: "Rabanusstraße 1a, 36037 Fulda", p2: "Apotheke im Emaillierwerk (Dr. Wagner Apotheken)", a2: "Am Emaillierwerk 1, 36043 Fulda", p3: "Apotheke im Zitronenfalter", a3: "St.-Vinzenz-Straße 70, 36041 Fulda" }, credits: ["osm"] },
+      // find_poi {name: "Elbphilharmonie", in: "Hamburg"}, re-asked 2026-11-30 12:03: "1. Elbphilharmonie — Theater, Platz der Deutschen Einheit 1, 20457 Hamburg"; OSM-Stand 2026-10-27.
+      { values: { osm: "27.10.2026", asOf: "30.11.2026, 12:03" }, names: { poi: "Elbphilharmonie", address: "Platz der Deutschen Einheit 1, 20457 Hamburg" }, credits: ["osm"] },
     ],
   },
   // #432: what a watch can report — a closure lifted on a road, a region's late share crossing a
@@ -281,15 +223,12 @@ export const MOMENTS: readonly Moment[] = [
   {
     key: "watch", sign: "warning", tile: null, tools: ["watch_situation", "watch_situation", "watch_situation"],
     answers: [
-      // "Ich beobachte die Straße A7 und melde mich hier. Bedingung: nur wenn eine Sperrung oder Einschränkung aufgehoben wird. Läuft bis
-      // 02.11. 17:09. 1 von 10 Beobachtungen dieser Sitzung belegt."
-      { values: { road: "A7", until: "18.11., 17:29", used: "1", asOf: "18.11.2026, 14:29" }, names: {}, credits: WATCH },
-      // "Ich beobachte die Region 05315 und melde mich hier. Bedingung: mindestens 25 % der beobachteten Fahrten mit 5 Minuten Verspätung
-      // oder mehr, bei mindestens 10 Fahrten. Läuft bis 02.11. 17:10."
-      { values: { ags: "05315", pct: "25", until: "18.11., 17:29", asOf: "18.11.2026, 14:29" }, names: { city: "Köln" }, credits: WATCH },
-      // "Ich beobachte die Wetterlage für 705315101 und melde mich hier. Aus "Köln" aufgelöst: Warnzelle 705315101 (Köln-Innenstadt).
-      // Bedingung: amtliche DWD-Warnungen ab Warnstufe 2. Läuft bis 02.11. 17:10." Credited to the DWD as well: the cell is the DWD's.
-      { values: { cell: "705315101", until: "18.11., 17:29", asOf: "18.11.2026, 14:29" }, names: { city: "Köln-Innenstadt" }, credits: ["dwd", ...WATCH, "bkg_gvisys"] },
+      // watch_situation {kind: "road", key: "A7", condition: {event: "reopen"}}, re-asked 2026-11-30 12:07 and stopped with stop_watch at once (a watch is a write; as on 2026-11-16): "Ich beobachte die Straße A7 … Läuft bis 15:07. 1 von 10 Beobachtungen dieser Sitzung belegt."
+      { values: { road: "A7", until: "30.11., 15:07", used: "1", asOf: "30.11.2026, 12:07" }, names: { }, credits: ["viafrei_watch"] },
+      // watch_situation {kind: "region", key: "05315", condition: {late_share: 0.25}}, re-asked 2026-11-30 12:07, stopped at once: "Ich beobachte die Region 05315 … mindestens 25 % der beobachteten Fahrten mit 5 Minuten Verspätung oder mehr … Läuft bis 15:07."
+      { values: { ags: "05315", pct: "25", until: "30.11., 15:07", asOf: "30.11.2026, 12:07" }, names: { city: "Köln" }, credits: ["viafrei_watch"] },
+      // watch_situation {kind: "weather", key: "Köln"}, re-asked 2026-11-30 12:07, stopped at once: "Ich beobachte die Wetterlage für 50.938107,6.957068 … amtliche DWD-Warnungen ab Warnstufe 2. Läuft bis 15:07." (the answer names a position now, not a warn cell). Reworded.
+      { values: { cell: "50.938107,6.957068", until: "30.11., 15:07", asOf: "30.11.2026, 12:07" }, names: { city: "Köln" }, credits: ["viafrei_watch", "bkg_gvisys"] },
     ],
   },
 ];

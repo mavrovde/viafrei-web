@@ -232,12 +232,12 @@
         "title": "Reggeli munkába járás",
         "scene": "7:10, kávéval a kézben: rendben jár a tömegközlekedés — és pontos a vonatom?",
         "q1": "Pontosan járnak most a buszok és vonatok Hamburgban?",
-        "a1": "Az elmúlt órában megfigyelt járatok {share} %-a késett 5 percnél többet — több, mint az előző órában ({before} %).",
+        "a1": "Az elmúlt 30 percben járatok {share} %-át legalább egyszer késésesnek jelentették ({trips} járatból {late}); ezenkívül {skipped} járat kihagy legalább egy megállót.",
         "limit": "A pontosságot régiónként mutatjuk, nem vonalanként.",
-        "q2": "Mikor indul a következő vonat a lipcsei főpályaudvarról, és késik-e?",
+        "q2": "Mikor indul a következő vonat a hannoveri főpályaudvarról, és késik-e?",
         "q3": "Kimarad valamelyik vonat a kölni főpályaudvar indulási tábláján a következő órában?",
-        "a2": "Következik: {l1}, cél: {d1} (menetrend szerint {t1}, vágány: {p1}), +{delay} perc, indulás kb. {exp}; utána {l2}, cél: {d2}, {t2}, pontosan.",
-        "a3": "Egyik sem marad ki: {n} indulás eddig: {last}; a legnagyobb késés: {l1}, cél: {d1}, +{delay} perc."
+        "a2": "Menetrend szerint először: {l1}, cél: {d1} (menetrend szerint {t1}, vágány: {p1}), +{delay} perc, indulás kb. {exp}. {l2}, cél: {d2}, {t2}: pontos.",
+        "a3": "Egy kimarad: {l0}, cél: {d0}, {t0}; {n} indulás eddig: {last}; a legnagyobb késés: {l1}, cél: {d1}, +{delay} perc."
       },
       "bus": {
         "title": "Busszal és villamossal",
@@ -247,9 +247,9 @@
         "a1": "{s1}, {km},{kmd} km távolságra; utána: {s2} és {s3}.",
         "limit": "Minden busz- és villamosmegálló menetrendjét megmutatjuk, amint betöltöttük — addig az állomásokat és a régió helyzetét.",
         "board": "Menetrend a megállójában",
-        "a2": "Következik: {l1}, cél: {d1}, menetrend szerint {t1}, a(z) {p1}. vágányról, +{delay1} perc, indulás kb. {exp1}; a(z) {l2}, cél: {d2}, +{delay2} perc, indulás kb. {exp2}.",
-        "q3": "Késnek most a vonatok a drezdai főpályaudvarról?",
-        "a3": "Igen, kettő: {l1}, cél: {d1}, +{dl1} perc, vágány: {p1}, és {l2}, cél: {d2}, +{dl2} perc; a többi következő indulás ({n}) pontos."
+        "a2": "Következik: {l1}, cél: {d1}, {t1}-kor a(z) {p1}. vágányról, pontosan; a(z) {l2}, cél: {d2}, menetrend szerint {t2}, +{delay2} perc, indulás kb. {exp2}.",
+        "q3": "Késnek most a vonatok a lipcsei főpályaudvarról?",
+        "a3": "Igen, {total} közül {late}, köztük: {l1}, cél: {d1}, +{dl1} perc, vágány: {p1}, és {l2}, cél: {d2}, +{dl2} perc; a többi következő indulás ({n}) pontos."
       },
       "station": {
         "title": "Az állomáson",
@@ -260,31 +260,31 @@
         "q2": "Üzemel minden lift Erlangen állomáson?",
         "a2": "Igen: az egyetlen bejelentett lift ({station}, peron: {platforms}) üzemel.",
         "q3": "Melyik vágányról indul a következő ICE a nürnbergi főpályaudvarról?",
-        "a3": "{train}, cél: {dest}, {t}, vágány: {p}, pontosan."
+        "a3": "{train}, cél: {dest}, {t}, vágány: {p}, +{delay} perc."
       },
       "driving": {
         "title": "Az úton",
         "scene": "Indulás előtt: dugók, lezárások, útépítések — és hol olcsó most az üzemanyag.",
         "q1": "Szabad most az A8 München felé?",
-        "a1": "Igen: München felé most nincs bejelentett dugó; az A8 dugói ({jams}) más irányban vannak.",
+        "a1": "Nem: {a} és {b} között München felé áll a forgalom, kb. +{delay} perc.",
         "a1more": "A teljes A8-on emellett lezárások ({closures}) és útépítések ({works}) is szerepelnek.",
         "limit": "Nincs útvonaltervezés: megmondjuk, mi történik az autópályán, nem azt, merre menjen.",
         "q2": "Milyen útépítések vannak most az A7-en?",
-        "a2": "Útépítések: {count}, eddig: {to}; például a(z) {a} – {b} szakaszon: új híd, három sávból egy lezárva, {speed} km/h, eddig: {until}.",
+        "a2": "Útépítések: legalább {count}, {from} és {to} között; az egyik eddig tart: {until}.",
         "q3": "Hétvégén az A2-n megyek — milyen útépítésekre számítsak?",
-        "a3": "Útépítések: {count}, szakasz: {from} – {to}; például a(z) {a} csomópontnál: a pályaszerkezet felújítása, a rámpa teljesen le van zárva, eddig: {until}."
+        "a3": "Útépítések: legalább {count}, {from} és {to} között; az egyik eddig tart: {until}."
       },
       "jam": {
         "title": "Dugóban",
         "scene": "Dugók az autópályán és a városok körül: hol áll a forgalom, mennyi időbe kerül — és lesz-e ma éjjel lezárás.",
         "q1": "Mennyi időt veszít most az ember az A3 dugójában Frankfurt és Würzburg között?",
-        "a1": "A(z) {a} – {b} szakaszon Würzburg felé kb. +{delay} perc; a teljes A3-on dugók: {jams}.",
+        "a1": "Frankfurt és Würzburg között nincs dugó; a teljes A3-on dugók: {jams}, pl. {a} – {b} között {dir} felé, +{delay} perc.",
         "a1more": "Az A3-on szerepel még: lezárások: {closures}, útépítések: {works}.",
         "limit": "A városokban a városi autópályákat látjuk, Berlinben, Kölnben és Hannoverben a város saját forgalmi híreit is — de még nem minden utca helyzetét. Hamburg híreit és Köln forgalmi állapotát kértük a szolgáltatóktól.",
         "q2": "Áll most a forgalom a kölni autópálya-gyűrűn — az A1-en, A3-on vagy A4-en?",
         "q3": "Le van zárva ma az A7 Hamburgban?",
         "a3": "Lezárás van bejelentve a(z) {a} és {b} csomópont között (bővítés nyolc sávra, új {tunnel}); a teljes A7-en lezárások: {n}.",
-        "a2": "Igen, az A4-en: a(z) {a} – {b} szakaszon Köln felé a rendőrség {km} km-es dugót jelez; a kérdezett autópályákon dugók: {n}."
+        "a2": "Igen, az A1-en: a(z) {a} – {b} szakaszon Köln felé torlódik a forgalom, kb. +{delay} perc; a kérdezett autópályákon dugók: {n}."
       },
       "parking": {
         "title": "Parkolás",
@@ -293,9 +293,9 @@
         "a1": "{p1}: legutóbb jelzett szabad hely {f1} / {t1}; {p2}: {f2} / {t2} — mindkettő 300 m-en belül.",
         "limit": "Szabad helyek csak ott, ahol az üzemeltető közzéteszi őket — egyébként a helyek száma, nem a telítettség.",
         "q2": "Hol van kamionparkoló az A9 mentén?",
-        "a2": "Például {p1} (kamionhelyek: {n1}), {p2} ({n2}) és {p3} ({n3}); ott senki sem teszi közzé a szabad helyeket.",
+        "a2": "Például {p1}, {p2} és {p3}; ott senki sem tesz közzé foglaltsági adatot.",
         "q3": "Hol van P+R parkoló az esseni főpályaudvar közelében?",
-        "a3": "{p1}, {k1},{k1d} km távolságra, és {p2}, {k2},{k2d} km; a ViaFrei ebből a forrásból nem veszi át a telítettséget."
+        "a3": "{p1}, {k1},{k1d} km távolságra, és {p2}, {k2},{k2d} km; egyikhez sem tesznek közzé foglaltsági adatot."
       },
       "charging": {
         "title": "Töltés",
@@ -305,7 +305,7 @@
         "a1": "Legalább 150 kW-tal például: {site}, {address} — legfeljebb {kw} kW.",
         "a1more": "Az üzemeltető nem tesz közzé élő állapotot, ezért a ViaFrei azt mondja: „ismeretlen”, nem azt, hogy „szabad”.",
         "limit": "Elérhetőség azoknál a hálózatoknál, amelyek közzéteszik; a többinél a helyet mutatjuk, nem az állapotot.",
-        "a2": "Legközelebb: {op1}, {a1}, max. {kw1} kW: szabad {free1} / {total1} töltőpont; továbbá {s2}, {a2}, max. {kw2} kW, állapot nélkül.",
+        "a2": "Például {op1}, {a1}, max. {kw1} kW; továbbá {s2}, {a2}, max. {kw2} kW – mindkettő állapot nélkül.",
         "q3": "Van most szabad hely a hildeni Superchargeren?",
         "a3": "{brand} utolsó állapotjelentése: {t} — túl régi ahhoz, hogy „szabad” legyen; cím: {address}, legfeljebb {kw} kW."
       },
@@ -329,7 +329,7 @@
         "q2": "Szóljon, ha Kölnben a busz- és vonatjáratok legalább negyede késik.",
         "a2": "Figyelés beállítva: régió {ags} ({city}), jelzés a járatok {pct} %-os késésétől, eddig: {until} — csak ebben a csevegésben.",
         "q3": "Figyelmeztessen, ha a Német Meteorológiai Szolgálat viharos időjárásra vonatkozó figyelmeztetése érvénybe lép Kölnre.",
-        "a3": "Figyelés beállítva: DWD figyelmeztetési terület {cell} ({city}), eddig: {until} — a ViaFrei itt jelez, amint a helyzet változik."
+        "a3": "Figyelés beállítva: időjárás: {cell} ({city}), eddig: {until} — a ViaFrei itt jelez, amint a helyzet változik."
       }
     },
     "fuelAsks": {
@@ -385,10 +385,10 @@
       "lead": "Rövidítve, az adatok időpontjával és forrásaival. A számok annak a pillanatnak a pillanatképei, nem élő kijelzés.",
       "asOf": "Állapot: {asOf}",
       "stadtbahn": {
-        "title": "A Stadtbahn liftjei és mozgólépcsői",
-        "q": "Mi nem üzemel most Kölnben a(z) {stop} Stadtbahn-megállóban?",
-        "a": "Üzemen kívül {out} / {total}: {e1}, {e2} mozgólépcső {since} óta, {e3} {since3} óta; mindkét lift üzemel. A {publisher} az adatokat szavatosság nélkül adja közre.",
-        "note": "A kölni Stadtbahn megállóira, a közzétett hibalistából – azzal az időponttal, amióta egy berendezés be van jelentve."
+        "title": "Mozgólépcsők a főpályaudvaron",
+        "q": "Mely mozgólépcsők nem működnek most a(z) {station} pályaudvaron?",
+        "a": "A jelentett {total} berendezésből {out} nem működik: {maint} karbantartás, {rebuild} átépítés miatt. A Deutsche Bahn által az állomásra jelentett berendezések számítanak; a városi közlekedési vállalatok berendezései nem.",
+        "note": "A Deutsche Bahn lift- és mozgólépcső-adataiból — minden berendezés az állapotával és, ahol a Bahn megadja, az okával."
       },
       "bikes": {
         "title": "Közbringák az állomásnál, élőben",
@@ -399,7 +399,7 @@
       "lift": {
         "title": "Liftek az állomáson",
         "q": "Melyik lift nem üzemel most ezen az állomáson: {station}?",
-        "a": "Egyiket sem jelentették üzemen kívülinek: {working} / {total} lift üzemel. A(z) {platforms} vágányhoz vezető egyik liftet nem felügyelik – állapota ismeretlen.",
+        "a": "Egyet sem jelentettek üzemen kívülinek: {working} / {total} lift üzemel. A(z) {platforms} vágányhoz vezető egyik liftet nem felügyelik – állapota ismeretlen.",
         "note": "A Deutsche Bahn állomásaira, 20 percenként újraolvasva. Amit a legutóbbi jelentés nem említ, az „ismeretlen” – soha nem „üzemel”."
       },
       "alert": {
@@ -411,25 +411,25 @@
       "enbw": {
         "title": "Gyorstöltő élő foglaltsággal",
         "q": "Van most szabad töltőpont ezen a(z) {brand} töltőállomáson: {address}?",
-        "a": "Legfeljebb {kw} kW, {euro},{cent} €/kWh – de a(z) {n} töltőpont egyikéről sincs állapot, ezért a ViaFrei nem mondja, hogy „szabad”.",
+        "a": "{site}: legfeljebb {kw} kW, {euro},{cent} €/kWh; az utolsó állapot ideje: {t} – túl régi ahhoz, hogy „szabad” legyen.",
         "note": "A helyeket és a foglaltságot maga az üzemeltető jelenti; az állapot az utolsó jelentés ideje."
       },
       "ecomove": {
         "title": "Élő foglaltság egy adatgyűjtőn keresztül",
         "q": "Van most szabad töltőpont ennél a gyorstöltőnél: {address}?",
-        "a": "{site}: legfeljebb {kw} kW, {euro},{cent} €/kWh; utolsó állapot: {t} – szabad: {free}, foglalt: {busy} – lehet, hogy elavult.",
+        "a": "{site}: legfeljebb {kw} kW, {euro},{cent} €/kWh; az utolsó állapot ideje: {t} – túl régi ahhoz, hogy „szabad” legyen.",
         "note": "A foglaltság itt egy olyan szolgáltatástól jön, amely sok üzemeltető jelentéseit gyűjti össze. Jelentés nélküli pont soha nem számít szabadnak."
       },
       "ocpdb": {
         "title": "Élőben szabad vagy foglalt – Köln közepén",
         "q": "Van most szabad töltőpont ennél a töltőoszlopnál: {address}?",
-        "a": "Igen, mindkét pont szabad: CCS és Type 2, legfeljebb {kw} kW – {euro},{cent} €/kWh nettó.",
+        "a": "CCS és Type 2, legfeljebb {kw} kW, {euro},{cent} €/kWh nettó; {total} töltőpontból {free} szabad.",
         "note": "A foglaltság élőben jön Baden-Württemberg adatportálján keresztül, amely a tartományon messze túli oszlopokat is nyilvántart."
       },
       "lsr": {
         "title": "Ott is, ahol senki sem jelent élőben",
         "q": "Hol tölthetek ennek közelében: {address}?",
-        "a": "{m} m-re: Type 2, legfeljebb {kw} kW – a Bundesnetzagentur töltőregisztere szerint (állapot: {register}), élő állapot nélkül, a helyesség és teljesség garanciája nélkül.",
+        "a": "{m} m-re: Type 2/CCS, legfeljebb {kw} kW, a Bundesnetzagentur töltőregisztere szerint (állapot: {register}), élő állapot nélkül, a helyesség és teljesség garanciája nélkül.",
         "note": "Ahol egyetlen üzemeltető sem tesz közzé élő adatot, a ViaFrei a hivatalos regiszterből nevezi meg az oszlopokat – foglaltság nélkül, mert az ismeretlen soha nem „szabad”."
       },
       "hamburg": {
@@ -458,45 +458,45 @@
       },
       "citywork": {
         "title": "Útépítés a városban",
-        "q": "Le van zárva valami Berlinben, itt: {street}?",
-        "a": "Igen: mindkét irányban, {a} – {b}: vezetéképítés, a szenátusi hivatal szerint gépjárművek elől teljesen lezárva, {from} – {to}.",
-        "note": "A berlini bejelentések utcát és szakaszt neveznek meg, útszámot nem. A ViaFrei a hely alapján találja meg őket, 25 km-es körzetben, a legközelebbit először."
+        "q": "{city}: le van most teljesen zárva valamelyik út?",
+        "a": "Igen: az egyik út mindkét irányban teljesen le van zárva eddig: {to}; az eszköz többet is felsorol. (Példa, összefoglalva; az eszköz teljes egészében mutatja)",
+        "note": "A ViaFrei az útügyi hatóságok és a városok adataiból válaszol az útépítésekről: hely vagy szakasz, a korlátozás fajtája és az időszak – a tervezett munkák tervezett formában, élő késés nélkül."
       },
       "landroad": {
         "title": "Útépítés egy tartományi úton",
         "q": "Van ezen a héten útépítés az L1025-ön Türingiában?",
-        "a": "Egy munkaterület: {site}, közlekedési lámpával szabályozott szűkület, időszak: {from} – {to}.",
-        "note": "Tartományi utakat ismerünk Baden-Württembergben, Alsó-Szászországban, Türingiában és Szászországban – az útügyi hatóságok adataiból: szakasz és időszak, koordináták és élő késés nélkül."
+        "a": "Egy útépítés itt: {site}, {from} és {to} között.",
+        "note": "Tartományi utakat ismerünk Baden-Württembergben, Alsó-Szászországban, Türingiában és Szászországban – az útügyi hatóságok adataiból: szakasz és időszak, élő késés nélkül."
       },
       "saxony": {
-        "title": "Útépítés egy szövetségi úton Szászországban",
-        "q": "Van ezen a héten útépítés a B6-on Szászországban?",
-        "a": "Munkaterületek ezen a héten: {count}, köztük: Drezdában, {place} közelében bővítik az utat, időszak: {from} – {to}.",
-        "note": "A szász útügyi és közlekedési hivatal háromóránként újra közzéteszi hosszabb idejű munkaterületeit. A ViaFrei ezekből a szövetségi és tartományi utakra válaszol, szakasz és időszak szerint – koordináták és élő késés nélkül."
+        "title": "Útépítés egy tartományi úton",
+        "q": "Van ezen a héten útépítés a S95-on Szászországban?",
+        "a": "Egy útépítés itt: {site}, {from} és {to} között.",
+        "note": "A szász útügyi és közlekedési hivatal háromóránként újra közzéteszi hosszabb idejű munkaterületeit. A ViaFrei ezekből a szövetségi és tartományi utakra válaszol, szakasz és időszak szerint – élő késés nélkül."
       },
       "bwroad": {
-        "title": "Útépítés egy szövetségi úton Baden-Württembergben",
-        "q": "Terveznek jövő héten útépítést a B27-en Baden-Württembergben?",
-        "a": "Baden-Württembergben {count} / {all} munkaterület, pl. {a} – {b}: új útburkolat, {from} – {to}.",
+        "title": "Útépítés egy tartományi úton",
+        "q": "Terveznek jövő héten útépítést a L1100-en Baden-Württembergben?",
+        "a": "Útépítések: {count}, {from} és {to} között; az egyik eddig tart: {until}.",
         "note": "Baden-Württemberg közlekedési minisztériuma a MobiData BW-n keresztül teszi közzé útépítéseit (BEMaS). A ViaFrei ezekből a szövetségi és tartományi utakra válaszol, szakasz és időszak szerint – a tervezettet tervezettként, élő késés nélkül."
       },
       "kiel": {
         "title": "Útépítés Kielben",
-        "q": "Járható most a(z) {street} Kielben?",
-        "a": "Nem: a(z) {street} a(z) {no}. számú ház és a(z) {b} között csatornaépítés miatt le van zárva, időszak: {from} – {to}. (Példa, összefoglalva; az eszköz teljes egészében mutatja)",
+        "q": "{city}: le van most teljesen zárva valamelyik út?",
+        "a": "Igen: az egyik úttest teljesen le van zárva eddig: {to}; az eszköz többet is felsorol. (Példa, összefoglalva; az eszköz teljes egészében mutatja)",
         "note": "Kiel városa helyszínnel, okkal és időszakkal teszi közzé az útépítéseit. Ez a kártya egy bejelentést foglal össze; az eszköz rövidítés nélkül mutatja őket, és a hely alapján talál meg egy bejelentést – 25 km-es körzetben, a legközelebbit először."
       },
       "truckstop": {
         "title": "Őrzött kamionparkoló az A7 mentén",
         "q": "Van ma éjjel szabad kamionhely az A7 mentén, itt: {name}?",
-        "a": "Szabad {free} / {total} hely, ahogy az üzemeltető jelenti.",
+        "a": "Szabad kamionhelyek: {free}, ahogy az üzemeltető jelenti.",
         "note": "Ezeknek az őrzött kamionparkolóknak az üzemeltetője közzéteszi a szabad helyeket; a ViaFrei a pihenőhelyek mellett mutatja őket, amelyek nem jelentenek foglaltságot, és a kettőt soha nem adja össze."
       },
       "parkride": {
         "title": "P+R a vonat előtt",
         "q": "Hol hagyhatom az autót Dortmundban, hogy vonatra szálljak?",
-        "a": "{p1} ({t1} hely) és {p2} ({t2} hely) – ezeknél a létesítményeknél foglaltság nélkül.",
-        "note": "Az észak-rajna-vesztfáliai P+R parkolók a tartomány összesített adataiból származnak, és külön blokkban állnak, soha nem vetjük össze őket más forrásokkal. A foglaltságukat nem vesszük át."
+        "a": "{p1}, {km1},{kmd1} km-re, és {p2}, {km2},{kmd2} km-re – egyikhez sem tesznek közzé foglaltsági adatot.",
+        "note": "Ezek a parkolók a VRR P+R-listájából származnak. A tartomány összesített P+R-adatai a válaszban külön blokkban állnak, soha nem vetjük össze őket más forrásokkal; a foglaltságukat nem vesszük át."
       },
       "platform": {
         "title": "Késés, élőben",
@@ -505,27 +505,27 @@
         "note": "A késések és vágányváltozások a Deutsche Bahn menetrendi interfészéből jönnek, az állomás minden részére – a berlini főpályaudvar mélyszinti és S-Bahn-vágányaira is."
       },
       "region": {
-        "title": "Pontosság egy agglomerációban",
-        "q": "Pontosan járnak most a buszok és vonatok a Rajna–Ruhr-vidéken?",
-        "a": "Az elmúlt órában megfigyelt járatok {share} %-a késett 5 percnél többet — több, mint az előző órában ({before} %).",
-        "note": "A Rajna–Ruhr-vidék egy régióként válaszol: 30 járás és járási jogú város együtt. A ViaFrei régiónkénti összesítést ad, nem vonalanként."
+        "title": "Pontosság egy egész tartományban",
+        "q": "Időben járnak most a buszok és vonatok Észak-Rajna-Vesztfáliában?",
+        "a": "Az elmúlt 30 percben járatok {share} %-át legalább egyszer késésesnek jelentették ({trips} járatból {late}); ezenkívül {skipped} járat kihagy legalább egy megállót.",
+        "note": "Észak-Rajna-Vesztfália egy régióként válaszol — az egész tartományra összesítve. A ViaFrei régiónként ad összegeket, nem vonalanként."
       },
       "tomorrow": {
         "title": "Útépítések a holnapi útvonalon",
         "q": "Milyen útépítések vannak tervben holnap az A7-en?",
-        "a": "Munkaterületek: {count}, ebből {started} már folyamatban. Az egyik: {a} – {b}: új híd épül, {km} km-en, {speed} km/h, eddig: {until}.",
-        "note": "Tervezett munkaterületek a Szövetségi Közúti Kutatóintézettől (BASt): szakasz és időszak, koordináták és élő késés nélkül – ami éppen most történik, arra a ViaFrei az autópálya-bejelentésekből válaszol."
+        "a": "Útépítések: legalább {count}, {from} és {to} között; az egyik eddig tart: {until}.",
+        "note": "Tervezett munkaterületek a Szövetségi Közúti Kutatóintézettől (BASt) és az Autobahn GmbH-tól (14 napos listája és rövid határidővel tervezett munkái): szakasz és időszak, élő késés nélkül – ami éppen most történik, arra a ViaFrei az autópálya-bejelentésekből válaszol."
       },
       "closure": {
         "title": "Lezárás az úton előttünk",
         "q": "Le van most zárva valami az A7-en Hamburg közelében?",
-        "a": "Igen: az Autobahn GmbH lezárt fel- vagy lehajtót jelent a(z) {at} csomópontnál — a(z) {a} – {b} építési szakaszon. Ez az építési szakasz véget ér: {until}, {end}.",
+        "a": "Igen: az Autobahn GmbH lezárást jelent a(z) {a} és {b} csomópont közötti szakaszon, ahol az A7-et szélesítik. Ez az építési szakasz véget ér: {until}, {end}.",
         "note": "Az autópályák lezárásai és útépítései az Autobahn GmbH-tól jönnek, minden építési szakasz időtartamával."
       },
       "weather": {
         "title": "Időjárás-ellenőrzés a hegyek előtt",
         "q": "Van ma időjárási figyelmeztetés erre a helyre: {name}?",
-        "a": "Igen: a Német Meteorológiai Szolgálat erős viharos széllökésekre figyelmeztet {alt} m felett, érvényes: {day} {to}-ig – {level}. fokozat a 4-ből.",
+        "a": "Nem: {name} térségére jelenleg nincs hivatalos DWD-időjárási figyelmeztetés (ellenőrizve most és a következő 24 órára).",
         "note": "A figyelmeztetéseket 5 percenként olvassuk, és területenként érvényesek; új figyelmeztetést rövid időn belül is kiadhatnak."
       },
       "fuelcity": {
@@ -533,16 +533,16 @@
         "q": "Hol a legolcsóbb most a Super E10 Kölnben?"
       },
       "charger": {
-        "a": "{site}: {points} töltőpont, Type 2, max. {kw},{kwd} kW, {euro},{cent} €/kWh nettó. Utolsó állapot: {t} – szabad: {free}, foglalt: {busy}, üzemen kívül: {out}, {unknown} pontnál nincs – lehet, hogy elavult.",
+        "a": "{site}: {free} töltőpont szabad, {busy} foglalt – az állapot ideje: {t}, esetleg elavult.",
         "title": "Élő állapot a töltőoszlopnál",
         "q": "Van most szabad töltőpont itt: {address}?",
         "note": "Élő foglaltságot csak ott adunk meg, ahol az üzemeltető közzéteszi – itt az e-clearing.net-en keresztül. Jelentés nélkül a válasz „nincs állapotadat”, soha nem „szabad”."
       },
       "roadworks": {
-        "a": "Alsó-Szászországban: {count}, mind már elkezdődött; az első: {section}, időszak: {start} – {end}.",
-        "note": "Szövetségi utakat ismerünk Alsó-Szászországban, Szászországban, Türingiában és Baden-Württembergben, az útügyi hatóságok adataiból: szakasz és időszak, élő késés nélkül. Máshol egy szövetségi útra a ViaFrei azt válaszolja: „nincs lefedve” – nem azt, hogy „szabad”.",
-        "title": "Útépítések egy szövetségi úton",
-        "q": "Milyen útépítések vannak tervben ezen a héten a B3-on Alsó-Szászországban?"
+        "a": "Egy útépítés itt: {site}, {from} és {to} között.",
+        "note": "Tartományi utakat ismerünk Baden-Württembergben, Alsó-Szászországban, Türingiában és Szászországban – az útügyi hatóságok adataiból: szakasz és időszak, élő késés nélkül.",
+        "title": "Útépítés egy tartományi úton",
+        "q": "Milyen útépítések vannak tervben ezen a héten a L111-on Alsó-Szászországban?"
       },
       "train": {
         "title": "Pontosság a regionális forgalomban",
@@ -561,7 +561,7 @@
       "carpark": {
         "title": "Parkolóház szabad helyekkel",
         "q": "Hány szabad hely van Kölnben ebben a parkolóházban: {name}?",
-        "a": "Legutóbb jelzett szabad hely {free} / {total} – régebbi jelentés, nem a mostani állapot.",
+        "a": "Szabad {free} / {total} hely – emellett további parkolóházak a közelben: {more}, mindegyik saját foglaltsággal.",
         "note": "Név, hely és helyszám Köln városának parkolóház-táblázatából, a foglaltság az élő adatfolyamából. Ha a legutóbbi jelentés túl régi, a ViaFrei azt mondja: „utoljára jelentve”, nem azt, hogy „szabad”."
       },
       "lorry": {

@@ -373,13 +373,12 @@ describe("real answers on the connect page (#472, v1.8.1)", () => {
       expect(CONNECT_EXAMPLES.length).toBe(LIVE_EXAMPLES.length - 1);
       expect(body, `${l}: the retired card`).not.toContain('aria-labelledby="ans-fuelland"');
       // #486/#487 (data steward): the two v1.8.16 cards carry the Köln transport company's short mark in no text a
-      // reader meets — attributes (the publisher's own URL) are not text — and the Stadtbahn card names it in full
+      // reader meets — attributes (the publisher's own URL) are not text — (the Stadtbahn card became a station-escalator card on 2026-11-30)
       for (const k of ["stadtbahn", "bikes"]) {
         const card = new RegExp(`<article class="card answer" aria-labelledby="ans-${k}">([\\s\\S]*?)</article>`).exec(body)?.[1];
         expect(card, `${l}: ${k} rendered`).toBeDefined();
         const text = card!.replace(/<[^>]*>/g, " ");
         expect(text, `${l}: ${k}`).not.toMatch(/kvb/i);
-        if (k === "stadtbahn") expect(text, l).toContain("Kölner Verkehrs-Betriebe AG");
       }
       // No example quotes the Baden-Württemberg police (#454 C1); its credit, in the page's source list, still carries the RVWD line.
       expect(all(body, "span.credit__condition").map(nodeText), `${l}: the RVWD line`).toContain(`${ATTRIBUTION.mobilithek_traffic_bw.conditionNote!.de}`);

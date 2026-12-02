@@ -232,12 +232,12 @@
         "title": "Al lavoro la mattina",
         "scene": "Le 7:10, caffè in mano: il trasporto pubblico funziona regolarmente — e il mio treno parte?",
         "q1": "Autobus e treni ad Amburgo sono puntuali in questo momento?",
-        "a1": "Il {share}% delle corse osservate nell’ultima ora aveva più di 5 minuti di ritardo – più che nell’ora precedente ({before}%).",
+        "a1": "Il {share}% delle corse negli ultimi 30 minuti è stato segnalato in ritardo almeno una volta ({late} su {trips}); inoltre {skipped} corse saltano almeno una fermata.",
         "limit": "Mostriamo la puntualità per regione, non per linea.",
-        "q2": "Quando parte il prossimo treno dalla stazione centrale di Lipsia, ed è in ritardo?",
+        "q2": "Quando parte il prossimo treno dalla stazione centrale di Hannover, ed è in ritardo?",
         "q3": "Ci sono treni soppressi nella prossima ora sul tabellone delle partenze della stazione centrale di Colonia?",
-        "a2": "Il prossimo è il {l1} per {d1} (previsto alle {t1}, binario {p1}), con +{delay} min, partenza verso le {exp}; poi il {l2} per {d2} alle {t2}, in orario.",
-        "a3": "Nessuno è soppresso: {n} partenze fino alle {last}; il ritardo maggiore è del {l1} per {d1}, +{delay} min."
+        "a2": "Secondo l’orario, prima il {l1} per {d1} (previsto alle {t1}, binario {p1}), con +{delay} min, partenza verso le {exp}. Il {l2} per {d2} alle {t2} è in orario.",
+        "a3": "Uno è soppresso, il {l0} per {d0} delle {t0}: {n} partenze fino alle {last}; il ritardo maggiore è del {l1} per {d1}, +{delay} min."
       },
       "bus": {
         "title": "In autobus e tram",
@@ -247,9 +247,9 @@
         "a1": "{s1}, a {km},{kmd} km; poi vengono {s2} e {s3}.",
         "limit": "Mostreremo l’orario di ogni fermata di autobus e tram non appena sarà caricato — fino ad allora, le stazioni e la situazione nella sua regione.",
         "board": "Orario alla sua fermata",
-        "a2": "La prossima è la {l1} per {d1} prevista alle {t1} dal binario {p1}, ha +{delay1} min, partenza verso le {exp1}; la {l2} per {d2} ha +{delay2} min, partenza verso le {exp2}.",
-        "q3": "Ci sono treni in partenza in ritardo dalla stazione centrale di Dresda in questo momento?",
-        "a3": "Sì, due: il {l1} per {d1}, +{dl1} min, dal binario {p1}, e la {l2} per {d2}, +{dl2} min; le altre {n} prossime partenze sono in orario."
+        "a2": "La prossima è la {l1} per {d1} alle {t1} dal binario {p1}, in orario; la {l2} per {d2} prevista alle {t2} ha +{delay2} min, partenza verso le {exp2}.",
+        "q3": "Ci sono treni in partenza in ritardo dalla stazione centrale di Lipsia in questo momento?",
+        "a3": "Sì, {late} su {total}, tra cui: il {l1} per {d1}, +{dl1} min, dal binario {p1}, e la {l2} per {d2}, +{dl2} min; le altre {n} prossime partenze sono in orario."
       },
       "station": {
         "title": "In stazione",
@@ -260,31 +260,31 @@
         "q2": "Alla stazione di Erlangen tutti gli ascensori sono in funzione?",
         "a2": "Sì: l’unico ascensore segnalato nella stazione {station}, verso il binario {platforms}, è in funzione.",
         "q3": "Da quale binario parte il prossimo ICE dalla stazione centrale di Norimberga?",
-        "a3": "Il {train} per {dest} alle {t} dal binario {p}, in orario."
+        "a3": "Il {train} per {dest} alle {t} dal binario {p}, +{delay} min."
       },
       "driving": {
         "title": "In auto",
         "scene": "Prima di partire: code, chiusure, cantieri — e dove il carburante costa poco in questo momento.",
         "q1": "L’A8 in direzione Monaco di Baviera è libera in questo momento?",
-        "a1": "Sì: in direzione Monaco di Baviera al momento non è segnalata alcuna coda; le code sull’A8 ({jams}) sono in altre direzioni.",
+        "a1": "No: tra {a} e {b} in direzione Monaco di Baviera il traffico è bloccato, circa +{delay} min.",
         "a1more": "Su tutta l’A8 risultano inoltre chiusure: {closures}, voci di lavori: {works}.",
         "limit": "Nessun calcolo del percorso: diciamo che cosa succede in autostrada, non quale strada deve prendere.",
         "q2": "Quali lavori ci sono sull’A7 in questo momento?",
-        "a2": "{count, plural, one {# cantiere} other {# cantieri}} fino al {to}; ad esempio tra {a} e {b}: costruzione di un nuovo ponte, una corsia su tre chiusa, {speed} km/h, fino al {until}.",
+        "a2": "Cantieri: almeno {count}, dal {from} al {to}; una dura fino al {until}.",
         "q3": "Nel fine settimana percorro l’A2 — quali lavori devo aspettarmi?",
-        "a3": "{count, plural, one {# cantiere} other {# cantieri}} dal {from} al {to}; ad esempio allo svincolo {a}: rifacimento della pavimentazione, la rampa è chiusa del tutto, fino al {until}."
+        "a3": "Cantieri: almeno {count}, dal {from} al {to}; una dura fino al {until}."
       },
       "jam": {
         "title": "In coda",
         "scene": "Code in autostrada e intorno alle città: dove il traffico è fermo, quanto tempo si perde — e se stanotte c’è una chiusura.",
         "q1": "Quanto tempo fa perdere in questo momento la coda sull’A3 tra Francoforte e Würzburg?",
-        "a1": "Tra {a} e {b} in direzione Würzburg circa +{delay} min; su tutta l’A3 sono segnalate code: {jams}.",
+        "a1": "Nessuna coda tra Francoforte e Würzburg; su tutta l’A3 code: {jams}, ad es. tra {a} e {b} verso {dir}, +{delay} min.",
         "a1more": "Sull’A3 risultano chiusure: {closures}, voci di lavori: {works}.",
         "limit": "In città vediamo le autostrade urbane e, a Berlino, Colonia e Hannover, anche le segnalazioni sul traffico della città stessa — non ancora la situazione su ogni strada. Le segnalazioni di Amburgo e lo stato del traffico di Colonia sono stati richiesti ai fornitori.",
         "q2": "C’è coda in questo momento sull’anello autostradale di Colonia — A1, A3 o A4?",
         "q3": "L’A7 è chiusa oggi ad Amburgo?",
         "a3": "È segnalata una chiusura tra gli svincoli {a} e {b} (ampliamento a otto corsie, nuova galleria {tunnel}); lungo tutta l’A7 le chiusure sono: {n}.",
-        "a2": "Sì, sull’A4: tra {a} e {b} in direzione Colonia la polizia segnala {km} km di coda; sulle autostrade richieste sono segnalate code: {n}."
+        "a2": "Sì, sull’A1: tra {a} e {b} in direzione Colonia il traffico è rallentato, circa +{delay} min; sulle autostrade richieste sono segnalate code: {n}."
       },
       "parking": {
         "title": "Parcheggio",
@@ -293,9 +293,9 @@
         "a1": "{p1}: ultimi posti liberi segnalati {f1} su {t1}; {p2}: {f2} su {t2} — entrambi entro 300 m.",
         "limit": "Posti liberi solo dove il gestore li pubblica — altrimenti il numero di posti, non quanto sono occupati.",
         "q2": "Dove ci sono parcheggi per mezzi pesanti sull’A9?",
-        "a2": "Ad esempio {p1} con {n1} posti per mezzi pesanti, {p2} con {n2} e {p3} con {n3}; lì nessuno pubblica i posti liberi.",
+        "a2": "Per esempio {p1}, {p2} e {p3}; lì nessuno pubblica i dati di occupazione.",
         "q3": "Dove c’è un parcheggio di interscambio vicino alla stazione centrale di Essen?",
-        "a3": "{p1}, a {k1},{k1d} km, e {p2}, a {k2},{k2d} km; ViaFrei non riprende l’occupazione da questa fonte."
+        "a3": "{p1}, a {k1},{k1d} km, e {p2}, a {k2},{k2d} km; per nessuno dei due sono pubblicati dati di occupazione."
       },
       "charging": {
         "title": "Ricarica",
@@ -305,7 +305,7 @@
         "a1": "Con almeno 150 kW, ad esempio: {site}, {address} — fino a {kw} kW.",
         "a1more": "Il gestore non pubblica uno stato in tempo reale, quindi ViaFrei dice «sconosciuto», non «libero».",
         "limit": "Disponibilità per le reti che la pubblicano; per tutte le altre mostriamo l’ubicazione, non lo stato.",
-        "a2": "La più vicina è {op1}, {a1}, fino a {kw1} kW: punti di ricarica liberi {free1} su {total1}; inoltre {s2}, {a2}, fino a {kw2} kW, senza stato attuale.",
+        "a2": "Per esempio {op1}, {a1}, fino a {kw1} kW; inoltre {s2}, {a2}, fino a {kw2} kW – entrambe senza stato attuale.",
         "q3": "C’è qualcosa di libero al Supercharger di Hilden in questo momento?",
         "a3": "{brand} ha comunicato l’ultimo stato il {t} — troppo vecchio per dire «libero»; ubicazione {address}, fino a {kw} kW."
       },
@@ -329,7 +329,7 @@
         "q2": "Avvisami quando a Colonia un quarto o più delle corse di autobus e treni è in ritardo.",
         "a2": "Monitoraggio attivato: regione {ags} ({city}), segnalazione a partire dal {pct}% di corse in ritardo, fino alle {until} — solo in questa chat.",
         "q3": "Avvisami quando per Colonia entra in vigore un’allerta meteo del Servizio meteorologico tedesco.",
-        "a3": "Monitoraggio attivato: area di allerta DWD {cell} ({city}), fino alle {until} — ViaFrei scrive qui non appena la situazione cambia."
+        "a3": "Monitoraggio attivato: meteo per {cell} ({city}), fino alle {until} — ViaFrei scrive qui non appena la situazione cambia."
       }
     },
     "fuelAsks": {
@@ -385,10 +385,10 @@
       "lead": "Abbreviate, con l’orario dei dati e le loro fonti. I dati sono un’istantanea di quel momento, non una visualizzazione in tempo reale.",
       "asOf": "Aggiornato a: {asOf}",
       "stadtbahn": {
-        "title": "Ascensori e scale mobili della metropolitana leggera",
-        "q": "Che cosa è fuori servizio in questo momento alla fermata {stop} della metropolitana leggera di Colonia?",
-        "a": "Impianti segnalati fuori servizio: {out} su {total}: le scale mobili {e1} e {e2}, segnalate dal {since} e {e3} dal {since3}; entrambi gli ascensori in funzione. {publisher} fornisce i dati senza alcuna garanzia.",
-        "note": "Per le fermate della metropolitana leggera di Colonia, dall’elenco dei guasti pubblicato – con l’ora da cui ogni impianto è segnalato."
+        "title": "Scale mobili in una stazione centrale",
+        "q": "Quali scale mobili della stazione {station} sono fuori servizio in questo momento?",
+        "a": "{out} impianti segnalati su {total} sono fuori servizio: {maint} in manutenzione, {rebuild} in ristrutturazione. Sono contati gli impianti che la Deutsche Bahn segnala per la stazione; quelli delle aziende di trasporto urbano non sono inclusi.",
+        "note": "Dai dati della Deutsche Bahn su ascensori e scale mobili — ogni impianto con il suo stato e, dove la Bahn lo indica, il motivo."
       },
       "bikes": {
         "title": "Bici condivise in stazione, in tempo reale",
@@ -411,25 +411,25 @@
       "enbw": {
         "title": "Colonnina rapida con occupazione in tempo reale",
         "q": "C’è un punto di ricarica libero in questo momento alla stazione {brand} in {address}?",
-        "a": "Fino a {kw} kW, {euro},{cent} €/kWh — ma per nessuno dei {n} punti di ricarica c’è uno stato, quindi ViaFrei non dice «libero».",
+        "a": "{site}: fino a {kw} kW, {euro},{cent} €/kWh; l’ultimo stato risale al {t} — troppo vecchio per dire «libero».",
         "note": "Il gestore pubblica da sé le sue stazioni e l’occupazione; l’orario indicato è quello della sua ultima segnalazione."
       },
       "ecomove": {
         "title": "Occupazione in tempo reale tramite un aggregatore",
         "q": "C’è un punto di ricarica libero in questo momento alla colonnina rapida in {address}?",
-        "a": "{site}: fino a {kw} kW, {euro},{cent} €/kWh; ultimo stato del {t}: liberi {free}, occupati {busy} – forse non aggiornato.",
+        "a": "{site}: fino a {kw} kW, {euro},{cent} €/kWh; l’ultimo stato risale al {t} — troppo vecchio per dire «libero».",
         "note": "Qui l’occupazione proviene da un servizio che raccoglie le segnalazioni di molti gestori. Un punto senza segnalazione non conta mai come libero."
       },
       "ocpdb": {
         "title": "Libero o occupato in tempo reale – nel cuore di Colonia",
         "q": "C’è un punto di ricarica libero in questo momento alla colonnina in {address}?",
-        "a": "Sì, entrambi i punti sono liberi: CCS e Tipo 2 fino a {kw} kW — {euro},{cent} €/kWh IVA esclusa.",
+        "a": "CCS e Tipo 2 fino a {kw} kW, {euro},{cent} €/kWh IVA esclusa; {free} punti di ricarica liberi su {total}.",
         "note": "L’occupazione arriva in tempo reale tramite il portale dati del Baden-Württemberg, che elenca anche colonnine ben oltre i confini del Land."
       },
       "lsr": {
         "title": "Anche dove nessuno segnala in tempo reale",
         "q": "Dove posso ricaricare vicino a {address}?",
-        "a": "A {m} m: Tipo 2, fino a {kw} kW – registro dell’Agenzia federale delle reti ({register}), senza stato in tempo reale e senza garanzia di esattezza e completezza.",
+        "a": "A {m} m: Tipo 2/CCS, fino a {kw} kW – registro dell’Agenzia federale delle reti ({register}), senza stato in tempo reale e senza garanzia di esattezza e completezza.",
         "note": "Dove nessun gestore pubblica dati in tempo reale, ViaFrei indica le colonnine del registro ufficiale – senza occupazione, perché sconosciuto non significa mai «libero»."
       },
       "hamburg": {
@@ -458,45 +458,45 @@
       },
       "citywork": {
         "title": "Un cantiere in città",
-        "q": "C’è qualcosa di chiuso in {street} a Berlino?",
-        "a": "Sì: in entrambe le direzioni tra {a} e {b} lavori sulle condutture, chiusura totale al traffico motorizzato secondo l’amministrazione del Senato, dal {from} al {to}.",
-        "note": "Le segnalazioni di Berlino indicano la via e il tratto, non un numero di strada: ViaFrei le trova in base al luogo, entro 25 km, prima la più vicina."
+        "q": "{city}: c’è una strada completamente chiusa in questo momento?",
+        "a": "Sì: una strada è completamente chiusa in entrambe le direzioni fino al {to}; lo strumento ne elenca altre. (Esempio, riassunto; nello strumento è completo)",
+        "note": "ViaFrei risponde sui cantieri con i dati delle autorità stradali e delle città: luogo o tratto, tipo di limitazione e periodo – lavori programmati come programmati, senza ritardo in tempo reale."
       },
       "landroad": {
         "title": "Lavori su una strada regionale",
         "q": "Ci sono lavori questa settimana sulla L1025 in Turingia?",
-        "a": "Un cantiere: {site}, un restringimento regolato da semaforo, dal {from} al {to}.",
-        "note": "Conosciamo le strade regionali del Baden-Württemberg, della Bassa Sassonia, della Turingia e della Sassonia, dai dati delle amministrazioni stradali: tratto e periodo, niente coordinate e nessun ritardo in tempo reale."
+        "a": "Un cantiere presso {site}, dal {from} al {to}.",
+        "note": "Conosciamo le strade regionali del Baden-Württemberg, della Bassa Sassonia, della Turingia e della Sassonia, dai dati delle amministrazioni stradali: tratto e periodo, nessun ritardo in tempo reale."
       },
       "saxony": {
-        "title": "Lavori su una strada federale in Sassonia",
-        "q": "Ci sono lavori questa settimana sulla B6 in Sassonia?",
-        "a": "{count, plural, one {# cantiere} other {# cantieri}} questa settimana, tra cui: vicino a {place}, a Dresda, la strada viene ampliata, dal {from} al {to}.",
-        "note": "L’ufficio regionale sassone per le strade e i trasporti ripubblica i suoi cantieri di lunga durata ogni tre ore. ViaFrei ne risponde per le strade federali e regionali, per tratto e periodo – senza coordinate e senza ritardo in tempo reale."
+        "title": "Lavori su una strada regionale",
+        "q": "Ci sono lavori questa settimana sulla S95 in Sassonia?",
+        "a": "Un cantiere presso {site}, dal {from} al {to}.",
+        "note": "L’ufficio regionale sassone per le strade e i trasporti ripubblica i suoi cantieri di lunga durata ogni tre ore. ViaFrei ne risponde per le strade federali e regionali, per tratto e periodo – senza ritardo in tempo reale."
       },
       "bwroad": {
-        "title": "Lavori su una strada federale nel Baden-Württemberg",
-        "q": "Sono previsti lavori la prossima settimana sulla B27 nel Baden-Württemberg?",
-        "a": "Cantieri nel Baden-Württemberg: {count} su {all}, ad esempio {a} – {b}: nuovo manto stradale dal {from} al {to}.",
+        "title": "Lavori su una strada regionale",
+        "q": "Sono previsti lavori la prossima settimana sulla L1100 nel Baden-Württemberg?",
+        "a": "Cantieri: {count}, dal {from} al {to}; una dura fino al {until}.",
         "note": "Il ministero dei trasporti del Baden-Württemberg pubblica i suoi cantieri (BEMaS) tramite MobiData BW. ViaFrei ne risponde per le strade federali e regionali, per tratto e periodo – ciò che è previsto come previsto, senza ritardo in tempo reale."
       },
       "kiel": {
         "title": "Un cantiere a Kiel",
-        "q": "Il {street} a Kiel è percorribile in questo momento?",
-        "a": "No: il {street} è chiuso tra il civico {no} e la {b} per lavori alla fognatura, dal {from} al {to}. (Esempio, riassunto; nello strumento è completo)",
+        "q": "{city}: c’è una strada completamente chiusa in questo momento?",
+        "a": "Sì: una carreggiata è completamente chiusa fino al {to}; lo strumento ne elenca altre. (Esempio, riassunto; nello strumento è completo)",
         "note": "La città di Kiel pubblica i suoi cantieri con luogo, motivo e periodo. Questa scheda riassume una segnalazione; lo strumento le mostra per intero e trova una segnalazione in base al luogo – entro 25 km, prima la più vicina."
       },
       "truckstop": {
         "title": "Parcheggio sorvegliato per mezzi pesanti sull’A7",
         "q": "Stanotte c’è un posto libero per mezzi pesanti a {name} sull’A7?",
-        "a": "Posti liberi {free} su {total}, così come li segnala il gestore.",
+        "a": "Posti liberi per mezzi pesanti: {free}, così come li segnala il gestore.",
         "note": "Il gestore di questi parcheggi sorvegliati per mezzi pesanti pubblica i posti liberi; ViaFrei li mostra accanto alle aree di servizio, che non segnalano l’occupazione, e non somma mai le due cose."
       },
       "parkride": {
         "title": "Parcheggio di interscambio prima del treno",
         "q": "Dove posso lasciare l’auto a Dortmund e prendere il treno?",
-        "a": "{p1} con {t1} posti e {p2} con {t2} posti – per queste strutture senza occupazione.",
-        "note": "I parcheggi di interscambio della Renania Settentrionale-Vestfalia provengono dai dati raccolti dal Land e compaiono in un blocco a parte, mai confrontati con altre fonti. La loro occupazione non viene ripresa."
+        "a": "{p1}, a {km1},{kmd1} km, e {p2}, a {km2},{kmd2} km – per nessuno dei due sono pubblicati dati di occupazione.",
+        "note": "Questi parcheggi provengono dall’elenco dei parcheggi di interscambio del VRR. I dati raccolti dal Land sui parcheggi di interscambio compaiono nella risposta in un blocco a parte, mai confrontati con altre fonti; la loro occupazione non viene ripresa."
       },
       "platform": {
         "title": "Un ritardo, in tempo reale",
@@ -505,27 +505,27 @@
         "note": "Ritardi e cambi di binario provengono dall’interfaccia orari della Deutsche Bahn, per tutte le parti della stazione – compresi i binari sotterranei e della S-Bahn della stazione centrale di Berlino."
       },
       "region": {
-        "title": "Puntualità in un’area metropolitana",
-        "q": "Autobus e treni nell’area Reno-Ruhr sono puntuali in questo momento?",
-        "a": "Il {share}% delle corse osservate nell’ultima ora aveva più di 5 minuti di ritardo – più che nell’ora precedente ({before}%).",
-        "note": "L’area Reno-Ruhr risponde come un’unica regione: 30 circondari e città extracircondariali insieme. ViaFrei indica totali per regione, non per linea."
+        "title": "Puntualità in un intero Land",
+        "q": "Autobus e treni in Nordrhein-Westfalen sono puntuali in questo momento?",
+        "a": "Il {share}% delle corse negli ultimi 30 minuti è stato segnalato in ritardo almeno una volta ({late} su {trips}); inoltre {skipped} corse saltano almeno una fermata.",
+        "note": "La Nordrhein-Westfalen risponde come un'unica regione, sommata su tutto il Land. ViaFrei dà totali per regione, non per linea."
       },
       "tomorrow": {
         "title": "Lavori sul percorso di domani",
         "q": "Quali lavori sono previsti domani sull’A7?",
-        "a": "{count, plural, one {# cantiere} other {# cantieri}}, {started} già in corso. Uno di questi: tra {a} e {b} si costruisce un nuovo ponte, per {km} km, limite di velocità {speed} km/h, fino al {until}.",
-        "note": "Cantieri programmati dell’Istituto federale di ricerca stradale: tratto e periodo, niente coordinate e nessun ritardo in tempo reale – su ciò che succede in questo momento ViaFrei risponde con le segnalazioni autostradali."
+        "a": "Cantieri: almeno {count}, dal {from} al {to}; una dura fino al {until}.",
+        "note": "Cantieri programmati dell’Istituto federale di ricerca stradale e della Autobahn GmbH (il suo elenco a 14 giorni e i lavori pianificati con breve preavviso): tratto e periodo, nessun ritardo in tempo reale – su ciò che succede in questo momento ViaFrei risponde con le segnalazioni autostradali."
       },
       "closure": {
         "title": "Una chiusura più avanti",
         "q": "C’è qualcosa di chiuso in questo momento sull’A7 vicino ad Amburgo?",
-        "a": "Sì: la Autobahn GmbH segnala una rampa chiusa allo svincolo {at} – sul tratto in lavori tra {a} e {b}. Questa fase dei lavori termina il {until} alle {end}.",
+        "a": "Sì: la Autobahn GmbH segnala una chiusura sul tratto tra gli svincoli {a} e {b}, dove l’A7 viene allargata. Questa fase dei lavori termina il {until} alle {end}.",
         "note": "Chiusure e lavori sulle autostrade provengono dalla Autobahn GmbH, con il periodo di ogni fase dei lavori."
       },
       "weather": {
         "title": "Un controllo meteo prima delle montagne",
         "q": "C’è un’allerta meteo per {name} oggi?",
-        "a": "Sì: il Servizio meteorologico tedesco avverte di forti raffiche di tempesta sopra i {alt} m, valido fino al {day} alle {to} – livello di allerta {level} su 4.",
+        "a": "No: al momento non c’è alcuna allerta meteo ufficiale del DWD per {name} (verificato per adesso e le prossime 24 ore).",
         "note": "Le allerte vengono lette ogni cinque minuti e valgono per area; una nuova può essere emessa con breve preavviso."
       },
       "fuelcity": {
@@ -533,16 +533,16 @@
         "q": "Dove costa meno la Super E10 a Colonia in questo momento?"
       },
       "charger": {
-        "a": "Presso {site}: punti di ricarica {points}, Tipo 2, fino a {kw},{kwd} kW, {euro},{cent} €/kWh IVA esclusa. Ultimo stato del {t}: liberi {free}, occupati {busy}, fuori servizio {out}, per {unknown} nessuno – forse non aggiornato.",
+        "a": "Presso {site}: {free} punti liberi, {busy} occupati — lo stato risale al {t}, forse non aggiornato.",
         "title": "Stato in tempo reale a una colonnina",
         "q": "C’è un punto di ricarica libero in questo momento in {address}?",
         "note": "Indichiamo l’occupazione in tempo reale solo dove il gestore la pubblica – qui tramite e-clearing.net. Senza segnalazione la risposta è «nessun dato di stato», mai «libero»."
       },
       "roadworks": {
-        "a": "In Bassa Sassonia: {count}, tutti già iniziati; il primo: {section}, dal {start} al {end}.",
-        "note": "Conosciamo le strade federali in Bassa Sassonia, Sassonia, Turingia e Baden-Württemberg, dai dati delle loro amministrazioni stradali: tratto e periodo, nessun ritardo in tempo reale. Per una strada federale altrove ViaFrei risponde «non coperto» – non «libero».",
-        "title": "Lavori su una strada federale",
-        "q": "Quali lavori sono previsti questa settimana sulla B3 in Bassa Sassonia?"
+        "a": "Un cantiere presso {site}, dal {from} al {to}.",
+        "note": "Conosciamo le strade regionali del Baden-Württemberg, della Bassa Sassonia, della Turingia e della Sassonia, dai dati delle amministrazioni stradali: tratto e periodo, nessun ritardo in tempo reale.",
+        "title": "Lavori su una strada regionale",
+        "q": "Quali lavori sono previsti questa settimana sulla L111 in Bassa Sassonia?"
       },
       "train": {
         "title": "Puntualità nel trasporto regionale",
@@ -561,7 +561,7 @@
       "carpark": {
         "title": "Un parcheggio multipiano con posti liberi",
         "q": "Quanti posti sono liberi nel parcheggio multipiano {name} di Colonia?",
-        "a": "Ultimi posti liberi segnalati {free} su {total} — una segnalazione meno recente, non lo stato attuale.",
+        "a": "Posti liberi {free} su {total} – e altri parcheggi multipiano nelle vicinanze: {more}, ognuno con la sua occupazione.",
         "note": "Nome, posizione e numero di posti provengono dalla tabella dei parcheggi della Città di Colonia, l’occupazione dal suo flusso in tempo reale. Se l’ultima segnalazione è troppo vecchia, ViaFrei dice «ultima segnalazione» invece di «libero»."
       },
       "lorry": {
