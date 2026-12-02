@@ -434,16 +434,16 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(tuning).toContain("export const FUEL_STATION_FLOOR_S = 300;");
     // the queue is the request table of the released stack (live ingestor v0.1.0, database migration 0315): a pending row survives a restart,
     // one waiting over ten minutes is refused; in memory only the public centre and radius of each list request and the ids of failed price requests, five minutes
-    expect(tanken).toContain("dieser bestimmt daraus im Arbeitsspeicher die nächstgelegene Gemeinde (auf einer Autobahnseite den festen Punkt des Abschnitts) und legt nur deren Gemeindeschlüssel beziehungsweise die Kennung des Autobahnpunkts als Auftrag in der Datenbank ab, wie im Abschnitt über die Werkzeuge beschrieben; die Gebietskennung selbst speichert er nicht.");
+    expect(tanken).toContain("dieser bestimmt daraus im Arbeitsspeicher die nächstgelegene Gemeinde (auf einer Autobahnseite den festen Punkt des Abschnitts) und legt nur deren Gemeindeschlüssel beziehungsweise die Kennung des Autobahnpunkts als Auftrag in der Datenbank ab, wie oben beschrieben; die Gebietskennung selbst speichert er nicht.");
     expect(tanken).toContain("Der Auftrag wartet in der Datenbank auf seine Reihe und bleibt dort auch bei einem Neustart unseres Servers erhalten; ein Auftrag, der länger als zehn Minuten wartet, wird abgewiesen.");
-    expect(tanken).toContain("ein Auftrag enthält nur den Gemeindeschlüssel oder die Kennung des Autobahnpunkts, keine Angabe zu Ihnen.");
+    expect(tanken).toContain("ein Auftrag enthält nur den Gemeindeschlüssel oder die Kennung des Autobahnpunkts (und die Kennung des Zugangsschlüssels unseres Dienstes, siehe oben), keine Angabe zu Ihnen.");
     expect(tanken).toContain("Im Arbeitsspeicher behält der Dienst, der die Abfragen stellt, außer dem oben genannten Mittelpunkt der Abfrage im Umkreis von 25 Kilometern (bis zu 30 Minuten) nur den öffentlichen Mittelpunkt und den Suchradius jeder gesendeten Gebietsabfrage und die Kennungen der Tankstellen, deren Preisabfrage gescheitert ist, jeweils fünf Minuten lang, um dasselbe Gebiet nicht zweimal abzufragen.");
     expect(tanken).not.toContain("Kennung höchstens fünf Minuten im Arbeitsspeicher");
     // the wide refresh's centre is remembered for the 30-minute window (plugin `st.wide`, filtered by freshness_s 1800); after a restart the stored prices' age (WIDE_DUE) decides
     expect(tanken).toContain("im Arbeitsspeicher, um Abfragen aus diesem Umkreis ohne neue Abfrage zu beantworten, und speichert oder protokolliert ihn nicht; nach einem Neustart, der diesen Speicher leert, entscheidet allein das Alter der gespeicherten Preise, ob eine neue Abfrage nötig ist (jünger als 30 Minuten: keine);");
     expect(tanken).toContain("außer dem oben genannten Mittelpunkt der Abfrage im Umkreis von 25 Kilometern (bis zu 30 Minuten) nur den öffentlichen Mittelpunkt");
     expect(tanken).toContain("Auf einer Autobahnseite fragt unser Server erst, wenn Sie dort die Kraftstoffpreise aufrufen");
-    expect(flat(src)).toContain("Diese Abfragen bei Tankerkönig stellt unser Server — für die Werkzeuge — nacheinander über eine Warteschlange");
+    expect(flat(src)).toContain("Diese Abfragen bei Tankerkönig stellt unser Dienst für Kraftstoffpreise — für die Website wie für unsere Werkzeuge (den MCP-Server) — nacheinander über eine Warteschlange");
   });
 
   it("#775 W13: says the wide refresh — the public point and 25 km, held up to the 30-minute window — pinned to the code", () => {
@@ -467,15 +467,15 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
 
   it("scopes the released fuel behaviour to the website and leaves the MCP tool's sentences as the served MCP does them (ruling 2026-11-18)", () => {
     const live = flat(src.slice(src.indexOf('<h3 id="live-abfragen">'), src.indexOf('<p id="ort-tanken">')));
-    // the MCP at mcp.viafrei.de is still the old app's: asked place's coordinates after an OpenStreetMap check, a ~5 km rounded id, queue emptied by a restart
+    // the tool's OpenStreetMap path stays; its queue is the database table of the website's orders (data-steward ruling 2026-12-02)
     expect(live).toContain("Halten wir für den abgefragten Ort noch keine Tankstelle oder verzeichnet OpenStreetMap dort nähere Tankstellen in Deutschland als die uns bekannten, übermittelt unser Server bei find_cheapest_fuel stattdessen die Koordinaten dieses Ortes und den Suchradius an Tankerkönig.");
-    expect(live).toContain("Diese Abfragen bei Tankerkönig stellt unser Server — für die Werkzeuge — nacheinander über eine Warteschlange");
-    expect(live).toContain("ein Neustart unseres Servers leert die Warteschlange.");
+    expect(live).toContain("Diese Abfragen bei Tankerkönig stellt unser Dienst für Kraftstoffpreise — für die Website wie für unsere Werkzeuge (den MCP-Server) — nacheinander über eine Warteschlange");
+    expect(live).toContain("Ein Neustart unseres Servers leert sie nicht, wartende Aufträge bleiben erhalten.");
     // the request table is the website's; the tools do not write it yet
     // the main app's 2.6.60 (data-steward R5 ruling): the stored order is the tools' as the website's, so the sentence
     // that the tools' asks run without one is gone, and the order names which of our own services placed it
     expect(live).not.toContain("Die Abfragen der Werkzeuge laufen derzeit noch nicht über einen solchen Auftrag.");
-    expect(live).toContain("Fragt die Website aktuelle Kraftstoffpreise an, legt unser Server dafür in seiner Datenbank einen Auftrag an. Dieser enthält allein den achtstelligen amtlichen Gemeindeschlüssel der dem gezeigten Ort nächstgelegenen Gemeinde oder bei einer Autobahn die Kennung des öffentlichen Autobahnpunkts: nie den Ort selbst, keine Koordinaten und keinen Bezug zu Ihnen. Dazu kommen der Zeitpunkt des Auftrags, dessen Ergebnis und die Angabe, welcher unserer eigenen Dienste (die Website oder unser MCP-Server) ihn gestellt hat. Gleichzeitige Aufträge für dieselbe Gemeinde oder denselben Autobahnpunkt fasst er zu einem zusammen. Diese Aufträge löschen wir nach 30 Tagen.");
+    expect(live).toContain("Fragt die Website oder ein KI-Assistent über unseren MCP-Server aktuelle Kraftstoffpreise an, legt unser Abfragedienst dafür in der Datenbank einen Auftrag an. Dieser enthält als Angabe zum Ort allein den achtstelligen amtlichen Gemeindeschlüssel der dem gezeigten oder abgefragten Ort nächstgelegenen Gemeinde oder bei einer Autobahn die Kennung des öffentlichen Autobahnpunkts: nie den Ort selbst, keine Koordinaten, keine IP-Adresse und keinen Bezug zu Ihnen.");
     expect(live).not.toContain("Fragt die Website oder ein Werkzeug");
     expect(live).toContain("Die Tankkarte der Website fragt Tankerkönig auf dem unter „Aktuelle Preise für Ihren Ort“ beschriebenen Weg ab; dieser weicht von dem der Werkzeuge ab.");
     expect(live).not.toContain("Dieselbe Preisabfrage");
@@ -488,10 +488,10 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(page.match(/verzeichnet OpenStreetMap/gu)?.length).toBe(1);
     expect(page).not.toContain("verzeichnet OpenStreetMap um den Mittelpunkt der Gemeinde");
     expect(page).not.toContain("nicht die nächstgelegenen kennen");
-    // the website's rounded id and the emptied queue: gone from #ort-tanken and from the site's sentences; the old MCP's own sentence names the queue once
+    // the website's rounded id and the emptied queue: gone from the whole page — the queue is a database table (data-steward ruling 2026-12-02)
     expect(page).not.toContain("auf etwa fünf Kilometer gerundete Kennung im Arbeitsspeicher, solange die Abfrage in seiner Warteschlange");
-    expect(page.match(/leert die Warteschlange/gu)?.length).toBe(1);
-    expect(page).not.toContain("Neustart unseres Servers leert sie");
+    expect(page).not.toContain("leert die Warteschlange");
+    expect(page).not.toMatch(/Neustart unseres Servers leert sie(?! nicht)/u);
     expect(page).not.toContain("behält dafür so lange nur den Mittelpunkt der Gemeinde im Arbeitsspeicher");
     expect(page).not.toContain("um den gezeigten Ort weniger als drei Tankstellen");
     expect(page).not.toContain("dieselbe Gemeinde fragt er danach 30 Tage");
@@ -540,5 +540,36 @@ describe("the place cards' live answers in the privacy notice (#745, data-stewar
     // An entry is dropped one sweep before it would pass 15 minutes, so none is held longer (site-examples.test.ts pins every phase).
     // the pinned digest's compiled module puts the `break` on a line of its own
     expect(engine).toMatch(/if \(now\(\) - h\.at < LOCAL_TTL_MS - LOCAL_SWEEP_MS\)\s+break;\s+held\.delete\(ags\);/u);
+  });
+});
+
+describe("data-steward ruling 2026-12-02: one queue, a database table, for the website and the MCP server", () => {
+  const page = flat(src);
+  it.each([
+    "Diese Abfragen bei Tankerkönig stellt unser Dienst für Kraftstoffpreise — für die Website wie für unsere Werkzeuge (den MCP-Server) — nacheinander über eine Warteschlange, grundsätzlich in der Reihenfolge ihres Eingangs und höchstens eine je Minute.",
+    "Die Warteschlange ist eine Tabelle in unserer Datenbank, kein Arbeitsspeicher: Ein Neustart unseres Servers leert sie nicht, wartende Aufträge bleiben erhalten.",
+    "Unser MCP-Server fragt für einen Ort in Deutschland nur dann neu an, wenn er ihn in den letzten 30 Minuten nicht schon angefragt hat; dafür hält er im Arbeitsspeicher allein eine auf etwa einen Kilometer gerundete Position (Breiten- und Längengrad auf zwei Nachkommastellen) mit dem Zeitpunkt der letzten Anfrage und eine Liste der Zeitpunkte der Anfragen der letzten Minute, ohne Bezug zum Fragenden und ohne Sitzung.",
+    "Nach 30 Minuten zählt eine solche Angabe nicht mehr; sie bleibt im Arbeitsspeicher, bis eine größere Anzahl solcher Orte erreicht ist (dann werden abgelaufene verworfen, höchstens 10 000 Orte) oder ein Neustart sie leert, und wird nicht gespeichert und nicht protokolliert.",
+    "Die Position selbst (ohne Rundung) geht dafür an keinen Dritten, sondern nur an unseren eigenen Abfragedienst, der daraus die Gemeinde bestimmt und nur deren Gemeindeschlüssel als Auftrag ablegt, nicht die Position.",
+    "Fragt die Website oder ein KI-Assistent über unseren MCP-Server aktuelle Kraftstoffpreise an, legt unser Abfragedienst dafür in der Datenbank einen Auftrag an.",
+    "Dieser enthält als Angabe zum Ort allein den achtstelligen amtlichen Gemeindeschlüssel der dem gezeigten oder abgefragten Ort nächstgelegenen Gemeinde oder bei einer Autobahn die Kennung des öffentlichen Autobahnpunkts: nie den Ort selbst, keine Koordinaten, keine IP-Adresse und keinen Bezug zu Ihnen.",
+    "Dazu kommen der Zeitpunkt des Auftrags, dessen Ergebnis und die Angabe, welcher unserer eigenen Dienste (die Website oder unser MCP-Server) ihn gestellt hat, sowie die Kennung des Zugangsschlüssels dieses Dienstes mit dem Zeitpunkt seiner Anfrage; dieser Schlüssel gehört unserem eigenen Dienst, nicht Ihnen, und sagt nichts über Sie.",
+    "Gleichzeitige Aufträge für dieselbe Gemeinde oder denselben Autobahnpunkt fasst er zu einem zusammen. Diese Aufträge löschen wir 30 Tage nach ihrem Eingang, zusammen mit der Schlüsselkennung und dem Zeitpunkt der Anfrage.",
+    "An Dritte geht aus einem Auftrag nichts; bei Tankerkönig kommen nur die weiter oben genannten Angaben an.",
+    "als Auftrag in der Datenbank ab, wie oben beschrieben;",
+    "ein Auftrag enthält nur den Gemeindeschlüssel oder die Kennung des Autobahnpunkts (und die Kennung des Zugangsschlüssels unseres Dienstes, siehe oben), keine Angabe zu Ihnen",
+    "Der Auftrag wartet in der Datenbank auf seine Reihe und bleibt dort auch bei einem Neustart unseres Servers erhalten;",
+    "Ist die Abfahrtstafel eines Bahnhofs veraltet, legt unser MCP-Server dafür bei unserem eigenen Abfragedienst einen Auftrag in der Datenbank an (nur bei get_train_departures, nicht auf der Website); er enthält allein die siebenstellige Nummer des Bahnhofs, den Zeitpunkt, das Ergebnis, die Angabe, dass der MCP-Server ihn gestellt hat, und die Kennung unseres eigenen Dienstschlüssels mit dem Zeitpunkt der Anfrage, keine Angabe zu Ihnen.",
+    "Gleichzeitige Aufträge für denselben Bahnhof fasst er zusammen; wir löschen diese Aufträge wie die Tankstellen-Aufträge 30 Tage nach ihrem Eingang. Dabei geht nichts an Dritte außer der oben genannten Nummer an die DB."
+  ])("carries, verbatim: %s", (sentence) => {
+    expect(page).toContain(sentence);
+  });
+
+  it("never again says a restart empties the queue: the queue is a table in the database", () => {
+    expect(page).not.toContain("leert die Warteschlange");
+    expect(page).not.toMatch(/Neustart unseres Servers leert sie(?! nicht)/u);
+    expect(page).not.toContain("— für die Werkzeuge — nacheinander");
+    expect(page).not.toContain("wie im Abschnitt über die Werkzeuge beschrieben");
+    expect(page).not.toContain("auf etwa fünf Kilometer gerundete Kennung des Gebiets im Arbeitsspeicher");
   });
 });
