@@ -17,7 +17,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startRealDigest } from "./real-digest.js";
 import { startShell } from "./server.js";
-import { hasLiveMap } from "../src/lib/live-map.js";
+import { hasLiveMap, LIVE_MAP_SCRIPT_CACHE } from "../src/lib/live-map.js";
 import { HOME_RAW_MAX } from "../scripts/budget.js";
 
 const PORT = 8834;
@@ -80,7 +80,7 @@ describe("#1183 part 5: the one live map on the Land, road and home pages", () =
     const js = page.waitForResponse((r) => r.url().includes("/fragment/live-map.js?"));
     await page.goto(`${BASE}/`);
     const r = await js;
-    expect([r.status(), r.headers()["cache-control"]]).toEqual([200, "public, max-age=86400"]);
+    expect([r.status(), r.headers()["cache-control"]]).toEqual([200, LIVE_MAP_SCRIPT_CACHE]);
     await page.waitForSelector("#lmap-home.lmap--live", { state: "attached", timeout: 2000 });
     expect(await page.$eval("#lmap-home-slot", (e) => (e as HTMLElement).hidden)).toBe(false);
     expect(await vb(page, "lmap-home")).toBe("0 0 650 870");
