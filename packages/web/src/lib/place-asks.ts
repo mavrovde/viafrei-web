@@ -4,7 +4,7 @@
  *
  * Every place card already asks its question ("Fragen Sie Ihren
  * KI-Assistenten: …", the digest's `pcard__ask` line). For the cards whose
- * question one of the MCP process's per-Gemeinde asks answers, the shell puts
+ * question one of the digest's per-Gemeinde asks of viafrei-mcp answers (the main app's 2.6.60), the shell puts
  * that answer directly under the question: warnings, roads, the pharmacy (#1117: the health card), charging and
  * the city parking card (a car park, `kind: car_park`, since #799 split off the
  * lorry card, which keeps its question alone). Fuel is never asked (only a person's own request may ask
@@ -14,7 +14,7 @@
  * Only for a person (the fuel refresh's rule: no crawler, no prefetch, no HEAD)
  * and only for a Gemeinde key: the MCP side asks at the Gemeinde's centroid,
  * never at a visitor's own position. Under a short deadline, because a place
- * nobody asked about in the last 15 minutes takes the MCP process a few
+ * nobody asked about in the last 15 minutes takes the digest a few
  * seconds; it keeps asking after the shell stops waiting, so the next view of
  * that place has its answers. A missing answer is no answer: the card is
  * exactly the digest's.
@@ -23,6 +23,7 @@ import type { Lang } from "../site/pages.js";
 import { answerHtml } from "./answer-html.js";
 import { parseAsk, type AskEntry, type AskKey } from "./ask.js";
 import type { FetchLike } from "./tiles.js";
+import { digestFetch } from "./agent-class.js";
 
 /** Which local answer answers which card's question. */
 export const PLACE_CARD_ASK: Readonly<Record<string, AskKey>> = { warnings: "weather", roads: "roadsNear", health: "poi", charging: "chargingNear", parking: "parking" };
@@ -37,7 +38,7 @@ export const LOCAL_ASKS_PATH = "/internal/examples/local";
 export async function fetchLocalAsks(at: string, o: { readonly baseUrl: string | undefined; readonly timeoutMs: number; readonly fetchImpl?: FetchLike }): Promise<ReadonlyMap<AskKey, AskEntry>> {
   const empty = new Map<AskKey, AskEntry>();
   if (o.baseUrl === undefined || !/^ags:\d{8}$/u.test(at)) return empty;
-  const f: FetchLike = o.fetchImpl ?? ((url, init) => fetch(url, init));
+  const f: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
   try {
     const r = await f(`${o.baseUrl}${LOCAL_ASKS_PATH}?at=${at}`, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "application/json" } });
     if (r.status !== 200) return empty;

@@ -30,6 +30,7 @@ import {
 } from "../src/blocks/example-fuel.js";
 import { fuelAnswer } from "../src/lib/fuel-fragment.js";
 import { MTSK_NOTE, TANKERKOENIG_CREDIT, stationOf, type FuelStation } from "../src/blocks/place-fuel.js";
+import { withNonce } from "../src/security/csp.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -286,6 +287,26 @@ describe("the slot the page prints: no figure in the document", () => {
     // the fragment's own root, and nothing that could run
     expect(js).toContain(`t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')`);
     expect(js).not.toMatch(/https?:\/\//u);
+  });
+
+  it("the script holds no <script or <style text, so the page's nonce pass leaves it as written and its shape check refuses a bare tag", () => {
+    const js = exampleFuelScript();
+    expect(js).not.toMatch(/<script|<style/iu);
+    expect(withNonce(js, "abcdefghijklmnop0123")).toBe(js);
+    const check = /\/(<\(\?:script\|style\|iframe\|img\|svg\|object\|embed\)\\b\|javascript:\|\[\\s\/\]on\[a-z\]\+\\s\*=)\/i\.test\(t\)/u.exec(js)?.[1];
+    expect(check).toBeDefined();
+    const refuses = new RegExp(check!, "iu");
+    for (const bad of ["<script>x</script>", "<SCRIPT src=a>", "<style>a{}</style>", "<img src=a>", "<iframe>", "javascript:x"]) expect(refuses.test(bad), bad).toBe(true);
+    // review N3: no SVG, object or embed tag, and no event-handler attribute, in any case or spacing
+    for (const bad of ["<svg onload=x>", "<SVG><a/></SVG>", '<object data="a">', "<embed src=a>", '<p onclick="x">', "<a href=\"#\" ONMOUSEOVER = x>", "<div\nonfocus=x>", "<div/onclick=x>", "<p/onmouseover=x>"]) expect(refuses.test(bad), bad).toBe(true);
+    expect(refuses.test('<p class="credit">Tankerkönig</p>')).toBe(false);
+    expect(refuses.test('<p class="credit credit--note" lang="de"><a href="https://creativecommons.tankerkoenig.de" rel="license noopener noreferrer">Tankerkönig.de</a></p>'), "the credit's own attributes").toBe(false);
+  });
+
+  it("the slots are wired once the document is parsed, and the reader's sentence stays until a slot is asked", () => {
+    const js = exampleFuelScript();
+    expect(js).toContain('document.addEventListener("DOMContentLoaded",all,{once:true})');
+    expect(js).toMatch(/const go=async\(\)=>\{await shown\(\);if\(j\)j\.hidden=true;/u);
   });
 
   it("the fragment path is under /fragment/, which robots.txt disallows", () => {

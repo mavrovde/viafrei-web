@@ -10,7 +10,7 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { startStubDigest } from "./stub-digest.js";
-import { startAsksStub } from "./asks-stub.js";
+import { startAsksStub, withAsks } from "./asks-stub.js";
 import { EMBEDDED_TILES, FACTS } from "../src/lib/tiles.js";
 import { HOME_BLOCKS } from "../src/site/pages.js";
 
@@ -24,7 +24,7 @@ let asks: Awaited<ReturnType<typeof startAsksStub>>;
 beforeAll(async () => {
   stub = await startStubDigest();
   asks = await startAsksStub();
-  shell = await startShell(PORT, { DIGEST_URL: stub.url, MCP_INTERNAL_URL: asks.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { DIGEST_URL: (await withAsks(stub.url, asks.url)).url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

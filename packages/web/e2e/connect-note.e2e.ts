@@ -43,6 +43,7 @@ import { placePath } from "../src/site/places.js";
 import { startRealDigest } from "./real-digest.js";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
+import { withAsks } from "./asks-stub.js";
 
 const PORT = 8851;
 const TAG_PORT = 8852;
@@ -82,8 +83,8 @@ async function startMcpStub(): Promise<{ url: string; close(): Promise<void> }> 
 beforeAll(async () => {
   digest = await startRealDigest();
   mcp = await startMcpStub();
-  shells.push(await startShell(PORT, { ...ID, DIGEST_URL: digest.url, MCP_INTERNAL_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000" }));
-  shells.push(await startShell(TAG_PORT, { ...ID, DIGEST_URL: digest.url, MCP_INTERNAL_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", GOOGLE_TAG: "G-0" }));
+  shells.push(await startShell(PORT, { ...ID, DIGEST_URL: (await withAsks(digest.url, mcp.url)).url, WEB_TILE_TIMEOUT_MS: "2000" }));
+  shells.push(await startShell(TAG_PORT, { ...ID, DIGEST_URL: (await withAsks(digest.url, mcp.url)).url, WEB_TILE_TIMEOUT_MS: "2000", GOOGLE_TAG: "G-0" }));
   browser = await chromium.launch();
 });
 afterAll(async () => {

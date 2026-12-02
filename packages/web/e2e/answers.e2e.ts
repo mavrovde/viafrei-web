@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
 import { startStubDigest } from "./stub-digest.js";
-import { startAsksStub } from "./asks-stub.js";
+import { startAsksStub, withAsks } from "./asks-stub.js";
 
 const PORT = 8807;
 let browser: Browser;
@@ -28,7 +28,7 @@ beforeAll(async () => {
   stub = await startStubDigest();
   // #744: with production's live assistant answers, so the "Heute" pairs are held to the same rule as every question
   asks = await startAsksStub();
-  shell = await startShell(PORT, { DIGEST_URL: stub.url, MCP_INTERNAL_URL: asks.url });
+  shell = await startShell(PORT, { DIGEST_URL: (await withAsks(stub.url, asks.url)).url });
 });
 afterAll(async () => {
   await browser?.close();
@@ -83,7 +83,9 @@ describe("every example question has its own answer directly beneath it", () => 
     const [moments, fuel, credited] = await page.evaluate(() => [
       document.querySelectorAll(".moment .ask + .qa-answer").length - document.querySelectorAll(".fuelasks .ask + .qa-answer").length,
       document.querySelectorAll(".fuelasks .ask + .qa-answer").length,
-      Array.from(document.querySelectorAll(".qa-answer")).every((a) => a.querySelector(".qa-answer__credits li") !== null),
+      // a recorded answer carries its credit line in the document; the live fuel answer (owner 2026-12-02) carries none
+      // until it is asked — its Tankerkönig line comes with the answer (fold-credits-fs.e2e.ts FS5 holds it there)
+      Array.from(document.querySelectorAll(".qa-answer:not(.qa-answer--live)")).every((a) => a.querySelector(".qa-answer__credits li") !== null),
     ]);
     await page.close();
     expect(moments).toBe(27);

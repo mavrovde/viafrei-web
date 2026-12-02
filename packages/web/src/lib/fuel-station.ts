@@ -19,7 +19,7 @@
  */
 import { isLang } from "../i18n/index.js";
 import { isEnergySlug } from "../site/energy.js";
-import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fuelQuery as noteQuery, personAsks, type FuelNote, type PostLike } from "./fuel-refresh.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fuelQuery as noteQuery, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
 import { fuelAnswer, fuelLoaderJs, readFuelFragment, refillOf } from "./fuel-fragment.js";
 import { AGENT_CLASS_HEADER } from "./agent-class.js";
 import { mapQuery, type TileFetchOptions } from "./tiles.js";
@@ -33,7 +33,7 @@ export const FUEL_STATION_PATH = "/fragment/fuel-station";
 /** The digest fragment's root class (`FUEL_STATION_PRICES_ROOT` in `packages/digest/src/presentation/energy-page-html.ts`). */
 export const FUEL_STATION_ROOT = "fuel-station";
 
-export type FuelStationOptions = TileFetchOptions & { readonly refreshUrl?: string | undefined; readonly refreshFetch?: PostLike };
+export type FuelStationOptions = TileFetchOptions & { readonly refreshUrl?: RefreshTarget | undefined; readonly refreshFetch?: PostLike };
 
 /** The query: a page slug and a site language; anything else is dropped. */
 export function fuelStationQuery(url: URL): { readonly slug: string; readonly lang: string } | null {

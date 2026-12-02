@@ -5,9 +5,9 @@
  *   the shell's page (`resolveEnergyPage`) and its prices fragment (`fuelStationRoute`)
  *     → the REAL digest app (`createApp`, its `/internal/fuel/<slug>` and `/…/prices` routes, over a stub page
  *       service that holds a price two days old, so a person's view is answered with `Fuel-Ask`)
- *     → the REAL MCP site door (`createInternalApp`, `POST /internal/fuel/refresh`, under the shared fuel port)
- *     → the port's provider calls, counted: `refresh` is the prices request, `run` the list request — the two
- *       Tankerkönig calls the site can cause.
+ *     → the refresh door, viafrei-api's `POST /v1/refreshes` (the main app's 2.6.60; the old MCP process's `/internal/fuel/refresh`
+ *       until 2.6.60), a loopback stand-in that records each refresh it is asked as the provider call it can cause:
+ *       the live-ingestor behind viafrei-api refreshes under its own guards, tested in its own repository.
  *
  * A crawler (an nginx agent class, a crawler user agent, a prefetch, a navigation replayed at the fragment, a HEAD)
  * reads the page and the refused sentence and causes ZERO provider calls and zero door requests. A person's view of
@@ -15,16 +15,11 @@
  * proves the chain is wired and can fire. Loopback only; no network, no live provider.
  */
 import type { AddressInfo } from "node:net";
-import type { Server } from "node:http";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Queryable } from "@viafrei/ingest";
+import { createServer, type Server } from "node:http";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../../.pinned/app/packages/digest/dist/src/server/app.js";
 import { createDigestService } from "../../../.pinned/app/packages/digest/dist/src/server/service.js";
 import type { EnergyPageService, FuelPage } from "../../../.pinned/app/packages/digest/dist/src/server/energy-page-service.js";
-import { createFuelDiscovery } from "../../../.pinned/app/packages/mcp/dist/src/server/fuel.js";
-import { createInternalApp } from "../../../.pinned/app/packages/mcp/dist/src/server/internal.js";
-import { FUEL_MOTORWAY_ANCHOR } from "../../../.pinned/app/packages/mcp/dist/src/queries/fuel.sql.js";
-import { resetMcpEnv } from "../../../.pinned/app/packages/mcp/dist/src/server/env.js";
 import { resolveEnergyPage } from "../src/lib/energy-page.js";
 import { FUEL_STATION_PATH, FUEL_STATION_ROOT, fuelStationRoute } from "../src/lib/fuel-station.js";
 import { AGENT_CLASS_HEADER } from "../src/lib/agent-class.js";
@@ -71,20 +66,19 @@ beforeAll(async () => {
   const d = await listen(createApp({ service, energy: es }));
   digestUrl = d.url;
   servers.push(d.server);
-  // the MCP site door over a database that answers the area lookups only (no anchor), and a port whose provider calls are counted
-  const db = { query: (sql: string) => Promise.resolve(sql === FUEL_MOTORWAY_ANCHOR ? { rows: [{ anchor: false }] } : { rows: [AT] }) } as unknown as Queryable;
-  // the port's own database is unused by the door's path, as in the MCP's internal.test.ts (its two warnings are logged)
-  const fuel = createFuelDiscovery({} as Queryable, {
-    spacingMs: () => 0,
-    wantKey: () => undefined,
-    discoverCovered: () => Promise.resolve(false),
-    switches: { wide: false },
-    refresh: (_db: Queryable, ids: readonly string[]) => (provider.prices(ids), Promise.resolve({ runId: 1, ids: ids.length, rows: ids.length, failed: false, refused: false, keyWaitMs: null })),
-    due: () => Promise.resolve(["s1", "s2"]),
-    run: () => (provider.list(), Promise.resolve({ stations: 0, inserted: 0, watched: 0, priced: 0, bytes: 0 })),
-    refreshWaitMs: 1_000,
-  });
-  const s = await listen(createInternalApp({ db, fuel }));
+  // the refresh door: viafrei-api's answer for a settled refresh, each request counted as the provider call it causes
+  const s = await listen(
+    createServer((req, res) => {
+      const chunks: Buffer[] = [];
+      req.on("data", (c: Buffer) => chunks.push(c));
+      req.on("end", () => {
+        const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { source?: string; subject?: { at?: string } };
+        provider.prices(body.subject?.at);
+        res.writeHead(201, { "content-type": "application/json" });
+        res.end(JSON.stringify({ data: { id: "1", source: body.source, state: "refreshed", createdAt: new Date().toISOString(), settledAt: new Date().toISOString(), reason: null, reused: false, queue: null } }));
+      });
+    }),
+  );
   doorUrl = s.url;
   servers.push(s.server);
 });
@@ -92,20 +86,11 @@ afterAll(async () => {
   for (const s of servers) await new Promise((r) => s.close(r));
 });
 
-let keyBefore: string | undefined;
 beforeEach(() => {
-  keyBefore = process.env["TANKERKOENIG_API_KEY"];
-  process.env["TANKERKOENIG_API_KEY"] = "test-key-not-a-real-one";
-  resetMcpEnv();
   provider.prices.mockClear();
   provider.list.mockClear();
   door.length = 0;
   es.asked.length = 0;
-});
-afterEach(() => {
-  if (keyBefore === undefined) delete process.env["TANKERKOENIG_API_KEY"];
-  else process.env["TANKERKOENIG_API_KEY"] = keyBefore;
-  resetMcpEnv();
 });
 
 /** Every request the shell sends the door, recorded on its way (the shell's own `refreshFetch` seam). */
@@ -114,7 +99,7 @@ const doorFetch = (u: string, init: { method: string; headers: Record<string, st
   return fetch(u, init);
 };
 
-const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 const NAV = { "user-agent": PERSON["user-agent"], "sec-fetch-site": "none", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" };
 const fragmentReq = (h: Record<string, string>, method = "GET") => new Request(`https://viafrei.de${FUEL_STATION_PATH}?station=${SLUG}&lang=de`, { method, headers: h });
 
@@ -123,7 +108,7 @@ async function view(h: Record<string, string>, method = "GET"): Promise<{ page: 
   const o = { baseUrl: digestUrl, timeoutMs: 1_500 };
   const p = await resolveEnergyPage("fuel", "de", SLUG, o);
   expect(p.kind).toBe("page");
-  const res = await fuelStationRoute(fragmentReq(h, method), { ...o, refreshUrl: doorUrl, refreshFetch: doorFetch });
+  const res = await fuelStationRoute(fragmentReq(h, method), { ...o, refreshUrl: { url: doorUrl, key: "test-site-key-0123456789" }, refreshFetch: doorFetch });
   return { page: p.kind === "page" ? p.head.html : "", prices: await res.text() };
 }
 
@@ -146,7 +131,7 @@ describe("#1076 a crawler's view of a fuel station's page causes zero Tankerkön
     const v = await view(PERSON);
     expect(v.page).toContain(`data-station="${SLUG}"`);
     expect(v.prices).toMatch(new RegExp(`^<div class="${FUEL_STATION_ROOT}"`));
-    expect(door).toEqual(["POST /internal/fuel/refresh"]);
+    expect(door).toEqual(["POST /v1/refreshes"]);
     expect(provider.prices.mock.calls.length + provider.list.mock.calls.length).toBeGreaterThanOrEqual(1);
     // the digest read the held prices for the person (twice: the first read, then the read with the refresh's note)
     expect(es.asked.filter((a) => a.startsWith("prices:")).length).toBe(2);

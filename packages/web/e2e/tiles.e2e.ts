@@ -29,7 +29,7 @@ import { startStubDigest } from "./stub-digest.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 import { TILE_SHOW_BY_MS } from "../src/lib/fill.js";
 import { startRealDigest } from "./real-digest.js";
-import { startAsksStub } from "./asks-stub.js";
+import { startAsksStub, withAsks } from "./asks-stub.js";
 import { HOME_RAW_MAX, LIMITS } from "../scripts/budget.js";
 
 const PORT = 8793;
@@ -449,7 +449,7 @@ describe("the shell", () => {
     const real = await startRealDigest();
     // #744: production's live assistant answers beside the facts — a home measured without them stands shorter.
     const asks = await startAsksStub();
-    shell = await startShell(PORT, { DIGEST_URL: real.url, MCP_INTERNAL_URL: asks.url });
+    shell = await startShell(PORT, { DIGEST_URL: (await withAsks(real.url, asks.url)).url });
     try {
       const heights: Record<string, number> = {};
       // the narrower phones first: the home's answers are open at every width (owner 2026-10-05), so 375 and 320 are measured too
@@ -737,7 +737,7 @@ describe("the shell", () => {
     stub = undefined;
     const real = await startRealDigest();
     const asks = await startAsksStub();
-    shell = await startShell(PORT, { DIGEST_URL: real.url, MCP_INTERNAL_URL: asks.url });
+    shell = await startShell(PORT, { DIGEST_URL: (await withAsks(real.url, asks.url)).url });
     try {
       // #1153 (lead decision 2026-11-03): with the place row moved into the header, the home hero's connect button
       // (`.hero .btn--primary`) must still end on the FIRST screen of a phone — judged at 375×812, the shortest phone

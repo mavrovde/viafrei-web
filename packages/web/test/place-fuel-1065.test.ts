@@ -20,9 +20,10 @@ import { personAsks } from "../src/lib/fuel-refresh.js";
 import { MOTORWAY_FUEL_PATH, motorwayFuelRoute } from "../src/lib/motorway-fuel.js";
 import { PLACE_FRAGMENT_HEADERS, placeRoute } from "../src/lib/fragment-route.js";
 import { ALL } from "../src/pages/fragment/place.js";
+import { API, apiAnswer, BUDGET_REASONS, type RefreshOutcome } from "./refresh-api.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
-const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 const KEY = "ags:05315000";
 const PRICED = '<div class="place-fuel"><p class="pcard__lead">Die nächsten Tankstellen</p><ul class="pcard__list"><li><strong>ARAL</strong> — Super E5 <span class="num">1,689 €/l</span></li></ul></div>';
 const REFUSED = '<div class="place-fuel"><p class="pcard__note">Die Preise werden nur einer Person gezeigt, die diese Seite ansieht.</p></div>';
@@ -42,17 +43,17 @@ function digest(o: { body?: string } = {}) {
 }
 
 /** The MCP site door: records what it is asked, answers as told. */
-function mcp(answer: unknown) {
+function mcp(answer: RefreshOutcome) {
   const asked: string[] = [];
   const f: PostLike = (url, init) => {
     asked.push(`${url} ${init.body}`);
-    return Promise.resolve({ status: 200, json: () => Promise.resolve(answer) });
+    return Promise.resolve(apiAnswer(init, answer));
   };
   return { f, asked };
 }
 
 const call = (path: string, headers: Record<string, string>, d = digest(), m = mcp({ state: "refreshed", settledAt: 1_761_400_000_000 }), method = "GET") =>
-  placeFuelRoute(new Request(`https://viafrei.de${path}`, { method, headers }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: "http://mcp:8788", refreshFetch: m.f }).then((res) => ({ res, d, m }));
+  placeFuelRoute(new Request(`https://viafrei.de${path}`, { method, headers }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f }).then((res) => ({ res, d, m }));
 
 const PATH = `${PLACE_FUEL_PATH}?place=koeln&lang=de`;
 
@@ -76,7 +77,7 @@ describe("/fragment/place-fuel (#1065, the motorway page's M16)", () => {
   it("a person's view: the site door is asked once about the place's key, and the card is read with what it did", async () => {
     const { res, d, m } = await call(PATH, PERSON);
     expect(res.status).toBe(200);
-    expect(m.asked).toEqual([`http://mcp:8788/internal/fuel/refresh {"at":"${KEY}"}`]);
+    expect(m.asked).toEqual([`http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"${KEY}"}}`]);
     expect(d.data()).toEqual([`http://digest/internal/place/fuel?at=${encodeURIComponent(KEY)}&lang=de&fuel=refreshed&fuelAt=1761400000000`]);
     expect(await res.text()).toBe('<div class="place-fuel"><p class="pcard__fresh pcard__fresh--refreshed">refreshed</p></div>');
   });
@@ -266,7 +267,7 @@ const placeCall = (headers: Record<string, string>, body: Record<string, unknown
     baseUrl: "http://digest",
     timeoutMs: 500,
     fetchImpl: d.f,
-    refreshUrl: "http://mcp:8788",
+    refreshUrl: API,
     refreshFetch: m.f,
   }).then((res) => ({ res, d, m }));
 
@@ -288,7 +289,7 @@ describe("C2: /fragment/place shows the fuel card's rows to a person's script on
     expectPlaceHeaders(res);
     expect(d.cards()).toHaveLength(1);
     expect(d.cards()[0]).not.toContain("fuelRows=0");
-    expect(m.asked).toEqual([`http://mcp:8788/internal/fuel/refresh {"at":"${KEY}"}`]);
+    expect(m.asked).toEqual([`http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"${KEY}"}}`]);
   });
 
   it("the home's held reload from a person: no refresh asked, and the prices still shown (personAsks, not fragmentAsks)", async () => {
@@ -459,7 +460,7 @@ describe("#1222: one meaning per answer of /fragment/place-fuel", () => {
   });
 
   it("a spent budget is 200 with the held prices said as such (paused), final: asked once, never re-read", async () => {
-    const { res, d, m } = await call(PATH, PERSON, digest(), mcp({ state: "paused" }));
+    const { res, d, m } = await call(PATH, PERSON, digest(), mcp({ state: "refused", reason: BUDGET_REASONS[0] }));
     expect(res.status).toBe(200);
     expect(m.asked).toHaveLength(1);
     expect(d.data()).toEqual([`http://digest/internal/place/fuel?at=${encodeURIComponent(KEY)}&lang=de&fuel=paused`]);

@@ -40,6 +40,7 @@ import { t } from "../i18n/index.js";
 import { CONNECT_PROMPTS, NPM_PACKAGE, answerFor } from "../site/connect-prompts.js";
 import { NOT_COVERED } from "../site/not-covered.js";
 import { connectExamples } from "../site/live-examples.js";
+import { siteNow } from "../site/clock.js";
 import { connectClients } from "../site/connect-clients.js";
 import { phoneAnchor, phoneBlockHtml, phoneClients } from "../site/connect-phone.js";
 import { MCP_SSE_ENDPOINT } from "../site/endpoints.js";
@@ -77,7 +78,7 @@ const SHOTS: Record<ShotId, ShotFile> = {
   stdio1: { src: termStdio.src, width: termStdio.width, height: termStdio.height },
 };
 const clients = connectClients(lang);
-const liveCards = connectExamples(new Date());
+const liveCards = connectExamples(siteNow());
 // #1179 under FS-2026-11-06: the first three examples stand open, and so does every one crediting Tankerkönig (FS5) or a
 // class the ruling did not read (FS8, none since FS12); the rest fold, their summary naming every publisher inside (FS3)
 const prompts = splitFold(CONNECT_PROMPTS, EXAMPLES_OPEN, (p) => answerFor(p, lang).credits);

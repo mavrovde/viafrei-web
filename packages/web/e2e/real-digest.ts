@@ -9,6 +9,7 @@
  * The figures are a plausible fixture, not production data; they exist to
  * give the page its real shape and height.
  */
+import { appendFileSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import {
@@ -18,7 +19,9 @@ import {
   MOTORWAY_PLANS_SQL,
   MOTORWAY_PLAN_CHECKS_SQL,
   ROAD_NOW_ALONG_SQL,
-  ROAD_NOW_SQL,
+  ROAD_NOW_ALONG_NO_TICKS_SQL,
+  ROAD_NOW_POINT_SQL,
+  ROAD_NOW_NATIONAL_SQL,
   ROAD_NOW_PLACE_SQL,
   SCHEDULED_AT_STOPS_SQL,
   SIRI_ET_AT_REFS_SQL,
@@ -65,7 +68,7 @@ import {
   LIVE_FEEDS_CHECKED_SQL,
 } from "@viafrei/ingest";
 import { LIVE_MAP_STATIONS_SQL, LIVE_MAP_WARNINGS_SQL } from "@viafrei/digest";
-import { CHARGING_FACETS_SQL, CHARGING_NEAR_FILTERED_SQL } from "../../../.pinned/app/packages/digest/dist/src/cards/charging/sql.js";
+import { CHARGING_FACETS_SQL, CHARGING_FACETS_WIDE_SQL, CHARGING_NEAR_FILTERED_SQL } from "../../../.pinned/app/packages/digest/dist/src/cards/charging/sql.js";
 import { createFilteredCharging } from "../../../.pinned/app/packages/digest/dist/src/server/charging-filter-service.js";
 import {
   CHARGING_LIVENESS_SQL,
@@ -85,7 +88,6 @@ import {
   HYDROGEN_NEAR_SQL,
   PARKING_AT_STOPS_SQL,
   STEP_FREE_AT_STOPS_SQL,
-  PARKING_NEAR_SQL,
   PARKING_NEARBY_CHARGING_SQL,
   PARKING_NEARBY_OSM_SQL,
   WARNINGS_AT_SQL,
@@ -130,8 +132,50 @@ import { MAP_TOWNS } from "./real-towns.js";
 import { MOTORWAY_CITIES_SQL, PLACES_MOTORWAYS_SQL, PLACE_NEIGHBOURS_SQL, crossingLamp, type MotorwayCityRow, type PlaceMotorwayRow, type PlaceNeighbourRow } from "@viafrei/digest";
 import { STATION_INDEX_SQL, STATION_RECORD_SQL, STATION_SLUG_OWNER_SQL, STATION_TOP_ALERTS_SQL, STATION_TOP_DHIDS_SQL, STATION_TOP_DISRUPTION_SQL, STATION_TOP_SQL, STATION_VERSION_SQL, createStationService, type StationIndexRow, type StationRecordRow, type StationTopRow } from "@viafrei/digest";
 // the board's plan statement and its group: not part of the digest's public surface, so read from its source (as motorway-routes.test.ts does)
-import { BOARD_GROUP, STATION_ARRIVALS_PLAN_SQL, STATION_BOARD_PLAN_SQL, STATION_BOARD_URBAN_PLAN_SQL, STATION_LINES_SQL, URBAN_GROUP } from "../../../.pinned/app/packages/digest/dist/src/queries/station-board.sql.js";
+import { BOARD_GROUP, STATION_LINES_SQL, URBAN_GROUP } from "../../../.pinned/app/packages/digest/dist/src/queries/station-board.sql.js";
+// the split statements: the image's digest declaration file lists its re-exports without them (its .js has them), so they are taken where they are defined
+import { STATION_ARRIVALS_SPLIT_PLAN_SQL, STATION_BOARD_SPLIT_PLAN_SQL } from "@viafrei/ingest";
 import { STATION_KVB_UNITS_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/station-lifts.sql.js";
+import { STATION_AROUND_M } from "../../../.pinned/app/packages/digest/dist/src/queries/station-around-read.js";
+// the statements the fakes answer with no rows on purpose (`MOTORWAY_EMPTY`, `STATION_EMPTY`, `PLACE_EMPTY`)
+import { DISTRICT_SUGGEST_SQL, POI_EXACT_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/place-label.sql.js";
+import { STATION_ARRIVALS_LINE_PLAN_SQL, STATION_BOARD_LINE_PLAN_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/station-board.sql.js";
+import { LABEL_ADDRESS_SQL, LABEL_POI_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/place-label.sql.js";
+import { KREIS_NAMES_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/place.sql.js";
+import { STATION_OPENSTATION_UNITS_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/station-lifts.sql.js";
+import { STATION_AROUND_SQL, STATION_JUNCTIONS_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/station-page.sql.js";
+import { STORED_DB_BOARD_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/station-board-db.js";
+import { OSM_SPEED_ALONG_SQL, OSM_SPEED_AT_PLACE_SQL } from "../../../.pinned/app/packages/ingest/dist/domain/speed/osm.js";
+import { MOTORWAY_TIMELINE_SQL } from "../../../.pinned/app/packages/digest/dist/src/analysis/motorway-timeline.js";
+import { CHARGING_ENDED_SQL } from "../../../.pinned/app/packages/digest/dist/src/cards/charging/sql.js";
+import { OSM_PARKING_CARD_SQL } from "../../../.pinned/app/packages/digest/dist/src/cards/parking/sql.js";
+import { SPEED_AT_PLACE_SQL } from "../../../.pinned/app/packages/digest/dist/src/cards/speed/sql.js";
+import { VBB_NEWEST_SQL, VBB_PUNCTUALITY_BY_LAND_SQL, VBB_PUNCTUALITY_SQL, VBN_NEWEST_SQL, VBN_PUNCTUALITY_SQL, VRN_NEWEST_SQL, VRN_PUNCTUALITY_SQL } from "../../../.pinned/app/packages/digest/dist/src/cards/stations/sql-lead.js";
+import { EQUIPMENT_AT_SQL } from "../../../.pinned/app/packages/digest/dist/src/cards/stations/sql.js";
+import { STREETS_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/map-streets.sql.js";
+import { LABEL_DISTRICT_SQL, LABEL_POSTCODE_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/place-label.sql.js";
+import { CITY_WORKS_SQL, HH_ROADWORKS_NEAR_SQL, PARKING_FORECAST_NOW_SQL, ROAD_MUNIS_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/site-sources.sql.js";
+import { STATION_OSM_DECIDED_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/station-page.sql.js";
+import { FEED_VERSIONS_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/versioned-cache.js";
+import { BUS_LOAD_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/bus-load.js";
+import { CITY_TRAFFIC_NEAR_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/city-traffic.js";
+import { LAST_STOP_SURVEY_NAMES_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/destination-names.js";
+import { FLIX_DEPARTURES_NEAR_SQL, FLIX_REALTIME_CHECK_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/flix-departures.sql.js";
+import { JAM_HISTORY_SQL, JAM_TICKS_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/jam-detail.js";
+import { LEZ_ZONES_AT } from "../../../.pinned/app/packages/ingest/dist/analysis/lez-zones.sql.js";
+import { CONNECT_REALTIME_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/live-departures.js";
+import { LORRY_ALONG_RELATIONS, LORRY_LONG_NEAR, LORRY_RESTRICTION_RELATIONS, lorryAlongSql } from "../../../.pinned/app/packages/ingest/dist/analysis/lorry-routes.sql.js";
+import { ROAD_NOW_DETAIL_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/road-now.js";
+import { LOS_BY_ROAD_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/los-now.js";
+import { ROAD_CONTEXT_NEAR } from "../../../.pinned/app/packages/ingest/dist/analysis/road-context.sql.js";
+import { STREET_BAYS_AT_POINTS, STREET_BAYS_NEAR } from "../../../.pinned/app/packages/ingest/dist/analysis/street-bays.sql.js";
+import { TRAFFIC_COUNTS_NEAR_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/traffic-counts.js";
+import { TRAFFIC_PROFILES_NEAR_SQL, TRAFFIC_PROFILES_TOO_OLD_SQL } from "../../../.pinned/app/packages/ingest/dist/analysis/traffic-profiles.js";
+import { CANDIDATE_SQL, ROAD_ONLY_SQL } from "../../../.pinned/app/packages/ingest/dist/connectors/gazetteer/search.js";
+import { SPEED_ALONG_SQL } from "../../../.pinned/app/packages/ingest/dist/domain/speed/shape.js";
+// 2.6.32: the parking card's facility read is one text per radius; the place page reads it at MAX_RING_M
+import { MAX_RING_M } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
+import { parkingNearSql } from "../../../.pinned/app/packages/digest/dist/src/cards/parking/sql.js";
 import { STATION_NEIGHBOURS_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/station-page.sql.js";
 import { STATION_NEARBY_M, STATION_ROADS_OUT_M } from "../../../.pinned/app/packages/digest/dist/src/queries/station-nearby-read.js";
 import { STREET_NEAR_EACH_SQL } from "../../../.pinned/app/packages/digest/dist/src/queries/place-label.sql.js";
@@ -716,7 +760,7 @@ const POI_ROWS: readonly PoiNeedRow[] = [
   poi("police", "amenity=police", "Polizeiwache Innenstadt", 1500, "Waidmarkt", "1"),
 ];
 
-/** `ROAD_NOW_SQL`'s raw rows for the place read (2.1.11, #711 C): see `PLACE_ROWS`. */
+/** `ROAD_NOW_POINT_SQL`'s raw rows for the place read (2.1.11, #711 C): see `PLACE_ROWS`. */
 const roadRow = (o: { origin?: string; source: string; key: string; type?: string | null; title: string | null; subtitle?: string | null; road: string | null; lat: number; lon: number; from?: string; to?: string; placeText?: string }): RoadNowDbRow => ({
   origin: o.origin ?? "road_event", source: o.source, source_key: o.key, source_id: "DE-MIA", event_type: o.type ?? null, abnormal_traffic_type: null,
   title: o.title, subtitle: o.subtitle ?? null, road: o.road, referent_from: o.from ?? null, referent_to: o.to ?? null, distance_from_m: null, distance_to_m: null, extent: null,
@@ -873,7 +917,9 @@ function motorwayListing(road: string): RoadStatusAutobahnRow[] {
       feed_key: "autobahn", road, kind, ext_id: `A4-d13-${String(i)}`, title, subtitle: " Aachen -> Köln", lat: A4_POINTS[k]!.lat + 0.001, lon: A4_POINTS[k]!.lon + 0.001,
       is_blocked: kind === "closure" ? "true" : "false", start_ts: ago(900 + i * 60).toISOString(), segments: 1, total_rows: 3, total_closed: 1,
     });
-    return [row("closure", 8, "A4 Beispiel-Sperrung bei AS Frechen", 0), row("roadworks", 4, "A4 Beispiel-Baustelle bei AS Weisweiler", 1), row("roadworks", 7, "A4 Beispiel-Baustelle bei AS Frechen", 2)];
+    // the Autobahn feed's title shape, "<road> | <from> - <to>", which the page's map marks read their place from; the
+    // names are this fixture's own junctions (`A4_POINTS`) and invented ends
+    return [row("closure", 8, "A4 | AS Frechen - AS Beispiel-Ost", 0), row("roadworks", 4, "A4 | AS Weisweiler - AS Beispiel-West", 1), row("roadworks", 7, "A4 | AS Kerpen - AS Frechen", 2)];
   }
   // #1051: the A10's one roadworks site, ON its line, and no closure
   if (road === A10) {
@@ -984,7 +1030,54 @@ function motorwayInterchanges(): MotorwayInterchangeRow[] {
         }
   return out;
 }
-const motorwayQuery = (text: string, params?: readonly unknown[]): Promise<{ rows: unknown[] }> => {
+
+/**
+ * A fake database answers only the statements it knows. Until 2.6.33 every fake here answered any other text with no
+ * rows, so a changed query (2.6.32: the parking card's read became one text per radius) rendered an empty card and the
+ * goldens moved bytes instead of failing. An unknown text is now a failed read that names its first line, and it is
+ * recorded: `close()` of the digest that asked it fails with the list. A statement the fixture means to answer with no
+ * rows is listed in its fake's `…_EMPTY` set, explicitly.
+ */
+export class UnknownStatementError extends Error {}
+const unknownStatements: string[] = [];
+/** The first line of a statement, for the message. */
+export const firstLineOf = (text: string): string => text.trim().split("\n", 1)[0]!.trim();
+/** Records the unknown statement and throws, naming the fake and the statement's first line. */
+export function unknownStatement(fake: string, text: string): never {
+  const message = `${fake} does not answer the statement: ${firstLineOf(text)}`;
+  unknownStatements.push(message);
+  if (process.env.VF_FAKE_SQL_LOG) appendFileSync(process.env.VF_FAKE_SQL_LOG, `${fake}\u0000${text}\u0001`);
+  throw new UnknownStatementError(message);
+}
+/** A fake's `query` whose synchronous throw (an unknown statement) is a rejected read, as a database's would be. */
+export function loud<A extends unknown[], R>(query: (text: string, ...rest: A) => Promise<R>): (text: string, ...rest: A) => Promise<R> {
+  return (text, ...rest) => {
+    try {
+      return query(text, ...rest);
+    } catch (e) {
+      return Promise.reject(e instanceof Error ? e : new Error(String(e)));
+    }
+  };
+}
+/** The statements asked of the fakes that none of them knows, since the last `startRealDigest`. */
+export const askedUnknownStatements = (): readonly string[] => [...unknownStatements];
+/** The motorway reads the fixture answers with no rows on purpose. */
+const MOTORWAY_EMPTY: ReadonlySet<string> = new Set<string>([
+  CHARGING_ENDED_SQL,
+  MOTORWAY_PLAN_CHECKS_SQL,
+  OSM_SPEED_ALONG_SQL,
+  JAM_HISTORY_SQL,
+  JAM_TICKS_SQL,
+  LOS_BY_ROAD_SQL,
+  MOTORWAY_TIMELINE_SQL,
+  ROAD_NOW_ALONG_SQL,
+  ROAD_NOW_ALONG_NO_TICKS_SQL,
+  SPEED_ALONG_SQL,
+  // the lorry blocks along a motorway and the map's street bands: the fixture plants neither
+  ...LORRY_ALONG_RELATIONS.map(lorryAlongSql),
+  ...STREETS_SQL,
+]);
+const motorwayQuery = loud((text: string, params?: readonly unknown[]): Promise<{ rows: unknown[] }> => {
     const first = params?.[0];
     const road = typeof first === "string" ? first : Array.isArray(first) && typeof first[0] === "string" ? first[0] : "";
     const rows = ((): readonly unknown[] => {
@@ -1006,7 +1099,7 @@ const motorwayQuery = (text: string, params?: readonly unknown[]): Promise<{ row
       if (text === DETOURS_ON_ROADS_SQL) return motorwayDetours(road);
       // #1064: the police and Land messages along a heavy road's line, at production scale only.
       // (at e2e scale these three statements fall through below, exactly as before #1064)
-      if (PRODUCTION_SCALE && text === ROAD_NOW_ALONG_SQL) return motorwayMessages();
+      if (PRODUCTION_SCALE && (text === ROAD_NOW_ALONG_SQL || text === ROAD_NOW_ALONG_NO_TICKS_SQL)) return motorwayMessages();
       // #1064: the Autobahn GmbH's short-duration works (AkD) on a heavy road, at production scale only — the feeds checked just now.
       if (PRODUCTION_SCALE && text === MOTORWAY_PLAN_CHECKS_SQL) return ((params?.[0] as readonly string[] | undefined) ?? []).map((feed_key) => ({ feed_key, cadence_s: 600, checked_at: ago(2) }));
       if (PRODUCTION_SCALE && text === MOTORWAY_PLANS_SQL) return motorwayAkd((params?.[1] as readonly string[] | undefined) ?? []);
@@ -1032,10 +1125,10 @@ const motorwayQuery = (text: string, params?: readonly unknown[]): Promise<{ row
       if (text === LIVE_FEEDS_CHECKED_SQL) return ((params?.[0] as readonly string[] | undefined) ?? []).map((feed_key) => ({ feed_key, checked_at: ago(1), cadence_s: 60, paused: false }));
       if (text === STATION_TOP_DISRUPTION_SQL) return ((params?.[1] as readonly string[] | undefined) ?? []).includes("de:05315:11201") ? [{ station_dhid: "de:05315:11201", cancelled: 1, late: 2 }] : [];
       // #716: the service layers and the fuel fragment.
-      return motorwayLayerRows(NOW, text, params) ?? [];
+      return motorwayLayerRows(NOW, text, params) ?? (MOTORWAY_EMPTY.has(text) ? [] : unknownStatement("MOTORWAY_DB", text));
     })();
     return Promise.resolve({ rows: [...rows] });
-};
+});
 /**
  * #1000: the place ↔ motorway relation of the fixture, both directions from ONE table (the statements are each
  * other's inverse in the database, by test): Köln along the A1 and the A3 at their seventh junction, Düsseldorf along
@@ -1298,7 +1391,7 @@ const BONN_BOARD: readonly ScheduledRow[] = [
   plan(BONN_HBF, "fx-bn-rb26", "RB26", "Mainz Hbf", 8, 106, "2"),
   plan(BONN_HBF, "fx-bn-re5b", "RE5", "Koblenz Hbf", 13, 106, "3"),
 ];
-/** The road messages around Köln Hbf (`ROAD_NOW_SQL` near the station, 600 m): one on the Trankgasse 150 m north, one naming no place 450 m south. */
+/** The road messages around Köln Hbf (`ROAD_NOW_POINT_SQL` near the station, 600 m): one on the Trankgasse 150 m north, one naming no place 450 m south. */
 const KOELN_ROADS: readonly RoadNowDbRow[] = [
   roadRow({ source: "traffic_koeln_events", key: "fx-st1", type: "roadOrCarriagewayOrLaneManagement", title: "Sperrung Trankgasse", road: null, lat: KOELN_AT.lat + 150 / 110_540, lon: KOELN_AT.lon, placeText: "Trankgasse" }),
   roadRow({ source: "traffic_koeln_events", key: "fx-st2", type: "roadOrCarriagewayOrLaneManagement", title: "Fahrbahnverengung", road: null, lat: KOELN_AT.lat - 450 / 110_540, lon: KOELN_AT.lon }),
@@ -1306,15 +1399,44 @@ const KOELN_ROADS: readonly RoadNowDbRow[] = [
 const KOELN_ROAD_STREETS = [{ key: "fx-st2", street: "Komödienstraße", metres: 20 }];
 const isKoeln = (params: unknown[] | undefined): boolean => Math.abs(Number(params?.[0]) - KOELN_AT.lon) < 1e-6 && Math.abs(Number(params?.[1]) - KOELN_AT.lat) < 1e-6;
 
+/** The station reads the fixture answers with no rows on purpose. */
+const STATION_EMPTY: ReadonlySet<string> = new Set<string>([
+  STATION_ARRIVALS_LINE_PLAN_SQL,
+  STATION_BOARD_LINE_PLAN_SQL,
+  CONNECT_REALTIME_SQL,
+  CHARGING_ENDED_SQL,
+  // the station page's parking card, read at its own radius: the station fixture plants no car park
+  parkingNearSql(STATION_AROUND_M),
+  CHARGING_FACETS_SQL,
+  CHARGING_FACETS_WIDE_SQL,
+  CHARGING_LIVENESS_SQL,
+  CHARGING_NEAR_SQL,
+  NRW_PR_CARD_SQL,
+  OSM_PARKING_CARD_SQL,
+  PARKING_FORECAST_NOW_SQL,
+  PARKING_NEARBY_CHARGING_SQL,
+  PARKING_NEARBY_OSM_SQL,
+  SIRI_ET_AT_REFS_SQL,
+  STATION_AROUND_SQL,
+  STATION_JUNCTIONS_SQL,
+  STATION_NEIGHBOURS_SQL,
+  STATION_OPENSTATION_UNITS_SQL,
+  STORED_DB_BOARD_SQL,
+  STREET_BAYS_AT_POINTS,
+  STREET_BAYS_NEAR,
+  TOWN_EXONYMS_SQL,
+  TRUCKLOUNGE_CARD_SQL,
+  STATION_OSM_DECIDED_SQL,
+]);
 const STATION_DB = {
-  query: (text: string, params?: unknown[]) => {
+  query: loud((text: string, params?: unknown[]) => {
     const rows =
       // #1043 (c): the stops around a station, their plan, their live figures, their alerts, and the roads near it
       text === STOPS_NEAR_SQL && params?.[2] === STATION_NEARBY_M ? (isKoeln(params) ? KOELN_NEARBY : EMPTY_RADIUS)
       : text === SCHEDULED_AT_STOPS_SQL ? planAnswer(params)
       : text === TRIP_UPDATES_SQL ? TU_ROWS
       : text === ALERTS_NEAR_SQL ? [...(at(params, 2, "de:05315:12001:1:1") ? [KOELN_STOP_ALERT] : []), ...(at(params, 2, HBF.id) ? [KOELN_HBF_ALERT] : [])]
-      : text === ROAD_NOW_SQL && params?.[8] === STATION_ROADS_OUT_M ? (Math.abs(Number(params?.[6]) - KOELN_AT.lon) < 1e-6 ? KOELN_ROADS : [])
+      : text === ROAD_NOW_POINT_SQL && params?.[7] === STATION_ROADS_OUT_M ? (Math.abs(Number(params?.[5]) - KOELN_AT.lon) < 1e-6 ? KOELN_ROADS : [])
       : text === STREET_NEAR_EACH_SQL ? ((params?.[0] ?? []) as string[]).flatMap((k) => KOELN_ROAD_STREETS.filter((r) => k.endsWith(r.key)).map((r) => ({ ...r, key: k })))
       :
       text === STATION_VERSION_SQL ? [{ version: "fixture" }]
@@ -1333,9 +1455,9 @@ const STATION_DB = {
       : text === STATION_DHIDS ? (Array.isArray(params?.[0]) && (params[0] as unknown[]).includes("8000207") ? [{ dhids: [HBF.id] }] : Array.isArray(params?.[0]) && (params[0] as unknown[]).includes("8000044") ? [{ dhids: [BONN_HBF] }] : [])
       // #1043: a timetable record's board is read from its own DHID's stops
       : text === STATION_TIMETABLE_STOPS ? [{ ids: at(params, 1, HERMANN) ? [`${HERMANN}:1:1`] : at(params, 1, NEUMARKT) ? [`${NEUMARKT}:1:1`] : at(params, 1, BONN_HBF) ? [`${BONN_HBF}:1:1`] : [HBF.id] }]
-      : text === STATION_BOARD_PLAN_SQL ? (at(params, 1, HERMANN) || at(params, 1, NEUMARKT) ? [] : at(params, 1, BONN_HBF) ? BONN_BOARD.map((r) => ({ ...r, grp: BOARD_GROUP })) : [...PLAN_ROWS.filter((r) => r.grp === HBF.id), ...KOELN_BOARD_EXTRA].map((r) => ({ ...r, grp: BOARD_GROUP })))
-      : text === STATION_BOARD_URBAN_PLAN_SQL ? (at(params, 1, HERMANN) ? HERMANN_URBAN : at(params, 1, NEUMARKT) ? NEUMARKT_URBAN : at(params, 1, BONN_HBF) ? [] : KOELN_URBAN).map((r) => ({ ...r, grp: URBAN_GROUP }))
-      : text === STATION_ARRIVALS_PLAN_SQL ? (at(params, 1, HERMANN) || at(params, 1, NEUMARKT) || at(params, 1, BONN_HBF) ? [] : KOELN_ARRIVALS.map((r) => ({ ...r, grp: BOARD_GROUP })))
+      // 2.6.37: one statement per side, the trains' rows and then the urban rail's (`STATION_BOARD_SPLIT_PLAN_SQL`)
+      : text === STATION_BOARD_SPLIT_PLAN_SQL ? [...(at(params, 1, HERMANN) || at(params, 1, NEUMARKT) ? [] : at(params, 1, BONN_HBF) ? BONN_BOARD.map((r) => ({ ...r, grp: BOARD_GROUP })) : [...PLAN_ROWS.filter((r) => r.grp === HBF.id), ...KOELN_BOARD_EXTRA].map((r) => ({ ...r, grp: BOARD_GROUP }))), ...(at(params, 1, HERMANN) ? HERMANN_URBAN : at(params, 1, NEUMARKT) ? NEUMARKT_URBAN : at(params, 1, BONN_HBF) ? [] : KOELN_URBAN).map((r) => ({ ...r, grp: URBAN_GROUP }))]
+      : text === STATION_ARRIVALS_SPLIT_PLAN_SQL ? (at(params, 1, HERMANN) || at(params, 1, NEUMARKT) || at(params, 1, BONN_HBF) ? [] : KOELN_ARRIVALS.map((r) => ({ ...r, grp: BOARD_GROUP })))
       : text === STATION_KVB_UNITS_SQL ? (at(params, 1, NEUMARKT) ? NEUMARKT_KVB : [])
       : text === PLATFORM_ACCESS_AT_EVAS ? (Array.isArray(params?.[0]) && (params[0] as unknown[]).includes("8000207") ? KOELN_REGISTER : [])
       : text === STATION_FASTA_UNITS_SQL ? (params?.[0] === "3320" ? KOELN_LIFTS : [])
@@ -1346,9 +1468,10 @@ const STATION_DB = {
         : at(params, 1, BONN_HBF) ? []
         : [{ root_id: HBF.id, modes: ["tram"], lines: ["16", "18"] }, { root_id: "de:05315:12001", modes: ["bus"], lines: ["132", "133"] }]
       : text === STATION_LIFT_FEEDS_SQL || text === FEEDS_CHECKED_SQL ? stationLedger(params?.[0])
-      : [];
+      : STATION_EMPTY.has(text) ? []
+      : unknownStatement("STATION_DB", text);
     return Promise.resolve({ rows, rowCount: rows.length });
-  },
+  }),
 } as unknown as Parameters<typeof createStationService>[0]["db"];
 
 const MOTORWAY_DB = { query: motorwayQuery } as unknown as Parameters<typeof createMotorwayService>[0]["db"];
@@ -1475,7 +1598,9 @@ const PLACE_ROWS: ReadonlyMap<string, readonly unknown[]> = new Map<string, read
   // row, so it is listed and named by the junction read below, a TMC-located BAB message (the BASt LCL credit), an NMS
   // works message from NRW's Landesmeldestelle, and the city's own street
   // message farther out than the motorways (the street slot).
-  [ROAD_NOW_SQL, ROAD_NOW_ROWS],
+  [ROAD_NOW_POINT_SQL, ROAD_NOW_ROWS],
+  // 2.6.33: the home digest asks the national text of its own; the same rows as the point read answered until 2.6.32.
+  [ROAD_NOW_NATIONAL_SQL, ROAD_NOW_ROWS],
   // 2.4.8: the place read's first phase answers the same rows; the second (ROAD_NOW_DETAIL_SQL, unanswered here) leaves them as they are.
   [ROAD_NOW_PLACE_SQL, ROAD_NOW_ROWS],
   [MOTORWAYS_NEAR_SQL, motorwayNearRows()],
@@ -1502,7 +1627,7 @@ const PLACE_ROWS: ReadonlyMap<string, readonly unknown[]> = new Map<string, read
   [WARNINGS_CHECKED_SQL, [{ checked_at: ago(4), cadence_s: 600 }]],
   [CHARGING_LIVENESS_SQL, [{ feed_key: "afir_chargecloud_dyn", last_conclusive_at: ago(2), validator: null, validator_since: null, moved_at: ago(3) }, { feed_key: "afir_enbw_dyn", last_conclusive_at: ago(2), validator: null, validator_since: null, moved_at: ago(3) }]],
   [
-    PARKING_NEAR_SQL,
+    parkingNearSql(MAX_RING_M),
     [
       { source_feed: "park_koeln_static", attribution_id: "mobilithek_park_koeln_static", kind: "garage", name: "Parkhaus Dom", road: null, capacity_total: 520, capacity_truck: null, metres: 600, last_seen_at: ago(30), lat: 50.9418, lon: 6.9571 },
       // #891: one row whose publisher states amenities (and a "no"), one beside it that states nothing — so a chip has a row to hide
@@ -1682,8 +1807,59 @@ const nearestTown = (lat: number, lon: number): typeof KOELN | (typeof PLANTED_T
   return t === undefined ? KOELN : { ...t, metres: Math.round(metresApart(lat, lon, t.lat, t.lon)) };
 };
 const insideGermany = (lat: number, lon: number): boolean => lat >= 47.27 && lat <= 55.1 && lon >= 5.87 && lon <= 15.04 && borderOf(lat, lon) === undefined;
+/** The place reads the fixture answers with no rows on purpose (beside `PLACE_ROWS`' explicit empty entries). */
+const PLACE_EMPTY: ReadonlySet<string> = new Set<string>([
+  DISTRICT_SUGGEST_SQL,
+  POI_EXACT_SQL,
+  KREIS_NAMES_SQL,
+  LABEL_ADDRESS_SQL,
+  LABEL_POI_SQL,
+  OSM_SPEED_AT_PLACE_SQL,
+  BFRK_AT_STOPS_SQL,
+  BUS_LOAD_SQL,
+  CANDIDATE_SQL,
+  CHARGING_ENDED_SQL,
+  CITY_TRAFFIC_NEAR_SQL,
+  CITY_WORKS_SQL,
+  CONNECT_REALTIME_SQL,
+  DETOURS_ON_ROADS_SQL,
+  EQUIPMENT_AT_SQL,
+  FEED_VERSIONS_SQL,
+  FLIX_DEPARTURES_NEAR_SQL,
+  FLIX_REALTIME_CHECK_SQL,
+  HH_ROADWORKS_NEAR_SQL,
+  LABEL_DISTRICT_SQL,
+  LABEL_POSTCODE_SQL,
+  LAST_STOP_SURVEY_NAMES_SQL,
+  LEZ_ZONES_AT,
+  LORRY_LONG_NEAR,
+  MOTORWAY_PLAN_CHECKS_SQL,
+  OSM_PARKING_CARD_SQL,
+  PARKING_FORECAST_NOW_SQL,
+  PLATFORM_ACCESS_AT_EVAS,
+  ROAD_CONTEXT_NEAR,
+  ROAD_MUNIS_SQL,
+  ROAD_NOW_DETAIL_SQL,
+  ROAD_ONLY_SQL,
+  SPEED_AT_PLACE_SQL,
+  STREET_BAYS_AT_POINTS,
+  STREET_BAYS_NEAR,
+  STREET_NEAR_EACH_SQL,
+  TRAFFIC_COUNTS_NEAR_SQL,
+  TRAFFIC_PROFILES_NEAR_SQL,
+  TRAFFIC_PROFILES_TOO_OLD_SQL,
+  VBB_NEWEST_SQL,
+  VBB_PUNCTUALITY_BY_LAND_SQL,
+  VBB_PUNCTUALITY_SQL,
+  VBN_NEWEST_SQL,
+  VBN_PUNCTUALITY_SQL,
+  VRN_NEWEST_SQL,
+  VRN_PUNCTUALITY_SQL,
+  // the place card's lorry restrictions, one text per relation: planted only under `lorry: "sevas"` (`LORRY_FIXTURE`)
+  ...LORRY_RESTRICTION_RELATIONS.map(lorryPlaceSql),
+]);
 const PLACE_DB = {
-  query: (text: string, params?: readonly unknown[]) => {
+  query: loud((text: string, params?: readonly unknown[]) => {
     const ags = typeof params?.[0] === "string" ? params[0] : "";
     if (text === POINT_IN_GERMANY_SQL) return Promise.resolve({ rows: [{ loaded: true, inside: insideGermany(Number(params?.[1]), Number(params?.[0])) }] });
     if (text === GEMEINDE_NEAREST_SQL) {
@@ -1706,13 +1882,13 @@ const PLACE_DB = {
     if (text === PARKING_NEARBY_OSM_SQL) return Promise.resolve({ rows: nearbyOsmRows(params) });
     if (text === PARKING_NEARBY_CHARGING_SQL) return Promise.resolve({ rows: NEARBY_CHARGERS });
     if (text === CHARGING_NEAR_SQL || text === CHARGING_NEAR_FILTERED_SQL) return Promise.resolve({ rows: chargingNearRows(params, text === CHARGING_NEAR_FILTERED_SQL) });
-    if (text === CHARGING_FACETS_SQL) return Promise.resolve({ rows: chargingFacetRows(params) });
+    if (text === CHARGING_FACETS_SQL || text === CHARGING_FACETS_WIDE_SQL) return Promise.resolve({ rows: chargingFacetRows(params) });
     if (text === SCHEDULED_AT_STOPS_SQL) return Promise.resolve({ rows: planAnswer(params) });
     if (LORRY_FIXTURE && text === SEVAS_PLACE_SQL) return Promise.resolve({ rows: [SEVAS_KOELN] });
     // #1075: one survey row at the fixture's Dom/Hbf stop, by its DHID, only for the spec that asks for it (no other page moves)
     if (SURVEY_FIXTURE && text === BFRK_AT_STOPS_SQL) return Promise.resolve({ rows: ((params?.[0] ?? []) as readonly string[]).includes(VBB_SURVEY.dhid) ? [VBB_SURVEY] : [] });
-    return Promise.resolve({ rows: [...(PLACE_ROWS.get(text) ?? [])] });
-  },
+    return Promise.resolve({ rows: [...(PLACE_ROWS.get(text) ?? (PLACE_EMPTY.has(text) ? [] : unknownStatement("PLACE_DB", text)))] });
+  }),
 } as unknown as Parameters<typeof createPlaceService>[0]["db"];
 
 /**
@@ -1777,8 +1953,18 @@ const ROAD_DB = {
   },
 } as unknown as Parameters<typeof createRoadService>[0]["db"];
 /** `roads: "empty"` — a database holding no road row (the list is empty); `"down"` — every road read fails. */
-const NO_ROAD_DB = { query: () => Promise.resolve({ rows: [] }) } as unknown as Parameters<typeof createRoadService>[0]["db"];
+const NO_ROAD_DB = {
+  query: loud((text: string) => (text === ROAD_PAGE_SQL || text === ROAD_PAGE_LIST_SQL ? Promise.resolve({ rows: [] }) : unknownStatement("NO_ROAD_DB", text))),
+} as unknown as Parameters<typeof createRoadService>[0]["db"];
 const DOWN_ROAD_DB = { query: () => Promise.reject(new Error("the road fixture is down")) } as unknown as Parameters<typeof createRoadService>[0]["db"];
+
+/** The fakes that answer by statement text, for the test that pins they refuse an unknown one (fake-unknown-sql.test.ts). */
+export const FAKE_DATABASES = {
+  place: PLACE_DB as unknown as { query: (text: string, params?: readonly unknown[]) => Promise<{ rows: unknown[] }> },
+  station: STATION_DB as unknown as { query: (text: string, params?: readonly unknown[]) => Promise<{ rows: unknown[] }> },
+  motorway: MOTORWAY_DB as unknown as { query: (text: string, params?: readonly unknown[]) => Promise<{ rows: unknown[] }> },
+  noRoad: NO_ROAD_DB as unknown as { query: (text: string, params?: readonly unknown[]) => Promise<{ rows: unknown[] }> },
+} as const;
 
 /**
  * `pageSize` (#938): the card pager's size (`ui.card_page_size`, 12 by default) for this digest, so a browser test can page
@@ -1788,6 +1974,7 @@ const DOWN_ROAD_DB = { query: () => Promise.reject(new Error("the road fixture i
 export async function startRealDigest(
   opts: { readonly scale?: "e2e" | "production"; readonly exits?: "walked" | "none"; readonly roads?: "held" | "empty" | "down"; readonly pageSize?: number; readonly energy?: "autohof"; readonly lorry?: "sevas"; readonly survey?: "vbb" } = {},
 ): Promise<{ readonly url: string; close: () => Promise<void> }> {
+  unknownStatements.length = 0;
   LORRY_FIXTURE = opts.lorry === "sevas";
   SURVEY_FIXTURE = opts.survey === "vbb";
   // #1064: the page budget asks for production's size; every browser test for the shape it was written against.
@@ -1835,10 +2022,13 @@ export async function startRealDigest(
   });
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+    // an unknown statement asked while it served fails the suite that started it, naming each
     close: () =>
       new Promise<void>((r) => {
         server.closeAllConnections?.();
         server.close(() => r());
+      }).then(() => {
+        if (unknownStatements.length > 0) throw new UnknownStatementError(`the fixture was asked statements it does not know:\n${[...new Set(unknownStatements)].join("\n")}`);
       }),
   };
 }

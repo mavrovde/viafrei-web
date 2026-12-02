@@ -1,6 +1,6 @@
 /**
  * The licence CLASS of a register row (#992): what the business page's licence table counts, one class per credited
- * source, read from the row's own licence and flags in `packages/mcp/src/presentation/attribution.ts` — never typed per
+ * source, read from the row's own licence and flags in the MCP server (viafrei-mcp) — never typed per
  * source. The order of the checks is the order of precedence: a purpose limitation outranks the licence it rides on
  * (MTS-K data is CC BY 4.0 AND for consumer information only, so it is `consumerOnly`), share-alike outranks
  * attribution, and our own content is ours whatever its line says.

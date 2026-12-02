@@ -4,6 +4,11 @@
  * answer's frame with no price — the slot the page's script fills from `/fragment/example-fuel` on a person's view.
  * The document never carries a figure; the answer names its own time and carries the Tankerkönig line and the MTS-K
  * note as the API gives them. Under it stands the "works only with ViaFrei connected" note (#1001).
+ *
+ * `frame={false}` prints the slot alone, for a card that holds its own answer block (`LiveCard`'s `answer__a`): an
+ * answer frame nested there stood with no question before it and no note after it. The head is a label, not the
+ * answer's first paragraph: the answer's words are the slot's sentence. The slots' script is printed once per page,
+ * by the first slot, and wires every slot of the page once it is parsed.
  */
 import { t } from "../i18n/index.js";
 import { connectNoteHtml } from "../lib/connect-note.js";
@@ -18,14 +23,22 @@ interface Props {
   source: ConnectSource;
   /** Whether the connect note follows (a card that prints its own passes false). */
   note?: boolean;
+  /** Whether the answer frame is printed (a card with its own answer block passes false: the slot alone). */
+  frame?: boolean;
 }
-const { lang, ex, class: cls, source, note = true } = Astro.props;
+const { lang, ex, class: cls, source, note = true, frame = true } = Astro.props;
 Astro.locals.hasScript = true;
+const script = Astro.locals.fuelexScript !== true;
+Astro.locals.fuelexScript = true;
 ---
 
-<div class:list={["qa-answer", "qa-answer--live", cls]}>
-  <p class="qa-answer__head"><strong>{t(lang, "day.answer.label")}</strong></p>
+{frame ? (
+  <div class:list={["qa-answer", "qa-answer--live", cls]}>
+    <div class="qa-answer__head"><strong>{t(lang, "day.answer.label")}</strong></div>
+    <Fragment set:html={exampleFuelSlot(lang, ex)} />
+  </div>
+) : (
   <Fragment set:html={exampleFuelSlot(lang, ex)} />
-</div>
+)}
 {note && <Fragment set:html={connectNoteHtml(lang, source)} />}
-<script is:inline set:html={exampleFuelScript()} />
+{script && <script is:inline set:html={exampleFuelScript()} />}

@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { projectSiteExample, type SiteExampleKey } from "../../../.pinned/app/packages/mcp/dist/src/presentation/site-examples.js";
+import { projectSiteExample, type SiteExampleKey } from "../../../.pinned/app/packages/digest/dist/src/presentation/site-examples.js";
 import { PLACE_CARD_IDS } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { t } from "../src/i18n/index.js";
@@ -26,7 +26,7 @@ import { pinnedPath } from "./pinned-source.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => readFileSync(new URL(pinnedPath(rel), REPO), "utf8");
-const fixture = JSON.parse(read("packages/mcp/src/server/site-examples.fixture.json")) as { answers: Record<string, { structuredContent: unknown; _meta: unknown }> };
+const fixture = JSON.parse(read("packages/digest/src/server/site-examples.fixture.json")) as { answers: Record<string, { structuredContent: unknown; _meta: unknown }> };
 const TOOL: Readonly<Record<string, string>> = {
   weather: "check_weather_warnings",
   nearby: "find_nearby",
@@ -222,7 +222,7 @@ describe("fetchLocalAsks", () => {
 });
 
 describe("the place fragment route asks the answers for a person only (#745)", () => {
-  const PERSON = { "content-type": "application/json", "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+  const PERSON = { "content-type": "application/json", "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
   const digest: FetchLike = () =>
     Promise.resolve({
       status: 200,
@@ -279,7 +279,7 @@ const fuldaDigest: FetchLike = (url) =>
   });
 
 describe("deadlines (2.1.18 review): a person's own request never waits long for the answers", () => {
-  const PERSON = { "content-type": "application/json", "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+  const PERSON = { "content-type": "application/json", "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
   const post = (body: unknown): Request => new Request("http://shell/fragment/place", { method: "POST", headers: PERSON, body: JSON.stringify(body) });
 
   it("the island's request (a located visitor, how: browser) waits at most the short deadline, then answers the cards unchanged", async () => {
@@ -301,7 +301,7 @@ describe("deadlines (2.1.18 review): a person's own request never waits long for
 });
 
 describe("the first render of a place page asks the answers for a person only (#745, 2.1.18 review)", () => {
-  const NAV = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", "sec-fetch-site": "none" };
+  const NAV = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", "sec-fetch-site": "none" };
   const req = (method: string, headers: Record<string, string>): { method: string; headers: Headers; url: string } => ({ method, headers: new Headers(headers), url: "http://shell/de/place/fulda" });
   const slug = "fulda";
   const page = (request: ReturnType<typeof req>, asksFetch: FetchLike) =>

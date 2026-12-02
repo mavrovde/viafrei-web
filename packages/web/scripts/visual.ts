@@ -33,6 +33,7 @@ import { PNG } from "pngjs";
 import { chromium, type BrowserContext, type Page } from "playwright";
 import { NOW as FIXTURE_NOW, startRealDigest } from "../e2e/real-digest.js";
 import { startShell } from "../e2e/server.js";
+import { connectExamples } from "../src/site/live-examples.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { PAGES, pathFor, type Lang } from "../src/site/pages.js";
 
@@ -138,6 +139,40 @@ async function settled(page: Page): Promise<void> {
   });
 }
 
+/** Takes everything laid out before `where` out of the flow, level by level up to `body`, so `where` starts the page. */
+async function anchorFoot(page: Page, where: string): Promise<void> {
+  await page.locator(where).evaluate((foot) => {
+    for (let n: Element | null = foot; n !== null && n !== document.body; n = n.parentElement) {
+      for (let s = n.previousElementSibling; s !== null; s = s.previousElementSibling) (s as HTMLElement).style.display = "none";
+    }
+  });
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+/**
+ * The foot's panel opens upwards: with the footer at the page's top it would start above the page and be cut off
+ * (review B3). Measures how far the open panel reaches above the page's top and puts a spacer of exactly that height
+ * before the footer's top-level ancestor, so the whole panel lies on the page — still the same pixels whatever the
+ * height of the content `anchorFoot` took out.
+ */
+async function roomAbove(page: Page, where: string, panel: string): Promise<void> {
+  await page.locator(where).evaluate((foot, sel) => {
+    const p = foot.querySelector(sel);
+    if (p === null) throw new Error(`no ${sel} in the footer`);
+    const over = Math.ceil(-(p.getBoundingClientRect().top + window.scrollY));
+    if (over <= 0) return;
+    let top: Element = foot;
+    while (top.parentElement !== null && top.parentElement !== document.body) top = top.parentElement;
+    const spacer = document.createElement("div");
+    spacer.style.height = `${over}px`;
+    top.before(spacer);
+  }, panel);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // the spacer moved the panel under the pointer that opened it: rest the pointer on the menu's button again, so no
+  // language in the shot carries a hover
+  await page.locator(`${where} .langmenu__summary`).hover();
+}
+
 /** A page in a fresh context whose `Date.now()` is `FROZEN_AT` from the first script on (timers still run). */
 export async function frozenPage(ctx: BrowserContext): Promise<Page> {
   const page = await ctx.newPage();
@@ -170,15 +205,24 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(2);
   }
   const digest = await startRealDigest();
-  const shell = await startShell(18990, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  // 2.6.60 cut: the server's clock is the browser's (src/site/clock.ts), so a card's stated end passing on the
+  // calendar never changes a shot.
+  const frozen = FROZEN_AT.toISOString();
+  const shell = await startShell(18990, { VF_FROZEN_NOW: frozen, DIGEST_URL: digest.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   // #1032: the around block's shell (its map needs the flag and a position)
-  const around = await startShell(18991, { DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  const around = await startShell(18991, { VF_FROZEN_NOW: frozen, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   const browser = await chromium.launch();
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
   let shots = 0;
   try {
     if (update) mkdirSync(outDir, { recursive: true });
+    // The shell must honour the frozen clock: a shell built without the seam (`npm run build -w @viafrei/web`, the
+    // image's build) renders the connect page at the real clock, and its shots would hold the calendar again.
+    const connectHtml = await (await fetch(`http://127.0.0.1:18990${pathFor("connect", "de")}`)).text();
+    const cardsSeen = [...connectHtml.matchAll(/<article class="card answer" aria-labelledby="ans-([a-z0-9]+)"/g)].map((m) => m[1] ?? "").sort((x, y) => x.localeCompare(y)).join(",");
+    const cardsWant = connectExamples(FROZEN_AT).map((e) => e.key).sort((x, y) => x.localeCompare(y)).join(",");
+    if (cardsSeen !== cardsWant) throw new Error(`the shell's connect page holds the cards [${cardsSeen}], the frozen clock's are [${cardsWant}]: build it with \`npm run web:build\` (VF_TEST_BUILD=1)`);
     for (const p of PAGES) for (const lang of LANGS) for (const width of WIDTHS) for (const scheme of SCHEMES) {
       const path = pathFor(p.id, lang);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
@@ -204,7 +248,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18990${pathFor("start", lang)}`, { waitUntil: "networkidle" });
       await settled(page);
+      // The foot's menu is anchored (review N1): everything laid out before the footer is taken out of the flow, so
+      // the footer starts at the page's top and its panel lands on the same pixels whatever the home's height above
+      // it is (a change above it once moved the panel by a sub-pixel and failed all six foot shots).
+      // Once open, the panel opens upwards: roomAbove puts back exactly the room it needs above the footer (review B3).
+      if (where === ".site-foot") await anchorFoot(page, where);
       await page.click(`${where} .langmenu__summary`);
+      if (where === ".site-foot") await roomAbove(page, where, ".langmenu__panel");
       const png = await page.locator(`${where} .langmenu__panel`).screenshot({ animations: "disabled" });
       await ctx.close();
       shots++;

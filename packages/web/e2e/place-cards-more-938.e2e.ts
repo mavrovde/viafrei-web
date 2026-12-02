@@ -18,7 +18,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DWD_LEVEL_NAMES, DWD_ROAD_SUMMARY_LINE, DWD_SUMMARY_LINE, DWD_TRANSLATED_LINE } from "@viafrei/digest";
 import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, conditionAsRegistered, datedAttribution } from "@viafrei/ingest";
-import { ATTRIBUTION } from "@viafrei/mcp";
+import { ATTRIBUTION } from "@viafrei/ingest";
 import { placePath } from "../src/site/places.js";
 import { COLLECT_JS, judge, type PageText } from "./language-purity.js";
 import { startRealDigest } from "./real-digest.js";

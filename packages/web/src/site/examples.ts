@@ -38,7 +38,7 @@ export type Moment = {
   /** What production answered to each question, shortened (`day.moments.<key>.a1|a2|a3`) — see `MomentAnswer`. One per tool. */
   readonly answers: UpToThree<MomentAnswer>;
   /**
-   * #746: the first question is the one the MCP engine asks itself every 15 minutes (`packages/mcp/src/server/site-examples.ts`,
+   * #746: the first question is the one the MCP engine asks itself every 15 minutes (viafrei-mcp,
    * the same tool and arguments): the moment then shows that LIVE answer (`LiveAsk`), and the recorded one is its fallback.
    * Never fuel and never a watch — the engine asks neither, by construction.
    */

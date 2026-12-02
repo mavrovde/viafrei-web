@@ -15,6 +15,7 @@ import { FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_RETRY_MS, type PostLike }
 import { motorwayFuelRoute, motorwayFuelScript, MOTORWAY_FUEL_PATH } from "../src/lib/motorway-fuel.js";
 import type { FetchLike } from "../src/lib/tiles.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
+import { API, apiAnswer } from "./refresh-api.js";
 
 const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
 const FETCH = { "user-agent": BROWSER, "sec-fetch-mode": "cors", "sec-fetch-dest": "empty", "sec-fetch-site": "same-origin" };
@@ -36,7 +37,7 @@ afterEach(() => {
  */
 function queue(o: { start: number; restartUntil?: number; noPlaceUntil?: number }) {
   const asked: number[] = [];
-  const f: PostLike = () => {
+  const f: PostLike = (_u, init) => {
     const t = Date.now() - T0;
     asked.push(t);
     if (o.restartUntil !== undefined && t < o.restartUntil) return Promise.reject(new Error("ECONNREFUSED"));
@@ -47,7 +48,7 @@ function queue(o: { start: number; restartUntil?: number; noPlaceUntil?: number 
         : o.noPlaceUntil !== undefined && t < o.noPlaceUntil
           ? { state: "pending", settledAt: null, reused: true }
           : { state: "pending", settledAt: null, reused: true, queue: { position, etaMs: position * SPACING - (t % SPACING) } };
-    return Promise.resolve({ status: 200, json: () => Promise.resolve(answer) });
+    return Promise.resolve(apiAnswer(init, answer));
   };
   return { asked, f };
 }
@@ -111,7 +112,7 @@ function placePage(mcp: ReturnType<typeof queue>, log: ReturnType<typeof seen>) 
     const fuel = /[?&]fuel=([a-z]+)/.exec(url)?.[1] ?? "none";
     return Promise.resolve({ status: 200, headers: { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "ags:05913000", "place-label": "Dortmund", "place-point": "0" })[n] ?? null }, text: () => Promise.resolve(`<section class="place" id="place-cards"><p class="pcard__fresh pcard__fresh--${fuel}">${fuel}</p></section>`) });
   };
-  const o = { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest, refreshUrl: "http://mcp:8788", refreshFetch: mcp.f };
+  const o = { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest, refreshUrl: API, refreshFetch: mcp.f };
   const reads: number[] = [];
   const timers: number[] = [];
   const shell = { down: false, status: 200 };
@@ -160,11 +161,11 @@ function placePage(mcp: ReturnType<typeof queue>, log: ReturnType<typeof seen>) 
 /** A head entry: position 1, sent at once, its rows stored `settleMs` after the ask. */
 function head(settleMs: number) {
   const asked: number[] = [];
-  const f: PostLike = () => {
+  const f: PostLike = (_u, init) => {
     const t = Date.now() - T0;
     asked.push(t);
     const answer = t >= settleMs ? { state: "refreshed", settledAt: Date.now(), reused: true } : { state: "pending", settledAt: null, reused: true, queue: { position: 1, etaMs: 0 } };
-    return Promise.resolve({ status: 200, json: () => Promise.resolve(answer) });
+    return Promise.resolve(apiAnswer(init, answer));
   };
   return { asked, f };
 }
@@ -300,10 +301,10 @@ describe("the place card keeps reading until the entry settles — no count, no 
     expect(pg.reads.filter((t) => t < failing).length).toBeGreaterThan(2 * (1 + RETRY_WAITS_MS.length));
   });
 
-  it("only the MCP process's verdict says 'unavailable': a failed entry ends the reading with it", async () => {
+  it("only the refresher's verdict says 'unavailable': a failed entry ends the reading with it", async () => {
     let failed = false;
     const base = queue({ start: 10 });
-    const mcp = { asked: base.asked, f: ((u, i) => (failed ? Promise.resolve({ status: 200, json: () => Promise.resolve({ state: "failed", settledAt: null, reused: true }) }) : base.f(u, i))) as PostLike };
+    const mcp = { asked: base.asked, f: ((u, i) => (failed ? Promise.resolve(apiAnswer(i, { state: "failed", reused: true })) : base.f(u, i))) as PostLike };
     const log = seen();
     const pg = placePage(mcp, log);
     await pg.start();
@@ -362,7 +363,7 @@ function motorwayPage(mcp: ReturnType<typeof queue>, log: ReturnType<typeof seen
   const reads: number[] = [];
   const fetchImpl = async (url: string) => {
     reads.push(Date.now() - T0);
-    const res = await motorwayFuelRoute(new Request(`https://viafrei.de${url}`, { headers: FETCH }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest, refreshUrl: "http://mcp:8788", refreshFetch: mcp.f });
+    const res = await motorwayFuelRoute(new Request(`https://viafrei.de${url}`, { headers: FETCH }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest, refreshUrl: API, refreshFetch: mcp.f });
     const body = await res.text();
     log.bodies.push(body);
     return { ok: res.status === 200, text: () => Promise.resolve(body) };

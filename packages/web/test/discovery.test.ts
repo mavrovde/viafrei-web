@@ -11,14 +11,20 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all, parse, text as nodeText } from "@viafrei/design/testing";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
+import listing from "../src/recorded/viafrei-mcp-listing.json" with { type: "json" };
 import { buildCatalogue, oneLine } from "../scripts/generate-catalogue.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { newestNewsDate } from "../src/news/entries.js";
-import { SECURITY_TXT_URL, SERVER_CARD_PATHS, serverCard as mcpServerCard } from "../../../.pinned/app/packages/mcp/dist/src/server/server-card.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
-import { SERVER_VERSION } from "../../../.pinned/app/packages/mcp/dist/src/server/server.js";
-import { AI_ASSISTANTS } from "../src/site/crawlers.js";
+// the main app's 2.6.60: the old MCP server left this repository; what the tests read from it is written here, as it stood at 2.6.59
+// (mcp.viafrei.de, now viafrei-mcp, serves the card on these three paths and points at this security.txt).
+const SERVER_CARD_PATHS = ["/mcp/server-card", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json"] as const;
+const SECURITY_TXT_URL = "https://viafrei.de/.well-known/security.txt";
+// The main app's release images.pin names: the committed catalogue is a copy generated in that release (src/generated/),
+// so a pin moved without the copy fails here. This repository's own version is the site's, never the server's.
+const SERVER_VERSION = /^digest ghcr\.io\/mavrovde\/viafrei-app:(\d+\.\d+\.\d+)@/mu.exec(readFileSync(new URL("../../../images.pin", import.meta.url), "utf8"))?.[1] ?? "unpinned";
+import { AI_ASSISTANTS, EDGE_PRIORITY_BOTS } from "../src/site/crawlers.js";
 import { AI_CRAWLERS, CARD_HEADERS, CARD_WELL_KNOWN_PATHS, CORPUS_CRAWLERS, SECURITY_TXT_DAYS, SECURITY_TXT_PATH, TEXT_HEADERS, securityTxt, FRAGMENT_DISALLOW, MCP_REGISTRY_AUTH, PACED_CRAWLERS, SEO_CLASS_TOKENS, SEO_CRAWLERS, SEO_CRAWL_DELAY_S, llmsFullTxt, llmsTxt, robotsTxt, serverCard, wholeWords } from "../src/site/discovery.js";
 import { MOTORWAY_FUEL_PATH } from "../src/lib/motorway-fuel.js";
 import { PLACE_FUEL_PATH } from "../src/lib/place-fuel.js";
@@ -52,6 +58,18 @@ describe("robots.txt (#531)", () => {
   it("keeps User-agent: * / Allow: / and the Sitemap line", () => {
     expect(txt).toContain("User-agent: *\nAllow: /\n");
     expect(txt).toMatch(new RegExp(`^Sitemap: ${SITE_ORIGIN}/sitemap\\.xml$`, "m"));
+  });
+  it("EDGE_PRIORITY_BOTS (owner 2026-11-21) is a lane, not a permission: robots.txt allows each as before, and the fuel board stays closed to the corpus crawler among them", () => {
+    expect(new Set(EDGE_PRIORITY_BOTS).size).toBe(EDGE_PRIORITY_BOTS.length);
+    const assistants = AI_ASSISTANTS.map((x) => x.toLowerCase());
+    for (const bot of EDGE_PRIORITY_BOTS) {
+      expect(bot, "lower-case, as nginx writes it").toBe(bot.toLowerCase());
+      expect(assistants, `${bot} is the edge's list alone, not an assistant the app verifies`).not.toContain(bot);
+      // its own group, if it has one, opens with Allow: /; else `*` (Allow: /) answers it
+      const own = groups.find((g) => g.toLowerCase().startsWith(`user-agent: ${bot}\n`));
+      if (own !== undefined) expect(own.split("\n")[1], bot).toBe("Allow: /");
+    }
+    expect(CORPUS_CRAWLERS as readonly string[]).toContain("Google-CloudVertexBot");
   });
   it("names every AI crawler with its own group opening with Allow: /", () => {
     expect(AI_CRAWLERS).toHaveLength(SEARCH_AGENTS.length + CORPUS_EXPECTED.length);
@@ -235,10 +253,13 @@ describe("/llms.txt and /llms-full.txt (#531, the llmstxt.org shape)", () => {
     for (const c of catalogue.credits) expect(full, c.id).toContain(datedCredit(c.text, new Date()));
     expect(full).toContain("Hinweis zu den Kraftstoffpreisdaten (MTS-K)");
   });
-  // cross-repo(viafrei): reads viafrei's CHANGELOG.md, the MCP server's release history; the catalogue it checks is generated in viafrei (scripts/generate-catalogue.ts) and arrives here as src/generated/*.json (viafrei-web#2, docs/moved-from-viafrei.md)
-  it.skip("its tool lines are the booted server's, not a copy: the committed catalogue equals what the server lists now", async () => {
-    const live = await buildCatalogue();
-    expect(catalogue.tools).toEqual(live.tools);
+  // Still skipped though buildCatalogue/buildContract boot no server (checked 2026-12-02, run unskipped: red): they read
+  // THIS repository's package.json version and CHANGELOG.md, while the committed files carry the main app's release and
+  // its CHANGELOG's contract releases. A fresh build here says release 0.2.x and no contract releases; it can equal the
+  // committed copy only where the main app's release history is read.
+  // cross-repo(viafrei): the main app's release and CHANGELOG contract releases, which this repository does not hold.
+  it.skip("the committed catalogue equals a fresh build: the release, the credits and the carried server half (the main app's 2.6.60)", () => {
+    expect(JSON.parse(JSON.stringify(buildCatalogue()))).toEqual(catalogue);
   });
   it("a one-liner ends at its sentence, not at an abbreviation inside brackets, and is cut at a word when too long", () => {
     expect(oneLine("Returns bikes (nextbike incl. KVB Rad). More here.")).toBe("Returns bikes (nextbike incl. KVB Rad).");
@@ -252,16 +273,19 @@ describe("/llms.txt and /llms-full.txt (#531, the llmstxt.org shape)", () => {
 });
 
 describe("/.well-known/mcp/server-card.json (#531, #534)", () => {
-  it("is the SAME document mcp.viafrei.de serves — the server's own serverCard(), deep-equal", () => {
-    // Tests may import across workspaces; the runtime may not (check_web_boundary.sh).
-    expect(serverCard()).toEqual(mcpServerCard());
-    expect(JSON.parse(JSON.stringify(serverCard()))).toEqual(JSON.parse(JSON.stringify(mcpServerCard())));
+  it("is the catalogue's card, and it and the catalogue agree with viafrei-mcp's recorded listing, not with themselves (2.6.60 review)", () => {
+    expect(serverCard()).toEqual(catalogue.serverCard);
+    expect(listing.recordedFrom.repository).toBe("https://github.com/mavrovde/viafrei-mcp");
+    expect(catalogue.serverCard.version).toBe(listing.serverInfo.version);
+    expect(catalogue.tools.map((x) => [x.name, x.title])).toEqual(listing.tools.map((x) => [x.name, x.title]));
+    expect(catalogue.prompts.map((x) => x.name)).toEqual(listing.prompts);
+    expect(catalogue.resources.map((x) => x.uri)).toEqual(listing.resources);
   });
-  it("carries the SEP-2127 identity the registry entry has, and the release this build is", () => {
+  it("carries the SEP-2127 identity the registry entry has, and viafrei-mcp's version, never this repository's release", () => {
     const card = serverCard();
     expect(card).toMatchObject({ name: "de.viafrei/mcp", title: "ViaFrei", websiteUrl: SITE_ORIGIN });
-    expect(card.version).toBe(SERVER_VERSION);
-    expect(card.version).toBe(catalogue.release.version);
+    expect(card.version).toBe(listing.serverInfo.version);
+    expect(card.version).not.toBe(SERVER_VERSION);
     expect(card.remotes).toEqual([{ type: "streamable-http", url: MCP_ENDPOINT, supportedProtocolVersions: expect.arrayContaining(["2025-06-18"]) as unknown }]);
   });
   it("carries none of the #531 card's non-standard fields", () => {

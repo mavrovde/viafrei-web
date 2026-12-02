@@ -15,7 +15,7 @@ import type { ChildProcess } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { MTSK_CONSUMER_NOTE, conditionAsRegistered, creditParts, datedAttribution, licenceTextFor } from "@viafrei/ingest";
-import { ATTRIBUTION } from "@viafrei/mcp";
+import { ATTRIBUTION } from "@viafrei/ingest";
 import { t } from "../src/i18n/index.js";
 import { htmlLangOf, reviewedLocales } from "../src/i18n/locales.js";
 import { CONNECT_PROMPTS } from "../src/site/connect-prompts.js";

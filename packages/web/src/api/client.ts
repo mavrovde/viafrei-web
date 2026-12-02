@@ -3,8 +3,9 @@
  *
  * Server side only. Nothing an island or the browser loads imports this module (`test/api-client.test.ts` holds
  * that), and the site's key never leaves it:
- *  - it is read here, from `VIAFREI_API_KEY`, per call, and only ever written into this module's own request header
- *    (`Authorization: Bearer …`, RFC 6750, the API's `bearerKey` scheme);
+ *  - it is read here, from `VIAFREI_API_KEY`, per call, and only ever written into a request header of the site's own
+ *    (`Authorization: Bearer …`, RFC 6750, the API's `bearerKey` scheme): this module's reads, and the fuel card's
+ *    refresh POST, which `refreshTarget` hands it to (`lib/fuel-refresh.ts` `askRefresh`, the main app's 2.6.60);
  *  - it is not a field of `WebEnv`, never returned and never logged: a failure is reported by the path alone;
  *  - no key is no header: the API then answers as it answers a keyless read.
  *
@@ -18,6 +19,7 @@
  */
 import { API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 import { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
+import type { RefreshTarget } from "../lib/fuel-refresh.js";
 
 export { API_CONTRACT, API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 export { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
@@ -62,6 +64,16 @@ export function apiHeaders(env: Readonly<Record<string, string | undefined>>): R
   const key = (env[API_KEY_ENV] ?? "").trim();
   if (key !== "") h["authorization"] = `Bearer ${key}`;
   return h;
+}
+
+/**
+ * the main app's 2.6.60: where the fuel card's on-demand refresh is asked — viafrei-api's origin (`apiUrl`, `VIAFREI_API_URL`) and the
+ * site's own key, as the main app asks it since its 2.6.60 (`POST /v1/refreshes`). Undefined unless both are set (a
+ * laptop): the card then answers from held prices. Server side only; the key goes into that POST's header and nowhere else.
+ */
+export function refreshTarget(apiUrl: string | undefined, env: Readonly<Record<string, string | undefined>> = process.env): RefreshTarget | undefined {
+  const key = (env[API_KEY_ENV] ?? "").trim();
+  return apiUrl === undefined || key === "" ? undefined : { url: apiUrl, key };
 }
 
 /**

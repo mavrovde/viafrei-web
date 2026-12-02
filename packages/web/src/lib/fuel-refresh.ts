@@ -19,7 +19,7 @@
  * whether the rendered page carries the FILL MARKER whose POST will ask.
  *
  * This file decides only that a PERSON is asking. It never decides how much:
- * the refresh runs in the MCP process (`packages/mcp/src/server/internal.ts`)
+ * the refresh runs in the live-ingestor, asked through viafrei-api (the main app's 2.6.60)
  * under every guard of the one Tankerkönig port — at most ten stations per
  * call, none priced inside the 30-minute cache window (#712), the same-place window, the
  * one queue and the key-wide 60 s spacing (the only rate bound since #781) — and
@@ -32,7 +32,7 @@
  * nicht explizit vom User initiierte Requests sind zu vermeiden"):
  *   - a page render carries the fill marker only for a top-level NAVIGATION,
  *     which a browser announces with `Sec-Fetch-Mode: navigate` and
- *     `Sec-Fetch-Dest: document` (Chrome 80+, Firefox 90+, Safari 16.4+). curl,
+ *     `Sec-Fetch-Dest: document` (every current engine; the last to add them, in 2023). curl,
  *     a smoke test, an uptime check, our own prod round send neither and get no
  *     marker; a browser too old to send them sees the held prices with their
  *     time, never a wrong answer — and even with the marker, nothing is asked
@@ -45,7 +45,7 @@
  *   - a fragment request asks only when the browser says it came from THIS
  *     origin's page (`Sec-Fetch-Site: same-origin`): a script run elsewhere, a
  *     curl POST, a replayed request carry no such header. What leaves this process:
- * the AREA KEY, to our own MCP process on the compose network — never the
+ * the AREA KEY, to viafrei-api inside the cluster (the main app's 2.6.60) — never the
  * address, never a header of the visitor's. What reaches Tankerkönig: station
  * ids for a price ask; and, only where we hold fewer than three stations within
  * 5 km of the place, ONE `list.php` about the centroid of the nearest Gemeinde
@@ -57,11 +57,12 @@
 import { CRAWLER } from "../location/server.js";
 import { HOME_REFRESH_URL } from "../site/pages.js";
 import { isAutomationAgent } from "../site/crawlers.js";
+import { logLine } from "./log.js";
 
 /**
  * How the island says it got the place (`how` in the POST body); `fill` is the
  * background re-read of a pending refresh. A `fill` asks the refresh again, so
- * a request the MCP process lost (a restart empties its queue, #712) is
+ * a request the refresher lost (a restart, #712) is
  * submitted again by the next fill rather than waited for for ever.
  */
 export const HOWS = ["ip", "page", "manual", "browser", "saved", "auto", "fill"] as const;
@@ -87,28 +88,32 @@ export function isAutoReload(url: string | URL | undefined): boolean {
 export type How = (typeof HOWS)[number];
 export const isHow = (v: unknown): v is How => typeof v === "string" && (HOWS as readonly string[]).includes(v);
 
-/** How long a background request (the island's POST) waits for it: just over the MCP side's own 1 200 ms. */
+/** How long a background request (the island's POST) waits for it: just over viafrei-api's own 1 200 ms deadline for the source. */
 export const FUEL_REFRESH_BG_MS = 1_500;
 
-/** A POST-capable fetch, injected by the tests (never a provider: our own MCP process, stubbed). */
+/** A POST-capable fetch, injected by the tests (never a provider: viafrei-api, stubbed). */
 export type PostLike = (url: string, init: { readonly method: "POST"; readonly signal: AbortSignal; readonly headers: Record<string, string>; readonly body: string }) => Promise<{ readonly status: number; json(): Promise<unknown> }>;
 
 /**
  * The card's note: what the refresh did, and when its request settled (epoch
  * ms). `queue` (#712): on a `pending`, where the person's request stands in the
- * MCP process's queue — `position` 1 is next, `etaMs` about how long until it
+ * refresher's queue — `position` 1 is next, `etaMs` (when one is said) about how long until it
  * is sent. The card shows it, and the page's background fill re-reads the card
  * about then, until the request settles.
  */
 /** `paused` (#1221): the site door's request budget is spent; no request was made and the card is the newest prices held, said so. */
-export type FuelNote = { readonly state: "refreshed" | "pending" | "paused" | "unavailable"; readonly at: number | null; readonly queue?: { readonly position: number; readonly etaMs: number }; readonly retry?: true };
+export type FuelNote = { readonly state: "refreshed" | "pending" | "paused" | "unavailable"; readonly at: number | null; readonly queue?: { readonly position: number; readonly etaMs?: number }; readonly retry?: true };
 
-/** The queue place of an answer, or undefined when it carries none we can trust. */
+/**
+ * The queue place of an answer, or undefined when it carries none we can trust. viafrei-api says `position` (1 is
+ * next, 0 while it runs: no place to show) and no ETA (the main app's 2.6.60); an `etaMs`, when one is sent, is kept.
+ */
 function queueOf(v: unknown): FuelNote["queue"] {
   if (typeof v !== "object" || v === null) return undefined;
   const { position, etaMs } = v as { position?: unknown; etaMs?: unknown };
   // The queue is uncapped (owner 2026-10-15, "No limit"): any place a page can print, any ETA under ten days.
   if (typeof position !== "number" || !Number.isInteger(position) || position < 1 || position > 99_999) return undefined;
+  if (etaMs === undefined) return { position };
   if (typeof etaMs !== "number" || !Number.isFinite(etaMs) || etaMs < 0 || etaMs > 864_000_000) return undefined;
   return { position, etaMs: Math.round(etaMs) };
 }
@@ -168,7 +173,7 @@ export type AskingRequest = { readonly method: string; readonly headers: { get(n
  * the marked reload) — since #981 C1 it decides only whether the page carries
  * the fill marker, and the render itself asks nothing; `fragment`: the
  * island's or the filler's POST from this origin's page, the one request that
- * asks. Not a security boundary — the MCP side's guards are (#981 C2's cap).
+ * asks. Not a security boundary — the refresher's guards are (#981 C2's cap).
  */
 export function personAsks(req: AskingRequest, kind: "document" | "fragment"): boolean {
   const h = req.headers;
@@ -189,34 +194,62 @@ export function fragmentAsks(req: AskingRequest, how: unknown): boolean {
   return isHow(how) && personAsks(req, "fragment");
 }
 
+/** the main app's 2.6.60: the live source viafrei-api records a fuel refresh for (the live-ingestor's `fuel-prices-de`). */
+export const FUEL_REFRESH_SOURCE = "fuel-prices-de";
+/** the main app's 2.6.60: where viafrei-api takes a refresh request (`POST`, one of ViaFrei's own keys). */
+export const REFRESH_PATH = "/v1/refreshes";
+
+/** Where a refresh is asked (the main app's 2.6.60): viafrei-api's origin and the site's own key, both from the web Secret. */
+export type RefreshTarget = { readonly url: string; readonly key: string };
+
+/** The live-ingestor's refusals for a spent budget (its `REASONS.budget` and `REASONS.cap`): the card says "paused" (#1221). */
+export const BUDGET_REASONS = ["the provider's request budget is spent", "the daily cap is reached"] as const;
+
+/** An ISO instant as epoch ms, or null. */
+const msOf = (v: unknown): number | null => {
+  if (typeof v !== "string") return null;
+  const t = Date.parse(v);
+  return Number.isFinite(t) ? t : null;
+};
+
 /**
- * Ask the MCP process to refresh the prices around `at`. Null when no refresh
- * is configured (no FUEL_REFRESH_URL — a laptop), when the key is not one, or
- * when the answer is not recognisably ours. A deadline that passes is
- * `pending`: the request runs on in the MCP process and stores its rows.
+ * Ask for a refresh of the prices around `at` (the main app's 2.6.60: viafrei-api's `POST /v1/refreshes`, which the live-ingestor
+ * serves under the one Tankerkönig key's guards — the guards the old MCP process held until 2.6.60). Null when no refresh is
+ * configured (no VIAFREI_API_URL/VIAFREI_API_KEY — a laptop), when the key is not one (400), or when the answer is
+ * not recognisably viafrei-api's. A deadline that passes is `pending`: the refresh runs on and stores its rows.
  */
-export async function askRefresh(at: string, o: { readonly url: string | undefined; readonly timeoutMs: number; readonly fetchImpl?: PostLike; readonly snap?: boolean; readonly anchor?: boolean }): Promise<FuelNote | null> {
+export async function askRefresh(at: string, o: { readonly url: RefreshTarget | undefined; readonly timeoutMs: number; readonly fetchImpl?: PostLike; readonly snap?: boolean; readonly anchor?: boolean }): Promise<FuelNote | null> {
   if (o.url === undefined) return null;
   const fetchImpl: PostLike = o.fetchImpl ?? ((u, init) => fetch(u, init));
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), o.timeoutMs);
   try {
-    const res = await fetchImpl(`${o.url}/internal/fuel/refresh`, {
+    // `snap`: the page answers this point as its Gemeinde, so the refresh is asked around the same centroid (#564 review).
+    // `anchor` (#775 W3): the point is a motorway page's public anchor, and a wide refresh is sent about it as it is.
+    const subject = o.snap === true ? { at, snap: true } : o.anchor === true ? { at, anchor: true } : { at };
+    const res = await fetchImpl(`${o.url.url}${REFRESH_PATH}`, {
       method: "POST",
       signal: controller.signal,
-      headers: { "content-type": "application/json", accept: "application/json" },
-      // `snap`: the page answers this point as its Gemeinde, so the refresh is asked around the same centroid (#564 review).
-      // `anchor` (#775 W3): the point is a motorway page's public anchor, and a wide refresh is sent about it as it is.
-      body: JSON.stringify(o.snap === true ? { at, snap: true } : o.anchor === true ? { at, anchor: true } : { at }),
+      headers: { "content-type": "application/json", accept: "application/json", authorization: `Bearer ${o.url.key}` },
+      body: JSON.stringify({ source: FUEL_REFRESH_SOURCE, subject }),
     });
-    // #712, no lost requests: our own process answering with an error (a restart, a failed read) is NOT the
-    // provider's verdict — the card stays pending and the next re-read asks again. 400: not a key at all.
-    if (res.status !== 200) return res.status === 400 ? null : { state: "pending", at: null, retry: true };
-    const v = (await res.json()) as { state?: unknown; settledAt?: unknown; queue?: unknown };
-    const at2 = typeof v.settledAt === "number" && Number.isFinite(v.settledAt) ? Math.round(v.settledAt) : null;
+    // 400: not a key the source admits; 404: the source switched off (feature-disabled) — final, no refresh.
+    if (res.status === 400) return null;
+    if (res.status === 404) return { state: "unavailable", at: null };
+    // 2.6.60 review B3: 401/403 is viafrei-api refusing the site's own key (unset, revoked, or not allowed this
+    // source). No re-read can change that, so it is final, and it is said: the status is logged, never the key.
+    if (res.status === 401 || res.status === 403) {
+      logLine(50, { kind: "fuel_refresh", key: REFRESH_PATH, status: res.status }, "viafrei-api refused the site's key for a fuel refresh");
+      return { state: "unavailable", at: null };
+    }
+    // #712, no lost requests: any other answer (a restart, a 5xx, a 429) is NOT the provider's verdict — the card
+    // stays pending and the next re-read asks again. 201: settled; 202: still open.
+    if (res.status !== 201 && res.status !== 202) return { state: "pending", at: null, retry: true };
+    const body = (await res.json()) as { data?: { state?: unknown; settledAt?: unknown; queue?: unknown; reason?: unknown } };
+    const v = body.data ?? {};
     switch (v.state) {
       case "refreshed":
-        return { state: "refreshed", at: at2 };
+        return { state: "refreshed", at: msOf(v.settledAt) };
       case "pending": {
         const q = queueOf(v.queue);
         return q === undefined ? { state: "pending", at: null } : { state: "pending", at: null, queue: q };
@@ -225,21 +258,17 @@ export async function askRefresh(at: string, o: { readonly url: string | undefin
         // Every nearby price is inside the cache window (#712, 30 min): nothing to say, nothing to re-read.
         return null;
       case "refused":
-        // No key or an off switch, answered to a (re-)submit the queue did not already hold, the area not covered:
-        // final. Since #712 the key's spacing never refuses (it queues).
-        return { state: "unavailable", at: null };
+        // #1221 (owner 2026-11-08: "if the limit is over we must show the last available data"): a spent request
+        // budget or daily cap is said as such; any other refusal (no key, an area not covered) is final.
+        return typeof v.reason === "string" && (BUDGET_REASONS as readonly string[]).includes(v.reason) ? { state: "paused", at: null } : { state: "unavailable", at: null };
       case "failed":
-        // The provider's error after the queue's one retry at the head: final.
+        // The provider's error after the refresher's retry: final.
         return { state: "unavailable", at: null };
-      case "paused":
-        // #1221 (owner 2026-11-08: "if the limit is over we must show the last available data"): the door's request
-        // budget is spent, no request was made; final — the card is the held prices with their times, said so.
-        return { state: "paused", at: null };
       default:
         return null;
     }
   } catch (err) {
-    // A deadline that passed, or our MCP process unreachable (a restart): still pending, never "unavailable" —
+    // A deadline that passed, or viafrei-api unreachable (a restart): still pending, never "unavailable" —
     // the next re-read submits again (#712, no lost requests).
     return err instanceof Error && err.name === "AbortError" ? { state: "pending", at: null } : { state: "pending", at: null, retry: true };
   } finally {
@@ -259,13 +288,13 @@ export function fillCounter(v: unknown, max: number): number {
  * THE FILL RULE (#712, the queue): what the cards are wrapped to be filled
  * with next, or null when nothing will fill them again.
  *
- * A pending refresh — the request runs, or waits its turn in the MCP queue —
+ * A pending refresh — the request runs, or waits its turn in the refresher's queue —
  * is re-read by `fill` about when the queue said it is sent (its ETA and a
  * margin, clamped to `FUEL_FILL_MIN_MS`…`FUEL_FILL_MAX_MS`), and again for as
  * long as it is still pending — for as long as the page is open, with no cap
- * (owner 2026-10-15: no lost requests). Only the MCP process's own verdict
+ * (owner 2026-10-15: no lost requests). Only the refresher's own verdict
  * ends it: `refreshed`, or `failed`/`refused` (said "unavailable"). Every
- * `fill` asks the refresh again: an entry the MCP process still holds is
+ * `fill` asks the refresh again: an entry the refresher still holds is
  * joined (its waiters, no second request), and one a restart lost is
  * submitted again.
  */
@@ -289,6 +318,7 @@ export function fillOf(fuel: FuelNote | null, how: unknown, polls = 0, head = 0)
 /** The digest's query parameters for a note: `&fuel=…` and, after a stored refresh, `&fuelAt=…`. */
 export function fuelQuery(n: FuelNote | null): string {
   if (n === null) return "";
-  const q = n.state === "pending" && n.queue !== undefined ? `&fuelPos=${String(n.queue.position)}&fuelEta=${String(Math.ceil(n.queue.etaMs / 1000))}` : "";
+  // the digest takes the place and the ETA together; a place with no ETA (viafrei-api sends none, the main app's 2.6.60) is the plain pending note
+  const q = n.state === "pending" && n.queue?.etaMs !== undefined ? `&fuelPos=${String(n.queue.position)}&fuelEta=${String(Math.ceil(n.queue.etaMs / 1000))}` : "";
   return `&fuel=${n.state}${n.state === "refreshed" && n.at !== null ? `&fuelAt=${String(n.at)}` : ""}${q}`;
 }

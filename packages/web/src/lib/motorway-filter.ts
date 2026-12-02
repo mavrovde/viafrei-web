@@ -234,7 +234,9 @@ function ages() {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ages); else ages();
 setInterval(ages, 30000);
-["vf:main", "vf:loaded"].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(ages, 0); }); });`;
+// After the island's own writes in the same task, before the next paint (a microtask): a later task let the new
+// block paint with no age first (2.6.60 cut).
+["vf:main", "vf:loaded"].forEach(function (ev) { document.addEventListener(ev, function () { Promise.resolve().then(ages); }); });`;
 
 /**
  * The relative-age filler alone (review S3 of 2.3.23): the motorway overview shows a freshness sign with an empty
@@ -419,5 +421,9 @@ if (document.readyState === "loading") {
   if (mo) mo.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", function () { if (mo) mo.disconnect(); apply(); });
 }
-["vf:main", "vf:loaded", "vf:cleared", "vf:pos"].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(apply, 0); }); });
+// A microtask, not a later task: it runs after the island's writes in the task that fired the event (the around block,
+// the swapped main block) and before the next paint, so a ?show= page never paints the new block unfiltered first.
+// 2.6.60 cut: with setTimeout(apply, 0) the around map's legend sometimes painted with every key and then lost a
+// row, a 0.0201 layout shift on the ?show= page that the bare page does not have (D9).
+["vf:main", "vf:loaded", "vf:cleared", "vf:pos"].forEach(function (ev) { document.addEventListener(ev, function () { Promise.resolve().then(apply); }); });
 `;

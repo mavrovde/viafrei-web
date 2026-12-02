@@ -12,6 +12,7 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { startStubDigest } from "./stub-digest.js";
+import { withAsks } from "./asks-stub.js";
 
 const PORT = 8833;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
@@ -42,7 +43,7 @@ async function startLocalAsks(variant: string): Promise<{ url: string; close(): 
 beforeAll(async () => {
   digest = await startStubDigest({}, 5000, { fullCards: true });
   mcp = await startLocalAsks("unpublished");
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, MCP_INTERNAL_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { DIGEST_URL: (await withAsks(digest.url, mcp.url)).url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

@@ -14,7 +14,7 @@ import ts from "typescript";
 
 const ROOT = resolve(process.argv[2] ?? ".");
 const PINNED = join(ROOT, ".pinned/app/packages");
-const PKG = /^@viafrei\/(digest|ingest|mcp|status)(\/.+)?$/u;
+const PKG = /^@viafrei\/(digest|ingest)(\/.+)?$/u;
 
 function walk(dir, out = []) {
   for (const e of readdirSync(dir)) {
@@ -66,7 +66,7 @@ for (const f of walk(join(ROOT, "packages/web"))) {
 // gets the narrowest type of its one call site. Each is re-declared as what its source declares,
 // as loosely as the consumers need, and the count is printed. A name that is not found refuses.
 const OVERRIDES = {
-  "mcp/dist/src/presentation/attribution.d.ts": { ATTRIBUTION: "Record<string, any>" /* Record<string, AttributionRow> */ },
+  "ingest/dist/platform/attribution-register.d.ts": { ATTRIBUTION: "Record<string, any>" /* Record<string, AttributionRow> */ },
   "ingest/dist/analysis/motorway-ampel.d.ts": { boundedReasons: "(...args: any[]) => any" },
   "digest/dist/src/presentation/place-first-html.d.ts": { placeFirstHtml: "(...args: any[]) => any" },
 };

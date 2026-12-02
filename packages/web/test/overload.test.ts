@@ -531,7 +531,7 @@ describe("one purpose, no record (P1, P5)", () => {
   /** A file outside the challenge that names the pass cookie. */
   const readers = (files: string[]): string[] => files.filter((f) => /vf_pass(?![a-z])/.test(readFileSync(f, "utf8")));
   it("no module outside src/overload reads the pass cookie's name", () => {
-    const runtime = [...walk(join(REPO, "packages/web/src")), ...walk(join(REPO, ".pinned/app/packages/digest/dist/src")), ...walk(join(REPO, ".pinned/app/packages/status/dist/src")), ...walk(join(REPO, ".pinned/app/packages/ingest/dist")), ...walk(join(REPO, ".pinned/app/packages/mcp/dist/src"))];
+    const runtime = [...walk(join(REPO, "packages/web/src")), ...walk(join(REPO, ".pinned/app/packages/digest/dist/src")), ...walk(join(REPO, ".pinned/app/packages/ingest/dist"))];
     const allowed = new Set([join(REPO, "packages/web/src/overload/pass.ts"), join(REPO, "packages/web/src/components/LegalPrivacy.astro")]);
     expect(readers(runtime).filter((f) => !allowed.has(f)).map((f) => f.slice(REPO.length))).toEqual([]);
   });

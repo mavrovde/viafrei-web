@@ -1,11 +1,11 @@
 /**
  * #992: the licence class of every credited source — what the business page's licence table counts. The class is
- * computed from the register row's own licence and flags (`packages/mcp/src/presentation/attribution.ts`), never typed
+ * computed from the register row's own licence and flags (viafrei-mcp), never typed
  * per source, so these cases pin the ruling's precedence and that a licence nobody has read cannot reach the table.
  */
 import { describe, expect, it } from "vitest";
 import contract from "../src/generated/contract.json" with { type: "json" };
-import { ATTRIBUTION, holdsNoData } from "../../../.pinned/app/packages/mcp/dist/src/presentation/attribution.js";
+import { ATTRIBUTION, holdsNoData } from "@viafrei/ingest";
 import { LICENCE_CLASSES, licenceClassOf } from "../src/site/licence-classes.js";
 
 const credited = Object.entries(ATTRIBUTION).filter(([, row]) => !holdsNoData(row));

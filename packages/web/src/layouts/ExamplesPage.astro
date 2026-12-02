@@ -42,7 +42,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const env = readEnv();
-const asks = await fetchAsks({ baseUrl: env.mcpInternalUrl, timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS) });
+const asks = await fetchAsks({ baseUrl: env.digestUrl, timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS) });
 const now = new Date();
 const entries = archiveEntries();
 const of = (d: ArchiveDomain): readonly ArchiveEntry[] => entries.filter((e) => e.domain === d);

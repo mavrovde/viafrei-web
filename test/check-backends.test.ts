@@ -142,6 +142,14 @@ describe("AC1: a call to any other host or service, in code or configuration, fa
 });
 
 describe("AC2: viafrei-api passes; viafrei-mcp passes only for the example asks, wherever the site shows them (decision 4)", () => {
+  // Since the main app's 2.6.60 the site has no viafrei-mcp address of its own (the example asks are the digest's
+  // routes), so the real list holds no `mcp` line. The decision-4 rule is judged on a copy that grants one: the
+  // examples page hands the address on, inside its scope.
+  const EXAMPLES = "packages/web/src/layouts/ExamplesPage.astro";
+  const grantMcp = (root: string): void => {
+    appendFileSync(join(root, ALLOW_FILE), `mcp      env:MCP_INTERNAL_URL  scope=${EXAMPLES}\nmcp      field:mcpInternalUrl  scope=${EXAMPLES}\nmcp      host:mcp              scope=${EXAMPLES}\n`);
+    edit(root, EXAMPLES, (x) => x.replace("const asks =", 'const again = (env as { mcpInternalUrl?: string }).mcpInternalUrl ?? process.env["MCP_INTERNAL_URL"] ?? "http://mcp:8788";\nconst asks ='));
+  };
   it.each<[string, string]>([
     ["the API's address from the environment", 'export const go = (env: Record<string, string>) => fetch(`${env["VIAFREI_API_URL"]}/v1/fuel`);\n'],
     ["the API's service name", 'export const go = () => fetch("http://api:8080/v1/fuel");\n'],
@@ -151,8 +159,14 @@ describe("AC2: viafrei-api passes; viafrei-mcp passes only for the example asks,
   });
 
   it("the MCP address handed on by an examples page passes", () => {
-    const v = judge((r) => { edit(r, "packages/web/src/layouts/ExamplesPage.astro", (s) => s.replace("const asks =", "const again = env.mcpInternalUrl;\nconst asks =")); });
+    const v = judge((r) => { grantMcp(r); });
     expect(v.lines).toEqual([expect.stringMatching(/^✓ backends/u)]);
+  });
+
+  it("without a granted line, the MCP address on the examples page fails as an unlisted backend", () => {
+    const v = judge((r) => { edit(r, EXAMPLES, (x) => x.replace("const asks =", 'const again = "http://mcp:8788";\nconst asks =')); });
+    expect(v.code).toBe(1);
+    expect(v.lines.join("\n")).toContain(`${EXAMPLES}:`);
   });
 
   it.each<[string, string, string]>([
@@ -160,7 +174,7 @@ describe("AC2: viafrei-api passes; viafrei-mcp passes only for the example asks,
     ["the MCP service named by another file", 'export const go = () => fetch("http://mcp:8788/internal/examples");\n', "mcp:8788 is viafrei-mcp, named outside the example asks, wherever the site shows them; decision 4"],
     ["the MCP variable read by another file", 'export const go = (env: Record<string, string>) => env["MCP_INTERNAL_URL"];\n', "MCP_INTERNAL_URL is viafrei-mcp's address, read outside the example asks, wherever the site shows them; decision 4"],
   ])("%s fails", (_n, code, says) => {
-    const v = judge((r) => { put(r, "packages/web/src/lib/news-planted.ts", code); });
+    const v = judge((r) => { grantMcp(r); put(r, "packages/web/src/lib/news-planted.ts", code); });
     expect(v.code).toBe(1);
     expect(v.lines.join("\n")).toContain(`packages/web/src/lib/news-planted.ts:1: ${says}`);
   });

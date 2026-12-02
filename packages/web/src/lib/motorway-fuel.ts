@@ -32,7 +32,7 @@
  * 2026-10-15: no lost requests); paused while the page is hidden.
  */
 import { isLang } from "../i18n/index.js";
-import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fuelQuery as noteQuery, personAsks, type FuelNote, type PostLike } from "./fuel-refresh.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fuelQuery as noteQuery, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
 import { FUEL_FRAGMENT_HEADERS, fuelAnswer, fuelLoaderJs, isFragmentOf, readFuelFragment, refillOf } from "./fuel-fragment.js";
 import { mapQuery, type TileFetchOptions } from "./tiles.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
@@ -60,7 +60,7 @@ export function refillFragment(body: string, delayMs: number, polls: number, hea
   return refillOf(ROOT, body, delayMs, polls, head);
 }
 
-export type MotorwayFuelOptions = TileFetchOptions & { readonly refreshUrl?: string | undefined; readonly refreshFetch?: PostLike };
+export type MotorwayFuelOptions = TileFetchOptions & { readonly refreshUrl?: RefreshTarget | undefined; readonly refreshFetch?: PostLike };
 
 /** The query the digest is asked with: only the names it knows (#892: the road, the language, the stretch and the direction segments), each by its own shape; anything else is dropped. */
 export function fuelQuery(url: URL): { readonly road: string; readonly lang: string; readonly rest: string } | null {
