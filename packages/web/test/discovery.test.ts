@@ -254,6 +254,10 @@ describe("/llms.txt and /llms-full.txt (#531, the llmstxt.org shape)", () => {
     expect(full).toContain("Hinweis zu den Kraftstoffpreisdaten (MTS-K)");
   });
   // cross-repo(viafrei): reads viafrei's CHANGELOG.md, the MCP server's release history; the catalogue it checks is generated in viafrei (scripts/generate-catalogue.ts) and arrives here as src/generated/*.json (viafrei-web#2, docs/moved-from-viafrei.md)
+  // Still skipped though buildCatalogue/buildContract boot no server (checked 2026-12-02, run unskipped: red): they read
+  // THIS repository's package.json version and CHANGELOG.md, while the committed files carry the main app's release and
+  // its CHANGELOG's contract releases. A fresh build here says release 0.2.x and no contract releases; it can equal the
+  // committed copy only where the main app's release history is read.
   it.skip("the committed catalogue equals a fresh build: the release, the credits and the carried server half (the main app's 2.6.60)", () => {
     expect(JSON.parse(JSON.stringify(buildCatalogue()))).toEqual(catalogue);
   });
