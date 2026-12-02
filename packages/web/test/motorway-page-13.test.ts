@@ -210,6 +210,35 @@ describe("the motorway page from the API", () => {
     expect(html).toContain(">02b<");
   });
 
+  it("a warning of a level the words do not name says none; road weather without a condition, a temperature or a junction says so", () => {
+    const meta = conditions().meta;
+    const warn = (level: number) => ({ headline: "Glätte", description: null, level, until: null, stretch: null });
+    const w = weatherCard("en", blockOf({ data: [warn(9), warn(2)], meta }), NOW);
+    expect(first(w, "#mw-w0 strong")).toBeNull();
+    expect(text(first(w, "#mw-w1 strong") ?? { text: "" })).toBe(BLOCKS_COPY.en.mw.warnLevel[2]);
+    const R = BLOCKS_COPY.en.mw.roadWeather;
+    const hour = (roadCondition: number | null, surfaceTempC: number | null, airTempC: number | null) => ({ validAt: "2026-12-01T19:00:00Z", runAt: "2026-12-01T18:00:00Z", surfaceTempC, airTempC, roadCondition });
+    const station = (name: string, h: ReturnType<typeof hour>, junction: { name: string } | null) => ({ name, segmentType: 1, junction, hours: [h] });
+    const rw = roadWeatherCard("en", blockOf({ data: [station("Beispielmessstelle 1", hour(null, null, null), null), station("Beispielmessstelle 2", hour(99, 1.5, 3), { name: "Beispielkreuz" })], meta }), NOW);
+    const one = text(first(rw, "#mw-rw0") ?? { text: "" });
+    expect(one).toContain(R.clsNone);
+    expect(one).toContain(R.tempNone);
+    expect(one).not.toContain(R.air.split("{v}")[0] ?? "?");
+    expect(one).not.toContain("Beispielkreuz");
+    const two = text(first(rw, "#mw-rw1") ?? { text: "" });
+    expect(two).toContain(R.clsNone);
+    expect(two).toContain("Beispielkreuz");
+    expect(two).toContain(fill(R.air, { v: "3" }));
+  });
+
+  it("an exit of a motorway the exits answer does not hold is unreadable, never a 404", () => {
+    const list = blockOf({ data: [{ road: "A1", exits: [] }], meta: conditions().meta });
+    const reads: MotorwayReads = { cond: blockOf(conditions()), list, timeline: null, crossings: null, weather: null, roadWeather: null, places: null };
+    expect(renderMotorwayPage("en", "A3", reads, "exit-1-beispiel", NOW).kind).toBe("unavailable");
+    const withA3 = blockOf({ data: [{ road: "A3", exits: [] }], meta: conditions().meta });
+    expect(renderMotorwayPage("en", "A3", { ...reads, list: withA3 }, "exit-1-beispiel", NOW).kind).toBe("not-found");
+  });
+
   it("writes each proposed card's empty answer in its own words", () => {
     const empty = blockOf({ data: [], meta: conditions().meta });
     expect(crossingsCard("de", "A3", empty, NOW)).toContain(fill(BLOCKS_COPY.de.mw.crossings.none, { road: "A3" }));

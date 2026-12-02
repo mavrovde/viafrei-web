@@ -14,7 +14,7 @@ import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { citiesCard, factsCard, lampOf, longestJams, railCard, renderStatePage, STATE_LIMITS, stationsBlock, trafficCard, weekBlock, type StateReads } from "../src/blocks/state-page.js";
+import { citiesCard, factsCard, lampOf, longestJams, railCard, renderStatePage, STATE_LIMITS, stateFirstHtml, stationsBlock, trafficCard, weekBlock, type StateReads } from "../src/blocks/state-page.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -516,6 +516,19 @@ describe("the Land page's orders and its parts left out (SYNTHETIC rows)", () =>
     const jam = (id: string, road: string, lengthM: number | null, delayMin: number | null) => ({ id, kind: "jam", road, sourceFamily: "autobahn", headline: null, subtitle: null, lengthM, delayMin, validity: { from: "2026-12-01T18:00:00Z" }, location: null });
     const r = blockOf({ ...jamsOf(), data: { situations: [jam("a", "A3", 2000, 10), jam("b", "A1", 2000, 10), jam("c", "A4", 2000, 30), jam("d", "A2", null, 60), jam("e", "A5", 5000, null)] } });
     expect(longestJams(r).map((s) => s.id)).toEqual(["e", "c", "b", "a", "d"]);
+  });
+
+  it("a jam without its length, delay or start: its row and its first-screen item say only what is given", () => {
+    const jam = { id: "j", kind: "jam", road: "A1", sourceFamily: "autobahn", headline: "Stau", subtitle: null, lengthM: null, delayMin: null, validity: { from: null }, location: null };
+    const r = blockOf({ ...jamsOf(), data: { situations: [jam] } });
+    const traffic = trafficCard("en", "05", reads({ jams: r }), NOW);
+    const row = all(traffic, ".statepage__jams li").map(text);
+    expect(row).toHaveLength(1);
+    expect(row[0]).not.toMatch(/\d+ (?:km|m)\b|min|since/u);
+    // the first screen's item: the jam on its road, no delay and no start
+    const head = stateFirstHtml("en", "05", reads({ jams: r }), NOW);
+    expect(all(head, "a").map((x) => x.attrs["href"])).toContain("/en/autobahn/a1");
+    expect(head.replace(/<[^>]+>/gu, " ")).not.toMatch(/\d+ min\b/u);
   });
 
   it("the motorways: most closures first, then jams, then all reports, then the road; roads without a report left out", () => {

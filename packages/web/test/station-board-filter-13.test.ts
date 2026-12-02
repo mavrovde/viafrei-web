@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { berlinInstant, boardChoicesOf, boardFilterForm, boardFilterOf, boardFilterQuery, boardHref, boardParams, boardStartOf, clockChoices, isFiltered, NO_FILTER } from "../src/blocks/station-board-filter.js";
+import { berlinInstant, boardChoicesOf, boardFilterForm, boardFilterOf, boardFilterQuery, boardHref, boardParams, boardStartOf, clockChoices, isFiltered, NO_FILTER, placeText, type BoardChoices } from "../src/blocks/station-board-filter.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { API_BASE, PROPOSED, createApiMock, problem, snapshotOf, withProposedFields, type ApiMock, type MockReply } from "./api-mock.js";
@@ -114,6 +114,30 @@ describe("the station board's choices in the address", () => {
     expect(opts.length).toBe(1 + clockChoices(NOW).length);
     const offered = boardFilterForm("de", "koeln-hbf", { ...NO_FILTER, time: { kind: "at", hhmm: clockChoices(NOW)[2] ?? "" } }, c, NOW);
     expect(all(offered, 'select[name="time"] optgroup option').length).toBe(clockChoices(NOW).length);
+  });
+});
+
+describe("the form's places and the note of a place the mode has not (SYNTHETIC choices)", () => {
+  const base: BoardChoices = { total: 9, travel: [{ mode: "bus", n: 5 }, { mode: "tram", n: 4 }], places: [], destinations: [], names: [], issues: 0, stepFree: null, dropped: null };
+  const K = BLOCKS_COPY.en.station.live.f;
+  const W = BLOCKS_COPY.en.board;
+
+  it("one kind of place: its options stand bare, no group; two kinds: each its group", () => {
+    const tracks = boardFilterForm("en", "koeln-hbf", NO_FILTER, { ...base, places: [{ value: "1", kind: "track", key: "1", n: 3 }, { value: "2", kind: "plain", key: "2", n: 2 }] }, NOW);
+    expect(all(tracks, 'select[name="platform"] optgroup')).toEqual([]);
+    expect(all(tracks, 'select[name="platform"] option').map(text)).toEqual([W.every, `${placeText("en", "track", "1")} (3)`, `${placeText("en", "plain", "2")} (2)`]);
+    const mixed = boardFilterForm("en", "koeln-hbf", NO_FILTER, { ...base, places: [{ value: "1", kind: "track", key: "1", n: 3 }, { value: "A", kind: "stand", key: "A", n: 2 }] }, NOW);
+    expect(all(mixed, 'select[name="platform"] optgroup').map((g) => g.attrs["label"])).toEqual([K.groups.track, K.groups.stand]);
+  });
+
+  it("a dropped place under a chosen mode: named by its kind where the answer gives one, else by its value; no mode, no note", () => {
+    const note = (dropped: BoardChoices["dropped"], mode: "bus" | null) => {
+      const el = first(boardFilterForm("en", "koeln-hbf", { ...NO_FILTER, mode }, { ...base, dropped }, NOW), "p.stpage__note");
+      return el === null ? null : text(el);
+    };
+    expect(note({ value: "7", kind: "stand", key: "7" }, "bus")).toBe(fill(K.dropped, { p: placeText("en", "stand", "7"), mode: W.modes.bus }));
+    expect(note({ value: "Gleis 7", kind: null, key: null }, "bus")).toBe(fill(K.dropped, { p: "Gleis 7", mode: W.modes.bus }));
+    expect(note({ value: "7", kind: "stand", key: "7" }, null)).toBeNull();
   });
 });
 

@@ -51,6 +51,8 @@ const nearAnswer = (): Env => {
   const s = snap("listChargingOptions");
   const rows = s.data as unknown as Record<string, unknown>[];
   rows[0] = { ...rows[0], slug: SLUG };
+  // a site key's answer sets the slug where the site has a page; a row without one answers null
+  rows[1] = { ...rows[1], slug: null };
   rows[2] = { ...rows[2], slug: "rheinenergie-koeln-komoedienstr-asdfghjkla", address: { street: "Komödienstr.", number: "1", postcode: "50667", city: "Köln" } };
   rows[3] = { ...rows[3], slug: "tanke-koeln-gereonstr-yxcvbnmlkj" };
   return s;
@@ -187,6 +189,8 @@ describe("a charging site's page from the API", () => {
     // the API's labels in either language, without case or spaces; a feed value or a label it does not name is no plug
     expect(connectorsOf(["CCS2", "Typ 2", "Schuko"])).toEqual(["ccs2", "type2"]);
     expect(connectorsOf(["Type 2", "CHAdeMO", "MCS"])).toEqual(["type2", "chademo", "mcs"]);
+    // the main app counted a "Combo" plug as CCS2
+    expect(connectorsOf(["Combo", "Typ 2"])).toEqual(["ccs2", "type2"]);
     expect(connectorsOf(["iec62196T2COMBO", "iec62196T2", "Typ 2 (Kabel)"])).toEqual([]);
     expect(streetLine("Stefan-Heym-Platz 3", "3")).toBe("Stefan-Heym-Platz 3");
     expect(streetLine("Luisenstraße *", "0")).toBe("Luisenstraße");
@@ -226,6 +230,21 @@ describe("the switch, the words, the fuel rule", () => {
     const lines: string[] = [];
     for (const lang of ["de", "en"] as const) lines.push(`${lang}\t${(await page(lang)).html}`);
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__golden__/charging-page-13.tsv");
+  });
+});
+
+describe("the facts without a page to link (SYNTHETIC whereabouts)", () => {
+  it("a town without a place page is named, not linked; an exit without a number is named by its road and name", async () => {
+    const loc = locationAnswer();
+    loc.data["gemeinde"] = { ...(loc.data["gemeinde"] as object), slug: null };
+    loc.data["junction"] = { ...(loc.data["junction"] as object), number: null };
+    const { html } = await page("de", { describeLocation: () => ok(loc) });
+    const facts = all(html, ".energypage__facts li").map((l) => text(l));
+    expect(facts).toContain("Ort: Köln");
+    expect(facts.find((f) => f.startsWith("Nächste Anschlussstelle: "))?.replace(/ [\d,]+ km$/u, "")).toBe("Nächste Anschlussstelle: A57 Köln-Ehrenfeld");
+    const hrefs = all(html, ".energypage__facts a").map((x) => x.attrs["href"]);
+    expect(hrefs).not.toContain("/de/place/koeln");
+    expect(hrefs).toEqual(["/de/state/nordrhein-westfalen", "/de/autobahn/a57/exit-koeln-ehrenfeld"]);
   });
 });
 

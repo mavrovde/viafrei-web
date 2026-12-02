@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
-import { addressHits, junctionHits, junctionIndex, kreisOf, motorwayHits, placeHits, poiHits, roadHits, searchApiCache, stationIndex, within } from "../src/blocks/site-search.js";
+import { addressHits, junctionHits, junctionIndex, kreisOf, motorwayHits, placeHits, poiHits, roadHits, searchApiCache, stationHits, stationIndex, within } from "../src/blocks/site-search.js";
 import { matchScoreOfKey, parseSearchQuery, roadRefKey, type SearchQuery } from "../src/lib/search-query.js";
 
 const read = (data: unknown): BlockRead => ({ data, meta: { generatedAt: "2026-03-30T08:00:00Z", asOf: null, attribution: [], notesByFamily: {} }, heldMs: 0, stale: false }) as unknown as BlockRead;
@@ -54,6 +54,16 @@ describe("the hits of each list", () => {
 
   it("roads: an id that is no road page's is left out", () => {
     expect(roadHits("de", ["not a road", "b55", "nw/l185"], "B55").map((h) => h.name)).toEqual(["B 55"]);
+  });
+
+  it("stations: the town beside the name, none for a station without a town or in a town of its own name", () => {
+    const index = stationIndex({ items: [
+      { slug: "beispielstadt-hbf", name: "Beispielstadt Hbf", town: "Beispielstadt", category: 1 },
+      { slug: "beispielstadt-nord", name: "Beispielstadt Nord", category: 3 },
+      { slug: "beispielstadt", name: "Beispielstadt", town: "Beispielstadt", category: 4 },
+    ] });
+    const hits = stationHits("en", index, read({}), q("Beispielstadt"));
+    expect(Object.fromEntries(hits.map((h) => [h.name, h.where]))).toEqual({ "Beispielstadt Hbf": ["Beispielstadt"], "Beispielstadt Nord": [], Beispielstadt: [] });
   });
 
   it("stations: an answer without items, rows without a slug or a name, or with a slug that is no station page's, are left out", () => {

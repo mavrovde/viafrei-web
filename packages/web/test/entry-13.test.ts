@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
-import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { delayText, directionHtml, entryHtml, footnoteHtml, sourceNames, whenText, type Situation } from "../src/blocks/entry.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import { all, text } from "@viafrei/design/testing";
+import { delayText, directionHtml, entryHtml, footnoteHtml, impactHtml, sourceNames, whenText, whereHtml, type Situation } from "../src/blocks/entry.js";
 import { snapshotOf } from "./api-mock.js";
 
 type Conditions = { data: { situations: Situation[] }; meta: { generatedAt: string; attribution: { family: string; text: string }[] } };
@@ -52,6 +53,20 @@ describe("the shared entry from the API's road situation", () => {
     expect(numbered).toContain('bei <span translate="no">AS Nürnberg-Nord</span> (<span translate="no">85</span>)');
     const same = entryHtml("de", { situation: with_({ position: { junctionFrom: "AS Offenbach", junctionTo: "AK Offenbacher Kreuz", junctionFromNumber: "52", junctionToNumber: "52" } }), sources: [] }, NOW);
     expect(same).not.toContain("52");
+  });
+
+  it("at the to-junction alone when the answer names only it; a town without a page named, not linked", () => {
+    const W = BLOCKS_COPY.en.entries.where;
+    const to = whereHtml("en", with_({ position: { junctionFrom: null, junctionTo: "Beispielkreuz", junctionFromNumber: null, junctionToNumber: "12" }, town: null, state: null }));
+    expect(to.replace(/<[^>]+>/gu, "")).toBe(fill(W.at, { a: "Beispielkreuz (12)" }));
+    const town = whereHtml("en", with_({ position: null, town: { name: "Beispielstadt", slug: null }, state: null }));
+    expect(all(town, "a")).toEqual([]);
+    expect(all(town, "span").map(text)).toEqual(["Beispielstadt"]);
+  });
+
+  it("closed lanes of a total not given: the count alone", () => {
+    const html = impactHtml("en", with_({ kind: "roadworks", blocked: false, lanes: { closed: 2, total: null } }));
+    expect(all(html, "strong").map(text)).toEqual([fill(BLOCKS_COPY.en.entries.impact.lanes_closed_n, { n: 2 })]);
   });
 
   it("says the proposed town and Land when the answer carries them", () => {

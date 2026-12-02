@@ -62,7 +62,7 @@ const link = (href: string, text: string): string => `<a href="${esc(href)}" tra
 export const CONNECTORS = ["ccs2", "type2", "chademo", "mcs"] as const;
 export type Connector = (typeof CONNECTORS)[number];
 const CONNECTOR_LABELS: Readonly<Record<Connector, readonly string[]>> = {
-  ccs2: ["ccs2", "ccs"],
+  ccs2: ["ccs2", "ccs", "combo"],
   type2: ["typ2", "type2"],
   chademo: ["chademo"],
   mcs: ["mcs"],

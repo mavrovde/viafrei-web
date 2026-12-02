@@ -193,6 +193,17 @@ describe("the place cards from the API", () => {
     expect(all(html, ".pcard__note").map(text)).toContain(BLOCKS_COPY.en.place.parking.noLive);
   });
 
+  it("charging: a site key's rows link by their slug; a row whose slug is null stands without a link", () => {
+    const r = snap("listChargingOptions");
+    const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x, i) => ({ ...x, slug: i === 0 ? "beispiel-koeln-beispielweg-1-abcdefghij" : null }));
+    const reads: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: blockOf({ ...r, data: rows }), nearby: null, stops: null, speed: null };
+    const html = card(renderPlaceCards("en", reads, { label: "Köln", slug: "koeln", now: NOW }), "charging");
+    const lis = all(html, ".pcard__list li");
+    expect(lis).toHaveLength(2);
+    const charging = (li: (typeof lis)[number]) => all(li, "a").map((a) => a.attrs["href"] ?? "").filter((h) => h.includes("/charging/"));
+    expect(lis.map(charging)).toEqual([["/en/charging/beispiel-koeln-beispielweg-1-abcdefghij"], []]);
+  });
+
   it("say each occupancy as itself: full, closed, the free count with its share, the free count of an unknown total, no count", () => {
     const r = snap("listParkingOptions");
     const base = (r.data as Record<string, unknown>[])[0] ?? {};
