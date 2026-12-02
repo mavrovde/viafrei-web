@@ -8,7 +8,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { placeRoute } from "../src/lib/fragment-route.js";
-import { askRefresh, AUTO_RELOAD_URL, FUEL_FILL_HEAD_MAX_MS, FUEL_FILL_MARGIN_MS, FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, fillOf, fragmentAsks, fuelQuery, HELD, HOWS, isAutoReload, personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
+import { FUEL_CARD_MAX_M, PLACE_COPY } from "@viafrei/digest";
+import { SITE_REFRESH_RADIUS_KM, SITE_REFRESH_WAIT_MS } from "@viafrei/mcp";
+import { t as translate } from "../src/i18n/index.js";
+import { askRefresh, AUTO_RELOAD_URL, FUEL_FILL_HEAD_MAX_MS, FUEL_FILL_MARGIN_MS, FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, FUEL_REFRESH_BG_MS, fillOf, fragmentAsks, fuelQuery, HELD, HOWS, isAutoReload, personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
 import { HOME_REFRESH_CONTENT, HOME_REFRESH_S } from "../src/site/pages.js";
 import { placeFirstRender } from "../src/lib/place-first.js";
 import { resolvePlacePage } from "../src/lib/place-page.js";
@@ -418,14 +421,10 @@ describe("the first render (home IP rung, place page): bounded, then filled — 
 });
 
 describe("one ring, one sentence, three packages (#564)", () => {
-  it("the refresh asks about exactly the stations the card can show, and the shell's failure sentence is the card's own", async () => {
-    const { FUEL_CARD_MAX_M, PLACE_COPY } = await import("@viafrei/digest");
-    const { SITE_REFRESH_RADIUS_KM, SITE_REFRESH_WAIT_MS } = await import("@viafrei/mcp");
-    const { t } = await import("../src/i18n/index.js");
-    const { FUEL_REFRESH_BG_MS } = await import("../src/lib/fuel-refresh.js");
+  it("the refresh asks about exactly the stations the card can show, and the shell's failure sentence is the card's own", () => {
     expect(SITE_REFRESH_RADIUS_KM * 1000).toBe(FUEL_CARD_MAX_M);
     // The MCP side answers (even "pending") before the shell gives up.
     expect(SITE_REFRESH_WAIT_MS).toBeLessThan(FUEL_REFRESH_BG_MS);
-    for (const lang of ["de", "en", "ru", "bg", "uk", "ro", "tr"] as const) expect(t(lang, "place.fuelUnavailable"), lang).toBe(PLACE_COPY[lang].fuel.refresh.unavailable);
+    for (const lang of ["de", "en", "ru", "bg", "uk", "ro", "tr"] as const) expect(translate(lang, "place.fuelUnavailable"), lang).toBe(PLACE_COPY[lang].fuel.refresh.unavailable);
   });
 });

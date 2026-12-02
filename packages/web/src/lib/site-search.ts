@@ -19,6 +19,7 @@ import { isSearchQuery, searchPath } from "../site/search.js";
 import { esc } from "./answer-html.js";
 import { getFragment } from "./place.js";
 import type { TileFetchOptions } from "./tiles.js";
+import { apiSiteSearch, type ApiSearchOptions } from "../blocks/site-search.js";
 
 /** The digest's kinds, in its tie order, then the shell's own. */
 export const DIGEST_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -206,14 +207,25 @@ async function askDigest(lang: Lang, q: string, o: TileFetchOptions, full: { rea
 }
 
 /**
+ * viafrei-web#13 (`WEB_API_SOURCES` `search`): the digest's kinds written from viafrei-api (`blocks/site-search.ts`), in
+ * the answer the digest gave; a query the API's rule refuses (folds to nothing) is no group, as the digest's null was.
+ */
+async function askApi(lang: Lang, q: string, full: { readonly kind: Kind | null; readonly page: number } | null, api: ApiSearchOptions): Promise<Results> {
+  const kind = full?.kind ?? null;
+  const ask = full === null ? { full: false as const } : { full: true as const, kind: kind === null ? null : (kind as (typeof DIGEST_KINDS)[number]), page: full.page };
+  const r = await apiSiteSearch(lang, q, ask, api);
+  return r === null ? { groups: [], partial: [], credits: "", nearest: null } : { groups: r.groups, partial: r.partial, credits: r.credits, nearest: null };
+}
+
+/**
  * The search, merged: the digest's kinds and the shell's. A digest that did not answer leaves its kinds out and says
  * so ("some results not shown"); the shell's own kinds always answer.
  */
-export async function siteSearch(lang: Lang, q: string, o: TileFetchOptions, ask: RenderAsk): Promise<Results | null> {
+export async function siteSearch(lang: Lang, q: string, o: TileFetchOptions, ask: RenderAsk, api?: ApiSearchOptions): Promise<Results | null> {
   if (!isSearchQuery(q)) return null;
   const digestKind = ask.mode === "page" && ask.kind !== null && !(DIGEST_KINDS as readonly string[]).includes(ask.kind) ? "none" : "ask";
   const full = ask.mode === "page" ? { kind: ask.kind, page: ask.page } : null;
-  const d = digestKind === "none" ? { groups: [], partial: [], credits: "" } : await askDigest(lang, q, o, full);
+  const d = digestKind === "none" ? { groups: [], partial: [], credits: "" } : api === undefined ? await askDigest(lang, q, o, full) : await askApi(lang, q, full, api);
   const want = (k: Kind): boolean => ask.mode === "suggest" || ask.kind === null || ask.kind === k;
   const per = ask.mode === "suggest" ? SUGGEST_PER_KIND : RESULTS_PER_PAGE;
   const from = ask.mode === "page" ? (ask.page - 1) * RESULTS_PER_PAGE : 0;

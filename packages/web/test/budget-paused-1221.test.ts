@@ -66,7 +66,7 @@ describe("#1221 a spent budget: every shell door answers with the held prices an
 
   it("one station's prices (/fragment/fuel-station)", async () => {
     const m = mcpPaused();
-    const slug = "aral-nuernberg-fuerther-str-abcdefghij";
+    const slug = "beispiel-beispielstadt-beispielweg-abcdefghij";
     const d = digest((x) => `<div class="fuel-station">${x}</div>`, "pt:49.4500,11.0600");
     const res = await fuelStationRoute(new Request(`https://viafrei.de${FUEL_STATION_PATH}?station=${slug}&lang=de`, { headers: PERSON }), opts(d, m));
     expectHeldAnswer(res.status, await res.text());

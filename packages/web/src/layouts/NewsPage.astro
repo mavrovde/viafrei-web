@@ -11,7 +11,8 @@
  *     ships, no source lines (the section and its chip are left out while it is
  *     empty);
  *   - traffic: long closures in force with a stated end, embedded server-side
- *     from the digest's `/internal/news/traffic` fragment — our own rows under
+ *     from the digest's `/internal/news/traffic` fragment (or, behind
+ *     `WEB_API_SOURCES=news`, written from viafrei-api: `blocks/news-traffic.ts`) — our own rows under
  *     their own source's line, gone once their end has passed (the digest
  *     judges that with its clock at every render). The shell reads no database.
  *
@@ -22,8 +23,10 @@ import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
 import NewsItem from "../components/NewsItem.astro";
 import { t } from "../i18n/index.js";
-import { readEnv } from "../lib/env.js";
+import { fromApi, readEnv } from "../lib/env.js";
 import { fetchNewsTraffic } from "../lib/news.js";
+import { newsTrafficFromApi } from "../blocks/news-traffic.js";
+import { siteApiCache } from "../home/from-api.js";
 import { feedPath } from "../news/atom.js";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { entriesFor } from "../news/entries.js";
@@ -34,7 +37,8 @@ interface Props {
 }
 const { lang } = Astro.props;
 const env = readEnv();
-const traffic = await fetchNewsTraffic(lang, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs });
+// viafrei-web#13: WEB_API_SOURCES=news writes the long closures from viafrei-api (off by default: the digest's fragment)
+const traffic = fromApi(env, "news") ? await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs }) : await fetchNewsTraffic(lang, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs });
 const all = entriesFor(lang);
 const fresh = all.filter((e) => e.kind === "new");
 const plans = all.filter((e) => e.kind === "plan");

@@ -115,10 +115,10 @@ export function deployedVersion(env: Readonly<Record<string, string | undefined>
  * `test/structured-data.test.ts`, which compares it with the rendered page.
  */
 export function answerText(lang: Lang, msg: Parameters<typeof t>[1], answer: MomentAnswer): string {
+  // a fuel answer is live since 2026-12-02 (owner) and MTS-K data besides: never a recorded answer's words
+  if (answer.credits.includes(FUEL_CREDIT)) throw new Error(`${msg}: a fuel answer has no recorded words`);
   const text = t(lang, msg, { ...answer.values, ...answer.names });
-  const fuel = answer.credits.includes(FUEL_CREDIT);
-  const when = fuel ? t(lang, "connectPage.live.fuelExample", answer.values) : t(lang, "day.answer.asOf", answer.values);
-  return `${text} (${when})`;
+  return `${text} (${t(lang, "day.answer.asOf", answer.values)})`;
 }
 
 /** The connect page's questions that may be FAQ entries: none whose answer carries the fuel credit (Verdict 2 condition 6). */

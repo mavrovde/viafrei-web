@@ -1,0 +1,328 @@
+NOTICE for test/fixtures/api-snapshots/
+
+These files are answers of the ViaFrei API, recorded on 2026-12-01 (see RECORDED.json), with the rows RECORDED.json names made synthetic or cut.
+These files are adaptations licensed CC BY-SA 4.0 (Adapter's License). They are not under the repository licence.
+OpenStreetMap data (the families osm and osm_*): © OpenStreetMap contributors, available under the Open Database Licence (ODbL) 1.0, https://www.openstreetmap.org/copyright. Any rights in individual contents of the database are licensed under the Database Contents Licence. The OpenStreetMap rows in these files are extracted from that database and remain under the ODbL.
+
+Sources, by source family (the union of the files' meta.attribution lines):
+aachen_baustellen: Baustellen: Stadt Aachen (2026), Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+aachen_fussgaengerzonen: Zugang Fußgängerzonen: Stadt Aachen (2026), Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+aachen_umweltzone: Umweltzone: Stadt Aachen (2026), Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+afir_audi_dyn: Ladepunkt-Verfügbarkeit: Audi AG (Audi charging hub) via Mobilithek, CC0 1.0
+afir_audi_stat: Ladepunkte: Audi AG (Audi charging hub) via Mobilithek, CC0 1.0
+afir_chargecloud_dyn: Ladepunkt-Verfügbarkeit: chargecloud GmbH via Mobilithek, CC0 1.0
+afir_chargecloud_stat: Ladepunkte: chargecloud GmbH via Mobilithek, CC0 1.0
+afir_chargepool_dyn: Ladepunkte und Verfügbarkeit: Chargepool Enerando Technologies GmbH via Mobilithek, lizenzfrei
+afir_chargepool_stat: Ladepunkte und Verfügbarkeit: Chargepool Enerando Technologies GmbH via Mobilithek, lizenzfrei
+afir_eclearing_dyn: Ladepunkt-Verfügbarkeit: e-clearing.net (smartlab Innovationsgesellschaft mbH) via Mobilithek, CC0 1.0
+afir_eclearing_stat: Ladepunkte: e-clearing.net (smartlab Innovationsgesellschaft mbH) via Mobilithek, CC0 1.0
+afir_ecomovement: Ladepunkte: Eco-Movement via Mobilithek, CC BY 4.0, bearbeitet
+afir_ecomovement_dyn: Ladepunkt-Verfügbarkeit: Eco-Movement via Mobilithek, CC BY 4.0, bearbeitet
+afir_edri_dyn: Ladepunkt-Verfügbarkeit: Ampeco Ltd. (EDRI) via Mobilithek, Open Data (freie Nutzung)
+afir_edri_stat: Ladepunkte: Ampeco Ltd. (EDRI) via Mobilithek, CC0 1.0
+afir_eliso_dyn: Ladepunkte und Verfügbarkeit: eliso GmbH via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_eliso_stat: Ladepunkte und Verfügbarkeit: eliso GmbH via Mobilithek (AFIR-Datenbereitstellung, Art. 20 VO (EU) 2023/1804)
+afir_elu_dyn: Ladepunkt-Verfügbarkeit: ELU Mobility via Mobilithek, Open Data (freie Nutzung)
+afir_elu_stat: Ladepunkte: ELU Mobility via Mobilithek, Open Data (freie Nutzung)
+afir_enbw_dyn: Ladepunkt-Verfügbarkeit: EnBW AG via Mobilithek, CC BY 4.0, bearbeitet
+afir_enbw_stat: Ladepunkte: EnBW AG via Mobilithek, CC BY 4.0, bearbeitet
+afir_enerando_dyn: Ladepunkt-Verfügbarkeit: ENERANDO Technologies GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_enio_dyn: Ladepunkt-Verfügbarkeit: ENIO GmbH via Mobilithek, CC0 1.0
+afir_enio_stat: Ladepunkte: ENIO GmbH via Mobilithek, CC0 1.0
+afir_eround_dyn: Ladepunkt-Verfügbarkeit: Hamburger Energienetze GmbH (eRound) via Mobilithek, CC0 1.0
+afir_eround_stat: Ladepunkte: Hamburger Energienetze GmbH (eRound) via Mobilithek, CC0 1.0
+afir_evprice_dyn: Ladepunkt-Verfügbarkeit: EW Pricing GmbH (EV Price) via Mobilithek, CC0 1.0
+afir_evprice_stat: Ladepunkte: EW Pricing GmbH (EV Price) via Mobilithek, CC0 1.0
+afir_ewe_dyn: Ladepunkt-Verfügbarkeit: EWE via Mobilithek, CC0 1.0
+afir_ewe_stat: Ladepunkte: EWE via Mobilithek, CC0 1.0
+afir_gls_dyn: Ladepunkt-Verfügbarkeit: GLS Mobility GmbH via Mobilithek, CC BY 4.0, bearbeitet
+afir_gls_stat: Ladepunkte: GLS Mobility GmbH via Mobilithek, CC BY 4.0, bearbeitet
+afir_gpjoule_dyn: Ladepunkt-Verfügbarkeit: GP JOULE Connect GmbH via Mobilithek, CC0 1.0
+afir_gpjoule_stat: Ladepunkte: GP JOULE Connect GmbH via Mobilithek, CC0 1.0
+afir_gridco_dyn: Ladepunkt-Verfügbarkeit: Grid & Co. GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_gridco_stat: Ladepunkte: Grid & Co. GmbH via Mobilithek, Open Data (freie Nutzung)
+afir_inergia_dyn: Ladepunkt-Verfügbarkeit: INERGIA GmbH via Mobilithek, CC0 1.0
+afir_inergia_stat: Ladepunkte: INERGIA GmbH via Mobilithek, CC0 1.0
+afir_ladebusiness_dyn: Ladepunkt-Verfügbarkeit: Smartlab Innovationsgesellschaft mbH (ladebusiness) via Mobilithek, CC0 1.0
+afir_ladebusiness_stat: Ladepunkte: Smartlab Innovationsgesellschaft mbH (ladebusiness) via Mobilithek, CC0 1.0
+afir_ladenetz_dyn: Ladepunkt-Verfügbarkeit: Smartlab Innovationsgesellschaft mbH (ladenetz.de) via Mobilithek, CC0 1.0
+afir_ladenetz_stat: Ladepunkte: Smartlab Innovationsgesellschaft mbH (ladenetz.de) via Mobilithek, CC0 1.0
+afir_lichtblick_dyn: Ladepunkt-Verfügbarkeit: LichtBlick eMobility GmbH via Mobilithek, CC0 1.0
+afir_lichtblick_stat: Ladepunkte: LichtBlick eMobility GmbH via Mobilithek, CC0 1.0
+afir_monta_dyn: Ladepunkt-Verfügbarkeit: Monta ApS via Mobilithek, CC0 1.0
+afir_monta_stat: Ladepunkte: Monta ApS via Mobilithek, Open Data (freie Nutzung)
+afir_pump_stat: Ladepunkte: 800 Volt Technologies GmbH (PUMP) via Mobilithek, CC0 1.0
+afir_qwello_dyn: Ladepunkt-Verfügbarkeit: Qwello Deutschland GmbH via Mobilithek, CC0 1.0
+afir_qwello_stat: Ladepunkte: Qwello Deutschland GmbH via Mobilithek, CC0 1.0
+afir_road_dyn: Ladepunkt-Verfügbarkeit: Road B.V. (Road Public Network) via Mobilithek, Open Data (freie Nutzung)
+afir_road_stat: Ladepunkte: Road B.V. (Road Public Network) via Mobilithek, Open Data (freie Nutzung)
+afir_rudnick_stat: Ladepunkte: K.u.L. Rudnick Bau und Bauträger GmbH via Mobilithek, CC0 1.0
+afir_smatrics_dyn: Ladepunkt-Verfügbarkeit: SMATRICS GmbH & Co KG via Mobilithek, CC0 1.0
+afir_smatrics_stat: Ladepunkte: SMATRICS GmbH & Co KG via Mobilithek, CC0 1.0
+afir_tcbackend_dyn: Ladepunkt-Verfügbarkeit: Taubert Consulting GmbH (TC-Backend) via Mobilithek, CC0 1.0
+afir_tcbackend_stat: Ladepunkte: Taubert Consulting GmbH (TC-Backend) via Mobilithek, CC0 1.0
+afir_tesla_dyn: Ladepunkt-Verfügbarkeit: Tesla Germany GmbH via Mobilithek, CC0 1.0
+afir_tesla_stat: Ladepunkte: Tesla Germany GmbH via Mobilithek, CC0 1.0
+afir_vaylens_dyn: Ladepunkt-Verfügbarkeit: vaylens GmbH via Mobilithek, CC0 1.0
+afir_vaylens_stat: Ladepunkte: vaylens GmbH via Mobilithek, CC0 1.0
+afir_vw_dyn: Ladepunkt-Verfügbarkeit: Volkswagen Group Charging GmbH via Mobilithek, CC0 1.0
+afir_vw_stat: Ladepunkte: Volkswagen Group Charging GmbH via Mobilithek, CC0 1.0
+afir_wirelane_dyn: Ladepunkt-Verfügbarkeit: Wirelane GmbH via Mobilithek, CC0 1.0
+afir_wirelane_stat: Ladepunkte: Wirelane GmbH via Mobilithek, CC0 1.0
+ald_14d: Arbeitsstellen auf Autobahnen (14 Tage): Die Autobahn GmbH des Bundes | MIA via Mobilithek, eingeschränkte Nutzung, kostenfrei, bearbeitet
+autobahn: Verkehrsdaten: Autobahn GmbH des Bundes
+bab_messages: Verkehrsmeldungen: Die Autobahn GmbH des Bundes (Mobilithek), Nutzungsbestimmungen nach GeoNutzV, Daten verändert; Ortsangaben: TMC Location Code List der Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet
+bast_lcl: TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet
+bb_baustellen: Baustelleninformationen: Landesbetrieb Straßenwesen Brandenburg, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+bb_grenzuebergaenge: Grenzübergänge: © Landesbetrieb Straßenwesen Brandenburg, © Die Autobahn GmbH des Bundes, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+bemas_bw: Baustellen: Verkehrsministerium Baden-Württemberg (BEMaS) via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+berlin_park_ride: Park-and-Ride-Anlagen: Land Berlin, Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt (Umland: Verkehrsverbund Berlin-Brandenburg), Datenlizenz Deutschland – Zero – Version 2.0
+berlin_park_ride_umland: Park-and-Ride-Anlagen: Land Berlin, Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt (Umland: Verkehrsverbund Berlin-Brandenburg), Datenlizenz Deutschland – Zero – Version 2.0
+berlin_planb: Ereignisse im Straßenland: Land Berlin, Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt, Datenlizenz Deutschland – Zero – Version 2.0
+berlin_umweltzone: Umweltzone: Land Berlin, Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt, Datenlizenz Deutschland – Zero – Version 2.0
+berlin_verkehrsdetektion: Digitale Plattform Stadtverkehr Berlin / Verkehrsdetektion Berlin, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+bfrk_oepnv: Barrierefreiheit: NVBW Nahverkehrsgesellschaft Baden-Württemberg mbH (BFRK, Haltestellen) via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+bfrk_spnv: Barrierefreiheit: NVBW Nahverkehrsgesellschaft Baden-Württemberg mbH (BFRK, Bahnhöfe) via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+bkg_gvisys: Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)
+bnetza_lsr: Ladesäulenregister: Bundesnetzagentur.de, CC BY 4.0, bearbeitet
+bochum_umweltzone: Umweltzone: Stadt Bochum, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+bochum-baustellen: Baustellen: Stadt Bochum, CC0 1.0 (https://opendata.ruhr/dataset/bochum-baustellen)
+bonn_verkehrslage: Verkehrslage Bonn — Datenquelle: Bundesstadt Bonn, Amt 66, https://opendata.bonn.de (Daten verändert), CC BY
+bonn-messorte: Messorte der Geschwindigkeitsüberwachung Bonn, abgeleitet aus „Bußgelder fließender Verkehr 2024“: Datenquelle: Open Data Stadt Bonn (Eigene Berechnungen eingefügt), CC0 1.0
+bridges_sh: Brückenzustände Schleswig-Holstein: Landesbetrieb Straßenbau und Verkehr Schleswig-Holstein (LBV.SH) via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+bw_bedarfsumleitungen: Bedarfsumleitungen: Verkehrsministerium Baden-Württemberg via MobiData BW, Datenlizenz Deutschland – Zero – Version 2.0
+connect_gtfs: Fahrplan Connect: Verkehrsverbund Bremen/Niedersachsen GmbH (VBN) via Mobilithek, Datensatz „GTFS Datensatz Connect (Niedersachsen und Bremen)“, CC BY 4.0, bearbeitet
+connect_gtfs_rt: Echtzeit Connect: Verkehrsverbund Bremen/Niedersachsen GmbH (VBN) via Mobilithek, Datensatz „GTFS-RT Datensatz Connect (Niedersachsen und Bremen)“, CC BY 4.0, bearbeitet
+db_bahnpark: Parking Information Daten der DB BahnPark – API über den DB API Marketplace
+db_fasta: Aufzüge und Fahrtreppen: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet
+db_stada: Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet
+db_timetables: Fahrplandaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet
+dbinfrago_streckennetz: Datenquelle: DB InfraGO AG, Bahn-Geodaten / 2026, CC BY 4.0, bearbeitet
+delfi_siri_et: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_bb: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_bw: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_by: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_he: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_mth: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_mv: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_nord: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_oberelbe: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_rnd: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_rr: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_rsieg: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_sh: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_sl: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_siri_et_st: Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet
+delfi_static: Fahrplandaten: DELFI e.V., CC BY 4.0, bearbeitet
+delfi_zhv: Haltestellendaten: DELFI e.V. (zentrales Haltestellenverzeichnis), CC BY 4.0, bearbeitet
+destatis_gv_laender: Fläche: © Statistisches Bundesamt (Destatis), Gemeindeverzeichnis, Stand 31.12.2024
+detours_nrw: Umleitungen Nordrhein-Westfalen: Landesbetrieb Straßenbau Nordrhein-Westfalen via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+dortmund_baustellen: Baustellen Dortmund: Stadt Dortmund (Tiefbauamt), Open Data Dortmund, Datenlizenz Deutschland – Zero – Version 2.0
+dortmund_parksensoren: Parksensoren Dortmund: Stadt Dortmund (Dortmunder Systemhaus – Smart City), Open Data Dortmund, Datenlizenz Deutschland – Zero – Version 2.0
+dortmund_parksensoren_bays: Parksensoren Dortmund: Stadt Dortmund (Dortmunder Systemhaus – Smart City), Open Data Dortmund, Datenlizenz Deutschland – Zero – Version 2.0
+dresden_bf_haltestellen: Barrierefreiheit: Landeshauptstadt Dresden (Haltestellen Dresden – Barrierefreiheit), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+duisburg_baustellen: Baustellen: Daten der Stadt Duisburg, WBD, DVG, Nerra, Netze-Duisburg (© Stadt Duisburg; Amt für Bodenordnung, Geomanagement und Kataster), CC BY 3.0 DE, bearbeitet
+duisburg_umweltzone: Umweltzonen Duisburg — Datenquelle: Stadt Duisburg – opendata-duisburg.de, CC BY 3.0 DE, bearbeitet
+dwd_road_catalogue: Quelle: Deutscher Wetterdienst. Datenquelle: BMVBS und Straßenbauverwaltungen der Länder
+dwd_road_forecast: Quelle: Deutscher Wetterdienst. Datenquelle: BMVBS und Straßenbauverwaltungen der Länder
+dwd_warnings: Quelle: Deutscher Wetterdienst
+dwd_warnings_en: Quelle: Deutscher Wetterdienst
+essen_geschwindigkeit: Geschwindigkeitsüberwachung Essen: Datenquelle: Stadt Essen – opendata.essen.de, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+essen_umweltzone: Umweltzone: Datenquelle: Stadt Essen – opendata.essen.de, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+flix_transit: Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+flix-agencies: Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+flix-routes: Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+flix-service-dates: Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+flix-stop-times: Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+flix-stops: Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+flix-trip-updates: Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+flix-trips: Fahrplan und Echtzeit FlixBus/FlixTrain: Flixbus France (FlixMobility) via transport.data.gouv.fr — Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+frankfurt_behindertenparkplaetze: Behindertenparkplätze: Stadt Frankfurt am Main – Straßenverkehrsamt, www.frankfurt.de, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+frankfurt_lsa: Ampeln (Lichtsignalanlagen, mit Akustik): Stadt Frankfurt am Main – Straßenverkehrsamt, www.frankfurt.de, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+frankfurt_verkehr: Baustellen und Verkehrsmeldungen: Stadt Frankfurt am Main – Straßenverkehrsamt, www.frankfurt.de, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+freiburg_baustellen: Verkehrsrelevante Baustellen Freiburg — Datengrundlage: Stadt Freiburg, www.freiburg.de (Geodaten © Stadt Freiburg, geoportal.freiburg.de), Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+freiburg_pls: Parkleitsystem Freiburg — Datengrundlage: Stadt Freiburg, www.freiburg.de, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+freiburg_pr: P+R-Belegung Freiburg — Datengrundlage: Stadt Freiburg, www.freiburg.de, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+gbfs_donkey: Bikesharing: Donkey Republic (GBFS), CC0 1.0
+gbfs_nextbike: Bikesharing: nextbike GmbH (GBFS), CC0 1.0
+geonames: Ortsdaten: © GeoNames (CC BY 4.0), bearbeitet
+h2_mobility: Wasserstofftankstellen: H2 Mobility Deutschland GmbH & Co. KG via Mobilithek, CC BY 4.0, bearbeitet
+hannover-routenempfehlungen: Routenempfehlungen Hannover: Landeshauptstadt Hannover – Fachbereich Tiefbau – Sachgebiet Verkehrsmanagement via Mobilithek — enthält Daten aus „Routenempfehlungen der Verkehrsmanagement-Zentrale Hannover“, Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+herrenberg_parkapi: Parkplätze Herrenberg: Stadt Herrenberg (stadtnavi), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+hh_bauweiser: Baustellen (Bauweiser): Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+hh_bedarfsumleitungen: Bedarfsumleitungen: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+hh_emobility_dyn: Ladestatus: Freie und Hansestadt Hamburg, Behörde für Wirtschaft und Innovation, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+hh_lichtsignalanlagen: Lichtsignalanlagen: Freie und Hansestadt Hamburg, Landesbetrieb Straßen, Brücken und Gewässer, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+hh_park_ride: P+R-Anlagen: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, (BVM), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten geändert (bearbeitet)
+hh_parkhaeuser: Parkhäuser: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten geändert (bearbeitet)
+hh_parkraum: Öffentlicher Parkraum: Freie und Hansestadt Hamburg, Landesbetrieb Verkehr, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+hh_reisebusparkplaetze: Reisebusparkplätze: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende (BVM), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+hh_tld: Traffic Lights Data Hamburg: Freie und Hansestadt Hamburg, zuständige Behörde, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+hh_verkehrskameras: Verkehrskameras: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, (BVM), Datenlizenz Deutschland – Namensnennung – Version 2.0
+hh_verkehrslage: Verkehrslage: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+hh_verkehrszaehlstellen: Verkehrszählung: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+hh_verkehrszaehlung: Verkehrszählung: Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+ingolstadt_baustellen: Baustellen: Stadt Ingolstadt, CC BY 4.0, bearbeitet
+jena_parkdaten: Parkdaten Jena: Kommunalservice Jena, CC BY 3.0 DE, bearbeitet
+karlsruhe_baustellen: Baustellen und Veranstaltungen: Stadt Karlsruhe, Tiefbauamt – Digitale Mobilität, über MobiData BW, CC BY 4.0, bearbeitet
+karlsruhe_veranstaltungen: Baustellen und Veranstaltungen: Stadt Karlsruhe, Tiefbauamt – Digitale Mobilität, über MobiData BW, CC BY 4.0, bearbeitet
+karlsruhe_winterdienst: Winterdienst: Stadt Karlsruhe, Tiefbauamt – Digitale Mobilität, über MobiData BW, CC BY 4.0, bearbeitet
+kiel_baustellen: Baustellen: © Landeshauptstadt Kiel, Amt für Bauordnung, Vermessung und Geoinformation, CC BY 4.0, bearbeitet
+kiel_park_ride: Park & Ride: © Landeshauptstadt Kiel, Amt für Bauordnung, Vermessung und Geoinformation, CC BY 4.0, bearbeitet
+kiel_parkplaetze: Parkplätze und -häuser: © Landeshauptstadt Kiel, Amt für Bauordnung, Vermessung und Geoinformation, CC BY 4.0, bearbeitet
+koeln_baustellen: Genehmigte Baustellen: Stadt Köln, Datenlizenz Deutschland – Zero – Version 2.0
+kvb_aufzuege: Aufzugsdaten: Kölner Verkehrs-Betriebe AG, Datenlizenz Deutschland – Zero – Version 2.0
+kvb_aufzugsstoerung: Aufzugsdaten: Kölner Verkehrs-Betriebe AG, Datenlizenz Deutschland – Zero – Version 2.0
+kvb_fahrtreppen: Aufzugsdaten: Kölner Verkehrs-Betriebe AG, Datenlizenz Deutschland – Zero – Version 2.0
+kvb_fahrtreppenstoerung: Aufzugsdaten: Kölner Verkehrs-Betriebe AG, Datenlizenz Deutschland – Zero – Version 2.0
+kvb_haltestellenbereiche: Aufzugsdaten: Kölner Verkehrs-Betriebe AG, Datenlizenz Deutschland – Zero – Version 2.0
+leipzig_pr: Park+Ride-Belegung Leipzig — Parkdaten: Stadt Leipzig, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+leipzig_pr_standorte: Park+Ride-Standorte Leipzig — Parkdaten: Stadt Leipzig, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+lorry_bast_langlkw: Lang-Lkw-Netz: Bundesanstalt für Straßen- und Verkehrswesen (BASt), Positivnetz Lang-LKW (Auszug Bundesfernstraßen), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet
+lorry_dresden_verbotszonen: Lkw-Verbotszonen: Landeshauptstadt Dresden (Quelle: Geodaten Sachsen), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+lorry_dresden_vorrangrouten: Lkw-Vorrangroutennetz: Landeshauptstadt Dresden (Quelle: Geodaten Sachsen), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet
+lorry_hb_durchfahrtshoehen: Daten: Verkehrsmanagementzentrale Bremen (ASV Bremen), dl-de/by-2-0, bearbeitet
+lorry_hb_fuehrungshoehen: Daten: Verkehrsmanagementzentrale Bremen (ASV Bremen), dl-de/by-2-0, bearbeitet
+lorry_hh_gst_netz: Großraum- und Schwertransport-Netz Hamburg: Freie und Hansestadt Hamburg, Landesbetrieb Verkehr (LBV), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+lorry_hh_langlkw: Lang-Lkw-Netz Hamburg (Feldversuch 2015): Freie und Hansestadt Hamburg, Behörde für Verkehr und Mobilitätswende, (BVM), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+lorry_ivm_beschilderung: Lkw-Beschilderung Frankfurt RheinMain: ivm Region Frankfurt RheinMain, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Lkw-relevante Beschilderung Region Frankfurt RheinMain (Mobilithek-Datensatz https://mobilithek.info/offers/551817835771256832), Dezember 2021: Darstellung für ViaFrei angepasst
+lorry_ivm_vorrangnetz: Lkw-Vorrangnetz Frankfurt RheinMain: ivm Region Frankfurt RheinMain, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Lkw-Lotse Region Frankfurt RheinMain – Lkw-Vorrangnetz (Mobilithek-Datensatz https://mobilithek.info/offers/551813029077901312), Februar 2021: Darstellung für ViaFrei angepasst; Geometrie: © OpenStreetMap-Mitwirkende, Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/)
+lorry_koeln_beschraenkungen: Straßenbeschränkungen Köln: Stadt Köln, Datenlizenz Deutschland – Zero – Version 2.0
+lorry_koeln_verbindungen: Lkw-Verbindungen Köln: Stadt Köln, Datenlizenz Deutschland – Zero – Version 2.0
+lorry_sevas_nrw: Lkw-Navigationsdaten NRW: NRW.Mobidrom GmbH (SEVAS), Datenlizenz Deutschland – Zero – Version 2.0; Geometrie: © OpenStreetMap-Mitwirkende, Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/)
+los_nrw: Verkehrslage Nordrhein-Westfalen: © Die Autobahn GmbH des Bundes 2026 — GeoNutzV, Daten verändert
+los_nrw_lane_sites: Verkehrslage Nordrhein-Westfalen: © Die Autobahn GmbH des Bundes 2026 — GeoNutzV, Daten verändert
+los_nrw_lanes: Verkehrslage Nordrhein-Westfalen: © Die Autobahn GmbH des Bundes 2026 — GeoNutzV, Daten verändert
+los_nrw_sites: Verkehrslage Nordrhein-Westfalen: © Die Autobahn GmbH des Bundes 2026 — GeoNutzV, Daten verändert
+muc_park_ride: Datenquelle: dl-de/by-2-0: Landeshauptstadt München – opendata.muenchen.de (bearbeitet)
+muc_parkhaeuser: Datenquelle: dl-de/by-2-0: Landeshauptstadt München – opendata.muenchen.de (bearbeitet)
+muc_pr_forecast: Datenquelle: dl-de/by-2-0: Landeshauptstadt München – opendata.muenchen.de (bearbeitet)
+muenchen_3l_zonen: Datenquelle: dl-de/by-2-0: Landeshauptstadt München – opendata.muenchen.de (bearbeitet)
+muenchen_baustellen: Datenquelle: dl-de/by-2-0: Landeshauptstadt München – opendata.muenchen.de (bearbeitet)
+muenchen_lieferzonen: Datenquelle: dl-de/by-2-0: Landeshauptstadt München – opendata.muenchen.de (bearbeitet)
+muenchen_umweltzone: Datenquelle: dl-de/by-2-0: Landeshauptstadt München – opendata.muenchen.de (bearbeitet)
+muenster_baustellen: Baustellen Münster — Datenquelle: Stadt Münster, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+muenster_bf_haltestellen: Barrierefreie Bushaltestellen Münster — Datenquelle: Stadt Münster, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+muenster_pls: Parkhausbelegung Münster — Datenquelle: Stadt Münster, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+mvv_bus_load: Auslastung Regionalbus: Münchner Verkehrs- und Tarifverbund GmbH (MVV) via opendata-oepnv.de, CC BY, bearbeitet
+nms_events: Verkehrsmeldungen der Polizei: Landesbetrieb Straßenbau NRW (VIZ.NRW) via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+norderstedt-baustellen: Baustellen: Herausgeber: Stadtverwaltung Norderstedt, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), bearbeitet (https://www.govdata.de/daten/-/details/baustelleninformation)
+ocpdb_chargecloud_dyn: Ladepunkte und Verfügbarkeit: chargecloud (CC0 1.0) via MobiData BW (NVBW), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten geändert
+ocpdb_chargecloud_stat: Ladepunkte und Verfügbarkeit: chargecloud (CC0 1.0) via MobiData BW (NVBW), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten geändert
+ocpdb_taubert_dyn: Ladepunkte und Verfügbarkeit: Taubert Consulting (CC0 1.0) via MobiData BW (NVBW), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten geändert
+ocpdb_taubert_stat: Ladepunkte und Verfügbarkeit: Taubert Consulting (CC0 1.0) via MobiData BW (NVBW), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten geändert
+openstation_netex: Aufzüge, Fahrtreppen und Bahnsteige (Bestand): Deutsche Bahn AG / DB InfraGO AG (OpenStation) via Mobilithek, CC0 1.0
+openstation_siri_fm: Aufzüge und Fahrtreppen (Status): Deutsche Bahn AG / DB InfraGO AG (OpenStation) via Mobilithek, CC0 1.0
+osm: OSM-Standortdaten: © OpenStreetMap-Mitwirkende, ODbL 1.0
+osm_speed_cameras: Blitzer (OpenStreetMap): © OpenStreetMap-Mitwirkende, ODbL 1.0
+osm_streets: Straßen: © OpenStreetMap-Mitwirkende, ODbL 1.0
+osm_underground_stations: Als U-Bahn- oder Stadtbahnstation erkannt mit Daten von OpenStreetMap: © OpenStreetMap-Mitwirkende, ODbL 1.0
+park_bosch_dyn: Lkw-Parken (Belegung): Bosch Service Solutions via Mobilithek, CC BY 4.0, bearbeitet
+park_bosch_static: Lkw-Parken: Bosch Service Solutions via Mobilithek, CC BY 4.0, bearbeitet
+park_christophorus_occ: Lkw-Parken (Belegung): Florence Knuellwald GmbH (Christophorus Parking) via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_christophorus_static: Lkw-Parken: Florence Knuellwald GmbH (Christophorus Parking) via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_dortmund_dyn: Parkhaus-Belegung: Stadt Dortmund via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+park_dortmund_portal: Parkhaus-Belegung Dortmund: Stadt Dortmund (Tiefbauamt), Open Data Dortmund, Datenlizenz Deutschland – Zero – Version 2.0
+park_dortmund_static: Parkhäuser: Stadt Dortmund via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+park_kassel_dyn: Parkhaus-Belegung Kassel: Stadt Kassel, Straßenverkehrs- und Tiefbauamt via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_kassel_static: Parkhäuser Kassel: Stadt Kassel, Straßenverkehrs- und Tiefbauamt via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_kiel_dyn: Parkplätze Kieler Altstadt (Belegung): KielRegion GmbH via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_koeln_dyn: Parkhaus-Belegung: Stadt Köln via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+park_koeln_static: Parkhäuser: Stadt Köln via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+park_konstanz_dyn: Parkhaus-Belegung Konstanz: Stadt Konstanz via Mobilithek, Datensatz „Parkdaten Stadt Konstanz dynamisch“, CC BY 4.0, bearbeitet
+park_konstanz_static: Parkhäuser Konstanz: Stadt Konstanz via Mobilithek, Datensatz „Parkdaten Stadt Konstanz statisch“, CC BY 4.0, bearbeitet
+park_leipzig_pr_dyn: P+R-Belegung Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_leipzig_pr_static: P+R-Anlagen Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_nrw_parken: Parkhäuser NRW: NRW.Mobidrom via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_nrw_pr: P+R NRW: NRW.Mobidrom via Mobilithek, Datensatz „Gebündelte Daten Park+Ride NRW“, CC BY-SA, bearbeitet
+park_sh_truck: Lkw-Parken: Landesbetrieb Straßenbau und Verkehr Schleswig-Holstein (LBV.SH) via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+park_sh_truck_dyn: Lkw-Parken (Belegung): Landesbetrieb Straßenbau und Verkehr Schleswig-Holstein (LBV.SH) via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+park_thiersheim_dyn: Lkw-Parken (Belegung): Bosch Service Solutions (Autohof Thiersheim) via Mobilithek, CC BY 4.0, bearbeitet
+park_thiersheim_static: Lkw-Parken: Bosch Service Solutions (Autohof Thiersheim) via Mobilithek, CC BY 4.0, bearbeitet
+park_trier_dyn: Parkhaus-Belegung Trier: SWT Anstalt des öffentlichen Rechts der Stadt Trier via Mobilithek, Datensatz „Parkdatenerfassung Stadt Trier dynamisch (SWT)“, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_trier_static: Parkhäuser und Parkplätze Trier: SWT Anstalt des öffentlichen Rechts der Stadt Trier via Mobilithek, Datensatz „Parkdatenerfassung Stadt Trier statisch (SWT)“, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_trucklounge_dyn: Lkw-Parken (Belegung): ENMO GmbH & Co.KG (Trucklounge Ecopark) via Mobilithek — enthält Daten aus „Trucklounge Ecopark (dynamisch)“, Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+park_trucklounge_static: Lkw-Parken: ENMO GmbH & Co.KG (Trucklounge Ecopark) via Mobilithek — enthält Daten aus „Trucklounge Ecopark“, Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+park_wiesbaden_dyn: Parkhaus-Belegung Wiesbaden: Landeshauptstadt Wiesbaden, Tiefbau- und Vermessungsamt via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_wiesbaden_static: Parkhäuser Wiesbaden: Landeshauptstadt Wiesbaden, Tiefbau- und Vermessungsamt via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+park_wuppertal_dyn: Parkhaus-Belegung: Stadt Wuppertal via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+park_wuppertal_static: Parkhäuser Wuppertal: Stadt Wuppertal via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+parkapi_bw_aalen: Parkdaten: Stadt Aalen via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_buchen: Parkdaten: Stadt Buchen via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_freiburg: Parkdaten: Stadt Freiburg via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_friedrichshafen: Parkdaten: Stadt Friedrichshafen via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_heidelberg: Parkdaten: Stadt Heidelberg via MobiData BW, CC BY 4.0, bearbeitet
+parkapi_bw_herrenberg: Parkdaten: Stadt Herrenberg via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_karlsruhe: Parkdaten: Stadt Karlsruhe via MobiData BW, CC BY 4.0, bearbeitet
+parkapi_bw_konstanz: Parkdaten: Stadt Konstanz via MobiData BW, CC BY 4.0, bearbeitet
+parkapi_bw_mannheim: Parkdaten: Stadt Mannheim via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_p_m_bw: Parkdaten: Parken und Mitfahren via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_pbw: Parkdaten: Parkraumgesellschaft Baden-Württemberg mbh (PBW) via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_stuttgart: Parkdaten: Stadt Stuttgart via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_ulm: Parkdaten: Stadt Ulm via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_vrn: Parkdaten: Verkehrsverbund Rhein-Neckar via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+parkapi_bw_vrs: Parkdaten: Verband Region Stuttgart via MobiData BW, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+polizei_hamburg_lms: Verkehrsmeldungen Hamburg: Polizei Hamburg – Landesmeldestelle, übermittelt im NMS-Gesamtdatensatz der VIZ.NRW via Mobilithek
+roadweather_sh_dyn: Straßenwetter Schleswig-Holstein: Landesbetrieb Straßenbau und Verkehr Schleswig-Holstein (LBV.SH) via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+roadweather_sh_static: Straßenwetter Schleswig-Holstein (Messstellen): Landesbetrieb Straßenbau und Verkehr Schleswig-Holstein (LBV.SH) via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+roadworks_akd: Arbeitsstellen kürzerer Dauer auf Autobahnen (geplant): Die Autobahn GmbH des Bundes | MIA via Mobilithek, eingeschränkte Nutzung, kostenfrei
+roadworks_ald_ni: Arbeitsstellen Niedersachsen: Niedersächsische Landesbehörde für Straßenbau und Verkehr via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+roadworks_ald_sn: Arbeitsstellen Sachsen: Landesamt für Straßenbau und Verkehr des Freistaates Sachsen (LASuV) via Mobilithek, CC BY 4.0, bearbeitet
+roadworks_ald_th: Arbeitsstellen Thüringen: © Thüringer Landesamt für Bau und Verkehr (TLBV) 2026 — GeoNutzV, Daten verändert
+roadworks_bast: Arbeitsstellen: Bundesanstalt für Straßen- und Verkehrswesen (BASt) via Mobilithek, CC BY 4.0, bearbeitet
+roadworks_bayern: Baustellen Bayern: © Bayerische Straßenbauverwaltung – Zentralstelle für Verkehrsmanagement 2026 — GeoNutzV, Daten verändert
+roadworks_bremen: Baustellen Bremen: Verkehrsmanagementzentrale Bremen via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+roadworks_he: Arbeitsstellen Hessen: Hessen Mobil (Daten verändert) via Mobilithek, GeoNutzV
+roadworks_he_gesammelt: Arbeitsstellen Hessen (gesammelt): Hessen Mobil (Daten verändert) via Mobilithek, GeoNutzV
+roadworks_mv: Arbeitsstellen Mecklenburg-Vorpommern: © Landesamt für Straßenbau und Verkehr Mecklenburg-Vorpommern 2026 — GeoNutzV, Daten verändert
+roadworks_mv_planned: Arbeitsstellen Mecklenburg-Vorpommern: © Landesamt für Straßenbau und Verkehr Mecklenburg-Vorpommern 2026 — GeoNutzV, Daten verändert
+roadworks_nlstbv: Arbeitsstellen und Sperrungen Niedersachsen (außerhalb der Autobahnen): Niedersächsische Landesbehörde für Straßenbau und Verkehr via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+roadworks_nrw_lvz: Arbeitsstellen Nordrhein-Westfalen (ohne Autobahnen): Landesbetrieb Straßenbau Nordrhein-Westfalen via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+rostock-baustellen: Baustellen: Hanse- und Universitätsstadt Rostock, CC0 1.0 (https://www.opendata-hro.de/dataset/baustellen)
+routing_bab: Strategisches Routing: Die Autobahn des Bundes GmbH via Mobilithek, Open Data (freie Nutzung)
+routing_bayern: Strategisches Routing Bayern: © Die Autobahn GmbH des Bundes 2026 — GeoNutzV, Daten verändert
+routing_dvl_ni: Verkehrsstrategien Niedersachsen (DVL-NI): Niedersächsische Landesbehörde für Straßenbau und Verkehr via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+service_alerts_gtfsrt: Störungsmeldungen: DELFI e.V. via Mobilithek, Datensatz „DELFI-Datensatz GTFS-RT Service Alerts“, CC BY-SA 4.0, bearbeitet
+service_alerts_siri_sx: Störungsmeldungen: DELFI e.V. via Mobilithek, Datensatz „DELFI-Datensatz SIRI SX“, CC BY-SA 4.0, bearbeitet
+sh_baustellen: Baustellen Schleswig-Holstein: © LBV.SH/CC BY 4.0; © Geokompetenz/LVermGeo SH/CC BY 4.0, bearbeitet
+sh_umleitungsstrecken: Umleitungsstrecken Schleswig-Holstein: © LBV.SH/CC BY 4.0; © Geokompetenz/LVermGeo SH/CC BY 4.0, bearbeitet
+speed_aachen: Geschwindigkeitskontrollen der Stadt Aachen: Stadt Aachen, Fachbereich Sicherheit und Ordnung, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+speed_bottrop: Blitzerstandorte Bottrop: Stadt Bottrop, Datenlizenz Deutschland – Zero – Version 2.0
+speed_duesseldorf: Stationäre Verkehrsüberwachung Düsseldorf: Landeshauptstadt Düsseldorf – Ordnungsamt, Datenlizenz Deutschland – Zero – Version 2.0
+speed_karlsruhe: Blitzer Stationär Karlsruhe: Digitale Mobilität, CC BY 4.0, bearbeitet
+speed_koeln_s01: Geschwindigkeitsüberwachung Köln: Stadt Köln, Datenlizenz Deutschland – Zero – Version 2.0
+speed_koeln_s02: Geschwindigkeitsüberwachung Köln: Stadt Köln, Datenlizenz Deutschland – Zero – Version 2.0
+speed_koeln_s04: Geschwindigkeitsüberwachung Köln: Stadt Köln, Datenlizenz Deutschland – Zero – Version 2.0
+speed_koeln_s11: Geschwindigkeitsüberwachung Köln: Stadt Köln, Datenlizenz Deutschland – Zero – Version 2.0
+speed_konstanz: Blitzerdaten Konstanz: Stadt Konstanz, Bürgeramt – Abt. Verkehrswesen (Offene Daten Konstanz), CC BY 4.0, bearbeitet
+sperrinfosys_sn: Sperrungen und Umleitungen Sachsen — Quelle: Baustelleninformationssystem Freistaat Sachsen, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+stuttgart_baustellen: Baustellen: Landeshauptstadt Stuttgart, Stadtmessungsamt, CC BY 4.0, bearbeitet
+stuttgart-strategisches-routing: Strategisches Routing Region Stuttgart: D BW Verband Region Stuttgart via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Strategisches Routing in Region Stuttgart (MDM ID 616604813439705088), Daten verändert
+tankerkoenig: Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet
+traffic_berlin: Verkehrsmeldungen Berlin: Senatsverwaltung für Mobilität, Verkehr, Klimaschutz und Umwelt Berlin via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+traffic_bw: Verkehrsmeldungen Baden-Württemberg: Landesmeldestelle für den Verkehrswarndienst Baden-Württemberg (Innenministerium Baden-Württemberg) via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+traffic_hamburg: Verkehrsmeldungen Hamburg: Polizei Hamburg – Landesmeldestelle via Mobilithek, Open Data (freie Nutzung)
+traffic_hannover: Verkehrsmeldungen Hannover: Landeshauptstadt Hannover – Fachbereich Tiefbau via Mobilithek, Open Data (freie Nutzung)
+traffic_kassel: Verkehrsmeldungen Kassel: Stadt Kassel, Straßenverkehrs- und Tiefbauamt via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+traffic_koeln_dyn: Verkehrslage Köln: Stadt Köln via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+traffic_koeln_events: Verkehrsereignisse Köln: Stadt Köln via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+traffic_koeln_static: Verkehrslage Köln (Streckenabschnitte): Stadt Köln via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+traffic_leipzig: Verkehrsmeldungen Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt via Mobilithek, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+traffic_lms_berlin: Verkehrsmeldungen Berlin: Landesmeldestelle Berlin (LMST BE) via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+traffic_nrw: Verkehrsinformationen NRW: Landesbetrieb Straßenbau NRW (VIZ.NRW) via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+traffic_nrw_einzel: Verkehrsinformationen NRW (Einzelmeldungen): Landesbetrieb Straßenbau NRW (VIZ.NRW) via Mobilithek, Datenlizenz Deutschland – Zero – Version 2.0
+traffic_ruesselsheim: Verkehrsmeldungen Rüsselsheim am Main: © Stadt Rüsselsheim am Main 2026 — GeoNutzV, Daten verändert
+traffic_sh: Verkehrsmeldungen Schleswig-Holstein: Landesmeldestelle Polizei Schleswig-Holstein via Mobilithek, Open Data (freie Nutzung)
+tripupdates: Echtzeitdaten: DELFI e.V. via Mobilithek, CC BY-SA, bearbeitet
+trk_lkw_parken: Lkw-Parkplätze: Digitale Mobilität (TechnologieRegion Karlsruhe), CC BY 4.0, bearbeitet
+truckpark_static: LKW-Parken: © Lkw-Parken BAB Deutschland / Bundesministerium für Verkehr (BMV) 2026 — GeoNutzV, Daten verändert
+tuc_vdv462: Barrierefreiheit (aus OpenStreetMap): TU Chemnitz (OPENER next, osm2vdv462) via Mobilithek — © OpenStreetMap-Mitwirkende, Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/), bearbeitet
+uba_umweltzonen: Umweltzonen in Deutschland: Umweltbundesamt, Datenlizenz Deutschland – Namensnennung – Version 2.0, bearbeitet
+vbb_haltestellenzugaenge: Aufzüge und Zugänge: VBB Verkehrsverbund Berlin-Brandenburg GmbH (Haltestellenzugänge), CC BY 4.0, bearbeitet
+vbb_rt: Echtzeitdaten: VBB Verkehrsverbund Berlin-Brandenburg GmbH, CC BY 4.0, bearbeitet
+vbn_siri_et: Echtzeitdaten: Verkehrsverbund Bremen/Niedersachsen GmbH (VBN) via Mobilithek, Datensatz „SIRI-ET Niedersachsen und Bremen“, CC BY 4.0, bearbeitet
+viafrei_rules: Verkehrsregeln: ViaFrei, eigene Zusammenstellung aus amtlichen Quellen (StVO, StVZO, 35. BImSchV, StVG, EmoG, AFIR); jede Aussage mit Quelle und Prüfdatum — informativ, keine Rechtsberatung / Road rules: ViaFrei, our own compilation from official sources; every statement carries its source and the date it was read — informational, not legal advice
+viafrei_watch: Beobachtung: ViaFrei, eigener Dienst — jede Meldung nennt die Quelle der Daten, die sie ausgelöst haben / Watch: ViaFrei, our own service — every report names the source of the data behind it
+viz_berlin: Baustellen und Sperrungen Berlin: Digitale Plattform Stadtverkehr Berlin / Baustellen, Sperrungen und sonstige Störungen von besonderem verkehrlichem Interesse, Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Daten verändert
+vrn_rt: Echtzeitdaten: Verkehrsverbund Rhein-Neckar GmbH (VRN), CC BY 4.0, bearbeitet
+vrr_park_ride: Park&Ride-Anlagen: VRR AöR via opendata-oepnv.de, CC BY, bearbeitet

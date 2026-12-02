@@ -22,6 +22,7 @@ import { fetchTile, isEmbeddedTile, type FetchLike, type TileFetchOptions } from
 import { fetchStationSuggest } from "./suggest.js";
 import { renderResults, siteSearch } from "./site-search.js";
 import { headerSuggest } from "./header-suggest.js";
+import type { ApiSearchOptions } from "../blocks/site-search.js";
 
 const MAX_BODY = 512;
 
@@ -232,13 +233,14 @@ export async function stationSuggestRoute(req: Request, o: TileFetchOptions): Pr
  * and the shell's own (pages, News), merged. What was typed travels in the body, never in an address, and is kept by
  * nobody (no-store; nothing logs it).
  */
-export async function siteSearchRoute(req: Request, o: TileFetchOptions): Promise<Response> {
+/** `api`: viafrei-web#13 (`WEB_API_SOURCES` `search`), the digest's kinds written from viafrei-api. */
+export async function siteSearchRoute(req: Request, o: TileFetchOptions, api?: ApiSearchOptions): Promise<Response> {
   if (req.method !== "POST") return empty(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
   if (b === null || lang === null || typeof b["q"] !== "string") return empty(400);
   const q = b["q"];
-  const r = await siteSearch(lang, q, o, { mode: "suggest" });
+  const r = await siteSearch(lang, q, o, { mode: "suggest" }, api);
   return r === null ? empty(400) : html(renderResults(lang, q, r, { mode: "suggest" }));
 }
 
@@ -247,11 +249,12 @@ export async function siteSearchRoute(req: Request, o: TileFetchOptions): Promis
  * (`lib/header-suggest.ts`), `{ q, lang }`. 2.5.8 (#1111 AC 7): a query it accepts is always a 200 — a digest that is
  * late or down leaves its groups out and the box says so; a 400 is what is no question (2–80 characters).
  */
-export async function suggestRoute(req: Request, o: TileFetchOptions): Promise<Response> {
+/** `api`: as `siteSearchRoute`'s; the places part stays the place fragment's. */
+export async function suggestRoute(req: Request, o: TileFetchOptions, api?: ApiSearchOptions): Promise<Response> {
   if (req.method !== "POST") return empty(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
   if (b === null || lang === null || typeof b["q"] !== "string") return empty(400);
-  const s = await headerSuggest(lang, b["q"], o);
+  const s = await headerSuggest(lang, b["q"], o, api);
   return s === null ? empty(400) : html(s);
 }

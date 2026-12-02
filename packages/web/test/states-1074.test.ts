@@ -34,7 +34,7 @@ const land = (slug: string): Land => {
 const READ: StateRead = {
   at: AT,
   tick: TICK,
-  rows: [{ source: "autobahn", road: "A9", kind: "closure", ext_id: "c1", title: "A9 | AS München-Nord", subtitle: "Nürnberg -> München", abnormal_traffic_type: null, delay_s: null, site_extents: null, starts_at: null, lat: 48.2, lon: 11.6, land: "09" }],
+  rows: [{ source: "autobahn", road: "A9", kind: "closure", ext_id: "c1", title: "A9 | AS Beispiel-Nord", subtitle: "Beispielstadt -> Musterstadt", abnormal_traffic_type: null, delay_s: null, site_extents: null, starts_at: null, lat: 48.2, lon: 11.6, land: "09" }],
   cities: [{ ags: "09162000", name: "München" }],
 };
 const fragment = (lang: Lang, slug = "bayern"): string => renderStatePage(lang, statePageOf(land(slug), READ));

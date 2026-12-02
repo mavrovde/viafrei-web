@@ -1,0 +1,500 @@
+/**
+ * The site search's kinds from viafrei-api (`WEB_API_SOURCES` `search`, viafrei-web#13), answered in the shape the
+ * digest's `/internal/search` gave the shell (`lib/site-search.ts` `Results`): one group per kind that found something,
+ * each the digest's list items (`place-sug`, `place-opt`, the name and what is said beside it `translate="no"`, a
+ * Gemeinde's "show the cards here" slot), the kinds that did not answer in `partial`, and the credit lines of the names
+ * shown. The shell's own kinds (the site's pages, the News entries), the ranking of the groups, every word around them
+ * and the empty state stay `lib/site-search.ts`'s, unchanged.
+ *
+ * The reads, each kind within its own deadline and never waited for past it (the digest's rule: a late kind is left
+ * out of THAT answer and said, "some results not shown"):
+ *
+ *  - motorway: the released `listMotorways`, matched in code (the digest's register read);
+ *  - exit: `listMotorways` with the proposed `with_exits=true` (every road's junctions, the released `MotorwayJunction`),
+ *    held an hour like the digest's junction index and matched in code; an interchange links the page of its point on
+ *    the motorway first in natural order, the motorways it joins beside it; "a96 karbach" asks the place read for
+ *    "karbach" and lists the A96's junctions nearest it;
+ *  - road: the catalogue's `roads` (the road pages' ids), held, a typed B, L or S number matched in code;
+ *  - station: the catalogue's `stations` with the proposed entry fields `name`, `town`, `category` and
+ *    `sourceFamily` (the digest's station index), held and matched in code: by name, then by town, the larger station
+ *    first on a tie;
+ *  - place: `listPlaces` (municipalities) with `PlaceItem.slug`: its place page, the home's
+ *    cards at its AGS beside it, its Kreis and Land said;
+ *  - poi: `listPois` by name with `Poi.id`: the home at that point of interest (`?at=poi:`);
+ *  - area: the released `listAddresses` for a typed street and number: the home at its POSTCODE, never at the point (an
+ *    address is a person's and travels in no URL).
+ *
+ * The held lists (motorways, junctions, roads, stations) are kept in this module's own cache an hour, read with a
+ * longer deadline than the page waits, so a slow first read still lands for the next search. What was typed goes to
+ * the API in the per-query reads only, each one read as a visitor's (never stored, `api/cache.ts`), and nowhere else.
+ */
+import { esc, landNameOf } from "@viafrei/design";
+import { createApiCache, type ApiCache, type ApiCacheOptions, type CacheRule } from "../api/cache.js";
+import type { ApiGetPath, ApiParams } from "../api/client.js";
+import { metaOf, type Attribution } from "../home/germany-now.js";
+import { adapterLine, creditLine, type RenderContext } from "../home/tiles-render.js";
+import { compareMotorways, motorwayExitPath, motorwayPath } from "../site/motorways.js";
+import type { Lang } from "../site/pages.js";
+import { placePath } from "../site/places.js";
+import { isRoadId, roadLabelOfId, roadPath, ROAD_LAND_SLUGS } from "../site/roads.js";
+import { isStationSlug, stationPath } from "../site/stations.js";
+import { junctionSlug } from "./motorway-page.js";
+import { junctionWordAsks, matchScore, matchScoreOfKey, parseSearchQuery, ROAD_PAGE_KEY, roadRefKey, searchKey, type MatchScore, type SearchQuery } from "../lib/search-query.js";
+import type { BlockRead } from "./common.js";
+
+/** The digest's kinds, in the order a tie is broken by (`lib/site-search.ts` `DIGEST_KINDS`). */
+export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
+export type ApiSearchKind = (typeof API_SEARCH_KINDS)[number];
+
+export const MOTORWAYS_PATH = "/v1/motorways" as const;
+export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
+/** The held lists: asked at most hourly (the digest's junction index and register), the last good list kept a day. */
+export const SEARCH_HELD_RULE: CacheRule = { freshMs: 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
+/** A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). */
+export const SEARCH_HELD_TIMEOUT_MS = 8_000;
+/** The held lists' heap: the station and junction lists of one language with room. */
+export const SEARCH_API_BUDGET_BYTES = 24 * 1024 * 1024;
+/** The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. */
+export const SEARCH_SUGGEST_DEADLINE_MS = 250;
+export const SEARCH_RESULTS_DEADLINE_MS = 1_200;
+/** The most the released per-query reads give: places 10, points of interest 25 a page, addresses 5. */
+export const PLACES_LIMIT = 10;
+export const POIS_LIMIT = 25;
+export const ADDRESSES_LIMIT = 5;
+/** The LCL's interchanges: an Autobahnkreuz or an Autobahndreieck; two of one name this close are one (the digest's `SAME_INTERCHANGE_M`). */
+const INTERCHANGE_KINDS: ReadonlySet<string> = new Set(["interchange", "triangle"]);
+export const SAME_INTERCHANGE_M = 3_000;
+
+/** A search cache: its own heap, the held lists' rule and deadline (`fetchImpl` and `env` for a test's API). */
+export function createSearchApiCache(apiUrl: string, o: Pick<ApiCacheOptions, "fetchImpl" | "env" | "now"> = {}): ApiCache {
+  return createApiCache({ ...o, baseUrl: apiUrl, budgetBytes: SEARCH_API_BUDGET_BYTES, maxTimeoutMs: SEARCH_HELD_TIMEOUT_MS, defaultRule: SEARCH_HELD_RULE, rules: { [MOTORWAYS_PATH]: SEARCH_HELD_RULE, [CATALOGUE_PATH]: SEARCH_HELD_RULE } });
+}
+
+let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
+/** The search's own cache per API origin: the held lists never evict a page's reads, nor a page's them. */
+export function searchApiCache(apiUrl: string): ApiCache {
+  if (shared?.url !== apiUrl) shared = { url: apiUrl, cache: createSearchApiCache(apiUrl) };
+  return shared.cache;
+}
+
+export type SearchHit = {
+  readonly kind: ApiSearchKind;
+  readonly name: string;
+  readonly where: readonly string[];
+  readonly href: string;
+  readonly alt?: string;
+  readonly score: MatchScore;
+  /** The family whose credit the hit's name carries; null for a name no source gave (a road's number). */
+  readonly family: string | null;
+  /** The read the hit came from, for its credit lines. */
+  readonly read: BlockRead | null;
+};
+
+export type ApiSearchAsk = { readonly full: false } | { readonly full: true; readonly kind: ApiSearchKind | null; readonly page: number };
+
+/** What the shell's `parseDigest` read from the digest's answer, written directly. */
+export type ApiSearchAnswer = {
+  readonly groups: readonly { readonly kind: ApiSearchKind; readonly best: number; readonly total: number; readonly items: string }[];
+  readonly partial: readonly ApiSearchKind[];
+  readonly credits: string;
+};
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+const LATE: unique symbol = Symbol("late");
+/** `p`, or `LATE` when it has not settled within `ms` (or failed); the timer never holds the process. */
+export function within<T>(p: Promise<T>, ms: number): Promise<T | typeof LATE> {
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve(LATE), ms);
+    if (typeof t === "object" && "unref" in t) t.unref();
+    p.then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      () => {
+        clearTimeout(t);
+        resolve(LATE);
+      },
+    );
+  });
+}
+
+/** A held list: read as the German site (one copy for every language: names and codes only), with its own long deadline. */
+async function readHeld<P extends ApiGetPath>(cache: ApiCache, path: P, params: ApiParams<P>): Promise<BlockRead | null> {
+  const a = await cache.get<unknown>(path, params, { siteLang: "de", apiLang: "de", timeoutMs: SEARCH_HELD_TIMEOUT_MS });
+  return frameOf(a);
+}
+
+/** A per-query read: what was typed is the visitor's, so the answer is never stored. */
+async function readTyped<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P>, timeoutMs: number): Promise<BlockRead | null> {
+  const a = await cache.get<unknown>(path, params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", timeoutMs, visitor: true });
+  return frameOf(a);
+}
+
+function frameOf(a: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null {
+  if (a.state !== "fresh" && a.state !== "stale") return null;
+  const e = a.envelope;
+  if (!isObj(e) || !isObj(e["meta"])) return null;
+  const meta = metaOf(e["meta"]);
+  return meta === null ? null : { data: e["data"], meta, heldMs: a.ageMs, stale: a.state === "stale" };
+}
+
+const byScore = <T extends { readonly score: number; readonly name: string }>(a: T, b: T): number => b.score - a.score || a.name.localeCompare(b.name, "de");
+
+/** One hit per address: the first kept. */
+function distinct(hits: readonly SearchHit[]): SearchHit[] {
+  const seen = new Set<string>();
+  return hits.filter((h) => (seen.has(h.href) ? false : (seen.add(h.href), true)));
+}
+
+/** How well a motorway matches a query: named whole 3; its number begun so, or the road a junction query starts with, 2; else 0. */
+function motorwayScore(road: string, q: SearchQuery): MatchScore {
+  if (road === q.road) return 3;
+  if (q.roadPrefix !== null && road.slice(1).startsWith(q.roadPrefix)) return 2;
+  return road === q.roadThen?.road ? 2 : 0;
+}
+
+/** The motorways a query names: the one named whole first, then those whose number begins so (the digest's `motorwayHits`). */
+export function motorwayHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+  const out: SearchHit[] = [];
+  for (const row of arr(r.data)) {
+    if (!isObj(row)) continue;
+    const road = str(row["road"]);
+    if (road === null) continue;
+    const score = motorwayScore(road, q);
+    if (score > 0) out.push({ kind: "motorway", name: road, where: [], href: motorwayPath(lang, road), score, family: str(row["sourceFamily"]), read: r });
+  }
+  return out.sort((a, b) => b.score - a.score || compareMotorways(a.name, b.name));
+}
+
+/** One junction of the held index: the LCL's name without its type word, its road, and for an interchange the roads it joins. */
+export type JunctionEntry = {
+  readonly road: string;
+  readonly number: string | null;
+  readonly name: string;
+  readonly key: string;
+  readonly interchange: boolean;
+  readonly lat: number;
+  readonly lon: number;
+  readonly family: string | null;
+  readonly meets: readonly string[];
+  readonly canonical: { readonly road: string; readonly number: string | null; readonly name: string };
+};
+
+const RAD = Math.PI / 180;
+export function metresBetween(a: { readonly lat: number; readonly lon: number }, b: { readonly lat: number; readonly lon: number }): number {
+  const dLat = (b.lat - a.lat) * RAD;
+  const dLon = (b.lon - a.lon) * RAD;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** A junction's name as the LCL writes it, without the type word the register may put before it ("AS Passau-Nord"). */
+const bareName = (n: string): string => n.replace(/^(?:AS|AK|AD|AD\.|AK\.)\s+/u, "");
+
+/** The junction index of a `with_exits` answer, each interchange knowing its canonical point and the motorways it joins. */
+export function junctionIndex(data: unknown): readonly JunctionEntry[] {
+  const rows: Omit<JunctionEntry, "meets" | "canonical">[] = [];
+  for (const m of arr(data)) {
+    if (!isObj(m)) continue;
+    const road = str(m["road"]);
+    if (road === null) continue;
+    const family = str(m["sourceFamily"]);
+    for (const j of arr(m["exits"])) {
+      if (!isObj(j)) continue;
+      const name = str(j["name"]);
+      const lat = num(j["lat"]);
+      const lon = num(j["lon"]);
+      if (name === null || lat === null || lon === null) continue;
+      const bare = bareName(name);
+      rows.push({ road, number: str(j["number"]), name: bare, key: searchKey(bare), interchange: INTERCHANGE_KINDS.has(String(j["kind"])), lat, lon, family });
+    }
+  }
+  const ics = rows.filter((r) => r.interchange);
+  return rows.map((r) => {
+    if (!r.interchange) return { ...r, meets: [r.road], canonical: { road: r.road, number: r.number, name: r.name } };
+    const same = ics.filter((o) => o.name === r.name && metresBetween(o, r) <= SAME_INTERCHANGE_M);
+    const first = [...same].sort((a, b) => compareMotorways(a.road, b.road))[0] ?? r;
+    const meets = [...new Set(same.map((o) => o.road))].sort(compareMotorways);
+    return { ...r, meets, canonical: { road: first.road, number: first.number, name: first.name } };
+  });
+}
+
+function junctionHit(lang: Lang, j: JunctionEntry, score: MatchScore, r: BlockRead): SearchHit {
+  const href = motorwayExitPath(lang, j.canonical.road, junctionSlug({ number: j.canonical.number, name: j.canonical.name }));
+  const where = j.interchange ? [j.meets.join(" · ")] : [j.number === null ? j.road : `${j.road} (${j.number})`];
+  return { kind: "exit", name: j.name, where, href, score, family: j.family, read: r };
+}
+
+/** The junctions a query finds (the digest's `junctionHits`). */
+export function junctionHits(lang: Lang, index: readonly JunctionEntry[], r: BlockRead, q: SearchQuery, near: { readonly lat: number; readonly lon: number } | null): SearchHit[] {
+  if (q.road !== null) return [];
+  if (q.roadThen !== null) {
+    const { road, rest } = q.roadThen;
+    const own = index.filter((j) => j.road === road);
+    const named = own.map((j) => ({ j, s: matchScoreOfKey(j.key, rest) })).filter((x) => x.s > 0);
+    if (named.length > 0) return distinct(named.map((x) => junctionHit(lang, x.j, x.s, r)).sort(byScore));
+    if (near === null) return [];
+    return distinct([...own].sort((a, b) => metresBetween(a, near) - metresBetween(b, near)).map((j) => junctionHit(lang, j, 2, r)));
+  }
+  const keys = q.junction !== null ? q.junctionKeys : q.keys;
+  const asks = q.junction === null ? null : junctionWordAsks(q.junction);
+  const pool = asks === null ? index : index.filter((j) => j.interchange === (asks === "interchange"));
+  return distinct(
+    pool
+      .map((j) => ({ j, s: matchScoreOfKey(j.key, keys) }))
+      .filter((x) => x.s > 0)
+      .map((x) => junctionHit(lang, x.j, x.s, r))
+      .sort(byScore),
+  );
+}
+
+/** The Land of a road id's slug (`nw` → its AGS code). */
+const landOfRoadSlug = (slug: string): string | null => {
+  const i = (ROAD_LAND_SLUGS as readonly string[]).indexOf(slug);
+  return i < 0 ? null : String(i + 1).padStart(2, "0");
+};
+
+/** A road page's hit for the asked key with its sort text; none when the id is no road page's or its number does not begin so. */
+function roadHitOf(lang: Lang, id: string, asked: string): { readonly hit: SearchHit; readonly sort: string }[] {
+  if (!isRoadId(id)) return [];
+  const parts = id.split("/");
+  const road = parts.at(-1) ?? "";
+  if (!road.startsWith(asked)) return [];
+  const score: MatchScore = road === asked ? 3 : 2;
+  const ags = parts.length === 2 ? landOfRoadSlug(parts[0] ?? "") : null;
+  const land = ags === null ? null : landNameOf(lang, ags);
+  const label = roadLabelOfId(id);
+  return [{ hit: { kind: "road", name: label, where: land === null ? [] : [land], href: roadPath(lang, id), score, family: null, read: null }, sort: `${label} ${land ?? ""}` }];
+}
+
+/** The Bundes- and Landesstraßen a typed road number names, from the road pages' ids (the digest's `roadHits`). */
+export function roadHits(lang: Lang, ids: readonly string[], text: string): SearchHit[] {
+  const key = roadRefKey(text);
+  if (key === null || !ROAD_PAGE_KEY.test(key)) return [];
+  const asked = key.toLowerCase();
+  const out = ids.flatMap((id) => roadHitOf(lang, id, asked));
+  out.sort((a, b) => b.hit.score - a.hit.score || a.sort.localeCompare(b.sort, "de", { numeric: true }));
+  return out.map((x) => x.hit);
+}
+
+/** One station of the held index (the catalogue's station records with their proposed fields `name`, `town`, `category`, `sourceFamily`). */
+type StationEntry = { readonly slug: string; readonly name: string; readonly town: string | null; readonly category: number | null; readonly family: string | null; readonly key: string; readonly townKey: string | null };
+
+export function stationIndex(data: unknown): readonly StationEntry[] {
+  const items = isObj(data) ? arr(data["items"]) : [];
+  return items.flatMap((x): StationEntry[] => {
+    if (!isObj(x)) return [];
+    const slug = str(x["slug"]);
+    const name = str(x["name"]);
+    if (slug === null || name === null || !isStationSlug(slug)) return [];
+    const town = str(x["town"]);
+    return [{ slug, name, town, category: num(x["category"]), family: str(x["sourceFamily"]), key: searchKey(name), townKey: town === null ? null : searchKey(town) }];
+  });
+}
+
+/** Whether the catalogue's station entries can be searched: none listed, or at least one carrying its name. */
+export function namesStations(data: unknown): boolean {
+  const items = isObj(data) ? arr(data["items"]) : [];
+  return items.length === 0 || items.some((x) => isObj(x) && str(x["name"]) !== null);
+}
+
+/** The stations a query finds: by name, then by town (at most a 1); the larger station first on a tie (the digest's `stationHits`). */
+export function stationHits(lang: Lang, index: readonly StationEntry[], r: BlockRead, q: SearchQuery): SearchHit[] {
+  return index
+    .map((e) => ({ e, s: Math.max(matchScoreOfKey(e.key, q.stationKeys), e.townKey === null ? 0 : Math.min(1, matchScoreOfKey(e.townKey, q.stationKeys))) as MatchScore }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || (a.e.category ?? 9) - (b.e.category ?? 9) || a.e.name.localeCompare(b.e.name, "de"))
+    .map(({ e, s }) => ({ kind: "station", name: e.name, where: e.town === null || e.town === e.name ? [] : [e.town], href: stationPath(lang, e.slug), score: s, family: e.family, read: r }));
+}
+
+/** The home at an addressable key (`?at=`), the place sheet's no-script target. */
+const homeAt = (lang: Lang, key: string): string => `/${lang}?at=${key}`;
+
+/** The Kreis as the digest said it beside a Gemeinde: none for a kreisfreie Stadt or one named like the place, else the district's name. */
+export function kreisOf(kreis: string | null, name: string): string | null {
+  if (kreis === null) return null;
+  const k = kreis.replace(/^kreisfreie Stadt\s*/u, "").replace(/^Kreis\s+/u, "").trim();
+  return k === "" || k === name ? null : k;
+}
+
+/** The Gemeinden a query finds (`listPlaces`, municipalities): their page, the home's cards at them beside it. */
+export function placeHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+  const out: SearchHit[] = [];
+  for (const p of arr(r.data)) {
+    if (!isObj(p) || p["kind"] !== "municipality") continue;
+    const name = str(p["name"]);
+    const slug = str(p["slug"]);
+    const ags = str(p["ags"]);
+    if (name === null || slug === null || ags === null || !/^\d{8}$/.test(ags)) continue;
+    const where = [kreisOf(str(p["kreis"]), name), landNameOf(lang, ags.slice(0, 2))].filter((x): x is string => x !== null);
+    out.push({ kind: "place", name, where, href: placePath(lang, slug), alt: homeAt(lang, `ags:${ags}`), score: matchScore(name, q.keys), family: str(p["sourceFamily"]), read: r });
+  }
+  return distinct(out);
+}
+
+/** The points of interest a query names (`listPois`): the home at each (`?at=poi:<id>`), its town beside it. */
+export function poiHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+  const out: SearchHit[] = [];
+  for (const p of arr(r.data)) {
+    if (!isObj(p)) continue;
+    const name = str(p["name"]);
+    const id = p["id"];
+    const key = typeof id === "number" || typeof id === "string" ? String(id) : "";
+    if (name === null || !/^[1-9]\d{0,12}$/.test(key)) continue;
+    const town = str(p["place"]);
+    out.push({ kind: "poi", name, where: town === null ? [] : [town], href: homeAt(lang, `poi:${key}`), score: matchScore(name, q.keys), family: str(p["sourceFamily"]), read: r });
+  }
+  return distinct(out);
+}
+
+/** The addresses a typed street and number find (`listAddresses`): the home at their postcode, never at the point. */
+export function addressHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+  const out: SearchHit[] = [];
+  const list = isObj(r.data) ? arr(r.data["addresses"]) : [];
+  for (const a of list) {
+    if (!isObj(a)) continue;
+    const street = str(a["street"]);
+    const postcode = str(a["postcode"]);
+    if (street === null || postcode === null || !/^\d{5}$/.test(postcode) || postcode === "00000") continue;
+    const place = str(a["place"]);
+    const name = [[street, str(a["number"])].filter((x) => x !== null).join(" "), place].filter((x) => x !== null).join(", ");
+    out.push({ kind: "area", name, where: [[postcode, place].filter((x) => x !== null).join(" ")], href: homeAt(lang, `plz:${postcode}`), score: matchScore(name, q.keys), family: str(a["sourceFamily"]), read: r });
+  }
+  return distinct(out);
+}
+
+/** One hit as the digest's list item. */
+export function itemHtml(h: SearchHit): string {
+  const where = h.where.filter((x) => x.trim() !== "");
+  const alt = h.alt === undefined ? "" : ` <a class="ss-alt" href="${esc(h.alt)}"></a>`;
+  return (
+    `<li class="place-sug place-sug--${h.kind}"><a class="place-opt" href="${esc(h.href)}">` +
+    `<span class="place-opt__name" translate="no">${esc(h.name)}</span>` +
+    (where.length === 0 ? "" : ` <span class="place-opt__where">· <span translate="no">${where.map((x) => esc(x)).join(", ")}</span></span>`) +
+    `</a>${alt}</li>`
+  );
+}
+
+/** The credit lines the shown names owe: per read, the attribution of each family its shown hits carry, each line once. */
+export function creditsHtml(lang: Lang, hits: readonly SearchHit[]): string {
+  const lines: string[] = [];
+  const reads = [...new Set(hits.map((h) => h.read).filter((r): r is BlockRead => r !== null))];
+  for (const r of reads) {
+    const families = new Set(hits.filter((h) => h.read === r && h.family !== null).map((h) => h.family));
+    const list: Attribution[] = r.meta.attribution.filter((a) => families.has(a.family));
+    const c: RenderContext = { lang, meta: r.meta, heldS: Math.floor(r.heldMs / 1000) };
+    for (const a of list) lines.push(creditLine(c, a));
+    const sa = list.find((a) => a.shareAlike);
+    if (sa !== undefined) lines.push(adapterLine(c, sa));
+  }
+  return [...new Set(lines)].join("");
+}
+
+/** Whether a hit may be named: its name's family carries its line in the answer it came from (a withheld family's does not). */
+export const attributed = (h: SearchHit): boolean => h.family === null || h.read === null || h.read.meta.attribution.some((a) => a.family === h.family);
+
+export type ApiSearchOptions = {
+  readonly cache: ApiCache;
+  /** The deadline of each kind; the digest's (`SEARCH_SUGGEST_DEADLINE_MS`, `SEARCH_RESULTS_DEADLINE_MS`) by default. */
+  readonly deadlineMs?: number;
+};
+
+/** The ask's slice of each kind: a suggestion list's first few, or a results page's page. */
+export const SUGGEST_PER_KIND = 4;
+export const RESULTS_PER_PAGE = 20;
+
+/**
+ * The digest's kinds for what was typed, from the API: null when it is no query. A kind whose read failed, was refused
+ * or missed its deadline is in `partial`; a kind that answered with nothing is simply absent.
+ */
+export async function apiSiteSearch(lang: Lang, raw: string, ask: ApiSearchAsk, o: ApiSearchOptions): Promise<ApiSearchAnswer | null> {
+  const q = parseSearchQuery(raw);
+  if (q === null) return null;
+  const ms = o.deadlineMs ?? (ask.full ? SEARCH_RESULTS_DEADLINE_MS : SEARCH_SUGGEST_DEADLINE_MS);
+  const want = (k: ApiSearchKind): boolean => !ask.full || ask.kind === null || ask.kind === k;
+  const asks = searchAsks(lang, q, o, ms, want);
+  const answers = await Promise.all(asks.map((a) => within(a.run(), ms).then((v) => ({ a, v }))));
+  const { partial, found } = foundOf(answers, ask, want);
+  const groups = API_SEARCH_KINDS.filter((k) => found.has(k)).map((k) => {
+    const g = found.get(k) ?? { hits: [], total: 0 };
+    return { kind: k, best: g.hits.reduce((m, h) => Math.max(m, h.score), 0), total: g.total, items: g.hits.map(itemHtml).join("") };
+  });
+  const shown = [...found.values()].flatMap((g) => g.hits);
+  return { groups, partial: API_SEARCH_KINDS.filter((k) => partial.includes(k)), credits: shown.length === 0 ? "" : creditsHtml(lang, shown) };
+}
+
+type SearchAsk = { readonly kinds: readonly ApiSearchKind[]; readonly run: () => Promise<Partial<Record<ApiSearchKind, SearchHit[]>>> };
+const need = (r: BlockRead | null): BlockRead => {
+  if (r === null) throw new Error("no answer");
+  return r;
+};
+
+/** The point the place a junction query names lies at ("A9 Allershausen"), for the junctions near it; null without one. */
+function placePointOf(near: BlockRead | null): { readonly lat: number; readonly lon: number } | null {
+  const g = near === null ? undefined : arr(near.data).find(isObj);
+  const loc = g !== undefined && isObj(g["location"]) ? g["location"] : null;
+  const lat = loc === null ? null : num(loc["lat"]);
+  const lon = loc === null ? null : num(loc["lon"]);
+  return lat !== null && lon !== null ? { lat, lon } : null;
+}
+
+/** The junctions a query finds, from the held index with exits and, for "A9 Allershausen", the place's point. */
+async function exitHitsOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number): Promise<SearchHit[]> {
+  const [r, near] = await Promise.all([
+    readHeld(o.cache, MOTORWAYS_PATH, { with_exits: true }),
+    q.roadThen === null ? Promise.resolve(null) : readTyped(o.cache, lang, "/v1/places", { q: q.roadThen.rest[0] ?? "", kind: "municipality", limit: 1 }, ms),
+  ]);
+  const held = need(r);
+  return junctionHits(lang, junctionIndex(held.data), held, q, placePointOf(near));
+}
+
+/** The road pages' ids of the held catalogue. */
+async function roadIdsOf(o: ApiSearchOptions): Promise<string[]> {
+  const r = need(await readHeld(o.cache, CATALOGUE_PATH, { kind: "roads" }));
+  return (isObj(r.data) ? arr(r.data["items"]) : []).flatMap((x) => (isObj(x) && typeof x["slug"] === "string" ? [x["slug"]] : []));
+}
+
+/** One read per kind wanted, each written as that kind's hits. */
+function searchAsks(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number, want: (k: ApiSearchKind) => boolean): SearchAsk[] {
+  const asks: SearchAsk[] = [];
+  if (want("motorway")) asks.push({ kinds: ["motorway"], run: async () => ({ motorway: motorwayHits(lang, need(await readHeld(o.cache, MOTORWAYS_PATH, {})), q) }) });
+  if (want("road")) asks.push({ kinds: ["road"], run: async () => ({ road: roadHits(lang, await roadIdsOf(o), q.text) }) });
+  if (want("exit")) asks.push({ kinds: ["exit"], run: async () => ({ exit: await exitHitsOf(lang, q, o, ms) }) });
+  if (want("station")) asks.push({ kinds: ["station"], run: async () => {
+    const r = need(await readHeld(o.cache, CATALOGUE_PATH, { kind: "stations" }));
+    // a catalogue whose entries carry no name (the proposed `CatalogueEntry.name` not served) finds nothing: missing, never guessed
+    if (!namesStations(r.data)) throw new Error("the stations' catalogue names no station");
+    return { station: stationHits(lang, stationIndex(r.data), r, q) };
+  } });
+  if (want("place")) asks.push({ kinds: ["place"], run: async () => ({ place: placeHits(lang, need(await readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "municipality", limit: PLACES_LIMIT }, ms)), q) }) });
+  if (want("poi")) asks.push({ kinds: ["poi"], run: async () => ({ poi: poiHits(lang, need(await readTyped(o.cache, lang, "/v1/pois", { name: q.text, limit: POIS_LIMIT }, ms)), q) }) });
+  // an address is a street and a number: a query without a digit names none, and the API asks five characters at least
+  if (want("area") && /\d/u.test(q.text) && q.text.length >= 5)
+    asks.push({ kinds: ["area"], run: async () => ({ area: addressHits(lang, need(await readTyped(o.cache, lang, "/v1/addresses", { q: q.text, limit: ADDRESSES_LIMIT }, ms)), q) }) });
+  return asks;
+}
+
+/** The kinds found, each page's hits with its total, and the kinds whose read did not answer in time. */
+function foundOf(answers: readonly { readonly a: SearchAsk; readonly v: Partial<Record<ApiSearchKind, SearchHit[]>> | symbol }[], ask: ApiSearchAsk, want: (k: ApiSearchKind) => boolean): { readonly partial: readonly ApiSearchKind[]; readonly found: ReadonlyMap<ApiSearchKind, { readonly hits: readonly SearchHit[]; readonly total: number }> } {
+  const partial: ApiSearchKind[] = [];
+  const found = new Map<ApiSearchKind, { readonly hits: readonly SearchHit[]; readonly total: number }>();
+  for (const { a, v } of answers) {
+    if (typeof v === "symbol") {
+      partial.push(...a.kinds.filter(want));
+      continue;
+    }
+    // each ask is pushed only for a kind wanted, so every kind it answers is one
+    for (const k of a.kinds) {
+      const all = (v[k] ?? []).filter(attributed);
+      const from = ask.full ? (Math.max(1, ask.page) - 1) * RESULTS_PER_PAGE : 0;
+      const hits = all.slice(from, from + (ask.full ? RESULTS_PER_PAGE : SUGGEST_PER_KIND));
+      if (hits.length > 0) found.set(k, { hits, total: all.length });
+    }
+  }
+  return { partial, found };
+}

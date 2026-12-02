@@ -20,7 +20,7 @@ import { LIVE_LANGS } from "../src/site/pages.js";
 import type { FetchLike } from "../src/lib/tiles.js";
 import type { PostLike } from "../src/lib/fuel-refresh.js";
 
-const SLUG = "aral-nuernberg-fuerther-str-abcdefghij";
+const SLUG = "beispiel-beispielstadt-beispielweg-abcdefghij";
 const BASE = "http://digest.test";
 
 type Answer = { status?: number; type?: string; body?: string; headers?: Record<string, string> };
@@ -34,7 +34,7 @@ function digest(route: (url: string) => Answer): FetchLike & { asked: string[] }
   return f;
 }
 
-const PAGE = `<section class="energypage energypage--fuel" id="energypage" data-kind="fuel" data-slug="${SLUG}" data-title="Aral in Nürnberg – ViaFrei" data-description="Aral, Fürther Str. 12, 90429 Nürnberg" data-name="Aral" data-robots="index, follow, noarchive" data-lastmod="2026-11-02" data-street="Fürther Str. 12" data-postcode="90429" data-city="Nürnberg"><p>x</p><div class="energypage__prices" data-station="${SLUG}"></div></section>`;
+const PAGE = `<section class="energypage energypage--fuel" id="energypage" data-kind="fuel" data-slug="${SLUG}" data-title="Beispiel in Beispielstadt – ViaFrei" data-description="Beispiel, Beispielweg 125, 50000 Beispielstadt" data-name="Beispiel" data-robots="index, follow, noarchive" data-lastmod="2026-11-02" data-street="Beispielweg 125" data-postcode="50000" data-city="Beispielstadt"><p>x</p><div class="energypage__prices" data-station="${SLUG}"></div></section>`;
 
 describe("#1076 the address rule", () => {
   it("#1200: a slug is the slug shape with no internal id — the bare description, a short key or a pre-#1200 ten-letter key; the path is the English route word in every language", () => {
@@ -51,7 +51,7 @@ describe("#1076 the address rule", () => {
     for (const l of LIVE_LANGS) expect(energyPath("fuel", l, SLUG)).toBe(energyPagePath("fuel", l, SLUG));
     const long = "Sehr Lange Straße Mit Vielen Wörtern Und Noch Mehr Wörtern Bis Zum Ende";
     const slugs = [
-      fuelPageKeyedSlug({ id: "51d4b4f3-a095-1aa0-e100-80009459e03a", brand: "ARAL", name: "Aral Tankstelle", city: "Nürnberg", street: "Fürther Str." }),
+      fuelPageKeyedSlug({ id: "00000000-0000-4000-8000-000000000125", brand: "Beispiel", name: "Beispiel-Tankstelle 125", city: "Beispielstadt", street: "Beispielweg" }),
       fuelPageKeyedSlug({ id: "x", brand: null, name: null, city: null, street: null }),
       chargingPageKeyedSlug({ sourceFeed: "afir_x", siteId: "S1", operator: "EnBW", name: long, city: "Garmisch-Partenkirchen", street: long }),
     ];
@@ -65,12 +65,12 @@ describe("#1076 the address rule", () => {
     const rows = [
       { identity: "charging:afir_eclearing_stat:A", description: "ladenetz-alsdorf-hubertusstrasse-17" },
       { identity: "charging:afir_eclearing_stat:B", description: "ladenetz-alsdorf-hubertusstrasse-17" },
-      { identity: "fuel:x", description: "aral-nuernberg-fuerther-str" },
+      { identity: "fuel:x", description: "beispiel-beispielstadt-beispielweg" },
       { identity: "fuel:y", description: "" },
     ];
     const slugs = [...canonicalPageSlugs(rows).values()];
     expect(slugs).toHaveLength(4);
-    expect(slugs).toContain("aral-nuernberg-fuerther-str");
+    expect(slugs).toContain("beispiel-beispielstadt-beispielweg");
     for (const s of slugs) expect(isEnergySlug(s), s).toBe(true);
   });
 });
@@ -85,7 +85,7 @@ describe("#1076 the page: resolved before anything renders", () => {
     expect(a.kind).toBe("page");
     if (a.kind !== "page") return;
     expect(a.path).toBe(`/en/fuel/${SLUG}`);
-    expect(a.head).toMatchObject({ title: "Aral in Nürnberg – ViaFrei", name: "Aral", lastmod: "2026-11-02", street: "Fürther Str. 12", postcode: "90429", city: "Nürnberg" });
+    expect(a.head).toMatchObject({ title: "Beispiel in Beispielstadt – ViaFrei", name: "Beispiel", lastmod: "2026-11-02", street: "Beispielweg 125", postcode: "50000", city: "Beispielstadt" });
     expect(a.head.html).toMatch(ENERGY_PAGE_SHAPE);
     expect(a.head.html).not.toMatch(/data-(?:title|description|name|robots|lastmod|street|postcode|city|kind|slug)=/);
     expect(a.head.html).toContain(`data-station="${SLUG}"`);

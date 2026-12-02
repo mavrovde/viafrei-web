@@ -24,6 +24,9 @@ import { mapQuery, type FetchLike, type TileFetchOptions } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
 import { unescapeAttr } from "./motorway-head.js";
 import { fetchArea, type ObjectArea } from "./object-area.js";
+import type { ApiCache } from "../api/cache.js";
+import { readChargingPage } from "../blocks/charging-page.js";
+import { placeCardsArea } from "../blocks/place-cards.js";
 
 export const ENERGY_HEAD_TITLE_LIMIT = 140;
 export const ENERGY_HEAD_DESCRIPTION_LIMIT = 300;
@@ -131,4 +134,22 @@ export async function resolveEnergyPage(kind: EnergyKind, lang: Lang, raw: strin
   if (r.kind === "failed") return { kind: "unavailable" };
   if (r.kind === "moved") return { kind: "redirect", to: energyPath(kind, lang, r.slug) };
   return { kind: "page", slug: raw, path: energyPath(kind, lang, raw), head: energyHeadOf(r.html, kind, raw), area };
+}
+
+export type ChargingApiPath = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
+
+/**
+ * viafrei-web#13: a charging site's page from the API (`WEB_API_SOURCES` `charging`), the same answers as the
+ * digest's: a slug that cannot be a page → the 404 page, nothing asked; the API's 404 → the 404 page; another slug in
+ * the answer (another wording of the same key) → 301; any other failure → 503. The page's around block is the place
+ * cards of the site's point (`placeCardsArea`), asked once the site's point is known.
+ */
+export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: ChargingApiPath): Promise<EnergyPageAnswer> {
+  if (!isEnergySlug(raw)) return { kind: "missing" };
+  const r = await readChargingPage(api.cache, lang, raw, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now }) });
+  if (r.kind === "missing") return { kind: "missing" };
+  if (r.kind === "failed") return { kind: "unavailable" };
+  if (r.kind === "moved") return isEnergySlug(r.slug) ? { kind: "redirect", to: energyPath("charging", lang, r.slug) } : { kind: "unavailable" };
+  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.name, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now() }) });
+  return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
 }
