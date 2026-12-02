@@ -1,0 +1,932 @@
+{
+  "motorwayTop": {
+    "head": "Autoestradas: as mais afetadas agora",
+    "lead": "As autoestradas com mais cortes e filas neste momento, as mais afetadas primeiro (dados das {t}).",
+    "none": "Neste momento a Autobahn GmbH não comunica nenhum corte nem fila em nenhuma autoestrada (dados das {t}).",
+    "cta": "Todas as autoestradas ({n}): mapa, obras, áreas de repouso",
+    "listLabel": "As autoestradas mais afetadas",
+    "stale": "Números das {t} – desatualizados, por isso não são mostrados.",
+    "liveError": "Os números em direto não estão legíveis neste momento; as páginas das autoestradas talvez estejam.",
+    "delay": "+{m} min"
+  },
+  "counts": {
+    "closures": {
+      "one": "{n} corte",
+      "other": "{n} cortes"
+    },
+    "jams": {
+      "one": "{n} fila",
+      "other": "{n} filas"
+    },
+    "warnings": {
+      "one": "{n} aviso",
+      "other": "{n} avisos"
+    },
+    "roadworks": {
+      "one": "{n} zona de obras",
+      "other": "{n} zonas de obras"
+    }
+  },
+  "stationTop": {
+    "head": "Estações agora: supressões, atrasos, avisos de perturbação, elevadores",
+    "headLifts": "Estações com elevadores ou escadas rolantes fora de serviço",
+    "lead": "Partidas dos próximos 60 minutos de cada fonte em tempo real ativa – primeiro supressões, depois atrasos de 5 minutos ou mais, depois avisos de perturbação, depois elevadores e escadas rolantes fora de serviço (atualizado {t}).",
+    "leadAlerts": "De momento não há dados em tempo real sobre supressões e atrasos; são mostrados os avisos de perturbação nas estações e depois os elevadores e escadas rolantes fora de serviço.",
+    "noLive": "De momento não há dados em tempo real sobre os comboios; são mostrados apenas os elevadores e escadas rolantes fora de serviço.",
+    "liftsOnly": "De momento nenhuma estação comunica supressões, atrasos de 5 minutos ou mais ou perturbações (atualizado {t}); são mostrados apenas os elevadores e escadas rolantes fora de serviço.",
+    "listLabel": "Estações, primeiro supressões, depois atrasos, avisos de perturbação e elevadores fora de serviço",
+    "listLabelLifts": "Estações, primeiro as que têm mais elevadores e escadas rolantes fora de serviço",
+    "cancelled": "Suprimidos: {n}",
+    "late": "Atraso de 5+ min: {n}",
+    "alerts": "Avisos de perturbação: {n}",
+    "lifts": "Elevadores/escadas rolantes fora de serviço: {n}",
+    "none": "De momento nenhuma estação comunica supressões, atrasos de 5 minutos ou mais, perturbações ou elevadores fora de serviço (atualizado {t}).",
+    "noneNoLive": "De momento não há dados em tempo real sobre os comboios, e nenhuma estação comunica perturbações ou elevadores fora de serviço.",
+    "cta": "Todas as estações ({n})"
+  },
+  "sources": {
+    "credits": "Dados: {list}",
+    "creditsMore": "Fontes e licenças"
+  },
+  "entries": {
+    "where": {
+      "between": "entre {a} e {b}",
+      "at": "em {a}",
+      "near": "perto de {town}"
+    },
+    "dir": {
+      "toward": "sentido {to}",
+      "both": "ambos os sentidos",
+      "unknown": "sentido desconhecido"
+    },
+    "when": {
+      "span": "{a} – {b}",
+      "from": "a partir de {a}",
+      "until": "até {b}",
+      "noEnd": "fim não comunicado",
+      "running": "em curso",
+      "starts": "começa {rel}",
+      "ends": "termina {rel}",
+      "unknown": "período não comunicado"
+    },
+    "impact": {
+      "full_closure": "Corte total",
+      "carriageway_closed": "Faixa de rodagem cortada num sentido",
+      "ramp_closed": "Nó fechado (entrada ou saída)",
+      "lanes_closed": "{n} de {of} vias cortadas",
+      "lanes_closed_n": "{n} via(s) cortada(s)",
+      "jam": "Fila de trânsito",
+      "danger": "Perigo",
+      "unknown": "Condicionamento desconhecido"
+    },
+    "kinds": {
+      "closure": "Estrada cortada",
+      "roadworks": "Obras de construção",
+      "jam": "Aviso de trânsito",
+      "accident": "Acidente",
+      "hazard": "Aviso de trânsito",
+      "restriction": "Circulação alterada",
+      "weather": "Má visibilidade ou mau tempo",
+      "other": "Aviso de trânsito"
+    },
+    "sources": "comunicado por {list}",
+    "wording": "texto do editor",
+    "footnote": "Sem local indicado pelo editor: {n}",
+    "map": "Mapa",
+    "lands": {
+      "10": "Sarre",
+      "11": "Berlim",
+      "12": "Brandemburgo",
+      "13": "Meclemburgo-Pomerânia Ocidental",
+      "14": "Saxónia",
+      "15": "Saxónia-Anhalt",
+      "16": "Turíngia",
+      "01": "Schleswig-Holstein",
+      "02": "Hamburgo",
+      "03": "Baixa Saxónia",
+      "04": "Bremen",
+      "05": "Renânia do Norte-Vestefália",
+      "06": "Hesse",
+      "07": "Renânia-Palatinado",
+      "08": "Baden-Württemberg",
+      "09": "Baviera"
+    },
+    "mapApp": {
+      "google": "Google Maps",
+      "apple": "Mapas da Apple",
+      "android": "Abrir na app de mapas"
+    }
+  },
+  "mw": {
+    "page": {
+      "now": "Comunicado agora",
+      "quiet": "Sem ocorrências atuais (dados das {t})",
+      "liveError": "As ocorrências em direto da Autobahn GmbH não estão legíveis neste momento – preferimos não mostrar nada aqui a mostrar algo errado.",
+      "stale": "A última leitura da Autobahn GmbH é das {t} e já não é atual – não a mostramos como atual.",
+      "closures": "Cortes",
+      "jams": "Filas",
+      "warnings": "Outros avisos",
+      "roadworks": "Obras",
+      "route": "Traçado",
+      "ends": "De {a} a {b}",
+      "lands": "Atravessa: {list}",
+      "landsNote": "estado federado segundo o município mais próximo de cada nó",
+      "junctions": "Nós de acesso e nós de autoestradas",
+      "noJunctions": "A Location Code List não lista nós para esta autoestrada.",
+      "staticError": "Os nós não estão legíveis neste momento.",
+      "byDirection": "Por sentido",
+      "direction": "{dir}: {counts}",
+      "noDirection": "sem sentido indicado",
+      "lead": "A {road} agora: filas, cortes e obras, em direto da Autobahn GmbH – com todos os nós.",
+      "stand": "dados das {t}",
+      "n": {
+        "closures": {
+          "one": "{n} corte",
+          "other": "{n} cortes"
+        },
+        "jams": {
+          "one": "{n} fila",
+          "other": "{n} filas"
+        },
+        "warnings": {
+          "one": "{n} aviso",
+          "other": "{n} avisos"
+        },
+        "roadworks": {
+          "one": "{n} zona de obras",
+          "other": "{n} zonas de obras"
+        },
+        "junctions": {
+          "one": "{n} nó",
+          "other": "{n} nós"
+        }
+      }
+    },
+    "kind": {
+      "closure": "Corte",
+      "roadworks": "Obras",
+      "blocked": "Obras com corte",
+      "jam": "Fila de trânsito",
+      "warning": "Aviso"
+    },
+    "seo": {
+      "title": "Trânsito {road} Alemanha: filas, obras, mapa – ViaFrei",
+      "endsLands": "Trânsito na {road} na Alemanha: filas, cortes e obras em direto no mapa, cortes programados, áreas de serviço, carregadores e proibição de pesados.",
+      "plain": "Trânsito na {road} na Alemanha: filas, cortes e obras em direto no mapa, cortes programados, áreas de serviço, carregadores e proibição de pesados.",
+      "now": "Comunicado agora na {road}: {counts} ({stand}).",
+      "quiet": "Nada comunicado na {road} neste momento ({stand})."
+    },
+    "exitSeo": {
+      "title": "{road} {exit}: filas, obras, cortes agora – ViaFrei",
+      "plain": "{road} {exit}: cortes, filas e obras neste nó, em direto do operador das autoestradas.",
+      "introNow": "{junction} ({road}) – comunicado agora: {counts} ({stand}).",
+      "introQuiet": "{junction} ({road}) – neste momento nada comunicado ({stand})."
+    },
+    "cards": {
+      "kind": {
+        "closures": "Cortes",
+        "jams": "Filas",
+        "warnings": "Outros avisos",
+        "roadworks": "Obras",
+        "planned": "Cortes programados",
+        "crossings": "Nós e autoestradas ligadas",
+        "messages": "Polícia e estados federados",
+        "bridges": "Pontes",
+        "detours": "Desvios",
+        "borders": "Passagens de fronteira",
+        "lorry": "Redes para pesados",
+        "weather": "Avisos meteorológicos (DWD)",
+        "roadweather": "Previsão para o pavimento",
+        "parking": "Estacionamento",
+        "charging": "Carregamento",
+        "cameras": "Câmaras",
+        "speed": "Controlo de velocidade (planeamento)",
+        "fuel": "Combustível",
+        "cities": "Cidades ao longo do percurso"
+      },
+      "entries": {
+        "one": "{n} registo",
+        "other": "{n} registos"
+      },
+      "showAll": "Mostrar todos ({n})"
+    },
+    "panels": {
+      "state": {
+        "live": "atual",
+        "delayed": "atrasado",
+        "stale": "desatualizado",
+        "reference": "dados de referência"
+      },
+      "dataDate": "dados de {d}",
+      "sources": "fontes: {list}"
+    },
+    "ampel": {
+      "head": "Semáforo para a {road}",
+      "lamp": {
+        "red": "Vermelho",
+        "yellow": "Amarelo",
+        "green": "Verde"
+      },
+      "svgTitle": "Semáforo: {lamp}",
+      "green": "Segundo as nossas fontes (dados das {t}), nada comunicado — sem garantia de estrada livre.",
+      "scope": {
+        "road": "Para toda a {road}.",
+        "choice": "Para a sua seleção na {road}.",
+        "radius": "Num raio de {r} km da sua posição na {road}.",
+        "aroundDir": "Num raio de {r} km, à sua frente no seu sentido de marcha.",
+        "aroundBoth": "Num raio de {r} km, em ambos os sentidos — com um sentido escolhido, só conta o que está à sua frente.",
+        "offRoad": "Calculado a partir do nó mais próximo."
+      },
+      "why": {
+        "closure": "Corte total",
+        "ramp": "Entrada ou saída cortada",
+        "jam": "Fila de trânsito",
+        "jamDelay": "Fila, {m} min de atraso",
+        "roadworks": "Obras com estreitamento da via",
+        "warning": "Aviso de trânsito",
+        "slippery": "Piso escorregadio segundo a previsão meteorológica rodoviária",
+        "bridgeWind": "Ponte cortada",
+        "bridgeRestricted": "Ponte condicionada (vento)",
+        "wrongWay": "Condutor em contramão",
+        "object": "Objetos na faixa de rodagem",
+        "person": "Pessoas na faixa de rodagem",
+        "animal": "Animais na faixa de rodagem",
+        "accidentClosure": "Acidente com corte",
+        "dwd": "Aviso meteorológico: {level}",
+        "message": "Comunicação da polícia ou do estado federado: {what}"
+      },
+      "more": "Mais motivos nas listas abaixo: {n}.",
+      "grouped": "{n} ×",
+      "reasonsLabel": "Motivos"
+    },
+    "timeline": {
+      "timelineHead": "Hoje, hora a hora",
+      "timelineQuiet": "hoje ainda não foram comunicados engarrafamentos",
+      "timelineJams": "engarrafamentos: {n}",
+      "timelineGap": "sem observação",
+      "timelineLater": "ainda não chegou"
+    },
+    "crossings": {
+      "none": "Segundo o registo, a {road} não se cruza com nenhuma outra autoestrada num nó.",
+      "unread": "Não foi possível ler os nós neste momento.",
+      "interchanges": {
+        "one": "{n} nó",
+        "other": "{n} nós"
+      },
+      "roads": {
+        "one": "{n} autoestrada",
+        "other": "{n} autoestradas"
+      },
+      "atJunction": "{road} neste nó",
+      "lamp": "semáforo ali: {lamp}",
+      "grey": "ainda não lido",
+      "row": "no percurso",
+      "note": "O semáforo da outra autoestrada é o que a sua própria página mostra para este nó, segundo a mesma regra; cinzento significa que não o lemos agora mesmo.",
+      "connects": "ligada a {roads}",
+      "relatedHead": "Ligadas sem nó",
+      "relatedLink": "{road} neste ponto",
+      "spur": "sai da {road} em {junction}",
+      "joins": "a {road} começa ou termina nela em {junction}",
+      "bridge": "liga a interrupção da {road} entre {a} e {b}",
+      "bridged": "está interrompida entre {a} e {b}; a {road} liga as partes",
+      "shield": "{road}, {junction} – {lamp}"
+    },
+    "cities": {
+      "none": "Nenhum município fica ao alcance de uma saída da {road}.",
+      "unread": "Não foi possível ler as localidades neste momento.",
+      "big": "grande cidade",
+      "mid": "cidade média",
+      "exit": "saída {junction}, {km} até à localidade",
+      "place": "{city} no ViaFrei",
+      "external": "ligação externa, abre numa nova janela",
+      "website": "Site",
+      "more": {
+        "one": "mostrar mais {n} localidade",
+        "other": "mostrar todas as outras {n} localidades"
+      },
+      "rule": "Municípios a até {big} (grande cidade), {mid} (cidade média) ou {small} (outros) em linha reta de uma saída, cada um uma vez na saída mais próxima."
+    },
+    "weather": {
+      "head": "Meteorologia ao longo da autoestrada",
+      "warnings": "Avisos oficiais do Deutscher Wetterdienst",
+      "none": "Nenhum aviso oficial ao longo da autoestrada.",
+      "error": "Os avisos não estão legíveis neste momento – por isso não dizemos que não há nenhum.",
+      "stretch": "afeta o troço de {a} a {b}",
+      "gloss": "a nossa tradução: {g}",
+      "official": "Texto oficial",
+      "officialDe": "Texto oficial (página em alemão)",
+      "forecast": "Previsão para o pavimento"
+    },
+    "parking": {
+      "head": "Estacionamento e descanso",
+      "group": {
+        "autohof": "Áreas para camiões (Autohof)",
+        "truck": "Estacionamento para pesados e áreas de serviço",
+        "car": "Parques de estacionamento"
+      },
+      "autohofNote": "«Autohof» segundo o nome que o operador indica – agrupamento nosso.",
+      "at": "junto a {junction}",
+      "along": "ao longo da autoestrada",
+      "none": "Aqui não temos nenhum parque de estacionamento.",
+      "error": "Os parques de estacionamento não estão legíveis neste momento.",
+      "cap": "Mostrados: {n} de {m} – primeiro os que indicam lugares livres, depois pela ordem do traçado. Escolha um troço para ver todos.",
+      "noLive": "Sem indicação de lugares livres: o operador não os comunica.",
+      "osmCap": "Mostrados: {n} de {m}, pela ordem do traçado. Escolha um troço para ver todos."
+    },
+    "charging": {
+      "head": "Carregamento",
+      "pending": "Os postos de carregamento desta autoestrada estão a ser lidos – estarão aqui na sua próxima visita.",
+      "error": "Os postos de carregamento não estão legíveis neste momento.",
+      "none": "Aqui não temos nenhum posto de carregamento.",
+      "read": "Postos de carregamento lidos às {t}; o estado de cada ponto com a sua própria hora.",
+      "cap": "Mostrados: {n} de {m} – primeiro os que têm um ponto livre, depois pela ordem do traçado. Escolha um troço para ver todos.",
+      "anchors": "Postos de carregamento até {d} dos nós e das áreas de serviço."
+    },
+    "fuel": {
+      "head": "Preços dos combustíveis",
+      "noScript": "Para carregar os preços, esta página precisa de JavaScript.",
+      "loading": "A carregar preços …",
+      "failed": "Não é possível obter os preços neste momento.",
+      "title": "Preços dos combustíveis na {road}",
+      "disclosure": "Até {n} postos de combustível neste troço – nas áreas de serviço e perto dos nós: primeiro aqueles para os quais temos preço, distribuídos de forma uniforme ao longo do troço, depois os restantes pela ordem do traçado. Cada preço tem a sua hora; um com mais de {w} é o último conhecido e tem dia e hora. Não necessariamente todos os postos, nem necessariamente os mais baratos.",
+      "serviceArea": "na área de serviço {name}",
+      "nearJunction": "perto de {junction}",
+      "priceAt": "preço das {t}",
+      "closed": "fechado",
+      "none": "Não conhecemos nenhum posto de combustível neste troço.",
+      "refused": "Os preços só são mostrados a uma pessoa que está a ver esta página.",
+      "address": "procurar a morada"
+    },
+    "planned": {
+      "head": "Cortes totais programados, próximos {d} dias",
+      "intro": "Anunciados pela Autobahn GmbH, ainda não iniciados (dados das {t}).",
+      "none": "A Autobahn GmbH não anuncia nenhum corte total nesta autoestrada para os próximos {d} dias (dados das {t}).",
+      "noneStretch": "A Autobahn GmbH não anuncia nenhum corte total neste troço para os próximos {d} dias (dados das {t}); para toda a autoestrada, anule a seleção.",
+      "from": "a partir de {t}",
+      "more": "e mais {n} – o seu assistente de IA indica-os todos",
+      "error": "Os cortes programados não estão legíveis neste momento.",
+      "n": {
+        "one": "{n} corte total programado",
+        "other": "{n} cortes totais programados"
+      }
+    },
+    "warnLevel": [
+      "Informação prévia",
+      "Nível 1",
+      "Nível 2",
+      "Nível 3 (mau tempo)",
+      "Nível 4 (mau tempo extremo)"
+    ],
+    "warnDetails": "O que diz o DWD",
+    "roadWeather": {
+      "head": "Previsão do DWD do estado do pavimento para as estações meteorológicas rodoviárias mais próximas — uma previsão de modelo (execução das {t}), não uma medição nem um aviso oficial",
+      "stale": "Desatualizada: esta execução da previsão tem mais de 4 horas.",
+      "segment": {
+        "road": "estrada aberta",
+        "bridge": "ponte"
+      },
+      "next": "{t}: {cls}, {temp}",
+      "hoursHead": "As próximas horas na estação {station}",
+      "air": "ar {v} °C",
+      "rain": "chuva {v} mm",
+      "snow": "neve {v} mm",
+      "slip": "classe de piso escorregadio prevista a partir das {t}: {cls}, {temp}",
+      "noSlip": "nenhuma classe de piso escorregadio prevista até às {t}",
+      "cls": [
+        "",
+        "seco",
+        "húmido",
+        "neve",
+        "geada",
+        "humidade que congela",
+        "gelo vidrado"
+      ],
+      "clsNone": "estado não indicado",
+      "temp": "pavimento {v} °C",
+      "tempNone": "temperatura do pavimento não indicada",
+      "slipNote": "Uma classe de piso escorregadio prevista é uma previsão de modelo para esse ponto, não um aviso oficial de gelo.",
+      "point": "Cada linha refere-se à localização da estação, não a toda a estrada.",
+      "clearAdd": "previsão do pavimento (modelo, não medição) na estação {station}, {d}: {cls}"
+    },
+    "km": "{km} desde o início do percurso"
+  },
+  "fuel": {
+    "nearest": "Os postos de combustível mais próximos num raio de {d}",
+    "seen": "preço das {t}",
+    "caption": "Preços em {u}",
+    "noGrade": "sem preço para este tipo",
+    "cheapestMark": {
+      "one": "mais barato de {n} mais próximo",
+      "many": "mais barato dos {n} mais próximos",
+      "other": "mais barato dos {n} mais próximos"
+    },
+    "note": "Por combustível, o posto aberto mais barato entre aqueles cujo preço atual conhecemos – não necessariamente o mais barato da zona",
+    "independent": "Posto independente",
+    "closed": "fechado",
+    "noPrice": "sem preço atual",
+    "viewOnly": "Os preços só são mostrados a uma pessoa que está a ver esta página.",
+    "sortBy": "Ordenar por",
+    "osm": "Mais postos de combustível cartografados pelo OpenStreetMap",
+    "osmNoPrice": "Ainda não temos preço para este posto",
+    "stale": "Não foi possível voltar a consultar os preços neste momento. Aqui está o último preço conhecido, com a hora.",
+    "error": "Ilegível neste momento — preferimos não mostrar nada aqui a mostrar algo errado.",
+    "unit": "€/l",
+    "grades": {
+      "e5": "Gasolina E5",
+      "e10": "Gasolina E10",
+      "diesel": "Gasóleo"
+    }
+  },
+  "place": {
+    "heading": "Para {place}",
+    "headingNear": "Perto de {place}",
+    "pageLink": "Página deste local",
+    "ring": "num raio de {d}",
+    "error": "Ilegível neste momento — preferimos não mostrar nada aqui a mostrar algo errado.",
+    "none": "Num raio de {d} não temos dados para: {list}.",
+    "clearLead": "Tudo calmo",
+    "title": {
+      "warnings": "Mau tempo",
+      "roads": "Estradas",
+      "stations": "Transportes públicos",
+      "charging": "Carregamento",
+      "fuel": "Combustível",
+      "parking": "Estacionamento",
+      "lorry": "Estacionamento para pesados e áreas de serviço",
+      "groceries": "Compras",
+      "health": "Farmácia e médico",
+      "money": "Dinheiro e correios",
+      "food": "Comer e beber",
+      "lodging": "Alojamento",
+      "garage": "Serviço automóvel",
+      "police": "Polícia",
+      "toilets": "WC públicos",
+      "motorways": "Autoestradas",
+      "neighbours": "Localidades vizinhas",
+      "speed": "Controlo de velocidade (planeamento)"
+    },
+    "warnings": {
+      "count": "Avisos oficiais: {n}",
+      "countOne": "1 aviso oficial",
+      "level": {
+        "0": "Informação prévia",
+        "1": "Nível 1",
+        "2": "Nível 2",
+        "3": "Nível 3 (mau tempo)",
+        "4": "Nível 4 (mau tempo extremo)"
+      },
+      "until": "até às {t}",
+      "open": "sem fim indicado",
+      "clear": "nenhum aviso de mau tempo"
+    },
+    "roads": {
+      "counts": "cortes: {c} · filas e acidentes: {j} · obras: {w} {d}",
+      "clear": "nenhum corte nem fila comunicados num raio de {d}",
+      "kind": {
+        "closure": "Corte",
+        "accident": "Acidente",
+        "jam": "Fila de trânsito",
+        "roadworks": "Obras",
+        "restriction": "Condicionamento",
+        "warning": "Aviso",
+        "other": "Ocorrência"
+      },
+      "delay": "+{m} min"
+    },
+    "charging": {
+      "points": {
+        "one": "{n} ponto de carregamento",
+        "other": "{n} pontos de carregamento"
+      },
+      "upTo": "até {kw} kW",
+      "free": "livres {n} de {m}",
+      "noStatus": "sem dados de estado",
+      "unknownNote": "Só poucos operadores publicam a ocupação em direto; «sem dados de estado» quer dizer desconhecido, não livre.",
+      "occupied": "ocupado",
+      "outOfOrder": "avariado",
+      "unknownTail": "sem estado: {n}",
+      "staleOnly": "estado das {t} — possivelmente desatualizado",
+      "staleTail": "com estado das {t} (possivelmente desatualizado): {n}",
+      "at": "dados das {t}",
+      "register": "segundo o registo de postos de carregamento",
+      "chargerFree": "lugar livre segundo o sensor ({t})",
+      "chargerOccupied": "lugar ocupado segundo o sensor ({t})",
+      "chargerNone": "sensor do lugar: sem leitura atual",
+      "chargerMany": "lugares segundo o sensor: {parts} ({t})",
+      "chargerManyNone": "sensores de lugar: {n}, sem leitura atual",
+      "freeN": "livres: {n}",
+      "occupiedN": "ocupados: {n}",
+      "unknownN": "sem leitura: {n}",
+      "ended": "última publicação a {d}, fonte descontinuada",
+      "endedUndated": "fonte descontinuada"
+    },
+    "parking": {
+      "kind": {
+        "rest_area": "Área de repouso",
+        "car_park": "Parque de estacionamento",
+        "park_and_ride": "Parque dissuasor",
+        "truck": "Estacionamento para pesados",
+        "other": "Estacionamento"
+      },
+      "spaces": "lugares: {n}",
+      "truck": "lugares para pesados: {n}",
+      "noLive": "Ocupação em direto apenas onde o operador a publica — pergunte ao seu assistente.",
+      "free": "livres: {n}",
+      "pct": "ocupação de {p}%",
+      "full": "cheio",
+      "closed": "fechado"
+    },
+    "stations": {
+      "none": "Segundo o horário, não há nenhuma paragem num raio de {d}.",
+      "error": "Neste momento não podemos indicar as paragens próximas e as suas partidas.",
+      "mode": {
+        "rail": "Comboio",
+        "sbahn": "S-Bahn",
+        "subway": "Metro",
+        "tram": "Elétrico",
+        "bus": "Autocarro"
+      },
+      "lead": "As paragens mais próximas (até {d}) e o que parte delas nos próximos {m} minutos",
+      "walk": "{w} min a pé",
+      "toReplacement": "para a paragem de substituição «{d}»",
+      "replacementBus": "Autocarro de substituição",
+      "replacementStop": "da paragem de substituição, não de uma linha",
+      "now": "agora",
+      "cancelled": "suprimido",
+      "onTime": "a horas",
+      "late": "{m} min de atraso",
+      "early": "{m} min adiantado",
+      "noForecast": "sem informação de atraso",
+      "board": {
+        "inMin": "{m} min",
+        "platform": "linha {p}",
+        "stand": "plataforma {p}",
+        "noForecast": "sem previsão"
+      },
+      "timetable": "horário"
+    },
+    "needs": {
+      "lead": "Os mais próximos num raio de {d}, segundo o OpenStreetMap",
+      "leadWide": "Poucos por perto – os mais próximos num raio de {d}, segundo o OpenStreetMap",
+      "none": {
+        "groceries": "Nenhuma mercearia num raio de {d} nos dados do OpenStreetMap.",
+        "health": "Nenhuma farmácia nem médico num raio de {d} nos dados do OpenStreetMap.",
+        "money": "Nenhum multibanco, banco ou correio num raio de {d} nos dados do OpenStreetMap.",
+        "food": "Nenhum restaurante, café ou snack-bar num raio de {d} nos dados do OpenStreetMap.",
+        "lodging": "Nenhum alojamento num raio de {d} nos dados do OpenStreetMap.",
+        "garage": "Nenhuma oficina, serviço de pneus ou lavagem de carros num raio de {d} nos dados do OpenStreetMap.",
+        "police": "Nenhuma esquadra de polícia num raio de {d} nos dados do OpenStreetMap.",
+        "toilets": "Nenhum WC público num raio de {d} nos dados do OpenStreetMap."
+      },
+      "kind": {
+        "supermarket": "Supermercado",
+        "convenience": "Mercearia",
+        "bakery": "Padaria",
+        "butcher": "Talho",
+        "kiosk": "Quiosque",
+        "chemist": "Drogaria",
+        "pharmacy": "Farmácia",
+        "doctor": "Médico",
+        "dentist": "Dentista",
+        "hospital": "Hospital",
+        "clinic": "Clínica",
+        "atm": "Multibanco",
+        "bank": "Banco",
+        "post": "Correios",
+        "restaurant": "Restaurante",
+        "cafe": "Café",
+        "fastFood": "Snack-bar",
+        "hotel": "Hotel",
+        "guestHouse": "Pensão",
+        "motel": "Motel",
+        "hostel": "Hostel",
+        "carRepair": "Oficina",
+        "tyres": "Pneus",
+        "carWash": "Lavagem de carros",
+        "police": "Polícia",
+        "toilets": "WC"
+      }
+    },
+    "fuelSlot": {
+      "noScript": "Para carregar os preços, esta página precisa de JavaScript.",
+      "loading": "A carregar preços …",
+      "failed": "Não é possível obter os preços neste momento."
+    },
+    "ampel": {
+      "head": "Semáforo para {place}",
+      "scope": "Num raio de {km} em torno de {place}.",
+      "sightRoads": "Visão limitada: as mensagens de trânsito deste local não podem ser lidas agora"
+    },
+    "motorways": {
+      "lead": "Autoestradas num raio de {d}, a mais próxima primeiro"
+    },
+    "neighbours": {
+      "lead": "As cidades grandes e médias mais próximas num raio de {d}, cada uma com o semáforo das suas autoestradas:",
+      "none": "Nenhuma cidade grande ou média num raio de {d}.",
+      "along": "na {roads}",
+      "note": "O semáforo de uma localidade é o pior das suas autoestradas, cada uma na saída mais próxima – tal como a sua própria página o mostra.",
+      "unread": "Não foi possível ler agora as localidades vizinhas.",
+      "big": "grande cidade",
+      "mid": "cidade média"
+    },
+    "speed": {
+      "kinds": {
+        "fixed": "Radar fixo",
+        "section_control": "Controlo de troço",
+        "mobile_announced": "Controlo móvel anunciado",
+        "measuring_site": "Ponto de medição"
+      },
+      "enforces": {
+        "speed": "velocidade",
+        "red_light": "sinal vermelho",
+        "speed_red_light": "velocidade e sinal vermelho"
+      },
+      "hgv": "Pesados",
+      "unnamed": "local sem rua",
+      "notice": "Nota de utilização (§ 23 Abs. 1c StVO): quem conduz um veículo não pode, durante a condução, operar nem utilizar qualquer dispositivo técnico ou função de aplicação que indique ou perturbe controlos de trânsito. Isto aplica-se também ao smartphone de um passageiro, se o condutor dele beneficiar (OLG Karlsruhe). As infrações custam 75 € e um ponto em Flensburg. Estas informações destinam-se apenas ao planeamento antes de iniciar a viagem ou durante uma paragem. As localizações provêm de fontes oficiais e abertas e podem estar incompletas ou desatualizadas; controlos móveis são possíveis a qualquer momento e em qualquer lugar. Respeite sempre o limite de velocidade em vigor. Não constitui aconselhamento jurídico."
+    }
+  },
+  "board": {
+    "colTime": "Hora",
+    "colLine": "Linha",
+    "colTo": "Destino",
+    "colPlatform": "Linha",
+    "colNote": "Nota",
+    "filterMode": "Meio de transporte",
+    "every": "todas",
+    "modes": {
+      "long": "Longo curso",
+      "regional": "Regional",
+      "sbahn": "S-Bahn",
+      "subway": "Metro",
+      "tram": "Elétrico",
+      "bus": "Autocarro",
+      "sev": "Transporte de substituição"
+    }
+  },
+  "station": {
+    "page": {
+      "kicker": "Estação",
+      "category": "Categoria da estação {c}",
+      "address": "Morada",
+      "codes": "Identificadores",
+      "jump": "Nesta página",
+      "stand": "Dados de {t}"
+    },
+    "platforms": {
+      "title": "Plataformas",
+      "lead": "{n} plataformas",
+      "none": "Não há dados de plataformas publicados para esta estação.",
+      "track": "Linha {t}",
+      "heightHead": "Altura",
+      "facts": {
+        "stepFree": "Sem degraus",
+        "wheelchair": "Acessível em cadeira de rodas",
+        "tactile": "Guia tátil",
+        "level": "Embarque ao mesmo nível"
+      },
+      "word": {
+        "yes": "sim",
+        "partial": "em parte",
+        "no": "não",
+        "unknown": "sem dados"
+      }
+    },
+    "facilities": {
+      "title": "Equipamentos",
+      "flags": {
+        "has_public_facilities": "Casas de banho",
+        "has_locker_system": "Cacifos",
+        "has_db_lounge": "DB Lounge",
+        "has_wifi": "Wi-Fi",
+        "has_travel_center": "Centro de viagens",
+        "has_lost_and_found": "Perdidos e achados",
+        "has_railway_mission": "Missão da estação",
+        "has_travel_necessities": "Artigos de viagem",
+        "has_parking": "Estacionamento",
+        "has_bicycle_parking": "Estacionamento de bicicletas",
+        "has_taxi_rank": "Praça de táxis",
+        "has_car_rental": "Aluguer de automóveis",
+        "has_local_public_transport": "Transporte local"
+      },
+      "stepless": {
+        "yes": "Acesso sem degraus",
+        "partial": "Acesso parcialmente sem degraus",
+        "no": "Sem acesso sem degraus"
+      },
+      "none": "Não há equipamentos publicados para esta estação."
+    },
+    "live": {
+      "chipAlerts": "Avisos de perturbação: {n}",
+      "chipNoAlerts": "nenhum aviso de perturbação",
+      "chipLiftsOut": "Fora de serviço: {n}",
+      "chipStepFree": "Acesso sem degraus: {n} de {total} plataformas",
+      "boardTitle": "Partidas",
+      "boardLeadMixed": "As próximas partidas desta estação, atualizado {t}",
+      "boardDbStand": "DB, atualizado {t}",
+      "colTrain": "Comboio",
+      "boardMore": "Mais partidas: {n}",
+      "boardNone": "Segundo o horário, nenhum comboio parte daqui nos próximos {m} minutos.",
+      "boardError": "As partidas não podem ser lidas agora. Tente novamente mais tarde.",
+      "liftsTitle": "Elevadores e escadas rolantes",
+      "liftsLead": "Equipamentos nesta estação: {n}",
+      "liftUnknown": "estado desconhecido",
+      "liftReason": "Motivo: {r}",
+      "liftNumber": "equipamento n.º {n}",
+      "liftsNone": "Não há elevadores nem escadas rolantes registados para esta estação.",
+      "liftsError": "Os elevadores e escadas rolantes não podem ser lidos agora.",
+      "liftKind": {
+        "elevator": "Elevador",
+        "escalator": "Escada rolante",
+        "travelator": "Tapete rolante",
+        "other": "Equipamento"
+      },
+      "platformLift": {
+        "out": "fora de serviço",
+        "ok": "em funcionamento",
+        "unknown": "desconhecido",
+        "none": "nenhum elevador registado"
+      },
+      "alertsTitle": "Perturbações",
+      "alertsNone": "Nenhum aviso de perturbação para esta estação e as suas linhas (atualizado {t}).",
+      "alertsError": "Os avisos de perturbação não podem ser lidos agora.",
+      "alertsAtStation": "nesta estação",
+      "arrivalsTitle": "Chegadas",
+      "arrivalsLead": "As próximas chegadas a esta estação, às {t}",
+      "colFrom": "De",
+      "arrivalsMore": "Mais chegadas: {n}",
+      "arrivalsNone": "Segundo o horário, nenhum comboio chega aqui nos próximos {m} minutos.",
+      "arrivalsError": "As chegadas não podem ser lidas neste momento. Tente novamente mais tarde.",
+      "side": "Mostrar",
+      "filterLegend": "Filtrar partidas",
+      "filterTo": "Destino",
+      "filterGo": "Mostrar",
+      "filterModeAll": "todos",
+      "filtered": "{n} de {total} comboios correspondem à sua escolha.",
+      "filteredNone": "Nenhum comboio da próxima hora corresponde à sua escolha.",
+      "f": {
+        "place": "Linha / paragem",
+        "track": "Linha {p}",
+        "stop": "Paragem {p}",
+        "stand": "Cais de autocarro {p}",
+        "groups": {
+          "track": "Linha",
+          "stop": "Paragem",
+          "stand": "Cais de autocarro"
+        },
+        "dropped": "{p} não existe para {mode} – mostradas todas.",
+        "from": "De",
+        "suggest": "Destinos frequentes",
+        "suggestFrom": "Origens frequentes",
+        "time": "Hora",
+        "now": "Agora",
+        "in30": "dentro de 30 min",
+        "in60": "dentro de 1 h",
+        "at": "Escolher hora",
+        "startsAt": "a partir das {t}",
+        "issues": "Só perturbações",
+        "stepFree": "Sem degraus",
+        "stepFreeNote": "Sem degraus: só linhas cujo elevador ou rampa funciona agora; um estado desconhecido não conta.",
+        "reset": "Repor tudo"
+      }
+    },
+    "rail": {
+      "late": "Mais de {m} min de atraso: {n} de {of}",
+      "cancelled": "Suprimidos: {n} de {of}",
+      "median": "Atraso mediano: {m} min",
+      "platform": "Mudanças de linha: {n}",
+      "alert": "Avisos de perturbação: {n}",
+      "sight": "Visibilidade limitada: os dados em tempo real podem estar desatualizados",
+      "line": "Linha {line}: {lamp}",
+      "green": "Nada comunicado pelas nossas fontes – sem garantia",
+      "few": "Poucas viagens para avaliar"
+    },
+    "lampGrey": "Cinzento",
+    "alertLines": "linha {lines}",
+    "around": {
+      "title": "À volta da estação",
+      "lead": "Num raio de {m} m:",
+      "none": "Nada disto está registado num raio de {m} m.",
+      "error": "Os arredores não podem ser lidos agora.",
+      "kinds": {
+        "pharmacy": "Farmácia",
+        "food": "Comida",
+        "supermarket": "Supermercado",
+        "police": "Polícia",
+        "atm": "Multibanco",
+        "hotel": "Hotel"
+      }
+    },
+    "connections": {
+      "title": "Ligações",
+      "place": "Localidade",
+      "motorways": "Autoestradas próximas",
+      "stations": "Estações próximas",
+      "km": "{km} km"
+    }
+  },
+  "state": {
+    "title": "{land}: autoestradas agora, cidades e factos",
+    "lead": "{land} num relance: as autoestradas agora, as maiores cidades e os Länder vizinhos, a partir de dados abertos.",
+    "facts": "Factos",
+    "area": "Área: {area} km²",
+    "capital": "Capital do Land",
+    "cityState": "Cidade-estado",
+    "neighbours": "Länder vizinhos",
+    "closures": "Cortes: {n}",
+    "jams": "Filas: {n}",
+    "warnings": "Avisos: {n}",
+    "roadworks": "Obras: {n}",
+    "nothing": "Neste momento não é comunicado nenhum corte, fila ou obra nas autoestradas de {land}.",
+    "noListing": "Sem situação atual das autoestradas: os dados da Autobahn GmbH não foram lidos nos últimos 30 minutos, por isso esta página nada diz sobre o que está em vigor.",
+    "longestJams": "As filas mais longas",
+    "delay": "+{min} min",
+    "since": "desde {t}",
+    "motorways": "Autoestradas com avisos",
+    "method": "Atribuição: cada aviso conta no Land onde fica o centro municipal mais próximo (no máximo a {km} km); perto de uma fronteira de Land pode ser o Land vizinho. Só se contam os avisos da Autobahn GmbH. Um aviso cujo troço chega a outro estado federado conta uma vez em cada estado que toca.",
+    "cities": "As maiores cidades",
+    "fuel": "Preços dos combustíveis",
+    "stand": "Situação em {t}",
+    "indexTitle": "Os 16 Länder alemães: autoestradas agora",
+    "indexDescription": "Os 16 Länder alemães com os avisos nas suas autoestradas, situação em {stand}.",
+    "indexLead": "Os 16 Länder alemães, cada um com a sua página: as autoestradas agora, as maiores cidades e os Länder vizinhos.",
+    "indexNothing": "nada comunicado",
+    "firstLine": "Autoestradas em {land}: {counts}",
+    "roads": "Estradas",
+    "federal": "Estradas federais: a Autobahn GmbH só comunica autoestradas. Os avisos de uma estrada federal estão na página dessa estrada.",
+    "rail": "Comboio e transportes locais",
+    "railLine": "Pontualidade: {late} de {trips} viagens com mais de 5 minutos de atraso nos últimos 30 minutos.",
+    "railNone": "Nos últimos 30 minutos não foi comunicada nenhuma viagem no estado.",
+    "railCities": "Cidades independentes com a maior proporção de viagens atrasadas",
+    "railCity": "{late} de {trips} atrasadas",
+    "railFailed": "Não foi possível ler a pontualidade de momento.",
+    "weather": "Tempo",
+    "weatherNone": "Não está em vigor nenhum aviso oficial do DWD para {land}.",
+    "weatherStale": "Os avisos do DWD não são consultados há demasiado tempo: não se sabe se algum está agora em vigor.",
+    "weatherFailed": "Não foi possível ler os avisos do DWD de momento.",
+    "weatherRow": "Nível {level}, {n} zonas de aviso",
+    "elsewhere": "Carregamento, estacionamento, camiões",
+    "chargingLine": "Os postos de carregamento não são contados por estado: estão nas páginas dos locais e das autoestradas.",
+    "parkingLine": "Os parques de estacionamento e a sua ocupação estão nas páginas dos locais e das autoestradas; não são contados por estado.",
+    "lorryLine": "O estacionamento de camiões e as proibições de circulação estão nas páginas das autoestradas e dos locais; não são contados por estado.",
+    "citiesNote": "O semáforo de uma cidade mostra os avisos de autoestrada cujo centro municipal mais próximo é essa cidade.",
+    "alertsHead": "Avisos de perturbação dos consórcios de transporte",
+    "alertsNone": "Nenhum aviso em vigor nomeia uma paragem em {land}.",
+    "sectionFailed": "Esta parte não pôde ser lida agora.",
+    "alert": {
+      "alert": "Perturbação",
+      "alertLines": "linha {lines}",
+      "alertUntil": "até {t}",
+      "alertsMore": "Mais avisos: {n}",
+      "germanOnly": "O texto original dos avisos das empresas de transporte está na página em alemão."
+    },
+    "weekHead": "Obras que começam nos próximos 7 dias",
+    "weekNone": "Em {land} não começa nenhuma obra prevista nos próximos 7 dias.",
+    "stationsHead": "Estações com mais supressões e atrasos",
+    "stationsNone": "Nenhuma estação em {land} tem agora supressões ou atrasos na próxima hora.",
+    "akd": {
+      "head": "Obras planeadas a curto prazo (planeamento da Autobahn GmbH)",
+      "planned": "prevista {span}",
+      "now": "segundo o plano agora, {span}",
+      "more": "+{n} mais",
+      "note": "As obras de curta duração são planeadas com pouca antecedência e mudam com frequência; não substituem nem uma autorização para transportes especiais e pesados nem a verificação do percurso antes de partir (a nossa tradução da nota do editor)."
+    },
+    "longHead": "Cortes totais há mais de um dia"
+  },
+  "news": {
+    "badge": "Trânsito",
+    "until": "até {t}",
+    "since": "desde {t}",
+    "askLabel": "Pergunte ao seu assistente",
+    "ask": "A {road} está cortada neste momento?",
+    "askNoRoad": "Que cortes longos há neste momento nas autoestradas?",
+    "connect": "Ligar o ViaFrei",
+    "germanOnly": "A descrição do editor está na página em alemão.",
+    "none": "Neste momento não registamos nenhum corte longo com fim indicado.",
+    "unavailable": "Não foi possível ler as ocorrências de trânsito neste momento."
+  },
+  "energy": {
+    "chargingTitle": "{name} em {town}: posto de carregamento",
+    "chargingTitleNoTown": "{name}: posto de carregamento",
+    "chargingDescription": "Posto de carregamento {name}, {address}: cada ponto de carregamento com ficha e potência e, onde o operador o publica, o seu estado.",
+    "chargingLead": "O posto de carregamento com cada ponto de carregamento: ficha, potência e estado, na medida em que o operador o publica.",
+    "address": "Morada",
+    "operator": "Operador",
+    "points": "Pontos de carregamento",
+    "plug": "Ficha",
+    "power": "Potência",
+    "state": "Estado",
+    "free": "livre",
+    "noLive": "Este operador não publica estado em tempo real: não se sabe se um ponto de carregamento está livre.",
+    "town": "Localidade",
+    "land": "Estado federado",
+    "exit": "Nó mais próximo",
+    "nearCharging": "Postos de carregamento próximos",
+    "sources": "Fontes",
+    "occupied": "ocupado",
+    "outOfOrder": "avariado",
+    "staleOnly": "estado das {t} — possivelmente desatualizado",
+    "type2": "Tipo 2",
+    "stand": "dados das {t}"
+  }
+}

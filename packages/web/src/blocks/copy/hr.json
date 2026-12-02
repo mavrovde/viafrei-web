@@ -1,0 +1,947 @@
+{
+  "motorwayTop": {
+    "head": "Autoceste: sada najpogođenije",
+    "lead": "Autoceste s trenutačno najviše zatvaranja i zastoja, najgore prve (stanje {t}).",
+    "none": "Trenutačno Autobahn GmbH ne javlja ni zatvaranje ni zastoj ni na jednoj autocesti (stanje {t}).",
+    "cta": "Sve autoceste ({n}): karta, radovi na cesti, odmorišta",
+    "listLabel": "Najpogođenije autoceste",
+    "stale": "Brojke od {t} – nisu ažurne, pa se ne prikazuju.",
+    "liveError": "Brojke uživo trenutačno nisu čitljive; stranice autocesta možda još odgovaraju.",
+    "delay": "+{m} min"
+  },
+  "counts": {
+    "closures": {
+      "one": "{n} zatvaranje",
+      "few": "{n} zatvaranja",
+      "other": "{n} zatvaranja"
+    },
+    "jams": {
+      "one": "{n} zastoj",
+      "few": "{n} zastoja",
+      "other": "{n} zastoja"
+    },
+    "warnings": {
+      "one": "{n} upozorenje",
+      "few": "{n} upozorenja",
+      "other": "{n} upozorenja"
+    },
+    "roadworks": {
+      "one": "{n} radilište",
+      "few": "{n} radilišta",
+      "other": "{n} radilišta"
+    }
+  },
+  "stationTop": {
+    "head": "Kolodvori sada: otkazivanja, kašnjenja, obavijesti o smetnjama, dizala",
+    "headLifts": "Kolodvori s dizalima ili pokretnim stubama izvan pogona",
+    "lead": "Polasci u sljedećih 60 minuta iz svakog izvora podataka u stvarnom vremenu koji trenutačno radi – najprije otkazani, zatim kašnjenja od 5 minuta i više, zatim obavijesti o smetnjama, zatim dizala i pokretne stube izvan pogona (stanje {t}).",
+    "leadAlerts": "Trenutačno nema podataka u stvarnom vremenu o otkazivanjima i kašnjenjima; prikazane su obavijesti o smetnjama na kolodvorima, zatim dizala i pokretne stube izvan pogona.",
+    "noLive": "Trenutačno nema podataka o vlakovima u stvarnom vremenu; prikazana su samo dizala i pokretne stube izvan pogona.",
+    "liftsOnly": "Trenutačno nijedan kolodvor ne javlja otkazivanja, kašnjenja od 5 minuta i više ni smetnje (stanje {t}); prikazana su samo dizala i pokretne stube izvan pogona.",
+    "listLabel": "Kolodvori, najprije otkazivanja, zatim kašnjenja, obavijesti o smetnjama i dizala izvan pogona",
+    "listLabelLifts": "Kolodvori, najprije oni s najviše dizala i pokretnih stuba izvan pogona",
+    "cancelled": "Otkazano: {n}",
+    "late": "Kašnjenje 5+ min: {n}",
+    "alerts": "Obavijesti o smetnjama: {n}",
+    "lifts": "Dizala/pokretne stube izvan pogona: {n}",
+    "none": "Trenutačno nijedan kolodvor ne javlja otkazivanja, kašnjenja od 5 minuta i više, smetnje ni dizala izvan pogona (stanje {t}).",
+    "noneNoLive": "Trenutačno nema podataka o vlakovima u stvarnom vremenu, a nijedan kolodvor ne javlja smetnje ni dizala izvan pogona.",
+    "cta": "Svi kolodvori ({n})"
+  },
+  "sources": {
+    "credits": "Podaci: {list}",
+    "creditsMore": "Izvori i licencije"
+  },
+  "entries": {
+    "where": {
+      "between": "između {a} i {b}",
+      "at": "kod {a}",
+      "near": "kod mjesta {town}"
+    },
+    "dir": {
+      "toward": "smjer {to}",
+      "both": "oba smjera",
+      "unknown": "smjer nepoznat"
+    },
+    "when": {
+      "span": "{a} – {b}",
+      "from": "od {a}",
+      "until": "do {b}",
+      "noEnd": "kraj nije objavljen",
+      "running": "vrijedi sada",
+      "starts": "počinje {rel}",
+      "ends": "završava {rel}",
+      "unknown": "razdoblje nije objavljeno"
+    },
+    "impact": {
+      "full_closure": "Potpuno zatvaranje",
+      "carriageway_closed": "Kolnik zatvoren u jednom smjeru",
+      "ramp_closed": "Čvor zatvoren (ulaz ili izlaz)",
+      "lanes_closed": "Zatvoreni trakovi: {n} od {of}",
+      "lanes_closed_n": "Zatvoreni trakovi: {n}",
+      "jam": "Zastoj",
+      "danger": "Opasnost",
+      "unknown": "Ograničenje nepoznato"
+    },
+    "kinds": {
+      "closure": "Cesta zatvorena",
+      "roadworks": "Građevinski radovi",
+      "jam": "Prometna obavijest",
+      "accident": "Prometna nesreća",
+      "hazard": "Prometna obavijest",
+      "restriction": "Izmijenjena regulacija prometa",
+      "weather": "Slaba vidljivost ili loše vrijeme",
+      "other": "Prometna obavijest"
+    },
+    "sources": "javlja {list}",
+    "wording": "tekst izdavača",
+    "footnote": "Bez mjesta od izdavača: {n}",
+    "map": "Karta",
+    "lands": {
+      "10": "Saarland",
+      "11": "Berlin",
+      "12": "Brandenburg",
+      "13": "Mecklenburg-Zapadno Pomorje",
+      "14": "Saska",
+      "15": "Saska-Anhalt",
+      "16": "Tiringija",
+      "01": "Schleswig-Holstein",
+      "02": "Hamburg",
+      "03": "Donja Saska",
+      "04": "Bremen",
+      "05": "Sjeverna Rajna-Vestfalija",
+      "06": "Hessen",
+      "07": "Porajnje-Falačka",
+      "08": "Baden-Württemberg",
+      "09": "Bavarska"
+    },
+    "mapApp": {
+      "google": "Google Maps",
+      "apple": "Apple Maps",
+      "android": "Otvori u aplikaciji karata"
+    }
+  },
+  "mw": {
+    "page": {
+      "now": "Sada prijavljeno",
+      "quiet": "Nema trenutačnih obavijesti (stanje {t})",
+      "liveError": "Obavijesti uživo Autobahn GmbH trenutačno nisu čitljive – ovdje radije ne pokazujemo ništa nego nešto pogrešno.",
+      "stale": "Autobahn GmbH posljednji je put pročitan u {t}, što više nije ažurno – ne prikazujemo to kao trenutačno.",
+      "closures": "Zatvaranja",
+      "jams": "Zastoji",
+      "warnings": "Ostala upozorenja",
+      "roadworks": "Radovi na cesti",
+      "route": "Trasa",
+      "ends": "Od {a} do {b}",
+      "lands": "Prolazi kroz: {list}",
+      "landsNote": "savezna zemlja prema najbližoj općini svakog čvora",
+      "junctions": "Čvorovi i križanja",
+      "noJunctions": "Location Code List za ovu autocestu ne navodi čvorove.",
+      "staticError": "Čvorovi trenutačno nisu čitljivi.",
+      "byDirection": "Po smjeru",
+      "direction": "{dir}: {counts}",
+      "noDirection": "smjer nije naveden",
+      "lead": "{road} sada: zastoji, zatvaranja i radovi na cesti, uživo od Autobahn GmbH – uz sve čvorove i križanja.",
+      "stand": "stanje {t}",
+      "n": {
+        "closures": {
+          "one": "{n} zatvaranje",
+          "few": "{n} zatvaranja",
+          "other": "{n} zatvaranja"
+        },
+        "jams": {
+          "one": "{n} zastoj",
+          "few": "{n} zastoja",
+          "other": "{n} zastoja"
+        },
+        "warnings": {
+          "one": "{n} upozorenje",
+          "few": "{n} upozorenja",
+          "other": "{n} upozorenja"
+        },
+        "roadworks": {
+          "one": "{n} radilište",
+          "few": "{n} radilišta",
+          "other": "{n} radilišta"
+        },
+        "junctions": {
+          "one": "{n} čvor ili križanje",
+          "few": "{n} čvora i križanja",
+          "other": "{n} čvorova i križanja"
+        }
+      }
+    },
+    "kind": {
+      "closure": "Zatvaranje",
+      "roadworks": "Radovi na cesti",
+      "blocked": "Radovi na cesti sa zatvaranjem",
+      "jam": "Zastoj",
+      "warning": "Upozorenje"
+    },
+    "seo": {
+      "title": "Gužva {road}: radovi na cesti, zatvaranja, karta – ViaFrei",
+      "endsLands": "Gužva {road} i promet uživo u Njemačkoj: zatvaranja i radovi na cesti na karti, planirana zatvaranja, odmorišta, punionice, zabrana za kamione.",
+      "plain": "Gužva {road} i promet uživo u Njemačkoj: zatvaranja i radovi na cesti na karti, planirana zatvaranja, odmorišta, punionice, zabrana za kamione.",
+      "now": "Sada prijavljeno na autocesti {road}: {counts} ({stand}).",
+      "quiet": "Na autocesti {road} trenutačno ništa nije prijavljeno ({stand})."
+    },
+    "exitSeo": {
+      "title": "{road} {exit}: gužve, radovi, zatvaranja sada – ViaFrei",
+      "plain": "{road} {exit}: zatvaranja, gužve i radovi na ovom čvoru, uživo od upravitelja autocesta.",
+      "introNow": "{junction} ({road}) – sada prijavljeno: {counts} ({stand}).",
+      "introQuiet": "{junction} ({road}) – trenutačno ništa nije prijavljeno ({stand})."
+    },
+    "cards": {
+      "kind": {
+        "closures": "Zatvaranja",
+        "jams": "Zastoji",
+        "warnings": "Ostala upozorenja",
+        "roadworks": "Radovi na cesti",
+        "planned": "Planirana zatvaranja",
+        "crossings": "Čvorišta i povezane autoceste",
+        "messages": "Policija i savezne zemlje",
+        "bridges": "Mostovi",
+        "detours": "Obilaznice",
+        "borders": "Granični prijelazi",
+        "lorry": "Mreže za kamione",
+        "weather": "Vremenska upozorenja (DWD)",
+        "roadweather": "Prognoza stanja kolnika",
+        "parking": "Parkiranje",
+        "charging": "Punjenje",
+        "cameras": "Kamere",
+        "speed": "Nadzor brzine (planiranje)",
+        "fuel": "Gorivo",
+        "cities": "Gradovi uz rutu"
+      },
+      "entries": {
+        "one": "{n} zapis",
+        "few": "{n} zapisa",
+        "other": "{n} zapisa"
+      },
+      "showAll": "Prikaži sve ({n})"
+    },
+    "panels": {
+      "state": {
+        "live": "aktualno",
+        "delayed": "kasni",
+        "stale": "zastarjelo",
+        "reference": "referentni podaci"
+      },
+      "dataDate": "stanje podataka: {d}",
+      "sources": "izvori: {list}"
+    },
+    "ampel": {
+      "head": "Semafor za {road}",
+      "lamp": {
+        "red": "Crveno",
+        "yellow": "Žuto",
+        "green": "Zeleno"
+      },
+      "svgTitle": "Semafor: {lamp}",
+      "green": "Prema našim izvorima (stanje {t}) ništa nije prijavljeno — to nije jamstvo da je cesta prohodna.",
+      "scope": {
+        "road": "Za cijelu autocestu {road}.",
+        "choice": "Za vaš odabir na autocesti {road}.",
+        "radius": "U krugu od {r} km od vašeg položaja na autocesti {road}.",
+        "aroundDir": "U krugu od {r} km, ispred vas u smjeru vožnje.",
+        "aroundBoth": "U krugu od {r} km, u oba smjera — s odabranim smjerom vožnje računa se samo ono što je ispred vas.",
+        "offRoad": "Računato od najbližeg čvora."
+      },
+      "why": {
+        "closure": "Potpuno zatvaranje",
+        "ramp": "Ulaz ili izlaz zatvoren",
+        "jam": "Zastoj",
+        "jamDelay": "Zastoj, kašnjenje {m} min",
+        "roadworks": "Radovi na cesti sa suženjem",
+        "warning": "Prometno upozorenje",
+        "slippery": "Sklizak kolnik prema cestovnoj vremenskoj prognozi",
+        "bridgeWind": "Most zatvoren",
+        "bridgeRestricted": "Most s ograničenjem (vjetar)",
+        "wrongWay": "Vozač u suprotnom smjeru",
+        "object": "Predmeti na kolniku",
+        "person": "Osobe na kolniku",
+        "animal": "Životinje na kolniku",
+        "accidentClosure": "Prometna nesreća sa zatvaranjem",
+        "dwd": "Upozorenje na vremenske uvjete: {level}",
+        "message": "Obavijest policije ili savezne zemlje: {what}"
+      },
+      "more": "Još razloga u popisima ispod: {n}.",
+      "grouped": "{n} ×",
+      "reasonsLabel": "Razlozi"
+    },
+    "timeline": {
+      "timelineHead": "Danas, sat po sat",
+      "timelineQuiet": "danas zasad nisu prijavljene gužve",
+      "timelineJams": "gužve: {n}",
+      "timelineGap": "nije promatrano",
+      "timelineLater": "još nije došao"
+    },
+    "crossings": {
+      "none": "Prema registru, {road} se ni na jednom čvorištu ne susreće s drugom autocestom.",
+      "unread": "Čvorišta trenutačno nije bilo moguće pročitati.",
+      "interchanges": {
+        "one": "{n} čvorište",
+        "few": "{n} čvorišta",
+        "other": "{n} čvorišta"
+      },
+      "roads": {
+        "one": "{n} autocesta",
+        "few": "{n} autoceste",
+        "other": "{n} autocesta"
+      },
+      "atJunction": "{road} na ovom čvorištu",
+      "lamp": "semafor tamo: {lamp}",
+      "grey": "još nije očitano",
+      "row": "na ruti",
+      "note": "Semafor druge autoceste je onaj koji za ovo čvorište prikazuje njezina vlastita stranica, po istom pravilu; sivo znači da ga upravo nismo pročitali.",
+      "connects": "povezana s {roads}",
+      "relatedHead": "Povezane bez čvorišta",
+      "relatedLink": "{road} na ovom mjestu",
+      "spur": "odvaja se od {road} kod {junction}",
+      "joins": "{road} počinje ili završava na njoj kod {junction}",
+      "bridge": "premošćuje prekid {road} između {a} i {b}",
+      "bridged": "prekinuta je između {a} i {b}; {road} povezuje dijelove",
+      "shield": "{road}, {junction} – {lamp}"
+    },
+    "cities": {
+      "none": "Nijedna općina nije u dometu izlaza s {road}.",
+      "unread": "Mjesta trenutačno nije bilo moguće pročitati.",
+      "big": "veliki grad",
+      "mid": "srednji grad",
+      "exit": "izlaz {junction}, {km} do mjesta",
+      "place": "{city} na ViaFrei",
+      "external": "vanjska poveznica, otvara se u novom prozoru",
+      "website": "Web-stranica",
+      "more": {
+        "one": "prikaži još {n} mjesto",
+        "few": "prikaži još {n} mjesta",
+        "other": "prikaži još {n} mjesta"
+      },
+      "rule": "Općine do {big} (veliki grad), {mid} (srednji grad) ili {small} (ostale) zračnom linijom od izlaza, svaka jednom kod najbližeg izlaza."
+    },
+    "weather": {
+      "head": "Vrijeme uz autocestu",
+      "warnings": "Službena upozorenja Deutscher Wetterdienst",
+      "none": "Nema službenog upozorenja uz autocestu.",
+      "error": "Upozorenja trenutačno nisu čitljiva – zato ne kažemo da ih nema.",
+      "stretch": "odnosi se na dionicu {a} – {b}",
+      "gloss": "naš prijevod: {g}",
+      "official": "Službeni tekst",
+      "officialDe": "Službeni tekst (njemačka stranica)",
+      "forecast": "Prognoza stanja kolnika"
+    },
+    "parking": {
+      "head": "Parkiranje i odmor",
+      "group": {
+        "autohof": "Odmorišta za kamione (Autohof)",
+        "truck": "Parkirališta za kamione i odmorišta",
+        "car": "Parkirališta"
+      },
+      "autohofNote": "„Autohof“ prema imenu koje navodi operater – naše razvrstavanje.",
+      "at": "kod: {junction}",
+      "along": "uz autocestu",
+      "none": "Ovdje ne vodimo nijedno parkiralište.",
+      "error": "Parkirališta trenutačno nisu čitljiva.",
+      "cap": "Prikazano: {n} od {m} – prvo ona koja javljaju slobodna mjesta, zatim redom uz cestu. Odaberite dionicu da vidite sva.",
+      "noLive": "Bez broja slobodnih mjesta: operater ih ne javlja.",
+      "osmCap": "Prikazano: {n} od {m}, redom uz cestu. Odaberite dionicu da vidite sva."
+    },
+    "charging": {
+      "head": "Punjenje",
+      "pending": "Punionice ove autoceste upravo se čitaju – bit će ovdje pri vašem sljedećem posjetu.",
+      "error": "Punionice trenutačno nisu čitljive.",
+      "none": "Ovdje ne vodimo nijednu punionicu.",
+      "read": "Punionice pročitane {t}; stanje svakog priključka sa svojim vremenom.",
+      "cap": "Prikazano: {n} od {m} – prvo one sa slobodnim priključkom, zatim redom uz cestu. Odaberite dionicu da vidite sve.",
+      "anchors": "Punionice do {d} oko čvorova i odmorišta."
+    },
+    "fuel": {
+      "head": "Cijene goriva",
+      "noScript": "Za učitavanje cijena ova stranica treba JavaScript.",
+      "loading": "Cijene se učitavaju …",
+      "failed": "Cijene se trenutačno ne mogu dohvatiti.",
+      "title": "Cijene goriva na autocesti {road}",
+      "disclosure": "Do {n} benzinskih postaja na ovoj dionici – na odmorištima i blizu čvorova: prvo one za koje imamo cijenu, ravnomjerno raspoređene po dionici, zatim ostale redom uz cestu. Svaka cijena nosi svoje vrijeme; cijena starija od {w} posljednja je poznata i nosi dan i vrijeme. Ne nužno sve postaje i ne nužno najjeftinije.",
+      "serviceArea": "na odmorištu {name}",
+      "nearJunction": "blizu: {junction}",
+      "priceAt": "cijena od {t}",
+      "closed": "zatvoreno",
+      "none": "Na ovoj dionici ne znamo nijednu benzinsku postaju.",
+      "refused": "Cijene se prikazuju samo osobi koja pregledava ovu stranicu.",
+      "address": "potraži adresu"
+    },
+    "planned": {
+      "head": "Planirana potpuna zatvaranja, sljedećih {d} dana",
+      "intro": "Najavio Autobahn GmbH, još nisu počela (stanje {t}).",
+      "none": "Autobahn GmbH za sljedećih {d} dana ne najavljuje potpuno zatvaranje na ovoj autocesti (stanje {t}).",
+      "noneStretch": "Autobahn GmbH za sljedećih {d} dana ne najavljuje potpuno zatvaranje na ovoj dionici (stanje {t}); za cijelu autocestu poništite odabir.",
+      "from": "od {t}",
+      "more": "i još {n} – vaš AI asistent navodi sve",
+      "error": "Planirana zatvaranja trenutačno nisu čitljiva.",
+      "n": {
+        "one": "{n} planirano potpuno zatvaranje",
+        "few": "{n} planirana potpuna zatvaranja",
+        "other": "{n} planiranih potpunih zatvaranja"
+      }
+    },
+    "warnLevel": [
+      "Prethodna obavijest",
+      "Stupanj 1",
+      "Stupanj 2",
+      "Stupanj 3 (nevrijeme)",
+      "Stupanj 4 (ekstremno nevrijeme)"
+    ],
+    "warnDetails": "Što o tome piše DWD",
+    "roadWeather": {
+      "head": "Prognoza stanja kolnika DWD-a za najbliže cestovne meteorološke postaje — modelska prognoza (izračun {t}), a ne mjerenje i ne službeno upozorenje",
+      "stale": "Nije ažurno: ovaj izračun prognoze stariji je od 4 sata.",
+      "segment": {
+        "road": "otvorena cesta",
+        "bridge": "most"
+      },
+      "next": "{t}: {cls}, {temp}",
+      "hoursHead": "Sljedeći sati na postaji {station}",
+      "air": "zrak {v} °C",
+      "rain": "kiša {v} mm",
+      "snow": "snijeg {v} mm",
+      "slip": "razred skliskosti prognoziran od {t}: {cls}, {temp}",
+      "noSlip": "do {t} nije prognoziran razred skliskosti",
+      "cls": [
+        "",
+        "suho",
+        "vlažno",
+        "snijeg",
+        "inje",
+        "smrzavanje mokrog kolnika",
+        "poledica"
+      ],
+      "clsNone": "stanje nije navedeno",
+      "temp": "kolnik {v} °C",
+      "tempNone": "temperatura kolnika nije navedena",
+      "slipNote": "Prognozirani razred skliskosti modelska je prognoza za tu točku, a ne službeno upozorenje na poledicu.",
+      "point": "Svaki redak vrijedi za lokaciju postaje, a ne za cijelu dionicu.",
+      "clearAdd": "prognoza stanja kolnika (model, ne mjerenje) na postaji {station}, {d}: {cls}"
+    },
+    "km": "{km} od početka rute"
+  },
+  "fuel": {
+    "nearest": "Najbliže benzinske postaje u krugu od {d}",
+    "seen": "cijena od {t}",
+    "caption": "Cijene u {u}",
+    "noGrade": "nema cijene za ovu vrstu",
+    "cheapestMark": {
+      "one": "najjeftinije od {n} najbliže",
+      "few": "najjeftinije od {n} najbliže",
+      "other": "najjeftinije od {n} najbližih"
+    },
+    "note": "Za svaku vrstu goriva najjeftinija otvorena postaja među onima čiju trenutačnu cijenu imamo – ne nužno najjeftinija u blizini",
+    "independent": "Neovisna benzinska postaja",
+    "closed": "zatvoreno",
+    "noPrice": "nema trenutačne cijene",
+    "viewOnly": "Cijene se prikazuju samo osobi koja pregledava ovu stranicu.",
+    "sortBy": "Poredaj po",
+    "osm": "Još benzinskih postaja prema OpenStreetMapu",
+    "osmNoPrice": "Za ovu postaju još nemamo cijenu",
+    "stale": "Cijene se trenutačno nisu mogle ponovno zatražiti. Ovo je posljednja poznata cijena s vremenom.",
+    "error": "Trenutačno nečitljivo — ovdje radije ne pokazujemo ništa nego nešto pogrešno.",
+    "unit": "€/l",
+    "grades": {
+      "e5": "Benzin E5",
+      "e10": "Benzin E10",
+      "diesel": "Dizel"
+    }
+  },
+  "place": {
+    "heading": "Za: {place}",
+    "headingNear": "U blizini: {place}",
+    "pageLink": "Stranica za ovo mjesto",
+    "ring": "u krugu od {d}",
+    "error": "Trenutačno nečitljivo — ovdje radije ne pokazujemo ništa nego nešto pogrešno.",
+    "none": "U krugu od {d} nemamo podataka za: {list}.",
+    "clearLead": "Sve je mirno",
+    "title": {
+      "warnings": "Nevrijeme",
+      "roads": "Ceste",
+      "stations": "Javni prijevoz",
+      "charging": "Punjenje",
+      "fuel": "Gorivo",
+      "parking": "Parkiranje",
+      "lorry": "Parkiranje kamiona i odmorišta",
+      "groceries": "Kupovina",
+      "health": "Ljekarna i liječnik",
+      "money": "Novac i pošta",
+      "food": "Hrana i piće",
+      "lodging": "Smještaj",
+      "garage": "Autoservis",
+      "police": "Policija",
+      "toilets": "Javni WC-i",
+      "motorways": "Autoceste",
+      "neighbours": "Susjedna mjesta",
+      "speed": "Nadzor brzine (planiranje)"
+    },
+    "warnings": {
+      "count": "Službena upozorenja: {n}",
+      "countOne": "1 službeno upozorenje",
+      "level": {
+        "0": "Prethodna obavijest",
+        "1": "Stupanj 1",
+        "2": "Stupanj 2",
+        "3": "Stupanj 3 (nevrijeme)",
+        "4": "Stupanj 4 (ekstremno nevrijeme)"
+      },
+      "until": "do {t}",
+      "open": "bez navedenog završetka",
+      "clear": "nema upozorenja na nevrijeme"
+    },
+    "roads": {
+      "counts": "zatvaranja: {c} · zastoji i nesreće: {j} · radovi na cesti: {w} {d}",
+      "clear": "u krugu od {d} nije prijavljeno ni zatvaranje ni zastoj",
+      "kind": {
+        "closure": "Zatvaranje",
+        "accident": "Prometna nesreća",
+        "jam": "Zastoj",
+        "roadworks": "Radovi na cesti",
+        "restriction": "Ograničenje",
+        "warning": "Upozorenje",
+        "other": "Obavijest"
+      },
+      "delay": "+{m} min"
+    },
+    "charging": {
+      "points": {
+        "one": "{n} priključak",
+        "few": "{n} priključka",
+        "other": "{n} priključaka"
+      },
+      "upTo": "do {kw} kW",
+      "free": "slobodno {n} od {m}",
+      "noStatus": "nema podataka o stanju",
+      "unknownNote": "Samo nekoliko operatera objavljuje popunjenost uživo; „nema podataka o stanju“ znači nepoznato, a ne slobodno.",
+      "occupied": "zauzeto",
+      "outOfOrder": "izvan pogona",
+      "unknownTail": "bez stanja: {n}",
+      "staleOnly": "stanje od {t} — možda zastarjelo",
+      "staleTail": "sa stanjem od {t} (možda zastarjelo): {n}",
+      "at": "stanje {t}",
+      "register": "prema registru punionica",
+      "chargerFree": "mjesto slobodno prema senzoru ({t})",
+      "chargerOccupied": "mjesto zauzeto prema senzoru ({t})",
+      "chargerNone": "senzor mjesta: nema trenutačnog očitanja",
+      "chargerMany": "mjesta prema senzoru: {parts} ({t})",
+      "chargerManyNone": "senzori mjesta ({n}): nema trenutačnog očitanja",
+      "freeN": "slobodno: {n}",
+      "occupiedN": "zauzeto: {n}",
+      "unknownN": "bez očitanja: {n}",
+      "ended": "zadnji put objavljeno {d}, izvor ukinut",
+      "endedUndated": "izvor ukinut"
+    },
+    "parking": {
+      "kind": {
+        "rest_area": "Odmorište",
+        "car_park": "Garaža ili parkiralište",
+        "park_and_ride": "Parkiraj i vozi",
+        "truck": "Parkiralište za kamione",
+        "other": "Parkiralište"
+      },
+      "spaces": "mjesta: {n}",
+      "truck": "mjesta za kamione: {n}",
+      "noLive": "Popunjenost uživo samo ondje gdje je operater objavljuje — pitajte svog asistenta.",
+      "free": "slobodno: {n}",
+      "pct": "popunjeno {p} %",
+      "full": "puno",
+      "closed": "zatvoreno"
+    },
+    "stations": {
+      "none": "Prema voznom redu u krugu od {d} nema stanice.",
+      "error": "Stanice u blizini i njihove polaske trenutačno ne možemo navesti.",
+      "mode": {
+        "rail": "Vlak",
+        "sbahn": "S-Bahn",
+        "subway": "U-Bahn",
+        "tram": "Tramvaj",
+        "bus": "Autobus"
+      },
+      "lead": "Najbliže stanice (do {d}) i što odande polazi u sljedećih {m} minuta",
+      "walk": "{w} min pješice",
+      "toReplacement": "za: zamjensko stajalište „{d}”",
+      "replacementBus": "Zamjenski autobusni prijevoz",
+      "replacementStop": "sa zamjenskog stajališta, ne s perona",
+      "now": "sada",
+      "cancelled": "otkazano",
+      "onTime": "na vrijeme",
+      "late": "kasni {m} min",
+      "early": "ranije {m} min",
+      "noForecast": "bez podatka o kašnjenju",
+      "board": {
+        "inMin": "{m} min",
+        "platform": "kol. {p}",
+        "stand": "peron {p}",
+        "noForecast": "bez prognoze"
+      },
+      "timetable": "vozni red"
+    },
+    "needs": {
+      "lead": "Najbliži u krugu od {d}, prema OpenStreetMapu",
+      "leadWide": "Malo ih je u blizini – najbliži u krugu od {d}, prema OpenStreetMapu",
+      "none": {
+        "groceries": "Nema trgovine prehranom u krugu od {d} u podacima OpenStreetMapa.",
+        "health": "Nema ljekarne ni liječnika u krugu od {d} u podacima OpenStreetMapa.",
+        "money": "Nema bankomata, banke ni pošte u krugu od {d} u podacima OpenStreetMapa.",
+        "food": "Nema restorana, kafića ni zalogajnice u krugu od {d} u podacima OpenStreetMapa.",
+        "lodging": "Nema smještaja u krugu od {d} u podacima OpenStreetMapa.",
+        "garage": "Nema autoservisa, vulkanizera ni autopraonice u krugu od {d} u podacima OpenStreetMapa.",
+        "police": "Nema policijske postaje u krugu od {d} u podacima OpenStreetMapa.",
+        "toilets": "Nema javnog WC-a u krugu od {d} u podacima OpenStreetMapa."
+      },
+      "kind": {
+        "supermarket": "Supermarket",
+        "convenience": "Trgovina",
+        "bakery": "Pekara",
+        "butcher": "Mesnica",
+        "kiosk": "Kiosk",
+        "chemist": "Drogerija",
+        "pharmacy": "Ljekarna",
+        "doctor": "Liječnik",
+        "dentist": "Zubar",
+        "hospital": "Bolnica",
+        "clinic": "Klinika",
+        "atm": "Bankomat",
+        "bank": "Banka",
+        "post": "Pošta",
+        "restaurant": "Restoran",
+        "cafe": "Kafić",
+        "fastFood": "Zalogajnica",
+        "hotel": "Hotel",
+        "guestHouse": "Pansion",
+        "motel": "Motel",
+        "hostel": "Hostel",
+        "carRepair": "Autoservis",
+        "tyres": "Vulkanizer",
+        "carWash": "Autopraonica",
+        "police": "Policija",
+        "toilets": "WC"
+      }
+    },
+    "fuelSlot": {
+      "noScript": "Za učitavanje cijena ova stranica treba JavaScript.",
+      "loading": "Cijene se učitavaju …",
+      "failed": "Cijene se trenutačno ne mogu dohvatiti."
+    },
+    "ampel": {
+      "head": "Semafor za {place}",
+      "scope": "Unutar {km} od {place}.",
+      "sightRoads": "Ograničen pregled: prometne obavijesti za ovo mjesto trenutačno se ne mogu pročitati"
+    },
+    "motorways": {
+      "lead": "Autoceste u krugu od {d}, najbliža prva"
+    },
+    "neighbours": {
+      "lead": "Najbliži veliki i srednji gradovi unutar {d}, svaki sa semaforom svojih autocesta:",
+      "none": "Nema velikog ni srednjeg grada unutar {d}.",
+      "along": "uz {roads}",
+      "note": "Semafor mjesta je najgori od njegovih autocesta, svaka na najbližem izlazu – kako ga prikazuje njegova vlastita stranica.",
+      "unread": "Susjedna mjesta trenutačno nije bilo moguće učitati.",
+      "big": "veliki grad",
+      "mid": "srednji grad"
+    },
+    "speed": {
+      "kinds": {
+        "fixed": "Fiksna kamera",
+        "section_control": "Kontrola na dionici",
+        "mobile_announced": "Najavljena mobilna kontrola",
+        "measuring_site": "Mjerno mjesto"
+      },
+      "enforces": {
+        "speed": "brzina",
+        "red_light": "crveno svjetlo",
+        "speed_red_light": "brzina i crveno svjetlo"
+      },
+      "hgv": "Teretna vozila",
+      "unnamed": "mjesto bez ulice",
+      "notice": "Napomena o korištenju (§ 23 Abs. 1c StVO): tko upravlja vozilom, ne smije tijekom vožnje rukovati niti koristiti tehnički uređaj ili funkciju aplikacije koja prikazuje ili ometa nadzor prometa. To vrijedi i za pametni telefon suputnika ako vozač od njega ima koristi (OLG Karlsruhe). Prekršaji koštaju 75 € i jedan bod u Flensburgu. Ovi su podaci namijenjeni samo planiranju prije polaska ili tijekom zaustavljanja. Lokacije potječu iz službenih i otvorenih izvora i mogu biti nepotpune ili zastarjele; mobilne kontrole moguće su bilo kada i bilo gdje. Uvijek se pridržavajte važećeg ograničenja brzine. Nije pravni savjet."
+    }
+  },
+  "board": {
+    "colTime": "Vrijeme",
+    "colLine": "Linija",
+    "colTo": "Za",
+    "colPlatform": "Kolosijek",
+    "colNote": "Napomena",
+    "filterMode": "Prijevozno sredstvo",
+    "every": "sve",
+    "modes": {
+      "long": "Daljinski promet",
+      "regional": "Regionalni promet",
+      "sbahn": "S-Bahn",
+      "subway": "U-Bahn",
+      "tram": "Tramvaj",
+      "bus": "Autobus",
+      "sev": "Zamjenski prijevoz"
+    }
+  },
+  "station": {
+    "page": {
+      "kicker": "Kolodvor",
+      "category": "Kategorija kolodvora {c}",
+      "address": "Adresa",
+      "codes": "Oznake",
+      "jump": "Na ovoj stranici",
+      "stand": "Stanje: {t}"
+    },
+    "platforms": {
+      "title": "Peroni",
+      "lead": "Perona: {n}",
+      "none": "Za ovaj kolodvor nisu objavljeni podaci o peronima.",
+      "track": "Kolosijek {t}",
+      "heightHead": "Visina",
+      "facts": {
+        "stepFree": "Bez stuba",
+        "wheelchair": "Pristupačno invalidskim kolicima",
+        "tactile": "Taktilna staza",
+        "level": "Ulazak u razini"
+      },
+      "word": {
+        "yes": "da",
+        "partial": "djelomično",
+        "no": "ne",
+        "unknown": "nije navedeno"
+      }
+    },
+    "facilities": {
+      "title": "Oprema",
+      "flags": {
+        "has_public_facilities": "Zahodi",
+        "has_locker_system": "Ormarići za prtljagu",
+        "has_db_lounge": "DB Lounge",
+        "has_wifi": "Wi-Fi",
+        "has_travel_center": "Putnički centar",
+        "has_lost_and_found": "Izgubljeno-nađeno",
+        "has_railway_mission": "Kolodvorska misija",
+        "has_travel_necessities": "Putne potrepštine",
+        "has_parking": "Parkiralište",
+        "has_bicycle_parking": "Parkiralište za bicikle",
+        "has_taxi_rank": "Taksi stajalište",
+        "has_car_rental": "Najam automobila",
+        "has_local_public_transport": "Lokalni prijevoz"
+      },
+      "stepless": {
+        "yes": "Pristup bez stuba",
+        "partial": "Djelomično pristup bez stuba",
+        "no": "Nema pristupa bez stuba"
+      },
+      "none": "Za ovaj kolodvor nije objavljena oprema."
+    },
+    "live": {
+      "chipAlerts": "Obavijesti o smetnjama: {n}",
+      "chipNoAlerts": "nema obavijesti o smetnjama",
+      "chipLiftsOut": "Izvan funkcije: {n}",
+      "chipStepFree": "Pristup bez stepenica: {n} od {total} perona",
+      "boardTitle": "Polasci",
+      "boardLeadMixed": "Sljedeći polasci s ovog kolodvora, stanje {t}",
+      "boardDbStand": "DB, stanje {t}",
+      "colTrain": "Vlak",
+      "boardMore": "Još polazaka: {n}",
+      "boardNone": "Prema voznom redu u sljedećih {m} minuta odavde ne polazi nijedan vlak.",
+      "boardError": "Polasci se trenutačno ne mogu pročitati. Pokušajte ponovno kasnije.",
+      "liftsTitle": "Dizala i pokretne stepenice",
+      "liftsLead": "Uređaji na ovom kolodvoru: {n}",
+      "liftUnknown": "stanje nepoznato",
+      "liftReason": "Razlog: {r}",
+      "liftNumber": "uređaj br. {n}",
+      "liftsNone": "Za ovaj kolodvor nisu evidentirana dizala ni pokretne stepenice.",
+      "liftsError": "Dizala i pokretne stepenice trenutačno se ne mogu pročitati.",
+      "liftKind": {
+        "elevator": "Dizalo",
+        "escalator": "Pokretne stepenice",
+        "travelator": "Pokretna traka",
+        "other": "Uređaj"
+      },
+      "platformLift": {
+        "out": "izvan funkcije",
+        "ok": "radi",
+        "unknown": "nepoznato",
+        "none": "nema evidentiranog dizala"
+      },
+      "alertsTitle": "Smetnje",
+      "alertsNone": "Nema obavijesti o smetnjama za ovaj kolodvor i njegove linije (stanje {t}).",
+      "alertsError": "Obavijesti o smetnjama trenutačno se ne mogu pročitati.",
+      "alertsAtStation": "na ovom kolodvoru",
+      "arrivalsTitle": "Dolasci",
+      "arrivalsLead": "Sljedeći dolasci na ovaj kolodvor, stanje {t}",
+      "colFrom": "Odakle",
+      "arrivalsMore": "Još dolazaka: {n}",
+      "arrivalsNone": "Prema voznom redu u sljedećih {m} minuta ovdje ne stiže nijedan vlak.",
+      "arrivalsError": "Dolasci se trenutačno ne mogu pročitati. Pokušajte ponovno kasnije.",
+      "side": "Prikaz",
+      "filterLegend": "Filtriraj polaske",
+      "filterTo": "Odredište",
+      "filterGo": "Prikaži",
+      "filterModeAll": "sva",
+      "filtered": "Vašem izboru odgovara {n} od {total} vlakova.",
+      "filteredNone": "Nijedan vlak u sljedećem satu ne odgovara vašem izboru.",
+      "f": {
+        "place": "Kolosijek / stajalište",
+        "track": "Kolosijek {p}",
+        "stop": "Stajalište {p}",
+        "stand": "Autobusni peron {p}",
+        "groups": {
+          "track": "Kolosijek",
+          "stop": "Stajalište",
+          "stand": "Autobusni peron"
+        },
+        "dropped": "{p} ne postoji za {mode} – prikazano je sve.",
+        "from": "Od",
+        "suggest": "Česta odredišta",
+        "suggestFrom": "Česta polazišta",
+        "time": "Vrijeme",
+        "now": "Sada",
+        "in30": "za 30 min",
+        "in60": "za 1 h",
+        "at": "Odaberite vrijeme",
+        "startsAt": "od {t}",
+        "issues": "Samo smetnje",
+        "stepFree": "Bez stepenica",
+        "stepFreeNote": "Bez stepenica: samo kolosijeci čije dizalo ili rampa sada rade; nepoznato stanje se ne broji.",
+        "reset": "Poništi sve"
+      }
+    },
+    "rail": {
+      "late": "Kašnjenje veće od {m} min: {n} od {of}",
+      "cancelled": "Otkazano: {n} od {of}",
+      "median": "Medijan kašnjenja: {m} min",
+      "platform": "Promjene kolosijeka: {n}",
+      "alert": "Obavijesti o smetnjama: {n}",
+      "sight": "Ograničen pregled: podaci u stvarnom vremenu možda su zastarjeli",
+      "line": "Linija {line}: {lamp}",
+      "green": "Prema našim izvorima ništa nije prijavljeno – bez jamstva",
+      "few": "Premalo vožnji za procjenu"
+    },
+    "lampGrey": "Sivo",
+    "alertLines": "linija {lines}",
+    "around": {
+      "title": "Oko kolodvora",
+      "lead": "U krugu od {m} m:",
+      "none": "U krugu od {m} m ništa od toga nije zabilježeno.",
+      "error": "Podaci o okolici trenutačno se ne mogu pročitati.",
+      "kinds": {
+        "pharmacy": "Ljekarna",
+        "food": "Hrana",
+        "supermarket": "Supermarket",
+        "police": "Policija",
+        "atm": "Bankomat",
+        "hotel": "Hotel"
+      }
+    },
+    "connections": {
+      "title": "Veze",
+      "place": "Mjesto",
+      "motorways": "Autoceste u blizini",
+      "stations": "Kolodvori u blizini",
+      "km": "{km} km"
+    }
+  },
+  "state": {
+    "title": "{land}: autoceste sada, gradovi i činjenice",
+    "lead": "{land} na prvi pogled: autoceste sada, najveći gradovi i susjedne savezne zemlje, iz otvorenih podataka.",
+    "facts": "Činjenice",
+    "area": "Površina: {area} km²",
+    "capital": "Glavni grad savezne zemlje",
+    "cityState": "Grad-država",
+    "neighbours": "Susjedne savezne zemlje",
+    "closures": "Zatvaranja: {n}",
+    "jams": "Gužve: {n}",
+    "warnings": "Upozorenja: {n}",
+    "roadworks": "Radovi: {n}",
+    "nothing": "Na autocestama u zemlji {land} trenutačno nije prijavljeno nijedno zatvaranje, gužva ni radovi.",
+    "noListing": "Nema aktualnog stanja autocesta: podaci Autobahn GmbH nisu pročitani u posljednjih 30 minuta, pa ova stranica ne govori ništa o tome što vrijedi.",
+    "longestJams": "Najduže gužve",
+    "delay": "+{min} min",
+    "since": "od {t}",
+    "motorways": "Autoceste s prijavama",
+    "method": "Dodjela: svaka prijava broji se u saveznoj zemlji u kojoj je najbliže središte općine (najviše {km} km); blizu granice savezne zemlje to može biti susjedna zemlja. Broje se samo prijave Autobahn GmbH. Obavijest čija dionica seže u drugu saveznu zemlju broji se jednom u svakoj zemlji koju dodiruje.",
+    "cities": "Najveći gradovi",
+    "fuel": "Cijene goriva",
+    "stand": "Stanje {t}",
+    "indexTitle": "16 njemačkih saveznih zemalja: autoceste sada",
+    "indexDescription": "Svih 16 njemačkih saveznih zemalja s prijavama na njihovim autocestama, stanje {stand}.",
+    "indexLead": "16 njemačkih saveznih zemalja, svaka sa svojom stranicom: autoceste sada, najveći gradovi i susjedne savezne zemlje.",
+    "indexNothing": "ništa prijavljeno",
+    "firstLine": "Autoceste u {land}: {counts}",
+    "roads": "Ceste",
+    "federal": "Savezne ceste: Autobahn GmbH javlja samo autoceste. Obavijesti o saveznoj cesti nalaze se na stranici te ceste.",
+    "rail": "Željeznica i lokalni prijevoz",
+    "railLine": "Točnost: {late} od {trips} vožnji kasni više od 5 minuta u posljednjih 30 minuta.",
+    "railNone": "U posljednjih 30 minuta u zemlji nije prijavljena nijedna vožnja.",
+    "railCities": "Gradovi izvan okruga s najvećim udjelom zakašnjelih vožnji",
+    "railCity": "{late} od {trips} kasni",
+    "railFailed": "Točnost trenutačno nije moguće pročitati.",
+    "weather": "Vrijeme",
+    "weatherNone": "Za {land} nije na snazi nijedno službeno upozorenje DWD-a.",
+    "weatherStale": "Upozorenja DWD-a predugo nisu provjerena: nije poznato vrijedi li sada neko.",
+    "weatherFailed": "Upozorenja DWD-a trenutačno nije moguće pročitati.",
+    "weatherRow": "Stupanj {level}, {n} područja upozorenja",
+    "elsewhere": "Punjenje, parkiranje, kamioni",
+    "chargingLine": "Punionice se ne broje po zemljama: nalaze se na stranicama mjesta i autocesta.",
+    "parkingLine": "Parkirališta i njihova popunjenost nalaze se na stranicama mjesta i autocesta; ne broje se po zemljama.",
+    "lorryLine": "Parkirališta za kamione i zabrane prolaska nalaze se na stranicama autocesta i mjesta; ne broje se po zemljama.",
+    "citiesNote": "Semafor grada prikazuje obavijesti s autocesta kojima je najbliže središte općine taj grad.",
+    "alertsHead": "Obavijesti o smetnjama prometnih udruga",
+    "alertsNone": "Nijedna važeća obavijest ne navodi stajalište u {land}.",
+    "sectionFailed": "Ovaj dio trenutno nije moguće pročitati.",
+    "alert": {
+      "alert": "Smetnja",
+      "alertLines": "linija {lines}",
+      "alertUntil": "do {t}",
+      "alertsMore": "Daljnje obavijesti: {n}",
+      "germanOnly": "Izvorni tekst obavijesti prijevoznika nalazi se na njemačkoj stranici."
+    },
+    "weekHead": "Radovi koji počinju u sljedećih 7 dana",
+    "weekNone": "U {land} u sljedećih 7 dana ne počinju planirani radovi.",
+    "stationsHead": "Kolodvori s najviše otkazivanja i kašnjenja",
+    "stationsNone": "Nijedan kolodvor u {land} trenutno nema otkazivanja ni kašnjenja u sljedećem satu.",
+    "akd": {
+      "head": "Kratkoročno planirani radovi na cesti (planiranje Autobahn GmbH)",
+      "planned": "planirano {span}",
+      "now": "prema planu sada, {span}",
+      "more": "+{n} više",
+      "note": "Kratkotrajni radovi na cesti planiraju se u kratkom roku i često se mijenjaju; ne zamjenjuju ni dozvolu za izvanredni i teški prijevoz ni provjeru rute prije polaska (naš prijevod napomene izdavača)."
+    },
+    "longHead": "Potpune zatvorenosti dulje od jednog dana"
+  },
+  "news": {
+    "badge": "Promet",
+    "until": "do {t}",
+    "since": "od {t}",
+    "askLabel": "Pitajte svog asistenta",
+    "ask": "Je li {road} trenutačno zatvorena?",
+    "askNoRoad": "Koja su duga zatvaranja trenutačno na autocestama?",
+    "connect": "Povežite ViaFrei",
+    "germanOnly": "Opis izdavača nalazi se na njemačkoj stranici.",
+    "none": "Trenutačno ne vodimo nijedno dugo zatvaranje s navedenim završetkom.",
+    "unavailable": "Prometne obavijesti trenutačno se nisu mogle pročitati."
+  },
+  "energy": {
+    "chargingTitle": "{name} u {town}: punionica",
+    "chargingTitleNoTown": "{name}: punionica",
+    "chargingDescription": "Punionica {name}, {address}: svako mjesto punjenja s utikačem i snagom te, gdje ga operator objavljuje, njegovo stanje.",
+    "chargingLead": "Punionica sa svakim mjestom punjenja: utikač, snaga i stanje, koliko ga operator objavljuje.",
+    "address": "Adresa",
+    "operator": "Operator",
+    "points": "Mjesta punjenja",
+    "plug": "Utikač",
+    "power": "Snaga",
+    "state": "Stanje",
+    "free": "slobodno",
+    "noLive": "Ovaj operator ne objavljuje stanje u stvarnom vremenu: nije poznato je li mjesto punjenja slobodno.",
+    "town": "Mjesto",
+    "land": "Savezna zemlja",
+    "exit": "Najbliži čvor",
+    "nearCharging": "Punionice u blizini",
+    "sources": "Izvori",
+    "occupied": "zauzeto",
+    "outOfOrder": "izvan pogona",
+    "staleOnly": "stanje od {t} — možda zastarjelo",
+    "type2": "Tip 2",
+    "stand": "stanje {t}"
+  }
+}
