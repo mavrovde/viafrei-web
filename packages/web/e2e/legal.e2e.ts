@@ -53,6 +53,7 @@ describe("Datenschutz follows the tag", () => {
     expect(html).toContain("5. Kein Tracking, keine Drittanbieter");
     expect(html).not.toContain("Google Analytics — nur mit Ihrer Einwilligung");
     expect(all(html, "astro-island")).toHaveLength(0);
+    expect(all(html, "vf-consent")).toHaveLength(0);
     expect(html).toContain("Legal Probe");
   });
   it("#901 D11 (G5.13 (vii)): every language's Datenschutz says the motorway block may name and link the nearest junction, which the map service sees only on a click", async () => {

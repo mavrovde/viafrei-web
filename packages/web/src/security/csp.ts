@@ -119,7 +119,7 @@ function policy(nonce: string, googleTag: string | undefined, hasScript: boolean
   const cl = clarity ? ` ${CLARITY_ORIGINS.join(" ")}` : "";
   return (
     "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " +
-    // The island runtime Astro emits carries `astro-island{display:contents}`
+    // The island runtime Astro emits (the privacy page's withdrawal control) carries `astro-island{display:contents}`
     // as an inline <style>; the nonce is written onto it by the middleware so
     // the stylesheet rule stays `'self'` plus this one request's nonce.
     `style-src 'self' 'nonce-${nonce}'; ` +

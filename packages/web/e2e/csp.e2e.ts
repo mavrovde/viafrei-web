@@ -260,7 +260,7 @@ describe("S3 — the consent island, the only script, only with a tag", () => {
     const scripts = await page.$$eval("script", (s) => s.map((x) => x.nonce));
     expect(scripts.length).toBeGreaterThan(0);
     for (const n of scripts) expect(n).toBe(nonce);
-    expect(await page.$("astro-island")).not.toBeNull();
+    expect(await page.$("vf-consent")).not.toBeNull();
     await page.waitForSelector(".consent[role=dialog]", { state: "visible" });
     expect(seen.csp).toEqual([]);
     expect(seen.errors).toEqual([]);
@@ -350,7 +350,7 @@ describe("S3 — the consent island, the only script, only with a tag", () => {
   it("the tag value itself never appears in the no-tag document, and the island is absent there", async () => {
     const r = await fetch(`http://127.0.0.1:${NO_TAG_PORT}/de`);
     const html = await r.text();
-    expect(html).not.toContain("astro-island");
+    expect(html).not.toMatch(/astro-island|vf-consent/);
     expect(html).not.toContain(FAKE_TAG);
   });
 });

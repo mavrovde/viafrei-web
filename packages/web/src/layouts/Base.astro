@@ -15,8 +15,7 @@
 import "../../../design/tokens.css";
 import "../../../design/brand.css";
 import "../styles/site.css";
-import Consent from "../components/Consent.svelte";
-import ConsentSettings from "../components/ConsentSettings.svelte";
+import ConsentHost from "../components/ConsentHost.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { t } from "../i18n/index.js";
@@ -175,31 +174,35 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
     {Astro.url.searchParams.has(DEGRADED_WAIT_PARAM) && <script is:inline set:html={DROP_WAIT_SCRIPT} />}
     {
       measured && tag !== undefined && (
-        <Consent
-          client:load
-          tag={tag}
-          {...(clarity !== undefined ? { clarity } : {})}
-          title={t(lang, clarity !== undefined ? "consent.titleClarity" : "consent.title")}
-          body={t(lang, clarity !== undefined ? "consent.bodyClarity" : "consent.body")}
-          accept={t(lang, "consent.accept")}
-          decline={t(lang, "consent.decline")}
-          more={t(lang, "consent.more")}
-          privacyHref={pathFor("datenschutz", lang)}
-          states={consentStates}
+        <ConsentHost
+          config={{
+            mode: "bar",
+            tag,
+            ...(clarity !== undefined ? { clarity } : {}),
+            title: t(lang, clarity !== undefined ? "consent.titleClarity" : "consent.title"),
+            body: t(lang, clarity !== undefined ? "consent.bodyClarity" : "consent.body"),
+            accept: t(lang, "consent.accept"),
+            decline: t(lang, "consent.decline"),
+            more: t(lang, "consent.more"),
+            privacyHref: pathFor("datenschutz", lang),
+            states: consentStates,
+          }}
         />
       )
     }
     {
       settingsOnly && (
-        <ConsentSettings
-          client:load
-          title={t(lang, clarityAnywhere ? "consent.titleClarity" : "consent.title")}
-          body={t(lang, clarityAnywhere ? "consent.bodyClarity" : "consent.body")}
-          accept={t(lang, "consent.accept")}
-          decline={t(lang, "consent.decline")}
-          more={t(lang, "consent.more")}
-          privacyHref={pathFor("datenschutz", lang)}
-          states={consentStates}
+        <ConsentHost
+          config={{
+            mode: "settings",
+            title: t(lang, clarityAnywhere ? "consent.titleClarity" : "consent.title"),
+            body: t(lang, clarityAnywhere ? "consent.bodyClarity" : "consent.body"),
+            accept: t(lang, "consent.accept"),
+            decline: t(lang, "consent.decline"),
+            more: t(lang, "consent.more"),
+            privacyHref: pathFor("datenschutz", lang),
+            states: consentStates,
+          }}
         />
       )
     }

@@ -219,7 +219,7 @@ describe("C-4: no click in a marked region reaches the tag", () => {
       expect(l.capture).toBe(true);
     }
     expect(page.stops).toEqual(["stop", "stop"]);
-    expect(code(read("src/components/Consent.svelte"))).toContain("startClarity(clarity, Clarity, window);");
+    expect(code(read("src/analytics/consent-ui.ts"))).toContain("startClarity(clarity, Clarity, window);");
   });
   it("the marker is one constant class token", () => {
     expect(CLARITY_STOP_CLASS).toBe("vf-noclarity");
@@ -293,12 +293,12 @@ describe("the CSP (src/security/csp.ts) and who asks for it", () => {
     expect(base).toContain("const clarity = measured && where.clarity ? Astro.locals.clarityId : undefined;");
     expect(base).toContain("if (clarity !== undefined) Astro.locals.clarityPage = true;");
     expect(base.match(/clarityPage = true/g)).toHaveLength(1);
-    // the island hands Clarity its id through `clarity` and nothing else: no id, no startClarity (Consent.svelte)
-    expect(base).toContain("{...(clarity !== undefined ? { clarity } : {})}");
-    // the island is rendered on `measured` and only there
-    expect(base).toMatch(/measured && tag !== undefined && \(\s*<Consent/);
+    // the dialog hands Clarity its id through `clarity` and nothing else: no id, no startClarity (analytics/consent-ui.ts)
+    expect(base).toContain("...(clarity !== undefined ? { clarity } : {}),");
+    // the bar is rendered on `measured` and only there
+    expect(base).toMatch(/measured && tag !== undefined && \(\s*<ConsentHost\s+config=\{\{\s*mode: "bar",/);
     expect(base).toMatch(/<body data-clarity-mask=\{clarity !== undefined \? "true" : undefined\}>/);
-    expect(base).toContain('body={t(lang, clarity !== undefined ? "consent.bodyClarity" : "consent.body")}');
+    expect(base).toContain('body: t(lang, clarity !== undefined ? "consent.bodyClarity" : "consent.body"),');
   });
 });
 

@@ -64,7 +64,7 @@ describe("what may reach Google from a motorway page (G3, G4)", () => {
     expect(cleanLocation("https://www.example.org/search?q=a7+stau#top")).toBe("https://www.example.org/search");
     expect(cleanLocation("")).toBe("");
     expect(cleanLocation("not a url")).toBe("");
-    const consent = readFileSync(join(SRC, "components", "Consent.svelte"), "utf8");
+    const consent = readFileSync(join(SRC, "analytics", "consent-ui.ts"), "utf8");
     expect(consent).toContain("send_page_view: false, page_location: cleanLocation(window.location.href), page_referrer: cleanLocation(document.referrer)");
     // the one page_view is the listener's, sent with the pathname alone
     expect(consent).toContain("send(pageView(window.location.pathname, lang));");
@@ -252,12 +252,12 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
   });
 
   it("#901 review: no element carries data-vf-pos, and the analytics read no position marker but the data-vf-location rule", () => {
-    const files = [readSrc("location", "island.ts"), readSrc("components", "MotorwayPlace.astro"), readSrc("components", "Consent.svelte"), readSrc("analytics", "listener.ts"), readSrc("layouts", "Base.astro"), readSrc("layouts", "MotorwayPage.astro")];
+    const files = [readSrc("location", "island.ts"), readSrc("components", "MotorwayPlace.astro"), readSrc("analytics", "consent-ui.ts"), readSrc("analytics", "listener.ts"), readSrc("layouts", "Base.astro"), readSrc("layouts", "MotorwayPage.astro")];
     for (const f of files) expect(f).not.toContain("data-vf-pos");
     const readsOf = (f: string): (string | undefined)[] => [...f.matchAll(/getAttribute\("(data-vf-[a-z-]+)"\)|dataset\.(vf[A-Za-z]+)/g)].map((m) => m[1] ?? m[2]);
     // the sweep can see a read: Consent's own data-vf-location read is found
-    expect(readsOf(readSrc("components", "Consent.svelte"))).toContain("data-vf-location");
-    for (const f of [readSrc("components", "Consent.svelte"), readSrc("analytics", "listener.ts")]) expect(readsOf(f).filter((x) => x !== "data-vf-location")).toEqual([]);
+    expect(readsOf(readSrc("analytics", "consent-ui.ts"))).toContain("data-vf-location");
+    for (const f of [readSrc("analytics", "consent-ui.ts"), readSrc("analytics", "listener.ts")]) expect(readsOf(f).filter((x) => x !== "data-vf-location")).toEqual([]);
   });
 
   it("a motorway page's pill shows the road before the place, and the island stores the place alone (review 2.3.6)", async () => {
@@ -311,7 +311,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     expect(home.seen.root.getAttribute("data-vf-location")).toBe("ip");
     expect(home.seen.dispatched).toContain("vf:location");
     // Consent's only sources for location_source are exactly those two signals
-    const consent = readSrc("components", "Consent.svelte");
+    const consent = readSrc("analytics", "consent-ui.ts");
     expect((consent.match(/event\("location_source"/g) ?? []).length).toBe(1);
     expect(consent).toContain('document.documentElement.getAttribute("data-vf-location")');
     expect(consent).toContain('document.addEventListener("vf:location"');

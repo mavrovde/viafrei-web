@@ -215,6 +215,7 @@ export type Measured = {
   readonly scripts: number;
   /** #1198: scripts that load or call analytics (Google's tag, Clarity) — never on the fuel page. */
   readonly analytics: number;
+  /** The consent dialog's host (`<vf-consent>`) or an Astro island: neither belongs on the fuel page. */
   readonly island: boolean;
   /** #1064: a motorway page's card entry counts (`motorwayCards`), judged against production's profile; absent on every other page. */
   readonly cards?: Readonly<Record<string, number>>;
@@ -234,7 +235,7 @@ export function inspect(html: string): Pick<Measured, "errorTiles" | "boardStati
     boardStations: (html.match(/<li class="fuel-board__station[ "]/g) ?? []).length,
     scripts: (html.match(/<script\b(?![^>]*\btype="application\/ld\+json")/g) ?? []).length,
     analytics: (html.match(/<script\b[^>]*\bsrc="[^"]*(?:googletagmanager\.com|clarity\.ms)|<script\b[^>]*>(?:(?!<\/script>)[\s\S])*?(?:googletagmanager\.com|clarity\.ms|gtag\(|dataLayer)/g) ?? []).length,
-    island: /<astro-island\b/.test(html),
+    island: /<(?:astro-island|vf-consent)\b/.test(html),
   };
 }
 

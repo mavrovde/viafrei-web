@@ -634,6 +634,8 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 @keyframes bar-in { from { opacity: 0; visibility: hidden; transform: translateY(100%); } to { opacity: 1; visibility: visible; transform: none; } }
 
 /* --------------------------------------------------------- consent bar --- */
+/* the dialog's host (`ConsentHost.astro`) takes no box: the dialog is fixed to the viewport, as under the island before */
+vf-consent { display: contents; }
 .consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 30px rgb(from var(--shadow) r g b / 0.14); padding: var(--s-4) 0 calc(var(--s-4) + env(safe-area-inset-bottom)); }
 .consent__row { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .consent__title { margin: 0 0 2px; font-weight: var(--weight-strong); }
@@ -644,7 +646,7 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 body:has(.consent) .actionbar { display: none; } /* consent replaces the bar, never covers it */
 body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); } /* 2.3.8: room for the bar itself (184 px on a phone), so the page's end is never under it */
 /* #1174: a first-time visitor's bar on a phone is a sheet of at most 120 px (safe area apart): the whole text in a box that
-   scrolls, the two equal buttons whole; no word of it is gone, and both answers stay one tap (`ConsentPanel.svelte`) */
+   scrolls, the two equal buttons whole; no word of it is gone, and both answers stay one tap (`openPanel`, analytics/consent-ui.ts) */
 @media (max-width: 600px) {
   .consent.consent--sheet { padding: var(--s-2) 0 calc(var(--s-2) + env(safe-area-inset-bottom)); }
   .consent--sheet .consent__row { gap: var(--s-1); }

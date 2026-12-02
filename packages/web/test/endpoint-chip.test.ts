@@ -243,6 +243,6 @@ describe("the copy script (#1003)", () => {
     const js = endpointCopyScript();
     expect(js).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|gtag|dataLayer|localStorage/u);
     expect(js).toContain(ENDPOINT_COPY_EVENT);
-    expect(read("components/Consent.svelte")).toContain("document.addEventListener(ENDPOINT_COPY_EVENT, (ev) => send(copyEvent(");
+    expect(read("analytics/consent-ui.ts")).toContain("document.addEventListener(ENDPOINT_COPY_EVENT, (ev) => send(copyEvent(");
   });
 });

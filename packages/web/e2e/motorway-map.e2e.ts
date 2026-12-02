@@ -252,7 +252,7 @@ describe("the fuel fragment (M16–M22)", () => {
       expect(r.status).toBe(200);
       expect(r.headers.get("cache-control")).toBe("private, no-store");
       expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive, nosnippet");
-      expect(r.body).not.toMatch(/<script|astro-island|googletagmanager/);
+      expect(r.body).not.toMatch(/<script|astro-island|vf-consent|googletagmanager/);
     }
     expect(person.body).toContain("Muster Tankstelle");
     expect(crawler.body).not.toMatch(/Muster Tankstelle|tankerk|\d[.,]\d{3}/i);
@@ -360,7 +360,9 @@ describe("measuring the motorway pages (G1–G5)", () => {
       expect(r.body, path).not.toMatch(/component-url="\/_a\/Consent\./);
     }
     // and without a tag, a motorway page has no island at all
-    expect(all((await get(motorwayPath("de", "A7"))).body, "astro-island")).toHaveLength(0);
+    const a7 = (await get(motorwayPath("de", "A7"))).body;
+    expect(all(a7, "astro-island")).toHaveLength(0);
+    expect(all(a7, "vf-consent")).toHaveLength(0);
   });
 
   for (const lang of ["de", "en"] as const) {

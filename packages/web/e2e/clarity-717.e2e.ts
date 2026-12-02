@@ -252,9 +252,9 @@ describe("the steward ruling's conditions in the browser (C-3, C-4, C-5)", () =>
     const { ctx, seen } = await profile();
     const r = await ctx.request.get(`http://127.0.0.1:${String(ON)}/de/autobahn/a7`);
     expect(r.status()).toBe(200);
-    // the precondition: the page carries the island (GA is measured there, G1)
+    // the precondition: the page carries the consent bar's host (GA is measured there, G1)
     const html = await r.text();
-    expect(html).toContain("astro-island");
+    expect(html).toContain("<vf-consent data-config=");
     expect(html).not.toContain(FIXTURE);
     const { page, csp } = await open(ctx, ON, "/de/autobahn/a7");
     expect(csp).toContain("googletagmanager");
