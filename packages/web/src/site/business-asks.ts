@@ -34,8 +34,8 @@ export const BUSINESS_ASKS: readonly BusinessAsk[] = [
     n: 1,
     tool: "check_road_status",
     answerKey: "bizPage.u1a",
-    // check_road_status {road: "A7"}: "A7: 36 Sperrungen, 344 Einschränkungen … Zeitraum bis 08.10.2026. • Sperrung: A7 | Dinkelsbühl/Fichtenau
-    // - Aalen/Westhausen · Würzburg -> Ulm … • Sperrung: A7 | Aalen/Westhausen - Aalen/Oberkochen · Würzburg -> Ulm …". Stand 21:27.
+    // check_road_status {road: "A7"}: "A7: 36 Sperrungen, 344 Einschränkungen … Zeitraum bis 08.10.2026.", then two closures between
+    // three junctions towards Ulm (the provider's text is not quoted here). Stand 21:27.
     answer: { values: { n: "36", to: "08.10.2026", asOf: "05.10.2026, 21:27" }, names: { a: "Dinkelsbühl/Fichtenau", b: "Aalen/Westhausen", c: "Aalen/Oberkochen" }, credits: ["autobahn", "mobilithek_roadworks_bast"] },
   },
   {
@@ -67,8 +67,8 @@ export const BUSINESS_ASKS: readonly BusinessAsk[] = [
     n: 5,
     tool: "check_road_status",
     answerKey: "bizPage.u5a",
-    // check_road_status {road: "A8"}: "A8: 32 Sperrungen, 190 Einschränkungen … Zeitraum bis 08.10.2026. • Sperrung: A8 | München-Süd - Sauerlach ·
-    // Kreuz München-Süd -> München … • Sperrung: A8-A81 Leonberg-Ost - Fahrbahninstandsetzung …". Stand 21:27.
+    // check_road_status {road: "A8"}: "A8: 32 Sperrungen, 190 Einschränkungen … Zeitraum bis 08.10.2026.", then two closures, one
+    // between two junctions and one at a third (the provider's text is not quoted here). Stand 21:27.
     answer: { values: { n: "32", to: "08.10.2026", asOf: "05.10.2026, 21:27" }, names: { a: "München-Süd", b: "Sauerlach", c: "Leonberg-Ost" }, credits: ["autobahn"] },
   },
   {

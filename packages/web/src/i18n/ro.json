@@ -232,12 +232,12 @@
         "title": "Dimineața spre serviciu",
         "scene": "7:10, cafeaua în mână: transportul public circulă normal — și e trenul meu la timp?",
         "q1": "Circulă acum la timp autobuzele și trenurile în Hamburg?",
-        "a1": "{share} % dintre cursele observate în ultima oră au întârziat peste 5 minute – mai multe decât în ora dinainte ({before} %).",
+        "a1": "{share} % dintre cursele din ultimele 30 de minute au fost raportate cu întârziere cel puțin o dată ({late} din {trips}); în plus, {skipped} curse omit cel puțin o stație.",
         "limit": "Arătăm punctualitatea pe regiuni, nu pe linii.",
-        "q2": "Când pleacă următorul tren din Gara Centrală din Leipzig și are întârziere?",
+        "q2": "Când pleacă următorul tren din Gara Centrală din Hanovra și are întârziere?",
         "q3": "Sunt trenuri anulate pe tabela Gării Centrale din Köln în următoarea oră?",
-        "a2": "{l1} spre {d1} (programat la {t1}, linia {p1}) are +{delay} min și pleacă pe la {exp}; apoi, la timp, {l2} spre {d2} la {t2}.",
-        "a3": "Niciuna anulată: {n} plecări până la {last}; cea mai mare întârziere o are {l1} spre {d1}, +{delay} min."
+        "a2": "Conform orarului, primul este {l1} spre {d1} (programat la {t1}, linia {p1}) are +{delay} min și pleacă pe la {exp}. {l2} spre {d2} la {t2} este la timp.",
+        "a3": "Unul e anulat, {l0} spre {d0} la {t0}: {n} plecări până la {last}; cea mai mare întârziere o are {l1} spre {d1}, +{delay} min."
       },
       "bus": {
         "title": "Cu autobuzul și tramvaiul",
@@ -247,9 +247,9 @@
         "a1": "{s1}, la {km},{kmd} km; apoi {s2} și {s3}.",
         "limit": "Mersul fiecărei stații de autobuz și tramvai îl vom arăta după ce va fi încărcat — până atunci, gările și situația din regiunea ta.",
         "board": "Mersul la stația ta",
-        "a2": "Următorul este {l1} spre {d1} de la {t1} de la linia {p1}, are +{delay1} min – pe la {exp1}; {l2} spre {d2} are +{delay2} min – pe la {exp2}.",
-        "q3": "Pleacă acum trenuri cu întârziere din Gara Centrală din Dresda?",
-        "a3": "Da, două: {l1} spre {d1}, +{dl1} min, de la linia {p1}, și {l2} spre {d2}, +{dl2} min; celelalte {n} plecări următoare sunt la timp."
+        "a2": "Următorul este {l1} spre {d1} la {t1} de la linia {p1}, la timp; {l2} spre {d2} de la {t2} are +{delay2} min – pe la {exp2}.",
+        "q3": "Pleacă acum trenuri cu întârziere din Gara Centrală din Leipzig?",
+        "a3": "Da, {late} din {total}, printre ele: {l1} spre {d1}, +{dl1} min, de la linia {p1}, și {l2} spre {d2}, +{dl2} min; celelalte {n} plecări următoare sunt la timp."
       },
       "station": {
         "title": "La gară",
@@ -260,31 +260,31 @@
         "q2": "Funcționează toate lifturile din gara Erlangen?",
         "a2": "Da: singurul lift raportat în {station}, spre liniile {platforms}, funcționează.",
         "q3": "De la ce linie pleacă următorul ICE din Gara Centrală din Nürnberg?",
-        "a3": "{train} spre {dest} la {t} de la linia {p}, la timp."
+        "a3": "{train} spre {dest} la {t} de la linia {p}, +{delay} min."
       },
       "driving": {
         "title": "La volan",
         "scene": "Înainte de plecare: ambuteiaje, închideri, lucrări — și unde e carburantul ieftin acum.",
         "q1": "E liberă acum A8 spre München?",
-        "a1": "Da: spre München nu este raportat acum niciun ambuteiaj; cele {jams} ambuteiaje de pe A8 sunt pe alte direcții.",
+        "a1": "Nu: între {a} și {b} spre München traficul este blocat, cam +{delay} min.",
         "a1more": "Pe toată A8 mai sunt listate {closures} închideri și {works} înregistrări de lucrări.",
         "limit": "Fără planificarea rutei: spunem ce se întâmplă pe autostradă, nu pe unde să conduci.",
         "q2": "Ce lucrări sunt acum pe A7?",
-        "a2": "{count} șantiere până la {to}; de exemplu între {a} și {b}: pod nou, una din trei benzi închisă, {speed} km/h, până la {until}.",
+        "a2": "Șantiere: cel puțin {count}, din {from} până în {to}; una durează până la {until}.",
         "q3": "În weekend merg pe A2 — la ce lucrări să mă aștept?",
-        "a3": "{count} șantiere între {from} și {to}; de exemplu la nodul rutier {a}: refacerea structurii drumului, rampa este închisă complet, până la {until}."
+        "a3": "Șantiere: cel puțin {count}, din {from} până în {to}; una durează până la {until}."
       },
       "jam": {
         "title": "În ambuteiaj",
         "scene": "Ambuteiaje pe autostradă și în jurul orașelor: unde stă traficul, cât timp costă — și dacă se închide drumul la noapte.",
         "q1": "Cât timp costă acum ambuteiajul de pe A3 între Frankfurt și Würzburg?",
-        "a1": "Între {a} și {b}, spre Würzburg, cam +{delay} min; pe toată A3 sunt raportate {jams} ambuteiaje.",
+        "a1": "Între Frankfurt și Würzburg nu e ambuteiaj; pe toată A3 sunt {jams}, de ex. între {a} și {b}, spre {dir}, +{delay} min.",
         "a1more": "Pe listă: {closures} închideri și {works} înregistrări de lucrări.",
         "limit": "În orașe vedem autostrăzile urbane, iar în Berlin, Köln și Hanovra și mesajele de trafic ale orașelor – încă nu situația de pe fiecare stradă. Mesajele pentru Hamburg și starea traficului pentru Köln au fost solicitate de la furnizori.",
         "q2": "Este aglomerat acum inelul de autostrăzi din Köln — A1, A3 sau A4?",
         "q3": "Este închisă azi A7 în Hamburg?",
         "a3": "Este raportată o închidere între ieșirile {a} și {b} (lărgire la opt benzi, noul {tunnel}); pe toată A7 sunt {n} închideri.",
-        "a2": "Da, pe A4: între {a} și {b}, spre Köln, poliția raportează un ambuteiaj de {km} km; pe autostrăzile întrebate sunt raportate {n} ambuteiaje."
+        "a2": "Da, pe A1: între {a} și {b}, spre Köln, traficul e îngreunat, cam +{delay} min; pe autostrăzile întrebate sunt raportate {n} ambuteiaje."
       },
       "parking": {
         "title": "Parcare",
@@ -293,9 +293,9 @@
         "a1": "{p1}: ultima raportare, {f1} din {t1} locuri libere; {p2}: {f2} din {t2} – ambele la cel mult 300 m.",
         "limit": "Locuri libere doar unde operatorul le publică — altfel numărul de locuri, nu cât de ocupate sunt.",
         "q2": "Unde sunt parcări pentru camioane pe A9?",
-        "a2": "De exemplu {p1} cu {n1} locuri pentru camioane, {p2} cu {n2} și {p3} cu {n3}; locurile libere nu le publică nimeni acolo.",
+        "a2": "De exemplu, {p1}, {p2} și {p3}; datele de ocupare nu le publică nimeni acolo.",
         "q3": "Unde există parcare de transfer lângă Gara Centrală din Essen?",
-        "a3": "{p1}, la {k1},{k1d} km, și {p2}, la {k2},{k2d} km; gradul de ocupare din această sursă ViaFrei nu îl preia."
+        "a3": "{p1}, la {k1},{k1d} km, și {p2}, la {k2},{k2d} km; pentru niciuna nu se publică date de ocupare."
       },
       "charging": {
         "title": "Încărcare",
@@ -305,7 +305,7 @@
         "a1": "Cu cel puțin 150 kW, de exemplu: {site}, {address} – până la {kw} kW.",
         "a1more": "Operatorul nu publică starea în timp real, așa că ViaFrei spune „necunoscut”, nu „liber”.",
         "limit": "Disponibilitate pentru rețelele care o publică; pentru celelalte arătăm locația, nu starea.",
-        "a2": "Cel mai aproape: {op1}, {a1}, până la {kw1} kW: {free1} din {total1} puncte libere; apoi {s2}, {a2}, până la {kw2} kW, fără stare actuală.",
+        "a2": "De exemplu, {op1}, {a1}, până la {kw1} kW; apoi {s2}, {a2}, până la {kw2} kW – ambele fără stare actuală.",
         "q3": "E ceva liber acum la Supercharger-ul din Hilden?",
         "a3": "{brand} a raportat ultima stare pe {t} – prea veche ca să spunem „liber”; la {address}, până la {kw} kW."
       },
@@ -329,7 +329,7 @@
         "q2": "Anunță-mă când în Köln un sfert sau mai mult din călătoriile cu autobuzul și trenul întârzie.",
         "a2": "Urmărire pornită: regiunea {ags} ({city}), anunț de la {pct} % curse întârziate, până la {until} – doar în acest chat.",
         "q3": "Avertizează-mă când pentru Köln intră în vigoare o avertizare de vreme severă de la Serviciul Meteorologic German.",
-        "a3": "Urmărire pornită: zona de avertizare DWD {cell} ({city}), până la {until} – ViaFrei anunță aici de îndată ce se schimbă situația."
+        "a3": "Urmărire pornită: vremea pentru {cell} ({city}), până la {until} – ViaFrei anunță aici de îndată ce se schimbă situația."
       }
     },
     "fuelAsks": {
@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Unde este acum cea mai ieftină benzină E10 în München?",
-        "why": "Un preț poate fi din seara precedentă: pentru München, în acea după-amiază, ViaFrei nu avea niciun preț nou, a dat cel mai ieftin cu ora lui din seara precedentă și a cerut altele noi.",
-        "a": "Încă niciun preț nou – cel mai mic dintre ultimele cunoscute: {euro},{cent} €/l la {station}, {address}, raportat pe {reported}; ViaFrei cere acum unul nou."
+        "why": "Nu fiecare benzinărie raportează un preț nou în fiecare oră: ViaFrei indică la fiecare preț ora la care benzinăria l-a raportat, ca să vedeți cât de vechi este."
       },
       "leipzig": {
         "q": "Unde este acum cea mai ieftină benzină E5 în Leipzig?",
-        "why": "Cea mai apropiată benzinărie nu e mereu cea mai ieftină: ViaFrei dă distanța la fiecare preț.",
-        "a": "{euro},{cent} €/l la {station}, {address} – raportat la {reported}."
+        "why": "Cea mai apropiată benzinărie nu e mereu cea mai ieftină: ViaFrei dă distanța la fiecare preț."
       },
       "nuernberg": {
         "q": "Unde e cea mai ieftină motorină în Nürnberg acum?",
-        "why": "Un preț poate fi vechi de câteva ore: ViaFrei spune când a raportat benzinăria fiecare preț.",
-        "a": "Încă niciun preț nou – cel mai mic dintre ultimele cunoscute: {euro},{cent} €/l la {station}, {address}, raportat pe {reported}; ViaFrei cere acum unul nou."
+        "why": "Cel mai mic preț depinde de carburant: ViaFrei compară ultimele prețuri raportate de benzinării pentru carburantul despre care întrebați, începând cu cel mai ieftin."
       }
     },
     "fuelAll": "Până la trei benzinării în fiecare land, cu adresă și preț",
@@ -387,12 +384,11 @@
       "heading": "Răspunsuri, așa cum au venit",
       "lead": "Prescurtate, cu momentul datelor și sursele lor. Cifrele sunt o imagine a acelui moment, nu un afișaj în timp real.",
       "asOf": "Situația la {asOf}",
-      "fuelExample": "Exemplu de răspuns din {asOf} — azi prețurile sunt altele",
       "stadtbahn": {
-        "title": "Lifturi și scări rulante la metroul ușor",
-        "q": "Ce nu funcționează acum la stația de metrou ușor {stop} din Köln?",
-        "a": "{out} din {total} instalații raportate: scările rulante {e1} și {e2}, raportate din {since} și {e3} din {since3}; ambele lifturi funcționează. {publisher} furnizează datele fără nicio garanție.",
-        "note": "Pentru stațiile metroului ușor din Köln, din lista de defecțiuni publicată – cu ora de la care o instalație e raportată."
+        "title": "Scări rulante la o gară centrală",
+        "q": "Care scări rulante din gara {station} sunt scoase din uz în acest moment?",
+        "a": "{out} din {total} instalații raportate sunt scoase din uz: {maint} în mentenanță, {rebuild} în reamenajare. Se numără instalațiile pe care Deutsche Bahn le raportează pentru gară; cele ale transportului urban nu sunt incluse.",
+        "note": "Din datele Deutsche Bahn despre lifturi și scări rulante — fiecare instalație cu starea ei și, unde Bahn o indică, motivul."
       },
       "bikes": {
         "title": "Biciclete de închiriat la gară, în timp real",
@@ -415,25 +411,25 @@
       "enbw": {
         "title": "Încărcare rapidă cu ocupare live",
         "q": "Există acum un punct de încărcare liber la stația {brand} de la {address}?",
-        "a": "Până la {kw} kW, {euro},{cent} €/kWh – dar pentru niciunul dintre cele {n} puncte de încărcare nu există o stare, așa că ViaFrei nu spune „liber”.",
+        "a": "{site}: până la {kw} kW, {euro},{cent} €/kWh; ultima stare e din {t} – prea veche ca să spunem „liber”.",
         "note": "Stațiile și ocuparea lor sunt publicate chiar de operator; ora „situația la” este ultimul său raport."
       },
       "ecomove": {
         "title": "Ocupare live printr-un agregator",
         "q": "Există acum un punct liber la încărcătorul rapid de la {address}?",
-        "a": "{site}: până la {kw} kW, {euro},{cent} €/kWh; ultima stare e din {t}: {free} liber, {busy} ocupat – poate fi depășită.",
+        "a": "{site}: până la {kw} kW, {euro},{cent} €/kWh; ultima stare e din {t} – prea veche ca să spunem „liber”.",
         "note": "Aici ocuparea vine de la un serviciu care adună rapoartele multor operatori. Un punct fără raport nu este niciodată socotit liber."
       },
       "ocpdb": {
         "title": "Liber sau ocupat, live – în Köln",
         "q": "Există acum un punct de încărcare liber la stația de la {address}?",
-        "a": "Da, ambele puncte sunt libere: CCS și Tip 2 până la {kw} kW – {euro},{cent} €/kWh fără TVA.",
+        "a": "CCS și Tip 2 până la {kw} kW, {euro},{cent} €/kWh fără TVA; {free} din {total} puncte de încărcare sunt libere.",
         "note": "Ocuparea vine live prin portalul de date al landului Baden-Württemberg, care include și stații departe de granițele sale."
       },
       "lsr": {
         "title": "Și acolo unde nimeni nu raportează live",
         "q": "Unde pot încărca lângă {address}?",
-        "a": "La {m} m: Tip 2, până la {kw} kW, conform registrului Agenției Federale a Rețelelor (la {register}), fără stare live și fără garanție de exactitate sau completitudine.",
+        "a": "La {m} m: Tip 2/CCS, până la {kw} kW, conform registrului Agenției Federale a Rețelelor (la {register}), fără stare live și fără garanție de exactitate sau completitudine.",
         "note": "Unde niciun operator nu publică date live, ViaFrei numește stațiile din registrul oficial, fără ocupare, pentru că necunoscut nu înseamnă niciodată „liber”."
       },
       "hamburg": {
@@ -462,45 +458,45 @@
       },
       "citywork": {
         "title": "Lucrări pe o stradă din oraș",
-        "q": "Este ceva închis pe {street} în Berlin?",
-        "a": "Da: lucrări la rețele în ambele sensuri între {a} și {b}; potrivit administrației Senatului, închis pentru autovehicule între {from} și {to}.",
-        "note": "Mesajele din Berlin numesc strada și porțiunea, nu un număr de drum, așa că ViaFrei le găsește după loc – pe o rază de 25 km, cele mai apropiate primele."
+        "q": "{city}: este vreo stradă complet închisă chiar acum?",
+        "a": "Da: un drum este complet închis în ambele sensuri până la {to}; instrumentul listează și altele. (Exemplu, rezumat; instrumentul îl arată integral)",
+        "note": "ViaFrei răspunde despre șantiere cu datele autorităților rutiere și ale orașelor: loc sau sector, tipul restricției și perioada – lucrări planificate așa cum sunt planificate, fără întârziere în timp real."
       },
       "landroad": {
         "title": "Lucrări pe un drum de land",
         "q": "Sunt lucrări săptămâna aceasta pe L1025 în Turingia?",
-        "a": "Un șantier: {site}, o îngustare cu semafor, între {from} și {to}.",
-        "note": "Cunoaștem drumurile de land din Baden-Württemberg, Saxonia Inferioară, Turingia și Saxonia, din datele administrațiilor rutiere: porțiune și perioadă, fără coordonate și fără întârziere în timp real."
+        "a": "Un șantier lângă {site}, din {from} până în {to}.",
+        "note": "Cunoaștem drumurile de land din Baden-Württemberg, Saxonia Inferioară, Turingia și Saxonia, din datele administrațiilor rutiere: porțiune și perioadă, fără întârziere în timp real."
       },
       "saxony": {
-        "title": "Lucrări pe un drum federal din Saxonia",
-        "q": "Sunt lucrări săptămâna aceasta pe B6 în Saxonia?",
-        "a": "{count} șantiere săptămâna aceasta, printre ele: lângă {place}, în Dresda, drumul este modernizat, între {from} și {to}.",
-        "note": "Autoritatea rutieră a Saxoniei își republică lucrările de lungă durată din trei în trei ore. ViaFrei răspunde din ele pentru drumurile federale și de land, pe porțiune și perioadă – fără coordonate și fără întârziere în timp real."
+        "title": "Lucrări pe un drum de land",
+        "q": "Sunt lucrări săptămâna aceasta pe S95 în Saxonia?",
+        "a": "Un șantier lângă {site}, din {from} până în {to}.",
+        "note": "Autoritatea rutieră a Saxoniei își republică lucrările de lungă durată din trei în trei ore. ViaFrei răspunde din ele pentru drumurile federale și de land, pe porțiune și perioadă – fără întârziere în timp real."
       },
       "bwroad": {
-        "title": "Lucrări pe un drum federal din Baden-Württemberg",
-        "q": "Sunt lucrări planificate săptămâna viitoare pe B27 în Baden-Württemberg?",
-        "a": "{count} din {all} șantiere sunt în Baden-Württemberg, de ex. {a} – {b}: carosabil nou între {from} și {to}.",
+        "title": "Lucrări pe un drum de land",
+        "q": "Sunt lucrări planificate săptămâna viitoare pe L1100 în Baden-Württemberg?",
+        "a": "Șantiere: {count}, din {from} până în {to}; una durează până la {until}.",
         "note": "Ministerul Transporturilor din Baden-Württemberg își publică lucrările (BEMaS) prin MobiData BW. ViaFrei răspunde din ele pentru drumurile federale și de land, pe porțiune și perioadă – lucrările planificate ca planificate, fără întârziere în timp real."
       },
       "kiel": {
         "title": "Lucrări pe o stradă din Kiel",
-        "q": "Se poate circula acum pe {street} din Kiel?",
-        "a": "Nu: {street} este închis între numărul {no} și {b} din cauza lucrărilor la canalizare, de la {from} până pe {to} (Exemplu, rezumat; instrumentul îl arată integral).",
+        "q": "{city}: este vreo stradă complet închisă chiar acum?",
+        "a": "Da: o carosabilă este complet închisă până la {to}; instrumentul listează și altele. (Exemplu, rezumat; instrumentul îl arată integral)",
         "note": "Orașul Kiel își publică lucrările cu loc, motiv și perioadă. Acest card rezumă un mesaj; instrumentul le arată nescurtate și găsește un mesaj după loc – pe o rază de 25 km, cele mai apropiate primele."
       },
       "truckstop": {
         "title": "Parcare securizată pentru camioane pe A7",
         "q": "Este liber diseară un loc pentru camion la {name} pe A7?",
-        "a": "{free} din {total} locuri libere, după cum le raportează operatorul.",
+        "a": "{free} locuri libere pentru camioane, după cum le raportează operatorul.",
         "note": "Operatorul acestor parcări securizate publică locurile libere; ViaFrei le arată lângă zonele de odihnă, care nu publică gradul de ocupare, și nu le adună niciodată."
       },
       "parkride": {
         "title": "Parcare de transfer înainte de tren",
         "q": "Unde pot lăsa mașina în Dortmund ca să continui cu trenul?",
-        "a": "{p1} cu {t1} locuri și {p2} cu {t2} locuri – fără date de ocupare.",
-        "note": "Parcările de transfer din Renania de Nord-Westfalia vin din datele agregate ale landului și apar într-un bloc separat, niciodată comparate cu alte surse. Gradul lor de ocupare nu îl preluăm."
+        "a": "{p1}, la {km1},{kmd1} km, și {p2}, la {km2},{kmd2} km – pentru niciuna nu se publică date de ocupare.",
+        "note": "Aceste parcări provin din lista de parcări de transfer a VRR. Datele agregate ale landului despre parcările de transfer apar în răspuns într-un bloc separat, niciodată comparate cu alte surse; gradul lor de ocupare nu îl preluăm."
       },
       "platform": {
         "title": "O întârziere, în timp real",
@@ -509,46 +505,44 @@
         "note": "Întârzierile și schimbările de linie vin din interfața de mers al trenurilor a Deutsche Bahn, pentru toate părțile gării – inclusiv peroanele subterane și cele ale trenului urban din Gara Centrală din Berlin."
       },
       "region": {
-        "title": "Punctualitate într-o aglomerare urbană",
-        "q": "Circulă acum la timp autobuzele și trenurile în regiunea Rin-Ruhr?",
-        "a": "{share} % dintre cursele observate în ultima oră au întârziat peste 5 minute – mai multe decât în ora dinainte ({before} %).",
-        "note": "Regiunea Rin-Ruhr răspunde ca o singură regiune: 30 de districte și orașe-district împreună. ViaFrei dă totaluri pe regiune, nu pe linie."
+        "title": "Punctualitate într-un întreg land federal",
+        "q": "Circulă acum la timp autobuzele și trenurile din Renania de Nord-Westfalia?",
+        "a": "{share} % dintre cursele din ultimele 30 de minute au fost raportate cu întârziere cel puțin o dată ({late} din {trips}); în plus, {skipped} curse omit cel puțin o stație.",
+        "note": "Renania de Nord-Westfalia răspunde ca o singură regiune — însumată pe tot landul. ViaFrei dă totaluri pe regiune, nu pe linie."
       },
       "tomorrow": {
         "title": "Lucrări pe traseul de mâine",
         "q": "Ce lucrări sunt planificate mâine pe A7?",
-        "a": "{count} șantiere, dintre care {started} deja în desfășurare. Unul dintre ele: între {a} și {b} se construiește un pod nou, pe {km} km, limită {speed} km/h, până la {until}.",
-        "note": "Lucrările planificate vin de la Institutul Federal de Cercetare Rutieră: tronson și perioadă, fără coordonate și fără întârziere în timp real. Ce se întâmplă chiar acum, ViaFrei răspunde din mesajele de pe autostrăzi."
+        "a": "Șantiere: cel puțin {count}, din {from} până în {to}; una durează până la {until}.",
+        "note": "Lucrările planificate vin de la Institutul Federal de Cercetare Rutieră și de la Autobahn GmbH (lista ei pe 14 zile și lucrările planificate pe termen scurt): tronson și perioadă, fără întârziere în timp real. Ce se întâmplă chiar acum, ViaFrei răspunde din mesajele de pe autostrăzi."
       },
       "closure": {
         "title": "O închidere în față",
         "q": "E ceva închis acum pe A7 lângă Hamburg?",
-        "a": "Da: Autobahn GmbH anunță o rampă închisă la nodul {at} – pe porțiunea de lucrări dintre {a} și {b}. Această etapă de lucru se încheie pe {until} la ora {end}.",
+        "a": "Da: Autobahn GmbH anunță o închidere pe porțiunea dintre nodurile {a} și {b}, unde A7 este lărgită. Această etapă de lucru se încheie pe {until} la ora {end}.",
         "note": "Închiderile și lucrările de pe autostrăzi vin de la Autobahn GmbH, cu perioada fiecărei etape."
       },
       "weather": {
         "title": "Verificarea vremii înainte de munte",
         "q": "Există azi o avertizare meteo pentru {name}?",
-        "a": "Da: Serviciul Meteorologic German avertizează de rafale puternice de furtună peste {alt} m, valabil până pe {day} la {to} – nivelul {level} din 4.",
+        "a": "Nu: pentru {name} nu există momentan niciun avertisment meteo oficial al DWD (verificat pentru acum și următoarele 24 de ore).",
         "note": "Avertizările sunt citite la fiecare 5 minute și se aplică pe zone; una nouă poate apărea oricând."
       },
       "fuelcity": {
         "title": "Cel mai ieftin E10 din oraș",
-        "q": "Unde e acum cel mai ieftin Super E10 în Köln?",
-        "a": "Încă niciun preț nou – cel mai mic dintre ultimele cunoscute: {euro},{cent} €/l la {station}, {address}, raportat pe {reported}; ViaFrei cere acum unul nou.",
-        "note": "Prețurile carburanților se schimbă la câteva minute: cifra aceasta e un exemplu din acea după-amiază, nu prețul de azi. ViaFrei spune când a raportat stația fiecare preț."
+        "q": "Unde e acum cel mai ieftin Super E10 în Köln?"
       },
       "charger": {
-        "a": "În {site}: {points} puncte de încărcare, Tip 2, până la {kw},{kwd} kW, {euro},{cent} €/kWh fără TVA. Ultima stare e din {t}: {free} libere, {busy} ocupate, {out} defect, pentru {unknown} nu există – poate fi depășită.",
+        "a": "În {site}: {free} puncte libere, {busy} ocupate – starea e din {t}, posibil depășită.",
         "title": "Starea live a unei stații de încărcare",
         "q": "Există acum un punct de încărcare liber la {address}?",
         "note": "Ocuparea live o indicăm doar acolo unde operatorul o publică – aici prin e-clearing.net. Fără raport, răspunsul este „fără date de stare”, niciodată „liber”."
       },
       "roadworks": {
-        "a": "În Saxonia Inferioară, {count}, toate deja începute; primul: {section}, între {start} și {end}.",
-        "note": "Drumurile federale le acoperim în Saxonia Inferioară, Saxonia, Turingia și Baden-Württemberg, din datele autorităților rutiere ale acestor landuri: tronson și perioadă, fără întârzieri în timp real. Pentru un drum federal din altă parte, ViaFrei răspunde „neacoperit” – nu „liber”.",
-        "title": "Lucrări pe un drum federal",
-        "q": "Ce lucrări sunt planificate săptămâna aceasta pe B3 în Saxonia Inferioară?"
+        "a": "Un șantier lângă {site}, din {from} până în {to}.",
+        "note": "Cunoaștem drumurile de land din Baden-Württemberg, Saxonia Inferioară, Turingia și Saxonia, din datele administrațiilor rutiere: porțiune și perioadă, fără întârziere în timp real.",
+        "title": "Lucrări pe un drum de land",
+        "q": "Ce lucrări sunt planificate săptămâna aceasta pe L111 în Saxonia Inferioară?"
       },
       "train": {
         "title": "Punctualitatea trenurilor regionale",
@@ -557,21 +551,17 @@
         "note": "Când interfața de mers al trenurilor Deutsche Bahn nu dă timpi în timp real, ViaFrei adaugă trenurile regionale și S-Bahn din DELFI SIRI ET – într-un bloc separat, niciodată amestecate cu rândurile căii ferate."
       },
       "fuelroad": {
-        "a": "Încă niciun preț nou – cel mai mic dintre ultimele cunoscute: {euro},{cent} €/l la {station}, {address}, raportat pe {reported}; ViaFrei cere acum unul nou.",
         "title": "Motorină pe drum, lângă autostradă",
-        "q": "Diseară trec pe A3 pe lângă Würzburg: unde e motorina cea mai ieftină în apropiere?",
-        "note": "Prețurile carburanților se schimbă la câteva minute: cifra aceasta e un exemplu din acea după-amiază, nu prețul de azi. ViaFrei spune când a raportat stația fiecare preț."
+        "q": "Diseară trec pe A3 pe lângă Würzburg: unde e motorina cea mai ieftină în apropiere?"
       },
       "fuelland": {
-        "a": "Încă niciun preț nou – cel mai mic dintre ultimele cunoscute: {euro},{cent} €/l la {station}, {address}, raportat pe {reported}; ViaFrei cere acum unul nou.",
         "title": "Cel mai mic preț într-o capitală de land",
-        "q": "Unde e acum cel mai ieftin E10 în Stuttgart, Baden-Württemberg?",
-        "note": "Prețurile carburanților se schimbă la câteva minute: cifra aceasta e un exemplu din acea după-amiază, nu prețul de azi. ViaFrei spune când a raportat stația fiecare preț."
+        "q": "Unde e acum cel mai ieftin E10 în Stuttgart, Baden-Württemberg?"
       },
       "carpark": {
         "title": "O parcare cu locuri libere",
         "q": "Câte locuri sunt libere în parcarea {name} din Köln?",
-        "a": "Ultima raportare: {free} din {total} locuri libere – o raportare mai veche, nu situația actuală.",
+        "a": "{free} din {total} locuri libere, plus încă {more} parcări în apropiere, fiecare cu ocuparea ei.",
         "note": "Numele, poziția și numărul de locuri provin din tabelul parcărilor orașului Köln, ocuparea din fluxul său live. Dacă ultimul raport este prea vechi, ViaFrei spune „ultima raportare” în loc de „liber”."
       },
       "lorry": {

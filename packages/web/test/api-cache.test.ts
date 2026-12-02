@@ -171,6 +171,7 @@ describe("AC2: the heap budget", () => {
   it("refuses a budget of zero and a rule whose stale limit is under its fresh time", () => {
     const { fetchImpl } = fakeApi(() => "throw");
     expect(() => createApiCache(base({ fetchImpl, budgetBytes: 0 }))).toThrow(/heap budget/u);
+    for (const maxTimeoutMs of [0, -1, Number.NaN]) expect(() => createApiCache(base({ fetchImpl, maxTimeoutMs }))).toThrow("api cache: the read deadline must be above zero");
     expect(() => createApiCache(base({ fetchImpl, defaultRule: { freshMs: 10, maxStaleMs: 5 } }))).toThrow(/freshMs <= maxStaleMs/u);
     expect(() => createApiCache(base({ fetchImpl, rules: { "/v1/germany": { freshMs: -1, maxStaleMs: 5 } } }))).toThrow(/\/v1\/germany/u);
     expect(DEFAULT_BUDGET_BYTES).toBe(64 * 1024 * 1024);
@@ -338,11 +339,20 @@ describe("AC6: the built-in classes", () => {
     "/v1/addresses": "shared",
     "/v1/affected-stations": "shared",
     "/v1/charging-options": "shared",
+    "/v1/catalogue/{kind}": "shared",
+    "/v1/motorways/{road}/timeline": "shared",
+    "/v1/motorways/{road}/crossings": "shared",
+    "/v1/motorways/{road}/weather": "shared",
+    "/v1/motorways/{road}/road-weather": "shared",
+    "/v1/motorways/{road}/places": "shared",
+    "/v1/places/{placeId}/neighbours": "shared",
+    "/v1/states/{state}/facts": "shared",
     "/v1/charging-options/{chargingId}": "shared",
     "/v1/driving-rules": "shared",
     "/v1/fuel-options": "shared",
     "/v1/fuel-options/{fuelId}": "shared",
     "/v1/germany": "shared",
+    "/v1/germany/now": "shared",
     "/v1/hydrogen-options": "shared",
     "/v1/key": "never",
     "/v1/location": "never",
@@ -352,10 +362,12 @@ describe("AC6: the built-in classes", () => {
     "/v1/motorways/{road}/conditions": "shared",
     "/v1/motorways/{road}/parking-options": "shared",
     "/v1/nearby": "shared",
+    "/v1/ops/statements": "shared",
     "/v1/parking-bays": "shared",
     "/v1/parking-options": "shared",
     "/v1/places": "shared",
     "/v1/places/{placeId}/overview": "shared",
+    "/v1/places/resolve": "shared",
     "/v1/places/coverage": "shared",
     "/v1/pois": "shared",
     "/v1/pressure": "never",
@@ -371,6 +383,8 @@ describe("AC6: the built-in classes", () => {
     "/v1/stations": "shared",
     "/v1/stations/{stationId}/departures": "shared",
     "/v1/stations/{stationId}/facilities": "shared",
+    "/v1/stations/{stationId}/page": "shared",
+    "/v1/stop-boards": "shared",
     "/v1/train-boards/{eva}": "shared",
     "/v1/transit-disruptions": "shared",
     "/v1/watch": "never",

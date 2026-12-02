@@ -14,6 +14,7 @@ import { EXAMPLE_LEDGER, RETIRED_FUEL, isRetired } from "../src/site/example-led
 import { BUSINESS_ASKS } from "../src/site/business-asks.js";
 import { FUEL_ASKS, HOME_FUEL_ASKS, MOMENTS } from "../src/site/examples.js";
 import { CONNECT_EXAMPLES, LIVE_EXAMPLES } from "../src/site/live-examples.js";
+import { EXAMPLE_FUEL, isExampleFuelKey } from "../src/blocks/example-fuel.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
@@ -68,19 +69,17 @@ describe("the examples ledger (#747)", () => {
     for (const k of tankerkoenig) expect(onHome.includes(k) || onConnect.includes(k) || isRetired(k), k).toBe(true);
   });
 
-  it("renders at most three Tankerkönig examples on the whole site, at three places, one station each — none on the examples page", () => {
+  it("renders at most three Tankerkönig examples on the whole site, at three places, each answered live — none on the examples page", () => {
     const rendered = [...onHome, ...onConnect].filter((k) => tankerkoenig.includes(k));
     expect(rendered).toEqual(["fuel:goerlitz", "card:fuelcity", "card:fuelroad"]);
     expect(rendered.length).toBeLessThanOrEqual(3);
     expect(keys.filter((k) => tankerkoenig.includes(k)), "a Tankerkönig example on the examples page").toEqual([]);
-    const names = [
-      ...HOME_FUEL_ASKS.map((f) => f.answer.names ?? {}),
-      ...CONNECT_EXAMPLES.filter((e) => e.credits.includes("tankerkoenig")).map((e) => e.names ?? {}),
-    ];
-    // condition 4: one answer each — exactly one station named, at three different places (the address's town)
-    for (const n of names) expect(Object.keys(n).sort(), JSON.stringify(n)).toEqual(["address", "station"]);
-    const towns = names.map((n) => /\d{5} (.+)$/.exec(n["address"] ?? "")?.[1]);
-    expect(new Set(towns).size, towns.join(", ")).toBe(3);
+    // owner 2026-12-02: no recorded station, address, price or time is kept; each asks the API at its own point
+    const live = [...HOME_FUEL_ASKS.map((f) => f.key as string), ...CONNECT_EXAMPLES.filter((e) => e.credits.includes("tankerkoenig")).map((e) => e.key as string)];
+    for (const e of CONNECT_EXAMPLES.filter((x) => x.credits.includes("tankerkoenig"))) expect([e.names, e.values], e.key).toEqual([{}, {}]);
+    for (const k of live) expect(isExampleFuelKey(k), k).toBe(true);
+    // condition 4: three different places
+    expect(new Set(live.map((k) => (isExampleFuelKey(k) ? EXAMPLE_FUEL[k].at : k))).size).toBe(3);
   });
 
   it("the business page's six former questions stay said, in every language", () => {

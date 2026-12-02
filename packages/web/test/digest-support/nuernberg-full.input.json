@@ -250,11 +250,11 @@
      "observed_at": {
       "$d": "2026-10-03T09:55:00.000Z"
      },
-     "brand": "ARAL",
-     "name": "Aral Fürther Str.",
-     "street": "Fürther Str.",
-     "house_no": "12",
-     "postcode": "90429",
+     "brand": "Beispiel",
+     "name": "Beispiel-Tankstelle 125",
+     "street": "Beispielweg",
+     "house_no": "125",
+     "postcode": "50000",
      "city": "Nürnberg",
      "metres": 1200
     },
@@ -268,11 +268,11 @@
      "observed_at": {
       "$d": "2026-10-03T09:55:00.000Z"
      },
-     "brand": "ARAL",
-     "name": "Aral Fürther Str.",
-     "street": "Fürther Str.",
-     "house_no": "12",
-     "postcode": "90429",
+     "brand": "Beispiel",
+     "name": "Beispiel-Tankstelle 125",
+     "street": "Beispielweg",
+     "house_no": "125",
+     "postcode": "50000",
      "city": "Nürnberg",
      "metres": 2600
     }
@@ -605,11 +605,11 @@
      "unit": "EUR/l",
      "cheapest_price": "1.699",
      "cheapest_station": "Musterhof",
-     "cheapest_brand": "ARAL",
-     "cheapest_street": "Fürther Str.",
-     "cheapest_house_no": "12",
-     "cheapest_postcode": "90429",
-     "cheapest_city": "Nürnberg",
+     "cheapest_brand": "Beispiel",
+     "cheapest_street": "Beispielweg",
+     "cheapest_house_no": "125",
+     "cheapest_postcode": "50000",
+     "cheapest_city": "Beispielstadt",
      "cheapest_observed_at": {
       "$d": "2026-10-03T09:56:00.000Z"
      },
@@ -845,11 +845,11 @@
     {
      "current": true,
      "land": "09",
-     "brand": "ARAL",
-     "name": "Aral Tankstelle Fürther Str.",
-     "street": "Fürther Str.",
-     "house_no": "12",
-     "postcode": "90429",
+     "brand": "Beispiel",
+     "name": "Beispiel-Tankstelle 125",
+     "street": "Beispielweg",
+     "house_no": "125",
+     "postcode": "50000",
      "city": "Nürnberg",
      "e5": "1.699",
      "e10": "1.639",
@@ -862,11 +862,11 @@
     {
      "current": true,
      "land": "09",
-     "brand": "Shell",
-     "name": "Shell Nürnberg Süd",
-     "street": "Allersberger Str.",
-     "house_no": "40",
-     "postcode": "90461",
+     "brand": "Beispiel",
+     "name": "Beispiel-Tankstelle 150",
+     "street": "Beispielweg",
+     "house_no": "150",
+     "postcode": "50000",
      "city": "Nürnberg",
      "e5": "1.699",
      "e10": "1.659",
@@ -879,12 +879,12 @@
     {
      "current": true,
      "land": "11",
-     "brand": "TotalEnergies",
-     "name": "TotalEnergies Berlin",
-     "street": "Holzmarktstr.",
-     "house_no": "36",
-     "postcode": "10243",
-     "city": "Berlin",
+     "brand": "Beispiel",
+     "name": "Beispiel-Tankstelle 131",
+     "street": "Beispielweg",
+     "house_no": "131",
+     "postcode": "50000",
+     "city": "Beispielstadt",
      "e5": "1.699",
      "e10": "1.639",
      "diesel": "1.589",
@@ -1142,8 +1142,8 @@
       "feed_key": "autobahn",
       "road": "A1",
       "ext_id": "AB-2-1",
-      "title": "A1 | Hamburg-Stillhorn - Norderelbbrücke",
-      "subtitle": "Bremen -> Lübeck",
+      "title": "A1 | Beispielhafen - Beispielbrücke",
+      "subtitle": "Beispielstadt -> Musterstadt",
       "abnormal_traffic_type": "QUEUING_TRAFFIC",
       "delay_s": 1080,
       "lat": 53.5,
@@ -1161,7 +1161,7 @@
       "feed_key": "autobahn",
       "road": "A3",
       "ext_id": "AB-4-1",
-      "title": "A3 | Köln-Mülheim - Kreuz Köln-Ost",
+      "title": "A3 | Musterau - Musterfeld",
       "subtitle": "Oberhausen -> Frankfurt",
       "abnormal_traffic_type": "QUEUING_TRAFFIC",
       "delay_s": 600,
@@ -1560,11 +1560,11 @@
      "cheapest": {
       "price": "1.699",
       "station": "Musterhof",
-      "brand": "ARAL",
-      "street": "Fürther Str.",
-      "houseNo": "12",
-      "postcode": "90429",
-      "city": "Nürnberg",
+      "brand": "Beispiel",
+      "street": "Beispielweg",
+      "houseNo": "125",
+      "postcode": "50000",
+      "city": "Beispielstadt",
       "seen": {
        "at": {
         "$d": "2026-10-03T09:56:00.000Z"
@@ -1666,12 +1666,12 @@
      "held": 28,
      "stations": [
       {
-       "brand": "ARAL",
-       "name": "Aral Tankstelle Fürther Str.",
-       "street": "Fürther Str.",
-       "houseNo": "12",
-       "postcode": "90429",
-       "city": "Nürnberg",
+       "brand": "Beispiel",
+       "name": "Beispiel-Tankstelle 125",
+       "street": "Beispielweg",
+       "houseNo": "125",
+       "postcode": "50000",
+       "city": "Beispielstadt",
        "prices": {
         "e5": "1.699",
         "e10": "1.639",
@@ -1687,12 +1687,12 @@
        "current": true
       },
       {
-       "brand": "Shell",
-       "name": "Shell Nürnberg Süd",
-       "street": "Allersberger Str.",
-       "houseNo": "40",
-       "postcode": "90461",
-       "city": "Nürnberg",
+       "brand": "Beispiel",
+       "name": "Beispiel-Tankstelle 150",
+       "street": "Beispielweg",
+       "houseNo": "150",
+       "postcode": "50000",
+       "city": "Beispielstadt",
        "prices": {
         "e5": "1.699",
         "e10": "1.659",
@@ -1723,12 +1723,12 @@
      "held": 5,
      "stations": [
       {
-       "brand": "TotalEnergies",
-       "name": "TotalEnergies Berlin",
-       "street": "Holzmarktstr.",
-       "houseNo": "36",
-       "postcode": "10243",
-       "city": "Berlin",
+       "brand": "Beispiel",
+       "name": "Beispiel-Tankstelle 131",
+       "street": "Beispielweg",
+       "houseNo": "131",
+       "postcode": "50000",
+       "city": "Beispielstadt",
        "prices": {
         "e5": "1.699",
         "e10": "1.639",
@@ -2514,7 +2514,7 @@
       "roads": [
        "A1"
       ],
-      "where": "A1 | Hamburg-Stillhorn - Norderelbbrücke · Bremen -> Lübeck",
+      "where": "A1 | Beispielhafen - Beispielbrücke · Beispielstadt -> Musterstadt",
       "text": null,
       "since": {
        "$d": "2026-10-03T09:14:00.000Z"

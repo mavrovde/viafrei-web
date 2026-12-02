@@ -2,17 +2,21 @@
 /** `/<lang>/station/<slug>` — one station's page (#1041): 301 for another spelling or a renamed station's old slug, 404 for an unknown station. */
 import StationPage from "../../../layouts/StationPage.astro";
 import { isLang } from "../../../i18n/index.js";
-import { readEnv } from "../../../lib/env.js";
+import { fromApi, readEnv } from "../../../lib/env.js";
 import { withinBudget } from "../../../lib/page-budget.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
-import { resolveStationPage } from "../../../lib/station-page.js";
+import { apiRendersStation, resolveStationPage, resolveStationPageFromApi } from "../../../lib/station-page.js";
+import { siteApiCache } from "../../../home/from-api.js";
 import { hasChargingFilter } from "../../../lib/charging-filter.js";
 import { topicsOf } from "../../../lib/topic-filter.js";
 
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-const a = await resolveStationPage(lang, Astro.params["slug"] ?? "", withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs, mapPlatform: Astro.locals.mapPlatform }, Astro.locals.budgetEndsAt), Astro.url.searchParams);
+// viafrei-web#13: behind `WEB_API_SOURCES=station` the bare page and the board's filters (`apiRendersStation`: every key a
+// board choice, the proposed listStationDepartures filters) are the API's; any other choice in the address (the
+// step-free view, the charging filter, a topic) stays the digest's until the API page carries it
+const a = fromApi(env, "station") && apiRendersStation(Astro.url.searchParams) ? await resolveStationPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs }, Astro.url.searchParams) : await resolveStationPage(lang, Astro.params["slug"] ?? "", withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs, mapPlatform: Astro.locals.mapPlatform }, Astro.locals.budgetEndsAt), Astro.url.searchParams);
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);

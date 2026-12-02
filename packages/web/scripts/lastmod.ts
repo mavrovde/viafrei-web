@@ -52,6 +52,7 @@ import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { berlinDay, isDay, readMap as parseMap, writeMap, type LastmodMapV2 } from "../src/site/lastmod-map.js";
 import { LIVE_LANGS, PAGES, type Lang, type PageId } from "../src/site/pages.js";
+import { codeUnitOrder } from "../src/lib/text-scan.js";
 
 export const WEB_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const LASTMOD_FILE = join(WEB_ROOT, "src", "generated", "lastmod.json");
@@ -186,18 +187,55 @@ export function deckOf(lang: Lang, read: Reader = diskReader): Record<string, st
   return flatten(JSON.parse(text), "", {});
 }
 
+// A page's files are the same for every language and a deck the same for every page, so `allHashes` would scan each
+// page's texts once per language and walk every deck key for every literal it found: the dotted literals are read
+// once per texts array, and each deck's keys sorted once, a literal's keys then found by binary search.
+// Both caches are keyed by object identity: a texts array or a deck must not be changed after it was first passed in.
+const literalsCache = new WeakMap<readonly string[], readonly string[]>();
+const keysCache = new WeakMap<Readonly<Record<string, string>>, { readonly sorted: readonly string[]; readonly tops: ReadonlySet<string> }>();
+
+/** The distinct dotted string literals the texts name (a key, or a key prefix ending in "." or before `${`). */
+function dottedLiterals(texts: readonly string[]): readonly string[] {
+  const hit = literalsCache.get(texts);
+  if (hit !== undefined) return hit;
+  const out = new Set<string>();
+  for (const text of texts) for (const m of text.matchAll(/["'`]([A-Za-z]\w*(?:\.\w+)*\.?)(?=["'`]|\$\{)/g)) if (m[1]!.includes(".")) out.add(m[1]!);
+  const lits = [...out];
+  literalsCache.set(texts, lits);
+  return lits;
+}
+
+function keyIndex(flat: Readonly<Record<string, string>>): { readonly sorted: readonly string[]; readonly tops: ReadonlySet<string> } {
+  const hit = keysCache.get(flat);
+  if (hit !== undefined) return hit;
+  const keys = Object.keys(flat);
+  const index = { sorted: [...keys].sort(codeUnitOrder), tops: new Set(keys.map((k) => k.split(".")[0]!)) };
+  keysCache.set(flat, index);
+  return index;
+}
+
+/** The first index in `sorted` whose key is not below `x`. */
+function lowerBound(sorted: readonly string[], x: string): number {
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (sorted[mid]! < x) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 /** The deck keys of one language that the files name (plus `extra`), as `key=value` lines, sorted. */
 export function deckLines(texts: readonly string[], flat: Readonly<Record<string, string>>, extra: readonly string[] = []): string[] {
-  const keys = Object.keys(flat);
-  const tops = new Set(keys.map((k) => k.split(".")[0]!));
+  const { sorted, tops } = keyIndex(flat);
   const used = new Set<string>(extra.filter((k) => flat[k] !== undefined));
-  for (const text of texts) {
-    for (const m of text.matchAll(/["'`]([A-Za-z]\w*(?:\.\w+)*\.?)(?=["'`]|\$\{)/g)) {
-      const lit = m[1]!;
-      if (!tops.has(lit.split(".")[0]!) || !lit.includes(".")) continue;
-      const prefix = lit.endsWith(".") ? lit : `${lit}.`;
-      for (const k of keys) if (k === lit || k.startsWith(prefix)) used.add(k);
-    }
+  for (const lit of dottedLiterals(texts)) {
+    if (!tops.has(lit.split(".")[0]!)) continue;
+    // the key itself, and every key under it: in sorted order those starting with the prefix stand together
+    if (Object.hasOwn(flat, lit)) used.add(lit);
+    const prefix = lit.endsWith(".") ? lit : `${lit}.`;
+    for (let i = lowerBound(sorted, prefix); i < sorted.length && sorted[i]!.startsWith(prefix); i++) used.add(sorted[i]!);
   }
   return [...used].sort().map((k) => `${k}=${flat[k]}`);
 }

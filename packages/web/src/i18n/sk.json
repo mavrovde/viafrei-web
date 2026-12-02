@@ -232,12 +232,12 @@
         "title": "Ráno do práce",
         "scene": "7:10, káva v ruke: jazdí verejná doprava normálne – a ide môj vlak?",
         "q1": "Jazdia autobusy a vlaky v Hamburgu práve načas?",
-        "a1": "{share} % jázd sledovaných za poslednú hodinu meškalo viac ako 5 minút – viac ako hodinu predtým ({before} %).",
+        "a1": "{share} % jázd za posledných 30 minút bolo aspoň raz nahlásených ako meškajúce ({late} zo {trips}); okrem toho {skipped} jázd vynecháva aspoň jednu zastávku.",
         "limit": "Presnosť ukazujeme po regiónoch, nie po linkách.",
-        "q2": "Kedy ide najbližší vlak z hlavnej stanice v Lipsku a mešká?",
+        "q2": "Kedy ide najbližší vlak z hlavnej stanice v Hannoveri a mešká?",
         "q3": "Rušia sa na odchodovej tabuli hlavnej stanice v Kolíne nad Rýnom v najbližšej hodine nejaké vlaky?",
-        "a2": "Najbližšie {l1} smer {d1} (podľa plánu {t1}, koľaj {p1}) s meškaním +{delay} min, odchod okolo {exp}; potom včas {l2} smer {d2} o {t2}.",
-        "a3": "Žiadny sa neruší: {n, plural, one {# odchod} few {# odchody} many {# odchodu} other {# odchodov}} do {last}; najväčšie meškanie má {l1} smer {d1}: +{delay} min."
+        "a2": "Podľa cestovného poriadku najskôr {l1} smer {d1} (podľa plánu {t1}, koľaj {p1}) s meškaním +{delay} min, odchod okolo {exp}. {l2} smer {d2} o {t2} ide včas.",
+        "a3": "Jeden sa ruší, {l0} smer {d0} o {t0}: {n, plural, one {# odchod} few {# odchody} many {# odchodu} other {# odchodov}} do {last}; najväčšie meškanie má {l1} smer {d1}: +{delay} min."
       },
       "bus": {
         "title": "Autobusom a električkou",
@@ -247,9 +247,9 @@
         "a1": "{s1}, {km},{kmd} km odtiaľto; ďalej {s2} a {s3}.",
         "limit": "Cestovný poriadok každej zastávky autobusu a električky ukážeme, len čo bude načítaný – dovtedy stanice a situáciu vo vašom regióne.",
         "board": "Cestovný poriadok na vašej zastávke",
-        "a2": "Najbližšie {l1} smer {d1} s plánom {t1} z koľaje {p1} má +{delay1} min, odchod okolo {exp1}; {l2} smer {d2} má +{delay2} min, odchod okolo {exp2}.",
-        "q3": "Odchádzajú z hlavnej stanice v Drážďanoch práve vlaky s meškaním?",
-        "a3": "Áno, dva: {l1} smer {d1}, +{dl1} min, z koľaje {p1}, a {l2} smer {d2}, +{dl2} min; ostatné najbližšie odchody ({n}) sú včas."
+        "a2": "Najbližšie {l1} smer {d1} o {t1} z koľaje {p1}, včas; {l2} smer {d2} s plánom {t2} má +{delay2} min, odchod okolo {exp2}.",
+        "q3": "Odchádzajú z hlavnej stanice v Lipsku práve vlaky s meškaním?",
+        "a3": "Áno, {late} z {total}, medzi nimi: {l1} smer {d1}, +{dl1} min, z koľaje {p1}, a {l2} smer {d2}, +{dl2} min; ostatné najbližšie odchody ({n}) sú včas."
       },
       "station": {
         "title": "Na stanici",
@@ -260,31 +260,31 @@
         "q2": "Sú na stanici Erlangen všetky výťahy v prevádzke?",
         "a2": "Áno: jediný hlásený výťah v stanici {station}, ku koľaji {platforms}, je v prevádzke.",
         "q3": "Z ktorej koľaje ide najbližší ICE z hlavnej stanice v Norimbergu?",
-        "a3": "{train} smer {dest} o {t} z koľaje {p}, včas."
+        "a3": "{train} smer {dest} o {t} z koľaje {p}, +{delay} min."
       },
       "driving": {
         "title": "Autom",
         "scene": "Pred cestou: kolóny, uzávierky, práce na ceste – a kde je palivo práve lacné.",
         "q1": "Je A8 smerom na Mníchov práve voľná?",
-        "a1": "Áno: smerom na Mníchov teraz nie je hlásená žiadna kolóna; kolóny na A8 ({jams}) sú v iných smeroch.",
+        "a1": "Nie: medzi {a} a {b} smerom na Mníchov stojí premávka, približne +{delay} min.",
         "a1more": "Na celej A8 sú navyše uvedené uzávierky ({closures}) a záznamy o prácach na ceste ({works}).",
         "limit": "Žiadne plánovanie trasy: hovoríme, čo sa deje na diaľnici, nie ktorou cestou máte ísť.",
         "q2": "Aké práce na ceste sú práve na A7?",
-        "a2": "{count, plural, one {# úsek s prácami} few {# úseky s prácami} many {# úseku s prácami} other {# úsekov s prácami}} do {to}; napr. v úseku {a} – {b}: nový most, uzavretý jeden z troch pruhov, {speed} km/h, do {until}.",
+        "a2": "Úseky s prácami: najmenej {count}, od {from} do {to}; jedno trvá do {until}.",
         "q3": "Cez víkend idem po A2 – s akými prácami na ceste mám rátať?",
-        "a3": "{count, plural, one {# úsek s prácami} few {# úseky s prácami} many {# úseku s prácami} other {# úsekov s prácami}} od {from} do {to}; napr. na križovatke {a}: obnova vozovky, rampa je úplne uzavretá, do {until}."
+        "a3": "Úseky s prácami: najmenej {count}, od {from} do {to}; jedno trvá do {until}."
       },
       "jam": {
         "title": "V kolóne",
         "scene": "Kolóny na diaľnici a okolo miest: kde sa stojí, koľko času to stojí – a či bude dnes v noci uzávierka.",
         "q1": "Koľko času práve stojí kolóna na A3 medzi Frankfurtom a Würzburgom?",
-        "a1": "V úseku {a} – {b} smerom na Würzburg asi +{delay} min; na celej A3 sú hlásené kolóny ({jams}).",
+        "a1": "Medzi Frankfurtom a Würzburgom kolóna nie je; na celej A3 kolóny: {jams}, napr. {a} – {b} smerom {dir}, +{delay} min.",
         "a1more": "Na A3 sú uvedené uzávierky ({closures}) a záznamy o prácach na ceste ({works}).",
         "limit": "V mestách vidíme mestské diaľnice a v Berlíne, Kolíne nad Rýnom a Hannoveri aj dopravné hlásenia mesta – zatiaľ nie situáciu na každej ulici. Hlásenia pre Hamburg a dopravnú situáciu pre Kolín nad Rýnom sme si u poskytovateľov vyžiadali.",
         "q2": "Tvorí sa práve kolóna na diaľničnom okruhu okolo Kolína nad Rýnom – A1, A3 alebo A4?",
         "q3": "Je A7 v Hamburgu dnes uzavretá?",
         "a3": "Hlásená je uzávierka medzi križovatkami {a} a {b} (rozšírenie na osem pruhov, nový {tunnel}); na celej A7 je uzávierok: {n}.",
-        "a2": "Áno, na A4: v úseku {a} – {b} smerom na Kolín hlási polícia kolónu {km} km; na opýtaných diaľniciach sú hlásené kolóny ({n})."
+        "a2": "Áno, na A1: v úseku {a} – {b} smerom na Kolín je premávka spomalená, asi +{delay} min; na opýtaných diaľniciach sú hlásené kolóny ({n})."
       },
       "parking": {
         "title": "Parkovanie",
@@ -293,9 +293,9 @@
         "a1": "{p1}: naposledy hlásených voľných {f1} z {t1} miest; {p2}: {f2} z {t2} – oba najviac 300 m odtiaľto.",
         "limit": "Voľné miesta len tam, kde ich prevádzkovateľ zverejňuje – inak počet miest, nie ako sú obsadené.",
         "q2": "Kde je na A9 parkovanie pre kamióny?",
-        "a2": "Napríklad {p1} s {n1} miestami pre kamióny, {p2} s {n2} a {p3} s {n3}; voľné miesta tam nikto nezverejňuje.",
+        "a2": "Napríklad {p1}, {p2} a {p3}; údaje o obsadenosti tam nikto nezverejňuje.",
         "q3": "Kde je park-and-ride blízko hlavnej stanice v Essene?",
-        "a3": "{p1}, {k1},{k1d} km odtiaľto, a {p2}, {k2},{k2d} km; obsadenosť z tohto zdroja ViaFrei nepreberá."
+        "a3": "{p1}, {k1},{k1d} km odtiaľto, a {p2}, {k2},{k2d} km; pre žiadne sa nezverejňujú údaje o obsadenosti."
       },
       "charging": {
         "title": "Nabíjanie",
@@ -305,7 +305,7 @@
         "a1": "S aspoň 150 kW napríklad: {site}, {address} – do {kw} kW.",
         "a1more": "Prevádzkovateľ nezverejňuje živý stav, preto ViaFrei hovorí „neznámy“, nie „voľný“.",
         "limit": "Dostupnosť pre siete, ktoré ju zverejňujú; pri ostatných ukazujeme polohu, nie stav.",
-        "a2": "Najbližšie {op1}, {a1}, do {kw1} kW: voľné {free1} z {total1} nabíjacích bodov; ďalej {s2}, {a2}, do {kw2} kW, stav neznámy.",
+        "a2": "Napríklad {op1}, {a1}, do {kw1} kW; ďalej {s2}, {a2}, do {kw2} kW – obe bez aktuálneho stavu.",
         "q3": "Je na Supercharger Hilden práve niečo voľné?",
         "a3": "{brand} naposledy hlásil stav {t} – to je príliš staré na „voľný“; na adrese {address}, do {kw} kW."
       },
@@ -329,7 +329,7 @@
         "q2": "Daj mi vedieť, keď bude v Kolíne nad Rýnom meškať štvrtina alebo viac jázd autobusov a vlakov.",
         "a2": "Sledovanie nastavené: región {ags} ({city}), hlásenie od {pct} % meškajúcich jázd, do {until} – iba v tomto chate.",
         "q3": "Upozorni ma, keď pre Kolín nad Rýnom začne platiť varovanie Nemeckej meteorologickej služby pred nebezpečným počasím.",
-        "a3": "Sledovanie nastavené: oblasť varovaní DWD {cell} ({city}), do {until} – ViaFrei sa tu ozve, len čo sa situácia zmení."
+        "a3": "Sledovanie nastavené: počasie pre {cell} ({city}), do {until} – ViaFrei sa tu ozve, len čo sa situácia zmení."
       }
     },
     "fuelAsks": {
@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Kde je v Mníchove práve najlacnejší benzín E10?",
-        "why": "Cena môže byť z predchádzajúceho večera: pre Mníchov nemal ViaFrei v to popoludnie novú cenu, uviedol najlacnejšiu s časom z predchádzajúceho večera a vyžiadal si nové.",
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova."
+        "why": "Nie každá čerpacia stanica hlási novú cenu každú hodinu: ViaFrei pri každej cene uvádza čas, keď ju stanica nahlásila, takže vidíte, aká je stará."
       },
       "leipzig": {
         "q": "Kde je v Lipsku práve najlacnejší benzín E5?",
-        "why": "Najbližšia čerpacia stanica nie je vždy najlacnejšia: ViaFrei pri každej cene uvedie vzdialenosť.",
-        "a": "{euro},{cent} €/l: {station}, {address} – nahlásené o {reported}."
+        "why": "Najbližšia čerpacia stanica nie je vždy najlacnejšia: ViaFrei pri každej cene uvedie vzdialenosť."
       },
       "nuernberg": {
         "q": "Kde je v Norimbergu práve najlacnejšia nafta?",
-        "why": "Cena môže byť hodiny stará: ViaFrei pri každej cene uvedie, kedy ju stanica nahlásila.",
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova."
+        "why": "Najnižšia cena závisí od druhu paliva: ViaFrei porovnáva naposledy nahlásené ceny staníc pre palivo, na ktoré sa pýtate, od najlacnejšej."
       }
     },
     "fuelAll": "Až tri čerpacie stanice v každej spolkovej krajine, s adresou a cenou",
@@ -387,12 +384,11 @@
       "heading": "Odpovede, ako prišli",
       "lead": "Skrátené, s časom dát a ich zdrojmi. Čísla sú snímkou toho okamihu, nie živým zobrazením.",
       "asOf": "Stav: {asOf}",
-      "fuelExample": "Vzorová odpoveď z {asOf} – dnešné ceny sú iné",
       "stadtbahn": {
-        "title": "Výťahy a eskalátory na Stadtbahn",
-        "q": "Čo je práve mimo prevádzky na zastávke Stadtbahn {stop} v Kolíne nad Rýnom?",
-        "a": "{out} z {total} hlásených zariadení: eskalátory {e1} a {e2} od {since} a {e3} od {since3}; oba výťahy v prevádzke. {publisher} poskytuje dáta bez akejkoľvek záruky.",
-        "note": "Pre zastávky kolínskej Stadtbahn, zo zverejneného zoznamu porúch – s časom, odkedy je zariadenie hlásené."
+        "title": "Eskalátory na hlavnej stanici",
+        "q": "Ktoré eskalátory na stanici {station} sú práve mimo prevádzky?",
+        "a": "{out} z {total} hlásených zariadení je mimo prevádzky: {maint} v údržbe, {rebuild} v prestavbe. Počítajú sa zariadenia, ktoré Deutsche Bahn pre stanicu hlási; zariadenia mestských dopravcov v tom nie sú.",
+        "note": "Z údajov Deutsche Bahn o výťahoch a eskalátoroch — každé zariadenie so svojím stavom a, ak ju Bahn uvádza, s príčinou."
       },
       "bikes": {
         "title": "Zdieľané bicykle pri stanici, naživo",
@@ -415,25 +411,25 @@
       "enbw": {
         "title": "Rýchlonabíjačka so živou obsadenosťou",
         "q": "Je na nabíjacej stanici {brand} na adrese {address} práve voľný nabíjací bod?",
-        "a": "Do {kw} kW, {euro},{cent} €/kWh – pre žiadny z {n} nabíjacích bodov však nie je stav, preto ViaFrei nehovorí „voľný“.",
+        "a": "{site}: do {kw} kW, {euro},{cent} €/kWh; posledný stav je z {t} – príliš starý na „voľný“.",
         "note": "Prevádzkovateľ sám zverejňuje svoje lokality a obsadenosť; čas „stav“ je jeho posledné hlásenie."
       },
       "ecomove": {
         "title": "Živá obsadenosť cez agregátor",
         "q": "Je na rýchlonabíjačke na adrese {address} práve voľný nabíjací bod?",
-        "a": "{site}: do {kw} kW, {euro},{cent} €/kWh; posledný stav z {t}: voľné {free}, obsadené {busy} – možno zastaraný.",
+        "a": "{site}: do {kw} kW, {euro},{cent} €/kWh; posledný stav je z {t} – príliš starý na „voľný“.",
         "note": "Obsadenosť tu pochádza zo služby, ktorá zhromažďuje hlásenia mnohých prevádzkovateľov. Bod bez hlásenia sa nikdy nepočíta ako voľný."
       },
       "ocpdb": {
         "title": "Naživo voľné alebo obsadené – v centre Kolína nad Rýnom",
         "q": "Je na nabíjačke na adrese {address} práve voľný nabíjací bod?",
-        "a": "Áno, oba body sú voľné: CCS a Typ 2 do {kw} kW – {euro},{cent} €/kWh bez DPH.",
+        "a": "CCS a Typ 2 do {kw} kW, {euro},{cent} €/kWh bez DPH; {free} z {total} nabíjacích bodov je voľných.",
         "note": "Obsadenosť prichádza naživo cez dátový portál Bádenska-Württemberska, ktorý uvádza aj nabíjačky ďaleko za hranicami tejto krajiny."
       },
       "lsr": {
         "title": "Aj tam, kde nikto nehlási naživo",
         "q": "Kde môžem nabíjať blízko adresy {address}?",
-        "a": "{m} m odtiaľto: Typ 2, do {kw} kW – podľa registra nabíjačiek Spolkovej sieťovej agentúry (stav {register}), bez živého stavu a bez záruky správnosti a úplnosti.",
+        "a": "{m} m odtiaľto: Typ 2/CCS, do {kw} kW – podľa registra nabíjačiek Spolkovej sieťovej agentúry (stav {register}), bez živého stavu a bez záruky správnosti a úplnosti.",
         "note": "Kde žiadny prevádzkovateľ nezverejňuje živé dáta, uvádza ViaFrei nabíjačky z úradného registra, bez obsadenosti, lebo neznámy nikdy neznamená „voľný“."
       },
       "hamburg": {
@@ -462,45 +458,45 @@
       },
       "citywork": {
         "title": "Práce na ceste v meste",
-        "q": "Je na ulici {street} v Berlíne niečo uzavreté?",
-        "a": "Áno: v oboch smeroch v úseku {a} – {b} pokládka vedení, podľa senátnej správy úplne uzavreté pre motorové vozidlá, od {from} do {to}.",
-        "note": "Berlínske hlásenia uvádzajú ulicu a úsek, nie číslo cesty, preto ich ViaFrei hľadá podľa miesta – do 25 km, najbližšie najprv."
+        "q": "{city}: je teraz niektorá cesta úplne uzavretá?",
+        "a": "Áno: jedna cesta je úplne uzavretá v oboch smeroch do {to}; nástroj uvádza ďalšie. (Príklad, zhrnuté; nástroj ho ukazuje celý)",
+        "note": "ViaFrei odpovedá na cestné práce podľa údajov cestných úradov a miest: miesto alebo úsek, druh obmedzenia a obdobie – plánované práce tak, ako sú plánované, bez živého oneskorenia."
       },
       "landroad": {
         "title": "Práce na ceste na krajinskej ceste",
         "q": "Sú tento týždeň práce na ceste na L1025 v Durínsku?",
-        "a": "Jeden úsek s prácami: {site}, zúženie riadené semaformi, od {from} do {to}.",
-        "note": "Krajinské cesty pokrývame v Bádensku-Württembersku, Dolnom Sasku a Durínsku, štátne cesty v Sasku – z dát cestných správ: úsek a obdobie, bez súradníc a bez živého zdržania."
+        "a": "Jeden úsek s prácami pri {site}, od {from} do {to}.",
+        "note": "Krajinské cesty pokrývame v Bádensku-Württembersku, Dolnom Sasku a Durínsku, štátne cesty v Sasku – z dát cestných správ: úsek a obdobie, bez živého zdržania."
       },
       "saxony": {
-        "title": "Práce na ceste na spolkovej ceste v Sasku",
-        "q": "Sú tento týždeň práce na ceste na B6 v Sasku?",
-        "a": "{count, plural, one {# úsek s prácami} few {# úseky s prácami} many {# úseku s prácami} other {# úsekov s prácami}} tento týždeň, medzi nimi: pri lokalite {place} v Drážďanoch sa cesta rozširuje, od {from} do {to}.",
-        "note": "Saský krajinský úrad pre cestné stavby a dopravu zverejňuje svoje dlhodobé práce na ceste nanovo každé tri hodiny. ViaFrei z nich odpovedá pre spolkové a štátne cesty, podľa úseku a obdobia – bez súradníc a bez živého zdržania."
+        "title": "Práce na ceste na štátnej ceste",
+        "q": "Sú tento týždeň práce na ceste na S95 v Sasku?",
+        "a": "Jeden úsek s prácami pri {site}, od {from} do {to}.",
+        "note": "Saský krajinský úrad pre cestné stavby a dopravu zverejňuje svoje dlhodobé práce na ceste nanovo každé tri hodiny. ViaFrei z nich odpovedá pre spolkové a štátne cesty, podľa úseku a obdobia – bez živého zdržania."
       },
       "bwroad": {
-        "title": "Práce na ceste na spolkovej ceste v Bádensku-Württembersku",
-        "q": "Sú budúci týždeň plánované práce na ceste na B27 v Bádensku-Württembersku?",
-        "a": "{count} z {all} úsekov je v Bádensku-Württembersku, napr. {a} – {b}: nový povrch vozovky od {from} do {to}.",
+        "title": "Práce na ceste na krajinskej ceste",
+        "q": "Sú budúci týždeň plánované práce na ceste na L1100 v Bádensku-Württembersku?",
+        "a": "Úseky s prácami: {count}, od {from} do {to}; jedno trvá do {until}.",
         "note": "Ministerstvo dopravy Bádenska-Württemberska zverejňuje svoje práce na ceste (BEMaS) cez MobiData BW. ViaFrei z nich odpovedá pre spolkové a krajinské cesty, podľa úseku a obdobia – plánované ako plánované, bez živého zdržania."
       },
       "kiel": {
         "title": "Stavebné práce v Kieli",
-        "q": "Dá sa teraz v Kieli prejsť ulicou {street}?",
-        "a": "Nie: {street} je medzi číslom {no} a {b} uzavretý pre stavbu kanalizácie, od {from} do {to} (Príklad, zhrnuté; nástroj ho ukazuje celý).",
+        "q": "{city}: je teraz niektorá cesta úplne uzavretá?",
+        "a": "Áno: jedna vozovka je úplne uzavretá do {to}; nástroj uvádza ďalšie. (Príklad, zhrnuté; nástroj ho ukazuje celý)",
         "note": "Mesto Kiel zverejňuje svoje stavebné práce s miestom, dôvodom a obdobím. Táto karta zhŕňa jedno hlásenie; nástroj ukazuje hlásenia celé a nájde hlásenie podľa miesta – do 25 km, najbližšie najprv."
       },
       "truckstop": {
         "title": "Zabezpečené parkovisko pre kamióny na A7",
         "q": "Bude dnes v noci voľné miesto pre kamión na parkovisku {name} na A7?",
-        "a": "Voľných {free} z {total} miest, tak ako ich hlási prevádzkovateľ.",
+        "a": "Voľné miesta pre kamióny: {free}, tak ako ich hlási prevádzkovateľ.",
         "note": "Prevádzkovateľ týchto zabezpečených parkovísk pre kamióny zverejňuje voľné miesta; ViaFrei ich ukazuje vedľa odpočívadiel, ktoré obsadenosť nezverejňujú, a nikdy ich nesčítava."
       },
       "parkride": {
         "title": "Park and ride pred vlakom",
         "q": "Kde v Dortmunde môžem nechať auto a prestúpiť na vlak?",
-        "a": "{p1} s {t1} miestami a {p2} s {t2} miestami – pri týchto zariadeniach bez obsadenosti.",
-        "note": "Parkoviská P+R v Severnom Porýní-Vestfálsku pochádzajú zo zhromaždených dát krajiny a sú vo vlastnom bloku, nikdy nezlúčené s inými zdrojmi. Ich obsadenosť nepreberáme."
+        "a": "{p1}, {km1},{kmd1} km odtiaľto, a {p2}, {km2},{kmd2} km – pre žiadne sa nezverejňujú údaje o obsadenosti.",
+        "note": "Tieto parkoviská pochádzajú zo zoznamu P+R zväzu VRR. Zhromaždené dáta krajiny o parkoviskách P+R sú v odpovedi vo vlastnom bloku, nikdy nezlúčené s inými zdrojmi; ich obsadenosť nepreberáme."
       },
       "platform": {
         "title": "Meškanie, naživo",
@@ -509,46 +505,44 @@
         "note": "Meškania a zmeny koľají pochádzajú z rozhrania cestovného poriadku Deutsche Bahn, pre všetky časti stanice – vrátane podzemných koľají a koľají S-Bahn na hlavnej stanici v Berlíne."
       },
       "region": {
-        "title": "Presnosť v aglomerácii",
-        "q": "Jazdia autobusy a vlaky v oblasti Rýn-Rúr práve načas?",
-        "a": "{share} % jázd sledovaných za poslednú hodinu meškalo viac ako 5 minút – viac ako hodinu predtým ({before} %).",
-        "note": "Oblasť Rýn-Rúr odpovedá ako jeden región: 30 okresov a miest spolu. ViaFrei uvádza súčty po regiónoch, nie po linkách."
+        "title": "Presnosť v celej spolkovej krajine",
+        "q": "Chodia autobusy a vlaky v Severnom Porýní-Vestfálsku práve načas?",
+        "a": "{share} % jázd za posledných 30 minút bolo aspoň raz nahlásených ako meškajúce ({late} zo {trips}); okrem toho {skipped} jázd vynecháva aspoň jednu zastávku.",
+        "note": "Severné Porýnie-Vestfálsko odpovedá ako jeden región – súhrnne za celú spolkovú krajinu. ViaFrei uvádza súčty za región, nie za linku."
       },
       "tomorrow": {
         "title": "Práce na ceste na zajtrajšej trase",
         "q": "Aké práce na ceste sú zajtra plánované na A7?",
-        "a": "{count, plural, one {# úsek s prácami} few {# úseky s prácami} many {# úseku s prácami} other {# úsekov s prácami}}, z toho {started} už prebieha. Jeden z nich: v úseku {a} – {b} sa stavia nový most, na {km} km, rýchlosť {speed} km/h, do {until}.",
-        "note": "Plánované práce na ceste od Spolkového ústavu pre výskum ciest: úsek a obdobie, bez súradníc a bez živého zdržania – čo sa deje práve teraz, odpovedá ViaFrei z diaľničných hlásení."
+        "a": "Úseky s prácami: najmenej {count}, od {from} do {to}; jedno trvá do {until}.",
+        "note": "Plánované práce na ceste od Spolkového ústavu pre výskum ciest a od Autobahn GmbH (jej zoznam na 14 dní a práce plánované s krátkym predstihom): úsek a obdobie, bez živého zdržania – čo sa deje práve teraz, odpovedá ViaFrei z diaľničných hlásení."
       },
       "closure": {
         "title": "Uzávierka pred vami",
         "q": "Je na A7 pri Hamburgu práve niečo uzavreté?",
-        "a": "Áno: Autobahn GmbH hlási uzavretú rampu na križovatke {at} – v úseku prác {a} – {b}. Táto etapa výstavby končí {until} o {end}.",
+        "a": "Áno: Autobahn GmbH hlási uzávierku v úseku medzi križovatkami {a} a {b}, kde sa rozširuje A7. Táto etapa výstavby končí {until} o {end}.",
         "note": "Uzávierky a práce na ceste na diaľniciach pochádzajú od Autobahn GmbH, s obdobím každej etapy výstavby."
       },
       "weather": {
         "title": "Kontrola počasia pred horami",
         "q": "Platí dnes varovanie pred počasím pre lokalitu {name}?",
-        "a": "Áno: Nemecká meteorologická služba varuje pred silnými búrlivými nárazmi vetra nad {alt} m, platí do {day} {to} – stupeň {level} zo 4.",
+        "a": "Nie: pre {name} momentálne neplatí žiadne oficiálne varovanie DWD (skontrolované na teraz a nasledujúcich 24 hodín).",
         "note": "Varovania sa načítavajú každých 5 minút a platia pre oblasť; nové môže byť vydané na poslednú chvíľu."
       },
       "fuelcity": {
         "title": "Najlacnejší E10 v meste",
-        "q": "Kde je v Kolíne nad Rýnom práve najlacnejší Super E10?",
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova.",
-        "note": "Ceny palív sa menia každých pár minút: toto číslo je príklad z toho popoludnia, nie dnešná cena. ViaFrei pri každej cene uvedie, kedy ju stanica nahlásila."
+        "q": "Kde je v Kolíne nad Rýnom práve najlacnejší Super E10?"
       },
       "charger": {
-        "a": "{site}: nabíjacie body: {points}, Typ 2, do {kw},{kwd} kW, {euro},{cent} €/kWh bez DPH. Posledný stav z {t}: voľné {free}, obsadené {busy}, mimo prevádzky {out}, pri {unknown} žiadny – možno zastaraný.",
+        "a": "{site}: {free} bodov voľných, {busy} obsadených – stav je z {t}, možno zastaraný.",
         "title": "Živý stav na nabíjačke",
         "q": "Je na adrese {address} práve voľný nabíjací bod?",
         "note": "Živú obsadenosť uvádzame len tam, kde ju prevádzkovateľ zverejňuje – tu cez e-clearing.net. Bez hlásenia je odpoveď „žiadne údaje o stave“, nikdy „voľný“."
       },
       "roadworks": {
-        "a": "V Dolnom Sasku: {count}, všetky už začali; prvé: {section}, od {start} do {end}.",
-        "note": "Spolkové cesty pokrývame v Dolnom Sasku, Sasku, Durínsku a Bádensku-Württembersku, z dát ich cestných správ: úsek a obdobie, bez živého zdržania. Pri spolkovej ceste inde odpovedá ViaFrei „nepokryté“ – nie „voľné“.",
-        "title": "Práce na ceste na spolkovej ceste",
-        "q": "Aké práce na ceste sú tento týždeň plánované na B3 v Dolnom Sasku?"
+        "a": "Jeden úsek s prácami pri {site}, od {from} do {to}.",
+        "note": "Krajinské cesty pokrývame v Bádensku-Württembersku, Dolnom Sasku a Durínsku, štátne cesty v Sasku – z dát cestných správ: úsek a obdobie, bez živého zdržania.",
+        "title": "Práce na ceste na krajinskej ceste",
+        "q": "Aké práce na ceste sú tento týždeň plánované na L111 v Dolnom Sasku?"
       },
       "train": {
         "title": "Regionálne vlaky, načas alebo nie",
@@ -557,21 +551,17 @@
         "note": "Keď rozhranie cestovného poriadku Deutsche Bahn nedá živé časy, doplní ViaFrei regionálne vlaky a S-Bahn z DELFI SIRI ET – vo vlastnom bloku, nikdy nezmiešané s riadkami železnice."
       },
       "fuelroad": {
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova.",
         "title": "Nafta po ceste, pri diaľnici",
-        "q": "Dnes večer idem po A3 popri Würzburgu: kde je v okolí najlacnejšia nafta?",
-        "note": "Ceny palív sa menia každých pár minút: toto číslo je príklad z toho popoludnia, nie dnešná cena. ViaFrei pri každej cene uvedie, kedy ju stanica nahlásila."
+        "q": "Dnes večer idem po A3 popri Würzburgu: kde je v okolí najlacnejšia nafta?"
       },
       "fuelland": {
-        "a": "Zatiaľ žiadna nová cena – naposledy najlacnejšie: {euro},{cent} €/l: {station}, {address}, nahlásené {reported}; ViaFrei sa práve pýta znova.",
         "title": "Najnižšia cena v hlavnom meste spolkovej krajiny",
-        "q": "Kde je v Stuttgarte v Bádensku-Württembersku práve najlacnejší E10?",
-        "note": "Ceny palív sa menia každých pár minút: toto číslo je príklad z toho popoludnia, nie dnešná cena. ViaFrei pri každej cene uvedie, kedy ju stanica nahlásila."
+        "q": "Kde je v Stuttgarte v Bádensku-Württembersku práve najlacnejší E10?"
       },
       "carpark": {
         "title": "Parkovací dom s voľnými miestami",
         "q": "Koľko miest je voľných v parkovacom dome {name} v Kolíne nad Rýnom?",
-        "a": "Naposledy hlásených voľných {free} z {total} miest – staršie hlásenie, nie aktuálny stav.",
+        "a": "Voľných {free} z {total} miest – a ďalšie parkovacie domy v okolí ({more}), každý s vlastnou obsadenosťou.",
         "note": "Názov, poloha a počet miest pochádzajú z tabuľky parkovacích domov mesta Kolín nad Rýnom, obsadenosť z jeho živého kanála. Ak je posledné hlásenie príliš staré, ViaFrei povie „naposledy hlásené“ namiesto „voľné“."
       },
       "lorry": {

@@ -22,6 +22,16 @@ import { fetchStationIndex, fetchStationLive, fetchStationPage, fetchStationStop
 import { stationPageLoading, withStationLive } from "./station-live.js";
 import { heldStationName, primeStationNames } from "./station-names.js";
 import { fetchArea, type ObjectArea } from "./object-area.js";
+import type { ApiCache } from "../api/cache.js";
+import { placeCardsArea } from "../blocks/place-cards.js";
+import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf } from "../blocks/station-page.js";
+import { BOARD_KEYS, boardFilterOf } from "../blocks/station-board-filter.js";
+
+/** Whether the API path renders an address: the bare page, or one whose every key is a board choice (`BOARD_KEYS`). */
+export const apiRendersStation = (params: URLSearchParams): boolean => [...params.keys()].every((k) => BOARD_KEYS.includes(k));
+import type { BlockRead } from "../blocks/common.js";
+import { metaOf } from "../home/germany-now.js";
+import { keyNotFound } from "../api/pending-operations.js";
 
 export type StationPageAnswer =
   | { readonly kind: "unavailable" }
@@ -65,6 +75,49 @@ export async function resolveStationPage(lang: Lang, raw: string, o: StationFetc
   }
   const any = (liveHtml === null && liveMissing === "loading") || area.kind === "loading";
   return { kind: "page", slug: a.slug, html: withStationLive(r.html, liveHtml, lang, liveMissing), path: stationPath(lang, a.slug), facts: r.facts ?? null, variant, area, loading: { any, static: false } };
+}
+
+export type StationApiPath = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
+
+/**
+ * viafrei-web#13: the station page from the API (`WEB_API_SOURCES` `station`), the same answers as the digest's:
+ *   - another spelling of a slug → 301 to the folded one; no slug at all → the 404 page;
+ *   - the board's choices in the address (`boardFilterOf`: side, mode, platform, to, line, time, issues, stepfree) are
+ *     the proposed board filters of `listStationDepartures`; a page under a choice is a variant (noindex, the bare page
+ *     its canonical), as the digest's is;
+ *   - `getStationPage` by the slug (the proposed `getStationPage.stationId`): the API's 404 is the 404 page once the API takes
+ *     slugs, a 503 while that is proposed (`keyNotFound`); any other
+ *     failure (or an answer that names no station) a 503 — never a page that claims what it could not read;
+ *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
+ *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and
+ *     `getTrainBoard` (`blocks/station-page.ts`), the place cards of its point (`placeCardsArea`).
+ * A part that failed says so in its card; the page itself stands with the station's own answer.
+ */
+export async function resolveStationPageFromApi(lang: Lang, raw: string, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationPageAnswer> {
+  const a = stationAddress(raw);
+  if (a.kind === "none") return { kind: "missing" };
+  if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
+  const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t });
+  // while getStationPage.stationId taking a slug is proposed, the API's 404 is "no slugs yet", never the 404 page
+  if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
+  if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
+  const e = r.envelope as { data?: unknown; meta?: unknown };
+  const meta = metaOf(e.meta);
+  const s = sectionsOf(e.data);
+  if (meta === null || s === null) return { kind: "unavailable" };
+  const h = headerOf(s);
+  if (h.slug !== null && h.slug !== a.slug) return { kind: "redirect", to: stationPath(lang, h.slug) };
+  const page: BlockRead = { data: e.data, meta, heldMs: r.ageMs, stale: r.state === "stale" };
+  const p = pointOf(s);
+  const filter = boardFilterOf(params);
+  const now = api.now?.() ?? new Date();
+  const [parts, area] = await Promise.all([
+    readStationParts(api.cache, lang, a.slug, h.eva, { ...t, at: p === null ? null : `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, filter, now }),
+    p === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : placeCardsArea(api.cache, lang, `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, h.name, { ...t, ...(api.now === undefined ? {} : { now: api.now() }) }),
+  ]);
+  const out = renderStationSections(lang, s, { page, ...parts }, now, filter);
+  return { kind: "page", slug: a.slug, html: out.html, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area, loading: { any: false, static: false } };
 }
 
 /**

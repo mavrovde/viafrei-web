@@ -177,9 +177,9 @@ describe("the Autobahn card on a place page (#715)", () => {
     const rows = all(card, "a.shield").map((a) => a.attrs["href"]);
     expect(rows.slice(0, 2)).toEqual(["/de/autobahn/a1", "/de/autobahn/a3"]);
     expect(card).toContain("Alle Meldungen zur A1");
-    expect(card).toContain("Köln-Dellbrück");
+    expect(card).toContain("Musterau");
     const roads = /<article class="pcard[^"]*" id="pcard-roads"[\s\S]*?<\/article>/.exec(r.body)?.[0] ?? "";
-    expect(roads).not.toContain("Köln-Dellbrück");
+    expect(roads).not.toContain("Musterau");
     // the cards follow each other: roads, then motorways
     expect(r.body.indexOf('id="pcard-motorways"')).toBeGreaterThan(r.body.indexOf('id="pcard-roads"'));
     // the link strip of the live pages

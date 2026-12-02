@@ -20,7 +20,7 @@ import { ALL_SITEMAPS } from "../src/site/sitemaps.js";
 import { llmsFullTxt, llmsTxt, robotsTxt } from "../src/site/discovery.js";
 
 const PAGES_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "pages");
-const PLANTED = ["aral-nuernberg-fuerther-str-abcdefghij", "shell-fulda-hauptstrasse-bcdefghijk"];
+const PLANTED = ["beispiel-beispielstadt-beispielweg-abcdefghij", "shell-fulda-hauptstrasse-bcdefghijk"];
 /** A fuel station page's address, in any language, absolute or not. */
 const FUEL_URL = /\/[a-z]{2}\/fuel\/[a-z0-9-]+/u;
 

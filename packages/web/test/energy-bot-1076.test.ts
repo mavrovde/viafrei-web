@@ -29,11 +29,11 @@ import { resolveEnergyPage } from "../src/lib/energy-page.js";
 import { FUEL_STATION_PATH, FUEL_STATION_ROOT, fuelStationRoute } from "../src/lib/fuel-station.js";
 import { AGENT_CLASS_HEADER } from "../src/lib/agent-class.js";
 
-const SLUG = "aral-nuernberg-fuerther-str-abcdefghij";
+const SLUG = "beispiel-beispielstadt-beispielweg-abcdefghij";
 const AT = { lat: 49.45, lon: 11.06 };
 const TWO_DAYS_MS = 2 * 86_400_000;
 
-const row = { id: "f-1", brand: "ARAL", name: "Aral", street: "Fürther Str.", house_no: "12", postcode: "90429", city: "Nürnberg", land: "BY", town_places: null, whole_day: true, lat: AT.lat, lon: AT.lon, day: "2026-11-02" };
+const row = { id: "f-1", brand: "Beispiel", name: "Beispiel-Tankstelle 125", street: "Beispielweg", house_no: "125", postcode: "50000", city: "Beispielstadt", land: "BY", town_places: null, whole_day: true, lat: AT.lat, lon: AT.lon, day: "2026-11-02" };
 const page: FuelPage = { kind: "fuel", slug: SLUG, row, town: { ags: "09564000", name: "Nürnberg" }, exit: null, near: [] };
 
 /** The digest's page service: the page, and a held price two days old (outside the cache window, inside the held one). */

@@ -60,3 +60,6 @@ export const numberFormat = memo<Intl.NumberFormatOptions, Intl.NumberFormat>(()
 export const listFormat = memo<Intl.ListFormatOptions, Intl.ListFormat>(() => Intl.ListFormat);
 /** `new Intl.PluralRules(locale, options)`, kept. */
 export const pluralRules = memo<Intl.PluralRulesOptions, Intl.PluralRules>(() => Intl.PluralRules);
+
+/** `new Intl.RelativeTimeFormat(locale, options)`, kept. */
+export const relativeTimeFormat = memo<Intl.RelativeTimeFormatOptions, Intl.RelativeTimeFormat>(() => Intl.RelativeTimeFormat);

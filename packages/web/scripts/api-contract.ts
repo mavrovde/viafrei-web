@@ -7,8 +7,13 @@
  *   (cd <dir> && shasum -a 256 -c --ignore-missing SHA256SUMS)
  *   npx tsx packages/web/scripts/api-contract.ts <dir>/openapi.json <X.Y.Z>
  *
+ * Before a release carries what the site connects to, the contract may be a commit after release X.Y.Z, named as
+ * `git describe --tags` names it (`X.Y.Z-N-g<sha>`): `git show <sha>:api/openapi.json > <file>`, then the same command
+ * with that name for the version.
+ *
  * The release's `openapi.json` asset is `api/openapi.json` at the release tag. Never edit the output by hand;
- * regenerate it when the `api` pin of images.pin moves (`test/api-client.test.ts` holds the two versions equal).
+ * regenerate it with the contract copy `test/fixtures/api-openapi.json` (`test/api-client.test.ts` holds the two equal,
+ * and names the skew while the deploy pin `api` of images.pin is older).
  * exit: 0 written · 2 could not read or parse the contract · 64 usage
  */
 import { createHash } from "node:crypto";
@@ -60,8 +65,8 @@ export function render(ops: Readonly<Record<string, GetOperation>>, version: str
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [file, version] = process.argv.slice(2);
-  if (file === undefined || version === undefined || !/^\d+\.\d+\.\d+$/.test(version)) {
-    console.error("usage: tsx packages/web/scripts/api-contract.ts <openapi.json> <X.Y.Z>");
+  if (file === undefined || version === undefined || !/^\d+\.\d+\.\d+(?:-\d+-g[0-9a-f]{7,40})?$/.test(version)) {
+    console.error("usage: tsx packages/web/scripts/api-contract.ts <openapi.json> <X.Y.Z | X.Y.Z-N-g<sha>>");
     process.exit(64);
   }
   let bytes: Buffer;

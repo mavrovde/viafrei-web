@@ -1,0 +1,947 @@
+{
+  "motorwayTop": {
+    "head": "Autostrăzi: cele mai afectate acum",
+    "lead": "Autostrăzile cu cele mai multe închideri și ambuteiaje acum, cele mai afectate primele (situația la {t}).",
+    "none": "În acest moment Autobahn GmbH nu raportează nicio închidere și niciun ambuteiaj pe vreo autostradă (situația la {t}).",
+    "cta": "Toate autostrăzile ({n}): hartă, lucrări, parcări",
+    "listLabel": "Cele mai afectate autostrăzi",
+    "stale": "Cifre din {t} – nu mai sunt actuale, de aceea nu le afișăm.",
+    "liveError": "Cifrele în direct nu pot fi citite acum; paginile autostrăzilor poate răspund.",
+    "delay": "+{m} min"
+  },
+  "counts": {
+    "closures": {
+      "one": "{n} închidere",
+      "few": "{n} închideri",
+      "other": "{n} închideri"
+    },
+    "jams": {
+      "one": "{n} ambuteiaj",
+      "few": "{n} ambuteiaje",
+      "other": "{n} ambuteiaje"
+    },
+    "warnings": {
+      "one": "{n} avertizare",
+      "few": "{n} avertizări",
+      "other": "{n} avertizări"
+    },
+    "roadworks": {
+      "one": "{n} șantier",
+      "few": "{n} șantiere",
+      "other": "{n} șantiere"
+    }
+  },
+  "stationTop": {
+    "head": "Gări acum: anulări, întârzieri, anunțuri de perturbări, lifturi",
+    "headLifts": "Gări cu lifturi sau scări rulante scoase din funcțiune",
+    "lead": "Plecări în următoarele 60 de minute din fiecare flux de date în timp real activ acum – întâi anulări, apoi întârzieri de 5 minute sau mai mult, apoi anunțuri de perturbări, apoi lifturi și scări rulante scoase din funcțiune (actualizat {t}).",
+    "leadAlerts": "Momentan nu există date în timp real despre anulări și întârzieri; sunt afișate anunțurile de perturbări din gări, apoi lifturile și scările rulante scoase din funcțiune.",
+    "noLive": "Momentan nu există date în timp real despre trenuri; sunt afișate doar lifturile și scările rulante scoase din funcțiune.",
+    "liftsOnly": "În acest moment nicio gară nu raportează anulări, întârzieri de 5 minute sau mai mult ori perturbări (actualizat {t}); sunt afișate doar lifturile și scările rulante scoase din funcțiune.",
+    "listLabel": "Gări, întâi anulările, apoi întârzierile, anunțurile de perturbări și lifturile scoase din funcțiune",
+    "listLabelLifts": "Gări, primele cele cu cele mai multe lifturi și scări rulante scoase din funcțiune",
+    "cancelled": "Anulate: {n}",
+    "late": "Întârziate 5+ min: {n}",
+    "alerts": "Anunțuri de perturbări: {n}",
+    "lifts": "Lifturi/scări rulante scoase din funcțiune: {n}",
+    "none": "În acest moment nicio gară nu raportează anulări, întârzieri de 5 minute sau mai mult, perturbări ori lifturi scoase din funcțiune (actualizat {t}).",
+    "noneNoLive": "Momentan nu există date în timp real despre trenuri și nicio gară nu raportează perturbări sau lifturi scoase din funcțiune.",
+    "cta": "Toate gările ({n})"
+  },
+  "sources": {
+    "credits": "Date: {list}",
+    "creditsMore": "Surse și licențe"
+  },
+  "entries": {
+    "where": {
+      "between": "între {a} și {b}",
+      "at": "la {a}",
+      "near": "lângă {town}"
+    },
+    "dir": {
+      "toward": "direcția {to}",
+      "both": "ambele sensuri",
+      "unknown": "sens necunoscut"
+    },
+    "when": {
+      "span": "{a} – {b}",
+      "from": "din {a}",
+      "until": "până la {b}",
+      "noEnd": "sfârșit necomunicat",
+      "running": "în desfășurare",
+      "starts": "începe {rel}",
+      "ends": "se termină {rel}",
+      "unknown": "perioadă necomunicată"
+    },
+    "impact": {
+      "full_closure": "Închidere totală",
+      "carriageway_closed": "Carosabil închis pe un sens",
+      "ramp_closed": "Nod rutier închis (intrare sau ieșire)",
+      "lanes_closed": "{n} din {of} benzi închise",
+      "lanes_closed_n": "{n} bandă/benzi închise",
+      "jam": "Ambuteiaj",
+      "danger": "Pericol",
+      "unknown": "Restricție necunoscută"
+    },
+    "kinds": {
+      "closure": "Drum închis",
+      "roadworks": "Lucrări de construcție",
+      "jam": "Anunț de trafic",
+      "accident": "Accident",
+      "hazard": "Anunț de trafic",
+      "restriction": "Circulație modificată",
+      "weather": "Vizibilitate redusă sau vreme rea",
+      "other": "Anunț de trafic"
+    },
+    "sources": "raportat de {list}",
+    "wording": "textul editorului",
+    "footnote": "Fără loc indicat de editor: {n}",
+    "map": "Hartă",
+    "lands": {
+      "10": "Saarland",
+      "11": "Berlin",
+      "12": "Brandenburg",
+      "13": "Mecklenburg-Pomerania Inferioară",
+      "14": "Saxonia",
+      "15": "Saxonia-Anhalt",
+      "16": "Turingia",
+      "01": "Schleswig-Holstein",
+      "02": "Hamburg",
+      "03": "Saxonia Inferioară",
+      "04": "Bremen",
+      "05": "Renania de Nord-Westfalia",
+      "06": "Hessa",
+      "07": "Renania-Palatinat",
+      "08": "Baden-Württemberg",
+      "09": "Bavaria"
+    },
+    "mapApp": {
+      "google": "Google Maps",
+      "apple": "Apple Maps",
+      "android": "Deschide în aplicația de hărți"
+    }
+  },
+  "mw": {
+    "page": {
+      "now": "Raportat acum",
+      "quiet": "Niciun mesaj actual (la {t})",
+      "liveError": "Mesajele în direct ale Autobahn GmbH nu pot fi citite acum – mai bine nimic decât ceva greșit.",
+      "stale": "Ultima citire de la Autobahn GmbH este din {t} și nu mai este actuală – nu o prezentăm ca actuală.",
+      "closures": "Închideri",
+      "jams": "Ambuteiaje",
+      "warnings": "Alte avertizări",
+      "roadworks": "Lucrări",
+      "route": "Traseu",
+      "ends": "De la {a} la {b}",
+      "lands": "Prin {list}",
+      "landsNote": "landul după cea mai apropiată comună a fiecărui nod",
+      "junctions": "Noduri rutiere",
+      "noJunctions": "Location Code List nu are noduri pentru această autostradă.",
+      "staticError": "Nodurile rutiere nu pot fi citite acum.",
+      "byDirection": "Pe direcții",
+      "direction": "{dir}: {counts}",
+      "noDirection": "fără direcție indicată",
+      "lead": "{road} acum: ambuteiaje, închideri și lucrări, în direct de la Autobahn GmbH – cu toate nodurile rutiere.",
+      "stand": "la {t}",
+      "n": {
+        "closures": {
+          "one": "{n} închidere",
+          "few": "{n} închideri",
+          "other": "{n} închideri"
+        },
+        "jams": {
+          "one": "{n} ambuteiaj",
+          "few": "{n} ambuteiaje",
+          "other": "{n} ambuteiaje"
+        },
+        "warnings": {
+          "one": "{n} avertizare",
+          "few": "{n} avertizări",
+          "other": "{n} avertizări"
+        },
+        "roadworks": {
+          "one": "{n} șantier",
+          "few": "{n} șantiere",
+          "other": "{n} șantiere"
+        },
+        "junctions": {
+          "one": "{n} nod rutier",
+          "few": "{n} noduri rutiere",
+          "other": "{n} noduri rutiere"
+        }
+      }
+    },
+    "kind": {
+      "closure": "Închidere",
+      "roadworks": "Lucrări",
+      "blocked": "Lucrări cu închidere",
+      "jam": "Ambuteiaj",
+      "warning": "Avertizare"
+    },
+    "seo": {
+      "title": "{road} Germania: trafic, ambuteiaje, lucrări, hartă – ViaFrei",
+      "endsLands": "Trafic pe {road} în Germania: ambuteiaje, închideri și lucrări în direct pe hartă, închideri planificate, parcări și stații de încărcare.",
+      "plain": "Trafic pe {road} în Germania: ambuteiaje, închideri și lucrări în direct pe hartă, închideri planificate, parcări și stații de încărcare.",
+      "now": "Raportat acum pe {road}: {counts} ({stand}).",
+      "quiet": "Momentan nu este raportat nimic pe {road} ({stand})."
+    },
+    "exitSeo": {
+      "title": "{road} {exit}: ambuteiaje, lucrări, închideri acum – ViaFrei",
+      "plain": "{road} {exit}: închideri, ambuteiaje și lucrări la acest nod, în timp real de la operatorul autostrăzilor.",
+      "introNow": "{junction} ({road}) – raportat acum: {counts} ({stand}).",
+      "introQuiet": "{junction} ({road}) – momentan nu se raportează nimic ({stand})."
+    },
+    "cards": {
+      "kind": {
+        "closures": "Închideri",
+        "jams": "Ambuteiaje",
+        "warnings": "Alte avertizări",
+        "roadworks": "Lucrări",
+        "planned": "Închideri planificate",
+        "crossings": "Noduri rutiere și autostrăzi legate",
+        "messages": "Mesaje ale poliției și landurilor",
+        "bridges": "Poduri",
+        "detours": "Ocoliri",
+        "borders": "Puncte de trecere a frontierei",
+        "lorry": "Rețele pentru camioane",
+        "weather": "Avertizări meteo (DWD)",
+        "roadweather": "Prognoza pentru carosabil",
+        "parking": "Parcare",
+        "charging": "Încărcare",
+        "cameras": "Camere",
+        "speed": "Controlul vitezei (planificare)",
+        "fuel": "Combustibil",
+        "cities": "Orașe de-a lungul traseului"
+      },
+      "entries": {
+        "one": "{n} intrare",
+        "few": "{n} intrări",
+        "other": "{n} de intrări"
+      },
+      "showAll": "Arată toate ({n})"
+    },
+    "panels": {
+      "state": {
+        "live": "actual",
+        "delayed": "întârziat",
+        "stale": "învechit",
+        "reference": "date de referință"
+      },
+      "dataDate": "date la {d}",
+      "sources": "surse: {list}"
+    },
+    "ampel": {
+      "head": "Semafor pentru {road}",
+      "lamp": {
+        "red": "Roșu",
+        "yellow": "Galben",
+        "green": "Verde"
+      },
+      "svgTitle": "Semafor: {lamp}",
+      "green": "Conform surselor noastre (la {t}) nu este semnalat nimic — nu este o garanție că drumul este liber.",
+      "scope": {
+        "road": "Pentru întreaga {road}.",
+        "choice": "Pentru porțiunea aleasă de pe {road}.",
+        "radius": "Pe o rază de {r} km în jurul poziției dumneavoastră pe {road}.",
+        "aroundDir": "Pe o rază de {r} km, în fața dumneavoastră, în sensul de mers.",
+        "aroundBoth": "Pe o rază de {r} km, în ambele sensuri — cu un sens ales contează doar ce se află în fața dumneavoastră.",
+        "offRoad": "Calculat de la cel mai apropiat nod."
+      },
+      "why": {
+        "closure": "Închidere totală",
+        "ramp": "Intrare sau ieșire închisă",
+        "jam": "Ambuteiaj",
+        "jamDelay": "Ambuteiaj, {m} min întârziere",
+        "roadworks": "Lucrări cu îngustarea drumului",
+        "warning": "Avertizare de trafic",
+        "slippery": "Drum alunecos conform prognozei meteo rutiere",
+        "bridgeWind": "Pod închis",
+        "bridgeRestricted": "Pod cu restricții (vânt)",
+        "wrongWay": "Șofer pe contrasens",
+        "object": "Obiecte pe carosabil",
+        "person": "Persoane pe carosabil",
+        "animal": "Animale pe carosabil",
+        "accidentClosure": "Accident cu închidere",
+        "dwd": "Avertizare meteo: {level}",
+        "message": "Mesaj al poliției sau al landului: {what}"
+      },
+      "more": "Încă {n} motive în listele de mai jos.",
+      "grouped": "{n} ×",
+      "reasonsLabel": "Motive"
+    },
+    "timeline": {
+      "timelineHead": "Azi, oră cu oră",
+      "timelineQuiet": "azi nu s-au raportat încă ambuteiaje",
+      "timelineJams": "ambuteiaje: {n}",
+      "timelineGap": "neobservat",
+      "timelineLater": "încă nu a sosit"
+    },
+    "crossings": {
+      "none": "Conform registrului, {road} nu întâlnește nicio altă autostradă la un nod rutier.",
+      "unread": "Nodurile rutiere nu au putut fi citite acum.",
+      "interchanges": {
+        "one": "{n} nod rutier",
+        "few": "{n} noduri rutiere",
+        "other": "{n} de noduri rutiere"
+      },
+      "roads": {
+        "one": "{n} autostradă",
+        "few": "{n} autostrăzi",
+        "other": "{n} de autostrăzi"
+      },
+      "atJunction": "{road} la acest nod",
+      "lamp": "semafor acolo: {lamp}",
+      "grey": "încă necitit",
+      "row": "pe traseu",
+      "note": "Semaforul celeilalte autostrăzi este cel pe care îl arată propria ei pagină pentru acest nod, după aceeași regulă; gri înseamnă că nu l-am citit chiar acum.",
+      "connects": "legată cu {roads}",
+      "relatedHead": "Legate fără nod rutier",
+      "relatedLink": "{road} în acest loc",
+      "spur": "se desprinde din {road} la {junction}",
+      "joins": "{road} începe sau se termină pe ea la {junction}",
+      "bridge": "acoperă întreruperea {road} între {a} și {b}",
+      "bridged": "este întreruptă între {a} și {b}; {road} leagă părțile",
+      "shield": "{road}, {junction} – {lamp}"
+    },
+    "cities": {
+      "none": "Nicio localitate nu se află în raza unei ieșiri de pe {road}.",
+      "unread": "Localitățile nu au putut fi citite acum.",
+      "big": "oraș mare",
+      "mid": "oraș mijlociu",
+      "exit": "ieșirea {junction}, {km} până la localitate",
+      "place": "{city} pe ViaFrei",
+      "external": "link extern, se deschide într-o fereastră nouă",
+      "website": "Site web",
+      "more": {
+        "one": "afișați încă {n} localitate",
+        "few": "afișați toate cele {n} localități",
+        "other": "afișați toate cele {n} de localități"
+      },
+      "rule": "Comune aflate la cel mult {big} (oraș mare), {mid} (oraș mijlociu) sau {small} (altele) în linie dreaptă de o ieșire, fiecare o singură dată la cea mai apropiată ieșire."
+    },
+    "weather": {
+      "head": "Vremea pe traseu",
+      "warnings": "Avertizări oficiale ale Deutscher Wetterdienst",
+      "none": "Nicio avertizare oficială pe traseu.",
+      "error": "Avertizările nu pot fi citite acum – de aceea nu spunem că nu există.",
+      "stretch": "privește porțiunea de la {a} la {b}",
+      "gloss": "traducerea noastră: {g}",
+      "official": "Textul oficial",
+      "officialDe": "Textul oficial (pagina germană)",
+      "forecast": "Prognoza pentru carosabil"
+    },
+    "parking": {
+      "head": "Parcare și odihnă",
+      "group": {
+        "autohof": "Stații pentru camioane (Autohof)",
+        "truck": "Parcări pentru camioane și zone de servicii",
+        "car": "Parcări"
+      },
+      "autohofNote": "„Autohof” după numele dat de operator – gruparea noastră.",
+      "at": "la {junction}",
+      "along": "pe traseu",
+      "none": "Aici nu avem nicio parcare.",
+      "error": "Parcările nu pot fi citite acum.",
+      "cap": "Afișate: {n} din {m} – întâi cele cu date despre locuri libere, apoi în ordinea drumului. Alegeți o porțiune pentru toate.",
+      "noLive": "Fără date despre locuri libere: operatorul nu raportează.",
+      "osmCap": "Afișate: {n} din {m}, în ordinea drumului. Alegeți o porțiune pentru toate."
+    },
+    "charging": {
+      "head": "Încărcare",
+      "pending": "Stațiile de încărcare ale acestei autostrăzi sunt citite acum – la următoarea vizită vor fi aici.",
+      "error": "Stațiile de încărcare nu pot fi citite acum.",
+      "none": "Aici nu avem nicio stație de încărcare.",
+      "read": "Stații de încărcare citite {t}; starea fiecărui punct cu ora sa.",
+      "cap": "Afișate: {n} din {m} – întâi cele cu un punct liber, apoi în ordinea drumului. Alegeți o porțiune pentru toate.",
+      "anchors": "Stații de încărcare până la {d} de noduri și zonele de servicii."
+    },
+    "fuel": {
+      "head": "Prețuri la carburant",
+      "noScript": "Pentru încărcarea prețurilor, pagina are nevoie de JavaScript.",
+      "loading": "Se încarcă prețurile …",
+      "failed": "Prețurile nu pot fi obținute acum.",
+      "title": "Prețuri la carburant pe {road}",
+      "disclosure": "Până la {n} benzinării pe această porțiune – la zonele de servicii și lângă noduri: întâi cele pentru care avem un preț, distribuite uniform pe porțiune, apoi celelalte în ordinea traseului. Fiecare preț are ora lui; unul mai vechi de {w} este ultimul cunoscut și are ziua și ora lui. Nu neapărat toate benzinăriile și nu neapărat cele mai ieftine.",
+      "serviceArea": "la zona de servicii {name}",
+      "nearJunction": "lângă {junction}",
+      "priceAt": "preț de la {t}",
+      "closed": "închis",
+      "none": "Pe această porțiune nu cunoaștem nicio benzinărie.",
+      "refused": "Prețurile sunt afișate doar unei persoane care vizualizează această pagină.",
+      "address": "caută adresa"
+    },
+    "planned": {
+      "head": "Închideri totale planificate în următoarele {d} zile",
+      "intro": "Anunțate de Autobahn GmbH, încă neîncepute (situația la {t}).",
+      "none": "Pentru următoarele {d} zile Autobahn GmbH nu anunță nicio închidere totală pe această autostradă (situația la {t}).",
+      "noneStretch": "Pe acest tronson Autobahn GmbH nu anunță nicio închidere totală pentru următoarele {d} zile (situația la {t}); pentru întreaga autostradă, anulați selecția.",
+      "from": "de la {t}",
+      "more": "și încă {n} – asistentul tău AI le numește pe toate",
+      "error": "Închiderile planificate nu pot fi citite acum.",
+      "n": {
+        "one": "{n} închidere totală planificată",
+        "few": "{n} închideri totale planificate",
+        "other": "{n} de închideri totale planificate"
+      }
+    },
+    "warnLevel": [
+      "Informare prealabilă",
+      "Nivelul 1",
+      "Nivelul 2",
+      "Nivelul 3 (vreme severă)",
+      "Nivelul 4 (vreme extremă)"
+    ],
+    "warnDetails": "Textul DWD",
+    "roadWeather": {
+      "head": "Prognoza DWD a stării carosabilului pentru cele mai apropiate stații meteo rutiere — prognoză de model (calcul {t}), nu o măsurătoare și nu o avertizare oficială",
+      "stale": "Neactual: acest calcul al prognozei este mai vechi de 4 ore.",
+      "segment": {
+        "road": "drum deschis",
+        "bridge": "pod"
+      },
+      "next": "{t}: {cls}, {temp}",
+      "hoursHead": "Orele următoare la {station}",
+      "air": "aer {v} °C",
+      "rain": "ploaie {v} mm",
+      "snow": "ninsoare {v} mm",
+      "slip": "polei prognozat de la {t}: {cls}, {temp}",
+      "noSlip": "până la {t} nu se prognozează polei",
+      "cls": [
+        "",
+        "uscat",
+        "umed",
+        "zăpadă",
+        "brumă",
+        "umezeală care îngheață",
+        "polei"
+      ],
+      "clsNone": "starea nu este indicată",
+      "temp": "carosabil {v} °C",
+      "tempNone": "temperatura carosabilului nu este indicată",
+      "slipNote": "Un polei prognozat este o prognoză de model pentru acel punct, nu o avertizare oficială de polei.",
+      "point": "Fiecare rând este pentru locul stației, nu pentru întregul drum.",
+      "clearAdd": "prognoza carosabilului (model, nu măsurătoare) la stația {station}, {d}: {cls}"
+    },
+    "km": "{km} de la începutul traseului"
+  },
+  "fuel": {
+    "nearest": "Cele mai apropiate benzinării pe o rază de {d}",
+    "seen": "preț de la {t}",
+    "caption": "Prețuri în {u}",
+    "noGrade": "niciun preț pentru acest tip",
+    "cheapestMark": {
+      "one": "cel mai ieftin dintre cele {n} mai apropiate",
+      "few": "cel mai ieftin dintre cele {n} mai apropiate",
+      "other": "cel mai ieftin dintre cele {n} mai apropiate"
+    },
+    "note": "Pentru fiecare carburant, cea mai ieftină benzinărie deschisă dintre cele al căror preț actual îl cunoaștem – nu neapărat cea mai ieftină din apropiere",
+    "independent": "Benzinărie independentă",
+    "closed": "închis",
+    "noPrice": "niciun preț actual",
+    "viewOnly": "Prețurile sunt afișate doar unei persoane care vizualizează această pagină.",
+    "sortBy": "Sortează după",
+    "osm": "Alte benzinării, conform OpenStreetMap",
+    "osmNoPrice": "Încă nu avem un preț pentru această benzinărie",
+    "stale": "Prețurile nu au putut fi cerute din nou acum. Aici este ultimul preț cunoscut, cu ora lui.",
+    "error": "Nu poate fi citit acum — nu arătăm nimic, în loc de ceva greșit.",
+    "unit": "€/l",
+    "grades": {
+      "e5": "Benzină E5",
+      "e10": "Benzină E10",
+      "diesel": "Motorină"
+    }
+  },
+  "place": {
+    "heading": "Pentru {place}",
+    "headingNear": "Lângă {place}",
+    "pageLink": "Pagina acestui loc",
+    "ring": "pe o rază de {d}",
+    "error": "Nu poate fi citit acum — nu arătăm nimic, în loc de ceva greșit.",
+    "none": "Pe o rază de {d} nu avem date pentru: {list}.",
+    "clearLead": "Totul e liniștit",
+    "title": {
+      "warnings": "Vreme severă",
+      "roads": "Drumuri",
+      "stations": "Transport public",
+      "charging": "Încărcare",
+      "fuel": "Carburant",
+      "parking": "Parcare",
+      "lorry": "Parcări pentru camioane",
+      "groceries": "Cumpărături",
+      "health": "Farmacie și medic",
+      "money": "Bani și poștă",
+      "food": "Mâncare și băutură",
+      "lodging": "Cazare",
+      "garage": "Service auto",
+      "police": "Poliție",
+      "toilets": "Toalete publice",
+      "motorways": "Autostrăzi",
+      "neighbours": "Localități vecine",
+      "speed": "Controlul vitezei (planificare)"
+    },
+    "warnings": {
+      "count": "{n} avertizări oficiale",
+      "countOne": "1 avertizare oficială",
+      "level": {
+        "0": "Informare prealabilă",
+        "1": "Nivelul 1",
+        "2": "Nivelul 2",
+        "3": "Nivelul 3 (vreme severă)",
+        "4": "Nivelul 4 (vreme extremă)"
+      },
+      "until": "până la {t}",
+      "open": "fără sfârșit indicat",
+      "clear": "nicio avertizare de vreme severă"
+    },
+    "roads": {
+      "counts": "{c} închideri · {j} ambuteiaje și accidente · {w} lucrări {d}",
+      "clear": "nicio închidere sau ambuteiaj raportat pe o rază de {d}",
+      "kind": {
+        "closure": "Închidere",
+        "accident": "Accident",
+        "jam": "Ambuteiaj",
+        "roadworks": "Lucrări",
+        "restriction": "Restricție",
+        "warning": "Avertizare",
+        "other": "Mesaj"
+      },
+      "delay": "+{m} min"
+    },
+    "charging": {
+      "points": {
+        "one": "{n} punct de încărcare",
+        "few": "{n} puncte de încărcare",
+        "other": "{n} de puncte de încărcare"
+      },
+      "upTo": "până la {kw} kW",
+      "free": "{n} din {m} libere",
+      "noStatus": "fără date de stare",
+      "unknownNote": "Doar puțini operatori publică ocuparea în timp real; „fără date de stare” înseamnă necunoscut, nu liber.",
+      "occupied": "ocupat",
+      "outOfOrder": "defect",
+      "unknownTail": "{n} fără stare",
+      "staleOnly": "stare de la {t} — posibil depășită",
+      "staleTail": "{n} cu stare de la {t} (posibil depășită)",
+      "at": "la {t}",
+      "register": "conform registrului punctelor de încărcare",
+      "chargerFree": "loc liber conform senzorului ({t})",
+      "chargerOccupied": "loc ocupat conform senzorului ({t})",
+      "chargerNone": "senzor de loc: nicio citire actuală",
+      "chargerMany": "locuri conform senzorului: {parts} ({t})",
+      "chargerManyNone": "{n} senzori de loc: nicio citire actuală",
+      "freeN": "{n} libere",
+      "occupiedN": "{n} ocupate",
+      "unknownN": "{n} fără citire",
+      "ended": "publicat ultima dată la {d}, sursă întreruptă",
+      "endedUndated": "sursă întreruptă"
+    },
+    "parking": {
+      "kind": {
+        "rest_area": "Zonă de odihnă",
+        "car_park": "Parcare",
+        "park_and_ride": "Park and ride",
+        "truck": "Parcare pentru camioane",
+        "other": "Parcare"
+      },
+      "spaces": "{n} locuri",
+      "truck": "{n} locuri pentru camioane",
+      "noLive": "Gradul de ocupare live doar unde operatorul îl publică — întrebați asistentul.",
+      "free": "{n} libere",
+      "pct": "ocupat {p} %",
+      "full": "plin",
+      "closed": "închis"
+    },
+    "stations": {
+      "none": "Conform orarului, pe o rază de {d} nu există nicio stație.",
+      "error": "Momentan nu putem indica stațiile din apropiere și plecările lor.",
+      "mode": {
+        "rail": "Tren",
+        "sbahn": "Tren suburban",
+        "subway": "Metrou",
+        "tram": "Tramvai",
+        "bus": "Autobuz"
+      },
+      "lead": "Cele mai apropiate stații (până la {d}) și ce pleacă de acolo în următoarele {m} minute",
+      "walk": "{w} min pe jos",
+      "toReplacement": "spre stația de înlocuire „{d}”",
+      "replacementBus": "Autobuz înlocuitor de tren",
+      "replacementStop": "de la stația de înlocuire, nu de pe un peron",
+      "now": "acum",
+      "cancelled": "anulat",
+      "onTime": "la timp",
+      "late": "cu {m} min întârziere",
+      "early": "cu {m} min mai devreme",
+      "noForecast": "fără prognoză",
+      "board": {
+        "inMin": "{m} min",
+        "platform": "linia {p}",
+        "stand": "peron {p}",
+        "noForecast": "fără prognoză"
+      },
+      "timetable": "conform orarului"
+    },
+    "needs": {
+      "lead": "Cele mai apropiate pe o rază de {d}, conform OpenStreetMap",
+      "leadWide": "Puține în apropiere – cele mai apropiate pe o rază de {d}, conform OpenStreetMap",
+      "none": {
+        "groceries": "Niciun magazin alimentar pe o rază de {d} în datele OpenStreetMap.",
+        "health": "Nicio farmacie și niciun medic pe o rază de {d} în datele OpenStreetMap.",
+        "money": "Niciun bancomat, nicio bancă și niciun oficiu poștal pe o rază de {d} în datele OpenStreetMap.",
+        "food": "Niciun restaurant, cafenea sau fast-food pe o rază de {d} în datele OpenStreetMap.",
+        "lodging": "Nicio cazare pe o rază de {d} în datele OpenStreetMap.",
+        "garage": "Niciun service, vulcanizare sau spălătorie auto pe o rază de {d} în datele OpenStreetMap.",
+        "police": "Nicio secție de poliție pe o rază de {d} în datele OpenStreetMap.",
+        "toilets": "Nicio toaletă publică pe o rază de {d} în datele OpenStreetMap."
+      },
+      "kind": {
+        "supermarket": "Supermarket",
+        "convenience": "Magazin alimentar",
+        "bakery": "Brutărie",
+        "butcher": "Măcelărie",
+        "kiosk": "Chioșc",
+        "chemist": "Drogherie",
+        "pharmacy": "Farmacie",
+        "doctor": "Medic",
+        "dentist": "Stomatolog",
+        "hospital": "Spital",
+        "clinic": "Clinică",
+        "atm": "Bancomat",
+        "bank": "Bancă",
+        "post": "Poștă",
+        "restaurant": "Restaurant",
+        "cafe": "Cafenea",
+        "fastFood": "Fast-food",
+        "hotel": "Hotel",
+        "guestHouse": "Pensiune",
+        "motel": "Motel",
+        "hostel": "Hostel",
+        "carRepair": "Service auto",
+        "tyres": "Vulcanizare",
+        "carWash": "Spălătorie auto",
+        "police": "Poliție",
+        "toilets": "Toaletă"
+      }
+    },
+    "fuelSlot": {
+      "noScript": "Pentru încărcarea prețurilor, pagina are nevoie de JavaScript.",
+      "loading": "Se încarcă prețurile …",
+      "failed": "Prețurile nu pot fi obținute acum."
+    },
+    "ampel": {
+      "head": "Semafor pentru {place}",
+      "scope": "Pe o rază de {km} în jurul {place}.",
+      "sightRoads": "Vizibilitate limitată: mesajele de trafic pentru acest loc nu pot fi citite acum"
+    },
+    "motorways": {
+      "lead": "Autostrăzi pe o rază de {d}, cea mai apropiată prima"
+    },
+    "neighbours": {
+      "lead": "Cele mai apropiate orașe mari și mijlocii pe o rază de {d}, fiecare cu semaforul autostrăzilor sale:",
+      "none": "Niciun oraș mare sau mijlociu pe o rază de {d}.",
+      "along": "pe {roads}",
+      "note": "Semaforul unei localități este cel mai rău dintre autostrăzile sale, fiecare la ieșirea cea mai apropiată – așa cum îl arată propria sa pagină.",
+      "unread": "Localitățile vecine nu au putut fi citite acum.",
+      "big": "oraș mare",
+      "mid": "oraș mijlociu"
+    },
+    "speed": {
+      "kinds": {
+        "fixed": "Radar fix",
+        "section_control": "Control pe tronson",
+        "mobile_announced": "Control mobil anunțat",
+        "measuring_site": "Punct de măsurare"
+      },
+      "enforces": {
+        "speed": "viteză",
+        "red_light": "culoarea roșie",
+        "speed_red_light": "viteză și culoarea roșie"
+      },
+      "hgv": "Camioane",
+      "unnamed": "loc fără stradă",
+      "notice": "Notă privind utilizarea (§ 23 Abs. 1c StVO): cine conduce un vehicul nu are voie, în timpul mersului, să opereze sau să folosească vreun dispozitiv tehnic sau vreo funcție a unei aplicații care indică sau perturbă controalele de trafic. Acest lucru se aplică și smartphone-ului unui pasager, dacă șoferul beneficiază de el (OLG Karlsruhe). Încălcările costă 75 € și un punct la Flensburg. Aceste informații sunt destinate doar planificării înainte de plecare sau în timpul unei opriri. Locațiile provin din surse oficiale și deschise și pot fi incomplete sau depășite; controalele mobile sunt posibile oricând și oriunde. Respectați întotdeauna limita de viteză în vigoare. Nu constituie consultanță juridică."
+    }
+  },
+  "board": {
+    "colTime": "Ora",
+    "colLine": "Linia",
+    "colTo": "Spre",
+    "colPlatform": "Linia",
+    "colNote": "Observație",
+    "filterMode": "Mijloc de transport",
+    "every": "toate",
+    "modes": {
+      "long": "Lung parcurs",
+      "regional": "Regional",
+      "sbahn": "Tren suburban",
+      "subway": "Metrou",
+      "tram": "Tramvai",
+      "bus": "Autobuz",
+      "sev": "Transport înlocuitor"
+    }
+  },
+  "station": {
+    "page": {
+      "kicker": "Gară",
+      "category": "Categoria gării {c}",
+      "address": "Adresă",
+      "codes": "Identificatori",
+      "jump": "Pe această pagină",
+      "stand": "Situația la {t}"
+    },
+    "platforms": {
+      "title": "Peroane",
+      "lead": "{n} peroane",
+      "none": "Pentru această gară nu sunt publicate date despre peroane.",
+      "track": "Linia {t}",
+      "heightHead": "Înălțime",
+      "facts": {
+        "stepFree": "Fără trepte",
+        "wheelchair": "Accesibil cu scaunul rulant",
+        "tactile": "Ghidaj tactil",
+        "level": "Urcare la nivel"
+      },
+      "word": {
+        "yes": "da",
+        "partial": "parțial",
+        "no": "nu",
+        "unknown": "nespecificat"
+      }
+    },
+    "facilities": {
+      "title": "Dotări",
+      "flags": {
+        "has_public_facilities": "Toalete",
+        "has_locker_system": "Dulapuri pentru bagaje",
+        "has_db_lounge": "DB Lounge",
+        "has_wifi": "Wi-Fi",
+        "has_travel_center": "Centru de călătorii",
+        "has_lost_and_found": "Obiecte pierdute",
+        "has_railway_mission": "Misiunea gării",
+        "has_travel_necessities": "Articole de călătorie",
+        "has_parking": "Parcare auto",
+        "has_bicycle_parking": "Parcare biciclete",
+        "has_taxi_rank": "Stație de taxi",
+        "has_car_rental": "Închirieri auto",
+        "has_local_public_transport": "Transport local"
+      },
+      "stepless": {
+        "yes": "Acces fără trepte",
+        "partial": "Acces parțial fără trepte",
+        "no": "Fără acces fără trepte"
+      },
+      "none": "Pentru această gară nu sunt publicate dotări."
+    },
+    "live": {
+      "chipAlerts": "Anunțuri de perturbări: {n}",
+      "chipNoAlerts": "niciun anunț de perturbări",
+      "chipLiftsOut": "Scoase din funcțiune: {n}",
+      "chipStepFree": "Acces fără trepte: {n} din {total} peroane",
+      "boardTitle": "Plecări",
+      "boardLeadMixed": "Următoarele plecări din această gară, actualizat {t}",
+      "boardDbStand": "DB, actualizat {t}",
+      "colTrain": "Tren",
+      "boardMore": "Alte plecări: {n}",
+      "boardNone": "Conform orarului, în următoarele {m} minute nu pleacă niciun tren de aici.",
+      "boardError": "Plecările nu pot fi citite acum. Vă rugăm să încercați mai târziu.",
+      "liftsTitle": "Lifturi și scări rulante",
+      "liftsLead": "Instalații în această gară: {n}",
+      "liftUnknown": "stare necunoscută",
+      "liftReason": "Motiv: {r}",
+      "liftNumber": "instalația nr. {n}",
+      "liftsNone": "Pentru această gară nu sunt înregistrate lifturi sau scări rulante.",
+      "liftsError": "Lifturile și scările rulante nu pot fi citite acum.",
+      "liftKind": {
+        "elevator": "Lift",
+        "escalator": "Scară rulantă",
+        "travelator": "Bandă rulantă",
+        "other": "Instalație"
+      },
+      "platformLift": {
+        "out": "scos din funcțiune",
+        "ok": "funcționează",
+        "unknown": "necunoscut",
+        "none": "niciun lift înregistrat"
+      },
+      "alertsTitle": "Perturbări",
+      "alertsNone": "Niciun anunț de perturbări pentru această gară și liniile ei (actualizat {t}).",
+      "alertsError": "Anunțurile de perturbări nu pot fi citite acum.",
+      "alertsAtStation": "în această gară",
+      "arrivalsTitle": "Sosiri",
+      "arrivalsLead": "Următoarele sosiri în această gară, la {t}",
+      "colFrom": "Din",
+      "arrivalsMore": "Alte sosiri: {n}",
+      "arrivalsNone": "Conform orarului, niciun tren nu sosește aici în următoarele {m} minute.",
+      "arrivalsError": "Sosirile nu pot fi citite acum. Vă rugăm să încercați mai târziu.",
+      "side": "Afișare",
+      "filterLegend": "Filtrați plecările",
+      "filterTo": "Destinație",
+      "filterGo": "Afișează",
+      "filterModeAll": "toate",
+      "filtered": "{n} din {total} trenuri corespund alegerii dvs.",
+      "filteredNone": "Niciun tren din ora următoare nu corespunde alegerii dvs.",
+      "f": {
+        "place": "Linie / stație",
+        "track": "Linia {p}",
+        "stop": "Stația {p}",
+        "stand": "Peronul de autobuz {p}",
+        "groups": {
+          "track": "Linie",
+          "stop": "Stație",
+          "stand": "Peron de autobuz"
+        },
+        "dropped": "{p} nu există pentru {mode} – sunt afișate toate.",
+        "from": "De la",
+        "suggest": "Destinații frecvente",
+        "suggestFrom": "Origini frecvente",
+        "time": "Ora",
+        "now": "Acum",
+        "in30": "în 30 min",
+        "in60": "în 1 h",
+        "at": "Alegeți ora",
+        "startsAt": "de la {t}",
+        "issues": "Doar perturbări",
+        "stepFree": "Fără trepte",
+        "stepFreeNote": "Fără trepte: doar liniile al căror lift sau rampă funcționează acum; o stare necunoscută nu contează.",
+        "reset": "Resetează tot"
+      }
+    },
+    "rail": {
+      "late": "Întârziere de peste {m} min: {n} din {of}",
+      "cancelled": "Anulate: {n} din {of}",
+      "median": "Întârziere mediană: {m} min",
+      "platform": "Schimbări de linie: {n}",
+      "alert": "Anunțuri de perturbări: {n}",
+      "sight": "Vizibilitate limitată: datele în timp real pot fi învechite",
+      "line": "Linia {line}: {lamp}",
+      "green": "Sursele noastre nu semnalează nimic – fără garanție",
+      "few": "Prea puține curse pentru o evaluare"
+    },
+    "lampGrey": "Gri",
+    "alertLines": "linia {lines}",
+    "around": {
+      "title": "În jurul gării",
+      "lead": "Pe o rază de {m} m:",
+      "none": "Pe o rază de {m} m nu este înregistrat nimic din acestea.",
+      "error": "Împrejurimile nu pot fi citite acum.",
+      "kinds": {
+        "pharmacy": "Farmacie",
+        "food": "Mâncare",
+        "supermarket": "Supermarket",
+        "police": "Poliție",
+        "atm": "Bancomat",
+        "hotel": "Hotel"
+      }
+    },
+    "connections": {
+      "title": "Legături",
+      "place": "Localitate",
+      "motorways": "Autostrăzi în apropiere",
+      "stations": "Gări în apropiere",
+      "km": "{km} km"
+    }
+  },
+  "state": {
+    "title": "{land}: autostrăzi acum, orașe și date",
+    "lead": "{land} pe scurt: autostrăzile acum, cele mai mari orașe și landurile vecine, din date deschise.",
+    "facts": "Date",
+    "area": "Suprafață: {area} km²",
+    "capital": "Capitala landului",
+    "cityState": "Oraș-stat",
+    "neighbours": "Landuri vecine",
+    "closures": "Închideri: {n}",
+    "jams": "Ambuteiaje: {n}",
+    "warnings": "Avertizări: {n}",
+    "roadworks": "Lucrări: {n}",
+    "nothing": "Pe autostrăzile din {land} nu este semnalată acum nicio închidere, niciun ambuteiaj și nicio lucrare.",
+    "noListing": "Nicio situație actuală a autostrăzilor: datele Autobahn GmbH nu au fost citite în ultimele 30 de minute, așa că această pagină nu spune nimic despre ce este în vigoare.",
+    "longestJams": "Cele mai lungi ambuteiaje",
+    "delay": "+{min} min",
+    "since": "din {t}",
+    "motorways": "Autostrăzi cu semnalări",
+    "method": "Atribuire: fiecare semnalare contează în landul în care se află cel mai apropiat centru de comună (cel mult {km} km); lângă o graniță de land poate fi landul vecin. Se numără doar semnalările Autobahn GmbH. Un anunț al cărui tronson ajunge într-un alt land se numără o dată în fiecare land pe care îl atinge.",
+    "cities": "Cele mai mari orașe",
+    "fuel": "Prețurile carburanților",
+    "stand": "Situația la {t}",
+    "indexTitle": "Cele 16 landuri germane: autostrăzi acum",
+    "indexDescription": "Toate cele 16 landuri germane cu semnalările de pe autostrăzile lor, situația la {stand}.",
+    "indexLead": "Cele 16 landuri germane, fiecare cu propria pagină: autostrăzile acum, cele mai mari orașe și landurile vecine.",
+    "indexNothing": "nimic semnalat",
+    "firstLine": "Autostrăzi în {land}: {counts}",
+    "roads": "Drumuri",
+    "federal": "Drumuri federale: Autobahn GmbH anunță doar autostrăzile. Anunțurile de pe un drum federal sunt pe pagina acelui drum.",
+    "rail": "Tren și transport local",
+    "railLine": "Punctualitate: {late} din {trips} curse întârziate cu peste 5 minute în ultimele 30 de minute.",
+    "railNone": "În ultimele 30 de minute nu a fost anunțată nicio cursă în land.",
+    "railCities": "Orașe-district cu cea mai mare pondere de curse întârziate",
+    "railCity": "{late} din {trips} întârziate",
+    "railFailed": "Punctualitatea nu a putut fi citită acum.",
+    "weather": "Vreme",
+    "weatherNone": "Pentru {land} nu este în vigoare nicio avertizare oficială DWD.",
+    "weatherStale": "Avertizările DWD nu au mai fost verificate de prea mult timp: nu se știe dacă acum este în vigoare vreuna.",
+    "weatherFailed": "Avertizările DWD nu au putut fi citite acum.",
+    "weatherRow": "Nivelul {level}, {n} zone de avertizare",
+    "elsewhere": "Încărcare, parcare, camioane",
+    "chargingLine": "Stațiile de încărcare nu sunt numărate pe landuri: sunt pe paginile locurilor și ale autostrăzilor.",
+    "parkingLine": "Parcările și gradul lor de ocupare sunt pe paginile locurilor și ale autostrăzilor; nu sunt numărate pe landuri.",
+    "lorryLine": "Parcările pentru camioane și interdicțiile de trecere sunt pe paginile autostrăzilor și ale locurilor; nu sunt numărate pe landuri.",
+    "citiesNote": "Semaforul unui oraș arată anunțurile de pe autostrăzi al căror cel mai apropiat centru de comună este acel oraș.",
+    "alertsHead": "Anunțuri de perturbări ale asociațiilor de transport",
+    "alertsNone": "Niciun anunț în vigoare nu numește o stație din {land}.",
+    "sectionFailed": "Această parte nu a putut fi citită acum.",
+    "alert": {
+      "alert": "Anunț de perturbare",
+      "alertLines": "linia {lines}",
+      "alertUntil": "până la {t}",
+      "alertsMore": "Alte anunțuri: {n}",
+      "germanOnly": "Textele anunțurilor companiilor de transport sunt pe pagina în germană."
+    },
+    "weekHead": "Lucrări care încep în următoarele 7 zile",
+    "weekNone": "În {land} nu începe nicio lucrare planificată în următoarele 7 zile.",
+    "stationsHead": "Gări cu cele mai multe anulări și întârzieri",
+    "stationsNone": "Nicio gară din {land} nu are acum anulări sau întârzieri în ora următoare.",
+    "akd": {
+      "head": "Lucrări planificate pe termen scurt (planificarea Autobahn GmbH)",
+      "planned": "planificat {span}",
+      "now": "conform planului acum, {span}",
+      "more": "+{n} altele",
+      "note": "Lucrările de scurtă durată sunt planificate cu puțin timp înainte și se schimbă des; ele nu înlocuiesc nici o autorizație pentru transporturi agabaritice și grele, nici verificarea traseului înainte de plecare (traducerea noastră a notei editorului)."
+    },
+    "longHead": "Închideri totale de mai mult de o zi"
+  },
+  "news": {
+    "badge": "Trafic",
+    "until": "până {t}",
+    "since": "din {t}",
+    "askLabel": "Întrebați-vă asistentul",
+    "ask": "Este {road} închisă acum?",
+    "askNoRoad": "Ce închideri lungi sunt acum pe autostrăzi?",
+    "connect": "Conectați ViaFrei",
+    "germanOnly": "Descrierea editorului este pe pagina în germană.",
+    "none": "Momentan nu avem nicio închidere lungă cu un sfârșit declarat.",
+    "unavailable": "Mesajele de trafic nu au putut fi citite acum."
+  },
+  "energy": {
+    "chargingTitle": "{name} în {town}: stație de încărcare",
+    "chargingTitleNoTown": "{name}: stație de încărcare",
+    "chargingDescription": "Stația de încărcare {name}, {address}: fiecare punct de încărcare cu conector și putere și, unde operatorul îl publică, starea sa.",
+    "chargingLead": "Stația de încărcare cu fiecare punct de încărcare: conector, putere și stare, în măsura în care operatorul o publică.",
+    "address": "Adresă",
+    "operator": "Operator",
+    "points": "Puncte de încărcare",
+    "plug": "Conector",
+    "power": "Putere",
+    "state": "Stare",
+    "free": "liber",
+    "noLive": "Acest operator nu publică starea în timp real: nu se știe dacă un punct de încărcare este liber.",
+    "town": "Localitate",
+    "land": "Land federal",
+    "exit": "Cea mai apropiată ieșire",
+    "nearCharging": "Stații de încărcare în apropiere",
+    "sources": "Surse",
+    "occupied": "ocupat",
+    "outOfOrder": "defect",
+    "staleOnly": "stare de la {t} — posibil depășită",
+    "type2": "Tip 2",
+    "stand": "la {t}"
+  }
+}

@@ -1,0 +1,101 @@
+/**
+ * The home's "motorways most affected now" block from viafrei-api (viafrei-web#13), the main app's
+ * `renderMotorwayTop` in the site: the motorways with a closure or a jam now, worst first (closures and jams, then
+ * the longest delay, warnings, roadworks, then road order), each one link with its shield, its route ends where the
+ * API names them and its non-zero counts as chips; the call to every motorway; the sources.
+ *
+ * It reads GET /v1/motorways (the read the roads fact already makes, so the cache answers it once) with its
+ * row fields `counts`, `worstDelayS` and `ends` (served since group 1). Each outcome says itself:
+ * no answer is the error note; an answer kept past its life is the stale note with its time; an answer without the
+ * counts (today's API) is the error note too, never a list ranked on figures it does not hold.
+ */
+import { esc, motorwayBadge } from "@viafrei/design";
+import type { ApiCache, CachedReadOptions } from "../api/cache.js";
+import { MOTORWAY_REGISTER, compareMotorways, motorwayPath } from "../site/motorways.js";
+import { pathFor, type Lang } from "../site/pages.js";
+import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+
+/** How many motorways a phone lists; a desktop's heat strip twice as many (the main app's HOME_WORST_MAX/DESK). */
+export const MOTORWAY_TOP_MAX = 5;
+export const MOTORWAY_TOP_DESK = 10;
+export const MOTORWAYS_PATH = "/v1/motorways";
+
+export type MotorwayCounts = { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
+export type MotorwayTopRow = { readonly road: string; readonly counts: MotorwayCounts; readonly worstDelayS: number | null; readonly ends: { readonly from: string; readonly to: string } | null };
+export type BlockState = "ok" | "empty" | "stale" | "unavailable" | "error";
+export type BlockHtml = { readonly html: string; readonly state: BlockState };
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const count = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
+function countsOf(v: unknown): MotorwayCounts | null {
+  if (!isObj(v)) return null;
+  const { closures, jams, warnings, roadworks } = v;
+  return count(closures) && count(jams) && count(warnings) && count(roadworks) ? { closures, jams, warnings, roadworks } : null;
+}
+const endsOf = (v: unknown): MotorwayTopRow["ends"] => (isObj(v) && typeof v["from"] === "string" && typeof v["to"] === "string" && v["from"] !== "" && v["to"] !== "" ? { from: v["from"], to: v["to"] } : null);
+
+/** The rows that carry their counts; null when none does (an answer without the field, as one recorded before group 1). */
+export function motorwayTopRows(data: unknown): readonly MotorwayTopRow[] | null {
+  if (!Array.isArray(data)) return null;
+  const out: MotorwayTopRow[] = [];
+  for (const x of data) {
+    if (!isObj(x) || typeof x["road"] !== "string") continue;
+    const counts = countsOf(x["counts"]);
+    if (counts === null) continue;
+    const d = x["worstDelayS"];
+    out.push({ road: x["road"], counts, worstDelayS: typeof d === "number" && d >= 0 ? d : null, ends: endsOf(x["ends"]) });
+  }
+  return out.length === 0 ? null : out;
+}
+
+const troubled = (r: MotorwayTopRow): boolean => r.counts.closures + r.counts.jams > 0;
+function worstFirst(a: MotorwayTopRow, b: MotorwayTopRow): number {
+  const s = (r: MotorwayTopRow): readonly number[] => [r.counts.closures + r.counts.jams, r.worstDelayS ?? 0, r.counts.warnings, r.counts.roadworks];
+  const x = s(a);
+  const y = s(b);
+  for (let k = 0; k < x.length; k += 1) if (x[k] !== y[k]) return (y[k] ?? 0) - (x[k] ?? 0);
+  return compareMotorways(a.road, b.road);
+}
+
+/** A card's chips: the non-zero counts, the jams with the longest delay where one is given (from a minute on). */
+export function topChips(lang: Lang, n: MotorwayCounts, delayS: number | null): string {
+  const w = BLOCKS_COPY[lang].counts;
+  const delay = delayS !== null && delayS >= 60 ? ` ${fill(BLOCKS_COPY[lang].motorwayTop.delay, { m: Math.round(delayS / 60) })}` : "";
+  const chip = (kind: string, text: string): string => `<span class="mwk mwc--${kind}">${esc(text)}</span>`;
+  return [
+    n.closures > 0 ? chip("closure", plural(lang, w.closures, n.closures)) : "",
+    n.jams > 0 ? chip("jam", plural(lang, w.jams, n.jams) + delay) : "",
+    n.warnings > 0 ? chip("warning", plural(lang, w.warnings, n.warnings)) : "",
+    n.roadworks > 0 ? chip("roadworks", plural(lang, w.roadworks, n.roadworks)) : "",
+  ].join("");
+}
+
+/** The block from one read (null: no answer and nothing kept). */
+export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
+  const c = BLOCKS_COPY[lang].motorwayTop;
+  const open = `<section class="motorway-top" id="motorway-top" aria-labelledby="motorway-top-t"><h2 class="motorway-top__h" id="motorway-top-t">${esc(c.head)}</h2>`;
+  // the catalogue of every motorway, the site's own register's count, in every state of the block
+  const all = `<p class="motorway-top__cta"><a class="btn btn--primary" href="${esc(pathFor("motorways", lang))}">${esc(fill(c.cta, { n: MOTORWAY_REGISTER.length }))} →</a></p>`;
+  const note = (text: string, state: BlockState): BlockHtml => ({ html: `${open}<p class="motorway__note">${esc(text)}</p>${all}</section>`, state });
+  if (r === null) return note(c.liveError, "error");
+  const rows = motorwayTopRows(r.data);
+  if (rows === null) return note(c.liveError, "unavailable");
+  const at = atOf(r);
+  if (r.meta.asOf === null) return note(c.liveError, "unavailable");
+  const stand = berlinWhen(lang, new Date(r.meta.asOf), at);
+  if (r.stale) return note(fill(c.stale, { t: stand }), "stale");
+  const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
+  const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_DESK);
+  if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(fill(c.none, { t: stand }))}</p>${all}${foot}</section>`, state: "empty" };
+  const lis = top.map((x, i) => {
+    const route = x.ends === null ? "" : `<span class="mwcard__r" translate="no">${esc(x.ends.from)} – ${esc(x.ends.to)}</span>`;
+    return `<li${i < MOTORWAY_TOP_MAX ? "" : ' class="is-desk"'}><a class="mwcard" href="${esc(motorwayPath(lang, x.road))}">${motorwayBadge(esc(x.road), { href: null })}${route}<span class="mwcard__c">${topChips(lang, x.counts, x.worstDelayS)}</span></a></li>`;
+  });
+  return { html: `${open}<p class="motorway-top__lead">${esc(fill(c.lead, { t: stand }))}</p><ol class="motorway-top__list" aria-label="${esc(c.listLabel)}">${lis.join("")}</ol>${all}${foot}</section>`, state: "ok" };
+}
+
+/** GET /v1/motorways through the site cache, written as the block. */
+export async function fetchMotorwayTopFromApi(lang: Lang, cache: ApiCache, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<BlockHtml> {
+  return renderMotorwayTop(lang, await readBlock(cache, lang, MOTORWAYS_PATH, undefined, o));
+}

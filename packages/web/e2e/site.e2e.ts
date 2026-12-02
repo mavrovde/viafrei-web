@@ -19,7 +19,7 @@ import { ATTRIBUTION } from "@viafrei/mcp";
 import { t } from "../src/i18n/index.js";
 import { htmlLangOf, reviewedLocales } from "../src/i18n/locales.js";
 import { CONNECT_PROMPTS } from "../src/site/connect-prompts.js";
-import { CONNECT_EXAMPLES, LIVE_EXAMPLES, connectExamples, namesOf } from "../src/site/live-examples.js";
+import { CONNECT_EXAMPLES, LIVE_EXAMPLES, connectExamples, isRecorded, namesOf } from "../src/site/live-examples.js";
 import { FUEL_ASKS } from "../src/site/examples.js";
 import { RETIRED_FUEL } from "../src/site/example-ledger.js";
 import { anchorFor } from "../src/site/example-archive.js";
@@ -358,7 +358,8 @@ describe("real answers on the connect page (#472, v1.8.1)", () => {
       expect(body).toContain('id="answers"');
       for (const e of connectExamples(new Date())) {
         expect(all(body, "code").map(nodeText), `${l}: ${e.key}`).toContain(`${e.tool}`);
-        expect(body, `${l}: ${e.key}`).toContain(t(l, `connectPage.live.${e.key}.note`));
+        // a fuel card is answered live (owner 2026-12-02): it carries no recorded note
+        if (isRecorded(e)) expect(body, `${l}: ${e.key}`).toContain(t(l, `connectPage.live.${e.key}.note`));
         for (const name of Object.values(namesOf(e))) expect(all(body, "span[translate=\"no\"]").map(nodeText), `${l}: ${e.key} names ${name}`).toContain(`${name}`);
         for (const id of e.credits) {
           const r = Object.entries(ATTRIBUTION).find(([k]) => k === id)?.[1];
@@ -372,13 +373,12 @@ describe("real answers on the connect page (#472, v1.8.1)", () => {
       expect(CONNECT_EXAMPLES.length).toBe(LIVE_EXAMPLES.length - 1);
       expect(body, `${l}: the retired card`).not.toContain('aria-labelledby="ans-fuelland"');
       // #486/#487 (data steward): the two v1.8.16 cards carry the Köln transport company's short mark in no text a
-      // reader meets — attributes (the publisher's own URL) are not text — and the Stadtbahn card names it in full
+      // reader meets — attributes (the publisher's own URL) are not text — (the Stadtbahn card became a station-escalator card on 2026-11-30)
       for (const k of ["stadtbahn", "bikes"]) {
         const card = new RegExp(`<article class="card answer" aria-labelledby="ans-${k}">([\\s\\S]*?)</article>`).exec(body)?.[1];
         expect(card, `${l}: ${k} rendered`).toBeDefined();
         const text = card!.replace(/<[^>]*>/g, " ");
         expect(text, `${l}: ${k}`).not.toMatch(/kvb/i);
-        if (k === "stadtbahn") expect(text, l).toContain("Kölner Verkehrs-Betriebe AG");
       }
       // No example quotes the Baden-Württemberg police (#454 C1); its credit, in the page's source list, still carries the RVWD line.
       expect(all(body, "span.credit__condition").map(nodeText), `${l}: the RVWD line`).toContain(`${ATTRIBUTION.mobilithek_traffic_bw.conditionNote!.de}`);
@@ -446,39 +446,28 @@ describe("the examples page (#747)", () => {
   }
 });
 
-describe("at most three Tankerkönig examples on the whole site (data-steward Verdict 2, 2026-10-05)", () => {
-  const unescape = (x: string): string => x.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-  const asked = [...FUEL_ASKS.map((f) => f.answer.values), ...LIVE_EXAMPLES.filter((e) => e.credits.includes("tankerkoenig")).map((e) => e.values)];
-  const addressOf = (k: string): string | undefined =>
-    k.startsWith("fuel:") ? FUEL_ASKS.find((f) => `fuel:${f.key}` === k)?.answer.names?.["address"] : LIVE_EXAMPLES.find((e) => `card:${e.key}` === k)?.names?.["address"];
-  const kept = ["fuel:goerlitz", "card:fuelcity", "card:fuelroad"].map(addressOf);
-  const retired = Object.keys(RETIRED_FUEL).map(addressOf);
+describe("at most three Tankerkönig examples on the whole site (data-steward Verdict 2), each answered live (owner 2026-12-02)", () => {
+  // a live fuel example is a slot the page's script fills on a person's view: the document carries no price, station or time
+  const slots = (body: string): string[] => [...body.matchAll(/<div class="fuelex-slot" data-ex="([a-z]+)" data-lang="[a-z]{2}">/gu)].map((m) => m[1]!);
   for (const l of LIVE_LANGS) {
-    it(`${l}: three dated fuel examples across every page, at three places, and no retired one anywhere`, () => {
-      const heads = [...new Set(asked.map((v) => t(l, "connectPage.live.fuelExample", v)))];
-      let examples = 0;
+    it(`${l}: three live fuel examples across every page, at three places, and no retired one anywhere`, () => {
       const where: string[] = [];
+      let examples = 0;
       for (const path of new Set(PAGES.map((p) => pathFor(p.id, l)))) {
-        const body = unescape(html.get(path)!);
-        const n = heads.reduce((sum, h) => sum + body.split(h).length - 1, 0);
-        if (n > 0) where.push(`${path}: ${n}`);
-        examples += n;
-        for (const a of retired) expect(body.includes(a!), `${path}: names the retired ${a}`).toBe(false);
+        const found = slots(html.get(path)!);
+        if (found.length > 0) where.push(`${path}: ${found.join(",")}`);
+        examples += found.length;
+        for (const k of found) expect(Object.hasOwn(RETIRED_FUEL, `fuel:${k}`) || Object.hasOwn(RETIRED_FUEL, `card:${k}`), `${path}: the retired ${k}`).toBe(false);
       }
       expect(examples, where.join("; ")).toBe(3);
-      expect(where.sort(), l).toEqual([`${pathFor("connect", l)}: 2`, `${pathFor("start", l)}: 1`].sort());
-      const home = unescape(html.get(pathFor("start", l))!);
-      const connect = unescape(html.get(pathFor("connect", l))!);
-      expect(home.split(kept[0]!).length - 1, `${l}: Görlitz once`).toBe(1);
-      // the home's fuel requests hold every Tankerkönig answer of the home (the fuel tile beside it is the digest's, not an
-      // example), open on every width: FS5 puts no recorded price behind a fold
+      expect(where.sort(), l).toEqual([`${pathFor("connect", l)}: fuelcity,fuelroad`, `${pathFor("start", l)}: goerlitz`].sort());
+      const home = html.get(pathFor("start", l))!;
+      // open on every width: no fuel request behind a fold
       expect(home, `${l}: the fuel requests in a fold`).not.toMatch(/<details[^>]*id="fuel-asks"/u);
       const box = /<section class="fuelasks" id="fuel-asks"[\s\S]*?<\/section>/.exec(home)?.[0] ?? "";
-      expect(box.length, `${l}: no fuel requests on the home`).toBeGreaterThan(500);
-      for (const h of heads) expect(home.replace(box, "").includes(h), `${l}: a fuel example outside the fuel requests`).toBe(false);
-      expect(heads.some((h) => box.includes(h)), `${l}: the fuel requests hold an example`).toBe(true);
-      for (const a of kept.slice(1)) expect(connect.split(a!).length - 1, `${l}: ${a} once`).toBe(1);
-      expect(new Set(kept).size).toBe(3);
+      expect(slots(box), `${l}: the fuel requests hold the live example`).toEqual(["goerlitz"]);
+      // no document carries a fuel figure: the euro-per-litre unit stands in no page
+      for (const path of new Set(PAGES.map((p) => pathFor(p.id, l)))) expect(/\d[,.]\d{3}\s?€\/l/u.test(html.get(path)!), `${path}: a fuel price in the document`).toBe(false);
     });
   }
 });
