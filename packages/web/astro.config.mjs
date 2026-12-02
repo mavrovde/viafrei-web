@@ -57,6 +57,9 @@ export default defineConfig({
   devToolbar: { enabled: false },
   compressHTML: true,
   vite: {
+    // 2.6.60 cut: the test build's frozen server clock (src/site/clock.ts). True only for `VF_TEST_BUILD=1`
+    // (the root `npm run web:build`); the image builds without it, so `siteNow()` is the real clock there.
+    define: { __VF_TEST_CLOCK__: JSON.stringify(process.env["VF_TEST_BUILD"] === "1") },
     ssr: { noExternal: true },
     build: {
       rollupOptions: {

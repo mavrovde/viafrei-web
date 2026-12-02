@@ -33,6 +33,7 @@ import { PNG } from "pngjs";
 import { chromium, type BrowserContext, type Page } from "playwright";
 import { NOW as FIXTURE_NOW, startRealDigest } from "../e2e/real-digest.js";
 import { startShell } from "../e2e/server.js";
+import { connectExamples } from "../src/site/live-examples.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { PAGES, pathFor, type Lang } from "../src/site/pages.js";
 
@@ -170,15 +171,24 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(2);
   }
   const digest = await startRealDigest();
-  const shell = await startShell(18990, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  // 2.6.60 cut: the server's clock is the browser's (src/site/clock.ts), so a card's stated end passing on the
+  // calendar never changes a shot.
+  const frozen = FROZEN_AT.toISOString();
+  const shell = await startShell(18990, { VF_FROZEN_NOW: frozen, DIGEST_URL: digest.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   // #1032: the around block's shell (its map needs the flag and a position)
-  const around = await startShell(18991, { DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  const around = await startShell(18991, { VF_FROZEN_NOW: frozen, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   const browser = await chromium.launch();
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
   let shots = 0;
   try {
     if (update) mkdirSync(outDir, { recursive: true });
+    // The shell must honour the frozen clock: a shell built without the seam (`npm run build -w @viafrei/web`, the
+    // image's build) renders the connect page at the real clock, and its shots would hold the calendar again.
+    const connectHtml = await (await fetch(`http://127.0.0.1:18990${pathFor("connect", "de")}`)).text();
+    const cardsSeen = [...connectHtml.matchAll(/<article class="card answer" aria-labelledby="ans-([a-z0-9]+)"/g)].map((m) => m[1]).sort().join(",");
+    const cardsWant = connectExamples(FROZEN_AT).map((e) => e.key).sort().join(",");
+    if (cardsSeen !== cardsWant) throw new Error(`the shell's connect page holds the cards [${cardsSeen}], the frozen clock's are [${cardsWant}]: build it with \`npm run web:build\` (VF_TEST_BUILD=1)`);
     for (const p of PAGES) for (const lang of LANGS) for (const width of WIDTHS) for (const scheme of SCHEMES) {
       const path = pathFor(p.id, lang);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
