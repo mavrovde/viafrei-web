@@ -47,7 +47,7 @@ function mcp(answer: RefreshOutcome) {
   const asked: string[] = [];
   const f: PostLike = (url, init) => {
     asked.push(`${url} ${init.body}`);
-    return Promise.resolve(apiAnswer(answer));
+    return Promise.resolve(apiAnswer(init, answer));
   };
   return { f, asked };
 }

@@ -24,7 +24,7 @@ function mcpPaused() {
   const asked: string[] = [];
   const f: PostLike = (url, init) => {
     asked.push(`${url} ${init.body}`);
-    return Promise.resolve(apiAnswer({ state: "refused", reason: BUDGET_REASONS[0] }));
+    return Promise.resolve(apiAnswer(init, { state: "refused", reason: BUDGET_REASONS[0] }));
   };
   return { asked, f };
 }

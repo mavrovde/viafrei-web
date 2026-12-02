@@ -662,7 +662,7 @@ describe("a click on an empty fuel layer asks, through the same queue (#712)", (
     const asked: string[] = [];
     const f: PostLike = (url, init) => {
       asked.push(`${url} ${init.body}`);
-      return Promise.resolve(apiAnswer(answer));
+      return Promise.resolve(apiAnswer(init, answer));
     };
     return { asked, f };
   }

@@ -18,7 +18,7 @@ import type { FetchLike, TileFetchOptions } from "../src/lib/tiles.js";
 
 type TileOpts = TileFetchOptions;
 import type { GeoIp } from "../src/location/geoip.js";
-import { API, apiAnswer } from "./refresh-api.js";
+import { API, apiAnswer, BEARER } from "./refresh-api.js";
 
 const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
 const headers = (h: Record<string, string>): { get(n: string): string | null } => ({ get: (n: string) => h[n.toLowerCase()] ?? null });
@@ -36,7 +36,7 @@ function mcp(state: string, o: { delayMs?: number; settledAt?: number; queue?: u
     asked.push(`${url} ${init.body}`);
     return new Promise((resolve, reject) => {
       const answer = { state, settledAt: o.settledAt ?? null, reused: false, ...(o.queue === undefined ? {} : { queue: o.queue }) };
-      const t = setTimeout(() => resolve(apiAnswer(answer)), o.delayMs ?? 0);
+      const t = setTimeout(() => resolve(apiAnswer(init, answer)), o.delayMs ?? 0);
       init.signal.addEventListener("abort", () => {
         clearTimeout(t);
         const e = new Error("aborted");
@@ -138,6 +138,17 @@ describe("askRefresh — the answer of our own MCP process, never a provider", (
     const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
     expect(await askRefresh("pt:50.875,6.1725", { url: API, timeoutMs: 500, fetchImpl: m.f })).toEqual({ state: "refreshed", at: 1_760_270_000_000 });
     expect(m.asked).toEqual(['http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"pt:50.875,6.1725"}}']);
+  });
+
+  it("carries the site's key as a Bearer token (the API's bearerKey scheme), and the stub refuses a request without it", async () => {
+    const seen: Record<string, string>[] = [];
+    const f: PostLike = (_u, init) => { seen.push(init.headers); return Promise.resolve(apiAnswer(init, { state: "refreshed", settledAt: 1_760_270_000_000 })); };
+    expect(await askRefresh("pt:50.875,6.1725", { url: API, timeoutMs: 500, fetchImpl: f })).toEqual({ state: "refreshed", at: 1_760_270_000_000 });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!["authorization"]).toBe(`Bearer ${API.key}`);
+    expect(seen[0]!["authorization"]).toBe(BEARER);
+    expect(apiAnswer({ headers: {} }, { state: "refreshed" }).status).toBe(401);
+    expect(apiAnswer({ headers: { authorization: "Bearer another-key" } }, { state: "refreshed" }).status).toBe(401);
   });
 
   it("maps every state honestly: refused and failed are 'unavailable', fresh enough says nothing, a slow one is 'pending'", async () => {

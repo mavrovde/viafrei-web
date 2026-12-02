@@ -34,7 +34,7 @@ function mcp(state = "refreshed") {
   const asked: string[] = [];
   const f: PostLike = (url, init) => {
     asked.push(`${url} ${init.body}`);
-    return Promise.resolve(apiAnswer({ state, settledAt: 1_760_270_000_000 }));
+    return Promise.resolve(apiAnswer(init, { state, settledAt: 1_760_270_000_000 }));
   };
   return { asked, f };
 }

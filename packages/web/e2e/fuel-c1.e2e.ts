@@ -16,6 +16,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POPULAR_PLACES, popularSlug } from "../src/site/places.js";
 import { startShell } from "./server.js";
 import { startStubDigest } from "./stub-digest.js";
+import { API, BEARER } from "../test/refresh-api.js";
 
 const PORT = 8834;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
@@ -32,6 +33,11 @@ async function startMcp(): Promise<typeof mcp> {
   const refreshes: string[] = [];
   const server = createServer((req, res) => {
     if (req.method === "POST" && req.url === "/v1/refreshes") {
+      // viafrei-api refuses a refresh without the site's key (401), so a site that stopped sending it is refused here too.
+      if (req.headers.authorization !== BEARER) {
+        res.writeHead(401, { "content-type": "application/problem+json" }).end(JSON.stringify({ title: "Unauthorized", status: 401 }));
+        return;
+      }
       let body = "";
       req.on("data", (c: Buffer) => (body += c.toString("utf8")));
       req.on("end", () => {
@@ -75,7 +81,7 @@ function rawPost(path: string, headers: Record<string, string>, body: string): P
 beforeAll(async () => {
   digest = await startStubDigest({}, 5000, { fullCards: true });
   mcp = await startMcp();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: "test-site-key-0123456789", WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { DIGEST_URL: digest.url, VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: API.key, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

@@ -11,8 +11,16 @@ export const API = { url: "http://api:8080", key: "test-site-key-0123456789" } a
 /** What a test says the refresh did. `settledAt` in epoch ms for brevity; written as ISO. */
 export type RefreshOutcome = { readonly state: string; readonly settledAt?: number | null; readonly queue?: unknown; readonly reused?: boolean; readonly reason?: string };
 
-/** viafrei-api's answer for an outcome. */
-export function apiAnswer(a: RefreshOutcome): { readonly status: number; json(): Promise<unknown> } {
+/** The header viafrei-api requires of the site: its key as a Bearer token (RFC 6750, the API's `bearerKey` scheme). */
+export const BEARER = `Bearer ${API.key}`;
+
+/**
+ * viafrei-api's answer for an outcome — to a request that carries the site's key. A request without it (no
+ * `authorization`, or another key) is answered 401 as viafrei-api answers it, so a site that stopped sending
+ * its key is refused here as it would be there.
+ */
+export function apiAnswer(init: { readonly headers: Readonly<Record<string, string>> }, a: RefreshOutcome): { readonly status: number; json(): Promise<unknown> } {
+  if (init.headers["authorization"] !== BEARER) return { status: 401, json: () => Promise.resolve({ type: "about:blank", title: "Unauthorized", status: 401 }) };
   const settled = a.state !== "pending";
   const data = {
     id: "00000000-0000-0000-0000-000000000001",

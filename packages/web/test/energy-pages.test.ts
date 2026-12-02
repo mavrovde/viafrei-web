@@ -145,9 +145,9 @@ const SENTENCE = `<div class="${FUEL_STATION_ROOT}"><p class="pcard__note">nur b
 
 function refresh(): PostLike & { asked: string[] } {
   const asked: string[] = [];
-  const f = ((_u: string, init: { body: string }) => {
+  const f = ((_u: string, init: { body: string; headers: Record<string, string> }) => {
     asked.push(init.body);
-    return Promise.resolve(apiAnswer({ state: "pending", queue: { position: 1, etaMs: 2000 } }));
+    return Promise.resolve(apiAnswer(init, { state: "pending", queue: { position: 1, etaMs: 2000 } }));
   }) as unknown as PostLike & { asked: string[] };
   f.asked = asked;
   return f;

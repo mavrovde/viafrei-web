@@ -37,7 +37,7 @@ afterEach(() => {
  */
 function queue(o: { start: number; restartUntil?: number; noPlaceUntil?: number }) {
   const asked: number[] = [];
-  const f: PostLike = () => {
+  const f: PostLike = (_u, init) => {
     const t = Date.now() - T0;
     asked.push(t);
     if (o.restartUntil !== undefined && t < o.restartUntil) return Promise.reject(new Error("ECONNREFUSED"));
@@ -48,7 +48,7 @@ function queue(o: { start: number; restartUntil?: number; noPlaceUntil?: number 
         : o.noPlaceUntil !== undefined && t < o.noPlaceUntil
           ? { state: "pending", settledAt: null, reused: true }
           : { state: "pending", settledAt: null, reused: true, queue: { position, etaMs: position * SPACING - (t % SPACING) } };
-    return Promise.resolve(apiAnswer(answer));
+    return Promise.resolve(apiAnswer(init, answer));
   };
   return { asked, f };
 }
@@ -161,11 +161,11 @@ function placePage(mcp: ReturnType<typeof queue>, log: ReturnType<typeof seen>) 
 /** A head entry: position 1, sent at once, its rows stored `settleMs` after the ask. */
 function head(settleMs: number) {
   const asked: number[] = [];
-  const f: PostLike = () => {
+  const f: PostLike = (_u, init) => {
     const t = Date.now() - T0;
     asked.push(t);
     const answer = t >= settleMs ? { state: "refreshed", settledAt: Date.now(), reused: true } : { state: "pending", settledAt: null, reused: true, queue: { position: 1, etaMs: 0 } };
-    return Promise.resolve(apiAnswer(answer));
+    return Promise.resolve(apiAnswer(init, answer));
   };
   return { asked, f };
 }
@@ -304,7 +304,7 @@ describe("the place card keeps reading until the entry settles — no count, no 
   it("only the refresher's verdict says 'unavailable': a failed entry ends the reading with it", async () => {
     let failed = false;
     const base = queue({ start: 10 });
-    const mcp = { asked: base.asked, f: ((u, i) => (failed ? Promise.resolve(apiAnswer({ state: "failed", reused: true })) : base.f(u, i))) as PostLike };
+    const mcp = { asked: base.asked, f: ((u, i) => (failed ? Promise.resolve(apiAnswer(i, { state: "failed", reused: true })) : base.f(u, i))) as PostLike };
     const log = seen();
     const pg = placePage(mcp, log);
     await pg.start();
