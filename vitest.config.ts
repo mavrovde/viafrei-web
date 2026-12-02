@@ -41,7 +41,8 @@ export default defineConfig({
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
       include: ["packages/**", "scripts/**"],
-      exclude: [".pinned/**", "**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.e2e.ts"],
+      // a test's goldens and a fixture folder's NOTICE are data, not sources: read as code they only fail to parse
+      exclude: [".pinned/**", "**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.e2e.ts", "**/__golden__/**", "**/fixtures/**/NOTICE"],
     },
   },
 });
