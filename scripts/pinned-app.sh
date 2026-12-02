@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/pinned-app.sh — the released digest, ingest and mcp packages the tests read, taken out of
+# scripts/pinned-app.sh — the released digest and ingest packages the tests read, taken out of
 # the pinned viafrei-app image and nothing else (viafrei-web#2: "depends only on other RELEASED images").
 #
 # The site's runtime imports none of them (scripts/check_web_boundary.sh). Its TESTS do: the browser
@@ -8,12 +8,14 @@
 # attribution lines those packages own. In viafrei they were workspace links to the sources; here they
 # are the compiled packages of the image `images.pin` names as `digest`.
 #
-#   bash scripts/pinned-app.sh install   extract /app/packages/{design,digest,ingest,mcp,status} and
+#   bash scripts/pinned-app.sh install   extract /app/packages/{design,digest,ingest} and
 #                                        /app/node_modules of the pinned image into .pinned/app/, point
 #                                        each package's exports at its dist (the image selects them with
 #                                        --conditions=viafrei-dist; a test process cannot, because the
 #                                        site's own @viafrei/design resolves to its sources), and link
-#                                        node_modules/@viafrei/{digest,ingest,mcp,status} to them
+#                                        node_modules/@viafrei/{digest,ingest} to them (the app carries
+#                                        no MCP server since its 2.6.60 and no status console since 2.6.24:
+#                                        the links a 2.6.23 tree left for those two are removed)
 #   bash scripts/pinned-app.sh status    print the reference .pinned/app was taken from, or exit 1
 #
 # Run it after every `npm ci` (npm ci empties node_modules). It is idempotent: a tree already taken
@@ -23,7 +25,8 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 OUT="$ROOT/.pinned/app"
-LINKED="digest ingest mcp status"
+LINKED="digest ingest"
+GONE="mcp status"
 
 refuse() { echo "✗ pinned-app: $1" >&2; exit 2; }
 CMD="${1:-}"; [ $# -eq 1 ] || { echo "usage: pinned-app.sh install | status" >&2; exit 64; }
@@ -53,7 +56,7 @@ else
   docker cp "$cid:/app/package.json" "$OUT/package.json" > /dev/null || refuse "could not copy /app/package.json out of $REF"
   # The site is this repository's own; the image's copy of it must not be importable by accident.
   rm -rf "$OUT/packages/web" "$OUT/node_modules/@viafrei/web"
-  for p in design digest ingest mcp status; do [ -f "$OUT/packages/$p/package.json" ] || refuse "$REF carries no packages/$p"; done
+  for p in design digest ingest; do [ -f "$OUT/packages/$p/package.json" ] || refuse "$REF carries no packages/$p"; done
   # The image strips its sourcemaps but not the comments naming them; a test run would report every
   # missing map as an error. The comment goes, the code is untouched.
   find "$OUT/packages" -name '*.js' -exec perl -i -ne 'print unless m{^//# sourceMappingURL=}' {} + || refuse "could not strip the sourcemap comments"
@@ -68,7 +71,7 @@ else
       }
       if (n === 0) { console.error("no viafrei-dist export in " + p); process.exit(2); }
       fs.writeFileSync(p, JSON.stringify(j, null, 2) + "\n");
-    }' "$OUT"/packages/{design,digest,ingest,mcp,status}/package.json || refuse "could not rewrite the exports"
+    }' "$OUT"/packages/{design,digest,ingest}/package.json || refuse "could not rewrite the exports"
   # Declarations: the image ships compiled JavaScript only (its build deletes every .d.ts), so the
   # test code that imports it is type-checked against declarations inferred from that JavaScript.
   # They are weaker than the sources' own types; viafrei shipping its .d.ts would close that gap.
@@ -98,6 +101,9 @@ if [ ! -f "$DBOUT/.ref" ] || [ "$(cat "$DBOUT/.ref")" != "$DBREF" ]; then
 fi
 
 mkdir -p "$ROOT/node_modules/@viafrei"
+for p in $GONE; do
+  rm -f "$ROOT/node_modules/@viafrei/$p" || refuse "could not remove the stale link node_modules/@viafrei/$p"
+done
 for p in $LINKED; do
   ln -sfn "../../.pinned/app/packages/$p" "$ROOT/node_modules/@viafrei/$p" || refuse "could not link node_modules/@viafrei/$p"
 done

@@ -9,22 +9,38 @@
  * server two ways. Never typed: `test/pages-content.test.ts`
  * fails when this copy and the booted server disagree.
  *
- * It boots the server in memory against a database stub, exactly as
- * `npm run mcp:contract` does, so no database and no provider are touched.
- * An empty listing is a refusal (exit 2) and never an empty page section.
+ * #1374 (2.6.60): the old MCP server left this repository, so nothing here can
+ * boot it any more. The server's half — tools, prompts, resources, the
+ * not-covered lines, the Server Card, each tool's schema and the JSON-RPC
+ * codes — is now the committed copy as 2.6.59's server listed it, carried
+ * forward unchanged (the card's version is this release, as before); viafrei-mcp's own catalogue is its
+ * successor (mcp #244).
+ * This repository's half is recomputed on every run: the release block, the
+ * contract releases from CHANGELOG.md, and every credit line and licence class
+ * from the register (`@viafrei/ingest`'s `ATTRIBUTION`, moved here from the old
+ * server). An empty listing is a refusal (exit 2) and never an empty page section.
  *
  *   npx tsx packages/web/scripts/generate-catalogue.ts
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { conditionAsRegistered, creditParts } from "@viafrei/ingest";
-import { ATTRIBUTION, holdsNoData, licenceTextOf } from "../../../.pinned/app/packages/mcp/dist/src/presentation/attribution.js";
-import { RATE_LIMITED_CODE, SESSION_NOT_FOUND } from "../../../.pinned/app/packages/mcp/dist/src/server/app.js";
-import { serverCard, type ServerCard } from "../../../.pinned/app/packages/mcp/dist/src/server/server-card.js";
+import { ATTRIBUTION, conditionAsRegistered, creditParts, holdsNoData, licenceTextOf } from "@viafrei/ingest";
 import { licenceClassOf, type LicenceClass } from "../src/site/licence-classes.js";
-import { connectInMemory } from "../../../.pinned/app/packages/mcp/dist/src/server/testing.js";
 import { releaseDateOf } from "./release-date.js";
+
+/** The SEP-2127 MCP Server Card (#534), as the old server built it; carried forward unchanged since 2.6.60. */
+export type ServerCard = {
+  readonly $schema: string;
+  readonly name: string;
+  readonly version: string;
+  readonly title: string;
+  readonly description: string;
+  readonly websiteUrl: string;
+  readonly repository: { readonly url: string; readonly source: string };
+  readonly remotes: readonly { readonly type: "streamable-http"; readonly url: string; readonly supportedProtocolVersions: readonly string[] }[];
+  readonly _meta: Readonly<Record<string, unknown>>;
+};
 
 export type Catalogue = {
   readonly release: { readonly version: string; readonly date: string; readonly anchor: string };
@@ -35,7 +51,7 @@ export type Catalogue = {
   /** `viafrei://coverage` → `notCovered`: what the server says it does NOT answer (static part only; the feed table needs the database). */
   readonly notCovered: readonly string[];
   /** Every source the server answers from today (#142 item 5): the register's credit line, verbatim, German. `planned` and `discontinued` rows are left out — no data, no credit. */
-  /** The SEP-2127 card, exactly as `packages/mcp/src/server/server-card.ts` builds it for this tree (#534): name, version, remotes, `_meta` — nothing re-typed here. */
+  /** The SEP-2127 card (#534), as 2.6.59's server built it, carried forward unchanged (#1374). */
   readonly serverCard: ServerCard;
   readonly credits: readonly { readonly id: string; readonly text: string; readonly url: string; readonly licence: { readonly name: string; readonly url: string } | null; readonly condition: string | null; readonly altered: string | null; readonly verbatim: boolean; readonly parts: readonly { readonly text: string; readonly href: string | null }[] | null }[];
 };
@@ -99,12 +115,6 @@ export function contractReleasesOf(changelog: string, toolNames: readonly string
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..");
 
-function firstSentence(s: string | undefined): string {
-  const t = (s ?? "").trim().replace(/\s+/g, " ");
-  const m = /^(.+?[.!?])(\s|$)/.exec(t);
-  return (m?.[1] ?? t).slice(0, 200);
-}
-
 /**
  * One line about a tool for `/llms-full.txt` (#531): its description's first
  * sentence — a full stop counts only before a capital and outside brackets, so
@@ -126,32 +136,23 @@ export function oneLine(s: string | undefined): string {
   return `${first.slice(0, 240).replace(/\s+\S*$/, "")}…`;
 }
 
-/** The committed catalogue's release block, or null when there is none to read. */
-function committedRelease(): { version?: unknown; date?: unknown } | null {
-  try {
-    return (JSON.parse(readFileSync(join(here, "..", "src", "generated", "catalogue.json"), "utf8")) as { release?: { version?: unknown; date?: unknown } }).release ?? null;
-  } catch {
-    return null;
-  }
+/** The committed copy of a generated file: since #1374 the server's half is read from it, never re-listed. */
+function committed<T>(file: "catalogue.json" | "contract.json"): T {
+  return JSON.parse(readFileSync(join(here, "..", "src", "generated", file), "utf8")) as T;
 }
 
-export async function buildCatalogue(): Promise<Catalogue> {
-  const stubDb = { query: () => Promise.reject(new Error("catalogue: no DB")) };
-  const client = await connectInMemory({ db: stubDb as never });
-  const [{ tools }, { prompts }, { resources }] = await Promise.all([client.listTools(), client.listPrompts(), client.listResources()]);
-  const cov = await client.readResource({ uri: "viafrei://coverage" });
-  const covText = (cov.contents[0] as { text?: string } | undefined)?.text ?? "{}";
-  // The last line is about house numbers and depends on the database; without one it says "could not be determined".
-  const notCovered = ((JSON.parse(covText) as { notCovered?: string[] }).notCovered ?? []).filter((x) => !/could not be determined/.test(x));
+export function buildCatalogue(): Catalogue {
+  const was = committed<Catalogue>("catalogue.json");
   const version = (JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { version: string }).version;
   const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
   return {
-    release: { version, date: releaseDateOf(changelog, version, new Date(), committedRelease()), anchor: version.replace(/\./g, "") },
-    tools: tools.map((t) => ({ name: t.name, title: t.title ?? t.annotations?.title ?? firstSentence(t.description), description: oneLine(t.description) })),
-    prompts: prompts.map((p) => ({ name: p.name, description: firstSentence(p.description) })),
-    resources: resources.map((r) => ({ uri: r.uri, name: r.name })),
-    notCovered,
-    serverCard: serverCard(),
+    release: { version, date: releaseDateOf(changelog, version, new Date(), was.release), anchor: version.replace(/\./g, "") },
+    tools: was.tools,
+    prompts: was.prompts,
+    resources: was.resources,
+    notCovered: was.notCovered,
+    // the card says this build's release, as it has since #534; the rest of it is carried unchanged
+    serverCard: { ...was.serverCard, version },
     credits: Object.entries(ATTRIBUTION)
       .filter(([, row]) => !holdsNoData(row))
       // `licence`: the licence text the row's licence obliges a link to (CC BY 4.0 § 3(a)(1)(C), owner 2026-10-05), from the one map in @viafrei/ingest.
@@ -169,27 +170,25 @@ export async function buildCatalogue(): Promise<Catalogue> {
   };
 }
 
-export async function buildContract(): Promise<Contract> {
-  const stubDb = { query: () => Promise.reject(new Error("contract: no DB")) };
-  const client = await connectInMemory({ db: stubDb as never });
-  const { tools } = await client.listTools();
+export function buildContract(): Contract {
+  const was = committed<Contract>("contract.json");
   const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
   return {
-    tools: tools.map((t) => ({ name: t.name, args: argsOf(t.inputSchema), schema: t.inputSchema })),
-    contractReleases: contractReleasesOf(changelog, tools.map((t) => t.name)),
-    errors: { rateLimited: RATE_LIMITED_CODE, sessionNotFound: SESSION_NOT_FOUND.error.code },
+    tools: was.tools,
+    contractReleases: contractReleasesOf(changelog, was.tools.map((t) => t.name)),
+    errors: was.errors,
     licenceClasses: Object.fromEntries(Object.entries(ATTRIBUTION).filter(([, row]) => !holdsNoData(row)).map(([id, row]) => [id, licenceClassOf(row)])),
   };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const cat = await buildCatalogue();
+  const cat = buildCatalogue();
   if (cat.tools.length === 0 || cat.prompts.length === 0 || cat.resources.length === 0 || cat.notCovered.length === 0 || cat.credits.length === 0) {
-    console.error(`✗ the server listed ${cat.tools.length} tools, ${cat.prompts.length} prompts, ${cat.resources.length} resources, ${cat.notCovered.length} not-covered lines, ${cat.credits.length} credit lines — refusing to write an empty catalogue`);
+    console.error(`✗ the catalogue holds ${cat.tools.length} tools, ${cat.prompts.length} prompts, ${cat.resources.length} resources, ${cat.notCovered.length} not-covered lines, ${cat.credits.length} credit lines — refusing to write an empty catalogue`);
     process.exit(2);
   }
   writeFileSync(join(here, "..", "src", "generated", "catalogue.json"), `${JSON.stringify(cat, null, 2)}\n`);
-  const contract = await buildContract();
+  const contract = buildContract();
   writeFileSync(join(here, "..", "src", "generated", "contract.json"), `${JSON.stringify(contract, null, 2)}\n`);
   console.log(`✓ catalogue.json: ${cat.tools.length} tools, ${cat.prompts.length} prompts, ${cat.resources.length} resources, release ${cat.release.version}`);
   process.exit(0);

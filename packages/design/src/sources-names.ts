@@ -169,7 +169,7 @@ export function foldSummaryHtml(lang: PageHeadLang, labelHtml: string, foldedHtm
 
 /**
  * FS8: the licence classes data-steward ruling FS-2026-11-06 read and allowed to fold WITH their data, as the register
- * (`packages/mcp/src/presentation/attribution.ts`) writes them. A class not on this list may not fold until the steward
+ * (`packages/ingest/src/platform/attribution-register.ts`, the old MCP server's until #1374) writes them. A class not on this list may not fold until the steward
  * adds it; its credit lines are named in {@link FOLD_UNRULED_CREDITS} so a fold can keep them in view, and the register
  * test (`fold-fs8.test.ts`) refuses a row whose class is neither ruled nor matched there.
  */

@@ -18,7 +18,9 @@ import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang, type PageId } from "../src/site/pages.js";
 import { MOTORWAY_ADDITIONAL_TYPE, exitJsonLd, motorwayJsonLd, placeJsonLd, stationJsonLd, structuredData } from "../src/site/structured-data.js";
 import { PLACE_PAGE_MIN_POPULATION } from "../../../.pinned/app/packages/digest/dist/src/server/place-service.js";
-import { SERVER_VERSION } from "../../../.pinned/app/packages/mcp/dist/src/server/server.js";
+// The main app's release the committed catalogue was generated in: this repository's own version is the site's, not the
+// server's (the catalogue is a copy generated in the main app, src/generated/).
+const SERVER_VERSION = catalogue.release.version;
 
 const FILES = [["llms.txt", llmsTxt()], ["llms-full.txt", llmsFullTxt()]] as const;
 const section = (txt: string, h: string): string[] => {

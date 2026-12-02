@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { projectSiteExample, type SiteExampleKey } from "../../../.pinned/app/packages/mcp/dist/src/presentation/site-examples.js";
+import { projectSiteExample, type SiteExampleKey } from "../../../.pinned/app/packages/digest/dist/src/presentation/site-examples.js";
 import { PLACE_CARD_IDS } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { t } from "../src/i18n/index.js";
@@ -26,7 +26,7 @@ import { pinnedPath } from "./pinned-source.js";
 
 const REPO = new URL("../../../", import.meta.url);
 const read = (rel: string): string => readFileSync(new URL(pinnedPath(rel), REPO), "utf8");
-const fixture = JSON.parse(read("packages/mcp/src/server/site-examples.fixture.json")) as { answers: Record<string, { structuredContent: unknown; _meta: unknown }> };
+const fixture = JSON.parse(read("packages/digest/src/server/site-examples.fixture.json")) as { answers: Record<string, { structuredContent: unknown; _meta: unknown }> };
 const TOOL: Readonly<Record<string, string>> = {
   weather: "check_weather_warnings",
   nearby: "find_nearby",

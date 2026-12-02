@@ -125,13 +125,12 @@ describe("#1185 V10: the numbers the text says are the code's constants", () => 
     expect(sec4).toContain("eine Domain, von der an einem Tag weniger als drei Besuche kamen, nur als „sonstige“");
   });
 
-  it("the closed list of search engines, the same in the counter, the pinned database's schema and the console's schema", () => {
+  it("the closed list of search engines, the same in the counter and the pinned database's schema (the console left with the main app's status page)", () => {
     const engines = ["google", "bing", "duckduckgo", "ecosia", "qwant", "startpage", "yahoo", "yandex", "baidu"];
     expect(SEARCH_ENGINES).toEqual(engines);
     // migration 0256 as the pinned viafrei-database release carries it — squashed into its baseline
     const migration = read(`.pinned/database/db/baseline/${readdirSync(new URL(".pinned/database/db/baseline/", REPO)).find((f) => f.endsWith("_baseline.sql")) ?? "missing"}`);
     expect(migration).toContain(`CHECK ((engine = ANY (ARRAY[${[...engines, "other"].map((e) => `'${e}'::text`).join(", ")}])))`);
-    expect(read("packages/status/src/presentation/schema.ts")).toContain(`z.enum([${[...engines, "other"].map((e) => `"${e}"`).join(", ")}])`);
   });
 
   it("180 days and twelve months: the two intervals of the stored decision (R1)", () => {

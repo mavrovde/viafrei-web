@@ -1,8 +1,7 @@
 /**
  * The brand line (#935, owner 2026-10-22): one tagline and one pitch,
- * `TAGLINE_EN` and `PITCH_EN` in `packages/mcp/src/content/brand.ts`, and every
- * copy that cannot import them held equal here — the site's `en.json`, the MCP
- * server's `instructions` and `serverInfo`, the README headline, the package
+ * `TAGLINE_EN` and `PITCH_EN` in `src/site/brand.ts` (the old MCP server's until #1374), and every
+ * copy that cannot import them held equal here — the site's `en.json`, the README headline, the package
  * descriptions and the two project briefs — so an edit to one of them alone is
  * red. Then the site's side: every language carries both lines in its own words,
  * the home's head is "ViaFrei – <tagline>" with the pitch within 160 characters,
@@ -10,8 +9,7 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PITCH_CLOSE_EN, PITCH_EN, PITCH_LEAD_EN, TAGLINE_EN, brandWithin, connectInMemory } from "@viafrei/mcp";
-import type { Queryable } from "@viafrei/ingest";
+import { PITCH_CLOSE_EN, PITCH_EN, PITCH_LEAD_EN, TAGLINE_EN, brandWithin } from "../src/site/brand.js";
 import { describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { catalogue, t } from "../src/i18n/index.js";
@@ -20,7 +18,6 @@ import { LIVE_LANGS, PAGE_IDS } from "../src/site/pages.js";
 
 const ROOT = new URL("../../../", import.meta.url).pathname;
 const read = (rel: string): string => readFileSync(join(ROOT, rel), "utf8");
-const noDb: Queryable = { query: () => Promise.reject(new Error("no database in this test")) };
 
 describe("one brand line, held equal everywhere (#935 AC 4, AC 9)", () => {
   it("the constants are the owner's final copy", () => {
@@ -32,16 +29,6 @@ describe("one brand line, held equal everywhere (#935 AC 4, AC 9)", () => {
   it("the site's en.json carries them verbatim", () => {
     expect(t("en", "meta.tagline")).toBe(TAGLINE_EN);
     expect(t("en", "meta.pitch")).toBe(PITCH_EN);
-  });
-
-  it("the MCP server says them: the instructions' first sentence is the pitch's, serverInfo carries the tagline then the pitch", async () => {
-    const client = await connectInMemory({ db: noDb });
-    const instructions = client.getInstructions() ?? "";
-    expect(instructions.startsWith(`${PITCH_LEAD_EN}: live motorway traffic`)).toBe(true);
-    // "real-time" never claims the reference data: places, addresses and the rules are named as reference
-    expect(instructions.split(". ")[0]).toMatch(/; and, as reference data, places and addresses and the curated German driving rules$/);
-    expect(client.getServerVersion()).toMatchObject({ name: "viafrei", title: "ViaFrei", description: `${TAGLINE_EN}. ${PITCH_EN}` });
-    await client.close();
   });
 
   // cross-repo(viafrei): viafrei's README.md is the product's front page; this repository's README is the site's (viafrei-web#2, docs/moved-from-viafrei.md)

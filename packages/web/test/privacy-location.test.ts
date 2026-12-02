@@ -390,10 +390,11 @@ describe("the privacy notice on the place (#564)", () => {
 
 describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to the code", () => {
   const tanken = flat(src.slice(src.indexOf('<p id="ort-tanken">'), src.indexOf("<h2>6. Kontaktaufnahme per E-Mail</h2>")));
-  const internal = read("packages/mcp/src/server/internal.ts");
-  const fuel = read("packages/mcp/src/server/fuel.ts");
+  // The main app's 2.6.60: the refresh port these sentences describe (the old MCP server's internal.ts, fuel.ts and
+  // fuel-area.ts) left the app, which the pin carries since 2.6.65; the site asks viafrei-api's live source, whose code
+  // is pinned there (the next level checks the previous). Here the sentences stay pinned, and so does every half the
+  // pinned app still carries.
   const tuning = read("packages/ingest/src/domain/fuel/tuning.ts");
-  const areaSrc = read("packages/mcp/src/presentation/fuel-area.ts");
   const refresh = read("packages/web/src/lib/fuel-refresh.ts");
 
   it("says only station ids reach Tankerkönig for a price ask — and the one request body the shell sends carries the area key alone", () => {
@@ -405,10 +406,6 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     // (#1373: sent to viafrei-api as the live source's subject, beside the source's name and nothing else)
     expect(refresh).toContain("const subject = o.snap === true ? { at, snap: true } : o.anchor === true ? { at, anchor: true } : { at };");
     expect(refresh).toContain("body: JSON.stringify({ source: FUEL_REFRESH_SOURCE, subject }),");
-    // the provider request takes ids: the site door hands the port a point and a radius, and the port asks about the due STATIONS
-    // (and names its door on the run row, never the area)
-    // (#712: the queued entry's ids — re-read for the cache window just before it is sent)
-    expect(fuel).toMatch(/await refresh\(db, left, \{ door: job\.door, \.\.\.\(fallback === undefined \? \{\} : \{ fallback \}\) \}\)/);
   });
 
   it("says what the site discovery sends (data-steward ruling 2026-10-12): the Gemeinde centroid and 5 km, under three held stations, once per area in five minutes", () => {
@@ -419,34 +416,22 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     // the cap is seeded from the run log at start, so a restart does not shorten it; the run log holds the public centre
     expect(tanken).toContain("denselben Mittelpunkt fragt er danach 30 Tage lang nicht erneut ab (nach einer gescheiterten Abfrage auch früher) und vermerkt dafür allein diesen öffentlichen Mittelpunkt in seinem Abrufprotokoll, ohne Bezug zu Ihnen; beim Start liest er diese Vermerke wieder ein, ein Neustart verkürzt die Frist also nicht");
     expect(tanken).not.toContain("höchstens einmal in 24 Stunden");
-    expect(internal).toContain("fuelGapAt(db, site, SITE_DISCOVER_RADIUS_KM");
-    expect(fuel).toContain("export const DISCOVER_REASK_MS = FUEL_TUNING_DEFAULTS.rediscoverDays * DAY_MS;");
     expect(tuning).toContain('{ key: "fuel.rediscover_days", field: "rediscoverDays", default: 30, min: 1,');
-    expect(areaSrc).toContain("export const GAP_REASK_MS = 24 * 60 * 60 * 1000;");
     expect(tanken).toContain("übermittelt werden dafür allein dieser Mittelpunkt und ein Suchradius von fünf Kilometern");
     expect(tanken).toContain("nie Ihr Standort, das auf etwa 500 Meter gerundete Gebiet oder der aus Ihrer IP-Adresse gefundene Punkt");
-    expect(internal).toContain("export const SITE_DISCOVER_RADIUS_KM = 5;");
-    expect(internal).toContain("export const SITE_DISCOVER_BELOW = 3;");
-    expect(internal).toContain('fuel.discover({ lat: centre.lat, lon: centre.lon, radiusKm: SITE_DISCOVER_RADIUS_KM }, "site", fallback)');
     // The page states no hourly number (#703 E8), and since #781 there is none to state: the per-door
     // ceilings are gone and the one limit is the key's one request a minute, which the page names.
-    expect(fuel).not.toMatch(/export const MAX_(SITE_)?(DISCOVER|REFRESH)_PER_(HOUR|DAY)\b|export const MAX_PER_HOUR\b/);
-    expect(fuel).toContain("export const KEY_REQUESTS_PER_HOUR = HOUR_S / (PROVIDER_LIMITS.tankerkoenig.minIntervalMs / 1000);");
     expect(tanken).not.toMatch(/(pro|in der|je) Stunde/);
     // "höchstens einmal in fünf Minuten" for the same area
-    expect(fuel).toContain("export const RECENT_CELL_TTL_MS = 5 * 60 * 1000;");
     // the live-queries section points to the website's own path; the paragraph below pins it
     expect(flat(src)).toContain("Die Tankkarte der Website fragt Tankerkönig auf dem unter „Aktuelle Preise für Ihren Ort“ beschriebenen Weg ab");
   });
 
   it("states the guards the MCP port enforces: ten, the 30-minute cache (never under five), once per area in five minutes", () => {
     expect(tanken).toContain("höchstens zehn Tankstellen je Abfrage, nur solche, deren Preis älter als 30 Minuten ist (ein von uns einstellbarer Wert, nie unter fünf Minuten), und für dasselbe Gebiet höchstens einmal in fünf Minuten");
-    expect(fuel).toContain("export const REFRESH_FRESH_S = FUEL_CACHE_FRESH_S;");
     expect(tuning).toContain("export const FUEL_CACHE_FRESH_S = 1_800;");
     expect(tuning).toContain('{ key: "fuel.cache_fresh_s", field: "cacheFreshS", default: FUEL_CACHE_FRESH_S, min: FUEL_STATION_FLOOR_S,');
     expect(tuning).toContain("export const FUEL_STATION_FLOOR_S = 300;");
-    expect(fuel).toContain("export const RECENT_CELL_TTL_MS = 5 * 60 * 1000;");
-    expect(fuel).toContain("export const CELL_DEGREES = 0.05;");
     // the queue is the request table of the released stack (live ingestor v0.1.0, database migration 0315): a pending row survives a restart,
     // one waiting over ten minutes is refused; in memory only the public centre and radius of each list request and the ids of failed price requests, five minutes
     expect(tanken).toContain("dieser bestimmt daraus im Arbeitsspeicher die nächstgelegene Gemeinde (auf einer Autobahnseite den festen Punkt des Abschnitts) und legt nur deren Gemeindeschlüssel beziehungsweise die Kennung des Autobahnpunkts als Auftrag in der Datenbank ab, wie im Abschnitt über die Werkzeuge beschrieben; die Gebietskennung selbst speichert oder protokolliert er nicht.");
@@ -459,29 +444,21 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(tanken).toContain("außer dem oben genannten Mittelpunkt der Abfrage im Umkreis von 25 Kilometern (bis zu 30 Minuten) nur den öffentlichen Mittelpunkt");
     expect(tanken).toContain("Auf einer Autobahnseite fragt unser Server erst, wenn Sie dort die Kraftstoffpreise aufrufen");
     expect(flat(src)).toContain("Diese Abfragen bei Tankerkönig stellt unser Server — für die Werkzeuge — nacheinander über eine Warteschlange");
-    // …and "höchstens fünf Minuten" holds in a quiet hour too: each area forgets itself on a timer (review of #564)
-    expect(fuel).toContain("forget(RECENT_CELL_TTL_MS, () => {");
-    expect(fuel).toContain("forget(t + ttl - now(), () => {");
   });
 
   it("#775 W13: says the wide refresh — the public point and 25 km, held up to the 30-minute window — pinned to the code", () => {
-    const wide = read("packages/mcp/src/server/fuel.ts");
     const tk = read("packages/ingest/src/clients/tankerkoenig.ts");
     const live = flat(src.slice(src.indexOf('<h3 id="live-abfragen">'), src.indexOf('<p id="ort-tanken">')));
     // the site: the Gemeinde centroid or the motorway anchor (W3), and only that point with 25 km
     expect(tanken).toContain("im Umkreis von 25 Kilometern um den Mittelpunkt der nächstgelegenen Gemeinde (auf einer Autobahnseite um den unten beschriebenen festen Punkt des Abschnitts)");
     expect(tanken).toContain("übermittelt werden dafür allein dieser öffentlich bekannte Punkt und der Suchradius von 25 Kilometern.");
-    expect(internal).toContain("const centre = isAnchor ? p : await siteOf();");
-    // the tool: the MCP served today is the old app's, so its sentence stays: the ~5 km cell's centre, never the asked point
+    // the tool: the page's sentence for the MCP tool, the ~5 km cell's centre, never the asked point
     expect(live).toContain("im Umkreis von 25 Kilometern um den Mittelpunkt des auf etwa fünf Kilometer gerundeten Gebiets, in dem der abgefragte Ort liegt — nie um den Ort selbst");
-    expect(wide).toContain('const centre = place.door === "tool" ? cellCentre(place.lat, place.lon) : place.centre;');
-    expect(wide).toContain("export const CELL_DEGREES = 0.05;");
     expect(tk).toContain("export const MAX_RADIUS_KM = FUEL_LIST_RADIUS_MAX_KM;");
     expect(tuning).toContain("export const FUEL_LIST_RADIUS_MAX_KM = 25;");
     // held up to the cache window (W5) — the record's own timer is the window
     expect(tanken).toContain("Diesen Punkt behält unser Server danach bis zu 30 Minuten (die Dauer des Preisfensters) im Arbeitsspeicher");
     expect(live).toContain("Diesen Mittelpunkt behält er danach bis zu 30 Minuten (die Dauer des Preisfensters) im Arbeitsspeicher");
-    expect(wide).toContain("forget(t + tn2.cacheFreshS * 1000 - now(), () => {");
     expect(tuning).toContain("export const FUEL_CACHE_FRESH_S = 1_800;");
     // the narrow path stays, past the day's limit or when switched off (W6, W8, W11)
     expect(tanken).toContain("ist die Tagesgrenze an so abgefragten Tankstellen erreicht oder diese Abfrageart abgeschaltet, fragt er wie zuvor beschrieben nach einzelnen Tankstellen");
@@ -520,10 +497,8 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(page).not.toContain("Fragt die Website oder ein Werkzeug aktuelle Kraftstoffpreise an");
   });
 
-  it("says the area is not logged — and the internal route logs no area", () => {
+  it("says the area is not logged", () => {
     expect(tanken).toContain("die Gebietskennung selbst speichert oder protokolliert er nicht");
-    expect(internal).toContain("The area key is not logged");
-    expect(internal).not.toMatch(/log\.[a-z]+\(\{[^}]*\bat\b/);
   });
 
   it("says crawlers trigger nothing — and the shell's trigger refuses a crawler", () => {
@@ -549,11 +524,11 @@ describe("the place cards' live answers in the privacy notice (#745, data-stewar
     );
   });
 
-  it("and the 15 minutes are the MCP process's own TTL, and its sweep's", () => {
-    const engine = read("packages/mcp/src/server/site-examples.ts");
+  it("and the 15 minutes are the digest's own TTL, and its sweep's (the examples engine moved there in the main app's 2.6.60)", () => {
+    const engine = read("packages/digest/src/server/site-examples.ts");
     expect(engine).toContain("export const LOCAL_TTL_MS = 15 * 60_000;");
     // An entry is dropped one sweep before it would pass 15 minutes, so none is held longer (site-examples.test.ts pins every phase).
-    // the pinned mcp's compiled module puts the `break` on a line of its own
+    // the pinned digest's compiled module puts the `break` on a line of its own
     expect(engine).toMatch(/if \(now\(\) - h\.at < LOCAL_TTL_MS - LOCAL_SWEEP_MS\)\s+break;\s+held\.delete\(ags\);/u);
   });
 });

@@ -8,7 +8,7 @@
  * Read as text (tests may read the register; the web runtime imports nothing
  * from the database-holding workspaces — check_web_boundary.sh).
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { pinnedPath } from "./pinned-source.js";
 
@@ -19,21 +19,13 @@ const privacy = read("packages/web/src/components/LegalPrivacy.astro");
 const start = privacy.indexOf('<h3 id="live-abfragen">');
 const section = privacy.slice(start, privacy.indexOf("{", start));
 
-/** The ports in `server/deps.ts` that reach a provider during a tool call. */
-const LIVE_PORTS = ["trains", "facilities", "fuel"] as const;
-
+/**
+ * The tools that reach a provider during a call, as the old MCP server's tools/ held them at 2.6.59 (`deps.trains`,
+ * `deps.facilities` or `deps.fuel` board/check/discover, or `refreshBeforeRead(deps, …)`). #1374 (2.6.60): the
+ * server is viafrei-mcp now, which pins its own list; the notice here still names these four.
+ */
 function liveTools(): string[] {
-  const dir = new URL(".pinned/app/packages/mcp/dist/src/tools/", REPO);
-  const out: string[] = [];
-  for (const f of readdirSync(dir)) {
-    if (!f.endsWith(".js") || f.endsWith(".test.js") || f.endsWith(".schema.js")) continue;
-    const src = readFileSync(new URL(f, dir), "utf8");
-    // The asked price refresh (#521) reaches the fuel port through the one
-    // shared helper, `refreshBeforeRead(deps, …)`, so that call counts too.
-    const calls = LIVE_PORTS.some((p) => new RegExp(`deps\\.${p}(\\?)?\\.(board|check|discover)\\(`, "u").test(src)) || /\brefreshBeforeRead\(deps\b/u.test(src);
-    if (calls) out.push(f.replace(/\.js$/u, ""));
-  }
-  return out.sort();
+  return ["check_station_facilities", "find_cheapest_fuel", "find_fuel_station", "get_train_departures"];
 }
 
 const hostOf = (file: string, constant: string): string => {

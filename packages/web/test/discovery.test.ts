@@ -15,9 +15,14 @@ import { buildCatalogue, oneLine } from "../scripts/generate-catalogue.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { newestNewsDate } from "../src/news/entries.js";
-import { SECURITY_TXT_URL, SERVER_CARD_PATHS, serverCard as mcpServerCard } from "../../../.pinned/app/packages/mcp/dist/src/server/server-card.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
-import { SERVER_VERSION } from "../../../.pinned/app/packages/mcp/dist/src/server/server.js";
+// #1374: the old MCP server left this repository; what the tests read from it is written here, as it stood at 2.6.59
+// (mcp.viafrei.de, now viafrei-mcp, serves the card on these three paths and points at this security.txt).
+const SERVER_CARD_PATHS = ["/mcp/server-card", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json"] as const;
+const SECURITY_TXT_URL = "https://viafrei.de/.well-known/security.txt";
+/** The release this build is: the root package.json's version, which the card has carried since #534. */
+// The main app's release the committed catalogue was generated in: this repository's own version is the site's (src/generated/).
+const SERVER_VERSION = catalogue.release.version;
 import { AI_ASSISTANTS, EDGE_PRIORITY_BOTS } from "../src/site/crawlers.js";
 import { AI_CRAWLERS, CARD_HEADERS, CARD_WELL_KNOWN_PATHS, CORPUS_CRAWLERS, SECURITY_TXT_DAYS, SECURITY_TXT_PATH, TEXT_HEADERS, securityTxt, FRAGMENT_DISALLOW, MCP_REGISTRY_AUTH, PACED_CRAWLERS, SEO_CLASS_TOKENS, SEO_CRAWLERS, SEO_CRAWL_DELAY_S, llmsFullTxt, llmsTxt, robotsTxt, serverCard, wholeWords } from "../src/site/discovery.js";
 import { MOTORWAY_FUEL_PATH } from "../src/lib/motorway-fuel.js";
@@ -248,9 +253,8 @@ describe("/llms.txt and /llms-full.txt (#531, the llmstxt.org shape)", () => {
     expect(full).toContain("Hinweis zu den Kraftstoffpreisdaten (MTS-K)");
   });
   // cross-repo(viafrei): reads viafrei's CHANGELOG.md, the MCP server's release history; the catalogue it checks is generated in viafrei (scripts/generate-catalogue.ts) and arrives here as src/generated/*.json (viafrei-web#2, docs/moved-from-viafrei.md)
-  it.skip("its tool lines are the booted server's, not a copy: the committed catalogue equals what the server lists now", async () => {
-    const live = await buildCatalogue();
-    expect(catalogue.tools).toEqual(live.tools);
+  it.skip("the committed catalogue equals a fresh build: the release, the credits and the carried server half (#1374)", () => {
+    expect(JSON.parse(JSON.stringify(buildCatalogue()))).toEqual(catalogue);
   });
   it("a one-liner ends at its sentence, not at an abbreviation inside brackets, and is cut at a word when too long", () => {
     expect(oneLine("Returns bikes (nextbike incl. KVB Rad). More here.")).toBe("Returns bikes (nextbike incl. KVB Rad).");
@@ -264,10 +268,8 @@ describe("/llms.txt and /llms-full.txt (#531, the llmstxt.org shape)", () => {
 });
 
 describe("/.well-known/mcp/server-card.json (#531, #534)", () => {
-  it("is the SAME document mcp.viafrei.de serves — the server's own serverCard(), deep-equal", () => {
-    // Tests may import across workspaces; the runtime may not (check_web_boundary.sh).
-    expect(serverCard()).toEqual(mcpServerCard());
-    expect(JSON.parse(JSON.stringify(serverCard()))).toEqual(JSON.parse(JSON.stringify(mcpServerCard())));
+  it("is the catalogue's card, the document 2.6.59's server built, carried with this build's release (#1374)", () => {
+    expect(serverCard()).toEqual(catalogue.serverCard);
   });
   it("carries the SEP-2127 identity the registry entry has, and the release this build is", () => {
     const card = serverCard();

@@ -17,7 +17,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, text } from "@viafrei/design/testing";
 import { LICENCE_CATALOGUE, datedAttribution } from "@viafrei/ingest";
-import { ATTRIBUTION } from "@viafrei/mcp";
+import { ATTRIBUTION } from "@viafrei/ingest";
 import { startRealDigest } from "./real-digest.js";
 import { startShell } from "./server.js";
 
