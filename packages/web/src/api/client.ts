@@ -9,16 +9,22 @@
  *  - no key is no header: the API then answers as it answers a keyless read.
  *
  * The client is the contract's: a path is one of `API_GET_OPERATIONS` (generated from viafrei-api's `api/openapi.json`
- * at the release images.pin's `api` pin names, `scripts/api-contract.ts`), its `{…}` parameters are filled from
+ * at the newest released tag, the copy `test/fixtures/api-openapi.json`, `scripts/api-contract.ts`), its `{…}` parameters are filled from
  * `params`, and every other key of `params` must be one of the operation's query parameters. The answer's language is
  * the contract's `lang` query parameter, sent only to an operation that takes it.
  *
  * Every read has a deadline (the caller's, at most `API_MAX_TIMEOUT_MS`), and every outcome other than a 2xx JSON
  * envelope is `null`, so a page shows its loading or error state and never a half-read answer.
  */
-import { API_GET_OPERATIONS, type ApiGetPath } from "../generated/api-operations.js";
+import { API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
+import { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
 
-export { API_CONTRACT, API_GET_OPERATIONS, type ApiGetPath } from "../generated/api-operations.js";
+export { API_CONTRACT, API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
+export { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
+
+/** The released contract's GET operations, and the pending ones and pending parameters the site already renders from (`pending-operations.ts`). */
+export const API_GET_OPERATIONS = { ...RELEASED_GET_OPERATIONS, ...PENDING_GET_OPERATIONS, ...PENDING_GET_PARAMETERS } as const;
+export type ApiGetPath = keyof typeof API_GET_OPERATIONS;
 
 export const API_KEY_ENV = "VIAFREI_API_KEY";
 /** The site's two-second ceiling (#1166), the API's own hard deadline as well. */

@@ -1,0 +1,931 @@
+{
+  "motorwayTop": {
+    "head": "Otoyollar: şu anda en çok etkilenenler",
+    "lead": "Şu anda en çok kapanma ve sıkışıklık olan otoyollar, en kötüsü önce ({t} itibarıyla).",
+    "none": "Autobahn GmbH şu anda hiçbir otoyolda kapanma veya sıkışıklık bildirmiyor ({t} itibarıyla).",
+    "cta": "Tüm otoyollar ({n}): harita, yol çalışmaları, park yerleri",
+    "listLabel": "En çok etkilenen otoyollar",
+    "stale": "{t} itibarıyla rakamlar – artık güncel değil, bu yüzden gösterilmiyor.",
+    "liveError": "Canlı rakamlar şu anda okunamıyor; otoyol sayfaları yine de yanıt verebilir.",
+    "delay": "+{m} dk"
+  },
+  "counts": {
+    "closures": {
+      "one": "{n} kapatma",
+      "other": "{n} kapatma"
+    },
+    "jams": {
+      "one": "{n} sıkışıklık",
+      "other": "{n} sıkışıklık"
+    },
+    "warnings": {
+      "one": "{n} uyarı",
+      "other": "{n} uyarı"
+    },
+    "roadworks": {
+      "one": "{n} yol çalışması",
+      "other": "{n} yol çalışması"
+    }
+  },
+  "stationTop": {
+    "head": "İstasyonlar şimdi: iptaller, gecikmeler, aksaklık duyuruları, asansörler",
+    "headLifts": "Asansörü veya yürüyen merdiveni hizmet dışı olan istasyonlar",
+    "lead": "Şu anda veri veren her gerçek zamanlı akıştan önümüzdeki 60 dakikanın kalkışları – önce iptaller, sonra 5 dakika ve üzeri gecikmeler, sonra aksaklık duyuruları, sonra hizmet dışı asansör ve yürüyen merdivenler (güncelleme {t}).",
+    "leadAlerts": "Şu anda iptal ve gecikmeler için gerçek zamanlı veri yok; istasyonlardaki aksaklık duyuruları, ardından hizmet dışı asansör ve yürüyen merdivenler gösteriliyor.",
+    "noLive": "Şu anda trenler için gerçek zamanlı veri yok; yalnızca hizmet dışı asansör ve yürüyen merdivenler gösteriliyor.",
+    "liftsOnly": "Şu anda hiçbir istasyon iptal, 5 dakika ve üzeri gecikme veya aksaklık bildirmiyor (güncelleme {t}); yalnızca hizmet dışı asansör ve yürüyen merdivenler gösteriliyor.",
+    "listLabel": "İstasyonlar, önce iptaller, sonra gecikmeler, aksaklık duyuruları ve hizmet dışı asansörler",
+    "listLabelLifts": "İstasyonlar, en çok hizmet dışı asansör ve yürüyen merdiveni olan önce",
+    "cancelled": "İptal: {n}",
+    "late": "5+ dk gecikme: {n}",
+    "alerts": "Aksaklık duyuruları: {n}",
+    "lifts": "Hizmet dışı asansör/yürüyen merdiven: {n}",
+    "none": "Şu anda hiçbir istasyon iptal, 5 dakika ve üzeri gecikme, aksaklık veya hizmet dışı asansör bildirmiyor (güncelleme {t}).",
+    "noneNoLive": "Şu anda trenler için gerçek zamanlı veri yok ve hiçbir istasyon aksaklık ya da hizmet dışı asansör bildirmiyor.",
+    "cta": "Tüm istasyonlar ({n})"
+  },
+  "sources": {
+    "credits": "Veriler: {list}",
+    "creditsMore": "Kaynaklar ve lisanslar"
+  },
+  "entries": {
+    "where": {
+      "between": "{a} ile {b} arası",
+      "at": "{a} yakınında",
+      "near": "{town} yakınında"
+    },
+    "dir": {
+      "toward": "{to} yönü",
+      "both": "her iki yön",
+      "unknown": "yön bilinmiyor"
+    },
+    "when": {
+      "span": "{a} – {b}",
+      "from": "{a} itibarıyla",
+      "until": "{b} tarihine kadar",
+      "noEnd": "bitiş bildirilmedi",
+      "running": "şu an geçerli",
+      "starts": "başlıyor: {rel}",
+      "ends": "bitiyor: {rel}",
+      "unknown": "süre bildirilmedi"
+    },
+    "impact": {
+      "full_closure": "Tam kapanış",
+      "carriageway_closed": "Yol bir yönde kapalı",
+      "ramp_closed": "Kavşak kapalı (giriş veya çıkış)",
+      "lanes_closed": "{of} şeritten {n} tanesi kapalı",
+      "lanes_closed_n": "{n} şerit kapalı",
+      "jam": "Trafik sıkışıklığı",
+      "danger": "Tehlike",
+      "unknown": "Kısıtlama bilinmiyor"
+    },
+    "kinds": {
+      "closure": "Yol kapalı",
+      "roadworks": "İnşaat çalışması",
+      "jam": "Trafik duyurusu",
+      "accident": "Kaza",
+      "hazard": "Trafik duyurusu",
+      "restriction": "Değiştirilmiş trafik düzeni",
+      "weather": "Kötü görüş veya kötü hava",
+      "other": "Trafik duyurusu"
+    },
+    "sources": "bildiren: {list}",
+    "wording": "yayıncının metni",
+    "footnote": "Yayıncının yer belirtmediği: {n}",
+    "map": "Harita",
+    "lands": {
+      "10": "Saarland",
+      "11": "Berlin",
+      "12": "Brandenburg",
+      "13": "Mecklenburg-Ön Pomeranya",
+      "14": "Saksonya",
+      "15": "Saksonya-Anhalt",
+      "16": "Thüringen",
+      "01": "Schleswig-Holstein",
+      "02": "Hamburg",
+      "03": "Aşağı Saksonya",
+      "04": "Bremen",
+      "05": "Kuzey Ren-Vestfalya",
+      "06": "Hessen",
+      "07": "Rheinland-Pfalz",
+      "08": "Baden-Württemberg",
+      "09": "Bavyera"
+    },
+    "mapApp": {
+      "google": "Google Maps",
+      "apple": "Apple Maps",
+      "android": "Harita uygulamasında aç"
+    }
+  },
+  "mw": {
+    "page": {
+      "now": "Şu anda bildirilen",
+      "quiet": "Güncel bildirim yok ({t} itibarıyla)",
+      "liveError": "Autobahn GmbH'nin canlı bildirimleri şu anda okunamıyor – yanlış bir şey göstermektense hiçbir şey göstermiyoruz.",
+      "stale": "Autobahn GmbH en son {t} saatinde okundu ve bu artık güncel değil – bunu güncelmiş gibi göstermiyoruz.",
+      "closures": "Kapatmalar",
+      "jams": "Sıkışıklıklar",
+      "warnings": "Diğer uyarılar",
+      "roadworks": "Yol çalışmaları",
+      "route": "Güzergâh",
+      "ends": "{a} ile {b} arası",
+      "lands": "Geçtiği eyaletler: {list}",
+      "landsNote": "eyalet, her kavşağa en yakın belediyeye göre",
+      "junctions": "Kavşaklar",
+      "noJunctions": "Location Code List bu otoyol için kavşak listelemiyor.",
+      "staticError": "Kavşaklar şu anda okunamıyor.",
+      "byDirection": "Yöne göre",
+      "direction": "{dir}: {counts}",
+      "noDirection": "yön belirtilmemiş",
+      "lead": "{road} şu anda: sıkışıklıklar, kapatmalar ve yol çalışmaları, Autobahn GmbH'den canlı – tüm kavşaklarla birlikte.",
+      "stand": "{t} itibarıyla",
+      "n": {
+        "closures": {
+          "one": "{n} kapatma",
+          "other": "{n} kapatma"
+        },
+        "jams": {
+          "one": "{n} sıkışıklık",
+          "other": "{n} sıkışıklık"
+        },
+        "warnings": {
+          "one": "{n} uyarı",
+          "other": "{n} uyarı"
+        },
+        "roadworks": {
+          "one": "{n} yol çalışması",
+          "other": "{n} yol çalışması"
+        },
+        "junctions": {
+          "one": "{n} kavşak",
+          "other": "{n} kavşak"
+        }
+      }
+    },
+    "kind": {
+      "closure": "Kapatma",
+      "roadworks": "Yol çalışması",
+      "blocked": "Kapatmalı yol çalışması",
+      "jam": "Trafik sıkışıklığı",
+      "warning": "Uyarı"
+    },
+    "seo": {
+      "title": "{road} Almanya: trafik, yol çalışması, harita – ViaFrei",
+      "endsLands": "{road} otoyolu, Almanya: canlı sıkışıklık, kapanmalar ve yol çalışmaları haritada, planlanan kapanmalar, otoparklar, şarj istasyonları.",
+      "plain": "{road} otoyolu, Almanya: canlı sıkışıklık, kapanmalar ve yol çalışmaları haritada, planlanan kapanmalar, otoparklar, şarj istasyonları.",
+      "now": "{road} otoyolunda şu anda bildirilen: {counts} ({stand}).",
+      "quiet": "{road} otoyolunda şu anda bildirilen bir şey yok ({stand})."
+    },
+    "exitSeo": {
+      "title": "{road} {exit}: trafik, yol çalışması, kapanma şimdi – ViaFrei",
+      "plain": "{road} {exit}: bu kavşaktaki kapanmalar, sıkışıklıklar ve yol çalışmaları, otoyol işletmecisinden canlı.",
+      "introNow": "{junction} ({road}) – şu an bildirilen: {counts} ({stand}).",
+      "introQuiet": "{junction} ({road}) – şu an bildirilen bir şey yok ({stand})."
+    },
+    "cards": {
+      "kind": {
+        "closures": "Kapanmalar",
+        "jams": "Trafik sıkışıklıkları",
+        "warnings": "Diğer uyarılar",
+        "roadworks": "Yol çalışmaları",
+        "planned": "Planlı kapanmalar",
+        "crossings": "Kavşaklar ve bağlı otobanlar",
+        "messages": "Polis ve eyalet bildirimleri",
+        "bridges": "Köprüler",
+        "detours": "Alternatif güzergâhlar",
+        "borders": "Sınır kapıları",
+        "lorry": "Kamyon ağları",
+        "weather": "Hava uyarıları (DWD)",
+        "roadweather": "Yol yüzeyi tahmini",
+        "parking": "Otopark",
+        "charging": "Şarj",
+        "cameras": "Kameralar",
+        "speed": "Hız denetimi (planlama)",
+        "fuel": "Yakıt",
+        "cities": "Güzergâh üzerindeki şehirler"
+      },
+      "entries": {
+        "one": "{n} kayıt",
+        "other": "{n} kayıt"
+      },
+      "showAll": "Tümünü göster ({n})"
+    },
+    "panels": {
+      "state": {
+        "live": "güncel",
+        "delayed": "gecikmeli",
+        "stale": "eski",
+        "reference": "referans verisi"
+      },
+      "dataDate": "{d} itibarıyla veri",
+      "sources": "kaynaklar: {list}"
+    },
+    "ampel": {
+      "head": "{road} için trafik ışığı",
+      "lamp": {
+        "red": "Kırmızı",
+        "yellow": "Sarı",
+        "green": "Yeşil"
+      },
+      "svgTitle": "Trafik ışığı: {lamp}",
+      "green": "Kaynaklarımıza göre ({t} itibarıyla) bildirilen bir şey yok — bu, yolun açık olduğunun garantisi değildir.",
+      "scope": {
+        "road": "Tüm {road} için.",
+        "choice": "{road} üzerindeki seçiminiz için.",
+        "radius": "{road} üzerinde konumunuzun {r} km çevresinde.",
+        "aroundDir": "{r} km yarıçapta, gidiş yönünüzde önünüzde.",
+        "aroundBoth": "{r} km yarıçapta, iki yönde — bir yön seçildiğinde yalnızca önünüzdekiler sayılır.",
+        "offRoad": "En yakın kavşaktan itibaren hesaplanır."
+      },
+      "why": {
+        "closure": "Tam kapanış",
+        "ramp": "Giriş veya çıkış kapalı",
+        "jam": "Trafik sıkışıklığı",
+        "jamDelay": "Trafik sıkışıklığı, {m} dk gecikme",
+        "roadworks": "Yolu daraltan yol çalışması",
+        "warning": "Trafik uyarısı",
+        "slippery": "Yol hava durumu tahminine göre kaygan yol",
+        "bridgeWind": "Köprü kapalı",
+        "bridgeRestricted": "Köprüde kısıtlama (rüzgâr)",
+        "wrongWay": "Ters yönde giden araç",
+        "object": "Yolda cisimler",
+        "person": "Yolda insanlar",
+        "animal": "Yolda hayvanlar",
+        "accidentClosure": "Kapanışlı kaza",
+        "dwd": "Hava uyarısı: {level}",
+        "message": "Polis veya eyalet bildirimi: {what}"
+      },
+      "more": "Aşağıdaki listelerde {n} neden daha.",
+      "grouped": "{n} ×",
+      "reasonsLabel": "Nedenler"
+    },
+    "timeline": {
+      "timelineHead": "Bugün, saat saat",
+      "timelineQuiet": "bugün şimdiye kadar sıkışıklık bildirilmedi",
+      "timelineJams": "sıkışıklık: {n}",
+      "timelineGap": "gözlemlenmedi",
+      "timelineLater": "henüz gelmedi"
+    },
+    "crossings": {
+      "none": "Kayda göre {road} hiçbir kavşakta başka bir otoyolla buluşmuyor.",
+      "unread": "Kavşaklar şu anda okunamadı.",
+      "interchanges": {
+        "one": "{n} kavşak",
+        "other": "{n} kavşak"
+      },
+      "roads": {
+        "one": "{n} otoban",
+        "other": "{n} otoban"
+      },
+      "atJunction": "{road}, bu kavşakta",
+      "lamp": "oradaki trafik ışığı: {lamp}",
+      "grey": "henüz okunmadı",
+      "row": "güzergâhta",
+      "note": "Diğer otobanın trafik ışığı, kendi sayfasının bu kavşak için aynı kurala göre gösterdiğidir; gri, onu şu anda okumadığımız anlamına gelir.",
+      "connects": "bağlantılı: {roads}",
+      "relatedHead": "Kavşaksız bağlantılı otoyollar",
+      "relatedLink": "{road} bu noktada",
+      "spur": "{junction} yakınında {road} otoyolundan ayrılır",
+      "joins": "{road} burada, {junction} yakınında başlar veya biter",
+      "bridge": "{road} otoyolunun {a} ile {b} arasındaki kesintisini birleştirir",
+      "bridged": "{a} ile {b} arasında kesilir; parçaları {road} birleştirir",
+      "shield": "{road}, {junction} – {lamp}"
+    },
+    "cities": {
+      "none": "{road} çıkışlarının erişim mesafesinde hiçbir belde yok.",
+      "unread": "Yerleşim yerleri şu anda okunamadı.",
+      "big": "büyük şehir",
+      "mid": "orta büyüklükte şehir",
+      "exit": "çıkış {junction}, yerleşime {km}",
+      "place": "ViaFrei'de {city}",
+      "external": "harici bağlantı, yeni pencerede açılır",
+      "website": "Web sitesi",
+      "more": {
+        "one": "{n} yerleşimi daha göster",
+        "other": "{n} yerleşimin tümünü daha göster"
+      },
+      "rule": "Bir çıkışa kuş uçuşu {big} (büyük şehir), {mid} (orta büyüklükte şehir) veya {small} (diğerleri) mesafedeki belediyeler; her biri en yakın çıkışında bir kez."
+    },
+    "weather": {
+      "head": "Güzergâhta hava",
+      "warnings": "Deutscher Wetterdienst resmi uyarıları",
+      "none": "Güzergâhta resmi uyarı yok.",
+      "error": "Uyarılar şu anda okunamıyor – bu yüzden uyarı olmadığını söylemiyoruz.",
+      "stretch": "{a} ile {b} arasındaki kesimi etkiler",
+      "gloss": "bizim çevirimiz: {g}",
+      "official": "Resmi metin",
+      "officialDe": "Resmi metin (Almanca sayfa)",
+      "forecast": "Yol yüzeyi tahmini"
+    },
+    "parking": {
+      "head": "Park ve dinlenme",
+      "group": {
+        "autohof": "Kamyon tesisleri (Autohof)",
+        "truck": "Kamyon otoparkları ve dinlenme tesisleri",
+        "car": "Otoparklar"
+      },
+      "autohofNote": "\"Autohof\", işletmecinin verdiği ada göre – bizim gruplamamız.",
+      "at": "{junction} yakınında",
+      "along": "güzergâh üzerinde",
+      "none": "Burada otopark bilgimiz yok.",
+      "error": "Otoparklar şu anda okunamıyor.",
+      "cap": "Gösterilen: {m} içinden {n} – önce boş yer bilgisi verenler, sonra yol sırasıyla. Tümü için bir kesim seçin.",
+      "noLive": "Boş yer bilgisi yok: işletmeci bildirmiyor.",
+      "osmCap": "Gösterilen: {m} içinden {n}, yol sırasıyla. Tümü için bir kesim seçin."
+    },
+    "charging": {
+      "head": "Şarj",
+      "pending": "Bu otoyolun şarj istasyonları şu anda okunuyor – bir sonraki ziyaretinizde burada olacaklar.",
+      "error": "Şarj istasyonları şu anda okunamıyor.",
+      "none": "Burada şarj istasyonu bilgimiz yok.",
+      "read": "Şarj istasyonları {t} okundu; her noktanın durumu kendi saatiyle.",
+      "cap": "Gösterilen: {m} içinden {n} – önce boş noktası olanlar, sonra yol sırasıyla. Tümü için bir kesim seçin.",
+      "anchors": "Kavşaklara ve dinlenme tesislerine {d} mesafedeki şarj istasyonları."
+    },
+    "fuel": {
+      "head": "Akaryakıt fiyatları",
+      "noScript": "Fiyatları yüklemek için bu sayfa JavaScript gerektirir.",
+      "loading": "Fiyatlar yükleniyor …",
+      "failed": "Fiyatlar şu anda alınamıyor.",
+      "title": "{road} üzerinde akaryakıt fiyatları",
+      "disclosure": "Bu kesimde en fazla {n} istasyon – dinlenme tesislerinde ve kavşakların yakınında: önce fiyatı elimizde olanlar, kesim boyunca eşit aralıklarla, ardından diğerleri yol sırasıyla. Her fiyat saatiyle birlikte verilir; {w} süresinden eski bir fiyat bilinen son fiyattır ve günü ile saatiyle verilir. Hepsi olmayabilir ve en ucuzları olmayabilir.",
+      "serviceArea": "{name} dinlenme tesisinde",
+      "nearJunction": "{junction} yakınında",
+      "priceAt": "{t} fiyatı",
+      "closed": "kapalı",
+      "none": "Bu kesimde bildiğimiz bir istasyon yok.",
+      "refused": "Fiyatlar yalnızca bu sayfayı görüntüleyen bir kişiye gösterilir.",
+      "address": "adresi ara"
+    },
+    "planned": {
+      "head": "Önümüzdeki {d} gün için planlanan tam kapanmalar",
+      "intro": "Autobahn GmbH tarafından duyuruldu, henüz başlamadı ({t} itibarıyla).",
+      "none": "Autobahn GmbH önümüzdeki {d} gün için bu otoyolda tam kapanma duyurmuyor ({t} itibarıyla).",
+      "noneStretch": "Autobahn GmbH önümüzdeki {d} gün için bu kesimde tam kapanma duyurmuyor ({t} itibarıyla); otoyolun tamamı için seçimi kaldırın.",
+      "from": "{t} itibarıyla",
+      "more": "ve {n} tane daha – yapay zekâ asistanınız hepsini söyler",
+      "error": "Planlanan kapanmalar şu anda okunamıyor.",
+      "n": {
+        "one": "{n} planlanmış tam kapanma",
+        "other": "{n} planlanmış tam kapanma"
+      }
+    },
+    "warnLevel": [
+      "Ön bilgi",
+      "Seviye 1",
+      "Seviye 2",
+      "Seviye 3 (kötü hava)",
+      "Seviye 4 (aşırı kötü hava)"
+    ],
+    "warnDetails": "DWD metni",
+    "roadWeather": {
+      "head": "En yakın yol hava durumu istasyonları için DWD yol yüzeyi tahmini — model tahmini (hesaplama {t}), ölçüm değildir ve resmî uyarı değildir",
+      "stale": "Güncel değil: bu tahmin hesaplaması 4 saatten eski.",
+      "segment": {
+        "road": "açık yol",
+        "bridge": "köprü"
+      },
+      "next": "{t}: {cls}, {temp}",
+      "hoursHead": "{station} için sonraki saatler",
+      "air": "hava {v} °C",
+      "rain": "yağmur {v} mm",
+      "snow": "kar {v} mm",
+      "slip": "{t} itibarıyla kaygan yol tahmini: {cls}, {temp}",
+      "noSlip": "{t} saatine kadar kaygan yol tahmini yok",
+      "cls": [
+        "",
+        "kuru",
+        "nemli",
+        "kar",
+        "kırağı",
+        "donan ıslaklık",
+        "buzlanma"
+      ],
+      "clsNone": "durum belirtilmemiş",
+      "temp": "yol yüzeyi {v} °C",
+      "tempNone": "yol yüzeyi sıcaklığı belirtilmemiş",
+      "slipNote": "Tahmin edilen kaygan yol, o nokta için bir model tahminidir; resmî buzlanma uyarısı değildir.",
+      "point": "Her satır istasyonun bulunduğu yer içindir, yolun tamamı için değil.",
+      "clearAdd": "yol yüzeyi tahmini (model, ölçüm değil) {station} istasyonunda, {d}: {cls}"
+    },
+    "km": "güzergâhın başından {km}"
+  },
+  "fuel": {
+    "nearest": "{d} çevresindeki en yakın akaryakıt istasyonları",
+    "seen": "{t} fiyatı",
+    "caption": "Fiyatlar: {u}",
+    "noGrade": "bu tür için fiyat yok",
+    "cheapestMark": {
+      "one": "en yakın {n} istasyon içinde en ucuz",
+      "other": "en yakın {n} istasyon içinde en ucuz"
+    },
+    "note": "Her yakıt türü için güncel fiyatını bildiğimiz istasyonlar arasında en ucuz açık istasyon – yakındaki en ucuz istasyon olmayabilir",
+    "independent": "Bağımsız istasyon",
+    "closed": "kapalı",
+    "noPrice": "güncel fiyat yok",
+    "viewOnly": "Fiyatlar yalnızca bu sayfayı görüntüleyen bir kişiye gösterilir.",
+    "sortBy": "Sırala:",
+    "osm": "OpenStreetMap'e göre diğer akaryakıt istasyonları",
+    "osmNoPrice": "Bu istasyon için henüz fiyatımız yok",
+    "stale": "Fiyatlar şu anda yeniden sorulamadı. Burada saatiyle birlikte bilinen son fiyat var.",
+    "error": "Şu anda okunamıyor — yanlış bir şey göstermek yerine hiçbir şey göstermiyoruz.",
+    "unit": "€/l",
+    "grades": {
+      "e5": "Benzin E5",
+      "e10": "Benzin E10",
+      "diesel": "Dizel"
+    }
+  },
+  "place": {
+    "heading": "{place} için",
+    "headingNear": "{place} yakınında",
+    "pageLink": "Bu yerin sayfası",
+    "ring": "{d} yarıçapında",
+    "error": "Şu anda okunamıyor — yanlış bir şey göstermek yerine hiçbir şey göstermiyoruz.",
+    "none": "{d} yarıçapında şunlar için verimiz yok: {list}.",
+    "clearLead": "Her şey sakin",
+    "title": {
+      "warnings": "Kötü hava",
+      "roads": "Yollar",
+      "stations": "Toplu taşıma",
+      "charging": "Şarj",
+      "fuel": "Yakıt",
+      "parking": "Otopark",
+      "lorry": "Tır parkları ve dinlenme tesisleri",
+      "groceries": "Alışveriş",
+      "health": "Eczane ve doktor",
+      "money": "Para ve posta",
+      "food": "Yeme içme",
+      "lodging": "Konaklama",
+      "garage": "Oto servis",
+      "police": "Polis",
+      "toilets": "Umumi tuvaletler",
+      "motorways": "Otoyollar",
+      "neighbours": "Komşu şehirler",
+      "speed": "Hız denetimi (planlama)"
+    },
+    "warnings": {
+      "count": "{n} resmî uyarı",
+      "countOne": "1 resmî uyarı",
+      "level": {
+        "0": "Ön bilgi",
+        "1": "Seviye 1",
+        "2": "Seviye 2",
+        "3": "Seviye 3 (kötü hava)",
+        "4": "Seviye 4 (aşırı kötü hava)"
+      },
+      "until": "{t} saatine kadar",
+      "open": "bitiş belirtilmemiş",
+      "clear": "kötü hava uyarısı yok"
+    },
+    "roads": {
+      "counts": "{c} kapanış · {j} trafik sıkışıklığı ve kaza · {w} yol çalışması {d}",
+      "clear": "{d} yarıçapında bildirilmiş kapanış veya sıkışıklık yok",
+      "kind": {
+        "closure": "Kapanış",
+        "accident": "Kaza",
+        "jam": "Sıkışıklık",
+        "roadworks": "Yol çalışması",
+        "restriction": "Kısıtlama",
+        "warning": "Uyarı",
+        "other": "Bildirim"
+      },
+      "delay": "+{m} dk"
+    },
+    "charging": {
+      "points": {
+        "one": "{n} şarj noktası",
+        "other": "{n} şarj noktası"
+      },
+      "upTo": "{kw} kW'a kadar",
+      "free": "{m} noktadan {n} boş",
+      "noStatus": "durum verisi yok",
+      "unknownNote": "Canlı doluluğu yalnızca birkaç işletmeci yayımlıyor; “durum verisi yok” bilinmiyor demektir, boş değil.",
+      "occupied": "dolu",
+      "outOfOrder": "arızalı",
+      "unknownTail": "{n} nokta durumsuz",
+      "staleOnly": "{t} tarihli durum — güncel olmayabilir",
+      "staleTail": "{n} nokta {t} tarihli durumla (güncel olmayabilir)",
+      "at": "{t} itibarıyla",
+      "register": "şarj noktası siciline göre",
+      "chargerFree": "park yeri sensöre göre boş ({t})",
+      "chargerOccupied": "park yeri sensöre göre dolu ({t})",
+      "chargerNone": "park yeri sensörü: güncel veri yok",
+      "chargerMany": "park yerleri sensöre göre: {parts} ({t})",
+      "chargerManyNone": "{n} park yeri sensörü: güncel veri yok",
+      "freeN": "{n} boş",
+      "occupiedN": "{n} dolu",
+      "unknownN": "{n} verisiz",
+      "ended": "son yayın {d}, kaynak durduruldu",
+      "endedUndated": "kaynak durduruldu"
+    },
+    "parking": {
+      "kind": {
+        "rest_area": "Dinlenme tesisi",
+        "car_park": "Otopark",
+        "park_and_ride": "Park et ve devam et",
+        "truck": "Tır otoparkı",
+        "other": "Otopark"
+      },
+      "spaces": "{n} yer",
+      "truck": "{n} tır yeri",
+      "noLive": "Canlı doluluk yalnızca işletmecinin yayımladığı yerlerde — asistanınıza sorun.",
+      "free": "{n} boş",
+      "pct": "%{p} dolu",
+      "full": "dolu",
+      "closed": "kapalı"
+    },
+    "stations": {
+      "none": "Tarifeye göre {d} yarıçapında durak yok.",
+      "error": "Yakındaki durakları ve kalkışlarını şu anda veremiyoruz.",
+      "mode": {
+        "rail": "Tren",
+        "sbahn": "Banliyö treni",
+        "subway": "Metro",
+        "tram": "Tramvay",
+        "bus": "Otobüs"
+      },
+      "lead": "En yakın duraklar ({d} içinde) ve sonraki {m} dakikada oradan kalkanlar",
+      "walk": "yürüyerek {w} dk",
+      "toReplacement": "yedek durak \"{d}\" yönüne",
+      "replacementBus": "Tren yerine otobüs",
+      "replacementStop": "yedek duraktan, perondan değil",
+      "now": "şimdi",
+      "cancelled": "iptal",
+      "onTime": "zamanında",
+      "late": "{m} dk gecikmeli",
+      "early": "{m} dk erken",
+      "noForecast": "tahmin yok",
+      "board": {
+        "inMin": "{m} dk",
+        "platform": "peron {p}",
+        "stand": "durak {p}",
+        "noForecast": "tahmin yok"
+      },
+      "timetable": "tarife"
+    },
+    "needs": {
+      "lead": "{d} yarıçap içindeki en yakınlar, OpenStreetMap'e göre",
+      "leadWide": "Yakında az var – {d} yarıçap içindeki en yakınlar, OpenStreetMap'e göre",
+      "none": {
+        "groceries": "OpenStreetMap verilerinde {d} yarıçap içinde market yok.",
+        "health": "OpenStreetMap verilerinde {d} yarıçap içinde eczane ve doktor yok.",
+        "money": "OpenStreetMap verilerinde {d} yarıçap içinde ATM, banka veya postane yok.",
+        "food": "OpenStreetMap verilerinde {d} yarıçap içinde restoran, kafe veya büfe yok.",
+        "lodging": "OpenStreetMap verilerinde {d} yarıçap içinde konaklama yeri yok.",
+        "garage": "OpenStreetMap verilerinde {d} yarıçap içinde oto tamirci, lastikçi veya oto yıkama yok.",
+        "police": "OpenStreetMap verilerinde {d} yarıçap içinde karakol yok.",
+        "toilets": "OpenStreetMap verilerinde {d} yarıçap içinde umumi tuvalet yok."
+      },
+      "kind": {
+        "supermarket": "Süpermarket",
+        "convenience": "Bakkal",
+        "bakery": "Fırın",
+        "butcher": "Kasap",
+        "kiosk": "Büfe",
+        "chemist": "Kozmetik mağazası",
+        "pharmacy": "Eczane",
+        "doctor": "Doktor",
+        "dentist": "Diş hekimi",
+        "hospital": "Hastane",
+        "clinic": "Klinik",
+        "atm": "ATM",
+        "bank": "Banka",
+        "post": "Postane",
+        "restaurant": "Restoran",
+        "cafe": "Kafe",
+        "fastFood": "Fast food",
+        "hotel": "Otel",
+        "guestHouse": "Pansiyon",
+        "motel": "Motel",
+        "hostel": "Hostel",
+        "carRepair": "Oto tamirci",
+        "tyres": "Lastikçi",
+        "carWash": "Oto yıkama",
+        "police": "Polis",
+        "toilets": "Tuvalet"
+      }
+    },
+    "fuelSlot": {
+      "noScript": "Fiyatları yüklemek için bu sayfa JavaScript gerektirir.",
+      "loading": "Fiyatlar yükleniyor …",
+      "failed": "Fiyatlar şu anda alınamıyor."
+    },
+    "ampel": {
+      "head": "{place} için trafik lambası",
+      "scope": "{place} çevresinde {km} içinde.",
+      "sightRoads": "Sınırlı görüş: bu yerin trafik mesajları şu anda okunamıyor"
+    },
+    "motorways": {
+      "lead": "{d} içindeki otoyollar, en yakını önce"
+    },
+    "neighbours": {
+      "lead": "{d} çevresindeki en yakın büyük ve orta ölçekli şehirler, her biri otoyollarının ışığıyla:",
+      "none": "{d} çevresinde büyük ya da orta ölçekli şehir yok.",
+      "along": "{roads} üzerinde",
+      "note": "Bir yerin ışığı, otoyollarının en kötüsüdür; her biri en yakın çıkışında – kendi sayfasının gösterdiği gibi.",
+      "unread": "Komşu şehirler şu anda okunamadı.",
+      "big": "büyük şehir",
+      "mid": "orta büyüklükte şehir"
+    },
+    "speed": {
+      "kinds": {
+        "fixed": "Sabit kamera",
+        "section_control": "Bölüm kontrolü",
+        "mobile_announced": "Duyurulmuş mobil denetim",
+        "measuring_site": "Ölçüm noktası"
+      },
+      "enforces": {
+        "speed": "hız",
+        "red_light": "kırmızı ışık",
+        "speed_red_light": "hız ve kırmızı ışık"
+      },
+      "hgv": "Kamyon",
+      "unnamed": "sokak adı olmayan yer",
+      "notice": "Kullanım notu (§ 23 Abs. 1c StVO): araç kullanan kişi, sürüş sırasında trafik denetimlerini gösteren veya engelleyen hiçbir teknik cihazı ya da uygulama işlevini çalıştıramaz veya kullanamaz. Bu, sürücü yararlandığı takdirde bir yolcunun akıllı telefonu için de geçerlidir (OLG Karlsruhe). İhlaller 75 € para cezasına ve Flensburg'da bir puana yol açar. Bu bilgiler yalnızca yola çıkmadan önce veya mola sırasında planlama içindir. Konumlar resmi ve açık kaynaklardan gelir ve eksik veya güncel olmayabilir; mobil denetimler her zaman ve her yerde mümkündür. Her zaman geçerli hız sınırına uyun. Hukuki danışmanlık değildir."
+    }
+  },
+  "board": {
+    "colTime": "Saat",
+    "colLine": "Hat",
+    "colTo": "Gidiş",
+    "colPlatform": "Peron hattı",
+    "colNote": "Not",
+    "filterMode": "Ulaşım türü",
+    "every": "tümü",
+    "modes": {
+      "long": "Uzun mesafe",
+      "regional": "Bölgesel",
+      "sbahn": "Banliyö treni",
+      "subway": "Metro",
+      "tram": "Tramvay",
+      "bus": "Otobüs",
+      "sev": "Yedek ulaşım"
+    }
+  },
+  "station": {
+    "page": {
+      "kicker": "İstasyon",
+      "category": "İstasyon kategorisi {c}",
+      "address": "Adres",
+      "codes": "Kimlikler",
+      "jump": "Bu sayfada",
+      "stand": "Tarih: {t}"
+    },
+    "platforms": {
+      "title": "Peronlar",
+      "lead": "{n} peron",
+      "none": "Bu istasyon için peron verisi yayımlanmamış.",
+      "track": "Hat {t}",
+      "heightHead": "Yükseklik",
+      "facts": {
+        "stepFree": "Basamaksız",
+        "wheelchair": "Tekerlekli sandalyeye uygun",
+        "tactile": "Dokunsal yönlendirme",
+        "level": "Aynı seviyeden biniş"
+      },
+      "word": {
+        "yes": "evet",
+        "partial": "kısmen",
+        "no": "hayır",
+        "unknown": "belirtilmemiş"
+      }
+    },
+    "facilities": {
+      "title": "Olanaklar",
+      "flags": {
+        "has_public_facilities": "Tuvalet",
+        "has_locker_system": "Emanet dolapları",
+        "has_db_lounge": "DB Lounge",
+        "has_wifi": "Wi-Fi",
+        "has_travel_center": "Seyahat merkezi",
+        "has_lost_and_found": "Kayıp eşya",
+        "has_railway_mission": "İstasyon misyonu",
+        "has_travel_necessities": "Yolculuk ihtiyaçları",
+        "has_parking": "Otopark",
+        "has_bicycle_parking": "Bisiklet park yeri",
+        "has_taxi_rank": "Taksi durağı",
+        "has_car_rental": "Araç kiralama",
+        "has_local_public_transport": "Toplu taşıma"
+      },
+      "stepless": {
+        "yes": "Basamaksız erişim",
+        "partial": "Kısmen basamaksız erişim",
+        "no": "Basamaksız erişim yok"
+      },
+      "none": "Bu istasyon için olanak bilgisi yayımlanmamış."
+    },
+    "live": {
+      "chipAlerts": "Aksaklık duyuruları: {n}",
+      "chipNoAlerts": "aksaklık duyurusu yok",
+      "chipLiftsOut": "Arızalı: {n}",
+      "chipStepFree": "Basamaksız erişim: {total} perondan {n}",
+      "boardTitle": "Kalkış",
+      "boardLeadMixed": "Bu istasyondan sonraki kalkışlar, güncelleme {t}",
+      "boardDbStand": "DB, güncelleme {t}",
+      "colTrain": "Tren",
+      "boardMore": "Diğer kalkışlar: {n}",
+      "boardNone": "Tarifeye göre önümüzdeki {m} dakika içinde buradan tren kalkmıyor.",
+      "boardError": "Kalkışlar şu anda okunamıyor. Lütfen daha sonra tekrar deneyin.",
+      "liftsTitle": "Asansörler ve yürüyen merdivenler",
+      "liftsLead": "Bu istasyondaki tesisler: {n}",
+      "liftUnknown": "durumu bilinmiyor",
+      "liftReason": "Neden: {r}",
+      "liftNumber": "tesis no. {n}",
+      "liftsNone": "Bu istasyon için kayıtlı asansör veya yürüyen merdiven yok.",
+      "liftsError": "Asansörler ve yürüyen merdivenler şu anda okunamıyor.",
+      "liftKind": {
+        "elevator": "Asansör",
+        "escalator": "Yürüyen merdiven",
+        "travelator": "Yürüyen bant",
+        "other": "Tesis"
+      },
+      "platformLift": {
+        "out": "arızalı",
+        "ok": "çalışıyor",
+        "unknown": "bilinmiyor",
+        "none": "kayıtlı asansör yok"
+      },
+      "alertsTitle": "Aksaklıklar",
+      "alertsNone": "Bu istasyon ve hatları için aksaklık duyurusu yok (güncelleme {t}).",
+      "alertsError": "Aksaklık duyuruları şu anda okunamıyor.",
+      "alertsAtStation": "bu istasyonda",
+      "arrivalsTitle": "Varışlar",
+      "arrivalsLead": "Bu istasyona sonraki varışlar, {t} itibarıyla",
+      "colFrom": "Nereden",
+      "arrivalsMore": "Diğer varışlar: {n}",
+      "arrivalsNone": "Tarifeye göre önümüzdeki {m} dakika içinde buraya tren gelmiyor.",
+      "arrivalsError": "Varışlar şu anda okunamıyor. Lütfen daha sonra tekrar deneyin.",
+      "side": "Göster",
+      "filterLegend": "Kalkışları filtrele",
+      "filterTo": "Varış yeri",
+      "filterGo": "Göster",
+      "filterModeAll": "tümü",
+      "filtered": "{total} trenden {n} tanesi seçiminize uyuyor.",
+      "filteredNone": "Önümüzdeki bir saatte seçiminize uyan tren yok.",
+      "f": {
+        "place": "Hat / durak",
+        "track": "{p}. hat",
+        "stop": "{p}. durak",
+        "stand": "{p}. otobüs peronu",
+        "groups": {
+          "track": "Hat",
+          "stop": "Durak",
+          "stand": "Otobüs peronu"
+        },
+        "dropped": "{p}, {mode} için yok – tümü gösteriliyor.",
+        "from": "Nereden",
+        "suggest": "Sık varış yerleri",
+        "suggestFrom": "Sık çıkış yerleri",
+        "time": "Saat",
+        "now": "Şimdi",
+        "in30": "30 dk sonra",
+        "in60": "1 sa sonra",
+        "at": "Saat seçin",
+        "startsAt": "{t} itibarıyla",
+        "issues": "Yalnızca aksaklıklar",
+        "stepFree": "Basamaksız",
+        "stepFreeNote": "Basamaksız: yalnızca asansörü veya rampası şu an çalışan hatlar; bilinmeyen durum sayılmaz.",
+        "reset": "Tümünü sıfırla"
+      }
+    },
+    "rail": {
+      "late": "{m} dakikadan fazla gecikme: {of} seferden {n}",
+      "cancelled": "İptal: {of} seferden {n}",
+      "median": "Medyan gecikme: {m} dk",
+      "platform": "Peron değişikliği: {n}",
+      "alert": "Aksaklık bildirimleri: {n}",
+      "sight": "Sınırlı görünüm: gerçek zamanlı veriler güncel olmayabilir",
+      "line": "Hat {line}: {lamp}",
+      "green": "Kaynaklarımıza göre bildirilen bir şey yok – garanti yok",
+      "few": "Değerlendirme için çok az sefer"
+    },
+    "lampGrey": "Gri",
+    "alertLines": "hat {lines}",
+    "around": {
+      "title": "İstasyonun çevresi",
+      "lead": "{m} m çapında:",
+      "none": "{m} m çapında bunlardan hiçbiri kayıtlı değil.",
+      "error": "Çevre bilgisi şu anda okunamıyor.",
+      "kinds": {
+        "pharmacy": "Eczane",
+        "food": "Yemek",
+        "supermarket": "Süpermarket",
+        "police": "Polis",
+        "atm": "ATM",
+        "hotel": "Otel"
+      }
+    },
+    "connections": {
+      "title": "Bağlantılar",
+      "place": "Yer",
+      "motorways": "Yakındaki otoyollar",
+      "stations": "Yakındaki istasyonlar",
+      "km": "{km} km"
+    }
+  },
+  "state": {
+    "title": "{land}: otoyollar şimdi, şehirler ve bilgiler",
+    "lead": "Bir bakışta {land}: şimdi otoyollar, en büyük şehirler ve komşu eyaletler, açık verilerden.",
+    "facts": "Bilgiler",
+    "area": "Yüzölçümü: {area} km²",
+    "capital": "Eyalet başkenti",
+    "cityState": "Şehir devleti",
+    "neighbours": "Komşu eyaletler",
+    "closures": "Kapanmalar: {n}",
+    "jams": "Trafik sıkışıklıkları: {n}",
+    "warnings": "Uyarılar: {n}",
+    "roadworks": "Yol çalışmaları: {n}",
+    "nothing": "{land} otoyollarında şu anda hiçbir kapanma, sıkışıklık veya yol çalışması bildirilmiyor.",
+    "noListing": "Güncel otoyol durumu yok: Autobahn GmbH verileri son 30 dakikada okunmadı, bu yüzden bu sayfa neyin geçerli olduğu hakkında hiçbir şey söylemiyor.",
+    "longestJams": "En uzun sıkışıklıklar",
+    "delay": "+{min} dk",
+    "since": "{t} itibarıyla",
+    "motorways": "Bildirim olan otoyollar",
+    "method": "Atama: her bildirim, en yakın belediye merkezinin bulunduğu eyalette sayılır (en fazla {km} km); eyalet sınırına yakın yerlerde bu komşu eyalet olabilir. Yalnızca Autobahn GmbH bildirimleri sayılır. Kesimi başka bir eyalete uzanan bir bildirim, dokunduğu her eyalette bir kez sayılır.",
+    "cities": "En büyük şehirler",
+    "fuel": "Akaryakıt fiyatları",
+    "stand": "Durum {t}",
+    "indexTitle": "Almanya'nın 16 eyaleti: otoyollar şimdi",
+    "indexDescription": "Otoyollarındaki bildirimlerle 16 eyaletin tamamı, durum {stand}.",
+    "indexLead": "Almanya'nın 16 eyaleti, her biri kendi sayfasıyla: şimdi otoyollar, en büyük şehirler ve komşu eyaletler.",
+    "indexNothing": "bildirim yok",
+    "firstLine": "{land} otoyolları: {counts}",
+    "roads": "Yollar",
+    "federal": "Federal yollar: Autobahn GmbH yalnızca otoyolları bildirir. Bir federal yoldaki bildirimler o yolun sayfasındadır.",
+    "rail": "Tren ve yerel ulaşım",
+    "railLine": "Dakiklik: son 30 dakikada {trips} seferden {late} tanesi 5 dakikadan fazla gecikti.",
+    "railNone": "Son 30 dakikada eyalette hiçbir sefer bildirilmedi.",
+    "railCities": "Gecikmeli sefer oranı en yüksek ilçeye bağlı olmayan şehirler",
+    "railCity": "{trips} seferden {late} gecikmeli",
+    "railFailed": "Dakiklik şu anda okunamadı.",
+    "weather": "Hava",
+    "weatherNone": "{land} için yürürlükte resmi bir DWD uyarısı yok.",
+    "weatherStale": "DWD uyarıları çok uzun süredir sorgulanmadı: şu anda geçerli bir uyarı olup olmadığı bilinmiyor.",
+    "weatherFailed": "DWD uyarıları şu anda okunamadı.",
+    "weatherRow": "Seviye {level}, {n} uyarı bölgesi",
+    "elsewhere": "Şarj, park, kamyon",
+    "chargingLine": "Şarj istasyonları eyalete göre sayılmaz: yer ve otoyol sayfalarındadır.",
+    "parkingLine": "Otoparklar ve doluluk oranları yer ve otoyol sayfalarındadır; eyalete göre sayılmazlar.",
+    "lorryLine": "Kamyon park yerleri ve geçiş yasakları otoyol ve yer sayfalarındadır; eyalete göre sayılmazlar.",
+    "citiesNote": "Bir şehrin lambası, en yakın belediye merkezi o şehir olan otoyol bildirimlerini gösterir.",
+    "alertsHead": "Ulaşım birliklerinin aksaklık duyuruları",
+    "alertsNone": "Yürürlükteki hiçbir duyuru {land} içinde bir durak adı vermiyor.",
+    "sectionFailed": "Bu bölüm şu anda okunamadı.",
+    "alert": {
+      "alert": "Aksaklık bildirimi",
+      "alertLines": "hat {lines}",
+      "alertUntil": "{t} saatine kadar",
+      "alertsMore": "Diğer bildirimler: {n}",
+      "germanOnly": "Ulaşım şirketlerinin bildirim metinleri Almanca sayfadadır."
+    },
+    "weekHead": "Önümüzdeki 7 gün içinde başlayan yol çalışmaları",
+    "weekNone": "{land} içinde önümüzdeki 7 gün içinde planlı bir çalışma başlamıyor.",
+    "stationsHead": "En çok iptal ve gecikme olan istasyonlar",
+    "stationsNone": "Şu anda {land} içindeki hiçbir istasyonda önümüzdeki saatte iptal veya gecikme yok.",
+    "akd": {
+      "head": "Kısa vadeli planlanan yol çalışmaları (Autobahn GmbH planlaması)",
+      "planned": "planlanan: {span}",
+      "now": "plana göre şu an: {span}",
+      "more": "+{n} daha",
+      "note": "Kısa süreli yol çalışmaları kısa sürede planlanır ve sık değişir; ne gabari dışı ve ağır taşımacılık iznini ne de yola çıkmadan önceki güzergâh kontrolünü yerine tutar (yayıncının notunun bizim çevirimiz)."
+    },
+    "longHead": "Bir günden uzun süren tam kapanmalar"
+  },
+  "news": {
+    "badge": "Trafik",
+    "until": "{t} tarihine kadar",
+    "since": "{t} tarihinden beri",
+    "askLabel": "Asistanınıza sorun",
+    "ask": "{road} şu anda kapalı mı?",
+    "askNoRoad": "Otoyollarda şu anda hangi uzun kapanmalar var?",
+    "connect": "ViaFrei'yi bağlayın",
+    "germanOnly": "Yayıncının açıklaması Almanca sayfadadır.",
+    "none": "Şu anda bitişi belirtilmiş uzun bir kapanma kaydımız yok.",
+    "unavailable": "Trafik bildirimleri şu anda okunamadı."
+  },
+  "energy": {
+    "chargingTitle": "{name}, {town}: şarj istasyonu",
+    "chargingTitleNoTown": "{name}: şarj istasyonu",
+    "chargingDescription": "Şarj istasyonu {name}, {address}: her şarj noktası fişi ve gücüyle ve, işletmecinin yayımladığı yerde, durumuyla.",
+    "chargingLead": "Her şarj noktasıyla şarj istasyonu: fiş, güç ve işletmecinin yayımladığı ölçüde durum.",
+    "address": "Adres",
+    "operator": "İşletmeci",
+    "points": "Şarj noktaları",
+    "plug": "Fiş",
+    "power": "Güç",
+    "state": "Durum",
+    "free": "boş",
+    "noLive": "Bu işletmeci canlı durum yayımlamıyor: bir şarj noktasının boş olup olmadığı bilinmiyor.",
+    "town": "Yer",
+    "land": "Eyalet",
+    "exit": "En yakın kavşak",
+    "nearCharging": "Yakındaki şarj istasyonları",
+    "sources": "Kaynaklar",
+    "occupied": "dolu",
+    "outOfOrder": "arızalı",
+    "staleOnly": "{t} tarihli durum — güncel olmayabilir",
+    "type2": "Tip 2",
+    "stand": "{t} itibarıyla"
+  }
+}

@@ -12,7 +12,7 @@ import { ALL, POST } from "../src/pages/fragment/spot.js";
 
 const LAT = 50.951234;
 const LON = 6.917891;
-const HREF = "/de/fuel/aral-koeln-venloer-strasse-abcdefghij";
+const HREF = "/de/fuel/beispiel-beispielstadt-beispielweg-abcdefghij";
 
 let lines: string[] = [];
 let restore: () => void = () => undefined;
@@ -56,14 +56,14 @@ const noCoordinate = (): void => {
 
 describe("#1171 POST /fragment/spot", () => {
   it("a match: the page as one link, the path and label in the headers; the digest asked by POST with the position in the body alone", async () => {
-    const d = digest({ status: 200, headers: { "spot-href": HREF, "spot-label": encodeURIComponent("Aral, Venloer Straße") } });
+    const d = digest({ status: 200, headers: { "spot-href": HREF, "spot-label": encodeURIComponent("Beispiel, Beispielweg") } });
     const res = await spotRoute(req(ASK), { baseUrl: "http://digest:8791", fetch: d.fetch });
     expect(res.status).toBe(200);
     expect(res.headers.get("spot-href")).toBe(HREF);
-    expect(decodeURIComponent(res.headers.get("spot-label") ?? "")).toBe("Aral, Venloer Straße");
+    expect(decodeURIComponent(res.headers.get("spot-label") ?? "")).toBe("Beispiel, Beispielweg");
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
-    expect(await res.text()).toBe(`<a class="vf-spot" href="${HREF}">Aral, Venloer Straße</a>`);
+    expect(await res.text()).toBe(`<a class="vf-spot" href="${HREF}">Beispiel, Beispielweg</a>`);
     expect(d.calls).toEqual([{ url: "http://digest:8791/internal/spot", method: "POST", body: JSON.stringify(ASK) }]);
     // the coordinates are in no URL: not the digest's, and the route reads none from its own
     expect(d.calls[0]?.url).not.toMatch(/\d{2}\.\d/);

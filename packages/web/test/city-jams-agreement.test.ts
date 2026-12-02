@@ -122,7 +122,7 @@ async function a57Warnings(c: pg.PoolClient): Promise<void> {
   for (const [ext, dLat, delay] of [["test-520-twin", 0.005, 720], ["test-520-own", 0.072, 300]] as const) {
     await c.query(
       `insert into autobahn_events (observed_at, road, kind, ext_id, title, subtitle, abnormal_traffic_type, delay_s, geom, raw, source)
-       values ($1, 'A57', 'warning', $2, 'A57 | Köln-Bickendorf - Kreuz Köln-Nord', 'Stau', 'QUEUING_TRAFFIC', $3,
+       values ($1, 'A57', 'warning', $2, 'A57 | Beispiel-West - Beispiel-Kreuz', 'Stau', 'QUEUING_TRAFFIC', $3,
                ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography, '{"description":["Stau"]}'::jsonb, 'autobahn')`,
       [wall, ext, delay, s1096.lon, s1096.lat + dLat],
     );
@@ -168,7 +168,7 @@ describe("the city jam tile and check_road_status count the same jams (#520)", (
       for (const [n, dLat] of [[1, 0.01], [2, 0.012], [3, 0.014]] as const) {
         await c.query(
           `insert into autobahn_events (observed_at, road, kind, ext_id, title, subtitle, abnormal_traffic_type, delay_s, geom, raw, source)
-           values ($1, 'A3', 'warning', $2, 'A3 | Köln-Dellbrück - Kreuz Köln-Ost', 'Stau', 'QUEUING_TRAFFIC', 600,
+           values ($1, 'A3', 'warning', $2, 'A3 | Musterau - Musterfeld', 'Stau', 'QUEUING_TRAFFIC', 600,
                    ST_SetSRID(ST_MakePoint($3, $4), 4326)::geography, '{"description":["Stau"]}'::jsonb, 'autobahn')`,
           [wall, `test-505-seg.de${String(n)}`, koeln.lon + 0.03, koeln.lat + dLat],
         );

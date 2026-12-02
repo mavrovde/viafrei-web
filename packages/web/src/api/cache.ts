@@ -21,7 +21,7 @@
  *   visitor when it passes `visitor: true` (a position the visitor gave), carries `accept_terms` (either value: the
  *   consent-gated occupancy), or reads a path in `NEVER_CACHED`.
  * - **Concurrent reads of one key** share one API call, and with it the FIRST caller's deadline. A later caller
- *   with a shorter `timeoutMs` waits as long as the first one does, never longer than `API_MAX_TIMEOUT_MS`.
+ *   with a shorter `timeoutMs` waits as long as the first one does, never longer than `API_MAX_TIMEOUT_MS` (a cache's own `maxTimeoutMs`).
  *
  * Server side only, like `client.ts`, whose URL and header rules it reuses. The page's own response headers are
  * not set here. The page reads `ageMs` and keeps the headers the edge reads today, so this cache never hands the
@@ -86,6 +86,12 @@ export type ApiCacheOptions = {
   readonly rules?: Readonly<Partial<Record<ApiGetPath, CachePolicy>>>;
   readonly defaultRule?: CacheRule;
   readonly now?: () => number;
+  /**
+   * The longest deadline a read of this cache may have (default and at most for the page caches: `API_MAX_TIMEOUT_MS`).
+   * Only a cache no visitor waits on sets more: the sitemaps' lists (`lib/sitemap-api.ts`), read with the deadline the
+   * digest's lists had (8 s), whose answer is then kept for hours.
+   */
+  readonly maxTimeoutMs?: number;
 };
 
 export type ApiCache = {
@@ -120,6 +126,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const now = o.now ?? Date.now;
   const budgetBytes = o.budgetBytes ?? DEFAULT_BUDGET_BYTES;
   if (!(budgetBytes > 0)) throw new Error("api cache: the heap budget must be above zero");
+  const maxTimeoutMs = o.maxTimeoutMs ?? API_MAX_TIMEOUT_MS;
+  if (!(maxTimeoutMs > 0)) throw new Error("api cache: the read deadline must be above zero");
   const defaultRule = o.defaultRule ?? DEFAULT_RULE;
   checkRule("the default", defaultRule);
   for (const [p, r] of Object.entries<CachePolicy | undefined>(o.rules ?? {})) if (r !== undefined && r !== "never") checkRule(p, r);
@@ -196,7 +204,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   return {
     get: async <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, opt: CachedReadOptions): Promise<CachedAnswer<T>> => {
       const url = apiUrlOf(o.baseUrl, path, params, opt.apiLang);
-      const timeoutMs = Math.min(opt.timeoutMs ?? API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS);
+      const timeoutMs = Math.min(opt.timeoutMs ?? maxTimeoutMs, maxTimeoutMs);
       const policy = o.rules?.[path] ?? defaultRule;
       const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
       if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {

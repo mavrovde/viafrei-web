@@ -28,9 +28,9 @@ const PORT = 8853;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 const NAV = { "user-agent": CHROME, "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", "sec-fetch-site": "none", "sec-fetch-user": "?1", accept: "text/html" };
-/** The fixture's Köln prices (de "1,619", en "1.619"), a station of the fuel card, the MTS-K note. */
-const PRICE = /1[,.](?:619|679|739)/;
-const FUEL_DATA = /€\/l|EUR\/l|MTS-K|Markttransparenzstelle|bft Tankstelle|Aral Köln/;
+/** The fixture's Köln prices (de "1,610", en "1.610"), a station of the fuel card, the MTS-K note. */
+const PRICE = /1[,.](?:610|670|730)/;
+const FUEL_DATA = /€\/l|EUR\/l|MTS-K|Markttransparenzstelle|Beispiel-Tankstelle/;
 
 let browser: Browser;
 let shell: ChildProcess;
@@ -237,8 +237,8 @@ const stationCountWords = (lang: string): string => {
  * sentence of another card that merely contains the word ("Вне станций: 2 велосипеда", shared bikes) is not one.
  */
 const templateRe = (tpl: string, slot: string): RegExp => new RegExp(`(?:^|>|·)\\s*${tpl.split(slot).map((w) => escapeRe(w)).join("\\d[\\d\\s.,:]*")}`, "i");
-/** The fixture's Tankerkönig stations near Köln: names, brands, streets, postcodes. */
-const STATION = /bft Tankstelle|Aral Köln|Köln-Ehrenfeld|Vogelsanger|Innere Kanalstr|50827|50823|\bbft\b|\bARAL\b/;
+/** The fixture's synthetic Tankerkönig-shaped stations near Köln: names, brands, streets, postcodes. */
+const STATION = /Beispiel-Tankstelle 1(?:15|49)|Beispielweg 1(?:15|49)/;
 const FIGURE = /\b[12][.,]\d{3}\s*(?:€|EUR)|€\/l|EUR\/l|tankerk|MTS-K|Markttransparenzstelle|Verbraucherinformation/i;
 /** The head's crawlable text: the title, every meta content, every JSON-LD block. */
 const headParts = (html: string): string[] => [

@@ -2839,7 +2839,7 @@ describe("#1171 'use my location' at a station, a fuel station, a charging site 
   const LAT = 50.951234;
   const LON = 6.917891;
   const LOC = join(HERE, "..", "src", "location");
-  const FUEL = { href: "/de/fuel/aral-koeln-venloer-strasse-abcdefghij", label: "Aral, Venloer Straße" };
+  const FUEL = { href: "/de/fuel/beispiel-beispielstadt-beispielweg-abcdefghij", label: "Beispiel, Beispielweg" };
   const at = cellKey(LAT, LON);
   const cardsAsked = (f: Fake): string[] => f.posts.filter((p) => p.url === "/fragment/place").map((p) => (JSON.parse(p.body) as { at: string }).at);
   /** Every byte the island put on the device, and every request body but the lookup's. */
@@ -2854,7 +2854,7 @@ describe("#1171 'use my location' at a station, a fuel station, a charging site 
     expect(f.assigned).toEqual([FUEL.href]);
     // no cards asked for the cell: the page opens instead
     expect(cardsAsked(f)).toEqual([]);
-    expect(JSON.parse(f.store.get("viafrei.place") ?? "null")).toEqual(withMonth({ at, label: FUEL.label, how: "browser", k: "fuel", p: "aral-koeln-venloer-strasse-abcdefghij" }));
+    expect(JSON.parse(f.store.get("viafrei.place") ?? "null")).toEqual(withMonth({ at, label: FUEL.label, how: "browser", k: "fuel", p: "beispiel-beispielstadt-beispielweg-abcdefghij" }));
     expect(f.writes).toEqual(["set viafrei.place"]);
     expect(kept(f)).not.toContain(String(LAT));
     expect(kept(f)).not.toContain(String(LON));

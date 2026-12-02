@@ -2,15 +2,17 @@
 /** `/<lang>/states` — the index of the sixteen Länder (#1074), every language; 503 when the digest does not answer. */
 import StatesPage from "../../layouts/StatesPage.astro";
 import { isLang } from "../../i18n/index.js";
-import { readEnv } from "../../lib/env.js";
+import { fromApi, readEnv } from "../../lib/env.js";
 import { withinBudget } from "../../lib/page-budget.js";
 import { unavailableAnswer } from "../../lib/degraded.js";
-import { resolveStateIndex } from "../../lib/state-page.js";
+import { resolveStateIndex, resolveStateIndexFromApi } from "../../lib/state-page.js";
+import { siteApiCache } from "../../home/from-api.js";
 
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-const a = await resolveStateIndex(lang, withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt));
+// viafrei-web#13: WEB_API_SOURCES=state writes the index from viafrei-api; otherwise the digest's fragment
+const a = fromApi(env, "state") ? await resolveStateIndexFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs }) : await resolveStateIndex(lang, withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt));
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 ---
 

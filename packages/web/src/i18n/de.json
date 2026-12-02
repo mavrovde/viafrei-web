@@ -232,12 +232,12 @@
         "title": "Morgens zur Arbeit",
         "scene": "7:10 Uhr, Kaffee in der Hand: Läuft der Nahverkehr normal — und fährt mein Zug?",
         "q1": "Fahren Busse und Bahnen in Hamburg gerade pünktlich?",
-        "a1": "{share} % der beobachteten Fahrten der letzten Stunde mehr als 5 Minuten zu spät – mehr als in der Stunde davor ({before} %).",
+        "a1": "{share} % der Fahrten der letzten 30 Minuten waren mindestens einmal verspätet ({late} von {trips}); außerdem lassen {skipped} Fahrten mindestens einen Halt aus.",
         "limit": "Pünktlichkeit zeigen wir je Region, nicht je Linie.",
-        "q2": "Wann fährt der nächste Zug ab Leipzig Hbf, und hat er Verspätung?",
+        "q2": "Wann fährt der nächste Zug ab Hannover Hbf, und hat er Verspätung?",
         "q3": "Fallen an der Abfahrtstafel vom Kölner Hauptbahnhof in der nächsten Stunde Züge aus?",
-        "a2": "Als Nächstes {l1} nach {d1} (planmäßig {t1}, Gleis {p1}) mit +{delay} Min., gegen {exp}; danach pünktlich {l2} nach {d2} um {t2}.",
-        "a3": "Keine fällt aus: {n} Abfahrten bis {last}; die größte Verspätung hat {l1} nach {d1} mit +{delay} Min."
+        "a2": "Laut Plan zuerst {l1} nach {d1} (planmäßig {t1}, Gleis {p1}) mit +{delay} Min., gegen {exp}. {l2} nach {d2} um {t2} fährt pünktlich.",
+        "a3": "Einer fällt aus, {l0} nach {d0} um {t0}: {n} Abfahrten bis {last}; die größte Verspätung hat {l1} nach {d1} mit +{delay} Min."
       },
       "bus": {
         "title": "Mit Bus und Tram",
@@ -247,9 +247,9 @@
         "a1": "{s1}, {km},{kmd} km entfernt; danach {s2} und {s3}.",
         "limit": "Den Fahrplan jeder Bus- und Tramhaltestelle zeigen wir, sobald er geladen ist — bis dahin Bahnhöfe und die Lage in Ihrer Region.",
         "board": "Fahrplan an Ihrer Haltestelle",
-        "a2": "Als Nächstes die {l1} nach {d1}, planmäßig {t1} von Gleis {p1}, mit +{delay1} Min. gegen {exp1}; die {l2} nach {d2} kommt mit +{delay2} Min. gegen {exp2}.",
-        "q3": "Fahren am Dresdner Hauptbahnhof gerade Züge mit Verspätung ab?",
-        "a3": "Ja, zwei: der {l1} nach {d1} mit +{dl1} Min. von Gleis {p1} und die {l2} nach {d2} mit +{dl2} Min.; die übrigen {n} der nächsten Abfahrten sind pünktlich."
+        "a2": "Als Nächstes die {l1} nach {d1} um {t1} von Gleis {p1}, pünktlich; die {l2} nach {d2} von {t2} kommt mit +{delay2} Min. gegen {exp2}.",
+        "q3": "Fahren am Leipziger Hauptbahnhof gerade Züge mit Verspätung ab?",
+        "a3": "Ja, {late} von {total}, darunter: der {l1} nach {d1} mit +{dl1} Min. von Gleis {p1} und die {l2} nach {d2} mit +{dl2} Min.; die übrigen {n} der nächsten Abfahrten sind pünktlich."
       },
       "station": {
         "title": "Am Bahnhof",
@@ -260,31 +260,31 @@
         "q2": "Sind am Bahnhof Erlangen alle Aufzüge in Betrieb?",
         "a2": "Ja: Der eine gemeldete Aufzug in {station}, zu Gleis {platforms}, ist in Betrieb.",
         "q3": "Von welchem Gleis fährt der nächste ICE ab Nürnberg Hbf?",
-        "a3": "Der {train} nach {dest} um {t} von Gleis {p}, pünktlich."
+        "a3": "Der {train} nach {dest} um {t} von Gleis {p}, mit +{delay} Min."
       },
       "driving": {
         "title": "Mit dem Auto",
         "scene": "Vor der Fahrt: Staus, Sperrungen, Baustellen — und wo der Sprit gerade günstig ist.",
         "q1": "Ist die A8 Richtung München gerade frei?",
-        "a1": "Ja: Richtung München ist gerade kein Stau gemeldet; die {jams} Staus auf der A8 betreffen andere Richtungen.",
+        "a1": "Nein: Zwischen {a} und {b} Richtung München stockt der Verkehr, etwa +{delay} Min.",
         "a1more": "Auf der ganzen A8 sind außerdem {closures} Sperrungen und {works} Baustellen-Einträge gelistet.",
         "limit": "Keine Routenberechnung: Wir sagen, was auf der Autobahn los ist, nicht welche Strecke Sie fahren sollen.",
         "q2": "Welche Baustellen gibt es gerade an der A7?",
-        "a2": "{count} Arbeitsstellen bis {to}, zum Beispiel zwischen {a} und {b}: Brückenneubau, einer von drei Fahrstreifen gesperrt, Tempo {speed}, bis {until}.",
+        "a2": "Arbeitsstellen: mindestens {count}, vom {from} bis {to}; eine davon läuft bis {until}.",
         "q3": "Ich fahre am Wochenende auf der A2 – mit welchen Baustellen muss ich rechnen?",
-        "a3": "{count} Arbeitsstellen vom {from} bis {to}, zum Beispiel an der Anschlussstelle {a}: Erneuerung des Oberbaus, die Rampe ist voll gesperrt, bis {until}."
+        "a3": "Arbeitsstellen: mindestens {count}, vom {from} bis {to}; eine davon läuft bis {until}."
       },
       "jam": {
         "title": "Im Stau",
         "scene": "Stau auf der Autobahn und rund um die Städte: wo es steht, wie viel Zeit es kostet — und ob heute Nacht gesperrt wird.",
         "q1": "Wie viel Zeit kostet der Stau auf der A3 zwischen Frankfurt und Würzburg gerade?",
-        "a1": "Zwischen {a} und {b} Richtung Würzburg etwa +{delay} Min.; auf der ganzen A3 sind {jams} Staus gemeldet.",
+        "a1": "Zwischen Frankfurt und Würzburg kein Stau; auf der ganzen A3 sind es {jams}, etwa zwischen {a} und {b} Richtung {dir}, +{delay} Min.",
         "a1more": "Gelistet sind {closures} Sperrungen und {works} Baustellen-Einträge.",
         "limit": "In der Stadt sehen wir die Stadtautobahnen und in Berlin, Köln und Hannover auch die Verkehrsmeldungen der Stadt – noch nicht die Lage auf jeder Straße. Die Meldungen für Hamburg und die Verkehrslage für Köln sind bei den Anbietern beantragt.",
         "q2": "Staut es sich in Köln gerade auf dem Autobahnring — A1, A3 oder A4?",
         "q3": "Ist die A7 in Hamburg heute gesperrt?",
         "a3": "Gemeldet ist eine Sperrung zwischen den Anschlussstellen {a} und {b} (achtstreifiger Ausbau, Neubau {tunnel}); auf der ganzen A7 sind es {n} Sperrungen.",
-        "a2": "Ja, auf der A4: Zwischen {a} und {b} Richtung Köln meldet die Polizei {km} km Stau; auf den gefragten Autobahnen sind {n} Staus gemeldet."
+        "a2": "Ja, auf der A1: Zwischen {a} und {b} Richtung Köln stockt der Verkehr, etwa +{delay} Min.; auf den gefragten Autobahnen sind {n} Staus gemeldet."
       },
       "parking": {
         "title": "Parken",
@@ -293,9 +293,9 @@
         "a1": "{p1}: zuletzt {f1} von {t1} Plätzen frei gemeldet; {p2}: {f2} von {t2} – beide höchstens 300 m entfernt.",
         "limit": "Freie Plätze nur, wo der Betreiber sie veröffentlicht — sonst die Zahl der Plätze, nicht wie voll sie sind.",
         "q2": "Wo gibt es an der A9 Parkplätze für Lkw?",
-        "a2": "Zum Beispiel {p1} mit {n1} Lkw-Stellplätzen, {p2} mit {n2} und {p3} mit {n3}; freie Plätze veröffentlicht dort niemand.",
+        "a2": "Zum Beispiel {p1}, {p2} und {p3}; Belegungsdaten veröffentlicht dort niemand.",
         "q3": "Wo gibt es Park-and-Ride in der Nähe vom Essener Hauptbahnhof?",
-        "a3": "{p1}, {k1},{k1d} km entfernt, und {p2}, {k2},{k2d} km; die Belegung übernimmt ViaFrei aus dieser Quelle nicht."
+        "a3": "{p1}, {k1},{k1d} km entfernt, und {p2}, {k2},{k2d} km; für beide sind keine Belegungsdaten veröffentlicht."
       },
       "charging": {
         "title": "Laden",
@@ -305,7 +305,7 @@
         "a1": "Mit mindestens 150 kW zum Beispiel: {site}, {address} – bis {kw} kW.",
         "a1more": "Der Betreiber veröffentlicht keinen Live-Status, also sagt ViaFrei „unbekannt“, nicht „frei“.",
         "limit": "Verfügbarkeit für die Netze, die sie veröffentlichen; für alle anderen zeigen wir den Standort, nicht den Status.",
-        "a2": "Am nächsten {op1}, {a1}, bis {kw1} kW: {free1} von {total1} Ladepunkten frei; außerdem {s2}, {a2}, bis {kw2} kW, ohne aktuellen Status.",
+        "a2": "Zum Beispiel {op1}, {a1}, bis {kw1} kW; außerdem {s2}, {a2}, bis {kw2} kW – beide ohne aktuellen Status.",
         "q3": "Ist am Supercharger Hilden gerade etwas frei?",
         "a3": "{brand} meldete den letzten Status am {t} – zu alt, um „frei“ zu sagen; am Standort {address}, bis {kw} kW."
       },
@@ -329,7 +329,7 @@
         "q2": "Sag Bescheid, wenn in Köln ein Viertel oder mehr der Bus- und Bahnfahrten zu spät ist.",
         "a2": "Beobachtung angelegt: Region {ags} ({city}), gemeldet wird ab {pct} % verspäteter Fahrten, bis {until} – nur in diesem Chat.",
         "q3": "Warn mich, wenn für Köln eine Unwetterwarnung des Deutschen Wetterdienstes in Kraft tritt.",
-        "a3": "Beobachtung angelegt: DWD-Warngebiet {cell} ({city}), bis {until} – ViaFrei meldet sich hier, sobald sich die Lage ändert."
+        "a3": "Beobachtung angelegt: Wetterlage für {cell} ({city}), bis {until} – ViaFrei meldet sich hier, sobald sich die Lage ändert."
       }
     },
     "fuelAsks": {
@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Wo ist Super E10 in München gerade am günstigsten?",
-        "why": "Ein Preis kann vom Vorabend sein: Für München hatte ViaFrei an diesem Nachmittag keinen neuen Preis, nannte den günstigsten mit seiner Uhrzeit vom Vorabend und fragte neue ab.",
-        "a": "Noch kein neuer Preis – zuletzt am günstigsten: {euro},{cent} €/l bei {station}, {address}, gemeldet am {reported}; ViaFrei fragt gerade neu ab."
+        "why": "Nicht jede Tankstelle meldet jede Stunde einen neuen Preis: ViaFrei nennt zu jedem Preis die Uhrzeit, zu der die Tankstelle ihn gemeldet hat, so sehen Sie, wie alt er ist."
       },
       "leipzig": {
         "q": "Wo gibt es in Leipzig gerade das günstigste Super E5?",
-        "why": "Die nächste Tankstelle ist nicht immer die günstigste: ViaFrei nennt zu jedem Preis die Entfernung.",
-        "a": "{euro},{cent} €/l bei {station}, {address} – gemeldet um {reported}."
+        "why": "Die nächste Tankstelle ist nicht immer die günstigste: ViaFrei nennt zu jedem Preis die Entfernung."
       },
       "nuernberg": {
         "q": "Wo ist Diesel in Nürnberg gerade am günstigsten?",
-        "why": "Ein Preis kann Stunden alt sein: ViaFrei nennt zu jedem Preis, wann die Tankstelle ihn gemeldet hat.",
-        "a": "Noch kein neuer Preis – zuletzt am günstigsten: {euro},{cent} €/l bei {station}, {address}, gemeldet am {reported}; ViaFrei fragt gerade neu ab."
+        "why": "Der günstigste Preis hängt von der Sorte ab: ViaFrei vergleicht die zuletzt gemeldeten Preise der Tankstellen für die Sorte, nach der Sie fragen, die günstigste zuerst."
       }
     },
     "fuelAll": "Je Bundesland bis zu drei Tankstellen mit Adresse und Preis",
@@ -387,12 +384,11 @@
       "heading": "Antworten, wie sie gekommen sind",
       "lead": "Gekürzt, mit dem Zeitpunkt der Daten und ihren Quellen. Die Zahlen sind ein Schnappschuss dieses Zeitpunkts, keine Live-Anzeige.",
       "asOf": "Stand: {asOf}",
-      "fuelExample": "Beispielantwort vom {asOf} — Preise heute anders",
       "stadtbahn": {
-        "title": "Aufzüge und Fahrtreppen der Stadtbahn",
-        "q": "Was ist an der Stadtbahn-Haltestelle {stop} in Köln gerade außer Betrieb?",
-        "a": "{out} von {total} gemeldeten Anlagen: die Fahrtreppen {e1} und {e2}, gemeldet seit {since} und {e3} seit {since3}; beide Aufzüge in Betrieb. Die {publisher} stellt die Daten ohne jede Gewähr bereit.",
-        "note": "Für die Haltestellen der Kölner Stadtbahn, aus der veröffentlichten Störungsliste – mit der Uhrzeit, seit der eine Anlage gemeldet ist."
+        "title": "Fahrtreppen im Hauptbahnhof",
+        "q": "Welche Fahrtreppen sind am Bahnhof {station} gerade außer Betrieb?",
+        "a": "{out} von {total} gemeldeten Anlagen sind außer Betrieb: {maint} in Wartung, {rebuild} im Umbau. Gezählt sind die Anlagen, die die Bahn für den Bahnhof meldet; Anlagen städtischer Verkehrsbetriebe fehlen.",
+        "note": "Aus den Daten der Bahn zu Aufzügen und Fahrtreppen – jede Anlage mit ihrem Status und, wo die Bahn sie nennt, dem Grund."
       },
       "bikes": {
         "title": "Leihräder am Bahnhof, live",
@@ -403,7 +399,7 @@
       "lift": {
         "title": "Aufzüge am Bahnhof",
         "q": "Welche Aufzüge sind am Bahnhof {station} gerade außer Betrieb?",
-        "a": "Keiner ist als außer Betrieb gemeldet: {working} von {total} Aufzügen in Betrieb. Einer zu Gleis {platforms} wird nicht überwacht – sein Status ist unbekannt.",
+        "a": "Keiner ist als außer Betrieb gemeldet: {working} von {total} Aufzügen in Betrieb. Ein Aufzug zu Gleis {platforms} wird nicht überwacht – sein Status ist unbekannt.",
         "note": "Für die Bahnhöfe der Deutschen Bahn, alle 20 Minuten neu gelesen. Was die letzte Meldung nicht nennt, heißt „unbekannt“ – nie „in Betrieb“."
       },
       "alert": {
@@ -415,25 +411,25 @@
       "enbw": {
         "title": "Schnelllader mit Live-Belegung",
         "q": "Ist an der {brand}-Ladestation {address} gerade ein Ladepunkt frei?",
-        "a": "Bis {kw} kW, {euro},{cent} €/kWh – doch für keinen der {n} Ladepunkte liegt ein Status vor, also sagt ViaFrei nicht „frei“.",
+        "a": "{site}: bis {kw} kW, {euro},{cent} €/kWh; der letzte Status stammt vom {t} – zu alt, um „frei“ zu sagen.",
         "note": "Standorte und Belegung meldet der Betreiber selbst; der Stand ist die Zeit seiner letzten Meldung."
       },
       "ecomove": {
         "title": "Live-Belegung über einen Datensammler",
         "q": "Ist am Schnelllader {address} gerade ein Ladepunkt frei?",
-        "a": "{site}: bis {kw} kW, {euro},{cent} €/kWh; letzter Status vom {t}: {free} frei, {busy} belegt – möglicherweise veraltet.",
+        "a": "{site}: bis {kw} kW, {euro},{cent} €/kWh; der letzte Status stammt vom {t} – zu alt, um „frei“ zu sagen.",
         "note": "Die Belegung kommt hier von einem Dienst, der die Meldungen vieler Betreiber bündelt. Ein Punkt ohne Meldung zählt nie als frei."
       },
       "ocpdb": {
         "title": "Live frei oder belegt – mitten in Köln",
         "q": "Ist an der Ladesäule {address} gerade ein Ladepunkt frei?",
-        "a": "Ja, beide Ladepunkte sind frei: CCS und Typ 2 bis {kw} kW – {euro},{cent} €/kWh netto.",
+        "a": "CCS und Typ 2 bis {kw} kW, {euro},{cent} €/kWh netto; {free} von {total} Ladepunkten frei.",
         "note": "Die Belegung kommt live über das Datenportal Baden-Württembergs, das auch Säulen weit außerhalb des Landes führt."
       },
       "lsr": {
         "title": "Auch dort, wo niemand live meldet",
         "q": "Wo kann ich in der Nähe von {address} laden?",
-        "a": "{m} m entfernt: Typ 2, bis {kw} kW – laut Ladesäulenregister der Bundesnetzagentur (Stand {register}), ohne Live-Status und ohne Gewähr für Richtigkeit und Vollständigkeit.",
+        "a": "{m} m entfernt: Typ 2/CCS, bis {kw} kW, laut Ladesäulenregister der Bundesnetzagentur (Stand {register}), ohne Live-Status, ohne Gewähr für Richtigkeit und Vollständigkeit.",
         "note": "Wo kein Betreiber Live-Daten veröffentlicht, nennt ViaFrei die Säulen aus dem amtlichen Register – ohne Belegung, denn unbekannt heißt nie „frei“."
       },
       "hamburg": {
@@ -462,45 +458,45 @@
       },
       "citywork": {
         "title": "Baustelle in der Stadt",
-        "q": "Ist am {street} in Berlin etwas gesperrt?",
-        "a": "Ja: in beiden Richtungen zwischen {a} und {b} Leitungsbau, laut Senatsverwaltung voll gesperrt für den Kfz-Verkehr, vom {from} bis {to}.",
-        "note": "Berliner Meldungen nennen Straße und Abschnitt, aber keine Straßennummer. ViaFrei findet sie über den Ort, im Umkreis von 25 km, die nächste zuerst."
+        "q": "{city}: Ist gerade eine Straße voll gesperrt?",
+        "a": "Ja: eine Straße ist in beiden Richtungen voll gesperrt, bis {to}; das Werkzeug listet weitere. (Beispiel, zusammengefasst; im Werkzeug ungekürzt)",
+        "note": "ViaFrei beantwortet Baustellen aus den Daten der Straßenbehörden und Städte: Ort oder Abschnitt, Art der Einschränkung und Zeitraum – geplante Arbeiten wie geplant, keine Echtzeit-Verzögerung."
       },
       "landroad": {
         "title": "Baustelle auf einer Landesstraße",
         "q": "Gibt es diese Woche Baustellen auf der L1025 in Thüringen?",
-        "a": "Eine Arbeitsstelle: {site}, eine Engstelle mit Ampel, vom {from} bis {to}.",
-        "note": "Landesstraßen kennen wir in Baden-Württemberg, Niedersachsen und Thüringen, Staatsstraßen in Sachsen – aus den Daten der Straßenbauverwaltungen: Abschnitt und Zeitraum, keine Koordinaten und keine Live-Verzögerung."
+        "a": "Eine Baustelle bei {site}, vom {from} bis {to}.",
+        "note": "Landesstraßen kennen wir in Baden-Württemberg, Niedersachsen und Thüringen, Staatsstraßen in Sachsen – aus den Daten der Straßenbauverwaltungen: Abschnitt und Zeitraum, keine Live-Verzögerung."
       },
       "saxony": {
-        "title": "Baustelle auf einer Bundesstraße in Sachsen",
-        "q": "Gibt es diese Woche Baustellen auf der B6 in Sachsen?",
-        "a": "{count} Arbeitsstellen diese Woche, darunter: Bei {place} in Dresden wird die Straße ausgebaut, vom {from} bis {to}.",
-        "note": "Das sächsische Landesamt für Straßenbau und Verkehr veröffentlicht seine Arbeitsstellen längerer Dauer alle drei Stunden neu. ViaFrei beantwortet daraus Bundes- und Staatsstraßen nach Abschnitt und Zeitraum – ohne Koordinaten und ohne Live-Verzögerung."
+        "title": "Baustelle auf einer Staatsstraße",
+        "q": "Gibt es diese Woche Baustellen auf der S95 in Sachsen?",
+        "a": "Eine Baustelle bei {site}, vom {from} bis {to}.",
+        "note": "Das sächsische Landesamt für Straßenbau und Verkehr veröffentlicht seine Arbeitsstellen längerer Dauer alle drei Stunden neu. ViaFrei beantwortet daraus Bundes- und Staatsstraßen nach Abschnitt und Zeitraum – ohne Live-Verzögerung."
       },
       "bwroad": {
-        "title": "Baustelle auf einer Bundesstraße in Baden-Württemberg",
-        "q": "Sind nächste Woche Baustellen auf der B27 in Baden-Württemberg geplant?",
-        "a": "{count} von {all} Arbeitsstellen in Baden-Württemberg, etwa {a} – {b}: neue Fahrbahndecke vom {from} bis {to}.",
+        "title": "Baustelle auf einer Landesstraße",
+        "q": "Sind nächste Woche Baustellen auf der L1100 in Baden-Württemberg geplant?",
+        "a": "Arbeitsstellen: {count}, vom {from} bis {to}; eine davon läuft bis {until}.",
         "note": "Das Verkehrsministerium Baden-Württemberg veröffentlicht seine Baustellen (BEMaS) über MobiData BW. ViaFrei beantwortet daraus Bundes- und Landesstraßen nach Abschnitt und Zeitraum – Geplantes als geplant, ohne Live-Verzögerung."
       },
       "kiel": {
         "title": "Eine Baustelle in Kiel",
-        "q": "Ist der {street} in Kiel gerade befahrbar?",
-        "a": "Nein: Der {street} ist zwischen Hausnummer {no} und {b} wegen Kanalbauarbeiten gesperrt, vom {from} bis zum {to}. (Beispiel, zusammengefasst; im Werkzeug ungekürzt)",
+        "q": "{city}: Ist gerade eine Straße voll gesperrt?",
+        "a": "Ja: eine Fahrbahn ist voll gesperrt, bis {to}; das Werkzeug listet weitere. (Beispiel, zusammengefasst; im Werkzeug ungekürzt)",
         "note": "Die Landeshauptstadt Kiel veröffentlicht ihre Baustellen mit Ort, Grund und Zeitraum. Diese Karte fasst eine Meldung zusammen; das Werkzeug zeigt ihre Meldungen ungekürzt und findet eine Meldung über den Ort – im Umkreis von 25 km, die nächste zuerst."
       },
       "truckstop": {
         "title": "Gesicherter Lkw-Parkplatz an der A7",
         "q": "Ist heute Nacht bei {name} an der A7 ein Lkw-Platz frei?",
-        "a": "{free} von {total} Plätzen frei, so wie der Betreiber sie meldet.",
+        "a": "{free} Lkw-Stellplätze frei, so wie der Betreiber sie meldet.",
         "note": "Der Betreiber dieser gesicherten Lkw-Parkplätze veröffentlicht die freien Plätze; ViaFrei zeigt sie neben den Rastanlagen, die keine Belegung melden, und rechnet beides nie zusammen."
       },
       "parkride": {
         "title": "Park and Ride vor dem Zug",
         "q": "Wo kann ich in Dortmund das Auto abstellen und in den Zug umsteigen?",
-        "a": "{p1} mit {t1} Plätzen und {p2} mit {t2} Plätzen – für diese Anlagen ohne Belegung.",
-        "note": "P+R-Anlagen in Nordrhein-Westfalen stammen aus den gebündelten Daten des Landes und stehen in einem eigenen Block, nie mit anderen Quellen abgeglichen. Ihre Belegung übernehmen wir nicht."
+        "a": "{p1}, {km1},{kmd1} km entfernt, und {p2}, {km2},{kmd2} km – für beide sind keine Belegungsdaten veröffentlicht.",
+        "note": "Die Anlagen stammen aus der Park&Ride-Liste des VRR. Die gebündelten P+R-Daten des Landes stehen in der Antwort in einem eigenen Block, nie mit anderen Quellen abgeglichen; ihre Belegung übernehmen wir nicht."
       },
       "platform": {
         "title": "Eine Verspätung, live",
@@ -509,46 +505,44 @@
         "note": "Verspätungen und Gleiswechsel kommen aus der Fahrplanschnittstelle der Deutschen Bahn, für alle Teile des Bahnhofs – auch die Tief- und S-Bahn-Gleise des Berliner Hauptbahnhofs."
       },
       "region": {
-        "title": "Pünktlichkeit im Ballungsraum",
-        "q": "Fahren Busse und Bahnen im Raum Rhein-Ruhr gerade pünktlich?",
-        "a": "{share} % der beobachteten Fahrten der letzten Stunde mehr als 5 Minuten zu spät – mehr als in der Stunde davor ({before} %).",
-        "note": "Rhein-Ruhr antwortet als eine Region: 30 Kreise und kreisfreie Städte zusammen. ViaFrei nennt Summen je Region, nicht je Linie."
+        "title": "Pünktlichkeit im Land",
+        "q": "Fahren Busse und Bahnen in Nordrhein-Westfalen gerade pünktlich?",
+        "a": "{share} % der Fahrten der letzten 30 Minuten waren mindestens einmal verspätet ({late} von {trips}); außerdem lassen {skipped} Fahrten mindestens einen Halt aus.",
+        "note": "Nordrhein-Westfalen antwortet als eine Region – über das ganze Land zusammengefasst. ViaFrei nennt Summen je Region, nicht je Linie."
       },
       "tomorrow": {
         "title": "Baustellen auf der Strecke von morgen",
         "q": "Welche Baustellen sind morgen auf der A7 geplant?",
-        "a": "{count} Arbeitsstellen, {started} davon schon laufend. Eine davon: zwischen {a} und {b} wird eine Brücke neu gebaut, auf {km} km, Tempo {speed}, bis {until}.",
-        "note": "Geplante Arbeitsstellen der Bundesanstalt für Straßenwesen: Abschnitt und Zeitraum, keine Koordinaten und keine Live-Verzögerung – was gerade los ist, beantwortet ViaFrei aus den Autobahn-Meldungen."
+        "a": "Arbeitsstellen: mindestens {count}, vom {from} bis {to}; eine davon läuft bis {until}.",
+        "note": "Geplante Arbeitsstellen der Bundesanstalt für Straßenwesen und der Autobahn GmbH (ihre Liste für 14 Tage und ihre kurzfristig geplanten Arbeitsstellen): Abschnitt und Zeitraum, keine Live-Verzögerung – was gerade los ist, beantwortet ViaFrei aus den Autobahn-Meldungen."
       },
       "closure": {
         "title": "Eine Sperrung voraus",
         "q": "Ist auf der A7 bei Hamburg gerade etwas gesperrt?",
-        "a": "Ja: die Autobahn GmbH meldet eine gesperrte Rampe an der Anschlussstelle {at} – auf der Baustrecke zwischen {a} und {b}. Diese Bauphase endet am {until} um {end} Uhr.",
+        "a": "Ja: die Autobahn GmbH meldet eine Sperrung auf dem Abschnitt zwischen den Anschlussstellen {a} und {b}, wo die A7 ausgebaut wird. Diese Bauphase endet am {until} um {end} Uhr.",
         "note": "Sperrungen und Baustellen auf den Autobahnen kommen von der Autobahn GmbH, mit dem Zeitraum jeder Bauphase."
       },
       "weather": {
         "title": "Wettercheck vor den Bergen",
         "q": "Gibt es heute eine Wetterwarnung für {name}?",
-        "a": "Ja: Der Deutsche Wetterdienst warnt in Lagen über {alt} m vor schweren Sturmböen, gültig bis {day}, {to} Uhr – Warnstufe {level} von 4.",
+        "a": "Nein: Für {name} liegt derzeit keine amtliche Wetterwarnung des DWD vor (geprüft für jetzt und die nächsten 24 Stunden).",
         "note": "Warnungen werden alle 5 Minuten gelesen und gelten je Gebiet; eine neue kann kurzfristig herausgegeben werden."
       },
       "fuelcity": {
         "title": "Das günstigste E10 in der Stadt",
-        "q": "Wo ist Super E10 in Köln gerade am günstigsten?",
-        "a": "Noch kein neuer Preis – zuletzt am günstigsten: {euro},{cent} €/l bei {station}, {address}, gemeldet am {reported}; ViaFrei fragt gerade neu ab.",
-        "note": "Spritpreise ändern sich alle paar Minuten: Diese Zahl ist ein Beispiel von diesem Nachmittag, nicht der heutige Preis. ViaFrei nennt zu jedem Preis, wann die Tankstelle ihn gemeldet hat."
+        "q": "Wo ist Super E10 in Köln gerade am günstigsten?"
       },
       "charger": {
-        "a": "Im {site}: {points} Ladepunkte, Typ 2, bis {kw},{kwd} kW, {euro},{cent} €/kWh netto. Letzter Status vom {t}: {free} frei, {busy} belegt, {out} außer Betrieb, für {unknown} keiner – möglicherweise veraltet.",
+        "a": "Im {site}: {free} Ladepunkte frei, {busy} belegt – der Status stammt vom {t}, möglicherweise veraltet.",
         "title": "Live-Status an der Ladesäule",
         "q": "Ist am {address} gerade ein Ladepunkt frei?",
         "note": "Live-Belegung nennen wir nur, wo der Betreiber sie veröffentlicht – hier über e-clearing.net. Ohne Meldung heißt es „keine Statusdaten“, nie „frei“."
       },
       "roadworks": {
-        "a": "In Niedersachsen {count}, alle schon begonnen; die erste: {section}, vom {start} bis {end}.",
-        "note": "Bundesstraßen kennen wir in Niedersachsen, Sachsen, Thüringen und Baden-Württemberg, aus den Daten der Straßenbauverwaltungen: Abschnitt und Zeitraum, keine Live-Verzögerung. Für eine Bundesstraße anderswo antwortet ViaFrei „nicht abgedeckt“ – nicht „frei“.",
-        "title": "Baustellen auf einer Bundesstraße",
-        "q": "Welche Baustellen sind diese Woche auf der B3 in Niedersachsen geplant?"
+        "a": "Eine Baustelle bei {site}, vom {from} bis {to}.",
+        "note": "Landesstraßen kennen wir in Baden-Württemberg, Niedersachsen und Thüringen, Staatsstraßen in Sachsen – aus den Daten der Straßenbauverwaltungen: Abschnitt und Zeitraum, keine Live-Verzögerung.",
+        "title": "Baustelle auf einer Landesstraße",
+        "q": "Welche Baustellen sind diese Woche auf der L111 in Niedersachsen geplant?"
       },
       "train": {
         "title": "Pünktlichkeit im Regionalverkehr",
@@ -557,21 +551,17 @@
         "note": "Liefert die Fahrplanschnittstelle der Deutschen Bahn keine Echtzeit, nennt ViaFrei Regional- und S-Bahn-Züge aus DELFI SIRI ET – in einem eigenen Block, nie in die Zeilen der Bahn gemischt."
       },
       "fuelroad": {
-        "a": "Noch kein neuer Preis – zuletzt am günstigsten: {euro},{cent} €/l bei {station}, {address}, gemeldet am {reported}; ViaFrei fragt gerade neu ab.",
         "title": "Diesel unterwegs an der Autobahn",
-        "q": "Ich fahre heute Abend die A3 an Würzburg vorbei: Wo ist Diesel in der Nähe am günstigsten?",
-        "note": "Spritpreise ändern sich alle paar Minuten: Diese Zahl ist ein Beispiel von diesem Nachmittag, nicht der heutige Preis. ViaFrei nennt zu jedem Preis, wann die Tankstelle ihn gemeldet hat."
+        "q": "Ich fahre heute Abend die A3 an Würzburg vorbei: Wo ist Diesel in der Nähe am günstigsten?"
       },
       "fuelland": {
-        "a": "Noch kein neuer Preis – zuletzt am günstigsten: {euro},{cent} €/l bei {station}, {address}, gemeldet am {reported}; ViaFrei fragt gerade neu ab.",
         "title": "Der günstigste Preis in einer Landeshauptstadt",
-        "q": "Wo tanke ich E10 in Stuttgart in Baden-Württemberg gerade am günstigsten?",
-        "note": "Spritpreise ändern sich alle paar Minuten: Diese Zahl ist ein Beispiel von diesem Nachmittag, nicht der heutige Preis. ViaFrei nennt zu jedem Preis, wann die Tankstelle ihn gemeldet hat."
+        "q": "Wo tanke ich E10 in Stuttgart in Baden-Württemberg gerade am günstigsten?"
       },
       "carpark": {
         "title": "Parkhaus mit freien Plätzen",
         "q": "Wie viele Plätze sind im Parkhaus {name} in Köln frei?",
-        "a": "Zuletzt {free} von {total} Plätzen frei gemeldet – eine ältere Meldung, kein aktueller Stand.",
+        "a": "{free} von {total} Plätzen frei – dazu {more} weitere Parkhäuser in der Nähe, jedes mit seiner Belegung.",
         "note": "Name, Lage und Platzzahl aus der Parkhaus-Tabelle der Stadt Köln, die Belegung aus ihrem Live-Feed. Ist die letzte Meldung zu alt, sagt ViaFrei „zuletzt gemeldet“ statt „frei“."
       },
       "lorry": {

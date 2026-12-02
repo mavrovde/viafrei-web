@@ -232,12 +232,12 @@
         "title": "Rīta ceļš uz darbu",
         "scene": "7:10, kafija rokā: vai sabiedriskais transports kursē kā parasti — un vai mans vilciens ir laikā?",
         "q1": "Vai autobusi un vilcieni Hamburgā pašlaik kursē laikā?",
-        "a1": "{share} % pēdējā stundā novēroto braucienu kavējās vairāk nekā 5 minūtes — vairāk nekā stundu iepriekš ({before} %).",
+        "a1": "{share} % pēdējo 30 minūšu braucienu vismaz vienu reizi tika ziņots kā kavējošies ({late} no {trips}); turklāt {skipped} braucieni izlaiž vismaz vienu pieturu.",
         "limit": "Punktualitāti rādām pa reģioniem, nevis pa līnijām.",
-        "q2": "Kad atiet nākamais vilciens no Leipcigas centrālās stacijas, un vai tas kavējas?",
+        "q2": "Kad atiet nākamais vilciens no Hannoveres centrālās stacijas, un vai tas kavējas?",
         "q3": "Vai tuvākās stundas laikā kāds vilciens Ķelnes centrālās stacijas atiešanas tablo ir atcelts?",
-        "a2": "Nākamais ir {l1} uz {d1} (pēc saraksta {t1}, ceļš {p1}), kavējas +{delay} min, atiet ap {exp}; pēc tam {l2} uz {d2} {t2}, laikā.",
-        "a3": "Neviens nav atcelts: {n, plural, zero {# atiešanas} one {# atiešana} other {# atiešanas}} līdz {last}; visvairāk kavējas {l1} uz {d1}, +{delay} min."
+        "a2": "Pēc saraksta pirmais ir {l1} uz {d1} (pēc saraksta {t1}, ceļš {p1}), kavējas +{delay} min, atiet ap {exp}. {l2} uz {d2} {t2} – laikā.",
+        "a3": "Viens ir atcelts — {l0} uz {d0} {t0}: {n, plural, zero {# atiešanas} one {# atiešana} other {# atiešanas}} līdz {last}; visvairāk kavējas {l1} uz {d1}, +{delay} min."
       },
       "bus": {
         "title": "Ar autobusu un tramvaju",
@@ -247,9 +247,9 @@
         "a1": "{s1}, {km},{kmd} km attālumā; tālāk {s2} un {s3}.",
         "limit": "Katras autobusu un tramvaju pieturas sarakstu rādīsim, tiklīdz tas būs ielādēts — līdz tam stacijas un situāciju jūsu reģionā.",
         "board": "Saraksts jūsu pieturā",
-        "a2": "Nākamais ir {l1} uz {d1}, paredzēts {t1} no ceļa {p1}, +{delay1} min, atiet ap {exp1}; {l2} uz {d2}, +{delay2} min, atiet ap {exp2}.",
-        "q3": "Vai vilcieni no Drēzdenes centrālās stacijas pašlaik kavējas?",
-        "a3": "Jā, divi: {l1} uz {d1}, +{dl1} min, no ceļa {p1}, un {l2} uz {d2}, +{dl2} min; {n, plural, zero {pārējās # tuvākās atiešanas ir laikā} one {pārējā # tuvākā atiešana ir laikā} other {pārējās # tuvākās atiešanas ir laikā}}."
+        "a2": "Nākamais ir {l1} uz {d1} {t1} no ceļa {p1}, laikā; {l2} uz {d2}, paredzēts {t2}, +{delay2} min, atiet ap {exp2}.",
+        "q3": "Vai vilcieni no Leipcigas centrālās stacijas pašlaik kavējas?",
+        "a3": "Jā, {late} no {total}, starp tiem: {l1} uz {d1}, +{dl1} min, no ceļa {p1}, un {l2} uz {d2}, +{dl2} min; {n, plural, zero {pārējās # tuvākās atiešanas ir laikā} one {pārējā # tuvākā atiešana ir laikā} other {pārējās # tuvākās atiešanas ir laikā}}."
       },
       "station": {
         "title": "Stacijā",
@@ -260,31 +260,31 @@
         "q2": "Vai visi lifti Erlangenes stacijā darbojas?",
         "a2": "Jā: vienīgais norādītais lifts stacijā {station}, uz peronu {platforms}, darbojas.",
         "q3": "No kura ceļa atiet nākamais ICE no Nirnbergas centrālās stacijas?",
-        "a3": "{train} uz {dest} {t} no ceļa {p}, laikā."
+        "a3": "{train} uz {dest} {t} no ceļa {p}, +{delay} min."
       },
       "driving": {
         "title": "Ceļā",
         "scene": "Pirms izbraukšanas: sastrēgumi, slēgti posmi, ceļa darbi — un kur degviela pašlaik ir lēta.",
         "q1": "Vai A8 Minhenes virzienā pašlaik ir brīvs?",
-        "a1": "Jā: Minhenes virzienā pašlaik nav ziņots par sastrēgumu; A8 sastrēgumi ({jams}) ir citos virzienos.",
+        "a1": "Nē: starp {a} un {b} Minhenes virzienā satiksme stāv, apmēram +{delay} min.",
         "a1more": "Visā A8 vēl norādīts: slēgšanas {closures}, ceļa darbu ieraksti {works}.",
         "limit": "Nekādas maršruta plānošanas: mēs sakām, kas notiek uz autobāna, nevis pa kuru ceļu jums braukt.",
         "q2": "Kādi ceļa darbi pašlaik notiek uz A7?",
-        "a2": "{count, plural, zero {# ceļa darbu posmi} one {# ceļa darbu posms} other {# ceļa darbu posmi}} līdz {to}; piemēram, starp {a} un {b}: jauns tilts, slēgta viena no trim joslām, {speed} km/h, līdz {until}.",
+        "a2": "Ceļa darbu posmi: vismaz {count}, no {from} līdz {to}; viens ilgst līdz {until}.",
         "q3": "Nedēļas nogalē braucu pa A2 — kādus ceļa darbus gaidīt?",
-        "a3": "{count, plural, zero {# ceļa darbu posmi} one {# ceļa darbu posms} other {# ceļa darbu posmi}} no {from} līdz {to}; piemēram, mezglā {a}: tiek atjaunota ceļa virskārta, nobrauktuve pilnībā slēgta, līdz {until}."
+        "a3": "Ceļa darbu posmi: vismaz {count}, no {from} līdz {to}; viens ilgst līdz {until}."
       },
       "jam": {
         "title": "Sastrēgumā",
         "scene": "Sastrēgumi uz autobāna un ap pilsētām: kur satiksme stāv, cik laika tas maksā — un vai šonakt būs slēgts posms.",
         "q1": "Cik laika pašlaik maksā sastrēgums uz A3 starp Frankfurti un Vircburgu?",
-        "a1": "Starp {a} un {b} Vircburgas virzienā ap +{delay} min; visā A3 ziņoto sastrēgumu skaits: {jams}.",
+        "a1": "Starp Frankfurti un Vircburgu sastrēgumu nav; visā A3 sastrēgumi: {jams}, piem., starp {a} un {b} virzienā uz {dir}, +{delay} min.",
         "a1more": "Uz A3 norādīts: slēgšanas {closures}, ceļa darbu ieraksti {works}.",
         "limit": "Pilsētās mēs redzam pilsētas autobānus, bet Berlīnē, Ķelnē un Hannoverē arī pašu pilsētu satiksmes ziņojumus — pagaidām ne situāciju katrā ielā. Hamburgas ziņojumus un Ķelnes satiksmes stāvokli esam pieprasījuši no piegādātājiem.",
         "q2": "Vai Ķelnes autobānu lokā pašlaik ir sastrēgumi — A1, A3 vai A4?",
         "q3": "Vai A7 Hamburgā šodien ir slēgts?",
         "a3": "Ziņots par slēgtu posmu starp {a} un {b} mezgliem (paplašināšana līdz astoņām joslām, jauns {tunnel}); visā A7 {n, plural, zero {# slēgti posmi} one {# slēgts posms} other {# slēgti posmi}}.",
-        "a2": "Jā, uz A4: starp {a} un {b} Ķelnes virzienā policija ziņo par {km} km garu sastrēgumu; uz jautātajiem autoceļiem ziņoto sastrēgumu skaits: {n}."
+        "a2": "Jā, uz A1: starp {a} un {b} Ķelnes virzienā satiksme ir lēna, ap +{delay} min; uz jautātajiem autoceļiem ziņoto sastrēgumu skaits: {n}."
       },
       "parking": {
         "title": "Stāvvieta",
@@ -293,9 +293,9 @@
         "a1": "{p1}: pēdējās ziņas — brīvas vietas {f1} no {t1}; {p2}: {f2} no {t2} — abas 300 m rādiusā.",
         "limit": "Brīvās vietas tikai tur, kur operators tās publicē — citur vietu skaits, nevis noslogojums.",
         "q2": "Kur uz A9 ir kravas automašīnu stāvvietas?",
-        "a2": "Piemēram, {p1} (kravas automašīnu vietas: {n1}), {p2} ({n2}) un {p3} ({n3}); brīvās vietas tur neviens nepublicē.",
+        "a2": "Piemēram, {p1}, {p2} un {p3}; aizņemtības datus tur neviens nepublicē.",
         "q3": "Kur pie Esenes centrālās stacijas ir „Park and Ride“ stāvvieta?",
-        "a3": "{p1}, {k1},{k1d} km attālumā, un {p2}, {k2},{k2d} km; noslogojumu no šī avota ViaFrei neņem."
+        "a3": "{p1}, {k1},{k1d} km attālumā, un {p2}, {k2},{k2d} km; noslogojuma dati nevienai netiek publicēti."
       },
       "charging": {
         "title": "Uzlāde",
@@ -305,7 +305,7 @@
         "a1": "Ar vismaz 150 kW, piemēram: {site}, {address} — līdz {kw} kW.",
         "a1more": "Operators nepublicē tiešsaistes statusu, tāpēc ViaFrei saka „nezināms“, nevis „brīvs“.",
         "limit": "Pieejamība tiem tīkliem, kas to publicē; visiem pārējiem rādām atrašanās vietu, nevis statusu.",
-        "a2": "Tuvākā ir {op1}, {a1}, līdz {kw1} kW: brīvi uzlādes punkti {free1} no {total1}; arī {s2}, {a2}, līdz {kw2} kW, bez pašreizējā statusa.",
+        "a2": "Piemēram, {op1}, {a1}, līdz {kw1} kW; arī {s2}, {a2}, līdz {kw2} kW — abām nav pašreizējā statusa.",
         "q3": "Vai Hildenes Supercharger stacijā pašlaik kaut kas ir brīvs?",
         "a3": "{brand} pēdējo reizi statusu ziņoja {t} — pārāk sen, lai teiktu „brīvs“; adrese {address}, līdz {kw} kW."
       },
@@ -329,7 +329,7 @@
         "q2": "Paziņo man, kad Ķelnē kavēsies ceturtā daļa vai vairāk autobusu un vilcienu braucienu.",
         "a2": "Vērošana iestatīta: reģions {ags} ({city}), ziņojums no {pct} % kavētu braucienu, līdz {until} — tikai šajā sarunā.",
         "q3": "Brīdini mani, kad Ķelnei stāsies spēkā Vācijas Meteoroloģiskā dienesta brīdinājums par bīstamiem laikapstākļiem.",
-        "a3": "Vērošana iestatīta: DWD brīdinājumu zona {cell} ({city}), līdz {until} — ViaFrei ziņos šeit, tiklīdz situācija mainīsies."
+        "a3": "Vērošana iestatīta: laikapstākļi {cell} ({city}), līdz {until} — ViaFrei ziņos šeit, tiklīdz situācija mainīsies."
       }
     },
     "fuelAsks": {
@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Kur Minhenē pašlaik ir vislētākais benzīns E10?",
-        "why": "Cena var būt no iepriekšējā vakara: tajā pēcpusdienā ViaFrei Minhenē nebija jaunas cenas, lētāko sniedza ar iepriekšējā vakara laiku un pieprasīja jaunas.",
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu."
+        "why": "Ne katra degvielas uzpildes stacija katru stundu ziņo jaunu cenu: ViaFrei pie katras cenas norāda laiku, kad stacija to ziņoja, lai jūs redzētu, cik tā ir veca."
       },
       "leipzig": {
         "q": "Kur Leipcigā pašlaik ir vislētākais benzīns E5?",
-        "why": "Tuvākā stacija ne vienmēr ir lētākā: ViaFrei pie katras cenas norāda attālumu.",
-        "a": "{euro},{cent} €/l stacijā {station}, {address} — ziņots {reported}."
+        "why": "Tuvākā stacija ne vienmēr ir lētākā: ViaFrei pie katras cenas norāda attālumu."
       },
       "nuernberg": {
         "q": "Kur Nirnbergā pašlaik ir vislētākā dīzeļdegviela?",
-        "why": "Cena var būt vairākas stundas veca: ViaFrei saka, kad stacija ziņoja katru cenu.",
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu."
+        "why": "Zemākā cena ir atkarīga no degvielas: ViaFrei salīdzina staciju pēdējās ziņotās cenas jūsu jautātajai degvielai, sākot ar lētāko."
       }
     },
     "fuelAll": "Līdz trim degvielas uzpildes stacijām katrā federālajā zemē, ar adresi un cenu",
@@ -387,12 +384,11 @@
       "heading": "Atbildes, kādas tās pienāca",
       "lead": "Saīsināti, ar datu laiku un to avotiem. Skaitļi ir tā brīža momentuzņēmums, nevis tiešsaistes displejs.",
       "asOf": "Dati uz: {asOf}",
-      "fuelExample": "Atbildes piemērs, {asOf} — šodien cenas ir citas",
       "stadtbahn": {
-        "title": "Vieglā metro (Stadtbahn) lifti un eskalatori",
-        "q": "Kas pašlaik nedarbojas Ķelnes vieglā metro pieturā {stop}?",
-        "a": "Nedarbojas {out} no {total} iekārtām: eskalatori {e1} un {e2} kopš {since} un {e3} kopš {since3}; abi lifti darbojas. {publisher} sniedz datus bez jebkādas garantijas.",
-        "note": "Ķelnes vieglā metro pieturām, no publicētā bojājumu saraksta – ar laiku, kad ziņots par katru bojājumu."
+        "title": "Eskalatori galvenajā stacijā",
+        "q": "Kuri eskalatori stacijā {station} pašlaik nedarbojas?",
+        "a": "No {total} ziņotajām iekārtām {out} nedarbojas: {maint} uzturēšanā, {rebuild} pārbūvē. Tiek skaitītas iekārtas, par kurām Deutsche Bahn ziņo šai stacijai; pilsētas transporta uzņēmumu iekārtas nav iekļautas.",
+        "note": "No Deutsche Bahn datiem par liftiem un eskalatoriem — katra iekārta ar savu statusu un, ja Bahn to norāda, cēloni."
       },
       "bikes": {
         "title": "Koplietošanas velosipēdi pie stacijas, tiešsaistē",
@@ -403,7 +399,7 @@
       "lift": {
         "title": "Lifti stacijā",
         "q": "Kuri lifti stacijā {station} pašlaik nedarbojas?",
-        "a": "Neviens nav ziņots kā nedarbojošs: darbojas {working} no {total} liftiem. Viens lifts uz peroniem {platforms} netiek uzraudzīts – tā statuss nav zināms.",
+        "a": "Par nevienu nav ziņots, ka tas nedarbojas: darbojas {working} no {total} liftiem. Viens lifts uz peroniem {platforms} netiek uzraudzīts – tā statuss nav zināms.",
         "note": "Deutsche Bahn stacijām, nolasa ik pēc 20 minūtēm. Tas, ko jaunākais ziņojums nemin, ir „nezināms“ – nekad „darbojas“."
       },
       "alert": {
@@ -415,25 +411,25 @@
       "enbw": {
         "title": "Ātrās uzlādes stacija ar tiešsaistes noslogojumu",
         "q": "Vai {brand} stacijā adresē {address} pašlaik ir brīvs uzlādes punkts?",
-        "a": "Līdz {kw} kW, {euro},{cent} €/kWh — bet nevienam no {n} uzlādes punktiem nav statusa, tāpēc ViaFrei nesaka „brīvs“.",
+        "a": "{site}: līdz {kw} kW, {euro},{cent} €/kWh; pēdējais statuss ir no {t} — pārāk vecs, lai teiktu „brīvs“.",
         "note": "Operators pats publicē savas stacijas un noslogojumu; laiks „dati uz“ ir tā jaunākais ziņojums."
       },
       "ecomove": {
         "title": "Tiešsaistes noslogojums caur agregatoru",
         "q": "Vai ātrās uzlādes stacijā adresē {address} pašlaik ir brīvs uzlādes punkts?",
-        "a": "{site}: līdz {kw} kW, {euro},{cent} €/kWh; pēdējais statuss no {t}: brīvi {free}, aizņemti {busy} — iespējams, novecojis.",
+        "a": "{site}: līdz {kw} kW, {euro},{cent} €/kWh; pēdējais statuss ir no {t} — pārāk vecs, lai teiktu „brīvs“.",
         "note": "Šeit noslogojums nāk no pakalpojuma, kas apkopo daudzu operatoru ziņojumus. Punkts bez ziņojuma nekad netiek uzskatīts par brīvu."
       },
       "ocpdb": {
         "title": "Tiešsaistē brīvs vai aizņemts, pašā Ķelnē",
         "q": "Vai uzlādes stacijā adresē {address} pašlaik ir brīvs uzlādes punkts?",
-        "a": "Jā, abi punkti ir brīvi: CCS un 2. tipa līdz {kw} kW — {euro},{cent} €/kWh bez PVN.",
+        "a": "CCS un 2. tipa līdz {kw} kW, {euro},{cent} €/kWh bez PVN; brīvi {free} no {total} uzlādes punktiem.",
         "note": "Noslogojums nāk tiešsaistē caur Bādenes-Virtembergas datu portālu, kurā norādītas arī stacijas tālu ārpus šīs zemes."
       },
       "lsr": {
         "title": "Pat tur, kur neviens neziņo tiešsaistē",
         "q": "Kur varu uzlādēt netālu no adreses {address}?",
-        "a": "{m} m attālumā: 2. tipa, līdz {kw} kW, pēc Federālās tīklu aģentūras uzlādes staciju reģistra ({register}), bez tiešā statusa, bez precizitātes vai pilnīguma garantijas.",
+        "a": "{m} m attālumā: 2. tipa/CCS, līdz {kw} kW, pēc Federālās tīklu aģentūras uzlādes staciju reģistra ({register}), bez live statusa, bez precizitātes vai pilnīguma garantijas.",
         "note": "Kur neviens operators nepublicē tiešsaistes datus, ViaFrei nosauc uzlādes stacijas no oficiālā reģistra, bez noslogojuma, jo nezināms nekad nav „brīvs“."
       },
       "hamburg": {
@@ -462,45 +458,45 @@
       },
       "citywork": {
         "title": "Ceļa darbi pilsētā",
-        "q": "Vai Berlīnē, ielā {street}, kaut kas ir slēgts?",
-        "a": "Jā: inženiertīklu darbi abos virzienos starp {a} un {b}, saskaņā ar Senāta departamentu slēgts autotransportam no {from} līdz {to}.",
-        "note": "Berlīnes ziņojumos ir nosaukta iela un posms, nevis ceļa numurs, tāpēc ViaFrei tos atrod pēc vietas – 25 km rādiusā, tuvākos vispirms."
+        "q": "{city}: vai šobrīd kāda iela ir pilnībā slēgta?",
+        "a": "Jā: viens ceļš ir pilnībā slēgts abos virzienos līdz {to}; rīks uzrāda vēl citus. (Piemērs, apkopots; rīks to rāda pilnībā)",
+        "note": "ViaFrei atbild par ceļa darbiem pēc ceļu iestāžu un pilsētu datiem: vieta vai posms, ierobežojuma veids un periods – plānotie darbi, kā plānots, bez kavējuma reāllaikā."
       },
       "landroad": {
         "title": "Ceļa darbi uz reģionālā ceļa",
         "q": "Vai šonedēļ uz ceļa L1025 Tīringenē notiek ceļa darbi?",
-        "a": "Viens ceļa darbu posms: {site}, sašaurinājums ar luksoforu, no {from} līdz {to}.",
-        "note": "Reģionālos ceļus aptveram Bādenē-Virtembergā, Lejassaksijā, Tīringenē un Saksijā, pēc ceļu iestāžu datiem: posms un periods, bez koordinātām un bez tiešsaistes kavējuma."
+        "a": "Viens ceļa darbu posms pie {site}, no {from} līdz {to}.",
+        "note": "Reģionālos ceļus aptveram Bādenē-Virtembergā, Lejassaksijā, Tīringenē un Saksijā, pēc ceļu iestāžu datiem: posms un periods, bez tiešsaistes kavējuma."
       },
       "saxony": {
-        "title": "Ceļa darbi uz federālā ceļa Saksijā",
-        "q": "Vai šonedēļ uz ceļa B6 Saksijā notiek ceļa darbi?",
-        "a": "Šonedēļ ceļa darbu posmi: {count}, starp tiem: Drēzdenē, pie {place}, ceļu modernizē, no {from} līdz {to}.",
-        "note": "Saksijas ceļu iestāde savus ilgtermiņa ceļa darbus atkārtoti publicē ik pēc trim stundām. ViaFrei uz tiem atbild federālajiem un reģionālajiem ceļiem, pa posmiem un periodiem – bez koordinātām un bez tiešsaistes kavējuma."
+        "title": "Ceļa darbi uz reģionālā ceļa",
+        "q": "Vai šonedēļ uz ceļa S95 Saksijā notiek ceļa darbi?",
+        "a": "Viens ceļa darbu posms pie {site}, no {from} līdz {to}.",
+        "note": "Saksijas ceļu iestāde savus ilgtermiņa ceļa darbus atkārtoti publicē ik pēc trim stundām. ViaFrei uz tiem atbild federālajiem un reģionālajiem ceļiem, pa posmiem un periodiem – bez tiešsaistes kavējuma."
       },
       "bwroad": {
-        "title": "Ceļa darbi uz federālā ceļa Bādenē-Virtembergā",
-        "q": "Vai nākamnedēļ uz ceļa B27 Bādenē-Virtembergā plānoti ceļa darbi?",
-        "a": "Posmi Bādenē-Virtembergā: {count} no {all}, piem., {a} – {b}: jauns ceļa segums no {from} līdz {to}.",
+        "title": "Ceļa darbi uz reģionālā ceļa",
+        "q": "Vai nākamnedēļ uz ceļa L1100 Bādenē-Virtembergā plānoti ceļa darbi?",
+        "a": "Ceļa darbu posmi: {count}, no {from} līdz {to}; viens ilgst līdz {until}.",
         "note": "Bādenes-Virtembergas transporta ministrija savus ceļa darbus (BEMaS) publicē caur MobiData BW. ViaFrei uz tiem atbild federālajiem un reģionālajiem ceļiem, pa posmiem un periodiem – plānotie darbi kā plānoti, bez tiešsaistes kavējuma."
       },
       "kiel": {
         "title": "Ceļa darbi Ķīlē",
-        "q": "Vai pa {street} Ķīlē pašlaik var braukt?",
-        "a": "Nē: {street} ir slēgts starp namu Nr. {no} un {b} kanalizācijas būvdarbu dēļ, no {from} līdz {to} (Piemērs, apkopots; rīks to rāda pilnībā).",
+        "q": "{city}: vai šobrīd kāda iela ir pilnībā slēgta?",
+        "a": "Jā: viena brauktuve ir pilnībā slēgta līdz {to}; rīks uzrāda vēl citas. (Piemērs, apkopots; rīks to rāda pilnībā)",
         "note": "Ķīles pilsēta publicē savus ceļa darbus ar vietu, iemeslu un laikposmu. Šī kartīte apkopo vienu ziņojumu; rīks tos rāda nesaīsinātus un atrod ziņojumu pēc vietas – 25 km rādiusā, tuvāko vispirms."
       },
       "truckstop": {
         "title": "Apsargātas kravas automašīnu stāvvietas pie A7",
         "q": "Vai šonakt {name} pie A7 ir brīva vieta kravas automašīnai?",
-        "a": "Brīvas vietas {free} no {total}, kā ziņo operators.",
+        "a": "Brīvas kravas automašīnu vietas: {free}, kā ziņo operators.",
         "note": "Šo apsargāto kravas automašīnu stāvvietu operators publicē brīvās vietas; ViaFrei tās rāda blakus atpūtas vietām, kas noslogojumu nepublicē, un nekad tās nesaskaita kopā."
       },
       "parkride": {
         "title": "„Park and Ride“ pirms vilciena",
         "q": "Kur Dortmundē varu atstāt automašīnu un pārsēsties vilcienā?",
-        "a": "{p1} (vietas: {t1}) un {p2} (vietas: {t2}) — šīm stāvvietām noslogojuma nav.",
-        "note": "„Park and Ride“ stāvvietas Ziemeļreinā-Vestfālenē nāk no federālās zemes apkopotajiem datiem un ir uzskaitītas atsevišķā blokā, nekad nesaskaņotas ar citiem avotiem. To noslogojums netiek pārņemts."
+        "a": "{p1}, {km1},{kmd1} km attālumā, un {p2}, {km2},{kmd2} km — noslogojuma dati nevienai netiek publicēti.",
+        "note": "Šīs stāvvietas ir no VRR „Park and Ride“ saraksta. Federālās zemes apkopotie „Park and Ride“ dati atbildē ir atsevišķā blokā, nekad nesaskaņoti ar citiem avotiem; to noslogojums netiek pārņemts."
       },
       "platform": {
         "title": "Kavēšanās, tiešsaistē",
@@ -509,46 +505,44 @@
         "note": "Kavējumi un ceļu maiņas nāk no Deutsche Bahn sarakstu saskarnes, visām stacijas daļām — ieskaitot Berlīnes centrālās stacijas pazemes un piepilsētas vilcienu peronus."
       },
       "region": {
-        "title": "Punktualitāte visā aglomerācijā",
-        "q": "Vai autobusi un vilcieni Reinas–Rūras reģionā pašlaik kursē laikā?",
-        "a": "{share} % pēdējā stundā novēroto braucienu kavējās vairāk nekā 5 minūtes — vairāk nekā stundu iepriekš ({before} %).",
-        "note": "Reinas–Rūras reģions atbild kā viens reģions: 30 apriņķi un pilsētas kopā. ViaFrei sniedz kopsummas pa reģioniem, nevis pa līnijām."
+        "title": "Precizitāte visā federālajā zemē",
+        "q": "Vai autobusi un vilcieni Ziemeļreinā-Vestfālenē pašlaik kursē laikā?",
+        "a": "{share} % pēdējo 30 minūšu braucienu vismaz vienu reizi tika ziņots kā kavējošies ({late} no {trips}); turklāt {skipped} braucieni izlaiž vismaz vienu pieturu.",
+        "note": "Ziemeļreina-Vestfālene atbild kā viens reģions — summēts visā zemē. ViaFrei sniedz kopsummas pa reģioniem, nevis pa līnijām."
       },
       "tomorrow": {
         "title": "Ceļa darbi rītdienas maršrutā",
         "q": "Kādi ceļa darbi rīt plānoti uz A7?",
-        "a": "Ceļa darbu posmi: {count}, no tiem jau notiek {started}. Piemēram, starp {a} un {b} būvē jaunu tiltu, {km} km garumā, maks. ātrums {speed} km/h, līdz {until}.",
-        "note": "Plānotie ceļa darbi no Federālā ceļu pētniecības institūta: posms un periods, bez koordinātām un bez tiešsaistes kavējuma — par to, kas notiek pašlaik, ViaFrei atbild no autobānu ziņojumiem."
+        "a": "Ceļa darbu posmi: vismaz {count}, no {from} līdz {to}; viens ilgst līdz {until}.",
+        "note": "Plānotie ceļa darbi no Federālā ceļu pētniecības institūta un Autobahn GmbH (tās 14 dienu saraksts un īsā laikā plānotie darbi): posms un periods, bez tiešsaistes kavējuma — par to, kas notiek pašlaik, ViaFrei atbild no autobānu ziņojumiem."
       },
       "closure": {
         "title": "Slēgts posms priekšā",
         "q": "Vai uz A7 netālu no Hamburgas pašlaik kaut kas ir slēgts?",
-        "a": "Jā: Autobahn GmbH ziņo par slēgtu nobrauktuvi mezglā {at} — būvdarbu posmā starp {a} un {b}. Šis būvdarbu posms beidzas {until} {end}.",
+        "a": "Jā: Autobahn GmbH ziņo par slēgšanu posmā starp mezgliem {a} un {b}, kur paplašina A7. Šis būvdarbu posms beidzas {until} {end}.",
         "note": "Autobānu slēgšanas un ceļa darbi nāk no Autobahn GmbH, ar katra būvdarbu posma periodu."
       },
       "weather": {
         "title": "Laikapstākļu pārbaude pirms kalniem",
         "q": "Vai šodien vietai {name} ir brīdinājums par laikapstākļiem?",
-        "a": "Jā: Vācijas Meteoroloģiskais dienests brīdina par spēcīgām vētras brāzmām virs {alt} m, spēkā līdz {day} {to} — brīdinājuma līmenis {level} no 4.",
+        "a": "Nē: {name} pašlaik nav oficiāla DWD laikapstākļu brīdinājuma (pārbaudīts tagad un nākamajām 24 stundām).",
         "note": "Brīdinājumus nolasa ik pēc 5 minūtēm, un tie attiecas uz zonām; jaunu var izsludināt pēkšņi."
       },
       "fuelcity": {
         "title": "Lētākais E10 pilsētā",
-        "q": "Kur Ķelnē pašlaik ir lētākais Super E10?",
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu.",
-        "note": "Degvielas cenas mainās ik pēc dažām minūtēm: šis skaitlis ir tās pēcpusdienas piemērs, nevis šodienas cena. ViaFrei saka, kad stacija ziņoja katru sniegto cenu."
+        "q": "Kur Ķelnē pašlaik ir lētākais Super E10?"
       },
       "charger": {
-        "a": "{site}: uzlādes punkti {points}, 2. tipa, līdz {kw},{kwd} kW, {euro},{cent} €/kWh bez PVN. Pēdējais statuss no {t}: brīvi {free}, aizņemti {busy}, nedarbojas {out}, {unknown} tā nav — iespējams, novecojis.",
+        "a": "{site}: brīvi {free} punkti, aizņemti {busy} — statuss no {t}, iespējams novecojis.",
         "title": "Tiešsaistes statuss uzlādes stacijā",
         "q": "Vai adresē {address} pašlaik ir brīvs uzlādes punkts?",
         "note": "Tiešsaistes noslogojumu sniedzam tikai tur, kur operators to publicē – šeit caur e-clearing.net. Bez ziņojuma atbilde ir „nav statusa datu“, nekad „brīvs“."
       },
       "roadworks": {
-        "a": "Lejassaksijā: {count}, visi jau sākušies; pirmais: {section}, no {start} līdz {end}.",
-        "note": "Federālos ceļus aptveram Lejassaksijā, Saksijā, Tīringenē un Bādenē-Virtembergā, pēc to ceļu iestāžu datiem: posms un periods, bez tiešsaistes kavējuma. Par federālo ceļu citur ViaFrei atbild „netiek aptverts“, nevis „brīvs“.",
-        "title": "Ceļa darbi uz federālā ceļa",
-        "q": "Kādi ceļa darbi šonedēļ plānoti uz ceļa B3 Lejassaksijā?"
+        "a": "Viens ceļa darbu posms pie {site}, no {from} līdz {to}.",
+        "note": "Reģionālos ceļus aptveram Bādenē-Virtembergā, Lejassaksijā, Tīringenē un Saksijā, pēc ceļu iestāžu datiem: posms un periods, bez tiešsaistes kavējuma.",
+        "title": "Ceļa darbi uz reģionālā ceļa",
+        "q": "Kādi ceļa darbi šonedēļ plānoti uz ceļa L111 Lejassaksijā?"
       },
       "train": {
         "title": "Reģionālie vilcieni: laikā vai ne",
@@ -557,21 +551,17 @@
         "note": "Kad Deutsche Bahn sarakstu saskarne nesniedz tiešsaistes laikus, ViaFrei pievieno reģionālos un S-Bahn vilcienus no DELFI SIRI ET – atsevišķā blokā, nekad nesajauktus ar dzelzceļa līnijām."
       },
       "fuelroad": {
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu.",
         "title": "Dīzeļdegviela pa ceļam, pie autobāna",
-        "q": "Šovakar braucu pa A3 garām Vircburgai: kur tuvumā ir lētākā dīzeļdegviela?",
-        "note": "Degvielas cenas mainās ik pēc dažām minūtēm: šis skaitlis ir tās pēcpusdienas piemērs, nevis šodienas cena. ViaFrei saka, kad stacija ziņoja katru sniegto cenu."
+        "q": "Šovakar braucu pa A3 garām Vircburgai: kur tuvumā ir lētākā dīzeļdegviela?"
       },
       "fuelland": {
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu.",
         "title": "Lētākā cena federālās zemes galvaspilsētā",
-        "q": "Kur Štutgartē, Bādenē-Virtembergā, pašlaik ir lētākais E10?",
-        "note": "Degvielas cenas mainās ik pēc dažām minūtēm: šis skaitlis ir tās pēcpusdienas piemērs, nevis šodienas cena. ViaFrei saka, kad stacija ziņoja katru sniegto cenu."
+        "q": "Kur Štutgartē, Bādenē-Virtembergā, pašlaik ir lētākais E10?"
       },
       "carpark": {
         "title": "Autostāvvieta ar brīvām vietām",
         "q": "Cik brīvu vietu ir Ķelnes autostāvvietā {name}?",
-        "a": "Pēdējās ziņas — brīvas vietas {free} no {total} — vecāks ziņojums, nevis pašreizējais stāvoklis.",
+        "a": "Brīvas vietas {free} no {total}, un tuvumā vēl autostāvvietas: {more}, katrai savs skaits.",
         "note": "Nosaukums, atrašanās vieta un vietu skaits nāk no Ķelnes pilsētas autostāvvietu tabulas, noslogojums – no tās tiešsaistes plūsmas. Ja jaunākais ziņojums ir pārāk vecs, ViaFrei saka „pēdējoreiz ziņots“, nevis „brīvs“."
       },
       "lorry": {

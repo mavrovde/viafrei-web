@@ -226,16 +226,16 @@ function ev(kind: RoadNowKind, road: string, what: string, subtitle: string | nu
  * carries both credit lines, as it does live.
  */
 const EVENTS: readonly RoadNowEvent[] = [
-  ev("closure", "A661", "AS OF-Taunusring (Rampenprogramm 2026)", "AS Offenbach-Taunusring (aus Richtung Buchrain)", 30),
-  ev("closure", "A14", "Km 80,50 AS Leipzig-Messe - RV Asphaltfahrbahnsanierung", "AS Leipzig-Messegelände (aus Richtung Leipzig-Nordost)", 120),
-  ev("closure", "A49", "Brückenneubau", null, 600, null, "autobahn", 20 * 24 * 60),
-  ev("closure", "A57", "Krefeld-Gartenstadt - Krefeld-Oppum", null, 840),
-  ev("closure", "A38", "FBE A38 Km 193,58 - 208,32 Richtungsfahrbahn Dresden", null, 900),
-  ev("closure", "A20", "Fahrbahnerhaltung zwischen AS Neubrandenburg-Nord und AS Neubrandenburg-Ost (km 251,370-265,000), beide FR", null, 1320, null, "autobahn", 3 * 24 * 60),
-  ev("closure", "A6", "A5-A6 FDI AK Walldorf Rampenprogramm", "AK Walldorf (aus Richtung Am Hockenheimring)", 1500),
-  ev("closure", "A4", "A4o Km 51,60 RF GR - AS Salzenforst bis AS Bautzen-West - Fahrbahnsanierung", null, 1500),
-  ev("closure", "A72", "Km 74,10 RF Hof - AS Zwickau-Ost - Asphaltsanierung", null, 1500),
-  ev("closure", "A71", "Erfurt-Bindersleben Fahrbahnerneuereung", null, 1560),
+  ev("closure", "A661", "AS Beispiel-Nord (Rampenprogramm, synthetisch)", "AS Beispiel-Nord (aus Richtung Beispiel-Süd)", 30),
+  ev("closure", "A14", "Km 10,00 AS Beispiel-Mitte - RV Fahrbahnsanierung", "AS Beispiel-Mitte (aus Richtung Beispiel-Ost)", 120),
+  ev("closure", "A49", "Brückenarbeiten (synthetisch)", null, 600, null, "autobahn", 20 * 24 * 60),
+  ev("closure", "A57", "Beispiel-West - Beispiel-Ost", null, 840),
+  ev("closure", "A38", "A38 Km 10,00 - 20,00 Richtungsfahrbahn Beispielstadt", null, 900),
+  ev("closure", "A20", "Fahrbahnerhaltung zwischen AS Beispiel-Nord und AS Beispiel-Süd (km 10,000-20,000), beide FR", null, 1320, null, "autobahn", 3 * 24 * 60),
+  ev("closure", "A6", "AK Beispiel Rampenprogramm", "AK Beispiel (aus Richtung Beispiel-West)", 1500),
+  ev("closure", "A4", "Km 30,00 AS Beispiel-Nord bis AS Beispiel-Süd - Fahrbahnsanierung", null, 1500),
+  ev("closure", "A72", "Km 40,00 AS Beispiel-Ost - Asphaltsanierung", null, 1500),
+  ev("closure", "A71", "Beispiel-Flughafen Fahrbahnerneuerung", null, 1560),
   ev("jam", "A1", "Stau zwischen Köln-Lövenich und Kreuz Köln-Nord", null, 25, 900, "nms_events"),
 ];
 
@@ -245,11 +245,11 @@ const fuel = (product: string, label: string, cheapest: string, median: string, 
   unit: "EUR/l",
   cheapest_price: cheapest,
   cheapest_station: "Musterhof",
-  cheapest_brand: "ARAL",
-  cheapest_street: "Fürther Str.",
-  cheapest_house_no: "12",
-  cheapest_postcode: "90429",
-  cheapest_city: "Nürnberg",
+  cheapest_brand: "Beispiel",
+  cheapest_street: "Beispielweg",
+  cheapest_house_no: "125",
+  cheapest_postcode: "50000",
+  cheapest_city: "Beispielstadt",
   cheapest_observed_at: ago(6),
   median_price: median,
   station_count: stations,
@@ -258,24 +258,24 @@ const fuel = (product: string, label: string, cheapest: string, median: string, 
   last_seen_any: ago(6),
 });
 
-/** [AGS, held, [brand, name, street, house no, postcode, city] × 3] — every Land, three stations each. */
+/** [AGS, held, [brand, name, street, house no, postcode, city] × 3] — every Land, three synthetic stations each. */
 const BOARD: readonly (readonly [string, number, readonly (readonly [string, string, string, string, string, string])[]])[] = [
-  ["01", 41, [["Hoyer", "Hoyer Tankstelle Kiel-Wellsee", "Wellseedamm", "18", "24145", "Kiel"], ["Shell", "Shell Flensburg Husumer Straße", "Husumer Str.", "50", "24941", "Flensburg"], ["ARAL", "Aral Tankstelle Lübeck Moislinger Allee", "Moislinger Allee", "121", "23558", "Lübeck"]]],
-  ["02", 37, [["JET", "JET Hamburg Billstedter Hauptstraße", "Billstedter Hauptstr.", "71", "22111", "Hamburg"], ["Shell", "Shell Hamburg Kieler Straße", "Kieler Str.", "653", "22527", "Hamburg"], ["ESSO", "Esso Station Hamburg-Harburg", "Winsener Str.", "103", "21077", "Hamburg"]]],
-  ["03", 52, [["Raiffeisen", "Raiffeisen Tankstelle Oldenburg Nadorst", "Nadorster Str.", "250", "26123", "Oldenburg (Oldb)"], ["ARAL", "Aral Tankstelle Hannover Vahrenwalder Straße", "Vahrenwalder Str.", "171", "30165", "Hannover"], ["Star", "star Tankstelle Braunschweig Hamburger Straße", "Hamburger Str.", "226", "38114", "Braunschweig"]]],
-  ["04", 12, [["Q1", "Q1 Tankstelle Bremen Habenhausen", "Habenhauser Landstr.", "54", "28279", "Bremen"], ["Shell", "Shell Bremerhaven Langener Landstraße", "Langener Landstr.", "245", "27578", "Bremerhaven"], ["ARAL", "Aral Tankstelle Bremen Stresemannstraße", "Stresemannstr.", "37", "28207", "Bremen"]]],
-  ["05", 88, [["ITS", "ITS am Marktkauf Tankstelle am Marktkauf", "Kölner Landstr.", "289", "40589", "Düsseldorf"], ["Westfalen", "Westfalen Tankstelle Münster Weseler Straße", "Weseler Str.", "591", "48163", "Münster"], ["bft", "bft Tankstelle Köln-Ehrenfeld Vogelsanger Straße", "Vogelsanger Str.", "352", "50827", "Köln"]]],
-  ["06", 46, [["ARAL", "Aral Tankstelle Frankfurt Hanauer Landstraße", "Hanauer Landstr.", "315", "60314", "Frankfurt am Main"], ["TotalEnergies", "TotalEnergies Kassel Leipziger Straße", "Leipziger Str.", "147", "34123", "Kassel"], ["Agip", "ENI Station Wiesbaden Biebricher Allee", "Biebricher Allee", "66", "65187", "Wiesbaden"]]],
-  ["07", 33, [["Globus", "Globus Tankstelle Koblenz-Bubenheim", "Otto-Hahn-Str.", "2", "56070", "Koblenz"], ["Shell", "Shell Mainz Rheinallee", "Rheinallee", "113", "55120", "Mainz"], ["HEM", "HEM Tankstelle Ludwigshafen Industriestraße", "Industriestr.", "22", "67063", "Ludwigshafen am Rhein"]]],
-  ["08", 79, [["ARAL", "Aral Tankstelle Stuttgart Heilbronner Straße", "Heilbronner Str.", "380", "70469", "Stuttgart"], ["AVIA", "AVIA Xpress Freiburg Basler Landstraße", "Basler Landstr.", "8", "79111", "Freiburg im Breisgau"], ["OMV", "OMV Tankstelle Karlsruhe Durlacher Allee", "Durlacher Allee", "47", "76131", "Karlsruhe"]]],
-  ["09", 94, [["ARAL", "Aral Tankstelle Nürnberg Fürther Straße", "Fürther Str.", "12", "90429", "Nürnberg"], ["Shell", "Shell München Leopoldstraße", "Leopoldstr.", "40", "80802", "München"], ["Allguth", "Allguth Tankstelle München Ingolstädter Straße", "Ingolstädter Str.", "123", "80939", "München"]]],
-  ["10", 9, [["Globus", "Globus Tankstelle Saarbrücken-Güdingen", "Saargemünder Str.", "142", "66130", "Saarbrücken"], ["TotalEnergies", "TotalEnergies Neunkirchen Zweibrücker Straße", "Zweibrücker Str.", "61", "66538", "Neunkirchen"], ["ARAL", "Aral Tankstelle Homburg Berliner Straße", "Berliner Str.", "107", "66424", "Homburg"]]],
-  ["11", 29, [["TotalEnergies", "TotalEnergies Berlin Holzmarktstraße", "Holzmarktstr.", "36", "10243", "Berlin"], ["Sprint", "Sprint Tankstelle Berlin-Neukölln Sonnenallee", "Sonnenallee", "224", "12059", "Berlin"], ["ARAL", "Aral Tankstelle Berlin Kurfürstendamm", "Kurfürstendamm", "128", "10711", "Berlin"]]],
-  ["12", 24, [["Star", "star Tankstelle Potsdam Zeppelinstraße", "Zeppelinstr.", "136", "14471", "Potsdam"], ["Shell", "Shell Cottbus Dresdener Straße", "Dresdener Str.", "51", "03050", "Cottbus"], ["bft", "bft Tankstelle Frankfurt (Oder) Leipziger Straße", "Leipziger Str.", "180", "15232", "Frankfurt (Oder)"]]],
-  ["13", 18, [["ARAL", "Aral Tankstelle Rostock Hamburger Straße", "Hamburger Str.", "115", "18069", "Rostock"], ["Sprint", "Sprint Tankstelle Schwerin Ludwigsluster Chaussee", "Ludwigsluster Chaussee", "8", "19061", "Schwerin"], ["ORLEN", "ORLEN Station Greifswald Anklamer Straße", "Anklamer Str.", "50", "17489", "Greifswald"]]],
-  ["14", 35, [["ITS", "ITS am Marktkauf Tankstelle am Marktkauf", "Nieskyer Str.", "100", "02828", "Görlitz"], ["ARAL", "Aral Tankstelle Leipzig Maximilianallee", "Maximilianallee", "2", "04129", "Leipzig"], ["Agip", "ENI Station Dresden Königsbrücker Straße", "Königsbrücker Str.", "104", "01099", "Dresden"]]],
-  ["15", 15, [["ARAL", "Aral Tankstelle Magdeburg Halberstädter Straße", "Halberstädter Str.", "125", "39112", "Magdeburg"], ["Shell", "Shell Halle (Saale) Merseburger Straße", "Merseburger Str.", "376", "06132", "Halle (Saale)"], ["Freie", "Freie Tankstelle Dessau-Roßlau Kühnauer Straße", "Kühnauer Str.", "24", "06846", "Dessau-Roßlau"]]],
-  ["16", 21, [["Shell", "Shell Erfurt Stotternheimer Straße", "Stotternheimer Str.", "4", "99086", "Erfurt"], ["ORLEN", "ORLEN Station Jena Rudolstädter Straße", "Rudolstädter Str.", "41", "07745", "Jena"], ["ARAL", "Aral Tankstelle Gera Wiesestraße", "Wiesestr.", "212", "07548", "Gera"]]],
+  ["01", 41, [["Beispiel", "Beispiel-Tankstelle 101", "Beispielweg", "101", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 102", "Beispielweg", "102", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 103", "Beispielweg", "103", "50000", "Beispielstadt"]]],
+  ["02", 37, [["Beispiel", "Beispiel-Tankstelle 104", "Beispielweg", "104", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 105", "Beispielweg", "105", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 106", "Beispielweg", "106", "50000", "Beispielstadt"]]],
+  ["03", 52, [["Beispiel", "Beispiel-Tankstelle 107", "Beispielweg", "107", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 108", "Beispielweg", "108", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 109", "Beispielweg", "109", "50000", "Beispielstadt"]]],
+  ["04", 12, [["Beispiel", "Beispiel-Tankstelle 110", "Beispielweg", "110", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 111", "Beispielweg", "111", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 112", "Beispielweg", "112", "50000", "Beispielstadt"]]],
+  ["05", 88, [["Beispiel", "Beispiel-Tankstelle 113", "Beispielweg", "113", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 114", "Beispielweg", "114", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 115", "Beispielweg", "115", "50000", "Beispielstadt"]]],
+  ["06", 46, [["Beispiel", "Beispiel-Tankstelle 116", "Beispielweg", "116", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 117", "Beispielweg", "117", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 118", "Beispielweg", "118", "50000", "Beispielstadt"]]],
+  ["07", 33, [["Beispiel", "Beispiel-Tankstelle 119", "Beispielweg", "119", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 120", "Beispielweg", "120", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 121", "Beispielweg", "121", "50000", "Beispielstadt"]]],
+  ["08", 79, [["Beispiel", "Beispiel-Tankstelle 122", "Beispielweg", "122", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 123", "Beispielweg", "123", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 124", "Beispielweg", "124", "50000", "Beispielstadt"]]],
+  ["09", 94, [["Beispiel", "Beispiel-Tankstelle 125", "Beispielweg", "125", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 126", "Beispielweg", "126", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 127", "Beispielweg", "127", "50000", "Beispielstadt"]]],
+  ["10", 9, [["Beispiel", "Beispiel-Tankstelle 128", "Beispielweg", "128", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 129", "Beispielweg", "129", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 130", "Beispielweg", "130", "50000", "Beispielstadt"]]],
+  ["11", 29, [["Beispiel", "Beispiel-Tankstelle 131", "Beispielweg", "131", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 132", "Beispielweg", "132", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 133", "Beispielweg", "133", "50000", "Beispielstadt"]]],
+  ["12", 24, [["Beispiel", "Beispiel-Tankstelle 134", "Beispielweg", "134", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 135", "Beispielweg", "135", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 136", "Beispielweg", "136", "50000", "Beispielstadt"]]],
+  ["13", 18, [["Beispiel", "Beispiel-Tankstelle 137", "Beispielweg", "137", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 138", "Beispielweg", "138", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 139", "Beispielweg", "139", "50000", "Beispielstadt"]]],
+  ["14", 35, [["Beispiel", "Beispiel-Tankstelle 140", "Beispielweg", "140", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 141", "Beispielweg", "141", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 142", "Beispielweg", "142", "50000", "Beispielstadt"]]],
+  ["15", 15, [["Beispiel", "Beispiel-Tankstelle 143", "Beispielweg", "143", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 144", "Beispielweg", "144", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 145", "Beispielweg", "145", "50000", "Beispielstadt"]]],
+  ["16", 21, [["Beispiel", "Beispiel-Tankstelle 146", "Beispielweg", "146", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 147", "Beispielweg", "147", "50000", "Beispielstadt"], ["Beispiel", "Beispiel-Tankstelle 148", "Beispielweg", "148", "50000", "Beispielstadt"]]],
 ];
 
 const cents = (base: number, i: number): string => (base + i * 0.01).toFixed(3);
@@ -390,7 +390,7 @@ function jamRows(): CityJamsRows {
     }
     autobahn.push(
       city === 2
-        ? { city, feed_key: "autobahn", road: "A1", ext_id: "FX-A1", title: "A1 | Hamburg-Stillhorn - Norderelbbrücke", subtitle: "Bremen -> Lübeck", abnormal_traffic_type: "QUEUING_TRAFFIC", delay_s: 1080, lat: 53.5, lon: 10.0, distance_m: 5949, start_ts: ago(46).toISOString(), total_rows: 1 }
+        ? { city, feed_key: "autobahn", road: "A1", ext_id: "FX-A1", title: "A1 | Beispielhafen - Beispielbrücke", subtitle: "Beispielstadt -> Musterstadt", abnormal_traffic_type: "QUEUING_TRAFFIC", delay_s: 1080, lat: 53.5, lon: 10.0, distance_m: 5949, start_ts: ago(46).toISOString(), total_rows: 1 }
         : ({ city, feed_key: null }),
     );
   });
@@ -723,7 +723,7 @@ const roadRow = (o: { origin?: string; source: string; key: string; type?: strin
   lon: o.lon, lat: o.lat, since: ago(300), until: inMin(4 * 1440), delay_s: null, last_seen_at: ago(4), detail: null, place_text: o.placeText ?? null, detail_text: null, jam_record: null, works_text: null, in_force: 5,
 });
 const ROAD_NOW_ROWS = [
-  roadRow({ origin: "autobahn", source: "autobahn", key: "fx-r1", type: "closure", title: "A3 | Köln-Dellbrück - Köln-Mülheim", subtitle: " Frankfurt -> Oberhausen", road: "A3", lat: 50.955, lon: 7.0 }),
+  roadRow({ origin: "autobahn", source: "autobahn", key: "fx-r1", type: "closure", title: "A3 | Musterau - Musterfeld", subtitle: " Musterstadt -> Beispielstadt", road: "A3", lat: 50.955, lon: 7.0 }),
   roadRow({ origin: "autobahn", source: "autobahn", key: "fx-r2", type: "roadworks", title: "A3", subtitle: " Oberhausen -> Frankfurt", road: "A3", lat: 50.945, lon: 6.975 }),
   roadRow({ source: "bab_messages", key: "fx-r3", type: "constructionWorks", title: null, road: "A4", lat: 50.9221, lon: 7.0024, from: "Köln-Poll", to: "Köln-Gremberg" }),
   roadRow({ source: "nms_events", key: "LMS-NW/r_TIC-WZEX/42/DE-MIA/79229#RW_D  NW LMS-NW", type: "constructionWorks", title: null, road: null, lat: 50.962, lon: 6.985, placeText: "A1 Köln-Niehl" }),
@@ -873,7 +873,7 @@ function motorwayListing(road: string): RoadStatusAutobahnRow[] {
       feed_key: "autobahn", road, kind, ext_id: `A4-d13-${String(i)}`, title, subtitle: " Aachen -> Köln", lat: A4_POINTS[k]!.lat + 0.001, lon: A4_POINTS[k]!.lon + 0.001,
       is_blocked: kind === "closure" ? "true" : "false", start_ts: ago(900 + i * 60).toISOString(), segments: 1, total_rows: 3, total_closed: 1,
     });
-    return [row("closure", 8, "A4 | AS Frechen - AS Köln-Lövenich", 0), row("roadworks", 4, "A4 | AS Weisweiler - AS Düren", 1), row("roadworks", 7, "A4 | AS Kerpen - AS Frechen", 2)];
+    return [row("closure", 8, "A4 Beispiel-Sperrung bei AS Frechen", 0), row("roadworks", 4, "A4 Beispiel-Baustelle bei AS Weisweiler", 1), row("roadworks", 7, "A4 Beispiel-Baustelle bei AS Frechen", 2)];
   }
   // #1051: the A10's one roadworks site, ON its line, and no closure
   if (road === A10) {
@@ -1513,18 +1513,18 @@ const PLACE_ROWS: ReadonlyMap<string, readonly unknown[]> = new Map<string, read
   [
     FUEL_NEAR_SQL,
     [
-      { product: "diesel", label: "Diesel", unit: "EUR/l", price: "1.619", observed_at: ago(7), brand: "bft", name: "bft Tankstelle Köln-Ehrenfeld", street: "Vogelsanger Str.", house_no: "352", postcode: "50827", city: "Köln", lat: 50.9636, lon: 6.9603, metres: 2900 },
-      { product: "e10", label: "Super E10", unit: "EUR/l", price: "1.679", observed_at: ago(7), brand: "bft", name: "bft Tankstelle Köln-Ehrenfeld", street: "Vogelsanger Str.", house_no: "352", postcode: "50827", city: "Köln", lat: 50.9636, lon: 6.9603, metres: 2900 },
-      { product: "e5", label: "Super E5", unit: "EUR/l", price: "1.739", observed_at: ago(9), brand: "ARAL", name: "Aral Köln Innere Kanalstraße", street: "Innere Kanalstr.", house_no: "14", postcode: "50823", city: "Köln", lat: 50.9375, lon: 6.9346, metres: 1800 },
+      { product: "diesel", label: "Diesel", unit: "EUR/l", price: "1.610", observed_at: ago(7), brand: "Beispiel", name: "Beispiel-Tankstelle 115", street: "Beispielweg", house_no: "115", postcode: "50000", city: "Beispielstadt", lat: 50.96, lon: 6.96, metres: 2900 },
+      { product: "e10", label: "Super E10", unit: "EUR/l", price: "1.670", observed_at: ago(7), brand: "Beispiel", name: "Beispiel-Tankstelle 115", street: "Beispielweg", house_no: "115", postcode: "50000", city: "Beispielstadt", lat: 50.96, lon: 6.96, metres: 2900 },
+      { product: "e5", label: "Super E5", unit: "EUR/l", price: "1.730", observed_at: ago(9), brand: "Beispiel", name: "Beispiel-Tankstelle 149", street: "Beispielweg", house_no: "149", postcode: "50000", city: "Beispielstadt", lat: 50.94, lon: 6.93, metres: 1800 },
     ],
   ],
   // #703: OpenStreetMap's fuel stations around the fixture's centre — the
-  // Aral's twin 80 m off (left out by the card) and five unmatched, the most
+  // station's twin 80 m off (left out by the card) and five unmatched, the most
   // the card lists, so the page is measured at its production size.
   [
     OSM_FUEL_CARD_SQL,
     [
-      { name: "Aral", street: "Innere Kanalstraße", house_number: "14", lat: 50.9378, lon: 6.9356, metres: 1730 },
+      { name: "Beispiel", street: "Beispielweg", house_number: "149", lat: 50.9403, lon: 6.931, metres: 1730 },
       { name: "Shell Köln Rheinuferstraße", street: "Rheinuferstraße", house_number: "7", lat: 50.9301, lon: 6.9655, metres: 900 },
       { name: "Esso Station Köln-Deutz", street: "Deutz-Kalker Straße", house_number: "48", lat: 50.9372, lon: 6.9802, metres: 1400 },
       { name: "TotalEnergies Tankstelle", street: "Aachener Straße", house_number: "190", lat: 50.9365, lon: 6.9305, metres: 2100 },
