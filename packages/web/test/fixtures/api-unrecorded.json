@@ -1,6 +1,6 @@
 {
   "x-source": {
-    "comment": "What the contract (api-openapi.json, viafrei-api 6e134ad8, after release 2.1.4) serves that the recorded production answers (api-snapshots/, 2.1.4) predate. Every value here is SYNTHETIC, moved from api-proposed.json when the API took the proposal; none is a recorded row. test/api-mock.ts answers an operation here with its first answer when none was recorded, and adds a field here to the recorded rows exactly as it adds a proposed field (fields). Each entry leaves once the answers are recorded again from an API that serves it.",
+    "comment": "What the contract (api-openapi.json, viafrei-api f77fea88, after release 2.1.4) serves that the recorded production answers (api-snapshots/, 2.1.4) predate. Every value here is SYNTHETIC, moved from api-proposed.json when the API took the proposal; none is a recorded row. test/api-mock.ts answers an operation here with its first answer when none was recorded, and adds a field here to the recorded rows exactly as it adds a proposed field (fields). Each entry leaves once the answers are recorded again from an API that serves it.",
     "answers": "By operationId: the operation's synthetic answers, by example name, in the contract's shape.",
     "fields": "By <Schema>.<field>: a field the contract declares and the recorded answers lack, with its synthetic example (rows, by, values and otherwise as in api-proposed.json; without otherwise, a row the example does not name is left without the field, as the contract leaves it absent)."
   },

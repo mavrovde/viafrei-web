@@ -2,7 +2,7 @@
  * The API mock and the site's proposals (viafrei-web#13).
  *
  * `fixtures/api-openapi.json` is viafrei-api's own document (api/openapi.json), copied byte for byte at the commit
- * `src/generated/api-operations.ts` names (6e134ad8, group 1 of the site's fields, after release 2.1.4). Its examples
+ * `src/generated/api-operations.ts` names (f77fea88, group 1 of the site's fields, after release 2.1.4). Its examples
  * are the API's documentation examples, NOT production answers (the families `roads_alpha`, ... are synthetic), so the
  * mock answers with the recorded production answers of `fixtures/api-snapshots/` wherever one was recorded, else with
  * the synthetic answers of `fixtures/api-unrecorded.json` (what the contract took from the proposals after the

@@ -52,7 +52,7 @@ export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { lis
 /**
  * Released operations whose path parameter the site proposes should also take a record's stable key
  * (`api-proposed.json`, `x-proposed-parameters`: `getPlaceOverview.placeId` takes `koeln`, `getStationPage.stationId`
- * `koeln-hbf`). `getChargingSite.chargingId` takes the site's slug since the contract at 6e134ad8: its 404 is the 404 page. Until the API releases one, its 404 for a key says "this
+ * `koeln-hbf`). `getChargingSite.chargingId` takes the site's slug since the contract at f77fea88: its 404 is the 404 page. Until the API releases one, its 404 for a key says "this
  * API does not take keys yet", not "no such record": a page reads it as unavailable (503), never as the 404 page that
  * would tell an index the page is gone. `test/api-mock.test.ts` holds this list equal to those proposals; once the
  * released document takes the key, the proposal and its entry here are deleted and the 404 is the 404 page again.
