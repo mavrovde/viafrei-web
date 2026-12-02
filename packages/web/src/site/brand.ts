@@ -1,4 +1,4 @@
-// #1374 (2.6.60): moved here from the old MCP server (the MCP server's src/content/brand.ts (before its move to viafrei-mcp, #1374)), which left this repository.
+// the main app's 2.6.60: moved here from the old MCP server (the MCP server's src/content/brand.ts (before its move to viafrei-mcp in the main app's 2.6.60)), which left this repository.
 /**
  * The brand line (#935, owner 2026-10-22): the ONE English source of the
  * tagline and the pitch under it.

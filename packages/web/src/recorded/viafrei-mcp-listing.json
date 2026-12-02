@@ -1,5 +1,5 @@
 {
-  "$comment": "Recorded 2026-11-29 from the public viafrei-mcp repository's catalogue.json at main (commit a93e814ce1fb90ac8e84c2d4df8f4b7fec650773), the server mcp.viafrei.de runs since 2.6.60 (#1374). Only what this site states about that server is kept: its serverInfo name and version, and the names (and titles) of its tools, prompts and resources. Re-recorded by hand from viafrei-mcp's catalogue.json when that server's listing changes; packages/web/test/discovery.test.ts checks the site's carried copy against it.",
+  "$comment": "Recorded 2026-11-29 from the public viafrei-mcp repository's catalogue.json at main (commit a93e814ce1fb90ac8e84c2d4df8f4b7fec650773), the server mcp.viafrei.de runs since the main app's 2.6.60. Only what this site states about that server is kept: its serverInfo name and version, and the names (and titles) of its tools, prompts and resources. Re-recorded by hand from viafrei-mcp's catalogue.json when that server's listing changes; packages/web/test/discovery.test.ts checks the site's carried copy against it.",
   "recordedFrom": {
     "repository": "https://github.com/mavrovde/viafrei-mcp",
     "path": "catalogue.json",

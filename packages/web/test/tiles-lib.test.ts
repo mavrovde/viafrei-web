@@ -147,7 +147,7 @@ describe("readEnv — the shell's whole configuration", () => {
     // #1166: a tile's deadline under the same ceiling, refused at startup above it (it was 10 000)
     expect(readEnv({ WEB_TILE_TIMEOUT_MS: "2000" })).toMatchObject({ tileTimeoutMs: 2000 });
     for (const bad of ["2001", "4000", "10000"]) expect(() => readEnv({ WEB_TILE_TIMEOUT_MS: bad })).toThrow(/WEB_TILE_TIMEOUT_MS must be an integer between 100 and 2000/);
-    // #1373: the fuel refresh is viafrei-api's, with the site's key; the key is checked, never a WebEnv field and never
+    // the main app's 2.6.60: the fuel refresh is viafrei-api's, with the site's key; the key is checked, never a WebEnv field and never
     // echoed, and the refresh is asked only when both are set (viafrei-web reads the API keyless without one)
     const KEY = "site-key-0123456789abcdef";
     const both = readEnv({ VIAFREI_API_URL: "http://api:8080", VIAFREI_API_KEY: KEY });
@@ -165,7 +165,7 @@ describe("readEnv — the shell's whole configuration", () => {
     }
     expect(message).toMatch(/VIAFREI_API_KEY must be/);
     expect(message).not.toContain("short-key");
-    // #1372/#1373: the old MCP process's two origins are read no more
+    // the main app's 2.6.60: the old MCP process's two origins are read no more
     expect(readEnv({ MCP_INTERNAL_URL: "http://mcp:8788", FUEL_REFRESH_URL: "http://mcp:8788" })).toEqual(readEnv({}));
     const env = readEnv({ DATABASE_URL: "postgresql://x", DIGEST_DATABASE_URL: "postgresql://y" });
     expect(JSON.stringify(env)).not.toContain("postgres");

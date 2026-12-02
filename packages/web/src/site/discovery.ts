@@ -371,7 +371,7 @@ export const llmsFullTxt = (): string => llmsBody(true);
  * `/.well-known/mcp/server-card.json`: the MCP Server Card (SEP-2127, #534),
  * the SAME document mcp.viafrei.de serves on `/.well-known/mcp.json` and
  * `/mcp/server-card`. It is not built here: `scripts/generate-catalogue.ts`
- * carries the card the old server built (2.6.59), and since 2.6.60 (#1374) stamps it
+ * carries the card the old server built (2.6.59), and since the main app's 2.6.60 stamps it
  * with viafrei-mcp's version from that server's recorded listing
  * (`recorded/viafrei-mcp-listing.json`), so the name, the version, the remotes
  * and `_meta` are the server's and typed nowhere in this package — which reads no database and imports no workspace that holds one
@@ -391,7 +391,7 @@ export const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=jUqCmjmgZc7SVATg6yb5ainO
 /**
  * The server card's two `/.well-known/` paths (#734). Both hosts answer both,
  * with the one document above: mcp.viafrei.de's `SERVER_CARD_PATHS`
- * (the MCP server's `src/server/server-card.ts` (before its move to viafrei-mcp, #1374)) holds the same two, and
+ * (the MCP server's `src/server/server-card.ts` (before its move to viafrei-mcp in the main app's 2.6.60)) holds the same two, and
  * `test/discovery.test.ts` fails when they part.
  */
 export const CARD_WELL_KNOWN_PATHS = ["/.well-known/mcp/server-card.json", "/.well-known/mcp.json"] as const;

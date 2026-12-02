@@ -346,7 +346,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = 18_900 + randomInt(90); // spreads parallel runs over ports; not a secret
   // #1064: the fixture at production's size (the motorway pages' cards at production's profile)
   const digest = await startRealDigest({ scale: "production", energy: "autohof" });
-  // #744: production's recorded assistant answers, from a stand-in for the digest's example routes (#1372), in front
+  // #744: production's recorded assistant answers, from a stand-in for the digest's example routes (the main app's 2.6.60), in front
   const mcp = await startAsksStub();
   const front = await withAsks(digest.url, mcp.url);
   const geoDir = mkdtempSync(join(tmpdir(), "vf-budget-geo-"));

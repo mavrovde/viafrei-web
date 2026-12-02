@@ -21,7 +21,7 @@ const section = privacy.slice(start, privacy.indexOf("{", start));
 
 /**
  * The tools that reach a provider during a call, as the old MCP server's tools/ held them at 2.6.59 (`deps.trains`,
- * `deps.facilities` or `deps.fuel` board/check/discover, or `refreshBeforeRead(deps, …)`). #1374 (2.6.60): the
+ * `deps.facilities` or `deps.fuel` board/check/discover, or `refreshBeforeRead(deps, …)`). The main app's 2.6.60: the
  * server is viafrei-mcp now, which pins its own list; the notice here still names these four.
  */
 function liveTools(): string[] {

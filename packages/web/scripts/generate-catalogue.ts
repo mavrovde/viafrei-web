@@ -9,7 +9,7 @@
  * server two ways. Never typed: `test/pages-content.test.ts`
  * fails when this copy and the booted server disagree.
  *
- * #1374 (2.6.60): the old MCP server left this repository, so nothing here can
+ * the main app's 2.6.60: the old MCP server left this repository, so nothing here can
  * boot it any more. The server's half — tools, prompts, resources, the
  * not-covered lines, the Server Card, each tool's schema and the JSON-RPC
  * codes — is now the committed copy as 2.6.59's server listed it, carried
@@ -52,7 +52,7 @@ export type Catalogue = {
   /** `viafrei://coverage` → `notCovered`: what the server says it does NOT answer (static part only; the feed table needs the database). */
   readonly notCovered: readonly string[];
   /** Every source the server answers from today (#142 item 5): the register's credit line, verbatim, German. `planned` and `discontinued` rows are left out — no data, no credit. */
-  /** The SEP-2127 card (#534), as 2.6.59's server built it, carried forward unchanged (#1374). */
+  /** The SEP-2127 card (#534), as 2.6.59's server built it, carried forward unchanged (the main app's 2.6.60). */
   readonly serverCard: ServerCard;
   readonly credits: readonly { readonly id: string; readonly text: string; readonly url: string; readonly licence: { readonly name: string; readonly url: string } | null; readonly condition: string | null; readonly altered: string | null; readonly verbatim: boolean; readonly parts: readonly { readonly text: string; readonly href: string | null }[] | null }[];
 };
@@ -137,7 +137,7 @@ export function oneLine(s: string | undefined): string {
   return `${first.slice(0, 240).replace(/\s+\S*$/, "")}…`;
 }
 
-/** The committed copy of a generated file: since #1374 the server's half is read from it, never re-listed. */
+/** The committed copy of a generated file: since the main app's 2.6.60 the server's half is read from it, never re-listed. */
 function committed<T>(file: "catalogue.json" | "contract.json"): T {
   return JSON.parse(readFileSync(join(here, "..", "src", "generated", file), "utf8")) as T;
 }

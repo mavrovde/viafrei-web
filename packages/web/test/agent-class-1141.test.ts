@@ -114,7 +114,7 @@ describe("#1141: the middleware opens the scope around the whole request", () =>
 
 describe("#1141: every fetcher in src/lib defaults to digestFetch", () => {
   // Only the fuel refresh, which a crawler never triggers (`fuel-refresh.ts` `personAsks` refuses a crawler before any
-  // request is made). Since #1372 (2.6.60) the examples (ask.ts, place-asks.ts, try-it.ts) are the DIGEST's routes, so
+  // request is made). Since the main app's 2.6.60 the examples (ask.ts, place-asks.ts, try-it.ts) are the DIGEST's routes, so
   // they carry the class like every other fragment; the browser suite's agent-class-1141.e2e.ts went red on /de when
   // they were still exempt.
   const EXEMPT = new Map([["fuel-refresh.ts", "never runs for a crawler (personAsks)"]]);

@@ -4,7 +4,7 @@
  * each door answers 200 with the held prices the digest renders — said `paused` to the digest, so the card carries the
  * line — and is NOT wrapped to be re-read: the pause is final for this view, never an error, an empty card or a loop.
  * The shell holds no provider client at all; that no provider request is made is the MCP side's acceptance
- * (the MCP server's `src/tools/fuel-refresh.db.test.ts` (before its move to viafrei-mcp, #1374) for the two tools, the MCP server's `src/server/internal.db.test.ts` (before its move to viafrei-mcp, #1374)
+ * (the MCP server's `src/tools/fuel-refresh.db.test.ts` (before its move to viafrei-mcp in the main app's 2.6.60) for the two tools, the MCP server's `src/server/internal.db.test.ts` (before its move to viafrei-mcp in the main app's 2.6.60)
  * for the site door), the held prices with their times the digest's (`presentation/place-tiles.test.ts`,
  * `server/energy-routes.test.ts`), and the opening-hours cycle's `packages/ingest/src/schedulers/tankerkoenig.test.ts`.
  */

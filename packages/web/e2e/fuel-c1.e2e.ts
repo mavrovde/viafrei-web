@@ -28,7 +28,7 @@ let shell: ChildProcess;
 let digest: Awaited<ReturnType<typeof startStubDigest>>;
 let mcp: { url: string; refreshes: string[]; close(): Promise<void> };
 
-/** viafrei-api's refresh door (#1373): records every fuel refresh it is asked and answers it `refreshed`; no local answers. */
+/** viafrei-api's refresh door (the main app's 2.6.60): records every fuel refresh it is asked and answers it `refreshed`; no local answers. */
 async function startMcp(): Promise<typeof mcp> {
   const refreshes: string[] = [];
   const server = createServer((req, res) => {

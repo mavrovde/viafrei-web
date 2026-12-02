@@ -114,7 +114,7 @@ describe("quotation marks are the page language's own (#449)", () => {
 
 describe("developer page catalogue (#143)", () => {
   // cross-repo(viafrei): reads viafrei's CHANGELOG.md, the MCP server's release history; the catalogue it checks is generated in viafrei (scripts/generate-catalogue.ts) and arrives here as src/generated/*.json (viafrei-web#2, docs/moved-from-viafrei.md)
-  it.skip("equals a fresh build, so a stale release, credit or carried tool line is not missed (#1374)", () => {
+  it.skip("equals a fresh build, so a stale release, credit or carried tool line is not missed (the main app's 2.6.60)", () => {
     const live = buildCatalogue();
     // whole objects — a changed title or description makes the committed page stale too
     expect(catalogue).toEqual(live);

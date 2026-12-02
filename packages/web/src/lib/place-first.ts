@@ -32,7 +32,7 @@
  * fetches the cards whole through `/fragment/place`.
  *
  * There is no refresh URL in this module's options on purpose: the document
- * path cannot reach the refresh (viafrei-api, #1373) at all
+ * path cannot reach the refresh (viafrei-api, the main app's 2.6.60) at all
  * (`test/fuel-c1.test.ts` hands it one anyway and counts zero calls).
  */
 import type { Lang } from "../site/pages.js";

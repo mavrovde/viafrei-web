@@ -4,7 +4,7 @@
  *
  * Every place card already asks its question ("Fragen Sie Ihren
  * KI-Assistenten: …", the digest's `pcard__ask` line). For the cards whose
- * question one of the digest's per-Gemeinde asks of viafrei-mcp answers (#1372), the shell puts
+ * question one of the digest's per-Gemeinde asks of viafrei-mcp answers (the main app's 2.6.60), the shell puts
  * that answer directly under the question: warnings, roads, the pharmacy (#1117: the health card), charging and
  * the city parking card (a car park, `kind: car_park`, since #799 split off the
  * lorry card, which keeps its question alone). Fuel is never asked (only a person's own request may ask

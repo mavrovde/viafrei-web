@@ -5,7 +5,7 @@
  *   the shell's page (`resolveEnergyPage`) and its prices fragment (`fuelStationRoute`)
  *     → the REAL digest app (`createApp`, its `/internal/fuel/<slug>` and `/…/prices` routes, over a stub page
  *       service that holds a price two days old, so a person's view is answered with `Fuel-Ask`)
- *     → the refresh door, viafrei-api's `POST /v1/refreshes` (#1373; the old MCP process's `/internal/fuel/refresh`
+ *     → the refresh door, viafrei-api's `POST /v1/refreshes` (the main app's 2.6.60; the old MCP process's `/internal/fuel/refresh`
  *       until 2.6.60), a loopback stand-in that records each refresh it is asked as the provider call it can cause:
  *       the live-ingestor behind viafrei-api refreshes under its own guards, tested in its own repository.
  *

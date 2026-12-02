@@ -19,7 +19,7 @@
  * whether the rendered page carries the FILL MARKER whose POST will ask.
  *
  * This file decides only that a PERSON is asking. It never decides how much:
- * the refresh runs in the live-ingestor, asked through viafrei-api (#1373)
+ * the refresh runs in the live-ingestor, asked through viafrei-api (the main app's 2.6.60)
  * under every guard of the one Tankerkönig port — at most ten stations per
  * call, none priced inside the 30-minute cache window (#712), the same-place window, the
  * one queue and the key-wide 60 s spacing (the only rate bound since #781) — and
@@ -45,7 +45,7 @@
  *   - a fragment request asks only when the browser says it came from THIS
  *     origin's page (`Sec-Fetch-Site: same-origin`): a script run elsewhere, a
  *     curl POST, a replayed request carry no such header. What leaves this process:
- * the AREA KEY, to viafrei-api inside the cluster (#1373) — never the
+ * the AREA KEY, to viafrei-api inside the cluster (the main app's 2.6.60) — never the
  * address, never a header of the visitor's. What reaches Tankerkönig: station
  * ids for a price ask; and, only where we hold fewer than three stations within
  * 5 km of the place, ONE `list.php` about the centroid of the nearest Gemeinde
@@ -106,7 +106,7 @@ export type FuelNote = { readonly state: "refreshed" | "pending" | "paused" | "u
 
 /**
  * The queue place of an answer, or undefined when it carries none we can trust. viafrei-api says `position` (1 is
- * next, 0 while it runs: no place to show) and no ETA (#1373); an `etaMs`, when one is sent, is kept.
+ * next, 0 while it runs: no place to show) and no ETA (the main app's 2.6.60); an `etaMs`, when one is sent, is kept.
  */
 function queueOf(v: unknown): FuelNote["queue"] {
   if (typeof v !== "object" || v === null) return undefined;
@@ -194,12 +194,12 @@ export function fragmentAsks(req: AskingRequest, how: unknown): boolean {
   return isHow(how) && personAsks(req, "fragment");
 }
 
-/** #1373: the live source viafrei-api records a fuel refresh for (the live-ingestor's `fuel-prices-de`). */
+/** the main app's 2.6.60: the live source viafrei-api records a fuel refresh for (the live-ingestor's `fuel-prices-de`). */
 export const FUEL_REFRESH_SOURCE = "fuel-prices-de";
-/** #1373: where viafrei-api takes a refresh request (`POST`, one of ViaFrei's own keys). */
+/** the main app's 2.6.60: where viafrei-api takes a refresh request (`POST`, one of ViaFrei's own keys). */
 export const REFRESH_PATH = "/v1/refreshes";
 
-/** Where a refresh is asked (#1373): viafrei-api's origin and the site's own key, both from the web Secret. */
+/** Where a refresh is asked (the main app's 2.6.60): viafrei-api's origin and the site's own key, both from the web Secret. */
 export type RefreshTarget = { readonly url: string; readonly key: string };
 
 /** The live-ingestor's refusals for a spent budget (its `REASONS.budget` and `REASONS.cap`): the card says "paused" (#1221). */
@@ -213,7 +213,7 @@ const msOf = (v: unknown): number | null => {
 };
 
 /**
- * Ask for a refresh of the prices around `at` (#1373: viafrei-api's `POST /v1/refreshes`, which the live-ingestor
+ * Ask for a refresh of the prices around `at` (the main app's 2.6.60: viafrei-api's `POST /v1/refreshes`, which the live-ingestor
  * serves under the one Tankerkönig key's guards — the guards the old MCP process held until 2.6.60). Null when no refresh is
  * configured (no VIAFREI_API_URL/VIAFREI_API_KEY — a laptop), when the key is not one (400), or when the answer is
  * not recognisably viafrei-api's. A deadline that passes is `pending`: the refresh runs on and stores its rows.
@@ -318,7 +318,7 @@ export function fillOf(fuel: FuelNote | null, how: unknown, polls = 0, head = 0)
 /** The digest's query parameters for a note: `&fuel=…` and, after a stored refresh, `&fuelAt=…`. */
 export function fuelQuery(n: FuelNote | null): string {
   if (n === null) return "";
-  // the digest takes the place and the ETA together; a place with no ETA (viafrei-api sends none, #1373) is the plain pending note
+  // the digest takes the place and the ETA together; a place with no ETA (viafrei-api sends none, the main app's 2.6.60) is the plain pending note
   const q = n.state === "pending" && n.queue?.etaMs !== undefined ? `&fuelPos=${String(n.queue.position)}&fuelEta=${String(Math.ceil(n.queue.etaMs / 1000))}` : "";
   return `&fuel=${n.state}${n.state === "refreshed" && n.at !== null ? `&fuelAt=${String(n.at)}` : ""}${q}`;
 }

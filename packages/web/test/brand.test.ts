@@ -1,6 +1,6 @@
 /**
  * The brand line (#935, owner 2026-10-22): one tagline and one pitch,
- * `TAGLINE_EN` and `PITCH_EN` in `src/site/brand.ts` (the old MCP server's until #1374), and every
+ * `TAGLINE_EN` and `PITCH_EN` in `src/site/brand.ts` (the old MCP server's until the main app's 2.6.60), and every
  * copy that cannot import them held equal here — the site's `en.json`, the README headline, the package
  * descriptions and the two project briefs — so an edit to one of them alone is
  * red. Then the site's side: every language carries both lines in its own words,

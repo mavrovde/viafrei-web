@@ -1,6 +1,6 @@
 /**
  * The developers page's "try it" (#992): ONE whole `tools/call` result as our own server received it minutes ago,
- * read from the digest (#1372; `/internal/examples/call?key=charging`, cluster only — the
+ * read from the digest (the main app's 2.6.60; `/internal/examples/call?key=charging`, cluster only — the
  * digest's `EXAMPLE_CALL_ROUTE`). The digest serves it only while it is younger than its own age ceiling;
  * this side refuses anything older than `TRY_IT_MAX_AGE_MS` as well, so a page can never print a stale call as the
  * server's answer, and refuses any shape it does not know. No call held, a slow listener or a refused body is the

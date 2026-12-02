@@ -17,7 +17,7 @@ import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { newestNewsDate } from "../src/news/entries.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
-// #1374: the old MCP server left this repository; what the tests read from it is written here, as it stood at 2.6.59
+// the main app's 2.6.60: the old MCP server left this repository; what the tests read from it is written here, as it stood at 2.6.59
 // (mcp.viafrei.de, now viafrei-mcp, serves the card on these three paths and points at this security.txt).
 const SERVER_CARD_PATHS = ["/mcp/server-card", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json"] as const;
 const SECURITY_TXT_URL = "https://viafrei.de/.well-known/security.txt";
@@ -254,7 +254,7 @@ describe("/llms.txt and /llms-full.txt (#531, the llmstxt.org shape)", () => {
     expect(full).toContain("Hinweis zu den Kraftstoffpreisdaten (MTS-K)");
   });
   // cross-repo(viafrei): reads viafrei's CHANGELOG.md, the MCP server's release history; the catalogue it checks is generated in viafrei (scripts/generate-catalogue.ts) and arrives here as src/generated/*.json (viafrei-web#2, docs/moved-from-viafrei.md)
-  it.skip("the committed catalogue equals a fresh build: the release, the credits and the carried server half (#1374)", () => {
+  it.skip("the committed catalogue equals a fresh build: the release, the credits and the carried server half (the main app's 2.6.60)", () => {
     expect(JSON.parse(JSON.stringify(buildCatalogue()))).toEqual(catalogue);
   });
   it("a one-liner ends at its sentence, not at an abbreviation inside brackets, and is cut at a word when too long", () => {

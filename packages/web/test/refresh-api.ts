@@ -1,5 +1,5 @@
 /**
- * #1373: the tests' stand-in for viafrei-api's `POST /v1/refreshes` — where the site's fuel refresh is asked since
+ * the main app's 2.6.60: the tests' stand-in for viafrei-api's `POST /v1/refreshes` — where the site's fuel refresh is asked since
  * 2.6.60 (the old MCP process's `/internal/fuel/refresh` until then). A test states the outcome; this writes it as
  * viafrei-api answers it: 201 when settled, 202 while pending, the outcome under `data`, `settledAt` an ISO instant.
  */

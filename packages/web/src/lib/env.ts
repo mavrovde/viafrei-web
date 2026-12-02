@@ -47,10 +47,10 @@ export type WebEnv = {
   readonly geoipFile: string | undefined;
   /**
    * viafrei-api's base URL (`VIAFREI_API_URL`, an origin), where the shell reads the data it renders itself
-   * (`api/client.ts`) and where the fuel card's on-demand refresh is asked (#1373, `POST /v1/refreshes`, which the
+   * (`api/client.ts`) and where the fuel card's on-demand refresh is asked (the main app's 2.6.60, `POST /v1/refreshes`, which the
    * live-ingestor serves under the Tankerkönig key's guards; `refreshTarget` in `api/client.ts`). Undefined: every
    * such read is asked of the digest, as before, and no refresh is asked (a laptop): the fuel card answers from held
-   * prices. The site's live assistant answers (#1372) are the digest's (`digestUrl`), as in the main app since 2.6.60.
+   * prices. The site's live assistant answers (the main app's 2.6.60) are the digest's (`digestUrl`), as in the main app since 2.6.60.
    * The site's API key is deliberately NOT a field here: `api/client.ts` reads `VIAFREI_API_KEY` itself and keeps it
    * inside its own request headers, so no template, island or log line can be handed it.
    */
@@ -111,7 +111,7 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   if (geo !== "" && !geo.startsWith("/")) throw new Error(`GEOIP_FILE must be an absolute path, got '${geo}'`);
   const api = (env["VIAFREI_API_URL"] ?? "").trim();
   if (api !== "" && !/^https?:\/\/[^/\s]+$/.test(api)) throw new Error(`VIAFREI_API_URL must be an origin like http://api:8080, got '${api}'`);
-  // #1373: the site key is checked here and kept nowhere (`api/client.ts` reads it per call); a message names its length only
+  // the main app's 2.6.60: the site key is checked here and kept nowhere (`api/client.ts` reads it per call); a message names its length only
   const apiKey = (env["VIAFREI_API_KEY"] ?? "").trim();
   if (apiKey !== "" && !/^[\x21-\x7e]{16,512}$/u.test(apiKey)) throw new Error(`VIAFREI_API_KEY must be 16 to 512 visible ASCII characters (got ${String(apiKey.length)})`);
   if (apiKey !== "" && api === "") throw new Error("VIAFREI_API_KEY needs VIAFREI_API_URL");

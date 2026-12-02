@@ -403,7 +403,7 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(tanken).not.toContain("nie das Gebiet, der Ort");
     // the area key, and at most the flag that it is answered as its Gemeinde — nothing of the visitor's
     // (#775 W3: or the flag that the point is a motorway page's public anchor)
-    // (#1373: sent to viafrei-api as the live source's subject, beside the source's name and nothing else)
+    // (the main app's 2.6.60: sent to viafrei-api as the live source's subject, beside the source's name and nothing else)
     expect(refresh).toContain("const subject = o.snap === true ? { at, snap: true } : o.anchor === true ? { at, anchor: true } : { at };");
     expect(refresh).toContain("body: JSON.stringify({ source: FUEL_REFRESH_SOURCE, subject }),");
   });

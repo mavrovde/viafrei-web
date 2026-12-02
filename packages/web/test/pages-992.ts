@@ -1,7 +1,7 @@
 /**
  * #992: the developers and business pages as rendered — Astro's container over the e2e fixture digest and the asks
  * stub (both loopback; no database, no public server, no provider), the asks stub behind a front that serves the
- * digest's other routes from the fixture (#1372: the examples are the digest's since 2.6.60). `DIGEST_URL` is read by
+ * digest's other routes from the fixture (the examples are the digest's since 2.6.60). `DIGEST_URL` is read by
  * the pages at render time (`readEnv()`), so one harness renders the held, the dead and the stale states by pointing
  * them elsewhere between renders. Not a test file: the helper the `*-992.test.ts` files share.
  */

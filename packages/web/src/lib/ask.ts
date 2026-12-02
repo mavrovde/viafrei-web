@@ -1,7 +1,7 @@
 /**
  * The site's live assistant answers, read by the shell (#743/#744).
  *
- * The digest asks viafrei-mcp the site's example questions (#1372; the old MCP process until 2.6.60) and serves
+ * The digest asks viafrei-mcp the site's example questions (the main app's 2.6.60; the old MCP process until then) and serves
  * language-neutral projections on its internal route (`/internal/examples`,
  * cluster only, never a provider). This module fetches them once per
  * render under a deadline, refuses anything not exactly that shape, and
@@ -40,7 +40,7 @@ export type AskSet = ReadonlyMap<AskKey, AskEntry>;
 
 export const EMPTY_ASKS: AskSet = new Map();
 
-/** Path on the digest's internal listener (#1372); the request's agent class rides along (digestFetch). */
+/** Path on the digest's internal listener (the main app's 2.6.60); the request's agent class rides along (digestFetch). */
 export const ASKS_PATH = "/internal/examples";
 
 const obj = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);

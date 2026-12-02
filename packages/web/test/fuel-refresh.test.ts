@@ -260,7 +260,7 @@ describe("a queued refresh: its place in the queue on the card, and the page kee
   it("the note: a pending answer carries its queue place; a malformed one is dropped, never trusted; a refusal is final", async () => {
     expect(await ask(mcp("pending", { queue: { position: 2, etaMs: 118_000 } }))).toEqual({ state: "pending", at: null, queue: { position: 2, etaMs: 118_000 } });
     expect(await ask(mcp("pending"))).toEqual({ state: "pending", at: null });
-    // #1373: viafrei-api says the place alone (no ETA); 0 is "running", no place to show
+    // the main app's 2.6.60: viafrei-api says the place alone (no ETA); 0 is "running", no place to show
     expect(await ask(mcp("pending", { queue: { position: 2 } }))).toEqual({ state: "pending", at: null, queue: { position: 2 } });
     for (const bad of [{ position: 0 }, { position: 0, etaMs: 1 }, { position: 1.5, etaMs: 1 }, { position: "2", etaMs: 1 }, { position: 2, etaMs: -1 }, null, "x"]) {
       expect(await ask(mcp("pending", { queue: bad }))).toEqual({ state: "pending", at: null });
@@ -453,7 +453,7 @@ describe("the first render (home IP rung, place page): bounded, then filled — 
 });
 
 describe("one sentence, two packages (#564)", () => {
-  // #1374: the ring and the wait were the old MCP door's; the refresh is viafrei-api's live-ingestor's since the main
+  // the main app's 2.6.60: the ring and the wait were the old MCP door's; the refresh is viafrei-api's live-ingestor's since the main
   // app's 2.6.60, which answers for the area key the shell sends (its own repository holds the ring)
   it("the shell's failure sentence is the card's own", async () => {
     const { PLACE_COPY } = await import("@viafrei/digest");
