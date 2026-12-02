@@ -917,7 +917,9 @@ function motorwayListing(road: string): RoadStatusAutobahnRow[] {
       feed_key: "autobahn", road, kind, ext_id: `A4-d13-${String(i)}`, title, subtitle: " Aachen -> Köln", lat: A4_POINTS[k]!.lat + 0.001, lon: A4_POINTS[k]!.lon + 0.001,
       is_blocked: kind === "closure" ? "true" : "false", start_ts: ago(900 + i * 60).toISOString(), segments: 1, total_rows: 3, total_closed: 1,
     });
-    return [row("closure", 8, "A4 Beispiel-Sperrung bei AS Frechen", 0), row("roadworks", 4, "A4 Beispiel-Baustelle bei AS Weisweiler", 1), row("roadworks", 7, "A4 Beispiel-Baustelle bei AS Frechen", 2)];
+    // the Autobahn feed's title shape, "<road> | <from> - <to>", which the page's map marks read their place from; the
+    // names are this fixture's own junctions (`A4_POINTS`) and invented ends
+    return [row("closure", 8, "A4 | AS Frechen - AS Beispiel-Ost", 0), row("roadworks", 4, "A4 | AS Weisweiler - AS Beispiel-West", 1), row("roadworks", 7, "A4 | AS Kerpen - AS Frechen", 2)];
   }
   // #1051: the A10's one roadworks site, ON its line, and no closure
   if (road === A10) {
