@@ -37,7 +37,8 @@ const SIBLING_PINS: Record<string, string> = {
   "github/codeql-action/init": "33d7b85da1a04171e211befe2c739303b9a4c066",
   "github/codeql-action/upload-sarif": "33d7b85da1a04171e211befe2c739303b9a4c066",
   "googleapis/release-please-action": "45996ed1f6d02564a971a2fa1b5860e934307cf7",
-  "ossf/scorecard-action": "fa7117db83c52d787ae5a89f350999701505d78e",
+  // v2.6.0, newer than the sibling pins at v2.5.0.
+  "ossf/scorecard-action": "23f22cd43608bae7a1f1fa2603d7314dee9538a5",
   "sigstore/cosign-installer": "756fe2d284c7292c4e9b62c8a28f1e5629c59532",
   // v8.5.1, the commit of the upstream tag v8.5.1, newer than viafrei-api main's v8.4.0 (4d1dc0c…).
   "SonarSource/sonarqube-scan-action": "70bad232163b09d998ea0707ee80c0ec80798c16",
