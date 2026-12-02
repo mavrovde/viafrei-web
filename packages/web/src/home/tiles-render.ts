@@ -255,7 +255,7 @@ const isRendered = (x: object): x is Rendered => "html" in x;
 // ---------------------------------------------------------------------------
 
 
-/** The words that make a text a message about the road, not a place's name: each matched as a whole word, any case. */
+/** The words that make a text a message about the road, not a place's name: each matched as a whole word, any case. Plain letters and spaces only: they are joined into ROAD_WORDS unescaped. */
 const ROAD_WORD_LIST = [
   "gesperrt", "Sperrung", "Vollsperrung", "Teilsperrung", "Stau", "Baustelle", "Ende", "Beginn", "Parkplatz", "Rastplatz", "Rastanlage", "Raststätte",
   "Raststaette", "Rasthof", "Ausfahrt", "Auffahrt", "Abfahrt", "Einfahrt", "Zufahrt", "Fahrstreifen", "Fahrbahn", "Höhe", "Anschlussstelle", "Unfall",
@@ -566,7 +566,7 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
   const liveItems = live.map((p) => `<span class="punctuality__live-item">${s(p)}</span>`).join(" · ");
   const headline = panel(
     "punctuality__headline",
-    tileHead(titleId, s(title), pill(lang, "ok", state, f.seen)) + tileFigure(s(`${lead.sharePct} %`), s(tt(lang, "tile.punctuality.unit", { land: landName(lang, lead.code) }))) + stateNote(lang, "ok", state),
+    tileHead(titleId, s(title), pill(lang, "ok", state, f.seen)) + tileFigure(s(percent(lead.sharePct)), s(tt(lang, "tile.punctuality.unit", { land: landName(lang, lead.code) }))) + stateNote(lang, "ok", state),
     `<div class="tile__body"><p class="tile__sub punctuality__live">${liveItems}</p><p class="tile__sub">${s(tt(lang, "tile.punctuality.window"))}</p></div>`,
     delfi,
   );
