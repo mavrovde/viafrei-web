@@ -20,6 +20,7 @@ import { overloadGate, PASS_ROUTE, passRoute } from "./overload/challenge.js";
 import { overloadDeps } from "./overload/index.js";
 import { passKeyFrom } from "./overload/pass.js";
 import { stagingOf, withStagingRobots } from "./lib/staging.js";
+import { oneConnectNote } from "./lib/connect-note.js";
 
 /**
  * One nonce per request, the CSP header for it, and the nonce written onto the script and style elements of the
@@ -199,7 +200,8 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // #1103: the nonce goes onto every page's <style> and <script> elements — a page's inline style does not depend on
   // whether it carries a script, and every page's policy names the nonce in `style-src` (`noScriptPolicy`).
   // viafrei-web#13: the API pages' map-app slots become the request's platform links as the page leaves
-  const html = withNonce(resolveMapApps(raw, context.locals.mapPlatform), nonce);
+  // a page of many example answers carries the connect how-to once, every later note a link to it
+  const html = withNonce(oneConnectNote(resolveMapApps(raw, context.locals.mapPlatform)), nonce);
   headers.delete("content-length");
   return new Response(html, { status: response.status, headers });
 };

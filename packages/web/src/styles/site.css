@@ -1601,6 +1601,9 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
    carries the plug, the sentence and a plain link. Set in like the bubble above it, one short line on a phone. */
 .connect-note { margin: var(--s-1) 0 0 var(--s-5); font-size: var(--fs-0); color: var(--fg); }
 .connect-note__summary { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-1); min-height: var(--target); cursor: pointer; list-style: none; }
+/* a page's later notes (`oneConnectNote`): the summary's line, its link to the page's one how-to */
+.connect-note--ref { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-1); min-height: var(--target); }
+.connect-note--ref > .connect-note__link { display: inline-flex; align-items: center; min-height: var(--target); }
 .connect-note__summary::-webkit-details-marker { display: none; }
 .connect-note__icon { display: inline-block; flex: none; vertical-align: -0.2em; margin-right: var(--s-1); color: var(--accent); }
 .connect-note__text { font-weight: 600; }
