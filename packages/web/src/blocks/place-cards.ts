@@ -1,0 +1,555 @@
+/**
+ * The shared place cards from viafrei-api (viafrei-web#13): the "around here" card set of the place page
+ * (`WEB_API_SOURCES` `place`) and the exit page (`exit`), and later the station page. The main app writes them in its
+ * digest (`presentation/place-tiles.ts` over `cards/*`); here each card reads one released operation at the place's
+ * point (`at=`) and the site writes every word around the answer's codes and numbers (`BLOCKS_COPY[lang].place`, the
+ * main app's words unchanged).
+ *
+ * The cards, in the main app's order: the Ampel (the worse of `listRoadConditions`'s and `getWeatherRisk`'s lamps, a
+ * read that failed a yellow reason of its own), the DWD warnings, public transport (`listStopBoards`: the nearest stops
+ * with their next departures, each stop's board the station page's board), fuel (the frame
+ * only: its prices are the person-gated fragment, `place-fuel.ts`), parking and lorry parking (`listParkingOptions`),
+ * roads (`listRoadConditions`, each row the shared entry), the motorways (`listNearby`'s junctions), charging
+ * (`listChargingOptions`), the everyday needs (`listNearby`'s needs), the neighbouring towns (the proposed
+ * `listNeighbouringPlaces`, place pages only) and the planned speed enforcement (`listSpeedCameras`).
+ *
+ * Each card has its outcomes: rows; its own "none" sentence when the answer is empty; the stale line when the site's
+ * cache kept the answer past its life; the error sentence when the API did not answer or the answer does not hold.
+ * Every credit line is the answer's own (`meta.attribution`), printed beside the rows it covers. No Tankerkönig datum
+ * is ever read here: the fuel card is its frame, and the page's script asks the prices for a person's view.
+ */
+import { esc } from "@viafrei/design";
+import type { ApiCache } from "../api/cache.js";
+import type { Lang } from "../site/pages.js";
+import { motorwayPath } from "../site/motorways.js";
+import { isPlaceSlug, placePath } from "../site/places.js";
+import { isStationSlug, stationPath } from "../site/stations.js";
+import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { BLOCKS_COPY, fill } from "./copy.js";
+import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
+import { entryHtml, sourceNames, type Situation } from "./entry.js";
+import { distanceText } from "./place-fuel.js";
+import { chargingBlockHtml, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
+import { energyPath } from "../site/energy.js";
+import { areaError, type ObjectArea } from "../lib/object-area.js";
+
+/** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
+export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: 5_000, nearby: 15_000, speed: 5_000 } as const;
+/** How many rows each card asks for and shows (an answer that holds more is cut to it). */
+export const PLACE_LIMITS = { roads: 20, stations: 5, parking: 5, lorry: 3, charging: 5, speed: 20 } as const;
+/** The everyday needs, each its own card, in the main app's order. */
+export const NEEDS = ["groceries", "health", "money", "food", "lodging", "garage", "police", "toilets"] as const;
+type Need = (typeof NEEDS)[number];
+/** The cards in the main app's order (the Ampel stands above them). */
+export const PLACE_CARD_ORDER = ["warnings", "stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", ...NEEDS, "neighbours", "speed"] as const;
+export type PlaceCardId = (typeof PLACE_CARD_ORDER)[number];
+const ICON: Readonly<Record<PlaceCardId, string>> = {
+  warnings: "⚠️", stations: "🚆", fuel: "⛽", parking: "🅿", roads: "🚧", motorways: "🛣", lorry: "🚛", charging: "🔌", groceries: "🛒", health: "⚕️",
+  money: "🏧", food: "☕", lodging: "🛏️", garage: "🔧", police: "🚓", toilets: "🚻", neighbours: "🏙", speed: "📷",
+};
+
+/** The reads of one place's cards; `neighbours` undefined: not asked (a point that is no place, an exit). */
+export type PlaceCardReads = {
+  readonly roads: BlockRead | null;
+  readonly weather: BlockRead | null;
+  readonly parking: BlockRead | null;
+  readonly lorry: BlockRead | null;
+  readonly charging: BlockRead | null;
+  readonly nearby: BlockRead | null;
+  /** The nearest stops with their next departures (`listStopBoards`): the public transport card. */
+  readonly stops: BlockRead | null;
+  readonly speed: BlockRead | null;
+  readonly neighbours?: BlockRead | null;
+};
+
+/** The nearby read's query at `at`: the junctions and every need. The station page asks the very same (one cached answer). */
+export const nearbyQuery = (at: string) => ({ at, radius_m: PLACE_RINGS_M.nearby, categories: ["junction", ...NEEDS].join(",") });
+
+/** Every card's read, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks its neighbouring towns. */
+export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string } = {}): Promise<PlaceCardReads> {
+  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  const r = PLACE_RINGS_M;
+  const [roads, weather, parking, lorry, charging, nearby, stops, speed, neighbours] = await Promise.all([
+    readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: r.roads, limit: PLACE_LIMITS.roads }, t),
+    readBlock(cache, lang, "/v1/weather-risk", { at }, t),
+    readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.parking, limit: PLACE_LIMITS.parking }, t),
+    Promise.all((["truck", "rest_area"] as const).map((kind) => readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.lorry, limit: PLACE_LIMITS.lorry, kind }, t))).then(([a, b]) => mergedRows(a ?? null, b ?? null)),
+    readBlock(cache, lang, "/v1/charging-options", { at, radius_m: r.charging, limit: PLACE_LIMITS.charging }, t),
+    readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t),
+    readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: r.stops }, t),
+    readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: r.speed, limit: PLACE_LIMITS.speed }, t),
+    o.placeId === undefined ? Promise.resolve(undefined) : readBlock(cache, lang, "/v1/places/{placeId}/neighbours", { placeId: o.placeId }, t),
+  ]);
+  return { roads, weather, parking, lorry, charging, nearby, stops, speed, ...(neighbours === undefined ? {} : { neighbours }) };
+}
+
+/**
+ * The lorry card's two reads (lorry parks and rest areas, the main app's "Lkw-Parken und Rastanlagen") as one: their
+ * rows nearest first, the credits of both, stale when either is; null when either did not answer with a list, so the
+ * card says it could not be read rather than show half of what it names.
+ */
+function mergedRows(a: BlockRead | null, b: BlockRead | null): BlockRead | null {
+  if (a === null || b === null || !Array.isArray(a.data) || !Array.isArray(b.data)) return null;
+  const reads = [a, b];
+  const head = a;
+  const rows = reads.flatMap((x) => x.data as unknown[]);
+  const dist = (x: unknown): number => (isObj(x) && typeof x["distanceM"] === "number" ? x["distanceM"] : Number.POSITIVE_INFINITY);
+  const attribution = reads.flatMap((x) => x.meta.attribution).filter((x, i, all) => all.findIndex((y) => y.family === x.family && y.text === x.text) === i);
+  return { ...head, data: [...rows].sort((x, y) => dist(x) - dist(y)), meta: { ...head.meta, attribution }, stale: reads.some((x) => x.stale) };
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
+
+type Lamp = "red" | "amber" | "green";
+const isLamp = (v: unknown): v is Lamp => v === "red" || v === "amber" || v === "green";
+const LAMP_RANK: Readonly<Record<Lamp, number>> = { green: 0, amber: 1, red: 2 };
+const LAMP_WORD = { red: "red", amber: "yellow", green: "green" } as const;
+const worse = (a: Lamp, b: Lamp): Lamp => (LAMP_RANK[b] > LAMP_RANK[a] ? b : a);
+
+/** "Ampel dort: Gelb", the motorway pages' mark; grey when the lamp was not read. */
+function lampHtml(lang: Lang, lamp: Lamp | null): string {
+  const c = BLOCKS_COPY[lang].mw;
+  const w = lamp === null ? "grey" : LAMP_WORD[lamp];
+  return `<span class="mw-lamp mw-lamp--${w}"><span class="mw-lamp__dot" aria-hidden="true"></span>${esc(fill(c.crossings.lamp, { lamp: lamp === null ? c.crossings.grey : c.ampel.lamp[LAMP_WORD[lamp]] }))}</span>`;
+}
+
+/** The card's frame: its head (icon, title), its body, the sources beside the rows. */
+function cardHtml(id: PlaceCardId, title: string, body: string, foot = "", attention = false): string {
+  const f = foot === "" ? "" : `<footer class="pcard__foot" id="pcard-${id}-sources">${foot}</footer>`;
+  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3></header>${body}${f}</article>`;
+}
+
+const lead = (text: string): string => `<p class="pcard__lead">${esc(text)}</p>`;
+const note = (text: string): string => `<p class="pcard__note">${esc(text)}</p>`;
+const list = (rows: readonly string[]): string => `<ul class="pcard__list">${rows.join("")}</ul>`;
+const ring = (lang: Lang, m: number): string => distanceText(lang, m);
+
+/** The card's error sentence: the API did not answer, or its answer does not hold. Nothing was shown, so no credit. */
+function errorCard(lang: Lang, id: PlaceCardId, title: string, sentence = BLOCKS_COPY[lang].place.error): string {
+  return cardHtml(id, title, lead(sentence));
+}
+
+/** The stale line: the site's copy of the answer was kept past its life because the API did not answer again. */
+function staleHtml(lang: Lang, r: BlockRead, now: Date): string {
+  if (!r.stale) return "";
+  const c = BLOCKS_COPY[lang].mw;
+  const at = new Date(r.meta.asOf ?? r.meta.generatedAt);
+  return `<p class="pcard__note fresh fresh--stale"><span class="fresh__w">${esc(c.panels.state.stale)}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time></p>`;
+}
+
+/** The families no place card shows a datum of: fuel prices are the person-gated fragment's alone (`place-fuel.ts`). */
+const NEVER_CREDITED = new Set(["tankerkoenig"]);
+
+/**
+ * The answer's credit lines beside a card's rows: the families of the rows shown (`sourceFamily`), or, for a card that
+ * shows none, every family the answer names. One answer can feed several cards (`listNearby`: stations, junctions,
+ * needs), so a card credits its own rows' sources, never another card's.
+ */
+function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = []): string {
+  const families = new Set(rows.map((x) => (isObj(x) ? str(x["sourceFamily"]) : null)).filter((x): x is string => x !== null));
+  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && (families.size === 0 || families.has(a.family)));
+  return sourcesFoot(lang, creditsOf(contextOf(lang, r), list));
+}
+
+// ---------------------------------------------------------------- the Ampel
+
+type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count: number };
+/** The Ampel's reason codes in the motorway pages' words; a code with none reads as a warning, never dropped. */
+const WHY: Readonly<Record<string, "closure" | "ramp" | "jam" | "roadworks" | "warning">> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", limited_sight: "warning", weather_warning: "warning" };
+
+/**
+ * The place's Ampel (the main app's `placeAmpel`, one rule): the worse of the roads' lamp and the DWD's lamp at the
+ * point; a read that failed is a yellow reason of its own, so green needs both answers.
+ */
+export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | null, weather: BlockRead | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  const mw = BLOCKS_COPY[lang].mw.ampel;
+  const roadLamp = isObj(roads?.data) && isLamp(roads.data["lamp"]) ? roads.data["lamp"] : null;
+  const wxLamp = isObj(weather?.data) && isLamp(weather.data["lamp"]) ? weather.data["lamp"] : null;
+  const reasons: string[] = [];
+  let lamp: Lamp = "green";
+  if (roadLamp === null) {
+    lamp = worse(lamp, "amber");
+    reasons.push(`<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`);
+  } else {
+    lamp = worse(lamp, roadLamp);
+    const rs = arr(isObj(roads?.data) ? roads.data["lampReasons"] : null).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
+    for (const x of rs) reasons.push(`<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}"><a href="#pcard-roads"><strong>${esc(mw.why[WHY[x.reason] ?? "warning"])}</strong> · ${esc(fill(mw.grouped, { n: x.count }))}</a></li>`);
+  }
+  if (wxLamp === null) {
+    lamp = worse(lamp, "amber");
+    reasons.push(`<li class="ampel__reason ampel__reason--yellow">${esc(`${c.title.warnings}: ${c.error}`)}</li>`);
+  } else if (wxLamp !== "green") {
+    lamp = worse(lamp, wxLamp);
+    const n = arr(isObj(weather?.data) ? weather.data["warnings"] : null).length;
+    reasons.push(`<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]}"><a href="#pcard-warnings"><strong>${esc(mw.why.warning)}</strong> · ${esc(n === 1 ? c.warnings.countOne : fill(c.warnings.count, { n }))}</a></li>`);
+  }
+  const w = LAMP_WORD[lamp];
+  const shown = [roads, weather].filter((x): x is BlockRead => x !== null);
+  const at = shown.length === 0 ? now : new Date(Math.min(...shown.map((x) => atOf(x).getTime())));
+  const line =
+    reasons.length === 0
+      ? `<strong class="ampel__word">${esc(mw.lamp[w])}</strong> — ${esc(fill(mw.green, { t: berlinWhen(lang, at, now) }))}`
+      : `<strong class="ampel__word">${esc(mw.lamp[w])}</strong>`;
+  const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", nameHtml(label));
+  const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
+  const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.join("")}</ol>`;
+  const kind = lamp === "red" ? "attention" : lamp === "amber" ? "info" : "clear";
+  return `<div role="region" class="pcard pcard--${kind} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div></div>`;
+}
+
+// ---------------------------------------------------------------- the cards
+
+/** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */
+function warningsCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"])) return errorCard(lang, "warnings", c.title.warnings);
+  const rows = r.data["warnings"].filter(isObj);
+  // none in force: no card; the set's quiet block at its end says so (`quietHtml`)
+  if (rows.length === 0) return "";
+  const items = rows.map((w) => {
+    const level = num(w["level"]);
+    const word = level !== null && String(level) in c.warnings.level ? c.warnings.level[String(level) as keyof typeof c.warnings.level] : "";
+    const v = isObj(w["validity"]) ? w["validity"] : {};
+    const until = str(v["until"]);
+    const when = until === null ? c.warnings.open : fill(c.warnings.until, { t: berlinWhen(lang, new Date(until), now) });
+    // one language per page: the DWD's headline is German and stands on the German page only
+    const headline = lang === "de" ? str(w["headline"]) : null;
+    return `<li>${headline === null ? "" : `<strong>${nameHtml(headline)}</strong> · `}${esc(word)} · ${esc(when)}</li>`;
+  });
+  const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
+  return cardHtml("warnings", c.title.warnings, lead(count) + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows), true);
+}
+
+const STOP_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
+type StopMode = (typeof STOP_MODES)[number];
+const MODE_ICON: Readonly<Record<"rail" | "tram" | "bus", string>> = { rail: "🚆", tram: "🚊", bus: "🚌" };
+/** A mode as a badge: S and U are the signs themselves, read out by their full name; the others a pictogram, read out likewise. */
+function modeBadge(lang: Lang, m: StopMode): string {
+  const word = esc(BLOCKS_COPY[lang].place.stations.mode[m]);
+  if (m === "sbahn" || m === "subway") {
+    const letter = m === "sbahn" ? "S" : "U";
+    return `<span class="pcard__mode pcard__mode--${letter.toLowerCase()}"><span aria-hidden="true" translate="no">${letter}</span><span class="visually-hidden">${word}</span></span>`;
+  }
+  return `<span class="pcard__mode pcard__mode--${m}"><span aria-hidden="true">${MODE_ICON[m]}</span><span class="visually-hidden">${word}</span></span>`;
+}
+
+/** The minutes the answer's window spans (the boards' "next N minutes"); the API's default hour when it names none. */
+function windowMinutes(data: Record<string, unknown>): number {
+  const w = isObj(data["window"]) ? data["window"] : {};
+  const from = Date.parse(str(w["from"]) ?? "");
+  const until = Date.parse(str(w["until"]) ?? "");
+  return Number.isNaN(from) || Number.isNaN(until) || until <= from ? 60 : Math.round((until - from) / 60_000);
+}
+
+/**
+ * The nearest stops and what leaves there (`listStopBoards`, the main app's transit card): each stop with its modes (the
+ * modes its listed departures carry), its walk, and its departures as the station page's board writes them; the mode
+ * chips over them when more than one mode leaves. A stop the API names a station page for (the proposed `slug`) links
+ * it. The credits are the families of the departures shown: the timetable's and each live feed that spoke for one.
+ */
+function stationsCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  const s = c.stations;
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return errorCard(lang, "stations", c.title.stations, s.error);
+  const stops = r.data["stops"].filter(isObj).filter((x) => (num(x["distanceM"]) ?? Infinity) <= PLACE_RINGS_M.stops);
+  const d = ring(lang, PLACE_RINGS_M.stops);
+  if (stops.length === 0) return cardHtml("stations", c.title.stations, lead(fill(s.none, { d })) + staleHtml(lang, r, now), footOf(lang, r));
+  const shown = stops.map((st) => ({ st, deps: departuresOf(st["departures"]), raw: arr(st["departures"]).filter(isObj) }));
+  const items = shown.map(({ st, deps, raw }, k) => {
+    const name = str(st["name"]) ?? "";
+    const slug = str(st["slug"]);
+    const head = slug !== null && isStationSlug(slug) ? `<a href="${esc(stationPath(lang, slug))}">${nameHtml(name)}</a>` : nameHtml(name);
+    const modes = STOP_MODES.filter((m) => raw.some((x) => x["mode"] === m));
+    const dist = num(st["distanceM"]);
+    const walk = dist === null ? "" : esc(`${distanceText(lang, dist)} · ${fill(s.walk, { w: Math.max(1, Math.ceil(dist / 80)) })}`);
+    const sub = `<span class="pcard__sub">${modes.map((m) => modeBadge(lang, m)).join(" ")}${modes.length === 0 || walk === "" ? "" : " "}${walk}</span>`;
+    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now)}</li>`;
+  });
+  const families = shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])).map((f) => ({ sourceFamily: f }));
+  const body = lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + list(items) + staleHtml(lang, r, now);
+  return cardHtml("stations", c.title.stations, body, footOf(lang, r, families));
+}
+
+/**
+ * The fuel card's frame, as the main app writes it: the slot the page's one script fills from the person-gated
+ * fragment (`/fragment/place-fuel`) — its no-script, loading and failed sentences, and its output. No price is here.
+ */
+function fuelFrame(lang: Lang): string {
+  const c = BLOCKS_COPY[lang].place;
+  const f = c.fuelSlot;
+  return cardHtml(
+    "fuel",
+    c.title.fuel,
+    `<div class="pcard__fuelslot"><p class="pcard__note pcard__fueljs">${esc(f.noScript)}</p><p class="pcard__note pcard__fuelloading" hidden>${esc(f.loading)}</p><p class="pcard__note pcard__fuelfailed" hidden>${esc(f.failed)}</p><div class="pcard__fuelout" aria-live="polite"></div></div>`,
+  );
+}
+
+type ParkingKind = keyof (typeof BLOCKS_COPY)["de"]["place"]["parking"]["kind"];
+const PARKING_KIND: Readonly<Record<string, ParkingKind>> = { garage: "car_park", car_park: "car_park", surface: "car_park", park_and_ride: "park_and_ride", truck: "truck", truck_parking: "truck", rest_area: "rest_area" };
+
+/** Parking (or lorry parking): the nearest sites, each with its spaces and, where the operator publishes it, its occupancy. */
+function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  const p = c.parking;
+  const title = c.title[id];
+  if (r === null || !Array.isArray(r.data)) return errorCard(lang, id, title);
+  const rows = r.data.filter(isObj).slice(0, PLACE_LIMITS[id]);
+  if (rows.length === 0) return cardHtml(id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  let withheld = false;
+  const items = rows.map((x) => {
+    const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
+    const name = str(x["name"]);
+    const dist = num(x["distanceM"]);
+    const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
+    const free = occ === null ? null : num(occ["free"]);
+    const total = occ === null ? null : num(occ["total"]);
+    if (x["termsRequired"] === true) withheld = true;
+    const state =
+      occ === null
+        ? ""
+        : occ["state"] === "full"
+          ? p.full
+          : occ["state"] === "closed"
+            ? p.closed
+            : free === null
+              ? ""
+              : [fill(p.free, { n: free }), total === null || total === 0 ? "" : fill(p.pct, { p: Math.round(((total - free) / total) * 100) })].filter((t) => t !== "").join(", ");
+    const parts = [esc(kind), name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(id === "lorry" ? p.truck : p.spaces, { n: total })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
+    return `<li>${parts.join(" · ")}</li>`;
+  });
+  // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where to ask
+  const live = withheld || id === "lorry" ? note(p.noLive) : "";
+  return cardHtml(id, title, lead(fill(c.ring, { d: ring(lang, ringM) })) + list(items) + live + staleHtml(lang, r, now), footOf(lang, r, rows));
+}
+
+/** Roads: the messages around the point, each row the shared entry (the motorway pages' own). */
+function roadsCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["situations"])) return errorCard(lang, "roads", c.title.roads);
+  const rows = (r.data["situations"].filter(isObj) as unknown as readonly Situation[]).slice(0, PLACE_LIMITS.roads);
+  const d = ring(lang, PLACE_RINGS_M.roads);
+  if (rows.length === 0) return cardHtml("roads", c.title.roads, lead(fill(c.roads.clear, { d })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
+  const counts = fill(c.roads.counts, { c: n((s) => s.kind === "closure"), j: n((s) => s.kind === "jam" || s.kind === "accident"), w: n((s) => s.kind === "roadworks"), d: fill(c.ring, { d }) });
+  const at = atOf(r);
+  const items = rows.map((s, i) => `<li id="pr-${String(i)}">${entryHtml(lang, { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily) }, at)}</li>`);
+  return cardHtml("roads", c.title.roads, lead(counts) + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows), rows.some((s) => s.kind === "closure" || s.blocked));
+}
+
+/** The motorways near the point, nearest first, each at its nearest junction (`listNearby`'s junctions). */
+function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["junctions"])) return errorCard(lang, "motorways", c.title.motorways);
+  const nearest = new Map<string, { readonly name: string; readonly distanceM: number }>();
+  for (const j of r.data["junctions"].filter(isObj)) {
+    const road = str(j["road"]);
+    const name = str(j["name"]);
+    const dist = num(j["distanceM"]);
+    if (road === null || name === null || dist === null || !/^A\d{1,3}$/u.test(road)) continue;
+    const had = nearest.get(road);
+    if (had === undefined || dist < had.distanceM) nearest.set(road, { name, distanceM: dist });
+  }
+  const d = ring(lang, PLACE_RINGS_M.nearby);
+  if (nearest.size === 0) return cardHtml("motorways", c.title.motorways, lead(fill(c.none, { d, list: c.title.motorways })) + staleHtml(lang, r, now), footOf(lang, r, r.data["junctions"]));
+  const items = [...nearest.entries()]
+    .sort((a, b) => a[1].distanceM - b[1].distanceM)
+    .map(([road, j]) => `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${nameHtml(j.name)} · ${esc(distanceText(lang, j.distanceM))}</li>`);
+  return cardHtml("motorways", c.title.motorways, lead(fill(c.motorways.lead, { d })) + list(items) + staleHtml(lang, r, now), footOf(lang, r, r.data["junctions"]));
+}
+
+/**
+ * Charging: the nearest sites, each the main app's block (`chargingBlockHtml`, #1118): who and where, the power with
+ * its class, the points and plugs, the live dots and words (or an ended source's line), the bay and the register
+ * marker. The main app's order: an ended source's site yields `ENDED_SOURCE_YIELD_M` to a current one (#884), a site
+ * whose every point is out of order comes last (#810). "No status data" is explained only where a site shows it.
+ */
+function chargingCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  const k = c.charging;
+  if (r === null || !Array.isArray(r.data)) return errorCard(lang, "charging", c.title.charging);
+  const rows = r.data.filter(isObj).slice(0, PLACE_LIMITS.charging);
+  const d = ring(lang, PLACE_RINGS_M.charging);
+  if (rows.length === 0) return cardHtml("charging", c.title.charging, lead(fill(c.none, { d, list: c.title.charging })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  const sites = rows.flatMap((x) => {
+    const s = siteOf(x);
+    const metres = num(x["distanceM"]);
+    return s === null ? [] : [{ s, metres }];
+  });
+  const rank = (x: { readonly s: Site; readonly metres: number | null }): number => (x.metres ?? 0) + (x.s.ended === null ? 0 : ENDED_SOURCE_YIELD_M);
+  const dead = (x: { readonly s: Site }): number => (x.s.ended === null && x.s.points.length > 0 && x.s.points.every((p) => p.state === "out_of_order") ? 1 : 0);
+  const shown = [...sites].sort((a, b) => rank(a) - rank(b)).sort((a, b) => dead(a) - dead(b));
+  const items = shown.map(({ s, metres }) => {
+    const where = `${metres === null ? "" : esc(distanceText(lang, metres))}${chargingMapPart(lang, s)}`;
+    return `<li>${chargingBlockHtml(lang, s, now, where, s.slug === null ? null : energyPath("charging", lang, s.slug))}</li>`;
+  });
+  const unknown = shown.some(({ s }) => s.ended === null && s.points.some((x) => x.published) && tallyOf(s.points).unknown > 0);
+  return cardHtml("charging", c.title.charging, lead(fill(c.ring, { d })) + list(items) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), footOf(lang, r, rows));
+}
+
+type NeedKind = keyof (typeof BLOCKS_COPY)["de"]["place"]["needs"]["kind"];
+/** OpenStreetMap's kind (`amenity=fast_food`) as the main app's need word key (`fastFood`). */
+function needKind(kind: string | null): NeedKind | null {
+  const v = kind?.split("=").pop() ?? "";
+  const special: Readonly<Record<string, string>> = { doctors: "doctor", post_office: "post", guest_house: "guestHouse", car_repair: "carRepair", car_wash: "carWash", fast_food: "fastFood" };
+  // every word of the list with an underscore is in `special`; any other is a single word or none of the list's
+  const key = special[v] ?? v;
+  return key in BLOCKS_COPY.de.place.needs.kind ? (key as NeedKind) : null;
+}
+
+/** One everyday need's card: the nearest places of that need in its radius (widened where few are near), per OSM. */
+function needCard(lang: Lang, need: Need, r: BlockRead | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  const title = c.title[need];
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["needs"])) return errorCard(lang, need, title);
+  const part = r.data["needs"].filter(isObj).find((x) => x["need"] === need);
+  if (part === undefined || !Array.isArray(part["places"])) return errorCard(lang, need, title);
+  const d = ring(lang, num(part["radiusM"]) ?? 0);
+  const rows = part["places"].filter(isObj);
+  if (rows.length === 0) return cardHtml(need, title, lead(fill(c.needs.none[need], { d })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  const items = rows.map((x) => {
+    const k = needKind(str(x["kind"]));
+    const name = str(x["name"]);
+    const dist = num(x["distanceM"]);
+    const street = [str(x["street"]), str(x["houseNo"])].filter((t): t is string => t !== null).join(" ");
+    const sub = [dist === null ? "" : esc(distanceText(lang, dist)), street === "" ? "" : nameHtml(street)].filter((t) => t !== "").join(" · ");
+    return `<li>${k === null ? "" : `<span class="pcard__need">${esc(c.needs.kind[k])}</span> `}${name === null ? "" : `<span class="pcard__stop">${nameHtml(name)}</span> `}<span class="pcard__sub">${sub}</span></li>`;
+  });
+  return cardHtml(need, title, lead(fill(part["widened"] === true ? c.needs.leadWide : c.needs.lead, { d })) + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
+}
+
+/** The neighbouring towns, each with its motorways and its lamp there (the proposed `listNeighbouringPlaces`). */
+function neighboursCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  const n = c.neighbours;
+  if (r === null || !Array.isArray(r.data)) return errorCard(lang, "neighbours", c.title.neighbours, n.unread);
+  const rows = r.data.filter(isObj);
+  const d = ring(lang, 60_000);
+  if (rows.length === 0) return cardHtml("neighbours", c.title.neighbours, lead(fill(n.none, { d })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  const items = rows.map((t) => {
+    const name = str(t["name"]) ?? "";
+    const slug = str(t["slug"]);
+    const town = slug !== null && isPlaceSlug(slug) ? `<a href="${esc(placePath(lang, slug))}" translate="no">${esc(name)}</a>` : nameHtml(name);
+    const pop = num(t["population"]);
+    const size = pop === null ? "" : pop >= 100_000 ? n.big : pop >= 20_000 ? n.mid : "";
+    const clsName = pop !== null && pop >= 100_000 ? "mwcity__cls mwcity__cls--big" : "mwcity__cls";
+    const cls = size === "" ? "" : ` <span class="${clsName}">${esc(size)}</span>`;
+    const dist = num(t["distanceM"]);
+    const roads = arr(t["motorways"])
+      .filter(isObj)
+      .map((m) => str(m["road"]))
+      .filter((x): x is string => x !== null && /^A\d{1,3}$/u.test(x));
+    const along = roads.length === 0 ? "" : `${esc(fill(n.along, { roads: "\u0000" })).replace("\u0000", roads.map((x) => `<a href="${esc(motorwayPath(lang, x))}" translate="no">${esc(x)}</a>`).join(", "))} · `;
+    const lamp = isLamp(t["lamp"]) ? t["lamp"] : null;
+    return `<li>${town}${cls}${dist === null ? "" : ` · ${esc(distanceText(lang, dist))}`}<span class="pcard__sub mwp-state"> · ${along}${lampHtml(lang, lamp)}</span></li>`;
+  });
+  return cardHtml("neighbours", c.title.neighbours, lead(fill(n.lead, { d })) + list(items) + note(n.note) + staleHtml(lang, r, now), footOf(lang, r, rows));
+}
+
+/** The planned speed enforcement: the official sites the city publishes and OpenStreetMap's, each with its kind and limit. */
+function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].place;
+  const s = c.speed;
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return errorCard(lang, "speed", c.title.speed);
+  const rows = [...arr(r.data["official"]), ...arr(r.data["osm"])].filter(isObj).slice(0, PLACE_LIMITS.speed);
+  const d = ring(lang, PLACE_RINGS_M.speed);
+  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + note(s.notice) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  const items = rows.map((x) => {
+    const kind = str(x["kind"]);
+    const enforces = str(x["enforces"]);
+    const where = str(x["locationLabel"]) ?? str(x["street"]);
+    const limit = num(x["limitKmh"]);
+    const lorry = num(x["lorryLimitKmh"]);
+    const parts = [
+      kind !== null && kind in s.kinds ? `<strong>${esc(s.kinds[kind as keyof typeof s.kinds])}</strong>` : "",
+      where === null ? esc(s.unnamed) : nameHtml(where),
+      enforces !== null && enforces in s.enforces ? esc(s.enforces[enforces as keyof typeof s.enforces]) : "",
+      limit === null ? "" : esc(`${String(limit)} km/h`),
+      lorry === null ? "" : esc(`${s.hgv} ${String(lorry)} km/h`),
+    ].filter((t) => t !== "");
+    return `<li>${parts.join(" · ")}</li>`;
+  });
+  return cardHtml("speed", c.title.speed, note(s.notice) + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
+}
+
+/**
+ * The main app's quiet block at the end of the set: what is quiet around the place (today: no DWD warning in force),
+ * with the warnings' credits; written only when the weather answer holds no warning.
+ */
+function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"]) || r.data["warnings"].length > 0) return "";
+  const c = BLOCKS_COPY[lang].place;
+  return (
+    `<div class="place__clear"><p class="place__clearlead"><span aria-hidden="true">✓</span> <strong>${esc(c.clearLead)}</strong></p>` +
+    `<ul class="place__clearlist"><li><span class="pcard__icon" aria-hidden="true">⛈</span> <strong>${esc(c.title.warnings)}</strong> — ${esc(c.warnings.clear)}</li></ul>${staleHtml(lang, r, now)}` +
+    `<footer class="place__clearsrc" id="pcard-warnings-sources">${footOf(lang, r)}</footer></div>`
+  );
+}
+
+// ---------------------------------------------------------------- the set
+
+export type PlaceCardsOptions = {
+  /** The place's name, for the heading and the Ampel. */
+  readonly label: string;
+  /** The place page's slug: the heading's link and the fuel fragment's place; null for a point (an exit). */
+  readonly slug: string | null;
+  readonly now: Date;
+};
+
+/**
+ * The whole set in the digest's root (`<section class="place" id="place-cards">`, the shape the place page and the
+ * around block of an object page embed): the heading, the Ampel, then each card in the main app's order.
+ */
+export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions): string {
+  const c = BLOCKS_COPY[lang].place;
+  // the main app's two headings: a place's own cards ("Für Köln"), or the cards near a point ("In der Nähe von A2 …")
+  const heading = esc(fill(o.slug === null ? c.headingNear : c.heading, { place: "\u0000" })).replace("\u0000", nameHtml(o.label));
+  const share = o.slug === null ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, o.slug))}">${esc(c.pageLink)}</a></p>`;
+  const cards: Record<PlaceCardId, () => string> = {
+    warnings: () => warningsCard(lang, reads.weather, o.now),
+    stations: () => stationsCard(lang, reads.stops, o.now),
+    fuel: () => fuelFrame(lang),
+    parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now),
+    roads: () => roadsCard(lang, reads.roads, o.now),
+    motorways: () => motorwaysCard(lang, reads.nearby, o.now),
+    lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now),
+    charging: () => chargingCard(lang, reads.charging, o.now),
+    groceries: () => needCard(lang, "groceries", reads.nearby, o.now),
+    health: () => needCard(lang, "health", reads.nearby, o.now),
+    money: () => needCard(lang, "money", reads.nearby, o.now),
+    food: () => needCard(lang, "food", reads.nearby, o.now),
+    lodging: () => needCard(lang, "lodging", reads.nearby, o.now),
+    garage: () => needCard(lang, "garage", reads.nearby, o.now),
+    police: () => needCard(lang, "police", reads.nearby, o.now),
+    toilets: () => needCard(lang, "toilets", reads.nearby, o.now),
+    neighbours: () => (reads.neighbours === undefined ? "" : neighboursCard(lang, reads.neighbours, o.now)),
+    speed: () => speedCard(lang, reads.speed, o.now),
+  };
+  return (
+    `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${heading}</h2>${share}` +
+    placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now) +
+    PLACE_CARD_ORDER.map((id) => cards[id]()).join("") +
+    quietHtml(lang, reads.weather, o.now) +
+    `</section>`
+  );
+}
+
+/** The newest instant of the reads (the page is written at it), or `fallback` when none answered. */
+export function placeCardsNow(reads: PlaceCardReads, fallback: Date): Date {
+  const all = Object.values(reads).filter((x): x is BlockRead => x !== null && x !== undefined);
+  return all.length === 0 ? fallback : new Date(Math.max(...all.map((x) => atOf(x).getTime())));
+}
+
+/**
+ * The cards around a point as an object page's area (the exit page's, `WEB_API_SOURCES` `exit`): every card read at
+ * `at`, rendered under `label`; the area's error when no read answered at all (nothing to show, no credit).
+ */
+export async function placeCardsArea(cache: ApiCache, lang: Lang, at: string, label: string, o: { readonly timeoutMs?: number; readonly now?: Date } = {}): Promise<ObjectArea> {
+  const reads = await readPlaceCards(cache, lang, at, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+  if (Object.values(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
+  return { kind: "ok", html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()) }) };
+}

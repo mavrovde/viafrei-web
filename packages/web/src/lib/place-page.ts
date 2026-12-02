@@ -12,6 +12,9 @@ import { budgetLeft, pageBudgetMs, withinBudget } from "./page-budget.js";
 import type { AskingRequest } from "./fuel-refresh.js";
 import { esc } from "@viafrei/design";
 import { t } from "../i18n/index.js";
+import type { ApiCache } from "../api/cache.js";
+import { keyNotFound } from "../api/pending-operations.js";
+import { placeCardsNow, readPlaceCards, renderPlaceCards } from "../blocks/place-cards.js";
 
 export type PlacePageAnswer =
   | { readonly kind: "missing" }
@@ -75,6 +78,39 @@ export async function resolvePlacePage(
   // The slug a key resolves to is the key's own (a slug never moves), so the digest's answer names this one.
   if (place.slug !== undefined && place.slug !== slug) return { kind: "redirect", to: placePath(lang, place.slug) };
   return { kind: "page", place, slug };
+}
+
+/** The API path of the place page (`WEB_API_SOURCES` `place`, viafrei-web#13). */
+export type PlaceApiPath = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
+
+const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * The place page from viafrei-api (viafrei-web#13): `getPlaceOverview` by the slug names the place and its point (a
+ * slug it does not know is the 404 once the API takes slugs, a 503 while that is proposed (`keyNotFound`); no answer is a 503, never a 404 that would tell an index the place is gone); then,
+ * at that point, every place card (`readPlaceCards`, with the place's neighbouring towns) and `describeLocation`'s
+ * Gemeinde key for the page's Land. Null for an address that is no slug: a typed name stays the digest's lookup.
+ */
+export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: PlaceApiPath): Promise<PlacePageAnswer | null> {
+  if (!isPlaceSlug(slug)) return null;
+  const t0 = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 });
+  // while getPlaceOverview.placeId taking a slug is proposed, the API's 404 is "no slugs yet", never the 404 page
+  if (o.state === "not-found") return { kind: keyNotFound("getPlaceOverview") };
+  if (o.state !== "fresh" && o.state !== "stale") return { kind: "unavailable" };
+  const place = isRec(o.envelope.data) ? o.envelope.data["place"] : null;
+  const loc = isRec(place) ? place["location"] : null;
+  const name = isRec(place) && typeof place["name"] === "string" ? place["name"].trim() : "";
+  if (!isRec(loc) || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number" || name === "") return { kind: "unavailable" };
+  const at = `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}`;
+  const [reads, where] = await Promise.all([
+    readPlaceCards(api.cache, lang, at, { ...t0, placeId: slug }),
+    api.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 }),
+  ]);
+  const g = (where.state === "fresh" || where.state === "stale") && isRec(where.envelope.data) ? where.envelope.data["gemeinde"] : null;
+  const ags = isRec(g) && typeof g["code"] === "string" && /^\d{8}$/u.test(g["code"]) ? g["code"] : null;
+  const html = renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, api.now?.() ?? new Date()) });
+  return { kind: "page", place: { html, at: ags === null ? "" : `ags:${ags}`, label: name, point: false, slug }, slug };
 }
 
 /**

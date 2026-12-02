@@ -1,16 +1,18 @@
 ---
-/** `/<lang>/charging/<slug>` — one charging site's page (#1076): 301 for another wording of its key, 404 for no such page, 503 when the digest does not answer. */
+/** `/<lang>/charging/<slug>` — one charging site's page (#1076): 301 for another wording of its key, 404 for no such page, 503 when the digest (or, behind `WEB_API_SOURCES=charging`, the API) does not answer. */
 import EnergyPage from "../../../layouts/EnergyPage.astro";
 import { isLang } from "../../../i18n/index.js";
-import { readEnv } from "../../../lib/env.js";
+import { fromApi, readEnv } from "../../../lib/env.js";
 import { withinBudget } from "../../../lib/page-budget.js";
 import { unavailableAnswer } from "../../../lib/degraded.js";
-import { resolveEnergyPage } from "../../../lib/energy-page.js";
+import { resolveChargingPageFromApi, resolveEnergyPage } from "../../../lib/energy-page.js";
+import { siteApiCache } from "../../../home/from-api.js";
 
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-const a = await resolveEnergyPage("charging", lang, Astro.params["slug"] ?? "", withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.placeTimeoutMs, mapPlatform: Astro.locals.mapPlatform }, Astro.locals.budgetEndsAt));
+// viafrei-web#13: WEB_API_SOURCES=charging writes the page from viafrei-api (off by default: the digest's fragment)
+const a = fromApi(env, "charging") ? await resolveChargingPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs }) : await resolveEnergyPage("charging", lang, Astro.params["slug"] ?? "", withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.placeTimeoutMs, mapPlatform: Astro.locals.mapPlatform }, Astro.locals.budgetEndsAt));
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);
