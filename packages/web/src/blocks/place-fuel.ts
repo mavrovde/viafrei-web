@@ -52,12 +52,12 @@ export const FUEL_MAX_RADIUS_M = 25_000;
 export const FUEL_CARD_NEAREST = 3;
 /**
  * The stations the card reads and considers: the cheapest current price of a grade is found among these, so the card
- * shows the nearest three plus every one of them holding one. `listFuelOptions` caps `limit` at 10 for a key without
- * the scope `site`; since group 1 a key with it may ask up to 25 within 10 km. The card still considers the 10 nearest
- * where the main app considers 25 (`FUEL_STATIONS_CONSIDERED`, the ruling's bound): it moves to 25 once the site's key
- * holds the scope `site`, a known difference until then.
+ * shows the nearest three plus every one of them holding one. The main app considers the 25 nearest
+ * (`FUEL_STATIONS_CONSIDERED`, the ruling's bound), and the card shows today's behaviour: 25. `listFuelOptions` allows
+ * above 10 only to a key with the scope `site`, within a radius of at most 10 km (both rings here are), so the site's
+ * key must hold that scope; a key without it is answered 400 and the card shows no price.
  */
-export const FUEL_STATIONS_READ = 10;
+export const FUEL_STATIONS_READ = 25;
 /** The pump's column order (the main app's `FUEL_GRADE_ORDER`). */
 const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
 type Grade = (typeof GRADE_ORDER)[number];
@@ -148,7 +148,7 @@ export function shownStations(all: readonly Station[]): { readonly stations: rea
       if (cur === undefined || p.priceEur < cur.eur) best.set(p.fuel, { id: s.id, eur: p.priceEur });
     }
   }
-  // "cheapest" is said of the stations read and compared, by their number ("cheapest of the 10 nearest"); one station is compared with none
+  // "cheapest" is said of the stations read and compared, by their number ("cheapest of the 25 nearest"); one station is compared with none
   const cheapest = near.length < 2 ? new Set<string>() : new Set([...best.entries()].map(([g, b]) => `${b.id} ${g}`));
   const holders = new Set([...best.values()].map((b) => b.id));
   return { stations: near.filter((s, i) => i < FUEL_CARD_NEAREST || holders.has(s.id)), cheapest, compared: near.length };

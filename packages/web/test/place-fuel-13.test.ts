@@ -1,7 +1,7 @@
 /**
  * The place fuel card's prices from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=fuel`), under data-steward's
  * Tankerkoenig ruling (viafrei-api#345): the released, area-bounded `listFuelOptions` (radius at most 25 km, at most
- * FUEL_STATIONS_READ stations, the released operation's cap of 10, nearest first), read only for a person's same-origin fetch of `/fragment/place-fuel`; a crawler's or an
+ * FUEL_STATIONS_READ stations, 25 as the main app considers, which the released operation allows a key with the scope site, nearest first), read only for a person's same-origin fetch of `/fragment/place-fuel`; a crawler's or an
  * automation agent's request, a HEAD, a prefetch, a prerender or a navigation makes no API call at all. Every answer
  * carries `Cache-Control: private, no-store` and the `X-Robots-Tag`; the card shows the Tankerkönig line, linked, and the
  * MTS-K note verbatim beside the prices, or no price at all. No Tankerkönig datum is in any crawler-visible output.
@@ -139,16 +139,18 @@ describe("the fuel fragment from the API: a person's view", () => {
       expect(Number(c.url.searchParams.get("limit"))).toBeLessThanOrEqual(FUEL_STATIONS_READ);
     }
     // the bounds, said in numbers: no read above the operation's own limit cap (25 since group 1, 10 before) or the ruling's 25 km;
-    // the site reads 10, as the main app does
+    // the site reads 25, as the main app considers (FUEL_STATIONS_CONSIDERED), and above 10 every ring is within the 10 km the
+    // operation allows a key with the scope site
     expect(FUEL_MAX_RADIUS_M).toBeLessThanOrEqual(25_000);
     expect(FUEL_STATIONS_READ).toBeLessThanOrEqual(fuelLimitMax());
     expect(fuelLimitMax()).toBe(25);
-    expect(FUEL_STATIONS_READ).toBe(10);
+    expect(FUEL_STATIONS_READ).toBe(25);
+    for (const c of fuelCalls(m)) expect(Number(c.url.searchParams.get("radius_m"))).toBeLessThanOrEqual(10_000);
     expect(body).toContain(fill(BLOCKS_COPY.de.fuel.nearest, { d: "10 km" }));
   });
 
-  it("the cheapest current price of a grade is found among all 10 stations read, not the nearest six; the card shows the nearest three plus each holder", async () => {
-    // SYNTHETIC: 10 open stations 300 m apart with current prices; the cheapest E5 is the 10th, the cheapest diesel the 8th
+  it("the cheapest current price of a grade is found among all 25 stations read, not the nearest ten; the card shows the nearest three plus each holder", async () => {
+    // SYNTHETIC: 25 open stations 300 m apart with current prices; the cheapest E5 is the 25th, the cheapest diesel the 8th
     const at = recorded().meta.generatedAt;
     const station = (i: number): Record<string, unknown> => ({
       id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
@@ -158,26 +160,26 @@ describe("the fuel fragment from the API: a person's view", () => {
       distanceM: 300 * (i + 1),
       openingState: "open",
       prices: [
-        { fuel: "e5", priceEur: i === 9 ? 1.65 : 1.9, reportedAt: at, current: true },
+        { fuel: "e5", priceEur: i === FUEL_STATIONS_READ - 1 ? 1.65 : 1.9, reportedAt: at, current: true },
         { fuel: "diesel", priceEur: i === 7 ? 1.55 : 1.8, reportedAt: at, current: true },
       ],
       sourceFamily: "tankerkoenig",
     });
     const many = { ...recorded(), data: Array.from({ length: FUEL_STATIONS_READ }, (_, i) => station(i)) };
     const { m, body } = await call(PATH, PERSON, { listFuelOptions: () => ok(many) });
-    expect(fuelCalls(m)[0]?.url.searchParams.get("limit")).toBe("10");
+    expect(fuelCalls(m)[0]?.url.searchParams.get("limit")).toBe("25");
     const shown = [...body.matchAll(/Station (\d+)/gu)].map((x) => Number(x[1]));
-    expect([...new Set(shown)]).toEqual([...Array.from({ length: FUEL_CARD_NEAREST }, (_, i) => i), 7, 9]);
+    expect([...new Set(shown)]).toEqual([...Array.from({ length: FUEL_CARD_NEAREST }, (_, i) => i), 7, FUEL_STATIONS_READ - 1]);
     expect(prices(body)).toContain("1,650");
     expect(body.match(/fuelst__best/gu)).toHaveLength(2);
     expect(body).toContain(BLOCKS_COPY.de.fuel.note);
     // the mark says what it compares: the stations read, by their number, in every language
-    expect(all(body, "span.fuelst__best").map(text)).toEqual(["günstigste der 10 nächsten", "günstigste der 10 nächsten"]);
+    expect(all(body, "span.fuelst__best").map(text)).toEqual(["günstigste der 25 nächsten", "günstigste der 25 nächsten"]);
     for (const lang of LANGS) {
       const own = await call(PATH.replace("lang=de", `lang=${lang}`), PERSON, { listFuelOptions: () => ok(many) });
       const marks = all(own.body, "span.fuelst__best").map(text);
-      expect(marks, lang).toEqual([plural(lang, BLOCKS_COPY[lang].fuel.cheapestMark, 10), plural(lang, BLOCKS_COPY[lang].fuel.cheapestMark, 10)]);
-      expect(marks[0], lang).toContain("10");
+      expect(marks, lang).toEqual([plural(lang, BLOCKS_COPY[lang].fuel.cheapestMark, 25), plural(lang, BLOCKS_COPY[lang].fuel.cheapestMark, 25)]);
+      expect(marks[0], lang).toContain("25");
     }
     // one station read is compared with none: no mark, no claim
     const one = await call(PATH, PERSON, { listFuelOptions: () => ok({ ...many, data: many.data.slice(0, 1) }) });
