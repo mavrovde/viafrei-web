@@ -73,11 +73,6 @@ const instantOf = (v: unknown): Date | null | undefined => {
   return Number.isNaN(d.getTime()) ? undefined : d;
 };
 
-/**
- * Every record of `kind`, following the catalogue's cursor; null when a page is not given, is not the kind asked, holds
- * a record without a slug or with a lastModified that is no instant, or when the pages do not add up to the stated
- * total. The language is not part of the answer (slugs and instants): one read serves both sitemap languages.
- */
 /** One catalogue page's rows with the catalogue's total; null when the page is not of that kind or a row is malformed. */
 function cataloguePageOf(d: unknown, kind: SitemapCatalogueKind): { readonly total: number; readonly rows: readonly CatalogueRow[] } | null {
   if (!isObj(d) || d["kind"] !== kind || !Array.isArray(d["items"]) || typeof d["total"] !== "number" || !Number.isInteger(d["total"]) || d["total"] < 0) return null;
@@ -94,6 +89,11 @@ function cataloguePageOf(d: unknown, kind: SitemapCatalogueKind): { readonly tot
 /** The next page's cursor, or null when the answer says there is none. */
 const nextCursorOf = (p: unknown): string | null => (isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null);
 
+/**
+ * Every record of `kind`, following the catalogue's cursor; null when a page is not given, is not the kind asked, holds
+ * a record without a slug or with a lastModified that is no instant, or when the pages do not add up to the stated
+ * total. The language is not part of the answer (slugs and instants): one read serves both sitemap languages.
+ */
 export async function readCatalogue(cache: ApiCache, kind: SitemapCatalogueKind, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<readonly CatalogueRow[] | null> {
   const rows: CatalogueRow[] = [];
   let cursor: string | undefined;
@@ -105,7 +105,7 @@ export async function readCatalogue(cache: ApiCache, kind: SitemapCatalogueKind,
     const got = cataloguePageOf(a.envelope.data, kind);
     if (got === null || (total !== null && got.total !== total)) return null;
     total = got.total;
-    rows.push(...got.rows);
+    for (const row of got.rows) rows.push(row);
     const next = nextCursorOf((a.envelope.meta as { readonly page?: unknown }).page);
     if (next === null) return rows.length === total ? rows : null;
     cursor = next;

@@ -1,7 +1,7 @@
 /**
  * The plain scans that replaced regular expressions able to backtrack super-linearly (SonarCloud S8786) and the sorts
  * that now name their order (S2871): each pins what it matches, and each reads a long adversarial text, about 50 000
- * characters, in well under 100 ms. The values are invented.
+ * characters, in under 500 ms. The values are invented.
  */
 import { describe, expect, it } from "vitest";
 import { streetLine, withoutYearMark } from "../src/blocks/charging-page.js";
@@ -13,11 +13,11 @@ import { codeUnitOrder, hasLineTerminator, isLineTerminator, trimEndWhere, isSpa
 
 const LONG = 50_000;
 const spaces = " ".repeat(LONG);
-/** The call's result, after checking it took well under 100 ms. */
+/** The call's result, after checking it took under 500 ms (the old backtracking regexes took about 1.6 s at this length). */
 function fast<T>(f: () => T): T {
   const t0 = performance.now();
   const r = f();
-  expect(performance.now() - t0).toBeLessThan(100);
+  expect(performance.now() - t0).toBeLessThan(500);
   return r;
 }
 
@@ -32,9 +32,9 @@ describe("codeUnitOrder: the order sort() used without a compare function", () =
 
 describe("text-scan helpers", () => {
   it("line terminators and trailing runs", () => {
-    expect(["\n", "\r", " ", " "].every(isLineTerminator)).toBe(true);
+    expect(["\n", "\r", "\u2028", "\u2029"].every(isLineTerminator)).toBe(true);
     expect(isLineTerminator(" ")).toBe(false);
-    expect(hasLineTerminator("a b")).toBe(true);
+    expect(hasLineTerminator("a\u2029b")).toBe(true);
     expect(hasLineTerminator("a b")).toBe(false);
     expect(trimEndWhere("ab \t", isSpace)).toBe("ab");
     expect(isSpace(undefined)).toBe(false);

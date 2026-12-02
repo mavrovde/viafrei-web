@@ -731,11 +731,6 @@ export function renderTile(id: HomeTileId | "transit", tiles: NowTiles, c: Rende
 export const HOME_FACTS = ["roads", "punctuality", "charging", "lorry"] as const;
 export type HomeFactId = (typeof HOME_FACTS)[number];
 
-/**
- * One fact: one number in one sentence, its pill, and the credit lines of the sources behind that one number (for a
- * places fact the lead source's only, never a sum). A fact that shows nothing has the dash, its state's word and its
- * sentence (why: unavailable, too slow, or not released), and no credit.
- */
 type FactPart = NowFacts[HomeFactId];
 /** What a fact shows: unavailable without figures or without a credit line it can print, else the part's outcome. */
 function factOutcome(c: RenderContext, part: FactPart): { readonly shown: Outcome; readonly credits: ReturnType<typeof attributionsOf> | null } {
@@ -751,6 +746,11 @@ function factWords(c: RenderContext, id: HomeFactId, f: FactFigures | undefined)
   return { figure: f === undefined ? "—" : `${String(f.figure)} %`, sentence: tt(c.lang, "fact.punctuality", { land: f?.ags == null ? "—" : landName(c.lang, f.ags) }) };
 }
 
+/**
+ * One fact: one number in one sentence, its pill, and the credit lines of the sources behind that one number (for a
+ * places fact the lead source's only, never a sum). A fact that shows nothing has the dash, its state's word and its
+ * sentence (why: unavailable, too slow, or not released), and no credit.
+ */
 export function renderFact(id: HomeFactId, facts: NowFacts, c: RenderContext): Rendered {
   const part = facts[id];
   const { shown, credits } = factOutcome(c, part);

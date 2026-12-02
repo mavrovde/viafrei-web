@@ -85,12 +85,6 @@ export type PlaceApiPath = { readonly cache: ApiCache; readonly timeoutMs?: numb
 
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/**
- * The place page from viafrei-api (viafrei-web#13): `getPlaceOverview` by the slug names the place and its point (a
- * slug it does not know is the 404 once the API takes slugs, a 503 while that is proposed (`keyNotFound`); no answer is a 503, never a 404 that would tell an index the place is gone); then,
- * at that point, every place card (`readPlaceCards`, with the place's neighbouring towns) and `describeLocation`'s
- * Gemeinde key for the page's Land. Null for an address that is no slug: a typed name stays the digest's lookup.
- */
 /** The overview's place: its name and its point as "lat,lon"; null when it names neither. */
 function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
   const place = isRec(data) ? data["place"] : null;
@@ -106,6 +100,12 @@ function agsOf(data: unknown): string | null {
   return isRec(g) && typeof g["code"] === "string" && /^\d{8}$/u.test(g["code"]) ? g["code"] : null;
 }
 
+/**
+ * The place page from viafrei-api (viafrei-web#13): `getPlaceOverview` by the slug names the place and its point (a
+ * slug it does not know is the 404 once the API takes slugs, a 503 while that is proposed (`keyNotFound`); no answer is a 503, never a 404 that would tell an index the place is gone); then,
+ * at that point, every place card (`readPlaceCards`, with the place's neighbouring towns) and `describeLocation`'s
+ * Gemeinde key for the page's Land. Null for an address that is no slug: a typed name stays the digest's lookup.
+ */
 export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: PlaceApiPath): Promise<PlacePageAnswer | null> {
   if (!isPlaceSlug(slug)) return null;
   const t0 = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
