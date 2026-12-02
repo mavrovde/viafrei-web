@@ -73,7 +73,7 @@ describe("the decision table (2.4.4)", () => {
     expect(to(decide("/de/connect", { referer: null }))).toBe("/bg/connect");
     expect(to(decide("/de/connect", { referer: null, "sec-fetch-site": "none" }))).toBe("/bg/connect");
     expect(to(decide("/de/connect", { referer: null, "sec-fetch-site": null }))).toBe("/bg/connect");
-    expect(to(decide("/de/connect", { referer: "https://status.viafrei.de/", "sec-fetch-site": "same-site" }))).toBe("/bg/connect");
+    expect(to(decide("/de/connect", { referer: "https://mcp.viafrei.de/", "sec-fetch-site": "same-site" }))).toBe("/bg/connect");
   });
 
   it("a fetch or a prefetch is not a page entry", () => {

@@ -222,7 +222,7 @@ describe("fetchLocalAsks", () => {
 });
 
 describe("the place fragment route asks the answers for a person only (#745)", () => {
-  const PERSON = { "content-type": "application/json", "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+  const PERSON = { "content-type": "application/json", "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
   const digest: FetchLike = () =>
     Promise.resolve({
       status: 200,
@@ -279,7 +279,7 @@ const fuldaDigest: FetchLike = (url) =>
   });
 
 describe("deadlines (2.1.18 review): a person's own request never waits long for the answers", () => {
-  const PERSON = { "content-type": "application/json", "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+  const PERSON = { "content-type": "application/json", "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
   const post = (body: unknown): Request => new Request("http://shell/fragment/place", { method: "POST", headers: PERSON, body: JSON.stringify(body) });
 
   it("the island's request (a located visitor, how: browser) waits at most the short deadline, then answers the cards unchanged", async () => {
@@ -301,7 +301,7 @@ describe("deadlines (2.1.18 review): a person's own request never waits long for
 });
 
 describe("the first render of a place page asks the answers for a person only (#745, 2.1.18 review)", () => {
-  const NAV = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", "sec-fetch-site": "none" };
+  const NAV = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", "sec-fetch-site": "none" };
   const req = (method: string, headers: Record<string, string>): { method: string; headers: Headers; url: string } => ({ method, headers: new Headers(headers), url: "http://shell/de/place/fulda" });
   const slug = "fulda";
   const page = (request: ReturnType<typeof req>, asksFetch: FetchLike) =>

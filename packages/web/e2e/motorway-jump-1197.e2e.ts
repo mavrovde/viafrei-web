@@ -8,7 +8,7 @@
  * every scroll event and every frame for 1.5 s; after the first arrival the position never moves more than 4 px back
  * towards where it started, and the target's top ends below the header and inside the window. The same for a load
  * carrying the hash. Chromium (owner 2026-11-06: Chromium first — the back-step shows there, 261–336 px before the fix;
- * the owner saw it in Firefox, whose run of this file before the fix showed none at these widths); desktop and phone.
+ * the owner saw it in another engine, whose run of this file before the fix showed none at these widths); desktop and phone.
  *
  * Run in the pinned Linux image (`e2e-arm.sh`); every wait is under the two-second ceiling.
  */

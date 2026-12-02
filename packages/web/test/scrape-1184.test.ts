@@ -8,7 +8,7 @@ import { CARDS_LANE_HEADER, resetSlugKeys } from "../src/lib/place.js";
 import { resetPlaceNameIndex, resolvePlacePage } from "../src/lib/place-page.js";
 import type { FetchLike } from "../src/lib/tiles.js";
 
-const SCRIPT = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+const SCRIPT = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 const NAV = { "user-agent": SCRIPT["user-agent"], "sec-fetch-site": "none", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" };
 
 const html = (body: string, extra: Record<string, string> = {}) => ({

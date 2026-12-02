@@ -16,7 +16,7 @@ import type { PostLike } from "../src/lib/fuel-refresh.js";
 import type { FetchLike } from "../src/lib/tiles.js";
 import { API, BUDGET_REASONS, apiAnswer } from "./refresh-api.js";
 
-const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 /** What the digest holds: a dated price, echoed with the note it was told. */
 const HELD = (note: string): string => `<p class="pcard__fresh pcard__fresh--${note}">${note}</p><ul><li>ARAL 1,68<sup>9</sup> <time datetime="2026-11-08T06:00:00.000Z">vor 3 Std.</time></li></ul>`;
 

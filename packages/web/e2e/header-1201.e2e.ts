@@ -2,7 +2,7 @@
  * #1201: the compact desktop header (from 1024 px, #1180) with a place kept on the device. The kept-place line ("Ihr
  * Browser merkt sich diesen Ort · Ort vergessen") made the place cell's one-line length its auto column's width, and the
  * beta notice beside it was squeezed into a ~60 px column: the header was 311 px tall at 1024 px in Chromium (213 px on
- * a motorway page at 1100 px), 310 px in the owner's Firefox.
+ * a motorway page at 1100 px), 310 px in the owner's own browser.
  *
  * At 1024, 1100, 1200, 1280 and 1440 px, with and without a kept place, on the home, a place page, a motorway page and
  * the news: the beta notice is at least 18rem wide, is one line or two broken at words (nothing inside it overflows),

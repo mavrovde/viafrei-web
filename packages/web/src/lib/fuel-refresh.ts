@@ -32,7 +32,7 @@
  * nicht explizit vom User initiierte Requests sind zu vermeiden"):
  *   - a page render carries the fill marker only for a top-level NAVIGATION,
  *     which a browser announces with `Sec-Fetch-Mode: navigate` and
- *     `Sec-Fetch-Dest: document` (Chrome 80+, Firefox 90+, Safari 16.4+). curl,
+ *     `Sec-Fetch-Dest: document` (every current engine; the last to add them, in 2023). curl,
  *     a smoke test, an uptime check, our own prod round send neither and get no
  *     marker; a browser too old to send them sees the held prices with their
  *     time, never a wrong answer — and even with the marker, nothing is asked

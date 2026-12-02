@@ -99,7 +99,7 @@ const doorFetch = (u: string, init: { method: string; headers: Record<string, st
   return fetch(u, init);
 };
 
-const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 const NAV = { "user-agent": PERSON["user-agent"], "sec-fetch-site": "none", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" };
 const fragmentReq = (h: Record<string, string>, method = "GET") => new Request(`https://viafrei.de${FUEL_STATION_PATH}?station=${SLUG}&lang=de`, { method, headers: h });
 

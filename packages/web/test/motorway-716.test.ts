@@ -546,7 +546,7 @@ describe("the filter form (M30)", () => {
 });
 
 describe("the deferred fuel fragment (M16)", () => {
-  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
   const BODY = '<div class="motorway-fuel"><p>Preise</p></div>';
   const call = async (path: string, headers: Record<string, string>, method = "GET", body = BODY) => {
     const asked: string[] = [];
@@ -644,7 +644,7 @@ describe("the deferred fuel fragment (M16)", () => {
  * wraps the layer to be re-read, like the place card.
  */
 describe("a click on an empty fuel layer asks, through the same queue (#712)", () => {
-  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
   const ASK = "pt:50.8123,6.1234";
   /** The digest stub: empty with a Fuel-Ask point until `priced`, then the stations; the note echoed in the body. */
   function digest(o: { ask?: string | null; priced?: boolean } = {}) {

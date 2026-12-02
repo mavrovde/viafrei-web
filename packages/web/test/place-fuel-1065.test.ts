@@ -23,7 +23,7 @@ import { ALL } from "../src/pages/fragment/place.js";
 import { API, apiAnswer, BUDGET_REASONS, type RefreshOutcome } from "./refresh-api.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
-const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 const KEY = "ags:05315000";
 const PRICED = '<div class="place-fuel"><p class="pcard__lead">Die nächsten Tankstellen</p><ul class="pcard__list"><li><strong>ARAL</strong> — Super E5 <span class="num">1,689 €/l</span></li></ul></div>';
 const REFUSED = '<div class="place-fuel"><p class="pcard__note">Die Preise werden nur einer Person gezeigt, die diese Seite ansieht.</p></div>';

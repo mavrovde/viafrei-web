@@ -138,7 +138,7 @@ describe("#1076 the page: resolved before anything renders", () => {
   });
 });
 
-const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 const req = (h: Record<string, string>, q = `station=${SLUG}&lang=de`, method = "GET") => new Request(`https://viafrei.de${FUEL_STATION_PATH}?${q}`, { method, headers: h });
 const PRICES = `<div class="${FUEL_STATION_ROOT}"><p>Super E5 1,69<sup>9</sup></p></div>`;
 const SENTENCE = `<div class="${FUEL_STATION_ROOT}"><p class="pcard__note">nur beim Ansehen</p></div>`;
