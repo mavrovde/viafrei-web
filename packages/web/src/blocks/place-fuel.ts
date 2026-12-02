@@ -63,17 +63,15 @@ const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
 type Grade = (typeof GRADE_ORDER)[number];
 const isGrade = (g: unknown): g is Grade => typeof g === "string" && (GRADE_ORDER as readonly string[]).includes(g);
 
-export type FuelPrice = Price;
-type Price = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: string; readonly current: boolean };
+export type FuelPrice = { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: string; readonly current: boolean };
 type Address = { readonly street: string | null; readonly number: string | null; readonly postcode: string | null; readonly place: string | null };
-export type FuelStation = Station;
-type Station = {
+export type FuelStation = {
   readonly id: string;
   readonly name: string | null;
   readonly brand: string | null;
   readonly distanceM: number;
   readonly openingState: string;
-  readonly prices: readonly Price[];
+  readonly prices: readonly FuelPrice[];
   /** proposed (`FuelStation.address`) */
   readonly address?: Address | null;
   /** proposed (`FuelStation.slug`): the station's own page */
@@ -84,7 +82,7 @@ type OsmStation = { readonly name: string | null; readonly brand: string | null;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 
-function priceOf(v: unknown): Price | null {
+function priceOf(v: unknown): FuelPrice | null {
   if (!isObj(v) || !isGrade(v["fuel"]) || typeof v["priceEur"] !== "number" || !Number.isFinite(v["priceEur"]) || typeof v["reportedAt"] !== "string" || Number.isNaN(Date.parse(v["reportedAt"]))) return null;
   return { fuel: v["fuel"], priceEur: v["priceEur"], reportedAt: v["reportedAt"], current: v["current"] === true };
 }
@@ -96,10 +94,10 @@ function addressOf(v: unknown): Address | null {
 }
 
 /** One station of a `listFuelOptions` answer, read for the cards; null for a row of another shape. */
-export function stationOf(v: unknown): Station | null {
+export function stationOf(v: unknown): FuelStation | null {
   if (!isObj(v) || typeof v["id"] !== "string" || typeof v["distanceM"] !== "number" || !Array.isArray(v["prices"])) return null;
   const prices = v["prices"].map(priceOf);
-  if (prices.some((p) => p === null)) return null;
+  if (prices.includes(null)) return null;
   const slug = str(v["slug"]);
   return {
     id: v["id"],
@@ -107,7 +105,7 @@ export function stationOf(v: unknown): Station | null {
     brand: str(v["brand"]),
     distanceM: v["distanceM"],
     openingState: typeof v["openingState"] === "string" ? v["openingState"] : "unknown",
-    prices: prices as Price[],
+    prices: prices as FuelPrice[],
     address: addressOf(v["address"]),
     slug: slug !== null && isEnergySlug(slug) ? slug : null,
   };
@@ -127,7 +125,7 @@ export const priceText = (lang: Lang, eur: number): string => numberFormat(TAGS[
 /** Whether the answer carries the ruling's line, linked, and its note verbatim: else no price may be shown. */
 export function rulingLinesOf(meta: BlockRead["meta"]): Attribution | null {
   const a = meta.attribution.find((x) => x.family === "tankerkoenig");
-  if (a === undefined || a.text !== TANKERKOENIG_CREDIT || (a.sourceUrl ?? a.termsUrl) !== TANKERKOENIG_URL) return null;
+  if (a?.text !== TANKERKOENIG_CREDIT || (a.sourceUrl ?? a.termsUrl) !== TANKERKOENIG_URL) return null;
   const own = meta.notesByFamily["tankerkoenig"];
   const notes = own === undefined ? [...meta.notes.condition, ...meta.notes.purpose] : [...own.condition, ...own.purpose];
   return notes.includes(MTSK_NOTE) ? a : null;
@@ -137,7 +135,7 @@ export function rulingLinesOf(meta: BlockRead["meta"]): Attribution | null {
  * The card's stations: the nearest three, then every other station of the read (at most `FUEL_STATIONS_READ`)
  * holding a grade's cheapest current open price, nearest first, each once.
  */
-export function shownStations(all: readonly Station[]): { readonly stations: readonly Station[]; readonly cheapest: ReadonlySet<string>; readonly compared: number } {
+export function shownStations(all: readonly FuelStation[]): { readonly stations: readonly FuelStation[]; readonly cheapest: ReadonlySet<string>; readonly compared: number } {
   const near = [...all].sort((x, y) => x.distanceM - y.distanceM).slice(0, FUEL_STATIONS_READ);
   const best = new Map<Grade, { readonly id: string; readonly eur: number }>();
   for (const s of near) {
@@ -155,9 +153,9 @@ export function shownStations(all: readonly Station[]): { readonly stations: rea
 }
 
 /** The main app's `byGrade`: the chosen grade's column first, its priced stations first, cheapest first. */
-function byGrade(stations: readonly Station[], grades: readonly Grade[], grade: string | null): { readonly stations: readonly Station[]; readonly grades: readonly Grade[] } {
+function byGrade(stations: readonly FuelStation[], grades: readonly Grade[], grade: string | null): { readonly stations: readonly FuelStation[]; readonly grades: readonly Grade[] } {
   if (!isGrade(grade) || !grades.includes(grade)) return { stations, grades };
-  const price = (s: Station): number | undefined => s.prices.find((p) => p.fuel === grade && s.openingState !== "closed")?.priceEur;
+  const price = (s: FuelStation): number | undefined => s.prices.find((p) => p.fuel === grade && s.openingState !== "closed")?.priceEur;
   const holds = stations.filter((s) => price(s) !== undefined).sort((a, b) => (price(a) ?? 0) - (price(b) ?? 0));
   return { stations: [...holds, ...stations.filter((s) => price(s) === undefined)], grades: [grade, ...grades.filter((g) => g !== grade)] };
 }
@@ -166,7 +164,7 @@ const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 export const addressText = (a: Address): string => [[a.street, a.number].filter((x) => x !== null).join(" "), [a.postcode, a.place].filter((x) => x !== null).join(" ")].filter((x) => x !== "").join(", ");
 
 /** One station's head and its price table (the main app's `fuelStationsHtml`). */
-function stationHtml(lang: Lang, s: Station, grades: readonly Grade[], cheapest: ReadonlySet<string>, compared: number, now: Date): string {
+function stationHtml(lang: Lang, s: FuelStation, grades: readonly Grade[], cheapest: ReadonlySet<string>, compared: number, now: Date): string {
   const c = BLOCKS_COPY[lang].fuel;
   const seen = (iso: string): string => esc(fill(c.seen, { t: berlinWhen(lang, new Date(iso), now) }));
   const once = new Set(s.prices.map((p) => berlinWhen(lang, new Date(p.reportedAt), now))).size <= 1;
@@ -188,12 +186,14 @@ function stationHtml(lang: Lang, s: Station, grades: readonly Grade[], cheapest:
     const best = cheapest.has(`${s.id} ${g}`);
     const mark = best ? ` <span class="fuelst__best">${esc(plural(lang, c.cheapestMark, compared))}</span>` : "";
     const when = once ? "" : `<span class="fuelst__seen">${seen(p.reportedAt)}</span>`;
-    return `<td${best ? ' class="fuelst__cheapest"' : ""}><span class="fuelst__price num" aria-hidden="true">${esc(text.slice(0, -1))}<sup>${esc(text.slice(-1))}</sup></span><span class="visually-hidden">${esc(`${text} ${c.unit}`)}</span>${mark}${when}</td>`;
+    const spoken = `${text} ${c.unit}`;
+    return `<td${best ? ' class="fuelst__cheapest"' : ""}><span class="fuelst__price num" aria-hidden="true">${esc(text.slice(0, -1))}<sup>${esc(text.slice(-1))}</sup></span><span class="visually-hidden">${esc(spoken)}</span>${mark}${when}</td>`;
   };
+  const columns = grades.map((g) => `<th scope="col">${esc(c.grades[g])}</th>`).join("");
   return (
     head +
     `<div class="fuelst__wrap"><table class="fuelst"><caption>${esc(fill(c.caption, { u: c.unit }))}</caption>` +
-    `<thead><tr>${grades.map((g) => `<th scope="col">${esc(c.grades[g])}</th>`).join("")}</tr></thead>` +
+    `<thead><tr>${columns}</tr></thead>` +
     `<tbody><tr>${grades.map(cell).join("")}</tr></tbody></table></div>`
   );
 }
@@ -220,11 +220,11 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
   const c = BLOCKS_COPY[lang].fuel;
   if (!Array.isArray(f.read.data)) return placeFuelError(lang);
   const all = f.read.data.map(stationOf);
-  if (all.some((s) => s === null)) return placeFuelError(lang);
+  if (all.includes(null)) return placeFuelError(lang);
   if (all.length === 0) return FUEL_NONE;
   const tk = rulingLinesOf(f.read.meta);
   if (tk === null) return placeFuelError(lang);
-  const shown = shownStations(all as Station[]);
+  const shown = shownStations(all as FuelStation[]);
   const held = GRADE_ORDER.filter((g) => shown.stations.some((s) => s.openingState !== "closed" && s.prices.some((p) => p.fuel === g)));
   const order = byGrade(shown.stations, held, grade);
   const ctx: RenderContext = contextOf(lang, f.read);
@@ -238,7 +238,8 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
       : `<p class="fuelg" role="group" aria-label="${esc(c.sortBy)}"><span class="fuelg__label">${esc(c.sortBy)}</span> ` +
         order.grades.map((g) => `<button type="button" class="chip fuelg__opt" value="${g}" aria-pressed="${g === grade ? "true" : "false"}">${esc(c.grades[g])}</button>`).join(" ") +
         `</p>`;
-  const list = `<ul class="pcard__list">${order.stations.map((s) => `<li>${stationHtml(lang, s, order.grades, shown.cheapest, shown.compared, now)}</li>`).join("")}</ul>`;
+  const items = order.stations.map((s) => `<li>${stationHtml(lang, s, order.grades, shown.cheapest, shown.compared, now)}</li>`).join("");
+  const list = `<ul class="pcard__list">${items}</ul>`;
   const notes = [...(shown.cheapest.size > 0 ? [c.note] : []), ...(f.read.stale ? [c.stale] : [])].map((n) => `<p class="pcard__note">${esc(n)}</p>`).join("");
   const osm = osmHtml(lang, ctx, f.read);
   return (
@@ -264,7 +265,9 @@ function osmHtml(lang: Lang, ctx: RenderContext, r: FuelBlock): string {
   const c = BLOCKS_COPY[lang].fuel;
   const items = rows.map((o) => {
     const label = o.name ?? o.brand;
-    return `<li>${label === null ? "" : `${nameHtml(label)} `}${o.address === null ? "" : `<span class="pcard__addr">${nameHtml(addressText(o.address))}</span> `}· ${esc(distanceText(lang, o.distanceM))} — ${esc(c.osmNoPrice)}</li>`;
+    const name = label === null ? "" : `${nameHtml(label)} `;
+    const addr = o.address === null ? "" : `<span class="pcard__addr">${nameHtml(addressText(o.address))}</span> `;
+    return `<li>${name}${addr}· ${esc(distanceText(lang, o.distanceM))} — ${esc(c.osmNoPrice)}</li>`;
   });
   return `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(c.osm)}</strong></p><ul class="pcard__list">${items.join("")}</ul>${creditsOf({ ...ctx, meta: { ...ctx.meta, notes: { condition: [], purpose: [] }, notesByFamily: { osm: { condition: [], purpose: [] } } } }, [line])}</div>`;
 }
@@ -317,7 +320,7 @@ export type PlaceFuelApiOptions = { readonly cache: ApiCache; readonly timeoutMs
  */
 export async function placeFuelApiRoute(req: Request, o: PlaceFuelApiOptions): Promise<Response> {
   const q = placeFuelQuery(new URL(req.url));
-  if (q === null || q.page !== "") return fuelAnswer(404, "");
+  if (q?.page !== "") return fuelAnswer(404, "");
   const lang = q.lang as Lang;
   if (!personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment")) return fuelAnswer(200, placeFuelRefused(lang));
   const at = await placePointOf(o.cache, lang, q.slug, { timeoutMs: o.timeoutMs });

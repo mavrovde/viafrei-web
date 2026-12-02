@@ -278,7 +278,8 @@ export function roadHits(lang: Lang, ids: readonly string[], text: string): Sear
   if (key === null || !ROAD_PAGE_KEY.test(key)) return [];
   const asked = key.toLowerCase();
   const out = ids.flatMap((id) => roadHitOf(lang, id, asked));
-  return out.sort((a, b) => b.hit.score - a.hit.score || a.sort.localeCompare(b.sort, "de", { numeric: true })).map((x) => x.hit);
+  out.sort((a, b) => b.hit.score - a.hit.score || a.sort.localeCompare(b.sort, "de", { numeric: true }));
+  return out.map((x) => x.hit);
 }
 
 /** One station of the held index (the catalogue's station records with their proposed fields `name`, `town`, `category`, `sourceFamily`). */
@@ -370,11 +371,12 @@ export function addressHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit
 /** One hit as the digest's list item. */
 export function itemHtml(h: SearchHit): string {
   const where = h.where.filter((x) => x.trim() !== "");
+  const alt = h.alt === undefined ? "" : ` <a class="ss-alt" href="${esc(h.alt)}"></a>`;
   return (
     `<li class="place-sug place-sug--${h.kind}"><a class="place-opt" href="${esc(h.href)}">` +
     `<span class="place-opt__name" translate="no">${esc(h.name)}</span>` +
     (where.length === 0 ? "" : ` <span class="place-opt__where">· <span translate="no">${where.map((x) => esc(x)).join(", ")}</span></span>`) +
-    `</a>${h.alt === undefined ? "" : ` <a class="ss-alt" href="${esc(h.alt)}"></a>`}</li>`
+    `</a>${alt}</li>`
   );
 }
 

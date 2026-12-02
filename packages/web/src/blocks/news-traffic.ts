@@ -170,7 +170,7 @@ const isTitleEdge = (ch: string | undefined): boolean => ch !== undefined && (is
 const tidyTitle = (text: string): string => trimEndWhere(collapseSeparatorRuns(text.replace(/\s+/gu, " ")).replace(/^[\s\-–—_|:,.]+/u, ""), isTitleEdge).trim();
 function leadingRoadRe(road: string): RegExp | null {
   const m = /^([A-Z]+)(\d+)$/u.exec(road);
-  return m === null ? null : new RegExp(`^(?:${m[1] ?? ""}\\s*0*${m[2] ?? ""}|0*${m[2] ?? ""})\\b`, "u");
+  return m === null ? null : new RegExp(String.raw`^(?:${m[1] ?? ""}\s*0*${m[2] ?? ""}|0*${m[2] ?? ""})\b`, "u");
 }
 /** The words an entry prints under its title (German page only); null when the title said nothing beyond the road and the stretch. */
 export function whatOf(road: string | null, title: string | null): string | null {

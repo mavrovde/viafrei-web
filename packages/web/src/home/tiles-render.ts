@@ -51,10 +51,18 @@ const s = (x: string): Html => esc(x);
 const now = (c: RenderContext): Date => new Date(Date.parse(c.meta.generatedAt) + c.heldS * 1000);
 const intl = (lang: Lang, n: number): string => numberFormat(TAGS[lang], { maximumFractionDigits: 0 }).format(n);
 
+/** A share as the tiles print it: the number, a space, the per-cent sign. */
+const percent = (n: number): string => `${String(n)} %`;
+
 /** A span as a number and a unit, coarse on purpose (the main app's `span`), with the decimal comma but in English. */
 export function duration(lang: Lang, seconds: number): string {
   const v = Math.max(0, seconds);
-  const [amount, unit] = v < 90 ? [String(v), "s"] : v < 5400 ? [String(Math.round(v / 60)), "min"] : v < 172_800 ? [(v / 3600).toFixed(1), "h"] : [(v / 86_400).toFixed(1), "d"];
+  let amount: string;
+  let unit: string;
+  if (v < 90) [amount, unit] = [String(v), "s"];
+  else if (v < 5400) [amount, unit] = [String(Math.round(v / 60)), "min"];
+  else if (v < 172_800) [amount, unit] = [(v / 3600).toFixed(1), "h"];
+  else [amount, unit] = [(v / 86_400).toFixed(1), "d"];
   return `${lang === "en" ? amount : amount.replace(".", ",")} ${unit}`;
 }
 
@@ -247,8 +255,13 @@ const isRendered = (x: object): x is Rendered => "html" in x;
 // ---------------------------------------------------------------------------
 
 
-const ROAD_WORDS =
-  /(?<![\p{L}\p{N}])(?:gesperrt|Sperrung|Vollsperrung|Teilsperrung|Stau|Baustelle|Ende|Beginn|Parkplatz|Rastplatz|Rastanlage|Raststätte|Raststaette|Rasthof|Ausfahrt|Auffahrt|Abfahrt|Einfahrt|Zufahrt|Fahrstreifen|Fahrbahn|Höhe|Anschlussstelle|Unfall|Arbeiten|Richtung)(?![\p{L}\p{N}])/iu;
+/** The words that make a text a message about the road, not a place's name: each matched as a whole word, any case. */
+const ROAD_WORD_LIST = [
+  "gesperrt", "Sperrung", "Vollsperrung", "Teilsperrung", "Stau", "Baustelle", "Ende", "Beginn", "Parkplatz", "Rastplatz", "Rastanlage", "Raststätte",
+  "Raststaette", "Rasthof", "Ausfahrt", "Auffahrt", "Abfahrt", "Einfahrt", "Zufahrt", "Fahrstreifen", "Fahrbahn", "Höhe", "Anschlussstelle", "Unfall",
+  "Arbeiten", "Richtung",
+] as const;
+const ROAD_WORDS = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${ROAD_WORD_LIST.join("|")})(?![\p{L}\p{N}])`, "iu");
 const SENTENCE_WORDS = /[,;]|\b(?:RF|RiFa|FR|zw|bis|und|nach|von|Richtung|km|beide)\b/u;
 const isName = (t: string): boolean => t.trim() !== "" && !ROAD_WORDS.test(t) && !SENTENCE_WORDS.test(t);
 
@@ -336,14 +349,11 @@ function structuredPlace(lang: Lang, place: NowPlace, road: string | null): Plac
 
 /** The German place: the publisher's words, each named end linked to its exit page where there is one. */
 function germanPlaceHtml(place: NowPlace, road: string | null): string {
-  const words =
-    place.kind === "section" || place.kind === "note"
-      ? (place.text ?? "")
-      : place.kind === "junction" && place.name !== null && place.metres !== null
-        ? place.metres <= AT_JUNCTION_MAX_M
-          ? tt("de", "where.atJunction", { j: place.name })
-          : tt("de", "where.nearJunction", { km: Math.round(place.metres / 1000), j: place.name })
-        : "";
+  let words = "";
+  if (place.kind === "section" || place.kind === "note") words = place.text ?? "";
+  else if (place.kind === "junction" && place.name !== null && place.metres !== null) {
+    words = place.metres <= AT_JUNCTION_MAX_M ? tt("de", "where.atJunction", { j: place.name }) : tt("de", "where.nearJunction", { km: Math.round(place.metres / 1000), j: place.name });
+  }
   let out: string = s(words);
   let from = 0;
   endsOf(place).forEach((e, i) => {
@@ -445,13 +455,17 @@ function placesTile(c: RenderContext, id: keyof typeof PLACES, part: NowTiles["c
   const shown = rows.filter((e, i) => i < TILE_SOURCE_ROWS || e.seen.stale);
   const hidden = rows.length - shown.length;
   const attr = (fam: string): Attribution => byFamily.find((a) => a.family === fam)!;
-  const rowHtml = (e: (typeof rows)[number]): string =>
-    `<li class="srcrow${e.seen.stale ? " srcrow--stale" : ""}">` +
-    `<p class="srcrow__fig"><span class="num">${s(intl(c.lang, count(e)))}</span> ${s(e.units === null ? tt(c.lang, k.sites) : tt(c.lang, k.unit))}` +
-    `<span class="srcrow__age"> · ${s(ageWords(c.lang, e.seen))}${e.seen.stale ? ` · ${s(tt(c.lang, "tile.stale"))}` : ""}</span></p>` +
-    creditLine(c, attr(e.sourceFamily)) +
-    adapterLine(c, attr(e.sourceFamily)) +
-    `</li>`;
+  const rowHtml = (e: (typeof rows)[number]): string => {
+    const staleWords = e.seen.stale ? ` · ${s(tt(c.lang, "tile.stale"))}` : "";
+    return (
+      `<li class="srcrow${e.seen.stale ? " srcrow--stale" : ""}">` +
+      `<p class="srcrow__fig"><span class="num">${s(intl(c.lang, count(e)))}</span> ${s(e.units === null ? tt(c.lang, k.sites) : tt(c.lang, k.unit))}` +
+      `<span class="srcrow__age"> · ${s(ageWords(c.lang, e.seen))}${staleWords}</span></p>` +
+      creditLine(c, attr(e.sourceFamily)) +
+      adapterLine(c, attr(e.sourceFamily)) +
+      `</li>`
+    );
+  };
   const more = hidden > 0 ? `<p class="tile__sub">${s(tt(c.lang, "tile.moreSources", { n: intl(c.lang, hidden) }))}</p>` : "";
   const leadWords =
     (hidden > 0 ? tt(c.lang, "tile.leadSourceSome", { n: rows.length, k: shown.length }) : tt(c.lang, "tile.leadSource", { n: rows.length })) +
@@ -549,29 +563,31 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
   if (b.trips !== null) live.push(tt(lang, "tile.punctuality.counted", { trips: intl(lang, b.trips), stops: intl(lang, b.stops) }));
   live.push(tt(lang, "tile.punctuality.reporting", { n: b.reporting }), tt(lang, "tile.punctuality.feed"));
   const titleId = "tile-punctuality-title";
+  const liveItems = live.map((p) => `<span class="punctuality__live-item">${s(p)}</span>`).join(" · ");
   const headline = panel(
     "punctuality__headline",
     tileHead(titleId, s(title), pill(lang, "ok", state, f.seen)) + tileFigure(s(`${lead.sharePct} %`), s(tt(lang, "tile.punctuality.unit", { land: landName(lang, lead.code) }))) + stateNote(lang, "ok", state),
-    `<div class="tile__body"><p class="tile__sub punctuality__live">${live.map((p) => `<span class="punctuality__live-item">${s(p)}</span>`).join(" · ")}</p><p class="tile__sub">${s(tt(lang, "tile.punctuality.window"))}</p></div>`,
+    `<div class="tile__body"><p class="tile__sub punctuality__live">${liveItems}</p><p class="tile__sub">${s(tt(lang, "tile.punctuality.window"))}</p></div>`,
     delfi,
   );
   const cityRow = (a: NowArea): string =>
     `<li class="punctuality__city"><span class="punctuality__city-name">${nameLink(a.name ?? a.code, a.slug == null ? null : placePath(lang, a.slug))}</span> ` +
-    `<span class="punctuality__city-pct num">${s(`${String(a.sharePct)} %`)}</span><span class="punctuality__city-fig">${s(rowWords(lang, a))}</span></li>`;
+    `<span class="punctuality__city-pct num">${s(percent(a.sharePct))}</span><span class="punctuality__city-fig">${s(rowWords(lang, a))}</span></li>`;
   const citiesBody =
     b.cities.length === 0
       ? `<p class="tile__sub punctuality__cities-none">${s(tt(lang, "tile.punctuality.noCities"))}</p>`
       : `<ul class="punctuality__city-list">${b.cities.map(cityRow).join("")}</ul><p class="tile__sub punctuality__cities-rule">${s(tt(lang, "tile.punctuality.citiesRule"))}</p>`;
-  const cities =
-    places.length === 0
-      ? ""
-      : panel("punctuality__cities", `<h4 class="tile__title">${s(tt(lang, "tile.punctuality.citiesHeading"))}</h4>`, `<div class="tile__body">${citiesBody}</div>`, delfi + (b.cities.length > 0 ? creditsHtml(c, places) : ""));
+  let cities = "";
+  if (places.length > 0) {
+    const cityCredits = b.cities.length > 0 ? creditsHtml(c, places) : "";
+    cities = panel("punctuality__cities", `<h4 class="tile__title">${s(tt(lang, "tile.punctuality.citiesHeading"))}</h4>`, `<div class="tile__body">${citiesBody}</div>`, delfi + cityCredits);
+  }
   const top = Math.max(5, ...ranked.map((l) => l.sharePct));
   const name = (l: NowArea): string => `<span class="punctuality__land-name">${s(landName(lang, l.code))}</span>`;
   const rankedHtml = ranked.map(
     (l) =>
-      `<li class="punctuality__land">${name(l)}<span class="punctuality__land-pct num">${s(`${String(l.sharePct)} %`)}</span>` +
-      `<meter class="punctuality__bar" min="0" max="${String(top)}" value="${String(l.sharePct)}">${s(`${String(l.sharePct)} %`)}</meter>` +
+      `<li class="punctuality__land">${name(l)}<span class="punctuality__land-pct num">${s(percent(l.sharePct))}</span>` +
+      `<meter class="punctuality__bar" min="0" max="${String(top)}" value="${String(l.sharePct)}">${s(percent(l.sharePct))}</meter>` +
       `<span class="punctuality__land-fig">${s(rowWords(lang, l))}</span></li>`,
   );
   const withheld = b.lands.filter((l) => l.withheld !== null).map((l) => `<li class="punctuality__land punctuality__land--withheld">${name(l)}<span class="punctuality__land-none">${s(withheldWords(lang, l))}</span></li>`);
@@ -607,7 +623,7 @@ function stationTile(c: RenderContext, part: NowTiles["station"]): Rendered {
     if (x.withheld !== null) return `<li class="station station--none">${name} <span class="station__fig">${s(withheldWords(lang, x))}</span></li>`;
     if (x.stopsKnown === 0) return `<li class="station station--none station--unknown">${name} <span class="station__fig">${s(tt(lang, "station.notInTimetable"))}</span></li>`;
     if (x.observed === 0) return `<li class="station station--none">${name} <span class="station__fig">${s(tt(lang, "tile.punctuality.noData", { m: b.windowMinutes }))}</span></li>`;
-    return `<li class="station">${name} <span class="station__pct num">${s(`${String(x.sharePct)} %`)}</span><span class="station__fig">${s(rowWords(lang, x))}</span></li>`;
+    return `<li class="station">${name} <span class="station__pct num">${s(percent(x.sharePct))}</span><span class="station__fig">${s(rowWords(lang, x))}</span></li>`;
   };
   const body = `<ul class="station__list">${b.stations.map(row).join("")}</ul><p class="tile__sub station__rule">${s(tt(lang, "station.rule"))}</p>`;
   return section("station", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body, credits: f.credits });
@@ -640,10 +656,11 @@ function cityJamRow(c: RenderContext, j: NowJam): { readonly html: string; reado
   }
   const road = j.roads[0] ?? null;
   const since = j.since === null ? "" : `<p class="report__time">${s(tt(lang, "jams.since", { t: berlinClock(lang, new Date(j.since), now(c)) }))}</p>`;
+  const whereHtml = where === "" ? "" : `<p class="report__where">${where}</p>`;
   const html =
     `<li class="report report--jam">` +
     (road === null ? `<span class="shield shield--none" aria-hidden="true"></span>` : shield(lang, road)) +
-    `<div><p class="report__kind">${parts.join(" · ")}</p>${where === "" ? "" : `<p class="report__where">${where}</p>`}</div>${since}</li>`;
+    `<div><p class="report__kind">${parts.join(" · ")}</p>${whereHtml}</div>${since}</li>`;
   return { html, omitted };
 }
 
@@ -670,11 +687,11 @@ function jamsTile(c: RenderContext, part: NowTiles["jams"]): Rendered {
     const r = cityJamRow(c, j);
     if (r !== null) rows.push(r);
   }
-  const longest =
-    rows.length === 0
-      ? ""
-      : `<h4 class="tile__title jams__heading">${s(tt(lang, "jams.longest"))}</h4><ul class="reports">${rows.map((x) => x.html).join("")}</ul>` +
-        (rows.some((x) => x.omitted) ? `<p class="tile__sub">${s(tt(lang, "tile.reports.germanOnly"))}</p>` : "");
+  let longest = "";
+  if (rows.length > 0) {
+    const germanOnly = rows.some((x) => x.omitted) ? `<p class="tile__sub">${s(tt(lang, "tile.reports.germanOnly"))}</p>` : "";
+    longest = `<h4 class="tile__title jams__heading">${s(tt(lang, "jams.longest"))}</h4><ul class="reports">${rows.map((x) => x.html).join("")}</ul>` + germanOnly;
+  }
   return section("jams", c, { title, outcome: "ok", state: stateOf("ok", f.seen.stale), seen: f.seen, body: cities + longest + rule, credits: f.credits });
 }
 
@@ -759,8 +776,9 @@ export function renderFact(id: HomeFactId, facts: NowFacts, c: RenderContext): R
   const { figure, sentence } = factWords(c, id, shown === "ok" ? part?.figures : undefined);
   const own = shown === "ok" || shown === "empty" ? creditsHtml(c, credits ?? []) : "";
   const lines = own === "" ? "" : own + looseNotes(c);
+  const outcomeAttr = shown === "ok" ? "" : ` data-outcome="${shown}"`;
   const html =
-    `<section class="tile tile--fact is-${state}" id="fact-${id}"${shown === "ok" ? "" : ` data-outcome="${shown}"`}>` +
+    `<section class="tile tile--fact is-${state}" id="fact-${id}"${outcomeAttr}>` +
     `<p class="fact__line"><span class="tile__num num">${s(figure)}</span> <span class="fact__text">${s(sentence)}</span></p>` +
     pill(c.lang, shown, state, state === "error" ? null : seen) +
     (shown === "ok" || shown === "empty" ? "" : stateNote(c.lang, shown, state)) +
