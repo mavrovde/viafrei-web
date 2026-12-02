@@ -1,0 +1,220 @@
+/**
+ * viafrei-api as the site's tests see it (viafrei-web#13): every operation of the released contract
+ * (`fixtures/api-openapi.json`, viafrei-api's own document) and of the site's proposals (`fixtures/api-proposed.json`,
+ * each marked `x-proposed`). An operation answers its RECORDED production answer (`fixtures/api-snapshots/`, read-only
+ * recordings of the production API, their request and date in `RECORDED.json`) and, where none was recorded, its
+ * contract's first 200 example (synthetic; every proposed operation's are).
+ *
+ * The rules are the API's own, so a page that asks for something the API does not offer fails its test:
+ *  - a request no operation matches is recorded in `unhandled` and answered with a thrown error; the site's client
+ *    swallows a failed read into its error state, so `assertClean()` (every test's `afterEach`) is what makes it red;
+ *  - a query parameter the operation does not declare, or one sent empty, is answered 400 as the API's parameter check
+ *    answers it, and recorded in `refused`;
+ *  - a proposed operation is answered 404, as today's API answers it, unless the test lists it in `offered`.
+ *
+ * It is a fetch the client takes (`ApiFetch`), not a network interceptor: the client and the cache already take one,
+ * and the site needs no new dependency for it. A test overrides one operation only for its special case.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import type { ApiFetch, ApiResponse } from "../src/api/client.js";
+import { PENDING_KEY_PARAMETERS } from "../src/api/pending-operations.js";
+
+export const API_BASE = "http://api.test";
+
+type Param = { readonly name?: string; readonly in?: string; readonly $ref?: string };
+type Content = { readonly example?: unknown; readonly examples?: Readonly<Record<string, { readonly value: unknown }>> };
+type OpDoc = { readonly operationId?: string; readonly parameters?: readonly Param[]; readonly responses?: Readonly<Record<string, { readonly content?: Readonly<Record<string, Content>> }>>; readonly "x-proposed"?: boolean };
+type Doc = {
+  readonly info?: { readonly version?: string };
+  readonly components?: { readonly parameters?: Readonly<Record<string, Param>>; readonly schemas?: Readonly<Record<string, unknown>> };
+  readonly paths: Readonly<Record<string, Readonly<Record<string, OpDoc | readonly Param[]>>>>;
+};
+
+const read = (name: string): Doc => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8")) as Doc;
+/** The API's own document, as viafrei-api's main branch holds it (`api/openapi.json`). */
+export const RELEASED: Doc = read("api-openapi.json");
+/** The site's proposals: operations and fields no released API has yet. */
+export const PROPOSED: Doc = read("api-proposed.json");
+/** The contract the mock answers: the released document with the proposals merged in. */
+export const SPEC: Doc = {
+  ...RELEASED,
+  paths: { ...RELEASED.paths, ...PROPOSED.paths },
+  components: { ...RELEASED.components, schemas: { ...RELEASED.components?.schemas, ...PROPOSED.components?.schemas } },
+};
+
+/** The recordings' frame: when, from which API version, and the request each answer was recorded for. */
+export type Recorded = { readonly recordedAt: string; readonly apiVersion: string; readonly contractVersion: string; readonly requests: Readonly<Record<string, string>>; readonly notRecorded: Readonly<Record<string, string>> };
+export const RECORDED: Recorded = JSON.parse(readFileSync(new URL("./fixtures/api-snapshots/RECORDED.json", import.meta.url), "utf8")) as Recorded;
+const snapshots = new Map<string, unknown>();
+/** The recorded production answer of an operation, deep-copied; undefined when none was recorded. */
+export function snapshotOf<T = { data: unknown; meta: Record<string, unknown> }>(id: string): T | undefined {
+  if (!(id in RECORDED.requests)) return undefined;
+  if (!snapshots.has(id)) {
+    const file = new URL(`./fixtures/api-snapshots/${id}.json`, import.meta.url);
+    if (!existsSync(file)) throw new Error(`api mock: RECORDED.json names ${id}, but its answer is missing`);
+    snapshots.set(id, JSON.parse(readFileSync(file, "utf8")));
+  }
+  return structuredClone(snapshots.get(id)) as T;
+}
+
+type FieldExample = { readonly summary: string; readonly operationId: string; readonly rows: "data" | "data.stops" | "data.punctuality" | "data.window"; readonly by: string; readonly values: Readonly<Record<string, unknown>>; readonly otherwise: unknown };
+
+/** The rows a proposed field's example names: `data` itself, or a list inside it (`data.stops`); an object there is one row; none otherwise. */
+export function rowsOf(body: unknown, rows: FieldExample["rows"]): Record<string, unknown>[] {
+  let v: unknown = body;
+  for (const k of rows.split(".")) v = typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>)[k] : undefined;
+  if (Array.isArray(v)) return v as Record<string, unknown>[];
+  return typeof v === "object" && v !== null ? [v as Record<string, unknown>] : [];
+}
+type ProposedField = { readonly description: string; readonly "x-example"?: FieldExample };
+/** The fields the site proposes for released schemas (`x-proposed-fields`), each with its marked SYNTHETIC example where one is given. */
+export const PROPOSED_FIELDS = ((PROPOSED as unknown as { "x-proposed-fields"?: Readonly<Record<string, ProposedField>> })["x-proposed-fields"] ?? {}) as Readonly<Record<string, ProposedField>>;
+
+/**
+ * An answer as the API would give it once it carries the proposed fields: each row (`data`, or the list the example's
+ * `rows` names inside it) gets each proposed field
+ * of that operation (all, or only `keys`) from the field's example, keyed by the row's `by` property, its `otherwise`
+ * for a row the example does not name. The recorded rows stay as recorded; only the proposed fields are added.
+ */
+export function withProposedFields<T>(operationId: string, body: T, keys?: readonly string[]): T {
+  for (const [k, f] of Object.entries(PROPOSED_FIELDS)) {
+    const ex = f["x-example"];
+    if (ex === undefined || ex.operationId !== operationId || (keys !== undefined && !keys.includes(k))) continue;
+    const field = k.split(".").pop() ?? "";
+    for (const row of rowsOf(body, ex.rows)) {
+      const key = String(row[ex.by]);
+      row[field] = structuredClone(Object.hasOwn(ex.values, key) ? ex.values[key] : ex.otherwise);
+    }
+  }
+  return body;
+}
+
+/**
+ * `proposedQuery`: the query parameters the site proposes for a released operation (`x-proposed-parameters`), part of
+ * `query`; today's API answers one 400 unless a test offers it (`offered: ["listChargingOptions.road"]`).
+ */
+export type MockOp = { readonly operationId: string; readonly path: string; readonly query: readonly string[]; readonly proposedQuery: readonly string[]; readonly examples: Readonly<Record<string, unknown>>; readonly proposed: boolean };
+
+/** The proposed query parameters by operation id (`x-proposed-parameters`, `<operationId>.<name>`). */
+const PROPOSED_PARAMS: Readonly<Record<string, readonly string[]>> = Object.keys((PROPOSED as unknown as { "x-proposed-parameters"?: Readonly<Record<string, unknown>> })["x-proposed-parameters"] ?? {}).reduce<Record<string, string[]>>((acc, k) => {
+  const [id = "", name = ""] = k.split(".");
+  (acc[id] ??= []).push(name);
+  return acc;
+}, {});
+
+const resolve = (p: Param): Param => (p.$ref === undefined ? p : (SPEC.components?.parameters?.[p.$ref.split("/").pop() ?? ""] ?? p));
+
+/** Every GET operation of the contract, with its declared query parameters and its 200 examples by name. */
+export const OPS: readonly MockOp[] = Object.entries(SPEC.paths).flatMap(([path, item]) => {
+  const op = item["get"] as OpDoc | undefined;
+  if (op?.operationId === undefined) return [];
+  const shared = (item["parameters"] ?? []) as readonly Param[];
+  const query = [...shared, ...(op.parameters ?? [])].map(resolve).filter((p) => p.in === "query").map((p) => p.name ?? "");
+  const content = op.responses?.["200"]?.content?.["application/json"];
+  const examples = content?.example !== undefined ? { example: content.example } : Object.fromEntries(Object.entries(content?.examples ?? {}).map(([k, v]) => [k, v.value]));
+  const proposedQuery = (PROPOSED_PARAMS[op.operationId] ?? []).filter((n) => !query.includes(n));
+  return [{ operationId: op.operationId, path, query: [...query, ...proposedQuery], proposedQuery, examples, proposed: op["x-proposed"] === true }];
+});
+
+export function opById(id: string): MockOp {
+  const op = OPS.find((o) => o.operationId === id);
+  if (op === undefined) throw new Error(`api mock: no operation ${id} in the contract`);
+  return op;
+}
+
+/** One example of an operation, deep-copied so a test may change it (its first when `name` is not given). */
+export function exampleOf<T = { data: unknown; meta: Record<string, unknown> }>(id: string, name?: string): T {
+  const ex = opById(id).examples;
+  const v = name === undefined ? Object.values(ex)[0] : ex[name];
+  if (v === undefined) throw new Error(`api mock: ${id} has no example ${name ?? "at all"}`);
+  return structuredClone(v) as T;
+}
+
+const matcher = (path: string): RegExp => new RegExp(`^${path.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{[^}]+\}/g, "[^/]+")}$`);
+const MATCHERS = OPS.map((o) => ({ op: o, re: matcher(o.path) }))
+  // a literal segment before a parameter: /v1/places/coverage before /v1/places/{placeId}
+  .sort((a, b) => (a.op.path.match(/\{/g)?.length ?? 0) - (b.op.path.match(/\{/g)?.length ?? 0));
+
+export type MockReply = { readonly status: number; readonly body: unknown; readonly headers?: Readonly<Record<string, string>> };
+export type MockCall = { readonly operationId: string; readonly url: URL; readonly headers: Readonly<Record<string, string>> };
+
+export type ApiMock = {
+  readonly fetch: ApiFetch;
+  readonly calls: MockCall[];
+  readonly unhandled: string[];
+  readonly refused: string[];
+  /** Fails when a request matched no operation or carried a parameter the operation does not declare. */
+  readonly assertClean: () => void;
+};
+
+const reply = (r: MockReply): ApiResponse => {
+  const headers: Record<string, string> = { "content-type": r.status >= 400 ? "application/problem+json" : "application/json", ...r.headers };
+  return { status: r.status, headers: { get: (n: string) => headers[n.toLowerCase()] ?? null }, json: () => Promise.resolve(structuredClone(r.body)) };
+};
+
+export const problem = (status: number, code: string, detail = code): MockReply => ({
+  status,
+  body: { type: `https://api.viafrei.de/problems/${code}`, title: code, status, detail, code, retryable: status === 429 || status >= 500 },
+});
+
+/**
+ * A mock API. `offered`: the proposed operations this API serves (none, as today's), and its proposed parameters as
+ * `<operationId>.<name>`. `fields`: the proposed fields of
+ * released operations it carries (`withProposedFields`; none, as today's, or `"all"`). `respond`: a test's own answer
+ * for one operation, by id; it runs after the parameter check, as the API's own handler would.
+ */
+export function createApiMock(o: { readonly offered?: readonly string[]; readonly fields?: readonly string[] | "all"; readonly respond?: Readonly<Record<string, (url: URL) => MockReply>> } = {}): ApiMock {
+  const calls: MockCall[] = [];
+  const unhandled: string[] = [];
+  const refused: string[] = [];
+  const fetchImpl: ApiFetch = (raw, init) => {
+    const url = new URL(raw);
+    const hit = url.origin === API_BASE ? MATCHERS.find((m) => m.re.test(url.pathname)) : undefined;
+    if (hit === undefined) {
+      unhandled.push(raw);
+      return Promise.reject(new Error(`api mock: no operation answers GET ${raw}`));
+    }
+    const op = hit.op;
+    calls.push({ operationId: op.operationId, url, headers: init.headers });
+    const keys = [...new Set(url.searchParams.keys())];
+    const bad = [...keys.filter((k) => !op.query.includes(k)), ...keys.filter((k) => url.searchParams.getAll(k).some((v) => v === ""))];
+    if (bad.length > 0) {
+      refused.push(`${op.operationId}: ${bad.join(", ")}`);
+      return Promise.resolve(reply({ status: 400, body: { type: "https://api.viafrei.de/problems/invalid-parameter", title: "Invalid parameter", status: 400, errors: bad.map((n) => ({ parameter: `query.${n}`, code: "invalid" })) } }));
+    }
+    // a proposed parameter: today's API refuses it as undeclared, which the page reads as its error state; not a breach
+    const notYet = keys.filter((k) => op.proposedQuery.includes(k) && !(o.offered ?? []).includes(`${op.operationId}.${k}`));
+    if (notYet.length > 0) return Promise.resolve(reply({ status: 400, body: { type: "https://api.viafrei.de/problems/invalid-parameter", title: "Invalid parameter", status: 400, errors: notYet.map((n) => ({ parameter: `query.${n}`, code: "invalid" })) } }));
+    const own = o.respond?.[op.operationId];
+    if (own !== undefined) return Promise.resolve(reply(own(url)));
+    if (op.proposed && !(o.offered ?? []).includes(op.operationId)) return Promise.resolve(reply({ status: 404, body: { type: "about:blank", status: 404, title: "Not Found", detail: `no operation at ${url.pathname}` } }));
+    const recorded = snapshotOf<unknown>(op.operationId);
+    const body = recorded === undefined ? Object.values(op.examples)[0] : o.fields === undefined ? recorded : withProposedFields(op.operationId, recorded, o.fields === "all" ? undefined : o.fields);
+    return Promise.resolve(body === undefined ? reply(problem(500, "no_example")) : reply({ status: 200, body }));
+  };
+  return {
+    fetch: fetchImpl,
+    calls,
+    unhandled,
+    refused,
+    assertClean: () => {
+      if (unhandled.length > 0 || refused.length > 0) throw new Error(`api mock: unmatched ${JSON.stringify(unhandled)}, refused ${JSON.stringify(refused)}`);
+    },
+  };
+}
+
+/**
+ * Runs `fn` as if viafrei-api had released `operationId`'s stable-key parameter (`PENDING_KEY_PARAMETERS` without its
+ * entry), so a test reads both phases: today's 404 is unavailable, the released one the 404 page.
+ */
+export async function onceKeysReleased<T>(operationId: string, fn: () => Promise<T>): Promise<T> {
+  const keys = PENDING_KEY_PARAMETERS as Record<string, string>;
+  const held = keys[operationId];
+  if (held === undefined) throw new Error(`${operationId} takes no pending key`);
+  delete keys[operationId];
+  try {
+    return await fn();
+  } finally {
+    keys[operationId] = held;
+  }
+}
