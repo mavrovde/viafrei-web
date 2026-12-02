@@ -293,11 +293,14 @@ describe("the slot the page prints: no figure in the document", () => {
     const js = exampleFuelScript();
     expect(js).not.toMatch(/<script|<style/iu);
     expect(withNonce(js, "abcdefghijklmnop0123")).toBe(js);
-    const check = /\/(<\(\?:script\|style\|iframe\|img\)\\b\|javascript:)\/i\.test\(t\)/u.exec(js)?.[1];
+    const check = /\/(<\(\?:script\|style\|iframe\|img\|svg\|object\|embed\)\\b\|javascript:\|\\son\[a-z\]\+\\s\*=)\/i\.test\(t\)/u.exec(js)?.[1];
     expect(check).toBeDefined();
     const refuses = new RegExp(check!, "iu");
     for (const bad of ["<script>x</script>", "<SCRIPT src=a>", "<style>a{}</style>", "<img src=a>", "<iframe>", "javascript:x"]) expect(refuses.test(bad), bad).toBe(true);
+    // review N3: no SVG, object or embed tag, and no event-handler attribute, in any case or spacing
+    for (const bad of ["<svg onload=x>", "<SVG><a/></SVG>", '<object data="a">', "<embed src=a>", '<p onclick="x">', "<a href=\"#\" ONMOUSEOVER = x>", "<div\nonfocus=x>"]) expect(refuses.test(bad), bad).toBe(true);
     expect(refuses.test('<p class="credit">Tankerkönig</p>')).toBe(false);
+    expect(refuses.test('<p class="credit credit--note" lang="de"><a href="https://creativecommons.tankerkoenig.de" rel="license noopener noreferrer">Tankerkönig.de</a></p>'), "the credit's own attributes").toBe(false);
   });
 
   it("the slots are wired once the document is parsed, and the reader's sentence stays until a slot is asked", () => {
