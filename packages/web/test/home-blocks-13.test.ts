@@ -12,7 +12,7 @@ import { MOTORWAYS_PATH, fetchMotorwayTopFromApi, motorwayTopRows, renderMotorwa
 import { AFFECTED_PATH, fetchStationTopFromApi, renderStationTop, stationTopRows } from "../src/blocks/station-top.js";
 import { stationTopError } from "../src/lib/station-top.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, problem, snapshotOf, withProposedFields, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
 const holes = (x: string): string[] => [...x.matchAll(/\{(\w+)\}/gu)].map((m) => m[1] ?? "").sort();
 
@@ -74,7 +74,7 @@ describe("the motorway block", () => {
   });
 
   it("marks the rows after the fifth for the desktop only", () => {
-    const body = withProposedFields("listMotorways", snapshotOf("listMotorways"));
+    const body = withAddedFields("listMotorways", snapshotOf("listMotorways"));
     const data = (body as { data: Record<string, unknown>[] }).data;
     data.forEach((r, i) => (r["counts"] = { closures: i < 12 ? 1 : 0, jams: 0, warnings: 0, roadworks: 0 }));
     const r = renderMotorwayTop("en", blockOf(body));
@@ -100,7 +100,7 @@ describe("the motorway block", () => {
   });
 
   it("says nothing is reported, with its time and its sources, when no motorway has a closure or a jam", () => {
-    const body = withProposedFields("listMotorways", snapshotOf("listMotorways"));
+    const body = withAddedFields("listMotorways", snapshotOf("listMotorways"));
     for (const r of (body as { data: Record<string, unknown>[] }).data) r["counts"] = { closures: 0, jams: 0, warnings: 0, roadworks: 3 };
     const r = renderMotorwayTop("en", blockOf(body));
     expect(r.state).toBe("empty");
@@ -109,7 +109,7 @@ describe("the motorway block", () => {
   });
 
   it("says a kept answer past its life is not current, with its time, and lists nothing", () => {
-    const b = blockOf(withProposedFields("listMotorways", snapshotOf("listMotorways")), true);
+    const b = blockOf(withAddedFields("listMotorways", snapshotOf("listMotorways")), true);
     const r = renderMotorwayTop("en", b);
     expect(r.state).toBe("stale");
     expect(r.html).toContain(fill(BLOCKS_COPY.en.motorwayTop.stale, { t: berlinWhen("en", new Date(b.meta.asOf ?? ""), new Date(b.meta.generatedAt)) }));
@@ -124,7 +124,7 @@ describe("the motorway block", () => {
   });
 
   it("says an answer without its time is not current: the error note, no ranking", () => {
-    const b = blockOf(withProposedFields("listMotorways", snapshotOf("listMotorways")));
+    const b = blockOf(withAddedFields("listMotorways", snapshotOf("listMotorways")));
     const r = renderMotorwayTop("en", { ...b, meta: { ...b.meta, asOf: null } });
     expect(r.state).toBe("unavailable");
     expect(r.html).toContain(BLOCKS_COPY.en.motorwayTop.liveError);
@@ -144,7 +144,7 @@ function blockOf(body: unknown, stale = false): BlockRead {
 
 describe("the station block", () => {
   it("lists the stations with their chips, linked by the proposed slug and named by the proposed display name, the count from the catalogue", async () => {
-    const { m, cache } = cacheOf({ fields: "all", offered: ["listCatalogue"] });
+    const { m, cache } = cacheOf({ fields: "all" });
     const b = await fetchStationTopFromApi("de", cache);
     expect(b.state).toBe("ok");
     expect(m.calls.map((c) => c.url.href).sort()).toEqual([`${API_BASE}/v1/affected-stations?limit=10&lang=de`, `${API_BASE}/v1/catalogue/stations?limit=1&lang=de`]);
@@ -160,17 +160,24 @@ describe("the station block", () => {
     expect(b.html).toContain('id="station-top-q"');
   });
 
-  it("names every station as recorded and links none on today's API, the catalogue link without a count", async () => {
+  it("names every station as recorded and links none on the recorded rows, the catalogue's count on the link", async () => {
     const { cache } = cacheOf();
     const b = await fetchStationTopFromApi("en", cache);
     expect(b.state).toBe("ok");
     expect(rowsOf(b.html, "sttop").filter((x) => x.includes("<a "))).toEqual([]);
     expect(b.html).toContain("S+U Friedrichstr. Bhf (Berlin)");
+    expect(b.html).toContain("All stations (8,488) →");
+  });
+
+  it("the catalogue link without a count when the catalogue gives none", async () => {
+    const { cache } = cacheOf({ respond: { listCatalogue: () => problem(503, "unavailable") } });
+    const b = await fetchStationTopFromApi("en", cache);
+    expect(b.state).toBe("ok");
     expect(b.html).toMatch(/<p class="station-top__cta"><a class="btn btn--primary" href="\/en\/station">[^(<]+ →<\/a><\/p>/u);
   });
 
   it("is the site's error state when the stations' answer failed", async () => {
-    const { cache } = cacheOf({ offered: ["listCatalogue"], respond: { listAffectedStations: () => problem(500, "internal") } });
+    const { cache } = cacheOf({ respond: { listAffectedStations: () => problem(500, "internal") } });
     const b = await fetchStationTopFromApi("en", cache);
     expect(b).toEqual({ html: stationTopError("en"), state: "error" });
   });
@@ -259,7 +266,7 @@ describe("the golden: both blocks in every language, from the proposals' example
   it("matches", async () => {
     const lines: string[] = [];
     for (const lang of LANGS) {
-      const { cache } = cacheOf({ fields: "all", offered: ["listCatalogue"] });
+      const { cache } = cacheOf({ fields: "all" });
       lines.push(`${lang}\tmotorway-top\t${(await fetchMotorwayTopFromApi(lang, cache)).html}`);
       lines.push(`${lang}\tstation-top\t${(await fetchStationTopFromApi(lang, cache)).html}`);
     }

@@ -67,20 +67,26 @@ export type WebEnv = {
    */
   readonly apiUrl?: string | undefined;
   /**
-   * viafrei-web#13: `api` when `WEB_HOME_SOURCE=api`: the site writes the home's tiles and facts from viafrei-api's
-   * answer (`home/from-api.ts`), which needs `VIAFREI_API_URL`. Absent (or `digest`): the digest's, as today.
+   * viafrei-web#13: `api` when `WEB_API_SOURCES` holds `home` (or, as before, `WEB_HOME_SOURCE=api`): the site writes
+   * the home's tiles, facts and blocks from viafrei-api's answers (`home/from-api.ts`), which needs `VIAFREI_API_URL`.
+   * Absent: the digest's, as today.
    */
   readonly homeSource?: "api";
   /**
    * viafrei-web#13: the page groups the site writes from viafrei-api's answers instead of the digest's fragments, from
    * `WEB_API_SOURCES` (a comma list of `API_SOURCE_GROUPS`; empty by default, so every group stays the digest's).
-   * Each needs `VIAFREI_API_URL`. The home keeps its own `WEB_HOME_SOURCE`.
+   * Each needs `VIAFREI_API_URL`; each group switches its own pages alone.
    */
   readonly apiSources?: ReadonlySet<ApiSourceGroup>;
 };
 
-/** The page groups that can be written from viafrei-api's answers (`WEB_API_SOURCES`). */
-export const API_SOURCE_GROUPS = ["fuel", "motorway", "exit", "station", "place", "state", "charging", "sitemaps", "news", "search"] as const;
+/**
+ * The page groups that can be written from viafrei-api's answers (`WEB_API_SOURCES`), each switching only its own pages:
+ * `home` the home's tiles, facts and blocks; `news` the News page's long closures; `state` the Land pages and their
+ * index; `motorway` the road pages; `exit` the exit pages; `station` the station pages; `charging` the charging pages;
+ * `fuel` the fuel page and the place fuel card; `place` the place pages; `sitemaps` the sitemaps; `search` the search.
+ */
+export const API_SOURCE_GROUPS = ["home", "fuel", "motorway", "exit", "station", "place", "state", "charging", "sitemaps", "news", "search"] as const;
 export type ApiSourceGroup = (typeof API_SOURCE_GROUPS)[number];
 /** Whether `group` is written from the API on this instance (its URL known and the group switched on). */
 export const fromApi = (env: Pick<WebEnv, "apiUrl" | "apiSources">, group: ApiSourceGroup): env is WebEnv & { readonly apiUrl: string } => env.apiUrl !== undefined && env.apiSources?.has(group) === true;
@@ -120,12 +126,13 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   if (mcp !== "" && !/^https?:\/\/[^/\s]+$/.test(mcp)) throw new Error(`MCP_INTERNAL_URL must be an origin like http://mcp:8788, got '${mcp}'`);
   const api = (env["VIAFREI_API_URL"] ?? "").trim();
   if (api !== "" && !/^https?:\/\/[^/\s]+$/.test(api)) throw new Error(`VIAFREI_API_URL must be an origin like http://api:8080, got '${api}'`);
-  const homeSource = (env["WEB_HOME_SOURCE"] ?? "").trim() || "digest";
-  if (homeSource !== "digest" && homeSource !== "api") throw new Error(`WEB_HOME_SOURCE must be digest or api, got '${homeSource}'`);
-  if (homeSource === "api" && api === "") throw new Error("WEB_HOME_SOURCE=api needs VIAFREI_API_URL");
+  const homeOwn = (env["WEB_HOME_SOURCE"] ?? "").trim() || "digest";
+  if (homeOwn !== "digest" && homeOwn !== "api") throw new Error(`WEB_HOME_SOURCE must be digest or api, got '${homeOwn}'`);
+  if (homeOwn === "api" && api === "") throw new Error("WEB_HOME_SOURCE=api needs VIAFREI_API_URL");
   const sources = (env["WEB_API_SOURCES"] ?? "").split(",").map((x) => x.trim()).filter((x) => x !== "");
   for (const g of sources) if (!(API_SOURCE_GROUPS as readonly string[]).includes(g)) throw new Error(`WEB_API_SOURCES: unknown group '${g}' (one of ${API_SOURCE_GROUPS.join(", ")})`);
   if (sources.length > 0 && api === "") throw new Error("WEB_API_SOURCES needs VIAFREI_API_URL");
+  const homeSource = homeOwn === "api" || sources.includes("home") ? "api" : "digest";
   return {
     digestUrl, tileTimeoutMs, placeTimeoutMs, googleTag: tag === "" ? undefined : tag, geoipFile: geo === "" ? undefined : geo,
     ...(frag === "" || frag === digestUrl ? {} : { fragmentUrl: frag }),

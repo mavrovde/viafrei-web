@@ -10,8 +10,8 @@
  *   - `getChargingSite` by the page's slug (the proposed `getChargingSite.chargingId`), with the proposed
  *     `ChargingSite.slug`, `ChargingSite.address` and `ChargePoint.connectors`. The page stands or falls with it: its
  *     404 is the 404 page once the API takes slugs (a 503 while that is proposed, `keyNotFound`), another slug in the answer a 301, any other failure a 503.
- *   - `describeLocation` at the site's point: the town (its place page by the proposed `LocationData.gemeinde.slug`),
- *     the Land, the nearest junction (its exit page by the proposed `LocationData.junction.number`), each credited to
+ *   - `describeLocation` at the site's point: the town (its place page by `LocationData.gemeinde.slug`),
+ *     the Land, the nearest junction (its exit page by `LocationData.junction.number`), each credited to
  *     the family the answer names for it.
  *   - `listChargingOptions` at the point within `ENERGY_NEAR_M`: the other sites nearby, each a link to its own page,
  *     each with its own feed's line.
@@ -97,8 +97,8 @@ export function streetLine(street: string | null, houseNumber: string | null): s
   if (name === "") return null;
   const no = houseNumberShown(houseNumber);
   if (no === null) return name;
-  const spelled = [...no.replace(/\s+/gu, "")].map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("\\s*");
-  return new RegExp(`\\S\\s+${spelled}$`, "iu").test(name) ? name : `${name} ${no}`;
+  const spelled = [...no.replace(/\s+/gu, "")].map((ch) => ch.replace(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)).join(String.raw`\s*`);
+  return new RegExp(String.raw`\S\s+${spelled}$`, "iu").test(name) ? name : `${name} ${no}`;
 }
 const addressOf = (street: string | null, no: string | null, city: string | null): string | null => {
   const out = [streetLine(street, no) ?? "", city ?? ""].filter((x) => x.trim() !== "").join(", ");
@@ -166,7 +166,15 @@ export function endedOf(v: unknown): { readonly lastBodyAt: Date | null } | null
   return isObj(v) ? { lastBodyAt: dateOf(v["lastPublishedAt"]) } : null;
 }
 
-const stateOf = (v: unknown): PointState => (v === "available" ? "available" : v === "occupied" || v === "reserved" ? "occupied" : v === "out_of_order" ? "out_of_order" : v === "stale" ? "stale" : "unknown");
+/** A point's state by the API's word; any other word is "unknown". */
+const POINT_STATES: ReadonlyMap<unknown, PointState> = new Map<unknown, PointState>([
+  ["available", "available"],
+  ["occupied", "occupied"],
+  ["reserved", "occupied"],
+  ["out_of_order", "out_of_order"],
+  ["stale", "stale"],
+]);
+const stateOf = (v: unknown): PointState => POINT_STATES.get(v) ?? "unknown";
 
 /** The site of an answer; null when it names no site (no id or family, a malformed point list). */
 export function siteOf(data: unknown): Site | null {
@@ -175,7 +183,8 @@ export function siteOf(data: unknown): Site | null {
   const family = str(data["sourceFamily"]);
   if (id === null || family === null || !Array.isArray(data["chargePoints"])) return null;
   const place = isObj(data["place"]) ? data["place"] : {};
-  const a = isObj(data["address"]) ? data["address"] : isObj(place["address"]) ? place["address"] : {};
+  const own = isObj(data["address"]) ? data["address"] : null;
+  const a = own ?? (isObj(place["address"]) ? place["address"] : {});
   const loc = isObj(data["location"]) ? data["location"] : {};
   const points = data["chargePoints"].filter(isObj).map((p): Point => {
     const av = isObj(p["availability"]) ? p["availability"] : null;
@@ -260,13 +269,16 @@ export function chargingAvailabilityHtml(lang: Lang, points: readonly Point[], n
   const unknownTail = t.unknown === 0 ? "" : `, ${fill(w.unknownTail, { n: t.unknown })}`;
   const staleAsOf = newestAt(points, ["stale"]);
   const staleAt = staleAsOf === null ? "" : berlinWhen(lang, staleAsOf, now);
-  if (fresh === 0 && t.stale > 0) return `<span class="pcard__live pcard__live--stale">${esc(`${fill(w.staleOnly, { t: staleAt })}${unknownTail}`)}</span>`;
+  if (fresh === 0 && t.stale > 0) return `<span class="pcard__live pcard__live--stale">${esc(fill(w.staleOnly, { t: staleAt }) + unknownTail)}</span>`;
   const staleTail = t.stale === 0 ? "" : `, ${fill(w.staleTail, { n: t.stale, t: staleAt })}`;
   const statusAsOf = newestAt(points, ["available", "occupied", "out_of_order"]);
   const stamp = statusAsOf === null ? "" : ` <span class="pcard__seen">(${esc(fill(w.at, { t: berlinWhen(lang, statusAsOf, now) }))})</span>`;
-  const head = t.available > 0 ? fill(w.free, { n: t.available, m: fresh }) : t.occupied > 0 ? w.occupied : t.out_of_order > 0 ? w.outOfOrder : null;
-  if (head === null) return `<span class="pcard__live pcard__live--unknown">${esc(w.noStatus)}</span>`;
-  return `<span class="pcard__live">${esc(`${head}${staleTail}${unknownTail}`)}</span>${stamp}`;
+  let head: string;
+  if (t.available > 0) head = fill(w.free, { n: t.available, m: fresh });
+  else if (t.occupied > 0) head = w.occupied;
+  else if (t.out_of_order > 0) head = w.outOfOrder;
+  else return `<span class="pcard__live pcard__live--unknown">${esc(w.noStatus)}</span>`;
+  return `<span class="pcard__live">${esc(head + staleTail + unknownTail)}</span>${stamp}`;
 }
 
 /** The main app's `chargerBayHtml` (#580): one sensor says free, occupied or no current reading; several their counts. */
@@ -337,7 +349,8 @@ function chargingHead(s: Site, where: string, page: string | null): string {
   const label = own ?? (s.operator === null ? address : null);
   const name = label === null ? "" : `<strong>${noTranslate(label)}</strong> `;
   const addr = address !== null && address !== label ? `<span class="pcard__addr">${noTranslate(address)}</span> ` : "";
-  const who = page === null || `${badge}${name}` === "" ? `${badge}${name}` : `<a class="evst__page" href="${esc(page)}">${`${badge}${name}`.trimEnd()}</a> `;
+  const badgeName = badge + name;
+  const who = page === null || badgeName === "" ? badgeName : `<a class="evst__page" href="${esc(page)}">${badgeName.trimEnd()}</a> `;
   return `<div class="evst__head">${who}${addr}<span class="evst__where">${where}</span></div>`;
 }
 
@@ -350,8 +363,9 @@ function chargingPowerLine(lang: Lang, s: Site): string {
   const cls = powerClassOf(maxKw, plugs);
   const power: string[] = [];
   if (maxKw !== null && cls !== null) {
-    power.push(`<span class="evst__max">${esc(fill(k.upTo, { kw: "\u0000" })).replace("\u0000", `<span class="evst__kw num">${esc(numberFormat(TAGS[lang], { maximumFractionDigits: 0 }).format(maxKw))}</span>`)}</span>`);
-    power.push(`<span class="evst__class" translate="no">${POWER_CLASS_NAME[cls]}</span>`);
+    const kw = `<span class="evst__kw num">${esc(numberFormat(TAGS[lang], { maximumFractionDigits: 0 }).format(maxKw))}</span>`;
+    const upTo = esc(fill(k.upTo, { kw: "\u0000" })).replace("\u0000", kw);
+    power.push(`<span class="evst__max">${upTo}</span>`, `<span class="evst__class" translate="no">${POWER_CLASS_NAME[cls]}</span>`);
   }
   if (s.points.length > 0) power.push(`<span class="evst__pts">${esc(plural(lang, k.points, s.points.length))}</span>`);
   for (const p of plugs) power.push(`<span class="evst__plug">${plugHtml(lang, p)}</span>`);
@@ -365,12 +379,19 @@ function chargingLive(lang: Lang, s: Site, now: Date): string {
   return `<div class="evst__live">${dotsHtml(tallyOf(s.points))}${chargingAvailabilityHtml(lang, s.points, now)}</div>`;
 }
 
+/** One optional head attribute: ` data-<name>="…"`, or "" when the value is null. */
+const dataAttr = (name: string, v: string | null): string => (v === null ? "" : ` data-${name}="${esc(v)}"`);
+
 /** The page's head attributes (the shell reads and strips them). */
 function headAttrs(o: { h1: string | null; title: string; description: string; name: string; street: string | null; postcode: string | null; city: string | null; slug: string }): string {
   return (
-    ` data-kind="charging" data-slug="${esc(o.slug)}"${o.h1 === null ? "" : ` data-h1="${esc(o.h1)}"`} data-title="${esc(o.title)}" data-description="${esc(o.description)}" data-name="${esc(o.name)}"` +
+    ` data-kind="charging" data-slug="${esc(o.slug)}"` +
+    dataAttr("h1", o.h1) +
+    ` data-title="${esc(o.title)}" data-description="${esc(o.description)}" data-name="${esc(o.name)}"` +
     ` data-robots="index, follow"` +
-    `${o.street === null ? "" : ` data-street="${esc(o.street)}"`}${o.postcode === null ? "" : ` data-postcode="${esc(o.postcode)}"`}${o.city === null ? "" : ` data-city="${esc(o.city)}"`}`
+    dataAttr("street", o.street) +
+    dataAttr("postcode", o.postcode) +
+    dataAttr("city", o.city)
   );
 }
 
@@ -439,20 +460,27 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
   const nearList =
     near.length === 0
       ? ""
-      : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => `<li>${link(energyPath("charging", lang, n.slug), n.label)} <span class="energypage__dist">${esc(distanceText(lang, n.metres))}</span></li>`).join("")}</ul>`;
+      : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => nearItem(lang, n)).join("")}</ul>`;
   const credits = pageCredits(reads, near, nearFamilies, used);
   const ctx = contextOf(lang, reads.site);
+  const attrs = headAttrs({ h1: placeHeading(town, s.street), title: `${title} – ViaFrei`, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug });
+  const sources = [...new Map([...credits.values()].map((a) => [`${a.text}\u0000${a.licence}`, a] as const)).values()].map((a) => creditLine(ctx, a)).join("");
   return (
-    `<section class="energypage energypage--charging" id="energypage"${headAttrs({ h1: placeHeading(town, s.street), title: `${title} – ViaFrei`, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug })}>` +
+    `<section class="energypage energypage--charging" id="energypage"${attrs}>` +
     chargingFirst(lang, s, t, now) +
     pointsTable(lang, s, now) +
     `<div class="energypage__site">${chargingBlockHtml(lang, s, now, mapLinkOf(lang, s))}</div>` +
     nearList +
     `<p class="energypage__lead">${esc(e.chargingLead)}</p>` +
     `<ul class="energypage__facts">${facts.join("")}</ul>` +
-    `<footer class="energypage__src"><h2>${esc(e.sources)}</h2>${[...new Map([...credits.values()].map((a) => [`${a.text}\u0000${a.licence}`, a] as const)).values()].map((a) => creditLine(ctx, a)).join("")}<p class="energypage__stand">${esc(momentText(lang, now, now))}</p></footer>` +
+    `<footer class="energypage__src"><h2>${esc(e.sources)}</h2>${sources}<p class="energypage__stand">${esc(momentText(lang, now, now))}</p></footer>` +
     `</section>`
   );
+}
+
+/** A nearby site's list item: its page link and its distance. */
+function nearItem(lang: Lang, n: NearSite): string {
+  return `<li>${link(energyPath("charging", lang, n.slug), n.label)} <span class="energypage__dist">${esc(distanceText(lang, n.metres))}</span></li>`;
 }
 
 /** The sources: the site's answer's lines, the nearby sites' own, and the lines of the places the facts name, each line once (two families of one publication print one). */
@@ -475,10 +503,12 @@ function pointsTable(lang: Lang, s: Site, now: Date): string {
     return `<tr><td>${p.plugs.length === 0 ? "–" : p.plugs.map((x) => plugHtml(lang, x)).join(", ")}</td><td class="num">${esc(power)}</td><td class="evpt evpt--${p.state}">${esc(pointStateText(lang, p, now))}</td></tr>`;
   });
   const more = s.points.length > ENERGY_POINTS_SHOWN ? `<p>+${String(s.points.length - ENERGY_POINTS_SHOWN)}</p>` : "";
-  return rows.length === 0
-    ? ""
-    : `<h2>${esc(e.points)}</h2><div class="fuelst__wrap"><table class="evpts"><thead><tr><th scope="col">${esc(e.plug)}</th><th scope="col">${esc(e.power)}</th><th scope="col">${esc(e.state)}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${more}` +
-        (s.points.some((p) => p.published) ? "" : `<p class="energypage__nolive">${esc(e.noLive)}</p>`);
+  if (rows.length === 0) return "";
+  const noLive = s.points.some((p) => p.published) ? "" : `<p class="energypage__nolive">${esc(e.noLive)}</p>`;
+  return (
+    `<h2>${esc(e.points)}</h2><div class="fuelst__wrap"><table class="evpts"><thead><tr><th scope="col">${esc(e.plug)}</th><th scope="col">${esc(e.power)}</th><th scope="col">${esc(e.state)}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${more}` +
+    noLive
+  );
 }
 
 /** The facts: the address, the operator, the town, the Land and the nearest junction, each a link where a page exists; with the families of the places they name. */
@@ -497,7 +527,8 @@ function chargingFacts(lang: Lang, s: Site, w: Whereabouts, address: string | nu
     used.push(w.land?.family ?? null);
   }
   if (w.exit !== null) {
-    const label = `${w.exit.road} ${w.exit.number === null ? "" : `${w.exit.number} `}${w.exit.name}`;
+    const exitNo = w.exit.number === null ? "" : `${w.exit.number} `;
+    const label = `${w.exit.road} ${exitNo}${w.exit.name}`;
     facts.push(`<li>${esc(e.exit)}: ${link(motorwayExitPath(lang, w.exit.road, exitSlug({ no: w.exit.number, name: w.exit.name })), label)} <span class="energypage__dist">${esc(distanceText(lang, w.exit.metres))}</span></li>`);
     used.push(w.exit.family);
   }
@@ -523,10 +554,10 @@ function chargingFirst(lang: Lang, s: Site, t: Tally, now: Date): string {
 /** What the page's address resolves to: the page, the 404 page, a 301 to the site's current slug, or a 503. */
 export type ChargingResolved = { readonly kind: "page"; readonly html: string; readonly at: string | null; readonly name: string } | { readonly kind: "missing" } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "failed" };
 
-const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>, path: string): BlockRead | null => {
+const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null => {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope as { readonly data?: unknown; readonly meta?: unknown };
-  const meta = metaOf(e.meta, path);
+  const meta = metaOf(e.meta);
   return meta === null ? null : { data: e.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
 };
 
@@ -537,7 +568,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { siteLang: lang, apiLang, ...t });
   // while getChargingSite.chargingId taking a slug is proposed, the API's 404 is "no slugs yet" (503), never the 404 page
   if (answer.state === "not-found") return keyNotFound("getChargingSite") === "missing" ? { kind: "missing" } : { kind: "failed" };
-  const site = blockOf(answer, CHARGING_SITE_PATH);
+  const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);
   if (site === null || s === null) return { kind: "failed" };
   if (s.slug !== null && s.slug !== slug) return { kind: "moved", slug: s.slug };
@@ -546,8 +577,8 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
     at === null
       ? [null, null]
       : await Promise.all([
-          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a, LOCATION_PATH)),
-          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, { at, radius_m: ENERGY_NEAR_M, limit: ENERGY_ALTERNATIVES_SHOWN + 1 }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a, CHARGING_NEAR_PATH)),
+          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
+          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, { at, radius_m: ENERGY_NEAR_M, limit: ENERGY_ALTERNATIVES_SHOWN + 1 }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
   return html === null ? { kind: "failed" } : { kind: "page", html, at, name: s.operator ?? s.name ?? slug };

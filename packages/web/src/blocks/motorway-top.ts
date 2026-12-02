@@ -4,8 +4,8 @@
  * the longest delay, warnings, roadworks, then road order), each one link with its shield, its route ends where the
  * API names them and its non-zero counts as chips; the call to every motorway; the sources.
  *
- * It reads GET /v1/motorways (the read the roads fact already makes, so the cache answers it once) with the proposed
- * row fields `counts`, `worstDelayS` and `ends` (`api-proposed.json`, `x-proposed-fields`). Each outcome says itself:
+ * It reads GET /v1/motorways (the read the roads fact already makes, so the cache answers it once) with its
+ * row fields `counts`, `worstDelayS` and `ends` (served since group 1). Each outcome says itself:
  * no answer is the error note; an answer kept past its life is the stale note with its time; an answer without the
  * counts (today's API) is the error note too, never a list ranked on figures it does not hold.
  */
@@ -35,7 +35,7 @@ function countsOf(v: unknown): MotorwayCounts | null {
 }
 const endsOf = (v: unknown): MotorwayTopRow["ends"] => (isObj(v) && typeof v["from"] === "string" && typeof v["to"] === "string" && v["from"] !== "" && v["to"] !== "" ? { from: v["from"], to: v["to"] } : null);
 
-/** The rows that carry their counts; null when none does (an API without the proposed field). */
+/** The rows that carry their counts; null when none does (an answer without the field, as one recorded before group 1). */
 export function motorwayTopRows(data: unknown): readonly MotorwayTopRow[] | null {
   if (!Array.isArray(data)) return null;
   const out: MotorwayTopRow[] = [];

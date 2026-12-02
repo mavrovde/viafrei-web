@@ -1,10 +1,12 @@
 /**
  * The API mock and the site's proposals (viafrei-web#13).
  *
- * `fixtures/api-openapi.json` is viafrei-api's own document, copied byte for byte from its main branch at
- * a3df2451 (api/openapi.json, version label 1.0.0-draft). Its examples are the API's documentation examples, NOT
- * production answers (the families `roads_alpha`, ... are synthetic), so the mock answers with the recorded production
- * answers of `fixtures/api-snapshots/` wherever one was recorded.
+ * `fixtures/api-openapi.json` is viafrei-api's own document (api/openapi.json), copied byte for byte at the commit
+ * `src/generated/api-operations.ts` names (f77fea88, group 1 of the site's fields, after release 2.1.4). Its examples
+ * are the API's documentation examples, NOT production answers (the families `roads_alpha`, ... are synthetic), so the
+ * mock answers with the recorded production answers of `fixtures/api-snapshots/` wherever one was recorded, else with
+ * the synthetic answers of `fixtures/api-unrecorded.json` (what the contract took from the proposals after the
+ * recording), else with the document's example.
  *
  * `fixtures/api-proposed.json` is the site's: what it asks the API to add, each operation and field marked
  * `x-proposed` with its meaning and its source in today's site. Its examples are synthetic as well.
@@ -13,7 +15,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { API_GET_OPERATIONS, PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS, RELEASED_GET_OPERATIONS, apiUrlOf, type ApiGetPath } from "../src/api/client.js";
 import { PENDING_KEY_PARAMETERS, PROPOSED_QUERY, keyNotFound } from "../src/api/pending-operations.js";
 import { readFileSync, readdirSync } from "node:fs";
-import { API_BASE, OPS, PROPOSED, RECORDED, RELEASED, createApiMock, exampleOf, opById, PROPOSED_FIELDS, rowsOf, snapshotOf, withProposedFields } from "./api-mock.js";
+import { API_BASE, OPS, PROPOSED, RECORDED, RELEASED, UNRECORDED, createApiMock, exampleOf, opById, PROPOSED_FIELDS, rowsOf, snapshotOf, withAddedFields } from "./api-mock.js";
 
 type Schema = { readonly properties?: Readonly<Record<string, Schema & { readonly "x-proposed"?: boolean; readonly "x-source"?: string; readonly description?: string }>>; readonly "x-proposed"?: boolean };
 
@@ -28,16 +30,18 @@ afterEach(() => {
 });
 
 describe("the mock answers the contract and nothing else", () => {
-  it("answers an operation's recorded answer, else its first example, and 404 for a proposed one until a test offers it", async () => {
+  it("answers an operation's recorded answer, else its unrecorded synthetic one, else its first example, and 404 for a proposed one until a test offers it", async () => {
     const m = mock();
-    const r = await m.fetch(`${API_BASE}/v1/germany`, { headers: {}, signal: AbortSignal.timeout(1000) });
+    const get = (path: string) => m.fetch(`${API_BASE}${path}`, { headers: {}, signal: AbortSignal.timeout(1000) });
+    const r = await get("/v1/germany");
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual(snapshotOf("getNationalSummary"));
-    expect(await (await m.fetch(`${API_BASE}/v1/driving-rules?topic=winter_tyres`, { headers: {}, signal: AbortSignal.timeout(1000) })).json()).toEqual(exampleOf("getDrivingRules"));
-    expect((await m.fetch(`${API_BASE}/v1/germany/now?needs=jams`, { headers: {}, signal: AbortSignal.timeout(1000) })).status).toBe(404);
-    const offered = mock({ offered: ["getGermanyNow"] });
-    expect((await offered.fetch(`${API_BASE}/v1/germany/now?needs=jams`, { headers: {}, signal: AbortSignal.timeout(1000) })).status).toBe(200);
-    expect(m.calls.map((c) => c.operationId)).toEqual(["getNationalSummary", "getDrivingRules", "getGermanyNow"]);
+    expect(await (await get("/v1/germany/now?needs=jams")).json()).toEqual(UNRECORDED.answers["getGermanyNow"]?.["example"]?.value);
+    expect(await (await get("/v1/driving-rules?topic=winter_tyres")).json()).toEqual(exampleOf("getDrivingRules"));
+    expect((await get("/v1/motorways/A3/timeline")).status).toBe(404);
+    const offered = mock({ offered: ["getMotorwayTimeline"] });
+    expect((await offered.fetch(`${API_BASE}/v1/motorways/A3/timeline`, { headers: {}, signal: AbortSignal.timeout(1000) })).status).toBe(200);
+    expect(m.calls.map((c) => c.operationId)).toEqual(["getNationalSummary", "getGermanyNow", "getDrivingRules", "getMotorwayTimeline"]);
   });
 
   it("refuses an undeclared or empty parameter with 400, and records an unmatched path for assertClean", async () => {
@@ -125,19 +129,11 @@ describe("the site's client against the API's document", () => {
       expect(RELEASED.components?.schemas?.[name], `${name} is released`).toBeUndefined();
       walk(s, name);
     }
-    expect(fields.sort()).toEqual([
-      "CatalogueEntry.category",
-      "CatalogueEntry.name",
-      "CatalogueEntry.sourceFamily",
-      "CatalogueEntry.town",
-      "GermanyNowMeta.notesByFamily",
-      "NowArea.slug",
-      "NowMainStation.slug",
-      "NowPlace.exitSlugs",
-    ]);
+    // the proposed paths' schemas are proposed whole; a field proposed for a released schema is an x-proposed-field
+    expect(fields).toEqual([]);
     // Fields proposed for schemas the released document already holds ("Meta" is every answer's meta).
     const extra = (PROPOSED as { "x-proposed-fields"?: Readonly<Record<string, { description?: string; "x-source"?: string }>> })["x-proposed-fields"] ?? {};
-    expect(Object.keys(extra).length).toBeGreaterThanOrEqual(16);
+    expect(Object.keys(extra).length).toBeGreaterThanOrEqual(17);
     for (const [k, v] of Object.entries(extra)) {
       // <Schema>.<field>, or <Schema>.<property>.<field> for a field of a released property's object.
       const [schema, ...path] = k.split(".");
@@ -179,22 +175,28 @@ describe("the site's client against the API's document", () => {
       // the API lane builds what is final: every proposal says whether its shape is settled
       expect(typeof (v as { "x-final"?: unknown })["x-final"], k).toBe("boolean");
     }
-    // the home, the fuel page and the catalogue render from the mock: what they read is final
-    for (const k of ["/v1/germany/now", "/v1/catalogue/{kind}"]) expect((PROPOSED.paths[k]?.["get"] as { "x-final"?: unknown })["x-final"], k).toBe(true);
+    // what the contract took leaves the proposals: the home's and the catalogue's operations are served
+    for (const k of ["/v1/germany/now", "/v1/catalogue/{kind}"]) expect(PROPOSED.paths[k], k).toBeUndefined();
     // Plain data, never the site's page words, in what the API is asked to carry.
     for (const path of Object.keys(PROPOSED.paths)) expect(path, path).not.toMatch(/site|page|tile|board/u);
     // the proposed field's own path: the schema before it is a released name (held above; StopBoard is the API's own)
     expect(Object.keys(extra).filter((k) => /page|tile|board/iu.test(k.split(".").slice(1).join(".")))).toEqual([]);
-    const op = PROPOSED.paths["/v1/germany/now"]?.["get"] as { "x-proposed"?: boolean; "x-source"?: string; "x-meaning"?: string };
-    expect(op["x-proposed"]).toBe(true);
-    expect(op["x-source"]).toMatch(/main app's digest/);
-    expect(op["x-meaning"]).toMatch(/\w/);
+    for (const [path, item] of Object.entries(PROPOSED.paths)) {
+      const op = item?.["get"] as { "x-proposed"?: boolean; "x-source"?: string; "x-meaning"?: string };
+      expect(op["x-proposed"], path).toBe(true);
+      expect(op["x-source"], path).toMatch(/main app's digest/);
+      expect(op["x-meaning"], path).toMatch(/\w/);
+    }
   });
 
   it("keeps the examples' frame: every proposed example names itself synthetic", () => {
     expect(Object.keys(opById("getGermanyNow").examples).sort()).toEqual(["example"]);
-    const op = PROPOSED.paths["/v1/germany/now"]?.["get"] as unknown as { responses: { "200": { content: { "application/json": { examples: Record<string, { summary: string }> } } } } };
-    for (const [k, e] of Object.entries(op.responses["200"].content["application/json"].examples)) expect(e.summary.startsWith("SYNTHETIC"), k).toBe(true);
+    expect(Object.keys(UNRECORDED.answers).sort()).toEqual(["getGermanyNow", "listCatalogue"]);
+    for (const [id, exs] of Object.entries(UNRECORDED.answers)) {
+      expect(OPS.find((o) => o.operationId === id)?.proposed, `${id} is served`).toBe(false);
+      expect(snapshotOf(id), `${id} is recorded: its unrecorded answer leaves`).toBeUndefined();
+      for (const [k, e] of Object.entries(exs)) expect(e.summary.startsWith("SYNTHETIC"), `${id} ${k}`).toBe(true);
+    }
     for (const [path, item] of Object.entries(PROPOSED.paths)) {
       const ex = (item?.["get"] as unknown as { responses: { "200": { content: { "application/json": { examples: Record<string, { summary: string }> } } } } }).responses["200"].content["application/json"].examples;
       expect(Object.keys(ex).length, path).toBeGreaterThan(0);
@@ -204,8 +206,8 @@ describe("the site's client against the API's document", () => {
 
   it("gives a proposed field's example rows the API recorded, and adds only that field to them", () => {
     const withExample = Object.entries(PROPOSED_FIELDS).filter(([, f]) => f["x-example"] !== undefined);
-    expect(withExample.map(([k]) => k).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "BoardWindow.choices", "ChargingSite.bay", "ChargingSite.sourceEnded", "Departure.origin", "FuelStation.address", "FuelStation.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "StateConditionsData.roads", "Station.slug", "StopBoard.slug"]);
-    for (const [k, f] of withExample) {
+    expect(withExample.map(([k]) => k).sort()).toEqual(["BoardWindow.choices", "ChargingSite.bay", "ChargingSite.sourceEnded", "Departure.origin", "FuelStation.address", "FuelStation.slug", "Station.slug", "StopBoard.slug"]);
+    for (const [k, f] of [...withExample, ...Object.entries(UNRECORDED.fields)]) {
       const ex = f["x-example"];
       if (ex === undefined) continue;
       expect(ex.summary.startsWith("SYNTHETIC"), k).toBe(true);
@@ -217,8 +219,21 @@ describe("the site's client against the API's document", () => {
       const field = k.split(".").pop() ?? "";
       const before = Object.keys(rows[0] ?? {});
       expect(before, k).not.toContain(field);
-      const after = withProposedFields(ex.operationId, structuredClone(recorded), [k]);
-      expect(Object.keys(rowsOf(after, ex.rows)[0] ?? {}).sort(), k).toEqual([...before, field].sort());
+      const after = withAddedFields(ex.operationId, structuredClone(recorded), [k]);
+      for (const [i, row] of rowsOf(after, ex.rows).entries()) {
+        const named = Object.hasOwn(ex.values, String(row[ex.by])) || Object.hasOwn(ex, "otherwise");
+        expect(Object.keys(row).sort(), `${k} row ${String(i)}`).toEqual((named ? [...Object.keys(rowsOf(recorded, ex.rows)[i] ?? {}), field] : Object.keys(rowsOf(recorded, ex.rows)[i] ?? {})).sort());
+      }
+    }
+  });
+
+  it("adds a field the contract serves and the recording predates: declared by the contract, never proposed", () => {
+    expect(Object.keys(UNRECORDED.fields).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "StateConditionsData.roads"]);
+    const schemas = (RELEASED.components?.schemas ?? {}) as Readonly<Record<string, Schema>>;
+    for (const k of Object.keys(UNRECORDED.fields)) {
+      const [schema, field] = k.split(".");
+      expect(schemas[schema ?? ""]?.properties?.[field ?? ""], `${k} is declared by the contract`).toBeDefined();
+      expect(PROPOSED_FIELDS[k], `${k} is still proposed`).toBeUndefined();
     }
   });
 });

@@ -4,7 +4,7 @@
  * where it reads them. Three reads, in parallel and under the panel deadline:
  *  - the released GET /v1/germany, from which the site derives the charging, lorry, car-park and lifts tiles and the
  *    charging and lorry facts, and GET /v1/motorways, whose per-motorway reports sum to the roads fact (`national.ts`);
- *  - the proposed GET /v1/germany/now for what no released operation answers: the reports, fuel, punctuality, jams
+ *  - GET /v1/germany/now for what no released operation answers: the reports, fuel, punctuality, jams
  *    and main-station tiles (the punctuality fact is the punctuality tile's lead Land).
  * The transit slot is the site's own. A tile of an answer that did not arrive is the home's kept last good one
  * (`withKept`) and, without one, the slot's error tile (no figure, no credit); a fact of a missing answer is the
@@ -61,7 +61,7 @@ const ctxOf = (lang: Lang, meta: RenderContext["meta"], heldMs: number): RenderC
 export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowRead | null, motorways: MotorwaysRead | null): PageTiles {
   const nCtx = national === null ? null : ctxOf(lang, national.national.meta, national.heldMs);
   const wCtx = now === null ? null : ctxOf(lang, now.now.meta, now.heldMs);
-  const nowTiles: NowTiles = { ...(now?.now.data.tiles ?? {}), fuel: FUEL_WITHHELD };
+  const nowTiles: NowTiles = { ...now?.now.data.tiles, fuel: FUEL_WITHHELD };
   const embedded = EMBEDDED_TILES.map((id): TileResult => {
     const fromNational = NATIONAL_TILES.has(id);
     const ctx = fromNational ? nCtx : wCtx;
@@ -73,9 +73,11 @@ export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowR
   });
   const transit = renderTile("transit", { transit: TRANSIT_ARRIVING }, ctxOf(lang, (wCtx ?? nCtx)?.meta ?? EMPTY_META, 0));
   const mCtx = motorways === null ? null : ctxOf(lang, motorways.meta, motorways.heldMs);
-  const factParts: NowFacts = { ...(national?.national.facts ?? {}), ...punctualityFact(nowTiles.punctuality), ...(motorways === null || national?.national.facts.roads !== undefined ? {} : { roads: motorways.roads }) };
+  const factParts: NowFacts = { ...national?.national.facts, ...punctualityFact(nowTiles.punctuality), ...(motorways === null || national?.national.facts.roads !== undefined ? {} : { roads: motorways.roads }) };
   const facts = FACTS.flatMap((id: FactId): TileResult[] => {
-    const ctx = id === "punctuality" ? wCtx : id === "roads" && national?.national.facts.roads === undefined ? mCtx : nCtx;
+    let ctx = nCtx;
+    if (id === "punctuality") ctx = wCtx;
+    else if (id === "roads" && national?.national.facts.roads === undefined) ctx = mCtx;
     const part = factParts[id];
     return ctx === null || part === undefined ? [] : [result(`fact-${id}`, renderFact(id, factParts, ctx), part.cadenceSeconds)];
   });
@@ -87,7 +89,7 @@ export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowR
 }
 
 /** The transit slot states no source and no time, so it needs no answer's frame: an empty one stands in. */
-export const EMPTY_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], query: { view: "national", needs: [] }, notesByFamily: {} };
+export const EMPTY_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} };
 
 /** The punctuality fact: the punctuality tile's lead Land (the largest late share), under the tile's own sources. */
 function punctualityFact(part: NowTiles["punctuality"]): NowFacts {

@@ -60,7 +60,7 @@ export async function readExampleFuel(cache: ApiCache, lang: Lang, key: ExampleF
   const answer = await cache.get<unknown>("/v1/fuel-options", params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
   // owner 2026-12-02: no stale or invented values — only the API's own fresh answer is shown
   if (answer.state !== "fresh") return null;
-  const meta = metaOf((answer.envelope as unknown as Record<string, unknown>)["meta"], "/v1/fuel-options");
+  const meta = metaOf((answer.envelope as unknown as Record<string, unknown>)["meta"]);
   return meta === null ? null : { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: false };
 }
 
@@ -99,7 +99,7 @@ function withNames(text: (holes: Record<string, string>) => string, names: Reado
 export function renderExampleFuel(lang: Lang, key: ExampleFuelKey, r: BlockRead | null, now: Date): string {
   if (r === null || !Array.isArray(r.data)) return exampleFuelError(lang);
   const stations = r.data.map(stationOf);
-  if (stations.some((s) => s === null)) return exampleFuelError(lang);
+  if (stations.includes(null)) return exampleFuelError(lang);
   const tk = rulingLinesOf(r.meta);
   if (tk === null) return exampleFuelError(lang);
   const c = BLOCKS_COPY[lang].fuel;
@@ -117,7 +117,7 @@ export function renderExampleFuel(lang: Lang, key: ExampleFuelKey, r: BlockRead 
     const reported = berlinWhen(lang, new Date(pick.reportedAt), at);
     sentence = pick.current
       ? withNames((h) => t(lang, "day.fuelAsks.goerlitz.a", { euro, cent, reported, ...h }), { station, address })
-      : `${esc(c.noPrice)}: ${esc(`${price} ${c.unit}`)} · <span translate="no">${esc(station)}</span>, <span translate="no">${esc(address)}</span> · ${esc(fill(c.seen, { t: reported }))}`;
+      : `${esc(c.noPrice)}: ${esc(price + " " + c.unit)} · <span translate="no">${esc(station)}</span>, <span translate="no">${esc(address)}</span> · ${esc(fill(c.seen, { t: reported }))}`;
   }
   const ctx: RenderContext = contextOf(lang, r);
   const fuelCtx: RenderContext = { ...ctx, meta: { ...ctx.meta, language: "de", notesByFamily: Object.keys(ctx.meta.notesByFamily).length > 0 ? ctx.meta.notesByFamily : { tankerkoenig: ctx.meta.notes } } };

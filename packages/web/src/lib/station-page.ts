@@ -103,7 +103,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
   if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
   const e = r.envelope as { data?: unknown; meta?: unknown };
-  const meta = metaOf(e.meta, "/v1/stations/{stationId}/page");
+  const meta = metaOf(e.meta);
   const s = sectionsOf(e.data);
   if (meta === null || s === null) return { kind: "unavailable" };
   const h = headerOf(s);

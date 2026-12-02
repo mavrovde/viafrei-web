@@ -25,7 +25,7 @@ export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lan
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope;
   if (!isObj(e) || !isObj(e["meta"])) return null;
-  const meta = metaOf(e["meta"], path);
+  const meta = metaOf(e["meta"]);
   return meta === null ? null : { data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
 }
 
@@ -70,7 +70,7 @@ export function sourcesFoot(lang: Lang, credits: string): string {
   if (folded.length === 0) return credits;
   const c = BLOCKS_COPY[lang].sources;
   // a line that is only the answer's notes (`looseNotes`) names no publisher
-  const notesOnly = (b: string): boolean => /^<p class="credit credit--note"><span class="credit__note"/u.test(b);
+  const notesOnly = (b: string): boolean => b.startsWith('<p class="credit credit--note"><span class="credit__note"');
   const names = [...new Set(blocks.filter((b) => isCredit(b) && !notesOnly(b)).map((b) => shortSource(textOf(b))).filter((n) => n !== ""))];
   const list = names.map((n) => `<span translate="no">${esc(n)}</span>`).join(", ");
   const line = names.length === 0 ? "" : `<p class="sources__line">${fill(esc(c.credits), { list })}</p>`;

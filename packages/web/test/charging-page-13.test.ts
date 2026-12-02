@@ -15,7 +15,7 @@ import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { energyHeadOf, resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { API_SOURCE_GROUPS } from "../src/lib/env.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, onceKeysReleased, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: Record<string, unknown> & { chargePoints?: Record<string, unknown>[] }; meta: Record<string, unknown> & { generatedAt: string; attribution: { family: string }[] } };
 const snap = <T = Env>(id: string): T => {
@@ -157,9 +157,8 @@ describe("a charging site's page from the API", () => {
   });
 
   it("the 404, the 301 and the 503", async () => {
-    // while getChargingSite.chargingId taking a slug is proposed, the API's 404 is no answer (a 503); released, the 404 page
-    expect((await page("de", { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "failed" });
-    expect(await onceKeysReleased("getChargingSite", async () => (await page("de", { getChargingSite: () => problem(404, "not-found") })).a)).toEqual({ kind: "missing" });
+    // getChargingSite.chargingId takes the slug (the contract since group 1): the API's 404 is the 404 page
+    expect((await page("de", { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "missing" });
     expect((await page("de", { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) })).a).toEqual({ kind: "moved", slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" });
     expect((await page("de", { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "failed" });
     expect((await page("de", { getChargingSite: () => ok({ data: {}, meta: snap("getChargingSite").meta }) })).a).toEqual({ kind: "failed" });
@@ -173,8 +172,7 @@ describe("a charging site's page from the API", () => {
     const bad = await run("no slug");
     expect(bad.a).toEqual({ kind: "missing" });
     expect(bad.m.calls).toHaveLength(0);
-    expect((await run(SLUG, { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "unavailable" });
-    expect(await onceKeysReleased("getChargingSite", async () => (await run(SLUG, { getChargingSite: () => problem(404, "not-found") })).a)).toEqual({ kind: "missing" });
+    expect((await run(SLUG, { getChargingSite: () => problem(404, "not-found") })).a).toEqual({ kind: "missing" });
     expect((await run(SLUG, { getChargingSite: () => problem(503, "unavailable") })).a).toEqual({ kind: "unavailable" });
     const moved = await run(SLUG, { getChargingSite: () => ok(siteAnswer({ slug: "tanke-koeln-ludwigstrasse-6-qwertzuiop" })) });
     expect(moved.a).toEqual({ kind: "redirect", to: "/de/charging/tanke-koeln-ludwigstrasse-6-qwertzuiop" });

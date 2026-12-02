@@ -6,6 +6,9 @@
   "/v1/affected-stations": {
     "statements": {}
   },
+  "/v1/catalogue/{kind}": {
+    "statements": {}
+  },
   "/v1/charging-options": {
     "statements": {}
   },
@@ -16,6 +19,9 @@
     "statements": {}
   },
   "/v1/germany": {
+    "statements": {}
+  },
+  "/v1/germany/now": {
     "statements": {}
   },
   "/v1/key": {

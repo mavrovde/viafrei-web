@@ -113,7 +113,12 @@ describe("#746: an answer names the publishers whose lines stand above it on the
 
   for (const [what, id] of WHOLE) {
     it(`a ${what} line in \`above\` keeps its full CreditItem in the later answer`, async () => {
-      const ans: MomentAnswer = { ...a3, credits: [id, ...nameable] };
+      // 2.6.63 (the main app): three Autobahn GmbH feeds share the publisher's name ("Die Autobahn GmbH des Bundes"). A
+      // nameable credit that carries the very name the whole line's publisher has would make the short line say nothing
+      // about the whole one, so the case is built from the nameable credits that do not share it.
+      const others = nameable.filter((n) => !shortSource(line(n)).includes(shortSource(line(id))));
+      expect(others.length, `${id}: a nameable credit with another publisher's name`).toBeGreaterThan(0);
+      const ans: MomentAnswer = { ...a3, credits: [id, ...others] };
       if (id === "tankerkoenig") {
         // owner 2026-12-02: a fuel answer is live (FuelLive), never a recorded Answer — refused, not printed without its note
         await expect(render(ans, answerKey(jam, 3), ans.credits)).rejects.toThrow(/a fuel answer is live/u);

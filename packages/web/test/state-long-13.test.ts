@@ -1,5 +1,5 @@
 /**
- * The Land page's "Full closures for more than a day" from viafrei-api (viafrei-web#13), mock first: the proposed
+ * The Land page's "Full closures for more than a day" from viafrei-api (viafrei-web#13), mock first: the
  * `listStateRoadConditions.min_age_h` answer, judged again by the site's clock (the main app's `stateLongClosuresOf`).
  */
 import { describe, expect, it } from "vitest";

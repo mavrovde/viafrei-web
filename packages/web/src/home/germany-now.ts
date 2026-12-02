@@ -34,14 +34,13 @@ export type Part<F> = PartBase & { readonly figures?: F };
 /** National fuel, withheld for good (data-steward's Tankerkoenig ruling, viafrei-api#345): never asked, always this part. */
 export const FUEL_WITHHELD: PartBase = Object.freeze({ outcome: "withheld", cadenceSeconds: 0, seen: Object.freeze({ at: null, ageS: null, staleAfterS: 0, stale: false }), sources: [], missingSources: [] });
 
-/** Proposed fields (`x-proposed` in test/fixtures/api-proposed.json) are marked `proposed`. */
 export type NowPlace = {
   readonly kind: "section" | "note" | "junction" | "none";
   readonly text: string | null;
   readonly name: string | null;
   readonly metres: number | null;
   readonly why: "no_coordinates" | "no_place_nearby" | "lookup_unavailable" | "gazetteer_not_loaded" | "gazetteer_not_attributable" | null;
-  /** proposed: one exit page segment per named end, in the order the text names them. */
+  /** One exit page segment per named end, in the order the text names them. */
   readonly exitSlugs?: readonly (string | null)[];
 };
 export type NowReport = {
@@ -82,7 +81,7 @@ export type NowArea = {
   readonly untimed: number;
   readonly withheld: "untimed" | "implausible" | null;
   readonly seen: NowSeen | null;
-  /** proposed: a city's place page slug. */
+  /** A city's place page slug. */
   readonly slug?: string | null;
 };
 export type NowPunctuality = {
@@ -104,7 +103,7 @@ export type NowMainStation = {
   readonly untimed: number;
   readonly stopsKnown: number;
   readonly withheld: "untimed" | "implausible" | null;
-  /** proposed: the station page's slug. */
+  /** The station page's slug. */
   readonly slug?: string | null;
 };
 export type NowJam = {
@@ -126,7 +125,7 @@ export type NowJams = {
   readonly current: boolean;
   readonly radiusKm: number;
   readonly rvwd: boolean;
-  readonly cities: readonly { readonly key: string; readonly placeId: string; readonly count: number }[];
+  readonly cities: readonly { readonly key: string; readonly placeId: string | null; readonly count: number }[];
   readonly longest: readonly NowJam[];
 };
 
@@ -167,8 +166,7 @@ export type NowMeta = {
   readonly attribution: readonly Attribution[];
   readonly notes: { readonly condition: readonly string[]; readonly purpose: readonly string[] };
   readonly warnings: readonly { readonly code: string; readonly detail: string }[];
-  readonly query: { readonly view: string; readonly needs: readonly string[] };
-  /** proposed: meta.notes by the family each note belongs to; {} when the API does not send it. */
+  /** meta.notes by the family each note belongs to (every data answer of the contract carries it); {} when an answer does not. */
   readonly notesByFamily: Readonly<Record<string, { readonly condition: readonly string[]; readonly purpose: readonly string[] }>>;
 };
 export type GermanyNow = {
@@ -204,7 +202,7 @@ function isAttribution(v: unknown): v is Attribution {
  */
 export function asGermanyNow(envelope: unknown): GermanyNow | null {
   if (!isObj(envelope) || !isObj(envelope["data"])) return null;
-  const meta = metaOf(envelope["meta"], "national");
+  const meta = metaOf(envelope["meta"]);
   if (meta === null) return null;
   // The API's plain-data block (`topics`) is read into the site's own frame (`tiles`).
   const block = envelope["data"]["topics"];
@@ -214,7 +212,7 @@ export function asGermanyNow(envelope: unknown): GermanyNow | null {
 }
 
 /** An answer's meta, when it holds: `generatedAt` a date, every attribution complete, the notes present. */
-export function metaOf(meta: unknown, view: string): NowMeta | null {
+export function metaOf(meta: unknown): NowMeta | null {
   if (!isObj(meta)) return null;
   if (typeof meta["generatedAt"] !== "string" || Number.isNaN(Date.parse(meta["generatedAt"]))) return null;
   if (!Array.isArray(meta["attribution"]) || !meta["attribution"].every(isAttribution)) return null;
@@ -228,7 +226,6 @@ export function metaOf(meta: unknown, view: string): NowMeta | null {
     attribution: meta["attribution"],
     notes: { condition: notes["condition"], purpose: notes["purpose"] },
     warnings: Array.isArray(meta["warnings"]) ? (meta["warnings"] as NowMeta["warnings"]) : [],
-    query: isObj(meta["query"]) ? (meta["query"] as NowMeta["query"]) : { view, needs: [] },
     notesByFamily: isObj(meta["notesByFamily"]) ? (meta["notesByFamily"] as NowMeta["notesByFamily"]) : {},
   };
 }

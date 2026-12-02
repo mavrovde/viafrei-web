@@ -232,12 +232,12 @@
         "title": "Jutarnji put na posao",
         "scene": "7:10, kava u ruci: vozi li javni prijevoz normalno — i vozi li moj vlak na vrijeme?",
         "q1": "Voze li autobusi i vlakovi u Hamburgu trenutačno na vrijeme?",
-        "a1": "{share} % vožnji praćenih u posljednjih sat vremena kasnilo je više od 5 minuta — više nego sat prije ({before} %).",
+        "a1": "{share} % vožnji u posljednjih 30 minuta barem je jednom prijavljeno kao kašnjenje ({late} od {trips}); osim toga, {skipped} vožnji preskače barem jedno stajalište.",
         "limit": "Točnost prikazujemo po regiji, a ne po liniji.",
-        "q2": "Kada polazi sljedeći vlak s glavnog kolodvora u Leipzigu i kasni li?",
+        "q2": "Kada polazi sljedeći vlak s glavnog kolodvora u Hannoveru i kasni li?",
         "q3": "Je li neki vlak na ploči polazaka glavnog kolodvora u Kölnu otkazan u sljedećih sat vremena?",
-        "a2": "Sljedeći je {l1} za {d1} (po voznom redu {t1}, kolosijek {p1}), kasni +{delay} min, polazi oko {exp}; zatim {l2} za {d2} u {t2}, na vrijeme.",
-        "a3": "Nijedan nije otkazan: {n, plural, one {# polazak} few {# polaska} other {# polazaka}} do {last}; najviše kasni {l1} za {d1}, +{delay} min."
+        "a2": "Po voznom redu prvi je {l1} za {d1} (po voznom redu {t1}, kolosijek {p1}), kasni +{delay} min, polazi oko {exp}. {l2} za {d2} u {t2} je na vrijeme.",
+        "a3": "Jedan je otkazan, {l0} za {d0} u {t0}: {n, plural, one {# polazak} few {# polaska} other {# polazaka}} do {last}; najviše kasni {l1} za {d1}, +{delay} min."
       },
       "bus": {
         "title": "Autobusom i tramvajem",
@@ -247,9 +247,9 @@
         "a1": "{s1}, udaljen {km},{kmd} km; zatim {s2} i {s3}.",
         "limit": "Vozni red svake autobusne i tramvajske stanice prikazat ćemo čim bude učitan — do tada kolodvore i stanje u vašoj regiji.",
         "board": "Vozni red na vašoj stanici",
-        "a2": "Sljedeća je {l1} za {d1} u {t1} s kolosijeka {p1}, kasni +{delay1} min, polazi oko {exp1}; {l2} za {d2} kasni +{delay2} min, polazi oko {exp2}.",
-        "q3": "Polaze li vlakovi s glavnog kolodvora u Dresdenu trenutačno s kašnjenjem?",
-        "a3": "Da, dva: {l1} za {d1}, +{dl1} min, s kolosijeka {p1}, i {l2} za {d2}, +{dl2} min; ostali sljedeći polasci ({n}) su na vrijeme."
+        "a2": "Sljedeća je {l1} za {d1} u {t1} s kolosijeka {p1}, na vrijeme; {l2} za {d2} u {t2} kasni +{delay2} min, polazi oko {exp2}.",
+        "q3": "Polaze li vlakovi s glavnog kolodvora u Leipzigu trenutačno s kašnjenjem?",
+        "a3": "Da, {late} od {total}, među njima: {l1} za {d1}, +{dl1} min, s kolosijeka {p1}, i {l2} za {d2}, +{dl2} min; ostali sljedeći polasci ({n}) su na vrijeme."
       },
       "station": {
         "title": "Na kolodvoru",
@@ -260,31 +260,31 @@
         "q2": "Jesu li sva dizala na kolodvoru Erlangen u pogonu?",
         "a2": "Da: jedino prijavljeno dizalo na kolodvoru {station}, do kolosijeka {platforms}, u pogonu je.",
         "q3": "S kojeg kolosijeka polazi sljedeći ICE s glavnog kolodvora u Nürnbergu?",
-        "a3": "{train} za {dest} u {t} s kolosijeka {p}, na vrijeme."
+        "a3": "{train} za {dest} u {t} s kolosijeka {p}, +{delay} min."
       },
       "driving": {
         "title": "Na cesti",
         "scene": "Prije polaska: zastoji, zatvaranja, radovi na cesti — i gdje je gorivo trenutačno jeftino.",
         "q1": "Je li A8 prema Münchenu trenutačno prohodna?",
-        "a1": "Da: prema Münchenu trenutačno nije prijavljen zastoj; prijavljeni zastoji na A8 ({jams}) su u drugim smjerovima.",
+        "a1": "Ne: između {a} i {b} prema Münchenu promet stoji, otprilike +{delay} min.",
         "a1more": "Na cijeloj A8 navedeno je i ovo — zatvaranja: {closures}, unosi o radovima na cesti: {works}.",
         "limit": "Bez planiranja rute: kažemo što se događa na autocesti, a ne kojim putem biste trebali voziti.",
         "q2": "Koji su radovi na cesti trenutačno na A7?",
-        "a2": "{count, plural, one {# radilište} few {# radilišta} other {# radilišta}} do {to}; primjerice između {a} i {b}: novi most, zatvorena jedna od tri trake, {speed} km/h, do {until}.",
+        "a2": "Radilišta: najmanje {count}, od {from} do {to}; jedno traje do {until}.",
         "q3": "Za vikend vozim A2 — na koje radove na cesti trebam računati?",
-        "a3": "{count, plural, one {# radilište} few {# radilišta} other {# radilišta}} od {from} do {to}; primjerice na čvoru {a}: obnova kolničke konstrukcije, rampa je potpuno zatvorena, do {until}."
+        "a3": "Radilišta: najmanje {count}, od {from} do {to}; jedno traje do {until}."
       },
       "jam": {
         "title": "U zastoju",
         "scene": "Zastoji na autocesti i oko gradova: gdje promet stoji, koliko vremena to košta — i hoće li noćas biti zatvaranja.",
         "q1": "Koliko vremena trenutačno oduzima zastoj na A3 između Frankfurta i Würzburga?",
-        "a1": "Između {a} i {b} prema Würzburgu oko +{delay} min; na cijeloj A3 prijavljeni zastoji: {jams}.",
+        "a1": "Između Frankfurta i Würzburga nema zastoja; na cijeloj A3 zastoji: {jams}, npr. između {a} i {b} prema {dir}, +{delay} min.",
         "a1more": "Na A3 navedeno je — zatvaranja: {closures}, unosi o radovima na cesti: {works}.",
         "limit": "U gradovima vidimo gradske autoceste, a u Berlinu, Kölnu i Hannoveru i gradske prometne obavijesti — još ne stanje na svakoj ulici. Obavijesti za Hamburg i stanje prometa za Köln zatražene su od pružatelja.",
         "q2": "Ima li trenutačno zastoja na kölnskom autocestovnom prstenu — A1, A3 ili A4?",
         "q3": "Je li A7 danas zatvorena u Hamburgu?",
         "a3": "Prijavljeno je zatvaranje između čvorova {a} i {b} (proširenje na osam traka, novi {tunnel}); na cijeloj A7 {n, plural, one {je # zatvaranje} few {su # zatvaranja} other {je # zatvaranja}}.",
-        "a2": "Da, na A4: između {a} i {b} prema Kölnu policija javlja zastoj od {km} km; na upitanim autocestama prijavljeni zastoji: {n}."
+        "a2": "Da, na A1: između {a} i {b} prema Kölnu promet je usporen, oko +{delay} min; na upitanim autocestama prijavljeni zastoji: {n}."
       },
       "parking": {
         "title": "Parkiranje",
@@ -293,9 +293,9 @@
         "a1": "{p1}: posljednje javljeno slobodno {f1} od {t1} mjesta; {p2}: {f2} od {t2} — obje unutar 300 m.",
         "limit": "Slobodna mjesta samo ondje gdje ih operater objavljuje — inače broj mjesta, a ne koliko su popunjena.",
         "q2": "Gdje na A9 ima parkirališta za kamione?",
-        "a2": "Primjerice {p1} s mjestima za kamione: {n1}, {p2}: {n2} i {p3}: {n3}; slobodna mjesta ondje nitko ne objavljuje.",
+        "a2": "Na primjer {p1}, {p2} i {p3}; podatke o popunjenosti ondje nitko ne objavljuje.",
         "q3": "Gdje je park-and-ride blizu glavnog kolodvora u Essenu?",
-        "a3": "{p1}, udaljen {k1},{k1d} km, i {p2}, {k2},{k2d} km; popunjenost iz ovog izvora ViaFrei ne preuzima."
+        "a3": "{p1}, udaljen {k1},{k1d} km, i {p2}, {k2},{k2d} km; ni za jedno se ne objavljuju podaci o popunjenosti."
       },
       "charging": {
         "title": "Punjenje",
@@ -305,7 +305,7 @@
         "a1": "S najmanje 150 kW, na primjer: {site}, {address} — do {kw} kW.",
         "a1more": "Operater ne objavljuje stanje uživo, pa ViaFrei kaže „nepoznato“, a ne „slobodno“.",
         "limit": "Dostupnost za mreže koje je objavljuju; za sve ostale prikazujemo lokaciju, a ne stanje.",
-        "a2": "Najbliža je {op1}, {a1}, do {kw1} kW: slobodno {free1} od {total1} priključaka; tu je i {s2}, {a2}, do {kw2} kW, bez trenutačnog stanja.",
+        "a2": "Na primjer {op1}, {a1}, do {kw1} kW; tu je i {s2}, {a2}, do {kw2} kW – obje bez trenutačnog stanja.",
         "q3": "Je li trenutačno nešto slobodno na Superchargeru u Hildenu?",
         "a3": "{brand} je posljednje stanje javio {t} — prestaro da bi se reklo „slobodno“; lokacija {address}, do {kw} kW."
       },
@@ -329,7 +329,7 @@
         "q2": "Javi mi kad u Kölnu četvrtina ili više vožnji autobusa i vlakova kasni.",
         "a2": "Praćenje postavljeno: regija {ags} ({city}), javlja se od {pct} % vožnji s kašnjenjem, do {until} — samo u ovom chatu.",
         "q3": "Upozori me kad za Köln stupi na snagu upozorenje na nevrijeme Njemačke meteorološke službe.",
-        "a3": "Praćenje postavljeno: područje upozorenja DWD {cell} ({city}), do {until} — ViaFrei se javlja ovdje čim se stanje promijeni."
+        "a3": "Praćenje postavljeno: vrijeme za {cell} ({city}), do {until} — ViaFrei se javlja ovdje čim se stanje promijeni."
       }
     },
     "fuelAsks": {
@@ -385,10 +385,10 @@
       "lead": "Skraćeno, s vremenom podataka i njihovim izvorima. Brojke su snimka tog trenutka, a ne prikaz uživo.",
       "asOf": "Stanje: {asOf}",
       "stadtbahn": {
-        "title": "Dizala i pokretne stepenice gradske željeznice",
-        "q": "Što je trenutačno izvan pogona na stanici gradske željeznice {stop} u Kölnu?",
-        "a": "{out} od {total} prijavljenih uređaja: pokretne stepenice {e1} i {e2} od {since} te {e3} od {since3}; oba dizala rade. {publisher} daje podatke bez ikakvog jamstva.",
-        "note": "Za stanice kölnske gradske željeznice, iz objavljenog popisa kvarova – s vremenom od kada je uređaj prijavljen."
+        "title": "Pokretne stepenice na glavnom kolodvoru",
+        "q": "Koje pokretne stepenice na kolodvoru {station} trenutačno ne rade?",
+        "a": "{out} od {total} prijavljenih uređaja ne radi: {maint} zbog održavanja, {rebuild} zbog pregradnje. Broje se uređaji koje Deutsche Bahn prijavljuje za kolodvor; uređaji gradskog prijevoza nisu uključeni.",
+        "note": "Iz podataka Deutsche Bahna o liftovima i pokretnim stepenicama — svaki uređaj sa svojim stanjem i, gdje ga Bahn navodi, razlogom."
       },
       "bikes": {
         "title": "Bicikli za najam na kolodvoru, uživo",
@@ -411,25 +411,25 @@
       "enbw": {
         "title": "Brza punionica s popunjenošću uživo",
         "q": "Je li na punionici {brand}, {address}, trenutačno slobodan priključak?",
-        "a": "Do {kw} kW, {euro},{cent} €/kWh – ali ni za jedno od {n} mjesta punjenja nema stanja, pa ViaFrei ne kaže „slobodno“.",
+        "a": "{site}: do {kw} kW, {euro},{cent} €/kWh; posljednje stanje je od {t} – prestaro da bi se reklo „slobodno“.",
         "note": "Lokacije i popunjenost operater objavljuje sam; vrijeme stanja je vrijeme njegove posljednje obavijesti."
       },
       "ecomove": {
         "title": "Popunjenost uživo preko skupljača podataka",
         "q": "Je li na brzoj punionici {address} trenutačno slobodan priključak?",
-        "a": "{site}: do {kw} kW, {euro},{cent} €/kWh; posljednje stanje od {t}: slobodnih {free}, zauzetih {busy} – možda zastarjelo.",
+        "a": "{site}: do {kw} kW, {euro},{cent} €/kWh; posljednje stanje je od {t} – prestaro da bi se reklo „slobodno“.",
         "note": "Ovdje popunjenost dolazi od usluge koja skuplja obavijesti mnogih operatera. Priključak bez obavijesti nikad se ne računa kao slobodan."
       },
       "ocpdb": {
         "title": "Uživo slobodno ili zauzeto – usred Kölna",
         "q": "Je li na punionici {address} trenutačno slobodan priključak?",
-        "a": "Da, oba priključka su slobodna: CCS i Tip 2 do {kw} kW – {euro},{cent} €/kWh bez PDV-a.",
+        "a": "CCS i Tip 2 do {kw} kW, {euro},{cent} €/kWh bez PDV-a; {free} od {total} priključaka je slobodno.",
         "note": "Popunjenost dolazi uživo preko podatkovnog portala Baden-Württemberga, koji navodi i punionice daleko izvan te savezne zemlje."
       },
       "lsr": {
         "title": "I ondje gdje nitko ne javlja uživo",
         "q": "Gdje mogu napuniti auto blizu adrese {address}?",
-        "a": "Udaljeno {m} m: Tip 2, do {kw} kW – prema registru punionica Savezne agencije za mreže (stanje {register}), bez stanja uživo i bez jamstva točnosti i potpunosti.",
+        "a": "Udaljeno {m} m: Tip 2/CCS, do {kw} kW – prema registru punionica Savezne agencije za mreže (stanje {register}), bez stanja uživo i bez jamstva točnosti i potpunosti.",
         "note": "Gdje nijedan operater ne objavljuje podatke uživo, ViaFrei navodi punionice iz službenog registra – bez popunjenosti, jer nepoznato nikad nije „slobodno“."
       },
       "hamburg": {
@@ -458,45 +458,45 @@
       },
       "citywork": {
         "title": "Radovi na cesti u gradu",
-        "q": "Je li u ulici {street} u Berlinu nešto zatvoreno?",
-        "a": "Da: u oba smjera između {a} i {b} radovi na vodovima, prema Senatskoj upravi potpuno zatvoreno za motorna vozila, od {from} do {to}.",
-        "note": "Berlinske obavijesti navode ulicu i dionicu, ali ne i broj ceste, pa ih ViaFrei pronalazi prema mjestu – u krugu od 25 km, najbliže prvo."
+        "q": "{city}: je li trenutno neka cesta potpuno zatvorena?",
+        "a": "Da: jedna cesta je potpuno zatvorena u oba smjera do {to}; alat navodi i druge. (Primjer, sažeto; alat ga prikazuje u cijelosti)",
+        "note": "ViaFrei odgovara o radilištima prema podacima cestovnih vlasti i gradova: mjesto ili dionica, vrsta ograničenja i razdoblje – planirani radovi kako su planirani, bez kašnjenja uživo."
       },
       "landroad": {
         "title": "Radovi na cesti na zemaljskoj cesti",
         "q": "Ima li ovaj tjedan radova na cesti L1025 u Tiringiji?",
-        "a": "Jedno radilište: {site}, suženje regulirano semaforom, od {from} do {to}.",
-        "note": "Zemaljske ceste pokrivamo u Baden-Württembergu, Donjoj Saskoj, Tiringiji i Saskoj, iz podataka cestovnih uprava: dionica i razdoblje, bez koordinata i bez kašnjenja uživo."
+        "a": "Jedno radilište kod {site}, od {from} do {to}.",
+        "note": "Zemaljske ceste pokrivamo u Baden-Württembergu, Donjoj Saskoj, Tiringiji i Saskoj, iz podataka cestovnih uprava: dionica i razdoblje, bez kašnjenja uživo."
       },
       "saxony": {
-        "title": "Radovi na saveznoj cesti u Saskoj",
-        "q": "Ima li ovaj tjedan radova na cesti B6 u Saskoj?",
-        "a": "Ovaj tjedan {count, plural, one {# radilište} few {# radilišta} other {# radilišta}}, među njima: kod mjesta {place} u Dresdenu cesta se proširuje, od {from} do {to}.",
-        "note": "Saska cestovna uprava svaka tri sata ponovno objavljuje svoja dugotrajna radilišta. ViaFrei iz njih odgovara za savezne i zemaljske ceste, po dionici i razdoblju – bez koordinata i bez kašnjenja uživo."
+        "title": "Radovi na cesti na zemaljskoj cesti",
+        "q": "Ima li ovaj tjedan radova na cesti S95 u Saskoj?",
+        "a": "Jedno radilište kod {site}, od {from} do {to}.",
+        "note": "Saska cestovna uprava svaka tri sata ponovno objavljuje svoja dugotrajna radilišta. ViaFrei iz njih odgovara za savezne i zemaljske ceste, po dionici i razdoblju – bez kašnjenja uživo."
       },
       "bwroad": {
-        "title": "Radovi na saveznoj cesti u Baden-Württembergu",
-        "q": "Jesu li sljedeći tjedan planirani radovi na cesti B27 u Baden-Württembergu?",
-        "a": "{count} od {all} radilišta u Baden-Württembergu, npr. {a} – {b}: novi kolnički zastor od {from} do {to}.",
+        "title": "Radovi na cesti na zemaljskoj cesti",
+        "q": "Jesu li sljedeći tjedan planirani radovi na cesti L1100 u Baden-Württembergu?",
+        "a": "Radilišta: {count}, od {from} do {to}; jedno traje do {until}.",
         "note": "Ministarstvo prometa Baden-Württemberga objavljuje svoja radilišta (BEMaS) preko MobiData BW. ViaFrei iz njih odgovara za savezne i zemaljske ceste, po dionici i razdoblju – planirano kao planirano, bez kašnjenja uživo."
       },
       "kiel": {
         "title": "Radovi na cesti u Kielu",
-        "q": "Je li {street} u Kielu trenutačno prohodan?",
-        "a": "Ne: {street} je zatvoren između kućnog broja {no} i {b} zbog radova na kanalizaciji, od {from} do {to}. (Primjer, sažeto; alat ga prikazuje u cijelosti)",
+        "q": "{city}: je li trenutno neka cesta potpuno zatvorena?",
+        "a": "Da: jedan kolnik je potpuno zatvoren do {to}; alat navodi i druge. (Primjer, sažeto; alat ga prikazuje u cijelosti)",
         "note": "Grad Kiel objavljuje svoje radove s mjestom, razlogom i razdobljem. Ova kartica sažima jednu obavijest; alat ih prikazuje neskraćeno i pronalazi obavijest prema mjestu – u krugu od 25 km, najbliže prvo."
       },
       "truckstop": {
         "title": "Osigurano parkiralište za kamione na A7",
         "q": "Ima li noćas slobodno mjesto za kamion kod {name} na A7?",
-        "a": "Slobodno {free} od {total} mjesta, onako kako ih operater javlja.",
+        "a": "Slobodnih mjesta za kamione: {free}, onako kako ih operater javlja.",
         "note": "Operater ovih osiguranih parkirališta za kamione objavljuje slobodna mjesta; ViaFrei ih prikazuje uz odmorišta, koja ne javljaju popunjenost, i nikad ih ne zbraja."
       },
       "parkride": {
         "title": "Park and ride prije vlaka",
         "q": "Gdje u Dortmundu mogu ostaviti auto i presjesti na vlak?",
-        "a": "{p1} s mjestima: {t1}, i {p2} s mjestima: {t2} – za ova parkirališta bez popunjenosti.",
-        "note": "P+R parkirališta u Sjevernoj Rajni-Vestfaliji dolaze iz objedinjenih podataka te savezne zemlje i stoje u vlastitom bloku, nikad usklađena s drugim izvorima. Njihovu popunjenost ne preuzimamo."
+        "a": "{p1}, udaljen {km1},{kmd1} km, i {p2}, {km2},{kmd2} km – ni za jedno se ne objavljuju podaci o popunjenosti.",
+        "note": "Ova parkirališta potječu s P+R popisa VRR-a. Objedinjeni P+R podaci savezne zemlje stoje u odgovoru u vlastitom bloku, nikad usklađeni s drugim izvorima; njihovu popunjenost ne preuzimamo."
       },
       "platform": {
         "title": "Kašnjenje, uživo",
@@ -505,27 +505,27 @@
         "note": "Kašnjenja i promjene kolosijeka dolaze iz sučelja voznog reda Deutsche Bahna, za sve dijelove kolodvora – uključujući podzemne i S-Bahn kolosijeke berlinskog glavnog kolodvora."
       },
       "region": {
-        "title": "Točnost u gradskom području",
-        "q": "Voze li autobusi i vlakovi u području Rajna-Ruhr trenutačno na vrijeme?",
-        "a": "{share} % vožnji praćenih u posljednjih sat vremena kasnilo je više od 5 minuta — više nego sat prije ({before} %).",
-        "note": "Rajna-Ruhr odgovara kao jedna regija: 30 okruga i gradova zajedno. ViaFrei navodi zbrojeve po regiji, a ne po liniji."
+        "title": "Točnost u cijeloj saveznoj državi",
+        "q": "Voze li autobusi i vlakovi u Sjevernoj Rajni-Vestfaliji trenutačno na vrijeme?",
+        "a": "{share} % vožnji u posljednjih 30 minuta barem je jednom prijavljeno kao kašnjenje ({late} od {trips}); osim toga, {skipped} vožnji preskače barem jedno stajalište.",
+        "note": "Sjeverna Rajna-Vestfalija odgovara kao jedna regija — zbrojeno za cijelu saveznu državu. ViaFrei daje zbrojeve po regiji, ne po liniji."
       },
       "tomorrow": {
         "title": "Radovi na cesti na sutrašnjoj ruti",
         "q": "Koji su radovi na cesti planirani sutra na A7?",
-        "a": "{count, plural, one {# radilište} few {# radilišta} other {# radilišta}}, od toga {started} već u tijeku. Jedno od njih: između {a} i {b} gradi se novi most, na {km} km, ograničenje {speed} km/h, do {until}.",
-        "note": "Planirani radovi Saveznog instituta za ceste (BASt): dionica i razdoblje, bez koordinata i bez kašnjenja uživo – što se upravo događa, ViaFrei odgovara iz obavijesti o autocestama."
+        "a": "Radilišta: najmanje {count}, od {from} do {to}; jedno traje do {until}.",
+        "note": "Planirani radovi Saveznog instituta za ceste (BASt) i Autobahn GmbH (njezin popis za 14 dana i radovi planirani u kratkom roku): dionica i razdoblje, bez kašnjenja uživo – što se upravo događa, ViaFrei odgovara iz obavijesti o autocestama."
       },
       "closure": {
         "title": "Zatvaranje ispred vas",
         "q": "Je li na A7 kod Hamburga trenutačno nešto zatvoreno?",
-        "a": "Da: Autobahn GmbH javlja zatvorenu rampu na čvoru {at} – na dionici radova između {a} i {b}. Ova faza radova završava {until} u {end}.",
+        "a": "Da: Autobahn GmbH javlja zatvaranje na dionici između čvorova {a} i {b}, gdje se A7 proširuje. Ova faza radova završava {until} u {end}.",
         "note": "Zatvaranja i radovi na cesti na autocestama dolaze od Autobahn GmbH, s razdobljem svake faze radova."
       },
       "weather": {
         "title": "Provjera vremena prije planina",
         "q": "Postoji li danas upozorenje na vremenske uvjete za {name}?",
-        "a": "Da: Njemačka meteorološka služba upozorava na jake olujne udare vjetra iznad {alt} m, vrijedi do {day} u {to} – stupanj {level} od 4.",
+        "a": "Ne: za {name} trenutačno nema službenog upozorenja DWD-a (provjereno za sada i sljedeća 24 sata).",
         "note": "Upozorenja se čitaju svakih 5 minuta i vrijede po području; novo se može izdati u kratkom roku."
       },
       "fuelcity": {
@@ -533,16 +533,16 @@
         "q": "Gdje je Super E10 u Kölnu trenutačno najjeftiniji?"
       },
       "charger": {
-        "a": "{site}: priključaka {points}, Tip 2, do {kw},{kwd} kW, {euro},{cent} €/kWh bez PDV-a. Posljednje stanje od {t}: slobodnih {free}, zauzetih {busy}, izvan pogona {out}, za {unknown} ga nema – možda zastarjelo.",
+        "a": "{site}: {free} priključaka slobodno, {busy} zauzeto – stanje je od {t}, moguće zastarjelo.",
         "title": "Stanje uživo na punionici",
         "q": "Je li na adresi {address} trenutačno slobodan priključak?",
         "note": "Popunjenost uživo navodimo samo ondje gdje je operater objavljuje – ovdje preko e-clearing.net. Bez obavijesti odgovor je „nema podataka o stanju“, nikad „slobodno“."
       },
       "roadworks": {
-        "a": "U Donjoj Saskoj radilišta: {count}, sva već počela; prvo: {section}, od {start} do {end}.",
-        "note": "Savezne ceste pokrivamo u Donjoj Saskoj, Saskoj, Tiringiji i Baden-Württembergu, iz podataka njihovih cestovnih uprava: dionica i razdoblje, bez kašnjenja uživo. Za saveznu cestu drugdje ViaFrei odgovara „nije pokriveno“ – a ne „prohodno“.",
-        "title": "Radovi na saveznoj cesti",
-        "q": "Koji su radovi na cesti planirani ovaj tjedan na B3 u Donjoj Saskoj?"
+        "a": "Jedno radilište kod {site}, od {from} do {to}.",
+        "note": "Zemaljske ceste pokrivamo u Baden-Württembergu, Donjoj Saskoj, Tiringiji i Saskoj, iz podataka cestovnih uprava: dionica i razdoblje, bez kašnjenja uživo.",
+        "title": "Radovi na cesti na zemaljskoj cesti",
+        "q": "Koji su radovi na cesti planirani ovaj tjedan na L111 u Donjoj Saskoj?"
       },
       "train": {
         "title": "Regionalni vlakovi, na vrijeme ili ne",
@@ -561,7 +561,7 @@
       "carpark": {
         "title": "Garaža sa slobodnim mjestima",
         "q": "Koliko je slobodnih mjesta u garaži {name} u Kölnu?",
-        "a": "Posljednje javljeno slobodno {free} od {total} mjesta — starija dojava, a ne trenutačno stanje.",
+        "a": "Slobodno {free} od {total} mjesta – a u blizini još garaža: {more}, svaka sa svojom popunjenošću.",
         "note": "Ime, lokacija i broj mjesta dolaze iz tablice garaža grada Kölna, popunjenost iz njegovog izvora uživo. Ako je posljednja obavijest prestara, ViaFrei kaže „posljednje javljeno“ umjesto „slobodno“."
       },
       "lorry": {

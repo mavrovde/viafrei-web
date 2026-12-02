@@ -91,7 +91,7 @@ afterEach(() => {
   mocks = [];
 });
 const apiOf = (respond: Readonly<Record<string, (url: URL) => MockReply>> = { listCatalogue: catalogueReply(ROWS) }, now: () => number = Date.now) => {
-  const m = createApiMock({ offered: ["listCatalogue"], respond });
+  const m = createApiMock({ respond });
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, now }) };
 };
@@ -218,7 +218,7 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
   let respond: (url: URL) => MockReply;
   beforeEach(() => {
     respond = catalogueReply(ROWS);
-    m = createApiMock({ offered: ["listCatalogue"], respond: { listCatalogue: (u) => respond(u) } });
+    m = createApiMock({ respond: { listCatalogue: (u) => respond(u) } });
     mocks.push(m);
     clearSitemapApiCache();
     clearHeldSitemaps();

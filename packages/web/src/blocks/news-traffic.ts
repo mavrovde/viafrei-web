@@ -2,8 +2,8 @@
  * The News page's long closures from viafrei-api (`WEB_API_SOURCES` `news`, viafrei-web#13), written in the main app's
  * `/internal/news/traffic` fragment contract (`renderAnnouncements`), so `NewsPage.astro` embeds it unchanged.
  *
- * The read: the released `listStateRoadConditions` for all of Germany (`state=de`), closures only, with the proposed
- * `min_duration_h=24` ("News long closures", `api-proposed.json`): the closures whose publisher states an end at least a
+ * The read: `listStateRoadConditions` for all of Germany (`state=de`), closures only, with `min_duration_h=24`
+ * ("News long closures"): the closures whose publisher states an end at least a
  * day after the earlier of their start and now. The rule is the main app's `buildAnnouncements`, and the site judges it
  * again with its own clock at every render (`inForceAt`), so a kept answer never shows a closure whose end has passed:
  *
@@ -58,7 +58,7 @@ const time = (v: unknown): Date | null => {
 /** One closure as the API states it, read for the rule. */
 export type Closure = {
   readonly id: string;
-  /** The proposed `RoadSituation.eventKey`: the platform's own event key, the main app's permalink basis; null without one. */
+  /** `RoadSituation.eventKey`: the platform's own event key, the main app's permalink basis; null without one. */
   readonly key: string | null;
   readonly road: string | null;
   readonly headline: string | null;
@@ -133,7 +133,7 @@ export function announcementsOf(closures: readonly Closure[], now: Date, credite
 
 /**
  * A stable, short permalink id for one entry: the main app's `announcementId` over the platform's event key (the
- * proposed `RoadSituation.eventKey`), so a link to an entry made on the main app's page keeps landing on it; over the
+ * `RoadSituation.eventKey`), so a link to an entry made on the main app's page keeps landing on it; over the
  * API's situation id while the answer carries no key.
  */
 export const announcementId = (id: string): string => `traffic-${createHash("sha256").update(id).digest("hex").slice(0, 12)}`;
@@ -170,7 +170,7 @@ const isTitleEdge = (ch: string | undefined): boolean => ch !== undefined && (is
 const tidyTitle = (text: string): string => trimEndWhere(collapseSeparatorRuns(text.replace(/\s+/gu, " ")).replace(/^[\s\-–—_|:,.]+/u, ""), isTitleEdge).trim();
 function leadingRoadRe(road: string): RegExp | null {
   const m = /^([A-Z]+)(\d+)$/u.exec(road);
-  return m === null ? null : new RegExp(`^(?:${m[1] ?? ""}\\s*0*${m[2] ?? ""}|0*${m[2] ?? ""})\\b`, "u");
+  return m === null ? null : new RegExp(String.raw`^(?:${m[1] ?? ""}\s*0*${m[2] ?? ""}|0*${m[2] ?? ""})\b`, "u");
 }
 /** The words an entry prints under its title (German page only); null when the title said nothing beyond the road and the stretch. */
 export function whatOf(road: string | null, title: string | null): string | null {
@@ -236,7 +236,7 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
 function pageOf(answer: Awaited<ReturnType<ApiCache["get"]>>): { readonly read: BlockRead; readonly next: string | null } | null {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e: unknown = answer.envelope;
-  const meta = isObj(e) ? metaOf(e["meta"], ROADS_PATH) : null;
+  const meta = isObj(e) ? metaOf(e["meta"]) : null;
   if (!isObj(e) || meta === null) return null;
   const p = isObj(e["meta"]) ? e["meta"]["page"] : null;
   const next = isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null;

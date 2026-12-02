@@ -12,7 +12,7 @@ import { NOW_NEEDS, fetchTilesFromApi, pageFromApi, siteApiCache } from "../src/
 import { clearHomeKept } from "../src/lib/home-kept.js";
 import { asMotorwayReports, asNational, readNational, type MotorwaysRead, type National } from "../src/home/national.js";
 import { esc } from "@viafrei/design";
-import { readEnv } from "../src/lib/env.js";
+import { API_SOURCE_GROUPS, fromApi, readEnv } from "../src/lib/env.js";
 import { EMBEDDED_TILES } from "../src/lib/tiles.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { stationPath } from "../src/site/stations.js";
@@ -274,27 +274,27 @@ describe("the read through the site cache", () => {
   afterEach(() => {
     for (const m of mocks.splice(0)) m.assertClean();
   });
-  const cacheOf = (offered: readonly string[]) => {
-    const m = createApiMock({ offered, respond: offered.length === 0 ? {} : { getGermanyNow: () => ({ status: 200, body: exampleOf("getGermanyNow", "example") }) } });
+  const cacheOf = (respond: NonNullable<Parameters<typeof createApiMock>[0]>["respond"] = {}) => {
+    const m = createApiMock({ respond });
     mocks.push(m);
     return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
   };
 
   it("asks the declared operation with declared parameters, German for German and English for every other page", async () => {
-    const { m, cache } = cacheOf(["getGermanyNow"]);
+    const { m, cache } = cacheOf();
     const r = await readNow(cache, "tr", NOW_NEEDS);
     expect(r?.now.data.tiles?.reports?.outcome).toBe("ok");
     await readNow(cache, "de", NOW_NEEDS);
     expect(m.calls.map((c) => c.url.href.replace(/needs=[^&]*/u, "needs=…"))).toEqual([`${API_BASE}/v1/germany/now?needs=…&lang=en`, `${API_BASE}/v1/germany/now?needs=…&lang=de`]);
   });
 
-  it("reads nothing from today's API, which does not answer the proposed operation", async () => {
-    const { cache } = cacheOf([]);
+  it("reads nothing from an API that does not answer the operation (one before group 1: a 404)", async () => {
+    const { cache } = cacheOf({ getGermanyNow: () => ({ status: 404, body: { type: "about:blank", title: "Not Found", status: 404 } }) });
     expect(await readNow(cache, "en", NOW_NEEDS)).toBeNull();
   });
 
   it("reads the released /v1/germany, without a parameter, and derives its parts", async () => {
-    const { m, cache } = cacheOf([]);
+    const { m, cache } = cacheOf();
     const r = await readNational(cache, "fr");
     expect(r?.national.tiles.lifts?.outcome).toBe("ok");
     expect(m.calls.map((c) => c.url.href)).toEqual([`${API_BASE}/v1/germany?lang=en`]);
@@ -404,7 +404,6 @@ describe("the home from the API through the site cache, a missing answer from th
   const cacheOf = (failing: boolean) => {
     const fail = () => ({ status: 503, body: { type: "about:blank", title: "Service Unavailable", status: 503 } });
     const m = createApiMock({
-      offered: ["getGermanyNow"],
       respond: failing ? { getGermanyNow: fail, getNationalSummary: fail, listMotorways: fail } : { getGermanyNow: () => ({ status: 200, body: exampleOf("getGermanyNow", "example") }) },
     });
     mocks.push(m);
@@ -488,11 +487,11 @@ describe("an answer whose frame does not hold is no answer: the page shows its e
   const mw = snapshotOf("listMotorways") as { data: unknown; meta: Record<string, unknown> };
 
   it("metaOf: generatedAt a date, every attribution complete, the notes present; the optional parts defaulted", () => {
-    expect(metaOf(meta, "national")).not.toBeNull();
+    expect(metaOf(meta)).not.toBeNull();
     for (const bad of [null, [], { ...meta, generatedAt: 5 }, { ...meta, generatedAt: "not a date" }, { ...meta, attribution: {} }, { ...meta, attribution: [{ family: "x" }] }, { ...meta, attribution: [1] }, { ...meta, attribution: [{ ...(meta["attribution"] as object[])[0], shareAlike: "no" }] }, { ...meta, attribution: [{ ...(meta["attribution"] as object[])[0], sourceUrl: 7 }] }, { ...meta, notes: null }, { ...meta, notes: { condition: [], purpose: [1] } }])
-      expect(metaOf(bad, "national"), JSON.stringify(bad).slice(0, 80)).toBeNull();
-    const bare = metaOf({ generatedAt: "2026-12-01T18:00:00Z", attribution: [], notes: { condition: [], purpose: [] } }, "motorways");
-    expect(bare).toEqual({ requestId: "", generatedAt: "2026-12-01T18:00:00Z", language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], query: { view: "motorways", needs: [] }, notesByFamily: {} });
+      expect(metaOf(bad), JSON.stringify(bad).slice(0, 80)).toBeNull();
+    const bare = metaOf({ generatedAt: "2026-12-01T18:00:00Z", attribution: [], notes: { condition: [], purpose: [] } });
+    expect(bare).toEqual({ requestId: "", generatedAt: "2026-12-01T18:00:00Z", language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} });
   });
 
   it("asGermanyNow: the data, the meta and the topics block must hold; a part that does not is dropped alone", () => {
@@ -527,6 +526,19 @@ describe("the switch", () => {
     expect(readEnv({ WEB_HOME_SOURCE: "api", VIAFREI_API_URL: "http://api:8080" }).homeSource).toBe("api");
     expect(() => readEnv({ WEB_HOME_SOURCE: "api" })).toThrow(/needs VIAFREI_API_URL/u);
     expect(() => readEnv({ WEB_HOME_SOURCE: "maybe" })).toThrow(/digest or api/u);
+  });
+
+  it("switches every group alone with WEB_API_SOURCES, the home with `home` too; nothing by default", () => {
+    const api = { VIAFREI_API_URL: "http://api:8080" };
+    const none = readEnv(api);
+    expect(none.homeSource).toBeUndefined();
+    for (const g of API_SOURCE_GROUPS) expect(fromApi(none, g), g).toBe(false);
+    for (const g of API_SOURCE_GROUPS) {
+      const env = readEnv({ ...api, WEB_API_SOURCES: g });
+      expect(API_SOURCE_GROUPS.filter((x) => fromApi(env, x)), g).toEqual([g]);
+      expect(env.homeSource, g).toBe(g === "home" ? "api" : undefined);
+    }
+    expect(() => readEnv({ WEB_API_SOURCES: "home" })).toThrow(/needs VIAFREI_API_URL/u);
   });
 });
 
