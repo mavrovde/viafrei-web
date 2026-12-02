@@ -208,7 +208,10 @@ describe("the one how-to: a reference's link opens it (lib/connect-how.ts)", () 
       try {
         const page = await visit(ctx, path);
         expect((await page.evaluate<Seen>(inView)).open, path).toBe(false);
-        const ref = page.locator(".connect-note--ref a.connect-note__link").last();
+        // the business page's later answers stand in closed cases (`details.biz-case__live`): a person opens one first
+        const caseSummary = page.locator("details.biz-case__live:has(.connect-note--ref) > summary").first();
+        if ((await caseSummary.count()) > 0) await caseSummary.click();
+        const ref = page.locator(".connect-note--ref a.connect-note__link:visible").last();
         await ref.scrollIntoViewIfNeeded();
         await ref.click();
         await expect.poll(() => page.evaluate<Seen>(inView), { timeout: 5000 }).toEqual({ open: true, inView: true, focused: true, hash: "#connect-how" });
