@@ -4090,6 +4090,14 @@
     }
   },
   "x-api-fixes": {
+    "listAffectedStations.realtimeStand": {
+      "description": "listAffectedStations counts cancelled and late departures, but its meta names no real-time departures family: neither attribution nor freshness carries the SIRI ET feeds, and meta.asOf is the newest of every family in the answer (lift feeds included). The main app says the board is live by its newest real-time check and credits the SIRI ET feed (CC BY-SA) when it is. Until the API names it, the site reads live off meta.asOf and credits only the families the answer names. The fix is the real-time departures family in attribution and freshness, with its dataAsOf as the board's stand.",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
     "getChargingSite.retiredSlug": {
       "description": "A charging site's retired slug, asked without its key, answers 404 (reported by the API lane 2026-12-02) until a viafrei-database grant lets the API read the slug history. Until then, once getChargingSite takes a slug, a retired slug gives the site's 404 page on the API path. The fix is the grant and the API answering the current slug (data.slug), which the site already follows with a 301.",
       "x-consumers": [

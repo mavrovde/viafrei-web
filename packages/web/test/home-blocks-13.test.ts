@@ -185,7 +185,8 @@ describe("the station block", () => {
     if (none !== undefined) none.data = [];
     const b = await fetchStationTopFromApi("en", cacheOf({ respond: { listAffectedStations: () => ok(none) } }).cache);
     expect(b.state).toBe("empty");
-    expect(b.html).toContain(BLOCKS_COPY.en.stationTop.noneNoLive);
+    // the recorded answer carries its stand: the feeds are live, so the quiet words name it
+    expect(b.html).toContain(BLOCKS_COPY.en.stationTop.none.split("{t}")[0]);
   });
 
   it("reads only the rows with a name, the display name first; a count that is no count is zero", () => {
@@ -193,10 +194,41 @@ describe("the station block", () => {
     expect(stationTopRows([null, [], { name: " " }, { displayName: "Köln Hbf", name: "Koeln", slug: "", cancelled: 2, late: -1, alerts: 1.5 }])).toEqual([{ name: "Köln Hbf", slug: null, cancelled: 2, late: 0, alerts: 0, liftsOut: 0 }]);
   });
 
-  it("leads with the alerts when no departure was counted", () => {
-    const body = snapshotOf<{ data: Record<string, unknown>[] }>("listAffectedStations");
-    for (const r of body?.data ?? []) Object.assign(r, { cancelled: 0, late: 0, alerts: 1 });
-    expect(renderStationTop("en", blockOf(body), null).html).toContain(BLOCKS_COPY.en.stationTop.leadAlerts);
+  // whether the feeds are live is the answer's stand (`meta.asOf`), never its rows: a quiet hour is still live
+  const C = BLOCKS_COPY.en.stationTop;
+  const bodyOf = (rows: (r: Record<string, unknown>) => Record<string, unknown> | null, asOf: string | null) => {
+    const b = snapshotOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listAffectedStations");
+    if (b === undefined) throw new Error("no snapshot");
+    return { ...b, data: b.data.flatMap((r) => rows(r) ?? []), meta: { ...b.meta, asOf } };
+  };
+  const ASOF = "2026-12-01T18:24:52.908Z";
+  const T = berlinWhen("en", new Date(ASOF), new Date(snapshotOf<{ meta: { generatedAt: string } }>("listAffectedStations")?.meta.generatedAt ?? ""));
+  const leadOf = (html: string, cls: string): string => (new RegExp(`<p class="station-top__${cls}">([^<]*)</p>`, "u").exec(html) ?? [])[1] ?? "";
+  const unesc = (x: string): string => x.replaceAll("&amp;", "&").replaceAll("&#39;", "'").replaceAll("&quot;", '"');
+
+  it("the four leads: departures counted and live; alerts only and live; neither live; and nothing counted, live or not", () => {
+    const live = renderStationTop("en", blockOf(bodyOf((r) => r, ASOF)), null);
+    expect(unesc(leadOf(live.html, "lead"))).toBe(fill(C.lead, { t: T }));
+    const alertsLive = renderStationTop("en", blockOf(bodyOf((r) => ({ ...r, cancelled: 0, late: 0, alerts: 1 }), ASOF)), null);
+    expect(unesc(leadOf(alertsLive.html, "lead"))).toBe(fill(C.lead, { t: T }));
+    const alertsDead = renderStationTop("en", blockOf(bodyOf((r) => ({ ...r, cancelled: 0, late: 0, alerts: 1 }), null)), null);
+    expect(unesc(leadOf(alertsDead.html, "lead"))).toBe(C.leadAlerts);
+    const quietLive = renderStationTop("en", blockOf(bodyOf(() => null, ASOF)), null);
+    expect(quietLive.state).toBe("empty");
+    expect(unesc(leadOf(quietLive.html, "none"))).toBe(fill(C.none, { t: T }));
+    const quietDead = renderStationTop("en", blockOf(bodyOf(() => null, null)), null);
+    expect(unesc(leadOf(quietDead.html, "none"))).toBe(C.noneNoLive);
+  });
+
+  it("a list only lifts put there: its stand when live, the no-live words when not", () => {
+    const lifts = (r: Record<string, unknown>) => ({ ...r, cancelled: 0, late: 0, alerts: 0, liftsOut: 2 });
+    expect(unesc(leadOf(renderStationTop("en", blockOf(bodyOf(lifts, ASOF)), null).html, "lead"))).toBe(fill(C.liftsOnly, { t: T }));
+    expect(unesc(leadOf(renderStationTop("en", blockOf(bodyOf(lifts, null)), null).html, "lead"))).toBe(C.noLive);
+  });
+
+  it("an answer kept past its life is the block's stale state, with rows or without", () => {
+    expect(renderStationTop("en", blockOf(bodyOf((r) => r, ASOF), true), null).state).toBe("stale");
+    expect(renderStationTop("en", blockOf(bodyOf(() => null, ASOF), true), null).state).toBe("stale");
   });
 });
 

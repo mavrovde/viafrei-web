@@ -111,6 +111,23 @@ describe("a report's place", () => {
     expect(whereOf(reports([report({ what: null, place: place({ kind: "junction", name: "AS X", metres: null }) })]))).toEqual([]);
   });
 
+  it("each junction phrase in the page's own words: at or near an interchange, a note going to its other place", () => {
+    const W = HOME_COPY.en.tiles;
+    const head = (k: string): string => (W[k] ?? "?").split("{")[0] ?? "?";
+    const atAk = whereOf(reports([report({ what: null, place: place({ kind: "junction", name: "AK Beispielkreuz", metres: 800 }) })]))[0] ?? "";
+    expect(atAk.startsWith(head("where.atInterchange"))).toBe(true);
+    expect(atAk).toContain("Beispielkreuz");
+    const nearAk = whereOf(reports([report({ what: null, place: place({ kind: "junction", name: "AK Beispielkreuz", metres: 6_300 }) })]))[0] ?? "";
+    expect(nearAk.startsWith(head("where.nearInterchange"))).toBe(true);
+    expect(nearAk).toMatch(/6 km/u);
+    const to = whereOf(reports([report({ what: null, place: place({ kind: "note", text: "AS Beispielstadt (in Richtung Musterhausen)" }) })]))[0] ?? "";
+    const [, tail] = (W["where.goingTo"] ?? "").split("{j}");
+    expect(to).toContain("Musterhausen");
+    expect(to).toContain((tail ?? "?").split("{x}")[0] ?? "?");
+    const from = whereOf(reports([report({ what: null, place: place({ kind: "note", text: "AS Beispielstadt (aus Richtung Musterhausen)" }) })]))[0] ?? "";
+    expect(from).not.toBe(to);
+  });
+
   it("a section between two named ends: each end in the page's words; a sentence is left out and said to be German only", () => {
     const sec = reports([report({ place: place({ kind: "section", text: "AS Allershausen - AD Holledau", exitSlugs: ["allershausen", null] }) })]);
     expect(whereOf(sec)[0]).toContain("Allershausen");
@@ -243,6 +260,20 @@ describe("the lifts, station, punctuality and jams tiles in their edge states", 
     cityLinked.figures.cities = [{ ...(punct.figures.lands[0] ?? {}), code: "05315", name: null, slug: "koeln", withheld: null, observed: 5, sharePct: 20 }];
     const linked = punctTile(cityLinked)?.html ?? "";
     if (linked.includes("punctuality__cities")) expect(first(linked, `a[href="${placePath("en", "koeln")}"]`)).not.toBeNull();
+  });
+
+  it("punctuality: a city without a slug is named, not linked; without a places source the cities panel is left out", () => {
+    const p = structuredClone(punct) as typeof punct & { sources: string[] };
+    p.figures.cities = [{ ...(punct.figures.lands[0] ?? {}), code: "05999", name: "Beispielstadt", slug: null, withheld: null, observed: 5, sharePct: 20 }];
+    const places = new Set(NOW.meta.attribution.filter((a) => a.domain === "places").map((a) => a.family));
+    expect(p.sources.some((f) => places.has(f))).toBe(true);
+    const withPlaces = punctTile(p)?.html ?? "";
+    const city = first(withPlaces, ".punctuality__city-name");
+    expect(city === null ? null : text(city)).toBe("Beispielstadt");
+    expect(all(withPlaces, ".punctuality__city-name a")).toEqual([]);
+    const without = punctTile(p, p.sources.filter((f) => !places.has(f)))?.html ?? "";
+    expect(without).toContain("punctuality__headline");
+    expect(first(without, ".punctuality__cities")).toBeNull();
   });
 
   const jam = (o: Record<string, unknown> = {}) => ({ origin: "autobahn", city: "koeln", distanceM: 1000, roads: ["A3"], where: "A3 · Beispielort -> Musterstadt", direction: null, text: null, queueKm: 2.5, delaySeconds: 600, since: "2026-03-29T21:00:00Z", jamType: null, sourceFamily: FAMILY, alsoSourceFamilies: [], ...o });

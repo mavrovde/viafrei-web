@@ -7,7 +7,8 @@
  * It reads GET /v1/affected-stations (released) with the proposed row fields `slug` and `displayName`, and the count
  * from the proposed GET /v1/catalogue/stations (`api-proposed.json`). Each outcome says itself: no answer is the
  * block's error state (the site's own, `stationTopError`); a row without a slug is named but not linked; without the catalogue the link carries no count.
- * Whether real-time departures are in the answer is read off its rows: a cancelled or late departure was counted.
+ * Whether the real-time departures are live is read off the answer's stand (`meta.asOf`), not off its rows, as the main
+ * app reads its newest real-time check: a quiet hour with live feeds counts nothing and is still live.
  */
 import { esc } from "@viafrei/design";
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
@@ -68,13 +69,12 @@ export function renderStationTop(lang: Lang, r: BlockRead | null, total: number 
   if (r === null) return { html: stationTopError(lang), state: "error" };
   const search = searchForm(lang);
   const foot = `<footer class="station-top__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
-  const live = rows.some((x) => x.cancelled + x.late > 0);
-  const stand = r.meta.asOf === null ? null : berlinWhen(lang, new Date(r.meta.asOf), atOf(r));
+  const stand = r.meta.asOf === null || Number.isNaN(Date.parse(r.meta.asOf)) ? null : berlinWhen(lang, new Date(r.meta.asOf), atOf(r));
   if (rows.length === 0) {
-    const quiet = live && stand !== null ? fill(c.none, { t: stand }) : c.noneNoLive;
+    const quiet = stand !== null ? fill(c.none, { t: stand }) : c.noneNoLive;
     return { html: `${open}<p class="station-top__none">${esc(quiet)}</p>${search}${all}${foot}</section>`, state: r.stale ? "stale" : "empty" };
   }
-  const lead = liftsOnly ? (stand !== null ? fill(c.liftsOnly, { t: stand }) : c.noLive) : live && stand !== null ? fill(c.lead, { t: stand }) : c.leadAlerts;
+  const lead = liftsOnly ? (stand !== null ? fill(c.liftsOnly, { t: stand }) : c.noLive) : stand !== null ? fill(c.lead, { t: stand }) : c.leadAlerts;
   const lis = rows.slice(0, STATION_TOP_DESK).map((x, i) => {
     const inner = `<span class="sttop__n" translate="no">${esc(x.name)}</span><span class="sttop__c">${stationChips(lang, x)}</span>`;
     const card = x.slug === null ? `<span class="sttop">${inner}</span>` : `<a class="sttop" href="${esc(stationPath(lang, x.slug))}">${inner}</a>`;

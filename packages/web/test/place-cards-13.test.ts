@@ -193,6 +193,24 @@ describe("the place cards from the API", () => {
     expect(all(html, ".pcard__note").map(text)).toContain(BLOCKS_COPY.en.place.parking.noLive);
   });
 
+  it("say each occupancy as itself: full, closed, the free count with its share, the free count of an unknown total, no count", () => {
+    const r = snap("listParkingOptions");
+    const base = (r.data as Record<string, unknown>[])[0] ?? {};
+    const P = BLOCKS_COPY.en.place.parking;
+    const row = (name: string, occupancy: Record<string, unknown> | null) => ({ ...base, name, termsRequired: false, occupancy });
+    const rows = [
+      row("Beispielhaus A", { state: "full", free: 0, total: 100 }),
+      row("Beispielhaus B", { state: "closed", free: null, total: 80 }),
+      row("Beispielhaus C", { state: "open", free: 25, total: 100 }),
+      row("Beispielhaus D", { state: "open", free: 7, total: 0 }),
+      row("Beispielhaus E", { state: "open", free: null, total: 40 }),
+    ];
+    const reads: PlaceCardReads = { roads: null, weather: null, parking: blockOf({ ...r, data: rows }), lorry: null, charging: null, nearby: null, stops: null, speed: null };
+    const html = card(renderPlaceCards("en", reads, { label: "Köln", slug: "koeln", now: NOW }), "parking");
+    const states = all(html, ".pcard__list li").map((li) => { const st = first(li, ".pcard__state"); return st === null ? null : text(st); });
+    expect(states).toEqual([P.full, P.closed, `${fill(P.free, { n: 25 })}, ${fill(P.pct, { p: 75 })}`, fill(P.free, { n: 7 }), null]);
+  });
+
   it("list lorry parks and rest areas together, nearest first, and say the card is unread when either read fails", async () => {
     const s = snap("listParkingOptions");
     const row = (kind: string, name: string, distanceM: number) => ({ ...(s.data as Record<string, unknown>[])[0], kind, name, distanceM, occupancy: null });

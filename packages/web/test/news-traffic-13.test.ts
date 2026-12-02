@@ -198,6 +198,9 @@ describe("the main app's rule", () => {
     // two publishers' copies with the same words are one event, wherever their points
     const sameWords = closuresOf({ situations: [closure("a", "A1", "autobahn", "A1 | a - b", iso(-48 * H), iso(48 * H)), closure("b", "A1", "nms_events", " a1 |  A - B ", iso(-48 * H), iso(48 * H), 52.5, 13.4)] });
     expect(announcementsOf(sameWords, NOW).map((x) => x.also)).toEqual([["nms_events"]]);
+    // the lower publisher first: the newcomer of precedence takes its place, the kept one's family beside it
+    const lowerFirst = closuresOf({ situations: [closure("b", "A1", "nms_events", " a1 |  A - B ", iso(-48 * H), iso(48 * H), 52.5, 13.4), closure("a", "A1", "autobahn", "A1 | a - b", iso(-48 * H), iso(48 * H))] });
+    expect(announcementsOf(lowerFirst, NOW).map((x) => [x.id, x.family, x.also])).toEqual([["a", "autobahn", ["nms_events"]]]);
     // a situation that is not a closure, or has no id or family, is none
     expect(closuresOf({ situations: [null, { ...closure("x", "A1", "autobahn", "h", null, null), kind: "jam" }, closure("", "A1", "autobahn", "h", null, null), closure("y", "A1", "", "h", null, null)] })).toEqual([]);
     // a start more than ten minutes off is another event
