@@ -189,6 +189,7 @@ export function deckOf(lang: Lang, read: Reader = diskReader): Record<string, st
 // A page's files are the same for every language and a deck the same for every page, so `allHashes` would scan each
 // page's texts once per language and walk every deck key for every literal it found: the dotted literals are read
 // once per texts array, and each deck's keys sorted once, a literal's keys then found by binary search.
+// Both caches are keyed by object identity: a texts array or a deck must not be changed after it was first passed in.
 const literalsCache = new WeakMap<readonly string[], readonly string[]>();
 const keysCache = new WeakMap<Readonly<Record<string, string>>, { readonly sorted: readonly string[]; readonly tops: ReadonlySet<string> }>();
 
