@@ -218,6 +218,11 @@ describe("the station block", () => {
     expect(unesc(leadOf(quietLive.html, "none"))).toBe(fill(C.none, { t: T }));
     const quietDead = renderStationTop("en", blockOf(bodyOf(() => null, null)), null);
     expect(unesc(leadOf(quietDead.html, "none"))).toBe(C.noneNoLive);
+    // An unparseable stand is no stand: the block says so instead of failing on the date.
+    const quietBad = renderStationTop("en", blockOf(bodyOf(() => null, "not a date")), null);
+    expect(unesc(leadOf(quietBad.html, "none"))).toBe(C.noneNoLive);
+    const alertsBad = renderStationTop("en", blockOf(bodyOf((r) => ({ ...r, cancelled: 0, late: 0, alerts: 1 }), "not a date")), null);
+    expect(unesc(leadOf(alertsBad.html, "lead"))).toBe(C.leadAlerts);
   });
 
   it("a list only lifts put there: its stand when live, the no-live words when not", () => {
