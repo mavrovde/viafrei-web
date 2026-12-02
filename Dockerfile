@@ -63,8 +63,10 @@ FROM node:26.13.1-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa
 # tini forwards SIGTERM and reaps. npm and npx are removed: the shell never runs them, and npm's own
 # bundled dependencies are what an image scan reports (viafrei-database's measurement).
 # libssl3/libcrypto3 3.5.10-r0: the base image ships 3.5.9-r0, which carries CVE-2026-124709 (HIGH, fixed since 3.5.9-r2).
-# Drop these two pins once the node base image itself carries the fix.
+# busybox/busybox-binsh/ssl_client 1.37.0-r32: the base image ships 1.37.0-r31, which carries CVE-2026-140044 (HIGH, fixed in r32).
+# Drop these pins once the node base image itself carries the fixes.
 RUN apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 tini=0.19.0-r3 \
+    busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
  && addgroup -g 10001 -S viafrei && adduser -u 10001 -S -G viafrei -H -h /tmp viafrei
 WORKDIR /app
