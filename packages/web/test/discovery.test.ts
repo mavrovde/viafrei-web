@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { all, parse, text as nodeText } from "@viafrei/design/testing";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
+import listing from "../src/recorded/viafrei-mcp-listing.json" with { type: "json" };
 import { buildCatalogue, oneLine } from "../scripts/generate-catalogue.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { lastmodOf } from "../src/site/lastmod.js";
@@ -20,9 +21,9 @@ import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 // (mcp.viafrei.de, now viafrei-mcp, serves the card on these three paths and points at this security.txt).
 const SERVER_CARD_PATHS = ["/mcp/server-card", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json"] as const;
 const SECURITY_TXT_URL = "https://viafrei.de/.well-known/security.txt";
-/** The release this build is: the root package.json's version, which the card has carried since #534. */
-// The main app's release the committed catalogue was generated in: this repository's own version is the site's (src/generated/).
-const SERVER_VERSION = catalogue.release.version;
+// The main app's release images.pin names: the committed catalogue is a copy generated in that release (src/generated/),
+// so a pin moved without the copy fails here. This repository's own version is the site's, never the server's.
+const SERVER_VERSION = /^digest ghcr\.io\/mavrovde\/viafrei-app:(\d+\.\d+\.\d+)@/mu.exec(readFileSync(new URL("../../../images.pin", import.meta.url), "utf8"))?.[1] ?? "unpinned";
 import { AI_ASSISTANTS, EDGE_PRIORITY_BOTS } from "../src/site/crawlers.js";
 import { AI_CRAWLERS, CARD_HEADERS, CARD_WELL_KNOWN_PATHS, CORPUS_CRAWLERS, SECURITY_TXT_DAYS, SECURITY_TXT_PATH, TEXT_HEADERS, securityTxt, FRAGMENT_DISALLOW, MCP_REGISTRY_AUTH, PACED_CRAWLERS, SEO_CLASS_TOKENS, SEO_CRAWLERS, SEO_CRAWL_DELAY_S, llmsFullTxt, llmsTxt, robotsTxt, serverCard, wholeWords } from "../src/site/discovery.js";
 import { MOTORWAY_FUEL_PATH } from "../src/lib/motorway-fuel.js";
@@ -268,14 +269,19 @@ describe("/llms.txt and /llms-full.txt (#531, the llmstxt.org shape)", () => {
 });
 
 describe("/.well-known/mcp/server-card.json (#531, #534)", () => {
-  it("is the catalogue's card, the document 2.6.59's server built, carried with this build's release (#1374)", () => {
+  it("is the catalogue's card, and it and the catalogue agree with viafrei-mcp's recorded listing, not with themselves (2.6.60 review)", () => {
     expect(serverCard()).toEqual(catalogue.serverCard);
+    expect(listing.recordedFrom.repository).toBe("https://github.com/mavrovde/viafrei-mcp");
+    expect(catalogue.serverCard.version).toBe(listing.serverInfo.version);
+    expect(catalogue.tools.map((x) => [x.name, x.title])).toEqual(listing.tools.map((x) => [x.name, x.title]));
+    expect(catalogue.prompts.map((x) => x.name)).toEqual(listing.prompts);
+    expect(catalogue.resources.map((x) => x.uri)).toEqual(listing.resources);
   });
-  it("carries the SEP-2127 identity the registry entry has, and the release this build is", () => {
+  it("carries the SEP-2127 identity the registry entry has, and viafrei-mcp's version, never this repository's release", () => {
     const card = serverCard();
     expect(card).toMatchObject({ name: "de.viafrei/mcp", title: "ViaFrei", websiteUrl: SITE_ORIGIN });
-    expect(card.version).toBe(SERVER_VERSION);
-    expect(card.version).toBe(catalogue.release.version);
+    expect(card.version).toBe(listing.serverInfo.version);
+    expect(card.version).not.toBe(SERVER_VERSION);
     expect(card.remotes).toEqual([{ type: "streamable-http", url: MCP_ENDPOINT, supportedProtocolVersions: expect.arrayContaining(["2025-06-18"]) as unknown }]);
   });
   it("carries none of the #531 card's non-standard fields", () => {

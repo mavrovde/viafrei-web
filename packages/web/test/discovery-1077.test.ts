@@ -4,11 +4,12 @@
  * the person gate's list, the server card the server's, and every family's JSON-LD a valid schema.org shape (an
  * offline parse and shape check; the Rich Results test is run from prod once per release).
  */
-import { readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
+import listing from "../src/recorded/viafrei-mcp-listing.json" with { type: "json" };
 import { t } from "../src/i18n/index.js";
 import { CORPUS_CRAWLERS, CRAWLERS_CHECKED, ROBOTS_CRAWLERS } from "../src/site/crawlers.js";
 import { AI_CRAWLERS, CORPUS_DISALLOW, FRAGMENT_DISALLOW, NEWS_IN_LLMS, PAGE_FAMILIES, PLACE_SITEMAP_MIN_POPULATION, llmsFullTxt, llmsTxt, newsLines, robotsTxt, serverCard } from "../src/site/discovery.js";
@@ -18,9 +19,9 @@ import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, PAGES, pathFor, type Lang, type PageId } from "../src/site/pages.js";
 import { MOTORWAY_ADDITIONAL_TYPE, exitJsonLd, motorwayJsonLd, placeJsonLd, stationJsonLd, structuredData } from "../src/site/structured-data.js";
 import { PLACE_PAGE_MIN_POPULATION } from "../../../.pinned/app/packages/digest/dist/src/server/place-service.js";
-// The main app's release the committed catalogue was generated in: this repository's own version is the site's, not the
-// server's (the catalogue is a copy generated in the main app, src/generated/).
-const SERVER_VERSION = catalogue.release.version;
+// The main app's release images.pin names: the committed catalogue is a copy generated in that release (src/generated/),
+// so a pin moved without the copy fails here. This repository's own version is the site's, never the server's.
+const SERVER_VERSION = /^digest ghcr\.io\/mavrovde\/viafrei-app:(\d+\.\d+\.\d+)@/mu.exec(readFileSync(new URL("../../../images.pin", import.meta.url), "utf8"))?.[1] ?? "unpinned";
 
 const FILES = [["llms.txt", llmsTxt()], ["llms-full.txt", llmsFullTxt()]] as const;
 const section = (txt: string, h: string): string[] => {
@@ -120,10 +121,11 @@ describe("#1077 (4) robots.txt", () => {
 });
 
 describe("#1077 (5) the MCP card and llms.txt describe the same build", () => {
-  it("the card's version is this tree's server, the catalogue's release; llms names every tool the server lists", () => {
-    expect(serverCard().version).toBe(SERVER_VERSION);
+  it("the card and llms-full.txt name viafrei-mcp's version (2.6.60 review), the catalogue this build's release; llms names every tool the server lists", () => {
+    expect(serverCard().version).toBe(listing.serverInfo.version);
     expect(catalogue.release.version).toBe(SERVER_VERSION);
-    expect(llmsFullTxt()).toContain(`release ${SERVER_VERSION}`);
+    expect(llmsFullTxt()).toContain(`release ${listing.serverInfo.version}`);
+    expect(llmsFullTxt()).not.toContain(`release ${SERVER_VERSION})`);
     for (const x of catalogue.tools) {
       expect(llmsTxt(), x.name).toContain(`\`${x.name}\``);
       expect(llmsFullTxt(), x.name).toContain(`- \`${x.name}\` — `);

@@ -12,6 +12,7 @@
 import type { ChildProcess } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
+import listing from "../src/recorded/viafrei-mcp-listing.json" with { type: "json" };
 import { FRAGMENT_DISALLOW, PAGE_FAMILIES } from "../src/site/discovery.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -107,7 +108,9 @@ describe("#1077 (5) the served card and llms.txt name the same tools, the catalo
     const card = JSON.parse((await get("/.well-known/mcp/server-card.json")).body) as { version: string; _meta: Record<string, unknown> };
     const tools = card._meta["de.viafrei/tools"] as { name: string; title: string }[];
     expect(tools).toEqual(catalogue.tools.map((x) => ({ name: x.name, title: x.title })));
-    expect(card.version).toBe(catalogue.release.version);
+    // 2.6.60 review 6: the card names viafrei-mcp's release, from its recorded listing, never this repository's
+    expect(card.version).toBe(listing.serverInfo.version);
+    expect(card.version).not.toBe(catalogue.release.version);
     const llms = (await get("/llms.txt")).body;
     const listed = section(llms, "Tools (").join(" ").match(/`[a-z_]+`/gu)?.map((x) => x.slice(1, -1)) ?? [];
     expect(listed).toEqual(tools.map((x) => x.name));

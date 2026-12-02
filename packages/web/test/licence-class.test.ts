@@ -1,6 +1,6 @@
 /**
  * #992: the licence class of every credited source — what the business page's licence table counts. The class is
- * computed from the register row's own licence and flags (`packages/mcp/src/presentation/attribution.ts`), never typed
+ * computed from the register row's own licence and flags (the MCP server's `src/presentation/attribution.ts` (before its move to viafrei-mcp, #1374)), never typed
  * per source, so these cases pin the ruling's precedence and that a licence nobody has read cannot reach the table.
  */
 import { describe, expect, it } from "vitest";

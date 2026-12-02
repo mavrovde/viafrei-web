@@ -11,7 +11,7 @@
  * The eval corpus holds German and English prompts only, so for those two
  * languages the deck's question must be a golden prompt quoted byte for byte
  * from `evals/prompts/<tool>.yaml` — the file of the tool it names, with that
- * `expect_tool` and that `lang`, the rule `evals/run.ts` scores by.
+ * `expect_tool` and that `lang`, the rule `evals/run.ts` (removed in 2.6.60; the corpus in evals/prompts and evals/picks stays as data) scores by.
  * `test/pages-content.test.ts` fails otherwise, so those pages can only
  * promise what the eval suite grades; the other languages carry a
  * translation of the German question, naming places as that language does

@@ -28,6 +28,7 @@ import { fileURLToPath } from "node:url";
 import { ATTRIBUTION, conditionAsRegistered, creditParts, holdsNoData, licenceTextOf } from "@viafrei/ingest";
 import { licenceClassOf, type LicenceClass } from "../src/site/licence-classes.js";
 import { releaseDateOf } from "./release-date.js";
+import listing from "../src/recorded/viafrei-mcp-listing.json" with { type: "json" };
 
 /** The SEP-2127 MCP Server Card (#534), as the old server built it; carried forward unchanged since 2.6.60. */
 export type ServerCard = {
@@ -151,8 +152,9 @@ export function buildCatalogue(): Catalogue {
     prompts: was.prompts,
     resources: was.resources,
     notCovered: was.notCovered,
-    // the card says this build's release, as it has since #534; the rest of it is carried unchanged
-    serverCard: { ...was.serverCard, version },
+    // 2.6.60 review: the card describes viafrei-mcp, which this repository no longer builds, so it says that server's
+    // version, from its recorded listing (src/recorded/viafrei-mcp-listing.json), never this repository's release
+    serverCard: { ...was.serverCard, version: listing.serverInfo.version },
     credits: Object.entries(ATTRIBUTION)
       .filter(([, row]) => !holdsNoData(row))
       // `licence`: the licence text the row's licence obliges a link to (CC BY 4.0 § 3(a)(1)(C), owner 2026-10-05), from the one map in @viafrei/ingest.

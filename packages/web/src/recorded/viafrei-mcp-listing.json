@@ -1,0 +1,134 @@
+{
+  "$comment": "Recorded 2026-11-29 from the public viafrei-mcp repository's catalogue.json at main (commit a93e814ce1fb90ac8e84c2d4df8f4b7fec650773), the server mcp.viafrei.de runs since 2.6.60 (#1374). Only what this site states about that server is kept: its serverInfo name and version, and the names (and titles) of its tools, prompts and resources. Re-recorded by hand from viafrei-mcp's catalogue.json when that server's listing changes; packages/web/test/discovery.test.ts checks the site's carried copy against it.",
+  "recordedFrom": {
+    "repository": "https://github.com/mavrovde/viafrei-mcp",
+    "path": "catalogue.json",
+    "commit": "a93e814ce1fb90ac8e84c2d4df8f4b7fec650773",
+    "capturedAt": "2026-11-20"
+  },
+  "serverInfo": {
+    "name": "viafrei",
+    "version": "2.7.13"
+  },
+  "tools": [
+    {
+      "name": "check_autobahn_traffic",
+      "title": "Autobahn traffic"
+    },
+    {
+      "name": "find_cheapest_fuel",
+      "title": "Cheapest fuel nearby"
+    },
+    {
+      "name": "find_fuel_station",
+      "title": "Find a filling station"
+    },
+    {
+      "name": "find_parking",
+      "title": "Parking nearby"
+    },
+    {
+      "name": "check_road_status",
+      "title": "Road status and closures"
+    },
+    {
+      "name": "find_roadworks_ahead",
+      "title": "Planned roadworks"
+    },
+    {
+      "name": "find_charging_station",
+      "title": "EV charging nearby"
+    },
+    {
+      "name": "find_hydrogen_station",
+      "title": "Hydrogen stations nearby"
+    },
+    {
+      "name": "find_speed_cameras",
+      "title": "Speed enforcement locations (planning)"
+    },
+    {
+      "name": "find_place",
+      "title": "Look up a place"
+    },
+    {
+      "name": "find_poi",
+      "title": "Find a named place"
+    },
+    {
+      "name": "find_address",
+      "title": "Look up a street address"
+    },
+    {
+      "name": "describe_location",
+      "title": "Describe a coordinate"
+    },
+    {
+      "name": "find_nearby",
+      "title": "What is nearby"
+    },
+    {
+      "name": "find_sharing",
+      "title": "Shared bikes nearby"
+    },
+    {
+      "name": "get_driving_rules",
+      "title": "German driving rules"
+    },
+    {
+      "name": "check_transit_disruption",
+      "title": "Public-transport disruption in a region"
+    },
+    {
+      "name": "check_weather_warnings",
+      "title": "Weather warnings and road-surface forecast"
+    },
+    {
+      "name": "get_train_departures",
+      "title": "Train departures"
+    },
+    {
+      "name": "get_departures",
+      "title": "Scheduled departures (bus, tram, train)"
+    },
+    {
+      "name": "check_station_facilities",
+      "title": "Station lifts and escalators"
+    },
+    {
+      "name": "describe_station",
+      "title": "Describe a railway station"
+    },
+    {
+      "name": "watch_situation",
+      "title": "Watch for a change"
+    },
+    {
+      "name": "stop_watch",
+      "title": "Stop a watch"
+    }
+  ],
+  "prompts": [
+    "plan_departure",
+    "compare_travel_options",
+    "prepare_car_trip",
+    "plan_fuel_stop",
+    "plan_commute",
+    "plan_arrival_parking",
+    "find_a_place",
+    "plan_local_errand",
+    "explain_this_coordinate"
+  ],
+  "resources": [
+    "viafrei://attribution",
+    "viafrei://coverage",
+    "viafrei://rules/driving-in-germany",
+    "viafrei://rules/low-emission-zones",
+    "viafrei://emergency",
+    "viafrei://rules/electric-driving",
+    "viafrei://status/feeds",
+    "viafrei://watches",
+    "viafrei://gazetteer",
+    "viafrei://addresses"
+  ]
+}

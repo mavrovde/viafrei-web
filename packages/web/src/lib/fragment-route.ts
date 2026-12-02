@@ -112,7 +112,7 @@ export function placeLateRefillMs(polls: number): number {
  * obtained (`manual`, `browser`, `saved`, `auto`, `page`, `ip`, or `fill`, the
  * background re-read of a first render whose fuel prices were on their way) —
  * and a person's request with a known `how` asks the fuel refresh for the
- * place first (`lib/fuel-refresh.ts`; every limit lives in the MCP process).
+ * place first (`lib/fuel-refresh.ts`; every limit is the live-ingestor's, asked through viafrei-api, #1373).
  * A missing or unknown `how`, `held` (the island on a page the meta refresh
  * reloaded), a crawler, a prefetch, a request the browser does not mark as
  * coming from this origin's page: the cards from held prices, no refresh. `snap: true` answers a point as its Gemeinde (the IP rung's fill).

@@ -13,6 +13,7 @@ import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 import { buildCatalogue } from "../scripts/generate-catalogue.js";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
+import listing from "../src/recorded/viafrei-mcp-listing.json" with { type: "json" };
 import { catalogue as catalogueOf, t } from "../src/i18n/index.js";
 import { CONNECT_PROMPTS, GRADED_PROMPT_LANGS } from "../src/site/connect-prompts.js";
 import { PUBLIC_REPOS } from "../src/site/structured-data.js";
@@ -79,8 +80,9 @@ describe("the developer catalogue in the page's language (#449)", () => {
       const flat = Object.keys(catalogueOf(lang));
       const tools = flat.filter((k) => k.startsWith("devPage.tools.")).map((k) => k.slice("devPage.tools.".length));
       const prompts = flat.filter((k) => k.startsWith("devPage.prompts.")).map((k) => k.slice("devPage.prompts.".length));
-      expect(tools.sort(), lang).toEqual(catalogue.tools.map((x) => x.name).sort());
-      expect(prompts.sort(), lang).toEqual(catalogue.prompts.map((x) => x.name).sort());
+      // 2.6.60 review: the names viafrei-mcp lists (its recorded listing), not the site's own copy of them
+      expect(tools.sort(), lang).toEqual(listing.tools.map((x) => x.name).sort());
+      expect(prompts.sort(), lang).toEqual([...listing.prompts].sort());
     }
   });
 });

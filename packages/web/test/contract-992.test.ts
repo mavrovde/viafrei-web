@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import contract from "../src/generated/contract.json" with { type: "json" };
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
+import listing from "../src/recorded/viafrei-mcp-listing.json" with { type: "json" };
 import { buildContract } from "../scripts/generate-catalogue.js";
 
 describe("contract.json (#992)", () => {
@@ -14,7 +15,8 @@ describe("contract.json (#992)", () => {
     expect(JSON.parse(JSON.stringify(buildContract()))).toEqual(contract);
   });
 
-  it("its tool names are the catalogue's, in the same order", () => {
+  it("its tool names are viafrei-mcp's recorded listing's, in the same order, and the catalogue's (2.6.60 review)", () => {
+    expect(contract.tools.map((x) => x.name)).toEqual(listing.tools.map((x) => x.name));
     expect(contract.tools.map((x) => x.name)).toEqual(catalogue.tools.map((x) => x.name));
     expect(contract.tools.length).toBeGreaterThan(0);
   });
