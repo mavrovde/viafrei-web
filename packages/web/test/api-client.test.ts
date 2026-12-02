@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { getOperations, render } from "../scripts/api-contract.js";
-import { API_CONTRACT, API_GET_OPERATIONS, API_KEY_ENV, API_MAX_TIMEOUT_MS, apiHeaders, apiUrlOf, createApiClient, type ApiFetch, type ApiGetPath } from "../src/api/client.js";
+import { getOperations, render, type OpenApi } from "../scripts/api-contract.js";
+import { API_CONTRACT, API_GET_OPERATIONS, API_KEY_ENV, RELEASED_GET_OPERATIONS, API_MAX_TIMEOUT_MS, apiHeaders, apiUrlOf, createApiClient, type ApiFetch, type ApiGetPath } from "../src/api/client.js";
 import { readEnv } from "../src/lib/env.js";
 import { API_PRESSURE_PATH, apiPressureWord, createPressure, PRESSURE_ROUTE } from "../src/overload/pressure.js";
 
@@ -43,11 +44,20 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
     expect(apiUrlOf("http://api", "/v1/pressure", {}, "en")).toBe("http://api/v1/pressure");
   });
 
-  it("is generated from the viafrei-api release images.pin pins", () => {
-    const pin = /^api ghcr\.io\/mavrovde\/viafrei-api:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(fileURLToPath(new URL("../../../images.pin", import.meta.url)), "utf8"));
-    expect(pin?.[1]).toBe(API_CONTRACT.version);
-    expect(API_CONTRACT.contractSha256).toMatch(/^[0-9a-f]{64}$/u);
+  it("is generated from the contract copy the mock serves, byte for byte", () => {
+    const copy = readFileSync(fileURLToPath(new URL("./fixtures/api-openapi.json", import.meta.url)));
+    expect(API_CONTRACT.contractSha256).toBe(createHash("sha256").update(copy).digest("hex"));
+    expect(RELEASED_GET_OPERATIONS).toEqual(getOperations(JSON.parse(copy.toString("utf8")) as OpenApi));
     expect(API_GET_OPERATIONS[API_PRESSURE_PATH].operationId).toBe("getPressure");
+  });
+
+  // pin-skew: the client is generated from viafrei-api v2.1.4 (the release production answers, the contract copy the
+  // mock serves); images.pin's `api` row is the deploy pin and still names 0.3.2. The pin moves at the connect step
+  // (viafrei-web#13); this test then fails, and becomes `expect(pin).toBe(API_CONTRACT.version)` again.
+  it("is generated from the viafrei-api release images.pin pins, once the pin moves (the known skew named)", () => {
+    const pin = /^api ghcr\.io\/mavrovde\/viafrei-api:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(fileURLToPath(new URL("../../../images.pin", import.meta.url)), "utf8"));
+    expect(pin?.[1]).toBe("0.3.2");
+    expect(API_CONTRACT.version).toBe("2.1.4");
   });
 
   it("answers the envelope on a 2xx JSON answer and null on anything else, capping the deadline", async () => {

@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Où le sans-plomb E10 est-il le moins cher à Munich en ce moment ?",
-        "why": "Un prix peut dater de la veille au soir : cet après-midi-là, pour Munich, ViaFrei n’avait aucun prix nouveau, a donné le moins cher avec son heure de la veille au soir et en a demandé de nouveaux.",
-        "a": "Pas encore de nouveau prix — le plus bas connu : {euro},{cent} € le litre chez {station}, {address}, signalé le {reported} ; ViaFrei en demande un nouveau."
+        "why": "Toutes les stations ne signalent pas un nouveau prix chaque heure : ViaFrei indique pour chaque prix l’heure à laquelle la station l’a signalé, pour que vous voyiez son âge."
       },
       "leipzig": {
         "q": "Où le sans-plomb E5 est-il le moins cher à Leipzig en ce moment ?",
-        "why": "La station la plus proche n’est pas toujours la moins chère : ViaFrei donne la distance avec chaque prix.",
-        "a": "{euro},{cent} € le litre chez {station}, {address} — signalé à {reported}."
+        "why": "La station la plus proche n’est pas toujours la moins chère : ViaFrei donne la distance avec chaque prix."
       },
       "nuernberg": {
         "q": "Où le gazole est-il le moins cher à Nuremberg en ce moment ?",
-        "why": "Un prix peut dater de plusieurs heures : ViaFrei indique quand la station a signalé chaque prix.",
-        "a": "Pas encore de nouveau prix — le plus bas connu : {euro},{cent} € le litre chez {station}, {address}, signalé le {reported} ; ViaFrei en demande un nouveau."
+        "why": "Le prix le plus bas dépend du carburant : ViaFrei compare les derniers prix signalés par les stations pour le carburant demandé, le moins cher en premier."
       }
     },
     "fuelAll": "Jusqu’à trois stations-service par Land, avec adresse et prix",
@@ -387,7 +384,6 @@
       "heading": "Les réponses, telles qu’elles sont arrivées",
       "lead": "Abrégées, avec l’heure des données et leurs sources. Les chiffres sont un instantané de ce moment, pas un affichage en direct.",
       "asOf": "État : {asOf}",
-      "fuelExample": "Exemple de réponse du {asOf} — les prix sont différents aujourd’hui",
       "stadtbahn": {
         "title": "Ascenseurs et escaliers mécaniques du Stadtbahn",
         "q": "Qu’est-ce qui est hors service à l’arrêt de Stadtbahn {stop} à Cologne en ce moment ?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "Le Super E10 le moins cher en ville",
-        "q": "Où le Super E10 est-il le moins cher à Cologne en ce moment ?",
-        "a": "Pas encore de nouveau prix — le plus bas connu : {euro},{cent} € le litre chez {station}, {address}, signalé le {reported} ; ViaFrei en demande un nouveau.",
-        "note": "Les prix des carburants changent toutes les quelques minutes : ce chiffre est un exemple de cet après-midi-là, pas le prix du jour. ViaFrei indique quand la station a signalé chaque prix qu’il donne."
+        "q": "Où le Super E10 est-il le moins cher à Cologne en ce moment ?"
       },
       "charger": {
         "a": "À {site} : points de recharge : {points}, Type 2, jusqu’à {kw},{kwd} kW, {euro},{cent} €/kWh hors TVA. Dernier état, du {t} : libres {free}, occupés {busy}, hors service {out}, aucun pour {unknown} — peut-être périmé.",
@@ -557,16 +551,12 @@
         "note": "Quand l’interface horaires de la Deutsche Bahn ne donne pas d’heures en direct, ViaFrei ajoute les trains régionaux et S-Bahn issus de DELFI SIRI ET – dans un bloc à part, jamais mélangés aux lignes de la compagnie ferroviaire."
       },
       "fuelroad": {
-        "a": "Pas encore de nouveau prix — le plus bas connu : {euro},{cent} € le litre chez {station}, {address}, signalé le {reported} ; ViaFrei en demande un nouveau.",
         "title": "Du gazole en chemin, près de l’autoroute",
-        "q": "Je passe par l’A3 près de Wurtzbourg ce soir : où le gazole est-il le moins cher à proximité ?",
-        "note": "Les prix des carburants changent toutes les quelques minutes : ce chiffre est un exemple de cet après-midi-là, pas le prix du jour. ViaFrei indique quand la station a signalé chaque prix qu’il donne."
+        "q": "Je passe par l’A3 près de Wurtzbourg ce soir : où le gazole est-il le moins cher à proximité ?"
       },
       "fuelland": {
-        "a": "Pas encore de nouveau prix — le plus bas connu : {euro},{cent} € le litre chez {station}, {address}, signalé le {reported} ; ViaFrei en demande un nouveau.",
         "title": "Le prix le plus bas dans une capitale de Land",
-        "q": "Où le E10 est-il le moins cher à Stuttgart, dans le Bade-Wurtemberg, en ce moment ?",
-        "note": "Les prix des carburants changent toutes les quelques minutes : ce chiffre est un exemple de cet après-midi-là, pas le prix du jour. ViaFrei indique quand la station a signalé chaque prix qu’il donne."
+        "q": "Où le E10 est-il le moins cher à Stuttgart, dans le Bade-Wurtemberg, en ce moment ?"
       },
       "carpark": {
         "title": "Un parking avec des places libres",

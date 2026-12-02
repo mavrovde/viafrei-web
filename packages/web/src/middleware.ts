@@ -9,6 +9,7 @@ import { routeTemplate } from "./lib/log-mask.js";
 import { SECURITY_HEADERS, contentSecurityPolicy, newNonce, securedRedirect, withNonce } from "./security/csp.js";
 import { clarityConfigOf } from "./analytics/clarity.js";
 import { mapPlatformOfUserAgent } from "@viafrei/design";
+import { resolveMapApps } from "./blocks/map-app.js";
 import { varyWith } from "./lib/vary.js";
 import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
 import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
@@ -197,7 +198,8 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   }
   // #1103: the nonce goes onto every page's <style> and <script> elements — a page's inline style does not depend on
   // whether it carries a script, and every page's policy names the nonce in `style-src` (`noScriptPolicy`).
-  const html = withNonce(raw, nonce);
+  // viafrei-web#13: the API pages' map-app slots become the request's platform links as the page leaves
+  const html = withNonce(resolveMapApps(raw, context.locals.mapPlatform), nonce);
   headers.delete("content-length");
   return new Response(html, { status: response.status, headers });
 };

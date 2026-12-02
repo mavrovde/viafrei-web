@@ -14,10 +14,11 @@ import { webPinned } from "./lang-pins.js";
 import { describe, expect, it } from "vitest";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import register from "../src/generated/register.json" with { type: "json" };
-import { catalogue as deck, t } from "../src/i18n/index.js";
-import { CARD_EXPIRES, CITYWORK_CARD_EXPIRES, CLOSURE_CARD_EXPIRES, CONNECT_EXAMPLES, connectExamples, DOMAINS, KIEL_CARD_EXPIRES, LIVE_EXAMPLES, TODO_VALUE, namesOf, pendingValues, recheckAfterDeploy, type LiveExample } from "../src/site/live-examples.js";
+import { catalogue as deck, t, type MessageKey } from "../src/i18n/index.js";
+import { CARD_EXPIRES, CITYWORK_CARD_EXPIRES, CLOSURE_CARD_EXPIRES, CONNECT_EXAMPLES, connectExamples, DOMAINS, KIEL_CARD_EXPIRES, LIVE_EXAMPLES, TODO_VALUE, isRecorded, namesOf, pendingValues, recheckAfterDeploy, type LiveExample, type RecordedExample, type RecordedKey } from "../src/site/live-examples.js";
 import { LIVE_LANGS, PAGE_IDS } from "../src/site/pages.js";
 import { FUEL_ASKS } from "../src/site/examples.js";
+import { isExampleFuelKey } from "../src/blocks/example-fuel.js";
 import { jsonLdText, pageJsonLd, structuredData } from "../src/site/structured-data.js";
 
 /** The keys the connect page renders `ms` milliseconds after `at` (#473: an ended card is withdrawn at the request's clock). */
@@ -50,7 +51,11 @@ const KEYS = [
 
 /** The v1.8.2 PR 3 answers asked of PRODUCTION on 2026-10-05 (owner: "more interesting and useful examples, about parkings for example"). */
 // "closure" was asked of production again on 2026-10-09 (v1.9.6) and has its own block below.
-const ASKED_OF_PRODUCTION = ["truckstop", "parkride", "platform", "region", "tomorrow", "weather", "fuelcity"] as const;
+const ASKED_OF_PRODUCTION = ["truckstop", "parkride", "platform", "region", "tomorrow", "weather"] as const;
+/** The fuel cards are answered live (owner 2026-12-02, `blocks/example-fuel.ts`): no recorded answer to hold here. */
+const RECORDED = LIVE_EXAMPLES.filter(isRecorded);
+/** The deck keys of the recorded cards: the fuel cards keep only their title and question. */
+const RECORDED_KEYS = KEYS.filter((k): k is RecordedKey => !k.startsWith("fuel"));
 
 describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
   it("are the two v1.8.16 cards, one answer per v1.8.1 integration and the v1.8.2 to v1.8.12 answers, each with the tool that gave it", () => {
@@ -200,7 +205,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
   });
 
   it("each carry the question, a response excerpt with the answer's figures, a date and a credit (owner 2026-10-05)", () => {
-    for (const e of LIVE_EXAMPLES) {
+    for (const e of RECORDED) {
       const vars = { ...e.values, ...namesOf(e) };
       for (const lang of LIVE_LANGS) {
         const a = t(lang, `connectPage.live.${e.key}.a`, vars);
@@ -216,26 +221,21 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     }
   });
 
-  it("the fuel examples (owner 2026-10-05): station, address, price in each language's own decimal mark, the time asked and, where printed, the station's report time; the note says a price is an example", () => {
+  it("the fuel examples are answered live (owner 2026-12-02): the question kept, no recorded station, address, price or time", () => {
     const fuel = LIVE_EXAMPLES.filter((e) => e.tool === "find_cheapest_fuel");
     // v1.8.18 rotated Würzburg and Stuttgart off; #746 brought them back (three, the steward's ceiling below)
     expect(fuel.map((e) => e.key)).toEqual(["fuelcity", "fuelroad", "fuelland"]);
     for (const e of fuel) {
-      expect(namesOf(e)["station"], e.key).toBeTruthy();
-      expect(namesOf(e)["address"], e.key).toMatch(/\d{5} /);
-      expect(e.values["asOf"], e.key).toMatch(/^18\.11\.2026, 14:30$/);
-      const vars = { ...e.values, ...namesOf(e) };
-      expect(t("de", `connectPage.live.${e.key}.a`, vars), e.key).toContain(`${e.values["euro"]},${e.values["cent"]} €/l`);
-      expect(t("en", `connectPage.live.${e.key}.a`, vars), e.key).toContain(`€${e.values["euro"]}.${e.values["cent"]}`);
-      if (e.values["reported"] !== undefined) for (const lang of LIVE_LANGS) expect(t(lang, `connectPage.live.${e.key}.a`, vars), `${lang}: ${e.key}`).toContain(e.values["reported"]);
+      expect([e.names, e.values, e.name], e.key).toEqual([{}, {}, undefined]);
+      expect(isExampleFuelKey(e.key), e.key).toBe(true);
+      for (const lang of LIVE_LANGS) expect(() => t(lang, e.question), `${lang}: ${e.key} q`).not.toThrow();
     }
-    expect(t("de", "connectPage.live.fuelcity.note")).toMatch(/alle paar Minuten/);
-    expect(t("de", "connectPage.live.fuelcity.note")).toMatch(/nicht der heutige Preis/);
-    // the credit and the MTS-K consumer-information note, verbatim, from the register
+    // the credit, verbatim from the register; the live answer prints it only when the API's own lines carry it
     expect(catalogue.credits.find((c) => c.id === "tankerkoenig")?.text).toBe("Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet");
-    // the card markup lives in LiveCard.astro since #746, shared by the connect page and the examples page (#747)
+    // the card markup lives in LiveCard.astro since #746, shared by the connect page and the examples page (#747): a fuel card is the live slot
     const connect = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "components", "LiveCard.astro"), "utf8");
-    expect(connect).toContain('e.credits.includes("tankerkoenig") && <p class="answer__note" lang="de">{register.mtskNote}</p>');
+    expect(connect).toContain('const live = e.domain === "fuel" && isExampleFuelKey(e.key) ? e.key : null;');
+    expect(connect).not.toContain("connectPage.live.fuelExample");
   });
 
   describe("the data steward's conditions on the fuel examples (2026-10-05, APPROVE WITH CONDITIONS)", () => {
@@ -249,11 +249,10 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
       for (const e of fuel) expect(["find_cheapest_fuel", "find_fuel_station"], e.key).toContain(e.tool);
     });
 
-    it("(2) say visibly that it is an example, dated to the minute, and that prices change", () => {
-      expect(t("de", "connectPage.live.fuelExample", { asOf: "05.10.2026, 20:44" })).toBe("Beispielantwort vom 05.10.2026, 20:44 — Preise heute anders");
-      for (const lang of LIVE_LANGS) for (const e of fuel) expect(t(lang, "connectPage.live.fuelExample", e.values), lang).toContain(e.values["asOf"]!);
-      expect(connect).toContain('e.credits.includes("tankerkoenig") ? <strong>{t(lang, "connectPage.live.fuelExample", e.values)}</strong>');
-      expect(t("de", "connectPage.live.fuelcity.note")).toMatch(/ändern sich alle paar Minuten/);
+    it("(2) say visibly when the answer was given, to the minute: the live answer names its own time (owner 2026-12-02)", () => {
+      // no recorded date to print: the rendered answer carries the API answer's generatedAt (test/example-fuel-13.test.ts)
+      for (const e of fuel) expect(e.values["asOf"], e.key).toBeUndefined();
+      expect(connect).not.toContain("connectPage.live.fuelExample");
     });
 
     it("(3) show no id and no coordinates", () => {
@@ -266,7 +265,8 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     it("(5) carry the Tankerkönig line and the MTS-K consumer note verbatim, German-marked", () => {
       for (const e of fuel) expect(e.credits, e.key).toEqual(["tankerkoenig"]);
       expect(register.mtskNote).toMatch(/^Hinweis zu den Kraftstoffpreisdaten \(MTS-K\): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden/);
-      expect(connect).toContain('{e.credits.includes("tankerkoenig") && <p class="answer__note" lang="de">{register.mtskNote}</p>}');
+      // the live answer carries both from the API's own attribution, or shows no price (test/example-fuel-13.test.ts)
+      expect(connect).toContain("<FuelLive lang={lang} ex={live}");
     });
 
     // #531 put one JSON-LD block in every page's <head> (Organization, WebSite, the app, the connect FAQ). Condition 6 is
@@ -298,7 +298,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
       const forbidden = [
         // every price and every station name and address of a fuel example, the connect page's and the home's (Day.astro) —
         // as whole prices: a bare "159" is also the end of a Hannover postcode, and a date is shared by any answer asked that minute
-        ...[...fuel.map((e) => ({ values: e.values, names: namesOf(e) })), ...FUEL_ASKS.map((a) => a.answer)].flatMap((a) => [
+        ...fuel.map((e) => ({ values: e.values, names: namesOf(e) })).flatMap((a) => [
           ...prices(a.values),
           ...Object.values(a.names),
         ]),
@@ -307,7 +307,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
         "Tankerkönig",
         "MTS-K",
       ].filter((v) => v.length >= 3);
-      expect(forbidden.length).toBeGreaterThan(5);
+      expect(forbidden.length).toBeGreaterThanOrEqual(4);
       for (const page of PAGE_IDS) {
         for (const lang of LIVE_LANGS) {
           const plain = JSON.stringify(JSON.parse(jsonLdText(structuredData(page, lang, "1.0.0"))));
@@ -317,13 +317,8 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
       }
     });
 
-    it("(7) are no older than 90 days — re-capture once (by hand, asked as a person would) or remove them", () => {
-      for (const e of fuel) {
-        const [d, m, y] = (e.values["asOf"] ?? "").split(",")[0]!.split(".").map(Number);
-        const captured = Date.UTC(y!, m! - 1, d);
-        const ageDays = (Date.now() - captured) / 86_400_000;
-        expect(ageDays, `${e.key}: captured ${e.values["asOf"]}, ${Math.floor(ageDays)} days ago`).toBeLessThanOrEqual(90);
-      }
+    it("(7) are no older than 90 days: answered live, nothing recorded to age (owner 2026-12-02)", () => {
+      for (const e of fuel) expect(Object.keys(e.values), e.key).toEqual([]);
     });
   });
 
@@ -362,7 +357,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
   });
 
   it("fill every placeholder the deck's question and answer use, in every language", () => {
-    for (const e of LIVE_EXAMPLES) {
+    for (const e of RECORDED) {
       const vars = { ...e.values, ...namesOf(e) };
       for (const lang of LIVE_LANGS) {
         expect(() => t(lang, e.question, vars), `${lang}: ${e.key} q`).not.toThrow();
@@ -384,7 +379,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
       for (const [k, v] of Object.entries(namesOf(e))) {
         for (const lang of LIVE_LANGS) {
           const marked = { ...e.values, ...Object.fromEntries(Object.keys(namesOf(e)).map((n) => [n, n === k ? "\u0000" : "x"])) };
-          const both = t(lang, e.question, marked) + t(lang, `connectPage.live.${e.key}.a`, marked);
+          const both = t(lang, e.question, marked) + (isRecorded(e) ? t(lang, `connectPage.live.${e.key}.a`, marked) : "");
           expect(both.includes("\u0000"), `${lang}: ${e.key} never says ${v}`).toBe(true);
         }
       }
@@ -393,8 +388,10 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
 
   it("say the honest limits in every language, each in its own words", () => {
     for (const k of KEYS) {
-      for (const part of ["note", "q", "a", "title"] as const) {
-        const key = `connectPage.live.${k}.${part}` as const;
+      // a fuel card's answer is live (owner 2026-12-02): the deck holds its title and question only
+      const parts = RECORDED_KEYS.includes(k as RecordedKey) ? (["note", "q", "a", "title"] as const) : (["q", "title"] as const);
+      for (const part of parts) {
+        const key = `connectPage.live.${k}.${part}` as MessageKey;
         const seen = new Map<string, string>();
         for (const lang of LIVE_LANGS) {
           const e = LIVE_EXAMPLES.find((x) => x.key === k)!;
@@ -461,7 +458,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
     expect(credit("delfi_siri_et")?.text).toContain("CC BY-SA");
     expect(credit("delfi_siri_et")?.licence).not.toBeNull();
     for (const lang of LIVE_LANGS) {
-      for (const k of KEYS) expect(t(lang, `connectPage.live.${k}.note`), `${lang}: ${k}`).not.toMatch(/CC BY|CC0/);
+      for (const k of RECORDED_KEYS) expect(t(lang, `connectPage.live.${k}.note`), `${lang}: ${k}`).not.toMatch(/CC BY|CC0/);
     }
   });
 
@@ -474,7 +471,7 @@ describe("real answers on the connect page (#472, v1.8.1, v1.8.2)", () => {
   it("names every example read off a recording, to be re-checked against production after the deploy", () => {
     expect([...recheckAfterDeploy()].sort()).toEqual([...RECHECK_AFTER_DEPLOY].sort());
     // and every example carries the date its figures describe
-    for (const e of LIVE_EXAMPLES) expect(e.values["asOf"], e.key).toMatch(/^\d\d\.\d\d\.\d{4}, \d\d:\d\d$/);
+    for (const e of RECORDED) expect(e.values["asOf"], e.key).toMatch(/^\d\d\.\d\d\.\d{4}, \d\d:\d\d$/);
   });
 });
 
@@ -493,7 +490,7 @@ const VERBATIM_BOUND: readonly string[] = catalogue.credits.filter((c) => c.verb
 /** Every way an example breaks the verbatim rule, by key and language. Empty when none does. */
 function verbatimViolations(examples: readonly LiveExample[]): string[] {
   const out: string[] = [];
-  for (const e of examples) {
+  for (const e of examples.filter(isRecorded)) {
     const bound = e.credits.filter((id) => VERBATIM_BOUND.includes(id));
     if (bound.length === 0) continue;
     const v = e.verbatim?.trim() ?? "";
@@ -712,10 +709,10 @@ describe("the connect page renders every card, no cap and no rotation (#746)", (
  */
 describe("the v1.8.16 cards: the Stadtbahn lifts (#487) and the shared bikes (#486)", () => {
   type Lang = (typeof LIVE_LANGS)[number];
-  const card = (k: string): LiveExample => LIVE_EXAMPLES.find((e) => e.key === k)!;
+  const card = (k: string): RecordedExample => RECORDED.find((e) => e.key === k)!;
   const PARTS = ["title", "q", "a", "note"] as const;
   /** Every human-readable text a card puts on the page in `lang`: its deck strings with names filled, its names, its credit lines. */
-  const texts = (e: LiveExample, lang: Lang): string[] => [
+  const texts = (e: RecordedExample, lang: Lang): string[] => [
     ...PARTS.map((p) => t(lang, `connectPage.live.${e.key}.${p}`, { ...e.values, ...namesOf(e) })),
     ...Object.values(namesOf(e)),
     ...e.credits.flatMap((id) => {
@@ -724,8 +721,8 @@ describe("the v1.8.16 cards: the Stadtbahn lifts (#487) and the shared bikes (#4
     }),
   ];
   /** Every text of a card that carries the short mark, by language. Empty when none does. */
-  const marks = (e: LiveExample): string[] => LIVE_LANGS.flatMap((lang) => texts(e, lang).filter((s) => /kvb/i.test(s)).map((s) => `${lang}: ${s}`));
-  const answer = (e: LiveExample, lang: Lang): string => t(lang, `connectPage.live.${e.key}.a`, { ...e.values, ...namesOf(e) });
+  const marks = (e: RecordedExample): string[] => LIVE_LANGS.flatMap((lang) => texts(e, lang).filter((s) => /kvb/i.test(s)).map((s) => `${lang}: ${s}`));
+  const answer = (e: RecordedExample, lang: Lang): string => t(lang, `connectPage.live.${e.key}.a`, { ...e.values, ...namesOf(e) });
   const WARRANTY: Record<Lang, string> = {
     de: "Die Kölner Verkehrs-Betriebe AG stellt die Daten ohne jede Gewähr bereit.",
     en: "Kölner Verkehrs-Betriebe AG provides the data without any warranty.",
@@ -789,8 +786,7 @@ describe("the fuel reasons say why one asks, never a statistic (data-steward Ver
   /** A digit followed by a cent word, in each of the seven languages' spellings. */
   const CENT_FIGURE = /\d\s*(?:cent|ct\b|цент|сент|sent|cenț|cenţ)/iu;
   const reasons = (lang: (typeof LIVE_LANGS)[number]): [string, string][] => [
-    ...FUEL_ASKS.map((a): [string, string] => [`day.fuelAsks.${a.key}.why`, t(lang, `day.fuelAsks.${a.key}.why`, a.answer.values)]),
-    ...LIVE_EXAMPLES.filter((e) => e.credits.includes("tankerkoenig")).map((e): [string, string] => [`connectPage.live.${e.key}.note`, t(lang, `connectPage.live.${e.key}.note` as never, e.values)]),
+    ...FUEL_ASKS.map((a): [string, string] => [`day.fuelAsks.${a.key}.why`, t(lang, `day.fuelAsks.${a.key}.why`)]),
   ];
 
   it("no fuel reason or card note carries a figure in cents, in any language", () => {
@@ -801,8 +797,30 @@ describe("the fuel reasons say why one asks, never a statistic (data-steward Ver
     for (const s of ["lagen 7 Cent je Liter auseinander", "were 7 cents a litre apart", "разошлись на 7 центов", "с 7 цента", "на 7 центів", "au fost 7 cenți", "7 sent fark", "10 ct"]) expect(s).toMatch(CENT_FIGURE);
   });
 
+  /** The capitalised words of a request (the city, the fuel; a Turkish case ending cut at its apostrophe), minus the question word
+   * opening it: a reason naming one tells the request's story. */
+  const named = (q: string): string[] =>
+    q.split(/[\s,?.!:;«»„“”"'’]+/u).filter((w, i) => /^\p{Lu}/u.test(w) && w !== "ViaFrei" && (i > 0 || w.length > 4 || /\d/u.test(w)));
+  const tellsStory = (q: string, why: string): string[] => named(q).filter((w) => why.includes(w));
+
+  it("a fuel reason is a general statement: it names neither the request's city nor its fuel, in any language (review 2026-12-02)", () => {
+    // a reason telling what ViaFrei once answered for this city could be contradicted by the live answer beside it
+    for (const lang of LIVE_LANGS)
+      for (const a of FUEL_ASKS) {
+        const q = t(lang, `day.fuelAsks.${a.key}.q`);
+        expect(named(q).length, `${lang} ${a.key}: the request names something`).toBeGreaterThan(0);
+        expect(tellsStory(q, t(lang, `day.fuelAsks.${a.key}.why`)), `${lang} ${a.key}`).toEqual([]);
+      }
+  });
+
+  it("the check can say no: the reason the review refused, naming Munich, is caught (mutant, run inline)", () => {
+    const q = "Wo ist Super E10 in München gerade am günstigsten?";
+    expect(tellsStory(q, "Ein Preis kann vom Vorabend sein: Für München hatte ViaFrei an diesem Nachmittag keinen neuen Preis.")).toEqual(["München"]);
+  });
+
   it("no fuel answer names a second station: the answer as the tool gave it, one station each", () => {
-    for (const a of FUEL_ASKS) expect(Object.keys(a.answer.names ?? {}).sort(), a.key).toEqual(["address", "station"]);
+    // the answers are live (owner 2026-12-02): the request keeps no recorded name; the live answer names one station
+    for (const a of FUEL_ASKS) expect(Object.keys(a.answer), a.key).toEqual(["credits"]);
     // and no copy keeps a placeholder for a second station or a computed figure, in any language
     for (const lang of LIVE_LANGS)
       for (const a of FUEL_ASKS) {

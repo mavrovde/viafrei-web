@@ -25,9 +25,12 @@ import NationalBand from "../components/NationalBand.astro";
 import { PANEL_DEADLINE_MS, fillScript } from "../lib/fill.js";
 import { readEnv } from "../lib/env.js";
 import { fetchTiles } from "../lib/tiles.js";
+import { fetchTilesFromApi, siteApiCache } from "../home/from-api.js";
 import { fetchAsks } from "../lib/ask.js";
 import { fetchMotorwayTop } from "../lib/motorway.js";
 import { fetchStationTop } from "../lib/station-top.js";
+import { fetchMotorwayTopFromApi } from "../blocks/motorway-top.js";
+import { fetchStationTopFromApi } from "../blocks/station-top.js";
 import { homePlace } from "../location/server.js";
 import { HOME_REFRESH_S, HOME_REFRESH_URL, pathFor, type Lang } from "../site/pages.js";
 import { isFilteredView, topicsOf, topicsQuery } from "../lib/topic-filter.js";
@@ -59,12 +62,16 @@ const o = { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs, mapPlatform: A
 // before it listens, so the deadline no longer drops it after each Autobahn sweep.
 // #744: the live assistant answers, held in the MCP process's memory, under the same deadline — none is simply no answer.
 // #1087 part 2: the stations most affected now, under the same deadline; a miss is the kept block or its error state.
+// viafrei-web#13: behind WEB_HOME_SOURCE=api (off by default), the site writes the tiles and both blocks from viafrei-api's answers.
+const api = env.homeSource === "api" && env.apiUrl !== undefined ? { cache: siteApiCache(env.apiUrl), timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) } : null;
 const [tiles, here, top, asks, stationTop] = await Promise.all([
-  fetchTiles(lang, { ...o, deadlineMs: PANEL_DEADLINE_MS }),
+  api !== null ? fetchTilesFromApi(lang, api) : fetchTiles(lang, { ...o, deadlineMs: PANEL_DEADLINE_MS }),
   homePlace(Astro.request.headers, lang, { ...o, geoipFile: env.geoipFile, asksUrl: env.mcpInternalUrl, method: Astro.request.method, url: Astro.request.url, ev }),
-  fetchMotorwayTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
+  api !== null
+    ? fetchMotorwayTopFromApi(lang, api.cache, api).then((b) => ({ kind: "ok" as const, html: b.html }))
+    : fetchMotorwayTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
   fetchAsks({ baseUrl: env.mcpInternalUrl, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
-  fetchStationTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
+  api !== null ? fetchStationTopFromApi(lang, api.cache, api) : fetchStationTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
 ]);
 // The home differs by visitor now: no shared cache may keep one person's place for another.
 Astro.locals.perVisitor = true;

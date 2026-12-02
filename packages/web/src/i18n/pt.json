@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Onde está a gasolina E10 mais barata em Munique neste momento?",
-        "why": "Um preço pode ser da noite anterior: para Munique, nessa tarde, o ViaFrei não tinha nenhum preço novo, indicou o mais barato com a sua hora da noite anterior e pediu novos.",
-        "a": "Ainda não há preço novo — o mais baixo conhecido: {euro},{cent} €/l em {station}, {address}, comunicado em {reported}; o ViaFrei está a pedir um novo."
+        "why": "Nem todos os postos comunicam um novo preço a cada hora: o ViaFrei indica em cada preço a hora a que o posto o comunicou, para que veja a sua idade."
       },
       "leipzig": {
         "q": "Onde está a gasolina E5 mais barata em Leipzig neste momento?",
-        "why": "O posto mais próximo nem sempre é o mais barato: o ViaFrei indica a distância junto a cada preço.",
-        "a": "{euro},{cent} €/l em {station}, {address} — comunicado às {reported}."
+        "why": "O posto mais próximo nem sempre é o mais barato: o ViaFrei indica a distância junto a cada preço."
       },
       "nuernberg": {
         "q": "Onde está o gasóleo mais barato em Nuremberga neste momento?",
-        "why": "Um preço pode ter horas: o ViaFrei diz quando o posto comunicou cada preço.",
-        "a": "Ainda não há preço novo — o mais baixo conhecido: {euro},{cent} €/l em {station}, {address}, comunicado em {reported}; o ViaFrei está a pedir um novo."
+        "why": "O preço mais baixo depende do combustível: o ViaFrei compara os últimos preços comunicados pelos postos para o combustível que pergunta, do mais barato para o mais caro."
       }
     },
     "fuelAll": "Até três postos de combustível por estado federado, com morada e preço",
@@ -387,7 +384,6 @@
       "heading": "Respostas, tal como chegaram",
       "lead": "Abreviadas, com a hora dos dados e as suas fontes. Os números são um instantâneo desse momento, não uma visualização em tempo real.",
       "asOf": "Atualizado: {asOf}",
-      "fuelExample": "Resposta de exemplo de {asOf} — hoje os preços são outros",
       "stadtbahn": {
         "title": "Elevadores e escadas rolantes do metro ligeiro",
         "q": "O que está fora de serviço neste momento na paragem {stop} do metro ligeiro de Colónia?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "A E10 mais barata da cidade",
-        "q": "Onde está a Super E10 mais barata em Colónia neste momento?",
-        "a": "Ainda não há preço novo — o mais baixo conhecido: {euro},{cent} €/l em {station}, {address}, comunicado em {reported}; o ViaFrei está a pedir um novo.",
-        "note": "Os preços dos combustíveis mudam a cada poucos minutos: este número é um exemplo dessa tarde, não o preço de hoje. O ViaFrei indica, para cada preço, quando o posto o comunicou."
+        "q": "Onde está a Super E10 mais barata em Colónia neste momento?"
       },
       "charger": {
         "a": "Em {site}: pontos de carregamento: {points}, Tipo 2, até {kw},{kwd} kW, {euro},{cent} €/kWh sem IVA. Último estado de {t}: livres {free}, ocupados {busy}, avariados {out}, para {unknown} não há nenhum – talvez desatualizado.",
@@ -557,16 +551,12 @@
         "note": "Quando a interface de horários da Deutsche Bahn não fornece tempo real, o ViaFrei acrescenta comboios regionais e do S-Bahn a partir do DELFI SIRI ET – num bloco próprio, nunca misturados com as linhas da ferrovia."
       },
       "fuelroad": {
-        "a": "Ainda não há preço novo — o mais baixo conhecido: {euro},{cent} €/l em {station}, {address}, comunicado em {reported}; o ViaFrei está a pedir um novo.",
         "title": "Gasóleo pelo caminho, junto à autoestrada",
-        "q": "Esta noite passo por Würzburg na A3: onde está o gasóleo mais barato nas proximidades?",
-        "note": "Os preços dos combustíveis mudam a cada poucos minutos: este número é um exemplo dessa tarde, não o preço de hoje. O ViaFrei indica, para cada preço, quando o posto o comunicou."
+        "q": "Esta noite passo por Würzburg na A3: onde está o gasóleo mais barato nas proximidades?"
       },
       "fuelland": {
-        "a": "Ainda não há preço novo — o mais baixo conhecido: {euro},{cent} €/l em {station}, {address}, comunicado em {reported}; o ViaFrei está a pedir um novo.",
         "title": "O preço mais baixo numa capital de estado federado",
-        "q": "Onde está a E10 mais barata em Estugarda, em Baden-Württemberg, neste momento?",
-        "note": "Os preços dos combustíveis mudam a cada poucos minutos: este número é um exemplo dessa tarde, não o preço de hoje. O ViaFrei indica, para cada preço, quando o posto o comunicou."
+        "q": "Onde está a E10 mais barata em Estugarda, em Baden-Württemberg, neste momento?"
       },
       "carpark": {
         "title": "Um parque de estacionamento com lugares livres",

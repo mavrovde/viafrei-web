@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Münih'te şu anda en ucuz E10 benzin nerede?",
-        "why": "Bir fiyat önceki akşamdan kalma olabilir: o öğleden sonra Münih için ViaFrei'de yeni fiyat yoktu; en ucuzunu önceki akşamki saatiyle verdi ve yenilerini istedi.",
-        "a": "Henüz yeni fiyat yok — bilinen son fiyatların en düşüğü: {station}, {address} — litresi {euro},{cent} €, {reported} tarihinde bildirildi; ViaFrei şu anda yenisini istiyor."
+        "why": "Her istasyon her saat yeni fiyat bildirmez: ViaFrei her fiyatın yanında istasyonun onu bildirdiği saati verir, böylece fiyatın ne kadar eski olduğunu görürsünüz."
       },
       "leipzig": {
         "q": "Leipzig'de şu anda en ucuz E5 benzin nerede?",
-        "why": "En yakın istasyon her zaman en ucuzu değildir: ViaFrei her fiyatla birlikte mesafeyi de verir.",
-        "a": "{station}, {address} — litresi {euro},{cent} €, {reported} saatinde bildirildi."
+        "why": "En yakın istasyon her zaman en ucuzu değildir: ViaFrei her fiyatla birlikte mesafeyi de verir."
       },
       "nuernberg": {
         "q": "Nürnberg'de şu anda en ucuz dizel nerede?",
-        "why": "Bir fiyat saatlerce eski olabilir: ViaFrei her fiyatın istasyon tarafından ne zaman bildirildiğini söyler.",
-        "a": "Henüz yeni fiyat yok — bilinen son fiyatların en düşüğü: {station}, {address} — litresi {euro},{cent} €, {reported} tarihinde bildirildi; ViaFrei şu anda yenisini istiyor."
+        "why": "En düşük fiyat yakıta göre değişir: ViaFrei, sorduğunuz yakıt için istasyonların en son bildirdiği fiyatları en ucuzdan başlayarak karşılaştırır."
       }
     },
     "fuelAll": "Her eyalette en fazla üç istasyon, adresi ve fiyatıyla",
@@ -387,7 +384,6 @@
       "heading": "Geldiği gibi yanıtlar",
       "lead": "Kısaltılmış; verinin zamanı ve kaynaklarıyla. Rakamlar o anın bir görüntüsüdür, canlı gösterge değildir.",
       "asOf": "{asOf} itibarıyla",
-      "fuelExample": "{asOf} tarihli örnek yanıt — bugün fiyatlar farklı",
       "stadtbahn": {
         "title": "Hafif raylı sistemde asansörler ve yürüyen merdivenler",
         "q": "Köln'deki {stop} hafif raylı sistem durağında şu anda ne arızalı?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "Şehirdeki en ucuz E10",
-        "q": "Köln'de Super E10 şu anda en ucuz nerede?",
-        "a": "Henüz yeni fiyat yok — bilinen son fiyatların en düşüğü: {station}, {address} — litresi {euro},{cent} €, {reported} tarihinde bildirildi; ViaFrei şu anda yenisini istiyor.",
-        "note": "Akaryakıt fiyatları birkaç dakikada bir değişir: bu rakam o öğleden sonradan bir örnektir, bugünkü fiyat değildir. ViaFrei her fiyatın istasyon tarafından ne zaman bildirildiğini söyler."
+        "q": "Köln'de Super E10 şu anda en ucuz nerede?"
       },
       "charger": {
         "a": "{site} içinde {points} şarj noktası, Tip 2, en fazla {kw},{kwd} kW, kWh başına {euro},{cent} € (KDV hariç). Son durum {t} tarihli: {free} boş, {busy} dolu, {out} arızalı, {unknown} nokta için hiç yok — eskimiş olabilir.",
@@ -557,16 +551,12 @@
         "note": "Deutsche Bahn tarife arayüzü canlı saat vermediğinde ViaFrei bölgesel trenleri ve S-Bahn'ı DELFI SIRI ET'ten ekler – ayrı bir blokta, demiryolunun satırlarına asla karıştırmadan."
       },
       "fuelroad": {
-        "a": "Henüz yeni fiyat yok — bilinen son fiyatların en düşüğü: {station}, {address} — litresi {euro},{cent} €, {reported} tarihinde bildirildi; ViaFrei şu anda yenisini istiyor.",
         "title": "Yolda, otoban kenarında motorin",
-        "q": "Bu akşam A3'te Würzburg'un yanından geçiyorum: yakınlarda motorin en ucuz nerede?",
-        "note": "Akaryakıt fiyatları birkaç dakikada bir değişir: bu rakam o öğleden sonradan bir örnektir, bugünkü fiyat değildir. ViaFrei her fiyatın istasyon tarafından ne zaman bildirildiğini söyler."
+        "q": "Bu akşam A3'te Würzburg'un yanından geçiyorum: yakınlarda motorin en ucuz nerede?"
       },
       "fuelland": {
-        "a": "Henüz yeni fiyat yok — bilinen son fiyatların en düşüğü: {station}, {address} — litresi {euro},{cent} €, {reported} tarihinde bildirildi; ViaFrei şu anda yenisini istiyor.",
         "title": "Bir eyalet başkentinde en düşük fiyat",
-        "q": "Baden-Württemberg'in başkenti Stuttgart'ta E10 şu anda en ucuz nerede?",
-        "note": "Akaryakıt fiyatları birkaç dakikada bir değişir: bu rakam o öğleden sonradan bir örnektir, bugünkü fiyat değildir. ViaFrei her fiyatın istasyon tarafından ne zaman bildirildiğini söyler."
+        "q": "Baden-Württemberg'in başkenti Stuttgart'ta E10 şu anda en ucuz nerede?"
       },
       "carpark": {
         "title": "Boş yerleri olan bir otopark",

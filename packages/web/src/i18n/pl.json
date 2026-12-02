@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Gdzie w Monachium jest teraz najtańsza benzyna E10?",
-        "why": "Cena może być z poprzedniego wieczoru: dla Monachium ViaFrei nie miał tego popołudnia nowej ceny, podał najtańszą z godziną z poprzedniego wieczoru i poprosił o nowe.",
-        "a": "Brak nowej ceny — ostatnio najtaniej: {euro},{cent} €/l na stacji {station}, {address}, zgłoszono {reported}; ViaFrei właśnie pyta o nową."
+        "why": "Nie każda stacja zgłasza nową cenę co godzinę: ViaFrei przy każdej cenie podaje godzinę, o której stacja ją zgłosiła, więc widać, jak jest stara."
       },
       "leipzig": {
         "q": "Gdzie w Lipsku jest teraz najtańsza benzyna E5?",
-        "why": "Najbliższa stacja nie zawsze jest najtańsza: ViaFrei podaje przy każdej cenie odległość.",
-        "a": "{euro},{cent} €/l na stacji {station}, {address} — zgłoszono o {reported}."
+        "why": "Najbliższa stacja nie zawsze jest najtańsza: ViaFrei podaje przy każdej cenie odległość."
       },
       "nuernberg": {
         "q": "Gdzie w Norymberdze jest teraz najtańszy diesel?",
-        "why": "Cena może mieć kilka godzin: ViaFrei podaje przy każdej cenie, kiedy stacja ją zgłosiła.",
-        "a": "Brak nowej ceny — ostatnio najtaniej: {euro},{cent} €/l na stacji {station}, {address}, zgłoszono {reported}; ViaFrei właśnie pyta o nową."
+        "why": "Najniższa cena zależy od rodzaju paliwa: ViaFrei porównuje ostatnio zgłoszone ceny stacji dla paliwa, o które pytasz, od najtańszej."
       }
     },
     "fuelAll": "Do trzech stacji paliw w każdym kraju związkowym, z adresem i ceną",
@@ -387,7 +384,6 @@
       "heading": "Odpowiedzi, takie jak przyszły",
       "lead": "Skrócone, z czasem danych i ich źródłami. Liczby to migawka z tamtej chwili, a nie wyświetlacz na żywo.",
       "asOf": "Stan: {asOf}",
-      "fuelExample": "Przykładowa odpowiedź z {asOf} — dziś ceny są inne",
       "stadtbahn": {
         "title": "Windy i schody ruchome szybkiego tramwaju",
         "q": "Co jest teraz nieczynne na przystanku szybkiego tramwaju {stop} w Kolonii?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "Najtańsza E10 w mieście",
-        "q": "Gdzie w Kolonii jest teraz najtańsza benzyna E10?",
-        "a": "Brak nowej ceny – ostatnio najtaniej: {euro},{cent} €/l na stacji {station}, {address}, zgłoszono {reported}; ViaFrei właśnie pyta o nową.",
-        "note": "Ceny paliw zmieniają się co kilka minut: ta liczba to przykład z tamtego popołudnia, a nie dzisiejsza cena. ViaFrei podaje przy każdej cenie, kiedy stacja ją zgłosiła."
+        "q": "Gdzie w Kolonii jest teraz najtańsza benzyna E10?"
       },
       "charger": {
         "a": "{site}: punkty ładowania: {points}, typ 2, do {kw},{kwd} kW, {euro},{cent} €/kWh netto. Ostatni stan z {t}: wolne {free}, zajęte {busy}, nieczynne {out}, dla {unknown} brak stanu – może być nieaktualny.",
@@ -557,16 +551,12 @@
         "note": "Gdy interfejs rozkładów Deutsche Bahn nie podaje czasu rzeczywistego, ViaFrei dodaje pociągi regionalne i S-Bahn z DELFI SIRI ET – w osobnym bloku, nigdy nie mieszając ich z wierszami kolei."
       },
       "fuelroad": {
-        "a": "Brak nowej ceny – ostatnio najtaniej: {euro},{cent} €/l na stacji {station}, {address}, zgłoszono {reported}; ViaFrei właśnie pyta o nową.",
         "title": "Diesel po drodze, przy autostradzie",
-        "q": "Jadę dziś wieczorem A3 obok Würzburga: gdzie w pobliżu jest najtańszy diesel?",
-        "note": "Ceny paliw zmieniają się co kilka minut: ta liczba to przykład z tamtego popołudnia, a nie dzisiejsza cena. ViaFrei podaje przy każdej cenie, kiedy stacja ją zgłosiła."
+        "q": "Jadę dziś wieczorem A3 obok Würzburga: gdzie w pobliżu jest najtańszy diesel?"
       },
       "fuelland": {
-        "a": "Brak nowej ceny – ostatnio najtaniej: {euro},{cent} €/l na stacji {station}, {address}, zgłoszono {reported}; ViaFrei właśnie pyta o nową.",
         "title": "Najtańsza cena w stolicy kraju związkowego",
-        "q": "Gdzie w Stuttgarcie w Badenii-Wirtembergii zatankuję teraz najtaniej E10?",
-        "note": "Ceny paliw zmieniają się co kilka minut: ta liczba to przykład z tamtego popołudnia, a nie dzisiejsza cena. ViaFrei podaje przy każdej cenie, kiedy stacja ją zgłosiła."
+        "q": "Gdzie w Stuttgarcie w Badenii-Wirtembergii zatankuję teraz najtaniej E10?"
       },
       "carpark": {
         "title": "Parking z wolnymi miejscami",

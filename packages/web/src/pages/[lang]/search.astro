@@ -2,13 +2,16 @@
 /** `/<lang>/search?q=…` — the site search's results page (#1111), every language; server-rendered, no script needed. */
 import SearchPage from "../../layouts/SearchPage.astro";
 import { isLang } from "../../i18n/index.js";
-import { readEnv } from "../../lib/env.js";
+import { fromApi, readEnv } from "../../lib/env.js";
+import { searchApiCache } from "../../blocks/site-search.js";
 import { resolveSearchPage } from "../../lib/search-page.js";
 
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-const a = await resolveSearchPage(lang, new URL(Astro.request.url).searchParams, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs });
+// viafrei-web#13: WEB_API_SOURCES=search writes the digest's kinds from viafrei-api (off by default: the digest's answer)
+const api = fromApi(env, "search") ? { cache: searchApiCache(env.apiUrl) } : undefined;
+const a = await resolveSearchPage(lang, new URL(Astro.request.url).searchParams, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }, api);
 ---
 
 <SearchPage lang={lang} q={a.q} html={a.html} />

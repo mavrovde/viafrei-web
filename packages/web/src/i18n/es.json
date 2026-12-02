@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "¿Dónde está más barata la gasolina E10 en Múnich ahora mismo?",
-        "why": "Un precio puede ser de la noche anterior: aquella tarde, para Múnich, ViaFrei no tenía ningún precio nuevo, dio el más barato con su hora de la noche anterior y pidió otros nuevos.",
-        "a": "Todavía no hay precio nuevo; el más bajo conocido: {euro},{cent} € por litro en {station}, {address}, notificado el {reported}; ViaFrei está pidiendo uno nuevo."
+        "why": "No todas las gasolineras comunican un precio nuevo cada hora: ViaFrei indica en cada precio la hora en que la gasolinera lo comunicó, para que vea su antigüedad."
       },
       "leipzig": {
         "q": "¿Dónde está más barata la gasolina E5 en Leipzig ahora mismo?",
-        "why": "La estación más cercana no siempre es la más barata: ViaFrei da la distancia con cada precio.",
-        "a": "{euro},{cent} € por litro en {station}, {address}, notificado a las {reported}."
+        "why": "La estación más cercana no siempre es la más barata: ViaFrei da la distancia con cada precio."
       },
       "nuernberg": {
         "q": "¿Dónde está más barato el diésel en Núremberg ahora mismo?",
-        "why": "Un precio puede tener horas: ViaFrei dice cuándo notificó la estación cada precio.",
-        "a": "Todavía no hay precio nuevo; el más bajo conocido: {euro},{cent} € por litro en {station}, {address}, notificado el {reported}; ViaFrei está pidiendo uno nuevo."
+        "why": "El precio más bajo depende del combustible: ViaFrei compara los últimos precios comunicados por las gasolineras para el combustible que pregunta, el más barato primero."
       }
     },
     "fuelAll": "Hasta tres gasolineras por estado federado, con dirección y precio",
@@ -387,7 +384,6 @@
       "heading": "Respuestas, tal como llegaron",
       "lead": "Abreviadas, con la hora de los datos y sus fuentes. Las cifras son una instantánea de ese momento, no una visualización en directo.",
       "asOf": "Actualizado: {asOf}",
-      "fuelExample": "Respuesta de ejemplo del {asOf}: hoy los precios son otros",
       "stadtbahn": {
         "title": "Ascensores y escaleras mecánicas del Stadtbahn",
         "q": "¿Qué está fuera de servicio ahora mismo en la parada de Stadtbahn {stop} de Colonia?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "La Super E10 más barata de la ciudad",
-        "q": "¿Dónde está más barata la Super E10 en Colonia ahora mismo?",
-        "a": "Todavía no hay precio nuevo; el más bajo conocido: {euro},{cent} € por litro en {station}, {address}, notificado el {reported}; ViaFrei está pidiendo uno nuevo.",
-        "note": "Los precios del combustible cambian cada pocos minutos: esta cifra es un ejemplo de aquella tarde, no el precio de hoy. ViaFrei dice cuándo notificó la estación cada precio que da."
+        "q": "¿Dónde está más barata la Super E10 en Colonia ahora mismo?"
       },
       "charger": {
         "a": "En {site}: puntos de recarga: {points}, tipo 2, hasta {kw},{kwd} kW, {euro},{cent} €/kWh sin IVA. Último estado, del {t}: libres {free}, ocupados {busy}, averiados {out}; para {unknown} no hay ninguno; puede estar desfasado.",
@@ -557,16 +551,12 @@
         "note": "Cuando la interfaz de horarios de Deutsche Bahn no da horas en directo, ViaFrei añade trenes regionales y de cercanías de DELFI SIRI ET, en un bloque propio, sin mezclarlos nunca con las líneas del ferrocarril."
       },
       "fuelroad": {
-        "a": "Todavía no hay precio nuevo; el más bajo conocido: {euro},{cent} € por litro en {station}, {address}, notificado el {reported}; ViaFrei está pidiendo uno nuevo.",
         "title": "Diésel por el camino, junto a la autopista",
-        "q": "Esta noche paso por la A3 a la altura de Wurzburgo: ¿dónde está más barato el diésel cerca?",
-        "note": "Los precios del combustible cambian cada pocos minutos: esta cifra es un ejemplo de aquella tarde, no el precio de hoy. ViaFrei dice cuándo notificó la estación cada precio que da."
+        "q": "Esta noche paso por la A3 a la altura de Wurzburgo: ¿dónde está más barato el diésel cerca?"
       },
       "fuelland": {
-        "a": "Todavía no hay precio nuevo; el más bajo conocido: {euro},{cent} € por litro en {station}, {address}, notificado el {reported}; ViaFrei está pidiendo uno nuevo.",
         "title": "El precio más bajo en una capital de estado",
-        "q": "¿Dónde está más barata la E10 en Stuttgart, Baden-Wurtemberg, ahora mismo?",
-        "note": "Los precios del combustible cambian cada pocos minutos: esta cifra es un ejemplo de aquella tarde, no el precio de hoy. ViaFrei dice cuándo notificó la estación cada precio que da."
+        "q": "¿Dónde está más barata la E10 en Stuttgart, Baden-Wurtemberg, ahora mismo?"
       },
       "carpark": {
         "title": "Un aparcamiento con plazas libres",

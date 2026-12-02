@@ -52,6 +52,8 @@ setting  env:CLARITY_ENABLED
 setting  env:INDEXNOW_KEY
 setting  env:GEOIP_FILE
 setting  env:APP_VERSION
+setting  env:WEB_HOME_SOURCE
+setting  env:WEB_API_SOURCES
 setting  env:APP_BUILT_AT
 setting  env:ASTRO_NODE_AUTOSTART
 setting  env:ASTRO_TELEMETRY_DISABLED

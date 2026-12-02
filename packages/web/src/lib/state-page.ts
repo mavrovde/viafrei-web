@@ -21,6 +21,9 @@ import { logFragmentFailure } from "./log.js";
 import { mapQuery, type FetchLike, type TileFetchOptions } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
 import { unescapeAttr } from "./motorway-head.js";
+import type { ApiCache } from "../api/cache.js";
+import { readStateParts, readStateRoads, readStateRow, renderStateFragment, renderStateIndex, stateCodeOf } from "../blocks/state-page.js";
+import { LAND_KEYS } from "@viafrei/design";
 
 export const STATE_HEAD_TITLE_LIMIT = 100;
 export const STATE_HEAD_DESCRIPTION_LIMIT = 240;
@@ -166,4 +169,32 @@ export type StateIndexAnswer = { readonly kind: "unavailable" } | { readonly kin
 export async function resolveStateIndex(lang: Lang, o: TileFetchOptions): Promise<StateIndexAnswer> {
   const r = await fetchStateIndex(lang, o);
   return r.kind === "ok" ? { kind: "page", html: stateIndexBody(r.html) } : { kind: "unavailable" };
+}
+
+/** The API's path (viafrei-web#13, `WEB_API_SOURCES` `state`): the site cache, the read deadline, the clock. */
+export type StateApiPath = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
+
+/**
+ * A Land page from the API: the same addresses as the digest's (another spelling 301, no Land 404), then the Land's
+ * motorways read — the page stands or falls with it (503) — and the other reads beside it, each failing in its card.
+ */
+export async function resolveStatePageFromApi(lang: Lang, raw: string, api: StateApiPath): Promise<StatePageAnswer> {
+  const a = stateAddress(raw);
+  if (a.kind === "respell") return { kind: "redirect", to: statePath(lang, a.slug) };
+  const slug = a.kind === "none" ? null : a.slug;
+  const code = slug === null ? null : stateCodeOf(slug);
+  if (slug === null || code === null) return { kind: "missing" };
+  const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  const [roads, parts] = await Promise.all([readStateRoads(api.cache, lang, code, t), readStateParts(api.cache, lang, code, t)]);
+  if (roads === null) return { kind: "unavailable" };
+  const html = renderStateFragment(lang, slug, code, { roads, ...parts }, api.now?.() ?? new Date());
+  return { kind: "page", slug, path: statePath(lang, slug), head: stateHeadOf(html, slug) };
+}
+
+/** The index from the API: one read per Land; 503 only when none answers (a Land that does not is its unknown row). */
+export async function resolveStateIndexFromApi(lang: Lang, api: StateApiPath): Promise<StateIndexAnswer> {
+  const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  const rows = await Promise.all(LAND_KEYS.map((code) => readStateRow(api.cache, lang, code, t)));
+  const html = renderStateIndex(lang, rows, api.now?.() ?? new Date());
+  return html === null ? { kind: "unavailable" } : { kind: "page", html: stateIndexBody(html) };
 }

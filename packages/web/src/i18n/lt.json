@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Kur Miunchene šiuo metu pigiausias benzinas E10?",
-        "why": "Kaina gali būti iš vakarykščio vakaro: tą popietę ViaFrei Miunchene neturėjo naujos kainos, pigiausią pateikė su vakarykščio vakaro laiku ir paprašė naujų.",
-        "a": "Naujos kainos dar nėra — mažiausia paskutinė žinoma: {euro},{cent} €/l degalinėje {station}, {address}, pranešta {reported}; ViaFrei prašo naujos."
+        "why": "Ne kiekviena degalinė kas valandą praneša naują kainą: ViaFrei prie kiekvienos kainos nurodo laiką, kada degalinė ją pranešė, todėl matote, kokia ji sena."
       },
       "leipzig": {
         "q": "Kur Leipcige šiuo metu pigiausias benzinas E5?",
-        "why": "Artimiausia degalinė ne visada pigiausia: ViaFrei prie kiekvienos kainos nurodo atstumą.",
-        "a": "{euro},{cent} €/l degalinėje {station}, {address} — pranešta {reported}."
+        "why": "Artimiausia degalinė ne visada pigiausia: ViaFrei prie kiekvienos kainos nurodo atstumą."
       },
       "nuernberg": {
         "q": "Kur Niurnberge šiuo metu pigiausias dyzelinas?",
-        "why": "Kaina gali būti kelių valandų senumo: ViaFrei nurodo, kada degalinė pranešė kiekvieną kainą.",
-        "a": "Naujos kainos dar nėra — mažiausia paskutinė žinoma: {euro},{cent} €/l degalinėje {station}, {address}, pranešta {reported}; ViaFrei prašo naujos."
+        "why": "Mažiausia kaina priklauso nuo degalų: ViaFrei palygina paskutines degalinių praneštas kainas jūsų klausiamiems degalams, pradedant pigiausia."
       }
     },
     "fuelAll": "Iki trijų degalinių kiekvienoje žemėje, su adresu ir kaina",
@@ -387,7 +384,6 @@
       "heading": "Atsakymai, tokie, kokie atėjo",
       "lead": "Sutrumpinta, su duomenų laiku ir jų šaltiniais. Skaičiai yra to momento nuotrauka, o ne gyvas rodinys.",
       "asOf": "Duomenys: {asOf}",
-      "fuelExample": "Pavyzdinis atsakymas, {asOf} — šiandien kainos kitos",
       "stadtbahn": {
         "title": "Lengvojo metro (Stadtbahn) liftai ir eskalatoriai",
         "q": "Kas šiuo metu neveikia Kelno lengvojo metro stotelėje {stop}?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "Pigiausias E10 mieste",
-        "q": "Kur Kelne šiuo metu pigiausias Super E10?",
-        "a": "Naujos kainos dar nėra — mažiausia paskutinė žinoma: {euro},{cent} €/l degalinėje {station}, {address}, pranešta {reported}; ViaFrei prašo naujos.",
-        "note": "Degalų kainos keičiasi kas kelias minutes: šis skaičius yra tos popietės pavyzdys, o ne šiandienos kaina. ViaFrei nurodo, kada degalinė pranešė kiekvieną pateikiamą kainą."
+        "q": "Kur Kelne šiuo metu pigiausias Super E10?"
       },
       "charger": {
         "a": "{site}: įkrovimo taškų {points}, 2 tipo jungtis, iki {kw},{kwd} kW, {euro},{cent} €/kWh be PVM. Paskutinė būsena iš {t}: laisvi {free}, užimti {busy}, neveikia {out}, {unknown} jos nėra — gali būti pasenusi.",
@@ -557,16 +551,12 @@
         "note": "Kai Deutsche Bahn tvarkaraščių sąsaja neduoda gyvų laikų, ViaFrei prideda regioninius ir S-Bahn traukinius iš DELFI SIRI ET – atskirame bloke, niekada nesumaišytus su geležinkelio linijomis."
       },
       "fuelroad": {
-        "a": "Naujos kainos dar nėra — mažiausia paskutinė žinoma: {euro},{cent} €/l degalinėje {station}, {address}, pranešta {reported}; ViaFrei prašo naujos.",
         "title": "Dyzelinas pakeliui, prie greitkelio",
-        "q": "Šįvakar važiuoju A3 pro Viurcburgą: kur netoliese pigiausias dyzelinas?",
-        "note": "Degalų kainos keičiasi kas kelias minutes: šis skaičius yra tos popietės pavyzdys, o ne šiandienos kaina. ViaFrei nurodo, kada degalinė pranešė kiekvieną pateikiamą kainą."
+        "q": "Šįvakar važiuoju A3 pro Viurcburgą: kur netoliese pigiausias dyzelinas?"
       },
       "fuelland": {
-        "a": "Naujos kainos dar nėra — mažiausia paskutinė žinoma: {euro},{cent} €/l degalinėje {station}, {address}, pranešta {reported}; ViaFrei prašo naujos.",
         "title": "Pigiausia kaina žemės sostinėje",
-        "q": "Kur Štutgarte, Badene-Viurtemberge, šiuo metu pigiausias E10?",
-        "note": "Degalų kainos keičiasi kas kelias minutes: šis skaičius yra tos popietės pavyzdys, o ne šiandienos kaina. ViaFrei nurodo, kada degalinė pranešė kiekvieną pateikiamą kainą."
+        "q": "Kur Štutgarte, Badene-Viurtemberge, šiuo metu pigiausias E10?"
       },
       "carpark": {
         "title": "Automobilių stovėjimo aikštelė su laisvomis vietomis",

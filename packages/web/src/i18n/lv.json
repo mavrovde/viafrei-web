@@ -342,18 +342,15 @@
       },
       "muenchen": {
         "q": "Kur Minhenē pašlaik ir vislētākais benzīns E10?",
-        "why": "Cena var būt no iepriekšējā vakara: tajā pēcpusdienā ViaFrei Minhenē nebija jaunas cenas, lētāko sniedza ar iepriekšējā vakara laiku un pieprasīja jaunas.",
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu."
+        "why": "Ne katra degvielas uzpildes stacija katru stundu ziņo jaunu cenu: ViaFrei pie katras cenas norāda laiku, kad stacija to ziņoja, lai jūs redzētu, cik tā ir veca."
       },
       "leipzig": {
         "q": "Kur Leipcigā pašlaik ir vislētākais benzīns E5?",
-        "why": "Tuvākā stacija ne vienmēr ir lētākā: ViaFrei pie katras cenas norāda attālumu.",
-        "a": "{euro},{cent} €/l stacijā {station}, {address} — ziņots {reported}."
+        "why": "Tuvākā stacija ne vienmēr ir lētākā: ViaFrei pie katras cenas norāda attālumu."
       },
       "nuernberg": {
         "q": "Kur Nirnbergā pašlaik ir vislētākā dīzeļdegviela?",
-        "why": "Cena var būt vairākas stundas veca: ViaFrei saka, kad stacija ziņoja katru cenu.",
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu."
+        "why": "Zemākā cena ir atkarīga no degvielas: ViaFrei salīdzina staciju pēdējās ziņotās cenas jūsu jautātajai degvielai, sākot ar lētāko."
       }
     },
     "fuelAll": "Līdz trim degvielas uzpildes stacijām katrā federālajā zemē, ar adresi un cenu",
@@ -387,7 +384,6 @@
       "heading": "Atbildes, kādas tās pienāca",
       "lead": "Saīsināti, ar datu laiku un to avotiem. Skaitļi ir tā brīža momentuzņēmums, nevis tiešsaistes displejs.",
       "asOf": "Dati uz: {asOf}",
-      "fuelExample": "Atbildes piemērs, {asOf} — šodien cenas ir citas",
       "stadtbahn": {
         "title": "Vieglā metro (Stadtbahn) lifti un eskalatori",
         "q": "Kas pašlaik nedarbojas Ķelnes vieglā metro pieturā {stop}?",
@@ -534,9 +530,7 @@
       },
       "fuelcity": {
         "title": "Lētākais E10 pilsētā",
-        "q": "Kur Ķelnē pašlaik ir lētākais Super E10?",
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu.",
-        "note": "Degvielas cenas mainās ik pēc dažām minūtēm: šis skaitlis ir tās pēcpusdienas piemērs, nevis šodienas cena. ViaFrei saka, kad stacija ziņoja katru sniegto cenu."
+        "q": "Kur Ķelnē pašlaik ir lētākais Super E10?"
       },
       "charger": {
         "a": "{site}: uzlādes punkti {points}, 2. tipa, līdz {kw},{kwd} kW, {euro},{cent} €/kWh bez PVN. Pēdējais statuss no {t}: brīvi {free}, aizņemti {busy}, nedarbojas {out}, {unknown} tā nav — iespējams, novecojis.",
@@ -557,16 +551,12 @@
         "note": "Kad Deutsche Bahn sarakstu saskarne nesniedz tiešsaistes laikus, ViaFrei pievieno reģionālos un S-Bahn vilcienus no DELFI SIRI ET – atsevišķā blokā, nekad nesajauktus ar dzelzceļa līnijām."
       },
       "fuelroad": {
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu.",
         "title": "Dīzeļdegviela pa ceļam, pie autobāna",
-        "q": "Šovakar braucu pa A3 garām Vircburgai: kur tuvumā ir lētākā dīzeļdegviela?",
-        "note": "Degvielas cenas mainās ik pēc dažām minūtēm: šis skaitlis ir tās pēcpusdienas piemērs, nevis šodienas cena. ViaFrei saka, kad stacija ziņoja katru sniegto cenu."
+        "q": "Šovakar braucu pa A3 garām Vircburgai: kur tuvumā ir lētākā dīzeļdegviela?"
       },
       "fuelland": {
-        "a": "Jaunas cenas vēl nav — zemākā pēdējā zināmā: {euro},{cent} €/l stacijā {station}, {address}, ziņots {reported}; ViaFrei pieprasa jaunu.",
         "title": "Lētākā cena federālās zemes galvaspilsētā",
-        "q": "Kur Štutgartē, Bādenē-Virtembergā, pašlaik ir lētākais E10?",
-        "note": "Degvielas cenas mainās ik pēc dažām minūtēm: šis skaitlis ir tās pēcpusdienas piemērs, nevis šodienas cena. ViaFrei saka, kad stacija ziņoja katru sniegto cenu."
+        "q": "Kur Štutgartē, Bādenē-Virtembergā, pašlaik ir lētākais E10?"
       },
       "carpark": {
         "title": "Autostāvvieta ar brīvām vietām",

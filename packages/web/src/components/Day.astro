@@ -50,6 +50,7 @@ import RoadSign from "./RoadSign.astro";
 import { t } from "../i18n/index.js";
 import { answerParts, type AskSet } from "../lib/ask.js";
 import { HOME_FUEL_ASKS, MOMENTS, answerKey, type Moment } from "../site/examples.js";
+import FuelLive from "./FuelLive.astro";
 import { pathFor, type Lang } from "../site/pages.js";
 
 interface Props {
@@ -194,7 +195,7 @@ const moreParts = (m: Moment): readonly Part[] => {
                 </details>
               </div>
               {/* the example requests a driver asks about fuel (owner 2026-10-05): a reason, the question, its answer — open on
-                  every width and never a fold, because each answer is a recorded Tankerkönig price with its credit (FS5, #423;
+                  every width and never a fold, because each answer is a LIVE Tankerkönig price with its credit (owner 2026-12-02) (FS5, #423;
                   `example-ledger.test.ts` holds every one to crediting Tankerkönig); the fuel figure itself is in "Deutschland
                   jetzt" (#990) */}
               {m.extra === "fuel" && (
@@ -203,7 +204,7 @@ const moreParts = (m: Moment): readonly Part[] => {
                   {HOME_FUEL_ASKS.map((f) => (
                     <div class="fuelasks__item">
                       <p class="fuelasks__why">
-                        <strong>{t(lang, "day.fuelAsks.whyLabel")}:</strong> {t(lang, `day.fuelAsks.${f.key}.why`, f.answer.values)}
+                        <strong>{t(lang, "day.fuelAsks.whyLabel")}:</strong> {t(lang, `day.fuelAsks.${f.key}.why`)}
                       </p>
                       <blockquote class="ask">
                         <Ask lang={lang} text={t(lang, `day.fuelAsks.${f.key}.q`)} />
@@ -211,7 +212,7 @@ const moreParts = (m: Moment): readonly Part[] => {
                           <code>{f.tool}</code>
                         </p>
                       </blockquote>
-                      <Answer lang={lang} msg={`day.fuelAsks.${f.key}.a`} answer={f.answer} class="moment__answer" source="home" />
+                      <FuelLive lang={lang} ex={f.key} class="moment__answer" source="home" />
                     </div>
                   ))}
                 </section>

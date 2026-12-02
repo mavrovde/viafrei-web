@@ -1,0 +1,249 @@
+/**
+ * The answer of viafrei-api's `GET /v1/germany/now` (viafrei-api#100), as the home reads it (viafrei-web#13): the live
+ * tiles (the answer's `topics`). National fuel is not asked: data-steward's Tankerkoenig ruling (viafrei-api#345) withholds
+ * it for good, so the fuel tile and the fuel page's board show their withheld state (`FUEL_WITHHELD`), as production does.
+ *
+ * The API answers codes and numbers only; the words are the site's (`copy.ts`). Every part carries its own `outcome`,
+ * so one tile that failed never takes the others with it, and its `sources` name the families whose attribution sits in
+ * `meta.attribution`, which the site prints as it arrives.
+ *
+ * The types follow the contract on the branch `test/home-api.test.ts` names (its fixtures are copied from that branch
+ * byte for byte); `readNow` checks the shape a renderer relies on and answers `null` for anything else, so a page shows
+ * its error state and never a half-read answer.
+ */
+import type { ApiCache, CachedReadOptions } from "../api/cache.js";
+import type { Lang } from "../site/pages.js";
+
+export const NOW_PATH = "/v1/germany/now";
+
+export const OUTCOMES = ["ok", "empty", "unavailable", "timeout", "withheld"] as const;
+export type Outcome = (typeof OUTCOMES)[number];
+
+export type NowSeen = { readonly at: string | null; readonly ageS: number | null; readonly staleAfterS: number; readonly stale: boolean };
+
+/** What every part has: how it went, how often it can change, its newest figure, and whom it credits. */
+export type PartBase = {
+  readonly outcome: Outcome;
+  readonly cadenceSeconds: number;
+  readonly seen: NowSeen;
+  readonly sources: readonly string[];
+  readonly missingSources: readonly string[];
+};
+export type Part<F> = PartBase & { readonly figures?: F };
+
+/** National fuel, withheld for good (data-steward's Tankerkoenig ruling, viafrei-api#345): never asked, always this part. */
+export const FUEL_WITHHELD: PartBase = Object.freeze({ outcome: "withheld", cadenceSeconds: 0, seen: Object.freeze({ at: null, ageS: null, staleAfterS: 0, stale: false }), sources: [], missingSources: [] });
+
+/** Proposed fields (`x-proposed` in test/fixtures/api-proposed.json) are marked `proposed`. */
+export type NowPlace = {
+  readonly kind: "section" | "note" | "junction" | "none";
+  readonly text: string | null;
+  readonly name: string | null;
+  readonly metres: number | null;
+  readonly why: "no_coordinates" | "no_place_nearby" | "lookup_unavailable" | "gazetteer_not_loaded" | "gazetteer_not_attributable" | null;
+  /** proposed: one exit page segment per named end, in the order the text names them. */
+  readonly exitSlugs?: readonly (string | null)[];
+};
+export type NowReport = {
+  readonly rank: number;
+  readonly kind: string;
+  readonly what: string | null;
+  readonly whatVerbatim: string;
+  readonly road: string | null;
+  readonly place: NowPlace;
+  readonly direction: { readonly from: string; readonly to: string } | null;
+  readonly whereRaw: string | null;
+  readonly since: string | null;
+  readonly until: string | null;
+  readonly delaySeconds: number | null;
+  readonly seen: NowSeen;
+  readonly sourceFamily: string;
+  readonly alsoSourceFamilies: readonly string[];
+  readonly location: { readonly lat: number; readonly lon: number } | null;
+};
+export type NowCount = { readonly key: string; readonly n: number };
+export type NowSourceCount = { readonly sourceFamily: string; readonly sites: number; readonly units: number | null; readonly seen: NowSeen; readonly statusOnly: boolean };
+export type NowLifts = {
+  readonly total: number;
+  readonly outOfService: number;
+  readonly unknown: number;
+  readonly stationsAffected: number;
+  readonly groups: readonly { readonly kind: string; readonly state: string; readonly n: number; readonly stations: number; readonly oldestSince: string | null }[];
+};
+export type NowArea = {
+  readonly code: string;
+  readonly name: string | null;
+  readonly observed: number;
+  readonly late: number;
+  readonly sharePct: number;
+  readonly skipped: number;
+  readonly typicalDelayMin: number | null;
+  readonly stops: number;
+  readonly untimed: number;
+  readonly withheld: "untimed" | "implausible" | null;
+  readonly seen: NowSeen | null;
+  /** proposed: a city's place page slug. */
+  readonly slug?: string | null;
+};
+export type NowPunctuality = {
+  readonly windowMinutes: number;
+  readonly reporting: number;
+  readonly trips: number | null;
+  readonly stops: number;
+  readonly lands: readonly NowArea[];
+  readonly cities: readonly NowArea[];
+};
+export type NowMainStation = {
+  readonly dhid: string;
+  readonly name: string;
+  readonly observed: number;
+  readonly late: number;
+  readonly sharePct: number;
+  readonly skipped: number;
+  readonly typicalDelayMin: number | null;
+  readonly untimed: number;
+  readonly stopsKnown: number;
+  readonly withheld: "untimed" | "implausible" | null;
+  /** proposed: the station page's slug. */
+  readonly slug?: string | null;
+};
+export type NowJam = {
+  readonly origin: "police" | "autobahn";
+  readonly city: string;
+  readonly distanceM: number;
+  readonly roads: readonly string[];
+  readonly where: string;
+  readonly direction: string | null;
+  readonly text: string | null;
+  readonly queueKm: number | null;
+  readonly delaySeconds: number | null;
+  readonly since: string | null;
+  readonly jamType: string | null;
+  readonly sourceFamily: string;
+  readonly alsoSourceFamilies: readonly string[];
+};
+export type NowJams = {
+  readonly current: boolean;
+  readonly radiusKm: number;
+  readonly rvwd: boolean;
+  readonly cities: readonly { readonly key: string; readonly placeId: string; readonly count: number }[];
+  readonly longest: readonly NowJam[];
+};
+
+export type NowTiles = {
+  readonly reports?: Part<{ readonly items: readonly NowReport[] }>;
+  readonly roads?: Part<{ readonly total: number; readonly kinds: readonly NowCount[]; readonly busiest: readonly NowCount[] }>;
+  readonly charging?: Part<{ readonly counts: readonly NowSourceCount[] }>;
+  readonly lorry?: Part<{ readonly counts: readonly NowSourceCount[] }>;
+  readonly carparks?: Part<{ readonly counts: readonly NowSourceCount[] }>;
+  readonly lifts?: Part<NowLifts>;
+  /** national fuel is withheld for good (viafrei-api#345): only ever the withheld frame, never figures */
+  readonly fuel?: PartBase;
+  readonly transit?: PartBase & { readonly state: "arriving" };
+  readonly punctuality?: Part<NowPunctuality>;
+  readonly jams?: Part<NowJams>;
+  readonly station?: Part<{ readonly windowMinutes: number; readonly reporting: number; readonly stations: readonly NowMainStation[] }>;
+};
+export type NowFact = { readonly figure: number; readonly ags: string | null; readonly sourceFamily: string | null };
+export type NowFacts = { readonly roads?: Part<NowFact>; readonly punctuality?: Part<NowFact>; readonly charging?: Part<NowFact>; readonly lorry?: Part<NowFact> };
+
+export type Attribution = {
+  readonly family: string;
+  readonly domain: string;
+  readonly publisher: string;
+  readonly text: string;
+  readonly licence: string;
+  readonly licenceUrl: string;
+  readonly shareAlike: boolean;
+  readonly shareAlikeOffer: string | null;
+  readonly termsUrl: string | null;
+  readonly sourceUrl: string | null;
+};
+export type NowMeta = {
+  readonly requestId: string;
+  readonly generatedAt: string;
+  readonly language: string;
+  readonly asOf: string | null;
+  readonly attribution: readonly Attribution[];
+  readonly notes: { readonly condition: readonly string[]; readonly purpose: readonly string[] };
+  readonly warnings: readonly { readonly code: string; readonly detail: string }[];
+  readonly query: { readonly view: string; readonly needs: readonly string[] };
+  /** proposed: meta.notes by the family each note belongs to; {} when the API does not send it. */
+  readonly notesByFamily: Readonly<Record<string, { readonly condition: readonly string[]; readonly purpose: readonly string[] }>>;
+};
+export type GermanyNow = {
+  readonly data: { readonly tiles?: NowTiles; readonly facts?: NowFacts };
+  readonly meta: NowMeta;
+};
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isStrings = (v: unknown): v is readonly string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
+
+function isSeen(v: unknown): v is NowSeen {
+  return isObj(v) && (v["at"] === null || typeof v["at"] === "string") && (v["ageS"] === null || typeof v["ageS"] === "number") && typeof v["staleAfterS"] === "number" && typeof v["stale"] === "boolean";
+}
+
+/** A part a renderer may read: a known outcome, its seen and sources, and figures whenever it says ok. */
+export function isPart(v: unknown): v is PartBase & { readonly figures?: unknown } {
+  if (!isObj(v)) return false;
+  if (!(OUTCOMES as readonly unknown[]).includes(v["outcome"])) return false;
+  if (typeof v["cadenceSeconds"] !== "number" || !isSeen(v["seen"]) || !isStrings(v["sources"]) || !isStrings(v["missingSources"])) return false;
+  return v["outcome"] !== "ok" || isObj(v["figures"]);
+}
+
+function isAttribution(v: unknown): v is Attribution {
+  if (!isObj(v)) return false;
+  for (const k of ["family", "publisher", "text", "licence", "licenceUrl"]) if (typeof v[k] !== "string") return false;
+  return typeof v["shareAlike"] === "boolean" && (v["sourceUrl"] === null || v["sourceUrl"] === undefined || typeof v["sourceUrl"] === "string");
+}
+
+/**
+ * The answer, when its frame holds: `meta.generatedAt` a date, every attribution complete, the notes and the asked
+ * topics block present. A single part that does not hold is dropped (its tile then renders as unavailable), so one
+ * malformed part never costs the page the others.
+ */
+export function asGermanyNow(envelope: unknown): GermanyNow | null {
+  if (!isObj(envelope) || !isObj(envelope["data"])) return null;
+  const meta = metaOf(envelope["meta"], "national");
+  if (meta === null) return null;
+  // The API's plain-data block (`topics`) is read into the site's own frame (`tiles`).
+  const block = envelope["data"]["topics"];
+  if (!isObj(block)) return null;
+  const parts = Object.fromEntries(Object.entries(block).filter(([, p]) => isPart(p)));
+  return { data: { tiles: parts }, meta };
+}
+
+/** An answer's meta, when it holds: `generatedAt` a date, every attribution complete, the notes present. */
+export function metaOf(meta: unknown, view: string): NowMeta | null {
+  if (!isObj(meta)) return null;
+  if (typeof meta["generatedAt"] !== "string" || Number.isNaN(Date.parse(meta["generatedAt"]))) return null;
+  if (!Array.isArray(meta["attribution"]) || !meta["attribution"].every(isAttribution)) return null;
+  const notes = meta["notes"];
+  if (!isObj(notes) || !isStrings(notes["condition"]) || !isStrings(notes["purpose"])) return null;
+  return {
+    requestId: typeof meta["requestId"] === "string" ? meta["requestId"] : "",
+    generatedAt: meta["generatedAt"],
+    language: typeof meta["language"] === "string" ? meta["language"] : "",
+    asOf: typeof meta["asOf"] === "string" ? meta["asOf"] : null,
+    attribution: meta["attribution"],
+    notes: { condition: notes["condition"], purpose: notes["purpose"] },
+    warnings: Array.isArray(meta["warnings"]) ? (meta["warnings"] as NowMeta["warnings"]) : [],
+    query: isObj(meta["query"]) ? (meta["query"] as NowMeta["query"]) : { view, needs: [] },
+    notesByFamily: isObj(meta["notesByFamily"]) ? (meta["notesByFamily"] as NowMeta["notesByFamily"]) : {},
+  };
+}
+
+/** One read of the answer, and how long the cache has held it: every age in it grows by that before it is shown. */
+export type NowRead = { readonly now: GermanyNow; readonly heldMs: number };
+
+/**
+ * Asks the cache for the answer. The words are the site's, so the API is asked in German on a German
+ * page and in English on every other (the only languages the client sends; the codes do not change with it, and the
+ * notes are then printed in German or English, as every other attribution line is). `null`: no answer to render.
+ */
+export async function readNow(cache: ApiCache, lang: Lang, needs: readonly string[], o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<NowRead | null> {
+  const answer = await cache.get<unknown>(NOW_PATH, { needs: needs.join(",") }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
+  if (answer.state !== "fresh" && answer.state !== "stale") return null;
+  const now = asGermanyNow(answer.envelope);
+  return now === null ? null : { now, heldMs: answer.ageMs };
+}

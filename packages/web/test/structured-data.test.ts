@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { t } from "../src/i18n/index.js";
 import { MCP_ENDPOINT, SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, PAGE_IDS, pathFor } from "../src/site/pages.js";
-import { APP_PAGES, FAQ_PAGES, MCP_REGISTRY_ENTRY, NO_JSON_LD, PUBLIC_REPOS, SAME_AS, deployedVersion, jsonLdText, pageJsonLd, structuredData, energyJsonLd, exitJsonLd, motorwayJsonLd, placeJsonLd, roadJsonLd, stateJsonLd, stationJsonLd } from "../src/site/structured-data.js";
+import { APP_PAGES, FAQ_PAGES, answerText, faqPrompts, MCP_REGISTRY_ENTRY, NO_JSON_LD, PUBLIC_REPOS, SAME_AS, deployedVersion, jsonLdText, pageJsonLd, structuredData, energyJsonLd, exitJsonLd, motorwayJsonLd, placeJsonLd, roadJsonLd, stateJsonLd, stationJsonLd } from "../src/site/structured-data.js";
 
 type Node = Record<string, unknown> & { "@type": string };
 const graphOf = (page: (typeof PAGE_IDS)[number], lang: (typeof LIVE_LANGS)[number], version?: string): Node[] => {
@@ -127,4 +127,18 @@ describe("#1310 E1: the Organization is site-wide — every dynamic page's graph
       }
     });
   }
+});
+
+describe("the words a FAQ entry would carry (dormant while FAQ_PAGES is empty)", () => {
+  it("a recorded answer is its deck sentence and its date; a fuel answer has none and is refused, never printed", async () => {
+    const { CONNECT_PROMPTS, answerFor } = await import("../src/site/connect-prompts.js");
+    const kept = faqPrompts("en");
+    expect(kept.length).toBeGreaterThan(0);
+    for (const p of kept) expect(answerText("en", p.answerKey, answerFor(p, "en"))).toMatch(/\)$/u);
+    // no deck question is a fuel one today; one credited to Tankerkönig is refused whatever its words
+    expect(kept).toEqual(CONNECT_PROMPTS);
+    const p = CONNECT_PROMPTS[0]!;
+    const a = answerFor(p, "en");
+    expect(() => answerText("en", p.answerKey, { ...a, credits: [...a.credits, "tankerkoenig"] })).toThrow("a fuel answer has no recorded words");
+  });
 });

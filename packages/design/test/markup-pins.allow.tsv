@@ -12,8 +12,6 @@ feed	packages/web/test/place-routes.test.ts	<loc>https://viafrei.de/${l}/place/k
 source	packages/web/test/credit-links.test.ts	<li lang="de"><a href={c.url}
 source	packages/web/test/example-ledger.test.ts	<a href={pathFor("examples", lang)}>{t(lang, "day.allExamples")}</a>
 source	packages/web/test/example-ledger.test.ts	<a href={pathFor("examples", lang)}>{t(lang, "connectPage.allExamples")}</a>
-source	packages/web/test/live-examples.test.ts	e.credits.includes("tankerkoenig") && <p class="answer__note" lang="de">{register.mtskNote}</p>
-source	packages/web/test/live-examples.test.ts	{e.credits.includes("tankerkoenig") && <p class="answer__note" lang="de">{register.mtskNote}</p>}
 source	packages/web/test/location.test.ts	<p class="placebar__kept" id="place-kept" hidden>{t(lang, "place.kept")}
 source	packages/web/test/meta.test.ts	<title>{meta.title}</title>
 source	packages/web/test/meta.test.ts	<meta property="og:site_name" content={t(lang, "meta.siteName")} />
@@ -32,3 +30,12 @@ source	packages/web/test/home-990.test.ts	<script is:inline set:html={fillScript
 source	packages/web/test/motorway-716.test.ts	<form class="tpf" id="tpf" method="get"
 source	packages/web/test/topic-filter-1050.test.ts	`<article class="pcard pcard--${c.verdict}" id="pcard-${c.id}"
 source	packages/web/test/topic-filter-1050.test.ts	<h3 class="pcard__title" id="pcard-${c.id}-t"><span class="pcard__icon" aria-hidden="true">
+sequence	packages/web/test/home-blocks-13.test.ts	<span class="mwcard__r" translate="no">Füssen – Flensburg/Harrislee</span>
+sequence	packages/web/test/home-blocks-13.test.ts	<span class="mwk mwc--jam">1 Stau +18 min</span>
+sequence	packages/web/test/home-blocks-13.test.ts	<a class="sttop" href="/de/station/berlin-friedrichstrasse"><span class="sttop__n" translate="no">Berlin Friedrichstraße</span>
+sequence	packages/web/test/home-blocks-13.test.ts	<span class="sttop__chip" data-kind="lifts">Aufzüge/Rolltreppen außer Betrieb: 20</span>
+sequence	packages/web/test/home-blocks-13.test.ts	<span class="sttop"><span class="sttop__n" translate="no">Wuppertal Zoolog. Garten Bf</span>
+sequence	packages/web/test/entry-13.test.ts	</span><span class="entry__l">+25 min</span><span class="entry__l entry__wording">
+sequence	packages/web/test/entry-13.test.ts	<q lang="de">A3 Beispielmeldung 1
+sequence	packages/web/test/entry-13.test.ts	<q>A3 Beispielmeldung 1
+source	packages/web/test/example-fuel-13.test.ts	t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')
