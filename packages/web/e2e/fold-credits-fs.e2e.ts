@@ -55,7 +55,7 @@ afterAll(async () => {
 
 /**
  * viafrei-api's `listFuelOptions` for the live fuel example: the recorded answer's frame (its Tankerkönig line and MTS-K
- * note) around one SYNTHETIC station — an invented name, a made-up current diesel price — answered at the moment asked.
+ * note) around one SYNTHETIC station — an invented name, made-up current diesel and Super E10 prices — answered at the moment asked.
  */
 async function startFuelApi(): Promise<Server> {
   const frame = snapshotOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listFuelOptions");
@@ -66,19 +66,19 @@ async function startFuelApi(): Promise<Server> {
       return;
     }
     const now = new Date();
-    const station = { ...frame.data[0], name: "Beispiel-Tankstelle 1", brand: "Beispiel", distanceM: 800, openingState: "open", prices: [{ fuel: "diesel", priceEur: 1.659, reportedAt: now.toISOString(), reportedAtLocal: now.toISOString(), current: true }] };
+    const station = { ...frame.data[0], name: "Beispiel-Tankstelle 1", brand: "Beispiel", distanceM: 800, openingState: "open", prices: [{ fuel: "diesel", priceEur: 1.659, reportedAt: now.toISOString(), reportedAtLocal: now.toISOString(), current: true }, { fuel: "e10", priceEur: 1.739, reportedAt: now.toISOString(), reportedAtLocal: now.toISOString(), current: true }] };
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ...frame, data: [station], meta: { ...frame.meta, generatedAt: now.toISOString() } }));
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
   return server;
 }
 
-async function open(): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
+async function open(path: string = PATH): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
   const ctx = await browser.newContext({ viewport: PHONE, userAgent: UA, hasTouch: true });
   ctx.setDefaultTimeout(2_000);
   await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
   const page = await ctx.newPage();
-  await page.goto(`${base}${PATH}`);
+  await page.goto(`${base}${path}`);
   return { ctx, page };
 }
 
@@ -247,6 +247,25 @@ describe("FS-2026-11-06 FS9 (d): fuel never folds", () => {
     const credit = asks.locator(".fuelex p.credit").filter({ hasText: "Tankerkönig" }).first();
     await credit.waitFor({ state: "visible" });
     expect(await credit.evaluate((e) => e.closest("details") === null), "the Tankerkönig line is in no fold").toBe(true);
+    await ctx.close();
+  });
+
+  it("review S6: on /de/connect the live fuel card's answer is filled from the API, and its Tankerkönig line stands visible beside it", async () => {
+    const { ctx, page } = await open("/de/connect");
+    const slot = page.locator(".fuelex-slot").first();
+    // a card in the page's closed "more" fold is opened as a reader opens it
+    const fold = await slot.evaluate((e) => e.closest("details:not([open])") !== null);
+    if (fold) await slot.locator("xpath=ancestor::details[1]/summary").click();
+    await slot.scrollIntoViewIfNeeded();
+    const out = slot.locator(".fuelex-out");
+    // the connect card asks Super E10 in its city: the stub's made-up 1.739 is the answer, said with its time
+    const answer = out.locator(".fuelex .qa-answer__text").first();
+    await answer.waitFor({ state: "visible" });
+    expect(await answer.innerText()).toMatch(/1,73/u);
+    await out.locator(".fuelex .qa-answer__when").first().waitFor({ state: "visible" });
+    const credit = out.locator("p.credit").filter({ hasText: "Tankerkönig" }).first();
+    await credit.waitFor({ state: "visible" });
+    expect(await slot.locator(".fuelex-failed").isVisible(), "no failure note beside the answer").toBe(false);
     await ctx.close();
   });
 });
