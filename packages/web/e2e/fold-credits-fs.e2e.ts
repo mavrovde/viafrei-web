@@ -8,18 +8,22 @@
  *  - in print every fold is open;
  *  - the raw response carries every credit line the page shows (no script adds one, none is fetched on opening);
  *  - opening and closing folds writes no storage and no cookie;
- *  - the fuel tile, the fuel card and the moments' fuel requests (FS5) have no fold around them;
+ *  - the fuel tile, the fuel card and the moments' fuel requests (FS5) have no fold around them; the fuel request is
+ *    answered live (owner 2026-12-02), so its Tankerkönig line comes with the answer and stands beside it, unfolded;
  *  - a moment's fold of recorded answers names their publishers in its summary (FS3).
  *
  * Run in the pinned Linux image only.
  */
 import { type ChildProcess } from "node:child_process";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { all, text } from "@viafrei/design/testing";
 import { mustShow } from "@viafrei/digest";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startRealDigest } from "./real-digest.js";
 import { startShell } from "./server.js";
+import { snapshotOf } from "../test/api-mock.js";
 
 const PORT = 9003;
 const PHONE = { width: 390, height: 844 } as const;
@@ -32,18 +36,42 @@ const FOLDS = "details.pcard__fold, details.now__fold, details.ampel__mapfold";
 let browser: Browser;
 let digest: Awaited<ReturnType<typeof startRealDigest>>;
 let shell: ChildProcess;
+let api: Server;
 const base = `http://127.0.0.1:${String(PORT)}`;
 
 beforeAll(async () => {
   digest = await startRealDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  api = await startFuelApi();
+  const apiUrl = `http://127.0.0.1:${String((api.address() as AddressInfo).port)}`;
+  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url, VIAFREI_API_URL: apiUrl, VIAFREI_API_KEY: "test-site-key-0123456789" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
   await digest?.close();
+  await new Promise<void>((r) => (api === undefined ? r() : api.close(() => r())));
 });
+
+/**
+ * viafrei-api's `listFuelOptions` for the live fuel example: the recorded answer's frame (its Tankerkönig line and MTS-K
+ * note) around one SYNTHETIC station — an invented name, a made-up current diesel price — answered at the moment asked.
+ */
+async function startFuelApi(): Promise<Server> {
+  const frame = snapshotOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listFuelOptions");
+  if (frame === undefined) throw new Error("no recorded listFuelOptions");
+  const server = createServer((req, res) => {
+    if (req.method !== "GET" || !(req.url ?? "").startsWith("/v1/fuel-options?")) {
+      res.writeHead(404, { "content-type": "application/json" }).end("{}");
+      return;
+    }
+    const now = new Date();
+    const station = { ...frame.data[0], name: "Beispiel-Tankstelle 1", brand: "Beispiel", distanceM: 800, openingState: "open", prices: [{ fuel: "diesel", priceEur: 1.659, reportedAt: now.toISOString(), reportedAtLocal: now.toISOString(), current: true }] };
+    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ ...frame, data: [station], meta: { ...frame.meta, generatedAt: now.toISOString() } }));
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
+  return server;
+}
 
 async function open(): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
   const ctx = await browser.newContext({ viewport: PHONE, userAgent: UA, hasTouch: true });
@@ -210,11 +238,15 @@ describe("FS-2026-11-06 FS9 (d): fuel never folds", () => {
     for (const f of fuel) expect(f, f.id).toEqual({ id: f.id, folded: false, inner: false });
     await ctx.close();
   });
-  it("FS5: the fuel requests — recorded Tankerkönig prices — stand open at 390 px, in no fold, their credits visible", async () => {
+  it("FS5: the fuel requests — live Tankerkönig prices (owner 2026-12-02) — stand open at 390 px, in no fold, the Tankerkönig line visible beside the answer", async () => {
     const { ctx, page } = await open();
     const asks = page.locator("#fuel-asks");
     expect(await asks.evaluate((e) => ({ tag: e.tagName, folded: e.closest("details") !== null }))).toEqual({ tag: "SECTION", folded: false });
-    expect(await asks.locator(".qa-answer__credits").first().isVisible()).toBe(true);
+    // the answer is asked when the request comes into view; its credit lines come with it
+    await asks.scrollIntoViewIfNeeded();
+    const credit = asks.locator(".fuelex p.credit").filter({ hasText: "Tankerkönig" }).first();
+    await credit.waitFor({ state: "visible" });
+    expect(await credit.evaluate((e) => e.closest("details") === null), "the Tankerkönig line is in no fold").toBe(true);
     await ctx.close();
   });
 });

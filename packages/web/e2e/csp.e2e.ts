@@ -190,7 +190,7 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     await page.context().close();
   });
 
-  it("without a tag the home holds exactly TWELVE scripts — since #1181 the starred road's commute card's, since #1180 the desktop dashboard's, since #1174 the bottom bar's fallback, the board's, since #564 the place block's and the render-then-fill filler's, since #1003 the endpoint chip's copy, since #939 the place cards' in-place refresh, since #707 the SID gate's, since 2.4.4 (review B2) the charging filter's submit, since #1088 the place headline's, since 2.4.6 the station search's type-ahead, since #1186 the recent places' kinds, all inline under this request's nonce — and the nonce policy with no Google origin (#404)", async () => {
+  it("without a tag the home holds exactly THIRTEEN scripts — since the live fuel examples (owner 2026-12-02) the fuel slots' one script, since #1181 the starred road's commute card's, since #1180 the desktop dashboard's, since #1174 the bottom bar's fallback, the board's, since #564 the place block's and the render-then-fill filler's, since #1003 the endpoint chip's copy, since #939 the place cards' in-place refresh, since #707 the SID gate's, since 2.4.4 (review B2) the charging filter's submit, since #1088 the place headline's, since 2.4.6 the station search's type-ahead, since #1186 the recent places' kinds, all inline under this request's nonce — and the nonce policy with no Google origin (#404)", async () => {
     const { page, seen, headers } = await open(NO_TAG_PORT, "/de");
     const csp = headers["content-security-policy"] ?? "";
     const nonce = /'nonce-([A-Za-z0-9_-]+)'/.exec(csp)?.[1] ?? "";
@@ -199,6 +199,7 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     expect(csp).not.toContain("google");
     const scripts = await page.$$eval("script:not([type='application/ld+json'])", (ss) => ss.map((x) => ({ src: x.getAttribute("src"), nonce: x.nonce })));
     expect(scripts).toEqual([
+      { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },
@@ -354,7 +355,7 @@ describe("S3 — the consent island, the only script, only with a tag", () => {
 });
 
 describe("#1003: the connect page's scripts are the endpoint chip's copy, (#1153) the header's place headline, location island and the type-ahead, and (#1186) the recent places' kinds, under the nonce policy and no Google origin", () => {
-  it("/de/connect without a tag: seven inline scripts (since #1174 the bottom bar's fallback, since #1180 the desktop dashboard's) under this request's nonce, no CSP error, and the chip's button revealed by it", async () => {
+  it("/de/connect without a tag: eight inline scripts (since #1174 the bottom bar's fallback, since #1180 the desktop dashboard's, since the live fuel examples (owner 2026-12-02) one script for both fuel cards' slots) under this request's nonce, no CSP error, and the chip's button revealed by it", async () => {
     const { page, seen, headers } = await open(NO_TAG_PORT, "/de/connect");
     const csp = headers["content-security-policy"] ?? "";
     const nonce = /'nonce-([A-Za-z0-9_-]+)'/.exec(csp)?.[1] ?? "";
@@ -362,6 +363,7 @@ describe("#1003: the connect page's scripts are the endpoint chip's copy, (#1153
     expect(csp).toContain(`script-src 'nonce-${nonce}' 'strict-dynamic';`);
     expect(csp).not.toContain("google");
     expect(await page.$$eval("script:not([type='application/ld+json'])", (ss) => ss.map((x) => ({ src: x.getAttribute("src"), nonce: x.nonce })))).toEqual([
+      { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },

@@ -83,7 +83,9 @@ describe("every example question has its own answer directly beneath it", () => 
     const [moments, fuel, credited] = await page.evaluate(() => [
       document.querySelectorAll(".moment .ask + .qa-answer").length - document.querySelectorAll(".fuelasks .ask + .qa-answer").length,
       document.querySelectorAll(".fuelasks .ask + .qa-answer").length,
-      Array.from(document.querySelectorAll(".qa-answer")).every((a) => a.querySelector(".qa-answer__credits li") !== null),
+      // a recorded answer carries its credit line in the document; the live fuel answer (owner 2026-12-02) carries none
+      // until it is asked — its Tankerkönig line comes with the answer (fold-credits-fs.e2e.ts FS5 holds it there)
+      Array.from(document.querySelectorAll(".qa-answer:not(.qa-answer--live)")).every((a) => a.querySelector(".qa-answer__credits li") !== null),
     ]);
     await page.close();
     expect(moments).toBe(27);

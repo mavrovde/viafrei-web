@@ -14,6 +14,8 @@ declare namespace App {
     clarityPage?: boolean;
     /** Set by a component that renders our own inline script (the home's board, #404): the CSP then allows nonce'd scripts without a tag. */
     hasScript?: boolean;
+    /** Set by the first live fuel example of a page (`FuelLive.astro`): the slots' one script is printed once. */
+    fuelexScript?: boolean;
     /** Set by a page that carries a GET form to this origin (the motorway filter, #716): the CSP then says `form-action 'self'`. */
     hasForm?: boolean;
     /** The road-sign kinds already drawn on this page: a later sign of the same kind is a `<use>` of the first (`RoadSign.astro`). */
