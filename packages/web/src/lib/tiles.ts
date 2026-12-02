@@ -304,7 +304,7 @@ declareHomeSlots(HOME_TILE_SLOTS);
  * a body that is not ours) is answered from the kept one while it is young enough. A 404 (the licence gate) and an
  * answer that is not live are answers and stand.
  */
-function withKept(r: TileResult, slot: HomeSlot, lang: Lang): TileResult {
+export function withKept(r: TileResult, slot: HomeSlot, lang: Lang): TileResult {
   if (r.fetched === "ok") {
     if (r.cadenceSeconds !== null && isLive(r.html)) keepHome(slot, lang, r.html, r.cadenceSeconds, r.cadenceSeconds);
     return r;

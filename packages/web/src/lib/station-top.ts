@@ -30,7 +30,7 @@ export type StationTopFetched = { readonly kind: "ok" | "kept"; readonly html: s
  * The search form, the digest's own shape (`stationSearchForm`, held equal by `test/station-suggest-246.test.ts`): GET
  * `q` to the station catalogue, no button (2.4.6) — it suggests stations as you type (`lib/suggest.ts`).
  */
-function searchForm(lang: Lang): string {
+export function searchForm(lang: Lang): string {
   return (
     `<form class="station-top__search" method="get" action="${esc(pathFor("stations", lang))}" role="search">` +
     `<label for="station-top-q">${esc(t(lang, "now.stationTop.search"))}</label> ` +
