@@ -423,8 +423,8 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     // ceilings are gone and the one limit is the key's one request a minute, which the page names.
     expect(tanken).not.toMatch(/(pro|in der|je) Stunde/);
     // "höchstens einmal in fünf Minuten" for the same area
-    // the live-queries section points to the website's own path; the paragraph below pins it
-    expect(flat(src)).toContain("Die Tankkarte der Website fragt Tankerkönig auf dem unter „Aktuelle Preise für Ihren Ort“ beschriebenen Weg ab");
+    // the live-queries section points to the website's own path, the same one the tools take (data-steward ruling 2 of 2026-12-02); the paragraph below pins it
+    expect(flat(src)).toContain("Die Tankkarte der Website fragt Tankerkönig auf demselben Weg ab, der unter „Aktuelle Preise für Ihren Ort“ beschrieben ist");
   });
 
   it("states the guards the MCP port enforces: ten, the 30-minute cache (never under five), once per area in five minutes", () => {
@@ -452,13 +452,16 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     // the site: the Gemeinde centroid or the motorway anchor (W3), and only that point with 25 km
     expect(tanken).toContain("im Umkreis von 25 Kilometern um den Mittelpunkt der nächstgelegenen Gemeinde (auf einer Autobahnseite um den unten beschriebenen festen Punkt des Abschnitts)");
     expect(tanken).toContain("übermittelt werden dafür allein dieser öffentlich bekannte Punkt und der Suchradius von 25 Kilometern.");
-    // the tool: the page's sentence for the MCP tool, the ~5 km cell's centre, never the asked point
-    expect(live).toContain("im Umkreis von 25 Kilometern um den Mittelpunkt des auf etwa fünf Kilometer gerundeten Gebiets, in dem der abgefragte Ort liegt — nie um den Ort selbst");
+    // the tool: no wide query of its own any more (data-steward ruling 2 of 2026-12-02) — the tools' asks take the website's
+    // path, so the 25 km, the public centre and the 30-minute window are said once, in #ort-tanken, and the tools' paragraph points there
+    expect(live).not.toContain("auf etwa fünf Kilometer gerundeten Gebiets");
+    expect(live).not.toContain("25 Kilometer");
+    expect(live).toContain("auf dem unter „Aktuelle Preise für Ihren Ort“ beschriebenen Weg ab: Dort steht, welche Angaben Tankerkönig erreichen (Tankstellen-Kennungen oder der öffentliche Mittelpunkt einer Gemeinde mit dem Suchradius), wie lange sie im Arbeitsspeicher bleiben und wann abgefragt wird.");
     expect(tk).toContain("export const MAX_RADIUS_KM = FUEL_LIST_RADIUS_MAX_KM;");
     expect(tuning).toContain("export const FUEL_LIST_RADIUS_MAX_KM = 25;");
     // held up to the cache window (W5) — the record's own timer is the window
     expect(tanken).toContain("Diesen Punkt behält unser Server danach bis zu 30 Minuten (die Dauer des Preisfensters) im Arbeitsspeicher");
-    expect(live).toContain("Diesen Mittelpunkt behält er danach bis zu 30 Minuten (die Dauer des Preisfensters) im Arbeitsspeicher");
+    expect(live).not.toContain("Diesen Mittelpunkt behält er danach bis zu 30 Minuten");
     expect(tuning).toContain("export const FUEL_CACHE_FRESH_S = 1_800;");
     // the narrow path stays, past the day's limit or when switched off (W6, W8, W11)
     expect(tanken).toContain("ist die Tagesgrenze an so abgefragten Tankstellen erreicht oder diese Abfrageart abgeschaltet, fragt er wie zuvor beschrieben nach einzelnen Tankstellen");
@@ -467,8 +470,12 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
 
   it("scopes the released fuel behaviour to the website and leaves the MCP tool's sentences as the served MCP does them (ruling 2026-11-18)", () => {
     const live = flat(src.slice(src.indexOf('<h3 id="live-abfragen">'), src.indexOf('<p id="ort-tanken">')));
-    // the tool's OpenStreetMap path stays; its queue is the database table of the website's orders (data-steward ruling 2026-12-02)
-    expect(live).toContain("Halten wir für den abgefragten Ort noch keine Tankstelle oder verzeichnet OpenStreetMap dort nähere Tankstellen in Deutschland als die uns bekannten, übermittelt unser Server bei find_cheapest_fuel stattdessen die Koordinaten dieses Ortes und den Suchradius an Tankerkönig.");
+    // the MCP makes no provider call: its fuel and train asks go to our query service (API), which resolves the position to a
+    // Gemeindeschlüssel or Autobahnpunkt and queues it in live.refresh_requests (the live-ingestor makes the provider call,
+    // source fuel-prices-de / train-board-de); the policy text describes that one path for the site and the tools
+    // (data-steward ruling 2 of 2026-12-02)
+    expect(live).not.toContain("verzeichnet OpenStreetMap");
+    expect(live).not.toContain("die Koordinaten dieses Ortes und den Suchradius an Tankerkönig");
     expect(live).toContain("Diese Abfragen bei Tankerkönig stellt unser Dienst für Kraftstoffpreise — für die Website wie für unsere Werkzeuge (den MCP-Server) — nacheinander über eine Warteschlange");
     expect(live).toContain("Ein Neustart unseres Servers leert sie nicht, wartende Aufträge bleiben erhalten.");
     // the request table is the website's; the tools do not write it yet
@@ -477,15 +484,17 @@ describe("the fuel card's on-demand prices (#564, owner 2026-10-12), pinned to t
     expect(live).not.toContain("Die Abfragen der Werkzeuge laufen derzeit noch nicht über einen solchen Auftrag.");
     expect(live).toContain("Fragt die Website oder ein KI-Assistent über unseren MCP-Server aktuelle Kraftstoffpreise an, legt unser Abfragedienst dafür in der Datenbank einen Auftrag an. Dieser enthält als Angabe zum Ort allein den achtstelligen amtlichen Gemeindeschlüssel der dem gezeigten oder abgefragten Ort nächstgelegenen Gemeinde oder bei einer Autobahn die Kennung des öffentlichen Autobahnpunkts: nie den Ort selbst, keine Koordinaten, keine IP-Adresse und keinen Bezug zu Ihnen.");
     expect(live).not.toContain("Fragt die Website oder ein Werkzeug");
-    expect(live).toContain("Die Tankkarte der Website fragt Tankerkönig auf dem unter „Aktuelle Preise für Ihren Ort“ beschriebenen Weg ab; dieser weicht von dem der Werkzeuge ab.");
+    expect(live).toContain("Die Tankkarte der Website fragt Tankerkönig auf demselben Weg ab, der unter „Aktuelle Preise für Ihren Ort“ beschrieben ist; nur die Gebietskennung, aus der der Abfragedienst die Gemeinde bestimmt, kommt bei der Website vom Webserver, bei den Werkzeugen vom MCP-Server.");
+    expect(live).not.toContain("dieser weicht von dem der Werkzeuge ab");
     expect(live).not.toContain("Dieselbe Preisabfrage");
     expect(live).not.toContain("oder nicht die nächstgelegenen kennen");
   });
 
   it("no sentence anywhere on the page still describes the old website station search or queue (page-wide)", () => {
     const page = flat(src);
-    // the OpenStreetMap trigger and its gap sentence exist only in the tool's sentence (the old MCP), exactly once
-    expect(page.match(/verzeichnet OpenStreetMap/gu)?.length).toBe(1);
+    // the OpenStreetMap trigger was the old in-process MCP's; the served MCP asks our query service, so it is gone from the
+    // whole page (data-steward ruling 2 of 2026-12-02)
+    expect(page).not.toMatch(/verzeichnet OpenStreetMap/u);
     expect(page).not.toContain("verzeichnet OpenStreetMap um den Mittelpunkt der Gemeinde");
     expect(page).not.toContain("nicht die nächstgelegenen kennen");
     // the website's rounded id and the emptied queue: gone from the whole page — the queue is a database table (data-steward ruling 2026-12-02)
@@ -548,19 +557,15 @@ describe("data-steward ruling 2026-12-02: one queue, a database table, for the w
   it.each([
     "Diese Abfragen bei Tankerkönig stellt unser Dienst für Kraftstoffpreise — für die Website wie für unsere Werkzeuge (den MCP-Server) — nacheinander über eine Warteschlange, grundsätzlich in der Reihenfolge ihres Eingangs und höchstens eine je Minute.",
     "Die Warteschlange ist eine Tabelle in unserer Datenbank, kein Arbeitsspeicher: Ein Neustart unseres Servers leert sie nicht, wartende Aufträge bleiben erhalten.",
-    "Unser MCP-Server fragt für einen Ort in Deutschland nur dann neu an, wenn er ihn in den letzten 30 Minuten nicht schon angefragt hat; dafür hält er im Arbeitsspeicher allein eine auf etwa einen Kilometer gerundete Position (Breiten- und Längengrad auf zwei Nachkommastellen) mit dem Zeitpunkt der letzten Anfrage und eine Liste der Zeitpunkte der Anfragen der letzten Minute, ohne Bezug zum Fragenden und ohne Sitzung.",
     "Nach 30 Minuten zählt eine solche Angabe nicht mehr; sie bleibt im Arbeitsspeicher, bis eine größere Anzahl solcher Orte erreicht ist (dann werden abgelaufene verworfen, höchstens 10 000 Orte) oder ein Neustart sie leert, und wird nicht gespeichert und nicht protokolliert.",
     "Die Position selbst (ohne Rundung) geht dafür an keinen Dritten, sondern nur an unseren eigenen Abfragedienst, der daraus die Gemeinde bestimmt und nur deren Gemeindeschlüssel als Auftrag ablegt, nicht die Position.",
     "Fragt die Website oder ein KI-Assistent über unseren MCP-Server aktuelle Kraftstoffpreise an, legt unser Abfragedienst dafür in der Datenbank einen Auftrag an.",
     "Dieser enthält als Angabe zum Ort allein den achtstelligen amtlichen Gemeindeschlüssel der dem gezeigten oder abgefragten Ort nächstgelegenen Gemeinde oder bei einer Autobahn die Kennung des öffentlichen Autobahnpunkts: nie den Ort selbst, keine Koordinaten, keine IP-Adresse und keinen Bezug zu Ihnen.",
     "Dazu kommen der Zeitpunkt des Auftrags, dessen Ergebnis und die Angabe, welcher unserer eigenen Dienste (die Website oder unser MCP-Server) ihn gestellt hat, sowie die Kennung des Zugangsschlüssels dieses Dienstes mit dem Zeitpunkt seiner Anfrage; dieser Schlüssel gehört unserem eigenen Dienst, nicht Ihnen, und sagt nichts über Sie.",
     "Gleichzeitige Aufträge für dieselbe Gemeinde oder denselben Autobahnpunkt fasst er zu einem zusammen. Diese Aufträge löschen wir 30 Tage nach ihrem Eingang, zusammen mit der Schlüsselkennung und dem Zeitpunkt der Anfrage.",
-    "An Dritte geht aus einem Auftrag nichts; bei Tankerkönig kommen nur die weiter oben genannten Angaben an.",
     "als Auftrag in der Datenbank ab, wie oben beschrieben;",
     "ein Auftrag enthält nur den Gemeindeschlüssel oder die Kennung des Autobahnpunkts (und die Kennung des Zugangsschlüssels unseres Dienstes, siehe oben), keine Angabe zu Ihnen",
     "Der Auftrag wartet in der Datenbank auf seine Reihe und bleibt dort auch bei einem Neustart unseres Servers erhalten;",
-    "Ist die Abfahrtstafel eines Bahnhofs veraltet, legt unser MCP-Server dafür bei unserem eigenen Abfragedienst einen Auftrag in der Datenbank an (nur bei get_train_departures, nicht auf der Website); er enthält allein die siebenstellige Nummer des Bahnhofs, den Zeitpunkt, das Ergebnis, die Angabe, dass der MCP-Server ihn gestellt hat, und die Kennung unseres eigenen Dienstschlüssels mit dem Zeitpunkt der Anfrage, keine Angabe zu Ihnen.",
-    "Gleichzeitige Aufträge für denselben Bahnhof fasst er zusammen; wir löschen diese Aufträge wie die Tankstellen-Aufträge 30 Tage nach ihrem Eingang. Dabei geht nichts an Dritte außer der oben genannten Nummer an die DB."
   ])("carries, verbatim: %s", (sentence) => {
     expect(page).toContain(sentence);
   });
@@ -571,5 +576,60 @@ describe("data-steward ruling 2026-12-02: one queue, a database table, for the w
     expect(page).not.toContain("— für die Werkzeuge — nacheinander");
     expect(page).not.toContain("wie im Abschnitt über die Werkzeuge beschrieben");
     expect(page).not.toContain("auf etwa fünf Kilometer gerundete Kennung des Gebiets im Arbeitsspeicher");
+  });
+});
+
+describe("data-steward ruling 2 of 2026-12-02: the MCP server asks our query service, never a provider", () => {
+  // the MCP makes no provider call: its fuel and train asks go to our query service (API), which resolves the position to a
+  // Gemeindeschlüssel or Autobahnpunkt and queues it in live.refresh_requests (the live-ingestor makes the provider call,
+  // source fuel-prices-de / train-board-de); the policy text describes that one path for the site and the tools
+  const page = flat(src);
+  it.each([
+    "Drei Werkzeuge des MCP-Endpunkts lösen während einer Anfrage eine Abfrage bei einem Datenanbieter aus, statt allein aus unserer Datenbank zu antworten; der MCP-Server ruft den Anbieter dabei nie selbst auf, sondern bittet unseren eigenen Abfragedienst darum.",
+    "Kraftstoffpreise (find_cheapest_fuel, find_fuel_station): Fragen Sie nach Kraftstoff an einem bestimmten Ort (bei einer Anschrift deren Koordinate), übergibt unser MCP-Server die Position dieses Ortes an unseren eigenen Abfragedienst und bittet ihn in zwei Fällen um frische Preise: wenn wir für den Ort noch keine Tankstelle halten (nur bei find_cheapest_fuel) und wenn die gehaltenen Preise älter als 30 Minuten sind (bei beiden Werkzeugen).",
+    "Der Abfragedienst bestimmt aus der Position im Arbeitsspeicher die nächstgelegene Gemeinde (bei einer Autobahn den öffentlichen Autobahnpunkt) und legt nur deren Gemeindeschlüssel beziehungsweise die Kennung des Autobahnpunkts als Auftrag ab, nicht die Position.",
+    "Den Auftrag arbeitet unser Dienst für Kraftstoffpreise bei Tankerkönig (creativecommons.tankerkoenig.de), der Quelle der Preisdaten der Markttransparenzstelle für Kraftstoffe, auf dem unter „Aktuelle Preise für Ihren Ort“ beschriebenen Weg ab: Dort steht, welche Angaben Tankerkönig erreichen (Tankstellen-Kennungen oder der öffentliche Mittelpunkt einer Gemeinde mit dem Suchradius), wie lange sie im Arbeitsspeicher bleiben und wann abgefragt wird.",
+    "Nur das Auffrischen bereits gehaltener, veralteter Preise begrenzt unser MCP-Server selbst: Für einen Ort bittet er höchstens einmal in 30 Minuten darum und insgesamt höchstens 20-mal je Minute; dafür hält er im Arbeitsspeicher allein eine auf etwa einen Kilometer gerundete Position (Breiten- und Längengrad auf zwei Nachkommastellen) mit dem Zeitpunkt der letzten Anfrage und eine Liste der Zeitpunkte der Anfragen der letzten Minute, ohne Bezug zum Fragenden und ohne Sitzung.",
+    "Fragen nach einem Ort, für den wir noch keine Tankstelle halten, stellt er ohne diese Begrenzung bei jeder Frage; unser Abfragedienst fasst gleichzeitige gleiche Anfragen zu einem Auftrag zusammen und fragt nicht öfter beim Anbieter an, als die Warteschlange es erlaubt.",
+    "An Dritte geht aus einem Auftrag nichts; bei Tankerkönig kommen nur die unter „Aktuelle Preise für Ihren Ort“ genannten Angaben an.",
+    "Zugabfahrten (get_train_departures): Fragt ein KI-Assistent über unseren MCP-Server Abfahrten eines Bahnhofs ab, legt unser Abfragedienst bei jeder Frage je Bahnhofsteil (je Nummer des Bahnhofs bei der DB, bei großen Bahnhöfen mehrere) einen Auftrag in der Datenbank an oder schließt sich einem gleichen, offenen oder gerade erledigten Auftrag an (nur bei get_train_departures, nicht auf der Website); er enthält allein die siebenstellige Nummer des Bahnhofs, den Zeitpunkt, das Ergebnis, die Angabe, dass der MCP-Server ihn gestellt hat, und die Kennung unseres eigenen Dienstschlüssels mit dem Zeitpunkt der Anfrage, keine Angabe zu Ihnen.",
+    "Die Aufträge laufen über dieselbe Warteschlange und dieselbe Tabelle wie die Tankstellen-Aufträge; gleichzeitige Aufträge für denselben Bahnhof fasst der Abfragedienst zusammen, und wir löschen sie wie jene 30 Tage nach ihrem Eingang, mit der Schlüsselkennung und dem Zeitpunkt der Anfrage.",
+    "Unser Dienst übermittelt dafür an die DB API Marketplace der Deutschen Bahn (apis.deutschebahn.com) die Nummer des Bahnhofs und die Stunden, deren Abfahrten er braucht (Datum und Stunde); an Dritte geht sonst nichts.",
+    "Aufzüge und Fahrtreppen (check_station_facilities): Dieses Werkzeug löst keine Abfrage bei einem Anbieter aus, es antwortet aus den bei uns gespeicherten Angaben.",
+    "Die Tankkarte der Website fragt Tankerkönig auf demselben Weg ab, der unter „Aktuelle Preise für Ihren Ort“ beschrieben ist; nur die Gebietskennung, aus der der Abfragedienst die Gemeinde bestimmt, kommt bei der Website vom Webserver, bei den Werkzeugen vom MCP-Server.",
+    "Bei den Anbietern kommt jeweils nur an, was den abgefragten Ort betrifft — Tankstellen-Kennungen, der öffentliche Mittelpunkt einer Gemeinde mit dem Suchradius oder eine Bahnhofsnummer mit Datum und Stunde —, niemals der eingegebene Text, die Koordinate Ihres Ortes oder einer Anschrift, Ihre IP-Adresse, eine Sitzungskennung oder eine sonstige Angabe zu Ihrer Person; die Anfrage stellt unser Dienst unter eigener Kennung, mit unserem eigenen Zugangsschlüssel.",
+    "Die übermittelten Angaben werden bei uns nicht mit Angaben zum Fragenden verknüpft.",
+  ])("carries, verbatim: %s", (sentence) => {
+    expect(page).toContain(sentence);
+  });
+
+  it.each([
+    // the old in-process MCP's area hold and in-memory ids (30 days / ~5 km, 100 m / 24 h)
+    "Ein so abgefragtes Gebiet fragt unser Server danach 30 Tage lang nicht erneut ab",
+    "nie unter einem Tag; nach einer gescheiterten Abfrage oder einem Neustart unseres Servers auch früher",
+    "auf etwa fünf Kilometer gerundete Kennung dieses Ortes",
+    "auf etwa 100 Meter gerundete 24 Stunden lang",
+    // the tools' own OpenStreetMap check and the coordinates sent to Tankerkönig
+    "verzeichnet OpenStreetMap dort nähere Tankstellen",
+    "die Koordinaten dieses Ortes und den Suchradius an Tankerkönig",
+    "auf etwa fünf Kilometer gerundeten Gebiets",
+    "höchstens zehn je Frage",
+    // the tools' path is the website's path
+    "dieser weicht von dem der Werkzeuge ab",
+    // the station-board ask is made on every call, not only when the board is stale
+    "Ist die Abfahrtstafel eines Bahnhofs veraltet",
+    "Unser Server übermittelt die Nummer des abgefragten Bahnhofs",
+    "Dabei geht nichts an Dritte außer der oben genannten Nummer an die DB.",
+    // no coordinate reaches a provider
+    "erreicht den Anbieter allein deren Koordinate",
+    "Übermittelt wird jeweils nur, was den abgefragten Ort betrifft",
+    // the budget covers only the refresh of held, stale prices
+    "nur dann neu an, wenn er ihn in den letzten 30 Minuten",
+    // four tools, the old pointer and the old Rechtsgrundlage wording
+    "Vier Werkzeuge des MCP-Endpunkts",
+    "bei Tankerkönig kommen nur die weiter oben genannten Angaben an",
+    "Die übermittelten Orte und Tankstellen-Kennungen",
+  ])("no longer says: %s", (claim) => {
+    expect(page).not.toContain(claim);
   });
 });
