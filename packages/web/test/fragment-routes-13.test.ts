@@ -7,6 +7,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as exampleFuelGet, ALL as exampleFuelAll } from "../src/pages/fragment/example-fuel.js";
 import { GET as placeFuelGet } from "../src/pages/fragment/place-fuel.js";
+import { POST as placePost } from "../src/pages/fragment/place.js";
+import { GET as motorwayFuelGet } from "../src/pages/fragment/motorway-fuel.js";
+import { GET as fuelStationGet } from "../src/pages/fragment/fuel-station.js";
+import { REFRESH_PATH } from "../src/lib/fuel-refresh.js";
 import { POST as searchPost } from "../src/pages/fragment/search.js";
 import { POST as suggestPost } from "../src/pages/fragment/suggest.js";
 import { EXAMPLE_FUEL_PATH } from "../src/blocks/example-fuel.js";
@@ -90,6 +94,51 @@ describe("POST /fragment/search and /fragment/suggest", () => {
       await run(route as Route, post(path, { q: "A9", lang: "de" }));
       expect(m.calls).toEqual([]);
       expect(digestAsked.length).toBeGreaterThan(0);
+    });
+  }
+});
+
+describe("the four fuel routes hand viafrei-api's origin and the site key to the refresh (refreshTarget(env.apiUrl))", () => {
+  const KEY = "test-site-key-0123456789";
+  const ASK = "pt:50.9375,6.9603";
+  const DIGEST = "http://digest.test:8791";
+  /** The digest answers each fuel fragment as one asking for a refresh (`Fuel-Ask`); the API records the refresh it is asked. */
+  const wire = (): { refreshes: { url: string; authorization: string | null }[] } => {
+    const refreshes: { url: string; authorization: string | null }[] = [];
+    vi.stubEnv("DIGEST_URL", DIGEST);
+    vi.stubEnv("VIAFREI_API_URL", API_BASE);
+    vi.stubEnv("VIAFREI_API_KEY", KEY);
+    vi.stubEnv("WEB_API_SOURCES", "");
+    const html = (body: string, extra: Record<string, string> = {}) => Promise.resolve(new Response(body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", ...extra } }));
+    vi.stubGlobal("fetch", (u: string, init: RequestInit = {}) => {
+      const url = String(u);
+      if (url === `${API_BASE}${REFRESH_PATH}`) {
+        refreshes.push({ url, authorization: new Headers(init.headers).get("authorization") });
+        return Promise.resolve(new Response(JSON.stringify({ data: { state: "refreshed", settledAt: "2026-12-02T12:00:00.000Z", queue: null }, meta: {}, links: {} }), { status: 201, headers: { "content-type": "application/json" } }));
+      }
+      if (!url.startsWith(DIGEST)) return Promise.reject(new Error(`unexpected fetch ${url}`));
+      const path = new URL(url).pathname;
+      if (path === "/internal/place/key") return html('<p class="place-key">ags:05315000</p>');
+      if (path === "/internal/place/fuel") return html('<div class="place-fuel">p</div>');
+      if (path === "/internal/place/cards") return html('<section class="place" id="place-cards"><p>c</p></section>', { "place-key": "ags:05315000", "place-label": "Köln", "place-point": "0" });
+      if (path === "/internal/motorway/A1/fuel") return html('<div class="motorway-fuel">m</div>', { "fuel-ask": ASK });
+      if (path.startsWith("/internal/fuel/")) return html('<div class="fuel-station">s</div>', { "fuel-ask": ASK });
+      return Promise.reject(new Error(`unexpected digest path ${path}`));
+    });
+    return { refreshes };
+  };
+  const cases: readonly (readonly [string, Route, () => Request])[] = [
+    ["POST /fragment/place", placePost as Route, () => new Request("http://site.test/fragment/place", { method: "POST", headers: { ...PERSON, "content-type": "application/json" }, body: JSON.stringify({ at: "ags:05315000", lang: "de", how: "manual" }) })],
+    ["GET /fragment/place-fuel", placeFuelGet as Route, () => new Request("http://site.test/fragment/place-fuel?place=koeln&lang=de", { headers: PERSON })],
+    ["GET /fragment/motorway-fuel", motorwayFuelGet as Route, () => new Request("http://site.test/fragment/motorway-fuel?road=A1&lang=de", { headers: PERSON })],
+    ["GET /fragment/fuel-station", fuelStationGet as Route, () => new Request("http://site.test/fragment/fuel-station?station=beispiel-beispielstadt-beispielweg-abcdefghij&lang=de", { headers: PERSON })],
+  ];
+  for (const [name, route, req] of cases) {
+    it(`${name}: a person's view asks viafrei-api's refresh at VIAFREI_API_URL with the site key`, async () => {
+      const w = wire();
+      const res = await run(route, req());
+      expect(res.status).toBe(200);
+      expect(w.refreshes).toEqual([{ url: `${API_BASE}${REFRESH_PATH}`, authorization: `Bearer ${KEY}` }]);
     });
   }
 });
