@@ -30,6 +30,7 @@ import { MOTORWAY_NUMBER } from "../site/motorways.js";
 import { berlinDay } from "../site/lastmod-map.js";
 import { PLACE_SITEMAP_MIN_POPULATION } from "../site/discovery.js";
 import { EXIT_SEGMENT, type ExitRegisterEntry } from "./motorway.js";
+import { codeUnitOrder } from "./text-scan.js";
 
 /** The catalogue's kinds a sitemap lists; `charging` is not one (viafrei-web#49 A). */
 export type SitemapCatalogueKind = "places" | "exits" | "stations" | "roads" | "states";
@@ -156,7 +157,7 @@ export async function readMotorwayRoads(cache: ApiCache, timeoutMs: number = SIT
 
 /** The newest day of a file's entries, or null when none is known (the index's lastmod of the file). */
 export const newestOf = (xs: readonly { readonly day: string | null }[] | null): string | null =>
-  xs === null ? null : (xs.map((x) => x.day).filter((d): d is string => d !== null).sort().at(-1) ?? null);
+  xs === null ? null : (xs.map((x) => x.day).filter((d): d is string => d !== null).sort(codeUnitOrder).at(-1) ?? null);
 
 /** The kinds the index reads to date its files (the place and motorway files keep their template's day). */
 export async function readIndexDays(cache: ApiCache): Promise<{ readonly exits: string | null; readonly stations: string | null; readonly roads: string | null; readonly states: string | null }> {

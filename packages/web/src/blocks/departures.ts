@@ -14,6 +14,7 @@ import { dateTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { isSpace, runStart } from "../lib/text-scan.js";
 
 /** The travel modes a traveller recognises on a station board, in the board's order. */
 export const TRAVEL_MODES = ["long", "regional", "sbahn", "subway", "tram", "bus", "sev"] as const;
@@ -145,10 +146,27 @@ export function departureWhenHtml(lang: Lang, d: Pick<Departure, "aimed" | "dela
   return `${countdown}<span class="pcard__clock num">${clockHtml}</span>`;
 }
 
+const HAUPTBAHNHOF = "Hauptbahnhof";
+const LETTER_LAST = /\p{L}$/u;
+const LETTER_FIRST = /^\p{L}/u;
+/** Each "Hauptbahnhof" standing as a word written "Hbf", with the white space and one comma before it; read once. */
+function hauptbahnhofShort(name: string): string {
+  let out = "";
+  let from = 0;
+  for (let at = name.indexOf(HAUPTBAHNHOF); at >= 0; at = name.indexOf(HAUPTBAHNHOF, at + 1)) {
+    const end = at + HAUPTBAHNHOF.length;
+    if (LETTER_LAST.test(name.slice(Math.max(0, at - 2), at)) || LETTER_FIRST.test(name.slice(end, end + 2))) continue;
+    let start = runStart(name, at, isSpace, from);
+    if (start > from && name[start - 1] === ",") start = runStart(name, start - 1, isSpace, from);
+    out += `${name.slice(from, start)}${start === 0 ? "Hbf" : " Hbf"}`;
+    from = end;
+  }
+  return out + name.slice(from);
+}
+
 /** A destination as a board shows it: "Hauptbahnhof" written "Hbf", the comma before it gone with it. Display only. */
 export function destinationShown(name: string): string {
-  return name
-    .replace(/\s*,?\s*(?<![\p{L}])Hauptbahnhof(?!\p{L})/gu, (_m, offset: number) => (offset === 0 ? "Hbf" : " Hbf"))
+  return hauptbahnhofShort(name)
     .replace(/\s{2,}/gu, " ")
     .trim();
 }

@@ -20,6 +20,7 @@ import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { slugify } from "../site/slug.js";
 import { stationPath } from "../site/stations.js";
+import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, type Junction } from "./report-text.js";
 import type { Lang } from "../site/pages.js";
 import { HOME_COPY, tt, type CityKey, type TileKey } from "./copy.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
@@ -245,24 +246,6 @@ const isRendered = (x: object): x is Rendered => "html" in x;
 // Reports
 // ---------------------------------------------------------------------------
 
-type JunctionKind = "exit" | "interchange";
-type Junction = { readonly kind: JunctionKind | null; readonly name: string };
-
-/** "AS Allershausen" → an exit named Allershausen (the main app's `junctionOf`). */
-export function junctionOf(name: string): Junction {
-  const m = /^(AS|AK|AD)\s+(.+?)(?:\s+\(A\s?\d+\))?$/u.exec(name.trim());
-  if (m === null) return { kind: null, name: name.trim().replace(/\s+\(A\s?\d+\)$/u, "") };
-  return { kind: m[1] === "AS" ? "exit" : "interchange", name: (m[2] ?? "").trim() };
-}
-
-function noteOf(text: string): { readonly junction: Junction; readonly from: string | null; readonly to: string | null } | null {
-  const m = /^(?:(AS|AK|AD)\s+)?([^()]+?)\s*\((aus|in) Richtung ([^()]+?)\)(?:\s+nach\s+A\s?\d+)?$/u.exec(text.trim());
-  if (m === null) return null;
-  const name = (m[2] ?? "").trim();
-  const other = (m[4] ?? "").trim();
-  if (name === "" || other === "") return null;
-  return { junction: { kind: m[1] === undefined ? null : m[1] === "AS" ? "exit" : "interchange", name }, from: m[3] === "aus" ? other : null, to: m[3] === "in" ? other : null };
-}
 
 const ROAD_WORDS =
   /(?<![\p{L}\p{N}])(?:gesperrt|Sperrung|Vollsperrung|Teilsperrung|Stau|Baustelle|Ende|Beginn|Parkplatz|Rastplatz|Rastanlage|Raststätte|Raststaette|Rasthof|Ausfahrt|Auffahrt|Abfahrt|Einfahrt|Zufahrt|Fahrstreifen|Fahrbahn|Höhe|Anschlussstelle|Unfall|Arbeiten|Richtung)(?![\p{L}\p{N}])/iu;
@@ -271,16 +254,15 @@ const isName = (t: string): boolean => t.trim() !== "" && !ROAD_WORDS.test(t) &&
 
 function sectionOf(text: string): readonly Junction[] | null {
   if (SENTENCE_WORDS.test(text)) return null;
-  const ends = text.split(/\s+[-–—]\s+/u).map(junctionOf);
+  const ends = splitAtSpacedDashes(text).map(junctionOf);
   return ends.every((e) => isName(e.name)) ? ends : null;
 }
 
-const norm = (t: string): string => t.toLowerCase().replace(/^[\s\-–—]+/u, "").replace(/[\s.,;:\-–—]+$/u, "").replace(/\s+/gu, " ");
 
 /** The roadworks phrase in the page's language, or null when the glossary does not hold it. */
 function glossaryPhrase(lang: Lang, what: string): string | null {
   const g = HOME_COPY[lang].roadworks as Readonly<Record<string, string>> | null;
-  return g?.[norm(what)] ?? null;
+  return g?.[normPhrase(what)] ?? null;
 }
 
 /** The named ends of a place, each with the exit page the answer names for it (proposed `exitSlugs`). */
@@ -619,11 +601,6 @@ const cityName = (lang: Lang, key: string): string => (HOME_COPY[lang].cityNames
 /** The city's page: its German name's slug (the ten cities are each the only place of their name). */
 const cityPath = (lang: Lang, key: string): string => placePath(lang, slugify((HOME_COPY.de.cityNames as Readonly<Record<string, string>>)[key as CityKey] ?? key));
 
-/** An Autobahn warning's heading: what follows "->" in its subtitle. */
-function autobahnHeading(subtitle: string | null): string | null {
-  const m = /->\s*(.+?)\s*$/u.exec(subtitle ?? "");
-  return m === null ? null : (m[1] ?? null);
-}
 
 function cityJamRow(c: RenderContext, j: NowJam): { readonly html: string; readonly omitted: boolean } | null {
   const lang = c.lang;

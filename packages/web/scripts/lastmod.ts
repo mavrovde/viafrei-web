@@ -52,6 +52,7 @@ import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { berlinDay, isDay, readMap as parseMap, writeMap, type LastmodMapV2 } from "../src/site/lastmod-map.js";
 import { LIVE_LANGS, PAGES, type Lang, type PageId } from "../src/site/pages.js";
+import { codeUnitOrder } from "../src/lib/text-scan.js";
 
 export const WEB_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const LASTMOD_FILE = join(WEB_ROOT, "src", "generated", "lastmod.json");
@@ -208,7 +209,7 @@ function keyIndex(flat: Readonly<Record<string, string>>): { readonly sorted: re
   const hit = keysCache.get(flat);
   if (hit !== undefined) return hit;
   const keys = Object.keys(flat);
-  const index = { sorted: [...keys].sort(), tops: new Set(keys.map((k) => k.split(".")[0]!)) };
+  const index = { sorted: [...keys].sort(codeUnitOrder), tops: new Set(keys.map((k) => k.split(".")[0]!)) };
   keysCache.set(flat, index);
   return index;
 }

@@ -15,6 +15,7 @@
  * Pure: no I/O, no clock, no language.
  */
 import { canonicalMotorway } from "../site/motorways.js";
+import { isDigit, runEnd } from "./text-scan.js";
 
 export const SEARCH_QUERY_MIN = 2;
 export const SEARCH_QUERY_MAX = 60;
@@ -79,7 +80,7 @@ function withoutPhrases(words: readonly string[], list: readonly (readonly strin
 export function normalizeName(raw: string): string {
   return raw
     .toLowerCase()
-    .replaceAll(/ß/gu, "ss")
+    .replaceAll("ß", "ss")
     .normalize("NFD")
     .replaceAll(/\p{Diacritic}/gu, "")
     .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
@@ -124,6 +125,11 @@ function withDigraphs(key: string): string[] {
   return [...new Set([key, ...(t === null ? [] : [searchKey(t)])])].filter((k) => k !== "");
 }
 
+/** The motorway number a text that is only a motorway asks ("A 7", "bab-07", "Autobahn 7" → "7"), or null. */
+export function roadPrefixOf(text: string): string | null {
+  return /^\s*(?:a|bab|autobahn)\s*(?:[-.]\s*)?0*([1-9][0-9]{0,2})\s*$/iu.exec(text)?.[1] ?? null;
+}
+
 /** What a typed text asks, or null when it is outside 2–60 characters or folds to nothing. */
 export function parseSearchQuery(raw: string): SearchQuery | null {
   const text = raw.trim();
@@ -133,8 +139,7 @@ export function parseSearchQuery(raw: string): SearchQuery | null {
   const keys = withDigraphs(key);
   const words = key.split(" ");
   const road = canonicalMotorway(text);
-  const prefix = /^\s*(?:a|bab|autobahn)\s*[-.\s]?\s*0*([1-9][0-9]{0,2})\s*$/iu.exec(text);
-  const roadPrefix = prefix === null ? null : (prefix[1] ?? null);
+  const roadPrefix = roadPrefixOf(text);
   let roadThen: SearchQuery["roadThen"] = null;
   for (let n = Math.min(3, words.length - 1); n >= 1 && roadThen === null; n--) {
     const head = canonicalMotorway(words.slice(0, n).join(" "));
@@ -173,8 +178,12 @@ export const matchScore = (name: string, keys: readonly string[]): MatchScore =>
 export function roadRefKey(road: string): string | null {
   const compact = road.toUpperCase().replace(/[\s._-]+/g, "");
   if (compact === "") return null;
-  const m = /^([A-Z]+)0*(\d+)(.*)$/.exec(compact);
-  return m === null ? compact : `${m[1] ?? ""}${m[2] ?? ""}${m[3] ?? ""}`;
+  const letters = runEnd(compact, 0, (ch) => ch !== undefined && ch >= "A" && ch <= "Z");
+  const zeros = runEnd(compact, letters, (ch) => ch === "0");
+  const digits = runEnd(compact, zeros, isDigit);
+  if (letters === 0 || digits === letters) return compact;
+  // a number of zeros only keeps one
+  return digits > zeros ? `${compact.slice(0, letters)}${compact.slice(zeros)}` : `${compact.slice(0, letters)}0${compact.slice(zeros)}`;
 }
 
 /** A key a road page can be about: B, L or S, one to four digits, one optional letter. */

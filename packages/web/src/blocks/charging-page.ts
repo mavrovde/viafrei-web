@@ -36,6 +36,7 @@ import { STATES, statePath } from "../site/states.js";
 import { berlinWhen, contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { distanceText } from "./place-fuel.js";
+import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
 export const CHARGING_NEAR_PATH = "/v1/charging-options" as const;
@@ -81,8 +82,18 @@ const plugHtml = (lang: Lang, p: Connector): string => {
 
 // --- the address: the main app's `streetLine` and `address`
 const houseNumberShown = (raw: string | null): string | null => (raw === null || !/[1-9]/u.test(raw) ? null : raw.trim());
+/** Every run of asterisks, with the white space around it, as one space; read once, so no text can make it slow. */
+function starRunsAsSpace(text: string): string {
+  let out = "";
+  let from = 0;
+  for (let star = text.indexOf("*"); star >= 0; star = text.indexOf("*", from)) {
+    out += `${text.slice(from, runStart(text, star, isSpace, from))} `;
+    from = runEnd(text, runEnd(text, star, (ch) => ch === "*"), isSpace);
+  }
+  return out + text.slice(from);
+}
 export function streetLine(street: string | null, houseNumber: string | null): string | null {
-  const name = (street ?? "").replace(/\s*\*+\s*/gu, " ").trim();
+  const name = starRunsAsSpace(street ?? "").trim();
   if (name === "") return null;
   const no = houseNumberShown(houseNumber);
   if (no === null) return name;
@@ -275,8 +286,10 @@ export function chargerBayHtml(lang: Lang, b: BayTally, now: Date): string {
 /** The main app's `endedSourceDate`: the day in Berlin, "13 Oct 2026" in English, "13.10.2026" elsewhere. */
 export function endedSourceDate(lang: Lang, at: Date): string {
   const opts: Intl.DateTimeFormatOptions = lang === "en" ? { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Berlin" } : { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" };
-  return dateTimeFormat(TAGS[lang], opts).format(at).replace(/\s*г\.$/u, "");
+  return withoutYearMark(dateTimeFormat(TAGS[lang], opts).format(at));
 }
+/** A date without the Russian year mark "г." it ends with and the white space before it. */
+export const withoutYearMark = (text: string): string => (text.endsWith("г.") ? trimEndWhere(text.slice(0, -2), isSpace) : text);
 /** "zuletzt veröffentlicht am 13.10.2026, Quelle eingestellt", or "Quelle eingestellt" with no date (#844). */
 export function endedSourceLine(lang: Lang, lastBodyAt: Date | null): string {
   const w = BLOCKS_COPY[lang].place.charging;
@@ -294,7 +307,7 @@ export const ENDED_SOURCE_YIELD_M = 100;
 /** The dots: one per point with a live state, at most `CHARGING_DOTS_MAX` then "+n"; none where no point is current. */
 function dotsHtml(t: Tally): string {
   if (t.available + t.occupied + t.out_of_order === 0) return "";
-  const dot = (cls: string, n: number): string[] => Array<string>(n).fill(`<span class="evst__dot evst__dot--${cls}"></span>`);
+  const dot = (cls: string, n: number): string[] => new Array<string>(n).fill(`<span class="evst__dot evst__dot--${cls}"></span>`);
   const kinds = [...dot("free", t.available), ...dot("taken", t.occupied), ...dot("out", t.out_of_order), ...dot("none", t.stale + t.unknown)];
   const more = kinds.length > CHARGING_DOTS_MAX ? `<span class="evst__more">+${String(kinds.length - CHARGING_DOTS_MAX)}</span>` : "";
   return `<span class="evst__dots" aria-hidden="true">${kinds.slice(0, CHARGING_DOTS_MAX).join("")}${more}</span> `;

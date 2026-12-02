@@ -29,6 +29,7 @@ import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY } from "./copy.js";
+import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
 
 export const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
 /** A closure is "long" from one day of planned duration (the main app's `ANNOUNCE_MIN_S`). */
@@ -123,7 +124,7 @@ export function announcementsOf(closures: readonly Closure[], now: Date, credite
     const loser = winner.id === c.id ? k : c;
     const also = new Set([...k.also, loser.family]);
     also.delete(winner.family);
-    kept[i] = { ...winner, also: [...also].sort() };
+    kept[i] = { ...winner, also: [...also].sort(codeUnitOrder) };
   }
   const span = (a: Announcement): number => a.until.getTime() - (a.since?.getTime() ?? t);
   // an entry whose publisher's line the answer does not carry is not shown: nothing may stand without its source
@@ -139,14 +140,34 @@ export const announcementId = (id: string): string => `traffic-${createHash("sha
 
 // --- the main app's `titleParts(road, title).what`: the publisher's words with the road and internal references taken out
 const WORK_ORDER_RE = /[A-Za-zÄÖÜäöü]{0,6}[_ -]?\d{4}-\d{4,}(?:[_-][A-Za-z0-9]+)*[_-]?/gu;
-const TRAILING_REF_RE = /\s*[-–—]\s*(?:[A-ZÄÖÜ][A-Za-zÄÖÜäöü]{1,3}\s+\d{2,6}|\d{1,4}-\d{1,4})\s*$/u;
+const REF_HEAD = /^[A-ZÄÖÜ]$/u;
+const REF_LETTER = /^[A-Za-zÄÖÜäöü]$/u;
+const isRefLetter = (ch: string | undefined): boolean => ch !== undefined && REF_LETTER.test(ch);
+/** Where the reference a title ends with starts: "AB 1234" (2–4 letters, 2–6 digits) or "12-34". -1: none. */
+function trailingRefOf(text: string, end: number): number {
+  const digits = runStart(text, end, isDigit);
+  const count = end - digits;
+  if (text[digits - 1] === "-") {
+    const first = runStart(text, digits - 1, isDigit);
+    const lead = digits - 1 - first;
+    return count >= 1 && count <= 4 && lead >= 1 && lead <= 4 ? first : -1;
+  }
+  if (count < 2 || count > 6 || !isSpace(text[digits - 1])) return -1;
+  const gap = runStart(text, digits, isSpace);
+  const word = runStart(text, gap, isRefLetter);
+  return gap - word >= 2 && gap - word <= 4 && REF_HEAD.test(text.charAt(word)) ? word : -1;
+}
+/** The text without a trailing " - AB 1234" or " – 12-34" reference and the dash and white space around it; read once. */
+function withoutTrailingRef(text: string): string {
+  const ref = trailingRefOf(text, runStart(text, text.length, isSpace));
+  if (ref < 0) return text;
+  const dash = runStart(text, ref, isSpace);
+  return isDash(text[dash - 1]) ? text.slice(0, runStart(text, dash - 1, isSpace)) : text;
+}
 const NON_VALUE_RE = /^(?:undefined|null|nan|n\/?a|-+)$/iu;
 const collapseSeparatorRuns = (text: string): string => text.replace(/[\s\-–—_]+/gu, (run) => ((run.match(/[-–—_]/gu)?.length ?? 0) >= 2 ? " – " : run));
-const tidyTitle = (text: string): string =>
-  collapseSeparatorRuns(text.replace(/\s+/gu, " "))
-    .replace(/^[\s\-–—_|:,.]+/u, "")
-    .replace(/[\s\-–—_|:,.]+$/u, "")
-    .trim();
+const isTitleEdge = (ch: string | undefined): boolean => ch !== undefined && (isSpace(ch) || "-–—_|:,.".includes(ch));
+const tidyTitle = (text: string): string => trimEndWhere(collapseSeparatorRuns(text.replace(/\s+/gu, " ")).replace(/^[\s\-–—_|:,.]+/u, ""), isTitleEdge).trim();
 function leadingRoadRe(road: string): RegExp | null {
   const m = /^([A-Z]+)(\d+)$/u.exec(road);
   return m === null ? null : new RegExp(`^(?:${m[1] ?? ""}\\s*0*${m[2] ?? ""}|0*${m[2] ?? ""})\\b`, "u");
@@ -164,7 +185,7 @@ export function whatOf(road: string | null, title: string | null): string | null
     const head = tidyTitle(withoutRoad(tidyTitle(original.slice(0, pipe))));
     if (section !== "" && !NON_VALUE_RE.test(section)) return head === "" || NON_VALUE_RE.test(head) ? null : head;
   }
-  const cleaned = tidyTitle(withoutRoad(original).replace(WORK_ORDER_RE, " ").replace(TRAILING_REF_RE, ""));
+  const cleaned = tidyTitle(withoutTrailingRef(withoutRoad(original).replace(WORK_ORDER_RE, " ")));
   return cleaned === "" || NON_VALUE_RE.test(cleaned) ? null : cleaned;
 }
 

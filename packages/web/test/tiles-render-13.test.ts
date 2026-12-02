@@ -7,7 +7,8 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { asGermanyNow, type GermanyNow, type NowReport, type NowSeen, type NowTiles } from "../src/home/germany-now.js";
-import { aged, duration, junctionOf, momentText, renderTile, TILE_SOURCE_ROWS, type RenderContext } from "../src/home/tiles-render.js";
+import { aged, duration, momentText, renderTile, TILE_SOURCE_ROWS, type RenderContext } from "../src/home/tiles-render.js";
+import { junctionOf } from "../src/home/report-text.js";
 import { HOME_COPY, tt } from "../src/home/copy.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { placePath } from "../src/site/places.js";
