@@ -324,6 +324,13 @@ function dotsHtml(t: Tally): string {
  */
 export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string, page: string | null = null): string {
   const k = BLOCKS_COPY[lang].place.charging;
+  const extra = [...(s.bay === null ? [] : [chargerBayHtml(lang, s.bay, now)]), ...(s.family === REGISTER_FAMILY ? [esc(k.register)] : [])];
+  const extraLine = extra.length === 0 ? "" : `<div class="evst__extra">${extra.join(" · ")}</div>`;
+  return `${chargingHead(s, where, page)}${chargingPowerLine(lang, s)}${chargingLive(lang, s, now)}${extraLine}`;
+}
+
+/** A charging block's first line: the operator's badge, the site's own name, the address and `where`. */
+function chargingHead(s: Site, where: string, page: string | null): string {
   const badge = s.operator === null ? "" : `<span class="evst__op" translate="no">${esc(s.operator)}</span> `;
   const own = s.name !== null && s.name.toLowerCase() !== (s.operator ?? "").toLowerCase() ? s.name : null;
   const address = addressOf(s.street, s.number, s.city);
@@ -331,7 +338,12 @@ export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string,
   const name = label === null ? "" : `<strong>${noTranslate(label)}</strong> `;
   const addr = address !== null && address !== label ? `<span class="pcard__addr">${noTranslate(address)}</span> ` : "";
   const who = page === null || `${badge}${name}` === "" ? `${badge}${name}` : `<a class="evst__page" href="${esc(page)}">${`${badge}${name}`.trimEnd()}</a> `;
-  const head = `<div class="evst__head">${who}${addr}<span class="evst__where">${where}</span></div>`;
+  return `<div class="evst__head">${who}${addr}<span class="evst__where">${where}</span></div>`;
+}
+
+/** A charging block's power line: the highest power with its class chip, the points, a chip per plug; "" with none. */
+function chargingPowerLine(lang: Lang, s: Site): string {
+  const k = BLOCKS_COPY[lang].place.charging;
   const powers = s.points.map((p) => p.maxKw).filter((x): x is number => x !== null && x > 0);
   const maxKw = powers.length === 0 ? null : Math.max(...powers);
   const plugs = [...new Set(s.points.flatMap((x) => x.plugs))];
@@ -343,16 +355,14 @@ export function chargingBlockHtml(lang: Lang, s: Site, now: Date, where: string,
   }
   if (s.points.length > 0) power.push(`<span class="evst__pts">${esc(plural(lang, k.points, s.points.length))}</span>`);
   for (const p of plugs) power.push(`<span class="evst__plug">${plugHtml(lang, p)}</span>`);
-  const powerLine = power.length === 0 ? "" : `<div class="evst__power">${power.join(" ")}</div>`;
-  const live =
-    s.ended !== null
-      ? `<div class="evst__live">${esc(endedSourceLine(lang, s.ended.lastBodyAt))}</div>`
-      : !s.points.some((p) => p.published)
-        ? ""
-        : `<div class="evst__live">${dotsHtml(tallyOf(s.points))}${chargingAvailabilityHtml(lang, s.points, now)}</div>`;
-  const extra = [...(s.bay === null ? [] : [chargerBayHtml(lang, s.bay, now)]), ...(s.family === REGISTER_FAMILY ? [esc(k.register)] : [])];
-  const extraLine = extra.length === 0 ? "" : `<div class="evst__extra">${extra.join(" · ")}</div>`;
-  return `${head}${powerLine}${live}${extraLine}`;
+  return power.length === 0 ? "" : `<div class="evst__power">${power.join(" ")}</div>`;
+}
+
+/** A charging block's live line: an ended source's line, or the dots and words where a feed states a point's state. */
+function chargingLive(lang: Lang, s: Site, now: Date): string {
+  if (s.ended !== null) return `<div class="evst__live">${esc(endedSourceLine(lang, s.ended.lastBodyAt))}</div>`;
+  if (!s.points.some((p) => p.published)) return "";
+  return `<div class="evst__live">${dotsHtml(tallyOf(s.points))}${chargingAvailabilityHtml(lang, s.points, now)}</div>`;
 }
 
 /** The page's head attributes (the shell reads and strips them). */
@@ -367,22 +377,27 @@ function headAttrs(o: { h1: string | null; title: string; description: string; n
 /** Where the site lies, as `describeLocation` names it: the town with its page, the Land, the nearest junction. */
 export type Whereabouts = { readonly town: { readonly name: string; readonly slug: string | null; readonly family: string | null } | null; readonly land: { readonly code: string; readonly family: string | null } | null; readonly exit: { readonly road: string; readonly number: string | null; readonly name: string; readonly metres: number; readonly family: string | null } | null };
 
+type Obj = Readonly<Record<string, unknown>>;
+const objOf = (v: unknown): Obj | null => (isObj(v) ? v : null);
+function townOf(g: Obj | null): Whereabouts["town"] {
+  const name = str(g?.["name"]);
+  if (name === null) return null;
+  const slug = str(g?.["slug"]);
+  return { name, slug: slug !== null && isPlaceSlug(slug) ? slug : null, family: str(g?.["sourceFamily"]) };
+}
+function landOf(st: Obj | null): Whereabouts["land"] {
+  const code = str(st?.["code"]);
+  return code !== null && /^(0[1-9]|1[0-6])$/u.test(code) ? { code, family: str(st?.["sourceFamily"]) } : null;
+}
+function exitOf(j: Obj | null): Whereabouts["exit"] {
+  const road = str(j?.["road"]);
+  const name = str(j?.["name"]);
+  const metres = num(j?.["distanceM"]);
+  return road !== null && MOTORWAY_NUMBER.test(road) && name !== null && metres !== null ? { road, number: str(j?.["number"]), name, metres, family: str(j?.["sourceFamily"]) } : null;
+}
 export function whereaboutsOf(data: unknown): Whereabouts {
-  const d = isObj(data) ? data : {};
-  const g = isObj(d["gemeinde"]) ? d["gemeinde"] : null;
-  const st = isObj(d["state"]) ? d["state"] : null;
-  const j = isObj(d["junction"]) ? d["junction"] : null;
-  const townName = g === null ? null : str(g["name"]);
-  const slug = g === null ? null : str(g["slug"]);
-  const code = st === null ? null : str(st["code"]);
-  const road = j === null ? null : str(j["road"]);
-  const jName = j === null ? null : str(j["name"]);
-  const metres = j === null ? null : num(j["distanceM"]);
-  return {
-    town: townName === null ? null : { name: townName, slug: slug !== null && isPlaceSlug(slug) ? slug : null, family: str(g?.["sourceFamily"]) },
-    land: code !== null && /^(0[1-9]|1[0-6])$/u.test(code) ? { code, family: str(st?.["sourceFamily"]) } : null,
-    exit: road !== null && MOTORWAY_NUMBER.test(road) && jName !== null && metres !== null ? { road, number: str(j?.["number"]), name: jName, metres, family: str(j?.["sourceFamily"]) } : null,
-  };
+  const d = objOf(data);
+  return { town: townOf(objOf(d?.["gemeinde"])), land: landOf(objOf(d?.["state"])), exit: exitOf(objOf(d?.["junction"])) };
 }
 
 /** The other sites nearby, each a page: the site itself and a site without a page left out, the nearest first. */
@@ -417,17 +432,58 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
   const title = town === null ? fill(e.chargingTitleNoTown, { name }) : fill(e.chargingTitle, { name, town });
   const description = fill(e.chargingDescription, { name, address: address ?? town ?? "" });
   const t = tallyOf(s.points);
+  const { facts, used } = chargingFacts(lang, s, w, address);
+  // the sites nearby: only those whose own feed's line the answer carries (a row that cannot be credited is not shown)
+  const nearFamilies = new Map<string, Attribution>((reads.near?.meta.attribution ?? []).map((a) => [a.family, a] as const));
+  const near = reads.near === null ? [] : nearSitesOf(reads.near.data, s).filter((n) => nearFamilies.has(n.family)).slice(0, ENERGY_ALTERNATIVES_SHOWN);
+  const nearList =
+    near.length === 0
+      ? ""
+      : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => `<li>${link(energyPath("charging", lang, n.slug), n.label)} <span class="energypage__dist">${esc(distanceText(lang, n.metres))}</span></li>`).join("")}</ul>`;
+  const credits = pageCredits(reads, near, nearFamilies, used);
+  const ctx = contextOf(lang, reads.site);
+  return (
+    `<section class="energypage energypage--charging" id="energypage"${headAttrs({ h1: placeHeading(town, s.street), title: `${title} – ViaFrei`, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug })}>` +
+    chargingFirst(lang, s, t, now) +
+    pointsTable(lang, s, now) +
+    `<div class="energypage__site">${chargingBlockHtml(lang, s, now, mapLinkOf(lang, s))}</div>` +
+    nearList +
+    `<p class="energypage__lead">${esc(e.chargingLead)}</p>` +
+    `<ul class="energypage__facts">${facts.join("")}</ul>` +
+    `<footer class="energypage__src"><h2>${esc(e.sources)}</h2>${[...new Map([...credits.values()].map((a) => [`${a.text}\u0000${a.licence}`, a] as const)).values()].map((a) => creditLine(ctx, a)).join("")}<p class="energypage__stand">${esc(momentText(lang, now, now))}</p></footer>` +
+    `</section>`
+  );
+}
+
+/** The sources: the site's answer's lines, the nearby sites' own, and the lines of the places the facts name, each line once (two families of one publication print one). */
+function pageCredits(reads: ChargingReads, near: readonly NearSite[], nearFamilies: ReadonlyMap<string, Attribution>, used: readonly (string | null)[]): Map<string, Attribution> {
+  const credits = new Map<string, Attribution>();
+  for (const a of reads.site.meta.attribution) credits.set(a.family, a);
+  for (const n of near) credits.set(n.family, nearFamilies.get(n.family) as Attribution);
+  for (const f of used) {
+    const a = f === null ? undefined : reads.location?.meta.attribution.find((x) => x.family === f);
+    if (a !== undefined) credits.set(a.family, a);
+  }
+  return credits;
+}
+
+/** The page's points table, "+n" past the shown count and the no-live note; "" without a point. */
+function pointsTable(lang: Lang, s: Site, now: Date): string {
+  const e = BLOCKS_COPY[lang].energy;
   const rows = s.points.slice(0, ENERGY_POINTS_SHOWN).map((p) => {
     const power = p.maxKw === null ? "–" : kwText(lang, p.maxKw);
     return `<tr><td>${p.plugs.length === 0 ? "–" : p.plugs.map((x) => plugHtml(lang, x)).join(", ")}</td><td class="num">${esc(power)}</td><td class="evpt evpt--${p.state}">${esc(pointStateText(lang, p, now))}</td></tr>`;
   });
   const more = s.points.length > ENERGY_POINTS_SHOWN ? `<p>+${String(s.points.length - ENERGY_POINTS_SHOWN)}</p>` : "";
-  const table =
-    rows.length === 0
-      ? ""
-      : `<h2>${esc(e.points)}</h2><div class="fuelst__wrap"><table class="evpts"><thead><tr><th scope="col">${esc(e.plug)}</th><th scope="col">${esc(e.power)}</th><th scope="col">${esc(e.state)}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${more}` +
+  return rows.length === 0
+    ? ""
+    : `<h2>${esc(e.points)}</h2><div class="fuelst__wrap"><table class="evpts"><thead><tr><th scope="col">${esc(e.plug)}</th><th scope="col">${esc(e.power)}</th><th scope="col">${esc(e.state)}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${more}` +
         (s.points.some((p) => p.published) ? "" : `<p class="energypage__nolive">${esc(e.noLive)}</p>`);
-  // the facts: the address, the operator, the town, the Land and the nearest junction, each a link where a page exists
+}
+
+/** The facts: the address, the operator, the town, the Land and the nearest junction, each a link where a page exists; with the families of the places they name. */
+function chargingFacts(lang: Lang, s: Site, w: Whereabouts, address: string | null): { readonly facts: readonly string[]; readonly used: readonly (string | null)[] } {
+  const e = BLOCKS_COPY[lang].energy;
   const facts = [`<li>${esc(e.address)}: ${address === null ? "–" : noTranslate(address)}</li>`, ...(s.operator === null ? [] : [`<li>${esc(e.operator)}: ${noTranslate(s.operator)}</li>`])];
   const used: (string | null)[] = [];
   if (w.town !== null) {
@@ -445,42 +501,22 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
     facts.push(`<li>${esc(e.exit)}: ${link(motorwayExitPath(lang, w.exit.road, exitSlug({ no: w.exit.number, name: w.exit.name })), label)} <span class="energypage__dist">${esc(distanceText(lang, w.exit.metres))}</span></li>`);
     used.push(w.exit.family);
   }
-  // the sites nearby: only those whose own feed's line the answer carries (a row that cannot be credited is not shown)
-  const nearFamilies = new Map<string, Attribution>((reads.near?.meta.attribution ?? []).map((a) => [a.family, a] as const));
-  const near = reads.near === null ? [] : nearSitesOf(reads.near.data, s).filter((n) => nearFamilies.has(n.family)).slice(0, ENERGY_ALTERNATIVES_SHOWN);
-  const nearList =
-    near.length === 0
-      ? ""
-      : `<h2>${esc(e.nearCharging)}</h2><ul class="energypage__near">${near.map((n) => `<li>${link(energyPath("charging", lang, n.slug), n.label)} <span class="energypage__dist">${esc(distanceText(lang, n.metres))}</span></li>`).join("")}</ul>`;
-  // the sources: the site's answer's lines, the nearby sites' own, and the lines of the places the facts name, each line once (two families of one publication print one)
-  const credits = new Map<string, Attribution>();
-  for (const a of reads.site.meta.attribution) credits.set(a.family, a);
-  for (const n of near) credits.set(n.family, nearFamilies.get(n.family) as Attribution);
-  for (const f of used) {
-    const a = f === null ? undefined : reads.location?.meta.attribution.find((x) => x.family === f);
-    if (a !== undefined) credits.set(a.family, a);
-  }
-  const ctx = contextOf(lang, reads.site);
+  return { facts, used };
+}
+
+/** The page's first block: the operator, the status line and the route link. */
+function chargingFirst(lang: Lang, s: Site, t: Tally, now: Date): string {
+  const e = BLOCKS_COPY[lang].energy;
   const lamp = chargingLamp(t);
   const plugs = [...new Set(s.points.flatMap((p) => p.plugs))].map((p) => plugHtml(lang, p));
   const powers = s.points.map((p) => p.maxKw).filter((x): x is number => x !== null && x > 0);
   const route = mapLinkOf(lang, s);
-  const first =
+  return (
     `<div class="pagefirst" id="page-first">` +
     (s.operator === null ? "" : `<p class="energypage__who" translate="no">${esc(s.operator)}</p>`) +
     String(statusLine({ lamp, lampWord: raw(esc(PAGE_HEAD_COPY[lang].lamp[lamp])), sentence: raw(firstLine(lang, t, s.points.length, powers.length === 0 ? null : Math.max(...powers), plugs)), stand: raw(esc(fill(e.stand, { t: berlinWhenDay(lang, now, now) }))), id: "energy-status" })) +
     (route === "" ? "" : `<p class="energypage__first">${route}</p>`) +
-    `</div><!--/page-first-->`;
-  return (
-    `<section class="energypage energypage--charging" id="energypage"${headAttrs({ h1: placeHeading(town, s.street), title: `${title} – ViaFrei`, description, name, street: streetLine(s.street, s.number), postcode: s.postcode, city: s.city, slug: reads.slug })}>` +
-    first +
-    table +
-    `<div class="energypage__site">${chargingBlockHtml(lang, s, now, mapLinkOf(lang, s))}</div>` +
-    nearList +
-    `<p class="energypage__lead">${esc(e.chargingLead)}</p>` +
-    `<ul class="energypage__facts">${facts.join("")}</ul>` +
-    `<footer class="energypage__src"><h2>${esc(e.sources)}</h2>${[...new Map([...credits.values()].map((a) => [`${a.text}\u0000${a.licence}`, a] as const)).values()].map((a) => creditLine(ctx, a)).join("")}<p class="energypage__stand">${esc(momentText(lang, now, now))}</p></footer>` +
-    `</section>`
+    `</div><!--/page-first-->`
   );
 }
 

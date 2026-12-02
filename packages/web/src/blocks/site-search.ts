@@ -151,6 +151,13 @@ function distinct(hits: readonly SearchHit[]): SearchHit[] {
   return hits.filter((h) => (seen.has(h.href) ? false : (seen.add(h.href), true)));
 }
 
+/** How well a motorway matches a query: named whole 3; its number begun so, or the road a junction query starts with, 2; else 0. */
+function motorwayScore(road: string, q: SearchQuery): MatchScore {
+  if (road === q.road) return 3;
+  if (q.roadPrefix !== null && road.slice(1).startsWith(q.roadPrefix)) return 2;
+  return road === q.roadThen?.road ? 2 : 0;
+}
+
 /** The motorways a query names: the one named whole first, then those whose number begins so (the digest's `motorwayHits`). */
 export function motorwayHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
   const out: SearchHit[] = [];
@@ -158,7 +165,7 @@ export function motorwayHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHi
     if (!isObj(row)) continue;
     const road = str(row["road"]);
     if (road === null) continue;
-    const score: MatchScore = road === q.road ? 3 : q.roadPrefix !== null && road.slice(1).startsWith(q.roadPrefix) ? 2 : road === q.roadThen?.road ? 2 : 0;
+    const score = motorwayScore(road, q);
     if (score > 0) out.push({ kind: "motorway", name: road, where: [], href: motorwayPath(lang, road), score, family: str(row["sourceFamily"]), read: r });
   }
   return out.sort((a, b) => b.score - a.score || compareMotorways(a.name, b.name));
@@ -252,23 +259,25 @@ const landOfRoadSlug = (slug: string): string | null => {
   return i < 0 ? null : String(i + 1).padStart(2, "0");
 };
 
+/** A road page's hit for the asked key with its sort text; none when the id is no road page's or its number does not begin so. */
+function roadHitOf(lang: Lang, id: string, asked: string): { readonly hit: SearchHit; readonly sort: string }[] {
+  if (!isRoadId(id)) return [];
+  const parts = id.split("/");
+  const road = parts.at(-1) ?? "";
+  if (!road.startsWith(asked)) return [];
+  const score: MatchScore = road === asked ? 3 : 2;
+  const ags = parts.length === 2 ? landOfRoadSlug(parts[0] ?? "") : null;
+  const land = ags === null ? null : landNameOf(lang, ags);
+  const label = roadLabelOfId(id);
+  return [{ hit: { kind: "road", name: label, where: land === null ? [] : [land], href: roadPath(lang, id), score, family: null, read: null }, sort: `${label} ${land ?? ""}` }];
+}
+
 /** The Bundes- and Landesstraßen a typed road number names, from the road pages' ids (the digest's `roadHits`). */
 export function roadHits(lang: Lang, ids: readonly string[], text: string): SearchHit[] {
   const key = roadRefKey(text);
   if (key === null || !ROAD_PAGE_KEY.test(key)) return [];
   const asked = key.toLowerCase();
-  const out: { readonly hit: SearchHit; readonly sort: string }[] = [];
-  for (const id of ids) {
-    if (!isRoadId(id)) continue;
-    const parts = id.split("/");
-    const road = parts.at(-1) ?? "";
-    const score: MatchScore = road === asked ? 3 : road.startsWith(asked) ? 2 : 0;
-    if (score === 0) continue;
-    const ags = parts.length === 2 ? landOfRoadSlug(parts[0] ?? "") : null;
-    const land = ags === null ? null : landNameOf(lang, ags);
-    const label = roadLabelOfId(id);
-    out.push({ hit: { kind: "road", name: label, where: land === null ? [] : [land], href: roadPath(lang, id), score, family: null, read: null }, sort: `${label} ${land ?? ""}` });
-  }
+  const out = ids.flatMap((id) => roadHitOf(lang, id, asked));
   return out.sort((a, b) => b.hit.score - a.hit.score || a.sort.localeCompare(b.sort, "de", { numeric: true })).map((x) => x.hit);
 }
 
@@ -400,28 +409,54 @@ export async function apiSiteSearch(lang: Lang, raw: string, ask: ApiSearchAsk, 
   if (q === null) return null;
   const ms = o.deadlineMs ?? (ask.full ? SEARCH_RESULTS_DEADLINE_MS : SEARCH_SUGGEST_DEADLINE_MS);
   const want = (k: ApiSearchKind): boolean => !ask.full || ask.kind === null || ask.kind === k;
-  const asks: { readonly kinds: readonly ApiSearchKind[]; readonly run: () => Promise<Partial<Record<ApiSearchKind, SearchHit[]>>> }[] = [];
-  const need = (r: BlockRead | null): BlockRead => {
-    if (r === null) throw new Error("no answer");
-    return r;
-  };
+  const asks = searchAsks(lang, q, o, ms, want);
+  const answers = await Promise.all(asks.map((a) => within(a.run(), ms).then((v) => ({ a, v }))));
+  const { partial, found } = foundOf(answers, ask, want);
+  const groups = API_SEARCH_KINDS.filter((k) => found.has(k)).map((k) => {
+    const g = found.get(k) ?? { hits: [], total: 0 };
+    return { kind: k, best: g.hits.reduce((m, h) => Math.max(m, h.score), 0), total: g.total, items: g.hits.map(itemHtml).join("") };
+  });
+  const shown = [...found.values()].flatMap((g) => g.hits);
+  return { groups, partial: API_SEARCH_KINDS.filter((k) => partial.includes(k)), credits: shown.length === 0 ? "" : creditsHtml(lang, shown) };
+}
+
+type SearchAsk = { readonly kinds: readonly ApiSearchKind[]; readonly run: () => Promise<Partial<Record<ApiSearchKind, SearchHit[]>>> };
+const need = (r: BlockRead | null): BlockRead => {
+  if (r === null) throw new Error("no answer");
+  return r;
+};
+
+/** The point the place a junction query names lies at ("A9 Allershausen"), for the junctions near it; null without one. */
+function placePointOf(near: BlockRead | null): { readonly lat: number; readonly lon: number } | null {
+  const g = near === null ? undefined : arr(near.data).find(isObj);
+  const loc = g !== undefined && isObj(g["location"]) ? g["location"] : null;
+  const lat = loc === null ? null : num(loc["lat"]);
+  const lon = loc === null ? null : num(loc["lon"]);
+  return lat !== null && lon !== null ? { lat, lon } : null;
+}
+
+/** The junctions a query finds, from the held index with exits and, for "A9 Allershausen", the place's point. */
+async function exitHitsOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number): Promise<SearchHit[]> {
+  const [r, near] = await Promise.all([
+    readHeld(o.cache, MOTORWAYS_PATH, { with_exits: true }),
+    q.roadThen === null ? Promise.resolve(null) : readTyped(o.cache, lang, "/v1/places", { q: q.roadThen.rest[0] ?? "", kind: "municipality", limit: 1 }, ms),
+  ]);
+  const held = need(r);
+  return junctionHits(lang, junctionIndex(held.data), held, q, placePointOf(near));
+}
+
+/** The road pages' ids of the held catalogue. */
+async function roadIdsOf(o: ApiSearchOptions): Promise<string[]> {
+  const r = need(await readHeld(o.cache, CATALOGUE_PATH, { kind: "roads" }));
+  return (isObj(r.data) ? arr(r.data["items"]) : []).flatMap((x) => (isObj(x) && typeof x["slug"] === "string" ? [x["slug"]] : []));
+}
+
+/** One read per kind wanted, each written as that kind's hits. */
+function searchAsks(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number, want: (k: ApiSearchKind) => boolean): SearchAsk[] {
+  const asks: SearchAsk[] = [];
   if (want("motorway")) asks.push({ kinds: ["motorway"], run: async () => ({ motorway: motorwayHits(lang, need(await readHeld(o.cache, MOTORWAYS_PATH, {})), q) }) });
-  if (want("road")) asks.push({ kinds: ["road"], run: async () => {
-    const r = need(await readHeld(o.cache, CATALOGUE_PATH, { kind: "roads" }));
-    const ids = (isObj(r.data) ? arr(r.data["items"]) : []).flatMap((x) => (isObj(x) && typeof x["slug"] === "string" ? [x["slug"]] : []));
-    return { road: roadHits(lang, ids, q.text) };
-  } });
-  if (want("exit")) asks.push({ kinds: ["exit"], run: async () => {
-    const [r, near] = await Promise.all([
-      readHeld(o.cache, MOTORWAYS_PATH, { with_exits: true }),
-      q.roadThen !== null ? readTyped(o.cache, lang, "/v1/places", { q: q.roadThen.rest[0] ?? "", kind: "municipality", limit: 1 }, ms) : Promise.resolve(null),
-    ]);
-    const held = need(r);
-    const g = near === null ? undefined : arr(near.data).find(isObj);
-    const loc = g !== undefined && isObj(g["location"]) ? g["location"] : null;
-    const at = loc !== null && num(loc["lat"]) !== null && num(loc["lon"]) !== null ? { lat: num(loc["lat"]) ?? 0, lon: num(loc["lon"]) ?? 0 } : null;
-    return { exit: junctionHits(lang, junctionIndex(held.data), held, q, at) };
-  } });
+  if (want("road")) asks.push({ kinds: ["road"], run: async () => ({ road: roadHits(lang, await roadIdsOf(o), q.text) }) });
+  if (want("exit")) asks.push({ kinds: ["exit"], run: async () => ({ exit: await exitHitsOf(lang, q, o, ms) }) });
   if (want("station")) asks.push({ kinds: ["station"], run: async () => {
     const r = need(await readHeld(o.cache, CATALOGUE_PATH, { kind: "stations" }));
     return { station: stationHits(lang, stationIndex(r.data), r, q) };
@@ -431,7 +466,11 @@ export async function apiSiteSearch(lang: Lang, raw: string, ask: ApiSearchAsk, 
   // an address is a street and a number: a query without a digit names none, and the API asks five characters at least
   if (want("area") && /\d/u.test(q.text) && q.text.length >= 5)
     asks.push({ kinds: ["area"], run: async () => ({ area: addressHits(lang, need(await readTyped(o.cache, lang, "/v1/addresses", { q: q.text, limit: ADDRESSES_LIMIT }, ms)), q) }) });
-  const answers = await Promise.all(asks.map((a) => within(a.run(), ms).then((v) => ({ a, v }))));
+  return asks;
+}
+
+/** The kinds found, each page's hits with its total, and the kinds whose read did not answer in time. */
+function foundOf(answers: readonly { readonly a: SearchAsk; readonly v: Partial<Record<ApiSearchKind, SearchHit[]>> | symbol }[], ask: ApiSearchAsk, want: (k: ApiSearchKind) => boolean): { readonly partial: readonly ApiSearchKind[]; readonly found: ReadonlyMap<ApiSearchKind, { readonly hits: readonly SearchHit[]; readonly total: number }> } {
   const partial: ApiSearchKind[] = [];
   const found = new Map<ApiSearchKind, { readonly hits: readonly SearchHit[]; readonly total: number }>();
   for (const { a, v } of answers) {
@@ -447,10 +486,5 @@ export async function apiSiteSearch(lang: Lang, raw: string, ask: ApiSearchAsk, 
       if (hits.length > 0) found.set(k, { hits, total: all.length });
     }
   }
-  const groups = API_SEARCH_KINDS.filter((k) => found.has(k)).map((k) => {
-    const g = found.get(k) ?? { hits: [], total: 0 };
-    return { kind: k, best: g.hits.reduce((m, h) => Math.max(m, h.score), 0), total: g.total, items: g.hits.map(itemHtml).join("") };
-  });
-  const shown = [...found.values()].flatMap((g) => g.hits);
-  return { groups, partial: API_SEARCH_KINDS.filter((k) => partial.includes(k)), credits: shown.length === 0 ? "" : creditsHtml(lang, shown) };
+  return { partial, found };
 }

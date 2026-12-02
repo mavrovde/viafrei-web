@@ -161,6 +161,28 @@ type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count
 /** The Ampel's reason codes in the motorway pages' words; a code with none reads as a warning, never dropped. */
 const WHY: Readonly<Record<string, "closure" | "ramp" | "jam" | "roadworks" | "warning">> = { road_closed: "closure", ramp_closed: "ramp", jam: "jam", narrowing: "roadworks", warning: "warning", safety: "warning", limited_sight: "warning", weather_warning: "warning" };
 
+type AmpelPart = { readonly lamp: Lamp; readonly reasons: readonly string[] };
+/** The roads' part of the Ampel: their lamp with a reason per code, or a yellow reason of its own when the read failed. */
+function roadsAmpel(lang: Lang, roads: BlockRead | null): AmpelPart {
+  const c = BLOCKS_COPY[lang].place;
+  const mw = BLOCKS_COPY[lang].mw.ampel;
+  const roadLamp = isObj(roads?.data) && isLamp(roads.data["lamp"]) ? roads.data["lamp"] : null;
+  if (roadLamp === null) return { lamp: "amber", reasons: [`<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`] };
+  const rs = arr(isObj(roads?.data) ? roads.data["lampReasons"] : null).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
+  return { lamp: roadLamp, reasons: rs.map((x) => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}"><a href="#pcard-roads"><strong>${esc(mw.why[WHY[x.reason] ?? "warning"])}</strong> · ${esc(fill(mw.grouped, { n: x.count }))}</a></li>`) };
+}
+/** The DWD's part of the Ampel: its lamp with the warnings' count, nothing when green, a yellow reason when the read failed. */
+function weatherAmpel(lang: Lang, weather: BlockRead | null): AmpelPart {
+  const c = BLOCKS_COPY[lang].place;
+  const mw = BLOCKS_COPY[lang].mw.ampel;
+  const wxLamp = isObj(weather?.data) && isLamp(weather.data["lamp"]) ? weather.data["lamp"] : null;
+  if (wxLamp === null) return { lamp: "amber", reasons: [`<li class="ampel__reason ampel__reason--yellow">${esc(`${c.title.warnings}: ${c.error}`)}</li>`] };
+  if (wxLamp === "green") return { lamp: "green", reasons: [] };
+  const n = arr(isObj(weather?.data) ? weather.data["warnings"] : null).length;
+  return { lamp: wxLamp, reasons: [`<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]}"><a href="#pcard-warnings"><strong>${esc(mw.why.warning)}</strong> · ${esc(n === 1 ? c.warnings.countOne : fill(c.warnings.count, { n }))}</a></li>`] };
+}
+const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "info", green: "clear" };
+
 /**
  * The place's Ampel (the main app's `placeAmpel`, one rule): the worse of the roads' lamp and the DWD's lamp at the
  * point; a read that failed is a yellow reason of its own, so green needs both answers.
@@ -168,26 +190,10 @@ const WHY: Readonly<Record<string, "closure" | "ramp" | "jam" | "roadworks" | "w
 export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | null, weather: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
-  const roadLamp = isObj(roads?.data) && isLamp(roads.data["lamp"]) ? roads.data["lamp"] : null;
-  const wxLamp = isObj(weather?.data) && isLamp(weather.data["lamp"]) ? weather.data["lamp"] : null;
-  const reasons: string[] = [];
-  let lamp: Lamp = "green";
-  if (roadLamp === null) {
-    lamp = worse(lamp, "amber");
-    reasons.push(`<li class="ampel__reason ampel__reason--yellow">${esc(c.ampel.sightRoads)}</li>`);
-  } else {
-    lamp = worse(lamp, roadLamp);
-    const rs = arr(isObj(roads?.data) ? roads.data["lampReasons"] : null).filter((x): x is LampReason => isObj(x) && typeof x["reason"] === "string" && isLamp(x["lamp"]) && typeof x["count"] === "number" && x["count"] > 0);
-    for (const x of rs) reasons.push(`<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}"><a href="#pcard-roads"><strong>${esc(mw.why[WHY[x.reason] ?? "warning"])}</strong> · ${esc(fill(mw.grouped, { n: x.count }))}</a></li>`);
-  }
-  if (wxLamp === null) {
-    lamp = worse(lamp, "amber");
-    reasons.push(`<li class="ampel__reason ampel__reason--yellow">${esc(`${c.title.warnings}: ${c.error}`)}</li>`);
-  } else if (wxLamp !== "green") {
-    lamp = worse(lamp, wxLamp);
-    const n = arr(isObj(weather?.data) ? weather.data["warnings"] : null).length;
-    reasons.push(`<li class="ampel__reason ampel__reason--${LAMP_WORD[wxLamp]}"><a href="#pcard-warnings"><strong>${esc(mw.why.warning)}</strong> · ${esc(n === 1 ? c.warnings.countOne : fill(c.warnings.count, { n }))}</a></li>`);
-  }
+  const r = roadsAmpel(lang, roads);
+  const x = weatherAmpel(lang, weather);
+  const reasons = [...r.reasons, ...x.reasons];
+  const lamp = worse(worse("green", r.lamp), x.lamp);
   const w = LAMP_WORD[lamp];
   const shown = [roads, weather].filter((x): x is BlockRead => x !== null);
   const at = shown.length === 0 ? now : new Date(Math.min(...shown.map((x) => atOf(x).getTime())));
@@ -198,8 +204,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.join("")}</ol>`;
-  const kind = lamp === "red" ? "attention" : lamp === "amber" ? "info" : "clear";
-  return `<div role="region" class="pcard pcard--${kind} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div></div>`;
+  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div></div>`;
 }
 
 // ---------------------------------------------------------------- the cards
@@ -292,6 +297,29 @@ function fuelFrame(lang: Lang): string {
 type ParkingKind = keyof (typeof BLOCKS_COPY)["de"]["place"]["parking"]["kind"];
 const PARKING_KIND: Readonly<Record<string, ParkingKind>> = { garage: "car_park", car_park: "car_park", surface: "car_park", park_and_ride: "park_and_ride", truck: "truck", truck_parking: "truck", rest_area: "rest_area" };
 
+type ParkingCopy = (typeof BLOCKS_COPY)[Lang]["place"]["parking"];
+/** A site's occupancy words: full, closed, or the free spaces with the share taken; "" where the operator states none. */
+function parkingState(p: ParkingCopy, occ: Readonly<Record<string, unknown>> | null, free: number | null, total: number | null): string {
+  if (occ === null) return "";
+  if (occ["state"] === "full") return p.full;
+  if (occ["state"] === "closed") return p.closed;
+  if (free === null) return "";
+  return [fill(p.free, { n: free }), total === null || total === 0 ? "" : fill(p.pct, { p: Math.round(((total - free) / total) * 100) })].filter((t) => t !== "").join(", ");
+}
+/** One site's row: its kind, name, spaces, occupancy and distance. */
+function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Record<string, unknown>>): string {
+  const p = BLOCKS_COPY[lang].place.parking;
+  const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
+  const name = str(x["name"]);
+  const dist = num(x["distanceM"]);
+  const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
+  const free = occ === null ? null : num(occ["free"]);
+  const total = occ === null ? null : num(occ["total"]);
+  const state = parkingState(p, occ, free, total);
+  const parts = [esc(kind), name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(id === "lorry" ? p.truck : p.spaces, { n: total })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
+  return `<li>${parts.join(" · ")}</li>`;
+}
+
 /** Parking (or lorry parking): the nearest sites, each with its spaces and, where the operator publishes it, its occupancy. */
 function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date): string {
   const c = BLOCKS_COPY[lang].place;
@@ -300,28 +328,8 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   if (r === null || !Array.isArray(r.data)) return errorCard(lang, id, title);
   const rows = r.data.filter(isObj).slice(0, PLACE_LIMITS[id]);
   if (rows.length === 0) return cardHtml(id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
-  let withheld = false;
-  const items = rows.map((x) => {
-    const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
-    const name = str(x["name"]);
-    const dist = num(x["distanceM"]);
-    const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
-    const free = occ === null ? null : num(occ["free"]);
-    const total = occ === null ? null : num(occ["total"]);
-    if (x["termsRequired"] === true) withheld = true;
-    const state =
-      occ === null
-        ? ""
-        : occ["state"] === "full"
-          ? p.full
-          : occ["state"] === "closed"
-            ? p.closed
-            : free === null
-              ? ""
-              : [fill(p.free, { n: free }), total === null || total === 0 ? "" : fill(p.pct, { p: Math.round(((total - free) / total) * 100) })].filter((t) => t !== "").join(", ");
-    const parts = [esc(kind), name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(id === "lorry" ? p.truck : p.spaces, { n: total })), state === "" ? "" : `<span class="pcard__state">${esc(state)}</span>`, dist === null ? "" : esc(distanceText(lang, dist))].filter((t) => t !== "");
-    return `<li>${parts.join(" · ")}</li>`;
-  });
+  const withheld = rows.some((x) => x["termsRequired"] === true);
+  const items = rows.map((x) => parkingRow(lang, id, x));
   // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where to ask
   const live = withheld || id === "lorry" ? note(p.noLive) : "";
   return cardHtml(id, title, lead(fill(c.ring, { d: ring(lang, ringM) })) + list(items) + live + staleHtml(lang, r, now), footOf(lang, r, rows));

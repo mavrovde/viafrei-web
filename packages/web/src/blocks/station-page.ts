@@ -242,6 +242,24 @@ type Side = BoardSide;
 /** The board's view: the station's slug (its address) and the person's choices; absent, the bare board without a form. */
 export type BoardView = { readonly slug: string; readonly filter: BoardFilter };
 
+type LiveCopy = (typeof BLOCKS_COPY)[Lang]["station"]["live"];
+/** A panel's words: the departures' or the arrivals'. */
+function sideWordsOf(l: LiveCopy, side: Side): { readonly error: string; readonly none: string; readonly lead: string; readonly more: string; readonly col: string | null; readonly chipsId: string } {
+  return side === "arr"
+    ? { error: l.arrivalsError, none: l.arrivalsNone, lead: l.arrivalsLead, more: l.arrivalsMore, col: l.colFrom, chipsId: "station-arrivals" }
+    : { error: l.boardError, none: l.boardNone, lead: l.boardLeadMixed, more: l.boardMore, col: null, chipsId: "station-board" };
+}
+/** How many rows the API's window matched; the rows given where it does not say. */
+function matchedOf(data: Readonly<Record<string, unknown>>, given: number): number {
+  const w = isObj(data["window"]) ? data["window"] : {};
+  return int(w["matched"]) ?? given;
+}
+/** " · from 14:30" when the filter starts the board later than now; "" otherwise. */
+function startsAtText(lang: Lang, f: BoardFilter, now: Date): string {
+  const start = boardStartOf(f.time, now);
+  return start === null ? "" : ` · ${fill(BLOCKS_COPY[lang].station.live.f.startsAt, { t: berlinWhen(lang, start, now) })}`;
+}
+
 /**
  * One side's panel body, the families its rows name (`null`: the read failed) and the answer's choices (the proposed
  * `BoardWindow.choices`; null when it holds none). Under a choice the panel counts what it keeps of the window
@@ -249,29 +267,27 @@ export type BoardView = { readonly slug: string; readonly filter: BoardFilter };
  */
 function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: BoardFilter = NO_FILTER): { readonly html: string; readonly families: readonly unknown[] | null; readonly choices: BoardChoices | null } {
   const l = BLOCKS_COPY[lang].station.live;
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["departures"])) return { html: leadP(side === "arr" ? l.arrivalsError : l.boardError), families: null, choices: null };
+  const sw = sideWordsOf(l, side);
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["departures"])) return { html: leadP(sw.error), families: null, choices: null };
   const choices = boardChoicesOf(r.data);
   const mine: BoardFilter = side === f.side ? f : { ...f, side, to: null };
   const filtered = choices !== null && isFiltered({ ...mine, side: "dep" });
-  const start = boardStartOf(f.time, now);
-  const from = start === null ? "" : ` · ${fill(l.f.startsAt, { t: berlinWhen(lang, start, now) })}`;
   const rows = r.data["departures"].filter(isObj);
   // an arrival's row names where its trip comes from (the proposed `Departure.origin`): the board's "from" column
   const deps = departuresOf(side === "arr" ? rows.map((x) => ({ ...x, destination: x["origin"] ?? null })) : rows);
   const families = rows.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]]);
-  const w = isObj(r.data["window"]) ? r.data["window"] : {};
-  const matched = int(w["matched"]) ?? deps.length;
+  const matched = matchedOf(r.data, deps.length);
   if (deps.length === 0) {
-    const none = filtered && choices.total > 0 ? l.filteredNone : fill(side === "arr" ? l.arrivalsNone : l.boardNone, { m: windowMinutes(r.data) });
+    const none = filtered && choices.total > 0 ? l.filteredNone : fill(sw.none, { m: windowMinutes(r.data) });
     return { html: leadP(none) + staleHtml(lang, r, now), families, choices };
   }
   const more = matched - deps.length;
   const html =
-    leadP(fill(side === "arr" ? l.arrivalsLead : l.boardLeadMixed, { t: berlinWhen(lang, atOf(r), now) }) + from) +
+    leadP(fill(sw.lead, { t: berlinWhen(lang, atOf(r), now) }) + startsAtText(lang, f, now)) +
     (filtered ? `<p class="stlive__count" role="status">${esc(fill(l.filtered, { n: matched, total: choices.total }))}</p>` : "") +
-    (choices === null ? modeChipsHtml(lang, side === "arr" ? "station-arrivals" : "station-board", deps) : "") +
-    `<div class="stpage__scroll">${departuresTable(lang, deps, now, side === "arr" ? l.colFrom : null)}</div>` +
-    (more > 0 ? `<p class="pcard__note">${esc(fill(side === "arr" ? l.arrivalsMore : l.boardMore, { n: more }))}</p>` : "") +
+    (choices === null ? modeChipsHtml(lang, sw.chipsId, deps) : "") +
+    `<div class="stpage__scroll">${departuresTable(lang, deps, now, sw.col)}</div>` +
+    (more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
     staleHtml(lang, r, now);
   return { html, families, choices };
 }

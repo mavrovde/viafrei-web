@@ -58,6 +58,24 @@ export function totalOf(r: BlockRead | null): number | null {
   return typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : null;
 }
 
+/** The answer's stand in Berlin time, or null when it carries none or one that does not parse. */
+function standOf(lang: Lang, r: BlockRead): string | null {
+  return r.meta.asOf === null || Number.isNaN(Date.parse(r.meta.asOf)) ? null : berlinWhen(lang, new Date(r.meta.asOf), atOf(r));
+}
+
+/** The lead over the list: lifts only or not, with the stand or without a live answer. */
+function leadOf(c: (typeof BLOCKS_COPY)[Lang]["stationTop"], liftsOnly: boolean, stand: string | null): string {
+  if (liftsOnly) return stand === null ? c.noLive : fill(c.liftsOnly, { t: stand });
+  return stand === null ? c.leadAlerts : fill(c.lead, { t: stand });
+}
+
+/** One station's list item; past the phone's count it shows on the desk only. */
+function stationTopItem(lang: Lang, x: StationTopRow, i: number): string {
+  const inner = `<span class="sttop__n" translate="no">${esc(x.name)}</span><span class="sttop__c">${stationChips(lang, x)}</span>`;
+  const card = x.slug === null ? `<span class="sttop">${inner}</span>` : `<a class="sttop" href="${esc(stationPath(lang, x.slug))}">${inner}</a>`;
+  return `<li${i < STATION_TOP_MAX ? "" : ' class="is-desk"'}>${card}</li>`;
+}
+
 /** The block from the stations' read (null: no answer and nothing kept) and the catalogue's count (null: unknown). */
 export function renderStationTop(lang: Lang, r: BlockRead | null, total: number | null): BlockHtml {
   const c = BLOCKS_COPY[lang].stationTop;
@@ -69,17 +87,13 @@ export function renderStationTop(lang: Lang, r: BlockRead | null, total: number 
   if (r === null) return { html: stationTopError(lang), state: "error" };
   const search = searchForm(lang);
   const foot = `<footer class="station-top__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
-  const stand = r.meta.asOf === null || Number.isNaN(Date.parse(r.meta.asOf)) ? null : berlinWhen(lang, new Date(r.meta.asOf), atOf(r));
+  const stand = standOf(lang, r);
   if (rows.length === 0) {
-    const quiet = stand !== null ? fill(c.none, { t: stand }) : c.noneNoLive;
+    const quiet = stand === null ? c.noneNoLive : fill(c.none, { t: stand });
     return { html: `${open}<p class="station-top__none">${esc(quiet)}</p>${search}${all}${foot}</section>`, state: r.stale ? "stale" : "empty" };
   }
-  const lead = liftsOnly ? (stand !== null ? fill(c.liftsOnly, { t: stand }) : c.noLive) : stand !== null ? fill(c.lead, { t: stand }) : c.leadAlerts;
-  const lis = rows.slice(0, STATION_TOP_DESK).map((x, i) => {
-    const inner = `<span class="sttop__n" translate="no">${esc(x.name)}</span><span class="sttop__c">${stationChips(lang, x)}</span>`;
-    const card = x.slug === null ? `<span class="sttop">${inner}</span>` : `<a class="sttop" href="${esc(stationPath(lang, x.slug))}">${inner}</a>`;
-    return `<li${i < STATION_TOP_MAX ? "" : ' class="is-desk"'}>${card}</li>`;
-  });
+  const lead = leadOf(c, liftsOnly, stand);
+  const lis = rows.slice(0, STATION_TOP_DESK).map((x, i) => stationTopItem(lang, x, i));
   return {
     html: `${open}<p class="station-top__lead">${esc(lead)}</p><ol class="station-top__list" aria-label="${esc(liftsOnly ? c.listLabelLifts : c.listLabel)}">${lis.join("")}</ol>${search}${all}${foot}</section>`,
     state: r.stale ? "stale" : "ok",

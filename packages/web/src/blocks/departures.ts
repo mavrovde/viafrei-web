@@ -47,31 +47,33 @@ export function isReplacementBus(r: TravelModeInput): boolean {
   return bus && RAIL_LINE_NAME.test(name);
 }
 
-/** A departure's travel mode: the route type first, the line and the category where the type says no more. */
-export function travelModeOf(r: TravelModeInput): TravelMode {
-  const t = r.routeType;
-  const line = (r.line ?? "").trim();
-  const cat = (r.category ?? "").trim().toUpperCase();
-  if (isReplacementBus(r)) return "sev";
-  if (t !== null) {
-    if (t === 1 || (t >= 400 && t <= 405)) return "subway";
-    if (t === 0 || (t >= 900 && t <= 906)) return "tram";
-    if (isBusRouteType(t)) return "bus";
-    if (t === 101 || t === 102 || t === 105) return "long";
-    if (t === 109) return "sbahn";
-    if (isRailType(t)) {
-      if ((t === 2 || t === 100 || t === 103) && LONG_NAME.test(line)) return "long";
-      if (SBAHN_NAME.test(line)) return "sbahn";
-      return "regional";
-    }
-    return "regional";
-  }
+/** The travel mode a GTFS route type names (a rail type read with the line's name). */
+function modeOfRouteType(t: number, line: string): TravelMode {
+  if (t === 1 || (t >= 400 && t <= 405)) return "subway";
+  if (t === 0 || (t >= 900 && t <= 906)) return "tram";
+  if (isBusRouteType(t)) return "bus";
+  if (t === 101 || t === 102 || t === 105) return "long";
+  if (t === 109) return "sbahn";
+  if (!isRailType(t)) return "regional";
+  if ((t === 2 || t === 100 || t === 103) && LONG_NAME.test(line)) return "long";
+  return SBAHN_NAME.test(line) ? "sbahn" : "regional";
+}
+
+/** The travel mode the category and the line's name say, where no route type is known. */
+function modeOfNames(cat: string, line: string): TravelMode {
   if (cat === "BUS") return "bus";
   if (cat === "S" || SBAHN_NAME.test(line)) return "sbahn";
   if (LONG_NAME.test(cat) || LONG_NAME.test(line)) return "long";
   if (cat === "U" || /^U\s?\d/u.test(line)) return "subway";
   if (cat === "STR" || cat === "TRAM") return "tram";
   return "regional";
+}
+
+/** A departure's travel mode: the route type first, the line and the category where the type says no more. */
+export function travelModeOf(r: TravelModeInput): TravelMode {
+  if (isReplacementBus(r)) return "sev";
+  const line = (r.line ?? "").trim();
+  return r.routeType === null ? modeOfNames((r.category ?? "").trim().toUpperCase(), line) : modeOfRouteType(r.routeType, line);
 }
 
 /** One departure as the board writes it. */

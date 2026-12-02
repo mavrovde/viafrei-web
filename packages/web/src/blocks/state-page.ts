@@ -202,6 +202,32 @@ const whenOf = (lang: Lang, r: BlockRead, now: Date): string => {
 };
 const standOf = (lang: Lang, r: BlockRead, now: Date): string => fill(BLOCKS_COPY[lang].state.stand, { t: whenOf(lang, r, now) });
 
+const topKey = (severity: string, s: Sit): string => `${severity}|${s.road}|${s.headline ?? ""}`;
+
+/** The top items of the roads: the Autobahn closures, the longest jams with their delay, the first roadworks. */
+function roadTopItems(lang: Lang, reads: StateReads, now: Date): TopItem[] {
+  const t = BLOCKS_COPY[lang].state;
+  const h = PAGE_HEAD_COPY[lang];
+  const items: TopItem[] = [];
+  const sits = situationsOf(reads.roads).filter((s) => s.family === "autobahn");
+  for (const s of sits.filter((x) => x.kind === "closure")) items.push({ severity: "closure", what: raw(esc(h.what.closure)), where: raw(link(motorwayPath(lang, s.road), s.road)), key: topKey("closure", s) });
+  for (const j of longestJams(reads.jams)) {
+    const minutes = j.delayMin === null || j.delayMin <= 0 ? null : j.delayMin;
+    const delay = minutes === null ? "" : ` · ${esc(fill(t.delay, { min: Math.round(minutes) }))}`;
+    items.push({ severity: "jam", what: raw(esc(h.what.jam)), where: raw(link(motorwayPath(lang, j.road), j.road) + delay), when: j.since === null ? null : raw(esc(fill(h.since, { t: berlinWhen(lang, j.since, now) }))), key: topKey("jam", j), length: minutes });
+  }
+  for (const s of sits.filter((x) => x.kind === "roadworks").slice(0, STATE_LIMITS.topRoadworks)) items.push({ severity: "roadworks", what: raw(esc(h.what.roadworks)), where: raw(link(motorwayPath(lang, s.road), s.road)), key: topKey("roadworks", s) });
+  return items;
+}
+
+/** The first block's sentence: the counts in the Land, nothing on its roads, an old answer or none. */
+function firstSentence(lang: Lang, land: string, roads: unknown, counts: ReturnType<typeof landCountsOf> | null, listing: boolean): string {
+  const h = PAGE_HEAD_COPY[lang];
+  if (!listing) return roads === null ? h.error : h.stale;
+  const text = counts === null ? "" : countsText(lang, counts);
+  return fill(BLOCKS_COPY[lang].state.firstLine, { land, counts: text === "" ? h.now.nothing : text });
+}
+
 /** The first block: the Land's lamp and counted sentence with its Stand, the top items and one jump chip per section. */
 export function stateFirstHtml(lang: Lang, code: string, reads: StateReads, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
@@ -211,18 +237,8 @@ export function stateFirstHtml(lang: Lang, code: string, reads: StateReads, now:
   const listing = roads !== null && !reads.roads.stale;
   const counts = roads === null ? null : landCountsOf(roads);
   const lamp: StatusLamp = listing && isObj(reads.roads.data) ? lampOf(reads.roads.data["lamp"]) : "unknown";
-  const sentence = !listing ? (roads === null ? h.error : h.stale) : fill(t.firstLine, { land, counts: counts === null || countsText(lang, counts) === "" ? h.now.nothing : countsText(lang, counts) });
-  const items: TopItem[] = [];
-  if (listing) {
-    const sits = situationsOf(reads.roads).filter((s) => s.family === "autobahn");
-    const key = (severity: string, s: Sit): string => `${severity}|${s.road}|${s.headline ?? ""}`;
-    for (const s of sits.filter((x) => x.kind === "closure")) items.push({ severity: "closure", what: raw(esc(h.what.closure)), where: raw(link(motorwayPath(lang, s.road), s.road)), key: key("closure", s) });
-    for (const j of longestJams(reads.jams)) {
-      const delay = j.delayMin === null || j.delayMin <= 0 ? "" : ` · ${esc(fill(t.delay, { min: Math.round(j.delayMin) }))}`;
-      items.push({ severity: "jam", what: raw(esc(h.what.jam)), where: raw(link(motorwayPath(lang, j.road), j.road) + delay), when: j.since === null ? null : raw(esc(fill(h.since, { t: berlinWhen(lang, j.since, now) }))), key: key("jam", j), length: j.delayMin === null || j.delayMin <= 0 ? null : j.delayMin });
-    }
-    for (const s of sits.filter((x) => x.kind === "roadworks").slice(0, STATE_LIMITS.topRoadworks)) items.push({ severity: "roadworks", what: raw(esc(h.what.roadworks)), where: raw(link(motorwayPath(lang, s.road), s.road)), key: key("roadworks", s) });
-  }
+  const sentence = firstSentence(lang, land, roads, counts, listing);
+  const items: TopItem[] = listing ? roadTopItems(lang, reads, now) : [];
   const warns = reads.weather?.stale === false ? warningsOf(reads.weather) : null;
   for (const w of [...(warns ?? [])].filter((x) => x.level >= 2).sort((a, b) => b.level - a.level).slice(0, STATE_LIMITS.topWarnings)) items.push({ severity: "info", what: raw(esc(t.weather)), where: raw(esc(fill(t.weatherRow, { level: w.level, n: w.cells }))) });
   const cities = isObj(reads.facts?.data) ? arr(reads.facts.data["cities"]).filter(isObj).length : 0;

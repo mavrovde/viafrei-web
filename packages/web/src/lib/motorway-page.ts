@@ -71,35 +71,47 @@ export function motorwayAddress(lang: Lang, raw: string): { readonly kind: "cano
  */
 export type MotorwayApiPath = { readonly cache: ApiCache; readonly motorway: boolean; readonly exit: boolean; readonly timeoutMs?: number };
 
+/** The exit page's segment: one `exit-…` segment and no query but the block's own topic choice (#1188); null otherwise. */
+function exitSegmentOf(segments: readonly string[], params: URLSearchParams): string | null {
+  const one = segments.length === 1 ? (segments[0] ?? "") : "";
+  return EXIT_SEGMENT.test(one) && [...params.keys()].every((k) => AROUND_TOPIC_KEYS.has(k)) ? one : null;
+}
+
+/** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
+async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath): Promise<MotorwayPageAnswer> {
+  const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(exit === null ? {} : { segment: exit }) });
+  if (r.kind === "unavailable") return { kind: "unavailable" };
+  if (r.kind === "not-found") return { kind: "redirect", to: motorwayPath(lang, road) };
+  // the exit's place cards from the API too, read at its junction's point once the page named it
+  const area = r.exit === undefined ? undefined : await placeCardsArea(api.cache, lang, `${r.exit.lat.toFixed(5)},${r.exit.lon.toFixed(5)}`, `${road} ${r.exit.name}`, timeout);
+  const path = exit === null ? motorwayPath(lang, road) : motorwayExitPath(lang, road, exit);
+  return { kind: "page", road, html: r.html, variant: false, path, ...(area === undefined ? {} : { area }) };
+}
+
+/** The page from the digest: a stretch, a direction, a layer or a query; an address not the page's own is redirected. */
+async function digestMotorwayPage(lang: Lang, road: string, segments: readonly string[], exit: string | null, o: TileFetchOptions, params: URLSearchParams): Promise<MotorwayPageAnswer> {
+  const choice = motorwayChoice(params, segments);
+  const [r, area] = await Promise.all([fetchMotorwayPage(road, lang, o, choice), exit === null ? Promise.resolve(undefined) : fetchArea({ kind: "exit", road, segment: exit }, lang, o)]);
+  if (r.kind === "missing") return { kind: "redirect", to: pathFor("motorways", lang) };
+  if (r.kind === "failed") return { kind: "unavailable" };
+  const asked = `${motorwayPath(lang, road)}${segments.map((s) => `/${s}`).join("")}`;
+  const path = (r.path ?? motorwayPath(lang, road)) as `/${string}`;
+  const view = motorwayViewQuery(params);
+  const form = params.has("from") || params.has("to") || params.has("dir");
+  if (form || path !== asked) return { kind: "redirect", to: `${path}${view === "" ? "" : `?${view}`}` as `/${string}`, status: form ? 303 : 301 };
+  return { kind: "page", road, html: r.html, variant: segments.length > 0 || [...params.keys()].length > 0, path, ...(area === undefined ? {} : { area }) };
+}
+
 export async function resolveMotorwayPage(lang: Lang, raw: string, rest: string | undefined, o: TileFetchOptions, params: URLSearchParams = new URLSearchParams(), api?: MotorwayApiPath): Promise<MotorwayPageAnswer> {
   const a = motorwayAddress(lang, raw);
   if (a.kind === "redirect") return a;
   const segments = rest === undefined || rest === "" ? [] : rest.split("/");
   if (segments.length > 2) return { kind: "redirect", to: motorwayPath(lang, a.road) };
-  const choice = motorwayChoice(params, segments);
-  // #1188: an exit page (one `exit-…` segment; no query but the block's own topic choice) asks its junction's cards
-  // beside the page, under the same deadline
-  const exit = segments.length === 1 && EXIT_SEGMENT.test(segments[0] ?? "") && [...params.keys()].every((k) => AROUND_TOPIC_KEYS.has(k)) ? (segments[0] ?? "") : null;
+  // an exit page asks its junction's cards beside the page, under the same deadline
+  const exit = exitSegmentOf(segments, params);
   const viaApi = api !== undefined && [...params.keys()].length === 0 && (segments.length === 0 ? api.motorway : exit !== null && api.exit);
-  if (viaApi) {
-    const at = { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(exit === null ? {} : { segment: exit }) };
-    const r = await fetchMotorwayPageFromApi(lang, a.road, api.cache, at);
-    if (r.kind === "unavailable") return { kind: "unavailable" };
-    if (r.kind === "not-found") return { kind: "redirect", to: motorwayPath(lang, a.road) };
-    // the exit's place cards from the API too, read at its junction's point once the page named it
-    const area = r.exit === undefined ? undefined : await placeCardsArea(api.cache, lang, `${r.exit.lat.toFixed(5)},${r.exit.lon.toFixed(5)}`, `${a.road} ${r.exit.name}`, api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs });
-    const path = exit === null ? motorwayPath(lang, a.road) : motorwayExitPath(lang, a.road, exit);
-    return { kind: "page", road: a.road, html: r.html, variant: false, path, ...(area === undefined ? {} : { area }) };
-  }
-  const [r, area] = await Promise.all([fetchMotorwayPage(a.road, lang, o, choice), exit === null ? Promise.resolve(undefined) : fetchArea({ kind: "exit", road: a.road, segment: exit }, lang, o)]);
-  if (r.kind === "missing") return { kind: "redirect", to: pathFor("motorways", lang) };
-  if (r.kind === "failed") return { kind: "unavailable" };
-  const asked = `${motorwayPath(lang, a.road)}${segments.map((s) => `/${s}`).join("")}`;
-  const path = (r.path ?? motorwayPath(lang, a.road)) as `/${string}`;
-  const view = motorwayViewQuery(params);
-  const form = params.has("from") || params.has("to") || params.has("dir");
-  if (form || path !== asked) return { kind: "redirect", to: `${path}${view === "" ? "" : `?${view}`}` as `/${string}`, status: form ? 303 : 301 };
-  return { kind: "page", road: a.road, html: r.html, variant: segments.length > 0 || [...params.keys()].length > 0, path, ...(area === undefined ? {} : { area }) };
+  return viaApi ? apiMotorwayPage(lang, a.road, exit, api) : digestMotorwayPage(lang, a.road, segments, exit, o, params);
 }
 
 export type MotorwayIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "redirect"; readonly to: `/${string}` } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };

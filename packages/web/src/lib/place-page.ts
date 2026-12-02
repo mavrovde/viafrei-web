@@ -91,6 +91,21 @@ const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object
  * at that point, every place card (`readPlaceCards`, with the place's neighbouring towns) and `describeLocation`'s
  * Gemeinde key for the page's Land. Null for an address that is no slug: a typed name stays the digest's lookup.
  */
+/** The overview's place: its name and its point as "lat,lon"; null when it names neither. */
+function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
+  const place = isRec(data) ? data["place"] : null;
+  const loc = isRec(place) ? place["location"] : null;
+  const name = isRec(place) && typeof place["name"] === "string" ? place["name"].trim() : "";
+  if (!isRec(loc) || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number" || name === "") return null;
+  return { name, at: `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` };
+}
+
+/** The municipality's key (eight digits) the location answer names, or null. */
+function agsOf(data: unknown): string | null {
+  const g = isRec(data) ? data["gemeinde"] : null;
+  return isRec(g) && typeof g["code"] === "string" && /^\d{8}$/u.test(g["code"]) ? g["code"] : null;
+}
+
 export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: PlaceApiPath): Promise<PlacePageAnswer | null> {
   if (!isPlaceSlug(slug)) return null;
   const t0 = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
@@ -98,17 +113,14 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   // while getPlaceOverview.placeId taking a slug is proposed, the API's 404 is "no slugs yet", never the 404 page
   if (o.state === "not-found") return { kind: keyNotFound("getPlaceOverview") };
   if (o.state !== "fresh" && o.state !== "stale") return { kind: "unavailable" };
-  const place = isRec(o.envelope.data) ? o.envelope.data["place"] : null;
-  const loc = isRec(place) ? place["location"] : null;
-  const name = isRec(place) && typeof place["name"] === "string" ? place["name"].trim() : "";
-  if (!isRec(loc) || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number" || name === "") return { kind: "unavailable" };
-  const at = `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}`;
+  const named = namedPointOf(o.envelope.data);
+  if (named === null) return { kind: "unavailable" };
+  const { name, at } = named;
   const [reads, where] = await Promise.all([
     readPlaceCards(api.cache, lang, at, { ...t0, placeId: slug }),
     api.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 }),
   ]);
-  const g = (where.state === "fresh" || where.state === "stale") && isRec(where.envelope.data) ? where.envelope.data["gemeinde"] : null;
-  const ags = isRec(g) && typeof g["code"] === "string" && /^\d{8}$/u.test(g["code"]) ? g["code"] : null;
+  const ags = agsOf(where.state === "fresh" || where.state === "stale" ? where.envelope.data : null);
   const html = renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, api.now?.() ?? new Date()) });
   return { kind: "page", place: { html, at: ags === null ? "" : `ags:${ags}`, label: name, point: false, slug }, slug };
 }

@@ -110,12 +110,39 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
   return `<section class="pcard pcard--${LAMP_CARD[d.lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}</div></div></section>`;
 }
 
+const two = (n: number): string => String(n).padStart(2, "0");
+/** A bar's shade: none, one, two or three, four and more jams. */
+function jamLevel(n: number): number {
+  if (n <= 0) return 0;
+  if (n === 1) return 1;
+  return n <= 3 ? 2 : 3;
+}
+/** One hour of the strip: its bar, and its panel where it saw jams it can list. */
+function timelineHour(c: (typeof BLOCKS_COPY)[Lang]["mw"]["timeline"], h: TimelineHour, label: string): { readonly bar: string; readonly panel: string | null } {
+  const span = `${two(h.hour)}:00–${two((h.hour + 1) % 24)}:00`;
+  if (!h.reached || !h.observed) {
+    const k = h.reached ? "gap" : "later";
+    return { bar: `<li class="timeline__bar timeline__bar--${k}" aria-label="${esc(`${span}: ${k === "gap" ? c.timelineGap : c.timelineLater}`)}"><span>${label}</span></li>`, panel: null };
+  }
+  const n = h.jams;
+  const count = fill(c.timelineJams, { n });
+  const level = jamLevel(n);
+  if (n === 0 || h.items.length === 0) return { bar: `<li class="timeline__bar timeline__bar--l${String(level)}" aria-label="${esc(`${span}: ${count}`)}"><span>${label}</span></li>`, panel: null };
+  const rows = h.items
+    .slice(0, 6)
+    .map((j) => `<li>${nameHtml(j.headline)}${(j.subtitle ?? "").trim() === "" ? "" : ` <span translate="no">(${esc((j.subtitle ?? "").trim())})</span>`}</li>`)
+    .join("");
+  return {
+    bar: `<li class="timeline__bar timeline__bar--l${String(level)}"><a href="#mw-tl-${label}" aria-label="${esc(`${span}: ${count}`)}">${label}</a></li>`,
+    panel: `<div class="timeline__panel" id="mw-tl-${label}" tabindex="-1"><p><strong>${esc(span)}</strong> · ${esc(count)}</p><ul>${rows}${n > 6 ? "<li>…</li>" : ""}</ul></div>`,
+  };
+}
+
 /** Today's strip (the main app's `timelineHtml`): nothing when no hour was observed. */
 export function timelineHtml(lang: Lang, v: unknown): string {
   const c = BLOCKS_COPY[lang].mw.timeline;
   const hours = isObj(v) ? (arr(v["hours"]) as readonly TimelineHour[]) : [];
   if (!hours.some((h) => h.reached && h.observed)) return "";
-  const two = (n: number): string => String(n).padStart(2, "0");
   const seen = new Set<string>();
   let peak = 0;
   const bars: string[] = [];
@@ -124,26 +151,10 @@ export function timelineHtml(lang: Lang, v: unknown): string {
     let label = two(h.hour);
     if (seen.has(label)) label = `${label}b`;
     seen.add(label);
-    const span = `${two(h.hour)}:00–${two((h.hour + 1) % 24)}:00`;
-    if (!h.reached || !h.observed) {
-      const k = h.reached ? "gap" : "later";
-      bars.push(`<li class="timeline__bar timeline__bar--${k}" aria-label="${esc(`${span}: ${k === "gap" ? c.timelineGap : c.timelineLater}`)}"><span>${label}</span></li>`);
-      continue;
-    }
-    const n = h.jams;
-    peak = Math.max(peak, n);
-    const count = fill(c.timelineJams, { n });
-    const level = n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : 3;
-    if (n === 0 || h.items.length === 0) {
-      bars.push(`<li class="timeline__bar timeline__bar--l${String(level)}" aria-label="${esc(`${span}: ${count}`)}"><span>${label}</span></li>`);
-      continue;
-    }
-    bars.push(`<li class="timeline__bar timeline__bar--l${String(level)}"><a href="#mw-tl-${label}" aria-label="${esc(`${span}: ${count}`)}">${label}</a></li>`);
-    const rows = h.items
-      .slice(0, 6)
-      .map((j) => `<li>${nameHtml(j.headline)}${(j.subtitle ?? "").trim() === "" ? "" : ` <span translate="no">(${esc((j.subtitle ?? "").trim())})</span>`}</li>`)
-      .join("");
-    panels.push(`<div class="timeline__panel" id="mw-tl-${label}" tabindex="-1"><p><strong>${esc(span)}</strong> · ${esc(count)}</p><ul>${rows}${n > 6 ? "<li>…</li>" : ""}</ul></div>`);
+    const one = timelineHour(c, h, label);
+    bars.push(one.bar);
+    if (one.panel !== null) panels.push(one.panel);
+    if (h.reached && h.observed) peak = Math.max(peak, h.jams);
   }
   const quiet = peak === 0 ? `<p class="timeline__quiet">${esc(c.timelineQuiet)}</p>` : "";
   return `<section class="timeline" id="mw-tl" aria-labelledby="mw-tl-h"><h3 class="timeline__head" id="mw-tl-h">${esc(c.timelineHead)}</h3><ol class="timeline__bars">${bars.join("")}</ol>${quiet}${panels.join("")}</section>`;
@@ -343,41 +354,68 @@ export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: 
 /** The reads one page is written from; null where the API answered nothing usable. */
 export type MotorwayReads = { readonly cond: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null };
 
+type MotorwayWords = (typeof BLOCKS_COPY)[Lang]["mw"];
+
+/** The exit an exit page's segment names (null on the road's page), or the answer when the register has none of that name. */
+function exitOfSegment(junctions: readonly Junction[] | null, segment: string | undefined): { readonly exit: Junction | null } | { readonly answer: MotorwayApiAnswer } {
+  if (segment === undefined) return { exit: null };
+  const exit = junctions?.find((j) => junctionSlug(j) === segment);
+  if (exit !== undefined) return { exit };
+  return { answer: junctions === null ? { kind: "unavailable" } : { kind: "not-found" } };
+}
+
+/** The page's description: the exit's, the road's ends and Länder, or the road's plain one. */
+function pageDescription(lang: Lang, words: MotorwayWords, road: string, exit: Junction | null, junctions: readonly Junction[] | null): string {
+  if (exit !== null) return fill(words.exitSeo.plain, { road, exit: exit.name });
+  const first = junctions?.[0];
+  const last = junctions?.[junctions.length - 1];
+  const lands = landsOf(lang, junctions ?? []);
+  return first !== undefined && last !== undefined && lands.length > 0 ? fill(words.seo.endsLands, { road, a: first.name, b: last.name, lands: lands.join(", ") }) : fill(words.seo.plain, { road });
+}
+
+/** The page's lead: plain for an old answer, else what is on the road now or that it is quiet, with the stand. */
+function pageLead(words: MotorwayWords, road: string, exit: Junction | null, counts: string | null, stand: string, stale: boolean): string {
+  if (stale) return exit === null ? fill(words.seo.plain, { road }) : fill(words.exitSeo.plain, { road, exit: exit.name });
+  if (exit === null) return counts === null ? fill(words.seo.quiet, { road, stand }) : fill(words.seo.now, { road, counts, stand });
+  return counts === null ? fill(words.exitSeo.introQuiet, { road, junction: exit.name, stand }) : fill(words.exitSeo.introNow, { road, junction: exit.name, counts, stand });
+}
+
+/** The live cards: a kept answer past its life is said to be old and shows no lamp and no live row (never an old state as current). */
+function liveCards(lang: Lang, road: string, d: Conditions, cond: BlockRead, timeline: BlockRead | null, exit: Junction | null, now: Date): string {
+  const c = BLOCKS_COPY[lang].mw.page;
+  if (cond.stale) return `<p class="motorway__note">${esc(fill(c.stale, { t: berlinWhen(lang, new Date(cond.meta.asOf ?? cond.meta.generatedAt), now) }))}</p>`;
+  return (
+    ampelHtml(lang, road, d, cond, now, exit === null ? "road" : "choice") +
+    (exit === null ? timelineHtml(lang, timeline?.data) : "") +
+    (d.situations.length === 0 ? `<p class="pcard__note">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : situationCards(lang, d, cond, now)) +
+    plannedCard(lang, d, cond, now)
+  );
+}
+
+const exitAttrsOf = (lang: Lang, road: string, exit: Junction | null): string =>
+  exit === null ? "" : ` data-exit="${esc(exit.name)}" data-exit-lat="${exit.lat.toFixed(5)}" data-exit-lon="${exit.lon.toFixed(5)}" data-canonical="${esc(motorwayExitPath(lang, road, junctionSlug(exit)))}"`;
+
+function pageState(cond: BlockRead, d: Conditions): BlockState {
+  if (cond.stale) return "stale";
+  return d.situations.length === 0 ? "empty" : "ok";
+}
+
 /** The page from its reads (`segment`: an exit page's path segment). */
 export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date): MotorwayApiAnswer {
   const { cond, list, timeline, crossings, weather, roadWeather, places } = reads;
   const d = cond === null ? null : conditionsOf(cond.data);
   if (cond === null || d === null) return { kind: "unavailable" };
   const junctions = junctionsOf(list, road);
-  let exit: Junction | null = null;
-  if (segment !== undefined) {
-    exit = junctions?.find((j) => junctionSlug(j) === segment) ?? null;
-    if (exit === null) return junctions === null ? { kind: "unavailable" } : { kind: "not-found" };
-  }
+  const found = exitOfSegment(junctions, segment);
+  if ("answer" in found) return found.answer;
+  const exit = found.exit;
   const c = BLOCKS_COPY[lang].mw.page;
   const words = BLOCKS_COPY[lang].mw;
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
-  const counts = countsText(lang, d);
-  const first = junctions?.[0];
-  const last = junctions?.[junctions.length - 1];
-  const lands = landsOf(lang, junctions ?? []);
   const title = exit === null ? fill(words.seo.title, { road }) : fill(words.exitSeo.title, { road, exit: exit.name });
-  const description =
-    exit !== null
-      ? fill(words.exitSeo.plain, { road, exit: exit.name })
-      : first !== undefined && last !== undefined && lands.length > 0
-        ? fill(words.seo.endsLands, { road, a: first.name, b: last.name, lands: lands.join(", ") })
-        : fill(words.seo.plain, { road });
-  const lead = cond.stale
-    ? exit === null ? fill(words.seo.plain, { road }) : fill(words.exitSeo.plain, { road, exit: exit.name })
-    : exit === null
-      ? counts === null ? fill(words.seo.quiet, { road, stand }) : fill(words.seo.now, { road, counts, stand })
-      : counts === null ? fill(words.exitSeo.introQuiet, { road, junction: exit.name, stand }) : fill(words.exitSeo.introNow, { road, junction: exit.name, counts, stand });
-  const exitAttrs =
-    exit === null
-      ? ""
-      : ` data-exit="${esc(exit.name)}" data-exit-lat="${exit.lat.toFixed(5)}" data-exit-lon="${exit.lon.toFixed(5)}" data-canonical="${esc(motorwayExitPath(lang, road, junctionSlug(exit)))}"`;
-  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="index, follow"${exitAttrs}>`;
+  const description = pageDescription(lang, words, road, exit, junctions);
+  const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
+  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="index, follow"${exitAttrsOf(lang, road, exit)}>`;
   // one foot for the page: the conditions' credits, then each further card's own that are not among them yet
   const shown = [cond, ...(exit === null ? [timeline] : []), crossings, weather, roadWeather, places].filter((x): x is BlockRead => x !== null);
   const attribution = shown.flatMap((x) => x.meta.attribution).filter((a, i, all) => all.findIndex((b) => b.family === a.family && b.text === a.text) === i);
@@ -386,13 +424,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     root +
     `<div class="pagefirst" id="page-first">${firstHtml(lang, road, d, cond, now, exit)}</div><!--/page-first-->` +
     `<p class="lead motorway__intro">${esc(lead)}</p>` +
-    // a kept answer past its life is said to be old and shows no lamp and no live row: never an old state as current
-    (cond.stale
-      ? `<p class="motorway__note">${esc(fill(c.stale, { t: berlinWhen(lang, new Date(cond.meta.asOf ?? cond.meta.generatedAt), now) }))}</p>`
-      : ampelHtml(lang, road, d, cond, now, exit === null ? "road" : "choice") +
-        (exit === null ? timelineHtml(lang, timeline?.data) : "") +
-        (d.situations.length === 0 ? `<p class="pcard__note">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : situationCards(lang, d, cond, now)) +
-        plannedCard(lang, d, cond, now)) +
+    liveCards(lang, road, d, cond, timeline, exit, now) +
     crossingsCard(lang, road, crossings, now) +
     weatherCard(lang, weather, now) +
     roadWeatherCard(lang, roadWeather, now) +
@@ -400,6 +432,6 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     routeHtml(lang, road, junctions) +
     `<footer class="pcard__foot">${credits}</footer>` +
     `</section>`;
-  const state: BlockState = cond.stale ? "stale" : d.situations.length === 0 ? "empty" : "ok";
+  const state = pageState(cond, d);
   return { kind: "page", road, html, state, ...(exit === null ? {} : { exit: { name: exit.name, lat: exit.lat, lon: exit.lon } }) };
 }

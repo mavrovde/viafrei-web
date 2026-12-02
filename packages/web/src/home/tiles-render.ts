@@ -20,7 +20,7 @@ import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { slugify } from "../site/slug.js";
 import { stationPath } from "../site/stations.js";
-import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, type Junction } from "./report-text.js";
+import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, type Junction, type JunctionKind } from "./report-text.js";
 import type { Lang } from "../site/pages.js";
 import { HOME_COPY, tt, type CityKey, type TileKey } from "./copy.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
@@ -285,30 +285,50 @@ function junctionPhrase(lang: Lang, j: Junction, href: string | null): string {
   return fill(lang, j.kind === "exit" ? "where.exit" : "where.interchange", { n: nameLink(j.name, href) });
 }
 
+type PlaceHtml = { readonly html: string | null; readonly omitted: boolean };
+
+/** A section "AS A - AS B": its two ends, each linked to its exit page; omitted when an end is no name. */
+function sectionPlace(lang: Lang, place: NowPlace, road: string | null): PlaceHtml {
+  const ends = sectionOf(place.text ?? "");
+  return ends === null ? { html: null, omitted: true } : { html: ends.map((e, i) => junctionPhrase(lang, e, exitHref(lang, road, place, i))).join(" – "), omitted: false };
+}
+
+/** A note "AS A (aus Richtung B)": the junction coming from or going to the other place; omitted when either is no name. */
+function notePlace(lang: Lang, place: NowPlace, road: string | null): PlaceHtml {
+  const n = noteOf(place.text ?? "");
+  const other = n === null ? "" : (n.from ?? n.to ?? "");
+  if (n === null || !isName(n.junction.name) || !isName(other)) return { html: null, omitted: true };
+  const j = junctionPhrase(lang, n.junction, exitHref(lang, road, place, 0));
+  // a note names its other place coming from it ("aus Richtung") or going to it ("in Richtung"), never neither
+  return { html: fill(lang, n.from === null ? "where.goingTo" : "where.comingFrom", { j, x: nameHtml(other) }), omitted: false };
+}
+
+/** The phrase of a junction the report is at or near, by its kind. */
+function junctionKey(kind: JunctionKind, at: boolean): TileKey {
+  if (kind === "exit") return at ? "where.atExit" : "where.nearExit";
+  return at ? "where.atInterchange" : "where.nearInterchange";
+}
+
+/** At or near a junction, with its distance in km. */
+function junctionPlace(lang: Lang, place: NowPlace, road: string | null): PlaceHtml {
+  if (place.name === null || place.metres === null) return { html: null, omitted: false };
+  const j = junctionOf(place.name);
+  const at = place.metres <= AT_JUNCTION_MAX_M;
+  const km = Math.round(place.metres / 1000);
+  const n = nameLink(j.name, exitHref(lang, road, place, 0));
+  if (j.kind === null) return { html: at ? fill(lang, "where.atJunction", { j: n }) : fill(lang, "where.nearJunction", { j: n }, { km }), omitted: false };
+  return { html: fill(lang, junctionKey(j.kind, at), { n }, { km }), omitted: false };
+}
+
 /** The place in a language other than German: only what is structured, never the publisher's German free text. */
-function structuredPlace(lang: Lang, place: NowPlace, road: string | null): { readonly html: string | null; readonly omitted: boolean } {
+function structuredPlace(lang: Lang, place: NowPlace, road: string | null): PlaceHtml {
   switch (place.kind) {
-    case "section": {
-      const ends = sectionOf(place.text ?? "");
-      return ends === null ? { html: null, omitted: true } : { html: ends.map((e, i) => junctionPhrase(lang, e, exitHref(lang, road, place, i))).join(" – "), omitted: false };
-    }
-    case "note": {
-      const n = noteOf(place.text ?? "");
-      if (n === null || !isName(n.junction.name) || !isName(n.from ?? n.to ?? "")) return { html: null, omitted: true };
-      const j = junctionPhrase(lang, n.junction, exitHref(lang, road, place, 0));
-      // a note names its other place coming from it ("aus Richtung") or going to it ("in Richtung"), never neither
-      return { html: fill(lang, n.from !== null ? "where.comingFrom" : "where.goingTo", { j, x: nameHtml(n.from ?? n.to ?? "") }), omitted: false };
-    }
-    case "junction": {
-      if (place.name === null || place.metres === null) return { html: null, omitted: false };
-      const j = junctionOf(place.name);
-      const at = place.metres <= AT_JUNCTION_MAX_M;
-      const km = Math.round(place.metres / 1000);
-      const n = nameLink(j.name, exitHref(lang, road, place, 0));
-      if (j.kind === null) return { html: at ? fill(lang, "where.atJunction", { j: n }) : fill(lang, "where.nearJunction", { j: n }, { km }), omitted: false };
-      const key: TileKey = j.kind === "exit" ? (at ? "where.atExit" : "where.nearExit") : at ? "where.atInterchange" : "where.nearInterchange";
-      return { html: fill(lang, key, { n }, { km }), omitted: false };
-    }
+    case "section":
+      return sectionPlace(lang, place, road);
+    case "note":
+      return notePlace(lang, place, road);
+    case "junction":
+      return junctionPlace(lang, place, road);
     case "none":
       return { html: null, omitted: false };
   }
@@ -345,25 +365,25 @@ function germanPlaceHtml(place: NowPlace, road: string | null): string {
 const KINDS = ["closure", "accident", "jam", "roadworks", "restriction", "warning"] as const;
 const kindKey = (kind: string): TileKey => ((KINDS as readonly string[]).includes(kind) ? (`kind.${kind}` as TileKey) : "kind.other");
 
+/** A report's words in German: the publisher's own, and the place with its ends linked. */
+function germanWhere(item: NowReport): string {
+  const place = germanPlaceHtml(item.place, item.road);
+  return [item.what === null || item.what === "" ? null : s(item.what), place === "" ? null : place].filter((x): x is string => x !== null).join(" · ");
+}
+
+/** A report's words in another language: the glossary's phrase and the structured place; omitted where either is not held. */
+function foreignWhere(lang: Lang, item: NowReport): { readonly where: string; readonly omitted: boolean } {
+  const parts: string[] = [];
+  const phrase = item.what === null ? null : glossaryPhrase(lang, item.what);
+  if (phrase !== null) parts.push(s(phrase));
+  const place = structuredPlace(lang, item.place, item.road);
+  if (place.html !== null) parts.push(place.html);
+  return { where: parts.join(" · "), omitted: (item.what !== null && phrase === null) || place.omitted };
+}
+
 function reportRow(c: RenderContext, item: NowReport): { readonly html: string; readonly omitted: boolean } {
   const lang = c.lang;
-  let where: string;
-  let omitted = false;
-  if (lang === "de") {
-    const place = germanPlaceHtml(item.place, item.road);
-    where = [item.what === null || item.what === "" ? null : s(item.what), place === "" ? null : place].filter((x): x is string => x !== null).join(" · ");
-  } else {
-    const parts: string[] = [];
-    if (item.what !== null) {
-      const phrase = glossaryPhrase(lang, item.what);
-      if (phrase === null) omitted = true;
-      else parts.push(s(phrase));
-    }
-    const place = structuredPlace(lang, item.place, item.road);
-    if (place.html !== null) parts.push(place.html);
-    omitted ||= place.omitted;
-    where = parts.join(" · ");
-  }
+  const { where, omitted } = lang === "de" ? { where: germanWhere(item), omitted: false } : foreignWhere(lang, item);
   const since = item.since === null ? "" : `<p class="report__time">${s(tt(lang, "digest.since", { t: momentText(lang, new Date(item.since), now(c)) }))}</p>`;
   const html =
     `<li class="report report--${s(item.kind)}">` +
@@ -716,16 +736,27 @@ export type HomeFactId = (typeof HOME_FACTS)[number];
  * places fact the lead source's only, never a sum). A fact that shows nothing has the dash, its state's word and its
  * sentence (why: unavailable, too slow, or not released), and no credit.
  */
-export function renderFact(id: HomeFactId, facts: NowFacts, c: RenderContext): Rendered {
-  const part = facts[id];
+type FactPart = NowFacts[HomeFactId];
+/** What a fact shows: unavailable without figures or without a credit line it can print, else the part's outcome. */
+function factOutcome(c: RenderContext, part: FactPart): { readonly shown: Outcome; readonly credits: ReturnType<typeof attributionsOf> | null } {
   const outcome: Outcome = part === undefined || (part.outcome === "ok" && part.figures === undefined) ? "unavailable" : part.outcome;
   const credits = part === undefined || outcome === "unavailable" ? null : attributionsOf(c, part.sources);
-  const shown: Outcome = credits === null && outcome === "ok" ? "unavailable" : outcome;
+  return { shown: credits === null && outcome === "ok" ? "unavailable" : outcome, credits };
+}
+
+type FactFigures = NonNullable<NonNullable<FactPart>["figures"]>;
+/** The fact's figure ("—" without one, a percentage for punctuality) and its sentence. */
+function factWords(c: RenderContext, id: HomeFactId, f: FactFigures | undefined): { readonly figure: string; readonly sentence: string } {
+  if (id !== "punctuality") return { figure: f === undefined ? "—" : intl(c.lang, f.figure), sentence: tt(c.lang, `fact.${id}`) };
+  return { figure: f === undefined ? "—" : `${String(f.figure)} %`, sentence: tt(c.lang, "fact.punctuality", { land: f?.ags == null ? "—" : landName(c.lang, f.ags) }) };
+}
+
+export function renderFact(id: HomeFactId, facts: NowFacts, c: RenderContext): Rendered {
+  const part = facts[id];
+  const { shown, credits } = factOutcome(c, part);
   const seen = part === undefined ? null : aged(part.seen, c.heldS);
   const state = stateOf(shown, seen?.stale ?? false);
-  const f = shown === "ok" ? part?.figures : undefined;
-  const figure = f === undefined ? "—" : id === "punctuality" ? `${String(f.figure)} %` : intl(c.lang, f.figure);
-  const sentence = id === "punctuality" ? tt(c.lang, "fact.punctuality", { land: f?.ags == null ? "—" : landName(c.lang, f.ags) }) : tt(c.lang, `fact.${id}`);
+  const { figure, sentence } = factWords(c, id, shown === "ok" ? part?.figures : undefined);
   const own = shown === "ok" || shown === "empty" ? creditsHtml(c, credits ?? []) : "";
   const lines = own === "" ? "" : own + looseNotes(c);
   const html =

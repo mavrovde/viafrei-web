@@ -232,22 +232,29 @@ function entryHtml(lang: Lang, a: Announcement, now: Date, ctx: ReturnType<typeo
   );
 }
 
+/** One page of the answer as a read with the cursor of the next (null: no more), or null when the API gave none. */
+function pageOf(answer: Awaited<ReturnType<ApiCache["get"]>>): { readonly read: BlockRead; readonly next: string | null } | null {
+  if (answer.state !== "fresh" && answer.state !== "stale") return null;
+  const e: unknown = answer.envelope;
+  const meta = isObj(e) ? metaOf(e["meta"], ROADS_PATH) : null;
+  if (!isObj(e) || meta === null) return null;
+  const p = isObj(e["meta"]) ? e["meta"]["page"] : null;
+  const next = isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null;
+  return { read: { data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale" }, next };
+}
+
 /** The read: all of Germany's long closures, page after page while the API says there are more (at most `NEWS_MAX_PAGES`). */
 export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly timeoutMs?: number } = {}): Promise<NewsReads> {
   const pages: BlockRead[] = [];
   let cursor: string | undefined;
   for (let i = 0; i < NEWS_MAX_PAGES; i++) {
     const params = { state: "de", kinds: "closure", min_duration_h: ANNOUNCE_MIN_S / 3600, limit: NEWS_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }) };
-    const answer = await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
-    const e: unknown = answer.state === "fresh" || answer.state === "stale" ? answer.envelope : null;
-    const meta = isObj(e) ? metaOf(e["meta"], ROADS_PATH) : null;
+    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o }));
     // a first page not given is no answer; a later one leaves the pages read (the longest are judged among them)
-    if (!isObj(e) || meta === null || answer.state === "not-found" || answer.state === "error") return { pages: pages.length === 0 ? null : pages };
-    pages.push({ data: e["data"], meta, heldMs: answer.ageMs, stale: answer.state === "stale" });
-    const p = isObj(e["meta"]) ? e["meta"]["page"] : null;
-    const next = isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null;
-    if (next === null) break;
-    cursor = next;
+    if (page === null) return { pages: pages.length === 0 ? null : pages };
+    pages.push(page.read);
+    if (page.next === null) break;
+    cursor = page.next;
   }
   return { pages };
 }
