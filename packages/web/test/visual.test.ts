@@ -1,6 +1,6 @@
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
-import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName } from "../scripts/visual.js";
+import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled } from "../scripts/visual.js";
 
 /** A w×h PNG filled with one colour, with `dots` single pixels flipped to black. */
 function png(w: number, h: number, dots = 0): Buffer {
@@ -58,5 +58,47 @@ describe("the visual gate's comparison (#381 item 6) — planted differences", (
     expect(CHARGING_FILTER_SHOT).toEqual({ path: "/de/place/koeln?ev_kw=fast", card: "#pcard-charging", width: 375 });
     expect(chargingFilterShotName("light")).toBe("charging-filter-place-de-375-light.png");
     expect(chargingFilterShotName("dark")).toBe("charging-filter-place-de-375-dark.png");
+  });
+});
+
+describe("a steady shot", () => {
+  const shots = (...frames: string[]): { take: () => Promise<Buffer>; taken: () => number } => {
+    let n = 0;
+    return {
+      take: () => Promise.resolve(Buffer.from(frames[Math.min(n++, frames.length - 1)] ?? "")),
+      taken: () => n,
+    };
+  };
+
+  it("is the first shot when it already matches: one capture, no retake", async () => {
+    const s = shots("a", "b");
+    expect((await steadyShot(s.take, (p) => p.toString() === "a")).toString()).toBe("a");
+    expect(s.taken()).toBe(1);
+  });
+
+  it("retakes a shot that does not match until two in a row are equal, and returns that one even if it still differs", async () => {
+    const s = shots("moving", "wrong", "wrong");
+    expect((await steadyShot(s.take, (p) => p.toString() === "right")).toString()).toBe("wrong");
+    expect(s.taken()).toBe(3);
+  });
+
+  it("is the first of two equal shots in a row", async () => {
+    const s = shots("a", "a");
+    expect((await steadyShot(s.take)).toString()).toBe("a");
+    expect(s.taken()).toBe(2);
+  });
+
+  it("waits out a page still moving: a frame that differs from the one before is never returned", async () => {
+    const s = shots("moving", "half", "done", "done");
+    expect((await steadyShot(s.take)).toString()).toBe("done");
+    expect(s.taken()).toBe(4);
+  });
+
+  it("names a page that never settles instead of comparing one of its frames", async () => {
+    const s = shots("1", "2", "3", "4", "5", "6");
+    const err = await steadyShot(s.take).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(Unsettled);
+    expect((err as Error).message).toBe(`did not settle: no two of ${String(STEADY_TRIES)} shots in a row were equal`);
+    expect(s.taken()).toBe(STEADY_TRIES);
   });
 });

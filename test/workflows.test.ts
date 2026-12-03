@@ -326,7 +326,11 @@ describe("the workflows", () => {
       expect(i, `web-judge runs ${st} after the step before`).toBeGreaterThan(at);
       at = i;
     }
-    expect(judge.split("\n        if:").length - 1, "only the two bootstrap steps are conditional").toBe(2);
+    expect(judge.split("\n        if:").length - 1, "only the failed-shot upload and the two bootstrap steps are conditional").toBe(3);
+    // the shots that failed are uploaded as this run took them, on a visual failure only
+    expect(judge).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual\n');
+    expect(judge).toContain("        if: failure() && steps.visual.outcome == 'failure'\n        uses: actions/upload-artifact@");
+    expect(judge).toContain("          name: visual-actual-linux\n          path: ${{ runner.temp }}/visual-actual\n");
     // the fan-in keeps the name and fails on anything but two successes, a cancelled run aside
     const web = job(r, "web");
     expect(web).toMatch(/^ {4}name: Web \(the site shell, built and judged\)\n {4}needs: \[gate, web-e2e, web-judge\]\n/u);
