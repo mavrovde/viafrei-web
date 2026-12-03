@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FUEL_BOARD_PER_LAND } from "@viafrei/digest";
 import { readFileSync } from "node:fs";
-import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, firstPaintRequests, inspect, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, subresources, type Measured } from "../scripts/budget.js";
+import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, subresources, type Measured } from "../scripts/budget.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { AUTOHOF_POINTS, autohofChargingPage, autohofFuelPage } from "../e2e/energy-autohof.js";
 import { ENERGY_POINTS_SHOWN, renderChargingPage, renderFuelPage } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
@@ -111,6 +111,16 @@ describe("page-weight gate (#381 item 2) — planted failures", () => {
     const red = judge([{ ...ok, modules: moduleScripts(planted) }]);
     expect(red.code).toBe(1);
     expect(red.lines.join("\n")).toContain("2 module scripts > 1");
+    // the row a measured page records: both counts, its label, its own limit, the motorway profile only when asked
+    const row = measuredRow("start", "/de", 200, planted, 900, [], {});
+    expect(row).toMatchObject({ path: "/de", status: 200, rawHtml: planted.length, gzipTotal: 900, requests: 2, modules: 2, thirdParty: [], page: "start" });
+    expect(row).not.toHaveProperty("cards");
+    expect(row).not.toHaveProperty("rawMax");
+    expect(judge([row]).lines.join("\n")).toContain("2 module scripts > 1");
+    const asked = measuredRow("motorways", "/de/autobahn/a1", 200, consent, 900, ["//x.example/a.js"], { label: " [A1]", profile: true, rawMax: 1000 });
+    expect(asked).toMatchObject({ path: "/de/autobahn/a1 [A1]", requests: 2, modules: 1, rawMax: 1000, thirdParty: ["//x.example/a.js"] });
+    expect(asked).toHaveProperty("cards");
+    expect(asked).toHaveProperty("crossings");
   });
 });
 

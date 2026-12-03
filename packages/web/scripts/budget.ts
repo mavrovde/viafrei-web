@@ -263,6 +263,14 @@ export function firstPaintRequests(html: string): number {
   return 1 + css.length + js.length - moduleScripts(html);
 }
 
+/** How `measure` is asked to read a page: its rung, its label, what must render, its own limits. */
+export type MeasureAs = { readonly ip?: string; readonly label?: string; readonly expect?: RegExp; readonly profile?: boolean; readonly rawMax?: number; readonly around?: boolean };
+
+/** A measured page's row from what `measure` read: the HTML, its status, its gzip total and third parties. */
+export function measuredRow(page: PageId, path: string, status: number, html: string, gz: number, thirdParty: readonly string[], as: MeasureAs): Measured {
+  return { path: `${path}${as.label ?? ""}`, status, rawHtml: Buffer.byteLength(html), gzipTotal: gz, requests: firstPaintRequests(html), modules: moduleScripts(html), thirdParty, page, ...inspect(html), ...(as.profile === true ? { cards: motorwayCards(html), crossings: crossingsShape(html) } : {}), ...(as.rawMax === undefined ? {} : { rawMax: as.rawMax }) };
+}
+
 export function judge(rows: readonly Measured[]): { readonly code: 0 | 1 | 2; readonly lines: readonly string[] } {
   if (rows.length === 0) return { code: 2, lines: ["✗ budget: could not check — no page was measured"] };
   // only the 404 page may answer 404: anywhere else a 404 is a page that did not render
@@ -333,7 +341,7 @@ export const EXIT_PAGE = { road: "A4", segment: exitSlug({ no: "8", name: "Köln
  */
 export const AROUND_BLOCK = /data-vf-around[\s\S]*?<section class="place" id="place-cards" aria-labelledby="place-title">[\s\S]*?<article class="pcard/;
 
-async function measure(base: string, page: PageId, path: string, cache: Map<string, number>, as: { readonly ip?: string; readonly label?: string; readonly expect?: RegExp; readonly profile?: boolean; readonly rawMax?: number; readonly around?: boolean } = {}): Promise<Measured> {
+async function measure(base: string, page: PageId, path: string, cache: Map<string, number>, as: MeasureAs = {}): Promise<Measured> {
   const res = await fetch(base + path, { redirect: "manual", headers: as.ip === undefined ? {} : { "x-forwarded-for": as.ip } });
   const html = await res.text();
   const { css, js } = subresources(html);
@@ -358,7 +366,7 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
     const paired = (html.match(/class="qa-answer live-ask__answer/g) ?? []).length;
     if (paired < 3) throw new Error(`${path}${as.label ?? ""}: ${String(paired)} live answer(s) in the Heute strip, 3 expected`);
   }
-  return { path: `${path}${as.label ?? ""}`, status: res.status, rawHtml: Buffer.byteLength(html), gzipTotal: gz, requests: firstPaintRequests(html), modules: moduleScripts(html), thirdParty, page, ...inspect(html), ...(as.profile === true ? { cards: motorwayCards(html), crossings: crossingsShape(html) } : {}), ...(as.rawMax === undefined ? {} : { rawMax: as.rawMax }) };
+  return measuredRow(page, path, res.status, html, gz, thirdParty, as);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -407,7 +415,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
           profile: true,
         }),
       );
-    for (const r of rows) console.log(`  ${r.path.padEnd(34)} raw ${String(r.rawHtml).padStart(6)} B  gzip ${String(r.gzipTotal).padStart(6)} B  req ${r.requests}  mod ${r.modules}`);
+    for (const r of rows) console.log(`  ${r.path.padEnd(34)} raw ${String(r.rawHtml).padStart(6)} B  gzip ${String(r.gzipTotal).padStart(6)} B  req ${r.requests}`);
     const v = judge(rows);
     for (const l of v.lines) console.log(l);
     code = v.code;
