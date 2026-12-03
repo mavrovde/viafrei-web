@@ -146,20 +146,21 @@ describe("the two-way switch (#1088 AC 6)", () => {
     await page.click("#place-scope-de");
     expect(await radio(page, "place-scope-de")).toBe("true");
     await page.setViewportSize({ width: 390, height: 844 });
-    // The stylesheet folds the bar at once; the pill's role and aria-expanded follow on the media query's change event,
-    // a task later. Read before it, the pill had no aria-expanded, was not pressed, and the folded line hid the lead
-    // (the 0.3.0 release run). Wait until the script has caught up with the stylesheet.
+    // The search folded the bar (`folded(true)`, #1177), so on a phone the pill is its one line's button. The stylesheet
+    // shows that at once; the pill's role and aria-expanded follow on the media query's change event, a task later.
+    // Read before it, the pill had no aria-expanded, was not pressed, and the folded line hid the lead (the 0.3.0
+    // release run). Wait, bounded, for the pill to be that button.
     await page.waitForFunction(
       () => {
-        const line = window.matchMedia("(max-width: 600px)").matches && document.getElementById("place-fold")?.getAttribute("data-fold") === "closed" && document.getElementById("place-open") !== null;
-        return document.getElementById("place-pill")?.getAttribute("role") === (line ? "button" : "radio");
+        const pill = document.getElementById("place-pill");
+        return pill?.getAttribute("role") === "button" && pill.getAttribute("aria-expanded") === "false";
       },
       undefined,
       { timeout: 2_000 },
     );
     // #1174 (owner 2026-11-05, decision 3): on a phone a bar that knows its place folds to the pill; one press opens it whole
     expect(await page.locator("header #place-pill").isVisible()).toBe(true);
-    if ((await page.getAttribute("#place-pill", "aria-expanded")) === "false") await page.click("#place-pill");
+    await page.click("#place-pill");
     for (const sel of ["#place-head-lead", "#place-pill", "#place-scope-de", "#place-hq"]) expect(await page.locator(`header ${sel}`).isVisible(), sel).toBe(true);
     await ctx.close();
   });

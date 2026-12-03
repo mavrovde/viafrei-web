@@ -298,7 +298,17 @@ jobs:
       # release, a retry, a browser-only run on a branch) uploads what it rendered on any failure.
       - name: Visual — every page, DE and EN, 375/768/1280, light and dark, ≤ 0.2 % from its Linux baseline
         id: visual
-        run: npm run web:visual
+        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual
+      # The shots that failed their comparison, as this run took them (a re-shot by the bootstrap below passes by
+      # construction and shows nothing of a miss).
+      - name: Visual — upload the shots that failed
+        if: failure() && steps.visual.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-actual-linux
+          path: ${{ runner.temp }}/visual-actual
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Visual bootstrap — write the baselines this runner renders
         if: failure() && steps.visual.outcome == 'failure' && (hashFiles('packages/web/e2e/__screenshots__/linux/**') == '' || github.event_name == 'workflow_dispatch')
         run: VISUAL_OUT_DIR="$RUNNER_TEMP/visual-baselines" npm run web:visual -- --update

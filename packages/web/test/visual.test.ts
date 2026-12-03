@@ -1,6 +1,6 @@
 import { PNG } from "pngjs";
 import { describe, expect, it } from "vitest";
-import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot } from "../scripts/visual.js";
+import { BOARD_SHOTS, BOARD_SHOT_COUNT, CHARGING_FILTER_SHOT, chargingFilterShotName, MAX_DIFF_RATIO, MENUS, MENU_WIDTHS, QUIET_ROAD, QUIET_WIDTHS, RELATED_ROAD, RELATED_SHOTS, RELATED_WIDTHS, STEADY_TRIES, boardShotName, compare, menuShotName, quietShotName, relatedShotName, shotName, steadyShot, Unsettled } from "../scripts/visual.js";
 
 /** A w×h PNG filled with one colour, with `dots` single pixels flipped to black. */
 function png(w: number, h: number, dots = 0): Buffer {
@@ -70,6 +70,18 @@ describe("a steady shot", () => {
     };
   };
 
+  it("is the first shot when it already matches: one capture, no retake", async () => {
+    const s = shots("a", "b");
+    expect((await steadyShot(s.take, (p) => p.toString() === "a")).toString()).toBe("a");
+    expect(s.taken()).toBe(1);
+  });
+
+  it("retakes a shot that does not match until two in a row are equal, and returns that one even if it still differs", async () => {
+    const s = shots("moving", "wrong", "wrong");
+    expect((await steadyShot(s.take, (p) => p.toString() === "right")).toString()).toBe("wrong");
+    expect(s.taken()).toBe(3);
+  });
+
   it("is the first of two equal shots in a row", async () => {
     const s = shots("a", "a");
     expect((await steadyShot(s.take)).toString()).toBe("a");
@@ -84,7 +96,9 @@ describe("a steady shot", () => {
 
   it("names a page that never settles instead of comparing one of its frames", async () => {
     const s = shots("1", "2", "3", "4", "5", "6");
-    await expect(steadyShot(s.take)).rejects.toThrow(`no two of ${String(STEADY_TRIES)} shots in a row were equal`);
+    const err = await steadyShot(s.take).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(Unsettled);
+    expect((err as Error).message).toBe(`did not settle: no two of ${String(STEADY_TRIES)} shots in a row were equal`);
     expect(s.taken()).toBe(STEADY_TRIES);
   });
 });
