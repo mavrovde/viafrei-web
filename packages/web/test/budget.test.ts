@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FUEL_BOARD_PER_LAND } from "@viafrei/digest";
 import { readFileSync } from "node:fs";
-import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, inspect, judge, lighterThanProfile, motorwayCards, motorwayPlan, subresources, type Measured } from "../scripts/budget.js";
+import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, firstPaintRequests, inspect, judge, lighterThanProfile, motorwayCards, motorwayPlan, subresources, type Measured } from "../scripts/budget.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { AUTOHOF_POINTS, autohofChargingPage, autohofFuelPage } from "../e2e/energy-autohof.js";
 import { ENERGY_POINTS_SHOWN, renderChargingPage, renderFuelPage } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
@@ -91,6 +91,14 @@ describe("page-weight gate (#381 item 2) — planted failures", () => {
   it("finds stylesheets and scripts, including protocol-relative third parties", () => {
     const r = subresources('<link rel="stylesheet" href="/_a/site.1.css"><script type="module" src="//cdn.example/x.js"></script>');
     expect(r).toEqual({ css: ["/_a/site.1.css"], js: ["//cdn.example/x.js"] });
+  });
+  it("counts the HTML, its stylesheets and its classic scripts as first-paint requests; a module script is the island's graph", () => {
+    const css = '<link rel="stylesheet" href="/_a/site.1.css">';
+    expect(firstPaintRequests(css)).toBe(2);
+    expect(firstPaintRequests(`${css}<vf-consent></vf-consent><script type="module" src="/_a/consent.1.js"></script>`)).toBe(2);
+    expect(firstPaintRequests(`${css}<script src="/_a/x.js"></script>`)).toBe(3);
+    expect(firstPaintRequests(`${css}<script defer src="/_a/x.js"></script><script src="/_a/m.js" type="module"></script>`)).toBe(3);
+    expect(firstPaintRequests(`${css}<script type="module">import "/_a/y.js";</script>`)).toBe(2);
   });
 });
 

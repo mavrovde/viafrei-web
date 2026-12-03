@@ -246,6 +246,18 @@ export function subresources(html: string): { readonly css: string[]; readonly j
   return { css, js };
 }
 
+/**
+ * The page's first-paint requests: the HTML, its stylesheets and its CLASSIC scripts. A module script
+ * (`type="module"`, deferred by definition) is the island's module graph, which this count never held — the
+ * Svelte islands loaded theirs from `<astro-island>` attributes, the consent dialog's host loads one module
+ * script; both are weighed in the gzip total all the same.
+ */
+export function firstPaintRequests(html: string): number {
+  const { css, js } = subresources(html);
+  const modules = (html.match(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="[^"]+"/g) ?? []).length;
+  return 1 + css.length + js.length - modules;
+}
+
 export function judge(rows: readonly Measured[]): { readonly code: 0 | 1 | 2; readonly lines: readonly string[] } {
   if (rows.length === 0) return { code: 2, lines: ["✗ budget: could not check — no page was measured"] };
   // only the 404 page may answer 404: anywhere else a 404 is a page that did not render
@@ -340,7 +352,7 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
     const paired = (html.match(/class="qa-answer live-ask__answer/g) ?? []).length;
     if (paired < 3) throw new Error(`${path}${as.label ?? ""}: ${String(paired)} live answer(s) in the Heute strip, 3 expected`);
   }
-  return { path: `${path}${as.label ?? ""}`, status: res.status, rawHtml: Buffer.byteLength(html), gzipTotal: gz, requests: 1 + css.length + js.length, thirdParty, page, ...inspect(html), ...(as.profile === true ? { cards: motorwayCards(html), crossings: crossingsShape(html) } : {}), ...(as.rawMax === undefined ? {} : { rawMax: as.rawMax }) };
+  return { path: `${path}${as.label ?? ""}`, status: res.status, rawHtml: Buffer.byteLength(html), gzipTotal: gz, requests: firstPaintRequests(html), thirdParty, page, ...inspect(html), ...(as.profile === true ? { cards: motorwayCards(html), crossings: crossingsShape(html) } : {}), ...(as.rawMax === undefined ? {} : { rawMax: as.rawMax }) };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
