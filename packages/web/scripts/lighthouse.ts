@@ -128,8 +128,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const digest = await startRealDigest();
   const shell = await startShell(shellPort, { DIGEST_URL: digest.url });
   const front = await startGzipFront(port, shellPort);
-  const launch = chromeLaunch(chromeLauncher.launch, chromium.executablePath());
-  const run = runWith(lighthouse);
   const runs = new Map<string, Scores[]>();
   let code: 0 | 1 | 2 = 2;
   try {
@@ -145,7 +143,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       let attempts = 0;
       while (rs.length < RUNS && attempts < RUNS + 2) {
         attempts++;
-        const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, launch, run);
+        const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, chromeLaunch(chromeLauncher.launch, chromium.executablePath()), runWith(lighthouse));
         if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         const cats = r?.lhr.categories;
         if (!cats) continue;
