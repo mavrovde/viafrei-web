@@ -62,8 +62,8 @@ function page(opts: { hash?: string; loading?: boolean; target?: boolean } = {})
     addEventListener: (n: string, f: Fn) => (on[n] ??= []).push(f),
   };
   const w = { document, location, history: { pushState }, addEventListener: (n: string, f: Fn) => (winOn[n] ??= []).push(f) };
-  const click = (el: unknown) => {
-    const e = { target: el, preventDefault: vi.fn() };
+  const click = (el: unknown, mods: Record<string, unknown> = {}) => {
+    const e = { target: el, preventDefault: vi.fn(), ...mods };
     (on["click"] ?? []).forEach((f) => f(e));
     return e;
   };
@@ -102,6 +102,17 @@ describe.each(runs)("the way to the one how-to (%s)", (_, run) => {
     p.click(p.ref);
     expect(p.pushState).not.toHaveBeenCalled();
     expect(p.details.open).toBe(true);
+  });
+
+  it("a modified, middle or already-handled click on a reference is left to the browser (new tab, new window)", () => {
+    const p = page();
+    run(p.w, CONNECT_HOW_ID);
+    for (const m of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }, { defaultPrevented: true }]) {
+      expect(p.click(p.ref, m).preventDefault, JSON.stringify(m)).not.toHaveBeenCalled();
+    }
+    expect(p.details.open).toBe(false);
+    expect(p.pushState).not.toHaveBeenCalled();
+    expect(p.click(p.ref, { button: 0 }).preventDefault).toHaveBeenCalled();
   });
 
   it("any other click, a click on nothing, or a page without the how-to is left to the browser", () => {

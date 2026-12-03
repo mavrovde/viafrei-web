@@ -26,6 +26,8 @@ export function openConnectHow(w: any, id: string): void {
     el.focus({ preventScroll: true });
   };
   d.addEventListener("click", (e: any) => {
+    // A click another script already handled, a middle click, or a modified one (a new tab or window) is the browser's.
+    if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const t = e.target;
     const a = t && typeof t.closest === "function" ? t.closest("a[href]") : null;
     if (!a || a.getAttribute("href") !== hash || !d.getElementById(id)) return;
