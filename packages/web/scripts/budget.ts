@@ -120,7 +120,7 @@ export const RUNGS = [
  * since #891 before it (owner 2026-10-21, from 60 KB: the parking cards name
  * what is near each listed site). The raw-HTML limit was 500 KB then.
  */
-export const LIMITS = { rawHtml: 700 * 1024, gzipTotal: 200 * 1024, requests: 2 } as const;
+export const LIMITS = { rawHtml: 700 * 1024, gzipTotal: 200 * 1024, requests: 2, modules: 1 } as const;
 
 /**
  * The home's raw-HTML bound on the e2e fragments: the one constant `tiles.e2e.ts` (its history) and
@@ -204,6 +204,8 @@ export type Measured = {
   readonly gzipTotal: number;
   /** HTML + stylesheets + classic scripts — the island's module graph is not a first-paint request. */
   readonly requests: number;
+  /** Module scripts (`<script type="module" src>`), counted apart from `requests`: the consent dialog's host loads one; a second is red. */
+  readonly modules: number;
   readonly thirdParty: readonly string[];
   /** Which page of the map this is — the 404 may answer 404, the fuel page must carry the board. */
   readonly page: PageId;
@@ -247,15 +249,18 @@ export function subresources(html: string): { readonly css: string[]; readonly j
 }
 
 /**
- * The page's first-paint requests: the HTML, its stylesheets and its CLASSIC scripts. A module script
- * (`type="module"`, deferred by definition) is the island's module graph, which this count never held — the
- * Svelte islands loaded theirs from `<astro-island>` attributes, the consent dialog's host loads one module
- * script; both are weighed in the gzip total all the same.
+ * The page's module scripts (`<script type="module" src>`): the island's module requests, which the header's
+ * contract counts separately (`LIMITS.modules`) — the Svelte islands loaded theirs from `<astro-island>`
+ * attributes, the consent dialog's host loads one module script. Weighed in the gzip total all the same.
  */
+export function moduleScripts(html: string): number {
+  return (html.match(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="[^"]+"/g) ?? []).length;
+}
+
+/** The page's first-paint requests: the HTML, its stylesheets and its CLASSIC scripts (`moduleScripts` apart). */
 export function firstPaintRequests(html: string): number {
   const { css, js } = subresources(html);
-  const modules = (html.match(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="[^"]+"/g) ?? []).length;
-  return 1 + css.length + js.length - modules;
+  return 1 + css.length + js.length - moduleScripts(html);
 }
 
 export function judge(rows: readonly Measured[]): { readonly code: 0 | 1 | 2; readonly lines: readonly string[] } {
@@ -279,12 +284,13 @@ export function judge(rows: readonly Measured[]): { readonly code: 0 | 1 | 2; re
     if (r.rawHtml > rawMax) why.push(`raw HTML ${r.rawHtml} B > ${rawMax}`);
     if (r.gzipTotal >= LIMITS.gzipTotal) why.push(`gzip total ${r.gzipTotal} B ≥ ${LIMITS.gzipTotal}`);
     if (r.requests > LIMITS.requests) why.push(`${r.requests} requests > ${LIMITS.requests}`);
+    if (r.modules > LIMITS.modules) why.push(`${r.modules} module scripts > ${LIMITS.modules}`);
     if (r.thirdParty.length > 0) why.push(`third-party: ${r.thirdParty.join(", ")}`);
     if (r.page === "fuel" && (r.analytics > 0 || r.island)) why.push(`analytics on the fuel page: ${r.analytics} script(s)${r.island ? ", the consent island" : ""}`);
     if (why.length > 0) lines.push(`✗ ${r.path}: ${why.join("; ")}`);
   }
   if (lines.length > 0) return { code: 1, lines };
-  return { code: 0, lines: [`✓ budget: ${rows.length} page(s) within raw ≤ ${LIMITS.rawHtml / 1024} KB, gzip < ${LIMITS.gzipTotal / 1024} KB, ≤ 2 requests, no third party`] };
+  return { code: 0, lines: [`✓ budget: ${rows.length} page(s) within raw ≤ ${LIMITS.rawHtml / 1024} KB, gzip < ${LIMITS.gzipTotal / 1024} KB, ≤ 2 requests and ≤ 1 module script, no third party`] };
 }
 
 /**
@@ -352,7 +358,7 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
     const paired = (html.match(/class="qa-answer live-ask__answer/g) ?? []).length;
     if (paired < 3) throw new Error(`${path}${as.label ?? ""}: ${String(paired)} live answer(s) in the Heute strip, 3 expected`);
   }
-  return { path: `${path}${as.label ?? ""}`, status: res.status, rawHtml: Buffer.byteLength(html), gzipTotal: gz, requests: firstPaintRequests(html), thirdParty, page, ...inspect(html), ...(as.profile === true ? { cards: motorwayCards(html), crossings: crossingsShape(html) } : {}), ...(as.rawMax === undefined ? {} : { rawMax: as.rawMax }) };
+  return { path: `${path}${as.label ?? ""}`, status: res.status, rawHtml: Buffer.byteLength(html), gzipTotal: gz, requests: firstPaintRequests(html), modules: moduleScripts(html), thirdParty, page, ...inspect(html), ...(as.profile === true ? { cards: motorwayCards(html), crossings: crossingsShape(html) } : {}), ...(as.rawMax === undefined ? {} : { rawMax: as.rawMax }) };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -401,7 +407,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
           profile: true,
         }),
       );
-    for (const r of rows) console.log(`  ${r.path.padEnd(34)} raw ${String(r.rawHtml).padStart(6)} B  gzip ${String(r.gzipTotal).padStart(6)} B  req ${r.requests}`);
+    for (const r of rows) console.log(`  ${r.path.padEnd(34)} raw ${String(r.rawHtml).padStart(6)} B  gzip ${String(r.gzipTotal).padStart(6)} B  req ${r.requests}  mod ${r.modules}`);
     const v = judge(rows);
     for (const l of v.lines) console.log(l);
     code = v.code;
