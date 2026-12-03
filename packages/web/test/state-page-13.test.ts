@@ -214,7 +214,7 @@ describe("the Land page from the API", () => {
     expect(text(facts)).toMatch(/Destatis/u);
     expect(text(facts)).toMatch(/BKG/u);
     // the cards in the main app's order, the map left out (no API answer draws it)
-    expect(all(html, ".statepage__card").map((x) => x.attrs["id"])).toEqual(["state-traffic", "state-rail", "state-weather", "state-elsewhere", "state-fuel", "state-cities", "state-facts"]);
+    expect(all(html, ".statepage__card").map((x) => x.attrs["id"])).toEqual(["state-map", "state-traffic", "state-rail", "state-weather", "state-elsewhere", "state-fuel", "state-cities", "state-facts"]);
   });
 
   it("answers 404 for no Land, 301 for another spelling, both without a read, and 503 when the motorways read fails", async () => {
@@ -252,9 +252,15 @@ describe("the Land page from the API", () => {
       listStateServiceAlerts: fail,
       listStateWeatherWarnings: fail,
       getStateFacts: fail,
-    });
+      getStateTimeline: fail,
+    }, undefined, ["getStateFacts", "getStateTimeline"]);
     const t = BLOCKS_COPY.de.state;
     expect(all(card(html, "traffic"), ".statepage__failed").map(text)).toEqual([t.sectionFailed]);
+    // a missing read drops only its own block (#93): no map without the facts, no strip without the timeline,
+    // the traffic card standing around where the strip was
+    expect(first(html, "#state-map")).toBeNull();
+    expect(first(html, "#st-tl")).toBeNull();
+    expect(first(html, "#state-traffic")).not.toBeNull();
     expect(all(card(html, "rail"), ".statepage__failed").map(text)).toEqual([t.railFailed, t.sectionFailed]);
     expect(text(one(card(html, "weather"), ".statepage__failed"))).toBe(t.weatherFailed);
     expect(first(html, "#state-cities")).toBeNull();

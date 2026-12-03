@@ -25,6 +25,8 @@ export const PENDING_GET_OPERATIONS = {
   "/v1/places/{placeId}/neighbours": { operationId: "listNeighbouringPlaces", path: ["placeId"], query: ["min_population", "radius_m", "limit", "lang"] },
   /** One Land's facts (area, capitals, neighbours) and its largest towns with their lamps: the Land page's facts and towns. */
   "/v1/states/{state}/facts": { operationId: "getStateFacts", path: ["state"], query: ["lang"] },
+  /** Today's jams placed in one Land, hour by hour: the Land page's strip. */
+  "/v1/states/{state}/timeline": { operationId: "getStateTimeline", path: ["state"], query: ["lang"] },
 } as const;
 
 /**

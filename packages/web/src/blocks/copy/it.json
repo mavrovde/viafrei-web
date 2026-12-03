@@ -891,7 +891,10 @@
       "more": "+{n} altri",
       "note": "I cantieri di breve durata vengono pianificati con poco preavviso e cambiano spesso; non sostituiscono né un'autorizzazione per trasporti eccezionali né il controllo del percorso prima della partenza (nostra traduzione della nota dell'editore)."
     },
-    "longHead": "Chiusure totali da più di un giorno"
+    "longHead": "Chiusure totali da più di un giorno",
+    "mapDesc": "Mappa di {land} con le segnalazioni sulle autostrade che hanno una posizione: {n}.",
+    "mapNote": "Mappa semplificata: i confini del BKG, ogni punto nel luogo segnalato.",
+    "timelineNote": "Code sulle autostrade del Land, per ora; una coda conta nel Land in cui si trova il punto segnalato."
   },
   "news": {
     "badge": "Traffico",

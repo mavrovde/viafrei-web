@@ -891,7 +891,10 @@
       "more": "+{n} más",
       "note": "Las obras de corta duración se planifican con poca antelación y cambian a menudo; no sustituyen ni un permiso para transportes especiales y pesados ni la comprobación del itinerario antes de salir (nuestra traducción de la nota del editor)."
     },
-    "longHead": "Cortes totales desde hace más de un día"
+    "longHead": "Cortes totales desde hace más de un día",
+    "mapDesc": "Mapa de {land} con los avisos de las autopistas que tienen ubicación: {n}.",
+    "mapNote": "Mapa simplificado: las fronteras del BKG, cada punto en el lugar notificado.",
+    "timelineNote": "Atascos en las autopistas del estado, por hora; un atasco cuenta en el estado donde está su punto notificado."
   },
   "news": {
     "badge": "Tráfico",

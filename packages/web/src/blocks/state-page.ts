@@ -32,6 +32,8 @@ import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type Bl
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
+import { timelineHtml } from "./motorway-page.js";
+import { extentOf, mapCard } from "./state-map.js";
 import { distanceText } from "./place-fuel.js";
 import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
@@ -183,6 +185,8 @@ export type StateReads = {
   readonly stations?: BlockRead | null;
   /** The Land's motorway closures in force for at least a day (`min_age_h`). */
   readonly long?: BlockRead | null;
+  /** Today's jams placed in the Land, hour by hour (`getStateTimeline`). */
+  readonly timeline?: BlockRead | null;
 };
 
 type Warn = { readonly event: string | null; readonly level: number; readonly cells: number };
@@ -259,6 +263,18 @@ export function stateFirstHtml(lang: Lang, code: string, reads: StateReads, now:
   );
 }
 
+/** Today's strip of the Land's jams, with the rule that placed them; nothing when the read failed or no hour was observed. */
+function timelineBlock(lang: Lang, r: BlockRead | null): string {
+  const strip = r === null ? "" : timelineHtml(lang, r.data, "st-tl");
+  return strip === "" ? "" : `${strip}<p class="statepage__method">${esc(BLOCKS_COPY[lang].state.timelineNote)}</p>`;
+}
+
+/** The map: the Land framed by the facts answer's extent, a dot per motorway item with a position; none without the extent. */
+function stateMapCard(lang: Lang, code: string, reads: StateReads): string {
+  const points = situationsOf(reads.roads).flatMap((s) => (s.lat === null || s.lon === null ? [] : [{ kind: s.kind, lat: s.lat, lon: s.lon }]));
+  return mapCard(lang, landName(lang, code), extentOf(reads.facts?.data), points, foot(lang, reads.roads, AUTOBAHN));
+}
+
 /** Roads: the counts with their Stand, the longest jams, the motorways with reports, the method and the credits. */
 export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Date): string {
   const t = BLOCKS_COPY[lang].state;
@@ -288,7 +304,7 @@ export function trafficCard(lang: Lang, code: string, reads: StateReads, now: Da
   const listed = roads.filter((r) => total(r) > 0).sort((a, b) => b.closures - a.closures || b.jams - a.jams || total(b) - total(a) || a.road.localeCompare(b.road, "de", { numeric: true }));
   const roadItems = listed.map((r) => `<li>${link(motorwayPath(lang, r.road), r.road)} · ${esc(countsText(lang, r))}</li>`).join("");
   const list = listed.length === 0 ? "" : `<h3>${esc(t.motorways)}</h3><ul class="statepage__roads">${roadItems}</ul>`;
-  return `${head}${summary}${jams}${list}${weekBlock(lang, code, reads.week ?? null, now)}${longBlock(lang, reads.long ?? null, now)}${tail}`;
+  return `${head}${summary}${jams}${timelineBlock(lang, reads.timeline ?? null)}${list}${weekBlock(lang, code, reads.week ?? null, now)}${longBlock(lang, reads.long ?? null, now)}${tail}`;
 }
 
 /**
@@ -514,6 +530,7 @@ export function renderStateFragment(lang: Lang, slug: string, code: string, read
     `<section class="statepage" id="statepage"${head}>` +
     stateFirstHtml(lang, code, reads, now) +
     `<p class="lead statepage__intro">${fillHtml(t.lead, { land: nameSpan(land) })}</p>` +
+    stateMapCard(lang, code, reads) +
     trafficCard(lang, code, reads, now) +
     railCard(lang, code, reads, now) +
     weatherCard(lang, code, reads.weather) +
@@ -530,7 +547,7 @@ const motorwaysOf = (code: string, more: Readonly<Record<string, string | number
 
 /** The page's reads but the first, in parallel. */
 export async function readStateParts(cache: ApiCache, lang: Lang, code: string, o: Timeout = {}): Promise<Omit<StateReads, "roads">> {
-  const [jams, national, alerts, weather, facts, week, stations, long] = await Promise.all([
+  const [jams, national, alerts, weather, facts, week, stations, long, timeline] = await Promise.all([
     readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code, { kinds: "jam" }), o),
     readBlock(cache, lang, "/v1/germany", {}, o),
     readBlock(cache, lang, "/v1/states/{state}/service-alerts", { state: code, limit: STATE_LIMITS.alerts }, o),
@@ -539,8 +556,9 @@ export async function readStateParts(cache: ApiCache, lang: Lang, code: string, 
     readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code, { kinds: "roadworks", horizon_days: STATE_LIMITS.weekDays }), o),
     readBlock(cache, lang, AFFECTED_PATH, { limit: STATE_LIMITS.affected }, o),
     readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code, { kinds: "closure", min_age_h: STATE_LIMITS.longAgeH }), o),
+    readBlock(cache, lang, "/v1/states/{state}/timeline", { state: code }, o),
   ]);
-  return { jams, national, alerts, weather, facts, week, stations, long };
+  return { jams, national, alerts, weather, facts, week, stations, long, timeline };
 }
 
 /** The Land's motorways read: the page stands or falls with it. */

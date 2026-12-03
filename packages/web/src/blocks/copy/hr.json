@@ -906,7 +906,10 @@
       "more": "+{n} više",
       "note": "Kratkotrajni radovi na cesti planiraju se u kratkom roku i često se mijenjaju; ne zamjenjuju ni dozvolu za izvanredni i teški prijevoz ni provjeru rute prije polaska (naš prijevod napomene izdavača)."
     },
-    "longHead": "Potpune zatvorenosti dulje od jednog dana"
+    "longHead": "Potpune zatvorenosti dulje od jednog dana",
+    "mapDesc": "Karta {land} s obavijestima na autocestama koje imaju položaj: {n}.",
+    "mapNote": "Pojednostavljena karta: granice BKG-a, svaka točka na prijavljenom mjestu.",
+    "timelineNote": "Gužve na autocestama savezne zemlje po satima; gužva se broji u zemlji u kojoj leži njezina prijavljena točka."
   },
   "news": {
     "badge": "Promet",

@@ -755,3 +755,8 @@ stlive__checks
 stlive__reset
 statepage__long
 stlive__count
+stmap
+stmap__svg
+stmap-dot
+mw-land
+mw-borders

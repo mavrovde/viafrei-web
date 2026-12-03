@@ -922,7 +922,10 @@
       "more": "+{n} daugiau",
       "note": "Trumpalaikiai kelio darbai planuojami trumpu laiku ir dažnai keičiami; jie nepakeičia nei leidimo negabaritiniams ir sunkiasvoriams pervežimams, nei maršruto patikros prieš išvykstant (mūsų leidėjo pastabos vertimas)."
     },
-    "longHead": "Visiški uždarymai ilgiau nei parą"
+    "longHead": "Visiški uždarymai ilgiau nei parą",
+    "mapDesc": "{land} žemėlapis su greitkelių pranešimais, turinčiais vietą: {n}.",
+    "mapNote": "Supaprastintas žemėlapis: BKG ribos, kiekvienas taškas pranešimo vietoje.",
+    "timelineNote": "Spūstys žemės greitkeliuose pagal valandas; spūstis skaičiuojama toje žemėje, kurioje yra jos praneštas taškas."
   },
   "news": {
     "badge": "Eismas",

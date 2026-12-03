@@ -347,6 +347,7 @@ describe("AC6: the built-in classes", () => {
     "/v1/motorways/{road}/places": "shared",
     "/v1/places/{placeId}/neighbours": "shared",
     "/v1/states/{state}/facts": "shared",
+    "/v1/states/{state}/timeline": "shared",
     "/v1/charging-options/{chargingId}": "shared",
     "/v1/driving-rules": "shared",
     "/v1/fuel-options": "shared",

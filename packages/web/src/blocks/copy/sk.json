@@ -922,7 +922,10 @@
       "more": "+{n} ďalších",
       "note": "Krátkodobé práce na ceste sa plánujú s krátkym predstihom a často sa menia; nenahrádzajú povolenie na nadrozmernú a ťažkú prepravu ani kontrolu trasy pred odchodom (náš preklad poznámky vydavateľa)."
     },
-    "longHead": "Úplné uzávery dlhšie ako jeden deň"
+    "longHead": "Úplné uzávery dlhšie ako jeden deň",
+    "mapDesc": "Mapa {land} s hláseniami na diaľniciach, ktoré majú polohu: {n}.",
+    "mapNote": "Zjednodušená mapa: hranice BKG, každý bod na nahlásenom mieste.",
+    "timelineNote": "Kolóny na diaľniciach spolkovej krajiny po hodinách; kolóna sa počíta v krajine, kde leží jej nahlásený bod."
   },
   "news": {
     "badge": "Doprava",

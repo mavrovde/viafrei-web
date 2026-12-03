@@ -890,7 +890,10 @@
       "more": "+{n} daha",
       "note": "Kısa süreli yol çalışmaları kısa sürede planlanır ve sık değişir; ne gabari dışı ve ağır taşımacılık iznini ne de yola çıkmadan önceki güzergâh kontrolünü yerine tutar (yayıncının notunun bizim çevirimiz)."
     },
-    "longHead": "Bir günden uzun süren tam kapanmalar"
+    "longHead": "Bir günden uzun süren tam kapanmalar",
+    "mapDesc": "{land} haritası, konumu olan otoyol bildirimleriyle: {n}.",
+    "mapNote": "Basitleştirilmiş harita: BKG sınırları, her nokta bildirilen yerde.",
+    "timelineNote": "Eyaletin otoyollarındaki trafik sıkışıklıkları, saat saat; bir sıkışıklık bildirilen noktasının bulunduğu eyalette sayılır."
   },
   "news": {
     "badge": "Trafik",
