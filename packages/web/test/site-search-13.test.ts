@@ -111,9 +111,9 @@ describe("the site search from the API", () => {
         "/v1/catalogue/stations?limit=50000&lang=de",
         "/v1/motorways?lang=de",
         "/v1/motorways?lang=de&with_exits=true",
-        "/v1/places?q=A3&kind=municipality&limit=10&lang=de",
-        "/v1/places?q=A3&kind=locality&limit=8&lang=de",
-        "/v1/pois?name=A3&limit=8&lang=de",
+        "/v1/places?q=A3&kind=municipality&limit=8&lang=de",
+        "/v1/places?q=A3&kind=locality&limit=5&lang=de",
+        "/v1/pois?name=A3&limit=3&lang=de",
       ].sort(),
     );
     expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
