@@ -173,6 +173,25 @@ async function roomAbove(page: Page, where: string, panel: string): Promise<void
   await page.locator(`${where} .langmenu__summary`).hover();
 }
 
+/** How many shots `steadyShot` takes at most before it calls the page unsettled. */
+export const STEADY_TRIES = 5;
+
+/**
+ * A shot of a page that has stopped moving: shots are taken until two in a row are byte-equal, and that one is
+ * returned — Playwright's own `toHaveScreenshot` method. A single shot caught a passing render state: the 0.3.0 release
+ * run's `quiet-a61-de-390-light.png` differed by 29 % from its baseline while the same block, shot again in the same
+ * job, was identical to it. A page that never gives two equal shots in `tries` is a named failure, not a compared one.
+ */
+export async function steadyShot(take: () => Promise<Buffer>, tries = STEADY_TRIES): Promise<Buffer> {
+  let last = await take();
+  for (let i = 1; i < tries; i++) {
+    const next = await take();
+    if (next.equals(last)) return next;
+    last = next;
+  }
+  throw new Error(`the page did not settle: no two of ${String(tries)} shots in a row were equal`);
+}
+
 /** A page in a fresh context whose `Date.now()` is `FROZEN_AT` from the first script on (timers still run). */
 export async function frozenPage(ctx: BrowserContext): Promise<Page> {
   const page = await ctx.newPage();
@@ -229,7 +248,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18990${path}`, { waitUntil: "networkidle" });
       await settled(page);
-      const png = await page.screenshot({ fullPage: true, animations: "disabled", mask: PAGE_MASKS.map((m) => page.locator(m)) });
+      const png = await steadyShot(() => page.screenshot({ fullPage: true, animations: "disabled", mask: PAGE_MASKS.map((m) => page.locator(m)) }));
       await ctx.close();
       shots++;
       const name = shotName(path, width, scheme);
@@ -255,7 +274,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (where === ".site-foot") await anchorFoot(page, where);
       await page.click(`${where} .langmenu__summary`);
       if (where === ".site-foot") await roomAbove(page, where, ".langmenu__panel");
-      const png = await page.locator(`${where} .langmenu__panel`).screenshot({ animations: "disabled" });
+      const png = await steadyShot(() => page.locator(`${where} .langmenu__panel`).screenshot({ animations: "disabled" }));
       await ctx.close();
       shots++;
       const name = menuShotName(where, lang, width, scheme);
@@ -279,7 +298,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       await page.locator(".motorway__fuel").scrollIntoViewIfNeeded();
       await page.locator(".motorway__fuelloading").waitFor({ state: "hidden", timeout: 2_000 });
       // only the visible time: a closed chip's <time> has no box, and masking it painted over the words
-      const png = await page.locator("#mw-quiet").screenshot({ animations: "disabled", mask: [page.locator("#mw-quiet time:visible")] });
+      const png = await steadyShot(() => page.locator("#mw-quiet").screenshot({ animations: "disabled", mask: [page.locator("#mw-quiet time:visible")] }));
       await ctx.close();
       shots++;
       const name = quietShotName(width, scheme);
@@ -308,7 +327,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       // shot is of the rows, so the card is opened first, as the visitor does (and as motorway-related-1032.e2e.ts does)
       if (!map && width >= 1024) await page.click("#mwk-crossings > .desk__more", { timeout: 2_000 });
       await target.scrollIntoViewIfNeeded();
-      const png = await target.screenshot({ animations: "disabled", mask: [page.locator("#mwk-crossings time:visible, #motorway-around time:visible")] });
+      const png = await steadyShot(() => target.screenshot({ animations: "disabled", mask: [page.locator("#mwk-crossings time:visible, #motorway-around time:visible")] }));
       await ctx.close();
       shots++;
       const name = relatedShotName(what, width, scheme);
@@ -330,7 +349,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       await unfold(page);
       const target = page.locator(b.card);
       await target.scrollIntoViewIfNeeded();
-      const png = await target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${b.card} ${m}`)) });
+      const png = await steadyShot(() => target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${b.card} ${m}`)) }));
       await ctx.close();
       shots++;
       const name = boardShotName(b.what, width, scheme);
@@ -352,7 +371,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       await unfold(page);
       const target = page.locator(CHARGING_FILTER_SHOT.card);
       await target.scrollIntoViewIfNeeded();
-      const png = await target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${CHARGING_FILTER_SHOT.card} ${m}`)) });
+      const png = await steadyShot(() => target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${CHARGING_FILTER_SHOT.card} ${m}`)) }));
       await ctx.close();
       shots++;
       const name = chargingFilterShotName(scheme);
