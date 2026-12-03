@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
 import { autoReloadScript, homeReload } from "../src/lib/auto-reload.js";
-import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, lighthouseConfig, median, type Scores } from "../scripts/lighthouse.js";
+import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, lighthouseConfig, measureOnce, median, type Launch, type Scores } from "../scripts/lighthouse.js";
 
 const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };
 const runsOf = (s: Scores): Scores[] => Array.from({ length: RUNS }, () => s);
@@ -80,5 +80,40 @@ describe("the median and the judgement", () => {
   it("could not check: nothing measured, or fewer runs than RUNS", () => {
     expect(judge(new Map()).code).toBe(2);
     expect(judge(new Map([["/de", runsOf(ok).slice(1)]])).code).toBe(2);
+  });
+});
+
+describe("each run's browser", () => {
+  const fakeBrowsers = (): { launch: Launch; log: string[] } => {
+    const log: string[] = [];
+    let n = 0;
+    const launch: Launch = () => {
+      n += 1;
+      const port = 9000 + n;
+      log.push(`launch ${String(port)}`);
+      return Promise.resolve({ port, kill: () => log.push(`kill ${String(port)}`) });
+    };
+    return { launch, log };
+  };
+
+  it("is launched for that run alone and killed after it: no run shares a browser with another", async () => {
+    const { launch, log } = fakeBrowsers();
+    const seen: number[] = [];
+    for (const page of ["/de", "/de", "/en"]) {
+      const r = await measureOnce(`http://127.0.0.1:1${page}`, page, launch, (url, port, p) => {
+        seen.push(port);
+        log.push(`run ${p} on ${String(port)}`);
+        return Promise.resolve(url);
+      });
+      expect(r).toBe(`http://127.0.0.1:1${page}`);
+    }
+    expect(new Set(seen).size).toBe(3);
+    expect(log).toEqual(["launch 9001", "run /de on 9001", "kill 9001", "launch 9002", "run /de on 9002", "kill 9002", "launch 9003", "run /en on 9003", "kill 9003"]);
+  });
+
+  it("is killed when the run throws, and the error is the run's", async () => {
+    const { launch, log } = fakeBrowsers();
+    await expect(measureOnce("http://127.0.0.1:1/de", "/de", launch, () => Promise.reject(new Error("ended on /en")))).rejects.toThrow("ended on /en");
+    expect(log).toEqual(["launch 9001", "kill 9001"]);
   });
 });

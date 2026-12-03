@@ -15,7 +15,11 @@
  * edge at 24–37 KB.
  *
  * Chrome is Playwright's own Chromium (no download, no second browser), driven
- * through chrome-launcher. Exit 1 names each page and category under its floor;
+ * through chrome-launcher — a FRESH browser for every run (`measureOnce`), as Lighthouse's own CLI does: one browser
+ * kept for all 35 runs collected the garbage of the run before during the next page's first paint, an unattributed
+ * 50–300 ms main-thread task (V8 sweeping, no script) that the simulated 4× CPU turned into up to 693 ms of blocking
+ * time — the medians fell from 100 to 83–93 on whichever pages the noise hit, a different set in every release run
+ * since v0.2.0. A browser per run measured 35 of 35 runs at perf 100, blocking time 0. Exit 1 names each page and category under its floor;
  * exit 2 is "could not check" — a run that produced no score, or fewer runs
  * than asked (§5b: a gate over zero runs is not a pass).
  *
@@ -55,6 +59,23 @@ export function lighthouseConfig(page: string): { extends: "lighthouse:default";
   return { extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": acceptLanguageOf(page) } } };
 }
 
+/** What `measureOnce` needs of chrome-launcher and lighthouse: injected, so the tests hold the browser's life. */
+export type Launch = () => Promise<{ readonly port: number; kill(): void }>;
+export type RunLighthouse<R> = (url: string, port: number, page: string) => Promise<R>;
+
+/**
+ * One Lighthouse run of `page` in a browser of its own: launched for this run and killed after it, also when the run
+ * throws — never shared with another run, whose garbage would be collected inside this page's load.
+ */
+export async function measureOnce<R>(url: string, page: string, launch: Launch, run: RunLighthouse<R>): Promise<R> {
+  const browser = await launch();
+  try {
+    return await run(url, browser.port, page);
+  } finally {
+    browser.kill();
+  }
+}
+
 /** A run that ended anywhere but where it was asked judged another page: it throws, naming where it ended. */
 export function assertJudgedPage(page: string, finalDisplayedUrl: string): void {
   if (new URL(finalDisplayedUrl).pathname !== page) throw new Error(`${page}: Lighthouse ended on ${finalDisplayedUrl}`);
@@ -91,7 +112,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const digest = await startRealDigest();
   const shell = await startShell(shellPort, { DIGEST_URL: digest.url });
   const front = await startGzipFront(port, shellPort);
-  const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox"] });
+  const launch: Launch = () => chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox"] });
   const runs = new Map<string, Scores[]>();
   let code: 0 | 1 | 2 = 2;
   try {
@@ -107,10 +128,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       let attempts = 0;
       while (rs.length < RUNS && attempts < RUNS + 2) {
         attempts++;
-        const r = await lighthouse(
-          `http://127.0.0.1:${port}${page}`,
-          { port: chrome.port, output: "json", logLevel: "error" },
-          lighthouseConfig(page),
+        const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, launch, (url, chromePort, p) =>
+          lighthouse(url, { port: chromePort, output: "json", logLevel: "error" }, lighthouseConfig(p)),
         );
         if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         const cats = r?.lhr.categories;
@@ -128,7 +147,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } catch (e) {
     console.log(`✗ lighthouse: could not check — ${(e as Error).message}`);
   } finally {
-    chrome.kill();
     await new Promise<void>((done) => front.close(() => done()));
     shell.kill();
     await digest.close();
