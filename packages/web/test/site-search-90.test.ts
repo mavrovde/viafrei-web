@@ -165,6 +165,8 @@ describe("viafrei-web#90: the digest's one place list", () => {
 
   it("a district the API gives without its GeoNames key is not listed, never linked elsewhere", async () => {
     const api = placeApi([town("Köln", "05315000", "koeln")], [locality(null, "Kölnische Höfe", "Kaperich")], []);
+    const { a } = await search("Köln", api);
+    expect(a?.partial).toEqual(["area"]);
     const html = await page("de", "Köln", api);
     expect(first(html, ".ss-group--area")).toBeNull();
     expect(names(html, "place")).toEqual(["Köln"]);

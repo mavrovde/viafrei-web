@@ -505,21 +505,26 @@ const RANK = { address: 0, town: 1, exact: 2, prefix: 3, fuzzy: 4 } as const;
  * The city districts a query names (`listPlaces`, kind locality): "name, town", the home's cards for the district
  * (`?at=dst:<geonameid>`, the digest's pick key, whose cards are titled with the district). The key is the proposed
  * `PlaceItem.geonameId`: a district the answer gives without it has no address the home reads (a `pt:` point in
- * `?at=` renders no cards) and is not listed: missing, never linked to the wrong page.
+ * `?at=` renders no cards) and is not listed, and `keyless` says so: missing, never linked to the wrong page.
  */
-export function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+export function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): { readonly hits: SearchHit[]; readonly keyless: boolean } {
   const out: SearchHit[] = [];
+  let keyless = false;
   for (const p of arr(r.data)) {
     if (!isObj(p) || p["kind"] !== "locality") continue;
     const name = str(p["name"]);
     const id = p["geonameId"];
     const key = typeof id === "number" && Number.isInteger(id) ? String(id) : "";
-    if (name === null || !/^[1-9]\d{0,9}$/.test(key)) continue;
+    if (name === null) continue;
+    if (!/^[1-9]\d{0,9}$/.test(key)) {
+      keyless = true;
+      continue;
+    }
     const town = str(p["partOf"]);
     const label = town === null || town === name ? name : `${name}, ${town}`;
     out.push({ kind: "area", name: label, where: [], href: homeAt(lang, `dst:${key}`), score: matchScore(name, q.keys), family: str(p["sourceFamily"]), read: r });
   }
-  return distinct(out);
+  return { hits: distinct(out), keyless };
 }
 
 /**
@@ -559,7 +564,12 @@ async function placeListOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: 
   const ranked: { readonly h: SearchHit; readonly rank: number }[] = [];
   if (addressRead !== null) for (const h of addressHits(lang, addressRead, q)) ranked.push({ h, rank: RANK.address });
   for (const h of townHits) if (h.score === 3) ranked.push({ h, rank: RANK.town });
-  if (districtRead !== null) for (const h of districtHits(lang, districtRead, q)) ranked.push({ h, rank: h.score === 3 ? RANK.exact : RANK.prefix });
+  if (districtRead !== null) {
+    const d = districtHits(lang, districtRead, q);
+    // a district without its key is not listed: said as missing, never silently cut
+    if (d.keyless) missing.push("area");
+    for (const h of d.hits) ranked.push({ h, rank: h.score === 3 ? RANK.exact : RANK.prefix });
+  }
   const prefixTowns = townHits.filter((h) => h.score === 2);
   for (const h of prefixTowns) ranked.push({ h, rank: RANK.prefix });
   const townNames = new Set(townHits.filter((h) => h.score >= 2).map((h) => searchKey(h.name)));
