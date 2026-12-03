@@ -7,6 +7,8 @@
  * day after the earlier of their start and now. The rule is the main app's `buildAnnouncements`, and the site judges it
  * again with its own clock at every render (`inForceAt`), so a kept answer never shows a closure whose end has passed:
  *
+ *   - a closure of the national reading only (`NATIONAL_FAMILIES`: the main app reads this block from its national
+ *     road read, which admits the motorway feeds and never a city or Land feed; viafrei-web#87);
  *   - a closure with a stated end, not the publishers' 2099 sentinel, still to come, at least `ANNOUNCE_MIN_S` after
  *     the earlier of its start and now;
  *   - one event published twice (per direction, by two publishers) is one entry (`sameRoadEvent`: the same road, a start
@@ -44,6 +46,12 @@ export const NEWS_MAX_PAGES = 3;
 /** The main app's `SAME_EVENT_START_TOLERANCE_MS`, `SAME_EVENT_DISTANCE_M` and `ROAD_NOW_SOURCE_PRECEDENCE`. */
 export const SAME_EVENT_START_TOLERANCE_MS = 10 * 60_000;
 export const SAME_EVENT_DISTANCE_M = 1000;
+/**
+ * The families the main app's national road read admits (`roadNowSourceGates()` without city feeds: the Autobahn ticks
+ * and `ROAD_EVENT_FEED_KEYS`). The API's `state=de` answer also carries the city and Land feeds; the News block is the
+ * national reading, so a closure of any other family is not one of its entries (viafrei-web#87).
+ */
+export const NATIONAL_FAMILIES: ReadonlySet<string> = new Set(["autobahn", "roadworks_bast", "ald_14d", "nms_events", "bab_messages"]);
 const PRECEDENCE: Readonly<Record<string, number>> = { autobahn: 0, nms_events: 1, roadworks_bast: 2 };
 const precedenceOf = (family: string): number => PRECEDENCE[family] ?? 9;
 
@@ -71,14 +79,14 @@ export type Closure = {
 /** One entry: the closure kept, and the families of the copies folded into it. */
 export type Announcement = Closure & { readonly until: Date; readonly also: readonly string[] };
 
-/** The closures of the answer; a situation without an id or a family is not one (it cannot be credited). */
+/** The closures of the answer; a situation without an id or a family is not one (it cannot be credited), nor one of a family the national reading does not admit. */
 export function closuresOf(data: unknown): readonly Closure[] {
   const list = isObj(data) && Array.isArray(data["situations"]) ? data["situations"] : [];
   return list.flatMap((s): Closure[] => {
     if (!isObj(s) || s["kind"] !== "closure") return [];
     const id = str(s["id"]);
     const family = str(s["sourceFamily"]);
-    if (id === null || family === null) return [];
+    if (id === null || family === null || !NATIONAL_FAMILIES.has(family)) return [];
     const v = isObj(s["validity"]) ? s["validity"] : {};
     const loc = isObj(s["location"]) ? s["location"] : {};
     return [{ id, key: str(s["eventKey"]), road: str(s["road"]), headline: str(s["headline"]), since: time(v["from"]), until: time(v["until"]), lat: num(loc["lat"]), lon: num(loc["lon"]), family }];

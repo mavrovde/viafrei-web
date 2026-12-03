@@ -107,12 +107,13 @@ describe("the site search from the API", () => {
     const asked = m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`).sort();
     expect(asked).toEqual(
       [
-        "/v1/catalogue/roads?lang=de",
-        "/v1/catalogue/stations?lang=de",
+        "/v1/catalogue/roads?limit=50000&lang=de",
+        "/v1/catalogue/stations?limit=50000&lang=de",
         "/v1/motorways?lang=de",
         "/v1/motorways?lang=de&with_exits=true",
-        "/v1/places?q=A3&kind=municipality&limit=10&lang=de",
-        "/v1/pois?name=A3&limit=25&lang=de",
+        "/v1/places?q=A3&kind=municipality&limit=8&lang=de",
+        "/v1/places?q=A3&kind=locality&limit=5&lang=de",
+        "/v1/pois?name=A3&limit=3&lang=de",
       ].sort(),
     );
     expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
@@ -177,26 +178,29 @@ describe("the site search from the API", () => {
   it("unavailable: the API down leaves every one of its kinds out and says some results are not shown", async () => {
     const { a } = await search("de", "Köln", KINDS_DOWN(() => problem(503, "upstream-unavailable")));
     expect(a?.groups).toEqual([]);
-    expect(a?.partial).toEqual(["motorway", "road", "place", "station", "exit", "poi"]);
+    // the place list answers places, areas and points of interest at once (viafrei-web#90): all three are said missing
+    expect(a?.partial).toEqual(["motorway", "road", "place", "station", "exit", "area", "poi"]);
     const { html } = await page("de", "Köln", KINDS_DOWN(() => problem(503, "upstream-unavailable")));
     expect(tx(html, ".ss-partial")).toBe(t("de", "search.partial"));
   });
 
   it("error: one kind failing is said missing, the others answer", async () => {
     const { a } = await search("de", "Köln", { listPlaces: () => problem(500, "internal") });
-    expect(a?.partial).toEqual(["place"]);
+    // one place list, as the digest's: its read failing leaves out its three kinds (viafrei-web#90)
+    expect(a?.partial).toEqual(["place", "area", "poi"]);
     expect(a?.groups.map((g) => g.kind)).toContain("station");
   });
 
   it("an answer without its meta frame is no answer: that kind is said missing", async () => {
     const { a } = await search("de", "Köln", { listPlaces: () => ok({ data: [] }) });
-    expect(a?.partial).toEqual(["place"]);
+    expect(a?.partial).toEqual(["place", "area", "poi"]);
   });
 
   it("the contract's API: the kinds that need a proposal are said missing, never guessed; the motorways answer", async () => {
     const { a } = await search("de", "Köln", {}, true);
-    // the catalogue answers, the road pages with it; its station entries carry no name, and with_exits is refused
-    expect(a?.partial).toEqual(["station", "exit"]);
+    // the contract's catalogue example is one page of a longer list (hasMore), served again for every cursor: a list
+    // that cannot be read whole is missing, never searched cut (viafrei-web#90); with_exits is refused
+    expect(a?.partial).toEqual(["road", "station", "exit"]);
     // without the proposed slug and id a Gemeinde and a point of interest have no address to link: not listed
     expect(a?.groups.map((g) => g.kind)).toEqual([]);
     const { a: road } = await search("de", "A3", {}, true);

@@ -2,6 +2,27 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.3.3](https://github.com/mavrovde/viafrei-web/compare/v0.3.2...v0.3.3) (2026-12-03)
+
+
+### Fixed
+
+* **news:** the long closures are the national reading's only; a city or Land feed's closure is never an entry ([#87](https://github.com/mavrovde/viafrei-web/issues/87)) ([#88](https://github.com/mavrovde/viafrei-web/issues/88)) ([658f0dd](https://github.com/mavrovde/viafrei-web/commit/658f0ddf5636c0d8b224c121e1ea3036824522cb))
+
+## [0.3.2](https://github.com/mavrovde/viafrei-web/compare/v0.3.1...v0.3.2) (2026-12-03)
+
+
+### Fixed
+
+* **image:** the carried images' files sit at the path the Dockerfile copies (v0.3.1 publish failed) ([#85](https://github.com/mavrovde/viafrei-web/issues/85)) ([1bccf7b](https://github.com/mavrovde/viafrei-web/commit/1bccf7b0fbf0018abf8481681d8c1e3e1b491e07))
+
+## [0.3.1](https://github.com/mavrovde/viafrei-web/compare/v0.3.0...v0.3.1) (2026-12-03)
+
+
+### Fixed
+
+* **web:** the release run's two races - a shot of a settled page, the phone header read after its script ([#82](https://github.com/mavrovde/viafrei-web/issues/82)) ([469d111](https://github.com/mavrovde/viafrei-web/commit/469d11166ba39ac96138929c5bc26a6833c84cb5))
+
 ## [0.3.0](https://github.com/mavrovde/viafrei-web/compare/v0.2.1...v0.3.0) (2026-12-03)
 
 

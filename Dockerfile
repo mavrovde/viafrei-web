@@ -27,8 +27,8 @@
 #
 # This stage is the DEFAULT and holds one file, NO-PREVIOUS-RELEASE: compose and CI builds carry
 # nothing, and their image's carried-assets.json says so ("previous": null). A release build replaces
-# the stage with a local directory holding each earlier image's dist under its digest's hex
-# (scripts/carry-previous.sh, run by release.yml), passing
+# the stage with a local directory holding each earlier image's dist under its digest's hex, at the same
+# app/packages/web/dist path as this stage (scripts/carry-previous.sh, run by release.yml), passing
 #   --build-context web-assets-previous=<that directory>
 #   --build-arg WEB_ASSETS_PREVIOUS="<image>@sha256:… …"
 # (a named build context replaces the stage of the same name). carry-assets.ts fails the build when the
