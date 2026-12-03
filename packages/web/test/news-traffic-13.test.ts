@@ -42,10 +42,11 @@ const SITUATIONS: readonly Sit[] = [
   // the NMS's copy of the A1 closure: the same road, a start four minutes off, 300 m away: one entry, Autobahn GmbH's, the NMS's line beside it
   closure("nms:a1-weilerswist", "A1", "nms_events", "Vollsperrung zwischen Weilerswist-West und Erftstadt", iso(-6 * 24 * H + 4 * 60_000), iso(21 * 24 * H), 50.7627, 6.8209),
   closure("autobahn:a3-leverkusen", "A3", "autobahn", "A3 | Leverkusen - Köln-Mülheim", iso(-24 * H), iso(4 * 24 * H)),
-  closure("koeln:advent", null, "traffic_koeln_events", "Straßensperrung Adventverkehr", iso(-5 * 24 * H), iso(20 * 24 * H), 50.93628, 6.962561),
+  closure("bast:a45-talbruecke", "A45", "roadworks_bast", "A45 Vollsperrung Talbrücke Rahmede", iso(-5 * 24 * H), iso(20 * 24 * H), 51.2493, 7.6328),
   // a future one: a day long from now
   closure("autobahn:a4-future", "A4", "autobahn", "A4 | Kreuz Köln-Süd - Köln-Klettenberg", iso(3 * 24 * H), iso(5 * 24 * H)),
-  // not kept: no end, the 2099 sentinel, half a day, an end already passed
+  // not kept: a city feed's closure (the national reading admits no city or Land feed, viafrei-web#87), no end, the 2099 sentinel, half a day, an end already passed
+  closure("koeln:advent", null, "traffic_koeln_events", "Straßensperrung Adventverkehr", iso(-5 * 24 * H), iso(20 * 24 * H), 50.93628, 6.962561),
   closure("autobahn:a57-open", "A57", "autobahn", "A57 | Krefeld - Moers", iso(-2 * 24 * H), null),
   closure("autobahn:a61-sentinel", "A61", "autobahn", "A61 | Bergheim - Kerpen", iso(-2 * 24 * H), "2099-12-31T23:00:00Z"),
   closure("autobahn:a40-night", "A40", "autobahn", "A40 | Essen - Bochum", iso(-2 * H), iso(10 * H)),
@@ -56,7 +57,7 @@ const answerOf = (situations: readonly Sit[] = SITUATIONS, page: Record<string, 
   const s = snap("listStateRoadConditions");
   const national = snap("getNationalSummary").meta.attribution;
   s.data = { ...s.data, state: "de", situations: [...situations] };
-  s.meta.attribution = [...s.meta.attribution.filter((a) => a.family === "autobahn"), ...national.filter((a) => a.family === "nms_events" || a.family === "traffic_koeln_events")];
+  s.meta.attribution = [...s.meta.attribution.filter((a) => a.family === "autobahn"), ...national.filter((a) => a.family === "nms_events" || a.family === "roadworks_bast" || a.family === "traffic_koeln_events")];
   s.meta.page = page;
   return s;
 };
@@ -89,9 +90,9 @@ describe("the long closures from the API", () => {
     expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual(["/v1/states/de/road-conditions?kinds=closure&limit=100&min_duration_h=24&lang=de"]);
     expect(html.startsWith('<ul class="news-list news-traffic">')).toBe(true);
     const rows = all(html, "li.news-entry--traffic");
-    // the longest first: the A1 (27 days, folded), the Cologne one (25 days), the A3 (5), the A4 (5 days from now, 2 long); none of the four refused
-    expect(rows.map((r) => tx(r, ".news-entry__title"))).toEqual(["A1 Sperrung", "Sperrung", "A3 Sperrung", "A4 Sperrung"]);
-    expect(rows.map((r) => r.attrs["id"])).toEqual(["autobahn:a1-beispiel", "koeln:advent", "autobahn:a3-leverkusen", "autobahn:a4-future"].map(announcementId));
+    // the longest first: the A1 (27 days, folded), the A45 (BASt, 25 days), the A3 (5), the A4 (5 days from now, 2 long); none of the four refused
+    expect(rows.map((r) => tx(r, ".news-entry__title"))).toEqual(["A1 Sperrung", "A45 Sperrung", "A3 Sperrung", "A4 Sperrung"]);
+    expect(rows.map((r) => r.attrs["id"])).toEqual(["autobahn:a1-beispiel", "bast:a45-talbruecke", "autobahn:a3-leverkusen", "autobahn:a4-future"].map(announcementId));
     const a1 = rows[0]!;
     expect(tx(a1, ".news-entry__when")).toBe("bis 22. Dezember 2026, 19:45 Uhr · seit Mittwoch, 19:45 Uhr");
     expect(first(a1, ".news-entry__text")).toBeNull(); // "A1 | stretch" says nothing beyond the road and the stretch
@@ -102,18 +103,18 @@ describe("the long closures from the API", () => {
     const lines = all(a1, ".news-entry__foot p.credit").map((p) => text(p));
     expect(lines).toHaveLength(2);
     expect(lines[0]).toMatch(/Autobahn GmbH/u);
-    const cologne = rows[1]!;
-    expect(tx(cologne, ".news-entry__text")).toBe("Straßensperrung Adventverkehr");
-    expect(tx(cologne, ".news-entry__ask q")).toBe("Welche langen Sperrungen gibt es gerade auf den Autobahnen?");
-    expect(first(cologne, ".shield")).toBeNull();
+    const a45 = rows[1]!;
+    expect(tx(a45, ".news-entry__text")).toBe("Vollsperrung Talbrücke Rahmede");
+    expect(tx(a45, ".news-entry__ask q")).toBe("Ist die A45 gerade gesperrt?");
+    expect(first(a45, "a.shield")?.attrs["href"]).toBe("/de/autobahn/a45");
   });
 
   it("en: the publisher's words stay on the German page, the note says so", async () => {
     const { m, html } = await fragment("en");
     expect(m.calls[0]?.url.searchParams.get("lang")).toBe("en");
-    const cologne = all(html, "li.news-entry--traffic")[1]!;
-    expect(first(cologne, ".news-entry__text")).toBeNull();
-    expect(tx(cologne, ".news-entry__note")).toBe("The publisher's description is on the German page.");
+    const a45 = all(html, "li.news-entry--traffic")[1]!;
+    expect(first(a45, ".news-entry__text")).toBeNull();
+    expect(tx(a45, ".news-entry__note")).toBe("The publisher's description is on the German page.");
     expect(tx(html, ".news-entry__title")).toBe("A1 Closure");
   });
 
@@ -134,7 +135,7 @@ describe("the long closures from the API", () => {
     const later = await newsTrafficFromApi("de", { cache, now: at(4 * 24 * H + 1) });
     expect(m.calls).toHaveLength(2);
     // the A3 ended at four days: gone; the A4's end (five days) still to come
-    expect(all(later, "li").map((r) => r.attrs["id"])).toEqual(["autobahn:a1-beispiel", "koeln:advent", "autobahn:a4-future"].map(announcementId));
+    expect(all(later, "li").map((r) => r.attrs["id"])).toEqual(["autobahn:a1-beispiel", "bast:a45-talbruecke", "autobahn:a4-future"].map(announcementId));
   });
 
   it("unavailable and error: the could-not-be-read line, never the none line", async () => {
@@ -151,7 +152,7 @@ describe("the long closures from the API", () => {
 
   it("withheld: a closure whose publisher's line the answer does not carry is not printed", () => {
     const body = answerOf();
-    body.meta.attribution = body.meta.attribution.filter((a) => a.family !== "traffic_koeln_events");
+    body.meta.attribution = body.meta.attribution.filter((a) => a.family !== "roadworks_bast");
     const html = renderNewsTraffic("de", { pages: [read(body)] }, NOW);
     expect(all(html, "li").map((r) => r.attrs["id"])).toEqual(["autobahn:a1-beispiel", "autobahn:a3-leverkusen", "autobahn:a4-future"].map(announcementId));
   });
@@ -160,7 +161,7 @@ describe("the long closures from the API", () => {
     const keyed = SITUATIONS.map((x) => (x["id"] === "autobahn:a3-leverkusen" ? { ...x, eventKey: "autobahn:A3-closure#beispiel-3" } : x));
     const html = renderNewsTraffic("de", { pages: [read(answerOf(keyed))] }, NOW);
     const ids = all(html, "li.news-entry--traffic").map((r) => r.attrs["id"]);
-    expect(ids).toEqual([announcementId("autobahn:a1-beispiel"), announcementId("koeln:advent"), announcementId("autobahn:A3-closure#beispiel-3"), announcementId("autobahn:a4-future")]);
+    expect(ids).toEqual([announcementId("autobahn:a1-beispiel"), announcementId("bast:a45-talbruecke"), announcementId("autobahn:A3-closure#beispiel-3"), announcementId("autobahn:a4-future")]);
     expect(announcementId("autobahn:A3-closure#beispiel-3")).toMatch(/^traffic-[0-9a-f]{12}$/u);
   });
 
@@ -180,9 +181,16 @@ describe("the long closures from the API", () => {
 });
 
 describe("the main app's rule", () => {
+  it("keeps only the national reading's closures: a city or Land feed's closure is never an entry (viafrei-web#87)", () => {
+    const city = (family: string) => closuresOf({ situations: [closure("c", null, family, "Straßensperrung", iso(-5 * 24 * H), iso(20 * 24 * H))] });
+    for (const f of ["traffic_koeln_events", "traffic_berlin", "traffic_bw", "viz_berlin", "roadworks_nrw_lvz"]) expect(city(f)).toEqual([]);
+    for (const f of ["autobahn", "roadworks_bast", "ald_14d", "nms_events", "bab_messages"]) expect(city(f)).toHaveLength(1);
+    expect(closuresOf(answerOf().data).map((c) => c.id)).not.toContain("koeln:advent");
+  });
+
   it("keeps a closure with a stated end, a day long from the earlier of its start and now, still to come, not 2099", () => {
     const kept = announcementsOf(closuresOf(answerOf().data), NOW).map((a) => a.id);
-    expect(kept).toEqual(["autobahn:a1-beispiel", "koeln:advent", "autobahn:a3-leverkusen", "autobahn:a4-future"]);
+    expect(kept).toEqual(["autobahn:a1-beispiel", "bast:a45-talbruecke", "autobahn:a3-leverkusen", "autobahn:a4-future"]);
     // exactly a day from now is long, a minute less is not
     const edge = (h: number) => announcementsOf(closuresOf({ situations: [closure("x", "A1", "autobahn", "A1 | a - b", null, iso(h))] }), NOW).length;
     expect(edge(24 * H)).toBe(1);
