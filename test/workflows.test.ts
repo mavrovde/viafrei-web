@@ -33,9 +33,9 @@ const SIBLING_PINS: Record<string, string> = {
   "docker/login-action": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
   "docker/setup-buildx-action": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
   "docker/setup-qemu-action": "99012661954931238ded8c8b007157a8430204e1",
-  "github/codeql-action/analyze": "33d7b85da1a04171e211befe2c739303b9a4c066",
-  "github/codeql-action/init": "33d7b85da1a04171e211befe2c739303b9a4c066",
   // v4.39.5, newer than the sibling pins at v4.39.3.
+  "github/codeql-action/analyze": "915412ff23e8b7659517e607487dbeae018f2934",
+  "github/codeql-action/init": "915412ff23e8b7659517e607487dbeae018f2934",
   "github/codeql-action/upload-sarif": "915412ff23e8b7659517e607487dbeae018f2934",
   "googleapis/release-please-action": "45996ed1f6d02564a971a2fa1b5860e934307cf7",
   // v2.6.0, newer than the sibling pins at v2.5.0.

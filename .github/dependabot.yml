@@ -43,6 +43,10 @@ updates:
       default-days: 7
     commit-message:
       prefix: ci
+    groups:
+      codeql:
+        patterns:
+          - "github/codeql-action/*"
     open-pull-requests-limit: 5
     labels: [dependencies]
   - package-ecosystem: docker
