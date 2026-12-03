@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.3.1](https://github.com/mavrovde/viafrei-web/compare/v0.3.0...v0.3.1) (2026-12-03)
+
+
+### Fixed
+
+* **web:** the release run's two races - a shot of a settled page, the phone header read after its script ([#82](https://github.com/mavrovde/viafrei-web/issues/82)) ([469d111](https://github.com/mavrovde/viafrei-web/commit/469d11166ba39ac96138929c5bc26a6833c84cb5))
+
 ## [0.3.0](https://github.com/mavrovde/viafrei-web/compare/v0.2.1...v0.3.0) (2026-12-03)
 
 
