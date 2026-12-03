@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.3.3](https://github.com/mavrovde/viafrei-web/compare/v0.3.2...v0.3.3) (2026-12-03)
+
+
+### Fixed
+
+* **news:** the long closures are the national reading's only; a city or Land feed's closure is never an entry ([#87](https://github.com/mavrovde/viafrei-web/issues/87)) ([#88](https://github.com/mavrovde/viafrei-web/issues/88)) ([658f0dd](https://github.com/mavrovde/viafrei-web/commit/658f0ddf5636c0d8b224c121e1ea3036824522cb))
+
 ## [0.3.2](https://github.com/mavrovde/viafrei-web/compare/v0.3.1...v0.3.2) (2026-12-03)
 
 
