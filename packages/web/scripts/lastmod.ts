@@ -90,7 +90,7 @@ export const CHROME: readonly string[] = [
   "src/components/Header.astro",
   "src/components/Footer.astro",
   "src/components/LanguageList.astro",
-  "src/components/Consent.svelte",
+  "src/components/ConsentHost.astro",
   "src/site/pages.ts",
   "src/site/meta.ts",
   "src/i18n/",

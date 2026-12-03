@@ -27,8 +27,11 @@ describe("the footer's reload sentence follows the reload, not the page id (#564
     expect(footer).toMatch(/refreshes: boolean;/);
   });
 
-  it("Base tells the footer exactly what it told the browser: the same `refresh` drives the meta reload and the sentence", () => {
-    expect(base).toMatch(/\{refresh !== undefined && <meta http-equiv="refresh"/);
+  it("Base tells the footer exactly what it told the browser: the same `refresh` drives the reload script, its no-script meta and the sentence", () => {
+    expect(base).toMatch(/\{refresh !== undefined && <script is:inline set:html=\{autoReloadScript\(refresh, refreshTo\)\} \/>\}/);
+    expect(base).toMatch(/\{refresh !== undefined && <noscript><meta http-equiv="refresh" content=\{metaRefreshContent\(refresh, refreshTo\)\} \/><\/noscript>\}/);
+    // the meta refresh never stands in the document of a browser that runs scripts (WCAG 2.2.1, the `meta-refresh` audit)
+    expect(base.replace(/<noscript>[\s\S]*?<\/noscript>/g, "")).not.toMatch(/http-equiv="refresh"/);
     const tags = [...base.matchAll(/<Footer\b[^>]*\/>/g)].map((m) => m[0]);
     expect(tags).toHaveLength(1);
     expect(tags[0]).toContain("refreshes={refresh !== undefined}");

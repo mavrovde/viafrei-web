@@ -139,7 +139,7 @@ describe("#1153 the markup: one search, in the header, on every page of the map 
       const scripts = s.html.match(/<script\b(?![^>]*type="application\/ld\+json")[^>]*>/g) ?? [];
       expect(scripts.length, s.path).toBeGreaterThan(0);
       expect(scripts.filter((t) => !/\snonce="[^"]+"/.test(t)).length, s.path).toBe(0);
-      expect(s.html, s.path).not.toMatch(/googletagmanager\.com|clarity\.ms|gtag\(|<astro-island\b/);
+      expect(s.html, s.path).not.toMatch(/googletagmanager\.com|clarity\.ms|gtag\(|<astro-island\b|<vf-consent\b/);
       expect(all(s.html, 'header form#place-head[method="get"]').length, s.path).toBe(1);
     }
   });

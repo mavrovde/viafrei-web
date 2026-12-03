@@ -63,11 +63,7 @@ commute-slot
 commute__h
 connect-endpoint
 connect-sources
-consent__actions
-consent__body
-consent__row
-consent__text
-consent__title
+connect-note--ref
 credit__condition
 credits
 crumbs
@@ -482,7 +478,6 @@ tool-card__schema
 releases
 badges
 badge
-consent__state
 stlive--stop
 vf-spot
 examples-more

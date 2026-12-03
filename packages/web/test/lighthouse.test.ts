@@ -3,7 +3,8 @@
  * ended on another page is refused, and the medians of RUNS runs are judged against the floors.
  */
 import { describe, expect, it } from "vitest";
-import { LIVE_LANGS } from "../src/site/pages.js";
+import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
+import { autoReloadScript, homeReload } from "../src/lib/auto-reload.js";
 import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, lighthouseConfig, median, type Scores } from "../scripts/lighthouse.js";
 
 const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };
@@ -24,14 +25,26 @@ describe("the Lighthouse gate's language", () => {
 });
 
 describe("the config of one run", () => {
-  it("sends the page's language and skips meta-refresh only on a home page", () => {
-    expect(lighthouseConfig("/de", true)).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": "de" }, skipAudits: ["meta-refresh"] } });
-    const other = lighthouseConfig("/en/connect", false);
-    expect(other).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": "en" } } });
-    expect("skipAudits" in other.settings).toBe(false);
+  it("sends the page's language and skips no audit, the home's meta-refresh included", () => {
+    for (const p of ["/de", "/en"]) {
+      const c = lighthouseConfig(p);
+      expect(c).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": p.slice(1) } } });
+      expect("skipAudits" in c.settings).toBe(false);
+    }
+    expect(lighthouseConfig("/en/connect")).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": "en" } } });
   });
   it("throws for a page with no live language", () => {
-    expect(() => lighthouseConfig("/xx", false)).toThrow(/no live language/u);
+    expect(() => lighthouseConfig("/xx")).toThrow(/no live language/u);
+  });
+});
+
+describe("the home's reload, read before the runs", () => {
+  const script = `<script nonce="n">${autoReloadScript(HOME_REFRESH_S, HOME_REFRESH_URL)}</script>`;
+  it("reads the noscript refresh and the reload script", () => {
+    expect(homeReload(`<head><noscript><meta http-equiv="refresh" content="${HOME_REFRESH_CONTENT}"></noscript></head>${script}`)).toEqual({ noscript: HOME_REFRESH_CONTENT, script: true });
+  });
+  it("a meta refresh outside <noscript> is no fallback, and a page without the script says so", () => {
+    expect(homeReload(`<meta http-equiv="refresh" content="${HOME_REFRESH_CONTENT}">`)).toEqual({ noscript: null, script: false });
   });
 });
 

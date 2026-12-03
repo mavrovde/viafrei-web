@@ -15,6 +15,7 @@ import type { NodeResult, Result } from "axe-core";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { HOME_REFRESH_CONTENT, LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
+import { homeReload } from "../src/lib/auto-reload.js";
 import { searchPath } from "../src/site/search.js";
 import { startShell } from "./server.js";
 import { startStubDigest } from "./stub-digest.js";
@@ -52,17 +53,15 @@ describe("axe: zero serious or critical violations (#381)", () => {
         const page = await ctx.newPage();
         await page.goto(`http://127.0.0.1:${PORT}${path}`, { waitUntil: "networkidle" });
         const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-        // The ONE exception, owner decision 2026-10-03 (D3 amended): the home
-        // reloads every HOME_REFRESH_S seconds. It is excepted on the home only
-        // and only while the page's refresh is exactly that value.
+        // No exception any more: the home's 20-minute reload (owner 2026-10-03, D3 amended) is a script
+        // (`lib/auto-reload.ts`) and its meta refresh stands only inside <noscript>, which a browser running
+        // scripts never parses — so `meta-refresh` is judged on the home like everywhere. The home still reloads.
         const home = LIVE_LANGS.some((l) => path === pathFor("start", l));
-        // `$` and not `getAttribute(selector)`: the latter WAITS up to 30 s for an
-        // element that is absent on every page but the home (measured: 98 × 30 s).
-        const refresh = (await (await page.$('meta[http-equiv="refresh"]'))?.getAttribute("content")) ?? null;
-        if (home) expect(refresh, `${path}: the excepted refresh drifted`).toBe(HOME_REFRESH_CONTENT);
+        // `$` and not `getAttribute(selector)`: the latter WAITS up to 30 s for an absent element (measured: 98 × 30 s).
+        expect(await page.$('meta[http-equiv="refresh"]'), path).toBeNull();
+        if (home) expect(homeReload(await page.content()), `${path}: the reload is gone`).toEqual({ noscript: HOME_REFRESH_CONTENT, script: true });
         const bad = r.violations
           .filter((v: Result) => v.impact === "serious" || v.impact === "critical")
-          .filter((v: Result) => !(home && v.id === "meta-refresh" && refresh === HOME_REFRESH_CONTENT))
           .map((v: Result) => `${v.id} (${v.impact}): ${v.nodes.map((n: NodeResult) => n.target.join(" ")).slice(0, 3).join(" | ")}`);
         expect(bad, path).toEqual([]);
         audited.push(`${path}:${scheme}`);

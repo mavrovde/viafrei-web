@@ -31,6 +31,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { placePath } from "../src/site/places.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { HOME_REFRESH_CONTENT, pathFor } from "../src/site/pages.js";
+import { homeReload } from "../src/lib/auto-reload.js";
 import { startRealDigest } from "./real-digest.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
@@ -375,14 +376,12 @@ describe("axe on the desktop layouts (#1180 AC 6)", () => {
       it(`${path} at 1440 (${scheme})`, async () => {
         const { ctx, page } = await open(path, DESKS[0], scheme);
         const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-        // the ONE exception a11y.e2e.ts makes (owner 2026-10-03, D3 amended): the home's timed reload, on the home only
-        // and only while its refresh is exactly HOME_REFRESH_CONTENT
+        // no exception (as a11y.e2e.ts): the home's reload is a script, its meta refresh only inside <noscript>
         const home = path.split("?")[0] === pathFor("start", "de") || path.split("?")[0] === pathFor("start", "en");
-        const refresh = (await (await page.$('meta[http-equiv="refresh"]'))?.getAttribute("content")) ?? null;
-        if (home) expect(refresh, `${path}: the excepted refresh drifted`).toBe(HOME_REFRESH_CONTENT);
+        expect(await page.$('meta[http-equiv="refresh"]'), path).toBeNull();
+        if (home) expect(homeReload(await page.content()), `${path}: the reload is gone`).toEqual({ noscript: HOME_REFRESH_CONTENT, script: true });
         const bad = r.violations
           .filter((x: Result) => x.impact === "serious" || x.impact === "critical")
-          .filter((x: Result) => !(home && x.id === "meta-refresh" && refresh === HOME_REFRESH_CONTENT))
           .map((x: Result) => `${x.id}: ${x.nodes.map((n: NodeResult) => n.target.join(" ")).slice(0, 3).join(" | ")}`);
         expect(bad).toEqual([]);
         await ctx.close();

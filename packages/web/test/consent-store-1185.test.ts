@@ -1,7 +1,7 @@
 /**
  * The stored consent decision (#1185, data-steward ruling 2026-11-04, R1/R2), with a frozen clock: a refusal stands
  * 180 days, a consent 365, a new write is `decision|YYYY-MM-DD`, the pre-#1185 millisecond form is honoured until it
- * expires, and the islands read and write the key through this module only. The browser half (the bar re-asking on
+ * expires, and the dialog reads and writes the key through this module only. The browser half (the bar re-asking on
  * day 180, no outgoing request carrying the value) is `e2e/consent-1185.e2e.ts`.
  */
 import { readFileSync } from "node:fs";
@@ -105,14 +105,14 @@ describe("R2: what is stored", () => {
     expect(readStored(undefined)).toBeNull();
   });
 
-  it("the islands read and write the key through this module only — no other literal of it, no Date.now() form", () => {
-    for (const f of ["src/components/Consent.svelte", "src/components/ConsentSettings.svelte", "src/components/ConsentPanel.svelte"]) {
+  it("the dialog reads and writes the key through this module only — no other literal of it, no Date.now() form", () => {
+    for (const f of ["src/analytics/consent-ui.ts", "src/components/ConsentHost.astro"]) {
       const s = read(f).replace(/\/\*[\s\S]*?\*\//gu, "");
       expect(s, f).not.toContain("viafrei.consent.analytics");
       expect(s, f).not.toMatch(/localStorage\.setItem|\|\$\{Date\.now\(\)\}/u);
     }
-    // and the key is never handed to anything that sends: no fetch, beacon or XHR in the islands
-    for (const f of ["src/components/Consent.svelte", "src/components/ConsentSettings.svelte", "src/analytics/consent-store.ts"]) expect(read(f), f).not.toMatch(/\bfetch\(|sendBeacon|XMLHttpRequest|document\.cookie\s*=/u);
+    // and the key is never handed to anything that sends: no fetch, beacon or XHR in the dialog
+    for (const f of ["src/analytics/consent-ui.ts", "src/components/ConsentHost.astro", "src/analytics/consent-store.ts"]) expect(read(f), f).not.toMatch(/\bfetch\(|sendBeacon|XMLHttpRequest|document\.cookie\s*=/u);
   });
 });
 

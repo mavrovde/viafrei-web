@@ -30,6 +30,8 @@ import { SUGGEST_JS } from "../src/lib/suggest.js";
 import { NEAR_JS } from "../src/lib/near-script.js";
 import { RECENT_KINDS_JS } from "../src/lib/recent-kinds.js";
 import { LIVE_MAP_JS, LIVE_MAP_LOADER_JS } from "../src/lib/live-map.js";
+import { autoReload } from "../src/lib/auto-reload.js";
+import { openConnectHow } from "../src/lib/connect-how.js";
 import type { InlineScriptName } from "../src/lib/inline-scripts.js";
 
 /** Each inline script's readable source, as one function expression. */
@@ -52,6 +54,8 @@ export function inlineSources(): Readonly<Record<InlineScriptName, string>> {
     lmap: `(function (C) {\n${LIVE_MAP_JS}\n})`,
     lmapload: `(function (C) {\n${LIVE_MAP_LOADER_JS}\n})`,
     recent: `(function () {\n${RECENT_KINDS_JS}\n})`,
+    reload: `(${autoReload.toString()})`,
+    connecthow: `(${openConnectHow.toString()})`,
   };
 }
 

@@ -190,7 +190,7 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     await page.context().close();
   });
 
-  it("without a tag the home holds exactly THIRTEEN scripts — since the live fuel examples (owner 2026-12-02) the fuel slots' one script, since #1181 the starred road's commute card's, since #1180 the desktop dashboard's, since #1174 the bottom bar's fallback, the board's, since #564 the place block's and the render-then-fill filler's, since #1003 the endpoint chip's copy, since #939 the place cards' in-place refresh, since #707 the SID gate's, since 2.4.4 (review B2) the charging filter's submit, since #1088 the place headline's, since 2.4.6 the station search's type-ahead, since #1186 the recent places' kinds, all inline under this request's nonce — and the nonce policy with no Google origin (#404)", async () => {
+  it("without a tag the home holds exactly FOURTEEN scripts — since the 20-minute refresh moved from a meta refresh into a script (the meta form only under noscript) its reload, since the live fuel examples (owner 2026-12-02) the fuel slots' one script, since #1181 the starred road's commute card's, since #1180 the desktop dashboard's, since #1174 the bottom bar's fallback, the board's, since #564 the place block's and the render-then-fill filler's, since #1003 the endpoint chip's copy, since #939 the place cards' in-place refresh, since #707 the SID gate's, since 2.4.4 (review B2) the charging filter's submit, since #1088 the place headline's, since 2.4.6 the station search's type-ahead, since #1186 the recent places' kinds, all inline under this request's nonce — and the nonce policy with no Google origin (#404)", async () => {
     const { page, seen, headers } = await open(NO_TAG_PORT, "/de");
     const csp = headers["content-security-policy"] ?? "";
     const nonce = /'nonce-([A-Za-z0-9_-]+)'/.exec(csp)?.[1] ?? "";
@@ -199,6 +199,7 @@ describe("S2 — one external stylesheet under the no-script CSP", () => {
     expect(csp).not.toContain("google");
     const scripts = await page.$$eval("script:not([type='application/ld+json'])", (ss) => ss.map((x) => ({ src: x.getAttribute("src"), nonce: x.nonce })));
     expect(scripts).toEqual([
+      { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },
       { src: null, nonce },
@@ -259,7 +260,7 @@ describe("S3 — the consent island, the only script, only with a tag", () => {
     const scripts = await page.$$eval("script", (s) => s.map((x) => x.nonce));
     expect(scripts.length).toBeGreaterThan(0);
     for (const n of scripts) expect(n).toBe(nonce);
-    expect(await page.$("astro-island")).not.toBeNull();
+    expect(await page.$("vf-consent")).not.toBeNull();
     await page.waitForSelector(".consent[role=dialog]", { state: "visible" });
     expect(seen.csp).toEqual([]);
     expect(seen.errors).toEqual([]);
@@ -349,7 +350,7 @@ describe("S3 — the consent island, the only script, only with a tag", () => {
   it("the tag value itself never appears in the no-tag document, and the island is absent there", async () => {
     const r = await fetch(`http://127.0.0.1:${NO_TAG_PORT}/de`);
     const html = await r.text();
-    expect(html).not.toContain("astro-island");
+    expect(html).not.toMatch(/astro-island|vf-consent/);
     expect(html).not.toContain(FAKE_TAG);
   });
 });

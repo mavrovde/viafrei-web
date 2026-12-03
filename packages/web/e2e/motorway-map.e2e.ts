@@ -252,7 +252,7 @@ describe("the fuel fragment (M16–M22)", () => {
       expect(r.status).toBe(200);
       expect(r.headers.get("cache-control")).toBe("private, no-store");
       expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive, nosnippet");
-      expect(r.body).not.toMatch(/<script|astro-island|googletagmanager/);
+      expect(r.body).not.toMatch(/<script|astro-island|vf-consent|googletagmanager/);
     }
     expect(person.body).toContain("Muster Tankstelle");
     expect(crawler.body).not.toMatch(/Muster Tankstelle|tankerk|\d[.,]\d{3}/i);
@@ -347,7 +347,7 @@ describe("measuring the motorway pages (G1–G5)", () => {
       for (const path of [pathFor("motorways", lang), motorwayPath(lang, "A7")]) {
         const r = await get(path, {}, TAGGED);
         expect(r.status, path).toBe(200);
-        expect(r.body, path).toMatch(/component-url="\/_a\/Consent\./);
+        expect(r.body, path).toMatch(/<vf-consent data-config="\{&quot;mode&quot;:&quot;bar&quot;/);
         expect(r.headers.get("content-security-policy"), path).toContain(GTAG_ORIGIN);
         // the document title is the static one: no live count in it
         // (an apostrophe is escaped as `&#39;`, which is no count — #1173's French `fermeture aujourd'hui`)
@@ -356,11 +356,13 @@ describe("measuring the motorway pages (G1–G5)", () => {
     }
     for (const path of [placePath("de", "koeln"), pathFor("fuel", "de"), "/impressum", "/datenschutz", "/de/404", `${MOTORWAY_FUEL_PATH}?road=A7&lang=de`]) {
       const r = await get(path, { "user-agent": PERSON_UA, "sec-fetch-site": "same-origin" }, TAGGED);
-      // the bar renders nothing until hydrated, so the island's component is what to look for (legal.e2e.ts)
-      expect(r.body, path).not.toMatch(/component-url="\/_a\/Consent\./);
+      // the bar is drawn by its script, so the host and its mode are what to look for (legal.e2e.ts)
+      expect(r.body, path).not.toMatch(/<vf-consent data-config="\{&quot;mode&quot;:&quot;bar&quot;/);
     }
     // and without a tag, a motorway page has no island at all
-    expect(all((await get(motorwayPath("de", "A7"))).body, "astro-island")).toHaveLength(0);
+    const a7 = (await get(motorwayPath("de", "A7"))).body;
+    expect(all(a7, "astro-island")).toHaveLength(0);
+    expect(all(a7, "vf-consent")).toHaveLength(0);
   });
 
   for (const lang of ["de", "en"] as const) {

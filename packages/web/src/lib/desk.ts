@@ -20,7 +20,10 @@
  * The map sticks under the site's sticky header: the script writes the header's height as `--desk-top` on the root
  * (a CSSOM property, which the page's CSP allows; the stylesheet's fallback is 7rem), again whenever the header's own
  * box changes (a `ResizeObserver`: the place bar opened). Below 1024 px it writes nothing and observes nothing, and
- * takes the property away when the window narrows.
+ * takes the property away when the window narrows. The height is never read while the script runs: the script runs
+ * as the page is parsed, and a layout read there laid out the whole half-parsed page at once (the perf round of
+ * 2026-12-02: a forced reflow of ~100 ms on the desktop home). The observer's first answer, after the browser's own
+ * layout, carries the height (`borderBoxSize`); a browser without the observer reads it in the next frame.
  *
  * It stores nothing and asks nothing. The fragment of a road page is swapped whole by the place island (`vf:main`):
  * the listeners sit on the `.desk` element, which is not swapped, and the collapse and the observer are run again. A
@@ -378,23 +381,32 @@ export const DESK_JS = `function (C) {
       if (!shown) row.scrollIntoView({ block: "start" });
     }
   }
+  function setTop(px) { document.documentElement.style.setProperty("--desk-top", Math.ceil(px) + "px"); }
   function top() {
     var h = document.querySelector(".site-head");
-    if (h) document.documentElement.style.setProperty("--desk-top", Math.ceil(h.getBoundingClientRect().height) + "px");
+    if (h) setTop(h.getBoundingClientRect().height);
+  }
+  // the observer's answer carries the box: no read of the layout at all (an older engine without it: read, after layout)
+  function seen(es) {
+    var b = es && es[0] && es[0].borderBoxSize;
+    if (b && b[0]) setTop(b[0].blockSize); else top();
   }
   // the sticky header changes height without a resize (the place bar opened, a line wrapping): the map and the connect
-  // column read its height again whenever it does, so they never slide under it
+  // column read its height again whenever it does, so they never slide under it. The first height comes the same way,
+  // after the browser's layout, never read here while the page is still being parsed.
   function follow() {
     var h = document.querySelector(".site-head");
     if (ro || !h) return;
     if (window.ResizeObserver) {
-      ro = new ResizeObserver(top);
+      ro = new ResizeObserver(seen);
       ro.observe(h);
-    } else window.addEventListener("resize", top, { passive: true });
+    } else {
+      window.addEventListener("resize", top, { passive: true });
+      window.requestAnimationFrame(top);
+    }
   }
   function run() {
     if (mq.matches) {
-      top();
       follow();
       place();
       collapse();

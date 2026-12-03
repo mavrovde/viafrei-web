@@ -78,6 +78,8 @@ describe("page-weight gate (#381 item 2) — planted failures", () => {
     const html = '<section class="tile is-error" id="tile-x"></section><ul><li class="fuel-board__station"></li><li class="fuel-board__station fuel-board__station--older"></li></ul><astro-island uid="1"></astro-island><script nonce="n">1</script>';
     expect(inspect(html)).toEqual({ errorTiles: 1, boardStations: 2, scripts: 1, analytics: 0, island: true });
     expect(inspect('<p class="fuel-board__stations"></p>')).toEqual({ errorTiles: 0, boardStations: 0, scripts: 0, analytics: 0, island: false });
+    // the consent dialog's host (no framework since the Svelte islands left) counts as the island
+    expect(inspect('<vf-consent data-config="{}"></vf-consent>').island).toBe(true);
     // #1198: a script that loads or calls analytics is counted; a class name "vf-noclarity" is not
     expect(inspect('<div class="vf-noclarity"></div><script nonce="n">gtag("config","G-1")</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script><script src="https://www.clarity.ms/tag/x"></script><script nonce="n">var a=1</script>').analytics).toBe(3);
     // #564: a panel that missed the deadline weighs nothing in the first HTML either — the gate cannot judge that page

@@ -103,6 +103,9 @@ type Inventory = {
   /** #1003: notes that do not carry exactly one endpoint chip, and every chip's address. */
   readonly chipless: number;
   readonly addresses: readonly string[];
+  /** Later notes as a line linking to the page's one expansion, and whether each link reaches it. */
+  readonly refs: number;
+  readonly refsOk: boolean;
 };
 
 /** Every answer bubble on the page and the note each carries — the rule, evaluated in the page. */
@@ -123,7 +126,12 @@ const INVENTORY = String.raw`(() => {
   // #1006 put the fragment's note under the place cards' QUESTIONS too (a question with no answer bubble), so the
   // answers' notes are the shell's <details> and the motorway examples' — and every note of either kind carries a chip
   const all = Array.from(document.querySelectorAll(".connect-note"));
-  const notes = all.filter((n) => n.matches("details.connect-note") || n.closest(".motorway__examples") !== null);
+  const notes = all.filter((n) => n.matches("details.connect-note, .connect-note--ref") || n.closest(".motorway__examples") !== null);
+  // one how-to per page (oneConnectNote): a later note is the same line linking to the page's one expansion
+  const refs = all.filter((n) => n.matches(".connect-note--ref"));
+  const how = document.getElementById("connect-how");
+  const refsOk = refs.every((n) => (n.querySelector("a.connect-note__link") || {}).getAttribute?.("href") === "#connect-how") && (refs.length === 0 || (how !== null && how.closest("details.connect-note") !== null));
+  const whole = all.filter((n) => !n.matches(".connect-note--ref"));
   const links = all.flatMap((n) => Array.from(n.querySelectorAll("a[data-cta-source]")));
   const chips = all.flatMap((n) => Array.from(n.querySelectorAll(".endpoint-chip")));
   return {
@@ -132,7 +140,9 @@ const INVENTORY = String.raw`(() => {
     bad,
     hrefs: [...new Set(links.map((l) => l.getAttribute("href")))],
     sources: [...new Set(links.concat(chips).map((l) => l.getAttribute("data-cta-source")))],
-    chipless: all.filter((n) => n.querySelectorAll(".endpoint-chip").length !== 1).length,
+    chipless: whole.filter((n) => n.querySelectorAll(".endpoint-chip").length !== 1).length,
+    refs: refs.length,
+    refsOk,
     addresses: [...new Set(chips.map((c) => (c.querySelector("code") || {}).textContent))],
   };
 })()`;
@@ -172,6 +182,9 @@ describe("#1001 inventory: every rendered example answer carries exactly one not
           expect(inv.sources, path).toEqual(sources);
           // #1003: every note carries the endpoint chip, and every chip says the one address
           expect(inv.chipless, path).toBe(0);
+          expect(inv.refsOk, path).toBe(true);
+          // a page with several answers keeps one expansion; the others link to it
+          if (min > 1) expect(inv.refs, path).toBe(inv.notes - 1);
           expect(inv.addresses, path).toEqual(["https://mcp.viafrei.de/mcp"]);
         } finally {
           await ctx.close();
@@ -179,6 +192,44 @@ describe("#1001 inventory: every rendered example answer carries exactly one not
       });
     }
   }
+});
+
+describe("the one how-to: a reference's link opens it (lib/connect-how.ts)", () => {
+  const inView = String.raw`(() => {
+    const t = document.getElementById("connect-how");
+    const box = t && t.closest("details");
+    const r = t ? t.getBoundingClientRect() : null;
+    return { open: box ? box.open : null, inView: r !== null && r.bottom > 0 && r.top < innerHeight && r.height > 0, focused: document.activeElement === t, hash: location.hash };
+  })()`;
+  type Seen = { open: boolean | null; inView: boolean; focused: boolean; hash: string };
+  for (const path of [pathFor("start", "de"), pathFor("business", "en")]) {
+    it(`${path}: a click on a reference opens the closed details, the target is in view and focused, the address carries #connect-how`, async () => {
+      const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 390, height: 844 } });
+      try {
+        const page = await visit(ctx, path);
+        expect((await page.evaluate<Seen>(inView)).open, path).toBe(false);
+        // the business page's later answers stand in closed cases (`details.biz-case__live`): a person opens one first
+        const caseSummary = page.locator("details.biz-case__live:has(.connect-note--ref) > summary").first();
+        if ((await caseSummary.count()) > 0) await caseSummary.click();
+        const ref = page.locator(".connect-note--ref a.connect-note__link:visible").last();
+        await ref.scrollIntoViewIfNeeded();
+        await ref.click();
+        await expect.poll(() => page.evaluate<Seen>(inView), { timeout: 5000 }).toEqual({ open: true, inView: true, focused: true, hash: "#connect-how" });
+      } finally {
+        await ctx.close();
+      }
+    });
+  }
+
+  it("a page opened at #connect-how shows the how-to open and in view", async () => {
+    const ctx = await browser.newContext({ userAgent: PERSON_UA, viewport: { width: 390, height: 844 } });
+    try {
+      const page = await visit(ctx, `${pathFor("start", "de")}#connect-how`);
+      await expect.poll(async () => { const v = await page.evaluate<Seen>(inView); return { open: v.open, inView: v.inView }; }, { timeout: 5000 }).toEqual({ open: true, inView: true });
+    } finally {
+      await ctx.close();
+    }
+  });
 });
 
 describe("#1001 the expansion", () => {

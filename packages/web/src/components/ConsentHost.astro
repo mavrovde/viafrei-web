@@ -1,0 +1,24 @@
+---
+/**
+ * The consent dialog's place on the page and its one script (`analytics/consent-ui.ts`): a measured page's bar or an
+ * unmeasured page's privacy-settings dialog, decided by `config.mode` (Base.astro). The words travel as the host's
+ * JSON attribute, so the script file is the same on every page and cached; the middleware writes the request's nonce
+ * onto its tag. No framework: the module runs once the document is parsed, the moment `client:load` ran the islands
+ * it replaced, so the page view is sent no later than before.
+ */
+import { CONSENT_HOST, type ConsentConfig } from "../analytics/consent-ui.js";
+
+interface Props {
+  config: ConsentConfig;
+}
+const { config } = Astro.props;
+const Host = CONSENT_HOST;
+---
+
+<Host data-config={JSON.stringify(config)}></Host>
+<script>
+  import Clarity from "@microsoft/clarity";
+  import { mountConsent } from "../analytics/consent-ui.js";
+
+  mountConsent(window, Clarity);
+</script>

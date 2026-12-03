@@ -11,10 +11,10 @@
  * (a place, a line, a road) may never reach Google, and the cheapest way to
  * make that true is a parameter type that cannot hold one.
  *
- * Nothing here contacts Google. The consent island (`components/Consent.svelte`)
+ * Nothing here contacts Google. The consent bar (`analytics/consent-ui.ts`)
  * is the only code that loads gtag.js, only after the accept control is
  * clicked, and only when `GOOGLE_TAG` is set (rules 1, 2). This module is the
- * vocabulary; the island is the mouth.
+ * vocabulary; the bar is the mouth.
  */
 import type { ConnectSource } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";

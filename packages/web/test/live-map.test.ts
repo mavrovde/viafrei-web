@@ -7,6 +7,7 @@
  *  - a toggle is stored only inside its click handler (the click-only rule, AC 8);
  *  - AC 6: the script, minified, is under 40 KB gzip (it is about 3 KB).
  */
+import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { foldWhole } from "@viafrei/design";
 import { describe, expect, it } from "vitest";
@@ -221,11 +222,14 @@ describe("#1183 part 5: the home asks for its map, then adds the same script as 
     expect(INLINE_SCRIPTS.lmapload.length).toBeLessThan(600);
     expect(liveMapLoaderScript("de")).toContain(`{"lang":"de","v":"${liveMapScriptVersion()}"}`);
   });
-  it("the script file is the inline script's exact text, kept a day under its version; another version is refused", async () => {
+  it("the script file is the inline script's exact text, kept a year and immutable under its version; another version is refused", async () => {
     const v = liveMapScriptVersion();
     const r = liveMapScriptFile(new Request(`http://shell${LIVE_MAP_SCRIPT_ROUTE}?lang=de&v=${v}`));
-    expect([r.status, r.headers.get("content-type"), r.headers.get("cache-control")]).toEqual([200, "text/javascript; charset=utf-8", "public, max-age=86400"]);
+    expect([r.status, r.headers.get("content-type"), r.headers.get("cache-control")]).toEqual([200, "text/javascript; charset=utf-8", "public, max-age=31536000, immutable"]);
     expect(await r.text()).toBe(liveMapScript("de"));
+    // immutable is safe only while the version names the whole body: the body is the hashed text and the address's lang
+    expect(liveMapScript("de")).toBe(`(${INLINE_SCRIPTS.lmap})({"lang":"de"});`);
+    expect(v).toBe(createHash("sha256").update(INLINE_SCRIPTS.lmap).digest("base64url").slice(0, 12));
     for (const q of ["lang=de&v=old", `lang=xx&v=${v}`, "lang=de", `lang=de&v=${v}&x=1`]) expect(liveMapScriptFile(new Request(`http://shell${LIVE_MAP_SCRIPT_ROUTE}?${q}`)).status, q).toBe(400);
   });
   it("the figure route's tag names its wrapper: a current tag revalidates, an older wrapper's is answered whole (#1223 review N1)", async () => {
