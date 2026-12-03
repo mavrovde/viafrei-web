@@ -242,10 +242,19 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   // A failing shot is kept for the release job to upload (VISUAL_ACTUAL_DIR): the next miss shows its own pixels, not a
   // re-shot that by construction passes.
   const actualDir = process.env["VISUAL_ACTUAL_DIR"] ?? "";
+  // ONE comparison per shot: the comparison `steadyShot`'s accept made of a buffer is the one its site reads (a full
+  // page decoded three times took the visual step from 4 to 7.5 minutes in the first dry run).
+  const judged = new Map<string, { readonly png: Buffer; readonly c: ReturnType<typeof compare> }>();
+  const compareOnce = (name: string, png: Buffer): ReturnType<typeof compare> => {
+    const seen = judged.get(name);
+    if (seen !== undefined && seen.png === png) return seen.c;
+    const c = compare(png, readFileSync(join(BASELINE_DIR, name)));
+    judged.set(name, { png, c });
+    return c;
+  };
   const matches = (png: Buffer, name: string): boolean => {
-    const base = join(BASELINE_DIR, name);
-    if (!existsSync(base)) return false;
-    const c = compare(png, readFileSync(base));
+    if (!existsSync(join(BASELINE_DIR, name))) return false;
+    const c = compareOnce(name, png);
     return "ratio" in c && c.ratio <= MAX_DIFF_RATIO;
   };
   /** One shot of `name`, steady; null (and its line, exit 2) when the page never settled. */
@@ -286,7 +295,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (update) { writeFileSync(join(outDir, name), png); continue; }
       const base = join(BASELINE_DIR, name);
       if (!existsSync(base)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(base));
+      const c = compareOnce(name, png);
       if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
       if (c.ratio > MAX_DIFF_RATIO) {
         if (code === 0) code = 1; // a size or baseline problem (2) outranks a difference (1)
@@ -313,7 +322,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (update) { writeFileSync(join(outDir, name), png); continue; }
       const base = join(BASELINE_DIR, name);
       if (!existsSync(base)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(base));
+      const c = compareOnce(name, png);
       if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
       if (c.ratio > MAX_DIFF_RATIO) {
         if (code === 0) code = 1;
@@ -338,7 +347,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (update) { writeFileSync(join(outDir, name), png); continue; }
       const base = join(BASELINE_DIR, name);
       if (!existsSync(base)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(base));
+      const c = compareOnce(name, png);
       if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
       if (c.ratio > MAX_DIFF_RATIO) {
         if (code === 0) code = 1;
@@ -368,7 +377,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (update) { writeFileSync(join(outDir, name), png); continue; }
       const file = join(BASELINE_DIR, name);
       if (!existsSync(file)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(file));
+      const c = compareOnce(name, png);
       if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
       if (c.ratio > MAX_DIFF_RATIO) {
         if (code === 0) code = 1;
@@ -391,7 +400,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (update) { writeFileSync(join(outDir, name), png); continue; }
       const file = join(BASELINE_DIR, name);
       if (!existsSync(file)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(file));
+      const c = compareOnce(name, png);
       if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
       if (c.ratio > MAX_DIFF_RATIO) {
         if (code === 0) code = 1;
@@ -414,7 +423,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       if (update) { writeFileSync(join(outDir, name), png); continue; }
       const file = join(BASELINE_DIR, name);
       if (!existsSync(file)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(file));
+      const c = compareOnce(name, png);
       if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
       if (c.ratio > MAX_DIFF_RATIO) {
         if (code === 0) code = 1;
