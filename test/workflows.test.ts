@@ -40,7 +40,7 @@ const SIBLING_PINS: Record<string, string> = {
   "googleapis/release-please-action": "45996ed1f6d02564a971a2fa1b5860e934307cf7",
   // v2.6.0, newer than the sibling pins at v2.5.0.
   "ossf/scorecard-action": "23f22cd43608bae7a1f1fa2603d7314dee9538a5",
-  "sigstore/cosign-installer": "756fe2d284c7292c4e9b62c8a28f1e5629c59532",
+  "sigstore/cosign-installer": "881c63bd87e38389154debd8331404ce7ca8a3ab",
   // v8.5.1, the commit of the upstream tag v8.5.1, newer than viafrei-api main's v8.4.0 (4d1dc0c…).
   "SonarSource/sonarqube-scan-action": "70bad232163b09d998ea0707ee80c0ec80798c16",
 };
