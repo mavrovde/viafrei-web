@@ -2350,6 +2350,19 @@
       ],
       "x-breaksConsumers": false,
       "x-final": true
+    },
+    "PlaceItem.geonameId": {
+      "schema": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "City districts (kind locality) only: the district's GeoNames id, the key the site's home reads a picked district by (?at=dst:<id>); absent for the other kinds.",
+      "x-source": "the main app's digest, queries/place-pick.ts DISTRICT_SUGGEST_SQL (gazetteer_places.external_id), offered by the place sheet and analysis/site-search.ts placeHits as ?at=dst:<id>",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
     }
   },
   "x-proposed-operations": {},
