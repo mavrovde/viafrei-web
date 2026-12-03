@@ -87,7 +87,7 @@ function cataloguePageOf(d: unknown, kind: SitemapCatalogueKind): { readonly tot
 }
 
 /** The next page's cursor, or null when the answer says there is none. */
-const nextCursorOf = (p: unknown): string | null => (isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null);
+export const nextCursorOf = (p: unknown): string | null => (isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null);
 
 /**
  * Every record of `kind`, following the catalogue's cursor; null when a page is not given, is not the kind asked, holds

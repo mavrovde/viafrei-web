@@ -54,7 +54,7 @@ function defaultStage(): string {
   writeFileSync(join(d, NO_PREVIOUS_MARKER), "");
   return d;
 }
-/** What scripts/carry-previous.sh hands the build as web-assets-previous: one `<digest hex>/` per named image, its dist inside. */
+/** What the Dockerfile's COPY hands carry-assets.ts from web-assets-previous (/tmp/web-assets-previous): one `<digest hex>/` per named image, its dist inside; carry-previous.sh writes it under app/packages/web/dist of the build context. */
 function prevs(...images: readonly (readonly [string, string])[]): string {
   const d = join(tmp(), "dist");
   for (const [ref, dist] of images) cpSync(dist, join(d, ref.slice(-64)), { recursive: true });
