@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
 import { autoReloadScript, homeReload } from "../src/lib/auto-reload.js";
-import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, lighthouseConfig, measureOnce, median, type Launch, type Scores } from "../scripts/lighthouse.js";
+import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
 
 const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };
 const runsOf = (s: Scores): Scores[] => Array.from({ length: RUNS }, () => s);
@@ -115,5 +115,33 @@ describe("each run's browser", () => {
     const { launch, log } = fakeBrowsers();
     await expect(measureOnce("http://127.0.0.1:1/de", "/de", launch, () => Promise.reject(new Error("ended on /en")))).rejects.toThrow("ended on /en");
     expect(log).toEqual(["launch 9001", "kill 9001"]);
+  });
+});
+
+describe("the adapters the gate runs with", () => {
+  it("launches the Chromium at the path given, headless and unsandboxed, a new launch per call", async () => {
+    const asked: { chromePath: string; chromeFlags: string[] }[] = [];
+    const launch = chromeLaunch((o) => {
+      asked.push(o);
+      return Promise.resolve({ port: 9100 + asked.length, kill: () => undefined });
+    }, "/ms-playwright/chromium/chrome");
+    expect((await launch()).port).toBe(9101);
+    expect((await launch()).port).toBe(9102);
+    expect(asked).toEqual([
+      { chromePath: "/ms-playwright/chromium/chrome", chromeFlags: ["--headless=new", "--no-sandbox"] },
+      { chromePath: "/ms-playwright/chromium/chrome", chromeFlags: ["--headless=new", "--no-sandbox"] },
+    ]);
+    expect(asked[0]?.chromeFlags).not.toBe(CHROME_FLAGS);
+  });
+
+  it("runs Lighthouse on the browser's port, JSON, errors only, with the page's own language", async () => {
+    const calls: unknown[][] = [];
+    const run = runWith((...a) => {
+      calls.push(a);
+      return Promise.resolve("lhr");
+    });
+    expect(await run("http://127.0.0.1:1/en", 9101, "/en")).toBe("lhr");
+    expect(calls).toEqual([["http://127.0.0.1:1/en", { port: 9101, output: "json", logLevel: "error" }, lighthouseConfig("/en")]]);
+    expect(lighthouseConfig("/en").settings.extraHeaders["Accept-Language"]).toBe("en");
   });
 });

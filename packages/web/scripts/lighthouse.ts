@@ -19,9 +19,10 @@
  * kept for all 35 runs collected the garbage of the run before during the next page's first paint, an unattributed
  * 50–300 ms main-thread task (V8 sweeping, no script) that the simulated 4× CPU turned into up to 693 ms of blocking
  * time — the medians fell from 100 to 83–93 on whichever pages the noise hit, a different set in every release run
- * since v0.2.0. A browser per run measured 35 of 35 runs at perf 100, blocking time 0. Exit 1 names each page and category under its floor;
- * exit 2 is "could not check" — a run that produced no score, or fewer runs
- * than asked (§5b: a gate over zero runs is not a pass).
+ * since v0.2.0. A browser per run measured 35 of 35 runs at perf 100, blocking time 0.
+ *
+ * Exit 1 names each page and category under its floor; exit 2 is "could not check" — a run that produced no score, or
+ * fewer runs than asked (§5b: a gate over zero runs is not a pass).
  *
  *   npm run build -w @viafrei/web && npx tsx packages/web/scripts/lighthouse.ts
  */
@@ -76,6 +77,21 @@ export async function measureOnce<R>(url: string, page: string, launch: Launch, 
   }
 }
 
+/** The flags every run's browser starts with. */
+export const CHROME_FLAGS = ["--headless=new", "--no-sandbox"] as const;
+
+/** A `Launch` of Playwright's Chromium at `chromePath` through `launchFn` (chrome-launcher's `launch`). */
+export function chromeLaunch(launchFn: (o: { chromePath: string; chromeFlags: string[] }) => ReturnType<Launch>, chromePath: string): Launch {
+  return () => launchFn({ chromePath, chromeFlags: [...CHROME_FLAGS] });
+}
+
+/** A `RunLighthouse` through `lh` (lighthouse's default export): JSON, errors only, the page's own config. */
+export function runWith<R>(
+  lh: (url: string, flags: { port: number; output: "json"; logLevel: "error" }, config: ReturnType<typeof lighthouseConfig>) => Promise<R>,
+): RunLighthouse<R> {
+  return (url, port, page) => lh(url, { port, output: "json", logLevel: "error" }, lighthouseConfig(page));
+}
+
 /** A run that ended anywhere but where it was asked judged another page: it throws, naming where it ended. */
 export function assertJudgedPage(page: string, finalDisplayedUrl: string): void {
   if (new URL(finalDisplayedUrl).pathname !== page) throw new Error(`${page}: Lighthouse ended on ${finalDisplayedUrl}`);
@@ -112,7 +128,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const digest = await startRealDigest();
   const shell = await startShell(shellPort, { DIGEST_URL: digest.url });
   const front = await startGzipFront(port, shellPort);
-  const launch: Launch = () => chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox"] });
+  const launch = chromeLaunch(chromeLauncher.launch, chromium.executablePath());
+  const run = runWith(lighthouse);
   const runs = new Map<string, Scores[]>();
   let code: 0 | 1 | 2 = 2;
   try {
@@ -128,9 +145,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       let attempts = 0;
       while (rs.length < RUNS && attempts < RUNS + 2) {
         attempts++;
-        const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, launch, (url, chromePort, p) =>
-          lighthouse(url, { port: chromePort, output: "json", logLevel: "error" }, lighthouseConfig(p)),
-        );
+        const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, launch, run);
         if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         const cats = r?.lhr.categories;
         if (!cats) continue;
