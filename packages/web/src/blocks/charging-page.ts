@@ -7,9 +7,9 @@
  * the facts (address, operator, town, Land, nearest junction) and the sources with the Stand.
  *
  * The reads:
- *   - `getChargingSite` by the page's slug (the proposed `getChargingSite.chargingId`), with the proposed
+ *   - `getChargingSite` by the page's slug (`getChargingSite.chargingId` takes it), with the proposed
  *     `ChargingSite.slug`, `ChargingSite.address` and `ChargePoint.connectors`. The page stands or falls with it: its
- *     404 is the 404 page once the API takes slugs (a 503 while that is proposed, `keyNotFound`), another slug in the answer a 301, any other failure a 503.
+ *     404 is the 404 page (`keyNotFound`: a 503 only while a key is proposed), another slug in the answer a 301, any other failure a 503.
  *   - `describeLocation` at the site's point: the town (its place page by `LocationData.gemeinde.slug`),
  *     the Land, the nearest junction (its exit page by `LocationData.junction.number`), each credited to
  *     the family the answer names for it.
@@ -566,7 +566,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const apiLang = lang === "de" ? "de" : "en";
   const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { siteLang: lang, apiLang, ...t });
-  // while getChargingSite.chargingId taking a slug is proposed, the API's 404 is "no slugs yet" (503), never the 404 page
+  // the API takes the slug, so its 404 is the 404 page (keyNotFound reads a 404 as "no slugs yet", a 503, only while a key is proposed)
   if (answer.state === "not-found") return keyNotFound("getChargingSite") === "missing" ? { kind: "missing" } : { kind: "failed" };
   const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);

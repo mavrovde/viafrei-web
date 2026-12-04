@@ -15,7 +15,7 @@ import { AREA_SHAPE } from "../src/lib/object-area.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, RELEASED, createApiMock, exampleOf, onceKeysReleased, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, RELEASED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -142,8 +142,8 @@ describe("the place cards from the API", () => {
     expect(one(html, "#place-ampel").attrs["class"]).toContain("ampel--yellow");
   });
 
-  it("say the neighbours could not be read while the proposed operation is not served", async () => {
-    const { html } = await cards("de");
+  it("say the neighbours could not be read when their read fails", async () => {
+    const { html } = await cards("de", { respond: { listNeighbouringPlaces: () => problem(503, "unavailable") } });
     expect(text(one(card(html, "neighbours"), ".pcard__lead"))).toBe(BLOCKS_COPY.de.place.neighbours.unread);
   });
 
@@ -353,12 +353,10 @@ describe("the place page from the API", () => {
     expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
   });
 
-  it("is the 404 for a slug the API does not know (a 503 while slugs are proposed), a 503 when the overview fails, and leaves a typed name to the digest", async () => {
+  it("is the 404 for a slug the API does not know, a 503 when the overview fails, and leaves a typed name to the digest", async () => {
+    // getPlaceOverview takes the slug (the contract at ecee25e5): its 404 is "no such place"
     const nf = cacheOf({ respond: { getPlaceOverview: () => problem(404, "not_found") } });
-    // getPlaceOverview.placeId taking a slug is proposed: today's 404 says "no slugs yet", not "no such place"
-    expect(await resolvePlacePageFromApi("de", "nirgendwo", { cache: nf.cache })).toEqual({ kind: "unavailable" });
-    const nf2 = cacheOf({ respond: { getPlaceOverview: () => problem(404, "not_found") } });
-    expect(await onceKeysReleased("getPlaceOverview", () => resolvePlacePageFromApi("de", "nirgendwo", { cache: nf2.cache }))).toEqual({ kind: "missing" });
+    expect(await resolvePlacePageFromApi("de", "nirgendwo", { cache: nf.cache })).toEqual({ kind: "missing" });
     const down = cacheOf({ respond: { getPlaceOverview: () => problem(500, "internal") } });
     expect(await resolvePlacePageFromApi("de", "koeln", { cache: down.cache })).toEqual({ kind: "unavailable" });
     // an overview without the place's point or name is not a page

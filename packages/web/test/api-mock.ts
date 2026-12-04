@@ -18,7 +18,6 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
-import { PENDING_KEY_PARAMETERS } from "../src/api/pending-operations.js";
 
 export const API_BASE = "http://api.test";
 
@@ -80,6 +79,8 @@ export const PROPOSED_FIELDS = ((PROPOSED as unknown as { "x-proposed-fields"?: 
 export const UNRECORDED = JSON.parse(readFileSync(new URL("./fixtures/api-unrecorded.json", import.meta.url), "utf8")) as {
   readonly answers: Readonly<Record<string, Readonly<Record<string, { readonly summary: string; readonly value: unknown }>>>>;
   readonly fields: Readonly<Record<string, ProposedField>>;
+  /** By `<operationId>.<path parameter>`: a stable key the contract takes that the recordings were not asked with, and its synthetic answer. */
+  readonly keys: Readonly<Record<string, { readonly description: string; readonly "x-example": unknown }>>;
 };
 /** The fields a test may add to the recorded rows: the proposed ones and the contract's unrecorded ones. */
 export const ADDED_FIELDS: Readonly<Record<string, ProposedField>> = { ...PROPOSED_FIELDS, ...UNRECORDED.fields };
@@ -106,7 +107,7 @@ export function withAddedFields<T>(operationId: string, body: T, keys?: readonly
 
 /**
  * `proposedQuery`: the query parameters the site proposes for a released operation (`x-proposed-parameters`), part of
- * `query`; today's API answers one 400 unless a test offers it (`offered: ["listChargingOptions.road"]`).
+ * `query`; today's API answers one 400 unless a test offers it (`offered: ["<operationId>.<name>"]`).
  */
 export type MockOp = { readonly operationId: string; readonly path: string; readonly query: readonly string[]; readonly proposedQuery: readonly string[]; readonly examples: Readonly<Record<string, unknown>>; readonly proposed: boolean };
 
@@ -222,20 +223,4 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
       if (unhandled.length > 0 || refused.length > 0) throw new Error(`api mock: unmatched ${JSON.stringify(unhandled)}, refused ${JSON.stringify(refused)}`);
     },
   };
-}
-
-/**
- * Runs `fn` as if viafrei-api had released `operationId`'s stable-key parameter (`PENDING_KEY_PARAMETERS` without its
- * entry), so a test reads both phases: today's 404 is unavailable, the released one the 404 page.
- */
-export async function onceKeysReleased<T>(operationId: string, fn: () => Promise<T>): Promise<T> {
-  const keys = PENDING_KEY_PARAMETERS as Record<string, string>;
-  const held = keys[operationId];
-  if (held === undefined) throw new Error(`${operationId} takes no pending key`);
-  delete keys[operationId];
-  try {
-    return await fn();
-  } finally {
-    keys[operationId] = held;
-  }
 }

@@ -17,7 +17,7 @@ import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
 import { apiRendersStation, resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, PROPOSED, createApiMock, exampleOf, onceKeysReleased, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -31,7 +31,7 @@ const NOW = new Date(snap("getStationPage").meta.generatedAt);
 const FUEL = /tankerk(?:ö|oe)nig|MTS-K|creativecommons\.tankerkoenig|fuel-price|fuelst|place-fuel--|\be10\b|diesel|super e5/iu;
 
 type Example = { stationId: string; header: Record<string, unknown>; flags: string[]; steplessAccess: string };
-const EXAMPLE = (PROPOSED as unknown as { "x-proposed-parameters": { "getStationPage.stationId": { "x-example": Example } } })["x-proposed-parameters"]["getStationPage.stationId"]["x-example"];
+const EXAMPLE = UNRECORDED.keys["getStationPage.stationId"]?.["x-example"] as Example;
 
 type Section = Record<string, unknown> & { id: string };
 /** The recorded page answer with the proposal's SYNTHETIC register record (header, facility flags, stepless access). */
@@ -115,7 +115,7 @@ describe("the station page from the API", () => {
     // the page asked the slug once, each part by the same slug, DB's board by the register's EVA number
     const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
     expect(q("getStationPage")).toEqual(["/v1/stations/koeln-hbf/page?departures=1&lang=de"]);
-    expect(q("listStationDepartures")).toEqual([`/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&lang=de`, `/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&lang=de&direction=arrivals`]);
+    expect(q("listStationDepartures")).toEqual([`/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&lang=de`, `/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&direction=arrivals&lang=de`]);
     // around and connections: the place cards' own nearby read (one answer), the town at the point, the stations near it
     expect(q("listNearby")).toHaveLength(1);
     expect(q("describeLocation")).toEqual(["/v1/location?at=50.94181%2C6.95761&lang=de"]);
@@ -128,7 +128,7 @@ describe("the station page from the API", () => {
     const { a } = await page("de");
     const board = one(a.html, "#pcard-station-board");
     const rec = snap("listStationDepartures").data as { departures: unknown[]; window: { matched: number } };
-    expect(all(board, "tr.pcard__dep").length).toBe(rec.departures.length);
+    expect(all(one(board, "#pcard-station-board-dep"), "tr.pcard__dep").length).toBe(rec.departures.length);
     expect(text(one(board, ".pcard__note"))).toBe(fill(BLOCKS_COPY.de.station.live.boardMore, { n: rec.window.matched - rec.departures.length }));
     expect(text(one(board, ".pcard__foot"))).toMatch(/DELFI/u);
     // DB Timetables' board: a card of its own, credited to DB alone, never blended with the share-alike live feed
@@ -154,10 +154,9 @@ describe("the station page from the API", () => {
     expect(text(one(a.area.html, "#place-title"))).toBe("In der Nähe von Köln Hbf");
   });
 
-  it("is the 404 for a slug no station carries (a 503 while slugs are proposed), a 503 when the page's read fails, a 301 for another spelling or a renamed station", async () => {
-    // getStationPage.stationId taking a slug is proposed: today's 404 says "no slugs yet", not "no such station"
-    expect((await resolve("de", "nirgendwo-hbf")).a).toEqual({ kind: "unavailable" });
-    expect(await onceKeysReleased("getStationPage", async () => (await resolve("de", "nirgendwo-hbf")).a)).toEqual({ kind: "missing" });
+  it("is the 404 for a slug no station carries, a 503 when the page's read fails, a 301 for another spelling or a renamed station", async () => {
+    // getStationPage takes the slug (the contract at ecee25e5): its 404 is "no such station"
+    expect((await resolve("de", "nirgendwo-hbf")).a).toEqual({ kind: "missing" });
     expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(500, "internal") })).a).toEqual({ kind: "unavailable" });
     expect((await resolve("de", "koeln-hbf", { getStationPage: () => problem(503, "unavailable") })).a).toEqual({ kind: "unavailable" });
     // an answer that names no station is no page either
@@ -308,7 +307,7 @@ describe("the arrivals, around the station and its connections (the main app's c
   };
 
   it("writes the departures and the arrivals as the main app's two tabs, the arrivals with their origins under From", async () => {
-    const m = createApiMock({ offered: ["listStationDepartures.direction"], fields: ["StopBoard.slug", "Departure.origin"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), listStationDepartures: arrivalsOf } });
+    const m = createApiMock({ fields: ["StopBoard.slug", "Departure.origin"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), listStationDepartures: arrivalsOf } });
     mocks.push(m);
     const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
     if (a.kind !== "page") throw new Error(a.kind);
@@ -323,8 +322,8 @@ describe("the arrivals, around the station and its connections (the main app's c
     expect(all(one(board, "#pcard-station-board-dep"), "th").map((x) => text(x))[2]).toBe(BLOCKS_COPY.de.board.colTo);
   });
 
-  it("keeps the departures when today's API refuses the arrivals: the arrivals panel says it could not read them", async () => {
-    const { a } = await page("de");
+  it("keeps the departures when the arrivals cannot be read: the arrivals panel says it could not read them", async () => {
+    const { a } = await page("de", { listStationDepartures: (u) => (u.searchParams.get("direction") === "arrivals" ? problem(503, "unavailable") : ok(snap("listStationDepartures"))) });
     const board = one(a.html, "#pcard-station-board");
     expect(text(one(one(board, "#pcard-station-board-arr"), ".stpage__lead"))).toBe(W.live.arrivalsError);
     expect(all(one(board, "#pcard-station-board-dep"), ".pcard__dep").length).toBeGreaterThan(0);

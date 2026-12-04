@@ -85,8 +85,8 @@ export type StationApiPath = { readonly cache: ApiCache; readonly timeoutMs?: nu
  *   - the board's choices in the address (`boardFilterOf`: side, mode, platform, to, line, time, issues, stepfree) are
  *     the proposed board filters of `listStationDepartures`; a page under a choice is a variant (noindex, the bare page
  *     its canonical), as the digest's is;
- *   - `getStationPage` by the slug (the proposed `getStationPage.stationId`): the API's 404 is the 404 page once the API takes
- *     slugs, a 503 while that is proposed (`keyNotFound`); any other
+ *   - `getStationPage` by the slug (`getStationPage.stationId` takes it): the API's 404 is the 404 page
+ *     (`keyNotFound`: a 503 only while a key is proposed); any other
  *     failure (or an answer that names no station) a 503 — never a page that claims what it could not read;
  *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
  *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and
@@ -99,7 +99,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t });
-  // while getStationPage.stationId taking a slug is proposed, the API's 404 is "no slugs yet", never the 404 page
+  // the API takes the slug, so its 404 is the 404 page (keyNotFound reads it as "no slugs yet" only while a key is proposed)
   if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
   if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
   const e = r.envelope as { data?: unknown; meta?: unknown };

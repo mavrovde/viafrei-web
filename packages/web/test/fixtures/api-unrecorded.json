@@ -1,8 +1,9 @@
 {
   "x-source": {
-    "comment": "What the contract (api-openapi.json, viafrei-api f77fea88, after release 2.1.4) serves that the recorded production answers (api-snapshots/, 2.1.4) predate. Every value here is SYNTHETIC, moved from api-proposed.json when the API took the proposal; none is a recorded row. test/api-mock.ts answers an operation here with its first answer when none was recorded, and adds a field here to the recorded rows exactly as it adds a proposed field (fields). Each entry leaves once the answers are recorded again from an API that serves it.",
+    "comment": "What the contract (api-openapi.json, viafrei-api ecee25e5, after release 2.4.1) serves that the recorded production answers (api-snapshots/, 2.1.4) predate. Every value here is SYNTHETIC, moved from api-proposed.json when the API took the proposal; none is a recorded row. test/api-mock.ts answers an operation here with its first answer when none was recorded, and adds a field here to the recorded rows exactly as it adds a proposed field (fields). Each entry leaves once the answers are recorded again from an API that serves it.",
     "answers": "By operationId: the operation's synthetic answers, by example name, in the contract's shape.",
-    "fields": "By <Schema>.<field>: a field the contract declares and the recorded answers lack, with its synthetic example (rows, by, values and otherwise as in api-proposed.json; without otherwise, a row the example does not name is left without the field, as the contract leaves it absent)."
+    "fields": "By <Schema>.<field>: a field the contract declares and the recorded answers lack, with its synthetic example (rows, by, values and otherwise as in api-proposed.json; without otherwise, a row the example does not name is left without the field, as the contract leaves it absent).",
+    "keys": "By <operationId>.<path parameter>: a record's stable key the contract takes and the recordings were not made with, with the synthetic answer for it (moved from api-proposed.json's x-proposed-parameters when the API took the key)."
   },
   "answers": {
     "getGermanyNow": {
@@ -459,15 +460,27 @@
             "items": [
               {
                 "slug": "aachen-hbf",
-                "lastModified": "2026-12-01T18:40:00Z"
+                "lastModified": "2026-12-01T18:40:00Z",
+                "name": "Aachen Hbf",
+                "town": "Aachen",
+                "category": 2,
+                "sourceFamily": "db_stada"
               },
               {
                 "slug": "berlin-friedrichstrasse",
-                "lastModified": "2026-12-01T18:41:00Z"
+                "lastModified": "2026-12-01T18:41:00Z",
+                "name": "Berlin Friedrichstraße",
+                "town": "Berlin",
+                "category": 1,
+                "sourceFamily": "db_stada"
               },
               {
                 "slug": "koeln-hbf",
-                "lastModified": null
+                "lastModified": null,
+                "name": "Köln Hbf",
+                "town": "Köln",
+                "category": 1,
+                "sourceFamily": "db_stada"
               }
             ]
           },
@@ -492,6 +505,1396 @@
           },
           "links": {
             "self": "https://api.viafrei.de/v1/catalogue/stations?limit=3"
+          }
+        }
+      }
+    },
+    "getMotorwayTimeline": {
+      "a3": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: A3 today, until 19:00",
+        "value": {
+          "data": {
+            "road": "A3",
+            "day": "2026-12-01",
+            "hours": [
+              {
+                "hour": 0,
+                "start": "2026-11-30T23:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 1,
+                "items": [
+                  {
+                    "kind": "jam",
+                    "headline": "A3 | Beispielort 1 - Musterort 1",
+                    "subtitle": "Beispielstadt -> Musterstadt"
+                  }
+                ]
+              },
+              {
+                "hour": 1,
+                "start": "2026-12-01T00:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 2,
+                "start": "2026-12-01T01:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 3,
+                "start": "2026-12-01T02:00:00Z",
+                "observed": false,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 4,
+                "start": "2026-12-01T03:00:00Z",
+                "observed": false,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 5,
+                "start": "2026-12-01T04:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 6,
+                "start": "2026-12-01T05:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 7,
+                "start": "2026-12-01T06:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 32,
+                "items": [
+                  {
+                    "kind": "jam",
+                    "headline": "A3 | Beispielort 2 - Musterort 2",
+                    "subtitle": "Beispielstadt -> Musterstadt"
+                  }
+                ]
+              },
+              {
+                "hour": 8,
+                "start": "2026-12-01T07:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 9,
+                "start": "2026-12-01T08:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 10,
+                "start": "2026-12-01T09:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 11,
+                "start": "2026-12-01T10:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 12,
+                "start": "2026-12-01T11:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 13,
+                "start": "2026-12-01T12:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 14,
+                "start": "2026-12-01T13:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 15,
+                "start": "2026-12-01T14:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 16,
+                "start": "2026-12-01T15:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 17,
+                "start": "2026-12-01T16:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 18,
+                "start": "2026-12-01T17:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 1,
+                "items": [
+                  {
+                    "kind": "jam",
+                    "headline": "A3 | Beispielort 26 - Musterort 26",
+                    "subtitle": "Beispielstadt -> Musterstadt"
+                  }
+                ]
+              },
+              {
+                "hour": 19,
+                "start": "2026-12-01T18:00:00Z",
+                "observed": true,
+                "reached": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 20,
+                "start": "2026-12-01T19:00:00Z",
+                "observed": false,
+                "reached": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 21,
+                "start": "2026-12-01T20:00:00Z",
+                "observed": false,
+                "reached": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 22,
+                "start": "2026-12-01T21:00:00Z",
+                "observed": false,
+                "reached": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 23,
+                "start": "2026-12-01T22:00:00Z",
+                "observed": false,
+                "reached": false,
+                "jams": 0,
+                "items": []
+              }
+            ]
+          },
+          "meta": {
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "generatedAt": "2026-12-01T19:00:00Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:43:08Z",
+            "freshness": [],
+            "attribution": [
+              {
+                "family": "autobahn",
+                "domain": "roads",
+                "publisher": "Autobahn GmbH open API — roadworks, warnings, closures, webcams, lorry parking, charging",
+                "text": "Verkehrsdaten: Autobahn GmbH des Bundes",
+                "licence": "open data (Autobahn GmbH)",
+                "licenceUrl": "https://verkehr.autobahn.de",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://verkehr.autobahn.de",
+                "sourceUrl": "https://verkehr.autobahn.de"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "notesByFamily": {}
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/motorways/A3/timeline"
+          }
+        }
+      }
+    },
+    "listMotorwayCrossings": {
+      "a3": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: four of the A3's interchanges",
+        "value": {
+          "data": [
+            {
+              "junction": {
+                "id": "lcl:110",
+                "number": "110",
+                "name": "AK Deggendorf",
+                "kind": "interchange",
+                "state": "09",
+                "lat": 48.79,
+                "lon": 12.98
+              },
+              "km": 64,
+              "roads": [
+                {
+                  "road": "A92",
+                  "junction": {
+                    "id": "lcl:110",
+                    "number": "110",
+                    "name": "AK Deggendorf",
+                    "kind": "interchange",
+                    "state": "09",
+                    "lat": 48.79,
+                    "lon": 12.98
+                  },
+                  "lamp": "amber"
+                }
+              ]
+            },
+            {
+              "junction": {
+                "id": "lcl:99",
+                "number": "99",
+                "name": "AK Regensburg",
+                "kind": "interchange",
+                "state": "09",
+                "lat": 49.01,
+                "lon": 12.17
+              },
+              "km": 134,
+              "roads": [
+                {
+                  "road": "A93",
+                  "junction": {
+                    "id": "lcl:99",
+                    "number": "99",
+                    "name": "AK Regensburg",
+                    "kind": "interchange",
+                    "state": "09",
+                    "lat": 49.01,
+                    "lon": 12.17
+                  },
+                  "lamp": "green"
+                }
+              ]
+            },
+            {
+              "junction": {
+                "id": "lcl:88",
+                "number": "88",
+                "name": "AK Nürnberg",
+                "kind": "interchange",
+                "state": "09",
+                "lat": 49.47,
+                "lon": 11.18
+              },
+              "km": 219,
+              "roads": [
+                {
+                  "road": "A9",
+                  "junction": {
+                    "id": "lcl:88",
+                    "number": "88",
+                    "name": "AK Nürnberg",
+                    "kind": "interchange",
+                    "state": "09",
+                    "lat": 49.47,
+                    "lon": 11.18
+                  },
+                  "lamp": null
+                }
+              ]
+            },
+            {
+              "junction": {
+                "id": "lcl:1",
+                "number": "1",
+                "name": "AK Oberhausen",
+                "kind": "interchange",
+                "state": "05",
+                "lat": 51.53,
+                "lon": 6.86
+              },
+              "km": 0.05,
+              "roads": [
+                {
+                  "road": "A2",
+                  "junction": {
+                    "id": "lcl:1",
+                    "number": "1",
+                    "name": "AK Oberhausen",
+                    "kind": "interchange",
+                    "state": "05",
+                    "lat": 51.53,
+                    "lon": 6.86
+                  },
+                  "lamp": "amber"
+                },
+                {
+                  "road": "A516",
+                  "junction": {
+                    "id": "lcl:1",
+                    "number": "1",
+                    "name": "AK Oberhausen",
+                    "kind": "interchange",
+                    "state": "05",
+                    "lat": 51.53,
+                    "lon": 6.86
+                  },
+                  "lamp": "amber"
+                }
+              ]
+            }
+          ],
+          "meta": {
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "generatedAt": "2026-12-01T19:00:00Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:43:08Z",
+            "freshness": [],
+            "attribution": [
+              {
+                "family": "bast_lcl",
+                "domain": "roads",
+                "publisher": "TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet",
+                "text": "TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/LCL/location-code-list.html",
+                "sourceUrl": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/LCL/location-code-list.html"
+              },
+              {
+                "family": "autobahn",
+                "domain": "roads",
+                "publisher": "Autobahn GmbH open API — roadworks, warnings, closures, webcams, lorry parking, charging",
+                "text": "Verkehrsdaten: Autobahn GmbH des Bundes",
+                "licence": "open data (Autobahn GmbH)",
+                "licenceUrl": "https://verkehr.autobahn.de",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://verkehr.autobahn.de",
+                "sourceUrl": "https://verkehr.autobahn.de"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "notesByFamily": {}
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/motorways/A3/crossings"
+          }
+        }
+      }
+    },
+    "listMotorwayWeatherWarnings": {
+      "a3": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: two warnings on the A3",
+        "value": {
+          "data": {
+            "road": "A3",
+            "warnings": [
+              {
+                "warning": {
+                  "id": "dwd:SYN-FROST-1",
+                  "hazard": "frost",
+                  "level": 1,
+                  "levelName": "Stufe 1",
+                  "issuer": "Deutscher Wetterdienst",
+                  "headline": "Amtliche WARNUNG vor FROST",
+                  "textLanguage": "de",
+                  "validity": {
+                    "from": "2026-12-01T17:00:00Z",
+                    "fromLocal": "2026-12-01T18:00:00+01:00",
+                    "until": "2026-12-02T09:00:00Z",
+                    "untilLocal": "2026-12-02T10:00:00+01:00"
+                  },
+                  "inForce": true,
+                  "event": "FROST",
+                  "identifier": "dwd:SYN-FROST-1",
+                  "published": "2026-12-01T17:00:00Z",
+                  "publishedLocal": "2026-12-01T18:00:00+01:00",
+                  "area": {
+                    "name": "Warngebiet SYN",
+                    "cellId": "SYN",
+                    "geometry": null
+                  },
+                  "sourceFamily": "dwd_warnings",
+                  "description": "Es tritt leichter Frost bis -2 °C auf. Bei längerem Aufklaren sinken die Temperaturen auf Werte bis -6 °C.",
+                  "instruction": null,
+                  "unaltered": false,
+                  "urgency": null,
+                  "certainty": null,
+                  "levelSource": null,
+                  "english": null
+                },
+                "stretch": {
+                  "from": {
+                    "id": "lcl:110",
+                    "number": "110",
+                    "name": "AK Deggendorf",
+                    "kind": "interchange",
+                    "state": "09",
+                    "lat": 48.79,
+                    "lon": 12.98
+                  },
+                  "to": {
+                    "id": "lcl:110",
+                    "number": "110",
+                    "name": "AK Deggendorf",
+                    "kind": "interchange",
+                    "state": "09",
+                    "lat": 48.79,
+                    "lon": 12.98
+                  }
+                },
+                "location": {
+                  "lat": 48.79,
+                  "lon": 12.98
+                }
+              },
+              {
+                "warning": {
+                  "id": "dwd:SYN-GLATT-2",
+                  "hazard": "ice",
+                  "level": 2,
+                  "levelName": "Stufe 2",
+                  "issuer": "Deutscher Wetterdienst",
+                  "headline": "Amtliche WARNUNG vor GLÄTTE",
+                  "textLanguage": "de",
+                  "validity": {
+                    "from": "2026-12-01T18:00:00Z",
+                    "fromLocal": "2026-12-01T19:00:00+01:00",
+                    "until": null,
+                    "untilLocal": null
+                  },
+                  "inForce": true,
+                  "event": "GLÄTTE",
+                  "identifier": "dwd:SYN-GLATT-2",
+                  "published": "2026-12-01T18:00:00Z",
+                  "publishedLocal": "2026-12-01T19:00:00+01:00",
+                  "area": {
+                    "name": "Warngebiet SYN",
+                    "cellId": "SYN",
+                    "geometry": null
+                  },
+                  "sourceFamily": "dwd_warnings",
+                  "description": "Es tritt leichte Glätte durch überfrierende Nässe auf.",
+                  "instruction": null,
+                  "unaltered": false,
+                  "urgency": null,
+                  "certainty": null,
+                  "levelSource": null,
+                  "english": null
+                },
+                "stretch": {
+                  "from": {
+                    "id": "SYN:107",
+                    "number": "107",
+                    "name": "AS Iggensbach",
+                    "kind": "junction",
+                    "state": null,
+                    "lat": 48.73,
+                    "lon": 13.1
+                  },
+                  "to": {
+                    "id": "SYN:108",
+                    "number": "108",
+                    "name": "AS Hengersberg",
+                    "kind": "junction",
+                    "state": null,
+                    "lat": 48.73,
+                    "lon": 13.1
+                  }
+                },
+                "location": {
+                  "lat": 48.73,
+                  "lon": 13.1
+                }
+              }
+            ]
+          },
+          "meta": {
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "generatedAt": "2026-12-01T19:00:00Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:43:00Z",
+            "freshness": [],
+            "attribution": [
+              {
+                "family": "dwd_warnings",
+                "domain": "weather",
+                "publisher": "DWD amtliche Wetterwarnungen — nationwide, per warn cell",
+                "text": "Quelle: Deutscher Wetterdienst",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://www.dwd.de/copyright",
+                "sourceUrl": "https://www.dwd.de/copyright"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "notesByFamily": {}
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/motorways/A3/weather"
+          }
+        }
+      }
+    },
+    "listMotorwayRoadWeather": {
+      "a3": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: three stations on the A3",
+        "value": {
+          "data": {
+            "road": "A3",
+            "runAt": "2026-12-01T18:00:00Z",
+            "stale": false,
+            "available": true,
+            "stations": [
+              {
+                "id": "SYN-4711",
+                "name": "Suben Bruecke",
+                "segmentType": 2,
+                "positionSource": null,
+                "location": {
+                  "lat": 48.45,
+                  "lon": 13.42
+                },
+                "distanceM": 0,
+                "junction": {
+                  "id": "SYN:118",
+                  "number": "118",
+                  "name": "AS Pocking",
+                  "kind": "junction",
+                  "state": null,
+                  "lat": 48.45,
+                  "lon": 13.42
+                },
+                "hours": [
+                  {
+                    "validAt": "2026-12-01T20:00:00Z",
+                    "validAtLocal": "2026-12-01T20:00:00+01:00",
+                    "runAt": "2026-12-01T18:00:00Z",
+                    "surfaceTempC": -2.4,
+                    "airTempC": -3.7,
+                    "roadCondition": 1,
+                    "rainMm": null,
+                    "snowMm": null
+                  },
+                  {
+                    "validAt": "2026-12-01T21:00:00Z",
+                    "validAtLocal": "2026-12-01T21:00:00+01:00",
+                    "runAt": "2026-12-01T18:00:00Z",
+                    "surfaceTempC": -2.8,
+                    "airTempC": -4,
+                    "roadCondition": 1,
+                    "rainMm": null,
+                    "snowMm": null
+                  }
+                ],
+                "sourceFamily": "dwd_road_catalogue",
+                "forecastFamily": "dwd_road_forecast"
+              },
+              {
+                "id": "SYN-4712",
+                "name": "Bayerischer Wald",
+                "segmentType": 1,
+                "positionSource": null,
+                "location": {
+                  "lat": 48.9,
+                  "lon": 12.7
+                },
+                "distanceM": 0,
+                "junction": {
+                  "id": "SYN:106",
+                  "number": "106",
+                  "name": "AS Bogen",
+                  "kind": "junction",
+                  "state": null,
+                  "lat": 48.9,
+                  "lon": 12.7
+                },
+                "hours": [
+                  {
+                    "validAt": "2026-12-01T20:00:00Z",
+                    "validAtLocal": "2026-12-01T20:00:00+01:00",
+                    "runAt": "2026-12-01T18:00:00Z",
+                    "surfaceTempC": -0.6,
+                    "airTempC": -2.7,
+                    "roadCondition": 1,
+                    "rainMm": null,
+                    "snowMm": null
+                  }
+                ],
+                "sourceFamily": "dwd_road_catalogue",
+                "forecastFamily": "dwd_road_forecast"
+              },
+              {
+                "id": "SYN-4713",
+                "name": "AK Regensburg",
+                "segmentType": 1,
+                "positionSource": null,
+                "location": {
+                  "lat": 49.01,
+                  "lon": 12.17
+                },
+                "distanceM": 0,
+                "junction": {
+                  "id": "lcl:99",
+                  "number": "99",
+                  "name": "AK Regensburg",
+                  "kind": "interchange",
+                  "state": "09",
+                  "lat": 49.01,
+                  "lon": 12.17
+                },
+                "hours": [
+                  {
+                    "validAt": "2026-12-01T20:00:00Z",
+                    "validAtLocal": "2026-12-01T20:00:00+01:00",
+                    "runAt": "2026-12-01T18:00:00Z",
+                    "surfaceTempC": 1,
+                    "airTempC": -2.1,
+                    "roadCondition": 3,
+                    "rainMm": null,
+                    "snowMm": null
+                  }
+                ],
+                "sourceFamily": "dwd_road_catalogue",
+                "forecastFamily": "dwd_road_forecast"
+              }
+            ]
+          },
+          "meta": {
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "generatedAt": "2026-12-01T19:00:00Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:00:00Z",
+            "freshness": [],
+            "attribution": [
+              {
+                "family": "dwd_road_catalogue",
+                "domain": "weather",
+                "publisher": "DWD Straßenwetterstationen — station catalogue (names, positions), daily",
+                "text": "Quelle: Deutscher Wetterdienst. Datenquelle: BMVBS und Straßenbauverwaltungen der Länder",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://opendata.dwd.de/weather/local_forecasts/swsmos/",
+                "sourceUrl": "https://www.dwd.de/copyright"
+              },
+              {
+                "family": "dwd_road_forecast",
+                "domain": "weather",
+                "publisher": "DWD Straßenwetter-Prognose (SWSMOS) — hourly road-surface forecast per road-weather station, out to 167 h",
+                "text": "Quelle: Deutscher Wetterdienst. Datenquelle: BMVBS und Straßenbauverwaltungen der Länder",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://opendata.dwd.de/weather/local_forecasts/swsmos/",
+                "sourceUrl": "https://www.dwd.de/copyright"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "notesByFamily": {}
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/motorways/A3/road-weather"
+          }
+        }
+      }
+    },
+    "listNeighbouringPlaces": {
+      "koeln": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: three towns around Köln",
+        "value": {
+          "data": [
+            {
+              "id": "05316000",
+              "ags": "05316000",
+              "name": "Leverkusen",
+              "kind": "municipality",
+              "population": 167000,
+              "location": {
+                "lat": 51.03245,
+                "lon": 6.98432
+              },
+              "distanceM": 11000,
+              "motorways": [
+                {
+                  "road": "A3",
+                  "lamp": "amber"
+                },
+                {
+                  "road": "A1",
+                  "lamp": "green"
+                },
+                {
+                  "road": "A59",
+                  "lamp": "green"
+                }
+              ],
+              "lamp": "amber",
+              "slug": "leverkusen",
+              "sourceFamily": "bkg_gvisys",
+              "districtCode": null
+            },
+            {
+              "id": "05362028",
+              "ags": "05362028",
+              "name": "Hürth",
+              "kind": "municipality",
+              "population": 60000,
+              "location": {
+                "lat": 50.86948,
+                "lon": 6.864
+              },
+              "distanceM": 10000,
+              "motorways": [
+                {
+                  "road": "A1",
+                  "lamp": "amber"
+                },
+                {
+                  "road": "A4",
+                  "lamp": "green"
+                }
+              ],
+              "lamp": "amber",
+              "slug": "huerth",
+              "sourceFamily": "bkg_gvisys",
+              "districtCode": null
+            },
+            {
+              "id": "05362016",
+              "ags": "05362016",
+              "name": "Frechen",
+              "kind": "municipality",
+              "population": 52000,
+              "location": {
+                "lat": 50.90971,
+                "lon": 6.81232
+              },
+              "distanceM": 11000,
+              "motorways": [
+                {
+                  "road": "A4",
+                  "lamp": "green"
+                }
+              ],
+              "lamp": "green",
+              "slug": "frechen",
+              "sourceFamily": "bkg_gvisys",
+              "districtCode": null
+            }
+          ],
+          "meta": {
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "generatedAt": "2026-12-01T19:00:00Z",
+            "language": "de",
+            "asOf": null,
+            "freshness": [],
+            "attribution": [
+              {
+                "family": "bkg_gvisys",
+                "domain": "places",
+                "publisher": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "text": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "licence": "dl-de/by-2-0",
+                "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html",
+                "sourceUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html"
+              },
+              {
+                "family": "bast_lcl",
+                "domain": "roads",
+                "publisher": "TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet",
+                "text": "TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen (BASt), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), bearbeitet",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/LCL/location-code-list.html",
+                "sourceUrl": "https://www.bast.de/DE/Themen/Digitales/HF_1/Massnahmen/LCL/location-code-list.html"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "page": {
+              "limit": 6,
+              "hasMore": false
+            },
+            "notesByFamily": {}
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/places/41642/neighbours"
+          }
+        }
+      }
+    },
+    "getStateFacts": {
+      "nrw": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: Nordrhein-Westfalen as the live Land page of 2026-12-01 states it (its population figures rounded)",
+        "value": {
+          "data": {
+            "state": "05",
+            "areaKm2": 34112.65,
+            "capitals": [
+              {
+                "id": "05111000",
+                "ags": "05111000",
+                "name": "Düsseldorf",
+                "slug": "duesseldorf"
+              }
+            ],
+            "neighbours": [
+              "03",
+              "06",
+              "07"
+            ],
+            "cities": [
+              {
+                "id": "05315000",
+                "ags": "05315000",
+                "name": "Köln",
+                "slug": "koeln",
+                "population": 1084000,
+                "lamp": "red",
+                "counts": {
+                  "closures": 1,
+                  "jams": 1,
+                  "warnings": 0,
+                  "roadworks": 18
+                }
+              },
+              {
+                "id": "05111000",
+                "ags": "05111000",
+                "name": "Düsseldorf",
+                "slug": "duesseldorf",
+                "population": 631000,
+                "lamp": "green",
+                "counts": {
+                  "closures": 0,
+                  "jams": 0,
+                  "warnings": 0,
+                  "roadworks": 0
+                }
+              },
+              {
+                "id": "05913000",
+                "ags": "05913000",
+                "name": "Dortmund",
+                "slug": "dortmund",
+                "population": 595000,
+                "lamp": "amber",
+                "counts": {
+                  "closures": 0,
+                  "jams": 0,
+                  "warnings": 0,
+                  "roadworks": 7
+                }
+              },
+              {
+                "id": "05113000",
+                "ags": "05113000",
+                "name": "Essen",
+                "slug": "essen",
+                "population": 584000,
+                "lamp": "amber",
+                "counts": {
+                  "closures": 0,
+                  "jams": 0,
+                  "warnings": 0,
+                  "roadworks": 2
+                }
+              },
+              {
+                "id": "05112000",
+                "ags": "05112000",
+                "name": "Duisburg",
+                "slug": "duisburg",
+                "population": 503000,
+                "lamp": "red",
+                "counts": {
+                  "closures": 4,
+                  "jams": 0,
+                  "warnings": 0,
+                  "roadworks": 14
+                }
+              },
+              {
+                "id": "05911000",
+                "ags": "05911000",
+                "name": "Bochum",
+                "slug": "bochum",
+                "population": 366000,
+                "lamp": "red",
+                "counts": {
+                  "closures": 1,
+                  "jams": 0,
+                  "warnings": 0,
+                  "roadworks": 8
+                }
+              },
+              {
+                "id": "05124000",
+                "ags": "05124000",
+                "name": "Wuppertal",
+                "slug": "wuppertal",
+                "population": 358000,
+                "lamp": "red",
+                "counts": {
+                  "closures": 5,
+                  "jams": 0,
+                  "warnings": 0,
+                  "roadworks": 24
+                }
+              },
+              {
+                "id": "05711000",
+                "ags": "05711000",
+                "name": "Bielefeld",
+                "slug": "bielefeld",
+                "population": 335000,
+                "lamp": "green",
+                "counts": {
+                  "closures": 0,
+                  "jams": 0,
+                  "warnings": 0,
+                  "roadworks": 0
+                }
+              },
+              {
+                "id": "05314000",
+                "ags": "05314000",
+                "name": "Bonn",
+                "slug": "bonn",
+                "population": 336000,
+                "lamp": "red",
+                "counts": {
+                  "closures": 7,
+                  "jams": 0,
+                  "warnings": 0,
+                  "roadworks": 24
+                }
+              },
+              {
+                "id": "05515000",
+                "ags": "05515000",
+                "name": "Münster",
+                "slug": "muenster-nordrhein-westfalen",
+                "population": 322000,
+                "lamp": "amber",
+                "counts": {
+                  "closures": 0,
+                  "jams": 1,
+                  "warnings": 0,
+                  "roadworks": 2
+                }
+              }
+            ],
+            "extent": {
+              "lat0": 50.33,
+              "lon0": 5.97,
+              "lat1": 52.47,
+              "lon1": 9.39
+            },
+            "citySituations": "read"
+          },
+          "meta": {
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "generatedAt": "2026-12-01T19:00:00Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:43:08Z",
+            "freshness": [],
+            "attribution": [
+              {
+                "family": "bkg_gvisys",
+                "domain": "places",
+                "publisher": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "text": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "licence": "dl-de/by-2-0",
+                "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html",
+                "sourceUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html"
+              },
+              {
+                "family": "destatis_gv",
+                "domain": "places",
+                "publisher": "Statistisches Bundesamt (Destatis)",
+                "text": "Fläche: © Statistisches Bundesamt (Destatis), Gemeindeverzeichnis, Stand 31.12.2024",
+                "licence": "dl-de/by-2-0",
+                "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/02-bundeslaender.html",
+                "sourceUrl": "https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/02-bundeslaender.html"
+              },
+              {
+                "family": "autobahn",
+                "domain": "roads",
+                "publisher": "Autobahn GmbH open API — roadworks, warnings, closures, webcams, lorry parking, charging",
+                "text": "Verkehrsdaten: Autobahn GmbH des Bundes",
+                "licence": "open data (Autobahn GmbH)",
+                "licenceUrl": "https://verkehr.autobahn.de",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://verkehr.autobahn.de",
+                "sourceUrl": "https://verkehr.autobahn.de"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "notesByFamily": {}
+          },
+          "links": {
+            "self": "/v1/states/05/facts"
+          }
+        }
+      }
+    },
+    "getStateTimeline": {
+      "nrw": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: Nordrhein-Westfalen today, until 10:00",
+        "value": {
+          "data": {
+            "state": "05",
+            "day": "2026-11-28",
+            "hours": [
+              {
+                "hour": 0,
+                "start": "2026-11-27T23:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 1,
+                "start": "2026-11-28T00:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 2,
+                "start": "2026-11-28T01:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 3,
+                "start": "2026-11-28T02:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 4,
+                "start": "2026-11-28T03:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 5,
+                "start": "2026-11-28T04:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 6,
+                "start": "2026-11-28T05:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 7,
+                "start": "2026-11-28T06:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 8,
+                "start": "2026-11-28T07:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 2,
+                "items": [
+                  {
+                    "headline": "A1 | Beispielort - Musterort",
+                    "subtitle": "Beispielstadt -> Musterstadt",
+                    "kind": "jam"
+                  },
+                  {
+                    "headline": "A3 | Beispielort 2 - Musterort 2",
+                    "subtitle": null,
+                    "kind": "jam"
+                  }
+                ]
+              },
+              {
+                "hour": 9,
+                "start": "2026-11-28T08:00:00Z",
+                "reached": true,
+                "observed": true,
+                "jams": 1,
+                "items": [
+                  {
+                    "headline": "A1 | Beispielort - Musterort",
+                    "subtitle": "Beispielstadt -> Musterstadt",
+                    "kind": "jam"
+                  }
+                ]
+              },
+              {
+                "hour": 10,
+                "start": "2026-11-28T09:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 11,
+                "start": "2026-11-28T10:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 12,
+                "start": "2026-11-28T11:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 13,
+                "start": "2026-11-28T12:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 14,
+                "start": "2026-11-28T13:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 15,
+                "start": "2026-11-28T14:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 16,
+                "start": "2026-11-28T15:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 17,
+                "start": "2026-11-28T16:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 18,
+                "start": "2026-11-28T17:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 19,
+                "start": "2026-11-28T18:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 20,
+                "start": "2026-11-28T19:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 21,
+                "start": "2026-11-28T20:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 22,
+                "start": "2026-11-28T21:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              },
+              {
+                "hour": 23,
+                "start": "2026-11-28T22:00:00Z",
+                "reached": false,
+                "observed": false,
+                "jams": 0,
+                "items": []
+              }
+            ]
+          },
+          "meta": {
+            "requestId": "00000000-0000-0000-0000-000000000000",
+            "generatedAt": "2026-12-01T19:00:00Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:43:08Z",
+            "freshness": [],
+            "attribution": [
+              {
+                "family": "bkg_gvisys",
+                "domain": "places",
+                "publisher": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "text": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "licence": "dl-de/by-2-0",
+                "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html",
+                "sourceUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html"
+              },
+              {
+                "family": "destatis_gv",
+                "domain": "places",
+                "publisher": "Statistisches Bundesamt (Destatis)",
+                "text": "Fläche: © Statistisches Bundesamt (Destatis), Gemeindeverzeichnis, Stand 31.12.2024",
+                "licence": "dl-de/by-2-0",
+                "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/02-bundeslaender.html",
+                "sourceUrl": "https://www.destatis.de/DE/Themen/Laender-Regionen/Regionales/Gemeindeverzeichnis/Administrativ/02-bundeslaender.html"
+              },
+              {
+                "family": "autobahn",
+                "domain": "roads",
+                "publisher": "Autobahn GmbH open API — roadworks, warnings, closures, webcams, lorry parking, charging",
+                "text": "Verkehrsdaten: Autobahn GmbH des Bundes",
+                "licence": "open data (Autobahn GmbH)",
+                "licenceUrl": "https://verkehr.autobahn.de",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://verkehr.autobahn.de",
+                "sourceUrl": "https://verkehr.autobahn.de"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "notesByFamily": {}
+          },
+          "links": {
+            "self": "/v1/states/05/timeline"
           }
         }
       }
@@ -812,6 +2215,219 @@
           "autobahn:beispiel-110": "autobahn:A1-closure#beispiel-110"
         },
         "otherwise": null
+      }
+    },
+    "Station.slug": {
+      "description": "The page slug of the DB station the stop is (DB StaDa): its current one, as the station page is reached by it (getStationPage, listStationDepartures and listStationFacilities take it as stationId); null for a stop that is no DB station.",
+      "x-example": {
+        "summary": "SYNTHETIC: the slug the register would give the recording's railway station; its stop points none",
+        "operationId": "listStations",
+        "rows": "data",
+        "by": "id",
+        "values": {
+          "1:de:05315:11201": "koeln-hbf"
+        },
+        "otherwise": null
+      }
+    },
+    "FuelStation.address": {
+      "description": "The station's published address, as getFuelStation states it; null when none of it is published.",
+      "x-example": {
+        "summary": "SYNTHETIC: the first row's address as the getFuelStation answer gives it (the fuel rows themselves are synthetic, RECORDED.json synthetic); null for the others",
+        "operationId": "listFuelOptions",
+        "rows": "data",
+        "by": "id",
+        "values": {
+          "00000000-0000-4000-8000-000000000001": {
+            "street": "Beispielweg",
+            "number": "1",
+            "postcode": "50000",
+            "place": "Beispielstadt"
+          }
+        },
+        "otherwise": null
+      }
+    },
+    "FuelStation.slug": {
+      "description": "The station's page slug, the key the site's page of the station is addressed by; null when none is assigned.",
+      "x-example": {
+        "summary": "SYNTHETIC: a slug for the first recorded row; null for the others",
+        "operationId": "listFuelOptions",
+        "rows": "data",
+        "by": "id",
+        "values": {
+          "00000000-0000-4000-8000-000000000001": "beispiel-beispielstadt-beispielweg-1-a0b1c2d3e4"
+        },
+        "otherwise": null
+      }
+    },
+    "StopBoard.slug": {
+      "description": "The page slug of the DB station the stop is (DB StaDa): its current one, as the station page is reached by it (getStationPage, listStationDepartures and listStationFacilities take it as stationId); null for a stop that is no DB station.",
+      "x-example": {
+        "operationId": "listStopBoards",
+        "rows": "data.stops",
+        "by": "id",
+        "values": {
+          "1:de:05315:11201": "koeln-hbf",
+          "1:de:05315:11211:1:11": "koeln-hbf",
+          "1:de:05315:11212:2": null,
+          "1:de:05315:11114:1:12": "koeln-rathaus",
+          "1:de:05315:11209:4:13": null,
+          "1:de:05315:11801": "koeln-hansaring",
+          "1:de:05315:11901_G": "koeln-messe-deutz",
+          "1:de:05315:11701": "koeln-west"
+        },
+        "otherwise": null,
+        "summary": "SYNTHETIC, a proposed field has no real value yet: the values each recorded stop gets, by its id (the live place page's links at 2026-12-01); every other stop gets 'otherwise'."
+      }
+    },
+    "ChargingSite.bay": {
+      "description": "The on-street EV bays beside the site whose sensors report (within 25 m, each bay counted at the site it is nearest to), as the site's charging card tallies them; null when no such bay is near, when the key may read no bay source, and under group=place.",
+      "x-example": {
+        "summary": "SYNTHETIC: no recorded site has a bay sensor near; every row null",
+        "operationId": "listChargingOptions",
+        "rows": "data",
+        "by": "id",
+        "values": {},
+        "otherwise": null
+      }
+    },
+    "ChargingSite.sourceEnded": {
+      "description": "Set when the publisher has ended the site's source and the site still answers in the source's grace window, as the site's charging card marks it: such a site states no availability (its points carry none, not even from another source), carries no slug and yields 100 m in the order; a client says the source ended in its place. null for a current source, and under group=place, where place.sourceEnded says it.",
+      "x-example": {
+        "summary": "SYNTHETIC: no recorded source has ended; every row null",
+        "operationId": "listChargingOptions",
+        "rows": "data",
+        "by": "id",
+        "values": {},
+        "otherwise": null
+      }
+    },
+    "Departure.origin": {
+      "description": "On an arrivals row (direction=arrivals): the trip's first stop as its timetable names it; null on a departures row and where the timetable names none.",
+      "x-example": {
+        "summary": "SYNTHETIC: a departures row names no origin; every recorded row null",
+        "operationId": "listStationDepartures",
+        "rows": "data.departures",
+        "by": "id",
+        "values": {},
+        "otherwise": null
+      }
+    },
+    "BoardWindow.choices": {
+      "description": "With choices=true, what each choice of the board's filters (travel, platform, to, line, issues, step_free) would keep in the window, so a board can offer only the choices that keep a row, each with its count, without reading every row; null without it.",
+      "x-example": {
+        "operationId": "listStationDepartures",
+        "rows": "data.window",
+        "by": "matched",
+        "values": {},
+        "otherwise": {
+          "total": 38,
+          "travel": [
+            {
+              "mode": "long",
+              "n": 9
+            },
+            {
+              "mode": "regional",
+              "n": 12
+            },
+            {
+              "mode": "sbahn",
+              "n": 6
+            },
+            {
+              "mode": "tram",
+              "n": 7
+            },
+            {
+              "mode": "bus",
+              "n": 4
+            }
+          ],
+          "places": [
+            {
+              "value": "2",
+              "kind": "track",
+              "key": "2",
+              "n": 5
+            },
+            {
+              "value": "5",
+              "kind": "track",
+              "key": "5",
+              "n": 4
+            },
+            {
+              "value": "s3",
+              "kind": "stop",
+              "key": "3",
+              "n": 3
+            },
+            {
+              "value": "b1",
+              "kind": "stand",
+              "key": "1",
+              "n": 4
+            }
+          ],
+          "destinations": [
+            {
+              "name": "Bonn Hbf",
+              "n": 6
+            },
+            {
+              "name": "Aachen Hbf",
+              "n": 4
+            },
+            {
+              "name": "Dortmund Hbf",
+              "n": 3
+            }
+          ],
+          "names": [
+            "Aachen Hbf",
+            "Bonn Hbf",
+            "Dortmund Hbf",
+            "Düsseldorf Hbf",
+            "Frankfurt (Main) Hbf"
+          ],
+          "issues": 4,
+          "stepFree": 11,
+          "dropped": null
+        },
+        "summary": "SYNTHETIC, a proposed field has no real value yet: every recorded window gets the same choices."
+      }
+    }
+  },
+  "keys": {
+    "getStationPage.stationId": {
+      "description": "The station's stable key (koeln-hbf), as PageHeader.slug and Station.slug name it: getStationPage takes it since the contract at ecee25e5, and the recorded answer was asked by the stop's id.",
+      "x-example": {
+        "operationId": "getStationPage",
+        "stationId": "koeln-hbf",
+        "header": {
+          "name": "Köln Hbf",
+          "stationNo": "3320",
+          "eva": "8000207",
+          "evaNumbers": [
+            "8000207"
+          ],
+          "slug": "koeln-hbf",
+          "street": "Trankgasse 11",
+          "zipcode": "50667",
+          "city": "Köln",
+          "land": "Nordrhein-Westfalen",
+          "category": 1
+        },
+        "flags": [
+          "has_public_facilities",
+          "has_locker_system",
+          "has_db_lounge",
+          "has_wifi"
+        ],
+        "steplessAccess": "yes",
+        "summary": "SYNTHETIC, no answer recorded for the key yet: the recorded answer for the stop with this header, these facility flags and this stepless access word, as the live station page shows Koeln Hbf at 2026-12-01; the register number is the station's DB register number."
       }
     }
   }

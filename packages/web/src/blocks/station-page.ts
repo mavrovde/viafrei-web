@@ -5,8 +5,8 @@
  * jump chips), the register's kicker, address and identifiers, then the cards — the departure board, DB's train board,
  * the lifts and escalators, the platforms, the disruptions and the facilities.
  *
- * The reads: `getStationPage` by the station's slug (the proposed `getStationPage.stationId`; the page stands or falls
- * with it), and beside it `listStationDepartures`, `listStationFacilities` (by the same slug, proposed likewise) and,
+ * The reads: `getStationPage` by the station's slug (`getStationPage.stationId` takes it; the page stands or falls
+ * with it), and beside it `listStationDepartures`, `listStationFacilities` (by the same slug) and,
  * for a station with an EVA number, `getTrainBoard`. DB Timetables' board stands under CC BY 4.0 and the API never
  * blends it with a share-alike source, so it is a card of its own with its own credit, never rows in the DELFI board.
  * A read that fails says so in its card; nothing is guessed. No fuel datum is read here: the place cards of the

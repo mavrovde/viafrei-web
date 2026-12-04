@@ -97,11 +97,13 @@ describe("the motorway page from the API", () => {
     }
   });
 
-  it("renders on today's API: a proposed read it does not answer leaves its card out, the released ones stand", async () => {
+  it("renders on today's API: the proposed read it does not answer (the towns) leaves its card out, the released ones stand", async () => {
     const { r } = await page("en");
     const html = htmlOf(r);
-    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "planned"]);
-    expect(html).not.toContain('id="mw-tl"');
+    // the contract at ecee25e5 serves the timeline, crossings, weather and road weather; listMotorwayPlaces stays proposed
+    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "planned", "crossings", "weather", "roadweather"]);
+    expect(html).toContain('id="mw-tl"');
+    expect(html).not.toContain('id="mwk-cities"');
     expect(html).toContain('id="mw-route"');
   });
 
