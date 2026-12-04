@@ -2,6 +2,15 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.4.0](https://github.com/mavrovde/viafrei-web/compare/v0.3.5...v0.4.0) (2026-12-04)
+
+
+### Added
+
+* **exit:** the exit pages' robots and the exit sitemap read one list from the API; point cards link their Gemeinde ([#107](https://github.com/mavrovde/viafrei-web/issues/107)) ([974e657](https://github.com/mavrovde/viafrei-web/commit/974e6576f33385d99f7aab77b537b6496a4854fc))
+* **place:** a picked postcode or city district resolves its point from the API ([#103](https://github.com/mavrovde/viafrei-web/issues/103)) ([#106](https://github.com/mavrovde/viafrei-web/issues/106)) ([75422ab](https://github.com/mavrovde/viafrei-web/commit/75422abf6ee37b984206a90d8ab239b236ab30b1))
+* **search:** a typed postcode and a city district are listed from the API ([#90](https://github.com/mavrovde/viafrei-web/issues/90)) ([#105](https://github.com/mavrovde/viafrei-web/issues/105)) ([c6a20af](https://github.com/mavrovde/viafrei-web/commit/c6a20afcecda223293a51a288e77fe583848080b))
+
 ## [0.3.5](https://github.com/mavrovde/viafrei-web/compare/v0.3.4...v0.3.5) (2026-12-04)
 
 
