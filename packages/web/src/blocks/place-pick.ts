@@ -105,6 +105,6 @@ export async function pickFuelHtml(lang: Lang, at: string, o: PickApiOptions, sh
   if (!shows) return placeFuelRefused(lang);
   const f = await readPlaceFuel(o.cache, lang, at, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
   if (f === null) return placeFuelError(lang);
-  const card = renderPlaceFuel(lang, f, null, o.now?.());
+  const card = renderPlaceFuel(lang, f, null, o.now?.(), { gradeSwitch: false });
   return card === FUEL_NONE ? "" : card;
 }

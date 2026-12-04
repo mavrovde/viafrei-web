@@ -203,6 +203,21 @@ describe("viafrei-web#103: a picked key from the API", () => {
       expect(r.body).not.toContain("data-vf-fill");
     });
 
+    // The grade chips (`button.fuelg__opt`) are bound by the page's script only inside the slot it fills
+    // (lib/place-fuel.ts `one(s)`, `.pcard__fuelslot`); a pick's card has no slot, so it draws none, as the digest's
+    // cards rendered whole draw none (the switch is its `fuel` route's body alone, server/app.ts `fuelSwitch`).
+    it.each(POINTS)("%s, a person's view of a fuel answer with several grades: no grade chip without the script's handler", async (key) => {
+      const snap = fuelSnap() as { data: { prices?: { fuel: string }[] }[] };
+      const grades = new Set(snap.data.flatMap((s) => (s.prices ?? []).map((p) => p.fuel)));
+      expect(grades.size).toBeGreaterThan(1);
+      const r = await pick(key, PERSON, { how: "manual", fuel: () => ok(snap) });
+      if (r.card === null) throw new Error("no fuel card");
+      expect(first(r.card, ".place-fuel")).not.toBeNull();
+      expect(first(r.card, ".pcard__fuelslot")).toBeNull();
+      expect(all(r.body, "button.fuelg__opt")).toEqual([]);
+      expect(first(r.body, ".fuelg")).toBeNull();
+    });
+
     it.each(POINTS)("%s, not a person's view (no Fetch-Metadata): the sentence alone, no price read, no refresh", async (key) => {
       const r = await pick(key, {});
       expect(r.fuelAts).toEqual([]);
