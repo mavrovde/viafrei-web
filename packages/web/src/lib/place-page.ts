@@ -102,7 +102,7 @@ function agsOf(data: unknown): string | null {
 
 /**
  * The place page from viafrei-api (viafrei-web#13): `getPlaceOverview` by the slug names the place and its point (a
- * slug it does not know is the 404 (`keyNotFound`: a 503 only while a key is proposed); no answer is a 503, never a 404 that would tell an index the place is gone); then,
+ * slug it does not know is the 404 (`keyNotFound`; the operation takes the slug since the contract at ecee25e5); no answer is a 503, never a 404 that would tell an index the place is gone); then,
  * at that point, every place card (`readPlaceCards`, with the place's neighbouring towns) and `describeLocation`'s
  * Gemeinde key for the page's Land. Null for an address that is no slug: a typed name stays the digest's lookup.
  */
@@ -110,7 +110,7 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   if (!isPlaceSlug(slug)) return null;
   const t0 = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 });
-  // the API takes the slug, so its 404 is the 404 page (keyNotFound reads it as "no slugs yet" only while a key is proposed)
+  // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (o.state === "not-found") return { kind: keyNotFound("getPlaceOverview") };
   if (o.state !== "fresh" && o.state !== "stale") return { kind: "unavailable" };
   const named = namedPointOf(o.envelope.data);

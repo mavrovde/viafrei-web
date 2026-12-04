@@ -10,12 +10,12 @@
  * out of THAT answer and said, "some results not shown"):
  *
  *  - motorway: the released `listMotorways`, matched in code (the digest's register read);
- *  - exit: `listMotorways` with the proposed `with_exits=true` (every road's junctions, the released `MotorwayJunction`),
+ *  - exit: `listMotorways` with `with_exits=true` (every road's junctions, the released `MotorwayJunction`),
  *    held an hour like the digest's junction index and matched in code; an interchange links the page of its point on
  *    the motorway first in natural order, the motorways it joins beside it; "a96 karbach" asks the place read for
  *    "karbach" and lists the A96's junctions nearest it;
  *  - road: the catalogue's `roads` (the road pages' ids), held, a typed B, L or S number matched in code;
- *  - station: the catalogue's `stations` with the proposed entry fields `name`, `town`, `category` and
+ *  - station: the catalogue's `stations` with the entry fields `name`, `town`, `category` and
  *    `sourceFamily` (the digest's station index), EVERY page of it (viafrei-web#90: the API answers 1 000 records
  *    unless asked for more), held and matched in code: by name, then by town, the larger station first on a tie;
  *  - place, area, poi: the digest's ONE place list of at most eight (`placeListOf`, viafrei-web#90), from
@@ -279,7 +279,7 @@ export function roadHits(lang: Lang, ids: readonly string[], text: string): Sear
   return out.map((x) => x.hit);
 }
 
-/** One station of the held index (the catalogue's station records with their proposed fields `name`, `town`, `category`, `sourceFamily`). */
+/** One station of the held index (the catalogue's station records with their fields `name`, `town`, `category`, `sourceFamily`; `name` null is no station). */
 type StationEntry = { readonly slug: string; readonly name: string; readonly town: string | null; readonly category: number | null; readonly family: string | null; readonly key: string; readonly townKey: string | null };
 
 export function stationIndex(data: unknown): readonly StationEntry[] {
@@ -503,7 +503,7 @@ const RANK = { address: 0, town: 1, exact: 2, prefix: 3, fuzzy: 4 } as const;
 
 /**
  * The city districts a query names (`listPlaces`, kind locality): "name, town", the home's cards for the district
- * (`?at=dst:<geonameid>`, the digest's pick key, whose cards are titled with the district). The key is the proposed
+ * (`?at=dst:<geonameid>`, the digest's pick key, whose cards are titled with the district). The key is
  * `PlaceItem.geonameId`: a district the answer gives without it has no address the home reads (a `pt:` point in
  * `?at=` renders no cards) and is not listed, and `keyless` says so: missing, never linked to the wrong page.
  */
@@ -594,7 +594,7 @@ function searchAsks(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number,
   if (want("exit")) asks.push({ kinds: ["exit"], run: async () => ({ exit: await exitHitsOf(lang, q, o, ms) }) });
   if (want("station")) asks.push({ kinds: ["station"], run: async () => {
     const r = need(await readHeldCatalogue(o.cache, "stations"));
-    // a catalogue whose entries carry no name (the proposed `CatalogueEntry.name` not served) finds nothing: missing, never guessed
+    // a catalogue whose entries carry no name (`CatalogueEntry.name` null on every entry) finds nothing: missing, never guessed
     if (!namesStations(r.data)) throw new Error("the stations' catalogue names no station");
     return { station: stationHits(lang, stationIndex(r.data), r, q) };
   } });

@@ -62,7 +62,6 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
-const NEIGHBOURS = ["listNeighbouringPlaces"];
 /** The proposed stop field the public transport card links with (`StopBoard.slug`, its SYNTHETIC example). */
 const SLUG = ["StopBoard.slug"];
 const cards = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, placeId: string | null = "koeln") => {
@@ -92,7 +91,7 @@ const FUEL = /tankerk(?:ö|oe)nig|MTS-K|creativecommons\.tankerkoenig|fuel-price
 
 describe("the place cards from the API", () => {
   it("write the digest's root, the Ampel, then every card in the main app's order", async () => {
-    const { m, html } = await cards("de", { offered: NEIGHBOURS });
+    const { m, html } = await cards("de", {});
     expect(html).toMatch(AREA_SHAPE);
     expect(text(one(html, "#place-title"))).toBe("Für Köln");
     expect(one(html, "a.place__page").attrs["href"]).toBe("/de/place/koeln");
@@ -244,7 +243,7 @@ describe("the place cards from the API", () => {
 
   it("frame the fuel card only: its prices are the person-gated fragment, and no Tankerkönig datum is written", async () => {
     for (const lang of ["de", "en"] as const) {
-      const { m, html } = await cards(lang, { offered: NEIGHBOURS });
+      const { m, html } = await cards(lang, {});
       expect(all(card(html, "fuel"), ".pcard__fuelslot .pcard__fuelout").length).toBe(1);
       expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
       expect(html).not.toMatch(FUEL);
@@ -342,7 +341,7 @@ describe("the place cards from the API", () => {
 
 describe("the place page from the API", () => {
   it("names the place by its slug's overview and writes its cards and its Land", async () => {
-    const { cache, m } = cacheOf({ offered: NEIGHBOURS });
+    const { cache, m } = cacheOf({});
     const a = await resolvePlacePageFromApi("de", "koeln", { cache, now: () => NOW });
     if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
     expect(a.place.label).toBe("Köln");
@@ -435,7 +434,7 @@ describe("the place cards' words", () => {
   it("matches the golden of the German and English cards from the recorded and proposed answers", async () => {
     const lines: string[] = [];
     for (const lang of ["de", "en"] as const) {
-      const { html } = await cards(lang, { offered: NEIGHBOURS });
+      const { html } = await cards(lang, {});
       lines.push(`${lang}\t${html.replace(/\n/gu, "\\n")}`);
     }
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__golden__/place-cards-13.tsv");

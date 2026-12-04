@@ -1,12 +1,12 @@
 /**
  * The site search from viafrei-api (viafrei-web#13, `WEB_API_SOURCES` `search`): the digest's kinds (motorways, roads,
  * places, stations, exits, addresses, points of interest) read from the API and written in the digest's answer, merged
- * with the shell's own kinds as before. Each outcome: found, empty, no query, the API down, one kind failing, the API
- * without the proposals (those kinds said missing, never guessed), and a family whose line the answer does
+ * with the shell's own kinds as before. Each outcome: found, empty, no query, the API down, one kind failing, an answer
+ * without those fields (those kinds said missing, never guessed), and a family whose line the answer does
  * not carry (withheld: not named). The words in all 22 languages, no fuel anywhere, and one generated golden.
  *
- * FIXTURE: the API serves the catalogue (since group 1) but not yet the proposed station entry fields, `with_exits` or
- * the place and point-of-interest fields; their answers here are built from the recorded ones (the motorway list, the station list's attribution) with SYNTHETIC rows, said where.
+ * FIXTURE: the station entry fields, `with_exits` and the place and point-of-interest fields are released (the contract at
+ * ecee25e5) but not in the recorded answers; their answers here are built from the recorded ones (the motorway list, the station list's attribution) with SYNTHETIC rows, said where.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
@@ -55,7 +55,6 @@ const catalogue = (url: URL): MockReply => {
         : [];
   return ok({ data: { kind, total: items.length, items }, meta, links: { self: url.toString() } });
 };
-const OFFERED = ["listCatalogue", "listMotorways.with_exits"];
 const FIELDS = ["PlaceItem.slug", "Poi.id"];
 
 type Respond = Readonly<Record<string, (url: URL) => MockReply>>;
@@ -64,10 +63,9 @@ afterEach(() => {
   for (const m of mocks) m.assertClean();
   mocks = [];
 });
-/** The API as it will be (the proposals offered), or as the contract serves it (`today`: none of them). */
+/** The API with the released fields the recordings lack (SYNTHETIC rows), or as the recordings and the contract's examples serve it (`today`). */
 const apiOf = (r: Respond = {}, today = false) => {
   const m = createApiMock({
-    offered: today ? [] : OFFERED,
     ...(today ? {} : { fields: FIELDS }),
     respond: { ...(today ? {} : { listCatalogue: catalogue, listMotorways: (u: URL) => ok(u.searchParams.get("with_exits") === "true" ? withExits() : snap("listMotorways")) }), ...r },
   });

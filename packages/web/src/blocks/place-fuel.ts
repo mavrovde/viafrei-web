@@ -72,9 +72,9 @@ export type FuelStation = {
   readonly distanceM: number;
   readonly openingState: string;
   readonly prices: readonly FuelPrice[];
-  /** proposed (`FuelStation.address`) */
+  /** `FuelStation.address` */
   readonly address?: Address | null;
-  /** proposed (`FuelStation.slug`): the station's own page */
+  /** `FuelStation.slug`: the station's own page */
   readonly slug?: string | null;
 };
 type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number };
@@ -302,7 +302,7 @@ async function readFuelEnvelope(cache: ApiCache, lang: Lang, at: string, radiusM
 export async function placePointOf(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<string | null | undefined> {
   if (!isPlaceSlug(slug)) return null;
   const answer = await cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
-  // the API takes the slug, so its 404 is no place (keyNotFound reads it as "no slugs yet", undefined: a 503, only while a key is proposed)
+  // the API takes the slug, so its 404 is no place (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (answer.state === "not-found") return keyNotFound("getPlaceOverview") === "missing" ? null : undefined;
   if (answer.state !== "fresh" && answer.state !== "stale") return undefined;
   const place = isObj(answer.envelope.data) ? answer.envelope.data["place"] : null;

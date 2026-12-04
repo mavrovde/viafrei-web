@@ -12,10 +12,10 @@
  *   - the same, jams only: the longest jams.
  *   - the same, closures in force for more than a day (`min_age_h=24`, "Land long closures"): the oldest
  *     five, the main app's "Full closures for more than a day".
- *   - `getNationalSummary`: the Land's regional punctuality and its kreisfreie Städte (their links the proposed
+ *   - `getNationalSummary`: the Land's regional punctuality and its kreisfreie Städte (their links
  *     `AreaPunctuality.slug`).
  *   - `listStateServiceAlerts`, `listStateWeatherWarnings`.
- *   - the proposed `getStateFacts`: the area, the capitals, the neighbours and the largest towns with their lamps.
+ *   - `getStateFacts`: the area, the capitals, the neighbours and the largest towns with their lamps.
  * A read that fails says so in its card; nothing is guessed. No fuel figure is read or written (MF1): the fuel card is
  * a plain link to the fuel page.
  */

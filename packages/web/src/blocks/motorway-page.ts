@@ -6,9 +6,9 @@
  * today's timeline, then the cards (`pcard mwk`, read by `filterCardsOf`) and the route.
  *
  * The reads: `getMotorwayConditions` (the page stands or falls with it), `listMotorways?road=` (the junctions, for the
- * route and an exit page's junction), and the proposed `timeline`, `crossings`, `weather`, `road-weather` and `places`
- * operations below the road. A proposed read today's API does not answer leaves its card out, and a released read that
- * fails says so in its card; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
+ * route and an exit page's junction), the released `timeline`, `crossings`, `weather` and `road-weather`
+ * and the proposed `places` operations below the road. The proposed read today's API does not answer leaves its card
+ * out, and a released read that fails says so in its card; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
  * fragment the layout loads (`motorway-fuel.ts`).
  */
 import { esc } from "@viafrei/design";

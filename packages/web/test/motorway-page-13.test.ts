@@ -24,7 +24,8 @@ const conditions = (): Envelope => {
   return structuredClone(s);
 };
 const NOW = new Date(conditions().meta.generatedAt);
-const PROPOSED = ["getMotorwayTimeline", "listMotorwayCrossings", "listMotorwayWeatherWarnings", "listMotorwayRoadWeather", "listMotorwayPlaces"];
+/** The one proposed read below the road (the towns); the others are released and served without asking. */
+const PROPOSED = ["listMotorwayPlaces"];
 
 /** SYNTHETIC junctions of the A3, in route order (the released `MotorwayRow.exits`). */
 const EXITS = [

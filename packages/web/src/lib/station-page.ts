@@ -83,10 +83,10 @@ export type StationApiPath = { readonly cache: ApiCache; readonly timeoutMs?: nu
  * viafrei-web#13: the station page from the API (`WEB_API_SOURCES` `station`), the same answers as the digest's:
  *   - another spelling of a slug → 301 to the folded one; no slug at all → the 404 page;
  *   - the board's choices in the address (`boardFilterOf`: side, mode, platform, to, line, time, issues, stepfree) are
- *     the proposed board filters of `listStationDepartures`; a page under a choice is a variant (noindex, the bare page
+ *     the board filters of `listStationDepartures`; a page under a choice is a variant (noindex, the bare page
  *     its canonical), as the digest's is;
  *   - `getStationPage` by the slug (`getStationPage.stationId` takes it): the API's 404 is the 404 page
- *     (`keyNotFound`: a 503 only while a key is proposed); any other
+ *     (`keyNotFound`; the operation takes the slug since the contract at ecee25e5); any other
  *     failure (or an answer that names no station) a 503 — never a page that claims what it could not read;
  *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
  *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and
@@ -99,7 +99,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t });
-  // the API takes the slug, so its 404 is the 404 page (keyNotFound reads it as "no slugs yet" only while a key is proposed)
+  // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
   if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
   const e = r.envelope as { data?: unknown; meta?: unknown };
