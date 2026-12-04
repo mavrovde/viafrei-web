@@ -893,6 +893,7 @@
     "longHead": "Volledige afsluitingen langer dan een dag",
     "mapDesc": "Kaart van {land} met de meldingen op de snelwegen die een locatie hebben: {n}.",
     "mapNote": "Vereenvoudigde kaart: de grenzen van het BKG, elk punt op de gemelde plek.",
+    "mapRoads": "Snelwegen in {land}",
     "timelineNote": "Files op de snelwegen van de deelstaat, per uur; een file telt in de deelstaat waar zijn gemelde punt ligt."
   },
   "news": {

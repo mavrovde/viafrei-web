@@ -894,6 +894,7 @@
     "longHead": "Cortes totais há mais de um dia",
     "mapDesc": "Mapa de {land} com os avisos das autoestradas que têm localização: {n}.",
     "mapNote": "Mapa simplificado: as fronteiras do BKG, cada ponto no local comunicado.",
+    "mapRoads": "{land}: autoestradas",
     "timelineNote": "Engarrafamentos nas autoestradas do estado, por hora; um engarrafamento conta no estado onde fica o seu ponto comunicado."
   },
   "news": {

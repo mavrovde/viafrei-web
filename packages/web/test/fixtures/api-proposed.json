@@ -2715,6 +2715,21 @@
       ],
       "x-breaksConsumers": false,
       "x-final": true
+    },
+    "AffectedStation.families": {
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "The source families of the station's figures and of the register that names it, so a page that lists some stations credits those alone.",
+      "x-source": "the main app's digest, the Land page (packages/digest state service: the week's starting roadworks, the Land's affected stations)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
     }
   },
   "x-proposed-operations": {},
@@ -2943,6 +2958,34 @@
       "x-breaksConsumers": false,
       "x-final": true,
       "x-name": "Station board filters",
+      "schema": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "listAffectedStations.state": {
+      "description": "A Land's two-digit key (01-16): only the stations whose district lies in that Land, ranked among themselves, the first limit of them. Additive: without it the answer is unchanged.",
+      "x-source": "the main app's digest, the Land page (packages/digest state service: the week's starting roadworks, the Land's affected stations)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true,
+      "x-name": "Land affected stations",
+      "schema": {
+        "type": "string",
+        "pattern": "^(0[1-9]|1[0-6])$"
+      }
+    },
+    "listStateRoadConditions.starting": {
+      "description": "true, with a window (horizon_days, or from and to): only the situations whose shown start (a planned works not in force now: its next validity window) lies after now and inside the window; the per-road counts outside the Land follow it. Without a window 400. Additive: without it the answer is unchanged.",
+      "x-source": "the main app's digest, the Land page (packages/digest state service: the week's starting roadworks, the Land's affected stations)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true,
+      "x-name": "Land works starting",
       "schema": {
         "type": "boolean",
         "default": false

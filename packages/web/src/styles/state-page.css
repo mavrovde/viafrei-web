@@ -40,4 +40,5 @@
 .statepage__railcities, .statepage__warnings, .statepage__long, .statepage__alerts { margin: 0; padding-left: var(--s-4); display: grid; gap: var(--s-1); }
 /* #1182: the plans of the week (entries, as on a place card) and the delayed stations (the home block's chips) */
 .statepage__week, .statepage__stations { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+.statepage__maproads { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .statepage__long li, .statepage__alerts li { overflow-wrap: anywhere; }

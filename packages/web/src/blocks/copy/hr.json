@@ -909,6 +909,7 @@
     "longHead": "Potpune zatvorenosti dulje od jednog dana",
     "mapDesc": "Karta {land} s obavijestima na autocestama koje imaju položaj: {n}.",
     "mapNote": "Pojednostavljena karta: granice BKG-a, svaka točka na prijavljenom mjestu.",
+    "mapRoads": "{land}: autoceste",
     "timelineNote": "Gužve na autocestama savezne zemlje po satima; gužva se broji u zemlji u kojoj leži njezina prijavljena točka."
   },
   "news": {

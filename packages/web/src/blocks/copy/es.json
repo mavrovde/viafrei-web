@@ -894,6 +894,7 @@
     "longHead": "Cortes totales desde hace más de un día",
     "mapDesc": "Mapa de {land} con los avisos de las autopistas que tienen ubicación: {n}.",
     "mapNote": "Mapa simplificado: las fronteras del BKG, cada punto en el lugar notificado.",
+    "mapRoads": "{land}: autopistas",
     "timelineNote": "Atascos en las autopistas del estado, por hora; un atasco cuenta en el estado donde está su punto notificado."
   },
   "news": {

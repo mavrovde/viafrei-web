@@ -909,6 +909,7 @@
     "longHead": "Pilnīgas slēgšanas ilgāk par dienu",
     "mapDesc": "{land} karte ar automaģistrāļu ziņojumiem, kuriem ir atrašanās vieta: {n}.",
     "mapNote": "Vienkāršota karte: BKG robežas, katrs punkts ziņotajā vietā.",
+    "mapRoads": "{land}: automaģistrāles",
     "timelineNote": "Sastrēgumi federālās zemes automaģistrālēs pa stundām; sastrēgums tiek skaitīts zemē, kurā atrodas tā ziņotais punkts."
   },
   "news": {

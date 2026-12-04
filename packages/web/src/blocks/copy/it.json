@@ -894,6 +894,7 @@
     "longHead": "Chiusure totali da più di un giorno",
     "mapDesc": "Mappa di {land} con le segnalazioni sulle autostrade che hanno una posizione: {n}.",
     "mapNote": "Mappa semplificata: i confini del BKG, ogni punto nel luogo segnalato.",
+    "mapRoads": "{land}: autostrade",
     "timelineNote": "Code sulle autostrade del Land, per ora; una coda conta nel Land in cui si trova il punto segnalato."
   },
   "news": {

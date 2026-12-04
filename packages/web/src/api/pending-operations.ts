@@ -36,6 +36,10 @@ export const PENDING_GET_OPERATIONS = {
  * `test/api-mock.test.ts` holds each added name to the proposals and fails once the released document declares it.
  */
 export const PENDING_GET_PARAMETERS = {
+  /** A Land's own most affected stations (viafrei-web#100): the Land page's stations block. */
+  "/v1/affected-stations": { operationId: "listAffectedStations", path: [], query: ["limit", "lang", "state"] },
+  /** Only the works starting in the window (viafrei-web#100): the Land page's week block. */
+  "/v1/states/{state}/road-conditions": { operationId: "listStateRoadConditions", path: ["state"], query: ["kinds", "min_severity", "horizon_days", "from", "to", "road_class", "limit", "cursor", "min_duration_h", "min_age_h", "lang", "starting"] },
   /** Every road's junctions in one answer: the site search's junction index. */
   "/v1/motorways": { operationId: "listMotorways", path: [], query: ["state", "road", "limit", "lang", "with_exits"] },
   /** Charging sites along a motorway instead of around a point. */
@@ -49,7 +53,7 @@ export const PENDING_GET_PARAMETERS = {
   "/v1/stations/{stationId}/departures": { operationId: "listStationDepartures", path: ["stationId"], query: ["from", "duration_min", "modes", "categories", "limit", "lang", "direction", "travel", "platform", "to", "line", "issues", "step_free"] },
 } as const;
 /** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
-export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { listMotorways: ["with_exits"], listChargingOptions: ["road"], listSpeedCameras: ["road"], listStationDepartures: ["direction", "travel", "platform", "to", "line", "issues", "step_free"] };
+export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = { listAffectedStations: ["state"], listStateRoadConditions: ["starting"], listMotorways: ["with_exits"], listChargingOptions: ["road"], listSpeedCameras: ["road"], listStationDepartures: ["direction", "travel", "platform", "to", "line", "issues", "step_free"] };
 
 /**
  * Released operations whose path parameter the site proposes should also take a record's stable key

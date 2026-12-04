@@ -894,6 +894,7 @@
     "longHead": "Fermetures totales depuis plus d'un jour",
     "mapDesc": "Carte de {land} avec les messages des autoroutes qui ont une position : {n}.",
     "mapNote": "Carte simplifiée : les frontières du BKG, chaque point à l'endroit signalé.",
+    "mapRoads": "{land} : autoroutes",
     "timelineNote": "Bouchons sur les autoroutes du Land, par heure ; un bouchon compte dans le Land où se trouve son point signalé."
   },
   "news": {

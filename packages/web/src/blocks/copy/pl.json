@@ -925,6 +925,7 @@
     "longHead": "Pełne zamknięcia trwające ponad dobę",
     "mapDesc": "Mapa {land} z komunikatami na autostradach, które mają położenie: {n}.",
     "mapNote": "Mapa uproszczona: granice BKG, każdy punkt w zgłoszonym miejscu.",
+    "mapRoads": "{land}: autostrady",
     "timelineNote": "Korki na autostradach kraju związkowego, według godzin; korek liczy się w kraju, w którym leży jego zgłoszony punkt."
   },
   "news": {

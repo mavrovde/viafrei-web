@@ -88,8 +88,11 @@ export type MapPoint = { readonly kind: string; readonly lat: number; readonly l
 /** A dot's class: closures, roadworks and jams their own, anything else a warning (the main app's `dotKind`). */
 const dotKind = (kind: string): string => (kind === "closure" || kind === "roadworks" || kind === "jam" ? kind : "warning");
 
-/** The Land's map card: "" without an extent; `credits` (the dots' sources) printed under it when a dot is drawn. */
-export function mapCard(lang: Lang, land: string, extent: LandExtent | null, points: readonly MapPoint[], credits: string): string {
+/**
+ * The Land's map card: "" without an extent; `credits` (the dots' sources) printed under it when a dot is drawn;
+ * `roads` (viafrei-web#100: the Land's motorways as links, the main app's map carries them as its lines) after the figure.
+ */
+export function mapCard(lang: Lang, land: string, extent: LandExtent | null, points: readonly MapPoint[], credits: string, roads = ""): string {
   if (extent === null) return "";
   const t = BLOCKS_COPY[lang].state;
   const vb = stateFrame(extent);
@@ -109,6 +112,6 @@ export function mapCard(lang: Lang, land: string, extent: LandExtent | null, poi
     `</svg>`;
   return (
     `<section class="statepage__card" id="state-map"><h2>${esc(PAGE_HEAD_COPY[lang].map)}</h2>` +
-    `<figure class="stmap">${svg}<figcaption><p class="statepage__method">${esc(t.mapNote)}</p><div class="statepage__src">${VG2500_CREDIT_DE}</div></figcaption></figure>${points.length === 0 ? "" : credits}</section>`
+    `<figure class="stmap">${svg}<figcaption><p class="statepage__method">${esc(t.mapNote)}</p><div class="statepage__src">${VG2500_CREDIT_DE}</div></figcaption></figure>${roads}${points.length === 0 ? "" : credits}</section>`
   );
 }
