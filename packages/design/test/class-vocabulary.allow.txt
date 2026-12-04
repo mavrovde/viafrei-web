@@ -274,6 +274,7 @@ place-suggest__list
 place__far
 place__none
 place__page
+place__pick-credits
 place__title
 placebar
 placebar--motorway

@@ -16,6 +16,7 @@ import { askRefresh, fillCounter, FUEL_FILL_HEAD_STEPS, FUEL_FILL_POLLS_SEEN, FU
 import { FUEL_PRIVATE_HEADERS } from "./fuel-fragment.js";
 import { farPlaceHtml, fetchPlaceAnswer, placeKeyOfSlug, placePointOfPick } from "./place.js";
 import { isPickKey } from "../location/ladder.js";
+import { pickCardsHtml, placePointOfPickFromApi, type PickApiOptions } from "../blocks/place-pick.js";
 import { chargingFilterForward } from "./charging-filter.js";
 import { fetchLocalAsks, PLACE_ASKS_FILL_MS, PLACE_ASKS_SSR_MS, spliceAnswers } from "./place-asks.js";
 import { fetchTile, isEmbeddedTile, type FetchLike, type TileFetchOptions } from "./tiles.js";
@@ -122,7 +123,7 @@ export function placeLateRefillMs(polls: number): number {
  * (owner 2026-10-15: no lost requests). Every fill asks the refresh again, so a
  * request an MCP restart lost is submitted again (#712).
  */
-export async function placeRoute(req: Request, o: TileFetchOptions & RefreshOptions): Promise<Response> {
+export async function placeRoute(req: Request, o: TileFetchOptions & RefreshOptions, api?: PickApiOptions): Promise<Response> {
   if (req.method !== "POST") return empty(405, PLACE_FRAGMENT_HEADERS);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
@@ -135,6 +136,27 @@ export async function placeRoute(req: Request, o: TileFetchOptions & RefreshOpti
     if (key === undefined) return empty(503, PLACE_FRAGMENT_HEADERS);
     if (key === null) return empty(404, PLACE_FRAGMENT_HEADERS);
     at = key;
+  }
+  // viafrei-web#103 (`WEB_API_SOURCES` `place`): a picked postcode or district is the API's — its point from the
+  // postcode read or the district read by GeoNames id, the cards read there under its key and label, the read's
+  // credits beside them; a key the API has no read for (a point of interest) stays the digest's below
+  if (api !== undefined && isPickKey(at)) {
+    const p = await placePointOfPickFromApi(at, lang, api);
+    if (p.kind === "missing") return empty(404, PLACE_FRAGMENT_HEADERS);
+    if (p.kind === "failed") return empty(503, PLACE_FRAGMENT_HEADERS);
+    if (p.kind === "point") {
+      // the fuel card as on the digest's path: a person's request asks the refresh at the pick's point first, the
+      // prices around it go to a person's script only (`personAsks`), and the cards come back wrapped to be filled
+      // again while the refresh is pending (`fillOf`); the pick has no place page, so the cards carry the prices
+      const how = b["how"];
+      const person = fragmentAsks(req, how);
+      const note = person ? await askRefresh(p.at, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) }) : null;
+      const cards = await pickCardsHtml(lang, p, api, personAsks(req, "fragment"));
+      if (cards === null) return empty(503, PLACE_FRAGMENT_HEADERS);
+      const next = person ? fillOf(note, how, fillCounter(b["polls"], FUEL_FILL_POLLS_SEEN), fillCounter(b["head"], FUEL_FILL_HEAD_STEPS)) : null;
+      const body = next === null ? cards : placeFill(cards, { at, lang, how: next.how, polls: next.polls, head: next.head }, fuelFailText(lang), lang, next.delayMs);
+      return html(body, { "place-key": at, "place-label": encodeURIComponent(p.label) }, PLACE_FRAGMENT_HEADERS);
+    }
   }
   // #1088: a picked district or postcode keeps its own key for the cards (the digest heads them by exactly what was
   // picked); the fuel refresh is asked about the point it stands for, which the digest names.

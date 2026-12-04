@@ -506,6 +506,12 @@ export type PlaceCardsOptions = {
   /** The place page's slug: the heading's link and the fuel fragment's place; null for a point (an exit). */
   readonly slug: string | null;
   readonly now: Date;
+  /**
+   * viafrei-web#103: the fuel card's body already read for this answer (a picked postcode's or district's island
+   * cards, which carry their prices as the digest's do), in place of the slot the page's script fills by `slug`;
+   * `""` leaves the card out (no station around the point). Absent: the slot.
+   */
+  readonly fuel?: string;
 };
 
 /**
@@ -520,7 +526,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const cards: Record<PlaceCardId, () => string> = {
     warnings: () => warningsCard(lang, reads.weather, o.now),
     stations: () => stationsCard(lang, reads.stops, o.now),
-    fuel: () => fuelFrame(lang),
+    fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml("fuel", c.title.fuel, o.fuel)),
     parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now),
     roads: () => roadsCard(lang, reads.roads, o.now),
     motorways: () => motorwaysCard(lang, reads.nearby, o.now),
@@ -556,8 +562,8 @@ export function placeCardsNow(reads: PlaceCardReads, fallback: Date): Date {
  * The cards around a point as an object page's area (the exit page's, `WEB_API_SOURCES` `exit`): every card read at
  * `at`, rendered under `label`; the area's error when no read answered at all (nothing to show, no credit).
  */
-export async function placeCardsArea(cache: ApiCache, lang: Lang, at: string, label: string, o: { readonly timeoutMs?: number; readonly now?: Date } = {}): Promise<ObjectArea> {
-  const reads = await readPlaceCards(cache, lang, at, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+export async function placeCardsArea(cache: ApiCache, lang: Lang, at: string, label: string, o: { readonly timeoutMs?: number; readonly now?: Date; readonly fuel?: string | Promise<string> } = {}): Promise<ObjectArea> {
+  const [reads, fuel] = await Promise.all([readPlaceCards(cache, lang, at, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), o.fuel]);
   if (Object.values(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
-  return { kind: "ok", html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()) }) };
+  return { kind: "ok", html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(fuel === undefined ? {} : { fuel }) }) };
 }

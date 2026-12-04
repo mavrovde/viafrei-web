@@ -216,7 +216,7 @@ export type FuelBlock = BlockRead & { readonly osm?: unknown };
  * The card from one `listFuelOptions` answer: the fragment's body, the empty root when no station stands in the ring,
  * the error sentence when the answer does not hold. `grade` is the visitor's chosen column (its shape checked).
  */
-export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, now: Date = atOf(f.read)): string {
+export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, now: Date = atOf(f.read), o: { readonly gradeSwitch?: boolean } = {}): string {
   const c = BLOCKS_COPY[lang].fuel;
   if (!Array.isArray(f.read.data)) return placeFuelError(lang);
   const all = f.read.data.map(stationOf);
@@ -232,8 +232,10 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
   // (the note is the ruling's German text, checked above, so it is marked German whatever the answer's language)
   const fuelCtx: RenderContext = { ...ctx, meta: { ...ctx.meta, language: "de", notesByFamily: Object.keys(ctx.meta.notesByFamily).length > 0 ? ctx.meta.notesByFamily : { tankerkoenig: ctx.meta.notes } } };
   const ring = `${numberFormat(TAGS[lang], { maximumFractionDigits: 0 }).format(f.radiusM / 1000)} km`;
+  // the grade switch only where the page's script binds it (`placeFuelScript`, the slot's `.pcard__fuelout`): the
+  // digest draws it in its `fuel` route's body alone (`fuelSwitch`), never in the cards it renders whole
   const gradeSwitch =
-    order.grades.length < 2
+    o.gradeSwitch === false || order.grades.length < 2
       ? ""
       : `<p class="fuelg" role="group" aria-label="${esc(c.sortBy)}"><span class="fuelg__label">${esc(c.sortBy)}</span> ` +
         order.grades.map((g) => `<button type="button" class="chip fuelg__opt" value="${g}" aria-pressed="${g === grade ? "true" : "false"}">${esc(c.grades[g])}</button>`).join(" ") +
