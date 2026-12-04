@@ -375,9 +375,10 @@ export function stationsBlock(lang: Lang, code: string, r: BlockRead | null): st
     .filter((x) => x.row.cancelled + x.row.late > 0)
     .slice(0, STATE_LIMITS.stations);
   const rows = shown.map((x) => x.row);
-  // A row that names no families (an answer before the field) credits every family of the answer: never fewer.
+  // A row that names no families (an answer before the field) credits every family of the answer: never fewer. The
+  // "none" answer is read from every family's figures, so it credits them all.
   const families = shown.some((x) => x.families === null) ? null : new Set(shown.flatMap((x) => x.families ?? []));
-  if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.stationsNone, { land: nameSpan(landName(lang, code)) })}</p>${foot(lang, r, families)}`;
+  if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.stationsNone, { land: nameSpan(landName(lang, code)) })}</p>${foot(lang, r, null)}`;
   const li = rows.map((x) => {
     const name = `<span class="sttop__n" translate="no">${esc(x.name)}</span><span class="sttop__c">${stationChips(lang, x)}</span>`;
     const entry = x.slug !== null && isStationSlug(x.slug) ? `<a class="sttop" href="${esc(stationPath(lang, x.slug))}">${name}</a>` : `<span class="sttop">${name}</span>`;

@@ -500,6 +500,8 @@ describe("the Land's roadworks of the week and its most affected stations (the m
     expect(shown).not.toContain("Herausgeber fd");
     const older = creditLine(stationsBlock("de", "05", credited([st("Eins Hbf", 2, ["fa"]), st("Zwei Hbf", 1)], ["fa", "fb", "fc"])));
     for (const f of ["fa", "fb", "fc"]) expect(older).toContain(`Herausgeber ${f}`);
+    const none = creditLine(stationsBlock("de", "05", credited([st("Still Bf", 0, ["fa"])], ["fa", "fb"])));
+    for (const f of ["fa", "fb"]) expect(none).toContain(`Herausgeber ${f}`);
   });
 
   it("viafrei-web#100: a plan that began yesterday and is next in force tomorrow is listed from tomorrow (the API's next window)", () => {
