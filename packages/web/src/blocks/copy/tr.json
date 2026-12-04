@@ -893,6 +893,7 @@
     "longHead": "Bir günden uzun süren tam kapanmalar",
     "mapDesc": "{land} haritası, konumu olan otoyol bildirimleriyle: {n}.",
     "mapNote": "Basitleştirilmiş harita: BKG sınırları, her nokta bildirilen yerde.",
+    "mapRoads": "{land}: otoyollar",
     "timelineNote": "Eyaletin otoyollarındaki trafik sıkışıklıkları, saat saat; bir sıkışıklık bildirilen noktasının bulunduğu eyalette sayılır."
   },
   "news": {

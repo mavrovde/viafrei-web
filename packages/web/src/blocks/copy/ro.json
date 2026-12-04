@@ -909,6 +909,7 @@
     "longHead": "Închideri totale de mai mult de o zi",
     "mapDesc": "Harta {land} cu anunțurile de pe autostrăzi care au o poziție: {n}.",
     "mapNote": "Hartă simplificată: granițele BKG, fiecare punct la locul semnalat.",
+    "mapRoads": "{land}: autostrăzi",
     "timelineNote": "Ambuteiaje pe autostrăzile landului, pe ore; un ambuteiaj contează în landul în care se află punctul său raportat."
   },
   "news": {

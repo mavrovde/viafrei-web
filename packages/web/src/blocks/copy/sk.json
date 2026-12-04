@@ -925,6 +925,7 @@
     "longHead": "Úplné uzávery dlhšie ako jeden deň",
     "mapDesc": "Mapa {land} s hláseniami na diaľniciach, ktoré majú polohu: {n}.",
     "mapNote": "Zjednodušená mapa: hranice BKG, každý bod na nahlásenom mieste.",
+    "mapRoads": "{land}: diaľnice",
     "timelineNote": "Kolóny na diaľniciach spolkovej krajiny po hodinách; kolóna sa počíta v krajine, kde leží jej nahlásený bod."
   },
   "news": {

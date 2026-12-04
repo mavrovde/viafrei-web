@@ -893,6 +893,7 @@
     "longHead": "Full closures for more than a day",
     "mapDesc": "Map of {land} with the motorway items that have a position: {n}.",
     "mapNote": "Simplified map: the BKG's borders, each dot at the reported spot.",
+    "mapRoads": "Motorways in {land}",
     "timelineNote": "Jams on the state's motorways, by the hour; a jam counts in the state where its reported point lies."
   },
   "news": {

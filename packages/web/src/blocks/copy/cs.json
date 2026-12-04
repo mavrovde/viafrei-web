@@ -914,6 +914,7 @@
     "longHead": "Úplné uzavírky déle než jeden den",
     "mapDesc": "Mapa {land} s hlášeními na dálnicích, která mají polohu: {n}.",
     "mapNote": "Zjednodušená mapa: hranice BKG, každý bod na nahlášeném místě.",
+    "mapRoads": "{land}: dálnice",
     "timelineNote": "Kolony na dálnicích spolkové země po hodinách; kolona se počítá v zemi, kde leží její nahlášený bod."
   },
   "news": {

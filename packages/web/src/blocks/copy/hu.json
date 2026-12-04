@@ -893,6 +893,7 @@
     "longHead": "Egy napnál hosszabb teljes lezárások",
     "mapDesc": "{land} térképe az autópályák helyhez kötött bejelentéseivel: {n}.",
     "mapNote": "Egyszerűsített térkép: a BKG határai, minden pont a bejelentett helyen.",
+    "mapRoads": "{land}: autópályák",
     "timelineNote": "Torlódások a tartomány autópályáin óránként; egy torlódás abban a tartományban számít, ahol a jelentett pontja van."
   },
   "news": {

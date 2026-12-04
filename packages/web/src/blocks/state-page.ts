@@ -179,10 +179,12 @@ export type StateReads = {
   readonly alerts: BlockRead | null;
   readonly weather: BlockRead | null;
   readonly facts: BlockRead | null;
-  /** The Land's motorway roadworks of the next seven days (`horizon_days=7`): the plans that begin in them. */
+  /** The Land's motorway roadworks that begin in the next seven days (`horizon_days=7&starting=true`: each by its next window). */
   readonly week?: BlockRead | null;
-  /** The stations ranked by what affects them now (`listAffectedStations`, the home's list at its most). */
+  /** The Land's stations ranked by what affects them now (`listAffectedStations` with `state`, its most). */
   readonly stations?: BlockRead | null;
+  /** Every motorway with the Länder it runs through (`listMotorways`, the motorway index's read): the map's links. */
+  readonly motorways?: BlockRead | null;
   /** The Land's motorway closures in force for at least a day (`min_age_h`). */
   readonly long?: BlockRead | null;
   /** Today's jams placed in the Land, hour by hour (`getStateTimeline`). */
@@ -272,7 +274,26 @@ function timelineBlock(lang: Lang, r: BlockRead | null): string {
 /** The map: the Land framed by the facts answer's extent, a dot per motorway item with a position; none without the extent. */
 function stateMapCard(lang: Lang, code: string, reads: StateReads): string {
   const points = situationsOf(reads.roads).flatMap((s) => (s.lat === null || s.lon === null ? [] : [{ kind: s.kind, lat: s.lat, lon: s.lon }]));
-  return mapCard(lang, landName(lang, code), extentOf(reads.facts?.data), points, foot(lang, reads.roads, AUTOBAHN));
+  return mapCard(lang, landName(lang, code), extentOf(reads.facts?.data), points, foot(lang, reads.roads, AUTOBAHN), mapRoads(lang, code, reads.motorways ?? null));
+}
+
+/**
+ * viafrei-web#100: the Land's motorways under the map, each a link to its page, in road order: every motorway the
+ * register says runs through the Land (`states`), credited with the rows' families (every family when a row names
+ * none). Nothing when the read failed or names none; the map stands without it.
+ */
+export function mapRoads(lang: Lang, code: string, r: BlockRead | null): string {
+  if (r === null || !Array.isArray(r.data)) return "";
+  const rows = r.data.flatMap((x) => {
+    if (!isObj(x)) return [];
+    const road = str(x["road"]);
+    return road !== null && arr(x["states"]).includes(code) ? [{ road, family: str(x["sourceFamily"]) }] : [];
+  });
+  if (rows.length === 0) return "";
+  rows.sort((a, b) => a.road.localeCompare(b.road, "de", { numeric: true }));
+  const t = BLOCKS_COPY[lang].state;
+  const items = rows.map((x) => `<li>${link(motorwayPath(lang, x.road), x.road)}</li>`).join("");
+  return `<h3>${fillHtml(t.mapRoads, { land: nameSpan(landName(lang, code)) })}</h3><ul class="statepage__maproads">${items}</ul>${foot(lang, r, rows.some((x) => x.family === null) ? null : new Set(rows.map((x) => x.family ?? "")))}`;
 }
 
 /** Roads: the counts with their Stand, the longest jams, the motorways with reports, the method and the credits. */
@@ -340,22 +361,30 @@ const roadOf = (x: Situation): string => {
 
 /**
  * The main app's stations block: the Land's stations most affected now — cancelled and late departures of the
- * next hour, alerts, lifts out — cut from the national ranked list by each station's district, five shown, each a link
- * to its page with the home block's chips. A read that failed says so; none says none.
+ * next hour, alerts, lifts out — ranked within the Land (the read's `state`; each row's district checked again), five
+ * shown, each a link to its page with the home block's chips, credited with the families of the rows shown
+ * (viafrei-web#100). A read that failed says so; none says none.
  */
 export function stationsBlock(lang: Lang, code: string, r: BlockRead | null): string {
   const t = BLOCKS_COPY[lang].state;
   const head = `<h3>${esc(t.stationsHead)}</h3>`;
   if (r === null || !Array.isArray(r.data)) return `${head}<p class="statepage__failed">${esc(t.sectionFailed)}</p>`;
-  const inLand = r.data.filter((x) => isObj(x) && (str(x["districtCode"]) ?? "").startsWith(code));
-  const rows = stationTopRows(inLand).filter((x) => x.cancelled + x.late > 0).slice(0, STATE_LIMITS.stations);
+  const inLand = r.data.filter((x): x is Record<string, unknown> => isObj(x) && (str(x["districtCode"]) ?? "").startsWith(code));
+  const shown = inLand
+    .flatMap((x) => stationTopRows([x]).map((row) => ({ row, families: Array.isArray(x["families"]) ? x["families"].flatMap((f) => (typeof f === "string" ? [f] : [])) : null })))
+    .filter((x) => x.row.cancelled + x.row.late > 0)
+    .slice(0, STATE_LIMITS.stations);
+  const rows = shown.map((x) => x.row);
+  // A row that names no families (an answer before the field) credits every family of the answer: never fewer. The
+  // "none" answer is read from every family's figures, so it credits them all.
+  const families = shown.some((x) => x.families === null) ? null : new Set(shown.flatMap((x) => x.families ?? []));
   if (rows.length === 0) return `${head}<p class="statepage__none">${fillHtml(t.stationsNone, { land: nameSpan(landName(lang, code)) })}</p>${foot(lang, r, null)}`;
   const li = rows.map((x) => {
     const name = `<span class="sttop__n" translate="no">${esc(x.name)}</span><span class="sttop__c">${stationChips(lang, x)}</span>`;
     const entry = x.slug !== null && isStationSlug(x.slug) ? `<a class="sttop" href="${esc(stationPath(lang, x.slug))}">${name}</a>` : `<span class="sttop">${name}</span>`;
     return `<li>${entry}</li>`;
   });
-  return `${head}<ol class="statepage__stations">${li.join("")}</ol>${foot(lang, r, null)}`;
+  return `${head}<ol class="statepage__stations">${li.join("")}</ol>${foot(lang, r, families)}`;
 }
 
 const pct = (late: number, trips: number): number => (trips > 0 ? Math.round((late / trips) * 100) : 0);
@@ -547,18 +576,19 @@ const motorwaysOf = (code: string, more: Readonly<Record<string, string | number
 
 /** The page's reads but the first, in parallel. */
 export async function readStateParts(cache: ApiCache, lang: Lang, code: string, o: Timeout = {}): Promise<Omit<StateReads, "roads">> {
-  const [jams, national, alerts, weather, facts, week, stations, long, timeline] = await Promise.all([
+  const [jams, national, alerts, weather, facts, week, stations, long, timeline, motorways] = await Promise.all([
     readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code, { kinds: "jam" }), o),
     readBlock(cache, lang, "/v1/germany", {}, o),
     readBlock(cache, lang, "/v1/states/{state}/service-alerts", { state: code, limit: STATE_LIMITS.alerts }, o),
     readBlock(cache, lang, "/v1/states/{state}/weather", { state: code }, o),
     readBlock(cache, lang, "/v1/states/{state}/facts", { state: code }, o),
-    readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code, { kinds: "roadworks", horizon_days: STATE_LIMITS.weekDays }), o),
-    readBlock(cache, lang, AFFECTED_PATH, { limit: STATE_LIMITS.affected }, o),
+    readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code, { kinds: "roadworks", horizon_days: STATE_LIMITS.weekDays, starting: "true" }), o),
+    readBlock(cache, lang, AFFECTED_PATH, { limit: STATE_LIMITS.affected, state: code }, o),
     readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code, { kinds: "closure", min_age_h: STATE_LIMITS.longAgeH }), o),
     readBlock(cache, lang, "/v1/states/{state}/timeline", { state: code }, o),
+    readBlock(cache, lang, "/v1/motorways", undefined, o),
   ]);
-  return { jams, national, alerts, weather, facts, week, stations, long, timeline };
+  return { jams, national, alerts, weather, facts, week, stations, long, timeline, motorways };
 }
 
 /** The Land's motorways read: the page stands or falls with it. */

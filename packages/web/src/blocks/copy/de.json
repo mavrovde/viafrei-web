@@ -893,6 +893,7 @@
     "longHead": "Vollsperrungen seit mehr als einem Tag",
     "mapDesc": "Karte von {land} mit den Meldungen auf den Autobahnen, die einen Ort haben: {n}.",
     "mapNote": "Vereinfachte Karte: die Grenzen des BKG, jeder Punkt an der gemeldeten Stelle.",
+    "mapRoads": "Autobahnen in {land}",
     "timelineNote": "Staus auf den Autobahnen des Landes, je Stunde; ein Stau zählt in dem Land, in dem sein gemeldeter Punkt liegt."
   },
   "news": {

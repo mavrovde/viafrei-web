@@ -925,6 +925,7 @@
     "longHead": "Visiški uždarymai ilgiau nei parą",
     "mapDesc": "{land} žemėlapis su greitkelių pranešimais, turinčiais vietą: {n}.",
     "mapNote": "Supaprastintas žemėlapis: BKG ribos, kiekvienas taškas pranešimo vietoje.",
+    "mapRoads": "{land}: greitkeliai",
     "timelineNote": "Spūstys žemės greitkeliuose pagal valandas; spūstis skaičiuojama toje žemėje, kurioje yra jos praneštas taškas."
   },
   "news": {

@@ -893,6 +893,7 @@
     "longHead": "Fulde spærringer i mere end en dag",
     "mapDesc": "Kort over {land} med meldingerne på motorvejene, der har en placering: {n}.",
     "mapNote": "Forenklet kort: BKG's grænser, hvert punkt på det meldte sted.",
+    "mapRoads": "Motorveje i {land}",
     "timelineNote": "Køer på delstatens motorveje, time for time; en kø tæller i den delstat, hvor dens meldte punkt ligger."
   },
   "news": {
