@@ -282,7 +282,7 @@ describe("viafrei-web#103: a picked key from the API", () => {
       const { res } = await route(key, [postcodeRow("10115", "Berlin"), districtRow]);
       expect(res.status).toBe(200);
       expect(askedLocal).toEqual([]);
-      expect(await res.text()).not.toContain('class="pcard__ask"');
+      expect(all(await res.text(), ".pcard__ask")).toEqual([]);
     });
   });
 });
