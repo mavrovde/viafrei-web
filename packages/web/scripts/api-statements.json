@@ -36,6 +36,18 @@
   "/v1/motorways/{road}/conditions": {
     "statements": {}
   },
+  "/v1/motorways/{road}/crossings": {
+    "statements": {}
+  },
+  "/v1/motorways/{road}/road-weather": {
+    "statements": {}
+  },
+  "/v1/motorways/{road}/timeline": {
+    "statements": {}
+  },
+  "/v1/motorways/{road}/weather": {
+    "statements": {}
+  },
   "/v1/nearby": {
     "statements": {}
   },
@@ -43,6 +55,9 @@
     "statements": {}
   },
   "/v1/places": {
+    "statements": {}
+  },
+  "/v1/places/{placeId}/neighbours": {
     "statements": {}
   },
   "/v1/places/{placeId}/overview": {
@@ -63,10 +78,16 @@
   "/v1/speed-cameras": {
     "statements": {}
   },
+  "/v1/states/{state}/facts": {
+    "statements": {}
+  },
   "/v1/states/{state}/road-conditions": {
     "statements": {}
   },
   "/v1/states/{state}/service-alerts": {
+    "statements": {}
+  },
+  "/v1/states/{state}/timeline": {
     "statements": {}
   },
   "/v1/states/{state}/weather": {
