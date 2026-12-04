@@ -28,7 +28,7 @@ const SIBLING_PINS: Record<string, string> = {
   "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
   "actions/setup-node": "949feb2413d6458794dcd2491c4babbbce0c15c1",
   "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-  "anchore/sbom-action": "66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c",
+  "anchore/sbom-action": "dfcb83b97731532d72be422cbc51ee64adb6fd56",
   "docker/build-push-action": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
   "docker/login-action": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
   "docker/setup-buildx-action": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
