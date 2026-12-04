@@ -80,7 +80,8 @@ describe("viafrei-web#103: a picked key from the API", () => {
     expect([...ats]).toEqual(["52.53234,13.38461"]);
     const body = await res.text();
     expect(first(body, "#place-cards")).not.toBeNull();
-    const credits = first(body, ".place__pick-credits") ?? "";
+    const credits = first(body, ".place__pick-credits");
+    if (credits === null) throw new Error("no pick credits");
     expect(text(credits)).toContain(OSM.text as string);
     expect(all(first(credits, ".qa-answer__offer") ?? "", "a").map((a) => a.attrs["href"])).toEqual([OSM.shareAlikeOffer]);
     // inside the cards' frame, so the island swaps them together
