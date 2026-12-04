@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.3.5](https://github.com/mavrovde/viafrei-web/compare/v0.3.4...v0.3.5) (2026-12-04)
+
+
+### Fixed
+
+* **state:** the Land page's week, stations, map links and credits ([#101](https://github.com/mavrovde/viafrei-web/issues/101)) ([bedbc8a](https://github.com/mavrovde/viafrei-web/commit/bedbc8abbe943f086dd7b24e9cb66436bf8eeb7e))
+
 ## [0.3.4](https://github.com/mavrovde/viafrei-web/compare/v0.3.3...v0.3.4) (2026-12-04)
 
 
