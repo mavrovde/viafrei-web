@@ -28,7 +28,7 @@ import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type Bl
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
-import { distanceText } from "./place-fuel.js";
+import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { chargingBlockHtml, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
 import { areaError, type ObjectArea } from "../lib/object-area.js";
@@ -512,6 +512,12 @@ export type PlaceCardsOptions = {
    * `""` leaves the card out (no station around the point). Absent: the slot.
    */
   readonly fuel?: string;
+  /**
+   * A point's cards (`slug` null): the page of the Gemeinde the point lies in, linked as the digest's point cards link
+   * it (`place__page`, the digest's place-tiles.ts `page` when the point has an ags). The page's one script reads the
+   * fuel card's prices for that place by this link, so without it a point's fuel card can only say it failed.
+   */
+  readonly pageSlug?: string;
 };
 
 /**
@@ -522,7 +528,8 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const c = BLOCKS_COPY[lang].place;
   // the main app's two headings: a place's own cards ("Für Köln"), or the cards near a point ("In der Nähe von A2 …")
   const heading = esc(fill(o.slug === null ? c.headingNear : c.heading, { place: "\u0000" })).replace("\u0000", nameHtml(o.label));
-  const share = o.slug === null ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, o.slug))}">${esc(c.pageLink)}</a></p>`;
+  const page = o.slug ?? o.pageSlug ?? null;
+  const share = page === null ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, page))}">${esc(c.pageLink)}</a></p>`;
   const cards: Record<PlaceCardId, () => string> = {
     warnings: () => warningsCard(lang, reads.weather, o.now),
     stations: () => stationsCard(lang, reads.stops, o.now),
@@ -562,8 +569,19 @@ export function placeCardsNow(reads: PlaceCardReads, fallback: Date): Date {
  * The cards around a point as an object page's area (the exit page's, `WEB_API_SOURCES` `exit`): every card read at
  * `at`, rendered under `label`; the area's error when no read answered at all (nothing to show, no credit).
  */
-export async function placeCardsArea(cache: ApiCache, lang: Lang, at: string, label: string, o: { readonly timeoutMs?: number; readonly now?: Date; readonly fuel?: string | Promise<string> } = {}): Promise<ObjectArea> {
-  const [reads, fuel] = await Promise.all([readPlaceCards(cache, lang, at, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), o.fuel]);
+export async function placeCardsArea(
+  cache: ApiCache,
+  lang: Lang,
+  at: string,
+  label: string,
+  o: { readonly timeoutMs?: number; readonly now?: Date; readonly fuel?: string | Promise<string>; readonly place?: Promise<string | null> | string | null } = {},
+): Promise<ObjectArea> {
+  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  // the page of the point's Gemeinde beside the cards' reads: the link by which the page's script reads the fuel card's
+  // prices. `place`: the caller's own `describeLocation` read of the same point (a station's, a charging site's), so
+  // the point is described once per page (`/v1/location` is never kept), or null for none; else read here.
+  const place = o.place !== undefined ? o.place : gemeindeOfPoint(cache, lang, at, t).then((g) => g?.slug ?? null);
+  const [reads, fuel, pageSlug] = await Promise.all([readPlaceCards(cache, lang, at, t), o.fuel, place]);
   if (Object.values(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
-  return { kind: "ok", html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(fuel === undefined ? {} : { fuel }) }) };
+  return { kind: "ok", html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(fuel === undefined ? {} : { fuel }), ...(pageSlug === null ? {} : { pageSlug }) }) };
 }

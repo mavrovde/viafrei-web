@@ -35,7 +35,7 @@ import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { berlinWhen, contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { distanceText } from "./place-fuel.js";
+import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
@@ -552,7 +552,7 @@ function chargingFirst(lang: Lang, s: Site, t: Tally, now: Date): string {
 }
 
 /** What the page's address resolves to: the page, the 404 page, a 301 to the site's current slug, or a 503. */
-export type ChargingResolved = { readonly kind: "page"; readonly html: string; readonly at: string | null; readonly name: string } | { readonly kind: "missing" } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "failed" };
+export type ChargingResolved = { readonly kind: "page"; readonly html: string; readonly at: string | null; readonly name: string; readonly place: string | null } | { readonly kind: "missing" } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "failed" };
 
 const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null => {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
@@ -581,5 +581,5 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
           cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, { at, radius_m: ENERGY_NEAR_M, limit: ENERGY_ALTERNATIVES_SHOWN + 1 }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
-  return html === null ? { kind: "failed" } : { kind: "page", html, at, name: s.operator ?? s.name ?? slug };
+  return html === null ? { kind: "failed" } : { kind: "page", html, at, name: s.operator ?? s.name ?? slug, place: location === null ? null : (gemeindeOf(location.data)?.slug ?? null) };
 }

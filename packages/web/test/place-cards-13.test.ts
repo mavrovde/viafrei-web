@@ -12,6 +12,7 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { AREA_SHAPE } from "../src/lib/object-area.js";
+import { placeFuelScript } from "../src/lib/place-fuel.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -384,6 +385,34 @@ describe("the exit page's place cards", () => {
     expect(`${r.html}${r.area.html}`).not.toMatch(FUEL);
     expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
     expect(m.calls.find((c) => c.operationId === "listRoadConditions")?.url.searchParams.get("at")).toBe("48.60000,13.40000");
+  });
+
+  // The fuel card is a slot the page's one script fills (lib/place-fuel.ts placeFuelScript): it reads the prices for
+  // the place the cards link as their page (`a.place__page`), and with no such link it can only show the failed line.
+  // The digest's cards around a point link the page of the point's Gemeinde; the API's read it by describeLocation.
+  it("link the page of the exit's Gemeinde, by which the page's script fills the fuel card", async () => {
+    const s = snap("listMotorways") as { data: Record<string, unknown>[]; meta: unknown };
+    const exits = [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }];
+    const loc = snap("describeLocation") as { data: Record<string, unknown>; meta: unknown };
+    const gemeinde = { name: "Passau", code: "09262000", inside: true, kreis: "Passau", bezirk: "Niederbayern", sourceFamily: "bkg_gvisys", slug: "passau" };
+    const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde } }) } });
+    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
+    if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
+    expect(all(r.area.html, "#pcard-fuel .pcard__fuelslot")).toHaveLength(1);
+    // the script's own pattern for the link, as shipped
+    const link = /a\?\(a\.getAttribute\("href"\)\|\|""\)\.match\((\/.+?\/)\):null/u.exec(placeFuelScript())?.[1];
+    if (link === undefined) throw new Error("the script reads no place link");
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped pattern is the point
+    const pattern = new Function(`return ${link}`)() as RegExp;
+    const hrefs = all(r.area.html, "a.place__page").map((a) => a.attrs["href"] ?? "");
+    expect(hrefs).toEqual(["/de/place/passau"]);
+    expect(pattern.exec(hrefs[0] ?? "")?.[2]).toBe("passau");
+    expect(m.calls.find((c) => c.operationId === "describeLocation")?.url.searchParams.get("at")).toBe("48.60000,13.40000");
+    // no Gemeinde with a page (outside, or none): no link, as the digest's cards for a point without an ags
+    const none = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: { ...gemeinde, inside: false } } }) } });
+    const r2 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: none.cache, catalogue: none.cache, motorway: false, exit: true });
+    if (r2.kind !== "page" || r2.area?.kind !== "ok") throw new Error(`no area: ${r2.kind}`);
+    expect(all(r2.area.html, "a.place__page")).toEqual([]);
   });
 
   it("are the area's error when no card's read answered", async () => {

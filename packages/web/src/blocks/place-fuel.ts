@@ -347,9 +347,22 @@ export async function fuelHereFromApi(
   const cell = motorwayIpCell(headers, o);
   const at = cell.at === null ? null : /^(?:pt:)?(-?\d{1,3}(?:\.\d+)?,-?\d{1,3}(?:\.\d+)?)$/u.exec(cell.at)?.[1];
   if (at === undefined || at === null) return null;
-  const answer = await o.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", timeoutMs: o.timeoutMs, visitor: true });
-  if (answer.state !== "fresh" && answer.state !== "stale") return null;
-  const g = isObj(answer.envelope.data) ? answer.envelope.data["gemeinde"] : null;
+  return gemeindeOfPoint(o.cache, lang, at, { timeoutMs: o.timeoutMs, visitor: true });
+}
+
+/**
+ * The Gemeinde a point lies in, by `describeLocation` (`LocationData.gemeinde`): its name and its place page's slug;
+ * null outside Germany, for a slug that is no place page, or when the read did not answer. `visitor`: a visitor's own
+ * cell, read per request and never kept (the fuel index's IP cell); without it the answer is kept as any read.
+ */
+export async function gemeindeOfPoint(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly visitor?: boolean } = {}): Promise<{ readonly label: string; readonly slug: string } | null> {
+  const answer = await cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.visitor === true ? { visitor: true } : {}) });
+  return answer.state !== "fresh" && answer.state !== "stale" ? null : gemeindeOf(answer.envelope.data);
+}
+
+/** `LocationData.gemeinde` of a `describeLocation` answer's data: the Gemeinde the position lies in, when it has a place page. */
+export function gemeindeOf(data: unknown): { readonly label: string; readonly slug: string } | null {
+  const g = isObj(data) ? data["gemeinde"] : null;
   if (!isObj(g) || g["inside"] === false) return null;
   const label = str(g["name"]);
   const slug = str(g["slug"]);
