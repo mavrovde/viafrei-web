@@ -890,7 +890,10 @@
       "more": "+{n} további",
       "note": "A rövid idejű útfelújításokat rövid határidővel tervezik és gyakran módosítják; nem helyettesítik sem a túlméretes és nehéz szállítmányokra vonatkozó engedélyt, sem az útvonal ellenőrzését indulás előtt (a kiadó megjegyzésének saját fordítása)."
     },
-    "longHead": "Egy napnál hosszabb teljes lezárások"
+    "longHead": "Egy napnál hosszabb teljes lezárások",
+    "mapDesc": "{land} térképe az autópályák helyhez kötött bejelentéseivel: {n}.",
+    "mapNote": "Egyszerűsített térkép: a BKG határai, minden pont a bejelentett helyen.",
+    "timelineNote": "Torlódások a tartomány autópályáin óránként; egy torlódás abban a tartományban számít, ahol a jelentett pontja van."
   },
   "news": {
     "badge": "Forgalom",

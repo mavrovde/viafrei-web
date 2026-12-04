@@ -891,7 +891,10 @@
       "more": "+{n} mais",
       "note": "As obras de curta duração são planeadas com pouca antecedência e mudam com frequência; não substituem nem uma autorização para transportes especiais e pesados nem a verificação do percurso antes de partir (a nossa tradução da nota do editor)."
     },
-    "longHead": "Cortes totais há mais de um dia"
+    "longHead": "Cortes totais há mais de um dia",
+    "mapDesc": "Mapa de {land} com os avisos das autoestradas que têm localização: {n}.",
+    "mapNote": "Mapa simplificado: as fronteiras do BKG, cada ponto no local comunicado.",
+    "timelineNote": "Engarrafamentos nas autoestradas do estado, por hora; um engarrafamento conta no estado onde fica o seu ponto comunicado."
   },
   "news": {
     "badge": "Trânsito",

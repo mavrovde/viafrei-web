@@ -906,7 +906,10 @@
       "more": "+{n} altele",
       "note": "Lucrările de scurtă durată sunt planificate cu puțin timp înainte și se schimbă des; ele nu înlocuiesc nici o autorizație pentru transporturi agabaritice și grele, nici verificarea traseului înainte de plecare (traducerea noastră a notei editorului)."
     },
-    "longHead": "Închideri totale de mai mult de o zi"
+    "longHead": "Închideri totale de mai mult de o zi",
+    "mapDesc": "Harta {land} cu anunțurile de pe autostrăzi care au o poziție: {n}.",
+    "mapNote": "Hartă simplificată: granițele BKG, fiecare punct la locul semnalat.",
+    "timelineNote": "Ambuteiaje pe autostrăzile landului, pe ore; un ambuteiaj contează în landul în care se află punctul său raportat."
   },
   "news": {
     "badge": "Trafic",

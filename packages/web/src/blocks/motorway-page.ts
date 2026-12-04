@@ -118,7 +118,7 @@ function jamLevel(n: number): number {
   return n <= 3 ? 2 : 3;
 }
 /** One hour of the strip: its bar, and its panel where it saw jams it can list. */
-function timelineHour(c: (typeof BLOCKS_COPY)[Lang]["mw"]["timeline"], h: TimelineHour, label: string): { readonly bar: string; readonly panel: string | null } {
+function timelineHour(c: (typeof BLOCKS_COPY)[Lang]["mw"]["timeline"], h: TimelineHour, label: string, id: string): { readonly bar: string; readonly panel: string | null } {
   const span = `${two(h.hour)}:00–${two((h.hour + 1) % 24)}:00`;
   if (!h.reached || !h.observed) {
     const k = h.reached ? "gap" : "later";
@@ -133,13 +133,13 @@ function timelineHour(c: (typeof BLOCKS_COPY)[Lang]["mw"]["timeline"], h: Timeli
     .map((j) => `<li>${nameHtml(j.headline)}${(j.subtitle ?? "").trim() === "" ? "" : ` <span translate="no">(${esc((j.subtitle ?? "").trim())})</span>`}</li>`)
     .join("");
   return {
-    bar: `<li class="timeline__bar timeline__bar--l${String(level)}"><a href="#mw-tl-${label}" aria-label="${esc(`${span}: ${count}`)}">${label}</a></li>`,
-    panel: `<div class="timeline__panel" id="mw-tl-${label}" tabindex="-1"><p><strong>${esc(span)}</strong> · ${esc(count)}</p><ul>${rows}${n > 6 ? "<li>…</li>" : ""}</ul></div>`,
+    bar: `<li class="timeline__bar timeline__bar--l${String(level)}"><a href="#${id}-${label}" aria-label="${esc(`${span}: ${count}`)}">${label}</a></li>`,
+    panel: `<div class="timeline__panel" id="${id}-${label}" tabindex="-1"><p><strong>${esc(span)}</strong> · ${esc(count)}</p><ul>${rows}${n > 6 ? "<li>…</li>" : ""}</ul></div>`,
   };
 }
 
-/** Today's strip (the main app's `timelineHtml`): nothing when no hour was observed. */
-export function timelineHtml(lang: Lang, v: unknown): string {
+/** Today's strip (the main app's `timelineHtml`), its ids from `id`: nothing when no hour was observed. */
+export function timelineHtml(lang: Lang, v: unknown, id = "mw-tl"): string {
   const c = BLOCKS_COPY[lang].mw.timeline;
   const hours = isObj(v) ? (arr(v["hours"]) as readonly TimelineHour[]) : [];
   if (!hours.some((h) => h.reached && h.observed)) return "";
@@ -151,13 +151,13 @@ export function timelineHtml(lang: Lang, v: unknown): string {
     let label = two(h.hour);
     if (seen.has(label)) label = `${label}b`;
     seen.add(label);
-    const one = timelineHour(c, h, label);
+    const one = timelineHour(c, h, label, id);
     bars.push(one.bar);
     if (one.panel !== null) panels.push(one.panel);
     if (h.reached && h.observed) peak = Math.max(peak, h.jams);
   }
   const quiet = peak === 0 ? `<p class="timeline__quiet">${esc(c.timelineQuiet)}</p>` : "";
-  return `<section class="timeline" id="mw-tl" aria-labelledby="mw-tl-h"><h3 class="timeline__head" id="mw-tl-h">${esc(c.timelineHead)}</h3><ol class="timeline__bars">${bars.join("")}</ol>${quiet}${panels.join("")}</section>`;
+  return `<section class="timeline" id="${id}" aria-labelledby="${id}-h"><h3 class="timeline__head" id="${id}-h">${esc(c.timelineHead)}</h3><ol class="timeline__bars">${bars.join("")}</ol>${quiet}${panels.join("")}</section>`;
 }
 
 const SITUATION_CARD = (s: { readonly kind: string; readonly blocked: boolean }): "closures" | "jams" | "roadworks" | "warnings" =>

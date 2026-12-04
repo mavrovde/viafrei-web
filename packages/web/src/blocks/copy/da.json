@@ -890,7 +890,10 @@
       "more": "+{n} flere",
       "note": "Kortvarige vejarbejder planlægges med kort varsel og ændres ofte; de erstatter hverken en tilladelse til særtransport og tung transport eller kontrollen af ruten før afgang (vores oversættelse af udgiverens bemærkning)."
     },
-    "longHead": "Fulde spærringer i mere end en dag"
+    "longHead": "Fulde spærringer i mere end en dag",
+    "mapDesc": "Kort over {land} med meldingerne på motorvejene, der har en placering: {n}.",
+    "mapNote": "Forenklet kort: BKG's grænser, hvert punkt på det meldte sted.",
+    "timelineNote": "Køer på delstatens motorveje, time for time; en kø tæller i den delstat, hvor dens meldte punkt ligger."
   },
   "news": {
     "badge": "Trafik",

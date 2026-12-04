@@ -891,7 +891,10 @@
       "more": "+{n} autres",
       "note": "Les chantiers de courte durée sont planifiés à court terme et souvent modifiés ; ils ne remplacent ni une autorisation pour les transports exceptionnels ni le contrôle de l'itinéraire avant le départ (notre traduction de la note de l'éditeur)."
     },
-    "longHead": "Fermetures totales depuis plus d'un jour"
+    "longHead": "Fermetures totales depuis plus d'un jour",
+    "mapDesc": "Carte de {land} avec les messages des autoroutes qui ont une position : {n}.",
+    "mapNote": "Carte simplifiée : les frontières du BKG, chaque point à l'endroit signalé.",
+    "timelineNote": "Bouchons sur les autoroutes du Land, par heure ; un bouchon compte dans le Land où se trouve son point signalé."
   },
   "news": {
     "badge": "Trafic",

@@ -890,7 +890,10 @@
       "more": "+{n} weitere",
       "note": "Geplante Arbeitsstellen kürzerer Dauer werden kurzfristig geplant und oft geändert; sie ersetzen weder eine Genehmigung für Großraum- und Schwertransporte noch die Wegkontrolle vor Fahrtantritt."
     },
-    "longHead": "Vollsperrungen seit mehr als einem Tag"
+    "longHead": "Vollsperrungen seit mehr als einem Tag",
+    "mapDesc": "Karte von {land} mit den Meldungen auf den Autobahnen, die einen Ort haben: {n}.",
+    "mapNote": "Vereinfachte Karte: die Grenzen des BKG, jeder Punkt an der gemeldeten Stelle.",
+    "timelineNote": "Staus auf den Autobahnen des Landes, je Stunde; ein Stau zählt in dem Land, in dem sein gemeldeter Punkt liegt."
   },
   "news": {
     "badge": "Verkehr",

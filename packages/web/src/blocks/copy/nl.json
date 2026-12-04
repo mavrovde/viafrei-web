@@ -890,7 +890,10 @@
       "more": "+{n} meer",
       "note": "Wegwerkzaamheden van korte duur worden op korte termijn gepland en vaak gewijzigd; ze vervangen noch een vergunning voor exceptioneel en zwaar transport noch de routecontrole vóór vertrek (onze vertaling van de opmerking van de uitgever)."
     },
-    "longHead": "Volledige afsluitingen langer dan een dag"
+    "longHead": "Volledige afsluitingen langer dan een dag",
+    "mapDesc": "Kaart van {land} met de meldingen op de snelwegen die een locatie hebben: {n}.",
+    "mapNote": "Vereenvoudigde kaart: de grenzen van het BKG, elk punt op de gemelde plek.",
+    "timelineNote": "Files op de snelwegen van de deelstaat, per uur; een file telt in de deelstaat waar zijn gemelde punt ligt."
   },
   "news": {
     "badge": "Verkeer",

@@ -890,7 +890,10 @@
       "more": "+{n} more",
       "note": "Short-duration roadworks are planned at short notice and often changed; they replace neither a permit for oversize and heavy transport nor the route check before setting off (our translation of the publisher's note)."
     },
-    "longHead": "Full closures for more than a day"
+    "longHead": "Full closures for more than a day",
+    "mapDesc": "Map of {land} with the motorway items that have a position: {n}.",
+    "mapNote": "Simplified map: the BKG's borders, each dot at the reported spot.",
+    "timelineNote": "Jams on the state's motorways, by the hour; a jam counts in the state where its reported point lies."
   },
   "news": {
     "badge": "Traffic",

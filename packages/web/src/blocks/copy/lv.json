@@ -906,7 +906,10 @@
       "more": "+{n} vēl",
       "note": "Īslaicīgi ceļa darbi tiek plānoti īsā laikā un bieži mainīti; tie neaizstāj ne atļauju lielgabarīta un smagsvara pārvadājumiem, ne maršruta pārbaudi pirms izbraukšanas (mūsu izdevēja piezīmes tulkojums)."
     },
-    "longHead": "Pilnīgas slēgšanas ilgāk par dienu"
+    "longHead": "Pilnīgas slēgšanas ilgāk par dienu",
+    "mapDesc": "{land} karte ar automaģistrāļu ziņojumiem, kuriem ir atrašanās vieta: {n}.",
+    "mapNote": "Vienkāršota karte: BKG robežas, katrs punkts ziņotajā vietā.",
+    "timelineNote": "Sastrēgumi federālās zemes automaģistrālēs pa stundām; sastrēgums tiek skaitīts zemē, kurā atrodas tā ziņotais punkts."
   },
   "news": {
     "badge": "Satiksme",

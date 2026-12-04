@@ -911,7 +911,10 @@
       "more": "+{n} dalších",
       "note": "Krátkodobé práce na silnici se plánují s krátkým předstihem a často se mění; nenahrazují povolení pro nadrozměrnou a těžkou přepravu ani kontrolu trasy před odjezdem (náš překlad poznámky vydavatele)."
     },
-    "longHead": "Úplné uzavírky déle než jeden den"
+    "longHead": "Úplné uzavírky déle než jeden den",
+    "mapDesc": "Mapa {land} s hlášeními na dálnicích, která mají polohu: {n}.",
+    "mapNote": "Zjednodušená mapa: hranice BKG, každý bod na nahlášeném místě.",
+    "timelineNote": "Kolony na dálnicích spolkové země po hodinách; kolona se počítá v zemi, kde leží její nahlášený bod."
   },
   "news": {
     "badge": "Doprava",

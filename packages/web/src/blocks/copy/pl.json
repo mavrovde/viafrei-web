@@ -922,7 +922,10 @@
       "more": "+{n} więcej",
       "note": "Krótkotrwałe roboty drogowe są planowane z krótkim wyprzedzeniem i często zmieniane; nie zastępują ani zezwolenia na transport ponadgabarytowy i ciężki, ani sprawdzenia trasy przed wyjazdem (nasze tłumaczenie uwagi wydawcy)."
     },
-    "longHead": "Pełne zamknięcia trwające ponad dobę"
+    "longHead": "Pełne zamknięcia trwające ponad dobę",
+    "mapDesc": "Mapa {land} z komunikatami na autostradach, które mają położenie: {n}.",
+    "mapNote": "Mapa uproszczona: granice BKG, każdy punkt w zgłoszonym miejscu.",
+    "timelineNote": "Korki na autostradach kraju związkowego, według godzin; korek liczy się w kraju, w którym leży jego zgłoszony punkt."
   },
   "news": {
     "badge": "Ruch",
