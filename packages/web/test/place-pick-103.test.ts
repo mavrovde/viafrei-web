@@ -21,6 +21,8 @@ import { createApiCache } from "../src/api/cache.js";
 import { placeRoute } from "../src/lib/fragment-route.js";
 import { resetSlugKeys } from "../src/lib/place.js";
 import type { FetchLike } from "../src/lib/tiles.js";
+import { placeFuelError, placeFuelRefused } from "../src/blocks/place-fuel.js";
+import type { PostLike } from "../src/lib/fuel-refresh.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Attribution = { family: string; shareAlike: boolean; shareAlikeOffer: string | null } & Record<string, unknown>;
@@ -154,5 +156,83 @@ describe("viafrei-web#103: a picked key from the API", () => {
     const { res, asked } = await route("plz:10115", null);
     expect(res.status).toBe(503);
     expect(asked).toEqual([]);
+  });
+
+  // the review of d7d6b21: a pick has no place page, so the slot the page's script fills by its slug could only say
+  // the prices cannot be fetched; the pick's cards carry the prices instead, read around its point (the digest's path)
+  describe("the fuel card of a pick", () => {
+    const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+    const fuelSnap = (): Body => snap("listFuelOptions");
+    const asks = (at: string, headers: Record<string, string>, how?: string): Request =>
+      new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify({ at, lang: "en", ...(how === undefined ? {} : { how }) }) });
+    /** The refresh door: `pending` keeps the card re-read, `refreshed` settles it; every ask recorded. */
+    const door = (state: "pending" | "refreshed") => {
+      const asked: string[] = [];
+      const f: PostLike = (_u, init) => {
+        asked.push(String(init.body));
+        return Promise.resolve(new Response(JSON.stringify({ data: { state, settledAt: "2026-12-04T12:00:00Z" } }), { status: state === "pending" ? 202 : 201, headers: { "content-type": "application/json" } }));
+      };
+      return { asked, f };
+    };
+    const pick = async (at: string, headers: Record<string, string>, o: { fuel?: (u: URL) => MockReply; how?: string; state?: "pending" | "refreshed" } = {}) => {
+      resetSlugKeys();
+      const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listPlaces: postcodes([postcodeRow("10115", "Berlin"), districtRow]), ...(o.fuel === undefined ? {} : { listFuelOptions: o.fuel }) } });
+      mocks.push(m);
+      const api = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2000 };
+      const d = door(o.state ?? "refreshed");
+      const asked: string[] = [];
+      const res = await placeRoute(asks(at, headers, o.how), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest(asked), refreshUrl: { url: "http://api.refresh", key: "k".repeat(32) }, refreshFetch: d.f }, api);
+      const body = await res.text();
+      const fuelAts = m.calls.filter((c) => c.operationId === "listFuelOptions").map((c) => c.url.searchParams.get("at"));
+      return { res, body, fuelAts, door: d.asked, digest: asked, card: first(body, "#pcard-fuel") };
+    };
+    const SLOT_FAILED = "cannot be fetched";
+    const POINTS = [["plz:10115", "52.53234,13.38461"], ["dst:2950158", "53.93512,10.42110"]] as const;
+
+    it.each(POINTS)("%s, a person's view: the prices around the pick's point, no slot the script would fill, the refresh asked there", async (key, at) => {
+      const r = await pick(key, PERSON, { how: "manual", fuel: () => ok(fuelSnap()) });
+      expect(r.res.status).toBe(200);
+      expect(r.digest).toEqual([]);
+      expect(r.fuelAts).toEqual([at]);
+      if (r.card === null) throw new Error("no fuel card");
+      expect(first(r.card, ".pcard__fuelslot")).toBeNull();
+      expect(first(r.card, ".place-fuel")).not.toBeNull();
+      expect(text(r.card)).not.toContain(SLOT_FAILED);
+      expect(r.door.map((b) => (JSON.parse(b) as { subject: { at: string } }).subject.at)).toEqual([at]);
+      // settled: the cards are not wrapped to be filled again
+      expect(r.body).not.toContain("data-vf-fill");
+    });
+
+    it.each(POINTS)("%s, not a person's view (no Fetch-Metadata): the sentence alone, no price read, no refresh", async (key) => {
+      const r = await pick(key, {});
+      expect(r.fuelAts).toEqual([]);
+      expect(r.door).toEqual([]);
+      if (r.card === null) throw new Error("no fuel card");
+      expect(r.body).toContain(placeFuelRefused("en"));
+    });
+
+    it.each(POINTS)("%s: the prices not answering is the card's error sentence, the other cards stand", async (key) => {
+      const r = await pick(key, PERSON, { how: "manual", fuel: () => problem(503, "upstream-unavailable") });
+      expect(r.res.status).toBe(200);
+      expect(r.card).not.toBeNull();
+      expect(r.body).toContain(placeFuelError("en"));
+      expect(first(r.body, "#place-cards")).not.toBeNull();
+    });
+
+    it.each(POINTS)("%s: no station around the point leaves the card out", async (key) => {
+      const r = await pick(key, PERSON, { how: "manual", fuel: () => ok({ ...fuelSnap(), data: [] }) });
+      expect(r.res.status).toBe(200);
+      expect(r.card).toBeNull();
+    });
+
+    it.each(POINTS)("%s: a refresh still pending wraps the cards to be filled again, as the digest's path does", async (key) => {
+      const r = await pick(key, PERSON, { how: "manual", state: "pending", fuel: () => ok(fuelSnap()) });
+      expect(r.res.status).toBe(200);
+      const fill = first(r.body, ".place-fill");
+      if (fill === null) throw new Error("no fill");
+      expect(fill.attrs["data-vf-fill"]).toBe("/fragment/place");
+      expect(JSON.parse(fill.attrs["data-vf-body"] ?? "{}")).toMatchObject({ at: key, lang: "en", how: "fill" });
+      expect(first(r.body, ".place-fuel")).not.toBeNull();
+    });
   });
 });

@@ -145,9 +145,17 @@ export async function placeRoute(req: Request, o: TileFetchOptions & RefreshOpti
     if (p.kind === "missing") return empty(404, PLACE_FRAGMENT_HEADERS);
     if (p.kind === "failed") return empty(503, PLACE_FRAGMENT_HEADERS);
     if (p.kind === "point") {
-      const cards = await pickCardsHtml(lang, p, api);
+      // the fuel card as on the digest's path: a person's request asks the refresh at the pick's point first, the
+      // prices around it go to a person's script only (`personAsks`), and the cards come back wrapped to be filled
+      // again while the refresh is pending (`fillOf`); the pick has no place page, so the cards carry the prices
+      const how = b["how"];
+      const person = fragmentAsks(req, how);
+      const note = person ? await askRefresh(p.at, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) }) : null;
+      const cards = await pickCardsHtml(lang, p, api, personAsks(req, "fragment"));
       if (cards === null) return empty(503, PLACE_FRAGMENT_HEADERS);
-      return html(cards, { "place-key": at, "place-label": encodeURIComponent(p.label) }, PLACE_FRAGMENT_HEADERS);
+      const next = person ? fillOf(note, how, fillCounter(b["polls"], FUEL_FILL_POLLS_SEEN), fillCounter(b["head"], FUEL_FILL_HEAD_STEPS)) : null;
+      const body = next === null ? cards : placeFill(cards, { at, lang, how: next.how, polls: next.polls, head: next.head }, fuelFailText(lang), lang, next.delayMs);
+      return html(body, { "place-key": at, "place-label": encodeURIComponent(p.label) }, PLACE_FRAGMENT_HEADERS);
     }
   }
   // #1088: a picked district or postcode keeps its own key for the cards (the digest heads them by exactly what was

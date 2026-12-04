@@ -15,6 +15,7 @@
 import type { ApiCache } from "../api/cache.js";
 import { offerOsmHtml } from "../lib/answer-html.js";
 import { placeCardsArea } from "./place-cards.js";
+import { FUEL_NONE, placeFuelError, placeFuelRefused, readPlaceFuel, renderPlaceFuel } from "./place-fuel.js";
 import { contextOf, creditsOf, readBlock, type BlockRead } from "./common.js";
 import type { Lang } from "../site/pages.js";
 
@@ -80,12 +81,30 @@ export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickA
  * The cards of a picked postcode or district: every card read at its point under its label (`placeCardsArea`), and the
  * pick read's own credit lines inside the cards' frame — its OpenStreetMap line, the licence our adapted figures stand
  * under and the ODbL § 4.6 offer the attribution names (`shareAlikeOffer`). Null when no card read answered.
+ * `shows`: a person's request, whose fuel card carries the prices around the point (`pickFuelHtml`).
  */
-export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: "point" }>, o: PickApiOptions): Promise<string | null> {
-  const area = await placeCardsArea(o.cache, lang, p.at, p.label, { ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.now === undefined ? {} : { now: o.now() }) });
+export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: "point" }>, o: PickApiOptions, shows = false): Promise<string | null> {
+  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  // the fuel card's prices are read beside the cards' reads (`placeCardsArea` awaits both)
+  const area = await placeCardsArea(o.cache, lang, p.at, p.label, { ...t, ...(o.now === undefined ? {} : { now: o.now() }), fuel: pickFuelHtml(lang, p.at, o, shows) });
   if (area.kind !== "ok") return null;
   const offers = p.read.meta.attribution.filter((a) => a.family === "osm" && a.shareAlike && a.shareAlikeOffer !== null && /^https:\/\//u.test(a.shareAlikeOffer)).map((a) => offerOsmHtml(lang, a.shareAlikeOffer!));
   const credits = `<div class="place__pick-credits">${creditsOf(contextOf(lang, p.read))}${[...new Set(offers)].join("")}</div>`;
   const end = area.html.lastIndexOf("</section>");
   return end < 0 ? area.html + credits : area.html.slice(0, end) + credits + area.html.slice(end);
+}
+
+/**
+ * The pick's fuel card body (viafrei-web#103): a picked key has no place page, so no slot the page's script could fill
+ * by its slug; the island's cards carry the prices instead, as the digest's do. For a person's request (`shows`) the
+ * prices around the pick's point (`readPlaceFuel`, the place card's rings and bounds, `listFuelOptions`), the error
+ * sentence when they could not be read, `""` (no card) when no station stands around the point; for anyone else the
+ * sentence alone, nothing read (data-steward's ruling, as `/fragment/place-fuel`).
+ */
+export async function pickFuelHtml(lang: Lang, at: string, o: PickApiOptions, shows: boolean): Promise<string> {
+  if (!shows) return placeFuelRefused(lang);
+  const f = await readPlaceFuel(o.cache, lang, at, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+  if (f === null) return placeFuelError(lang);
+  const card = renderPlaceFuel(lang, f, null, o.now?.());
+  return card === FUEL_NONE ? "" : card;
 }
