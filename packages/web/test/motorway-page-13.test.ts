@@ -214,14 +214,14 @@ describe("the motorway page from the API", () => {
 
   it("a warning of a level the words do not name says none; road weather without a condition, a temperature or a junction says so", () => {
     const meta = conditions().meta;
-    const warn = (level: number) => ({ headline: "Glätte", description: null, level, until: null, stretch: null });
-    const w = weatherCard("en", blockOf({ data: [warn(9), warn(2)], meta }), NOW);
+    const warn = (level: number) => ({ warning: { headline: "Glätte", description: null, level, validity: { from: "2026-12-01T18:00:00Z", until: null } }, stretch: null, location: null });
+    const w = weatherCard("en", blockOf({ data: { road: "A3", warnings: [warn(9), warn(2)] }, meta }), NOW);
     expect(first(w, "#mw-w0 strong")).toBeNull();
     expect(text(first(w, "#mw-w1 strong") ?? { text: "" })).toBe(BLOCKS_COPY.en.mw.warnLevel[2]);
     const R = BLOCKS_COPY.en.mw.roadWeather;
     const hour = (roadCondition: number | null, surfaceTempC: number | null, airTempC: number | null) => ({ validAt: "2026-12-01T19:00:00Z", runAt: "2026-12-01T18:00:00Z", surfaceTempC, airTempC, roadCondition });
     const station = (name: string, h: ReturnType<typeof hour>, junction: { name: string } | null) => ({ name, segmentType: 1, junction, hours: [h] });
-    const rw = roadWeatherCard("en", blockOf({ data: [station("Beispielmessstelle 1", hour(null, null, null), null), station("Beispielmessstelle 2", hour(99, 1.5, 3), { name: "Beispielkreuz" })], meta }), NOW);
+    const rw = roadWeatherCard("en", blockOf({ data: { road: "A3", runAt: "2026-12-01T18:00:00Z", stale: false, available: true, stations: [station("Beispielmessstelle 1", hour(null, null, null), null), station("Beispielmessstelle 2", hour(99, 1.5, 3), { name: "Beispielkreuz" })] }, meta }), NOW);
     const one = text(first(rw, "#mw-rw0") ?? { text: "" });
     expect(one).toContain(R.clsNone);
     expect(one).toContain(R.tempNone);
@@ -241,12 +241,51 @@ describe("the motorway page from the API", () => {
     expect(renderMotorwayPage("en", "A3", { ...reads, list: withA3 }, "exit-1-beispiel", NOW).kind).toBe("not-found");
   });
 
+  it("the released weather answers: each warning with its level, window, stretch and the DWD's words; each station's next hour under the run", () => {
+    const meta = conditions().meta;
+    const ex = exampleOf<{ data: { warnings: { warning: { headline: string; description: string | null }; stretch: { from: { name: string }; to: { name: string } } | null }[] } }>("listMotorwayWeatherWarnings");
+    const w = weatherCard("de", blockOf({ data: ex.data, meta }), NOW);
+    expect(ex.data.warnings.length).toBeGreaterThan(0);
+    expect(all(w, "li[id^=mw-w]").length).toBe(ex.data.warnings.length);
+    expect(w).not.toContain(BLOCKS_COPY.de.mw.weather.none);
+    ex.data.warnings.forEach((x, k) => {
+      const row = text(first(w, `#mw-w${String(k)}`) ?? { text: "" });
+      expect(row).toContain(x.warning.headline);
+      if (x.stretch !== null) expect(row).toContain(x.stretch.from.name);
+    });
+    const R = BLOCKS_COPY.de.mw.roadWeather;
+    const rex = exampleOf<{ data: { runAt: string; stale: boolean; stations: { name: string; hours: unknown[] }[] } }>("listMotorwayRoadWeather");
+    const rw = roadWeatherCard("de", blockOf({ data: rex.data, meta }), NOW);
+    expect(all(rw, "li[id^=mw-rw]").length).toBe(rex.data.stations.filter((x) => x.hours.length > 0).length);
+    for (const st of rex.data.stations.filter((x) => x.hours.length > 0)) expect(rw).toContain(st.name);
+    expect(rw.includes(R.stale)).toBe(rex.data.stale);
+  });
+
+  it("road weather: a stale run is said first, a forecast not offered or with no station is no card; a weather read without its list is the error line, never 'no warning'", () => {
+    const meta = conditions().meta;
+    const R = BLOCKS_COPY.en.mw.roadWeather;
+    const rex = exampleOf<{ data: Record<string, unknown> & { stations: unknown[] } }>("listMotorwayRoadWeather");
+    const stale = roadWeatherCard("en", blockOf({ data: { ...rex.data, stale: true }, meta }), NOW);
+    expect(text(first(stale, ".motorway__note") ?? { text: "" }).startsWith(R.stale)).toBe(true);
+    expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, stale: false }, meta }), NOW)).not.toContain(R.stale);
+    expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, available: false }, meta }), NOW)).toBe("");
+    expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, available: true, runAt: null, stations: [] }, meta }), NOW)).toBe("");
+    expect(roadWeatherCard("en", blockOf({ data: [], meta }), NOW)).toBe("");
+    expect(roadWeatherCard("en", null, NOW)).toBe("");
+    const W = BLOCKS_COPY.en.mw.weather;
+    for (const bad of [null, blockOf({ data: [], meta }), blockOf({ data: { road: "A3" }, meta })]) {
+      const html = weatherCard("en", bad, NOW);
+      expect(html).toContain(W.error);
+      expect(html).not.toContain(W.none);
+    }
+  });
+
   it("writes each proposed card's empty answer in its own words", () => {
     const empty = blockOf({ data: [], meta: conditions().meta });
     expect(crossingsCard("de", "A3", empty, NOW)).toContain(fill(BLOCKS_COPY.de.mw.crossings.none, { road: "A3" }));
-    expect(weatherCard("de", empty, NOW)).toContain(BLOCKS_COPY.de.mw.weather.none);
+    expect(weatherCard("de", blockOf({ data: { road: "A3", warnings: [] }, meta: conditions().meta }), NOW)).toContain(BLOCKS_COPY.de.mw.weather.none);
     expect(citiesCard("de", "A3", empty, NOW)).toContain(fill(BLOCKS_COPY.de.mw.cities.none, { road: "A3" }));
-    expect(roadWeatherCard("de", empty, NOW)).toBe("");
+    expect(roadWeatherCard("de", blockOf({ data: { road: "A3", runAt: null, stale: false, available: true, stations: [] }, meta: conditions().meta }), NOW)).toBe("");
     expect(timelineHtml("de", { hours: [{ hour: 0, observed: false, reached: true, jams: 0, items: [] }] })).toBe("");
     for (const card of [crossingsCard, citiesCard]) expect(card("de", "A3", null, NOW)).toBe("");
   });

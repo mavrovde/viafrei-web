@@ -202,6 +202,19 @@ describe("the station board under the choices, from the API", () => {
     expect(all(card, ".stlive__count")).toHaveLength(0);
   });
 
+  it("the released `BoardWindow.choices` null (the board asked without choices) is no choices: no form, the rows as before", async () => {
+    const nulled = (): Env => {
+      const b = boardOf();
+      const data = b.data as Record<string, unknown> & { window: Record<string, unknown> };
+      return { ...b, data: { ...data, window: { ...data.window, choices: null } } };
+    };
+    expect(boardChoicesOf(nulled().data)).toBeNull();
+    const { card } = await pageUnder("", () => ok(nulled()));
+    expect(all(card, ".stlive__filter")).toHaveLength(0);
+    expect(all(card, ".pcard__board")).toHaveLength(2);
+    expect(all(card, ".stlive__count")).toHaveLength(0);
+  });
+
   it("says the board is unreadable, never unfiltered, when the API refuses the filters", async () => {
     const { card } = await pageUnder("issues=1", (u) => (u.searchParams.has("issues") ? problem(400, "invalid-parameter") : ok(boardOf())), "de");
     const l = BLOCKS_COPY.de.station.live;

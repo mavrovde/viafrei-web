@@ -213,6 +213,7 @@ describe("the site search from the API", () => {
     expect(namesStations({ items: [{ slug: "beispielstadt-hbf", lastModified: null }] })).toBe(false);
     expect(namesStations({ items: [{ slug: "beispielstadt-hbf", name: "" }] })).toBe(false);
     expect(namesStations(null)).toBe(true);
+    expect(namesStations({ items: [{ slug: "beispielstadt-hbf", name: null, sourceFamily: null }] })).toBe(false);
   });
 
   it("withheld: a name whose family's line the answer does not carry is not named", async () => {
