@@ -2,6 +2,27 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.3.4](https://github.com/mavrovde/viafrei-web/compare/v0.3.3...v0.3.4) (2026-12-04)
+
+
+### Fixed
+
+* **search:** every catalogue page and today's one place list ([#90](https://github.com/mavrovde/viafrei-web/issues/90)) ([#91](https://github.com/mavrovde/viafrei-web/issues/91)) ([862be1c](https://github.com/mavrovde/viafrei-web/commit/862be1cbc4daffb5861280c2e883eeaf7aad8607))
+* **state:** the Land page from the API draws today's map and hour-by-hour strip ([#93](https://github.com/mavrovde/viafrei-web/issues/93)) ([#98](https://github.com/mavrovde/viafrei-web/issues/98)) ([c68ad94](https://github.com/mavrovde/viafrei-web/commit/c68ad94b93474f716c98e5cd426b92645a1cabc8))
+
+
+### Dependencies
+
+* Bump the dev-tooling group with 4 updates ([#95](https://github.com/mavrovde/viafrei-web/issues/95)) ([e34cd03](https://github.com/mavrovde/viafrei-web/commit/e34cd030e3b58a8fe41c2206582c578280db5912))
+
+
+### Build and CI
+
+* Bump anchore/sbom-action from 0.24.3 to 0.24.4 ([#96](https://github.com/mavrovde/viafrei-web/issues/96)) ([99a3d5a](https://github.com/mavrovde/viafrei-web/commit/99a3d5a2267a6eb175d74f51360a3cde2dfd3f60))
+* Bump github/codeql-action/init from 4.39.3 to 4.39.5 ([#60](https://github.com/mavrovde/viafrei-web/issues/60)) ([84dd4c5](https://github.com/mavrovde/viafrei-web/commit/84dd4c5eb93874846325239bcec594dd6e03c4ec))
+* Bump github/codeql-action/upload-sarif from 4.39.3 to 4.39.5 ([#59](https://github.com/mavrovde/viafrei-web/issues/59)) ([0d6fdb5](https://github.com/mavrovde/viafrei-web/commit/0d6fdb505b359dc5f1e75eaca14ba87208887a75))
+* Bump sigstore/cosign-installer from 4.1.3 to 4.1.4 ([#94](https://github.com/mavrovde/viafrei-web/issues/94)) ([5cd8949](https://github.com/mavrovde/viafrei-web/commit/5cd8949c8e78a689b9ab3e55344e9771cda91f32))
+
 ## [0.3.3](https://github.com/mavrovde/viafrei-web/compare/v0.3.2...v0.3.3) (2026-12-03)
 
 
