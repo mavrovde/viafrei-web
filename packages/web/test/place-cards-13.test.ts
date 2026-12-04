@@ -15,7 +15,7 @@ import { AREA_SHAPE } from "../src/lib/object-area.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, RELEASED, createApiMock, exampleOf, onceKeysReleased, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, RELEASED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -62,7 +62,6 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
-const NEIGHBOURS = ["listNeighbouringPlaces"];
 /** The proposed stop field the public transport card links with (`StopBoard.slug`, its SYNTHETIC example). */
 const SLUG = ["StopBoard.slug"];
 const cards = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, placeId: string | null = "koeln") => {
@@ -92,7 +91,7 @@ const FUEL = /tankerk(?:ö|oe)nig|MTS-K|creativecommons\.tankerkoenig|fuel-price
 
 describe("the place cards from the API", () => {
   it("write the digest's root, the Ampel, then every card in the main app's order", async () => {
-    const { m, html } = await cards("de", { offered: NEIGHBOURS });
+    const { m, html } = await cards("de", {});
     expect(html).toMatch(AREA_SHAPE);
     expect(text(one(html, "#place-title"))).toBe("Für Köln");
     expect(one(html, "a.place__page").attrs["href"]).toBe("/de/place/koeln");
@@ -142,8 +141,8 @@ describe("the place cards from the API", () => {
     expect(one(html, "#place-ampel").attrs["class"]).toContain("ampel--yellow");
   });
 
-  it("say the neighbours could not be read while the proposed operation is not served", async () => {
-    const { html } = await cards("de");
+  it("say the neighbours could not be read when their read fails", async () => {
+    const { html } = await cards("de", { respond: { listNeighbouringPlaces: () => problem(503, "unavailable") } });
     expect(text(one(card(html, "neighbours"), ".pcard__lead"))).toBe(BLOCKS_COPY.de.place.neighbours.unread);
   });
 
@@ -244,7 +243,7 @@ describe("the place cards from the API", () => {
 
   it("frame the fuel card only: its prices are the person-gated fragment, and no Tankerkönig datum is written", async () => {
     for (const lang of ["de", "en"] as const) {
-      const { m, html } = await cards(lang, { offered: NEIGHBOURS });
+      const { m, html } = await cards(lang, {});
       expect(all(card(html, "fuel"), ".pcard__fuelslot .pcard__fuelout").length).toBe(1);
       expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
       expect(html).not.toMatch(FUEL);
@@ -342,7 +341,7 @@ describe("the place cards from the API", () => {
 
 describe("the place page from the API", () => {
   it("names the place by its slug's overview and writes its cards and its Land", async () => {
-    const { cache, m } = cacheOf({ offered: NEIGHBOURS });
+    const { cache, m } = cacheOf({});
     const a = await resolvePlacePageFromApi("de", "koeln", { cache, now: () => NOW });
     if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
     expect(a.place.label).toBe("Köln");
@@ -353,12 +352,10 @@ describe("the place page from the API", () => {
     expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
   });
 
-  it("is the 404 for a slug the API does not know (a 503 while slugs are proposed), a 503 when the overview fails, and leaves a typed name to the digest", async () => {
+  it("is the 404 for a slug the API does not know, a 503 when the overview fails, and leaves a typed name to the digest", async () => {
+    // getPlaceOverview takes the slug (the contract at ecee25e5): its 404 is "no such place"
     const nf = cacheOf({ respond: { getPlaceOverview: () => problem(404, "not_found") } });
-    // getPlaceOverview.placeId taking a slug is proposed: today's 404 says "no slugs yet", not "no such place"
-    expect(await resolvePlacePageFromApi("de", "nirgendwo", { cache: nf.cache })).toEqual({ kind: "unavailable" });
-    const nf2 = cacheOf({ respond: { getPlaceOverview: () => problem(404, "not_found") } });
-    expect(await onceKeysReleased("getPlaceOverview", () => resolvePlacePageFromApi("de", "nirgendwo", { cache: nf2.cache }))).toEqual({ kind: "missing" });
+    expect(await resolvePlacePageFromApi("de", "nirgendwo", { cache: nf.cache })).toEqual({ kind: "missing" });
     const down = cacheOf({ respond: { getPlaceOverview: () => problem(500, "internal") } });
     expect(await resolvePlacePageFromApi("de", "koeln", { cache: down.cache })).toEqual({ kind: "unavailable" });
     // an overview without the place's point or name is not a page
@@ -437,7 +434,7 @@ describe("the place cards' words", () => {
   it("matches the golden of the German and English cards from the recorded and proposed answers", async () => {
     const lines: string[] = [];
     for (const lang of ["de", "en"] as const) {
-      const { html } = await cards(lang, { offered: NEIGHBOURS });
+      const { html } = await cards(lang, {});
       lines.push(`${lang}\t${html.replace(/\n/gu, "\\n")}`);
     }
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__golden__/place-cards-13.tsv");

@@ -7,11 +7,11 @@
  *
  * What the derivation keeps from the digest, rule by rule:
  *  - a places tile counts per source and leads with one source, never a sum (`tiles-render.ts`); a source's figure is
- *    its spaces (the proposed `spaces` of a parking row; the API names none today, so the figure is its sites, under
- *    the sites' own unit, as the digest wrote a source without a capacity);
+ *    its spaces (`SummaryCount.spaces` of a parking row; a source that states no capacity answers null, so its figure
+ *    is its sites, under the sites' own unit, as the digest wrote a source without a capacity);
  *  - the lifts tile is one source, the largest (the digest read Deutsche Bahn's equipment list alone, the largest),
  *    its figure every lift and escalator of it not working (inactive or unknown), as `analysis/facilities.ts` counted;
- *  - a charging register (the proposed `register`) is no part of the charging count: the digest left the monthly
+ *  - a charging register (`ChargingFamilySummary.register`) is no part of the charging count: the digest left the monthly
  *    Ladesaeulenregister out of the tile and fact (the main app's `queries/places.sql.ts`);
  *  - the roads fact is the reports on the motorways, credited per source: `onMotorways` of
  *    /v1/germany's situations; while the API names none, the sum of GET /v1/motorways' per-motorway situations

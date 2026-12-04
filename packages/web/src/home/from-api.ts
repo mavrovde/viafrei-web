@@ -4,14 +4,15 @@
  * where it reads them. Three reads, in parallel and under the panel deadline:
  *  - the released GET /v1/germany, from which the site derives the charging, lorry, car-park and lifts tiles and the
  *    charging and lorry facts, and GET /v1/motorways, whose per-motorway reports sum to the roads fact (`national.ts`);
- *  - GET /v1/germany/now for what no released operation answers: the reports, fuel, punctuality, jams
+ *  - GET /v1/germany/now for what /v1/germany does not answer: the reports, fuel, punctuality, jams
  *    and main-station tiles (the punctuality fact is the punctuality tile's lead Land).
  * The transit slot is the site's own. A tile of an answer that did not arrive is the home's kept last good one
  * (`withKept`) and, without one, the slot's error tile (no figure, no credit); a fact of a missing answer is the
  * kept one or left out, as on the digest path. Every other outcome is rendered by the part itself (`tiles-render.ts`).
  *
- * Off by default: `WEB_HOME_SOURCE=api` (with `VIAFREI_API_URL`) switches it on, and no deployment sets it until the
- * API serves the proposed operation (`api/pending-operations.ts`).
+ * Off by default: `WEB_API_SOURCES` holding `home` (or `WEB_HOME_SOURCE=api`), with `VIAFREI_API_URL`, switches it
+ * on (`lib/env.ts` `fromApi`). Every read here is a released operation of the contract (GET /v1/germany/now since the
+ * contract at f77fea88); none is pending.
  */
 import { createApiCache, type ApiCache } from "../api/cache.js";
 import { EMBEDDED_TILES, FACTS, errorTile, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileResult } from "../lib/tiles.js";

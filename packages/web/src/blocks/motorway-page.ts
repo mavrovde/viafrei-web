@@ -6,9 +6,9 @@
  * today's timeline, then the cards (`pcard mwk`, read by `filterCardsOf`) and the route.
  *
  * The reads: `getMotorwayConditions` (the page stands or falls with it), `listMotorways?road=` (the junctions, for the
- * route and an exit page's junction), and the proposed `timeline`, `crossings`, `weather`, `road-weather` and `places`
- * operations below the road. A proposed read today's API does not answer leaves its card out, and a released read that
- * fails says so in its card; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
+ * route and an exit page's junction), the released `timeline`, `crossings`, `weather` and `road-weather`
+ * and the proposed `places` operations below the road. The proposed read today's API does not answer leaves its card
+ * out, and a released read that fails says so in its card; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
  * fragment the layout loads (`motorway-fuel.ts`).
  */
 import { esc } from "@viafrei/design";
@@ -35,7 +35,7 @@ type Conditions = {
   readonly roadStatus: { readonly windowEnd: string | null; readonly items: readonly RoadStatusItem[] } | null;
 };
 type TimelineHour = { readonly hour: number; readonly observed: boolean; readonly reached: boolean; readonly jams: number; readonly items: readonly { readonly headline: string; readonly subtitle: string | null }[] };
-type Crossing = { readonly junction: Junction; readonly km: number | null; readonly roads: readonly { readonly road: string; readonly relation: string; readonly lamp: Lamp | null }[] };
+type Crossing = { readonly junction: Junction; readonly km: number | null; readonly roads: readonly { readonly road: string; readonly lamp: Lamp | null }[] };
 type Warning = { readonly headline: string; readonly description: string | null; readonly level: number; readonly until: string | null; readonly stretch: { readonly from: { readonly name: string }; readonly to: { readonly name: string } } | null };
 type RoadWeather = { readonly name: string; readonly segmentType: number; readonly junction: { readonly name: string } | null; readonly hours: readonly { readonly validAt: string; readonly runAt: string; readonly surfaceTempC: number | null; readonly airTempC: number | null; readonly roadCondition: number | null }[] };
 type TownRow = { readonly id: string; readonly name: string; readonly population: number | null; readonly distanceM: number | null; readonly junction: { readonly number: string | null; readonly name: string } | null; readonly website: string | null; readonly lamp: Lamp | null; readonly slug: string | null };
@@ -219,11 +219,35 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
   return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>`, `<p class="motorway__note">${esc(c.crossings.note)}</p>`);
 }
 
-/** The DWD's official warnings on the road's stretches, their wording verbatim in German. */
+const textOrNull = (v: unknown): string | null => (typeof v === "string" ? v : null);
+const junctionName = (j: unknown): string | null => (isObj(j) ? textOrNull(j["name"]) : null);
+
+/**
+ * The warnings of `listMotorwayWeatherWarnings` (`data.warnings[]`: each the warning as getWeatherRisk states one, the
+ * stretch of junctions its area covers, its point), in the card's row; null when the answer holds no list, which the
+ * card says is unreadable, never that there is no warning. A row without its headline or level is no row.
+ */
+export function warningsOf(data: unknown): readonly Warning[] | null {
+  if (!isObj(data) || !Array.isArray(data["warnings"])) return null;
+  return data["warnings"].flatMap((x): Warning[] => {
+    const w = isObj(x) ? x["warning"] : null;
+    if (!isObj(x) || !isObj(w) || typeof w["headline"] !== "string" || typeof w["level"] !== "number") return [];
+    const v = isObj(w["validity"]) ? w["validity"] : {};
+    const s = isObj(x["stretch"]) ? x["stretch"] : null;
+    const from = s === null ? null : junctionName(s["from"]);
+    const to = s === null ? null : junctionName(s["to"]);
+    return [{ headline: w["headline"], description: textOrNull(w["description"]), level: w["level"], until: textOrNull(v["until"]), stretch: from === null || to === null ? null : { from: { name: from }, to: { name: to } } }];
+  });
+}
+
+/**
+ * The DWD's official warnings on the road's stretches, their wording verbatim in German. A read that failed, or an
+ * answer without its list, is the card's error line, as on the main app's page: never "no warning" without the answer.
+ */
 export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string {
-  if (r === null) return "";
   const c = BLOCKS_COPY[lang].mw;
-  const rows = arr(r.data) as readonly Warning[];
+  const rows = r === null ? null : warningsOf(r.data);
+  if (r === null || rows === null) return cardHtml(lang, "weather", c.cards.kind.weather, null, r === null ? "" : freshHtml(lang, r, now), `<p class="motorway__error">${esc(c.weather.error)}</p>`);
   const body =
     rows.length === 0
       ? `<p class="pcard__note">${esc(c.weather.none)}</p>`
@@ -239,16 +263,26 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
   return cardHtml(lang, "weather", c.cards.kind.weather, rows.length, freshHtml(lang, r, now), body);
 }
 
-/** The DWD road-weather forecast at the nearest stations: a model, never a measurement or a warning. */
+/**
+ * The DWD road-weather forecast at the nearest stations (`listMotorwayRoadWeather`: `data.stations[]`, the run, whether
+ * it is stale, whether the forecast is offered): a model, never a measurement or a warning. As on the main app's page,
+ * no card when the forecast is not offered (`available` false), the read failed or no station answers; a run older
+ * than four hours (`stale`) is said first.
+ */
 export function roadWeatherCard(lang: Lang, r: BlockRead | null, now: Date): string {
-  if (r === null) return "";
+  if (r === null || !isObj(r.data) || r.data["available"] === false) return "";
+  const d = r.data;
   const c = BLOCKS_COPY[lang].mw.roadWeather;
   // each station with its next hour; a station without one is left out
-  const rows = (arr(r.data) as readonly RoadWeather[]).flatMap((s) => (s.hours[0] === undefined ? [] : [{ s, h: s.hours[0] }]));
+  const rows = (arr(d["stations"]).filter(isObj) as unknown as readonly RoadWeather[]).flatMap((s) => {
+    const h = arr(s.hours)[0] as RoadWeather["hours"][number] | undefined;
+    return h === undefined ? [] : [{ s, h }];
+  });
   if (rows.length === 0) return "";
   const num = (v: number): string => numberFormat(lang, { maximumFractionDigits: 1 }).format(v).replace(/^-/, "−");
-  const run = rows[0]?.h.runAt;
-  const note = run === undefined ? "" : `<p class="motorway__note">${esc(fill(c.head, { t: berlinWhen(lang, new Date(run), now) }))}</p>`;
+  const run = textOrNull(d["runAt"]) ?? rows[0]?.h.runAt;
+  const stale = d["stale"] === true ? `${esc(c.stale)} ` : "";
+  const note = run === undefined ? "" : `<p class="motorway__note">${stale}${esc(fill(c.head, { t: berlinWhen(lang, new Date(run), now) }))}</p>`;
   const items = rows.map(({ s, h }, i) => {
     const cls = h.roadCondition === null ? c.clsNone : (c.cls[h.roadCondition] ?? c.clsNone);
     const temp = h.surfaceTempC === null ? c.tempNone : fill(c.temp, { v: num(h.surfaceTempC) });

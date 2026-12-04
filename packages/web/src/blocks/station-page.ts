@@ -5,8 +5,8 @@
  * jump chips), the register's kicker, address and identifiers, then the cards — the departure board, DB's train board,
  * the lifts and escalators, the platforms, the disruptions and the facilities.
  *
- * The reads: `getStationPage` by the station's slug (the proposed `getStationPage.stationId`; the page stands or falls
- * with it), and beside it `listStationDepartures`, `listStationFacilities` (by the same slug, proposed likewise) and,
+ * The reads: `getStationPage` by the station's slug (`getStationPage.stationId` takes it; the page stands or falls
+ * with it), and beside it `listStationDepartures`, `listStationFacilities` (by the same slug) and,
  * for a station with an EVA number, `getTrainBoard`. DB Timetables' board stands under CC BY 4.0 and the API never
  * blends it with a share-alike source, so it is a card of its own with its own credit, never rows in the DELFI board.
  * A read that fails says so in its card; nothing is guessed. No fuel datum is read here: the place cards of the
@@ -261,8 +261,8 @@ function startsAtText(lang: Lang, f: BoardFilter, now: Date): string {
 }
 
 /**
- * One side's panel body, the families its rows name (`null`: the read failed) and the answer's choices (the proposed
- * `BoardWindow.choices`; null when it holds none). Under a choice the panel counts what it keeps of the window
+ * One side's panel body, the families its rows name (`null`: the read failed) and the answer's choices
+ * (`BoardWindow.choices`; null when it holds none). Under a choice the panel counts what it keeps of the window
  * ("12 of 38") and says when nothing does; the mode chips over the rows are the form's once the answer has choices.
  */
 function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: BoardFilter = NO_FILTER): { readonly html: string; readonly families: readonly unknown[] | null; readonly choices: BoardChoices | null } {
@@ -273,7 +273,7 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
   const mine: BoardFilter = side === f.side ? f : { ...f, side, to: null };
   const filtered = choices !== null && isFiltered({ ...mine, side: "dep" });
   const rows = r.data["departures"].filter(isObj);
-  // an arrival's row names where its trip comes from (the proposed `Departure.origin`): the board's "from" column
+  // an arrival's row names where its trip comes from (`Departure.origin`): the board's "from" column
   const deps = departuresOf(side === "arr" ? rows.map((x) => ({ ...x, destination: x["origin"] ?? null })) : rows);
   const families = rows.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]]);
   const matched = matchedOf(r.data, deps.length);
@@ -293,8 +293,8 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
 }
 
 /**
- * The board (`listStationDepartures`), the main app's card since #1147: the departures and the arrivals (the proposed
- * `direction=arrivals`) as two tabs over one table shape, the tab list hidden until the page's script shows it, both
+ * The board (`listStationDepartures`), the main app's card since #1147: the departures and the arrivals
+ * (`direction=arrivals`) as two tabs over one table shape, the tab list hidden until the page's script shows it, both
  * panels standing under their headings without one. Each panel judges its own read: a failed side says so, the other
  * stands. The credit lines are the families either side's rows name.
  */
@@ -506,7 +506,7 @@ export type StationReads = {
   readonly board: BlockRead | null;
   readonly lifts: BlockRead | null;
   readonly trains: BlockRead | null;
-  /** The arrivals (the proposed `listStationDepartures.direction`); absent: an older caller, the panel says it failed. */
+  /** The arrivals (`listStationDepartures.direction`); absent: an older caller, the panel says it failed. */
   readonly arrivals?: BlockRead | null;
   /** `listNearby` at the station's point, the place cards' own query: the places around it and the junctions near it. */
   readonly nearby?: BlockRead | null;
@@ -551,7 +551,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
 export async function readStationParts(cache: ApiCache, lang: Lang, slug: string, eva: string | null, o: { readonly timeoutMs?: number; readonly at?: string | null; readonly filter?: BoardFilter; readonly now?: Date } = {}): Promise<Omit<StationReads, "page">> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const at = o.at ?? null;
-  // the person's choices are the API's to keep and count (the proposed board filters); the bare board asks none
+  // the person's choices are the API's to keep and count (the board filters); the bare board asks none
   const f = o.filter ?? NO_FILTER;
   const now = o.now ?? new Date();
   const boardQuery = (side: BoardSide) => ({ stationId: slug, limit: STATION_LIMITS.board, ...boardParams(f, side, now) });

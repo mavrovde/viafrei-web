@@ -7,9 +7,9 @@
  * the facts (address, operator, town, Land, nearest junction) and the sources with the Stand.
  *
  * The reads:
- *   - `getChargingSite` by the page's slug (the proposed `getChargingSite.chargingId`), with the proposed
+ *   - `getChargingSite` by the page's slug (`getChargingSite.chargingId` takes it), with
  *     `ChargingSite.slug`, `ChargingSite.address` and `ChargePoint.connectors`. The page stands or falls with it: its
- *     404 is the 404 page once the API takes slugs (a 503 while that is proposed, `keyNotFound`), another slug in the answer a 301, any other failure a 503.
+ *     404 is the 404 page (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), another slug in the answer a 301, any other failure a 503.
  *   - `describeLocation` at the site's point: the town (its place page by `LocationData.gemeinde.slug`),
  *     the Land, the nearest junction (its exit page by `LocationData.junction.number`), each credited to
  *     the family the answer names for it.
@@ -139,9 +139,9 @@ export type Site = {
   readonly city: string | null;
   readonly points: readonly Point[];
   readonly family: string;
-  /** The proposed `ChargingSite.bay`: the on-street bay sensors beside the charger, when any report. */
+  /** `ChargingSite.bay`: the on-street bay sensors beside the charger, when any report. */
   readonly bay: BayTally | null;
-  /** The proposed `ChargingSite.sourceEnded`: the publisher ended the row's source; its last publication, when known. */
+  /** `ChargingSite.sourceEnded`: the publisher ended the row's source; its last publication, when known. */
   readonly ended: { readonly lastBodyAt: Date | null } | null;
 };
 /** The bay sensors beside a charger (the main app's `BayTally`): a bay with no current reading is unknown, never free. */
@@ -566,7 +566,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const apiLang = lang === "de" ? "de" : "en";
   const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { siteLang: lang, apiLang, ...t });
-  // while getChargingSite.chargingId taking a slug is proposed, the API's 404 is "no slugs yet" (503), never the 404 page
+  // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (answer.state === "not-found") return keyNotFound("getChargingSite") === "missing" ? { kind: "missing" } : { kind: "failed" };
   const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);

@@ -1,12 +1,12 @@
 /**
  * The station board's filters from the API (viafrei-web#13), the main app's #1092 form: the person's choices in the
  * address (`stationLiveChoice`'s shapes: side, mode, platform, to, line, time or at, issues, stepfree) become the
- * proposed `listStationDepartures` parameters ("Station board filters", `api-proposed.json`), and the form is written
- * from the proposed `BoardWindow.choices`, so every option says how many rows it keeps under the other choices and an
+ * `listStationDepartures` filter parameters, and the form is written from `BoardWindow.choices` (asked with
+ * `choices=true`), so every option says how many rows it keeps under the other choices and an
  * option that keeps none is not offered. The API filters and counts: the site never filters a page of fifteen rows
  * and calls it the board.
  *
- * Without `choices` (an API that does not take the filters yet) no form is written: a form whose choices the answer
+ * Without `choices` (the answer's `choices` null, or not of its shape) no form is written: a form whose choices the answer
  * cannot keep would claim what the board does not do.
  */
 import { esc } from "@viafrei/design";
@@ -118,7 +118,7 @@ export function boardStartOf(t: BoardTime, now: Date): Date | null {
   return at;
 }
 
-/** The proposed parameters of one side's read under a choice; the name is the chosen side's alone (a destination is no origin). */
+/** The filter parameters of one side's read under a choice; the name is the chosen side's alone (a destination is no origin). */
 export function boardParams(f: BoardFilter, side: BoardSide, now: Date): Readonly<Record<string, string | boolean>> {
   const start = boardStartOf(f.time, now);
   return {
@@ -153,7 +153,7 @@ const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !
 const KINDS: readonly PlaceKind[] = ["track", "stop", "stand", "plain"];
 const kindOf = (v: unknown): PlaceKind | null => (typeof v === "string" && (KINDS as readonly string[]).includes(v) ? (v as PlaceKind) : null);
 
-/** The proposed `BoardWindow.choices` of a board's answer; null when it holds none or a part is not of its shape. */
+/** The `BoardWindow.choices` of a board's answer; null when it holds none or a part is not of its shape. */
 export function boardChoicesOf(data: unknown): BoardChoices | null {
   const c = isObj(data) && isObj(data["window"]) ? data["window"]["choices"] : null;
   if (!isObj(c)) return null;

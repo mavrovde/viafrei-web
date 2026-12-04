@@ -1,12 +1,12 @@
 /**
  * The site search from viafrei-api (viafrei-web#13, `WEB_API_SOURCES` `search`): the digest's kinds (motorways, roads,
  * places, stations, exits, addresses, points of interest) read from the API and written in the digest's answer, merged
- * with the shell's own kinds as before. Each outcome: found, empty, no query, the API down, one kind failing, the API
- * without the proposals (those kinds said missing, never guessed), and a family whose line the answer does
+ * with the shell's own kinds as before. Each outcome: found, empty, no query, the API down, one kind failing, an answer
+ * without those fields (those kinds said missing, never guessed), and a family whose line the answer does
  * not carry (withheld: not named). The words in all 22 languages, no fuel anywhere, and one generated golden.
  *
- * FIXTURE: the API serves the catalogue (since group 1) but not yet the proposed station entry fields, `with_exits` or
- * the place and point-of-interest fields; their answers here are built from the recorded ones (the motorway list, the station list's attribution) with SYNTHETIC rows, said where.
+ * FIXTURE: the station entry fields, `with_exits` and the place and point-of-interest fields are released (the contract at
+ * ecee25e5) but not in the recorded answers; their answers here are built from the recorded ones (the motorway list, the station list's attribution) with SYNTHETIC rows, said where.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
@@ -55,7 +55,6 @@ const catalogue = (url: URL): MockReply => {
         : [];
   return ok({ data: { kind, total: items.length, items }, meta, links: { self: url.toString() } });
 };
-const OFFERED = ["listCatalogue", "listMotorways.with_exits"];
 const FIELDS = ["PlaceItem.slug", "Poi.id"];
 
 type Respond = Readonly<Record<string, (url: URL) => MockReply>>;
@@ -64,10 +63,9 @@ afterEach(() => {
   for (const m of mocks) m.assertClean();
   mocks = [];
 });
-/** The API as it will be (the proposals offered), or as the contract serves it (`today`: none of them). */
+/** The API with the released fields the recordings lack (SYNTHETIC rows), or as the recordings and the contract's examples serve it (`today`). */
 const apiOf = (r: Respond = {}, today = false) => {
   const m = createApiMock({
-    offered: today ? [] : OFFERED,
     ...(today ? {} : { fields: FIELDS }),
     respond: { ...(today ? {} : { listCatalogue: catalogue, listMotorways: (u: URL) => ok(u.searchParams.get("with_exits") === "true" ? withExits() : snap("listMotorways")) }), ...r },
   });
@@ -110,7 +108,7 @@ describe("the site search from the API", () => {
         "/v1/catalogue/roads?limit=50000&lang=de",
         "/v1/catalogue/stations?limit=50000&lang=de",
         "/v1/motorways?lang=de",
-        "/v1/motorways?lang=de&with_exits=true",
+        "/v1/motorways?with_exits=true&lang=de",
         "/v1/places?q=A3&kind=municipality&limit=8&lang=de",
         "/v1/places?q=A3&kind=locality&limit=5&lang=de",
         "/v1/pois?name=A3&limit=3&lang=de",
@@ -199,8 +197,8 @@ describe("the site search from the API", () => {
   it("the contract's API: the kinds that need a proposal are said missing, never guessed; the motorways answer", async () => {
     const { a } = await search("de", "Köln", {}, true);
     // the contract's catalogue example is one page of a longer list (hasMore), served again for every cursor: a list
-    // that cannot be read whole is missing, never searched cut (viafrei-web#90); with_exits is refused
-    expect(a?.partial).toEqual(["road", "station", "exit"]);
+    // that cannot be read whole is missing, never searched cut (viafrei-web#90); with_exits is served since ecee25e5
+    expect(a?.partial).toEqual(["road", "station"]);
     // without the proposed slug and id a Gemeinde and a point of interest have no address to link: not listed
     expect(a?.groups.map((g) => g.kind)).toEqual([]);
     const { a: road } = await search("de", "A3", {}, true);
@@ -213,6 +211,7 @@ describe("the site search from the API", () => {
     expect(namesStations({ items: [{ slug: "beispielstadt-hbf", lastModified: null }] })).toBe(false);
     expect(namesStations({ items: [{ slug: "beispielstadt-hbf", name: "" }] })).toBe(false);
     expect(namesStations(null)).toBe(true);
+    expect(namesStations({ items: [{ slug: "beispielstadt-hbf", name: null, sourceFamily: null }] })).toBe(false);
   });
 
   it("withheld: a name whose family's line the answer does not carry is not named", async () => {

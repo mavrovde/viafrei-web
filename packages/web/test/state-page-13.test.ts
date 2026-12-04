@@ -63,15 +63,13 @@ afterEach(() => {
   mocks = [];
 });
 type Respond = Readonly<Record<string, (url: URL) => MockReply>>;
-/** The proposed parameters the Land page reads with (viafrei-web#100): the week's starting works, the Land's own stations. */
-const LAND_PARAMS = ["listStateRoadConditions.starting", "listAffectedStations.state"];
-const apiOf = (respond: Respond = {}, fields: readonly string[] = FIELDS, offered: readonly string[] = ["getStateFacts", ...LAND_PARAMS]) => {
-  const m = createApiMock({ fields, offered, respond: { listStateRoadConditions: roadsFor(fields), ...(offered.includes("getStateFacts") ? { getStateFacts: factsFor } : {}), ...respond } });
+const apiOf = (respond: Respond = {}, fields: readonly string[] = FIELDS) => {
+  const m = createApiMock({ fields, respond: { listStateRoadConditions: roadsFor(fields), getStateFacts: factsFor, ...respond } });
   mocks.push(m);
   return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW } };
 };
-const page = async (lang: Lang, respond: Respond = {}, fields?: readonly string[], offered?: readonly string[]) => {
-  const { m, api } = apiOf(respond, fields, offered);
+const page = async (lang: Lang, respond: Respond = {}, fields?: readonly string[]) => {
+  const { m, api } = apiOf(respond, fields);
   const a = await resolveStatePageFromApi(lang, NRW, api);
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
   return { m, a, html: a.head.html };
@@ -134,12 +132,12 @@ describe("the Land page from the API", () => {
     ]);
     // one read of each, by the Land's code; no fuel operation asked
     const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
-    expect(q("listStateRoadConditions").sort()).toEqual([`/v1/states/05/road-conditions?kinds=jam&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=roadworks&horizon_days=7&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de&starting=true`, `/v1/states/05/road-conditions?road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=closure&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&min_age_h=24&lang=de`].sort());
+    expect(q("listStateRoadConditions").sort()).toEqual([`/v1/states/05/road-conditions?kinds=jam&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=roadworks&horizon_days=7&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&starting=true&lang=de`, `/v1/states/05/road-conditions?road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=closure&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&min_age_h=24&lang=de`].sort());
     expect(q("getNationalSummary")).toEqual(["/v1/germany?lang=de"]);
     expect(q("listStateServiceAlerts")).toEqual([`/v1/states/05/service-alerts?limit=${String(STATE_LIMITS.alerts)}&lang=de`]);
     expect(q("listStateWeatherWarnings")).toEqual(["/v1/states/05/weather?lang=de"]);
     expect(q("getStateFacts")).toEqual(["/v1/states/05/facts?lang=de"]);
-    expect(q("listAffectedStations")).toEqual([`/v1/affected-stations?limit=${String(STATE_LIMITS.affected)}&lang=de&state=05`]);
+    expect(q("listAffectedStations")).toEqual([`/v1/affected-stations?limit=${String(STATE_LIMITS.affected)}&state=05&lang=de`]);
     expect(q("listMotorways")).toEqual(["/v1/motorways?lang=de"]);
     expect(m.calls.map((c) => c.operationId).filter((id) => /fuel/iu.test(id))).toEqual([]);
   });
@@ -161,7 +159,8 @@ describe("the Land page from the API", () => {
     expect(roads[0]).toBe("A45 · Vollsperrungen: 12, Baustellen: 64");
     expect(roads[1]).toBe("A1 · Vollsperrungen: 9, Staus: 2, Baustellen: 111");
     expect(roads.length).toBe(12);
-    expect(text(one(c, ".statepage__method"))).toBe(fill(BLOCKS_COPY.de.state.method, { km: 20 }));
+    // the timeline's note first (the contract serves getStateTimeline since ecee25e5), then the card's method
+    expect(all(c, ".statepage__method").map(text)).toEqual([BLOCKS_COPY.de.state.timelineNote, fill(BLOCKS_COPY.de.state.method, { km: 20 })]);
     // only the Autobahn GmbH's credit and the gazetteer's, never another family the read names
     expect(text(one(c, ".statepage__src"))).toMatch(/Autobahn GmbH/u);
     expect(text(one(c, ".statepage__src"))).not.toMatch(/Mobilithek|DWD|Wetterdienst/u);
@@ -234,8 +233,8 @@ describe("the Land page from the API", () => {
     }
   });
 
-  it("stands with today's API: no counts (the lamp unknown, said so), no towns, no facts, the towns of the rail card unlinked", async () => {
-    const { html, m } = await page("de", {}, [], []);
+  it("stands without the added fields and the facts: no counts (the lamp unknown, said so), no towns, no facts, the towns of the rail card unlinked", async () => {
+    const { html, m } = await page("de", { getStateFacts: () => problem(503, "unavailable") }, []);
     const f = first3(html);
     expect(one(f, ".statusline").attrs["class"]).toBe("statusline statusline--unknown");
     expect(text(one(f, ".statusline__text"))).toMatch(new RegExp(`^${PAGE_HEAD_COPY.de.error} · Stand`, "u"));
@@ -256,7 +255,7 @@ describe("the Land page from the API", () => {
       listStateWeatherWarnings: fail,
       getStateFacts: fail,
       getStateTimeline: fail,
-    }, undefined, ["getStateFacts", "getStateTimeline", ...LAND_PARAMS]);
+    });
     const t = BLOCKS_COPY.de.state;
     expect(all(card(html, "traffic"), ".statepage__failed").map(text)).toEqual([t.sectionFailed]);
     // a missing read drops only its own block (#93): no map without the facts, no strip without the timeline,
@@ -387,7 +386,7 @@ describe("the index of the sixteen from the API", () => {
     const by = at(all(a.html, ".stateindex__row"), 8);
     expect(by.attrs["class"]).toBe("stateindex__row stateindex__row--unknown");
     expect(text(by)).toBe(`Bayern · ${PAGE_HEAD_COPY.de.lamp.unknown}`);
-    const today = await resolveStateIndexFromApi("de", apiOf({}, [], []).api);
+    const today = await resolveStateIndexFromApi("de", apiOf({}, []).api);
     expect(all(today.kind === "page" ? today.html : "", ".stateindex__counts")).toEqual([]);
     const none = await resolveStateIndexFromApi("de", apiOf({ listStateRoadConditions: () => problem(500, "internal") }).api);
     expect(none.kind).toBe("unavailable");
@@ -484,8 +483,9 @@ describe("the Land's roadworks of the week and its most affected stations (the m
   };
   const creditLine = (html: string): string => text(one(html, ".sources__line"));
 
-  it("viafrei-web#100: while the API refuses the Land's parameters, the week and the stations say unreadable, never the unfiltered lists", async () => {
-    const { html } = await page("de", {}, undefined, ["getStateFacts"]);
+  it("viafrei-web#100: when the API refuses the Land's parameters, the week and the stations say unreadable, never the unfiltered lists", async () => {
+    const refused = () => problem(400, "invalid-parameter");
+    const { html } = await page("de", { listStateRoadConditions: (u) => (u.searchParams.has("starting") ? refused() : roadsFor(FIELDS)(u)), listAffectedStations: refused });
     const t = BLOCKS_COPY.de.state;
     for (const sel of [".statepage__week", ".statepage__stations"]) expect(first(html, sel)).toBeNull();
     expect(all(html, ".statepage__failed").map(text).filter((x) => x === t.sectionFailed).length).toBeGreaterThanOrEqual(2);

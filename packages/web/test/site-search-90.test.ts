@@ -67,7 +67,6 @@ afterEach(() => {
 });
 const apiOf = (r: Respond) => {
   const m = createApiMock({
-    offered: ["listCatalogue", "listMotorways.with_exits"],
     fields: ["PlaceItem.slug", "Poi.id"],
     respond: { listCatalogue: pagedCatalogue(), listMotorways: () => ok({ ...snap("listMotorways"), data: (snap("listMotorways").data as Record<string, unknown>[]).map((x) => ({ ...x, exits: [] })) }), ...r },
   });

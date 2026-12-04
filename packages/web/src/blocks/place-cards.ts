@@ -10,8 +10,8 @@
  * with their next departures, each stop's board the station page's board), fuel (the frame
  * only: its prices are the person-gated fragment, `place-fuel.ts`), parking and lorry parking (`listParkingOptions`),
  * roads (`listRoadConditions`, each row the shared entry), the motorways (`listNearby`'s junctions), charging
- * (`listChargingOptions`), the everyday needs (`listNearby`'s needs), the neighbouring towns (the proposed
- * `listNeighbouringPlaces`, place pages only) and the planned speed enforcement (`listSpeedCameras`).
+ * (`listChargingOptions`), the everyday needs (`listNearby`'s needs), the neighbouring towns
+ * (`listNeighbouringPlaces`, place pages only) and the planned speed enforcement (`listSpeedCameras`).
  *
  * Each card has its outcomes: rows; its own "none" sentence when the answer is empty; the stale line when the site's
  * cache kept the answer past its life; the error sentence when the API did not answer or the answer does not hold.
@@ -254,7 +254,7 @@ function windowMinutes(data: Record<string, unknown>): number {
 /**
  * The nearest stops and what leaves there (`listStopBoards`, the main app's transit card): each stop with its modes (the
  * modes its listed departures carry), its walk, and its departures as the station page's board writes them; the mode
- * chips over them when more than one mode leaves. A stop the API names a station page for (the proposed `slug`) links
+ * chips over them when more than one mode leaves. A stop the API names a station page for (its `slug`) links
  * it. The credits are the families of the departures shown: the timetable's and each live feed that spoke for one.
  */
 function stationsCard(lang: Lang, r: BlockRead | null, now: Date): string {
@@ -430,7 +430,7 @@ function needCard(lang: Lang, need: Need, r: BlockRead | null, now: Date): strin
   return cardHtml(need, title, lead(fill(part["widened"] === true ? c.needs.leadWide : c.needs.lead, { d })) + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
-/** The neighbouring towns, each with its motorways and its lamp there (the proposed `listNeighbouringPlaces`). */
+/** The neighbouring towns, each with its motorways and its lamp there (`listNeighbouringPlaces`). */
 function neighboursCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang].place;
   const n = c.neighbours;

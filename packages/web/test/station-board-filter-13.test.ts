@@ -9,7 +9,7 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { berlinInstant, boardChoicesOf, boardFilterForm, boardFilterOf, boardFilterQuery, boardHref, boardParams, boardStartOf, clockChoices, isFiltered, NO_FILTER, placeText, type BoardChoices } from "../src/blocks/station-board-filter.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
-import { API_BASE, PROPOSED, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, UNRECORDED, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -26,8 +26,8 @@ const one = (html: string | El, sel: string): El => {
 };
 
 type Example = { stationId: string; header: Record<string, unknown> };
-const EXAMPLE = (PROPOSED as unknown as { "x-proposed-parameters": { "getStationPage.stationId": { "x-example": Example } } })["x-proposed-parameters"]["getStationPage.stationId"]["x-example"];
-const CHOICES = (PROPOSED as unknown as { "x-proposed-fields": { "BoardWindow.choices": { "x-example": { otherwise: Record<string, unknown> } } } })["x-proposed-fields"]["BoardWindow.choices"]["x-example"].otherwise;
+const EXAMPLE = UNRECORDED.keys["getStationPage.stationId"]?.["x-example"] as Example;
+const CHOICES = (UNRECORDED.fields["BoardWindow.choices"]?.["x-example"] as unknown as { otherwise: Record<string, unknown> }).otherwise;
 
 /** The recorded page answer under the proposal's register header (its slug). */
 const pageOf = (): Env => {
@@ -47,10 +47,9 @@ afterEach(() => {
   for (const m of mocks) m.assertClean();
   mocks = [];
 });
-/** The proposed board parameters, offered as the API would once it takes them. */
-const FILTERS = ["direction", "travel", "platform", "to", "line", "issues", "step_free"].map((p) => `listStationDepartures.${p}`);
-const pageUnder = async (query: string, board: (u: URL) => MockReply = () => ok(boardOf()), lang: (typeof LANGS)[number] = "de", offered: readonly string[] = FILTERS) => {
-  const m = createApiMock({ offered, respond: { getStationPage: (u) => (decodeURIComponent(u.pathname.split("/")[3] ?? "") === EXAMPLE.stationId ? ok(pageOf()) : problem(404, "not-found")), listStationDepartures: board, listNearby: () => problem(503, "unavailable") } });
+// the board parameters (direction, travel, platform, to, line, issues, step_free) are the contract's since ecee25e5
+const pageUnder = async (query: string, board: (u: URL) => MockReply = () => ok(boardOf()), lang: (typeof LANGS)[number] = "de") => {
+  const m = createApiMock({ respond: { getStationPage: (u) => (decodeURIComponent(u.pathname.split("/")[3] ?? "") === EXAMPLE.stationId ? ok(pageOf()) : problem(404, "not-found")), listStationDepartures: board, listNearby: () => problem(503, "unavailable") } });
   mocks.push(m);
   const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW }, new URLSearchParams(query));
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
@@ -203,8 +202,21 @@ describe("the station board under the choices, from the API", () => {
     expect(all(card, ".stlive__count")).toHaveLength(0);
   });
 
-  it("says the board is unreadable, never unfiltered, while the API refuses the filters (today's API)", async () => {
-    const { card } = await pageUnder("issues=1", () => ok(boardOf()), "de", []);
+  it("the released `BoardWindow.choices` null (the board asked without choices) is no choices: no form, the rows as before", async () => {
+    const nulled = (): Env => {
+      const b = boardOf();
+      const data = b.data as Record<string, unknown> & { window: Record<string, unknown> };
+      return { ...b, data: { ...data, window: { ...data.window, choices: null } } };
+    };
+    expect(boardChoicesOf(nulled().data)).toBeNull();
+    const { card } = await pageUnder("", () => ok(nulled()));
+    expect(all(card, ".stlive__filter")).toHaveLength(0);
+    expect(all(card, ".pcard__board")).toHaveLength(2);
+    expect(all(card, ".stlive__count")).toHaveLength(0);
+  });
+
+  it("says the board is unreadable, never unfiltered, when the API refuses the filters", async () => {
+    const { card } = await pageUnder("issues=1", (u) => (u.searchParams.has("issues") ? problem(400, "invalid-parameter") : ok(boardOf())), "de");
     const l = BLOCKS_COPY.de.station.live;
     expect(text(one(card, "#pcard-station-board-dep .stpage__lead"))).toBe(l.boardError);
     expect(text(one(card, "#pcard-station-board-arr .stpage__lead"))).toBe(l.arrivalsError);

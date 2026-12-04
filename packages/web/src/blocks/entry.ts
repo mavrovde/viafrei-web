@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { ROUTE_WORDS } from "../site/slug.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
-/** The released RoadSituation's fields the entry reads, and the proposed `state` and `town` (api-proposed.json). */
+/** The released RoadSituation's fields the entry reads, `state` and `town` among them. */
 export type Situation = {
   readonly id: string;
   readonly kind: "closure" | "roadworks" | "jam" | "accident" | "hazard" | "restriction" | "weather" | "other";
@@ -38,14 +38,14 @@ export type Situation = {
   readonly position: {
     readonly junctionFrom: string | null;
     readonly junctionTo: string | null;
-    /** Proposed: the junctions' numbers in the BASt register. */
+    /** The junctions' numbers in the BASt register. */
     readonly junctionFromNumber?: string | null;
     readonly junctionToNumber?: string | null;
   } | null;
   readonly sourceFamily: string;
-  /** Proposed: the Land's two-digit code. */
+  /** The Land's two-digit code. */
   readonly state?: string | null;
-  /** Proposed: the nearest town, with its slug for the place page. */
+  /** The nearest town, with its slug for the place page. */
   readonly town?: { readonly name: string; readonly slug: string | null } | null;
 };
 
