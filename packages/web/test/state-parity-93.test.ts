@@ -48,7 +48,7 @@ afterEach(() => {
   mocks = [];
 });
 const page = async (lang: Lang): Promise<string> => {
-  const m = createApiMock({ fields: FIELDS, offered: ["getStateFacts", "getStateTimeline"], respond: { listStateRoadConditions: roads, getStateFacts: facts, getStateTimeline: timeline } });
+  const m = createApiMock({ fields: FIELDS, offered: ["getStateFacts", "getStateTimeline", "listStateRoadConditions.starting", "listAffectedStations.state"], respond: { listStateRoadConditions: roads, getStateFacts: facts, getStateTimeline: timeline } });
   mocks.push(m);
   const a = await resolveStatePageFromApi(lang, NRW, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
