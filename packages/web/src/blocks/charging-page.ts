@@ -581,5 +581,5 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
           cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, { at, radius_m: ENERGY_NEAR_M, limit: ENERGY_ALTERNATIVES_SHOWN + 1 }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
-  return html === null ? { kind: "failed" } : { kind: "page", html, at, name: s.operator ?? s.name ?? slug, place: location === null ? null : (gemeindeOf(location.data)?.slug ?? null) };
+  return html === null ? { kind: "failed" } : { kind: "page", html, at, name: s.operator ?? s.name ?? slug, place: location === null ? null : (gemeindeOf(location.data, { nearest: true })?.slug ?? null) };
 }

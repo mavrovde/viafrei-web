@@ -354,17 +354,23 @@ export async function fuelHereFromApi(
  * The Gemeinde a point lies in, by `describeLocation` (`LocationData.gemeinde`): its name and its place page's slug;
  * null outside Germany, for a slug that is no place page, or when the read did not answer. `/v1/location` is never kept
  * (`NEVER_CACHED`, api/cache.ts): every call is one read of the API. `visitor`: the point is a visitor's own cell (the
- * fuel index's IP cell), marked as the visitor's read.
+ * fuel index's IP cell), marked as the visitor's read. `nearest`: also the Gemeinde that is only the nearest one
+ * (`inside` false), see `gemeindeOf`.
  */
-export async function gemeindeOfPoint(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly visitor?: boolean } = {}): Promise<{ readonly label: string; readonly slug: string } | null> {
+export async function gemeindeOfPoint(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly visitor?: boolean; readonly nearest?: boolean } = {}): Promise<{ readonly label: string; readonly slug: string } | null> {
   const answer = await cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.visitor === true ? { visitor: true } : {}) });
-  return answer.state !== "fresh" && answer.state !== "stale" ? null : gemeindeOf(answer.envelope.data);
+  return answer.state !== "fresh" && answer.state !== "stale" ? null : gemeindeOf(answer.envelope.data, o.nearest === true ? { nearest: true } : {});
 }
 
-/** `LocationData.gemeinde` of a `describeLocation` answer's data: the Gemeinde the position lies in, when it has a place page. */
-export function gemeindeOf(data: unknown): { readonly label: string; readonly slug: string } | null {
+/**
+ * `LocationData.gemeinde` of a `describeLocation` answer's data, when it has a place page: the Gemeinde the position
+ * lies in. `nearest`: also the one that is only the nearest Gemeinde (`inside` false), as the digest's cards around a
+ * point link the page of the point's NEAREST Gemeinde (place-service.ts, `judgePosition`'s `nearest`); without it
+ * (the fuel index's "your place") only the town the position lies in.
+ */
+export function gemeindeOf(data: unknown, o: { readonly nearest?: boolean } = {}): { readonly label: string; readonly slug: string } | null {
   const g = isObj(data) ? data["gemeinde"] : null;
-  if (!isObj(g) || g["inside"] === false) return null;
+  if (!isObj(g) || (g["inside"] === false && o.nearest !== true)) return null;
   const label = str(g["name"]);
   const slug = str(g["slug"]);
   return label === null || slug === null || !isPlaceSlug(slug) ? null : { label, slug };

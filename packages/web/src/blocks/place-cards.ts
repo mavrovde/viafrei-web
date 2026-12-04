@@ -580,7 +580,7 @@ export async function placeCardsArea(
   // the page of the point's Gemeinde beside the cards' reads: the link by which the page's script reads the fuel card's
   // prices. `place`: the caller's own `describeLocation` read of the same point (a station's, a charging site's), so
   // the point is described once per page (`/v1/location` is never kept), or null for none; else read here.
-  const place = o.place !== undefined ? o.place : gemeindeOfPoint(cache, lang, at, t).then((g) => g?.slug ?? null);
+  const place = o.place !== undefined ? o.place : gemeindeOfPoint(cache, lang, at, { ...t, nearest: true }).then((g) => g?.slug ?? null);
   const [reads, fuel, pageSlug] = await Promise.all([readPlaceCards(cache, lang, at, t), o.fuel, place]);
   if (Object.values(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
   return { kind: "ok", html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(fuel === undefined ? {} : { fuel }), ...(pageSlug === null ? {} : { pageSlug }) }) };

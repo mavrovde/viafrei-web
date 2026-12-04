@@ -408,8 +408,13 @@ describe("the exit page's place cards", () => {
     expect(hrefs).toEqual(["/de/place/passau"]);
     expect(pattern.exec(hrefs[0] ?? "")?.[2]).toBe("passau");
     expect(m.calls.find((c) => c.operationId === "describeLocation")?.url.searchParams.get("at")).toBe("48.60000,13.40000");
-    // no Gemeinde with a page (outside, or none): no link, as the digest's cards for a point without an ags
-    const none = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: { ...gemeinde, inside: false } } }) } });
+    // only the nearest Gemeinde (inside false): still linked, as the digest links a point's NEAREST Gemeinde
+    const near = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: { ...gemeinde, inside: false } } }) } });
+    const r1 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: near.cache, catalogue: near.cache, motorway: false, exit: true });
+    if (r1.kind !== "page" || r1.area?.kind !== "ok") throw new Error(`no area: ${r1.kind}`);
+    expect(all(r1.area.html, "a.place__page").map((a) => a.attrs["href"])).toEqual(["/de/place/passau"]);
+    // no Gemeinde (the point may lie outside Germany, or none near): no link, as the digest's point without an ags
+    const none = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: null } }) } });
     const r2 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: none.cache, catalogue: none.cache, motorway: false, exit: true });
     if (r2.kind !== "page" || r2.area?.kind !== "ok") throw new Error(`no area: ${r2.kind}`);
     expect(all(r2.area.html, "a.place__page")).toEqual([]);
