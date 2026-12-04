@@ -63,6 +63,14 @@ const nearby = (): Env => {
   };
 };
 
+/** The board: the recorded departures, and as arrivals the same rows each with a SYNTHETIC origin (`Departure.origin`, a made-up first stop). */
+const arrivalsOf = (url: URL): MockReply => {
+  const s = snap("listStationDepartures");
+  if (url.searchParams.get("direction") !== "arrivals") return ok(s);
+  const d = s.data as { departures: Record<string, unknown>[] };
+  return ok({ ...s, data: { ...d, departures: d.departures.map((x, i) => ({ ...x, origin: `Beispielstadt ${String(i + 1)}` })) } });
+};
+
 let mocks: ApiMock[] = [];
 afterEach(() => {
   for (const m of mocks) m.assertClean();
@@ -298,13 +306,6 @@ describe("the arrivals, around the station and its connections (the main app's c
     const meta = snap("listNearby").meta as unknown as BlockRead["meta"];
     return { data, meta: { ...meta, attribution: meta.attribution.filter((a) => families.includes(a.family)), notesByFamily: {} }, heldMs: 0, stale: false };
   };
-  const arrivalsOf = (url: URL): MockReply => {
-    const s = snap("listStationDepartures");
-    if (url.searchParams.get("direction") !== "arrivals") return ok(s);
-    const d = s.data as { departures: Record<string, unknown>[] };
-    // SYNTHETIC origins: the recorded rows as arrivals, each from a made-up first stop
-    return ok({ ...s, data: { ...d, departures: d.departures.map((x, i) => ({ ...x, origin: `Beispielstadt ${String(i + 1)}` })) } });
-  };
 
   it("writes the departures and the arrivals as the main app's two tabs, the arrivals with their origins under From", async () => {
     const m = createApiMock({ fields: ["StopBoard.slug", "Departure.origin"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), listStationDepartures: arrivalsOf } });
@@ -379,7 +380,8 @@ describe("the station page's words", () => {
   it("matches the golden of the German and English station page from the recorded and proposed answers", async () => {
     const lines: string[] = [];
     for (const lang of ["de", "en"] as const) {
-      const { a } = await page(lang);
+      // the arrivals tab with its origins under From, as the API answers direction=arrivals
+      const { a } = await page(lang, { listStationDepartures: arrivalsOf });
       lines.push(`${lang}\t${a.html.replace(/\n/gu, "\\n")}`);
     }
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__golden__/station-page-13.tsv");
