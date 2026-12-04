@@ -107,9 +107,9 @@ describe("viafrei-web#90: a typed postcode", () => {
     expect(hrefs(html)).toEqual(["/en?at=plz:10115"]);
     expect(html).toContain("OpenStreetMap");
     const offer = first(html, ".qa-answer__offer");
-    expect(offer).not.toBeNull();
-    expect(text(offer ?? "")).toMatch(/ODbL 1\.0/u);
-    expect(all(offer ?? "", "a").map((x) => x.attrs["href"])).toEqual([OSM.shareAlikeOffer]);
+    if (offer === null) throw new Error("no offer");
+    expect(text(offer)).toMatch(/ODbL 1\.0/u);
+    expect(all(offer, "a").map((x) => x.attrs["href"])).toEqual([OSM.shareAlikeOffer]);
   });
 
   it("a postcode no town names lists the code alone", async () => {
