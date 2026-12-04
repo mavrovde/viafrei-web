@@ -21,7 +21,7 @@ import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 
 export const API_BASE = "http://api.test";
 
-type Param = { readonly name?: string; readonly in?: string; readonly $ref?: string };
+type Param = { readonly name?: string; readonly in?: string; readonly $ref?: string; readonly schema?: { readonly type?: string; readonly enum?: readonly unknown[]; readonly items?: { readonly enum?: readonly unknown[] } } };
 type Content = { readonly example?: unknown; readonly examples?: Readonly<Record<string, { readonly value: unknown }>> };
 type OpDoc = { readonly operationId?: string; readonly parameters?: readonly Param[]; readonly responses?: Readonly<Record<string, { readonly content?: Readonly<Record<string, Content>> }>>; readonly "x-proposed"?: boolean };
 type Doc = {
@@ -109,7 +109,7 @@ export function withAddedFields<T>(operationId: string, body: T, keys?: readonly
  * `proposedQuery`: the query parameters the site proposes for a released operation (`x-proposed-parameters`), part of
  * `query`; today's API answers one 400 unless a test offers it (`offered: ["<operationId>.<name>"]`).
  */
-export type MockOp = { readonly operationId: string; readonly path: string; readonly query: readonly string[]; readonly proposedQuery: readonly string[]; readonly examples: Readonly<Record<string, unknown>>; readonly proposed: boolean };
+export type MockOp = { readonly operationId: string; readonly path: string; readonly query: readonly string[]; readonly proposedQuery: readonly string[]; readonly examples: Readonly<Record<string, unknown>>; readonly proposed: boolean; readonly enums: Readonly<Record<string, { readonly values: readonly string[]; readonly list: boolean }>> };
 
 /** The proposed query parameters by operation id (`x-proposed-parameters`, `<operationId>.<name>`). */
 const PROPOSED_PARAMS: Readonly<Record<string, readonly string[]>> = Object.keys((PROPOSED as unknown as { "x-proposed-parameters"?: Readonly<Record<string, unknown>> })["x-proposed-parameters"] ?? {}).reduce<Record<string, string[]>>((acc, k) => {
@@ -125,7 +125,16 @@ export const OPS: readonly MockOp[] = Object.entries(SPEC.paths).flatMap(([path,
   const op = item["get"] as OpDoc | undefined;
   if (op?.operationId === undefined) return [];
   const shared = (item["parameters"] ?? []) as readonly Param[];
-  const query = [...shared, ...(op.parameters ?? [])].map(resolve).filter((p) => p.in === "query").map((p) => p.name ?? "");
+  const params = [...shared, ...(op.parameters ?? [])].map(resolve).filter((p) => p.in === "query");
+  const query = params.map((p) => p.name ?? "");
+  // the values a query parameter's schema enumerates (a list's items, comma-separated as explode: false sends them)
+  const enums = Object.fromEntries(
+    params.flatMap((p) => {
+      const list = p.schema?.type === "array";
+      const values = (list ? p.schema?.items?.enum : p.schema?.enum)?.map(String);
+      return values === undefined || p.name === undefined ? [] : [[p.name, { values, list }]];
+    }),
+  );
   const content = op.responses?.["200"]?.content?.["application/json"];
   const unrecorded = UNRECORDED.answers[op.operationId];
   const examples =
@@ -135,7 +144,7 @@ export const OPS: readonly MockOp[] = Object.entries(SPEC.paths).flatMap(([path,
         ? { example: content.example }
         : Object.fromEntries(Object.entries(content?.examples ?? {}).map(([k, v]) => [k, v.value]));
   const proposedQuery = (PROPOSED_PARAMS[op.operationId] ?? []).filter((n) => !query.includes(n));
-  return [{ operationId: op.operationId, path, query: [...query, ...proposedQuery], proposedQuery, examples, proposed: op["x-proposed"] === true }];
+  return [{ operationId: op.operationId, path, query: [...query, ...proposedQuery], proposedQuery, examples, proposed: op["x-proposed"] === true, enums }];
 });
 
 export function opById(id: string): MockOp {
@@ -199,7 +208,12 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
     const op = hit.op;
     calls.push({ operationId: op.operationId, url, headers: init.headers });
     const keys = [...new Set(url.searchParams.keys())];
-    const bad = [...keys.filter((k) => !op.query.includes(k)), ...keys.filter((k) => url.searchParams.getAll(k).some((v) => v === ""))];
+    // lesson §345, a fake refuses what it does not know: a value outside the contract's enum is answered 400, as the API's check answers it
+    const outside = (k: string): boolean => {
+      const e = op.enums[k];
+      return e !== undefined && url.searchParams.getAll(k).some((v) => (e.list ? v.split(",") : [v]).some((x) => x !== "" && !e.values.includes(x)));
+    };
+    const bad = [...keys.filter((k) => !op.query.includes(k)), ...keys.filter((k) => url.searchParams.getAll(k).some((v) => v === "")), ...keys.filter(outside)];
     if (bad.length > 0) {
       refused.push(`${op.operationId}: ${bad.join(", ")}`);
       return Promise.resolve(reply({ status: 400, body: { type: "https://api.viafrei.de/problems/invalid-parameter", title: "Invalid parameter", status: 400, errors: bad.map((n) => ({ parameter: `query.${n}`, code: "invalid" })) } }));

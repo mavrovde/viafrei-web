@@ -33,6 +33,7 @@ import { createApiCache, type ApiCache, type ApiCacheOptions, type CacheRule } f
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { adapterLine, creditLine, type RenderContext } from "../home/tiles-render.js";
+import { offerOsmHtml } from "../lib/answer-html.js";
 import { compareMotorways, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
@@ -85,6 +86,11 @@ export type SearchHit = {
   readonly family: string | null;
   /** The read the hit came from, for its credit lines. */
   readonly read: BlockRead | null;
+  /**
+   * The hit is a row computed from a share-alike database (a postcode's area, from OpenStreetMap's addresses): beside
+   * it stands the ODbL § 4.6 offer its read's attribution gives (`shareAlikeOffer`), not only the credit line.
+   */
+  readonly derived?: true;
 };
 
 export type ApiSearchAsk = { readonly full: false } | { readonly full: true; readonly kind: ApiSearchKind | null; readonly page: number };
@@ -349,6 +355,27 @@ export function poiHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
   return distinct(out);
 }
 
+/** A typed postcode: its five digits alone, as the API's postcode read takes them (never a prefix, never paged). */
+export const POSTCODE_QUERY = /^\d{5}$/u;
+
+/**
+ * The postcode a query names (`listPlaces`, kind postcode, at most one row): the digest's area "code town" (the code
+ * alone when no town names it), the home at the postcode (`?at=plz:<code>`), ranked as an exact name. A row whose
+ * `postcode` is not the five digits asked is not listed.
+ */
+export function postcodeHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+  const asked = q.text.trim();
+  for (const p of arr(r.data)) {
+    if (!isObj(p) || p["kind"] !== "postcode") continue;
+    const code = str(p["postcode"]);
+    if (code === null || code !== asked || code === "00000") continue;
+    const town = str(p["name"]);
+    const name = town === null || town === code ? code : `${code} ${town}`;
+    return [{ kind: "area", name, where: [], href: homeAt(lang, `plz:${code}`), score: 3, family: str(p["sourceFamily"]), read: r, derived: true }];
+  }
+  return [];
+}
+
 /** The addresses a typed street and number find (`listAddresses`): the home at their postcode, never at the point. */
 export function addressHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
   const out: SearchHit[] = [];
@@ -388,6 +415,9 @@ export function creditsHtml(lang: Lang, hits: readonly SearchHit[]): string {
     for (const a of list) lines.push(creditLine(c, a));
     const sa = list.find((a) => a.shareAlike);
     if (sa !== undefined) lines.push(adapterLine(c, sa));
+    // the § 4.6 offer of the share-alike source a derived row came from, where the API's attribution names one
+    const derived = new Set(hits.filter((h) => h.read === r && h.derived === true && h.family !== null).map((h) => h.family));
+    for (const a of list) if (derived.has(a.family) && a.shareAlike && a.shareAlikeOffer !== null && /^https:\/\//u.test(a.shareAlikeOffer)) lines.push(offerOsmHtml(lang, a.shareAlikeOffer));
   }
   return [...new Set(lines)].join("");
 }
@@ -541,16 +571,21 @@ export function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): { readon
  * (the page says some results are not shown), the rest listed.
  *
  * Deliberately not the digest's: its list also ranks railway stations as fuzzy entries, which its results page then
- * dropped for the station kind's own group (the catalogue's here); and postcodes, which the digest lists for a typed
- * postcode, have no API read yet and are not offered (viafrei-web#90).
+ * dropped for the station kind's own group (the catalogue's here).
+ *
+ * A typed postcode (five digits alone) also asks the API's postcode read (`listPlaces` kind postcode, limit 1, never
+ * paged or prefixed) and lists its one row as an area ranked with the exact names, deduplicated against an address's
+ * area at the same postcode; the read not answering leaves the areas missing.
  */
 async function placeListOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number): Promise<AskAnswer> {
   const addressShaped = /\d/u.test(q.text) && q.text.length >= 5;
-  const [towns, districts, pois, addresses] = await Promise.all([
+  const postcodeShaped = POSTCODE_QUERY.test(q.text.trim());
+  const [towns, districts, pois, addresses, postcodes] = await Promise.all([
     readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "municipality", limit: PLACE_SUGGEST_LIMIT }, ms),
     readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "locality", limit: DISTRICT_SUGGEST_LIMIT }, ms),
     readTyped(o.cache, lang, "/v1/pois", { name: q.text, limit: POI_SUGGEST_LIMIT }, ms),
     addressShaped ? readTyped(o.cache, lang, "/v1/addresses", { q: q.text, limit: ADDRESS_SUGGEST_LIMIT }, ms) : Promise.resolve(null),
+    postcodeShaped ? readTyped(o.cache, lang, "/v1/places", { q: q.text.trim(), kind: "postcode", limit: 1 }, ms) : Promise.resolve(null),
   ]);
   const townHits = placeHits(lang, need(towns), q);
   const missing: ApiSearchKind[] = [];
@@ -559,11 +594,17 @@ async function placeListOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: 
     return r;
   };
   const addressRead = addressShaped ? part(addresses, "area") : null;
+  const postcodeRead = postcodeShaped ? part(postcodes, "area") : null;
   const districtRead = part(districts, "area");
   const poiRead = part(pois, "poi");
   const ranked: { readonly h: SearchHit; readonly rank: number }[] = [];
   if (addressRead !== null) for (const h of addressHits(lang, addressRead, q)) ranked.push({ h, rank: RANK.address });
   for (const h of townHits) if (h.score === 3) ranked.push({ h, rank: RANK.town });
+  if (postcodeRead !== null) {
+    // the digest's dedupe key: one area per postcode, an address's area at it kept first
+    const listed = new Set(ranked.map((x) => x.h.href));
+    for (const h of postcodeHits(lang, postcodeRead, q)) if (!listed.has(h.href)) ranked.push({ h, rank: RANK.exact });
+  }
   if (districtRead !== null) {
     const d = districtHits(lang, districtRead, q);
     // a district without its key is not listed: said as missing, never silently cut

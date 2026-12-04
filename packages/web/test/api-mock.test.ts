@@ -53,6 +53,16 @@ describe("the mock answers the contract and nothing else", () => {
     expect(() => m.assertClean()).toThrow(/unmatched .*internal\/tiles/);
   });
 
+  it("refuses a value outside the contract's enum with 400 (lesson §345), a list's items one by one", async () => {
+    const m = createApiMock({ respond: { listPlaces: () => ({ status: 200, body: { data: [], meta: {} } }), listNearby: () => ({ status: 200, body: { data: [], meta: {} } }) } });
+    const get = async (u: string) => (await m.fetch(`${API_BASE}${u}`, { headers: {}, signal: AbortSignal.timeout(1000) })).status;
+    expect(await get("/v1/places?q=Berlin&kind=locality")).toBe(200);
+    expect(await get("/v1/places?q=Berlin&kind=nope")).toBe(400);
+    expect(await get("/v1/nearby?at=52.5,13.4&categories=fuel,charging")).toBe(200);
+    expect(await get("/v1/nearby?at=52.5,13.4&categories=fuel,nope")).toBe(400);
+    expect(m.refused).toEqual(["listPlaces: kind", "listNearby: categories"]);
+  });
+
   it("matches a literal segment before a parameter", async () => {
     const m = mock();
     await m.fetch(`${API_BASE}/v1/places/coverage`, { headers: {}, signal: AbortSignal.timeout(1000) });

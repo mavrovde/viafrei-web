@@ -70,6 +70,15 @@ export function offerHtml(lang: Lang, sources: readonly string[]): string {
 }
 
 /**
+ * The OpenStreetMap § 4.6 offer as the API's attribution gives it: the same sentence, its link the answer's
+ * `shareAlikeOffer` (viafrei-web#90: the site search's postcode row, computed from OpenStreetMap's addresses).
+ */
+export function offerOsmHtml(lang: Lang, offerUrl: string): string {
+  const link = `<a href="${esc(offerUrl)}">${esc(t(lang, "ask.offerLink"))}</a>`;
+  return `<p class="qa-answer__note qa-answer__offer" lang="${lang}">${fillHtml(lang, "ask.offerOsm", { link })}</p>`;
+}
+
+/**
  * What stands under every live answer, wherever it is shown (the cards, the place cards, the sign — C3): a register
  * credit line per answering source with its licence link and condition, the result's legal notes verbatim in German,
  * and the ODbL offer. A source the shell's catalogue does not know is never left uncredited: then the tool's own
