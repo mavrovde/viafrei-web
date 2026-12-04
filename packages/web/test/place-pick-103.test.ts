@@ -235,4 +235,39 @@ describe("viafrei-web#103: a picked key from the API", () => {
       expect(first(r.body, ".place-fuel")).not.toBeNull();
     });
   });
+
+  // Parity of the live local answers (`spliceAnswers`): the digest's path asks them for the cards' key, which for a pick
+  // is the point it resolved to (`pt:…`: the digest heads a pick's cards by its point, server/app.ts Place-Key), and
+  // `fetchLocalAsks` answers only a Gemeinde's key (`ags:` + 8 digits), so a pick's cards carry none on either path;
+  // the API's cards carry no question line (`pcard__ask`) a splice could follow either.
+  describe("the live local answers of a pick", () => {
+    const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+    const asks = (at: string): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", ...PERSON }, body: JSON.stringify({ at, lang: "en", how: "manual" }) });
+    /** The digest as it answers a pick: its point first, then the point's cards under the key `pt:…`. */
+    const digestOfPick = (asked: string[]): FetchLike => (url) => {
+      asked.push(url);
+      const h = { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "pt:53.93512,10.42110", "place-label": encodeURIComponent("Seedorf"), "place-point": "0" })[n] ?? null };
+      if (url.includes("/internal/place/key?pick=")) return Promise.resolve({ status: 200, headers: h, text: () => Promise.resolve('<p class="place-key">pt:53.93512,10.42110</p>') });
+      return Promise.resolve({ status: 200, headers: h, text: () => Promise.resolve('<section class="place" id="place-cards"><h2>Seedorf</h2><article class="pcard" id="pcard-warnings"><p class="pcard__ask">Q</p></article></section>') });
+    };
+    const askedLocal: string[] = [];
+    const asksFetch: FetchLike = (url) => {
+      askedLocal.push(url);
+      return Promise.resolve({ status: 200, headers: { get: () => "application/json" }, text: () => Promise.resolve(JSON.stringify({ answers: [] })) });
+    };
+
+    it.each(["plz:10115", "dst:2950158"])("%s: the digest's path asks no local answers for the pick's point, and the API's path asks none either", async (key) => {
+      askedLocal.length = 0;
+      resetSlugKeys();
+      const asked: string[] = [];
+      const old = await placeRoute(asks(key), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digestOfPick(asked), asksUrl: "http://digest", asksFetch });
+      expect(old.status).toBe(200);
+      expect(asked.some((u) => u.includes("/internal/place/cards?"))).toBe(true);
+      expect(askedLocal).toEqual([]);
+      const { res } = await route(key, [postcodeRow("10115", "Berlin"), districtRow]);
+      expect(res.status).toBe(200);
+      expect(askedLocal).toEqual([]);
+      expect(await res.text()).not.toContain('class="pcard__ask"');
+    });
+  });
 });
