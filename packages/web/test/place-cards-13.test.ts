@@ -376,7 +376,7 @@ describe("the exit page's place cards", () => {
     const s = snap("listMotorways") as { data: Record<string, unknown>[]; meta: unknown };
     const exits = [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }];
     const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }) } });
-    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, motorway: false, exit: true });
+    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
     if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
     expect(r.area.html).toMatch(AREA_SHAPE);
     expect(text(one(r.area.html, "#place-title"))).toBe("In der Nähe von A3 AS Passau-Nord");

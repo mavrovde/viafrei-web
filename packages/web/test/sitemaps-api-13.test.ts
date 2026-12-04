@@ -223,7 +223,7 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     clearSitemapApiCache();
     clearHeldSitemaps();
     vi.stubEnv("VIAFREI_API_URL", API_BASE);
-    vi.stubEnv("WEB_API_SOURCES", "sitemaps");
+    vi.stubEnv("WEB_API_SOURCES", "sitemaps,exit");
     vi.stubGlobal("fetch", (u: string, init: { headers: Record<string, string>; signal: AbortSignal }) => m.fetch(u, init));
   });
   afterEach(() => {

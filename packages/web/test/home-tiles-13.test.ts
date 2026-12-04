@@ -528,16 +528,24 @@ describe("the switch", () => {
     expect(() => readEnv({ WEB_HOME_SOURCE: "maybe" })).toThrow(/digest or api/u);
   });
 
-  it("switches every group alone with WEB_API_SOURCES, the home with `home` too; nothing by default", () => {
+  it("switches every group alone with WEB_API_SOURCES, the home with `home` too, exit and sitemaps only together; nothing by default", () => {
     const api = { VIAFREI_API_URL: "http://api:8080" };
     const none = readEnv(api);
     expect(none.homeSource).toBeUndefined();
     for (const g of API_SOURCE_GROUPS) expect(fromApi(none, g), g).toBe(false);
+    // exit and sitemaps read one list (the exit pages' robots, the exit file), so they are one switch (`readEnv`)
+    const pair: readonly string[] = ["exit", "sitemaps"];
     for (const g of API_SOURCE_GROUPS) {
+      if (pair.includes(g)) {
+        expect(() => readEnv({ ...api, WEB_API_SOURCES: g }), g).toThrow(/exit and sitemaps switch together/u);
+        continue;
+      }
       const env = readEnv({ ...api, WEB_API_SOURCES: g });
       expect(API_SOURCE_GROUPS.filter((x) => fromApi(env, x)), g).toEqual([g]);
       expect(env.homeSource, g).toBe(g === "home" ? "api" : undefined);
     }
+    const both = readEnv({ ...api, WEB_API_SOURCES: "exit,sitemaps" });
+    expect(API_SOURCE_GROUPS.filter((x) => fromApi(both, x))).toEqual(["exit", "sitemaps"]);
     expect(() => readEnv({ WEB_API_SOURCES: "home" })).toThrow(/needs VIAFREI_API_URL/u);
   });
 });

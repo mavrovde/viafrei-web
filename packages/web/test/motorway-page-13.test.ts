@@ -13,7 +13,10 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
+import { readEnv } from "../src/lib/env.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
+import { exitEntriesOf } from "../src/lib/sitemap-api.js";
+import { exitsLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -52,9 +55,10 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
+/** An exit page as the exit catalogue lists it (`indexed`); `exit-robots-13.test.ts` holds the one it does not. */
 const page = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, segment?: string) => {
   const { m, cache } = cacheOf(o);
-  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, segment === undefined ? {} : { segment }, () => NOW);
+  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, segment === undefined ? {} : { segment, indexed: true }, () => NOW);
   return { m, r };
 };
 const htmlOf = (r: Awaited<ReturnType<typeof fetchMotorwayPageFromApi>>): string => {
@@ -326,13 +330,74 @@ describe("the route's switch", () => {
   const digest = { baseUrl: "http://digest.invalid", timeoutMs: 50 };
   it("reads the API for the bare road and its exits when their groups are on, and redirects an unknown exit", async () => {
     const { cache } = cacheOf();
-    const a = await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache, motorway: true, exit: false });
+    const a = await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache, catalogue: cache, motorway: true, exit: false });
     expect(a.kind === "page" && a.path).toBe("/de/autobahn/a3");
     const { cache: c2 } = cacheOf();
-    const b = await resolveMotorwayPage("de", "a3", "exit-999-nowhere", digest, new URLSearchParams(), { cache: c2, motorway: false, exit: true });
+    const b = await resolveMotorwayPage("de", "a3", "exit-999-nowhere", digest, new URLSearchParams(), { cache: c2, catalogue: c2, motorway: false, exit: true });
     expect(b).toEqual({ kind: "redirect", to: "/de/autobahn/a3" });
     const { cache: c3 } = cacheOf({ respond: { getMotorwayConditions: () => problem(503, "unavailable") } });
-    expect(await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache: c3, motorway: true, exit: false })).toEqual({ kind: "unavailable" });
+    expect(await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache: c3, catalogue: c3, motorway: true, exit: false })).toEqual({ kind: "unavailable" });
+  });
+});
+
+/**
+ * The exit page's robots under `exit` follow the API's exit catalogue, the list the exit sitemap writes under `sitemaps`
+ * (the two switch together, `readEnv`): index exactly when the catalogue lists `<road>/<segment>`, both directions.
+ * FIXTURE: SYNTHETIC catalogue rows in the catalogue's shape (as `sitemaps-api-13.test.ts`).
+ */
+describe("the exit page's robots from the API's exit catalogue", () => {
+  const digest = { baseUrl: "http://digest.invalid", timeoutMs: 50 };
+  const catalogue = (slugs: readonly string[]) => (): MockReply =>
+    ok({
+      data: { kind: "exits", total: slugs.length, items: slugs.map((slug) => ({ slug, lastModified: null })) },
+      meta: { requestId: "00000000-0000-0000-0000-000000000000", generatedAt: "2026-12-01T19:00:00Z", language: "de", asOf: null, freshness: [], attribution: [], notes: { condition: [], purpose: [] }, warnings: [], page: { limit: 50_000, hasMore: false, nextCursor: null }, query: {} },
+    });
+  const robotsOf = async (segment: string, listCatalogue: () => MockReply): Promise<string | null> => {
+    const { cache } = cacheOf({ respond: { listCatalogue } });
+    const r = await resolveMotorwayPage("de", "a3", segment, digest, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
+    if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
+    return motorwayHeadOf("A3", r.html, "de").robots;
+  };
+
+  it("an exit the catalogue lists is indexable", async () => {
+    expect(await robotsOf("exit-115-passau-nord", catalogue(["A3/exit-115-passau-nord"]))).toBe("index, follow");
+  });
+
+  it("an exit the catalogue does not list is noindex, though its junction is the road's", async () => {
+    expect(await robotsOf("exit-115-passau-nord", catalogue(["A3/exit-118-pocking", "A1/exit-115-passau-nord"]))).toBe("noindex, follow");
+  });
+
+  it("no catalogue (the API failing, nothing kept) is noindex: never indexable without the list", async () => {
+    expect(await robotsOf("exit-115-passau-nord", () => problem(503, "unavailable"))).toBe("noindex, follow");
+  });
+
+  it("every exit of the road: indexable exactly when the exit sitemap lists its page, both directions", async () => {
+    const slugs = EXITS.map((e) => junctionSlug(e));
+    const listed = slugs.filter((_, i) => i % 2 === 0);
+    const rows = listed.map((s) => ({ slug: `A3/${s}`, lastModified: null }));
+    const xml = exitsLangXml("de", exitEntriesOf(rows));
+    for (const s of slugs) {
+      const inSitemap = xml.includes(`/de/autobahn/a3/${s}<`);
+      expect(inSitemap, s).toBe(listed.includes(s));
+      expect(await robotsOf(s, catalogue(listed.map((x) => `A3/${x}`))), s).toBe(inSitemap ? "index, follow" : "noindex, follow");
+    }
+  });
+
+  it("the road's own page stays indexable whatever the catalogue holds, and asks it nothing", async () => {
+    const { cache, m } = cacheOf();
+    const r = await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache, catalogue: cache, motorway: true, exit: false });
+    if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
+    expect(motorwayHeadOf("A3", r.html, "de").robots).toBe("index, follow");
+    expect(m.calls.some((c) => c.operationId === "listCatalogue")).toBe(false);
+  });
+
+  it("the switch: exit and sitemaps on together, never one without the other", () => {
+    const api = { VIAFREI_API_URL: "http://api:8080" };
+    expect(() => readEnv({ ...api, WEB_API_SOURCES: "exit" })).toThrow(/exit and sitemaps switch together/u);
+    expect(() => readEnv({ ...api, WEB_API_SOURCES: "sitemaps" })).toThrow(/exit and sitemaps switch together/u);
+    expect(() => readEnv({ ...api, WEB_API_SOURCES: "motorway,sitemaps" })).toThrow(/exit and sitemaps switch together/u);
+    expect([...(readEnv({ ...api, WEB_API_SOURCES: "sitemaps,exit" }).apiSources ?? [])].sort()).toEqual(["exit", "sitemaps"]);
+    expect(readEnv({ ...api, WEB_API_SOURCES: "motorway" }).apiSources?.has("motorway")).toBe(true);
   });
 });
 

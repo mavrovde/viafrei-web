@@ -137,6 +137,18 @@ export function exitEntriesOf(rows: readonly CatalogueRow[]): readonly ExitRegis
   return out;
 }
 
+/**
+ * Whether the API's exit catalogue lists `<road>/<segment>`: the exit page's robots under `WEB_API_SOURCES` `exit`
+ * (viafrei-web#13), read from the sitemaps' own cache, so the page and the exit file answer from the same list. False
+ * when the catalogue does not answer within `timeoutMs` and the cache holds none: never indexable without the list.
+ */
+export async function exitListed(cache: ApiCache, road: string, segment: string, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<boolean> {
+  const rows = await readCatalogue(cache, "exits", timeoutMs);
+  if (rows === null) return false;
+  const upper = road.toUpperCase();
+  return exitEntriesOf(rows).some((e) => e.road === upper && e.slug === segment);
+}
+
 /** The station file's entries; null when a record is no station page or none is listed (the digest's list: one bad line, no list). */
 export function stationEntriesOf(rows: readonly CatalogueRow[]): readonly { readonly slug: string; readonly day: string | null }[] | null {
   if (rows.length === 0 || rows.some((r) => !isStationSlug(r.slug))) return null;
