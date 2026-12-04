@@ -169,7 +169,8 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
   });
 
   it("2 when the gate cannot run or the answer cannot be read", async () => {
-    for (const [why, o] of [
+    // each case overrides some of the defaults: a partial of the gate's options, so `env` given first may be replaced
+    const cases: readonly (readonly [string, Partial<Parameters<typeof runGate>[0]>])[] = [
       ["no URL", { env: { VIAFREI_OPS_KEY: "k" } }],
       ["no key", { env: { VIAFREI_API_URL: "http://api.test" } }],
       ["a 401", { fetchImpl: stub(401, {}) }],
@@ -180,7 +181,8 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
       ["a broken budgets file", { budgetsJson: "{" }],
       ["a window over 300 s", { env: { ...env, PLAN_GATE_WINDOW_S: "301" } }],
       ["a window that is not whole", { env: { ...env, PLAN_GATE_WINDOW_S: "1.5" } }],
-    ] as const) {
+    ];
+    for (const [why, o] of cases) {
       const v = await runGate({ env, fetchImpl: stub(200, answer()), budgetsJson, called, ...o });
       expect(v.code, why).toBe(2);
       expect(v.lines.at(-1), why).toMatch(/^✗ api plan gate: could not check/u);
