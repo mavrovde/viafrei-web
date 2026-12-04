@@ -50,9 +50,10 @@ export const CATALOGUE_MAX_PAGES = 20;
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
 /**
- * The sitemaps' own cache per API origin, for the life of the process. One process's: each web replica (k3s runs
- * several) holds and refreshes its own copy at its own times, so a page served by one replica and a file served by
- * another can stand on two reads up to `CATALOGUE_RULE.freshMs` apart; within one process they read one list.
+ * The sitemaps' own cache per API origin, for the life of the process. One process's: web runs one replica today;
+ * should web run several replicas, each would hold and refresh its own copy at its own times, so a page served by one
+ * and a file served by another could stand on two reads up to `CATALOGUE_RULE.freshMs` apart. Within one process
+ * they read one list.
  */
 export function sitemapApiCache(apiUrl: string): ApiCache {
   if (shared?.url !== apiUrl) {

@@ -80,6 +80,18 @@ const route = async (at: string, rows: unknown[] | null) => {
 };
 
 describe("viafrei-web#103: a picked key from the API", () => {
+  it.each(["plz:10115", "dst:2950158"])("%s: the reads of a pick, counted: its own place read and the cards', never the point described again (/v1/location, never kept)", async (key) => {
+    const { res, m } = await route(key, [postcodeRow("10115", "Berlin"), districtRow]);
+    expect(res.status).toBe(200);
+    const counts: Record<string, number> = {};
+    for (const c of m.calls) counts[c.operationId] = (counts[c.operationId] ?? 0) + 1;
+    expect(counts["describeLocation"]).toBeUndefined();
+    expect(counts["listPlaces"]).toBe(1);
+    expect(counts).toEqual({ listPlaces: 1, listRoadConditions: 1, getWeatherRisk: 1, listParkingOptions: 3, listChargingOptions: 1, listNearby: 1, listStopBoards: 1, listSpeedCameras: 1 });
+    // no Gemeinde page link on a pick's cards (its read names none)
+    expect(all(await res.text(), "a.place__page")).toEqual([]);
+  });
+
   it("AC 1: a postcode's cards are read at the postcode read's point, under its key and 'code town', with its credit and the § 4.6 offer", async () => {
     const { res, asked, m } = await route("plz:10115", [postcodeRow("10115", "Berlin")]);
     expect(res.status).toBe(200);

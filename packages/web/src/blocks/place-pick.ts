@@ -85,8 +85,10 @@ export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickA
  */
 export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: "point" }>, o: PickApiOptions, shows = false): Promise<string | null> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  // the fuel card's prices are read beside the cards' reads (`placeCardsArea` awaits both)
-  const area = await placeCardsArea(o.cache, lang, p.at, p.label, { ...t, ...(o.now === undefined ? {} : { now: o.now() }), fuel: pickFuelHtml(lang, p.at, o, shows) });
+  // the fuel card's prices are read beside the cards' reads (`placeCardsArea` awaits both). No Gemeinde page link
+  // (`place: null`): the pick's own read (a postcode or a district row) names no Gemeinde page, and describing the point
+  // again would be one more read never kept (`/v1/location`) on every pick; the card's prices need no link here.
+  const area = await placeCardsArea(o.cache, lang, p.at, p.label, { ...t, ...(o.now === undefined ? {} : { now: o.now() }), fuel: pickFuelHtml(lang, p.at, o, shows), place: null });
   if (area.kind !== "ok") return null;
   const offers = p.read.meta.attribution.filter((a) => a.family === "osm" && a.shareAlike && a.shareAlikeOffer !== null && /^https:\/\//u.test(a.shareAlikeOffer)).map((a) => offerOsmHtml(lang, a.shareAlikeOffer!));
   const credits = `<div class="place__pick-credits">${creditsOf(contextOf(lang, p.read))}${[...new Set(offers)].join("")}</div>`;
