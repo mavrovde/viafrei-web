@@ -368,12 +368,15 @@ function landsOf(lang: Lang, junctions: readonly Junction[]): string[] {
 
 /**
  * The motorway page (or, with `segment`, the exit page) from the API, in the fragment contract. `unavailable` when the
- * conditions cannot be read; `not-found` when `segment` names no exit of the road's junctions.
+ * conditions cannot be read; `not-found` when `segment` names no exit of the road's junctions. `indexed`: whether the
+ * API's exit catalogue lists the exit (`exitListed`, read beside the page's reads), the one rule an exit page's robots
+ * follow (index exactly then; absent: noindex).
  */
-export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: ApiCache, o: { readonly timeoutMs?: number; readonly segment?: string } = {}, nowOf: () => Date = () => new Date()): Promise<MotorwayApiAnswer> {
+export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: ApiCache, o: { readonly timeoutMs?: number; readonly segment?: string; readonly indexed?: boolean | Promise<boolean> } = {}, nowOf: () => Date = () => new Date()): Promise<MotorwayApiAnswer> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const at = { road };
-  const [cond, list, timeline, crossings, weather, roadWeather, places] = await Promise.all([
+  const [indexed, cond, list, timeline, crossings, weather, roadWeather, places] = await Promise.all([
+    o.indexed ?? false,
     readBlock(cache, lang, "/v1/motorways/{road}/conditions", at, t),
     readBlock(cache, lang, "/v1/motorways", { road }, t),
     readBlock(cache, lang, "/v1/motorways/{road}/timeline", at, t),
@@ -382,7 +385,7 @@ export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: 
     readBlock(cache, lang, "/v1/motorways/{road}/road-weather", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/places", at, t),
   ]);
-  return renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places }, o.segment, nowOf());
+  return renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places }, o.segment, nowOf(), indexed);
 }
 
 /** The reads one page is written from; null where the API answered nothing usable. */
@@ -434,8 +437,12 @@ function pageState(cond: BlockRead, d: Conditions): BlockState {
   return d.situations.length === 0 ? "empty" : "ok";
 }
 
-/** The page from its reads (`segment`: an exit page's path segment). */
-export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date): MotorwayApiAnswer {
+/**
+ * The page from its reads (`segment`: an exit page's path segment). The road's page is `index, follow`; an exit page is
+ * `index, follow` exactly when `indexed` (the API's exit catalogue lists it, as the exit sitemap does), else
+ * `noindex, follow`, so no exit page is noindex while the sitemap lists it, nor indexable while it does not.
+ */
+export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false): MotorwayApiAnswer {
   const { cond, list, timeline, crossings, weather, roadWeather, places } = reads;
   const d = cond === null ? null : conditionsOf(cond.data);
   if (cond === null || d === null) return { kind: "unavailable" };
@@ -449,7 +456,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const title = exit === null ? fill(words.seo.title, { road }) : fill(words.exitSeo.title, { road, exit: exit.name });
   const description = pageDescription(lang, words, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
-  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="index, follow"${exitAttrsOf(lang, road, exit)}>`;
+  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit)}>`;
   // one foot for the page: the conditions' credits, then each further card's own that are not among them yet
   const shown = [cond, ...(exit === null ? [timeline] : []), crossings, weather, roadWeather, places].filter((x): x is BlockRead => x !== null);
   const attribution = shown.flatMap((x) => x.meta.attribution).filter((a, i, all) => all.findIndex((b) => b.family === a.family && b.text === a.text) === i);

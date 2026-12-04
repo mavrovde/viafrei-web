@@ -85,7 +85,9 @@ export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickA
  */
 export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: "point" }>, o: PickApiOptions, shows = false): Promise<string | null> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  // the fuel card's prices are read beside the cards' reads (`placeCardsArea` awaits both)
+  // the fuel card's prices are read beside the cards' reads (`placeCardsArea` awaits both), and the page link of the
+  // point's Gemeinde as the digest's pick cards carry it: the pick's own read (a postcode or a district row) names no
+  // Gemeinde page, so the point is described once (`/v1/location`, never kept; picks are rare)
   const area = await placeCardsArea(o.cache, lang, p.at, p.label, { ...t, ...(o.now === undefined ? {} : { now: o.now() }), fuel: pickFuelHtml(lang, p.at, o, shows) });
   if (area.kind !== "ok") return null;
   const offers = p.read.meta.attribution.filter((a) => a.family === "osm" && a.shareAlike && a.shareAlikeOffer !== null && /^https:\/\//u.test(a.shareAlikeOffer)).map((a) => offerOsmHtml(lang, a.shareAlikeOffer!));

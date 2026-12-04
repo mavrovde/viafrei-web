@@ -150,6 +150,6 @@ export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: C
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
   if (r.kind === "moved") return isEnergySlug(r.slug) ? { kind: "redirect", to: energyPath("charging", lang, r.slug) } : { kind: "unavailable" };
-  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.name, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now() }) });
+  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.name, { place: r.place, ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now() }) });
   return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
 }

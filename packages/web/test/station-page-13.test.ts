@@ -107,6 +107,14 @@ const render = (lang: Lang, o: Partial<StationReads> = {}): string => {
 };
 
 describe("the station page from the API", () => {
+  it("its around cards link the page of the station's Gemeinde (the fuel card's prices are read by that link), from the one description of the point", async () => {
+    const loc = snap("describeLocation") as { data: Record<string, unknown>; meta: unknown };
+    const { a, m } = await page("de", { describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: { name: "Köln", code: "05315000", inside: true, kreis: "Köln", bezirk: "Köln", sourceFamily: "bkg_gvisys", slug: "koeln" } } }) });
+    if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
+    expect(all(a.area.html, "a.place__page").map((x) => x.attrs["href"])).toEqual(["/de/place/koeln"]);
+    expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(1);
+  });
+
   it("names the station by its slug's register record and writes its first screen in the main app's contract", async () => {
     const { a, m } = await page("de");
     const head = stationHeadOf(a.html);

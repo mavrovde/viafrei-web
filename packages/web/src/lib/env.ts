@@ -74,6 +74,8 @@ export type WebEnv = {
  * `home` the home's tiles, facts and blocks; `news` the News page's long closures; `state` the Land pages and their
  * index; `motorway` the road pages; `exit` the exit pages; `station` the station pages; `charging` the charging pages;
  * `fuel` the fuel page and the place fuel card; `place` the place pages; `sitemaps` the sitemaps; `search` the search.
+ * `exit` and `sitemaps` are refused one without the other (`readEnv`): the exit pages' robots and the exit sitemap read
+ * one list, the API's exit catalogue or the digest's exit register.
  */
 export const API_SOURCE_GROUPS = ["home", "fuel", "motorway", "exit", "station", "place", "state", "charging", "sitemaps", "news", "search"] as const;
 export type ApiSourceGroup = (typeof API_SOURCE_GROUPS)[number];
@@ -121,6 +123,11 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   const sources = (env["WEB_API_SOURCES"] ?? "").split(",").map((x) => x.trim()).filter((x) => x !== "");
   for (const g of sources) if (!(API_SOURCE_GROUPS as readonly string[]).includes(g)) throw new Error(`WEB_API_SOURCES: unknown group '${g}' (one of ${API_SOURCE_GROUPS.join(", ")})`);
   if (sources.length > 0 && api === "") throw new Error("WEB_API_SOURCES needs VIAFREI_API_URL");
+  // `exit` and `sitemaps` switch together: an exit page's robots follow the API's exit catalogue under `exit`
+  // (`exitListed`) and the digest's exit rule without it, and the exit file lists the API's catalogue under `sitemaps`
+  // and the digest's register without it. The two lists differ (viafrei-api #357: 22 exits only the API lists), so one
+  // without the other would serve noindex pages the sitemap lists, or indexable ones it leaves out.
+  if (sources.includes("exit") !== sources.includes("sitemaps")) throw new Error("WEB_API_SOURCES: exit and sitemaps switch together (an exit page's robots and the exit sitemap read one list)");
   const homeSource = homeOwn === "api" || sources.includes("home") ? "api" : "digest";
   return {
     digestUrl, tileTimeoutMs, placeTimeoutMs, googleTag: tag === "" ? undefined : tag, geoipFile: geo === "" ? undefined : geo,

@@ -49,7 +49,12 @@ export const CATALOGUE_MAX_PAGES = 20;
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
-/** The sitemaps' own cache per API origin, for the life of the process. */
+/**
+ * The sitemaps' own cache per API origin, for the life of the process. One process's: web runs one replica today;
+ * should web run several replicas, each would hold and refresh its own copy at its own times, so a page served by one
+ * and a file served by another could stand on two reads up to `CATALOGUE_RULE.freshMs` apart. Within one process
+ * they read one list.
+ */
 export function sitemapApiCache(apiUrl: string): ApiCache {
   if (shared?.url !== apiUrl) {
     shared = {
@@ -135,6 +140,60 @@ export function exitEntriesOf(rows: readonly CatalogueRow[]): readonly ExitRegis
     out.push({ road: upper, slug: segment, day: r.lastModified === null ? null : berlinDay(new Date(r.lastModified)) });
   }
   return out;
+}
+
+/** The exit entries of the last whole exit catalogue this process read: what the exit file and the pages fall back to. */
+let heldExits: readonly ExitRegisterEntry[] | null = null;
+/** The API origin whose exit catalogue `warmExitCatalogue` has asked. */
+let warmed: string | null = null;
+
+/** The exit list, `held` when the catalogue gave none now and this is the last one this process read whole. */
+export type ExitList = { readonly entries: readonly ExitRegisterEntry[]; readonly held: boolean };
+
+/**
+ * The exit list the exit file and the exit pages' robots BOTH read (viafrei-web#13 review): the catalogue's, else
+ * (a failure past the cache's day, a 4xx, a malformed or short list) the last list this process read whole, held for
+ * the life of the process as the exit file's last body is (`sitemap-held.ts`); null when the process never read one.
+ * One list for both, so a page is never noindex while the file still lists it, nor the reverse.
+ */
+export async function readExits(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<ExitList | null> {
+  const rows = await readCatalogue(cache, "exits", timeoutMs);
+  if (rows !== null) {
+    heldExits = exitEntriesOf(rows);
+    return { entries: heldExits, held: false };
+  }
+  return heldExits === null ? null : { entries: heldExits, held: true };
+}
+
+/**
+ * Whether the exit list (`readExits`) lists `<road>/<segment>`: the exit page's robots under `WEB_API_SOURCES` `exit`
+ * (viafrei-web#13), from the list the exit file reads. False when no list answers within `timeoutMs` and the process
+ * holds none: never indexable without the list. The page is `no-store`; the exit file is sent with `max-age=3600`
+ * (`XML_HEADERS`), so a copy of the file a reader kept can trail the page's list by at most that hour.
+ */
+export async function exitListed(cache: ApiCache, road: string, segment: string, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<boolean> {
+  const list = await readExits(cache, timeoutMs);
+  if (list === null) return false;
+  const upper = road.toUpperCase();
+  return list.entries.some((e) => e.road === upper && e.slug === segment);
+}
+
+/**
+ * Asks the exit catalogue once per process, from its first request (the readiness probe's, before any visitor), the
+ * way `keepStationNames` holds the station list: an exit page reads the list under the page's short deadline, which a
+ * cold read of the whole catalogue misses, so without this a fresh replica's first exit pages were noindex while its
+ * exit file, read with the 8 s deadline, listed them. Idempotent; a failed read leaves the pages to the next one.
+ */
+export function warmExitCatalogue(apiUrl: string): void {
+  if (warmed === apiUrl) return;
+  warmed = apiUrl;
+  void readExits(sitemapApiCache(apiUrl));
+}
+
+/** Forget the held exit list and the warm-up (tests: each starts from an empty process). */
+export function clearHeldExits(): void {
+  heldExits = null;
+  warmed = null;
 }
 
 /** The station file's entries; null when a record is no station page or none is listed (the digest's list: one bad line, no list). */

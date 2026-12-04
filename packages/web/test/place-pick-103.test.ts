@@ -58,8 +58,8 @@ afterEach(() => {
   mocks = [];
   for (const m of held) m.assertClean();
 });
-const apiOf = (rows: unknown[] | null) => {
-  const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listPlaces: postcodes(rows) } });
+const apiOf = (rows: unknown[] | null, more: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
+  const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listPlaces: postcodes(rows), ...more } });
   mocks.push(m);
   return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2000 } };
 };
@@ -71,15 +71,35 @@ const digest = (asked: string[]): FetchLike => (url) => {
   return Promise.resolve({ status: 200, headers: html, text: () => Promise.resolve('<section class="place" id="place-cards"><h2>Seedorf</h2></section>') });
 };
 const post = (at: string): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ at, lang: "en" }) });
-const route = async (at: string, rows: unknown[] | null) => {
+const route = async (at: string, rows: unknown[] | null, more: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
   resetSlugKeys();
   const asked: string[] = [];
-  const { m, api } = apiOf(rows);
+  const { m, api } = apiOf(rows, more);
   const res = await placeRoute(post(at), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest(asked) }, api);
   return { res, asked, m };
 };
 
 describe("viafrei-web#103: a picked key from the API", () => {
+  // the digest's pick cards link the page of the point's nearest Gemeinde (place-service.ts: a point inside Germany is
+  // its nearest Gemeinde with its ags; place-tiles.ts writes the link for an ags), the address town or only the nearest
+  it.each(["plz:10115", "dst:2950158"])("%s: the reads of a pick, counted, and the page link of its Gemeinde, as the digest's cards carry it", async (key) => {
+    for (const inside of [true, false]) {
+      const loc = snapshotOf<{ data: Record<string, unknown>; meta: unknown }>("describeLocation");
+      if (loc === undefined) throw new Error("no recorded describeLocation");
+      const gemeinde = { name: "Berlin", code: "11000000", inside, kreis: "Berlin", bezirk: null, sourceFamily: "bkg_gvisys", slug: "berlin" };
+      const { res, m } = await route(key, [postcodeRow("10115", "Berlin"), districtRow], { describeLocation: () => ({ status: 200, body: { ...loc, data: { ...loc.data, gemeinde } } }) });
+      expect(res.status).toBe(200);
+      const counts: Record<string, number> = {};
+      for (const c of m.calls) counts[c.operationId] = (counts[c.operationId] ?? 0) + 1;
+      expect(counts).toEqual({ listPlaces: 1, describeLocation: 1, listRoadConditions: 1, getWeatherRisk: 1, listParkingOptions: 3, listChargingOptions: 1, listNearby: 1, listStopBoards: 1, listSpeedCameras: 1 });
+      expect(all(await res.text(), "a.place__page").map((a) => a.attrs["href"])).toEqual(["/en/place/berlin"]);
+    }
+    // no Gemeinde (the point may lie outside Germany, or none near): no link, as the digest's point without an ags
+    const loc = snapshotOf<{ data: Record<string, unknown>; meta: unknown }>("describeLocation");
+    const none = await route(key, [postcodeRow("10115", "Berlin"), districtRow], { describeLocation: () => ({ status: 200, body: { ...loc, data: { ...loc?.data, gemeinde: null } } }) });
+    expect(all(await none.res.text(), "a.place__page")).toEqual([]);
+  });
+
   it("AC 1: a postcode's cards are read at the postcode read's point, under its key and 'code town', with its credit and the § 4.6 offer", async () => {
     const { res, asked, m } = await route("plz:10115", [postcodeRow("10115", "Berlin")]);
     expect(res.status).toBe(200);

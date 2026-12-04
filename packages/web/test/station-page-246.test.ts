@@ -111,7 +111,7 @@ describe("#1205: the list is held from the process's first request, not from its
 
   it("the middleware keeps the list from every request (no station page needed)", () => {
     const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
-    expect(mw).toMatch(/keepStationNames\(\{ baseUrl: readEnv\(\)\.digestUrl \}\)/);
+    expect(mw).toMatch(/const env = readEnv\(\);\n\s+keepStationNames\(\{ baseUrl: env\.digestUrl \}\)/);
   });
 });
 

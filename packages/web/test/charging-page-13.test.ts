@@ -183,6 +183,16 @@ describe("a charging site's page from the API", () => {
     expect(p.a.area.kind).not.toBe("none");
   });
 
+  it("the around cards link the page of the site's Gemeinde (the fuel card's prices are read by that link), from the page's one description of the point", async () => {
+    const loc = snap("describeLocation");
+    const gemeinde = { name: "Köln", code: "05315000", inside: true, kreis: "Köln", bezirk: "Köln", sourceFamily: "bkg_gvisys", slug: "koeln" };
+    const { m, cache } = apiOf({ describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde } }) });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(`no area: ${a.kind}`);
+    expect(all(a.area.html, "a.place__page").map((x) => x.attrs["href"])).toEqual(["/de/place/koeln"]);
+    expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(1);
+  });
+
   it("the main app's small rules: plugs only by the API's labels, the street once, the heading in two lines", () => {
     // the API's labels in either language, without case or spaces; a feed value or a label it does not name is no plug
     expect(connectorsOf(["CCS2", "Typ 2", "Schuko"])).toEqual(["ccs2", "type2"]);

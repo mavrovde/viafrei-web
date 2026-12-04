@@ -32,6 +32,7 @@ export const apiRendersStation = (params: URLSearchParams): boolean => [...param
 import type { BlockRead } from "../blocks/common.js";
 import { metaOf } from "../home/germany-now.js";
 import { keyNotFound } from "../api/pending-operations.js";
+import { gemeindeOf } from "../blocks/place-fuel.js";
 
 export type StationPageAnswer =
   | { readonly kind: "unavailable" }
@@ -112,9 +113,12 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const p = pointOf(s);
   const filter = boardFilterOf(params);
   const now = api.now?.() ?? new Date();
+  const reading = readStationParts(api.cache, lang, a.slug, h.eva, { ...t, at: p === null ? null : `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, filter, now });
+  // the cards link the page of the station's Gemeinde from the parts' own description of the point (one read of it)
+  const place = reading.then((x) => gemeindeOf(x.location?.data, { nearest: true })?.slug ?? null);
   const [parts, area] = await Promise.all([
-    readStationParts(api.cache, lang, a.slug, h.eva, { ...t, at: p === null ? null : `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, filter, now }),
-    p === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : placeCardsArea(api.cache, lang, `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, h.name, { ...t, ...(api.now === undefined ? {} : { now: api.now() }) }),
+    reading,
+    p === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : placeCardsArea(api.cache, lang, `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, h.name, { ...t, place, ...(api.now === undefined ? {} : { now: api.now() }) }),
   ]);
   const out = renderStationSections(lang, s, { page, ...parts }, now, filter);
   return { kind: "page", slug: a.slug, html: out.html, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area, loading: { any: false, static: false } };
