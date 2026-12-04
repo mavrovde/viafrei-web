@@ -3,12 +3,14 @@
  * site search's postcode link) needs no digest. The ACs:
  *  1. a postcode resolves through the API's postcode read: the cards read at its point, under its key and the label
  *     "code town", the read's credit lines (OpenStreetMap, the ODbL § 4.6 offer) beside them;
- *  2. a district (`dst:<geonameid>`) has no API read by its key at the pinned contract: it stays the digest's;
+ *  2. a district (`dst:<geonameid>`) resolves through the district read by GeoNames id (`listPlaces` `geoname_id`,
+ *     viafrei-api #386): the cards read at its point, under its key and "district, municipality"; a point
+ *     of interest (`poi:<id>`), which the API has no read by key for, stays the digest's;
  *  3. a key the API does not know answers 404; a read that did not answer 503.
  * The old source (no `api`) keeps the digest's path (`postcode-pick-90.test.ts`).
  *
- * RED until the contract copy is re-pinned to the API release serving viafrei-api #364: every test that asks the
- * postcode read (kind=postcode, outside the pinned listPlaces kind enum) is refused by the mock (lesson §345).
+ * The pinned contract serves both reads: kind=postcode (viafrei-api #384) and geoname_id (viafrei-api #386); the mock
+ * refuses a value or a parameter outside it (lesson §345), so nothing here is offered.
  *
  * FIXTURE: SYNTHETIC postcode rows in the recorded `listPlaces` frame; the osm attribution is the recorded one of
  * `describeLocation`; the cards answer their recorded reads.
@@ -32,9 +34,18 @@ const ok = (body: unknown): MockReply => ({ status: 200, body });
 const OSM = snap("describeLocation").meta.attribution.find((a) => a.family === "osm");
 if (OSM === undefined) throw new Error("no recorded osm attribution");
 const postcodeRow = (code: string, town: string) => ({ id: `postcode:${code}`, name: town, kind: "postcode", postcode: code, location: { lat: 52.53234, lon: 13.38461 }, sourceFamily: "osm" });
-/** listPlaces kind postcode: the rows (null: the read fails), credited to OpenStreetMap when not empty. */
+/** SYNTHETIC: a city district as the district read by GeoNames id answers it (viafrei-api #386). */
+const districtRow = { id: "p-2950158", name: "Seedorf", kind: "locality", partOf: "Bad Segeberg", geonameId: 2950158, location: { lat: 53.93512, lon: 10.4211 }, sourceFamily: "geonames" };
+/**
+ * listPlaces: by geoname_id the districts with that id; kind postcode the rows (null: the read fails), credited to
+ * OpenStreetMap when not empty.
+ */
 const postcodes = (rows: unknown[] | null) => (u: URL): MockReply => {
   if (rows === null) return problem(503, "upstream-unavailable");
+  if (u.searchParams.has("geoname_id")) {
+    const data = rows.filter((r) => String((r as { geonameId?: number }).geonameId) === u.searchParams.get("geoname_id")).slice(0, 1);
+    return ok({ data, meta: snap("listPlaces").meta });
+  }
   const data = rows.filter((r) => (r as { postcode: string }).postcode === u.searchParams.get("q")).slice(0, 1);
   return ok({ data, meta: { ...snap("listPlaces").meta, attribution: data.length === 0 ? [] : [OSM] } });
 };
@@ -93,10 +104,36 @@ describe("viafrei-web#103: a picked key from the API", () => {
     expect(decodeURIComponent(res.headers.get("place-label") ?? "")).toBe("99999");
   });
 
-  it("AC 2: a district has no API read by its key: the digest resolves it, the API is not asked", async () => {
-    const { res, asked, m } = await route("dst:2950158", []);
+  it("AC 2: a district resolves through the API's read by GeoNames id", async () => {
+    const { res, asked, m } = await route("dst:2950158", [districtRow]);
     expect(res.status).toBe(200);
-    expect(asked[0]).toBe("http://digest/internal/place/key?pick=dst%3A2950158");
+    expect(res.headers.get("place-key")).toBe("dst:2950158");
+    expect(decodeURIComponent(res.headers.get("place-label") ?? "")).toBe("Seedorf, Bad Segeberg");
+    expect(asked).toEqual([]);
+    expect(m.calls.filter((c) => c.url.pathname === "/v1/places").map((c) => c.url.searchParams.toString())).toEqual(["limit=1&geoname_id=2950158&lang=en"]);
+    expect([...new Set(m.calls.filter((c) => c.url.searchParams.has("at")).map((c) => c.url.searchParams.get("at")))]).toEqual(["53.93512,10.42110"]);
+    const body = await res.text();
+    expect(first(body, "#place-cards")).not.toBeNull();
+    expect(first(body, ".place__pick-credits")).not.toBeNull();
+  });
+
+  it("AC 2: a point of interest has no API read by its key: the digest resolves it, the API is not asked", async () => {
+    const { res, asked, m } = await route("poi:4711", []);
+    expect(res.status).toBe(200);
+    expect(asked[0]).toBe("http://digest/internal/place/key?pick=poi%3A4711");
+    expect(m.calls).toEqual([]);
+  });
+
+  it("AC 3: a district the API does not know is a 404, and no card is read", async () => {
+    const { res, asked, m } = await route("dst:2950159", [districtRow]);
+    expect(res.status).toBe(404);
+    expect(asked).toEqual([]);
+    expect(m.calls.map((c) => c.url.pathname)).toEqual(["/v1/places"]);
+  });
+
+  it("AC 3: a district key longer than any GeoNames id the read takes is a 404 without a read", async () => {
+    const { res, m } = await route("dst:1234567890", [districtRow]);
+    expect(res.status).toBe(404);
     expect(m.calls).toEqual([]);
   });
 

@@ -5,9 +5,12 @@
  * names it). The digest resolved it at `/internal/place/key?pick=` (`lib/place.ts` `placePointOfPick`), which stays the
  * old source's path.
  *
- * A district (`dst:<geonameid>`) and a point of interest (`poi:<id>`) have no API read by their key at the contract
- * this site reads (`listPlaces` takes a name, `getPlaceOverview` the API's own place id), so they stay the digest's
- * (`digest`) until one is served.
+ * A district (`dst:<geonameid>`, picked in the site search by `PlaceItem.geonameId`) resolves through the district
+ * read by GeoNames id (`listPlaces` `geoname_id`, at most one row), its municipality beside its name as the label
+ * ("district, municipality"); the contract serves the parameter (viafrei-api #386).
+ *
+ * A point of interest (`poi:<id>`) has no API read by its key at the contract this site reads (`getPlaceOverview`
+ * takes the API's own place id), so it stays the digest's (`digest`) until one is served.
  */
 import type { ApiCache } from "../api/cache.js";
 import { offerOsmHtml } from "../lib/answer-html.js";
@@ -31,7 +34,32 @@ export type PickFromApi =
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
+const pointOf = (p: Record<string, unknown>): string | null => {
+  const loc = p["location"];
+  return isObj(loc) && finite(loc["lat"]) && finite(loc["lon"]) ? `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` : null;
+};
+const nameOf = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+
+/** The district a GeoNames id names: the read's row of kind locality that carries that id, else `missing`. */
+async function districtFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {
+  // the read's own bounds (1 to 999999999): a longer key names no district it can answer
+  if (id.length > 9) return { kind: "missing" };
+  const read = await readBlock(o.cache, lang, "/v1/places", { geoname_id: id, limit: 1 }, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+  if (read === null || !Array.isArray(read.data)) return { kind: "failed" };
+  for (const p of read.data) {
+    if (!isObj(p) || p["kind"] !== "locality" || p["geonameId"] !== Number(id)) continue;
+    const at = pointOf(p);
+    const name = nameOf(p["name"]);
+    if (at === null || name === null) continue;
+    const of = nameOf(p["partOf"]);
+    return { kind: "point", at, label: of === null || of === name ? name : `${name}, ${of}`, read };
+  }
+  return { kind: "missing" };
+}
+
 export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {
+  const d = /^dst:([1-9]\d{0,9})$/u.exec(pick);
+  if (d !== null) return districtFromApi(d[1]!, lang, o);
   const m = /^plz:(\d{5})$/u.exec(pick);
   if (m === null) return { kind: "digest" };
   const code = m[1]!;
@@ -40,18 +68,17 @@ export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickA
   if (read === null || !Array.isArray(read.data)) return { kind: "failed" };
   for (const p of read.data) {
     if (!isObj(p) || p["kind"] !== "postcode" || p["postcode"] !== code) continue;
-    const loc = p["location"];
-    if (!isObj(loc) || !finite(loc["lat"]) || !finite(loc["lon"])) continue;
-    const town = typeof p["name"] === "string" && p["name"].trim() !== "" ? p["name"].trim() : null;
-    const label = town === null || town === code ? code : `${code} ${town}`;
-    return { kind: "point", at: `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}`, label, read };
+    const at = pointOf(p);
+    if (at === null) continue;
+    const town = nameOf(p["name"]);
+    return { kind: "point", at, label: town === null || town === code ? code : `${code} ${town}`, read };
   }
   return { kind: "missing" };
 }
 
 /**
- * The cards of a picked postcode: every card read at its point under its label (`placeCardsArea`), and the postcode
- * read's own credit lines inside the cards' frame — its OpenStreetMap line, the licence our adapted figures stand
+ * The cards of a picked postcode or district: every card read at its point under its label (`placeCardsArea`), and the
+ * pick read's own credit lines inside the cards' frame — its OpenStreetMap line, the licence our adapted figures stand
  * under and the ODbL § 4.6 offer the attribution names (`shareAlikeOffer`). Null when no card read answered.
  */
 export async function pickCardsHtml(lang: Lang, p: Extract<PickFromApi, { kind: "point" }>, o: PickApiOptions): Promise<string | null> {

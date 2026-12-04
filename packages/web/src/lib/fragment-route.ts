@@ -137,9 +137,9 @@ export async function placeRoute(req: Request, o: TileFetchOptions & RefreshOpti
     if (key === null) return empty(404, PLACE_FRAGMENT_HEADERS);
     at = key;
   }
-  // viafrei-web#103 (`WEB_API_SOURCES` `place`): a picked postcode is the API's — its point from the postcode read, the
-  // cards read there under its key and label, the read's credits beside them; a key the API has no read for (a
-  // district, a point of interest) stays the digest's below
+  // viafrei-web#103 (`WEB_API_SOURCES` `place`): a picked postcode or district is the API's — its point from the
+  // postcode read or the district read by GeoNames id, the cards read there under its key and label, the read's
+  // credits beside them; a key the API has no read for (a point of interest) stays the digest's below
   if (api !== undefined && isPickKey(at)) {
     const p = await placePointOfPickFromApi(at, lang, api);
     if (p.kind === "missing") return empty(404, PLACE_FRAGMENT_HEADERS);
