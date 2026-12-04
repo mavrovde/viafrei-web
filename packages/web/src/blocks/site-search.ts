@@ -368,7 +368,7 @@ export function postcodeHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHi
   for (const p of arr(r.data)) {
     if (!isObj(p) || p["kind"] !== "postcode") continue;
     const code = str(p["postcode"]);
-    if (code === null || code !== asked || !POSTCODE_QUERY.test(code) || code === "00000") continue;
+    if (code === null || code !== asked || code === "00000") continue;
     const town = str(p["name"]);
     const name = town === null || town === code ? code : `${code} ${town}`;
     return [{ kind: "area", name, where: [], href: homeAt(lang, `plz:${code}`), score: 3, family: str(p["sourceFamily"]), read: r, derived: true }];

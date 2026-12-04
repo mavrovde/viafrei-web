@@ -8,6 +8,9 @@
  * text) and lists its row with the OSM credit and the offer; an empty answer lists nothing and owes neither; a row the
  * address read already gives the postcode is listed once; the read failing says the areas missing.
  *
+ * The pinned contract's `listPlaces` kind enum carries postcode (viafrei-api #384); the mock refuses a value outside
+ * it (lesson §345).
+ *
  * FIXTURE: SYNTHETIC postcode rows in the recorded `listPlaces` frame; the osm attribution is the recorded one of
  * `describeLocation` (production, 2026-12-01).
  */
@@ -51,8 +54,10 @@ const placeApi = (rows: unknown[] | null) => ({
 type Respond = Readonly<Record<string, (url: URL) => MockReply>>;
 let mocks: ApiMock[] = [];
 afterEach(() => {
-  for (const m of mocks) m.assertClean();
+  // each test's own mocks only: a refused request fails its test, never the next one
+  const held = mocks;
   mocks = [];
+  for (const m of held) m.assertClean();
 });
 const apiOf = (r: Respond) => {
   const m = createApiMock({
