@@ -185,7 +185,7 @@ describe("the overlay", () => {
   it("credits the weather per Kreis, our summary, by the DWD's own line for it, never its \"Quelle:\" line", () => {
     const warn = structuredClone(snapshotOf<Env>("listStateWeatherWarnings"));
     if (warn === undefined) throw new Error("no recorded listStateWeatherWarnings");
-    expect(warn.meta.attribution.map((a) => a["family"])).toContain("dwd_warnings");
+    expect(warn.meta.attribution.map((a) => a["family"])).toEqual(expect.arrayContaining(["dwd_warnings", "dwd_warnings_en"]));
     expect(alteredLineOf("dwd_warnings")).toBe("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
     expect(alteredLineOf("dwd_road_forecast")).toMatch(/^Datenbasis: Deutscher Wetterdienst/u);
     expect(alteredLineOf("autobahn")).toBeNull();
@@ -193,7 +193,7 @@ describe("the overlay", () => {
     const p = overlayPayload("de", { ...reads(), states: read(states()), stations: read(stations()), warn: read(warn), hour: null });
     for (const k of LAYER_KEYS) {
       expect(p.credits[k]).not.toContain("Quelle: Deutscher Wetterdienst");
-      if (k[3] === "1") expect(p.credits[k]).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
+      if (k[3] === "1") expect(p.credits[k]!.split("Datenbasis: Deutscher Wetterdienst, zusammengefasst")).toHaveLength(2);
       else expect(p.credits[k]).not.toContain("Deutscher Wetterdienst");
     }
   });

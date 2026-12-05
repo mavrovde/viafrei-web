@@ -219,6 +219,8 @@ function creditsOfRead(lang: Lang, r: BlockRead | null, skip: ReadonlySet<string
       const own = summarised ? alteredLineOf(a.family) : null;
       return creditLine(c, own === null ? a : { ...a, text: datedCredit(own, now) });
     })
+    // Two families of one register entry (`dwd_warnings`, `dwd_warnings_en`) give one summary line: print it once.
+    .filter((line, i, all) => all.indexOf(line) === i)
     .join("");
 }
 
