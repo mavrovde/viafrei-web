@@ -23,8 +23,8 @@ export type LogFields = {
   readonly err?: unknown;
   /** The key is a digest fragment's pathname, built by `logFragmentFailure`: bounded by `boundFragmentKey`. */
   readonly fragmentKey?: true;
-  /** viafrei-web#116: an API cache's `stats()` beside the heap limit it was sized from, bytes. */
-  readonly cache?: { readonly entries: number; readonly bytes: number; readonly budgetBytes: number; readonly heapLimitBytes: number };
+  /** viafrei-web#116: an API cache's `stats()` beside the old space it was sized from, bytes. */
+  readonly cache?: { readonly entries: number; readonly bytes: number; readonly budgetBytes: number; readonly oldSpaceBytes: number };
 };
 
 /** The bounded key of a line: a fragment key's own bound when it is one, null without a key. */
@@ -41,7 +41,7 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
   if (typeof fields.status === "number") out["status"] = fields.status;
   if (typeof fields.ms === "number") out["ms"] = fields.ms;
   if (typeof fields.count === "number") out["count"] = fields.count;
-  if (fields.cache !== undefined) out["cache"] = { entries: fields.cache.entries, bytes: fields.cache.bytes, budgetBytes: fields.cache.budgetBytes, heapLimitBytes: fields.cache.heapLimitBytes };
+  if (fields.cache !== undefined) out["cache"] = { entries: fields.cache.entries, bytes: fields.cache.bytes, budgetBytes: fields.cache.budgetBytes, oldSpaceBytes: fields.cache.oldSpaceBytes };
   if (fields.err !== undefined) out["err"] = serializeLogError(fields.err);
   out["msg"] = boundMessage(message);
   return `${JSON.stringify(out)}\n`;

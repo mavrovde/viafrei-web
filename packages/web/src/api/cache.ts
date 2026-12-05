@@ -10,11 +10,11 @@
  *   no copy at all, the answer is `error`, and the card shows its error state.
  * - **A definitive 4xx** (any other than 408 and 429): the copy is dropped, never served stale. A 404 or a 410
  *   answers `not-found`; every other 4xx answers `error`.
- * - **Heap budget** (viafrei-web#116): derived from the process's own heap limit, `HEAP_SHARES.api` of it
- *   (`lib/heap-budget.ts`) and never above `DEFAULT_BUDGET_BYTES`; an explicit `budgetBytes` may only lower it. On the
- *   production flags (a 120 MiB heap limit) that is 24 MiB. `stats()` is logged once when a named cache is made (info)
- *   and, at warn, when entries are evicted at the budget (at most one line a minute, counting the evictions since the
- *   last), so a later heap failure can be read from the logs. Each entry is counted as the heap it holds. That is its serialised size times
+ * - **Heap budget** (viafrei-web#116): `HEAP_SHARES.api` of the process's old space (`lib/heap-budget.ts`), never
+ *   above `DEFAULT_BUDGET_BYTES`; an explicit `budgetBytes` may only lower it. On the production flags (a 96 MiB old
+ *   space) that is 15.36 MiB. `stats()` is logged once when a named cache is made (info) and, at warn, when entries
+ *   are evicted at the budget (at most one line a minute, counting the evictions since the last), so a later heap
+ *   failure can be read from the logs. Each entry is counted as the heap it holds. That is its serialised size times
  *   `HEAP_FACTOR`, plus its key and `ENTRY_OVERHEAD_BYTES`. The factor is measured on fixture-shaped envelopes
  *   (`test/api-cache.test.ts`, AC2). At the budget the least recently used entries are evicted first, so the
  *   cache never grows past it. An entry larger than the whole budget is served but not kept.
@@ -31,9 +31,9 @@
  * not set here. The page reads `ageMs` and keeps the headers the edge reads today, so this cache never hands the
  * edge a page it believes is newer than it is.
  */
-import { API_MAX_TIMEOUT_MS, apiHeaders, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
+import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
 import type { Lang } from "../site/pages.js";
-import { HEAP_LIMIT_BYTES, heapShareBytes } from "../lib/heap-budget.js";
+import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
@@ -48,11 +48,11 @@ export const DEFAULT_BUDGET_BYTES = 64 * 1024 * 1024;
 export const EVICTION_LOG_INTERVAL_MS = 60_000;
 
 /**
- * A cache's heap budget, bytes: `HEAP_SHARES.api` of `heapLimitBytes`, at most `DEFAULT_BUDGET_BYTES`, and an explicit
- * budget only lowers it (viafrei-web#116).
+ * A cache's heap budget, bytes: `HEAP_SHARES.api` of the old space `oldSpaceBytes`, at most `DEFAULT_BUDGET_BYTES`,
+ * and an explicit budget only lowers it (viafrei-web#116).
  */
-export function apiCacheBudgetBytes(heapLimitBytes: number = HEAP_LIMIT_BYTES, explicitBytes?: number): number {
-  const derived = heapShareBytes("api", DEFAULT_BUDGET_BYTES, heapLimitBytes);
+export function apiCacheBudgetBytes(oldSpaceBytes: number = OLD_SPACE_BYTES, explicitBytes?: number): number {
+  const derived = heapShareBytes("api", DEFAULT_BUDGET_BYTES, oldSpaceBytes);
   return explicitBytes === undefined ? derived : Math.min(derived, explicitBytes);
 }
 /**
@@ -101,8 +101,8 @@ export type ApiCacheOptions = {
   readonly env?: Readonly<Record<string, string | undefined>>;
   /** An explicit budget, bytes: it may only lower the one derived from the heap limit (`apiCacheBudgetBytes`). */
   readonly budgetBytes?: number;
-  /** The heap limit the budget is derived from (default: this process's, `HEAP_LIMIT_BYTES`). */
-  readonly heapLimitBytes?: number;
+  /** The old space the budget is derived from (default: this process's, `OLD_SPACE_BYTES`). */
+  readonly oldSpaceBytes?: number;
   /** The cache's name in its log lines (the boot line and the eviction lines); a cache without one logs nothing. */
   readonly name?: string;
   readonly rules?: Readonly<Partial<Record<ApiGetPath, CachePolicy>>>;
@@ -146,8 +146,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const fetchImpl: ApiFetch = o.fetchImpl ?? ((url, init) => fetch(url, init));
   const env = o.env ?? process.env;
   const now = o.now ?? Date.now;
-  const heapLimitBytes = o.heapLimitBytes ?? HEAP_LIMIT_BYTES;
-  const budgetBytes = apiCacheBudgetBytes(heapLimitBytes, o.budgetBytes);
+  const oldSpaceBytes = o.oldSpaceBytes ?? OLD_SPACE_BYTES;
+  const budgetBytes = apiCacheBudgetBytes(oldSpaceBytes, o.budgetBytes);
   if (!(budgetBytes > 0)) throw new Error("api cache: the heap budget must be above zero");
   const maxTimeoutMs = o.maxTimeoutMs ?? API_MAX_TIMEOUT_MS;
   if (!(maxTimeoutMs > 0)) throw new Error("api cache: the read deadline must be above zero");
@@ -160,11 +160,12 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   let apiCalls = 0;
   let evicted = 0;
   let evictionLoggedAt = Number.NEGATIVE_INFINITY;
-  const cacheFields = (): { entries: number; bytes: number; budgetBytes: number; heapLimitBytes: number } => ({ entries: entries.size, bytes, budgetBytes, heapLimitBytes });
+  const cacheFields = (): { entries: number; bytes: number; budgetBytes: number; oldSpaceBytes: number } => ({ entries: entries.size, bytes, budgetBytes, oldSpaceBytes });
   if (o.name !== undefined) logLine(30, { kind: "api_cache_budget", key: o.name, cache: cacheFields() }, "api cache made: its heap budget");
   const evictedAtBudget = (n: number): void => {
+    if (o.name === undefined) return;
     evicted += n;
-    if (o.name === undefined || now() - evictionLoggedAt < EVICTION_LOG_INTERVAL_MS) return;
+    if (now() - evictionLoggedAt < EVICTION_LOG_INTERVAL_MS) return;
     logLine(40, { kind: "api_cache_evict", key: o.name, count: evicted, cache: cacheFields() }, "api cache at its heap budget: least recently used entries evicted");
     evicted = 0;
     evictionLoggedAt = now();
@@ -198,8 +199,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     apiCalls++;
     const headers = apiHeaders(env);
     if (etag !== null) headers["if-none-match"] = etag;
+    const deadline = readDeadline(timeoutMs);
     try {
-      const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
+      const res = await fetchImpl(url, { headers, signal: deadline.signal });
       if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified" };
       if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
       if (res.status < 200 || res.status > 299) return { kind: "fail" };
@@ -209,6 +211,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return { kind: "ok", envelope: body, etag: res.headers.get("etag"), bytes: Buffer.byteLength(JSON.stringify(body)) };
     } catch {
       return { kind: "fail" };
+    } finally {
+      deadline.clear();
     }
   };
 

@@ -40,7 +40,7 @@ export const MOTORWAYS_PATH = "/v1/motorways" as const;
 
 /** Asked at most every three hours; the last good list kept a day while the API fails. */
 export const CATALOGUE_RULE: CacheRule = { freshMs: 3 * 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
-/** The lists' own heap: every list of every kind at once (the stations' ~8,500 records are about 0.6 MB of JSON), with room, at most; a share of the heap limit (viafrei-web#116). */
+/** The lists' own heap: every list of every kind at once (the stations' ~8,500 records are about 0.6 MB of JSON), with room, at most; a share of the old space (viafrei-web#116). */
 export const SITEMAP_API_BUDGET_BYTES = heapShareBytes("sitemap", 24 * 1024 * 1024);
 /** The digest's lists were read with 8 s (`INDEX_TIMEOUT_MS`); the API's are given the same. */
 export const SITEMAP_API_TIMEOUT_MS = 8_000;

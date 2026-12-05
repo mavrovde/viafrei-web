@@ -103,14 +103,26 @@ export function apiUrlOf<P extends ApiGetPath>(baseUrl: string, path: P, params:
   return u.toString();
 }
 
+/**
+ * viafrei-web#116: a read's deadline, cleared once the read is done. `AbortSignal.timeout` keeps its timer, and with
+ * it the signal, alive until the deadline passes even after the answer came, so a busy process held every recent
+ * read's signal (about 20 MiB in the place load test); this timer goes the moment the caller calls `clear`.
+ */
+export function readDeadline(timeoutMs: number): { readonly signal: AbortSignal; readonly clear: () => void } {
+  const c = new AbortController();
+  const t = setTimeout(() => { c.abort(new DOMException("the read missed its deadline", "TimeoutError")); }, timeoutMs);
+  return { signal: c.signal, clear: () => { clearTimeout(t); } };
+}
+
 export function createApiClient(o: ApiClientOptions): ApiClient {
   const fetchImpl: ApiFetch = o.fetchImpl ?? ((url, init) => fetch(url, init));
   const env = o.env ?? process.env;
   return {
     get: async <T, P extends ApiGetPath = ApiGetPath>(path: P, params?: ApiParams<P>, opt?: { readonly timeoutMs?: number; readonly lang?: ApiLang }): Promise<ApiEnvelope<T> | null> => {
       const timeoutMs = Math.min(opt?.timeoutMs ?? API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS);
+      const deadline = readDeadline(timeoutMs);
       try {
-        const res = await fetchImpl(apiUrlOf(o.baseUrl, path, params, opt?.lang), { headers: apiHeaders(env), signal: AbortSignal.timeout(timeoutMs) });
+        const res = await fetchImpl(apiUrlOf(o.baseUrl, path, params, opt?.lang), { headers: apiHeaders(env), signal: deadline.signal });
         if (res.status < 200 || res.status > 299) return null;
         if (!(res.headers.get("content-type") ?? "").includes("json")) return null;
         const body = await res.json();
@@ -118,6 +130,8 @@ export function createApiClient(o: ApiClientOptions): ApiClient {
         return body as ApiEnvelope<T>;
       } catch {
         return null;
+      } finally {
+        deadline.clear();
       }
     },
   };

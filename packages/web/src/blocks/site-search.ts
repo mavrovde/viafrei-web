@@ -55,7 +55,7 @@ export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 export const SEARCH_HELD_RULE: CacheRule = { freshMs: 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
 /** A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). */
 export const SEARCH_HELD_TIMEOUT_MS = 8_000;
-/** The held lists' heap: the station and junction lists of one language with room, at most; a share of the heap limit (viafrei-web#116). */
+/** The held lists' heap: the station and junction lists of one language with room, at most; a share of the old space (viafrei-web#116). */
 export const SEARCH_API_BUDGET_BYTES = heapShareBytes("search", 24 * 1024 * 1024);
 /** The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. */
 export const SEARCH_SUGGEST_DEADLINE_MS = 250;
