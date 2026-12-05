@@ -26,7 +26,12 @@ import type { BlockState } from "./motorway-top.js";
 type Lamp = "red" | "amber" | "green";
 type Junction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number };
 type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count: number };
-type RoadStatusItem = { readonly status: string; readonly title: string; readonly subtitle?: string | null; readonly from: string | null; readonly to: string | null };
+/** A `roadStatus` item as viafrei-api states it: `title` and `subtitle` are nullable there, so they are here. */
+type RoadStatusItem = { readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null };
+/**
+ * The conditions as `conditionsOf` admits them. viafrei-api states `roadWide` nullable (no motorway answer); an answer
+ * without it is refused there, so the page is unavailable rather than written without the road's counts.
+ */
 type Conditions = {
   readonly lamp: Lamp;
   readonly lampReasons: readonly LampReason[];
@@ -37,7 +42,7 @@ type Conditions = {
 type TimelineHour = { readonly hour: number; readonly observed: boolean; readonly reached: boolean; readonly jams: number; readonly items: readonly { readonly headline: string; readonly subtitle: string | null }[] };
 type Crossing = { readonly junction: Junction; readonly km: number | null; readonly roads: readonly { readonly road: string; readonly lamp: Lamp | null }[] };
 type Warning = { readonly headline: string; readonly description: string | null; readonly level: number; readonly until: string | null; readonly stretch: { readonly from: { readonly name: string }; readonly to: { readonly name: string } } | null };
-type RoadWeather = { readonly name: string; readonly segmentType: number; readonly junction: { readonly name: string } | null; readonly hours: readonly { readonly validAt: string; readonly runAt: string; readonly surfaceTempC: number | null; readonly airTempC: number | null; readonly roadCondition: number | null }[] };
+type RoadWeather = { readonly name: string; readonly segmentType: number | null; readonly junction: { readonly name: string } | null; readonly hours: readonly { readonly validAt: string; readonly runAt: string; readonly surfaceTempC: number | null; readonly airTempC: number | null; readonly roadCondition: number | null }[] };
 type TownRow = { readonly id: string; readonly name: string; readonly population: number | null; readonly distanceM: number | null; readonly junction: { readonly number: string | null; readonly name: string } | null; readonly website: string | null; readonly lamp: Lamp | null; readonly slug: string | null };
 
 /** The API's answer for a motorway or exit page: the fragment, or why there is none. */
@@ -183,6 +188,15 @@ function situationCards(lang: Lang, d: Conditions, r: BlockRead, now: Date): str
   return out.join("") + footnoteHtml(lang, unplaced);
 }
 
+/**
+ * A planned closure's lead: the publisher's title, or, for an item without one, the kind's word ("Sperrung"). The
+ * main app keeps such an item and names it by its kind (its title read as empty: no stretch, no words), so it is
+ * listed here too, never dropped and never an empty row.
+ */
+function plannedWhat(lang: Lang, x: RoadStatusItem): string {
+  return x.title === null || x.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(x.title);
+}
+
 /** The planned full closures of the coming days (`roadStatus`, status planned). */
 function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.planned;
@@ -195,7 +209,7 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
     rows.length === 0
       ? `<p class="pcard__note">${esc(fill(c.none, { d: days, t }))}</p>`
       : `<p class="pcard__note">${esc(fill(c.intro, { t }))}</p>${listHtml(
-          rows.map((x, i) => `<li id="mw-p${String(i)}">${nameHtml(x.title)}${(x.subtitle ?? "") === "" ? "" : ` · ${nameHtml(x.subtitle ?? "")}`}${x.from === null ? "" : ` · ${esc(fill(c.from, { t: berlinWhen(lang, new Date(x.from), now) }))}`}</li>`),
+          rows.map((x, i) => `<li id="mw-p${String(i)}">${plannedWhat(lang, x)}${(x.subtitle ?? "") === "" ? "" : ` · ${nameHtml(x.subtitle ?? "")}`}${x.from === null ? "" : ` · ${esc(fill(c.from, { t: berlinWhen(lang, new Date(x.from), now) }))}`}</li>`),
         )}`;
   return cardHtml(lang, "planned", fill(c.head, { d: days }), rows.length, freshHtml(lang, r, now), body);
 }

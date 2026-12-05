@@ -166,6 +166,44 @@ describe("the motorway page from the API", () => {
     expect(first(htmlOf(renderMotorwayPage("en", "A3", withStatus(null), undefined, NOW)), "#mwk-planned")).toBeNull();
   });
 
+  it("a planned closure the API sends without a title or subtitle (both nullable there) is listed by its kind's word, never a throw", async () => {
+    const base = conditions();
+    const roadStatus = {
+      windowEnd: null,
+      items: [
+        { status: "planned", title: null, subtitle: null, from: "2026-12-03T20:00:00Z", to: null },
+        { status: "planned", title: null, subtitle: "Vollsperrung", from: null, to: null },
+        { status: "planned", title: "   ", subtitle: null, from: null, to: null },
+        { status: "planned", title: "AS Beispielort - AS Musterstadt", subtitle: null, from: null, to: null },
+      ],
+    };
+    const withNull = { ...base, data: { ...base.data, roadStatus } };
+    for (const lang of ["de", "en"] as const) {
+      const { r } = await page(lang, { respond: { getMotorwayConditions: () => ok(withNull) } });
+      const card = first(htmlOf(r), "#mwk-planned");
+      if (card === null) throw new Error("no planned card");
+      const rows = all(card, "li").map((e) => text(e));
+      const word = BLOCKS_COPY[lang].mw.kind.closure;
+      expect(rows).toHaveLength(4);
+      const from = BLOCKS_COPY[lang].mw.planned.from.split("{t}")[0] ?? "?";
+      expect(rows[0]?.startsWith(`${word} · ${from}`)).toBe(true);
+      expect(rows[0]?.split(" · ")).toHaveLength(2);
+      expect(rows[1]).toBe(`${word} · Vollsperrung`);
+      expect(rows[2]).toBe(word);
+      expect(rows[3]).toBe("AS Beispielort - AS Musterstadt");
+    }
+  });
+
+  it("a road-weather station without a segment type (nullable in the API) reads as a road, not a bridge", () => {
+    const meta = conditions().meta;
+    const R = BLOCKS_COPY.en.mw.roadWeather;
+    const h = { validAt: "2026-12-01T19:00:00Z", runAt: "2026-12-01T18:00:00Z", surfaceTempC: 1, airTempC: null, roadCondition: null };
+    const rw = roadWeatherCard("en", blockOf({ data: { road: "A3", runAt: null, stale: false, available: true, stations: [{ name: "Beispielmessstelle", segmentType: null, junction: null, hours: [h] }] }, meta }), NOW);
+    const row = text(first(rw, "#mw-rw0") ?? { text: "" });
+    expect(row).toContain(`(${R.segment.road})`);
+    expect(row).not.toContain(R.segment.bridge);
+  });
+
   it("a report without a place on the map is counted in the footnote", () => {
     const base = conditions();
     const d = base.data as { situations: Record<string, unknown>[] };
