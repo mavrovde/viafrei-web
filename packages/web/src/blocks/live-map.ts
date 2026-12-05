@@ -21,6 +21,7 @@ import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import { VG2500_KREISE } from "../generated/vg2500-kreise.js";
 import { metaOf } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
+import { dateTimeFormat } from "../lib/intl-formats.js";
 import { compareMotorways, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
@@ -373,7 +374,7 @@ export function kreiseOnMap(lang: Lang, data: unknown): [string, number, string]
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
 }
 
-const berlinHm = (d: Date): string => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+const berlinHm = (d: Date): string => dateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
 
 export type OverlayReads = LiveMapReads & { readonly states: BlockRead; readonly stations: BlockRead | null; readonly warn: BlockRead | null; readonly hour: number | null };
 

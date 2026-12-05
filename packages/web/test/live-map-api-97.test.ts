@@ -8,6 +8,7 @@
  * say which road is in which frame.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { all, first } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { RAIL_INFRAGO } from "../src/generated/rail-infrago.js";
 import { VG2500, VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
@@ -135,9 +136,8 @@ describe("the figure", () => {
     const html = liveMapHtml("de", reads(), { id: "lmap-home", frame: null, title: "Karte", heading: false });
     expect(isHomeFigure(html)).toBe(true);
     expect(hasLiveMap(html)).toBe(true);
-    expect(html).toContain('<path id="lmap-home-A1"');
-    expect(html).toContain('<use href="#lmap-home-A1"/>');
-    expect(html).not.toContain('<use href="#lmap-home-A9"/>');
+    expect(first(html, "#lmap-home-A1")?.tag).toBe("path");
+    expect(all(html, "use").map((e) => e.attrs["href"])).toEqual(["#lmap-home-A1"]);
     expect(html).toContain(VG2500_CREDIT_DE);
     expect(html).toContain("TMC Location Code List");
     expect(html).toContain("Autobahn GmbH des Bundes");
@@ -145,7 +145,7 @@ describe("the figure", () => {
 
   it("without the states draws every line coloured by nothing, and credits no state's source", () => {
     const html = liveMapHtml("en", reads(false), { id: "lmap-home", frame: null, title: "Map", heading: false });
-    expect(html).not.toContain("<use ");
+    expect(all(html, "use")).toHaveLength(0);
     expect(html).not.toContain("Autobahn GmbH");
     expect(html).toContain('aria-label="A1"');
   });
@@ -284,16 +284,16 @@ describe("the Land page's map (viafrei-web#97)", () => {
 
   it("an answered overview gives the live map cropped to the Land", async () => {
     const html = await page({});
-    expect(html).toContain(`<figure class="motorway__map motorway-overview lmap" id="${STATE_LIVE_MAP_ID}"`);
+    expect(first(html, `figure.lmap#${STATE_LIVE_MAP_ID}`)).not.toBeNull();
     expect(html).toContain(`id="${STATE_LIVE_MAP_ID}-A1"`);
     expect(html).not.toContain(`id="${STATE_LIVE_MAP_ID}-A9"`);
-    expect(html).not.toContain('class="stmap__svg"');
+    expect(all(html, ".stmap__svg")).toHaveLength(0);
     expect(hasLiveMap(html)).toBe(true);
   });
 
   it("a failed overview gives the base map, and the page still stands", async () => {
     const html = await page({ getMapMotorways: () => problem(503, "unavailable") });
-    expect(html).toContain('class="stmap__svg"');
+    expect(all(html, ".stmap__svg")).toHaveLength(1);
     expect(hasLiveMap(html)).toBe(false);
   });
 
