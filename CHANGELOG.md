@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.6.1](https://github.com/mavrovde/viafrei-web/compare/v0.6.0...v0.6.1) (2026-12-05)
+
+
+### Fixed
+
+* **web:** the heap stores' budgets are shares of the old space, and every read frees its deadline ([#116](https://github.com/mavrovde/viafrei-web/issues/116)) ([#117](https://github.com/mavrovde/viafrei-web/issues/117)) ([ea0a0a7](https://github.com/mavrovde/viafrei-web/commit/ea0a0a74d0854bf39421d90302ea63739e0712fb))
+
+
+### Dependencies
+
+* Bump minimatch from 11.0.9 to 11.0.10 ([#113](https://github.com/mavrovde/viafrei-web/issues/113)) ([bd23310](https://github.com/mavrovde/viafrei-web/commit/bd233106af5d8120e26c9a37bee65113ae00baef))
+
 ## [0.6.0](https://github.com/mavrovde/viafrei-web/compare/v0.5.0...v0.6.0) (2026-12-05)
 
 
