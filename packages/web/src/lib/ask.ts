@@ -19,6 +19,7 @@ import { berlinTime } from "./dates.js";
 import type { FetchLike } from "./tiles.js";
 import { numberFormat } from "./intl-formats.js";
 import { digestFetch } from "./agent-class.js";
+import { readDeadline } from "./read-deadline.js";
 
 export const ASK_KEYS = ["roads", "lorryPark", "hydrogen", "weatherLand", "transit", "charging", "chargingNear", "parking", "roadsNear", "weather", "nearby", "poi"] as const;
 export type AskKey = (typeof ASK_KEYS)[number];
@@ -108,12 +109,15 @@ export function parseAsks(body: unknown): AskSet {
 export async function fetchAsks(o: { readonly baseUrl: string | undefined; readonly timeoutMs: number; readonly fetchImpl?: FetchLike }): Promise<AskSet> {
   if (o.baseUrl === undefined) return EMPTY_ASKS;
   const f: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
+  const deadline = readDeadline(o.timeoutMs);
   try {
-    const r = await f(`${o.baseUrl}${ASKS_PATH}`, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "application/json" } });
+    const r = await f(`${o.baseUrl}${ASKS_PATH}`, { signal: deadline.signal, headers: { accept: "application/json" } });
     if (r.status !== 200) return EMPTY_ASKS;
     return parseAsks(JSON.parse(await r.text()));
   } catch {
     return EMPTY_ASKS;
+  } finally {
+    deadline.clear();
   }
 }
 

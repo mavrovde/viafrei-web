@@ -32,6 +32,7 @@ import { answerHtml } from "./answer-html.js";
 import { parseAsk, type AskEntry, type AskKey, type AskProjection, type AskSet } from "./ask.js";
 import type { FetchLike } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
+import { readDeadline } from "./read-deadline.js";
 
 /** Which local answer answers which card's question. */
 export const PLACE_CARD_ASK: Readonly<Record<string, AskKey>> = { warnings: "weather", roads: "roadsNear", health: "poi", charging: "chargingNear", parking: "parking" };
@@ -47,8 +48,9 @@ export async function fetchLocalAsks(at: string, o: { readonly baseUrl: string |
   const empty = new Map<AskKey, AskEntry>();
   if (o.baseUrl === undefined || !/^ags:\d{8}$/u.test(at)) return empty;
   const f: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
+  const deadline = readDeadline(o.timeoutMs);
   try {
-    const r = await f(`${o.baseUrl}${LOCAL_ASKS_PATH}?at=${at}`, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "application/json" } });
+    const r = await f(`${o.baseUrl}${LOCAL_ASKS_PATH}?at=${at}`, { signal: deadline.signal, headers: { accept: "application/json" } });
     if (r.status !== 200) return empty;
     const body = JSON.parse(await r.text()) as unknown;
     const list = typeof body === "object" && body !== null ? (body as { answers?: unknown }).answers : undefined;
@@ -60,6 +62,8 @@ export async function fetchLocalAsks(at: string, o: { readonly baseUrl: string |
     return empty;
   } catch {
     return empty;
+  } finally {
+    deadline.clear();
   }
 }
 

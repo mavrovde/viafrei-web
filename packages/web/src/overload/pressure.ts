@@ -9,6 +9,7 @@
  * fails OPEN — a broken signal never puts an interim page in front of anybody.
  */
 import type { ApiGetPath } from "../generated/api-operations.js";
+import { readDeadline } from "../lib/read-deadline.js";
 
 export const PRESSURE_ROUTE = "/internal/pressure";
 export const PRESSURE_MIN_INTERVAL_MS = 1_000;
@@ -35,8 +36,9 @@ export function createPressure(o: { readonly baseUrl: string; readonly fetchImpl
   let at = Number.NEGATIVE_INFINITY;
   let inflight: Promise<boolean> | null = null;
   const ask = async (): Promise<boolean> => {
+    const deadline = readDeadline(PRESSURE_TIMEOUT_MS);
     try {
-      const res = await fetchImpl(`${o.baseUrl}${o.api === true ? API_PRESSURE_PATH : PRESSURE_ROUTE}`, { signal: AbortSignal.timeout(PRESSURE_TIMEOUT_MS) });
+      const res = await fetchImpl(`${o.baseUrl}${o.api === true ? API_PRESSURE_PATH : PRESSURE_ROUTE}`, { signal: deadline.signal });
       if (res.status !== 200) return false;
       const text = (await res.text()).trim();
       if (o.api !== true) return text === "saturated";
@@ -47,6 +49,8 @@ export function createPressure(o: { readonly baseUrl: string; readonly fetchImpl
       }
     } catch {
       return false;
+    } finally {
+      deadline.clear();
     }
   };
   return {

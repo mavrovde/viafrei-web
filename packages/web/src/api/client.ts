@@ -20,6 +20,9 @@
 import { API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 import { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
 import type { RefreshTarget } from "../lib/fuel-refresh.js";
+import { readDeadline } from "../lib/read-deadline.js";
+
+export { readDeadline };
 
 export { API_CONTRACT, API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 export { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
@@ -109,8 +112,9 @@ export function createApiClient(o: ApiClientOptions): ApiClient {
   return {
     get: async <T, P extends ApiGetPath = ApiGetPath>(path: P, params?: ApiParams<P>, opt?: { readonly timeoutMs?: number; readonly lang?: ApiLang }): Promise<ApiEnvelope<T> | null> => {
       const timeoutMs = Math.min(opt?.timeoutMs ?? API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS);
+      const deadline = readDeadline(timeoutMs);
       try {
-        const res = await fetchImpl(apiUrlOf(o.baseUrl, path, params, opt?.lang), { headers: apiHeaders(env), signal: AbortSignal.timeout(timeoutMs) });
+        const res = await fetchImpl(apiUrlOf(o.baseUrl, path, params, opt?.lang), { headers: apiHeaders(env), signal: deadline.signal });
         if (res.status < 200 || res.status > 299) return null;
         if (!(res.headers.get("content-type") ?? "").includes("json")) return null;
         const body = await res.json();
@@ -118,6 +122,8 @@ export function createApiClient(o: ApiClientOptions): ApiClient {
         return body as ApiEnvelope<T>;
       } catch {
         return null;
+      } finally {
+        deadline.clear();
       }
     },
   };

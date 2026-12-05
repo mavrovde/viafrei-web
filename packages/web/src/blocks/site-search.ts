@@ -43,6 +43,7 @@ import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, nextCursorOf } from "../lib/
 import { junctionSlug } from "./motorway-page.js";
 import { junctionWordAsks, matchScore, matchScoreOfKey, parseSearchQuery, ROAD_PAGE_KEY, roadRefKey, searchKey, type MatchScore, type SearchQuery } from "../lib/search-query.js";
 import type { BlockRead } from "./common.js";
+import { heapShareBytes } from "../lib/heap-budget.js";
 
 /** The digest's kinds, in the order a tie is broken by (`lib/site-search.ts` `DIGEST_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -54,8 +55,8 @@ export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 export const SEARCH_HELD_RULE: CacheRule = { freshMs: 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
 /** A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). */
 export const SEARCH_HELD_TIMEOUT_MS = 8_000;
-/** The held lists' heap: the station and junction lists of one language with room. */
-export const SEARCH_API_BUDGET_BYTES = 24 * 1024 * 1024;
+/** The held lists' heap: the station and junction lists of one language with room, at most; a share of the old space (viafrei-web#116). */
+export const SEARCH_API_BUDGET_BYTES = heapShareBytes("search", 24 * 1024 * 1024);
 /** The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. */
 export const SEARCH_SUGGEST_DEADLINE_MS = 250;
 export const SEARCH_RESULTS_DEADLINE_MS = 1_200;
@@ -65,7 +66,7 @@ export const SAME_INTERCHANGE_M = 3_000;
 
 /** A search cache: its own heap, the held lists' rule and deadline (`fetchImpl` and `env` for a test's API). */
 export function createSearchApiCache(apiUrl: string, o: Pick<ApiCacheOptions, "fetchImpl" | "env" | "now"> = {}): ApiCache {
-  return createApiCache({ ...o, baseUrl: apiUrl, budgetBytes: SEARCH_API_BUDGET_BYTES, maxTimeoutMs: SEARCH_HELD_TIMEOUT_MS, defaultRule: SEARCH_HELD_RULE, rules: { [MOTORWAYS_PATH]: SEARCH_HELD_RULE, [CATALOGUE_PATH]: SEARCH_HELD_RULE } });
+  return createApiCache({ ...o, baseUrl: apiUrl, budgetBytes: SEARCH_API_BUDGET_BYTES, name: "search", maxTimeoutMs: SEARCH_HELD_TIMEOUT_MS, defaultRule: SEARCH_HELD_RULE, rules: { [MOTORWAYS_PATH]: SEARCH_HELD_RULE, [CATALOGUE_PATH]: SEARCH_HELD_RULE } });
 }
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;

@@ -66,6 +66,7 @@ import { placeKeyOfSlug } from "./place.js";
 import { mapQuery, type TileFetchOptions } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
 import { scriptLiteral } from "./script-literal.js";
+import { readDeadline } from "./read-deadline.js";
 
 /** The off switch (h): false answers every request with the sentence, and no page carries the script. */
 export const PLACE_FUEL_FRAGMENT_ON = true;
@@ -146,13 +147,16 @@ export async function placeFuelRoute(req: Request, o: PlaceFuelOptions): Promise
 /** A pager page of the stations: 200 with the fragment's root, 409 passed on, anything else a 502 (the fold keeps its link). */
 async function pageOf(url: string, o: TileFetchOptions): Promise<Response> {
   const fetchImpl = o.fetchImpl ?? ((u: string, init?: RequestInit) => digestFetch(u, init));
+  const deadline = readDeadline(o.timeoutMs);
   try {
-    const r = await fetchImpl(url, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "text/html" } });
+    const r = await fetchImpl(url, { signal: deadline.signal, headers: { accept: "text/html" } });
     if (r.status === 409) return fuelAnswer(409, "");
     const body = r.status === 200 ? await r.text() : "";
     return r.status === 200 && isFragmentOf(ROOT, body) ? fuelAnswer(200, body) : fuelAnswer(502, "");
   } catch {
     return fuelAnswer(504, "");
+  } finally {
+    deadline.clear();
   }
 }
 

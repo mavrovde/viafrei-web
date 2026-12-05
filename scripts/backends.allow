@@ -69,6 +69,7 @@ setting  env:CONTACT_EMAIL
 setting  env:WEB_PASS_KEY
 setting  env:HOME
 setting  env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD
+setting  env:NODE_OPTIONS scope=packages/web/src/lib/heap-budget.ts
 
 # --- the browser, behind consent or as a map asset (decision 6) ------------------------------------
 # Google tag and Analytics, Microsoft Clarity: started by the consent island after accept only.
