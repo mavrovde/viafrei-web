@@ -20,10 +20,11 @@ import { mapQuery, type TileFetchOptions } from "./tiles.js";
 import { chargingFilterForward } from "./charging-filter.js";
 import { digestFetch } from "./agent-class.js";
 import { viaFragmentCache } from "./fragment-cache.js";
+import { heapShareBytes } from "./heap-budget.js";
 
-/** At most this many fragments are kept, and this many bytes of them (the shell runs in 128 MB; a station page is ~10–25 KB). */
+/** At most this many fragments are kept, and this many bytes of them (the shell runs in 128 MB; a station page is ~10–25 KB). The bytes: at most 8 MiB, a share of the heap limit (viafrei-web#116, `lib/heap-budget.ts`; 2.4 MiB on the production flags). */
 export const STATION_FRAGMENT_CACHE_MAX = 1_000;
-export const STATION_FRAGMENT_CACHE_BYTES = 8 * 1024 * 1024;
+export const STATION_FRAGMENT_CACHE_BYTES = heapShareBytes("station", 8 * 1024 * 1024);
 
 /**
  * 2.4.6 review: how long a kept copy may answer for a digest that does not (`stale`): the digest's own bound on a

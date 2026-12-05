@@ -22,6 +22,7 @@
  *   place slug no place page takes (`placeSlugsOf`) and a motorway that is no road number (`readMotorwayRoads`). The station, road and Land files refuse their whole list for one bad record.
  */
 import { createApiCache, type ApiCache, type CacheRule } from "../api/cache.js";
+import { heapShareBytes } from "./heap-budget.js";
 import { STATES, isStateSlug } from "../site/states.js";
 import { isPlaceSlug } from "../site/places.js";
 import { isStationSlug } from "../site/stations.js";
@@ -39,8 +40,8 @@ export const MOTORWAYS_PATH = "/v1/motorways" as const;
 
 /** Asked at most every three hours; the last good list kept a day while the API fails. */
 export const CATALOGUE_RULE: CacheRule = { freshMs: 3 * 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
-/** The lists' own heap: every list of every kind at once (the stations' ~8,500 records are about 0.6 MB of JSON), with room. */
-export const SITEMAP_API_BUDGET_BYTES = 24 * 1024 * 1024;
+/** The lists' own heap: every list of every kind at once (the stations' ~8,500 records are about 0.6 MB of JSON), with room, at most; a share of the heap limit (viafrei-web#116). */
+export const SITEMAP_API_BUDGET_BYTES = heapShareBytes("sitemap", 24 * 1024 * 1024);
 /** The digest's lists were read with 8 s (`INDEX_TIMEOUT_MS`); the API's are given the same. */
 export const SITEMAP_API_TIMEOUT_MS = 8_000;
 /** The most the API gives in one page, and the most pages followed (a cursor that never ends is no list). */
@@ -59,7 +60,7 @@ export function sitemapApiCache(apiUrl: string): ApiCache {
   if (shared?.url !== apiUrl) {
     shared = {
       url: apiUrl,
-      cache: createApiCache({ baseUrl: apiUrl, budgetBytes: SITEMAP_API_BUDGET_BYTES, maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, rules: { [CATALOGUE_PATH]: CATALOGUE_RULE, [MOTORWAYS_PATH]: CATALOGUE_RULE } }),
+      cache: createApiCache({ baseUrl: apiUrl, budgetBytes: SITEMAP_API_BUDGET_BYTES, name: "sitemap", maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, rules: { [CATALOGUE_PATH]: CATALOGUE_RULE, [MOTORWAYS_PATH]: CATALOGUE_RULE } }),
     };
   }
   return shared.cache;

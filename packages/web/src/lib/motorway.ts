@@ -21,6 +21,7 @@ import { logFragmentFailure } from "./log.js";
 import { viaFragmentCache } from "./fragment-cache.js";
 import { MOTORWAY_TOP_KEPT_SECONDS, keepHome, keptHome } from "./home-kept.js";
 import { digestFetch } from "./agent-class.js";
+import { heapShareBytes } from "./heap-budget.js";
 
 /**
  * At most this many fragments are kept. Sized at 2.1.13 for 122 motorways × the seven languages of then plus the
@@ -34,8 +35,9 @@ export const MOTORWAY_FRAGMENT_CACHE_MAX = 1_000;
  * 128 MB with a 96 MB old space, and an A7 fragment is 131–150 KB of text
  * since the map, so a count bound alone could hold over 100 MB. Measured as
  * V8 holds the text (`heapBytesOf`); the least recently used goes first.
+ * viafrei-web#116: at most 16 MiB, a share of the heap limit (`lib/heap-budget.ts`; 4.8 MiB on the production flags).
  */
-export const MOTORWAY_FRAGMENT_CACHE_BYTES = 16 * 1024 * 1024;
+export const MOTORWAY_FRAGMENT_CACHE_BYTES = heapShareBytes("motorway", 16 * 1024 * 1024);
 
 /** What a string costs on V8's heap: one byte a character while all are Latin-1, two once one is not (the digest's `heapBytesOf`; the shell imports no digest module). */
 export function heapBytesOf(s: string): number {

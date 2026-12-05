@@ -25,7 +25,7 @@ let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
 /** The one site cache per API origin, for the life of the process. */
 export function siteApiCache(apiUrl: string): ApiCache {
-  if (shared?.url !== apiUrl) shared = { url: apiUrl, cache: createApiCache({ baseUrl: apiUrl }) };
+  if (shared?.url !== apiUrl) shared = { url: apiUrl, cache: createApiCache({ baseUrl: apiUrl, name: "site" }) };
   return shared.cache;
 }
 
