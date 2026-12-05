@@ -18,10 +18,18 @@
  * seconds; it keeps asking after the shell stops waiting, so the next view of
  * that place has its answers. A missing answer is no answer: the card is
  * exactly the digest's.
+ *
+ * viafrei-web#110 (owner 2026-12-05: through viafrei-api, never a call to the MCP from the site): on the API path
+ * (`WEB_API_SOURCES` `place`) the same five answers are read from the API's released operations at the place's point
+ * (`readPlaceAsks`) and said by the same sentences, credited through the register as the MCP's are.
  */
+import type { ApiCache } from "../api/cache.js";
+import { atOf, readBlock, type BlockRead } from "../blocks/common.js";
+import type { PlaceCardReads } from "../blocks/place-cards.js";
+import catalogue from "../generated/catalogue.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
 import { answerHtml } from "./answer-html.js";
-import { parseAsk, type AskEntry, type AskKey } from "./ask.js";
+import { parseAsk, type AskEntry, type AskKey, type AskProjection, type AskSet } from "./ask.js";
 import type { FetchLike } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
 
@@ -76,6 +84,191 @@ export function spliceAnswers(html: string, lang: Lang, asks: ReadonlyMap<AskKey
     if (close < 0 || close > end) continue;
     const at = close + "</p>".length;
     out = out.slice(0, at) + block + out.slice(at);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- the API path (#110)
+
+/** How far the API path's asks look, m: the MCP's local asks' 5 km (the pharmacy's `radius_km: 5`, the roads' ring). */
+export const PLACE_ASKS_RING_M = 5_000;
+/** The look-ahead the weather sentence names: `check_weather_warnings`'s, which reads the same `getWeatherRisk`. */
+export const WEATHER_LOOKAHEAD_H = 24;
+/** The pharmacy the health card's question asks for, by name, as the MCP's local ask does. */
+export const PHARMACY_NAME = "Apotheke";
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const rowsOf = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+/** A name the sentence may carry (`parseAsk`'s rule): short text, no markup-ish character. */
+const name = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" && v.length <= 200 && !/[\u0000-\u001f<>]/u.test(v) ? v.trim() : null);
+const km = (m: number): number => Math.round(m / 100) / 10;
+
+/** The register ids, longest first: an API family is its register entry's id or one of its parts (`dwd_warnings` → `dwd`). */
+const REGISTER: readonly string[] = catalogue.credits.map((c) => c.id).sort((a, b) => b.length - a.length);
+/** The register entry of an API family (the API names the Mobilithek feeds without their `mobilithek_` prefix), or null. */
+export function registerIdOf(family: string): string | null {
+  for (const f of [family, `mobilithek_${family}`]) {
+    const id = REGISTER.find((x) => f === x || f.startsWith(`${x}_`));
+    if (id !== undefined) return id;
+  }
+  return null;
+}
+
+type Body = Pick<AskProjection, "variant" | "values" | "names">;
+
+/**
+ * One answer from one read: the sentence's variant, values and names, the read's instant, and its credits — the
+ * register entries of `families` (the families of the rows the sentence names, else every family the read credits).
+ * A family the register does not know keeps its place by its own name, so the answer is credited by the API's whole
+ * attribution instead (`answerCreditsHtml`). A summary (`summarised`) is credited by the register's `altered` line,
+ * so every family must be known. An answer under a purpose note (only a person's own request may show its data) is none.
+ */
+function entryOf(key: AskKey, tool: string, r: BlockRead, body: Body, families: readonly string[] | null, summarised = false): AskEntry | null {
+  if (r.meta.notes.purpose.length > 0) return null;
+  const used = families ?? r.meta.attribution.map((a) => a.family);
+  const ids = [...new Set(used.map((f) => registerIdOf(f) ?? f))];
+  if (ids.length === 0 || ids.some((id) => id === "tankerkoenig" || id === "tankerkoenig_hist")) return null;
+  if (summarised && !used.every((f) => registerIdOf(f) !== null)) return null;
+  const attribution = r.meta.attribution.filter((a) => used.includes(a.family)).map((a) => a.text).join(" · ");
+  if (attribution === "") return null;
+  const notes = r.meta.notes.condition.filter((n) => n.trim() !== "");
+  return {
+    key,
+    tool,
+    askedAt: atOf(r).toISOString(),
+    projection: { ...body, asOf: new Date(r.meta.asOf ?? r.meta.generatedAt).toISOString(), attribution, sources: ids, ...(notes.length === 0 ? {} : { notes }), ...(summarised ? { summarised: true as const } : {}) },
+  };
+}
+
+/** The warnings card: how many official DWD warnings are in force and the highest level; a kept (stale) read says nothing. */
+export function weatherAsk(r: BlockRead | null): AskEntry | null {
+  if (r === null || r.stale || !isObj(r.data) || !Array.isArray(r.data["warnings"])) return null;
+  const warnings = rowsOf(r.data["warnings"]);
+  // the sentence is our summary of the DWD's warnings: the road-weather families are no source of it (data-steward C1)
+  const families = r.meta.attribution.map((a) => a.family).filter((f) => registerIdOf(f) !== "dwd_road");
+  if (warnings.length === 0) return entryOf("weather", "check_weather_warnings", r, { variant: "none", values: { hours: WEATHER_LOOKAHEAD_H }, names: {} }, families, true);
+  const level = Math.max(...warnings.map((w) => num(w["level"]) ?? 0));
+  const event = name(warnings.find((w) => num(w["level"]) === level)?.["event"]);
+  if (level < 1 || event === null) return null;
+  return entryOf("weather", "check_weather_warnings", r, { variant: "warn", values: { count: warnings.length, level, hours: WEATHER_LOOKAHEAD_H }, names: { event } }, families, true);
+}
+
+/** How many situations a road read counts (`counts`: every one the filters keep, before the limit); null when it holds none. */
+function situations(r: BlockRead | null): number | null {
+  if (r === null || r.stale || !isObj(r.data) || !Array.isArray(r.data["counts"])) return null;
+  return rowsOf(r.data["counts"]).reduce((sum, c) => sum + (num(c["situations"]) ?? 0), 0);
+}
+
+/** The roads card: the jams, closures and restrictions within the ring, each counted by the API's own kinds. */
+export function roadsAsk(jams: BlockRead | null, closures: BlockRead | null, restrictions: BlockRead | null): AskEntry | null {
+  const [j, c, x] = [situations(jams), situations(closures), situations(restrictions)];
+  if (jams === null || closures === null || restrictions === null || j === null || c === null || x === null) return null;
+  const variant = j > 0 ? "jams" : c + x > 0 ? "noJams" : "clear";
+  const all = [jams, closures, restrictions].flatMap((y) => y.meta.attribution).filter((a, i, list) => list.findIndex((b) => b.family === a.family) === i);
+  const r: BlockRead = { ...jams, meta: { ...jams.meta, attribution: all, notes: { condition: [...new Set([jams, closures, restrictions].flatMap((y) => y.meta.notes.condition))], purpose: [jams, closures, restrictions].flatMap((y) => y.meta.notes.purpose) } } };
+  return entryOf("roadsNear", "check_road_status", r, { variant, values: { jams: j, closed: c, restricted: x, km: PLACE_ASKS_RING_M / 1000 }, names: {} }, null);
+}
+
+/** The health card: the nearest pharmacy, with its street where the data gives one. */
+export function pharmacyAsk(r: BlockRead | null): AskEntry | null {
+  if (r === null || !Array.isArray(r.data)) return null;
+  const p = rowsOf(r.data)[0];
+  if (p === undefined) return entryOf("poi", "find_poi", r, { variant: "none", values: {}, names: {} }, null);
+  const n = name(p["name"]);
+  const m = num(p["distanceM"]);
+  const family = name(p["sourceFamily"]);
+  if (n === null || m === null || family === null) return null;
+  const street = name([p["street"], p["number"]].filter((v): v is string => typeof v === "string" && v.trim() !== "").join(" "));
+  const values = { km: km(m) };
+  return entryOf("poi", "find_poi", r, street === null ? { variant: "foundNoStreet", values, names: { name: n } } : { variant: "found", values, names: { name: n, street } }, [family]);
+}
+
+/** A charging site's fresh status (`place.status`, not stale, some charge point reporting), or null. */
+function liveStatus(s: Record<string, unknown>): Record<string, unknown> | null {
+  const st = isObj(s["place"]) ? s["place"]["status"] : null;
+  return isObj(st) && st["stale"] !== true && (num(st["free"]) ?? 0) + (num(st["occupied"]) ?? 0) > 0 ? st : null;
+}
+
+/** "Street 1, City": the site's own address, else its register place's; null without a street or a city. */
+function addressOf(s: Record<string, unknown>): string | null {
+  const place = isObj(s["place"]) ? s["place"] : null;
+  const a = isObj(s["address"]) ? s["address"] : isObj(place?.["address"]) ? (place["address"]) : null;
+  const street = [a?.["street"], a?.["number"]].filter((v): v is string => typeof v === "string" && v.trim() !== "").join(" ");
+  const city = name(a?.["city"]);
+  return street === "" || city === null ? null : name(`${street}, ${city}`);
+}
+
+/** The charging card: the nearest site that reports a fresh status, else the nearest one, with its address and power. */
+export function chargingAsk(r: BlockRead | null): AskEntry | null {
+  if (r === null || !Array.isArray(r.data)) return null;
+  const sites = rowsOf(r.data);
+  if (sites.length === 0) return entryOf("chargingNear", "find_charging_station", r, { variant: "none", values: {}, names: {} }, null);
+  const live = sites.find((s) => liveStatus(s) !== null);
+  const pick = live ?? sites[0];
+  if (pick === undefined) return null;
+  const address = addressOf(pick);
+  const summary = isObj(pick["summary"]) ? pick["summary"] : null;
+  const kw = num(summary?.["maxPowerKw"]);
+  const m = num(pick["distanceM"]);
+  const family = name(pick["sourceFamily"]);
+  if (address === null || kw === null || m === null || family === null) return null;
+  const operator = name(pick["operator"]);
+  const names: Record<string, string> = { address, ...(operator === null ? {} : { operator }) };
+  const st = live === undefined ? null : liveStatus(live);
+  const free = num(st?.["free"]);
+  const total = num(st?.["total"]);
+  if (free !== null && total !== null) return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "liveNoOp" : "live", values: { kw, km: km(m), free, total }, names }, [family]);
+  return entryOf("chargingNear", "find_charging_station", r, { variant: operator === null ? "noStatusNoOp" : "noStatus", values: { kw, km: km(m) }, names }, [family]);
+}
+
+/** The API's kinds of a car park (the parking card's `car_park`), against lorry parks and rest areas. */
+const CAR_PARK_KINDS: ReadonlySet<string> = new Set(["garage", "car_park", "surface"]);
+
+/**
+ * The parking card: the nearest car park reporting free spaces (`free`, the read asking `free_min=1`); none such, either
+ * "none reports free spaces" where a car park around publishes an occupancy, or "none publishes one" (`around`, the
+ * card's own read of the ring).
+ */
+export function parkingAsk(free: BlockRead | null, around: BlockRead | null): AskEntry | null {
+  if (free === null || !Array.isArray(free.data)) return null;
+  const p = rowsOf(free.data).find((x) => x["termsRequired"] !== true && isObj(x["occupancy"]) && (num(x["occupancy"]["free"]) ?? 0) >= 1);
+  if (p === undefined) {
+    if (around === null || !Array.isArray(around.data)) return null;
+    const published = rowsOf(around.data).some((x) => typeof x["kind"] === "string" && CAR_PARK_KINDS.has(x["kind"]) && isObj(x["occupancy"]) && num(x["occupancy"]["free"]) !== null);
+    return entryOf("parking", "find_parking", published ? around : free, { variant: published ? "none" : "unpublished", values: {}, names: {} }, null);
+  }
+  const occ = isObj(p["occupancy"]) ? p["occupancy"] : null;
+  const n = name(p["name"]);
+  const spaces = num(occ?.["free"]);
+  const total = num(occ?.["total"]);
+  const m = num(p["distanceM"]);
+  const family = name(p["sourceFamily"]);
+  if (n === null || spaces === null || total === null || m === null || family === null) return null;
+  return entryOf("parking", "find_parking", free, { variant: "free", values: { free: spaces, total, km: km(m) }, names: { name: n } }, [family]);
+}
+
+/**
+ * The live answers of a place's cards from viafrei-api (#110), at the place's point `at` ("lat,lon"): the warnings and
+ * charging answers from the cards' own reads (`cards`), the others from their own reads beside them — the jams,
+ * closures and restrictions counted by kind, the nearest car park with free spaces, the nearest pharmacy. An answer
+ * whose read failed, or that cannot be said, is left out: its card keeps its question alone.
+ */
+export async function readPlaceAsks(cache: ApiCache, lang: Lang, at: string, cards: Promise<PlaceCardReads>, o: { readonly timeoutMs?: number } = {}): Promise<AskSet> {
+  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  const ring = PLACE_ASKS_RING_M;
+  const road = (kinds: string) => readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: ring, limit: 1, kinds }, t);
+  const [reads, jams, closures, restrictions, free, pharmacy] = await Promise.all([
+    cards,
+    road("jam"),
+    road("closure"),
+    road("roadworks,restriction"),
+    readBlock(cache, lang, "/v1/parking-options", { at, radius_m: ring, limit: 1, kind: "car_park", free_min: 1 }, t),
+    readBlock(cache, lang, "/v1/pois", { name: PHARMACY_NAME, at, radius_m: ring, sort: "distance", limit: 1 }, t),
+  ]);
+  const out = new Map<AskKey, AskEntry>();
+  for (const e of [weatherAsk(reads.weather), roadsAsk(jams, closures, restrictions), pharmacyAsk(pharmacy), chargingAsk(reads.charging), parkingAsk(free, reads.parking)]) {
+    if (e !== null) out.set(e.key, e);
   }
   return out;
 }

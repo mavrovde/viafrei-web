@@ -643,6 +643,36 @@
       "hgv": "Tehergépjármű",
       "unnamed": "utca nélküli hely",
       "notice": "Használati tudnivaló (§ 23 Abs. 1c StVO): aki járművet vezet, vezetés közben nem működtethet és nem használhat olyan technikai eszközt vagy alkalmazásfunkciót, amely a közlekedési ellenőrzéseket jelzi vagy zavarja. Ez az utas okostelefonjára is vonatkozik, ha abból a vezető hasznot húz (OLG Karlsruhe). A szabálysértés 75 €-ba és egy flensburgi pontba kerül. Ezek az adatok kizárólag az indulás előtti vagy megállás közbeni tervezésre szolgálnak. A helyszínek hivatalos és nyílt forrásokból származnak, hiányosak vagy elavultak lehetnek; mobil ellenőrzés bármikor és bárhol lehetséges. Mindig tartsa be az érvényes sebességkorlátozást. Nem minősül jogi tanácsadásnak."
+    },
+    "ask": {
+      "label": "Kérdezze meg MI-asszisztensét",
+      "q": {
+        "warnings": "Van most viharos időjárásra vonatkozó figyelmeztetés {place} területén?",
+        "stations": "Mi indul legközelebb {place} területén, és pontos-e?",
+        "fuel": "Hol a legolcsóbb most az üzemanyag {place} területén?",
+        "parking": "Hol parkolhatok {place} területén?",
+        "roads": "Vannak lezárások vagy dugók {place} környékén?",
+        "motorways": "Van most dugó vagy lezárás az autópályán {place} környékén?",
+        "lorry": "Hol van kamionparkoló {place} környékén?",
+        "charging": "Hol a legközelebbi töltőállomás {place} területén?",
+        "groceries": "Hol a legközelebbi szupermarket itt: {place}?",
+        "health": "Hol a legközelebbi gyógyszertár itt: {place}?",
+        "money": "Hol a legközelebbi bankautomata itt: {place}?",
+        "food": "Hol tudok enni itt: {place}?",
+        "lodging": "Hol találok szállodát itt: {place}?",
+        "garage": "Hol a legközelebbi autószerviz itt: {place}?",
+        "police": "Hol a legközelebbi rendőrség itt: {place}?",
+        "toilets": "Hol a legközelebbi nyilvános mosdó itt: {place}?",
+        "neighbours": "Milyen a helyzet a környező településeken?",
+        "speed": "Hol vannak traffipaxok itt: {place}?"
+      },
+      "watch": {
+        "warnings": "Szóljon itt, ebben a csevegésben, amint viharos időjárásra vonatkozó figyelmeztetés érkezik {place} területére.",
+        "stations": "Szóljon itt, ebben a csevegésben, ha a következő indulások késnek {place} területén.",
+        "roads": "Szóljon itt, ebben a csevegésben, ha a forgalmi helyzet változik {place} környékén.",
+        "motorways": "Szóljon itt, ebben a csevegésben, ha lezárás jelenik meg az autópályákon {place} környékén.",
+        "charging": "Szóljon itt, ebben a csevegésben, amint egy töltőpont felszabadul a legközelebbi töltőállomáson {place} területén."
+      }
     }
   },
   "board": {

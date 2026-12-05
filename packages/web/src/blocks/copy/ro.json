@@ -659,6 +659,36 @@
       "hgv": "Camioane",
       "unnamed": "loc fără stradă",
       "notice": "Notă privind utilizarea (§ 23 Abs. 1c StVO): cine conduce un vehicul nu are voie, în timpul mersului, să opereze sau să folosească vreun dispozitiv tehnic sau vreo funcție a unei aplicații care indică sau perturbă controalele de trafic. Acest lucru se aplică și smartphone-ului unui pasager, dacă șoferul beneficiază de el (OLG Karlsruhe). Încălcările costă 75 € și un punct la Flensburg. Aceste informații sunt destinate doar planificării înainte de plecare sau în timpul unei opriri. Locațiile provin din surse oficiale și deschise și pot fi incomplete sau depășite; controalele mobile sunt posibile oricând și oriunde. Respectați întotdeauna limita de viteză în vigoare. Nu constituie consultanță juridică."
+    },
+    "ask": {
+      "label": "Întrebați asistentul AI",
+      "q": {
+        "warnings": "Există acum o avertizare de vreme severă pentru {place}?",
+        "stations": "Ce pleacă următorul din {place} și circulă la timp?",
+        "fuel": "Unde este carburantul cel mai ieftin acum în {place}?",
+        "parking": "Unde pot parca în {place}?",
+        "roads": "Există închideri sau ambuteiaje lângă {place}?",
+        "motorways": "Sunt acum ambuteiaje sau închideri pe autostrada de lângă {place}?",
+        "lorry": "Unde este o parcare pentru camioane lângă {place}?",
+        "charging": "Unde este cea mai apropiată stație de încărcare în {place}?",
+        "groceries": "Unde este cel mai apropiat supermarket în {place}?",
+        "health": "Unde este cea mai apropiată farmacie în {place}?",
+        "money": "Unde este cel mai apropiat bancomat în {place}?",
+        "food": "Unde pot mânca în {place}?",
+        "lodging": "Unde găsesc un hotel în {place}?",
+        "garage": "Unde este cel mai apropiat service auto în {place}?",
+        "police": "Unde este cea mai apropiată secție de poliție în {place}?",
+        "toilets": "Unde este cea mai apropiată toaletă publică în {place}?",
+        "neighbours": "Care este situația în localitățile din jur?",
+        "speed": "Unde sunt radarele din {place}?"
+      },
+      "watch": {
+        "warnings": "Anunță-mă aici, în chat, imediat ce apare o avertizare de vreme severă pentru {place}.",
+        "stations": "Anunță-mă aici, în chat, dacă următoarele plecări din {place} întârzie.",
+        "roads": "Anunță-mă aici, în chat, când se schimbă situația traficului lângă {place}.",
+        "motorways": "Anunță-mă aici, în chat, dacă apare o închidere pe autostrăzile de lângă {place}.",
+        "charging": "Anunță-mă aici, în chat, imediat ce se eliberează un punct de încărcare la cea mai apropiată stație din {place}."
+      }
     }
   },
   "board": {

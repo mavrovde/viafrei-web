@@ -675,6 +675,36 @@
       "hgv": "Nákladné",
       "unnamed": "miesto bez ulice",
       "notice": "Upozornenie k používaniu (§ 23 Abs. 1c StVO): kto vedie vozidlo, nesmie počas jazdy obsluhovať ani používať žiadne technické zariadenie ani funkciu aplikácie, ktorá zobrazuje alebo ruší dopravné kontroly. To platí aj pre smartfón spolujazdca, ak z neho vodič profituje (OLG Karlsruhe). Priestupok stojí 75 € a jeden bod vo Flensburgu. Tieto údaje slúžia iba na plánovanie pred jazdou alebo počas zastávky. Miesta pochádzajú z úradných a otvorených zdrojov a môžu byť neúplné alebo zastarané; mobilné kontroly sú možné kedykoľvek a kdekoľvek. Vždy dodržiavajte platnú najvyššiu povolenú rýchlosť. Nejde o právne poradenstvo."
+    },
+    "ask": {
+      "label": "Opýtajte sa svojho AI asistenta",
+      "q": {
+        "warnings": "Platí práve varovanie pred nebezpečným počasím pre lokalitu {place}?",
+        "stations": "Čo najbližšie odchádza v lokalite {place} a ide to načas?",
+        "fuel": "Kde v lokalite {place} práve najlacnejšie natankujem?",
+        "parking": "Kde môžem zaparkovať v lokalite {place}?",
+        "roads": "Sú pri lokalite {place} uzávierky alebo kolóny?",
+        "motorways": "Sú práve kolóny alebo uzávierky na diaľnici pri lokalite {place}?",
+        "lorry": "Kde nájdem parkovisko pre kamióny pri lokalite {place}?",
+        "charging": "Kde je najbližšia nabíjacia stanica v lokalite {place}?",
+        "groceries": "Kde je najbližší supermarket v {place}?",
+        "health": "Kde je najbližšia lekáreň v {place}?",
+        "money": "Kde je najbližší bankomat v {place}?",
+        "food": "Kde sa môžem najesť v {place}?",
+        "lodging": "Kde nájdem hotel v {place}?",
+        "garage": "Kde je najbližší autoservis v {place}?",
+        "police": "Kde je najbližšia policajná stanica v {place}?",
+        "toilets": "Kde je najbližšia verejná toaleta v {place}?",
+        "neighbours": "Aká je situácia v okolitých mestách?",
+        "speed": "Kde sú radary v {place}?"
+      },
+      "watch": {
+        "warnings": "Daj mi vedieť tu v chate, len čo pre lokalitu {place} príde varovanie pred nebezpečným počasím.",
+        "stations": "Daj mi vedieť tu v chate, ak budú najbližšie odchody v lokalite {place} meškať.",
+        "roads": "Daj mi vedieť tu v chate, keď sa dopravná situácia pri lokalite {place} zmení.",
+        "motorways": "Daj mi vedieť tu v chate, keď na diaľniciach pri lokalite {place} pribudne uzávierka.",
+        "charging": "Daj mi vedieť tu v chate, len čo sa na najbližšej nabíjacej stanici v lokalite {place} uvoľní nabíjací bod."
+      }
     }
   },
   "board": {

@@ -643,6 +643,36 @@
       "hgv": "Vrachtwagens",
       "unnamed": "plaats zonder straat",
       "notice": "Gebruiksinstructie (§ 23 Abs. 1c StVO): wie een voertuig bestuurt, mag tijdens het rijden geen technisch apparaat en geen app-functie bedienen of gebruiken die verkeerscontroles weergeeft of verstoort. Dit geldt ook voor de smartphone van een passagier als de bestuurder daarvan profiteert (OLG Karlsruhe). Overtredingen kosten 75 € en één punt in Flensburg. Deze gegevens zijn uitsluitend bedoeld voor planning vóór vertrek of tijdens een stop. De locaties komen uit officiële en open bronnen en kunnen onvolledig of verouderd zijn; mobiele controles zijn altijd en overal mogelijk. Houd u altijd aan de geldende maximumsnelheid. Geen juridisch advies."
+    },
+    "ask": {
+      "label": "Vraag het je AI-assistent",
+      "q": {
+        "warnings": "Is er nu een noodweerwaarschuwing voor {place}?",
+        "stations": "Wat vertrekt er als volgende in {place}, en is het op tijd?",
+        "fuel": "Waar tank ik in {place} nu het goedkoopst?",
+        "parking": "Waar kan ik parkeren in {place}?",
+        "roads": "Zijn er afsluitingen of files bij {place}?",
+        "motorways": "Zijn er nu files of afsluitingen op de snelweg bij {place}?",
+        "lorry": "Waar vind ik een vrachtwagenparkeerplaats bij {place}?",
+        "charging": "Waar is de dichtstbijzijnde laadpaal in {place}?",
+        "groceries": "Waar is de dichtstbijzijnde supermarkt in {place}?",
+        "health": "Waar is de dichtstbijzijnde apotheek in {place}?",
+        "money": "Waar is de dichtstbijzijnde geldautomaat in {place}?",
+        "food": "Waar kan ik eten in {place}?",
+        "lodging": "Waar vind ik een hotel in {place}?",
+        "garage": "Waar is de dichtstbijzijnde autogarage in {place}?",
+        "police": "Waar is het dichtstbijzijnde politiebureau in {place}?",
+        "toilets": "Waar is het dichtstbijzijnde openbare toilet in {place}?",
+        "neighbours": "Hoe is de situatie in de plaatsen rondom?",
+        "speed": "Waar staan de flitspalen in {place}?"
+      },
+      "watch": {
+        "warnings": "Laat het me hier in de chat weten zodra er een noodweerwaarschuwing voor {place} komt.",
+        "stations": "Laat het me hier in de chat weten als de volgende vertrekken in {place} vertraging hebben.",
+        "roads": "Laat het me hier in de chat weten als de verkeerssituatie bij {place} verandert.",
+        "motorways": "Laat het me hier in de chat weten als er op de snelwegen bij {place} een afsluiting bijkomt.",
+        "charging": "Laat het me hier in de chat weten zodra bij de dichtstbijzijnde laadpaal in {place} een laadpunt vrijkomt."
+      }
     }
   },
   "board": {

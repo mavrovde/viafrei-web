@@ -643,6 +643,36 @@
       "hgv": "Lkw",
       "unnamed": "Ort ohne Straßenangabe",
       "notice": "Hinweis zur Nutzung (§ 23 Abs. 1c StVO): Wer ein Fahrzeug führt, darf während der Fahrt kein technisches Gerät und keine App-Funktion betreiben oder nutzen, die Verkehrsüberwachungsmaßnahmen anzeigt oder stört. Das gilt auch für das Smartphone eines Beifahrers, wenn der Fahrer davon profitiert (OLG Karlsruhe). Verstöße kosten 75 € und einen Punkt in Flensburg. Diese Angaben sind nur zur Planung vor Fahrtantritt oder während eines Halts bestimmt. Die Standorte stammen aus amtlichen und offenen Quellen und können unvollständig oder veraltet sein; mobile Kontrollen sind jederzeit und überall möglich. Halten Sie sich immer an die geltende Höchstgeschwindigkeit. Keine Rechtsberatung."
+    },
+    "ask": {
+      "label": "Fragen Sie Ihren KI-Assistenten",
+      "q": {
+        "warnings": "Gibt es gerade eine Unwetterwarnung für {place}?",
+        "stations": "Was fährt als Nächstes in {place} ab, und ist es pünktlich?",
+        "fuel": "Wo tanke ich in {place} gerade am günstigsten?",
+        "parking": "Wo kann ich in {place} parken?",
+        "roads": "Gibt es Sperrungen oder Staus bei {place}?",
+        "motorways": "Gibt es gerade Stau oder Sperrungen auf der Autobahn bei {place}?",
+        "lorry": "Wo finde ich bei {place} einen Lkw-Parkplatz?",
+        "charging": "Wo ist die nächste Ladesäule in {place}?",
+        "groceries": "Wo ist der nächste Supermarkt in {place}?",
+        "health": "Wo ist die nächste Apotheke in {place}?",
+        "money": "Wo ist der nächste Geldautomat in {place}?",
+        "food": "Wo kann ich in {place} etwas essen?",
+        "lodging": "Wo finde ich ein Hotel in {place}?",
+        "garage": "Wo ist die nächste Autowerkstatt in {place}?",
+        "police": "Wo ist die nächste Polizeiwache in {place}?",
+        "toilets": "Wo ist die nächste öffentliche Toilette in {place}?",
+        "neighbours": "Wie ist die Lage in den Orten ringsum?",
+        "speed": "Wo stehen in {place} Blitzer?"
+      },
+      "watch": {
+        "warnings": "Sag mir hier im Chat Bescheid, sobald es für {place} eine Unwetterwarnung gibt.",
+        "stations": "Sag mir hier im Chat Bescheid, wenn die nächsten Abfahrten in {place} Verspätung haben.",
+        "roads": "Sag mir hier im Chat Bescheid, wenn sich die Verkehrslage bei {place} ändert.",
+        "motorways": "Sag mir hier im Chat Bescheid, wenn auf den Autobahnen bei {place} eine Sperrung dazukommt.",
+        "charging": "Sag mir hier im Chat Bescheid, sobald an der nächsten Ladesäule in {place} ein Ladepunkt frei wird."
+      }
     }
   },
   "board": {
