@@ -15,6 +15,7 @@ import { VG2500, VG2500_CREDIT_DE } from "../src/generated/vg2500.js";
 import { VG2500_KREISE } from "../src/generated/vg2500-kreise.js";
 import {
   LAYER_KEYS,
+  alteredLineOf,
   RAIL_INFRAGO_CREDIT_DE,
   STATE_LIVE_MAP_ID,
   drawnAs,
@@ -34,8 +35,9 @@ import {
 import type { BlockRead } from "../src/blocks/common.js";
 import { liveMapFigureFromApi, mapLayerFromApi, motorwayOverlayFromApi } from "../src/lib/live-map-api.js";
 import { hasLiveMap, isGeoLayer, isHomeFigure, isOverlay } from "../src/lib/live-map.js";
+import { metaOf } from "../src/home/germany-now.js";
 import { resolveStatePageFromApi } from "../src/lib/state-page.js";
-import { API_BASE, createApiMock, exampleOf, problem, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string; attribution: Record<string, unknown>[] } };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
@@ -63,7 +65,11 @@ const stations = (): Env => {
   e.data = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Point", coordinates: [6.9583, 50.9430] }, properties: { slug: "koeln-hbf", name: "Köln Hbf" } }, { type: "Feature", geometry: { type: "Point", coordinates: [6.9, 50.9] }, properties: { slug: "Bad Slug!", name: "x" } }] };
   return e;
 };
-const read = (e: Env, stale = false): BlockRead => ({ data: e.data, meta: e.meta as unknown as BlockRead["meta"], heldMs: 0, stale });
+const read = (e: Env, stale = false): BlockRead => {
+  const meta = metaOf(e.meta);
+  if (meta === null) throw new Error("not an API meta");
+  return { data: e.data, meta, heldMs: 0, stale };
+};
 const reads = (withStates = true): LiveMapReads => ({ lines: read(lines()), states: withStates ? read(states()) : null });
 const NRW_FRAME = { x: 30, y: 280, w: 260, h: 260 };
 
@@ -176,6 +182,22 @@ describe("the overlay", () => {
     expect(p.warnAt).toBeNull();
   });
 
+  it("credits the weather per Kreis, our summary, by the DWD's own line for it, never its \"Quelle:\" line", () => {
+    const warn = structuredClone(snapshotOf<Env>("listStateWeatherWarnings"));
+    if (warn === undefined) throw new Error("no recorded listStateWeatherWarnings");
+    expect(warn.meta.attribution.map((a) => a["family"])).toContain("dwd_warnings");
+    expect(alteredLineOf("dwd_warnings")).toBe("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
+    expect(alteredLineOf("dwd_road_forecast")).toMatch(/^Datenbasis: Deutscher Wetterdienst/u);
+    expect(alteredLineOf("autobahn")).toBeNull();
+    warn.data = { features: [{ id: "05315", properties: { level: 2, events: ["STURMBÖEN"] } }] };
+    const p = overlayPayload("de", { ...reads(), states: read(states()), stations: read(stations()), warn: read(warn), hour: null });
+    for (const k of LAYER_KEYS) {
+      expect(p.credits[k]).not.toContain("Quelle: Deutscher Wetterdienst");
+      if (k[3] === "1") expect(p.credits[k]).toContain("Datenbasis: Deutscher Wetterdienst, zusammengefasst");
+      else expect(p.credits[k]).not.toContain("Deutscher Wetterdienst");
+    }
+  });
+
   it("at a past hour names the hour and draws no weather, credited nothing", () => {
     const p = overlayPayload("en", { ...reads(), states: read(states(1)), stations: null, warn: null, hour: 1 });
     expect(p.at).toBe("01:00");
@@ -265,6 +287,14 @@ describe("the routes behind WEB_API_SOURCES=map", () => {
     const { api } = mockApi({ listMotorwayStates: () => problem(503, "unavailable") });
     expect(await readOverlay(api.cache, "de", null)).toBeNull();
     expect((await motorwayOverlayFromApi(get("/fragment/motorway-overlay?lang=de"), api)).status).toBe(504);
+  });
+
+  it("a past hour not read in time is a 503 the script retries, kept nowhere", async () => {
+    const { api } = mockApi({ listMotorwayStates: () => problem(503, "unavailable") });
+    const r = await motorwayOverlayFromApi(get("/fragment/motorway-overlay?lang=de&h=1"), api);
+    expect(r.status).toBe(503);
+    expect(r.headers.get("retry-after")).toBe("1");
+    expect(r.headers.get("cache-control")).toBe("no-store");
   });
 });
 

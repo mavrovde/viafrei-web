@@ -44,7 +44,8 @@ export async function liveMapFigureFromApi(req: Request, api: MapApi): Promise<R
 
 /**
  * GET `/fragment/motorway-overlay?lang=<l>[&h=<hour>]` from the API: the overlay now (revalidated on every ask) or at
- * a past full hour of today (kept ten minutes); an hour the API does not offer is a 404.
+ * a past full hour of today (kept ten minutes); an hour the API does not offer is a 404, a past hour not read in time a
+ * 503 the script retries.
  */
 export async function motorwayOverlayFromApi(req: Request, api: MapApi): Promise<Response> {
   if (req.method !== "GET") return empty(405, { allow: "GET" });
@@ -54,7 +55,8 @@ export async function motorwayOverlayFromApi(req: Request, api: MapApi): Promise
   if (!isLang(lang) || (h !== null && !/^(?:[0-9]|1[0-9]|2[0-3])$/.test(h)) || [...q.keys()].some((k) => k !== "lang" && k !== "h")) return empty(400);
   const x = await readOverlay(api.cache, lang, h === null ? null : Number(h), { timeoutMs: api.timeoutMs });
   if (x === "no-hour") return empty(404);
-  if (x === null) return empty(504);
+  // A past hour the script asked for: a late or failed read is retried by it (503 + Retry-After); now stays 504.
+  if (x === null) return h === null ? empty(504) : empty(503, { "retry-after": "1" });
   const body = JSON.stringify(overlayPayload(lang, x));
   if (!isOverlay(body)) return empty(502);
   return send(req, body, "ov", { "content-type": "application/json; charset=utf-8", "x-robots-tag": "noindex", "cache-control": h === null ? "no-cache" : "private, max-age=600" });

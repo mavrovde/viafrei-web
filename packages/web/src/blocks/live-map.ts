@@ -16,12 +16,14 @@
  */
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
+import catalogue from "../generated/catalogue.json" with { type: "json" };
 import { RAIL_INFRAGO } from "../generated/rail-infrago.js";
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import { VG2500_KREISE } from "../generated/vg2500-kreise.js";
 import { metaOf } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
 import { dateTimeFormat } from "../lib/intl-formats.js";
+import { datedCredit } from "../site/attribution-year.js";
 import { compareMotorways, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { stationPath } from "../site/stations.js";
@@ -187,8 +189,23 @@ export const roadPathId = (road: string, id: string): string => `${id}-${road.re
 /** The live map's reads: the lines (the figure stands or falls with them) and the states (null: lines coloured by nothing). */
 export type LiveMapReads = { readonly lines: BlockRead; readonly states: BlockRead | null };
 
-/** The attributions of `r`, each once, as credit lines; `skip` names families printed elsewhere. */
-function creditsOfRead(lang: Lang, r: BlockRead | null, skip: ReadonlySet<string> = new Set()): string {
+/** The register's lines for a summary of a source's values (`altered`, the DWD's "Datenbasis: …, zusammengefasst"), by register id. */
+const ALTERED: readonly (readonly [string, string])[] = catalogue.credits
+  .flatMap((c) => (c.altered === null ? [] : [[c.id, c.altered] as const]))
+  .sort((a, b) => b[0].length - a[0].length);
+
+/** The `altered` line of the register entry a family belongs to (`dwd_warnings` → `dwd`, `dwd_road_forecast` → `dwd_road`), or null. */
+export function alteredLineOf(family: string): string | null {
+  return ALTERED.find(([id]) => family === id || family.startsWith(`${id}_`))?.[1] ?? null;
+}
+
+/**
+ * The attributions of `r`, each once, as credit lines; `skip` names families printed elsewhere. `summarised`: what is
+ * drawn is our summary of the source's values (the weather per Kreis), so a source whose register entry prescribes a
+ * line for that case is credited by it, never by its "Quelle:" line (data-steward C1, as `creditHtml` does); its
+ * licence link stays.
+ */
+function creditsOfRead(lang: Lang, r: BlockRead | null, skip: ReadonlySet<string> = new Set(), summarised = false, now: Date = new Date()): string {
   if (r === null) return "";
   const c = contextOf(lang, r);
   const seen = new Set(skip);
@@ -198,7 +215,10 @@ function creditsOfRead(lang: Lang, r: BlockRead | null, skip: ReadonlySet<string
       seen.add(a.family);
       return true;
     })
-    .map((a) => creditLine(c, a))
+    .map((a) => {
+      const own = summarised ? alteredLineOf(a.family) : null;
+      return creditLine(c, own === null ? a : { ...a, text: datedCredit(own, now) });
+    })
     .join("");
 }
 
@@ -389,7 +409,7 @@ export function overlayPayload(lang: Lang, x: OverlayReads): { at: string | null
   const kreise = x.hour !== null ? null : x.warn === null ? [] : kreiseOnMap(lang, x.warn.data);
   const stations = x.stations === null ? 0 : stationsOf(x.stations.data).length;
   const cr = roadCredits(lang, x);
-  const credits = overlayCredits(roads, { ...cr, stations: creditsOfRead(lang, x.stations), warn: creditsOfRead(lang, x.warn) }, stations, kreise === null ? null : kreise.length);
+  const credits = overlayCredits(roads, { ...cr, stations: creditsOfRead(lang, x.stations), warn: creditsOfRead(lang, x.warn, new Set(), true) }, stations, kreise === null ? null : kreise.length);
   const at = x.hour === null ? null : (hours.find(([h]) => h === x.hour)?.[1] ?? `${String(x.hour).padStart(2, "0")}:00`);
   const warnAt = kreise === null || x.warn === null || !x.warn.stale ? null : berlinHm(new Date(Date.parse(x.warn.meta.generatedAt)));
   return { at, roads: roads.map((r) => [r.road, r.state ?? "", r.works ? 1 : 0, r.label]), kreise, credits, hours, warnAt };
