@@ -30,6 +30,18 @@
   "/v1/location": {
     "statements": {}
   },
+  "/v1/map/layers/motorways": {
+    "statements": {}
+  },
+  "/v1/map/layers/rail-stations": {
+    "statements": {}
+  },
+  "/v1/map/layers/weather-districts": {
+    "statements": {}
+  },
+  "/v1/map/motorway-states": {
+    "statements": {}
+  },
   "/v1/motorways": {
     "statements": {}
   },
