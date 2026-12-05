@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.7.1](https://github.com/mavrovde/viafrei-web/compare/v0.7.0...v0.7.1) (2026-12-05)
+
+
+### Fixed
+
+* **motorway:** an untitled planned closure no longer throws on the API path ([#121](https://github.com/mavrovde/viafrei-web/issues/121)) ([08eb276](https://github.com/mavrovde/viafrei-web/commit/08eb276ae5e8bb02167c12575a761bba08190810))
+
 ## [0.7.0](https://github.com/mavrovde/viafrei-web/compare/v0.6.1...v0.7.0) (2026-12-05)
 
 
