@@ -197,6 +197,14 @@ function plannedWhat(lang: Lang, x: RoadStatusItem): string {
   return x.title === null || x.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(x.title);
 }
 
+/** One planned closure's row: its lead, then its subtitle and its start, each only when it has one. */
+function plannedRow(lang: Lang, x: RoadStatusItem, i: number, now: Date): string {
+  const parts = [plannedWhat(lang, x)];
+  if ((x.subtitle ?? "") !== "") parts.push(nameHtml(x.subtitle ?? ""));
+  if (x.from !== null) parts.push(esc(fill(BLOCKS_COPY[lang].mw.planned.from, { t: berlinWhen(lang, new Date(x.from), now) })));
+  return `<li id="mw-p${String(i)}">${parts.join(" · ")}</li>`;
+}
+
 /** The planned full closures of the coming days (`roadStatus`, status planned). */
 function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.planned;
@@ -209,7 +217,7 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
     rows.length === 0
       ? `<p class="pcard__note">${esc(fill(c.none, { d: days, t }))}</p>`
       : `<p class="pcard__note">${esc(fill(c.intro, { t }))}</p>${listHtml(
-          rows.map((x, i) => `<li id="mw-p${String(i)}">${plannedWhat(lang, x)}${(x.subtitle ?? "") === "" ? "" : ` · ${nameHtml(x.subtitle ?? "")}`}${x.from === null ? "" : ` · ${esc(fill(c.from, { t: berlinWhen(lang, new Date(x.from), now) }))}`}</li>`),
+          rows.map((x, i) => plannedRow(lang, x, i, now)),
         )}`;
   return cardHtml(lang, "planned", fill(c.head, { d: days }), rows.length, freshHtml(lang, r, now), body);
 }
