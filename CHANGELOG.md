@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.5.0](https://github.com/mavrovde/viafrei-web/compare/v0.4.0...v0.5.0) (2026-12-05)
+
+
+### Added
+
+* **map:** the live map reads viafrei-api; the Land page draws it cropped to the Land ([#97](https://github.com/mavrovde/viafrei-web/issues/97)) ([#111](https://github.com/mavrovde/viafrei-web/issues/111)) ([96ca589](https://github.com/mavrovde/viafrei-web/commit/96ca589374340bbf964c1808a5f794025dc42110))
+
 ## [0.4.0](https://github.com/mavrovde/viafrei-web/compare/v0.3.5...v0.4.0) (2026-12-04)
 
 
