@@ -643,6 +643,36 @@
       "hgv": "HGV",
       "unnamed": "place without a street",
       "notice": "Note on use (§ 23 Abs. 1c StVO): a person driving a vehicle may not, while driving, operate or use any technical device or app function that shows or disrupts traffic enforcement. This also applies to a passenger's smartphone if the driver benefits from it (OLG Karlsruhe). A violation costs €75 and one point in Flensburg. This information is meant only for planning before setting off or during a stop. The locations come from official and open sources and may be incomplete or out of date; mobile checks are possible at any time and anywhere. Always keep to the speed limit in force. Not legal advice."
+    },
+    "ask": {
+      "label": "Ask your AI assistant",
+      "q": {
+        "warnings": "Is there a severe-weather warning for {place} right now?",
+        "stations": "What leaves next in {place}, and is it on time?",
+        "fuel": "Where is fuel cheapest in {place} right now?",
+        "parking": "Where can I park in {place}?",
+        "roads": "Are there closures or jams near {place}?",
+        "motorways": "Any jams or closures on the motorway near {place} right now?",
+        "lorry": "Where is a lorry park near {place}?",
+        "charging": "Where is the nearest charging station in {place}?",
+        "groceries": "Where is the nearest supermarket in {place}?",
+        "health": "Where is the nearest pharmacy in {place}?",
+        "money": "Where is the nearest cash machine in {place}?",
+        "food": "Where can I eat in {place}?",
+        "lodging": "Where can I find a hotel in {place}?",
+        "garage": "Where is the nearest car repair shop in {place}?",
+        "police": "Where is the nearest police station in {place}?",
+        "toilets": "Where is the nearest public toilet in {place}?",
+        "neighbours": "How are things in the towns around?",
+        "speed": "Where are the speed cameras in {place}?"
+      },
+      "watch": {
+        "warnings": "Tell me here in this chat as soon as a severe-weather warning comes for {place}.",
+        "stations": "Tell me here in this chat if the next departures in {place} run late.",
+        "roads": "Tell me here in this chat when the traffic situation near {place} changes.",
+        "motorways": "Tell me here in this chat when a closure appears on the motorways near {place}.",
+        "charging": "Tell me here in this chat as soon as a charge point turns free at the nearest charging station in {place}."
+      }
     }
   },
   "board": {

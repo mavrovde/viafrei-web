@@ -20,7 +20,7 @@ const open = placeOpenOf(Astro.url.searchParams);
 const ev = chargingFilterForTopics(Astro.url.searchParams, topicsOf(Astro.url.searchParams));
 // viafrei-web#13: the place page from the API when its WEB_API_SOURCES group is on (off by default); a typed name and a
 // no-script or filtered view (`?…`) stay on the digest's path, which alone holds the name lookup and the card pagers
-const viaApi = env.apiUrl !== undefined && fromApi(env, "place") && [...Astro.url.searchParams.keys()].length === 0 ? await resolvePlacePageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs }) : null;
+const viaApi = env.apiUrl !== undefined && fromApi(env, "place") && [...Astro.url.searchParams.keys()].length === 0 ? await resolvePlacePageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs, request: Astro.request }) : null;
 const a = viaApi ?? await resolvePlacePage(lang, Astro.params["slug"] ?? "", { baseUrl: env.digestUrl, timeoutMs: env.placeTimeoutMs, mapPlatform: Astro.locals.mapPlatform, asksUrl: env.digestUrl, request: Astro.request, open, ev, endsAt: Astro.locals.budgetEndsAt });
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);

@@ -659,6 +659,36 @@
       "hgv": "Kravas auto",
       "unnamed": "vieta bez ielas",
       "notice": "Piezīme par lietošanu (§ 23 Abs. 1c StVO): transportlīdzekļa vadītājs braukšanas laikā nedrīkst darbināt vai izmantot tehnisku ierīci vai lietotnes funkciju, kas parāda satiksmes kontroles pasākumus vai traucē tos. Tas attiecas arī uz pasažiera viedtālruni, ja vadītājs no tā gūst labumu (OLG Karlsruhe). Pārkāpums maksā 75 € un vienu soda punktu Flensburgā. Šī informācija paredzēta tikai plānošanai pirms brauciena vai apstāšanās laikā. Vietas iegūtas no oficiāliem un atvērtiem avotiem, un tās var būt nepilnīgas vai novecojušas; mobilās pārbaudes iespējamas jebkurā laikā un vietā. Vienmēr ievērojiet noteikto ātruma ierobežojumu. Tā nav juridiska konsultācija."
+    },
+    "ask": {
+      "label": "Pajautājiet savam MI asistentam",
+      "q": {
+        "warnings": "Vai vietā {place} pašlaik ir spēkā brīdinājums par bīstamiem laikapstākļiem?",
+        "stations": "Kas nākamais atiet vietā {place}, un vai tas ir laikā?",
+        "fuel": "Kur vietā {place} pašlaik ir lētākā degviela?",
+        "parking": "Kur vietā {place} varu novietot automašīnu?",
+        "roads": "Vai netālu no vietas {place} ir slēgti posmi vai sastrēgumi?",
+        "motorways": "Vai uz autobāna netālu no vietas {place} pašlaik ir sastrēgumi vai slēgti posmi?",
+        "lorry": "Kur netālu no vietas {place} ir kravas automašīnu stāvvieta?",
+        "charging": "Kur vietā {place} ir tuvākā uzlādes stacija?",
+        "groceries": "Kur ir tuvākais lielveikals {place}?",
+        "health": "Kur ir tuvākā aptieka {place}?",
+        "money": "Kur ir tuvākais bankomāts {place}?",
+        "food": "Kur varu paēst {place}?",
+        "lodging": "Kur atrast viesnīcu {place}?",
+        "garage": "Kur ir tuvākais autoserviss {place}?",
+        "police": "Kur ir tuvākais policijas iecirknis {place}?",
+        "toilets": "Kur ir tuvākā publiskā tualete {place}?",
+        "neighbours": "Kāda ir situācija apkārtējās pilsētās?",
+        "speed": "Kur ir ātruma kameras {place}?"
+      },
+      "watch": {
+        "warnings": "Paziņo man šeit, šajā sarunā, tiklīdz vietai {place} tiek izsludināts brīdinājums par bīstamiem laikapstākļiem.",
+        "stations": "Paziņo man šeit, šajā sarunā, ja nākamās atiešanas vietā {place} kavējas.",
+        "roads": "Paziņo man šeit, šajā sarunā, kad mainās satiksmes situācija netālu no vietas {place}.",
+        "motorways": "Paziņo man šeit, šajā sarunā, kad uz autobāniem netālu no vietas {place} parādās slēgts posms.",
+        "charging": "Paziņo man šeit, šajā sarunā, tiklīdz tuvākajā uzlādes stacijā vietā {place} atbrīvojas uzlādes punkts."
+      }
     }
   },
   "board": {

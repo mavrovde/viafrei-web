@@ -9,7 +9,10 @@ import { fetchPlaceIndex, placeKeyOfSlug, placeNameOfSlug, type PlaceFragment, t
 import type { TileFetchOptions } from "./tiles.js";
 import { CARDS_MIN_MS, placeCardsPlaceholder, placeFirstRender, type FirstRenderOptions } from "./place-first.js";
 import { budgetLeft, pageBudgetMs, withinBudget } from "./page-budget.js";
-import type { AskingRequest } from "./fuel-refresh.js";
+import { personAsks, type AskingRequest } from "./fuel-refresh.js";
+import { withDeadline } from "./fill.js";
+import { EMPTY_ASKS } from "./ask.js";
+import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js";
 import { esc } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
@@ -81,7 +84,13 @@ export async function resolvePlacePage(
 }
 
 /** The API path of the place page (`WEB_API_SOURCES` `place`, viafrei-web#13). */
-export type PlaceApiPath = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
+export type PlaceApiPath = {
+  readonly cache: ApiCache;
+  readonly timeoutMs?: number;
+  readonly now?: () => Date;
+  /** #110: the page's request; a person's view (`personAsks`, as the digest's path) gets the cards' live answers. */
+  readonly request?: AskingRequest;
+};
 
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -116,12 +125,16 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   const named = namedPointOf(o.envelope.data);
   if (named === null) return { kind: "unavailable" };
   const { name, at } = named;
-  const [reads, where] = await Promise.all([
-    readPlaceCards(api.cache, lang, at, { ...t0, placeId: slug }),
-    api.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 }),
-  ]);
+  const cards = readPlaceCards(api.cache, lang, at, { ...t0, placeId: slug });
+  // #110: a person's view asks the cards' live answers beside the cards' reads, through the API (never the MCP); a
+  // crawler, a prefetch or a HEAD gets the cards with their questions alone, as on the digest's path
+  const asking = api.request !== undefined && personAsks(api.request, "document") ? readPlaceAsks(api.cache, lang, at, cards, t0) : null;
+  const [reads, where] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 })]);
   const ags = agsOf(where.state === "fresh" || where.state === "stale" ? where.envelope.data : null);
-  const html = renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, api.now?.() ?? new Date()) });
+  const now = api.now?.() ?? new Date();
+  // answers still out once the cards are in wait the digest path's first-render deadline, no longer
+  const asks = asking === null ? EMPTY_ASKS : await withDeadline(asking, PLACE_ASKS_SSR_MS, EMPTY_ASKS);
+  const html = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now) }), lang, asks, now);
   return { kind: "page", place: { html, at: ags === null ? "" : `ags:${ags}`, label: name, point: false, slug }, slug };
 }
 

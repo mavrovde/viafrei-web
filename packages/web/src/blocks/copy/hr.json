@@ -659,6 +659,36 @@
       "hgv": "Teretna vozila",
       "unnamed": "mjesto bez ulice",
       "notice": "Napomena o korištenju (§ 23 Abs. 1c StVO): tko upravlja vozilom, ne smije tijekom vožnje rukovati niti koristiti tehnički uređaj ili funkciju aplikacije koja prikazuje ili ometa nadzor prometa. To vrijedi i za pametni telefon suputnika ako vozač od njega ima koristi (OLG Karlsruhe). Prekršaji koštaju 75 € i jedan bod u Flensburgu. Ovi su podaci namijenjeni samo planiranju prije polaska ili tijekom zaustavljanja. Lokacije potječu iz službenih i otvorenih izvora i mogu biti nepotpune ili zastarjele; mobilne kontrole moguće su bilo kada i bilo gdje. Uvijek se pridržavajte važećeg ograničenja brzine. Nije pravni savjet."
+    },
+    "ask": {
+      "label": "Pitajte svog AI asistenta",
+      "q": {
+        "warnings": "Postoji li trenutačno upozorenje na nevrijeme za mjesto {place}?",
+        "stations": "Što sljedeće polazi u mjestu {place} i je li na vrijeme?",
+        "fuel": "Gdje je gorivo u mjestu {place} trenutačno najjeftinije?",
+        "parking": "Gdje mogu parkirati u mjestu {place}?",
+        "roads": "Ima li zatvaranja ili zastoja kod mjesta {place}?",
+        "motorways": "Ima li trenutačno zastoja ili zatvaranja na autocesti kod mjesta {place}?",
+        "lorry": "Gdje je parkiralište za kamione kod mjesta {place}?",
+        "charging": "Gdje je najbliža punionica u mjestu {place}?",
+        "groceries": "Gdje je najbliži supermarket u {place}?",
+        "health": "Gdje je najbliža ljekarna u {place}?",
+        "money": "Gdje je najbliži bankomat u {place}?",
+        "food": "Gdje mogu jesti u {place}?",
+        "lodging": "Gdje mogu naći hotel u {place}?",
+        "garage": "Gdje je najbliži autoservis u {place}?",
+        "police": "Gdje je najbliža policijska postaja u {place}?",
+        "toilets": "Gdje je najbliži javni WC u {place}?",
+        "neighbours": "Kakva je situacija u okolnim mjestima?",
+        "speed": "Gdje su kamere za brzinu u {place}?"
+      },
+      "watch": {
+        "warnings": "Javi mi ovdje u chatu čim stigne upozorenje na nevrijeme za mjesto {place}.",
+        "stations": "Javi mi ovdje u chatu ako sljedeći polasci u mjestu {place} kasne.",
+        "roads": "Javi mi ovdje u chatu kad se promijeni stanje prometa kod mjesta {place}.",
+        "motorways": "Javi mi ovdje u chatu kad se na autocestama kod mjesta {place} pojavi zatvaranje.",
+        "charging": "Javi mi ovdje u chatu čim se oslobodi priključak na najbližoj punionici u mjestu {place}."
+      }
     }
   },
   "board": {

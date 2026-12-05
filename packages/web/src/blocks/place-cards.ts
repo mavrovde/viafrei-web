@@ -17,6 +17,10 @@
  * cache kept the answer past its life; the error sentence when the API did not answer or the answer does not hold.
  * Every credit line is the answer's own (`meta.attribution`), printed beside the rows it covers. No Tankerkönig datum
  * is ever read here: the fuel card is its frame, and the page's script asks the prices for a person's view.
+ *
+ * viafrei-web#110: every card that is no error card asks its question to the reader's AI assistant under its rows
+ * (`pcard__ask`, the digest's `card()` words), the cards an assistant can also watch a second line, then the "only with
+ * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
@@ -32,6 +36,7 @@ import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { chargingBlockHtml, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
 import { areaError, type ObjectArea } from "../lib/object-area.js";
+import { connectNoteLineHtml } from "../lib/connect-note.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: 5_000, nearby: 15_000, speed: 5_000 } as const;
@@ -44,7 +49,7 @@ type Need = (typeof NEEDS)[number];
 export const PLACE_CARD_ORDER = ["warnings", "stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", ...NEEDS, "neighbours", "speed"] as const;
 export type PlaceCardId = (typeof PLACE_CARD_ORDER)[number];
 const ICON: Readonly<Record<PlaceCardId, string>> = {
-  warnings: "⚠️", stations: "🚆", fuel: "⛽", parking: "🅿", roads: "🚧", motorways: "🛣", lorry: "🚛", charging: "🔌", groceries: "🛒", health: "⚕️",
+  warnings: "⛈", stations: "🚆", fuel: "⛽", parking: "🅿", roads: "🚧", motorways: "🛣", lorry: "🚛", charging: "🔌", groceries: "🛒", health: "⚕️",
   money: "🏧", food: "☕", lodging: "🛏️", garage: "🔧", police: "🚓", toilets: "🚻", neighbours: "🏙", speed: "📷",
 };
 
@@ -117,10 +122,31 @@ function lampHtml(lang: Lang, lamp: Lamp | null): string {
   return `<span class="mw-lamp mw-lamp--${w}"><span class="mw-lamp__dot" aria-hidden="true"></span>${esc(fill(c.crossings.lamp, { lamp: lamp === null ? c.crossings.grey : c.ampel.lamp[LAMP_WORD[lamp]] }))}</span>`;
 }
 
-/** The card's frame: its head (icon, title), its body, the sources beside the rows. */
+/**
+ * Where a card's question lines go (#110): after its body, before its sources, as the digest's `card()` places them. A
+ * comment, filled by `renderPlaceCards` (which knows the place's name) and taken out of an error card, which asks nothing.
+ */
+const ASK_SLOT = "<!--pcard-ask-->";
+
+/** The card's frame: its head (icon, title), its body, its question lines' slot, the sources beside the rows. */
 function cardHtml(id: PlaceCardId, title: string, body: string, foot = "", attention = false): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot" id="pcard-${id}-sources">${foot}</footer>`;
-  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3></header>${body}${f}</article>`;
+  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3></header>${body}${ASK_SLOT}${f}</article>`;
+}
+
+/** The cards an assistant can also watch for the reader (the digest's `words.watch`, `watch_situation`): their second line. */
+const WATCHED: ReadonlySet<PlaceCardId> = new Set(["warnings", "stations", "roads", "motorways", "charging"]);
+
+/**
+ * A card's question lines (#110): "Ask your AI assistant: …" in the page's language with the place's name, the watch
+ * line where the card has one, and the note that the answer needs ViaFrei connected — the digest's `card()` markup.
+ */
+export function cardAskHtml(lang: Lang, id: PlaceCardId, place: string): string {
+  const a = BLOCKS_COPY[lang].place.ask;
+  const line = (q: string, modifier: string): string =>
+    `<p class="pcard__ask${modifier}"><span class="pcard__asklabel">${esc(a.label)}:</span> <q class="pcard__q">${esc(fill(q, { place: "\u0000" })).replace("\u0000", nameHtml(place))}</q></p>`;
+  const watch = WATCHED.has(id) ? line(a.watch[id as keyof typeof a.watch], " pcard__ask--watch") : "";
+  return line(a.q[id], "") + watch + connectNoteLineHtml(lang, "place");
 }
 
 const lead = (text: string): string => `<p class="pcard__lead">${esc(text)}</p>`;
@@ -130,7 +156,7 @@ const ring = (lang: Lang, m: number): string => distanceText(lang, m);
 
 /** The card's error sentence: the API did not answer, or its answer does not hold. Nothing was shown, so no credit. */
 function errorCard(lang: Lang, id: PlaceCardId, title: string, sentence = BLOCKS_COPY[lang].place.error): string {
-  return cardHtml(id, title, lead(sentence));
+  return cardHtml(id, title, lead(sentence)).replace(ASK_SLOT, "");
 }
 
 /** The stale line: the site's copy of the answer was kept past its life because the API did not answer again. */
@@ -553,7 +579,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   return (
     `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${heading}</h2>${share}` +
     placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now) +
-    PLACE_CARD_ORDER.map((id) => cards[id]()).join("") +
+    PLACE_CARD_ORDER.map((id) => cards[id]().replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label))).join("") +
     quietHtml(lang, reads.weather, o.now) +
     `</section>`
   );

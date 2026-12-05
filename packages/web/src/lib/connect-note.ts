@@ -43,6 +43,14 @@ export function connectNoteHtml(lang: Lang, source: ConnectSource): Html {
   });
 }
 
+/**
+ * The note's one line without its in-place how-to: the sentence, the endpoint chip and the link to the connect page's
+ * client list. What stands under a place card's question lines (viafrei-web#110), as the digest's `askNoteHtml` writes it.
+ */
+export function connectNoteLineHtml(lang: Lang, source: ConnectSource): Html {
+  return connectNote({ text: esc(t(lang, "connectNote.text")), link: esc(t(lang, "connectNote.link")), href: connectGuideHref(lang), source, chip: chipWords(lang) });
+}
+
 /** The id of the one full how-to on a page: every later note's link leads to it. */
 export const CONNECT_HOW_ID = "connect-how";
 

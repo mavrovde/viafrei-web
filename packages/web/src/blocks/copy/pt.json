@@ -644,6 +644,36 @@
       "hgv": "Pesados",
       "unnamed": "local sem rua",
       "notice": "Nota de utilização (§ 23 Abs. 1c StVO): quem conduz um veículo não pode, durante a condução, operar nem utilizar qualquer dispositivo técnico ou função de aplicação que indique ou perturbe controlos de trânsito. Isto aplica-se também ao smartphone de um passageiro, se o condutor dele beneficiar (OLG Karlsruhe). As infrações custam 75 € e um ponto em Flensburg. Estas informações destinam-se apenas ao planeamento antes de iniciar a viagem ou durante uma paragem. As localizações provêm de fontes oficiais e abertas e podem estar incompletas ou desatualizadas; controlos móveis são possíveis a qualquer momento e em qualquer lugar. Respeite sempre o limite de velocidade em vigor. Não constitui aconselhamento jurídico."
+    },
+    "ask": {
+      "label": "Pergunte ao seu assistente de IA",
+      "q": {
+        "warnings": "Há neste momento algum aviso de mau tempo para {place}?",
+        "stations": "O que parte a seguir em {place}, e está a horas?",
+        "fuel": "Onde está o combustível mais barato em {place} neste momento?",
+        "parking": "Onde posso estacionar em {place}?",
+        "roads": "Há cortes ou filas perto de {place}?",
+        "motorways": "Há neste momento filas ou cortes na autoestrada perto de {place}?",
+        "lorry": "Onde há estacionamento para pesados perto de {place}?",
+        "charging": "Onde fica o posto de carregamento mais próximo em {place}?",
+        "groceries": "Onde fica o supermercado mais próximo em {place}?",
+        "health": "Onde fica a farmácia mais próxima em {place}?",
+        "money": "Onde fica o multibanco mais próximo em {place}?",
+        "food": "Onde posso comer em {place}?",
+        "lodging": "Onde encontro um hotel em {place}?",
+        "garage": "Onde fica a oficina mais próxima em {place}?",
+        "police": "Onde fica a esquadra de polícia mais próxima em {place}?",
+        "toilets": "Onde fica o WC público mais próximo em {place}?",
+        "neighbours": "Como está a situação nas localidades à volta?",
+        "speed": "Onde estão os radares em {place}?"
+      },
+      "watch": {
+        "warnings": "Avisa-me aqui no chat assim que houver um aviso de mau tempo para {place}.",
+        "stations": "Avisa-me aqui no chat se as próximas partidas em {place} estiverem atrasadas.",
+        "roads": "Avisa-me aqui no chat quando a situação do trânsito perto de {place} mudar.",
+        "motorways": "Avisa-me aqui no chat quando aparecer um novo corte nas autoestradas perto de {place}.",
+        "charging": "Avisa-me aqui no chat assim que ficar livre um ponto no posto de carregamento mais próximo em {place}."
+      }
     }
   },
   "board": {

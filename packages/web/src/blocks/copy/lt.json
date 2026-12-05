@@ -675,6 +675,36 @@
       "hgv": "Sunkvežimiai",
       "unnamed": "vieta be gatvės",
       "notice": "Pastaba dėl naudojimo (§ 23 Abs. 1c StVO): transporto priemonę vairuojantis asmuo važiuodamas negali valdyti ar naudoti jokio techninio prietaiso ar programėlės funkcijos, kuri rodo eismo kontrolės priemones arba joms trukdo. Tai taikoma ir keleivio išmaniajam telefonui, jei vairuotojas iš jo gauna naudos (OLG Karlsruhe). Pažeidimas kainuoja 75 € ir vieną baudos tašką Flensburge. Ši informacija skirta tik planuoti prieš kelionę arba sustojus. Vietos paimtos iš oficialių ir atvirų šaltinių ir gali būti neišsamios ar pasenusios; mobilūs patikrinimai galimi bet kada ir bet kur. Visada laikykitės galiojančio greičio apribojimo. Tai nėra teisinė konsultacija."
+    },
+    "ask": {
+      "label": "Paklauskite savo DI asistento",
+      "q": {
+        "warnings": "Ar vietovėje {place} šiuo metu galioja įspėjimas apie pavojingus orus?",
+        "stations": "Kas artimiausiu metu išvyksta vietovėje {place} ir ar laiku?",
+        "fuel": "Kur vietovėje {place} šiuo metu pigiausi degalai?",
+        "parking": "Kur vietovėje {place} galiu pastatyti automobilį?",
+        "roads": "Ar netoli vietovės {place} yra uždarymų ar spūsčių?",
+        "motorways": "Ar šiuo metu greitkelyje netoli vietovės {place} yra spūsčių ar uždarymų?",
+        "lorry": "Kur netoli vietovės {place} yra sunkvežimių stovėjimo aikštelė?",
+        "charging": "Kur vietovėje {place} artimiausia įkrovimo stotelė?",
+        "groceries": "Kur artimiausias prekybos centras {place}?",
+        "health": "Kur artimiausia vaistinė {place}?",
+        "money": "Kur artimiausias bankomatas {place}?",
+        "food": "Kur galiu pavalgyti {place}?",
+        "lodging": "Kur rasti viešbutį {place}?",
+        "garage": "Kur artimiausias autoservisas {place}?",
+        "police": "Kur artimiausias policijos komisariatas {place}?",
+        "toilets": "Kur artimiausias viešasis tualetas {place}?",
+        "neighbours": "Kokia padėtis aplinkiniuose miestuose?",
+        "speed": "Kur yra greičio kameros {place}?"
+      },
+      "watch": {
+        "warnings": "Praneškite man čia, šiame pokalbyje, kai tik vietovei {place} bus paskelbtas įspėjimas apie pavojingus orus.",
+        "stations": "Praneškite man čia, šiame pokalbyje, jei artimiausi išvykimai vietovėje {place} vėluos.",
+        "roads": "Praneškite man čia, šiame pokalbyje, kai pasikeis eismo padėtis netoli vietovės {place}.",
+        "motorways": "Praneškite man čia, šiame pokalbyje, kai greitkeliuose netoli vietovės {place} atsiras uždarymas.",
+        "charging": "Praneškite man čia, šiame pokalbyje, kai tik artimiausioje įkrovimo stotelėje vietovėje {place} atsilaisvins įkrovimo taškas."
+      }
     }
   },
   "board": {

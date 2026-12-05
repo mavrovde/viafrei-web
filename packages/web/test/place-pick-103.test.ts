@@ -18,6 +18,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { placeRoute } from "../src/lib/fragment-route.js";
 import { resetSlugKeys } from "../src/lib/place.js";
 import type { FetchLike } from "../src/lib/tiles.js";
@@ -273,8 +274,8 @@ describe("viafrei-web#103: a picked key from the API", () => {
 
   // Parity of the live local answers (`spliceAnswers`): the digest's path asks them for the cards' key, which for a pick
   // is the point it resolved to (`pt:…`: the digest heads a pick's cards by its point, server/app.ts Place-Key), and
-  // `fetchLocalAsks` answers only a Gemeinde's key (`ags:` + 8 digits), so a pick's cards carry none on either path;
-  // the API's cards carry no question line (`pcard__ask`) a splice could follow either.
+  // `fetchLocalAsks` answers only a Gemeinde's key (`ags:` + 8 digits), so a pick's cards carry none on either path.
+  // #110: the API's cards carry each card's question line (`pcard__ask`) as the digest's do, the answer's place under it.
   describe("the live local answers of a pick", () => {
     const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
     const asks = (at: string): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", ...PERSON }, body: JSON.stringify({ at, lang: "en", how: "manual" }) });
@@ -291,7 +292,7 @@ describe("viafrei-web#103: a picked key from the API", () => {
       return Promise.resolve({ status: 200, headers: { get: () => "application/json" }, text: () => Promise.resolve(JSON.stringify({ answers: [] })) });
     };
 
-    it.each(["plz:10115", "dst:2950158"])("%s: the digest's path asks no local answers for the pick's point, and the API's path asks none either", async (key) => {
+    it.each(["plz:10115", "dst:2950158"])("%s: the digest's path asks no local answers for the pick's point, and the API's path asks none either; its cards keep their question lines", async (key) => {
       askedLocal.length = 0;
       resetSlugKeys();
       const asked: string[] = [];
@@ -302,7 +303,14 @@ describe("viafrei-web#103: a picked key from the API", () => {
       const { res } = await route(key, [postcodeRow("10115", "Berlin"), districtRow]);
       expect(res.status).toBe(200);
       expect(askedLocal).toEqual([]);
-      expect(all(await res.text(), ".pcard__ask")).toEqual([]);
+      const body = await res.text();
+      expect(all(body, ".qa-answer")).toEqual([]);
+      // every card that reads asks its question to the reader's assistant, in the page's language, the pick's name in it
+      const lines = all(body, "article.pcard .pcard__ask").map((p) => text(p));
+      expect(lines.length).toBeGreaterThan(0);
+      expect(lines.every((l) => l.startsWith(`${BLOCKS_COPY.en.place.ask.label}: `))).toBe(true);
+      const questions = [...Object.values(BLOCKS_COPY.en.place.ask.q), ...Object.values(BLOCKS_COPY.en.place.ask.watch)].map((q) => new RegExp(`^${BLOCKS_COPY.en.place.ask.label}: ${q.replace(/[.*+?^$()|[\]\\]/gu, "\\$&").replace("{place}", ".+")}$`, "u"));
+      for (const l of lines) expect(questions.some((re) => re.test(l)), l).toBe(true);
     });
   });
 });

@@ -643,6 +643,36 @@
       "hgv": "Lastbiler",
       "unnamed": "sted uden gade",
       "notice": "Bemærkning om brug (§ 23 Abs. 1c StVO): den, der fører et køretøj, må under kørslen ikke betjene eller bruge noget teknisk apparat eller nogen app-funktion, der viser eller forstyrrer færdselskontrol. Det gælder også en passagers smartphone, hvis føreren har gavn af den (OLG Karlsruhe). Overtrædelser koster 75 € og ét point i Flensburg. Disse oplysninger er kun beregnet til planlægning før afgang eller under et ophold. Placeringerne stammer fra officielle og åbne kilder og kan være ufuldstændige eller forældede; mobile kontroller er mulige når som helst og overalt. Overhold altid den gældende hastighedsgrænse. Ikke juridisk rådgivning."
+    },
+    "ask": {
+      "label": "Spørg din AI-assistent",
+      "q": {
+        "warnings": "Er der en uvejrsvarsel for {place} lige nu?",
+        "stations": "Hvad kører der næste gang fra {place}, og er det til tiden?",
+        "fuel": "Hvor tanker jeg billigst i {place} lige nu?",
+        "parking": "Hvor kan jeg parkere i {place}?",
+        "roads": "Er der spærringer eller kø ved {place}?",
+        "motorways": "Er der kø eller spærringer på motorvejen ved {place} lige nu?",
+        "lorry": "Hvor finder jeg en lastbilparkering ved {place}?",
+        "charging": "Hvor er den nærmeste ladestander i {place}?",
+        "groceries": "Hvor er det nærmeste supermarked i {place}?",
+        "health": "Hvor er det nærmeste apotek i {place}?",
+        "money": "Hvor er den nærmeste hæveautomat i {place}?",
+        "food": "Hvor kan jeg spise i {place}?",
+        "lodging": "Hvor finder jeg et hotel i {place}?",
+        "garage": "Hvor er det nærmeste autoværksted i {place}?",
+        "police": "Hvor er den nærmeste politistation i {place}?",
+        "toilets": "Hvor er det nærmeste offentlige toilet i {place}?",
+        "neighbours": "Hvordan er situationen i byerne omkring?",
+        "speed": "Hvor er fartkameraerne i {place}?"
+      },
+      "watch": {
+        "warnings": "Sig til her i chatten, så snart der kommer en uvejrsvarsel for {place}.",
+        "stations": "Sig til her i chatten, hvis de næste afgange i {place} er forsinket.",
+        "roads": "Sig til her i chatten, når trafiksituationen ved {place} ændrer sig.",
+        "motorways": "Sig til her i chatten, når der kommer en spærring på motorvejene ved {place}.",
+        "charging": "Sig til her i chatten, så snart et ladepunkt bliver ledigt ved den nærmeste ladestander i {place}."
+      }
     }
   },
   "board": {

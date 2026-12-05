@@ -643,6 +643,36 @@
       "hgv": "Kamyon",
       "unnamed": "sokak adı olmayan yer",
       "notice": "Kullanım notu (§ 23 Abs. 1c StVO): araç kullanan kişi, sürüş sırasında trafik denetimlerini gösteren veya engelleyen hiçbir teknik cihazı ya da uygulama işlevini çalıştıramaz veya kullanamaz. Bu, sürücü yararlandığı takdirde bir yolcunun akıllı telefonu için de geçerlidir (OLG Karlsruhe). İhlaller 75 € para cezasına ve Flensburg'da bir puana yol açar. Bu bilgiler yalnızca yola çıkmadan önce veya mola sırasında planlama içindir. Konumlar resmi ve açık kaynaklardan gelir ve eksik veya güncel olmayabilir; mobil denetimler her zaman ve her yerde mümkündür. Her zaman geçerli hız sınırına uyun. Hukuki danışmanlık değildir."
+    },
+    "ask": {
+      "label": "Yapay zekâ asistanınıza sorun",
+      "q": {
+        "warnings": "Şu anda {place} için kötü hava uyarısı var mı?",
+        "stations": "{place} içinde sıradaki kalkış ne zaman ve zamanında mı?",
+        "fuel": "Şu anda {place} içinde en ucuz yakıt nerede?",
+        "parking": "{place} içinde nereye park edebilirim?",
+        "roads": "{place} yakınında yol kapanışı veya sıkışıklık var mı?",
+        "motorways": "{place} yakınındaki otoyolda şu anda sıkışıklık ya da kapatma var mı?",
+        "lorry": "{place} yakınında tır parkı nerede?",
+        "charging": "{place} içinde en yakın şarj istasyonu nerede?",
+        "groceries": "{place} içinde en yakın süpermarket nerede?",
+        "health": "{place} içinde en yakın eczane nerede?",
+        "money": "{place} içinde en yakın ATM nerede?",
+        "food": "{place} içinde nerede yemek yiyebilirim?",
+        "lodging": "{place} içinde nerede otel bulabilirim?",
+        "garage": "{place} içinde en yakın oto tamirci nerede?",
+        "police": "{place} içinde en yakın karakol nerede?",
+        "toilets": "{place} içinde en yakın umumi tuvalet nerede?",
+        "neighbours": "Çevredeki şehirlerde durum nasıl?",
+        "speed": "{place} içinde hız kameraları nerede?"
+      },
+      "watch": {
+        "warnings": "{place} için bir şiddetli hava uyarısı gelir gelmez burada, sohbette bana haber ver.",
+        "stations": "{place} içinde sonraki kalkışlar gecikirse burada, sohbette bana haber ver.",
+        "roads": "{place} yakınında trafik durumu değişince burada, sohbette bana haber ver.",
+        "motorways": "{place} yakınındaki otoyollarda bir kapatma olursa burada, sohbette bana haber ver.",
+        "charging": "{place} içindeki en yakın şarj istasyonunda bir şarj noktası boşalır boşalmaz burada, sohbette bana haber ver."
+      }
     }
   },
   "board": {

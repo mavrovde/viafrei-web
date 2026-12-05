@@ -644,6 +644,36 @@
       "hgv": "Poids lourds",
       "unnamed": "lieu sans rue",
       "notice": "Remarque sur l'utilisation (§ 23 Abs. 1c StVO) : la personne qui conduit un véhicule ne doit, pendant la conduite, ni faire fonctionner ni utiliser un appareil technique ou une fonction d'application qui signale ou perturbe les contrôles de la circulation. Cela vaut aussi pour le smartphone d'un passager si le conducteur en profite (OLG Karlsruhe). Une infraction coûte 75 € et un point à Flensburg. Ces informations sont destinées uniquement à la planification avant le départ ou pendant un arrêt. Les emplacements proviennent de sources officielles et ouvertes et peuvent être incomplets ou obsolètes ; des contrôles mobiles sont possibles à tout moment et partout. Respectez toujours la vitesse maximale autorisée. Ceci n'est pas un conseil juridique."
+    },
+    "ask": {
+      "label": "Demandez à votre assistant IA",
+      "q": {
+        "warnings": "Y a-t-il une alerte aux intempéries pour {place} en ce moment ?",
+        "stations": "Qu’est-ce qui part bientôt à {place}, et est-ce à l’heure ?",
+        "fuel": "Où le carburant est-il le moins cher à {place} en ce moment ?",
+        "parking": "Où puis-je me garer à {place} ?",
+        "roads": "Y a-t-il des fermetures ou des bouchons près de {place} ?",
+        "motorways": "Y a-t-il des bouchons ou des fermetures sur l’autoroute près de {place} en ce moment ?",
+        "lorry": "Où trouver un parking poids lourds près de {place} ?",
+        "charging": "Où est la station de recharge la plus proche à {place} ?",
+        "groceries": "Où est le supermarché le plus proche à {place} ?",
+        "health": "Où est la pharmacie la plus proche à {place} ?",
+        "money": "Où est le distributeur de billets le plus proche à {place} ?",
+        "food": "Où puis-je manger à {place} ?",
+        "lodging": "Où trouver un hôtel à {place} ?",
+        "garage": "Où est le garage le plus proche à {place} ?",
+        "police": "Où est le commissariat le plus proche à {place} ?",
+        "toilets": "Où sont les toilettes publiques les plus proches à {place} ?",
+        "neighbours": "Quelle est la situation dans les villes alentour ?",
+        "speed": "Où sont les radars à {place} ?"
+      },
+      "watch": {
+        "warnings": "Préviens-moi ici, dans cette conversation, dès qu’une alerte aux intempéries est émise pour {place}.",
+        "stations": "Préviens-moi ici, dans cette conversation, si les prochains départs à {place} sont en retard.",
+        "roads": "Préviens-moi ici, dans cette conversation, quand la situation du trafic change près de {place}.",
+        "motorways": "Préviens-moi ici, dans cette conversation, quand une fermeture apparaît sur les autoroutes près de {place}.",
+        "charging": "Préviens-moi ici, dans cette conversation, dès qu’un point de recharge se libère à la station de recharge la plus proche à {place}."
+      }
     }
   },
   "board": {

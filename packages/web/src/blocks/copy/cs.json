@@ -664,6 +664,36 @@
       "hgv": "Nákladní",
       "unnamed": "místo bez ulice",
       "notice": "Upozornění k použití (§ 23 Abs. 1c StVO): kdo řídí vozidlo, nesmí během jízdy obsluhovat ani používat žádné technické zařízení ani funkci aplikace, která zobrazuje nebo ruší dopravní kontroly. To platí i pro chytrý telefon spolujezdce, pokud z něj řidič těží (OLG Karlsruhe). Přestupek stojí 75 € a jeden bod ve Flensburgu. Tyto údaje slouží pouze k plánování před jízdou nebo během zastávky. Místa pocházejí z úředních a otevřených zdrojů a mohou být neúplná nebo zastaralá; mobilní kontroly jsou možné kdykoli a kdekoli. Vždy dodržujte platnou nejvyšší povolenou rychlost. Nejde o právní poradenství."
+    },
+    "ask": {
+      "label": "Zeptejte se svého AI asistenta",
+      "q": {
+        "warnings": "Platí teď pro místo {place} varování před nebezpečným počasím?",
+        "stations": "Co nejbližší odjíždí v místě {place} a jede to včas?",
+        "fuel": "Kde v místě {place} teď natankuji nejlevněji?",
+        "parking": "Kde můžu zaparkovat v místě {place}?",
+        "roads": "Jsou v okolí místa {place} uzavírky nebo kolony?",
+        "motorways": "Je teď na dálnici v okolí místa {place} kolona nebo uzavírka?",
+        "lorry": "Kde najdu poblíž místa {place} parkoviště pro kamiony?",
+        "charging": "Kde je nejbližší nabíječka v místě {place}?",
+        "groceries": "Kde je nejbližší supermarket v {place}?",
+        "health": "Kde je nejbližší lékárna v {place}?",
+        "money": "Kde je nejbližší bankomat v {place}?",
+        "food": "Kde se můžu najíst v {place}?",
+        "lodging": "Kde najdu hotel v {place}?",
+        "garage": "Kde je nejbližší autoservis v {place}?",
+        "police": "Kde je nejbližší policejní služebna v {place}?",
+        "toilets": "Kde je nejbližší veřejná toaleta v {place}?",
+        "neighbours": "Jaká je situace v okolních městech?",
+        "speed": "Kde jsou radary v {place}?"
+      },
+      "watch": {
+        "warnings": "Dej mi tady v chatu vědět, jakmile pro místo {place} přijde varování před nebezpečným počasím.",
+        "stations": "Dej mi tady v chatu vědět, pokud budou mít nejbližší odjezdy v místě {place} zpoždění.",
+        "roads": "Dej mi tady v chatu vědět, až se změní dopravní situace v okolí místa {place}.",
+        "motorways": "Dej mi tady v chatu vědět, až na dálnicích v okolí místa {place} přibude uzavírka.",
+        "charging": "Dej mi tady v chatu vědět, jakmile se na nejbližší nabíječce v místě {place} uvolní nabíjecí bod."
+      }
     }
   },
   "board": {
