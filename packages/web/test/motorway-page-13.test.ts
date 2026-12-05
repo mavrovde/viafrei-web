@@ -89,6 +89,28 @@ function widened(schema: Schema | undefined, v: unknown): unknown {
   return o;
 }
 /**
+ * The lists `widened` is meant to widen (their rows have an enumerated field) that are empty in `v`, by path: an empty
+ * list gains no row, so the cards it feeds would go unread.
+ */
+function unwidenable(schema: Schema | undefined, v: unknown): readonly string[] {
+  const empty = new Set<string>();
+  const filled = new Set<string>();
+  const walk = (sc: Schema | undefined, x: unknown, path: string): void => {
+    const s = valueSchema(sc);
+    if (s === undefined || x === null || typeof x !== "object") return;
+    if (Array.isArray(x)) {
+      const enumerated = Object.values(valueSchema(s.items)?.properties ?? {}).some((p) => ((valueSchema(p) as EnumSchema | undefined)?.enum ?? []).length > 0);
+      if (enumerated) (x.length === 0 ? empty : filled).add(path);
+      for (const row of x) walk(s.items, row, `${path}[]`);
+      return;
+    }
+    for (const [key, prop] of Object.entries(s.properties ?? {})) if (key in x) walk(prop, (x as Record<string, unknown>)[key], `${path}.${key}`);
+  };
+  walk(schema, v, "");
+  // a list empty in one row and filled in another is reached
+  return [...empty].filter((p) => !filled.has(p));
+}
+/**
  * `v` with every property the contract marks nullable at nullable depth `k` set to null (present in the answer or not),
  * the nullable ones above it kept so the ones below are reached: rendering k = 1, 2, … sets every nullable property, at
  * every depth, to null once. `hit`: whether any was.
@@ -274,6 +296,13 @@ describe("the motorway page from the API", () => {
     const ops = [...new Set(m.calls.map((c) => c.operationId))].filter((id) => releasedSchema(id) !== undefined);
     expect(ops).toEqual(expect.arrayContaining(["getMotorwayConditions", "listMotorways", "getMotorwayTimeline", "listMotorwayCrossings", "listMotorwayWeatherWarnings", "listMotorwayRoadWeather"]));
     const served = (id: string): unknown => widened(releasedSchema(id), id === "listMotorways" ? motorways() : (snapshotOf<unknown>(id) ?? exampleOf<unknown>(id)));
+    // every list widened is meant to reach is non-empty as served, the planned closures among them
+    // the empty lists the pages do not read: the detour guidance and each answer's own warnings (`meta.warnings`)
+    const UNREAD = ["getMotorwayConditions .data.roadStatus.guidance"];
+    const empty = ops.flatMap((id) => unwidenable(releasedSchema(id), served(id)).map((p) => `${id} ${p}`));
+    expect(empty.filter((x) => !UNREAD.includes(x) && !x.endsWith(" .meta.warnings"))).toEqual([]);
+    const statuses = (served("getMotorwayConditions") as { data: { roadStatus: { items: { status: string }[] } | null } }).data.roadStatus?.items.map((x) => x.status) ?? [];
+    expect(statuses).toContain("planned");
     let variants = 0;
     for (const id of ops) {
       for (let k = 1; ; k++) {
