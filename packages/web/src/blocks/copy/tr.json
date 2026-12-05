@@ -160,7 +160,8 @@
           "one": "{n} kavşak",
           "other": "{n} kavşak"
         }
-      }
+      },
+      "listsHead": "{road} otoyolunda kapanmalar, sıkışıklık ve yol çalışmaları"
     },
     "kind": {
       "closure": "Kapatma",
@@ -408,7 +409,63 @@
       "point": "Her satır istasyonun bulunduğu yer içindir, yolun tamamı için değil.",
       "clearAdd": "yol yüzeyi tahmini (model, ölçüm değil) {station} istasyonunda, {d}: {cls}"
     },
-    "km": "güzergâhın başından {km}"
+    "km": "güzergâhın başından {km}",
+    "map": {
+      "head": "Harita",
+      "title": "{road} şematik haritası",
+      "desc": "{a} ile {b} arasındaki {road}, kavşakları üzerinden şematik olarak çizilmiş; bildirilen kapanmalar, yol çalışmaları ve trafik sıkışıklıklarıyla.",
+      "schematic": "Şematik: çizgi, Location Code List noktalarını sırasıyla birleştirir – ölçekli değildir, navigasyon haritası değildir. Listede boşluk olan yerde çizgi de kesilir.",
+      "sources": "Haritanın kaynakları",
+      "legend": "Açıklama",
+      "closure": "Kapanma",
+      "roadworks": "Yol çalışması",
+      "jam": "Sıkışıklık",
+      "junction": "Kavşak veya bağlantı",
+      "notDrawn": "{n} bildirim çizgiden çok uzakta ve yalnızca listelerde.",
+      "stand": "Durum {t}"
+    },
+    "rules": {
+      "head": "Her otoyolda",
+      "speed": "Otoyollarda bir tabela aksini belirtmedikçe genel hız sınırı yoktur; tavsiye edilen hız 130 km/s'tir. Daha hızlı gidenler bir kazada kusura ortak olabilir. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Kurtarma şeridi: Her yönde en az iki şeridi olan bir otoyolda veya şehir dışı yolda trafik yavaşlar yavaşlamaz, en soldaki şerit ile yanındaki şerit arasında bir geçit boş bırakılır – hemen, mavi ışıklar gelince değil. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 ambulans ve itfaiyeyi (tüm Avrupa'da), 110 polisi arar – her şebekeden ücretsiz, kontörsüz bile. (Notrufverordnung (NotrufV))",
+      "reviewed": "{d} tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir."
+    },
+    "faq": {
+      "head": "{road} hakkında sorular",
+      "closedQ": "{road} kapalı mı?",
+      "closedYes": "Evet – {road} üzerinde şu an bildirilen: {counts} ({stand}).",
+      "closedNo": "Hayır – {road} üzerinde şu an kapanma bildirilmedi ({stand}).",
+      "worksQ": "{road} üzerinde yol çalışmaları nerede?",
+      "worksYes": "{road} üzerinde şu an bildirilen: {counts} ({stand}).",
+      "worksNo": "{road} üzerinde şu an yol çalışması bildirilmedi ({stand}).",
+      "jamQ": "{road} üzerinde trafik sıkışıklığı var mı?",
+      "jamYes": "Evet – {road} üzerinde şu an bildirilen: {counts} ({stand}).",
+      "jamNo": "Hayır – {road} üzerinde şu an sıkışıklık bildirilmedi ({stand}).",
+      "at": "Nerede: {list}."
+    },
+    "ask": {
+      "head": "Yapay zekâ asistanınıza sorun",
+      "invite": "ViaFrei'yi yapay zekâ asistanınıza bir kez bağlayın – sonra sadece sorun. Hesap yok, anahtar yok.",
+      "address": "Adres",
+      "how": "Nasıl bağlanır",
+      "example": "Örneğin",
+      "source": "Kaynak: {s}",
+      "qJams": "{road} üzerinde şu anda trafik sıkışıklığı var mı?",
+      "aJams": "Evet, {jams}. İlki: {where} ({t} itibarıyla).",
+      "delay": "+{m} dk",
+      "qClosures": "{road} şu anda herhangi bir yerde kapalı mı?",
+      "aClosures": "Evet, {closures}, örneğin {where} ({t} itibarıyla).",
+      "qPlanned": "{road} üzerinde önümüzdeki {d} gün için hangi tam kapanmalar planlandı?",
+      "aPlanned": "{planned}. Bir sonraki {s} itibarıyla: {where} ({t} itibarıyla).",
+      "qRoute": "{road} nerede başlıyor ve nerede bitiyor?",
+      "aRoute": "{road}, {a} ile {b} arasında uzanır; üzerinde {n} vardır.",
+      "qRescue": "{road} üzerinde trafik sıkışıklığında neye dikkat etmeliyim?",
+      "plannedN": {
+        "one": "{n} planlanmış tam kapanma",
+        "other": "{n} planlanmış tam kapanma"
+      }
+    }
   },
   "fuel": {
     "nearest": "{d} çevresindeki en yakın akaryakıt istasyonları",

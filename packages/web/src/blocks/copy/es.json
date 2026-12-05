@@ -160,7 +160,8 @@
           "one": "{n} salida o enlace",
           "other": "{n} salidas y enlaces"
         }
-      }
+      },
+      "listsHead": "Cierres, atascos y obras en la {road}"
     },
     "kind": {
       "closure": "Cierre",
@@ -408,7 +409,63 @@
       "point": "Cada línea vale para la ubicación de la estación, no para toda la carretera.",
       "clearAdd": "previsión del estado de la calzada (modelo, no medición) en la estación {station}, {d}: {cls}"
     },
-    "km": "{km} desde el inicio de la ruta"
+    "km": "{km} desde el inicio de la ruta",
+    "map": {
+      "head": "Mapa",
+      "title": "Mapa esquemático de la {road}",
+      "desc": "La {road} de {a} a {b}, dibujada de forma esquemática por sus salidas, con los cierres, obras y atascos notificados.",
+      "schematic": "Esquema: la línea une los puntos de la Location Code List en su orden; no está a escala y no es un mapa de navegación. Donde la lista tiene un hueco, la línea también se interrumpe.",
+      "sources": "Fuentes del mapa",
+      "legend": "Leyenda",
+      "closure": "Cierre",
+      "roadworks": "Obras",
+      "jam": "Atasco",
+      "junction": "Salida o enlace",
+      "notDrawn": "Avisos demasiado lejos de la línea, que solo figuran en las listas: {n}.",
+      "stand": "Estado {t}"
+    },
+    "rules": {
+      "head": "En todas las autopistas",
+      "speed": "En la autopista alemana no hay límite general de velocidad donde ninguna señal indique otra cosa; la velocidad recomendada es de 130 km/h. Si circula más rápido, puede compartir la responsabilidad en caso de accidente. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Carril de emergencia: en cuanto el tráfico se ralentiza en una autopista o carretera interurbana con al menos dos carriles por sentido, deje libre un pasillo entre el carril de más a la izquierda y el de al lado, de inmediato, no cuando lleguen las luces azules. (§ 11 Abs. 2 StVO)",
+      "numbers": "El 112 comunica con ambulancias y bomberos (en toda Europa) y el 110 con la policía, gratis desde cualquier red, con o sin saldo. (Notrufverordnung (NotrufV))",
+      "reviewed": "Revisado el {d} · Información, no asesoramiento jurídico."
+    },
+    "faq": {
+      "head": "Preguntas sobre la {road}",
+      "closedQ": "¿Está cortada la {road}?",
+      "closedYes": "Sí – en la {road} se informa ahora de: {counts} ({stand}).",
+      "closedNo": "No – ahora no se informa de ningún corte en la {road} ({stand}).",
+      "worksQ": "¿Dónde hay obras en la {road}?",
+      "worksYes": "En la {road} se informa ahora de: {counts} ({stand}).",
+      "worksNo": "Ahora no se informa de obras en la {road} ({stand}).",
+      "jamQ": "¿Hay atascos en la {road}?",
+      "jamYes": "Sí – en la {road} se informa ahora de: {counts} ({stand}).",
+      "jamNo": "No – ahora no se informa de atascos en la {road} ({stand}).",
+      "at": "Dónde: {list}."
+    },
+    "ask": {
+      "head": "Pregunte a su asistente de IA",
+      "invite": "Conecte ViaFrei una vez a su asistente de IA y después solo tiene que preguntar. Sin cuenta, sin clave.",
+      "address": "Dirección",
+      "how": "Cómo conectarlo",
+      "example": "Por ejemplo",
+      "source": "Fuente: {s}",
+      "qJams": "¿Hay atascos ahora mismo en la {road}?",
+      "aJams": "Sí, {jams}. Primero: {where} (actualizado: {t}).",
+      "delay": "+{m} min",
+      "qClosures": "¿Está cerrada la {road} en algún punto ahora mismo?",
+      "aClosures": "Sí, {closures}, por ejemplo {where} (actualizado: {t}).",
+      "qPlanned": "¿Qué cortes totales hay previstos en la {road} en los próximos {d} días?",
+      "aPlanned": "{planned}. El próximo desde {s}: {where} (actualizado: {t}).",
+      "qRoute": "¿Dónde empieza y dónde termina la {road}?",
+      "aRoute": "La {road} va de {a} a {b}, con {n}.",
+      "qRescue": "¿Qué tengo que hacer en un atasco en la {road}?",
+      "plannedN": {
+        "one": "{n} corte total previsto",
+        "other": "{n} cortes totales previstos"
+      }
+    }
   },
   "fuel": {
     "nearest": "Las gasolineras más cercanas en un radio de {d}",

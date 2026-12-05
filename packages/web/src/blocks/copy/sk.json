@@ -178,7 +178,8 @@
           "many": "{n} križovatky a diaľničného uzla",
           "other": "{n} križovatiek a diaľničných uzlov"
         }
-      }
+      },
+      "listsHead": "Uzávierky, kolóny a práce na ceste na diaľnici {road}"
     },
     "kind": {
       "closure": "Uzávierka",
@@ -436,7 +437,65 @@
       "point": "Každý riadok platí pre polohu stanice, nie pre celú trasu.",
       "clearAdd": "predpoveď stavu vozovky (model, nie meranie) na stanici {station}, {d}: {cls}"
     },
-    "km": "{km} od začiatku trasy"
+    "km": "{km} od začiatku trasy",
+    "map": {
+      "head": "Mapa",
+      "title": "Schematická mapa diaľnice {road}",
+      "desc": "Diaľnica {road} v úseku {a} – {b}, nakreslená schematicky cez jej križovatky, s hlásenými uzávierkami, prácami na ceste a kolónami.",
+      "schematic": "Schematicky: čiara spája body Location Code List v ich poradí – nie v mierke, nie je to navigačná mapa. Kde má zoznam medzeru, je prerušená aj čiara.",
+      "sources": "Zdroje mapy",
+      "legend": "Legenda",
+      "closure": "Uzávierka",
+      "roadworks": "Práce na ceste",
+      "jam": "Kolóna",
+      "junction": "Križovatka alebo diaľničný uzol",
+      "notDrawn": "Hlásenia príliš ďaleko od čiary, len v zoznamoch: {n}.",
+      "stand": "Stav {t}"
+    },
+    "rules": {
+      "head": "Na každej diaľnici",
+      "speed": "Na nemeckých diaľniciach nie je všeobecné obmedzenie rýchlosti tam, kde značka neurčuje inak; odporúčaná rýchlosť je 130 km/h. Kto jazdí rýchlejšie, môže pri nehode niesť spoluzodpovednosť. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Záchranárska ulička: len čo sa premávka na diaľnici alebo ceste mimo obce s aspoň dvoma pruhmi v jednom smere spomalí, nechajte voľný priestor medzi úplne ľavým pruhom a pruhom vedľa neho – hneď, nie až keď prídu modré majáky. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 spojí so záchrannou službou a hasičmi (v celej Európe), 110 s políciou – zadarmo z každej siete, aj bez kreditu. (Notrufverordnung (NotrufV))",
+      "reviewed": "Overené {d} · Informatívne, nie právne poradenstvo."
+    },
+    "faq": {
+      "head": "Otázky o diaľnici {road}",
+      "closedQ": "Je diaľnica {road} uzavretá?",
+      "closedYes": "Áno – na {road} je teraz hlásené: {counts} ({stand}).",
+      "closedNo": "Nie – na {road} momentálne nie je hlásená uzávierka ({stand}).",
+      "worksQ": "Kde sú práce na ceste na diaľnici {road}?",
+      "worksYes": "Na {road} je teraz hlásené: {counts} ({stand}).",
+      "worksNo": "Na {road} momentálne nie sú hlásené práce na ceste ({stand}).",
+      "jamQ": "Je na {road} kolóna?",
+      "jamYes": "Áno – na {road} je teraz hlásené: {counts} ({stand}).",
+      "jamNo": "Nie – na {road} momentálne nie je hlásená kolóna ({stand}).",
+      "at": "Kde: {list}."
+    },
+    "ask": {
+      "head": "Opýtajte sa svojho AI asistenta",
+      "invite": "Pripojte ViaFrei raz k svojmu AI asistentovi – potom sa už len pýtajte. Bez účtu, bez kľúča.",
+      "address": "Adresa",
+      "how": "Ako ho pripojiť",
+      "example": "Napríklad",
+      "source": "Zdroj: {s}",
+      "qJams": "Sú práve kolóny na diaľnici {road}?",
+      "aJams": "Áno, {jams}. Prvá: {where} (stav {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Je diaľnica {road} práve niekde uzavretá?",
+      "aClosures": "Áno, {closures}, napríklad {where} (stav {t}).",
+      "qPlanned": "Aké úplné uzávierky sú na diaľnici {road} plánované v najbližších dňoch ({d})?",
+      "aPlanned": "{planned}. Najbližšia od {s}: {where} (stav {t}).",
+      "qRoute": "Kde sa diaľnica {road} začína a kde končí?",
+      "aRoute": "Diaľnica {road} vedie v úseku {a} – {b}, má {n}.",
+      "qRescue": "Čo musím dodržať v kolóne na diaľnici {road}?",
+      "plannedN": {
+        "one": "{n} plánovaná úplná uzávierka",
+        "few": "{n} plánované úplné uzávierky",
+        "many": "{n} plánovanej úplnej uzávierky",
+        "other": "{n} plánovaných úplných uzávierok"
+      }
+    }
   },
   "fuel": {
     "nearest": "Najbližšie čerpacie stanice do {d}",

@@ -169,7 +169,8 @@
           "one": "{n} mezgls vai krustojums",
           "other": "{n} mezgli un krustojumi"
         }
-      }
+      },
+      "listsHead": "Slēgti posmi, sastrēgumi un ceļa darbi uz {road}"
     },
     "kind": {
       "closure": "Slēgšana",
@@ -422,7 +423,64 @@
       "point": "Katra rinda attiecas uz pašas stacijas atrašanās vietu, nevis uz visu ceļu.",
       "clearAdd": "ceļa seguma prognoze (modelis, nevis mērījums) stacijā {station}, {d}: {cls}"
     },
-    "km": "{km} no maršruta sākuma"
+    "km": "{km} no maršruta sākuma",
+    "map": {
+      "head": "Karte",
+      "title": "{road} shematiskā karte",
+      "desc": "{road} no {a} līdz {b}, shematiski uzzīmēts caur mezgliem, ar ziņotajiem slēgtajiem posmiem, ceļa darbiem un sastrēgumiem.",
+      "schematic": "Shēma: līnija savieno Vietu kodu saraksta (Location Code List) punktus to secībā – ne mērogā, ne navigācijas karte. Kur sarakstā ir robs, arī līnija pārtrūkst.",
+      "sources": "Kartes avoti",
+      "legend": "Leģenda",
+      "closure": "Slēgšana",
+      "roadworks": "Ceļa darbi",
+      "jam": "Sastrēgums",
+      "junction": "Mezgls vai krustojums",
+      "notDrawn": "Ziņojumi pārāk tālu no līnijas, tāpēc tikai sarakstos: {n}.",
+      "stand": "Stāvoklis {t}"
+    },
+    "rules": {
+      "head": "Uz katra autobāna",
+      "speed": "Uz autobāna nav vispārēja ātruma ierobežojuma, kur zīme nenosaka citādi; ieteicamais ātrums ir 130 km/h. Braucot ātrāk, avārijā jūs varat uzņemties daļu atbildības. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Glābšanas koridors: tiklīdz satiksme palēninās uz autobāna vai ārpilsētas ceļa ar vismaz divām joslām katrā virzienā, atstājiet brīvu joslu starp kreisāko joslu un blakus esošo — nekavējoties, nevis tikai tad, kad ierodas bākugunis. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 – neatliekamā medicīniskā palīdzība un ugunsdzēsēji (visā Eiropā), 110 – policija — bez maksas no jebkura tīkla, ar vai bez kredīta. (Notrufverordnung (NotrufV))",
+      "reviewed": "Pārskatīts {d} · Informācija, nevis juridiska konsultācija."
+    },
+    "faq": {
+      "head": "Jautājumi par autobāni {road}",
+      "closedQ": "Vai autobānis {road} ir slēgts?",
+      "closedYes": "Jā – uz {road} tagad ziņots: {counts} ({stand}).",
+      "closedNo": "Nē – uz {road} pašlaik nav ziņots par slēgšanu ({stand}).",
+      "worksQ": "Kur uz {road} notiek ceļa darbi?",
+      "worksYes": "Uz {road} tagad ziņots: {counts} ({stand}).",
+      "worksNo": "Uz {road} pašlaik nav ziņots par ceļa darbiem ({stand}).",
+      "jamQ": "Vai uz {road} ir sastrēgums?",
+      "jamYes": "Jā – uz {road} tagad ziņots: {counts} ({stand}).",
+      "jamNo": "Nē – uz {road} pašlaik nav ziņots par sastrēgumu ({stand}).",
+      "at": "Kur: {list}."
+    },
+    "ask": {
+      "head": "Pajautājiet savam MI asistentam",
+      "invite": "Vienreiz pievienojiet ViaFrei savam MI asistentam – un tad vienkārši jautājiet. Bez konta, bez atslēgas.",
+      "address": "Adrese",
+      "how": "Kā to pievienot",
+      "example": "Piemēram",
+      "source": "Avots: {s}",
+      "qJams": "Vai uz {road} pašlaik ir sastrēgumi?",
+      "aJams": "Jā, {jams}. Pirmais: {where} (dati uz: {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Vai {road} pašlaik kaut kur ir slēgts?",
+      "aClosures": "Jā, {closures}, piemēram, {where} (dati uz: {t}).",
+      "qPlanned": "Kādas pilnīgas slēgšanas uz {road} plānotas nākamajās {d} dienās?",
+      "aPlanned": "{planned}. Nākamā no {s}: {where} (dati uz: {t}).",
+      "qRoute": "Kur sākas un beidzas {road}?",
+      "aRoute": "{road} ved no {a} līdz {b}, tajā {n}.",
+      "qRescue": "Kas man jādara sastrēgumā uz {road}?",
+      "plannedN": {
+        "zero": "{n} plānotas pilnīgas slēgšanas",
+        "one": "{n} plānota pilnīga slēgšana",
+        "other": "{n} plānotas pilnīgas slēgšanas"
+      }
+    }
   },
   "fuel": {
     "nearest": "Tuvākās degvielas uzpildes stacijas {d} rādiusā",

@@ -5,14 +5,22 @@
  * `data-canonical`), the first screen (`#page-first`), the lead, the Ampel (`#motorway-ampel`, lifted by `liftAmpel`),
  * today's timeline, then the cards (`pcard mwk`, read by `filterCardsOf`) and the route.
  *
+ * The sections, in today's page's order (its h2 outline): the Ampel, "reported now" (`motorway-now-t`: the quiet line,
+ * today's hours), the map (`mw-map-h`), the lists (`mw-lists`: the cards in their grid `#mw-cards`), the route
+ * (`mw-route`), the rules of every motorway (`mw-rules`), the road's questions (`mw-faq-h`, the bare road's page only)
+ * and the assistant block (`motorway-ask-t`); `motorway-sections.ts` writes the map, the rules, the questions and the
+ * assistant block.
+ *
  * The reads: `getMotorwayConditions` (the page stands or falls with it), `listMotorways?road=` (the junctions, for the
- * route and an exit page's junction), the released `timeline`, `crossings`, `weather` and `road-weather`
- * and the proposed `places` operations below the road. The proposed read today's API does not answer leaves its card
- * out, and a released read that fails says so in its card; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
+ * route and an exit page's junction), the released `timeline`, `crossings`, `weather`, `road-weather` and the map's
+ * lines (`/v1/map/layers/motorways`), and the towns below the road (`places`) only once the released contract offers
+ * that operation (`placesReleased`): while it is proposed it is not asked, and its card is left out, as a released read
+ * that fails says so in its card; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
  * fragment the layout loads (`motorway-fuel.ts`).
  */
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
+import { RELEASED_GET_OPERATIONS } from "../api/client.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
 import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
@@ -22,6 +30,7 @@ import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type Bl
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { entryHtml, footnoteHtml, sourceNames, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
+import { askHtml, faqHtml, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
 
 type Lamp = "red" | "amber" | "green";
 type Junction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number };
@@ -29,14 +38,16 @@ type LampReason = { readonly reason: string; readonly lamp: Lamp; readonly count
 /** A `roadStatus` item as viafrei-api states it: `title` and `subtitle` are nullable there, so they are here. */
 type RoadStatusItem = { readonly status: string; readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to: string | null };
 /**
- * The conditions as `conditionsOf` admits them. viafrei-api states `roadWide` nullable (no motorway answer); an answer
- * without it is refused there, so the page is unavailable rather than written without the road's counts.
+ * The conditions as `conditionsOf` admits them. viafrei-api states `roadWide` null exactly when its `motorway` is: it
+ * holds no Autobahn GmbH reading of the road. Today's page then has no tick of the road in its window and writes the
+ * page as quiet, with the last Autobahn GmbH read as its Stand (the main app's `liveOf`: no tick, read at all → quiet),
+ * so this page does the same (`quietOf`), never "unavailable".
  */
 type Conditions = {
   readonly lamp: Lamp;
   readonly lampReasons: readonly LampReason[];
   readonly situations: readonly (Situation & { readonly kind: string })[];
-  readonly roadWide: { readonly jams: number; readonly warnings: number; readonly closures: number; readonly roadworks: number };
+  readonly roadWide: { readonly jams: number; readonly warnings: number; readonly closures: number; readonly roadworks: number } | null;
   readonly roadStatus: { readonly windowEnd: string | null; readonly items: readonly RoadStatusItem[] } | null;
 };
 type TimelineHour = { readonly hour: number; readonly observed: boolean; readonly reached: boolean; readonly jams: number; readonly items: readonly { readonly headline: string; readonly subtitle: string | null }[] };
@@ -64,9 +75,15 @@ const WHY: Readonly<Record<string, string>> = { road_closed: "closure", ramp_clo
 const WHY_CARD: Readonly<Record<string, string>> = { road_closed: "#mwk-closures", ramp_closed: "#mwk-closures", jam: "#mwk-jams", narrowing: "#mwk-roadworks", weather_warning: "#mwk-weather" };
 
 function conditionsOf(v: unknown): Conditions | null {
-  if (!isObj(v) || (v["lamp"] !== "red" && v["lamp"] !== "amber" && v["lamp"] !== "green") || !isObj(v["roadWide"])) return null;
-  return v as unknown as Conditions;
+  if (!isObj(v) || (v["lamp"] !== "red" && v["lamp"] !== "amber" && v["lamp"] !== "green") || !(isObj(v["roadWide"]) || v["roadWide"] === null)) return null;
+  return quietOf(v as unknown as Conditions);
 }
+
+/** An answer without the road's Autobahn GmbH reading (`roadWide` null) is the quiet road today's page writes: no live row, no count. */
+const quietOf = (d: Conditions): Conditions => (d.roadWide === null ? { ...d, situations: [], lampReasons: [] } : d);
+
+/** The road-wide counts; none without the road's reading. */
+const countsOf = (d: Conditions): RoadCounts & { readonly warnings: number } => d.roadWide ?? { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
 
 function freshHtml(lang: Lang, r: BlockRead, now: Date): string {
   const c = BLOCKS_COPY[lang].mw;
@@ -168,24 +185,31 @@ export function timelineHtml(lang: Lang, v: unknown, id = "mw-tl"): string {
 const SITUATION_CARD = (s: { readonly kind: string; readonly blocked: boolean }): "closures" | "jams" | "roadworks" | "warnings" =>
   s.kind === "closure" ? "closures" : s.kind === "jam" ? "jams" : s.kind === "roadworks" ? (s.blocked ? "closures" : "roadworks") : "warnings";
 
+const CARD_ORDER = ["closures", "jams", "warnings", "roadworks"] as const;
+const ROW_PREFIX = { closures: "c", jams: "s", roadworks: "b", warnings: "w" } as const;
+
+/** Every report with its card and its row's anchor, in the cards' order: the rows, the map's marks and the questions read one list. */
+function placedOf(d: Conditions): PlacedReport[] {
+  return CARD_ORDER.flatMap((card) => d.situations.filter((s) => SITUATION_CARD(s) === card).map((s, i) => ({ s, card, anchor: `mw-${ROW_PREFIX[card]}${String(i)}` })));
+}
+
 /** The live cards: closures, jams, roadworks, warnings, each row the shared entry. */
-function situationCards(lang: Lang, d: Conditions, r: BlockRead, now: Date): string {
+function situationCards(lang: Lang, placed: readonly PlacedReport[], r: BlockRead, now: Date): { readonly cards: string; readonly foot: string } {
   const c = BLOCKS_COPY[lang].mw;
   const fresh = freshHtml(lang, r, now);
   const at = atOf(r);
   const out: string[] = [];
   let unplaced = 0;
-  const prefix = { closures: "c", jams: "s", roadworks: "b", warnings: "w" } as const;
-  for (const kind of ["closures", "jams", "warnings", "roadworks"] as const) {
-    const rows = d.situations.filter((s) => SITUATION_CARD(s) === kind);
+  for (const kind of CARD_ORDER) {
+    const rows = placed.filter((x) => x.card === kind);
     if (rows.length === 0) continue;
-    const items = rows.map((s, i) => {
+    const items = rows.map(({ s, anchor }) => {
       if (s.location === null) unplaced += 1;
-      return `<li id="mw-${prefix[kind]}${String(i)}">${entryHtml(lang, { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily) }, at)}</li>`;
+      return `<li id="${anchor}">${entryHtml(lang, { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily) }, at)}</li>`;
     });
     out.push(cardHtml(lang, kind, c.cards.kind[kind], rows.length, fresh, listHtml(items)));
   }
-  return out.join("") + footnoteHtml(lang, unplaced);
+  return { cards: out.join(""), foot: footnoteHtml(lang, unplaced) };
 }
 
 /**
@@ -377,7 +401,7 @@ function firstHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: D
 /** The road-wide counts, the zero ones left out ("6 Sperrungen, 6 Staus"), or null when all are zero. */
 function countsText(lang: Lang, d: Conditions): string | null {
   const n = BLOCKS_COPY[lang].mw.page.n;
-  const w = d.roadWide;
+  const w = countsOf(d);
   const parts = ([["closures", w.closures], ["jams", w.jams], ["warnings", w.warnings], ["roadworks", w.roadworks]] as const).filter(([, v]) => v > 0).map(([k, v]) => plural(lang, n[k], v));
   return parts.length === 0 ? null : parts.join(", ");
 }
@@ -394,10 +418,20 @@ function landsOf(lang: Lang, junctions: readonly Junction[]): string[] {
  * API's exit catalogue lists the exit (`exitListed`, read beside the page's reads), the one rule an exit page's robots
  * follow (index exactly then; absent: noindex).
  */
-export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: ApiCache, o: { readonly timeoutMs?: number; readonly segment?: string; readonly indexed?: boolean | Promise<boolean> } = {}, nowOf: () => Date = () => new Date()): Promise<MotorwayApiAnswer> {
+/**
+ * Whether the API's released contract (`src/generated/api-operations.ts`) offers the towns below a road. While the
+ * operation is only proposed, today's API answers it 404, which is never kept, so asking it would cost every render a
+ * round trip for nothing: it is not asked, and its card is left out.
+ */
+export const placesReleased = (): boolean => Object.hasOwn(RELEASED_GET_OPERATIONS, "/v1/motorways/{road}/places");
+
+/**
+ * `places`: whether to ask the towns below the road (default: exactly when the released contract offers the operation).
+ */
+export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: ApiCache, o: { readonly timeoutMs?: number; readonly segment?: string; readonly indexed?: boolean | Promise<boolean>; readonly places?: boolean } = {}, nowOf: () => Date = () => new Date()): Promise<MotorwayApiAnswer> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const at = { road };
-  const [indexed, cond, list, timeline, crossings, weather, roadWeather, places] = await Promise.all([
+  const [indexed, cond, list, timeline, crossings, weather, roadWeather, places, lines] = await Promise.all([
     o.indexed ?? false,
     readBlock(cache, lang, "/v1/motorways/{road}/conditions", at, t),
     readBlock(cache, lang, "/v1/motorways", { road }, t),
@@ -405,13 +439,14 @@ export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: 
     readBlock(cache, lang, "/v1/motorways/{road}/crossings", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/weather", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/road-weather", at, t),
-    readBlock(cache, lang, "/v1/motorways/{road}/places", at, t),
+    (o.places ?? placesReleased()) ? readBlock(cache, lang, "/v1/motorways/{road}/places", at, t) : Promise.resolve(null),
+    readBlock(cache, lang, "/v1/map/layers/motorways", undefined, t),
   ]);
-  return renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places }, o.segment, nowOf(), indexed);
+  return renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, lines }, o.segment, nowOf(), indexed);
 }
 
-/** The reads one page is written from; null where the API answered nothing usable. */
-export type MotorwayReads = { readonly cond: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null };
+/** The reads one page is written from; null where the API answered nothing usable (`lines`: the map's, absent: no map). */
+export type MotorwayReads = { readonly cond: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly lines?: BlockRead | null };
 
 type MotorwayWords = (typeof BLOCKS_COPY)[Lang]["mw"];
 
@@ -439,16 +474,33 @@ function pageLead(words: MotorwayWords, road: string, exit: Junction | null, cou
   return counts === null ? fill(words.exitSeo.introQuiet, { road, junction: exit.name, stand }) : fill(words.exitSeo.introNow, { road, junction: exit.name, counts, stand });
 }
 
-/** The live cards: a kept answer past its life is said to be old and shows no lamp and no live row (never an old state as current). */
-function liveCards(lang: Lang, road: string, d: Conditions, cond: BlockRead, timeline: BlockRead | null, exit: Junction | null, now: Date): string {
+/**
+ * The Ampel and "reported now": a kept answer past its life is said to be old and shows no lamp, no hour and no live
+ * row (never an old state as current); a fresh one its lamp, its quiet line when nothing is reported, and today's hours.
+ */
+function liveHead(lang: Lang, road: string, d: Conditions, cond: BlockRead, timeline: BlockRead | null, exit: Junction | null, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.page;
-  if (cond.stale) return `<p class="motorway__note">${esc(fill(c.stale, { t: berlinWhen(lang, new Date(cond.meta.asOf ?? cond.meta.generatedAt), now) }))}</p>`;
+  const head = `<h2 class="motorway__h2" id="motorway-now-t">${esc(c.now)}</h2>`;
+  if (cond.stale) return `${head}<p class="motorway__note">${esc(fill(c.stale, { t: berlinWhen(lang, new Date(cond.meta.asOf ?? cond.meta.generatedAt), now) }))}</p>`;
   return (
     ampelHtml(lang, road, d, cond, now, exit === null ? "road" : "choice") +
-    (exit === null ? timelineHtml(lang, timeline?.data) : "") +
-    (d.situations.length === 0 ? `<p class="pcard__note">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : situationCards(lang, d, cond, now)) +
-    plannedCard(lang, d, cond, now)
+    head +
+    (d.situations.length === 0 ? `<p class="pcard__note">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
+    (exit === null ? timelineHtml(lang, timeline?.data) : "")
   );
+}
+
+/** The live cards of a fresh answer: the reports' cards and the planned closures; none for an old one. */
+function liveCards(lang: Lang, d: Conditions, placed: readonly PlacedReport[], cond: BlockRead, now: Date): { readonly cards: string; readonly foot: string } {
+  if (cond.stale) return { cards: "", foot: "" };
+  const live = situationCards(lang, placed, cond, now);
+  return { cards: live.cards + plannedCard(lang, d, cond, now), foot: live.foot };
+}
+
+/** The lists under their own heading, the cards in the grid the desk folds (`#mw-cards`); nothing when no card stands. */
+function listsHtml(lang: Lang, road: string, cards: string): string {
+  if (cards === "") return "";
+  return `<h2 class="motorway__h2" id="mw-lists">${esc(fill(BLOCKS_COPY[lang].mw.page.listsHead, { road: "\u0000" })).replace("\u0000", nameHtml(road))}</h2><div class="place__cards mwk-grid" id="mw-cards">${cards}</div>`;
 }
 
 const exitAttrsOf = (lang: Lang, road: string, exit: Junction | null): string =>
@@ -465,7 +517,7 @@ function pageState(cond: BlockRead, d: Conditions): BlockState {
  * `noindex, follow`, so no exit page is noindex while the sitemap lists it, nor indexable while it does not.
  */
 export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false): MotorwayApiAnswer {
-  const { cond, list, timeline, crossings, weather, roadWeather, places } = reads;
+  const { cond, list, timeline, crossings, weather, roadWeather, places, lines = null } = reads;
   const d = cond === null ? null : conditionsOf(cond.data);
   if (cond === null || d === null) return { kind: "unavailable" };
   const junctions = junctionsOf(list, road);
@@ -478,22 +530,28 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const title = exit === null ? fill(words.seo.title, { road }) : fill(words.exitSeo.title, { road, exit: exit.name });
   const description = pageDescription(lang, words, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
-  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit)}>`;
+  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit)} aria-labelledby="motorway-now-t">`;
   // one foot for the page: the conditions' credits, then each further card's own that are not among them yet
   const shown = [cond, ...(exit === null ? [timeline] : []), crossings, weather, roadWeather, places].filter((x): x is BlockRead => x !== null);
   const attribution = shown.flatMap((x) => x.meta.attribution).filter((a, i, all) => all.findIndex((b) => b.family === a.family && b.text === a.text) === i);
   const credits = sourcesFoot(lang, creditsOf(contextOf(lang, cond), attribution));
+  const placed = placedOf(d);
+  const live = liveCards(lang, d, placed, cond, now);
+  const cards = live.cards + crossingsCard(lang, road, crossings, now) + weatherCard(lang, weather, now) + roadWeatherCard(lang, roadWeather, now) + citiesCard(lang, road, places, now);
+  const planned = d.roadStatus === null ? null : d.roadStatus.items.filter((x) => x.status === "planned");
   const html =
     root +
     `<div class="pagefirst" id="page-first">${firstHtml(lang, road, d, cond, now, exit)}</div><!--/page-first-->` +
     `<p class="lead motorway__intro">${esc(lead)}</p>` +
-    liveCards(lang, road, d, cond, timeline, exit, now) +
-    crossingsCard(lang, road, crossings, now) +
-    weatherCard(lang, weather, now) +
-    roadWeatherCard(lang, roadWeather, now) +
-    citiesCard(lang, road, places, now) +
+    liveHead(lang, road, d, cond, timeline, exit, now) +
+    roadMapHtml(lang, road, lines, junctions, cond.stale ? [] : placed, cond, now) +
+    listsHtml(lang, road, cards) +
+    live.foot +
     routeHtml(lang, road, junctions) +
+    rulesHtml(lang, cond) +
     `<footer class="pcard__foot">${credits}</footer>` +
+    (exit === null ? faqHtml(lang, road, countsOf(d), junctions, placed, cond, now) : "") +
+    askHtml(lang, { road, cond, list, counts: countsOf(d), reports: cond.stale ? [] : placed, planned, junctions }, now) +
     `</section>`;
   const state = pageState(cond, d);
   return { kind: "page", road, html, state, ...(exit === null ? {} : { exit: { name: exit.name, lat: exit.lat, lon: exit.lon } }) };

@@ -169,7 +169,8 @@
           "few": "{n} noduri rutiere",
           "other": "{n} noduri rutiere"
         }
-      }
+      },
+      "listsHead": "Închideri, ambuteiaje și lucrări pe {road}"
     },
     "kind": {
       "closure": "Închidere",
@@ -422,7 +423,64 @@
       "point": "Fiecare rând este pentru locul stației, nu pentru întregul drum.",
       "clearAdd": "prognoza carosabilului (model, nu măsurătoare) la stația {station}, {d}: {cls}"
     },
-    "km": "{km} de la începutul traseului"
+    "km": "{km} de la începutul traseului",
+    "map": {
+      "head": "Hartă",
+      "title": "Hartă schematică a {road}",
+      "desc": "{road} de la {a} la {b}, desenată schematic prin nodurile sale, cu închiderile, lucrările și ambuteiajele raportate.",
+      "schematic": "Schematic: linia unește punctele din Location Code List în ordinea lor – nu la scară, nu o hartă de navigație. Unde lista are un gol, și linia este întreruptă.",
+      "sources": "Sursele hărții",
+      "legend": "Legendă",
+      "closure": "Închidere",
+      "roadworks": "Lucrări",
+      "jam": "Ambuteiaj",
+      "junction": "Ieșire sau nod rutier",
+      "notDrawn": "{n} anunțuri sunt prea departe de linie și apar doar în liste.",
+      "stand": "Situația la {t}"
+    },
+    "rules": {
+      "head": "Pe orice autostradă",
+      "speed": "Pe autostrăzi nu există o limită generală de viteză acolo unde niciun indicator nu dispune altfel; viteza recomandată este de 130 km/h. Cine circulă mai repede poate purta o parte din răspundere la un accident. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Culoarul de salvare: de îndată ce traficul se blochează pe o autostradă sau pe un drum extraurban cu cel puțin două benzi pe sens, între banda cea mai din stânga și cea de lângă ea se lasă liber un culoar – imediat, nu abia când apar girofarurile. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 cheamă ambulanța și pompierii (în toată Europa), 110 poliția – gratuit din orice rețea, chiar și fără credit. (Notrufverordnung (NotrufV))",
+      "reviewed": "Verificat la {d} · Cu titlu informativ, nu consultanță juridică."
+    },
+    "faq": {
+      "head": "Întrebări despre {road}",
+      "closedQ": "Este închisă autostrada {road}?",
+      "closedYes": "Da – pe {road} se raportează acum: {counts} ({stand}).",
+      "closedNo": "Nu – pe {road} nu se raportează acum nicio închidere ({stand}).",
+      "worksQ": "Unde sunt lucrări pe {road}?",
+      "worksYes": "Pe {road} se raportează acum: {counts} ({stand}).",
+      "worksNo": "Pe {road} nu se raportează acum lucrări ({stand}).",
+      "jamQ": "Este ambuteiaj pe {road}?",
+      "jamYes": "Da – pe {road} se raportează acum: {counts} ({stand}).",
+      "jamNo": "Nu – pe {road} nu se raportează acum ambuteiaje ({stand}).",
+      "at": "Unde: {list}."
+    },
+    "ask": {
+      "head": "Întreabă-ți asistentul AI",
+      "invite": "Conectează ViaFrei o dată la asistentul tău AI – apoi doar întreabă. Fără cont, fără cheie.",
+      "address": "Adresă",
+      "how": "Cum îl conectezi",
+      "example": "De exemplu",
+      "source": "Sursa: {s}",
+      "qJams": "Sunt ambuteiaje pe {road} acum?",
+      "aJams": "Da, {jams}. Primul: {where} (situația la {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Este {road} închisă undeva acum?",
+      "aClosures": "Da, {closures}, de exemplu {where} (situația la {t}).",
+      "qPlanned": "Ce închideri totale sunt planificate pe {road} în următoarele {d} zile?",
+      "aPlanned": "{planned}. Următoarea de la {s}: {where} (situația la {t}).",
+      "qRoute": "Unde începe și unde se termină {road}?",
+      "aRoute": "{road} merge de la {a} la {b}, cu {n}.",
+      "qRescue": "Ce trebuie să fac într-un ambuteiaj pe {road}?",
+      "plannedN": {
+        "one": "{n} închidere totală planificată",
+        "few": "{n} închideri totale planificate",
+        "other": "{n} de închideri totale planificate"
+      }
+    }
   },
   "fuel": {
     "nearest": "Cele mai apropiate benzinării pe o rază de {d}",

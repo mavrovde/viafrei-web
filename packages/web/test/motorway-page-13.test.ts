@@ -154,7 +154,9 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
 /** An exit page as the exit catalogue lists it (`indexed`); `exit-robots-13.test.ts` holds the one it does not. */
 const page = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, segment?: string) => {
   const { m, cache } = cacheOf(o);
-  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, segment === undefined ? {} : { segment, indexed: true }, () => NOW);
+  // the towns are asked exactly when the mock offers their proposed operation, as the released contract will (`placesReleased`)
+  const places = (o.offered ?? []).includes("listMotorwayPlaces");
+  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, { places, ...(segment === undefined ? {} : { segment, indexed: true }) }, () => NOW);
   return { m, r };
 };
 const htmlOf = (r: Awaited<ReturnType<typeof fetchMotorwayPageFromApi>>): string => {
@@ -187,7 +189,7 @@ describe("the motorway page from the API", () => {
     expect(html).toContain('href="/de/autobahn/a3/exit-115-passau-nord"');
     expect(html).toContain("Durch Bayern, Hessen, Nordrhein-Westfalen");
     expect(html).toContain("Autobahn GmbH");
-    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
+    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/map/layers/motorways", "/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
   });
 
   it("asks no fuel operation and writes no fuel datum; the fuel card stays the person-gated fragment", async () => {
@@ -317,13 +319,8 @@ describe("the motorway page from the API", () => {
           for (const segment of [undefined, junctionSlug(exit)]) {
             const where = `${id} k=${String(k)} ${lang} ${segment ?? "road"}`;
             const r = (await page(lang, { respond: { [id]: () => ok(value) } }, segment)).r;
-            // the one refusal by design: conditions without `roadWide` (no motorway answer) are no page; with it the page stands
-            const refused = id === "getMotorwayConditions" && (value as { data: { roadWide: unknown } }).data.roadWide === null;
-            expect(r.kind, where).toBe(refused ? "unavailable" : "page");
-            if (refused) {
-              const kept = { ...(value as { data: object }), data: { ...(value as { data: object }).data, roadWide: (original as { data: { roadWide: unknown } }).data.roadWide } };
-              expect((await page(lang, { respond: { [id]: () => ok(kept) } }, segment)).r.kind, `${where} roadWide kept`).toBe("page");
-            }
+            // no refusal: conditions without `roadWide` (no motorway answer) are the quiet road today's page writes
+            expect(r.kind, where).toBe("page");
           }
         }
       }

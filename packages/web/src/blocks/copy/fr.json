@@ -160,7 +160,8 @@
           "one": "{n} sortie ou échangeur",
           "other": "{n} sorties et échangeurs"
         }
-      }
+      },
+      "listsHead": "Fermetures, bouchons et travaux sur l’{road}"
     },
     "kind": {
       "closure": "Fermeture",
@@ -408,7 +409,63 @@
       "point": "Chaque ligne vaut pour l’emplacement de la station, pas pour toute la route.",
       "clearAdd": "prévision de l’état de la chaussée (modèle, pas une mesure) à la station {station}, {d} : {cls}"
     },
-    "km": "{km} depuis le début du trajet"
+    "km": "{km} depuis le début du trajet",
+    "map": {
+      "head": "Carte",
+      "title": "Carte schématique de l’{road}",
+      "desc": "L’{road} de {a} à {b}, tracée schématiquement par ses sorties, avec les fermetures, travaux et bouchons signalés.",
+      "schematic": "Schéma : la ligne relie les points de la Location Code List dans leur ordre – pas à l’échelle, pas une carte de navigation. Là où la liste présente une lacune, la ligne s’interrompt aussi.",
+      "sources": "Sources de la carte",
+      "legend": "Légende",
+      "closure": "Fermeture",
+      "roadworks": "Travaux",
+      "jam": "Bouchon",
+      "junction": "Sortie ou échangeur",
+      "notDrawn": "Signalements trop éloignés de la ligne, présents seulement dans les listes : {n}.",
+      "stand": "État {t}"
+    },
+    "rules": {
+      "head": "Sur chaque autoroute",
+      "speed": "Sur l’autoroute allemande, il n’y a pas de limitation générale de vitesse là où aucun panneau n’indique le contraire ; la vitesse conseillée est de 130 km/h. Si vous roulez plus vite, vous pouvez être tenu pour coresponsable en cas d’accident. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Couloir de secours : dès que le trafic ralentit sur une autoroute ou une route hors agglomération ayant au moins deux voies par sens, laissez un couloir libre entre la voie la plus à gauche et sa voisine — immédiatement, pas seulement à l’arrivée des gyrophares. (§ 11 Abs. 2 StVO)",
+      "numbers": "Le 112 joint les secours et les pompiers (dans toute l’Europe), le 110 la police — gratuitement depuis n’importe quel réseau, avec ou sans crédit. (Notrufverordnung (NotrufV))",
+      "reviewed": "Vérifié le {d} · À titre d’information, pas un conseil juridique."
+    },
+    "faq": {
+      "head": "Questions sur l’autoroute {road}",
+      "closedQ": "L’autoroute {road} est-elle fermée ?",
+      "closedYes": "Oui – sur l’{road}, signalé maintenant : {counts} ({stand}).",
+      "closedNo": "Non – aucune fermeture n’est signalée sur l’{road} pour le moment ({stand}).",
+      "worksQ": "Où sont les travaux sur l’{road} ?",
+      "worksYes": "Sur l’{road}, signalé maintenant : {counts} ({stand}).",
+      "worksNo": "Aucun chantier n’est signalé sur l’{road} pour le moment ({stand}).",
+      "jamQ": "Y a-t-il des bouchons sur l’{road} ?",
+      "jamYes": "Oui – sur l’{road}, signalé maintenant : {counts} ({stand}).",
+      "jamNo": "Non – aucun bouchon n’est signalé sur l’{road} pour le moment ({stand}).",
+      "at": "Où : {list}."
+    },
+    "ask": {
+      "head": "Demandez à votre assistant IA",
+      "invite": "Connectez ViaFrei une fois à votre assistant IA – puis posez simplement vos questions. Sans compte, sans clé.",
+      "address": "Adresse",
+      "how": "Comment le connecter",
+      "example": "Par exemple",
+      "source": "Source : {s}",
+      "qJams": "Y a-t-il des bouchons sur l’{road} en ce moment ?",
+      "aJams": "Oui, {jams}. D’abord : {where} (état : {t}).",
+      "delay": "+{m} min",
+      "qClosures": "L’{road} est-elle fermée quelque part en ce moment ?",
+      "aClosures": "Oui, {closures}, par exemple {where} (état : {t}).",
+      "qPlanned": "Quelles fermetures totales sont prévues sur l’{road} dans les {d} prochains jours ?",
+      "aPlanned": "{planned}. La prochaine à partir de {s} : {where} (état : {t}).",
+      "qRoute": "Où commence et où finit l’{road} ?",
+      "aRoute": "L’{road} va de {a} à {b}, avec {n}.",
+      "qRescue": "Que dois-je faire dans un bouchon sur l’{road} ?",
+      "plannedN": {
+        "one": "{n} fermeture totale prévue",
+        "other": "{n} fermetures totales prévues"
+      }
+    }
   },
   "fuel": {
     "nearest": "Les stations-service les plus proches dans un rayon de {d}",

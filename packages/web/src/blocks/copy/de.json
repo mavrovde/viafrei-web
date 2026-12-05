@@ -160,7 +160,8 @@
           "one": "{n} Anschlussstelle, Kreuz oder Dreieck",
           "other": "{n} Anschlussstellen, Kreuze und Dreiecke"
         }
-      }
+      },
+      "listsHead": "Sperrungen, Staus und Baustellen auf der {road}"
     },
     "kind": {
       "closure": "Sperrung",
@@ -408,7 +409,63 @@
       "point": "Jede Zeile gilt für den Standort der Station, nicht für die ganze Strecke.",
       "clearAdd": "Straßenwetter-Prognose (Modell, keine Messung) an der Station {station}, {d}: {cls}"
     },
-    "km": "{km} ab Anfang der Strecke"
+    "km": "{km} ab Anfang der Strecke",
+    "map": {
+      "head": "Karte",
+      "title": "Schematische Karte der {road}",
+      "desc": "Die {road} von {a} bis {b}, schematisch über ihre Anschlussstellen gezeichnet, mit den gemeldeten Sperrungen, Baustellen und Staus.",
+      "schematic": "Schematisch: Die Linie verbindet die Punkte der Location Code List in ihrer Reihenfolge – nicht maßstabsgetreu, keine Navigationskarte. Wo die Liste eine Lücke hat, ist auch die Linie unterbrochen.",
+      "sources": "Quellen der Karte",
+      "legend": "Legende",
+      "closure": "Sperrung",
+      "roadworks": "Baustelle",
+      "jam": "Stau",
+      "junction": "Anschlussstelle, Kreuz oder Dreieck",
+      "notDrawn": "{n} Meldungen liegen nicht nahe genug an der Linie und sind nur in den Listen.",
+      "stand": "Stand {t}"
+    },
+    "rules": {
+      "head": "Auf jeder Autobahn",
+      "speed": "Auf Autobahnen gibt es kein allgemeines Tempolimit, wo kein Schild etwas anderes anordnet; empfohlen ist die Richtgeschwindigkeit 130 km/h. Wer schneller fährt, kann bei einem Unfall mithaften. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Rettungsgasse: Sobald der Verkehr auf Autobahnen und Außerortsstraßen mit mindestens zwei Spuren je Richtung stockt, ist zwischen der äußerst linken und der daneben liegenden Spur eine Gasse frei zu halten — sofort, nicht erst wenn das Blaulicht kommt. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 ruft Rettungsdienst und Feuerwehr (europaweit), 110 die Polizei — kostenlos aus jedem Netz, auch ohne Guthaben. (Notrufverordnung (NotrufV))",
+      "reviewed": "Geprüft am {d} · Informativ, keine Rechtsberatung."
+    },
+    "faq": {
+      "head": "Fragen zur {road}",
+      "closedQ": "Ist die {road} gesperrt?",
+      "closedYes": "Ja – auf der {road} jetzt gemeldet: {counts} ({stand}).",
+      "closedNo": "Nein – auf der {road} ist derzeit keine Sperrung gemeldet ({stand}).",
+      "worksQ": "Wo sind Baustellen auf der {road}?",
+      "worksYes": "Auf der {road} jetzt gemeldet: {counts} ({stand}).",
+      "worksNo": "Auf der {road} ist derzeit keine Baustelle gemeldet ({stand}).",
+      "jamQ": "Gibt es Stau auf der {road}?",
+      "jamYes": "Ja – auf der {road} jetzt gemeldet: {counts} ({stand}).",
+      "jamNo": "Nein – auf der {road} ist derzeit kein Stau gemeldet ({stand}).",
+      "at": "Betroffen: {list}."
+    },
+    "ask": {
+      "head": "Fragen Sie Ihren KI-Assistenten",
+      "invite": "Verbinden Sie ViaFrei einmal mit Ihrem KI-Assistenten – danach fragen Sie einfach. Kein Konto, kein Schlüssel.",
+      "address": "Adresse",
+      "how": "So verbinden Sie ihn",
+      "example": "Zum Beispiel",
+      "source": "Quelle: {s}",
+      "qJams": "Gibt es gerade Stau auf der {road}?",
+      "aJams": "Ja, {jams}. Zuerst: {where} (Stand {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Ist die {road} gerade irgendwo gesperrt?",
+      "aClosures": "Ja, {closures}, zum Beispiel {where} (Stand {t}).",
+      "qPlanned": "Welche Vollsperrungen sind auf der {road} in den nächsten {d} Tagen geplant?",
+      "aPlanned": "{planned}. Die nächste ab {s}: {where} (Stand {t}).",
+      "qRoute": "Wo beginnt und wo endet die {road}?",
+      "aRoute": "Die {road} führt von {a} bis {b}, mit {n}.",
+      "qRescue": "Was muss ich bei Stau auf der {road} beachten?",
+      "plannedN": {
+        "one": "{n} geplante Vollsperrung",
+        "other": "{n} geplante Vollsperrungen"
+      }
+    }
   },
   "fuel": {
     "nearest": "Die nächsten Tankstellen im Umkreis von {d}",

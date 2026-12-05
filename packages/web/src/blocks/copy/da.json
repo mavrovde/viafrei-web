@@ -160,7 +160,8 @@
           "one": "{n} tilslutningsanlæg eller motorvejskryds",
           "other": "{n} tilslutningsanlæg og motorvejskryds"
         }
-      }
+      },
+      "listsHead": "Spærringer, køer og vejarbejde på {road}"
     },
     "kind": {
       "closure": "Spærring",
@@ -408,7 +409,63 @@
       "point": "Hver linje gælder for stationens egen placering, ikke for hele vejen.",
       "clearAdd": "vejvejrsprognose (model, ikke en måling) ved stationen {station}, {d}: {cls}"
     },
-    "km": "{km} fra rutens start"
+    "km": "{km} fra rutens start",
+    "map": {
+      "head": "Kort",
+      "title": "Skematisk kort over {road}",
+      "desc": "{road} fra {a} til {b}, tegnet skematisk gennem tilslutningsanlæggene, med de meldte spærringer, vejarbejder og køer.",
+      "schematic": "Skematisk: linjen forbinder punkterne i Location Code List i deres rækkefølge – ikke målfast, intet navigationskort. Hvor listen har et hul, er linjen også afbrudt.",
+      "sources": "Kortets kilder",
+      "legend": "Signaturforklaring",
+      "closure": "Spærring",
+      "roadworks": "Vejarbejde",
+      "jam": "Kø",
+      "junction": "Tilslutningsanlæg eller motorvejskryds",
+      "notDrawn": "Meldinger, der ligger for langt fra linjen og kun står i listerne: {n}.",
+      "stand": "Status {t}"
+    },
+    "rules": {
+      "head": "På alle motorveje",
+      "speed": "På tyske motorveje er der ingen generel hastighedsgrænse, hvor intet skilt siger andet; den vejledende hastighed er 130 km/t. Kører du hurtigere, kan du få medansvar ved en ulykke. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Redningskorridor: så snart trafikken går i stå på en motorvej eller landevej med mindst to spor i hver retning, skal der holdes en korridor fri mellem sporet længst til venstre og sporet ved siden af — straks, ikke først når de blå blink kommer. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 når ambulance og brandvæsen (i hele Europa), 110 politiet — gratis fra alle net, også uden taletid. (Notrufverordnung (NotrufV))",
+      "reviewed": "Kontrolleret den {d} · Til information, ikke juridisk rådgivning."
+    },
+    "faq": {
+      "head": "Spørgsmål om {road}",
+      "closedQ": "Er {road} spærret?",
+      "closedYes": "Ja – på {road} er der meldt nu: {counts} ({stand}).",
+      "closedNo": "Nej – på {road} er der lige nu ingen meldt spærring ({stand}).",
+      "worksQ": "Hvor er der vejarbejde på {road}?",
+      "worksYes": "På {road} er der meldt nu: {counts} ({stand}).",
+      "worksNo": "På {road} er der lige nu intet meldt vejarbejde ({stand}).",
+      "jamQ": "Er der kø på {road}?",
+      "jamYes": "Ja – på {road} er der meldt nu: {counts} ({stand}).",
+      "jamNo": "Nej – på {road} er der lige nu ingen meldt kø ({stand}).",
+      "at": "Hvor: {list}."
+    },
+    "ask": {
+      "head": "Spørg din AI-assistent",
+      "invite": "Forbind ViaFrei én gang med din AI-assistent – derefter spørger du bare. Ingen konto, ingen nøgle.",
+      "address": "Adresse",
+      "how": "Sådan forbinder du den",
+      "example": "For eksempel",
+      "source": "Kilde: {s}",
+      "qJams": "Er der kø på {road} lige nu?",
+      "aJams": "Ja, {jams}. Først: {where} (pr. {t}).",
+      "delay": "+{m} min.",
+      "qClosures": "Er {road} spærret nogen steder lige nu?",
+      "aClosures": "Ja, {closures}, for eksempel {where} (pr. {t}).",
+      "qPlanned": "Hvilke totalspærringer er planlagt på {road} de næste {d} dage?",
+      "aPlanned": "{planned}. Den næste fra {s}: {where} (pr. {t}).",
+      "qRoute": "Hvor begynder og slutter {road}?",
+      "aRoute": "{road} går fra {a} til {b}, med {n}.",
+      "qRescue": "Hvad skal jeg være opmærksom på i kø på {road}?",
+      "plannedN": {
+        "one": "{n} planlagt totalspærring",
+        "other": "{n} planlagte totalspærringer"
+      }
+    }
   },
   "fuel": {
     "nearest": "De nærmeste tankstationer inden for {d}",

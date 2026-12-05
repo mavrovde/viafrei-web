@@ -160,7 +160,8 @@
           "one": "{n} aansluiting of knooppunt",
           "other": "{n} aansluitingen en knooppunten"
         }
-      }
+      },
+      "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}"
     },
     "kind": {
       "closure": "Afsluiting",
@@ -408,7 +409,63 @@
       "point": "Elke regel geldt voor de locatie van het station zelf, niet voor de hele weg.",
       "clearAdd": "wegweerverwachting (model, geen meting) bij station {station}, {d}: {cls}"
     },
-    "km": "{km} vanaf het begin van de route"
+    "km": "{km} vanaf het begin van de route",
+    "map": {
+      "head": "Kaart",
+      "title": "Schematische kaart van de {road}",
+      "desc": "De {road} van {a} tot {b}, schematisch getekend langs de aansluitingen, met de gemelde afsluitingen, wegwerkzaamheden en files.",
+      "schematic": "Schematisch: de lijn verbindt de punten van de Location Code List in hun volgorde – niet op schaal, geen navigatiekaart. Waar de lijst een gat heeft, is ook de lijn onderbroken.",
+      "sources": "Bronnen van de kaart",
+      "legend": "Legenda",
+      "closure": "Afsluiting",
+      "roadworks": "Wegwerkzaamheden",
+      "jam": "File",
+      "junction": "Aansluiting of knooppunt",
+      "notDrawn": "Meldingen die niet dicht genoeg bij de lijn liggen en alleen in de lijsten staan: {n}.",
+      "stand": "Bijgewerkt om {t}"
+    },
+    "rules": {
+      "head": "Op elke snelweg",
+      "speed": "Op de Duitse snelweg geldt geen algemene snelheidslimiet waar geen bord iets anders aangeeft; de adviessnelheid is 130 km/h. Wie harder rijdt, kan bij een ongeval medeaansprakelijk zijn. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Reddingsstrook: zodra het verkeer op een snelweg of weg buiten de bebouwde kom met minstens twee rijstroken per richting stokt, houd je een strook vrij tussen de meest linkse rijstrook en de rijstrook ernaast — meteen, niet pas als de zwaailichten komen. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 bereikt ambulance en brandweer (in heel Europa), 110 de politie — gratis vanuit elk netwerk, ook zonder beltegoed. (Notrufverordnung (NotrufV))",
+      "reviewed": "Gecontroleerd op {d} · Ter informatie, geen juridisch advies."
+    },
+    "faq": {
+      "head": "Vragen over de {road}",
+      "closedQ": "Is de {road} afgesloten?",
+      "closedYes": "Ja – op de {road} nu gemeld: {counts} ({stand}).",
+      "closedNo": "Nee – op de {road} is op dit moment geen afsluiting gemeld ({stand}).",
+      "worksQ": "Waar zijn werkzaamheden op de {road}?",
+      "worksYes": "Op de {road} nu gemeld: {counts} ({stand}).",
+      "worksNo": "Op de {road} zijn op dit moment geen werkzaamheden gemeld ({stand}).",
+      "jamQ": "Staat er file op de {road}?",
+      "jamYes": "Ja – op de {road} nu gemeld: {counts} ({stand}).",
+      "jamNo": "Nee – op de {road} is op dit moment geen file gemeld ({stand}).",
+      "at": "Waar: {list}."
+    },
+    "ask": {
+      "head": "Vraag het je AI-assistent",
+      "invite": "Verbind ViaFrei één keer met je AI-assistent – daarna vraag je gewoon. Geen account, geen sleutel.",
+      "address": "Adres",
+      "how": "Zo verbind je hem",
+      "example": "Bijvoorbeeld",
+      "source": "Bron: {s}",
+      "qJams": "Staat er nu file op de {road}?",
+      "aJams": "Ja, {jams}. Eerst: {where} (stand {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Is de {road} nu ergens afgesloten?",
+      "aClosures": "Ja, {closures}, bijvoorbeeld {where} (stand {t}).",
+      "qPlanned": "Welke volledige afsluitingen zijn er de komende {d} dagen gepland op de {road}?",
+      "aPlanned": "{planned}. De volgende vanaf {s}: {where} (stand {t}).",
+      "qRoute": "Waar begint en eindigt de {road}?",
+      "aRoute": "De {road} loopt van {a} tot {b}, met {n}.",
+      "qRescue": "Waar moet ik op letten bij een file op de {road}?",
+      "plannedN": {
+        "one": "{n} geplande volledige afsluiting",
+        "other": "{n} geplande volledige afsluitingen"
+      }
+    }
   },
   "fuel": {
     "nearest": "De dichtstbijzijnde tankstations binnen {d}",

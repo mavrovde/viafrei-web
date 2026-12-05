@@ -1,0 +1,754 @@
+{
+  "_about": "The h2 outline of today's motorway page (the main app's road page renderer), recorded 2026-12-06 from its own renderer over its test page of the A7 (a fresh read with a closure, two jams, a planned closure and 30 junctions), in every live language: each h2 in page order, its id and its text. Written by a script from that renderer, never by hand; the API path's page is held to it (motorway-parity.test.ts).",
+  "road": "A7",
+  "outline": {
+    "de": [
+      {
+        "id": "ampel-h",
+        "text": "Ampel für die A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Jetzt gemeldet"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Karte"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Sperrungen, Staus und Baustellen auf der A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Strecke"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Auf jeder Autobahn"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Fragen zur A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Fragen Sie Ihren KI-Assistenten"
+      }
+    ],
+    "en": [
+      {
+        "id": "ampel-h",
+        "text": "Traffic light for the A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Reported now"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Map"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Closures, jams and roadworks on the A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Route"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "On every motorway"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Questions about the A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Ask your AI assistant"
+      }
+    ],
+    "ru": [
+      {
+        "id": "ampel-h",
+        "text": "Светофор для A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Сообщается сейчас"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Карта"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Перекрытия, пробки и дорожные работы на A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Маршрут"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "На любой автомагистрали"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Вопросы: автобан A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Спросите своего ИИ-ассистента"
+      }
+    ],
+    "bg": [
+      {
+        "id": "ampel-h",
+        "text": "Светофар за A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Съобщено сега"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Карта"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Затваряния, задръствания и ремонти на A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Маршрут"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "На всяка магистрала"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Въпроси за A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Попитайте своя ИИ асистент"
+      }
+    ],
+    "uk": [
+      {
+        "id": "ampel-h",
+        "text": "Світлофор для A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Повідомляється зараз"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Карта"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Перекриття, затори й дорожні роботи на A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Маршрут"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "На кожній автомагістралі"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Питання про A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Запитайте свого ШІ-асистента"
+      }
+    ],
+    "ro": [
+      {
+        "id": "ampel-h",
+        "text": "Semafor pentru A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Raportat acum"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Hartă"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Închideri, ambuteiaje și lucrări pe A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Traseu"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Pe orice autostradă"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Întrebări despre A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Întreabă-ți asistentul AI"
+      }
+    ],
+    "tr": [
+      {
+        "id": "ampel-h",
+        "text": "A7 için trafik ışığı"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Şu anda bildirilen"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Harita"
+      },
+      {
+        "id": "mw-lists",
+        "text": "A7 otoyolunda kapanmalar, sıkışıklık ve yol çalışmaları"
+      },
+      {
+        "id": "mw-route",
+        "text": "Güzergâh"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Her otoyolda"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "A7 hakkında sorular"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Yapay zekâ asistanınıza sorun"
+      }
+    ],
+    "fr": [
+      {
+        "id": "ampel-h",
+        "text": "Feu tricolore pour l’A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Signalé maintenant"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Carte"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Fermetures, bouchons et travaux sur l’A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Tracé"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Sur chaque autoroute"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Questions sur l’autoroute A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Demandez à votre assistant IA"
+      }
+    ],
+    "es": [
+      {
+        "id": "ampel-h",
+        "text": "Semáforo de la A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Notificado ahora"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Mapa"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Cierres, atascos y obras en la A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Recorrido"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "En todas las autopistas"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Preguntas sobre la A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Pregunte a su asistente de IA"
+      }
+    ],
+    "nl": [
+      {
+        "id": "ampel-h",
+        "text": "Verkeerslicht voor de A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Nu gemeld"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Kaart"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Afsluitingen, files en wegwerkzaamheden op de A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Traject"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Op elke snelweg"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Vragen over de A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Vraag het je AI-assistent"
+      }
+    ],
+    "pl": [
+      {
+        "id": "ampel-h",
+        "text": "Sygnalizacja świetlna dla A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Zgłoszone teraz"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Mapa"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Zamknięcia, korki i roboty drogowe na A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Przebieg"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Na każdej autostradzie"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Pytania o A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Zapytaj swojego asystenta AI"
+      }
+    ],
+    "it": [
+      {
+        "id": "ampel-h",
+        "text": "Semaforo per la A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Segnalato adesso"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Mappa"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Chiusure, code e lavori sulla A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Tracciato"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Su ogni autostrada"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Domande sulla A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Chieda al suo assistente IA"
+      }
+    ],
+    "lt": [
+      {
+        "id": "ampel-h",
+        "text": "Šviesoforas: greitkelis A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Pranešta dabar"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Žemėlapis"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Uždarymai, spūstys ir kelio darbai greitkelyje A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Trasa"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Kiekviename greitkelyje"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Klausimai apie A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Paklauskite savo DI asistento"
+      }
+    ],
+    "cs": [
+      {
+        "id": "ampel-h",
+        "text": "Semafor pro A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Hlášeno teď"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Mapa"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Uzavírky, kolony a práce na silnici na A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Trasa"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Na každé dálnici"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Otázky k dálnici A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Zeptejte se svého AI asistenta"
+      }
+    ],
+    "hu": [
+      {
+        "id": "ampel-h",
+        "text": "Közlekedési lámpa – A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Most bejelentve"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Térkép"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Lezárások, dugók és útépítések – A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Nyomvonal"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Minden autópályán"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Kérdések a(z) A7 autópályáról"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Kérdezze meg MI-asszisztensét"
+      }
+    ],
+    "sk": [
+      {
+        "id": "ampel-h",
+        "text": "Semafor pre diaľnicu A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Hlásené teraz"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Mapa"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Uzávierky, kolóny a práce na ceste na diaľnici A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Trasa"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Na každej diaľnici"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Otázky o diaľnici A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Opýtajte sa svojho AI asistenta"
+      }
+    ],
+    "da": [
+      {
+        "id": "ampel-h",
+        "text": "Trafiklys for A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Meldt nu"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Kort"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Spærringer, køer og vejarbejde på A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Strækning"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "På alle motorveje"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Spørgsmål om A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Spørg din AI-assistent"
+      }
+    ],
+    "pt": [
+      {
+        "id": "ampel-h",
+        "text": "Semáforo para a A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Comunicado agora"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Mapa"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Cortes, filas e obras na A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Traçado"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Em todas as autoestradas"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Perguntas sobre a A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Pergunte ao seu assistente de IA"
+      }
+    ],
+    "hr": [
+      {
+        "id": "ampel-h",
+        "text": "Semafor za A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Sada prijavljeno"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Karta"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Zatvaranja, zastoji i radovi na cesti na autocesti A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Trasa"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Na svakoj autocesti"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Pitanja o autocesti A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Pitajte svog AI asistenta"
+      }
+    ],
+    "sr": [
+      {
+        "id": "ampel-h",
+        "text": "Семафор за A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Сада пријављено"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Мапа"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Затварања, застоји и радови на путу на аутопуту A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Траса"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "На сваком аутопуту"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Питања о аутопуту A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Питајте свог AI асистента"
+      }
+    ],
+    "el": [
+      {
+        "id": "ampel-h",
+        "text": "Φανάρι για τον A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Αναφέρονται τώρα"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Χάρτης"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Κλεισίματα, μποτιλιαρίσματα και έργα στον A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Διαδρομή"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Σε κάθε αυτοκινητόδρομο"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Ερωτήσεις για τον A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Ρωτήστε τον βοηθό ΤΝ σας"
+      }
+    ],
+    "lv": [
+      {
+        "id": "ampel-h",
+        "text": "Luksofors: autobāns A7"
+      },
+      {
+        "id": "motorway-now-t",
+        "text": "Ziņots tagad"
+      },
+      {
+        "id": "mw-map-h",
+        "text": "Karte"
+      },
+      {
+        "id": "mw-lists",
+        "text": "Slēgti posmi, sastrēgumi un ceļa darbi uz A7"
+      },
+      {
+        "id": "mw-route",
+        "text": "Trase"
+      },
+      {
+        "id": "mw-rules-t",
+        "text": "Uz katra autobāna"
+      },
+      {
+        "id": "mw-faq-h",
+        "text": "Jautājumi par autobāni A7"
+      },
+      {
+        "id": "motorway-ask-t",
+        "text": "Pajautājiet savam MI asistentam"
+      }
+    ]
+  }
+}

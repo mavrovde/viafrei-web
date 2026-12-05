@@ -178,7 +178,8 @@
           "many": "{n} węzłów i skrzyżowań autostrad",
           "other": "{n} węzła lub skrzyżowania autostrad"
         }
-      }
+      },
+      "listsHead": "Zamknięcia, korki i roboty drogowe na {road}"
     },
     "kind": {
       "closure": "Zamknięcie",
@@ -436,7 +437,65 @@
       "point": "Każdy wiersz dotyczy lokalizacji stacji, a nie całej trasy.",
       "clearAdd": "prognoza stanu nawierzchni (model, nie pomiar) na stacji {station}, {d}: {cls}"
     },
-    "km": "{km} od początku trasy"
+    "km": "{km} od początku trasy",
+    "map": {
+      "head": "Mapa",
+      "title": "Schematyczna mapa {road}",
+      "desc": "{road} na trasie {a} – {b}, narysowana schematycznie przez jej węzły, ze zgłoszonymi zamknięciami, robotami drogowymi i korkami.",
+      "schematic": "Schematycznie: linia łączy punkty Location Code List w ich kolejności – nie w skali, to nie mapa do nawigacji. Gdzie lista ma lukę, linia też jest przerwana.",
+      "sources": "Źródła mapy",
+      "legend": "Legenda",
+      "closure": "Zamknięcie",
+      "roadworks": "Roboty drogowe",
+      "jam": "Korek",
+      "junction": "Węzeł lub skrzyżowanie autostrad",
+      "notDrawn": "Komunikaty leżące za daleko od linii, widoczne tylko na listach: {n}.",
+      "stand": "Stan {t}"
+    },
+    "rules": {
+      "head": "Na każdej autostradzie",
+      "speed": "Na autostradach nie ma ogólnego ograniczenia prędkości tam, gdzie znak nie stanowi inaczej; zalecana prędkość to 130 km/h. Kto jedzie szybciej, przy wypadku może ponosić współodpowiedzialność. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Korytarz życia: gdy tylko ruch zwalnia na autostradzie lub drodze poza obszarem zabudowanym z co najmniej dwoma pasami w każdym kierunku, trzeba zostawić wolny przejazd między skrajnie lewym pasem a pasem obok — od razu, a nie dopiero gdy nadjadą sygnały. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 łączy z pogotowiem i strażą pożarną (w całej Europie), 110 z policją — bezpłatnie z każdej sieci, także bez środków na koncie. (Notrufverordnung (NotrufV))",
+      "reviewed": "Sprawdzono {d} · Informacja, nie porada prawna."
+    },
+    "faq": {
+      "head": "Pytania o {road}",
+      "closedQ": "Czy autostrada {road} jest zamknięta?",
+      "closedYes": "Tak – na {road} zgłoszono teraz: {counts} ({stand}).",
+      "closedNo": "Nie – na {road} nie zgłoszono teraz zamknięcia ({stand}).",
+      "worksQ": "Gdzie są roboty drogowe na {road}?",
+      "worksYes": "Na {road} zgłoszono teraz: {counts} ({stand}).",
+      "worksNo": "Na {road} nie zgłoszono teraz robót drogowych ({stand}).",
+      "jamQ": "Czy na {road} jest korek?",
+      "jamYes": "Tak – na {road} zgłoszono teraz: {counts} ({stand}).",
+      "jamNo": "Nie – na {road} nie zgłoszono teraz korka ({stand}).",
+      "at": "Gdzie: {list}."
+    },
+    "ask": {
+      "head": "Zapytaj swojego asystenta AI",
+      "invite": "Połącz ViaFrei raz ze swoim asystentem AI – potem po prostu pytaj. Bez konta, bez klucza.",
+      "address": "Adres",
+      "how": "Jak go połączyć",
+      "example": "Na przykład",
+      "source": "Źródło: {s}",
+      "qJams": "Czy są teraz korki na {road}?",
+      "aJams": "Tak, {jams}. Najpierw: {where} (stan {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Czy {road} jest teraz gdzieś zamknięta?",
+      "aClosures": "Tak, {closures}, na przykład {where} (stan {t}).",
+      "qPlanned": "Jakie całkowite zamknięcia są planowane na {road} w ciągu najbliższych {d} dni?",
+      "aPlanned": "{planned}. Najbliższe od {s}: {where} (stan {t}).",
+      "qRoute": "Gdzie zaczyna się i kończy {road}?",
+      "aRoute": "{road} biegnie na trasie {a} – {b}, {n}.",
+      "qRescue": "Na co muszę uważać w korku na {road}?",
+      "plannedN": {
+        "one": "{n} planowane całkowite zamknięcie",
+        "few": "{n} planowane całkowite zamknięcia",
+        "many": "{n} planowanych całkowitych zamknięć",
+        "other": "{n} planowanego całkowitego zamknięcia"
+      }
+    }
   },
   "fuel": {
     "nearest": "Najbliższe stacje paliw w promieniu {d}",

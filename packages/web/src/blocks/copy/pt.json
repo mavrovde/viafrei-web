@@ -160,7 +160,8 @@
           "one": "{n} nó",
           "other": "{n} nós"
         }
-      }
+      },
+      "listsHead": "Cortes, filas e obras na {road}"
     },
     "kind": {
       "closure": "Corte",
@@ -408,7 +409,63 @@
       "point": "Cada linha refere-se à localização da estação, não a toda a estrada.",
       "clearAdd": "previsão do pavimento (modelo, não medição) na estação {station}, {d}: {cls}"
     },
-    "km": "{km} desde o início do percurso"
+    "km": "{km} desde o início do percurso",
+    "map": {
+      "head": "Mapa",
+      "title": "Mapa esquemático da {road}",
+      "desc": "A {road} de {a} a {b}, desenhada de forma esquemática pelos seus nós, com os cortes, as obras e as filas comunicados.",
+      "schematic": "Esquemático: a linha une os pontos da Location Code List pela sua ordem – não está à escala, não é um mapa de navegação. Onde a lista tem uma lacuna, a linha também é interrompida.",
+      "sources": "Fontes do mapa",
+      "legend": "Legenda",
+      "closure": "Corte",
+      "roadworks": "Obras",
+      "jam": "Fila de trânsito",
+      "junction": "Nó",
+      "notDrawn": "Ocorrências demasiado longe da linha, presentes só nas listas: {n}.",
+      "stand": "Situação às {t}"
+    },
+    "rules": {
+      "head": "Em todas as autoestradas",
+      "speed": "Na autoestrada não há limite geral de velocidade onde nenhum sinal indique outra coisa; a velocidade recomendada é de 130 km/h. Quem circular mais depressa pode ser corresponsável num acidente. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Corredor de emergência: assim que o trânsito abrandar numa autoestrada ou estrada fora de localidades com pelo menos duas vias por sentido, deve deixar-se um corredor livre entre a via mais à esquerda e a que fica ao lado — de imediato, não só quando chegarem as luzes azuis. (§ 11 Abs. 2 StVO)",
+      "numbers": "O 112 chama a emergência médica e os bombeiros (em toda a Europa), o 110 a polícia — gratuito a partir de qualquer rede, mesmo sem saldo. (Notrufverordnung (NotrufV))",
+      "reviewed": "Revisto em {d} · Informativo, não constitui aconselhamento jurídico."
+    },
+    "faq": {
+      "head": "Perguntas sobre a {road}",
+      "closedQ": "A {road} está cortada?",
+      "closedYes": "Sim – na {road} está comunicado agora: {counts} ({stand}).",
+      "closedNo": "Não – na {road} não há neste momento nenhum corte comunicado ({stand}).",
+      "worksQ": "Onde há obras na {road}?",
+      "worksYes": "Na {road} está comunicado agora: {counts} ({stand}).",
+      "worksNo": "Na {road} não há neste momento obras comunicadas ({stand}).",
+      "jamQ": "Há filas na {road}?",
+      "jamYes": "Sim – na {road} está comunicado agora: {counts} ({stand}).",
+      "jamNo": "Não – na {road} não há neste momento filas comunicadas ({stand}).",
+      "at": "Onde: {list}."
+    },
+    "ask": {
+      "head": "Pergunte ao seu assistente de IA",
+      "invite": "Ligue o ViaFrei uma vez ao seu assistente de IA – depois basta perguntar. Sem conta, sem chave.",
+      "address": "Endereço",
+      "how": "Como o ligar",
+      "example": "Por exemplo",
+      "source": "Fonte: {s}",
+      "qJams": "Há filas na {road} neste momento?",
+      "aJams": "Sim, {jams}. Primeiro: {where} (dados das {t}).",
+      "delay": "+{m} min",
+      "qClosures": "A {road} está cortada em algum ponto neste momento?",
+      "aClosures": "Sim, {closures}, por exemplo {where} (dados das {t}).",
+      "qPlanned": "Que cortes totais estão programados na {road} nos próximos {d} dias?",
+      "aPlanned": "{planned}. O próximo a partir de {s}: {where} (dados das {t}).",
+      "qRoute": "Onde começa e onde acaba a {road}?",
+      "aRoute": "A {road} vai de {a} a {b}, com {n}.",
+      "qRescue": "O que tenho de fazer numa fila na {road}?",
+      "plannedN": {
+        "one": "{n} corte total programado",
+        "other": "{n} cortes totais programados"
+      }
+    }
   },
   "fuel": {
     "nearest": "Os postos de combustível mais próximos num raio de {d}",

@@ -169,7 +169,8 @@
           "few": "{n} křižovatky",
           "other": "{n} křižovatek"
         }
-      }
+      },
+      "listsHead": "Uzavírky, kolony a práce na silnici na {road}"
     },
     "kind": {
       "closure": "Uzavírka",
@@ -426,7 +427,64 @@
       "point": "Každý řádek platí pro polohu stanice, ne pro celou trasu.",
       "clearAdd": "předpověď stavu vozovky (model, ne měření) na stanici {station}, {d}: {cls}"
     },
-    "km": "{km} od začátku trasy"
+    "km": "{km} od začátku trasy",
+    "map": {
+      "head": "Mapa",
+      "title": "Schematická mapa {road}",
+      "desc": "{road} v trase {a} – {b}, schematicky nakreslená přes své křižovatky, s hlášenými uzavírkami, pracemi na silnici a kolonami.",
+      "schematic": "Schematicky: čára spojuje body Location Code List v jejich pořadí – ne v měřítku, není to navigační mapa. Kde má seznam mezeru, je přerušena i čára.",
+      "sources": "Zdroje mapy",
+      "legend": "Legenda",
+      "closure": "Uzavírka",
+      "roadworks": "Práce na silnici",
+      "jam": "Kolona",
+      "junction": "Křižovatka nebo dálniční křižovatka",
+      "notDrawn": "Hlášení příliš daleko od čáry, jsou jen v seznamech: {n}.",
+      "stand": "Stav {t}"
+    },
+    "rules": {
+      "head": "Na každé dálnici",
+      "speed": "Na dálnici neplatí obecné omezení rychlosti tam, kde značka neříká jinak; doporučená rychlost je 130 km/h. Kdo jede rychleji, může při nehodě nést spoluodpovědnost. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Záchranářská ulička: jakmile se provoz zpomalí na dálnici nebo silnici mimo obec s nejméně dvěma pruhy v každém směru, nechte volný průjezd mezi levým krajním pruhem a pruhem vedle něj — hned, ne až když přijedou majáky. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 spojí se záchrannou službou a hasiči (v celé Evropě), 110 s policií — zdarma z každé sítě, i bez kreditu. (Notrufverordnung (NotrufV))",
+      "reviewed": "Ověřeno {d} · Informace, nikoli právní rada."
+    },
+    "faq": {
+      "head": "Otázky k dálnici {road}",
+      "closedQ": "Je dálnice {road} uzavřená?",
+      "closedYes": "Ano – na {road} teď hlášeno: {counts} ({stand}).",
+      "closedNo": "Ne – na {road} momentálně není hlášena žádná uzavírka ({stand}).",
+      "worksQ": "Kde jsou stavby na dálnici {road}?",
+      "worksYes": "Na {road} teď hlášeno: {counts} ({stand}).",
+      "worksNo": "Na {road} momentálně nejsou hlášeny stavby ({stand}).",
+      "jamQ": "Je na {road} kolona?",
+      "jamYes": "Ano – na {road} teď hlášeno: {counts} ({stand}).",
+      "jamNo": "Ne – na {road} momentálně není hlášena kolona ({stand}).",
+      "at": "Kde: {list}."
+    },
+    "ask": {
+      "head": "Zeptejte se svého AI asistenta",
+      "invite": "Připojte ViaFrei jednou ke svému AI asistentovi – pak se už jen ptejte. Bez účtu, bez klíče.",
+      "address": "Adresa",
+      "how": "Jak ho připojit",
+      "example": "Například",
+      "source": "Zdroj: {s}",
+      "qJams": "Jsou teď na {road} kolony?",
+      "aJams": "Ano, {jams}. Nejdřív: {where} (stav {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Je {road} teď někde uzavřená?",
+      "aClosures": "Ano, {closures}, například {where} (stav {t}).",
+      "qPlanned": "Jaké úplné uzavírky jsou na {road} plánovány v příštích {d} dnech?",
+      "aPlanned": "{planned}. Nejbližší od {s}: {where} (stav {t}).",
+      "qRoute": "Kde začíná a končí {road}?",
+      "aRoute": "{road} vede v trase {a} – {b}, {n}.",
+      "qRescue": "Na co musím dbát v koloně na {road}?",
+      "plannedN": {
+        "one": "{n} plánovaná úplná uzavírka",
+        "few": "{n} plánované úplné uzavírky",
+        "other": "{n} plánovaných úplných uzavírek"
+      }
+    }
   },
   "fuel": {
     "nearest": "Nejbližší čerpací stanice v okruhu {d}",

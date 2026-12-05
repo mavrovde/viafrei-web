@@ -160,7 +160,8 @@
           "one": "{n} svincolo o interconnessione",
           "other": "{n} svincoli e interconnessioni"
         }
-      }
+      },
+      "listsHead": "Chiusure, code e lavori sulla {road}"
     },
     "kind": {
       "closure": "Chiusura",
@@ -408,7 +409,63 @@
       "point": "Ogni riga vale per l’ubicazione della stazione, non per l’intera strada.",
       "clearAdd": "previsione del manto stradale (modello, non misurazione) alla stazione {station}, {d}: {cls}"
     },
-    "km": "{km} dall’inizio del percorso"
+    "km": "{km} dall’inizio del percorso",
+    "map": {
+      "head": "Mappa",
+      "title": "Mappa schematica della {road}",
+      "desc": "La {road} da {a} a {b}, disegnata in modo schematico attraverso i suoi svincoli, con le chiusure, i lavori e le code segnalati.",
+      "schematic": "Schematica: la linea unisce i punti della Location Code List nel loro ordine – non in scala, non è una mappa di navigazione. Dove l’elenco ha una lacuna, anche la linea si interrompe.",
+      "sources": "Fonti della mappa",
+      "legend": "Legenda",
+      "closure": "Chiusura",
+      "roadworks": "Lavori",
+      "jam": "Coda",
+      "junction": "Svincolo o interconnessione",
+      "notDrawn": "Segnalazioni troppo lontane dalla linea, presenti solo negli elenchi: {n}.",
+      "stand": "Stato {t}"
+    },
+    "rules": {
+      "head": "Su ogni autostrada",
+      "speed": "In autostrada non c’è un limite di velocità generale dove nessun cartello dispone diversamente; la velocità consigliata è di 130 km/h. Chi va più veloce può essere corresponsabile in caso di incidente. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Corridoio di emergenza: non appena il traffico rallenta su un’autostrada o una strada extraurbana con almeno due corsie per senso di marcia, va lasciato libero un corridoio tra la corsia più a sinistra e quella accanto — subito, non quando arrivano i lampeggianti blu. (§ 11 Abs. 2 StVO)",
+      "numbers": "Il 112 chiama ambulanza e vigili del fuoco (in tutta Europa), il 110 la polizia — gratis da qualsiasi rete, anche senza credito. (Notrufverordnung (NotrufV))",
+      "reviewed": "Verificato il {d} · A titolo informativo, non è consulenza legale."
+    },
+    "faq": {
+      "head": "Domande sulla {road}",
+      "closedQ": "La {road} è chiusa?",
+      "closedYes": "Sì – sulla {road} è segnalato ora: {counts} ({stand}).",
+      "closedNo": "No – sulla {road} al momento non è segnalata alcuna chiusura ({stand}).",
+      "worksQ": "Dove ci sono cantieri sulla {road}?",
+      "worksYes": "Sulla {road} è segnalato ora: {counts} ({stand}).",
+      "worksNo": "Sulla {road} al momento non sono segnalati cantieri ({stand}).",
+      "jamQ": "C’è coda sulla {road}?",
+      "jamYes": "Sì – sulla {road} è segnalato ora: {counts} ({stand}).",
+      "jamNo": "No – sulla {road} al momento non sono segnalate code ({stand}).",
+      "at": "Dove: {list}."
+    },
+    "ask": {
+      "head": "Chieda al suo assistente IA",
+      "invite": "Colleghi ViaFrei una volta al suo assistente IA – poi basta chiedere. Nessun account, nessuna chiave.",
+      "address": "Indirizzo",
+      "how": "Come collegarlo",
+      "example": "Ad esempio",
+      "source": "Fonte: {s}",
+      "qJams": "Ci sono code sulla {road} in questo momento?",
+      "aJams": "Sì, {jams}. Per prima: {where} (aggiornato alle {t}).",
+      "delay": "+{m} min",
+      "qClosures": "La {road} è chiusa da qualche parte in questo momento?",
+      "aClosures": "Sì, {closures}, ad esempio {where} (aggiornato alle {t}).",
+      "qPlanned": "Quali chiusure totali sono programmate sulla {road} nei prossimi {d} giorni?",
+      "aPlanned": "{planned}. La prossima dal {s}: {where} (aggiornato alle {t}).",
+      "qRoute": "Dove inizia e dove finisce la {road}?",
+      "aRoute": "La {road} va da {a} a {b}, con {n}.",
+      "qRescue": "Che cosa devo fare in coda sulla {road}?",
+      "plannedN": {
+        "one": "{n} chiusura totale programmata",
+        "other": "{n} chiusure totali programmate"
+      }
+    }
   },
   "fuel": {
     "nearest": "I distributori più vicini entro {d}",
