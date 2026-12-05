@@ -140,10 +140,10 @@ describe("viafrei-web#90: the digest's one place list", () => {
     expect(hrefs(html, "area").slice(0, 2)).toEqual(["/en?at=dst:2950158", "/en?at=dst:11611368"]);
   });
 
-  it("asks the digest's sizes: towns 8, districts 5, points of interest 3", async () => {
+  it("asks the digest's sizes: towns 8, points of interest 3, districts the API's largest 10 for the five listed", async () => {
     const { m } = await search("Berlin", berlin);
     const asked = m.calls.filter((c) => c.url.pathname === "/v1/places" || c.url.pathname === "/v1/pois").map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`).sort();
-    expect(asked).toEqual(["/v1/places?q=Berlin&kind=locality&limit=5&lang=de", "/v1/places?q=Berlin&kind=municipality&limit=8&lang=de", "/v1/pois?name=Berlin&limit=3&lang=de"]);
+    expect(asked).toEqual(["/v1/places?q=Berlin&kind=locality&limit=10&lang=de", "/v1/places?q=Berlin&kind=municipality&limit=8&lang=de", "/v1/pois?name=Berlin&limit=3&lang=de"]);
   });
 
   it("Köln as today: the town and its one district, no point of interest", async () => {
@@ -155,20 +155,60 @@ describe("viafrei-web#90: the digest's one place list", () => {
     expect(first(html, ".ss-group--poi")).toBeNull();
   });
 
-  it("SYNTHETIC: points of interest fill the room the towns leave, after them; one bearing the town's very name is not offered", async () => {
-    const koeln = placeApi([town("Köln", "05315000", "koeln")], [], [poi(1, "Köln", "Köln"), poi(2, "Kölner Dom", "Köln"), poi(3, "Köln Arcaden", "Köln"), poi(4, "Kölnturm", "Köln")]);
-    const html = await page("de", "Köln", koeln);
-    // three asked (the digest's size), the town-named one dropped
-    expect(names(html, "poi")).toEqual(["Kölner Dom", "Köln Arcaden"]);
+  it("SYNTHETIC: one word offers a point of interest by its exact name only; one bearing the town's very name is not offered", async () => {
+    const koeln = placeApi([town("Köln", "05315000", "koeln")], [], [poi(1, "Köln", "Köln"), poi(2, "Kölner Dom", "Köln"), poi(3, "Köln Arcaden", "Köln")]);
+    expect(first(await page("de", "Köln", koeln), ".ss-group--poi")).toBeNull();
+    const turm = placeApi([], [], [poi(4, "Kölnturm", "Köln"), poi(5, "Kölnturm Café", "Köln")]);
+    expect(names(await page("de", "Kölnturm", turm), "poi")).toEqual(["Kölnturm"]);
   });
 
-  it("a district the API gives without its GeoNames key is not listed, never linked elsewhere", async () => {
-    const api = placeApi([town("Köln", "05315000", "koeln")], [locality(null, "Kölnische Höfe", "Kaperich")], []);
+  it("SYNTHETIC: more words: points of interest fill the room the towns leave, after them", async () => {
+    const dom = placeApi([town("Köln", "05315000", "koeln")], [], [poi(2, "Kölner Dom", "Köln"), poi(6, "Kölner Domblick", "Köln"), poi(7, "Kölner Dom Café", "Köln")]);
+    expect(names(await page("de", "Kölner Dom", dom), "poi")).toEqual(["Kölner Dom", "Kölner Domblick", "Kölner Dom Café"]);
+  });
+
+  it("a locality the API gives without a GeoNames key is no city district (an island): not listed, nothing said missing", async () => {
+    const island = { id: "i1", name: "Kölnsand", kind: "locality", location: { lat: 54.5, lon: 8.6 }, sourceFamily: "bkg_gvisys" };
+    const api = placeApi([town("Köln", "05315000", "koeln")], [island, locality(null, "Kölnische Höfe", "Kaperich")], []);
     const { a } = await search("Köln", api);
-    expect(a?.partial).toEqual(["area"]);
+    expect(a?.partial).toEqual([]);
     const html = await page("de", "Köln", api);
     expect(first(html, ".ss-group--area")).toBeNull();
     expect(names(html, "place")).toEqual(["Köln"]);
+  });
+
+  it("only a district whose name is the text or begins with it is listed, as the digest's: a part match is not", async () => {
+    const api = placeApi([], [locality(9100001, "Alt-Mitte", "Neustadt"), locality(9100002, "Mitte", "Berlin"), locality(9100003, "Neue Mitte", "Oberhausen")], []);
+    const html = await page("de", "Mitte", api);
+    expect(names(html, "area")).toEqual(["Mitte, Berlin"]);
+  });
+
+  it("exact names first, then the larger district, else the API's order; five of the ten asked", async () => {
+    const sized = (geonameId: number, name: string, partOf: string, population?: number) => ({ ...locality(geonameId, name, partOf), ...(population === undefined ? {} : { population }) });
+    const api = placeApi(
+      [],
+      [
+        sized(9200001, "Mittelfeld", "Hannover", 9000),
+        sized(9200002, "Mitte", "Bremerhaven", 3000),
+        sized(9200003, "Mitte", "Berlin", 380000),
+        sized(9200004, "Mitte", "Hameln"),
+        sized(9200005, "Mittelstadt", "Reutlingen", 3000),
+        sized(9200006, "Mittelberg", "Oy-Mittelberg"),
+        sized(9200007, "Mitte", "Kassel", 9000),
+      ],
+      [],
+    );
+    const html = await page("de", "Mitte", api);
+    expect(names(html, "area")).toEqual(["Mitte, Berlin", "Mitte, Kassel", "Mitte, Bremerhaven", "Mitte, Hameln", "Mittelfeld, Hannover"]);
+  });
+
+  it("a query shorter than three letters or of digits alone asks no districts, as the digest's", async () => {
+    for (const q of ["Kö", "12345"]) {
+      const { m, a } = await search(q, placeApi([], [locality(9300001, "Kötz", "Kötz")], []));
+      expect(m.calls.some((c) => c.url.pathname === "/v1/places" && c.url.searchParams.get("kind") === "locality")).toBe(false);
+      // "12345" still lists its address and postcode areas (their own reads), never a district
+      expect(a?.groups.find((g) => g.kind === "area")?.items ?? "").not.toContain("dst:");
+    }
   });
 
   it("the points of interest not answering: the towns and districts still listed, the points of interest said missing", async () => {

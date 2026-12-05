@@ -532,30 +532,43 @@ const PLACE_LIST_KINDS: readonly ApiSearchKind[] = ["place", "area", "poi"];
 /** The digest's ranks (`rankSuggestions`): an address, a Gemeinde named exactly, a district named exactly, a prefix, the rest. */
 const RANK = { address: 0, town: 1, exact: 2, prefix: 3, fuzzy: 4 } as const;
 
+/** How many city districts the district read asks: the API's largest `limit` for `listPlaces`, so the five listed are chosen from more. */
+export const DISTRICT_ASK_LIMIT = 10;
+
+/** Whether a query asks for city districts at all (the digest's `suggestDistricts`): three letters at least, not digits alone. */
+export function asksDistricts(q: SearchQuery): boolean {
+  const folded = searchKey(q.text);
+  return folded.length >= 3 && !/^\d+$/u.test(folded);
+}
+
 /**
- * The city districts a query names (`listPlaces`, kind locality): "name, town", the home's cards for the district
- * (`?at=dst:<geonameid>`, the digest's pick key, whose cards are titled with the district). The key is
- * `PlaceItem.geonameId`: a district the answer gives without it has no address the home reads (a `pt:` point in
- * `?at=` renders no cards) and is not listed, and `keyless` says so: missing, never linked to the wrong page.
+ * The city districts a query names (`listPlaces`, kind locality), as the digest's `suggestDistricts` lists them:
+ * "name, town", the home's cards for the district (`?at=dst:<geonameid>`, the digest's pick key, whose cards are
+ * titled with the district). Only a name that IS the text or begins with it is a district match (the API also answers
+ * names holding the text as a part, which the digest never listed). Exact names first, then the larger district (the
+ * digest ranks namesakes by their Gemeinde's population, which a district row does not carry; its own population is
+ * the nearest the API gives), else the API's order; five at most.
+ *
+ * The key is `PlaceItem.geonameId`, which the API gives every city district and only those: a locality without it is
+ * no city district (an island, kind locality too) and is not one the district list offers.
  */
-export function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): { readonly hits: SearchHit[]; readonly keyless: boolean } {
-  const out: SearchHit[] = [];
-  let keyless = false;
+export function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+  const out: { readonly hit: SearchHit; readonly population: number; readonly i: number }[] = [];
   for (const p of arr(r.data)) {
     if (!isObj(p) || p["kind"] !== "locality") continue;
     const name = str(p["name"]);
     const id = p["geonameId"];
     const key = typeof id === "number" && Number.isInteger(id) ? String(id) : "";
-    if (name === null) continue;
-    if (!/^[1-9]\d{0,9}$/.test(key)) {
-      keyless = true;
-      continue;
-    }
+    if (name === null || !/^[1-9]\d{0,9}$/.test(key)) continue;
+    const score = matchScore(name, q.keys);
+    if (score < 2) continue;
     const town = str(p["partOf"]);
     const label = town === null || town === name ? name : `${name}, ${town}`;
-    out.push({ kind: "area", name: label, where: [], href: homeAt(lang, `dst:${key}`), score: matchScore(name, q.keys), family: str(p["sourceFamily"]), read: r });
+    const hit: SearchHit = { kind: "area", name: label, where: [], href: homeAt(lang, `dst:${key}`), score, family: str(p["sourceFamily"]), read: r };
+    out.push({ hit, population: num(p["population"]) ?? -1, i: out.length });
   }
-  return { hits: distinct(out), keyless };
+  const ranked = out.sort((a, b) => b.hit.score - a.hit.score || b.population - a.population || a.i - b.i).map((x) => x.hit);
+  return distinct(ranked).slice(0, DISTRICT_SUGGEST_LIMIT);
 }
 
 /**
@@ -564,7 +577,8 @@ export function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): { readon
  * address-shaped query finds, a Gemeinde named exactly, a district named exactly, the Gemeinden and districts the name
  * begins, then the points of interest (one named exactly ranks with the exact names while no Gemeinde begins with the
  * text), then every other Gemeinde; stable inside a rank. A point of interest bearing a listed Gemeinde's very name is
- * not offered beside it. So a town's name ("Berlin") lists the town and its districts, never 25 same-named shops.
+ * not offered beside it, and a query of one word offers a point of interest only by its exact name, as the digest's
+ * nationwide read. So a town's name ("Berlin") lists the town and its districts, never 25 same-named shops.
  * The sizes are the digest's: towns by prefix 8, districts 5, points of interest 3, addresses 3.
  *
  * As the digest bounds each part on its own: the towns not answering leave all three kinds missing (the ask fails);
@@ -581,9 +595,10 @@ export function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): { readon
 async function placeListOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number): Promise<AskAnswer> {
   const addressShaped = /\d/u.test(q.text) && q.text.length >= 5;
   const postcodeShaped = POSTCODE_QUERY.test(q.text.trim());
+  const districtShaped = asksDistricts(q);
   const [towns, districts, pois, addresses, postcodes] = await Promise.all([
     readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "municipality", limit: PLACE_SUGGEST_LIMIT }, ms),
-    readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "locality", limit: DISTRICT_SUGGEST_LIMIT }, ms),
+    districtShaped ? readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "locality", limit: DISTRICT_ASK_LIMIT }, ms) : Promise.resolve(null),
     readTyped(o.cache, lang, "/v1/pois", { name: q.text, limit: POI_SUGGEST_LIMIT }, ms),
     addressShaped ? readTyped(o.cache, lang, "/v1/addresses", { q: q.text, limit: ADDRESS_SUGGEST_LIMIT }, ms) : Promise.resolve(null),
     postcodeShaped ? readTyped(o.cache, lang, "/v1/places", { q: q.text.trim(), kind: "postcode", limit: 1 }, ms) : Promise.resolve(null),
@@ -596,7 +611,7 @@ async function placeListOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: 
   };
   const addressRead = addressShaped ? part(addresses, "area") : null;
   const postcodeRead = postcodeShaped ? part(postcodes, "area") : null;
-  const districtRead = part(districts, "area");
+  const districtRead = districtShaped ? part(districts, "area") : null;
   const poiRead = part(pois, "poi");
   const ranked: { readonly h: SearchHit; readonly rank: number }[] = [];
   if (addressRead !== null) for (const h of addressHits(lang, addressRead, q)) ranked.push({ h, rank: RANK.address });
@@ -606,17 +621,14 @@ async function placeListOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: 
     const listed = new Set(ranked.map((x) => x.h.href));
     for (const h of postcodeHits(lang, postcodeRead, q)) if (!listed.has(h.href)) ranked.push({ h, rank: RANK.exact });
   }
-  if (districtRead !== null) {
-    const d = districtHits(lang, districtRead, q);
-    // a district without its key is not listed: said as missing, never silently cut
-    if (d.keyless) missing.push("area");
-    for (const h of d.hits) ranked.push({ h, rank: h.score === 3 ? RANK.exact : RANK.prefix });
-  }
+  if (districtRead !== null) for (const h of districtHits(lang, districtRead, q)) ranked.push({ h, rank: h.score === 3 ? RANK.exact : RANK.prefix });
   const prefixTowns = townHits.filter((h) => h.score === 2);
   for (const h of prefixTowns) ranked.push({ h, rank: RANK.prefix });
   const townNames = new Set(townHits.filter((h) => h.score >= 2).map((h) => searchKey(h.name)));
+  // one word nationwide is a point of interest's exact name only (the digest's `POI_EXACT_SQL`): "Berlin" lists no "Berlin Imbiss"
+  const oneWord = !/\s/u.test(q.text.trim());
   for (const h of poiRead === null ? [] : poiHits(lang, poiRead, q)) {
-    if (townNames.has(searchKey(h.name))) continue;
+    if (townNames.has(searchKey(h.name)) || (oneWord && h.score !== 3)) continue;
     ranked.push({ h, rank: h.score === 3 && prefixTowns.length === 0 ? RANK.exact : RANK.fuzzy });
   }
   for (const h of townHits) if (h.score < 2) ranked.push({ h, rank: RANK.fuzzy });
