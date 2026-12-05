@@ -73,11 +73,12 @@ export type WebEnv = {
  * The page groups that can be written from viafrei-api's answers (`WEB_API_SOURCES`), each switching only its own pages:
  * `home` the home's tiles, facts and blocks; `news` the News page's long closures; `state` the Land pages and their
  * index; `motorway` the road pages; `exit` the exit pages; `station` the station pages; `charging` the charging pages;
- * `fuel` the fuel page and the place fuel card; `place` the place pages; `sitemaps` the sitemaps; `search` the search.
+ * `fuel` the fuel page and the place fuel card; `place` the place pages; `sitemaps` the sitemaps; `search` the search;
+ * `map` the live map's routes (the home's figure, the overlay, the rail and Kreis layers; the CC BY-SA delay layer stays the digest's).
  * `exit` and `sitemaps` are refused one without the other (`readEnv`): the exit pages' robots and the exit sitemap read
  * one list, the API's exit catalogue or the digest's exit register.
  */
-export const API_SOURCE_GROUPS = ["home", "fuel", "motorway", "exit", "station", "place", "state", "charging", "sitemaps", "news", "search"] as const;
+export const API_SOURCE_GROUPS = ["home", "fuel", "motorway", "exit", "station", "place", "state", "charging", "sitemaps", "news", "search", "map"] as const;
 export type ApiSourceGroup = (typeof API_SOURCE_GROUPS)[number];
 /** Whether `group` is written from the API on this instance (its URL known and the group switched on). */
 export const fromApi = (env: Pick<WebEnv, "apiUrl" | "apiSources">, group: ApiSourceGroup): env is WebEnv & { readonly apiUrl: string } => env.apiUrl !== undefined && env.apiSources?.has(group) === true;

@@ -33,7 +33,8 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { timelineHtml } from "./motorway-page.js";
-import { extentOf, mapCard } from "./state-map.js";
+import { LIVE_MAP_READ_MS, STATE_LIVE_MAP_ID, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
+import { extentOf, mapCard, stateFrame } from "./state-map.js";
 import { distanceText } from "./place-fuel.js";
 import { AFFECTED_PATH, stationChips, stationTopRows } from "./station-top.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
@@ -189,6 +190,8 @@ export type StateReads = {
   readonly long?: BlockRead | null;
   /** Today's jams placed in the Land, hour by hour (`getStateTimeline`). */
   readonly timeline?: BlockRead | null;
+  /** viafrei-web#97: the live map's reads, when they answered within the page's budget for its map (`LIVE_MAP_READ_MS`). */
+  readonly live?: LiveMapReads | null;
 };
 
 type Warn = { readonly event: string | null; readonly level: number; readonly cells: number };
@@ -271,8 +274,18 @@ function timelineBlock(lang: Lang, r: BlockRead | null): string {
   return strip === "" ? "" : `${strip}<p class="statepage__method">${esc(BLOCKS_COPY[lang].state.timelineNote)}</p>`;
 }
 
-/** The map: the Land framed by the facts answer's extent, a dot per motorway item with a position; none without the extent. */
+/**
+ * The map: the Land framed by the facts answer's extent. viafrei-web#97: with the live map's reads in time, THE live map
+ * cropped to that frame (the main app's `stateMapHtml` with its live data); otherwise, or when no motorway is in the
+ * frame, the base map with a dot per motorway item with a position. None without the extent.
+ */
 function stateMapCard(lang: Lang, code: string, reads: StateReads): string {
+  const extent = extentOf(reads.facts?.data);
+  if (extent !== null && reads.live !== undefined && reads.live !== null) {
+    const title = `${landName(lang, code)}: ${BLOCKS_COPY[lang].lmap.mapTitle}`;
+    const fig = liveMapHtml(lang, reads.live, { id: STATE_LIVE_MAP_ID, frame: stateFrame(extent), title, heading: false });
+    if (fig !== "") return `<section class="statepage__card" id="state-map"><h2>${esc(PAGE_HEAD_COPY[lang].map)}</h2>${fig}${mapRoads(lang, code, reads.motorways ?? null)}</section>`;
+  }
   const points = situationsOf(reads.roads).flatMap((s) => (s.lat === null || s.lon === null ? [] : [{ kind: s.kind, lat: s.lat, lon: s.lon }]));
   return mapCard(lang, landName(lang, code), extentOf(reads.facts?.data), points, foot(lang, reads.roads, AUTOBAHN), mapRoads(lang, code, reads.motorways ?? null));
 }
@@ -576,7 +589,7 @@ const motorwaysOf = (code: string, more: Readonly<Record<string, string | number
 
 /** The page's reads but the first, in parallel. */
 export async function readStateParts(cache: ApiCache, lang: Lang, code: string, o: Timeout = {}): Promise<Omit<StateReads, "roads">> {
-  const [jams, national, alerts, weather, facts, week, stations, long, timeline, motorways] = await Promise.all([
+  const [jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live] = await Promise.all([
     readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code, { kinds: "jam" }), o),
     readBlock(cache, lang, "/v1/germany", {}, o),
     readBlock(cache, lang, "/v1/states/{state}/service-alerts", { state: code, limit: STATE_LIMITS.alerts }, o),
@@ -587,8 +600,9 @@ export async function readStateParts(cache: ApiCache, lang: Lang, code: string, 
     readBlock(cache, lang, "/v1/states/{state}/road-conditions", motorwaysOf(code, { kinds: "closure", min_age_h: STATE_LIMITS.longAgeH }), o),
     readBlock(cache, lang, "/v1/states/{state}/timeline", { state: code }, o),
     readBlock(cache, lang, "/v1/motorways", undefined, o),
+    readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, o),
   ]);
-  return { jams, national, alerts, weather, facts, week, stations, long, timeline, motorways };
+  return { jams, national, alerts, weather, facts, week, stations, long, timeline, motorways, live };
 }
 
 /** The Land's motorways read: the page stands or falls with it. */
