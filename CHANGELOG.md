@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.6.0](https://github.com/mavrovde/viafrei-web/compare/v0.5.0...v0.6.0) (2026-12-05)
+
+
+### Added
+
+* **place:** the API's place cards ask their questions and carry the live answers ([#110](https://github.com/mavrovde/viafrei-web/issues/110)) ([#114](https://github.com/mavrovde/viafrei-web/issues/114)) ([3ecd0fe](https://github.com/mavrovde/viafrei-web/commit/3ecd0fe7f3a8645102d46ab3de40f78faf5aabd5))
+
 ## [0.5.0](https://github.com/mavrovde/viafrei-web/compare/v0.4.0...v0.5.0) (2026-12-05)
 
 
