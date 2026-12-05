@@ -21,14 +21,20 @@ const MiB = 1024 * 1024;
 /** V8's young generation is three semi-spaces; without the flag, the default this Node's V8 sizes (measured: 32 MiB). */
 const DEFAULT_SEMI_SPACE_MIB = 32;
 
-/** A size flag of V8 (`--max-old-space-size=96`, `--max_old_space_size 96`), MiB, from the process's flags; null when not given. */
+/** The value `flag` carries at `flags[i]` (`--flag=96`, or `--flag 96` with the value next), or undefined. */
+function flagValue(flag: string, flags: readonly string[], i: number): string | undefined {
+  const f = flags[i]!;
+  if (f === flag) return flags[i + 1];
+  return f.startsWith(`${flag}=`) ? f.slice(flag.length + 1) : undefined;
+}
+
+/** A size flag of V8 (`--max-old-space-size=96`, `--max_old_space_size 96`), MiB, from the process's flags; null when not given. The last one given wins, as in V8. */
 function sizeFlag(name: string, flags: readonly string[]): number | null {
   const forms = [name, name.replaceAll("-", "_")];
   let found: number | null = null;
   for (let i = 0; i < flags.length; i++) {
-    const f = flags[i]!;
     for (const form of forms) {
-      const v = f === form ? flags[i + 1] : f.startsWith(`${form}=`) ? f.slice(form.length + 1) : undefined;
+      const v = flagValue(form, flags, i);
       if (v !== undefined && /^\d+$/u.test(v)) found = Number(v);
     }
   }
@@ -80,6 +86,6 @@ checkHeapShares(HEAP_SHARES);
 
 /** A store's budget, bytes: its share of `oldSpaceBytes`, never above `ceilingBytes` (its fixed budget before #116). */
 export function heapShareBytes(store: HeapStore, ceilingBytes: number, oldSpaceBytes: number = OLD_SPACE_BYTES): number {
-  if (!(oldSpaceBytes > 0)) throw new Error("heap budget: the old space must be above zero");
+  if (Number.isNaN(oldSpaceBytes) || oldSpaceBytes <= 0) throw new Error("heap budget: the old space must be above zero");
   return Math.min(ceilingBytes, Math.floor(oldSpaceBytes * HEAP_SHARES[store]));
 }

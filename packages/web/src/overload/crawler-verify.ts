@@ -159,6 +159,16 @@ export function createCrawlerVerifier(o: { readonly resolver?: Resolver; readonl
     }
     return v;
   };
+  type RangesDoc = { prefixes?: { ipv4Prefix?: string; ipv6Prefix?: string }[] };
+  // one file that cannot be read costs its own ranges, never the others'
+  // #1205 review: a moved list is unreadable, never followed — the operator's own URL or nothing
+  const readRanges = (url: string): Promise<RangesDoc | null> => {
+    const deadline = readDeadline(5_000);
+    return fetchRanges(url, { signal: deadline.signal, redirect: "error" })
+      .then((res) => (res.ok ? (res.json() as Promise<RangesDoc>) : null))
+      .catch(() => null)
+      .finally(() => { deadline.clear(); });
+  };
   // the ranges per family, refreshed at most daily
   const ranges = new Map<string, { list: BlockList | null; next: number; loading: Promise<void> | null }>();
   const load = async (f: CrawlerFamily): Promise<BlockList | null> => {
@@ -174,14 +184,10 @@ export function createCrawlerVerifier(o: { readonly resolver?: Resolver; readonl
         const list = new BlockList();
         let n = 0;
         try {
-          for (const url of f.ranges) {
-            // one file that cannot be read costs its own ranges, never the others'
-            // #1205 review: a moved list is unreadable, never followed — the operator's own URL or nothing
-            const deadline = readDeadline(5_000);
-            const doc = await fetchRanges(url, { signal: deadline.signal, redirect: "error" })
-              .then((res) => (res.ok ? (res.json() as Promise<{ prefixes?: { ipv4Prefix?: string; ipv6Prefix?: string }[] }>) : null))
-              .catch(() => null)
-              .finally(() => { deadline.clear(); });
+          // the family's files read together (viafrei-web#116): the first visitor waits on this load for at most
+          // LOOKUP_TIMEOUT_MS, so one file's deadline never adds to another's
+          const docs = await Promise.all(f.ranges.map(readRanges));
+          for (const doc of docs) {
             if (doc === null || typeof doc !== "object") continue;
             for (const p of doc.prefixes ?? []) {
               const c = p.ipv4Prefix ?? p.ipv6Prefix ?? "";

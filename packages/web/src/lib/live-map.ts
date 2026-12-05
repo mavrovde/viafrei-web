@@ -545,10 +545,11 @@ export async function motorwayOverlayRoute(req: Request, o: TileFetchOptions): P
   const h = q.get("h");
   if (!isLang(lang) || (h !== null && !/^(?:[0-9]|1[0-9]|2[0-3])$/.test(h)) || [...q.keys()].some((k) => k !== "lang" && k !== "h")) return empty(400);
   const asked = req.headers.get("if-none-match");
+  const hour = h === null ? "" : `&h=${h}`;
   const deadline = readDeadline(o.timeoutMs);
   try {
     const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const r = await get(`${o.baseUrl}/internal/motorway/overlay?lang=${lang}${h === null ? "" : `&h=${h}`}`, { signal: deadline.signal, headers: { accept: "application/json", ...(asked !== null && ETAG.test(asked) ? { "if-none-match": asked } : {}) } });
+    const r = await get(`${o.baseUrl}/internal/motorway/overlay?lang=${lang}${hour}`, { signal: deadline.signal, headers: { accept: "application/json", ...(asked !== null && ETAG.test(asked) ? { "if-none-match": asked } : {}) } });
     const etag = r.headers.get("etag");
     const own: Record<string, string> = { ...HEADERS, "cache-control": h === null ? "no-cache" : "private, max-age=600" };
     if (etag !== null && ETAG.test(etag)) own["etag"] = etag;
