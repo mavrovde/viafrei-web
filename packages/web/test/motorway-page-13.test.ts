@@ -18,7 +18,7 @@ import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { exitEntriesOf } from "../src/lib/sitemap-api.js";
 import { exitsLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, problem, RELEASED, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Envelope = { data: Record<string, unknown> & { situations: Record<string, unknown>[] }; meta: { generatedAt: string; asOf?: string } & Record<string, unknown> };
 const conditions = (): Envelope => {
@@ -43,6 +43,102 @@ const motorways = (): unknown => {
   if (s === undefined) throw new Error("no recorded listMotorways");
   return { ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits: EXITS }] };
 };
+
+/** A response schema of the released document, as far as the nulling below reads it. */
+type Schema = { readonly $ref?: string; readonly type?: string | readonly string[]; readonly properties?: Readonly<Record<string, Schema>>; readonly items?: Schema; readonly anyOf?: readonly Schema[]; readonly oneOf?: readonly Schema[] };
+const SCHEMAS = (RELEASED.components?.schemas ?? {}) as Readonly<Record<string, Schema>>;
+const deref = (s: Schema | undefined): Schema | undefined => {
+  let x = s;
+  for (let i = 0; i < 32 && x?.$ref !== undefined; i++) x = SCHEMAS[x.$ref.split("/").pop() ?? ""];
+  return x;
+};
+const isNullType = (s: Schema | undefined): boolean => s?.type === "null";
+/** Whether the contract lets the property be null. */
+const nullableOf = (s: Schema | undefined): boolean => (Array.isArray(s?.type) ? (s?.type as readonly string[]).includes("null") : [...(s?.anyOf ?? []), ...(s?.oneOf ?? [])].some((x) => isNullType(deref(x))));
+/** The schema a non-null value has: the property's own, or its non-null branch. */
+const valueSchema = (s: Schema | undefined): Schema | undefined => deref([...(s?.anyOf ?? []), ...(s?.oneOf ?? [])].find((x) => !isNullType(deref(x))) ?? s);
+/** The 200 answer's schema of a released operation, or undefined when the released document has no such operation. */
+function releasedSchema(operationId: string): Schema | undefined {
+  const paths = RELEASED.paths as unknown as Readonly<Record<string, Readonly<Record<string, { readonly operationId?: string; readonly responses?: Readonly<Record<string, { readonly content?: Readonly<Record<string, { readonly schema?: Schema }>> }>> }>>>>;
+  for (const item of Object.values(paths)) for (const op of Object.values(item)) if (op.operationId === operationId) return deref(op.responses?.["200"]?.content?.["application/json"]?.schema);
+  return undefined;
+}
+type EnumSchema = Schema & { readonly enum?: readonly unknown[] };
+/**
+ * `v` with each list, at every depth, holding a row in every value the contract enumerates for its rows' fields: for
+ * each enumerated field, a copy of the list's first row per value no row holds yet. A recorded answer without, say, a
+ * planned closure then still carries one, so the nulling below reaches the card that lists it.
+ */
+function widened(schema: Schema | undefined, v: unknown): unknown {
+  const s = valueSchema(schema);
+  if (s === undefined || v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) {
+    const rows = v.map((x) => widened(s.items, x));
+    const row = valueSchema(s.items);
+    const head = rows[0];
+    if (row?.properties === undefined || head === null || typeof head !== "object") return rows;
+    const extra = Object.entries(row.properties).flatMap(([key, prop]) => {
+      const values = (valueSchema(prop) as EnumSchema | undefined)?.enum ?? [];
+      return values.filter((x) => !rows.some((r) => (r as Record<string, unknown>)[key] === x)).map((x) => ({ ...(head as Record<string, unknown>), [key]: x }));
+    });
+    return [...rows, ...extra];
+  }
+  if (s.properties === undefined) return v;
+  const o: Record<string, unknown> = { ...(v as Record<string, unknown>) };
+  for (const [key, prop] of Object.entries(s.properties)) if (key in o) o[key] = widened(prop, o[key]);
+  return o;
+}
+/**
+ * The lists `widened` is meant to widen (their rows have an enumerated field) that are empty in `v`, by path: an empty
+ * list gains no row, so the cards it feeds would go unread.
+ */
+function unwidenable(schema: Schema | undefined, v: unknown): readonly string[] {
+  const empty = new Set<string>();
+  const filled = new Set<string>();
+  const walk = (sc: Schema | undefined, x: unknown, path: string): void => {
+    const s = valueSchema(sc);
+    if (s === undefined || x === null || typeof x !== "object") return;
+    if (Array.isArray(x)) {
+      const enumerated = Object.values(valueSchema(s.items)?.properties ?? {}).some((p) => ((valueSchema(p) as EnumSchema | undefined)?.enum ?? []).length > 0);
+      if (enumerated) (x.length === 0 ? empty : filled).add(path);
+      for (const row of x) walk(s.items, row, `${path}[]`);
+      return;
+    }
+    for (const [key, prop] of Object.entries(s.properties ?? {})) if (key in x) walk(prop, (x as Record<string, unknown>)[key], `${path}.${key}`);
+  };
+  walk(schema, v, "");
+  // a list empty in one row and filled in another is reached
+  return [...empty].filter((p) => !filled.has(p));
+}
+/**
+ * `v` with every property the contract marks nullable at nullable depth `k` set to null (present in the answer or not),
+ * the nullable ones above it kept so the ones below are reached: rendering k = 1, 2, … sets every nullable property, at
+ * every depth, to null once. `hit`: whether any was.
+ */
+function nulledAt(schema: Schema | undefined, v: unknown, k: number, depth = 0): { readonly value: unknown; readonly hit: boolean } {
+  const s = valueSchema(schema);
+  if (s === undefined || v === null || v === undefined) return { value: v, hit: false };
+  if (Array.isArray(v)) {
+    const out = v.map((x) => nulledAt(s.items, x, k, depth));
+    return { value: out.map((x) => x.value), hit: out.some((x) => x.hit) };
+  }
+  if (typeof v !== "object" || s.properties === undefined) return { value: v, hit: false };
+  const o: Record<string, unknown> = { ...(v as Record<string, unknown>) };
+  let hit = false;
+  for (const [key, prop] of Object.entries(s.properties)) {
+    const own = deref(prop);
+    const d = nullableOf(own) ? depth + 1 : depth;
+    if (d === k && d > depth) {
+      o[key] = null;
+      hit = true;
+    } else if (key in o) {
+      const r = nulledAt(own, o[key], k, d);
+      o[key] = r.value;
+      hit ||= r.hit;
+    }
+  }
+  return { value: o, hit };
+}
 
 let mocks: ApiMock[] = [];
 afterEach(() => {
@@ -164,6 +260,85 @@ describe("the motorway page from the API", () => {
     expect(rows[0]).toMatch(/^AS Beispielort - AS Musterstadt · Vollsperrung · /u);
     expect(rows[1]).toBe("AK Beispielkreuz");
     expect(first(htmlOf(renderMotorwayPage("en", "A3", withStatus(null), undefined, NOW)), "#mwk-planned")).toBeNull();
+  });
+
+  it("a planned closure the API sends without a title or subtitle (both nullable there) is listed by its kind's word, never a throw", async () => {
+    const base = conditions();
+    const roadStatus = {
+      windowEnd: null,
+      items: [
+        { status: "planned", title: null, subtitle: null, from: "2026-12-03T20:00:00Z", to: null },
+        { status: "planned", title: null, subtitle: "Vollsperrung", from: null, to: null },
+        { status: "planned", title: "   ", subtitle: null, from: null, to: null },
+        { status: "planned", title: "AS Beispielort - AS Musterstadt", subtitle: null, from: null, to: null },
+      ],
+    };
+    const withNull = { ...base, data: { ...base.data, roadStatus } };
+    for (const lang of ["de", "en"] as const) {
+      const { r } = await page(lang, { respond: { getMotorwayConditions: () => ok(withNull) } });
+      const card = first(htmlOf(r), "#mwk-planned");
+      if (card === null) throw new Error("no planned card");
+      const rows = all(card, "li").map((e) => text(e));
+      const word = BLOCKS_COPY[lang].mw.kind.closure;
+      expect(rows).toHaveLength(4);
+      const from = BLOCKS_COPY[lang].mw.planned.from.split("{t}")[0] ?? "?";
+      expect(rows[0]?.startsWith(`${word} · ${from}`)).toBe(true);
+      expect(rows[0]?.split(" · ")).toHaveLength(2);
+      expect(rows[1]).toBe(`${word} · Vollsperrung`);
+      expect(rows[2]).toBe(word);
+      expect(rows[3]).toBe("AS Beispielort - AS Musterstadt");
+    }
+  });
+
+  it("every nullable field of every released read, at every depth, null: the road's page and an exit page render in de and en", async () => {
+    // the reads the pages make, from one plain render; the proposed ones (not in the released document) are left as served
+    const { m } = await page("de");
+    const ops = [...new Set(m.calls.map((c) => c.operationId))].filter((id) => releasedSchema(id) !== undefined);
+    expect(ops).toEqual(expect.arrayContaining(["getMotorwayConditions", "listMotorways", "getMotorwayTimeline", "listMotorwayCrossings", "listMotorwayWeatherWarnings", "listMotorwayRoadWeather"]));
+    const served = (id: string): unknown => widened(releasedSchema(id), id === "listMotorways" ? motorways() : (snapshotOf<unknown>(id) ?? exampleOf<unknown>(id)));
+    // every list widened is meant to reach is non-empty as served, the planned closures among them
+    // the empty lists the pages do not read: the detour guidance and each answer's own warnings (`meta.warnings`)
+    const UNREAD = ["getMotorwayConditions .data.roadStatus.guidance"];
+    const empty = ops.flatMap((id) => unwidenable(releasedSchema(id), served(id)).map((p) => `${id} ${p}`));
+    expect(empty.filter((x) => !UNREAD.includes(x) && !x.endsWith(" .meta.warnings"))).toEqual([]);
+    const statuses = (served("getMotorwayConditions") as { data: { roadStatus: { items: { status: string }[] } | null } }).data.roadStatus?.items.map((x) => x.status) ?? [];
+    expect(statuses).toContain("planned");
+    let variants = 0;
+    for (const id of ops) {
+      for (let k = 1; ; k++) {
+        const original = served(id);
+        const { value, hit } = nulledAt(releasedSchema(id), original, k);
+        if (!hit) break;
+        variants += 1;
+        const list = (id === "listMotorways" ? value : motorways()) as { data: { road: string; exits: { number: string | null; name: string }[] }[] };
+        const exit = list.data.find((x) => x.road === "A3")?.exits[0];
+        if (exit === undefined) throw new Error("no exit of the A3 in the list");
+        for (const lang of ["de", "en"] as const) {
+          for (const segment of [undefined, junctionSlug(exit)]) {
+            const where = `${id} k=${String(k)} ${lang} ${segment ?? "road"}`;
+            const r = (await page(lang, { respond: { [id]: () => ok(value) } }, segment)).r;
+            // the one refusal by design: conditions without `roadWide` (no motorway answer) are no page; with it the page stands
+            const refused = id === "getMotorwayConditions" && (value as { data: { roadWide: unknown } }).data.roadWide === null;
+            expect(r.kind, where).toBe(refused ? "unavailable" : "page");
+            if (refused) {
+              const kept = { ...(value as { data: object }), data: { ...(value as { data: object }).data, roadWide: (original as { data: { roadWide: unknown } }).data.roadWide } };
+              expect((await page(lang, { respond: { [id]: () => ok(kept) } }, segment)).r.kind, `${where} roadWide kept`).toBe("page");
+            }
+          }
+        }
+      }
+    }
+    expect(variants).toBeGreaterThanOrEqual(ops.length);
+  });
+
+  it("a road-weather station without a segment type (nullable in the API) reads as a road, not a bridge", () => {
+    const meta = conditions().meta;
+    const R = BLOCKS_COPY.en.mw.roadWeather;
+    const h = { validAt: "2026-12-01T19:00:00Z", runAt: "2026-12-01T18:00:00Z", surfaceTempC: 1, airTempC: null, roadCondition: null };
+    const rw = roadWeatherCard("en", blockOf({ data: { road: "A3", runAt: null, stale: false, available: true, stations: [{ name: "Beispielmessstelle", segmentType: null, junction: null, hours: [h] }] }, meta }), NOW);
+    const row = text(first(rw, "#mw-rw0") ?? { text: "" });
+    expect(row).toContain(`(${R.segment.road})`);
+    expect(row).not.toContain(R.segment.bridge);
   });
 
   it("a report without a place on the map is counted in the footnote", () => {
