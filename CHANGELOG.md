@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.7.0](https://github.com/mavrovde/viafrei-web/compare/v0.6.1...v0.7.0) (2026-12-05)
+
+
+### Added
+
+* **search:** districts and points of interest as today's place list lists them ([#90](https://github.com/mavrovde/viafrei-web/issues/90)) ([#119](https://github.com/mavrovde/viafrei-web/issues/119)) ([ce65770](https://github.com/mavrovde/viafrei-web/commit/ce65770f585f433e452db624d80cade12c0a83e5))
+
 ## [0.6.1](https://github.com/mavrovde/viafrei-web/compare/v0.6.0...v0.6.1) (2026-12-05)
 
 
