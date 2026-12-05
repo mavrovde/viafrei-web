@@ -110,7 +110,6 @@ describe("the site search from the API", () => {
         "/v1/motorways?lang=de",
         "/v1/motorways?with_exits=true&lang=de",
         "/v1/places?q=A3&kind=municipality&limit=8&lang=de",
-        "/v1/places?q=A3&kind=locality&limit=5&lang=de",
         "/v1/pois?name=A3&limit=3&lang=de",
       ].sort(),
     );
