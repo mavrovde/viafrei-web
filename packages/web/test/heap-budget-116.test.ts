@@ -4,6 +4,8 @@
  * under the production heap flags, every store filled) is `scripts/place-heap-load.ts`.
  */
 import { getHeapStatistics, setFlagsFromString } from "node:v8";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it } from "vitest";
 import { apiCacheBudgetBytes, createApiCache, DEFAULT_BUDGET_BYTES, ENTRY_OVERHEAD_BYTES, EVICTION_LOG_INTERVAL_MS, HEAP_FACTOR, type ApiCache } from "../src/api/cache.js";
@@ -142,6 +144,18 @@ describe("AC2: each store's held set at prod-sized lists fits its budget on the 
 });
 
 describe("the API read's deadline goes with the read", () => {
+  it("no read in src takes the platform's timeout signal, whose timer outlives the read (lint)", () => {
+    const src = fileURLToPath(new URL("../src", import.meta.url));
+    let hits = "";
+    try {
+      hits = execFileSync("git", ["grep", "--untracked", "-n", "-F", ["AbortSignal", "timeout"].join("."), "--", "."], { cwd: src, encoding: "utf8" });
+    } catch (err) {
+      // git grep exits 1 when nothing matches; anything else is a failure of the check itself
+      if ((err as { status?: number }).status !== 1) throw err;
+    }
+    expect(hits).toBe("");
+  });
+
   it("aborts at the deadline, and a cleared one never fires", async () => {
     const late = readDeadline(5);
     await new Promise((r) => setTimeout(r, 20));

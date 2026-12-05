@@ -10,6 +10,7 @@
  */
 import type { FetchLike } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
+import { readDeadline } from "./read-deadline.js";
 
 export const TRY_IT_PATH = "/internal/examples/call?key=charging";
 /** The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. */
@@ -50,12 +51,15 @@ export function parseTryIt(body: unknown, now: Date): TryItCall | null {
 export async function fetchTryIt(o: { readonly baseUrl: string | undefined; readonly timeoutMs: number; readonly fetchImpl?: FetchLike; readonly now?: Date }): Promise<TryItCall | null> {
   if (o.baseUrl === undefined) return null;
   const f: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
+  const deadline = readDeadline(o.timeoutMs);
   try {
-    const r = await f(`${o.baseUrl}${TRY_IT_PATH}`, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "application/json" } });
+    const r = await f(`${o.baseUrl}${TRY_IT_PATH}`, { signal: deadline.signal, headers: { accept: "application/json" } });
     if (r.status !== 200) return null;
     return parseTryIt(JSON.parse(await r.text()), o.now ?? new Date());
   } catch {
     return null;
+  } finally {
+    deadline.clear();
   }
 }
 

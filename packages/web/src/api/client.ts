@@ -20,6 +20,9 @@
 import { API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 import { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
 import type { RefreshTarget } from "../lib/fuel-refresh.js";
+import { readDeadline } from "../lib/read-deadline.js";
+
+export { readDeadline };
 
 export { API_CONTRACT, API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 export { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
@@ -101,17 +104,6 @@ export function apiUrlOf<P extends ApiGetPath>(baseUrl: string, path: P, params:
     if (v !== undefined) u.searchParams.set(k, String(v));
   }
   return u.toString();
-}
-
-/**
- * viafrei-web#116: a read's deadline, cleared once the read is done. `AbortSignal.timeout` keeps its timer, and with
- * it the signal, alive until the deadline passes even after the answer came, so a busy process held every recent
- * read's signal (about 20 MiB in the place load test); this timer goes the moment the caller calls `clear`.
- */
-export function readDeadline(timeoutMs: number): { readonly signal: AbortSignal; readonly clear: () => void } {
-  const c = new AbortController();
-  const t = setTimeout(() => { c.abort(new DOMException("the read missed its deadline", "TimeoutError")); }, timeoutMs);
-  return { signal: c.signal, clear: () => { clearTimeout(t); } };
 }
 
 export function createApiClient(o: ApiClientOptions): ApiClient {

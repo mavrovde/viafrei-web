@@ -190,12 +190,8 @@ describe("2.5.2 review: a station's area card waits a tile's 2 s, never the plac
     vi.stubEnv("WEB_PLACE_TIMEOUT_MS", "");
     vi.stubEnv("DIGEST_URL", "http://digest:8791");
     vi.stubEnv("DIGEST_FRAGMENT_URL", "");
-    const deadlines: number[] = [];
-    const timeout = AbortSignal.timeout.bind(AbortSignal);
-    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms: number) => {
-      deadlines.push(ms);
-      return timeout(ms);
-    });
+    // the read's deadline is its own timer (`lib/read-deadline.ts`, viafrei-web#116)
+    const timer = vi.spyOn(globalThis, "setTimeout");
     const asked: string[] = [];
     vi.stubGlobal("fetch", (url: string) => {
       asked.push(url);
@@ -205,6 +201,6 @@ describe("2.5.2 review: a station's area card waits a tile's 2 s, never the plac
     const r = await cardFragment({ request, locals: { mapPlatform: "other" } } as unknown as Parameters<typeof cardFragment>[0]);
     expect(r.status).toBe(200);
     expect(asked).toEqual(["http://digest:8791/internal/station/koeln-hbf/area/roads?lang=de"]);
-    expect(deadlines).toEqual([2_000]);
+    expect(timer.mock.calls.map((c) => c[1])).toEqual([2_000]);
   });
 });

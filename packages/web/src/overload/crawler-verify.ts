@@ -25,6 +25,7 @@
 import { BlockList, isIP } from "node:net";
 import { lookup as dnsLookup, reverse as dnsReverse } from "node:dns/promises";
 import { AI_ASSISTANTS } from "../site/crawlers.js";
+import { readDeadline } from "../lib/read-deadline.js";
 
 export const VERIFIED_TTL_MS = 24 * 3_600_000;
 export const UNVERIFIED_TTL_MS = 3_600_000;
@@ -176,9 +177,11 @@ export function createCrawlerVerifier(o: { readonly resolver?: Resolver; readonl
           for (const url of f.ranges) {
             // one file that cannot be read costs its own ranges, never the others'
             // #1205 review: a moved list is unreadable, never followed — the operator's own URL or nothing
-            const doc = await fetchRanges(url, { signal: AbortSignal.timeout(5_000), redirect: "error" })
+            const deadline = readDeadline(5_000);
+            const doc = await fetchRanges(url, { signal: deadline.signal, redirect: "error" })
               .then((res) => (res.ok ? (res.json() as Promise<{ prefixes?: { ipv4Prefix?: string; ipv6Prefix?: string }[] }>) : null))
-              .catch(() => null);
+              .catch(() => null)
+              .finally(() => { deadline.clear(); });
             if (doc === null || typeof doc !== "object") continue;
             for (const p of doc.prefixes ?? []) {
               const c = p.ipv4Prefix ?? p.ipv6Prefix ?? "";

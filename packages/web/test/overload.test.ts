@@ -276,9 +276,11 @@ describe("crawlers by address, not by user agent (P7, P8, P9)", () => {
   it("the verdicts are never persisted: the module imports nothing that could write them (mutant: a persisted map)", () => {
     const text = read("packages/web/src/overload/crawler-verify.ts");
     const imports = [...text.matchAll(/^import[^"]*"([^"]+)"/gm)].map((m) => m[1]);
-    // `../site/crawlers.js` (#1290, the one list of the AI assistants) is constants with no import of its own
-    expect(imports.sort()).toEqual(["../site/crawlers.js", "node:dns/promises", "node:net"]);
+    // `../site/crawlers.js` (#1290, the one list of the AI assistants) is constants with no import of its own;
+    // `../lib/read-deadline.js` (viafrei-web#116, a read's cleared deadline) imports nothing either
+    expect(imports.sort()).toEqual(["../lib/read-deadline.js", "../site/crawlers.js", "node:dns/promises", "node:net"]);
     expect([...read("packages/web/src/site/crawlers.ts").matchAll(/^import /gm)]).toEqual([]);
+    expect([...read("packages/web/src/lib/read-deadline.ts").matchAll(/^import /gm)]).toEqual([]);
     expect(text).not.toMatch(/writeFile|appendFile|createWriteStream|logLine|console\.|pino/);
   });
 
