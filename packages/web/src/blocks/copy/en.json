@@ -163,7 +163,8 @@
       },
       "listsHead": "Closures, jams and roadworks on the {road}",
       "noneHere": "none",
-      "more": "and {n} more – your AI assistant names them all"
+      "more": "and {n} more – your AI assistant names them all",
+      "landFrom": "from here {land}"
     },
     "kind": {
       "closure": "Closure",
@@ -521,6 +522,40 @@
         "wifi": "no Wi-Fi",
         "security": "no secured site"
       }
+    },
+    "intro": {
+      "route": "The {road} runs from {a} to {b}",
+      "km": ", about {km} long (schematic)",
+      "lands": ", through {list}",
+      "junctions": {
+        "one": ", with {n} junction",
+        "other": ", with {n} junctions and interchanges"
+      },
+      "interchanges": {
+        "one": " ({n} of them an interchange)",
+        "other": " ({n} of them interchanges)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Search the {road}",
+      "hint": "A junction, its number, a town or a word, for example {junction}, 33, rest area or closure.",
+      "button": "Search",
+      "head": "Search on the {road}",
+      "found": {
+        "one": "{n} result for “{q}”",
+        "other": "{n} results for “{q}”"
+      },
+      "none": "Nothing found on the {road} for “{q}”.",
+      "didYouMean": "Did you mean:",
+      "catalogue": "Search all motorways",
+      "reset": "Clear the search",
+      "junctions": "Exits and interchanges",
+      "lands": "Federal states",
+      "rules": "Rules",
+      "stretch": "Show the stretch around {junction}",
+      "stand": "as of {t}",
+      "moreInGroup": "and {n} more – search more precisely"
     }
   },
   "fuel": {

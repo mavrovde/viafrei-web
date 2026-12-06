@@ -163,7 +163,8 @@
       },
       "listsHead": "Lezárások, dugók és útépítések – {road}",
       "noneHere": "nincs",
-      "more": "és további: {n} – MI-asszisztense mindet megnevezi"
+      "more": "és további: {n} – MI-asszisztense mindet megnevezi",
+      "landFrom": "innen {land}"
     },
     "kind": {
       "closure": "Lezárás",
@@ -521,6 +522,40 @@
         "wifi": "wifi: nincs",
         "security": "őrzött terület: nincs"
       }
+    },
+    "intro": {
+      "route": "{road}: {a} – {b}",
+      "km": ", kb. {km} hosszú (sematikus)",
+      "lands": ", tartományok: {list}",
+      "junctions": {
+        "one": ", csomópontok: {n}",
+        "other": ", csomópontok: {n}"
+      },
+      "interchanges": {
+        "one": " (ebből autópálya-csomópont: {n})",
+        "other": " (ebből autópálya-csomópont: {n})"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Keresés a(z) {road} autópályán",
+      "hint": "Egy kijárat, a száma, egy város vagy egy szó, például {junction}, 33, pihenőhely vagy lezárás.",
+      "button": "Keresés",
+      "head": "Keresés a(z) {road} autópályán",
+      "found": {
+        "one": "{n} találat erre: „{q}”",
+        "other": "{n} találat erre: „{q}”"
+      },
+      "none": "A(z) {road} autópályán nincs találat erre: „{q}”.",
+      "didYouMean": "Erre gondolt:",
+      "catalogue": "Keresés az összes autópályán",
+      "reset": "Keresés törlése",
+      "junctions": "Kijáratok és csomópontok",
+      "lands": "Szövetségi tartományok",
+      "rules": "Szabályok",
+      "stretch": "A(z) {junction} körüli szakasz megjelenítése",
+      "stand": "állapot: {t}",
+      "moreInGroup": "és még {n} — keressen pontosabban"
     }
   },
   "fuel": {

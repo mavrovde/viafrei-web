@@ -172,7 +172,8 @@
       },
       "listsHead": "Uzavírky, kolony a práce na silnici na {road}",
       "noneHere": "žádné",
-      "more": "a další: {n} – váš AI asistent je uvede všechny"
+      "more": "a další: {n} – váš AI asistent je uvede všechny",
+      "landFrom": "odsud {land}"
     },
     "kind": {
       "closure": "Uzavírka",
@@ -541,6 +542,44 @@
         "wifi": "Wi-Fi: není",
         "security": "střežený areál: není"
       }
+    },
+    "intro": {
+      "route": "{road} vede v trase {a} – {b}",
+      "km": ", délka asi {km} (schematicky)",
+      "lands": ", spolkové země: {list}",
+      "junctions": {
+        "one": ", s {n} křižovatkou",
+        "few": ", s {n} křižovatkami a dálničními křižovatkami",
+        "other": ", s {n} křižovatkami a dálničními křižovatkami"
+      },
+      "interchanges": {
+        "one": " (z toho {n} dálniční křižovatka)",
+        "few": " (z toho {n} dálniční křižovatky)",
+        "other": " (z toho {n} dálničních křižovatek)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Hledat na {road}",
+      "hint": "Sjezd, jeho číslo, město nebo slovo, například {junction}, 33, odpočívadlo nebo uzavírka.",
+      "button": "Hledat",
+      "head": "Hledání na {road}",
+      "found": {
+        "one": "{n} výsledek pro „{q}“",
+        "few": "{n} výsledky pro „{q}“",
+        "many": "{n} výsledku pro „{q}“",
+        "other": "{n} výsledků pro „{q}“"
+      },
+      "none": "Na {road} nebylo nic nalezeno pro „{q}“.",
+      "didYouMean": "Měli jste na mysli:",
+      "catalogue": "Hledat na všech dálnicích",
+      "reset": "Zrušit hledání",
+      "junctions": "Sjezdy a křižovatky",
+      "lands": "Spolkové země",
+      "rules": "Pravidla",
+      "stretch": "Zobrazit úsek kolem {junction}",
+      "stand": "stav {t}",
+      "moreInGroup": "a dalších {n} — hledejte přesněji"
     }
   },
   "fuel": {

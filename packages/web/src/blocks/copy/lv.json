@@ -172,7 +172,8 @@
       },
       "listsHead": "Slēgti posmi, sastrēgumi un ceļa darbi uz {road}",
       "noneHere": "nav",
-      "more": "un vēl {n} – jūsu MI asistents nosauks tos visus"
+      "more": "un vēl {n} – jūsu MI asistents nosauks tos visus",
+      "landFrom": "no šejienes {land}"
     },
     "kind": {
       "closure": "Slēgšana",
@@ -537,6 +538,43 @@
         "wifi": "Wi-Fi: nav",
         "security": "apsargāta teritorija: nav"
       }
+    },
+    "intro": {
+      "route": "{road} ved no {a} līdz {b}",
+      "km": ", aptuveni {km} garš (shematiski)",
+      "lands": ", caur federālajām zemēm: {list}",
+      "junctions": {
+        "zero": ", ar {n} mezgliem un krustojumiem",
+        "one": ", ar {n} mezglu",
+        "other": ", ar {n} mezgliem un krustojumiem"
+      },
+      "interchanges": {
+        "zero": " (no tiem {n} autobānu krustojumi)",
+        "one": " (no tiem {n} autobānu krustojums)",
+        "other": " (no tiem {n} autobānu krustojumi)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Meklēt uz {road}",
+      "hint": "Nobrauktuve, tās numurs, pilsēta vai vārds, piemēram, {junction}, 33, atpūtas vieta vai slēgšana.",
+      "button": "Meklēt",
+      "head": "Meklēšana uz {road}",
+      "found": {
+        "zero": "{n} rezultātu vaicājumam “{q}”",
+        "one": "{n} rezultāts vaicājumam “{q}”",
+        "other": "{n} rezultāti vaicājumam “{q}”"
+      },
+      "none": "Uz {road} nekas netika atrasts vaicājumam “{q}”.",
+      "didYouMean": "Vai domājāt:",
+      "catalogue": "Meklēt visos autobāņos",
+      "reset": "Notīrīt meklēšanu",
+      "junctions": "Nobrauktuves un mezgli",
+      "lands": "Federālās zemes",
+      "rules": "Noteikumi",
+      "stretch": "Rādīt posmu ap {junction}",
+      "stand": "uz {t}",
+      "moreInGroup": "un vēl {n} — meklējiet precīzāk"
     }
   },
   "fuel": {

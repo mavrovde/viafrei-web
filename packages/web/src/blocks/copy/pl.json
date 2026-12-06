@@ -181,7 +181,8 @@
       },
       "listsHead": "Zamknięcia, korki i roboty drogowe na {road}",
       "noneHere": "brak",
-      "more": "i kolejne: {n} – Twój asystent AI poda wszystkie"
+      "more": "i kolejne: {n} – Twój asystent AI poda wszystkie",
+      "landFrom": "od tego miejsca {land}"
     },
     "kind": {
       "closure": "Zamknięcie",
@@ -553,6 +554,46 @@
         "wifi": "Wi-Fi: brak",
         "security": "teren strzeżony: brak"
       }
+    },
+    "intro": {
+      "route": "{road} biegnie na trasie {a} – {b}",
+      "km": ", długość ok. {km} (schematycznie)",
+      "lands": ", kraje związkowe: {list}",
+      "junctions": {
+        "one": ", z {n} węzłem",
+        "few": ", z {n} węzłami i skrzyżowaniami autostrad",
+        "many": ", z {n} węzłami i skrzyżowaniami autostrad",
+        "other": ", z {n} węzła i skrzyżowania autostrad"
+      },
+      "interchanges": {
+        "one": " (w tym {n} skrzyżowanie autostrad)",
+        "few": " (w tym {n} skrzyżowania autostrad)",
+        "many": " (w tym {n} skrzyżowań autostrad)",
+        "other": " (w tym {n} skrzyżowania autostrad)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Szukaj na {road}",
+      "hint": "Zjazd, jego numer, miasto lub słowo, na przykład {junction}, 33, miejsce obsługi podróżnych lub zamknięcie.",
+      "button": "Szukaj",
+      "head": "Wyszukiwanie na {road}",
+      "found": {
+        "one": "{n} wynik dla „{q}”",
+        "few": "{n} wyniki dla „{q}”",
+        "many": "{n} wyników dla „{q}”",
+        "other": "{n} wyniku dla „{q}”"
+      },
+      "none": "Na {road} nic nie znaleziono dla „{q}”.",
+      "didYouMean": "Czy chodziło o:",
+      "catalogue": "Szukaj na wszystkich autostradach",
+      "reset": "Wyczyść wyszukiwanie",
+      "junctions": "Zjazdy i węzły",
+      "lands": "Kraje związkowe",
+      "rules": "Przepisy",
+      "stretch": "Pokaż odcinek wokół {junction}",
+      "stand": "stan na {t}",
+      "moreInGroup": "i jeszcze {n} — szukaj dokładniej"
     }
   },
   "fuel": {

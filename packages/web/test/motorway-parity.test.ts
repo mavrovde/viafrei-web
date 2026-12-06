@@ -8,6 +8,7 @@
  * road from its address), SYNTHETIC junctions and a SYNTHETIC line of the road for the map.
  */
 import { readFileSync } from "node:fs";
+import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
@@ -16,7 +17,9 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { fetchMotorwayPageFromApi, placesReleased } from "../src/blocks/motorway-page.js";
 import { MAP_LABELS_MAX, roadMapHtml, scaleKm } from "../src/blocks/motorway-sections.js";
+import { foldSearch, queryOf, scoreOf, suggestions } from "../src/blocks/motorway-search.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
+import { motorwayHeadOf } from "../src/lib/motorway-head.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -419,5 +422,93 @@ describe("li and links against today's A7 test page, section by section", () => 
     expect(count(cardOf(html, "planned"))[0]).toBe(TODAY["mwk-planned"]![0]);
     expect(count(cardOf(html, "closures"))[0]).toBe(TODAY["mwk-closures"]![0]);
     expect(count(sectionOf(html, 'id="motorway-ask-t"', "</aside>"))[0]).toBe(TODAY["ask"]![0]);
+  });
+});
+
+describe("today's head, intro, closure row, sources and search on the API road page", () => {
+  const mirrorPage = async (lang: Lang = "de", find?: string): Promise<string> => {
+    const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()), listMotorwayParking: () => ok({ ...(parkingA7() as object), data: [] }), listMotorwayCarParks: () => ok({ ...(carParksA7() as object), data: { road: ROAD, carParks: [] } }) } });
+    return htmlOf(await fetchMotorwayPageFromApi(lang, ROAD, cache, find === undefined ? {} : { find }, () => NOW));
+  };
+  const firstOf = (html: string): string => /<div class="pagefirst" id="page-first">([\s\S]*?)<\/div><!--\/page-first-->/u.exec(html)?.[1] ?? "";
+  const plain = (html: string): string => html.replace(/<[^>]+>/gu, "");
+  const boxOf = (html: string): string => /<section class="mws" id="mw-search"[\s\S]*?<\/section>/u.exec(html)?.[0] ?? "";
+
+  it("page-first: the lamp and the counted line with its Stand, the first items linked to their card, the sources linked to #mw-sources, the jump chips; no second h1", async () => {
+    const pf = firstOf(await mirrorPage());
+    expect(pf).toMatch(/^<p class="statusline statusline--red" id="road-status"><span class="statusline__lamp" role="img" aria-label="Rot"><\/span><span class="statusline__text">1 Sperrung <span class="statusline__stand">· Stand \d\d:\d\d<\/span><\/span><\/p>/u);
+    expect(all(pf, ".topitems li").map((e) => text(e))).toEqual([`${PAGE_HEAD_COPY.de.what.closure} Probeort-3 – Probeort-4`]);
+    expect(first(pf, ".topitems a")?.attrs["href"]).toBe("#mwk-closures");
+    expect(all(pf, ".pagefirst__sources a").map((e) => [text(e), e.attrs["href"]])).toEqual([["Autobahn GmbH des Bundes", "#mw-sources"], ["Bundesanstalt für Straßenwesen", "#mw-sources"]]);
+    expect(all(pf, ".jumps a").map((e) => [e.attrs["href"], text(e)])).toEqual([["#mwk-closures", "Sperrungen 1"], ["#mw-map-h", "Karte"], ["#mw-route", "Strecke 30"]]);
+    expect(pf.indexOf("statusline")).toBeLessThan(pf.indexOf("topitems"));
+    expect(pf.indexOf("topitems")).toBeLessThan(pf.indexOf("pagefirst__sources"));
+    expect(pf.indexOf("pagefirst__sources")).toBeLessThan(pf.indexOf("jumps"));
+    expect(pf).not.toContain("<h1");
+  });
+
+  it("intro: today's links: the map's thumbnail, the two ends, the length, the three Länder, the junctions and the interchanges, then the affected exit", async () => {
+    const html = await mirrorPage();
+    const head = motorwayHeadOf(ROAD, html, "de");
+    const intro = head.intro ?? "";
+    expect(all(intro, "a").map((e) => e.attrs["href"])).toEqual(["#mw-map-h", "#mw-j-lcl-40000", "#mw-j-lcl-40029", "#mw-route", "#mw-land-01", "#mw-land-02", "#mw-land-03", "#mw-junctions", "#mwk-crossings"]);
+    expect(plain(intro)).toBe("Die A7 führt von AS Probeort-0 bis AS Probeort-29, schematisch etwa 322 km lang, durch Schleswig-Holstein, Hamburg und Niedersachsen, mit 30 Anschlussstellen, Kreuzen und Dreiecken (davon 6 Kreuze und Dreiecke).");
+    expect(intro).toContain('<use href="#mw-map-g"/>');
+    expect(head.note).toBe('Betroffen: <a href="/de/autobahn/a7/exit-4-probeort-3" translate="no">AS Probeort-3</a>.');
+    // every target stands on the page
+    for (const id of ["mw-map-h", "mw-map-g", "mw-j-lcl-40000", "mw-j-lcl-40029", "mw-route", "mw-land-01", "mw-land-02", "mw-land-03", "mw-junctions", "mwk-crossings"]) expect(html, id).toContain(`id="${id}"`);
+    expect(text(first(html, "#mw-land-02") ?? { text: "" })).toBe("ab hier Hamburg");
+  });
+
+  it("closure row: the junctions it names linked to their exit pages, beside the map link", async () => {
+    const row = first(await mirrorPage(), "#mw-c0");
+    expect(row).not.toBeNull();
+    expect(all(row!, "a").map((e) => e.attrs["href"])).toEqual(["/de/autobahn/a7/exit-4-probeort-3", "/de/autobahn/a7/exit-5-probeort-4", expect.stringMatching(/^https:\/\/www\.openstreetmap\.org\//u)]);
+  });
+
+  it("the sources: only the publishers whose rows the page shows, the live state's, the route's register and the Länder's first", async () => {
+    const html = await mirrorPage();
+    const foot = /<footer class="motorway__foot" id="mw-sources">([\s\S]*?)<\/footer>/u.exec(html)?.[1] ?? "";
+    expect(plain(foot)).toMatch(/^Daten: Autobahn GmbH des Bundes, Bundesanstalt für Straßenwesen, © BKG, /u);
+    expect(foot).toContain("Verwaltungseinheiten: © BKG");
+    // the answers list these, but the page shows no row of theirs
+    for (const absent of ["Bosch Service Solutions", "Lkw-Parken BAB"]) expect(foot, absent).not.toContain(absent);
+    expect(foot.match(/class="credit"|<p class="credit/gu)?.length ?? 0).toBeLessThan(12);
+  });
+
+  it("search: today's box on every road page, after the Ampel and before 'reported now', its hint naming the road's first exit", async () => {
+    const html = await mirrorPage();
+    const box = boxOf(html);
+    expect(box).toMatch(/^<section class="mws" id="mw-search" aria-label="Auf der A7 suchen"><form class="mws__form" method="get" action="\/de\/autobahn\/a7#mw-search" role="search">/u);
+    expect(box).toContain('name="find" type="search" maxlength="60"');
+    expect(text(first(box, "#mws-hint") ?? { text: "" })).toBe("Anschlussstelle, Nummer, Ort oder Stichwort, zum Beispiel Probeort-0, AS 33, Rastanlage oder Sperrung.");
+    expect(html.indexOf('id="mw-search"')).toBeGreaterThan(html.indexOf('id="motorway-ampel"'));
+    expect(html.indexOf('id="mw-search"')).toBeLessThan(html.indexOf('id="motorway-now-t"'));
+  });
+
+  it("search: ?find= answers the junction first, each result linked to its row and its exit page; nothing found offers the nearest names; a search renders from the API as a variant", async () => {
+    const box = boxOf(await mirrorPage("de", "Probeort-1"));
+    expect(text(first(box, ".mws__n") ?? { text: "" })).toMatch(/^\d+ Treffer für „Probeort-1“/u);
+    expect(text(first(box, ".mws__g") ?? { text: "" })).toBe("Anschlussstellen, Kreuze und Dreiecke");
+    const hit = first(box, ".mws__hit");
+    expect(all(hit!, "a").slice(0, 2).map((e) => e.attrs["href"])).toEqual(["#mw-j-lcl-40001", "/de/autobahn/a7/exit-2-probeort-1"]);
+    const none = boxOf(await mirrorPage("de", "Probeortx-7"));
+    expect(none).toContain('class="mws__');
+    expect(none).not.toContain('class="mws__hit"');
+    expect(plain(none)).toContain("Probeort-7");
+    const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
+    const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams("find=Probeort-1"), { cache, catalogue: cache, motorway: true, exit: false });
+    expect(a.kind === "page" && a.variant).toBe(true);
+    expect(a.kind === "page" ? a.html : "").toContain("Treffer für „Probeort-1“");
+  });
+
+  it("search matcher: German folding, the number, the name, a prefix, a wrong kind and a word", () => {
+    expect(foldSearch("Köln Straße")).toBe("koeln strasse");
+    const j = { id: "x", number: "33", name: "AS Kassel-Nord", kind: "AS", state: null, lat: 51, lon: 9 };
+    const doc = { text: j.name, no: j.number, junction: j };
+    expect(scoreOf(queryOf("33"), doc)).toBeGreaterThan(scoreOf(queryOf("Kass"), doc));
+    expect(scoreOf(queryOf("Kassel-Nord"), doc)).toBeGreaterThan(0);
+    expect(scoreOf(queryOf("Zwickau"), doc)).toBe(0);
+    expect(suggestions("Kasel-Nord", ["AS Kassel-Nord", "AS Fulda"])).toEqual(["AS Kassel-Nord"]);
   });
 });

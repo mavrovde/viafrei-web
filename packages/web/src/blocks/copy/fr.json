@@ -163,7 +163,8 @@
       },
       "listsHead": "Fermetures, bouchons et travaux sur l’{road}",
       "noneHere": "aucun",
-      "more": "et {n} de plus – votre assistant IA les cite tous"
+      "more": "et {n} de plus – votre assistant IA les cite tous",
+      "landFrom": "à partir d’ici {land}"
     },
     "kind": {
       "closure": "Fermeture",
@@ -521,6 +522,40 @@
         "wifi": "pas de Wi-Fi",
         "security": "pas de site sécurisé"
       }
+    },
+    "intro": {
+      "route": "L’{road} va de {a} à {b}",
+      "km": ", sur environ {km} (schématique)",
+      "lands": ", en traversant : {list}",
+      "junctions": {
+        "one": ", avec {n} sortie",
+        "other": ", avec {n} sorties et échangeurs"
+      },
+      "interchanges": {
+        "one": " (dont {n} échangeur)",
+        "other": " (dont {n} échangeurs)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Rechercher sur l’{road}",
+      "hint": "Une sortie, son numéro, une ville ou un mot, par exemple {junction}, 33, aire de repos ou fermeture.",
+      "button": "Rechercher",
+      "head": "Recherche sur l’{road}",
+      "found": {
+        "one": "{n} résultat pour « {q} »",
+        "other": "{n} résultats pour « {q} »"
+      },
+      "none": "Rien trouvé sur l’{road} pour « {q} ».",
+      "didYouMean": "Vouliez-vous dire :",
+      "catalogue": "Rechercher sur toutes les autoroutes",
+      "reset": "Effacer la recherche",
+      "junctions": "Sorties et échangeurs",
+      "lands": "Länder",
+      "rules": "Règles",
+      "stretch": "Afficher le tronçon autour de {junction}",
+      "stand": "à {t}",
+      "moreInGroup": "et {n} de plus – précisez la recherche"
     }
   },
   "fuel": {

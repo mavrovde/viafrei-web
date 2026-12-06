@@ -163,7 +163,8 @@
       },
       "listsHead": "Cierres, atascos y obras en la {road}",
       "noneHere": "ninguno",
-      "more": "y {n} más: su asistente de IA los nombra todos"
+      "more": "y {n} más: su asistente de IA los nombra todos",
+      "landFrom": "desde aquí {land}"
     },
     "kind": {
       "closure": "Cierre",
@@ -521,6 +522,40 @@
         "wifi": "sin wifi",
         "security": "sin recinto vigilado"
       }
+    },
+    "intro": {
+      "route": "La {road} va de {a} a {b}",
+      "km": ", con unos {km} de longitud (esquemático)",
+      "lands": ", atravesando: {list}",
+      "junctions": {
+        "one": ", con {n} salida",
+        "other": ", con {n} salidas y enlaces"
+      },
+      "interchanges": {
+        "one": " ({n} de ellos, enlace entre autopistas)",
+        "other": " ({n} de ellos, enlaces entre autopistas)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Buscar en la {road}",
+      "hint": "Una salida, su número, una ciudad o una palabra, por ejemplo {junction}, 33, área de servicio o cierre.",
+      "button": "Buscar",
+      "head": "Búsqueda en la {road}",
+      "found": {
+        "one": "{n} resultado para «{q}»",
+        "other": "{n} resultados para «{q}»"
+      },
+      "none": "No se encontró nada en la {road} para «{q}».",
+      "didYouMean": "Quizá quiso decir:",
+      "catalogue": "Buscar en todas las autopistas",
+      "reset": "Borrar la búsqueda",
+      "junctions": "Salidas y enlaces",
+      "lands": "Estados federados",
+      "rules": "Normas",
+      "stretch": "Mostrar el tramo en torno a {junction}",
+      "stand": "a las {t}",
+      "moreInGroup": "y {n} más – busque con más precisión"
     }
   },
   "fuel": {

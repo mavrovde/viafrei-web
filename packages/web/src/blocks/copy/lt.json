@@ -181,7 +181,8 @@
       },
       "listsHead": "Uždarymai, spūstys ir kelio darbai greitkelyje {road}",
       "noneHere": "nėra",
-      "more": "ir dar {n} – jūsų DI asistentas nurodys juos visus"
+      "more": "ir dar {n} – jūsų DI asistentas nurodys juos visus",
+      "landFrom": "nuo čia {land}"
     },
     "kind": {
       "closure": "Uždarymas",
@@ -553,6 +554,46 @@
         "wifi": "Wi-Fi: nėra",
         "security": "saugoma teritorija: nėra"
       }
+    },
+    "intro": {
+      "route": "{road} eina nuo {a} iki {b}",
+      "km": ", apie {km} ilgio (schemiškai)",
+      "lands": ", per žemes: {list}",
+      "junctions": {
+        "one": ", jame {n} sankryža",
+        "few": ", jame {n} sankryžos",
+        "many": ", jame {n} sankryžos",
+        "other": ", jame {n} sankryžų"
+      },
+      "interchanges": {
+        "one": " (iš jų {n} greitkelių sankryža)",
+        "few": " (iš jų {n} greitkelių sankryžos)",
+        "many": " (iš jų {n} greitkelių sankryžos)",
+        "other": " (iš jų {n} greitkelių sankryžų)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Ieškoti {road}",
+      "hint": "Nuvažiavimas, jo numeris, miestas ar žodis, pavyzdžiui, {junction}, 33, poilsio aikštelė ar uždarymas.",
+      "button": "Ieškoti",
+      "head": "Paieška {road}",
+      "found": {
+        "one": "{n} rezultatas pagal „{q}“",
+        "few": "{n} rezultatai pagal „{q}“",
+        "many": "{n} rezultato pagal „{q}“",
+        "other": "{n} rezultatų pagal „{q}“"
+      },
+      "none": "{road} nieko nerasta pagal „{q}“.",
+      "didYouMean": "Ar turėjote omenyje:",
+      "catalogue": "Ieškoti visuose greitkeliuose",
+      "reset": "Išvalyti paiešką",
+      "junctions": "Nuvažiavimai ir sankryžos",
+      "lands": "Federalinės žemės",
+      "rules": "Taisyklės",
+      "stretch": "Rodyti atkarpą prie {junction}",
+      "stand": "{t} duomenimis",
+      "moreInGroup": "ir dar {n} — ieškokite tiksliau"
     }
   },
   "fuel": {

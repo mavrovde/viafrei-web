@@ -5,6 +5,7 @@
  * no fuel datum anywhere, the 22 languages' words, and one generated golden.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
@@ -180,7 +181,9 @@ describe("the motorway page from the API", () => {
     expect(head.description).toContain("AS Pocking");
     expect(head.robots).toBe("index, follow");
     expect(head.first).toContain("Sperrungen");
-    expect(head.intro).toMatch(/^Jetzt auf der A3 gemeldet: /u);
+    // today's road page: the read stands in the first block, the intro is the road's course
+    expect(head.first).toMatch(/<p class="statusline statusline--red" id="road-status">/u);
+    expect(head.intro).toMatch(/^Die <span translate="no">A3<\/span> führt von /u);
     const lifted = liftAmpel(head.html);
     expect(lifted.ampel).toMatch(/^<section class="pcard pcard--attention ampel ampel--red" id="motorway-ampel" /u);
     expect(lifted.ampel).toContain("Ampel für die A3");
@@ -219,7 +222,7 @@ describe("the motorway page from the API", () => {
     expect(html).toContain("ampel--green");
     expect(html).toContain("keine Garantie für freie Fahrt");
     expect(html).not.toContain('id="ampel-why"');
-    expect(motorwayHeadOf("A3", html).intro).toMatch(/^Auf der A3 ist derzeit nichts gemeldet/u);
+    expect(motorwayHeadOf("A3", html).first).toContain(PAGE_HEAD_COPY.de.nothing);
   });
 
   it("says a kept answer past its life is old, and shows no lamp and no live row as current", () => {

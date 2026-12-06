@@ -181,7 +181,8 @@
       },
       "listsHead": "Uzávierky, kolóny a práce na ceste na diaľnici {road}",
       "noneHere": "žiadne",
-      "more": "a ďalšie: {n} – váš AI asistent uvedie všetky"
+      "more": "a ďalšie: {n} – váš AI asistent uvedie všetky",
+      "landFrom": "odtiaľto {land}"
     },
     "kind": {
       "closure": "Uzávierka",
@@ -553,6 +554,46 @@
         "wifi": "Wi-Fi: nie je",
         "security": "strážený areál: nie je"
       }
+    },
+    "intro": {
+      "route": "{road} vedie v trase {a} – {b}",
+      "km": ", dĺžka asi {km} (schematicky)",
+      "lands": ", spolkové krajiny: {list}",
+      "junctions": {
+        "one": ", s {n} križovatkou",
+        "few": ", s {n} križovatkami a diaľničnými uzlami",
+        "many": ", s {n} križovatkami a diaľničnými uzlami",
+        "other": ", s {n} križovatkami a diaľničnými uzlami"
+      },
+      "interchanges": {
+        "one": " (z toho {n} diaľničný uzol)",
+        "few": " (z toho {n} diaľničné uzly)",
+        "many": " (z toho {n} diaľničného uzla)",
+        "other": " (z toho {n} diaľničných uzlov)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Hľadať na {road}",
+      "hint": "Výjazd, jeho číslo, mesto alebo slovo, napríklad {junction}, 33, odpočívadlo alebo uzávera.",
+      "button": "Hľadať",
+      "head": "Vyhľadávanie na {road}",
+      "found": {
+        "one": "{n} výsledok pre „{q}“",
+        "few": "{n} výsledky pre „{q}“",
+        "many": "{n} výsledku pre „{q}“",
+        "other": "{n} výsledkov pre „{q}“"
+      },
+      "none": "Na {road} sa nenašlo nič pre „{q}“.",
+      "didYouMean": "Mysleli ste:",
+      "catalogue": "Hľadať na všetkých diaľniciach",
+      "reset": "Zrušiť vyhľadávanie",
+      "junctions": "Výjazdy a križovatky",
+      "lands": "Spolkové krajiny",
+      "rules": "Pravidlá",
+      "stretch": "Zobraziť úsek okolo {junction}",
+      "stand": "stav {t}",
+      "moreInGroup": "a ďalších {n} — hľadajte presnejšie"
     }
   },
   "fuel": {

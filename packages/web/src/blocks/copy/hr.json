@@ -172,7 +172,8 @@
       },
       "listsHead": "Zatvaranja, zastoji i radovi na cesti na autocesti {road}",
       "noneHere": "nema",
-      "more": "i još {n} – vaš AI asistent navodi sve"
+      "more": "i još {n} – vaš AI asistent navodi sve",
+      "landFrom": "odavde {land}"
     },
     "kind": {
       "closure": "Zatvaranje",
@@ -537,6 +538,43 @@
         "wifi": "Wi-Fi: nema",
         "security": "čuvano područje: nema"
       }
+    },
+    "intro": {
+      "route": "Autocesta {road} prolazi dionicom {a} – {b}",
+      "km": ", shematski duga oko {km}",
+      "lands": ", savezne zemlje: {list}",
+      "junctions": {
+        "one": ", s {n} čvorom",
+        "few": ", s {n} čvora i križanja autocesta",
+        "other": ", s {n} čvorova i križanja autocesta"
+      },
+      "interchanges": {
+        "one": " (od toga {n} križanje autocesta)",
+        "few": " (od toga {n} križanja autocesta)",
+        "other": " (od toga {n} križanja autocesta)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Pretraži {road}",
+      "hint": "Izlaz, njegov broj, grad ili riječ, na primjer {junction}, 33, odmorište ili zatvaranje.",
+      "button": "Traži",
+      "head": "Pretraga na {road}",
+      "found": {
+        "one": "{n} rezultat za „{q}”",
+        "few": "{n} rezultata za „{q}”",
+        "other": "{n} rezultata za „{q}”"
+      },
+      "none": "Na {road} ništa nije pronađeno za „{q}”.",
+      "didYouMean": "Jeste li mislili:",
+      "catalogue": "Pretraži sve autoceste",
+      "reset": "Očisti pretragu",
+      "junctions": "Izlazi i čvorišta",
+      "lands": "Savezne zemlje",
+      "rules": "Pravila",
+      "stretch": "Prikaži dionicu oko {junction}",
+      "stand": "stanje {t}",
+      "moreInGroup": "i još {n} — tražite preciznije"
     }
   },
   "fuel": {

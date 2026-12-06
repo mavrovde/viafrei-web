@@ -163,7 +163,8 @@
       },
       "listsHead": "Chiusure, code e lavori sulla {road}",
       "noneHere": "nessuna",
-      "more": "e altre {n} – il suo assistente IA le indica tutte"
+      "more": "e altre {n} – il suo assistente IA le indica tutte",
+      "landFrom": "da qui {land}"
     },
     "kind": {
       "closure": "Chiusura",
@@ -521,6 +522,40 @@
         "wifi": "senza Wi-Fi",
         "security": "senza area sorvegliata"
       }
+    },
+    "intro": {
+      "route": "La {road} va da {a} a {b}",
+      "km": ", lunga circa {km} (schematico)",
+      "lands": ", attraversando {list}",
+      "junctions": {
+        "one": ", con {n} svincolo",
+        "other": ", con {n} svincoli e interconnessioni"
+      },
+      "interchanges": {
+        "one": " (di cui {n} interconnessione)",
+        "other": " (di cui {n} interconnessioni)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Cerca sulla {road}",
+      "hint": "Un’uscita, il suo numero, una città o una parola, per esempio {junction}, 33, area di servizio o chiusura.",
+      "button": "Cerca",
+      "head": "Ricerca sulla {road}",
+      "found": {
+        "one": "{n} risultato per «{q}»",
+        "other": "{n} risultati per «{q}»"
+      },
+      "none": "Nessun risultato sulla {road} per «{q}».",
+      "didYouMean": "Forse cercavi:",
+      "catalogue": "Cerca in tutte le autostrade",
+      "reset": "Cancella la ricerca",
+      "junctions": "Uscite e svincoli",
+      "lands": "Stati federati",
+      "rules": "Regole",
+      "stretch": "Mostra il tratto intorno a {junction}",
+      "stand": "aggiornato alle {t}",
+      "moreInGroup": "e altri {n} – cerca in modo più preciso"
     }
   },
   "fuel": {

@@ -172,7 +172,8 @@
       },
       "listsHead": "Închideri, ambuteiaje și lucrări pe {road}",
       "noneHere": "niciuna",
-      "more": "și încă {n} – asistentul tău AI le numește pe toate"
+      "more": "și încă {n} – asistentul tău AI le numește pe toate",
+      "landFrom": "de aici {land}"
     },
     "kind": {
       "closure": "Închidere",
@@ -537,6 +538,43 @@
         "wifi": "fără Wi-Fi",
         "security": "fără zonă securizată"
       }
+    },
+    "intro": {
+      "route": "Autostrada {road} merge de la {a} până la {b}",
+      "km": ", circa {km} pe traseul schematic",
+      "lands": ", prin {list}",
+      "junctions": {
+        "one": ", cu {n} nod rutier",
+        "few": ", cu {n} noduri rutiere",
+        "other": ", cu {n} de noduri rutiere"
+      },
+      "interchanges": {
+        "one": " (dintre care {n} nod de autostrăzi)",
+        "few": " (dintre care {n} noduri de autostrăzi)",
+        "other": " (dintre care {n} de noduri de autostrăzi)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Căutați pe {road}",
+      "hint": "O ieșire, numărul ei, un oraș sau un cuvânt, de exemplu {junction}, 33, zonă de odihnă sau închidere.",
+      "button": "Căutați",
+      "head": "Căutare pe {road}",
+      "found": {
+        "one": "{n} rezultat pentru „{q}”",
+        "few": "{n} rezultate pentru „{q}”",
+        "other": "{n} de rezultate pentru „{q}”"
+      },
+      "none": "Nimic găsit pe {road} pentru „{q}”.",
+      "didYouMean": "Ați vrut să spuneți:",
+      "catalogue": "Căutați în toate autostrăzile",
+      "reset": "Ștergeți căutarea",
+      "junctions": "Ieșiri și noduri rutiere",
+      "lands": "Landuri federale",
+      "rules": "Reguli",
+      "stretch": "Afișați porțiunea din jurul {junction}",
+      "stand": "la {t}",
+      "moreInGroup": "și încă {n} — căutați mai precis"
     }
   },
   "fuel": {

@@ -163,7 +163,8 @@
       },
       "listsHead": "Spærringer, køer og vejarbejde på {road}",
       "noneHere": "ingen",
-      "more": "og {n} mere – din AI-assistent nævner dem alle"
+      "more": "og {n} mere – din AI-assistent nævner dem alle",
+      "landFrom": "herfra {land}"
     },
     "kind": {
       "closure": "Spærring",
@@ -521,6 +522,40 @@
         "wifi": "wi-fi: findes ikke",
         "security": "overvåget område: findes ikke"
       }
+    },
+    "intro": {
+      "route": "{road} går fra {a} til {b}",
+      "km": ", skematisk ca. {km} lang",
+      "lands": ", gennem {list}",
+      "junctions": {
+        "one": ", med {n} tilslutningsanlæg",
+        "other": ", med {n} tilslutningsanlæg og motorvejskryds"
+      },
+      "interchanges": {
+        "one": " (heraf {n} motorvejskryds)",
+        "other": " (heraf {n} motorvejskryds)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Søg på {road}",
+      "hint": "En afkørsel, dens nummer, en by eller et ord, for eksempel {junction}, 33, rasteplads eller spærring.",
+      "button": "Søg",
+      "head": "Søgning på {road}",
+      "found": {
+        "one": "{n} resultat for “{q}”",
+        "other": "{n} resultater for “{q}”"
+      },
+      "none": "Intet fundet på {road} for “{q}”.",
+      "didYouMean": "Mente du:",
+      "catalogue": "Søg på alle motorveje",
+      "reset": "Ryd søgningen",
+      "junctions": "Afkørsler og motorvejskryds",
+      "lands": "Delstater",
+      "rules": "Regler",
+      "stretch": "Vis strækningen omkring {junction}",
+      "stand": "pr. {t}",
+      "moreInGroup": "og {n} mere – søg mere præcist"
     }
   },
   "fuel": {

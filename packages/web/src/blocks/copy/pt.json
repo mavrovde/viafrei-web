@@ -163,7 +163,8 @@
       },
       "listsHead": "Cortes, filas e obras na {road}",
       "noneHere": "nenhum",
-      "more": "e mais {n} – o seu assistente de IA indica-os todos"
+      "more": "e mais {n} – o seu assistente de IA indica-os todos",
+      "landFrom": "a partir daqui {land}"
     },
     "kind": {
       "closure": "Corte",
@@ -521,6 +522,40 @@
         "wifi": "sem Wi-Fi",
         "security": "sem recinto vigiado"
       }
+    },
+    "intro": {
+      "route": "A {road} vai de {a} a {b}",
+      "km": ", com cerca de {km} de extensão (esquemático)",
+      "lands": ", atravessando {list}",
+      "junctions": {
+        "one": ", com {n} nó",
+        "other": ", com {n} nós"
+      },
+      "interchanges": {
+        "one": " ({n} deles de ligação entre autoestradas)",
+        "other": " ({n} deles de ligação entre autoestradas)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Pesquisar na {road}",
+      "hint": "Uma saída, o seu número, uma cidade ou uma palavra, por exemplo {junction}, 33, área de serviço ou corte.",
+      "button": "Pesquisar",
+      "head": "Pesquisa na {road}",
+      "found": {
+        "one": "{n} resultado para “{q}”",
+        "other": "{n} resultados para “{q}”"
+      },
+      "none": "Nada encontrado na {road} para “{q}”.",
+      "didYouMean": "Queria dizer:",
+      "catalogue": "Pesquisar em todas as autoestradas",
+      "reset": "Limpar a pesquisa",
+      "junctions": "Saídas e nós",
+      "lands": "Estados federados",
+      "rules": "Regras",
+      "stretch": "Mostrar o troço à volta de {junction}",
+      "stand": "às {t}",
+      "moreInGroup": "e mais {n} – pesquise com mais precisão"
     }
   },
   "fuel": {

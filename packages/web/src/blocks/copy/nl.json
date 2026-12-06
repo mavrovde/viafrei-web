@@ -163,7 +163,8 @@
       },
       "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}",
       "noneHere": "geen",
-      "more": "en nog {n} – je AI-assistent noemt ze allemaal"
+      "more": "en nog {n} – je AI-assistent noemt ze allemaal",
+      "landFrom": "vanaf hier {land}"
     },
     "kind": {
       "closure": "Afsluiting",
@@ -521,6 +522,40 @@
         "wifi": "geen wifi",
         "security": "geen beveiligd terrein"
       }
+    },
+    "intro": {
+      "route": "De {road} loopt van {a} tot {b}",
+      "km": ", schematisch ongeveer {km} lang",
+      "lands": ", door {list}",
+      "junctions": {
+        "one": ", met {n} aansluiting",
+        "other": ", met {n} aansluitingen en knooppunten"
+      },
+      "interchanges": {
+        "one": " (waarvan {n} knooppunt)",
+        "other": " (waarvan {n} knooppunten)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Zoeken op de {road}",
+      "hint": "Een afrit, het nummer, een stad of een woord, bijvoorbeeld {junction}, 33, verzorgingsplaats of afsluiting.",
+      "button": "Zoeken",
+      "head": "Zoeken op de {road}",
+      "found": {
+        "one": "{n} resultaat voor ‘{q}’",
+        "other": "{n} resultaten voor ‘{q}’"
+      },
+      "none": "Niets gevonden op de {road} voor ‘{q}’.",
+      "didYouMean": "Bedoelde u:",
+      "catalogue": "Zoeken op alle autosnelwegen",
+      "reset": "Zoekopdracht wissen",
+      "junctions": "Afritten en knooppunten",
+      "lands": "Deelstaten",
+      "rules": "Regels",
+      "stretch": "Het traject rond {junction} tonen",
+      "stand": "stand {t}",
+      "moreInGroup": "en nog {n} – zoek preciezer"
     }
   },
   "fuel": {

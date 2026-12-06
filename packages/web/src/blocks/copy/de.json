@@ -163,7 +163,8 @@
       },
       "listsHead": "Sperrungen, Staus und Baustellen auf der {road}",
       "noneHere": "keine",
-      "more": "und {n} weitere – Ihr KI-Assistent nennt alle"
+      "more": "und {n} weitere – Ihr KI-Assistent nennt alle",
+      "landFrom": "ab hier {land}"
     },
     "kind": {
       "closure": "Sperrung",
@@ -521,6 +522,40 @@
         "wifi": "kein WLAN",
         "security": "kein gesichertes Gelände"
       }
+    },
+    "intro": {
+      "route": "Die {road} führt von {a} bis {b}",
+      "km": ", schematisch etwa {km} lang",
+      "lands": ", durch {list}",
+      "junctions": {
+        "one": ", mit {n} Anschlussstelle",
+        "other": ", mit {n} Anschlussstellen, Kreuzen und Dreiecken"
+      },
+      "interchanges": {
+        "one": " (davon {n} Kreuz oder Dreieck)",
+        "other": " (davon {n} Kreuze und Dreiecke)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Auf der {road} suchen",
+      "hint": "Anschlussstelle, Nummer, Ort oder Stichwort, zum Beispiel {junction}, AS 33, Rastanlage oder Sperrung.",
+      "button": "Suchen",
+      "head": "Suche auf der {road}",
+      "found": {
+        "one": "{n} Treffer für „{q}“",
+        "other": "{n} Treffer für „{q}“"
+      },
+      "none": "Auf der {road} nichts gefunden für „{q}“.",
+      "didYouMean": "Meinten Sie:",
+      "catalogue": "In allen Autobahnen suchen",
+      "reset": "Suche zurücksetzen",
+      "junctions": "Anschlussstellen, Kreuze und Dreiecke",
+      "lands": "Bundesländer",
+      "rules": "Regeln",
+      "stretch": "Abschnitt um {junction} zeigen",
+      "stand": "Stand {t}",
+      "moreInGroup": "und {n} weitere – genauer suchen"
     }
   },
   "fuel": {

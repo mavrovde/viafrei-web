@@ -163,7 +163,8 @@
       },
       "listsHead": "{road} otoyolunda kapanmalar, sıkışıklık ve yol çalışmaları",
       "noneHere": "yok",
-      "more": "ve {n} tane daha – yapay zekâ asistanınız hepsini sayar"
+      "more": "ve {n} tane daha – yapay zekâ asistanınız hepsini sayar",
+      "landFrom": "buradan itibaren {land}"
     },
     "kind": {
       "closure": "Kapatma",
@@ -521,6 +522,40 @@
         "wifi": "Wi-Fi yok",
         "security": "güvenlikli alan yok"
       }
+    },
+    "intro": {
+      "route": "{road} otoyolunun güzergâhı: {a} – {b}",
+      "km": ", şematik olarak yaklaşık {km}",
+      "lands": "; geçtiği eyaletler: {list}",
+      "junctions": {
+        "one": "; toplam {n} kavşak",
+        "other": "; toplam {n} kavşak"
+      },
+      "interchanges": {
+        "one": ", bunlardan {n} tanesi otoyol kavşağı",
+        "other": ", bunlardan {n} tanesi otoyol kavşağı"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "{road} üzerinde ara",
+      "hint": "Bir çıkış, numarası, bir şehir veya bir kelime; örneğin {junction}, 33, dinlenme tesisi veya kapanma.",
+      "button": "Ara",
+      "head": "{road} üzerinde arama",
+      "found": {
+        "one": "“{q}” için {n} sonuç",
+        "other": "“{q}” için {n} sonuç"
+      },
+      "none": "{road} üzerinde “{q}” için bir şey bulunamadı.",
+      "didYouMean": "Bunu mu demek istediniz:",
+      "catalogue": "Tüm otobanlarda ara",
+      "reset": "Aramayı temizle",
+      "junctions": "Çıkışlar ve kavşaklar",
+      "lands": "Eyaletler",
+      "rules": "Kurallar",
+      "stretch": "{junction} çevresindeki kesimi göster",
+      "stand": "{t} itibarıyla",
+      "moreInGroup": "ve {n} tane daha — daha kesin arayın"
     }
   },
   "fuel": {
