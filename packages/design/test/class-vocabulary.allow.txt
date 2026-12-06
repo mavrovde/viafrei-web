@@ -801,7 +801,7 @@ mw-key--line
 mw-line
 pcard__asklabel
 pcard__q
-# the road page from viafrei-api: today's motorway page's own classes, ported verbatim from the main app's road page renderer so the site's motorway stylesheet styles both alike (no shared class names them)
+# the road page from viafrei-api: today's motorway page's own classes, ported verbatim from the main app's road page renderer; each is on the main app's own list; most are styled by the motorway stylesheet, the rest are script hooks or unstyled there as here (no shared class names them)
 fresh--reference
 map-hit
 map-link
