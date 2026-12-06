@@ -161,7 +161,9 @@
           "other": "{n} kavşak"
         }
       },
-      "listsHead": "{road} otoyolunda kapanmalar, sıkışıklık ve yol çalışmaları"
+      "listsHead": "{road} otoyolunda kapanmalar, sıkışıklık ve yol çalışmaları",
+      "noneHere": "yok",
+      "more": "ve {n} tane daha – yapay zekâ asistanınız hepsini sayar"
     },
     "kind": {
       "closure": "Kapatma",
@@ -219,7 +221,11 @@
         "reference": "referans verisi"
       },
       "dataDate": "{d} itibarıyla veri",
-      "sources": "kaynaklar: {list}"
+      "sources": "kaynaklar: {list}",
+      "quiet": "Bildirilen bir şey yok:",
+      "checked": "kontrol: {t}",
+      "never": "henüz okunmadı",
+      "onAsk": "fiyatlar talep üzerine"
     },
     "ampel": {
       "head": "{road} için trafik ışığı",
@@ -332,7 +338,10 @@
       "error": "Otoparklar şu anda okunamıyor.",
       "cap": "Gösterilen: {m} içinden {n} – önce boş yer bilgisi verenler, sonra yol sırasıyla. Tümü için bir kesim seçin.",
       "noLive": "Boş yer bilgisi yok: işletmeci bildirmiyor.",
-      "osmCap": "Gösterilen: {m} içinden {n}, yol sırasıyla. Tümü için bir kesim seçin."
+      "osmCap": "Gösterilen: {m} içinden {n}, yol sırasıyla. Tümü için bir kesim seçin.",
+      "osm": "OpenStreetMap'e göre diğer otoparklar",
+      "offer": "Bu bilgiler, OpenStreetMap'ten türetilmiş veritabanımızdan gelir. ODbL 1.0 lisansıyla tam, makinece okunabilir bir kopyayı (CSV) istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
+      "offerLink": "Künye"
     },
     "charging": {
       "head": "Şarj",
@@ -422,7 +431,10 @@
       "jam": "Sıkışıklık",
       "junction": "Kavşak veya bağlantı",
       "notDrawn": "{n} bildirim çizgiden çok uzakta ve yalnızca listelerde.",
-      "stand": "Durum {t}"
+      "stand": "Durum {t}",
+      "parking": "Dinlenme tesisi veya kamyon otoparkı",
+      "charging": "Şarj istasyonu",
+      "weather": "Yol hava istasyonu"
     },
     "rules": {
       "head": "Her otoyolda",
@@ -464,6 +476,50 @@
       "plannedN": {
         "one": "{n} planlanmış tam kapanma",
         "other": "{n} planlanmış tam kapanma"
+      },
+      "qTruck": "{road} üzerinde şu anda boş bir kamyon park yeri nerede?",
+      "aTruck": "{name} {where}: {n} boş ({t} itibarıyla).",
+      "qCharge": "{road} üzerinde nerede hızlı şarj edebilirim?",
+      "aCharge": "En az {kw} kW'lık {n} noktada, örneğin {name} {where}, en fazla {max} kW ({t}'de okundu).",
+      "sites": {
+        "one": "{n}",
+        "other": "{n}"
+      }
+    },
+    "amenity": {
+      "head": "Yayıncıya göre olanaklar: {list}",
+      "none": "Olanaklar: bilgi yok",
+      "words": {
+        "toilet": "tuvalet",
+        "accessible_toilet": "engelli tuvaleti",
+        "shower": "duş",
+        "restaurant": "restoran",
+        "snack": "büfe",
+        "cafe": "kafe",
+        "shop": "market",
+        "fuel": "akaryakıt istasyonu",
+        "charging": "şarj istasyonu",
+        "drinking_water": "içme suyu",
+        "picnic": "piknik alanı",
+        "playground": "oyun alanı",
+        "wifi": "Wi-Fi",
+        "security": "güvenlikli alan"
+      },
+      "no": {
+        "toilet": "tuvalet yok",
+        "accessible_toilet": "engelli tuvaleti yok",
+        "shower": "duş yok",
+        "restaurant": "restoran yok",
+        "snack": "büfe yok",
+        "cafe": "kafe yok",
+        "shop": "market yok",
+        "fuel": "akaryakıt istasyonu yok",
+        "charging": "şarj istasyonu yok",
+        "drinking_water": "içme suyu yok",
+        "picnic": "piknik alanı yok",
+        "playground": "oyun alanı yok",
+        "wifi": "Wi-Fi yok",
+        "security": "güvenlikli alan yok"
       }
     }
   },

@@ -179,7 +179,9 @@
           "other": "{n} węzła lub skrzyżowania autostrad"
         }
       },
-      "listsHead": "Zamknięcia, korki i roboty drogowe na {road}"
+      "listsHead": "Zamknięcia, korki i roboty drogowe na {road}",
+      "noneHere": "brak",
+      "more": "i kolejne: {n} – Twój asystent AI poda wszystkie"
     },
     "kind": {
       "closure": "Zamknięcie",
@@ -239,7 +241,11 @@
         "reference": "dane referencyjne"
       },
       "dataDate": "stan danych: {d}",
-      "sources": "źródła: {list}"
+      "sources": "źródła: {list}",
+      "quiet": "Nic nie zgłoszono:",
+      "checked": "sprawdzono {t}",
+      "never": "jeszcze nie odczytano",
+      "onAsk": "ceny na żądanie"
     },
     "ampel": {
       "head": "Sygnalizacja świetlna dla {road}",
@@ -358,7 +364,10 @@
       "error": "Parkingi są chwilowo nieczytelne.",
       "cap": "Pokazano: {n} z {m} – najpierw te z liczbą wolnych miejsc, potem w kolejności trasy. Wybierz odcinek, by zobaczyć wszystkie.",
       "noLive": "Bez liczby wolnych miejsc: operator jej nie podaje.",
-      "osmCap": "Pokazano: {n} z {m}, w kolejności trasy. Wybierz odcinek, by zobaczyć wszystkie."
+      "osmCap": "Pokazano: {n} z {m}, w kolejności trasy. Wybierz odcinek, by zobaczyć wszystkie.",
+      "osm": "Więcej parkingów według OpenStreetMap",
+      "offer": "Te wpisy pochodzą z naszej bazy danych utworzonej na podstawie OpenStreetMap. Pełną kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0 wyślemy bezpłatnie na życzenie – kontakt: {link}.",
+      "offerLink": "nota prawna"
     },
     "charging": {
       "head": "Ładowanie",
@@ -450,7 +459,10 @@
       "jam": "Korek",
       "junction": "Węzeł lub skrzyżowanie autostrad",
       "notDrawn": "Komunikaty leżące za daleko od linii, widoczne tylko na listach: {n}.",
-      "stand": "Stan {t}"
+      "stand": "Stan {t}",
+      "parking": "MOP lub parking dla ciężarówek",
+      "charging": "Stacja ładowania",
+      "weather": "Drogowa stacja pogodowa"
     },
     "rules": {
       "head": "Na każdej autostradzie",
@@ -494,6 +506,52 @@
         "few": "{n} planowane całkowite zamknięcia",
         "many": "{n} planowanych całkowitych zamknięć",
         "other": "{n} planowanego całkowitego zamknięcia"
+      },
+      "qTruck": "Gdzie przy {road} znajdę teraz wolne miejsce dla ciężarówki?",
+      "aTruck": "{name} {where}: wolne: {n} (stan {t}).",
+      "qCharge": "Gdzie przy {road} mogę szybko naładować auto?",
+      "aCharge": "W {n} z mocą co najmniej {kw} kW, np. {name} {where}, do {max} kW (odczyt {t}).",
+      "sites": {
+        "one": "{n} lokalizacji",
+        "few": "{n} lokalizacjach",
+        "many": "{n} lokalizacjach",
+        "other": "{n} lokalizacji"
+      }
+    },
+    "amenity": {
+      "head": "Wyposażenie według wydawcy: {list}",
+      "none": "Wyposażenie: brak danych",
+      "words": {
+        "toilet": "toaleta",
+        "accessible_toilet": "toaleta dla niepełnosprawnych",
+        "shower": "prysznic",
+        "restaurant": "restauracja",
+        "snack": "bar przekąskowy",
+        "cafe": "kawiarnia",
+        "shop": "sklep",
+        "fuel": "stacja paliw",
+        "charging": "stacja ładowania",
+        "drinking_water": "woda pitna",
+        "picnic": "miejsce piknikowe",
+        "playground": "plac zabaw",
+        "wifi": "Wi-Fi",
+        "security": "teren strzeżony"
+      },
+      "no": {
+        "toilet": "toaleta: brak",
+        "accessible_toilet": "toaleta dla niepełnosprawnych: brak",
+        "shower": "prysznic: brak",
+        "restaurant": "restauracja: brak",
+        "snack": "bar przekąskowy: brak",
+        "cafe": "kawiarnia: brak",
+        "shop": "sklep: brak",
+        "fuel": "stacja paliw: brak",
+        "charging": "stacja ładowania: brak",
+        "drinking_water": "woda pitna: brak",
+        "picnic": "miejsce piknikowe: brak",
+        "playground": "plac zabaw: brak",
+        "wifi": "Wi-Fi: brak",
+        "security": "teren strzeżony: brak"
       }
     }
   },

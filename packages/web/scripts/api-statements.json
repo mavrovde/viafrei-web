@@ -45,13 +45,25 @@
   "/v1/motorways": {
     "statements": {}
   },
+  "/v1/motorways/{road}/car-parks": {
+    "statements": {}
+  },
+  "/v1/motorways/{road}/charging": {
+    "statements": {}
+  },
   "/v1/motorways/{road}/conditions": {
     "statements": {}
   },
   "/v1/motorways/{road}/crossings": {
     "statements": {}
   },
+  "/v1/motorways/{road}/parking-options": {
+    "statements": {}
+  },
   "/v1/motorways/{road}/road-weather": {
+    "statements": {}
+  },
+  "/v1/motorways/{road}/speed-cameras": {
     "statements": {}
   },
   "/v1/motorways/{road}/timeline": {

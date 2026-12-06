@@ -184,12 +184,12 @@ describe("the motorway page from the API", () => {
     const lifted = liftAmpel(head.html);
     expect(lifted.ampel).toMatch(/^<section class="pcard pcard--attention ampel ampel--red" id="motorway-ampel" /u);
     expect(lifted.ampel).toContain("Ampel für die A3");
-    expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "planned", "crossings", "weather", "roadweather", "cities"]);
+    expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "parking", "charging", "fuel", "cities", "speed", "planned"]);
     expect(html).toContain('id="mw-tl"');
     expect(html).toContain('href="/de/autobahn/a3/exit-115-passau-nord"');
     expect(html).toContain("Durch Bayern, Hessen, Nordrhein-Westfalen");
     expect(html).toContain("Autobahn GmbH");
-    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/map/layers/motorways", "/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
+    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/map/layers/motorways", "/v1/motorways", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
   });
 
   it("asks no fuel operation and writes no fuel datum; the fuel card stays the person-gated fragment", async () => {
@@ -204,7 +204,7 @@ describe("the motorway page from the API", () => {
     const { r } = await page("en");
     const html = htmlOf(r);
     // the contract at ecee25e5 serves the timeline, crossings, weather and road weather; listMotorwayPlaces stays proposed
-    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "planned", "crossings", "weather", "roadweather"]);
+    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "parking", "charging", "fuel", "speed", "planned"]);
     expect(html).toContain('id="mw-tl"');
     expect(html).not.toContain('id="mwk-cities"');
     expect(html).toContain('id="mw-route"');
@@ -358,7 +358,10 @@ describe("the motorway page from the API", () => {
     expect(ids("#mwk-roadworks")).toEqual(["mw-b0"]);
     expect(ids("#mwk-warnings")).toEqual(["mw-w0"]);
     expect(text(first(html, "#mw-w0") ?? { text: "" })).toContain(BLOCKS_COPY.en.entries.kinds.other);
-    expect(first(html, "#mwk-jams")).toBeNull();
+    // no jam row, but the road-wide count says six: the card stands with "and 6 more", never "none"
+    expect(all(html, "#mwk-jams li")).toHaveLength(0);
+    expect(text(first(html, "#mwk-jams .motorway__more") ?? { text: "" })).toBe(fill(BLOCKS_COPY.en.mw.page.more, { n: 6 }));
+    expect(first(html, "#mw-quiet #mwk-jams")).toBeNull();
   });
 
   it("the hours' levels: none, one, two or three, more; a day without a jam says it was quiet", () => {

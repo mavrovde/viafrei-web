@@ -170,7 +170,9 @@
           "other": "{n} noduri rutiere"
         }
       },
-      "listsHead": "Închideri, ambuteiaje și lucrări pe {road}"
+      "listsHead": "Închideri, ambuteiaje și lucrări pe {road}",
+      "noneHere": "niciuna",
+      "more": "și încă {n} – asistentul tău AI le numește pe toate"
     },
     "kind": {
       "closure": "Închidere",
@@ -229,7 +231,11 @@
         "reference": "date de referință"
       },
       "dataDate": "date la {d}",
-      "sources": "surse: {list}"
+      "sources": "surse: {list}",
+      "quiet": "Nimic semnalat:",
+      "checked": "verificat {t}",
+      "never": "încă necitit",
+      "onAsk": "prețuri la cerere"
     },
     "ampel": {
       "head": "Semafor pentru {road}",
@@ -345,7 +351,10 @@
       "error": "Parcările nu pot fi citite acum.",
       "cap": "Afișate: {n} din {m} – întâi cele cu date despre locuri libere, apoi în ordinea drumului. Alegeți o porțiune pentru toate.",
       "noLive": "Fără date despre locuri libere: operatorul nu raportează.",
-      "osmCap": "Afișate: {n} din {m}, în ordinea drumului. Alegeți o porțiune pentru toate."
+      "osmCap": "Afișate: {n} din {m}, în ordinea drumului. Alegeți o porțiune pentru toate.",
+      "osm": "Alte parcări, conform OpenStreetMap",
+      "offer": "Aceste informații provin din baza noastră de date derivată din OpenStreetMap. Trimitem gratuit, la cerere, o copie completă, în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
+      "offerLink": "„Date legale”"
     },
     "charging": {
       "head": "Încărcare",
@@ -436,7 +445,10 @@
       "jam": "Ambuteiaj",
       "junction": "Ieșire sau nod rutier",
       "notDrawn": "{n} anunțuri sunt prea departe de linie și apar doar în liste.",
-      "stand": "Situația la {t}"
+      "stand": "Situația la {t}",
+      "parking": "Zonă de servicii sau parcare pentru camioane",
+      "charging": "Stație de încărcare",
+      "weather": "Stație meteo rutieră"
     },
     "rules": {
       "head": "Pe orice autostradă",
@@ -479,6 +491,51 @@
         "one": "{n} închidere totală planificată",
         "few": "{n} închideri totale planificate",
         "other": "{n} de închideri totale planificate"
+      },
+      "qTruck": "Unde găsesc acum pe {road} un loc liber de parcare pentru camion?",
+      "aTruck": "{name} {where}: {n} libere (situația la {t}).",
+      "qCharge": "Unde pot încărca rapid pe {road}?",
+      "aCharge": "În {n} de cel puțin {kw} kW, de exemplu {name} {where}, până la {max} kW (citit la {t}).",
+      "sites": {
+        "one": "{n} locație",
+        "few": "{n} locații",
+        "other": "{n} de locații"
+      }
+    },
+    "amenity": {
+      "head": "Dotări potrivit editorului: {list}",
+      "none": "Dotări: nu sunt raportate",
+      "words": {
+        "toilet": "toaletă",
+        "accessible_toilet": "toaletă accesibilă",
+        "shower": "duș",
+        "restaurant": "restaurant",
+        "snack": "bufet",
+        "cafe": "cafenea",
+        "shop": "magazin",
+        "fuel": "benzinărie",
+        "charging": "stație de încărcare",
+        "drinking_water": "apă potabilă",
+        "picnic": "loc de picnic",
+        "playground": "loc de joacă",
+        "wifi": "Wi-Fi",
+        "security": "zonă securizată"
+      },
+      "no": {
+        "toilet": "fără toaletă",
+        "accessible_toilet": "fără toaletă accesibilă",
+        "shower": "fără duș",
+        "restaurant": "fără restaurant",
+        "snack": "fără bufet",
+        "cafe": "fără cafenea",
+        "shop": "fără magazin",
+        "fuel": "fără benzinărie",
+        "charging": "fără stație de încărcare",
+        "drinking_water": "fără apă potabilă",
+        "picnic": "fără loc de picnic",
+        "playground": "fără loc de joacă",
+        "wifi": "fără Wi-Fi",
+        "security": "fără zonă securizată"
       }
     }
   },

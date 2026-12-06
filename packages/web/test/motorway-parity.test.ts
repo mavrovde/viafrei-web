@@ -8,14 +8,18 @@
  * road from its address), SYNTHETIC junctions and a SYNTHETIC line of the road for the map.
  */
 import { readFileSync } from "node:fs";
+import { all, first, text } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import { RELEASED_GET_OPERATIONS } from "../src/api/client.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import type { BlockRead } from "../src/blocks/common.js";
 import { fetchMotorwayPageFromApi, placesReleased } from "../src/blocks/motorway-page.js";
+import { MAP_LABELS_MAX, roadMapHtml, scaleKm } from "../src/blocks/motorway-sections.js";
+import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Outline = readonly { readonly id: string; readonly text: string }[];
 const RECORDED = JSON.parse(readFileSync(new URL("./fixtures/todays-motorway-outline.json", import.meta.url), "utf8")) as { readonly road: string; readonly outline: Readonly<Record<string, Outline>> };
@@ -28,13 +32,20 @@ const conditions = (): Envelope => {
   return structuredClone(s);
 };
 const NOW = new Date(conditions().meta.generatedAt);
-/** SYNTHETIC junctions of the road, north to south. */
-const EXITS = [
-  { id: "lcl:1", number: "1", name: "AS Ellund", kind: "junction", state: "01", lat: 54.8, lon: 9.3 },
-  { id: "lcl:30", number: "30", name: "AK Hamburg-Nordwest", kind: "interchange", state: "02", lat: 53.6, lon: 9.9 },
-  { id: "lcl:60", number: "60", name: "AS Hildesheim", kind: "junction", state: "03", lat: 52.15, lon: 9.95 },
-  { id: "lcl:139", number: "139", name: "AS Füssen", kind: "junction", state: "09", lat: 47.57, lon: 10.69 },
-];
+/**
+ * SYNTHETIC junctions of the road, north to south: the thirty of today's A7 test page (its route strip), each number,
+ * name and point as it renders them (an interchange every fifth from the third; the first ten in Schleswig-Holstein,
+ * the last in Niedersachsen, the rest in Hamburg).
+ */
+const EXITS = Array.from({ length: 30 }, (_, i) => ({
+  id: `lcl:${String(40000 + i)}`,
+  number: String(i + 1),
+  name: `${i % 5 === 2 ? "AK" : "AS"} Probeort-${String(i)}`,
+  kind: i % 5 === 2 ? "interchange" : "junction",
+  state: i < 10 ? "01" : i < 29 ? "02" : "03",
+  lat: Math.round((54 - i * 0.1) * 10) / 10,
+  lon: 9.5,
+}));
 const motorways = (): unknown => {
   const s = snapshotOf<{ data: Record<string, unknown>[]; meta: unknown }>("listMotorways");
   if (s === undefined) throw new Error("no recorded listMotorways");
@@ -57,6 +68,71 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
+
+const DAY = 86_400_000;
+/**
+ * The conditions of today's A7 test page, SYNTHETIC, in the answer's shape: one closure at the fourth junction, no jam,
+ * no roadworks and no further warning, and one planned full closure two days ahead at the eleventh junction.
+ */
+const todays = (): Envelope => {
+  const c = conditions();
+  const d = c.data as Record<string, unknown> & { situations: Record<string, unknown>[]; roadStatus: { items: Record<string, unknown>[]; windowEnd: string } };
+  const closure = d.situations.find((x) => x["kind"] === "closure") ?? {};
+  const item = d.roadStatus.items[0] ?? {};
+  const roadWide = d["roadWide"] as Record<string, unknown>;
+  Object.assign(d, {
+    situations: [{ ...closure, road: ROAD, blocked: true, closureScope: "carriageway", headline: "A7 Beispielsperrung", location: { lat: 53.7, lon: 9.5 }, position: { fromKm: null, toKm: null, junctionFrom: "Probeort-3", junctionFromNumber: "4", junctionTo: "Probeort-4", junctionToNumber: "5" } }],
+    roadWide: { ...roadWide, closures: 1, jams: 0, warnings: 0, roadworks: 0 },
+    roadStatus: { ...d.roadStatus, windowEnd: new Date(NOW.getTime() + 7 * DAY).toISOString(), items: [{ ...item, status: "planned", road: ROAD, title: "A7 Beispielsperrung geplant", subtitle: null, lat: 53, lon: 9.5, from: new Date(NOW.getTime() + 2 * DAY).toISOString() }] },
+  });
+  return c;
+};
+
+const junctionOf = (i: number): Record<string, unknown> => {
+  const e = EXITS[i]!;
+  return { id: e.id, number: e.number, name: e.name, kind: e.kind, state: e.state, lat: e.lat, lon: e.lon };
+};
+const nearJunction = (i: number, dLon = 0.004): { lat: number; lon: number } => ({ lat: EXITS[i]!.lat, lon: 9.5 + dLon });
+const observed = new Date(NOW.getTime() - 10 * 60_000).toISOString();
+/** SYNTHETIC parking sites along the road (`listMotorwayParking`): an Autohof with free spaces, a rest area full, a car park. */
+const parkingA7 = (): unknown => {
+  const s = snapshotOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listMotorwayParking");
+  if (s === undefined) throw new Error("no recorded listMotorwayParking");
+  const row = (o: Record<string, unknown>): Record<string, unknown> => ({ operator: null, distanceM: null, occupancy: null, termsRequired: false, amenities: { present: [], absent: [] }, nearbyAmenities: [], ...o });
+  return {
+    ...s,
+    data: [
+      row({ id: "p:a1", name: "Autohof Probeort", kind: "truck_parking", location: nearJunction(5), occupancy: { free: 12, total: 40, state: "free", observedAt: observed }, sourceFamily: "park_bosch_dyn", amenities: { present: ["shower", "restaurant"], absent: ["wifi"] } }),
+      row({ id: "p:a2", name: "Rastanlage Probeort-Ost", kind: "rest_area", location: nearJunction(14), occupancy: { free: 0, total: 30, state: "full", observedAt: observed }, sourceFamily: "park_bosch_dyn" }),
+      row({ id: "p:a3", name: "Parkplatz Probeort-Süd", kind: "lot", location: nearJunction(22), sourceFamily: "truckpark_static" }),
+    ],
+  };
+};
+const carParksA7 = (): unknown => {
+  const e = exampleOf<{ data: Record<string, unknown>; meta: Record<string, unknown> }>("listMotorwayCarParks");
+  return { ...e, data: { road: ROAD, carParks: [{ id: "way/1", name: "P+R Probeort", street: "Bahnhofstraße", houseNumber: "2", location: nearJunction(8, 0.01), distanceM: 640, extractDate: "2026-03-01", junction: junctionOf(8) }] } };
+};
+const chargingA7 = (): unknown => {
+  const e = exampleOf<{ data: Record<string, unknown>; meta: Record<string, unknown> }>("listMotorwayCharging");
+  const site = (o: Record<string, unknown>): Record<string, unknown> => ({ operator: null, address: { street: null, number: null, postcode: null, city: null }, distanceM: 200, points: 4, status: null, sourceEnded: false, lastPublishedAt: null, sourceFamily: "afir_alpha", alsoFamilies: [], ...o });
+  return {
+    ...e,
+    data: {
+      road: ROAD,
+      sites: [
+        site({ siteId: "cs-1", name: "Schnelllader Probeort", operator: "Strom AG", location: nearJunction(3), maxPowerKw: 300, status: { free: 3, occupied: 1, outOfOrder: 0, stale: 0, total: 4, observedAt: observed }, junction: junctionOf(3) }),
+        site({ siteId: "cs-2", name: null, operator: "Laden GmbH", location: nearJunction(19), points: 2, maxPowerKw: 50, junction: junctionOf(19) }),
+      ],
+    },
+  };
+};
+const speedA7 = (): unknown => {
+  const e = exampleOf<{ data: { official: Record<string, unknown>[]; osm: Record<string, unknown>[] }; meta: Record<string, unknown> }>("listMotorwaySpeedCameras");
+  const [o0, s0] = [e.data.official[0] ?? {}, e.data.osm[0] ?? {}];
+  return { ...e, data: { road: ROAD, official: [{ ...o0, id: "se:1", locationLabel: "Probeort-Brücke", location: nearJunction(12), junction: junctionOf(12) }], officialTotal: 3, osm: [{ ...s0, id: "osm:1", location: nearJunction(25), junction: junctionOf(25) }], osmTotal: 1 } };
+};
+/** The services of the road, each answered by its SYNTHETIC rows. */
+const SERVICES = { listMotorwayParking: () => ok(parkingA7()), listMotorwayCarParks: () => ok(carParksA7()), listMotorwayCharging: () => ok(chargingA7()), listMotorwaySpeedCameras: () => ok(speedA7()) } as const;
 
 const decode = (s: string): string => s.replace(/&quot;/gu, '"').replace(/&#39;/gu, "'").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&");
 const strip = (html: string): string => html.replace(/<[^>]+>/gu, "").replace(/[^\S  ]+/gu, " ").trim();
@@ -105,7 +181,7 @@ describe("the API path's road page has today's sections, in today's order", () =
 
   it("an exit page has today's sections but the road's questions, as today's exit page", async () => {
     const { cache } = cacheOf();
-    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-60-hildesheim", indexed: true }, () => NOW));
+    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-21-probeort-20", indexed: true }, () => NOW));
     expect(outlineOf(html).map((h) => h.id)).toEqual(["ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "motorway-ask-t"]);
   });
 
@@ -131,10 +207,15 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
       expect(r.kind, lang).toBe("page");
       const html = htmlOf(r);
       expect(r.kind === "page" && r.state, lang).toBe("empty");
-      expect(html, lang).not.toMatch(/id="mwk-(?:closures|jams|roadworks|warnings)"/u);
+      // today's live cards stand empty, each a chip of the quiet line saying "none"; no further warnings card
+      for (const k of ["closures", "jams", "roadworks"]) {
+        expect(first(html, `#mw-quiet #mwk-${k}`)?.tag, `${lang} ${k}`).toBe("details");
+        expect(text(first(html, `#mwk-${k} .motorway__none`) ?? { text: "" }), `${lang} ${k}`).toBe(BLOCKS_COPY[lang].mw.page.noneHere);
+      }
+      expect(html.match(/id="mwk-warnings"|<li id="mw-[cjb]\d[^>]*>.{0,200}/u)?.[0], lang).toBeUndefined();
       expect(html, lang).not.toContain('id="ampel-why"');
       expect(html, lang).toContain(BLOCKS_COPY[lang].mw.page.quiet.split("{t}")[0] ?? "?");
-      expect(html, lang).not.toContain('<a class="map-link"');
+      expect(html, lang).not.toMatch(/<a class="map-link" href="#mw-[cjb]\d/u);
       expect(outlineOf(html).map((h) => h.id), lang).toEqual(["ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "mw-faq-h", "motorway-ask-t"]);
       const no = (k: "closedNo" | "worksNo" | "jamNo"): string => BLOCKS_COPY[lang].mw.faq[k].split("{road}")[0] ?? "?";
       for (const k of ["closedNo", "worksNo", "jamNo"] as const) expect(html, `${lang} ${k}`).toContain(no(k));
@@ -168,5 +249,175 @@ describe("the towns below the road, a proposed operation", () => {
     const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { places: true }, () => NOW));
     expect(m.calls.some((c) => c.url.pathname === `/v1/motorways/${ROAD}/places`)).toBe(true);
     expect(html).toContain('id="mwk-cities"');
+  });
+});
+
+const blockOf = (body: unknown, stale = false): BlockRead => {
+  const e = body as { data: unknown; meta: BlockRead["meta"] };
+  return { data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale };
+};
+const servicesPage = async (lang: Lang = "de", respond: Readonly<Record<string, () => MockReply>> = {}): Promise<string> => {
+  const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()), ...SERVICES, ...respond } });
+  return htmlOf(await fetchMotorwayPageFromApi(lang, ROAD, cache, {}, () => NOW));
+};
+const cardOf = (html: string, kind: string): string => {
+  const m = new RegExp(`<section class="pcard mwk[^"]*" id="mwk-${kind}"[\\s\\S]*?</section>`, "u").exec(html);
+  return m?.[0] ?? "";
+};
+const lisOf = (html: string, sel: string): string[] => all(html, `${sel} li`).map((e) => text(e));
+
+describe("the service cards from the released motorway operations, with today's contents and order", () => {
+  it("asks the road's parking, OpenStreetMap car parks, charging and speed enforcement, and no fuel operation", async () => {
+    const { m, cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()), ...SERVICES } });
+    await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW);
+    const asked = m.calls.map((c) => c.url.pathname);
+    for (const p of ["parking-options", "car-parks", "charging", "speed-cameras"]) expect(asked, p).toContain(`/v1/motorways/${ROAD}/${p}`);
+    expect(asked.some((p) => /fuel/u.test(p))).toBe(false);
+  });
+
+  it("parking: today's groups (the Autohof first), each row's kind, name, spaces, the operator's reading, its junction, its map link and amenities; then OpenStreetMap's car parks with the ODbL offer", async () => {
+    const card = cardOf(await servicesPage(), "parking");
+    const c = BLOCKS_COPY.de;
+    expect(all(card, "ul.motorway__list li[id]").map((e) => e.attrs["id"])).toEqual(["mw-pk0", "mw-pk1", "mw-pk2"]);
+    const [autohof, rest, lot] = lisOf(card, "ul.motorway__list");
+    expect(autohof).toContain("Autohof Probeort");
+    expect(autohof).toContain(fill(c.place.parking.spaces, { n: 40 }));
+    expect(autohof).toContain(fill(c.place.parking.free, { n: 12 }));
+    expect(autohof).toContain(fill(c.mw.parking.at, { junction: "AS Probeort-5" }));
+    expect(autohof).toContain(c.entries.map);
+    expect(autohof).toContain(`${c.mw.amenity.words.shower} · ${c.mw.amenity.words.restaurant} · ${c.mw.amenity.no.wifi}`);
+    expect(rest).toContain(c.place.parking.full);
+    expect(lot).toContain(fill(c.mw.parking.at, { junction: "AK Probeort-22" }));
+    expect(card).toContain(c.mw.parking.autohofNote);
+    expect(card).toContain('<span class="pk-free">');
+    const osm = first(card, ".pcard__osm");
+    expect(text(osm ?? { text: "" })).toContain(c.mw.parking.osm);
+    expect(lisOf(card, ".pcard__osm")).toEqual([expect.stringContaining("P+R Probeort")]);
+    expect(lisOf(card, ".pcard__osm")[0]).toContain(fill(c.mw.parking.at, { junction: "AS Probeort-8" }));
+    expect(card).toMatch(/<p class="tile__licence">[^<]*<a href="\/impressum">/u);
+    expect(first(card, "data.mwk__n")?.attrs["value"]).toBe("4");
+  });
+
+  it("parking: a reading behind the terms is never named in an example, and an empty answer is a quiet chip", async () => {
+    const html = await servicesPage("de", { listMotorwayParking: () => ok({ ...(parkingA7() as object), data: [] }), listMotorwayCarParks: () => ok({ ...(carParksA7() as object), data: { road: ROAD, carParks: [] } }) });
+    expect(first(html, "#mw-quiet #mwk-parking")?.tag).toBe("details");
+    expect(text(first(html, "#mwk-parking .motorway__none") ?? { text: "" })).toBe(BLOCKS_COPY.de.mw.parking.none);
+  });
+
+  it("charging: the read's time, each site the shared charging block with its junction and map link, the live tally", async () => {
+    const card = cardOf(await servicesPage(), "charging");
+    const c = BLOCKS_COPY.de;
+    expect(card).toMatch(/<p class="motorway__note">Ladestationen gelesen /u);
+    expect(all(card, "ul.motorway__list li[id]").map((e) => e.attrs["id"])).toEqual(["mw-ch0", "mw-ch1"]);
+    const [fast, slow] = lisOf(card, "ul.motorway__list");
+    expect(fast).toContain("Schnelllader Probeort");
+    expect(fast).toContain(fill(c.mw.parking.at, { junction: "AS Probeort-3" }));
+    expect(fast).toContain("300");
+    expect(fast).toContain("3 von 4 frei");
+    // a site without a name is named by its operator, as the place card does
+    expect(slow).toContain("Laden GmbH");
+    expect(slow).toContain(fill(c.mw.parking.at, { junction: "AS Probeort-19" }));
+    expect(card).toContain(c.place.charging.unknownNote);
+    expect(card).toContain("Synthetic data from family alpha");
+  });
+
+  it("speed enforcement: the § 23 notice first, the official rows with the junction's name and the count beyond them, then OpenStreetMap's rows with the ODbL offer; no card when nothing is published", async () => {
+    const card = cardOf(await servicesPage(), "speed");
+    const c = BLOCKS_COPY.de;
+    expect(card.indexOf(c.place.speed.notice)).toBeGreaterThan(card.indexOf("</header>"));
+    expect(card.indexOf(c.place.speed.notice)).toBeLessThan(card.indexOf("<ul"));
+    const [official] = lisOf(card, "ul.motorway__list");
+    expect(official).toContain("Probeort-Brücke");
+    expect(official).toMatch(/· AK Probeort-12$/u);
+    expect(card).toContain('<p class="pcard__note">+2</p>');
+    expect(lisOf(card, ".pcard__osm")[0]).toMatch(/· AS Probeort-25$/u);
+    expect(card).toMatch(/<div class="pcard__osm">[\s\S]*<p class="tile__licence">/u);
+    const none = await servicesPage("de", { listMotorwaySpeedCameras: () => ok({ ...(speedA7() as object), data: { road: ROAD, official: [], officialTotal: 0, osm: [], osmTotal: 0 } }) });
+    expect(none).not.toContain('id="mwk-speed"');
+  });
+
+  it("fuel: today's frame alone, which the person-gated fragment fills; no price, no station and no fuel source in the HTML", async () => {
+    for (const lang of LIVE_LANGS) {
+      const card = cardOf(await servicesPage(lang), "fuel");
+      expect(card, lang).toMatch(/^<section class="pcard mwk motorway__fuel vf-noclarity" id="mwk-fuel" aria-labelledby="mwk-fuel-t" data-nosnippet>/u);
+      expect(card, lang).toContain(`<span class="fresh__w">${BLOCKS_COPY[lang].mw.panels.onAsk}</span>`);
+      expect(card, lang).toContain('<div class="motorway__fuelout" aria-live="polite"></div>');
+      expect(card, lang).not.toMatch(/€|Tankerk|<li/u);
+    }
+  });
+
+  it("the cards in today's tier order, every empty one a chip of the quiet line with its 'none' and one checked time", async () => {
+    const html = await servicesPage();
+    expect(filterCardsOf(html).map((c) => c.kind)).toEqual(["closures", "weather", "roadweather", "planned", "crossings", "parking", "charging", "fuel", "speed", "jams", "roadworks"]);
+    expect(all(html, "#mw-quiet details").map((e) => e.attrs["id"])).toEqual(["mwk-jams", "mwk-roadworks"]);
+    expect(text(first(html, "#mw-quiet .mwk-quiet__lead") ?? { text: "" })).toBe(BLOCKS_COPY.de.mw.panels.quiet);
+    expect(all(html, "#mw-quiet .mwk-quiet__checked")).toHaveLength(1);
+    expect(html.indexOf('id="mw-cards"')).toBeLessThan(html.indexOf('id="mw-quiet"'));
+  });
+
+  it("the assistant examples in today's order: a free lorry space and a fast charger once nothing more urgent is reported", async () => {
+    const quiet = conditions();
+    Object.assign(quiet.data, { roadWide: null, motorway: null, roadStatus: null });
+    const html = await servicesPage("de", { getMotorwayConditions: () => ok(quiet) });
+    const c = BLOCKS_COPY.de.mw.ask;
+    const qs = all(html, ".motorway__examples q").map((e) => text(e));
+    expect(qs).toEqual([fill(c.qTruck, { road: ROAD }), fill(c.qCharge, { road: ROAD }), fill(c.qRoute, { road: ROAD })]);
+    const answers = all(html, ".motorway__examples .motorway__answer").map((e) => text(e));
+    expect(answers[0]).toMatch(/^Autohof Probeort \(bei AS Probeort-5\): 12 frei \(Stand /u);
+    expect(answers[1]).toMatch(/^An 1 Standort mit mindestens 150 kW, zum Beispiel Schnelllader Probeort \(bei AS Probeort-3\), bis 300 kW/u);
+  });
+});
+
+describe("the map's layers from released routes", () => {
+  it("draws the parking sites, the chargers and the road-weather stations, each linked to its row, with their keys", async () => {
+    const html = await servicesPage();
+    const map = first(html, "figure.motorway__map");
+    expect(map).not.toBeNull();
+    const fig = /<figure class="motorway__map"[\s\S]*?<\/figure>/u.exec(html)?.[0] ?? "";
+    for (const cls of ["mw-parking", "mw-charging", "mw-weather"]) expect(fig, cls).toContain(`<path class="${cls}"`);
+    for (const a of ["#mw-pk0", "#mw-pk1", "#mw-pk2", "#mw-ch0", "#mw-ch1", "#mw-rw0"]) expect(fig, a).toContain(`<a class="map-link" href="${a}">`);
+    for (const a of ["mw-pk0", "mw-ch0", "mw-rw0"]) expect(html, a).toContain(`id="${a}"`);
+    const keys = all(fig, ".motorway__legend li").map((e) => text(e));
+    const m = BLOCKS_COPY.de.mw.map;
+    expect(keys.slice(-3)).toEqual([m.parking, m.charging, m.weather]);
+    // a report's link stands above a site's at the same spot: the reports last
+    expect(fig.lastIndexOf('href="#mw-c0"')).toBeGreaterThan(fig.lastIndexOf('href="#mw-rw'));
+  });
+
+  it("the scale bar, the north arrow, the other motorways and the Land names inside the frame", () => {
+    const base = blockOf(conditions());
+    const road = (r: string, pts: readonly (readonly [number, number])[]): unknown => ({ type: "Feature", geometry: { type: "MultiLineString", coordinates: [pts] }, properties: { road: r } });
+    const lineRead = blockOf({ ...(lines() as object), data: { type: "FeatureCollection", features: [road(ROAD, [[9.3, 54.8], [9.9, 53.6], [9.95, 52.15], [10.69, 47.57]]), road("A1", [[10.7, 53.9], [8.6, 52.3], [6.9, 51.0]])] } });
+    const js = [
+      { id: "a", number: "1", name: "AS Nord", kind: "junction", state: "01", lat: 54.8, lon: 9.3 },
+      { id: "b", number: "2", name: "AS Süd", kind: "junction", state: "09", lat: 47.57, lon: 10.69 },
+    ];
+    const fig = roadMapHtml("de", ROAD, { lines: lineRead, junctions: js, reports: [], cond: base }, NOW);
+    expect(fig).toMatch(/<g class="mwc-roads" aria-hidden="true"><path d="M[^"]+"/u);
+    expect(fig).toMatch(/<g class="mwc-scale" aria-hidden="true"><path d="M[^"]+"\/><text [^>]+>\d+ km<\/text><\/g>/u);
+    expect(fig).toMatch(/<g class="mwc-north" aria-hidden="true"><path d="M[^"]+Z"\/><\/g>/u);
+    const lands = /<g class="mwc-lands" translate="no">([\s\S]*?)<\/g>/u.exec(fig)?.[1] ?? "";
+    const names = [...lands.matchAll(/>([^<]+)<\/text>/gu)].map((x) => x[1]);
+    expect(names.length).toBeGreaterThanOrEqual(2);
+    expect(names).toEqual(["Niedersachsen", "Hessen"]);
+    expect(names.length).toBeLessThanOrEqual(MAP_LABELS_MAX);
+    expect(scaleKm(1000)).toBe(200);
+    expect(scaleKm(70)).toBe(10);
+    expect(scaleKm(240)).toBe(20);
+  });
+});
+
+describe("li and links against today's A7 test page, section by section", () => {
+  /** Today's A7 test page's counts (li, a) in the sections this page now writes from released routes. */
+  const TODAY: Readonly<Record<string, readonly [number, number]>> = { "mwk-closures": [1, 2], "mwk-planned": [1, 2], route: [30, 60], ask: [3, 5] };
+  const sectionOf = (html: string, from: string, to: string): string => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from) + 1));
+  it("the route, the planned closure and the examples carry today's rows; the closure's row and the examples' links differ only where noted", async () => {
+    const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()), listMotorwayParking: () => ok({ ...(parkingA7() as object), data: [] }), listMotorwayCarParks: () => ok({ ...(carParksA7() as object), data: { road: ROAD, carParks: [] } }) } });
+    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW));
+    const count = (s: string): readonly [number, number] => [(s.match(/<li\b/gu) ?? []).length, (s.match(/<a\b/gu) ?? []).length];
+    expect(count(sectionOf(html, 'id="mw-route"', 'id="mw-rules"'))).toEqual(TODAY["route"]);
+    expect(count(cardOf(html, "planned"))[0]).toBe(TODAY["mwk-planned"]![0]);
+    expect(count(cardOf(html, "closures"))[0]).toBe(TODAY["mwk-closures"]![0]);
+    expect(count(sectionOf(html, 'id="motorway-ask-t"', "</aside>"))[0]).toBe(TODAY["ask"]![0]);
   });
 });

@@ -179,7 +179,9 @@
           "other": "{n} sankryžų"
         }
       },
-      "listsHead": "Uždarymai, spūstys ir kelio darbai greitkelyje {road}"
+      "listsHead": "Uždarymai, spūstys ir kelio darbai greitkelyje {road}",
+      "noneHere": "nėra",
+      "more": "ir dar {n} – jūsų DI asistentas nurodys juos visus"
     },
     "kind": {
       "closure": "Uždarymas",
@@ -239,7 +241,11 @@
         "reference": "nuorodiniai duomenys"
       },
       "dataDate": "duomenys {d}",
-      "sources": "šaltiniai: {list}"
+      "sources": "šaltiniai: {list}",
+      "quiet": "Nieko nepranešta:",
+      "checked": "patikrinta {t}",
+      "never": "dar nenuskaityta",
+      "onAsk": "kainos pagal užklausą"
     },
     "ampel": {
       "head": "Šviesoforas: greitkelis {road}",
@@ -358,7 +364,10 @@
       "error": "Stovėjimo aikštelių šiuo metu nuskaityti negalima.",
       "cap": "Rodoma: {n} iš {m} – pirmiausia tos, kurios praneša laisvas vietas, tada kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas.",
       "noLive": "Laisvų vietų skaičiaus nėra: operatorius jo nepraneša.",
-      "osmCap": "Rodoma: {n} iš {m}, kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas."
+      "osmCap": "Rodoma: {n} iš {m}, kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas.",
+      "osm": "Daugiau automobilių stovėjimo aikštelių, pažymėtų OpenStreetMap",
+      "offer": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš OpenStreetMap. Paprašius nemokamai atsiunčiame visą mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
+      "offerLink": "rekvizituose"
     },
     "charging": {
       "head": "Įkrovimas",
@@ -450,7 +459,10 @@
       "jam": "Spūstis",
       "junction": "Sankryža",
       "notDrawn": "Pranešimai per toli nuo linijos, todėl pateikti tik sąrašuose: {n}.",
-      "stand": "Būklė {t}"
+      "stand": "Būklė {t}",
+      "parking": "Poilsio aikštelė ar sunkvežimių stovėjimo vieta",
+      "charging": "Įkrovimo stotelė",
+      "weather": "Kelių orų stotis"
     },
     "rules": {
       "head": "Kiekviename greitkelyje",
@@ -494,6 +506,52 @@
         "few": "{n} planuojami visiški uždarymai",
         "many": "{n} planuojamo visiško uždarymo",
         "other": "{n} planuojamų visiškų uždarymų"
+      },
+      "qTruck": "Kur šiuo metu greitkelyje {road} rasti laisvą sunkvežimio stovėjimo vietą?",
+      "aTruck": "{name} {where}: laisva {n} (duomenys: {t}).",
+      "qCharge": "Kur greitkelyje {road} galiu greitai įsikrauti?",
+      "aCharge": "Yra {n} su ne mažiau kaip {kw} kW, pavyzdžiui, {name} {where}, iki {max} kW (nuskaityta {t}).",
+      "sites": {
+        "one": "{n} vieta",
+        "few": "{n} vietos",
+        "many": "{n} vietos",
+        "other": "{n} vietų"
+      }
+    },
+    "amenity": {
+      "head": "Įranga pagal leidėją: {list}",
+      "none": "Įranga: duomenų nėra",
+      "words": {
+        "toilet": "tualetas",
+        "accessible_toilet": "pritaikytas tualetas",
+        "shower": "dušas",
+        "restaurant": "restoranas",
+        "snack": "užkandinė",
+        "cafe": "kavinė",
+        "shop": "parduotuvė",
+        "fuel": "degalinė",
+        "charging": "įkrovimo stotelė",
+        "drinking_water": "geriamasis vanduo",
+        "picnic": "iškylų vieta",
+        "playground": "vaikų žaidimų aikštelė",
+        "wifi": "Wi-Fi",
+        "security": "saugoma teritorija"
+      },
+      "no": {
+        "toilet": "tualetas: nėra",
+        "accessible_toilet": "pritaikytas tualetas: nėra",
+        "shower": "dušas: nėra",
+        "restaurant": "restoranas: nėra",
+        "snack": "užkandinė: nėra",
+        "cafe": "kavinė: nėra",
+        "shop": "parduotuvė: nėra",
+        "fuel": "degalinė: nėra",
+        "charging": "įkrovimo stotelė: nėra",
+        "drinking_water": "geriamasis vanduo: nėra",
+        "picnic": "iškylų vieta: nėra",
+        "playground": "vaikų žaidimų aikštelė: nėra",
+        "wifi": "Wi-Fi: nėra",
+        "security": "saugoma teritorija: nėra"
       }
     }
   },

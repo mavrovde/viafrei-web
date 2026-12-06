@@ -170,7 +170,9 @@
           "other": "{n} mezgli un krustojumi"
         }
       },
-      "listsHead": "Slēgti posmi, sastrēgumi un ceļa darbi uz {road}"
+      "listsHead": "Slēgti posmi, sastrēgumi un ceļa darbi uz {road}",
+      "noneHere": "nav",
+      "more": "un vēl {n} – jūsu MI asistents nosauks tos visus"
     },
     "kind": {
       "closure": "Slēgšana",
@@ -229,7 +231,11 @@
         "reference": "atsauces dati"
       },
       "dataDate": "dati uz {d}",
-      "sources": "avoti: {list}"
+      "sources": "avoti: {list}",
+      "quiet": "Nekas nav ziņots:",
+      "checked": "pārbaudīts {t}",
+      "never": "vēl nav nolasīts",
+      "onAsk": "cenas pēc pieprasījuma"
     },
     "ampel": {
       "head": "Luksofors: autobāns {road}",
@@ -345,7 +351,10 @@
       "error": "Stāvvietas pašlaik nevar nolasīt.",
       "cap": "Parādīts: {n} no {m} – vispirms tās, kas ziņo brīvas vietas, tad ceļa secībā. Izvēlieties posmu, lai redzētu visas.",
       "noLive": "Brīvo vietu skaita nav: operators to neziņo.",
-      "osmCap": "Parādīts: {n} no {m}, ceļa secībā. Izvēlieties posmu, lai redzētu visas."
+      "osmCap": "Parādīts: {n} no {m}, ceļa secībā. Izvēlieties posmu, lai redzētu visas.",
+      "osm": "Vairāk autostāvvietu, kas atzīmētas OpenStreetMap",
+      "offer": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no OpenStreetMap. Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
+      "offerLink": "rekvizītos"
     },
     "charging": {
       "head": "Uzlāde",
@@ -436,7 +445,10 @@
       "jam": "Sastrēgums",
       "junction": "Mezgls vai krustojums",
       "notDrawn": "Ziņojumi pārāk tālu no līnijas, tāpēc tikai sarakstos: {n}.",
-      "stand": "Stāvoklis {t}"
+      "stand": "Stāvoklis {t}",
+      "parking": "Atpūtas vieta vai kravas automašīnu stāvvieta",
+      "charging": "Uzlādes stacija",
+      "weather": "Ceļu meteostacija"
     },
     "rules": {
       "head": "Uz katra autobāna",
@@ -479,6 +491,51 @@
         "zero": "{n} plānotas pilnīgas slēgšanas",
         "one": "{n} plānota pilnīga slēgšana",
         "other": "{n} plānotas pilnīgas slēgšanas"
+      },
+      "qTruck": "Kur uz {road} pašlaik atrast brīvu kravas automašīnas stāvvietu?",
+      "aTruck": "{name} {where}: brīvas {n} (dati uz: {t}).",
+      "qCharge": "Kur uz {road} varu ātri uzlādēt?",
+      "aCharge": "Ir {n} ar vismaz {kw} kW, piemēram, {name} {where}, līdz {max} kW (nolasīts {t}).",
+      "sites": {
+        "zero": "{n} vietas",
+        "one": "{n} vieta",
+        "other": "{n} vietas"
+      }
+    },
+    "amenity": {
+      "head": "Aprīkojums pēc izdevēja datiem: {list}",
+      "none": "Aprīkojums: nav norādīts",
+      "words": {
+        "toilet": "tualete",
+        "accessible_toilet": "pielāgota tualete",
+        "shower": "duša",
+        "restaurant": "restorāns",
+        "snack": "uzkodu bārs",
+        "cafe": "kafejnīca",
+        "shop": "veikals",
+        "fuel": "degvielas uzpildes stacija",
+        "charging": "uzlādes stacija",
+        "drinking_water": "dzeramais ūdens",
+        "picnic": "piknika vieta",
+        "playground": "rotaļu laukums",
+        "wifi": "Wi-Fi",
+        "security": "apsargāta teritorija"
+      },
+      "no": {
+        "toilet": "tualete: nav",
+        "accessible_toilet": "pielāgota tualete: nav",
+        "shower": "duša: nav",
+        "restaurant": "restorāns: nav",
+        "snack": "uzkodu bārs: nav",
+        "cafe": "kafejnīca: nav",
+        "shop": "veikals: nav",
+        "fuel": "degvielas uzpildes stacija: nav",
+        "charging": "uzlādes stacija: nav",
+        "drinking_water": "dzeramais ūdens: nav",
+        "picnic": "piknika vieta: nav",
+        "playground": "rotaļu laukums: nav",
+        "wifi": "Wi-Fi: nav",
+        "security": "apsargāta teritorija: nav"
       }
     }
   },

@@ -161,7 +161,9 @@
           "other": "{n} junctions and interchanges"
         }
       },
-      "listsHead": "Closures, jams and roadworks on the {road}"
+      "listsHead": "Closures, jams and roadworks on the {road}",
+      "noneHere": "none",
+      "more": "and {n} more – your AI assistant names them all"
     },
     "kind": {
       "closure": "Closure",
@@ -219,7 +221,11 @@
         "reference": "reference data"
       },
       "dataDate": "data as of {d}",
-      "sources": "sources: {list}"
+      "sources": "sources: {list}",
+      "quiet": "Nothing reported:",
+      "checked": "checked {t}",
+      "never": "not read yet",
+      "onAsk": "prices on request"
     },
     "ampel": {
       "head": "Traffic light for the {road}",
@@ -332,7 +338,10 @@
       "error": "The car parks cannot be read right now.",
       "cap": "Shown: {n} of {m} – first those reporting free spaces, then in road order. Choose a stretch to see all.",
       "noLive": "No free-space figure: the operator reports none.",
-      "osmCap": "Shown: {n} of {m}, in road order. Choose a stretch to see all."
+      "osmCap": "Shown: {n} of {m}, in road order. Choose a stretch to see all.",
+      "osm": "More car parks mapped by OpenStreetMap",
+      "offer": "These entries come from our database derived from OpenStreetMap. We send a complete machine-readable copy (CSV) under the ODbL 1.0 free of charge on request – contact details in the {link}.",
+      "offerLink": "imprint"
     },
     "charging": {
       "head": "Charging",
@@ -422,7 +431,10 @@
       "jam": "Jam",
       "junction": "Junction or interchange",
       "notDrawn": "{n} reports lie too far from the line and are in the lists only.",
-      "stand": "As of {t}"
+      "stand": "As of {t}",
+      "parking": "Service area or lorry park",
+      "charging": "Charging station",
+      "weather": "Road-weather station"
     },
     "rules": {
       "head": "On every motorway",
@@ -464,6 +476,50 @@
       "plannedN": {
         "one": "{n} planned full closure",
         "other": "{n} planned full closures"
+      },
+      "qTruck": "Where can I find a free lorry parking space on the {road} right now?",
+      "aTruck": "{name} {where}: {n} free (as of {t}).",
+      "qCharge": "Where can I charge fast on the {road}?",
+      "aCharge": "At {n} with at least {kw} kW, for example {name} {where}, up to {max} kW (read {t}).",
+      "sites": {
+        "one": "{n} site",
+        "other": "{n} sites"
+      }
+    },
+    "amenity": {
+      "head": "Facilities per the publisher: {list}",
+      "none": "Facilities: not reported",
+      "words": {
+        "toilet": "toilet",
+        "accessible_toilet": "accessible toilet",
+        "shower": "shower",
+        "restaurant": "restaurant",
+        "snack": "snack bar",
+        "cafe": "café",
+        "shop": "shop",
+        "fuel": "fuel station",
+        "charging": "EV charger",
+        "drinking_water": "drinking water",
+        "picnic": "picnic area",
+        "playground": "playground",
+        "wifi": "Wi-Fi",
+        "security": "secured site"
+      },
+      "no": {
+        "toilet": "no toilet",
+        "accessible_toilet": "no accessible toilet",
+        "shower": "no shower",
+        "restaurant": "no restaurant",
+        "snack": "no snack bar",
+        "cafe": "no café",
+        "shop": "no shop",
+        "fuel": "no fuel station",
+        "charging": "no EV charger",
+        "drinking_water": "no drinking water",
+        "picnic": "no picnic area",
+        "playground": "no playground",
+        "wifi": "no Wi-Fi",
+        "security": "no secured site"
       }
     }
   },

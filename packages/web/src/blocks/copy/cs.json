@@ -170,7 +170,9 @@
           "other": "{n} křižovatek"
         }
       },
-      "listsHead": "Uzavírky, kolony a práce na silnici na {road}"
+      "listsHead": "Uzavírky, kolony a práce na silnici na {road}",
+      "noneHere": "žádné",
+      "more": "a další: {n} – váš AI asistent je uvede všechny"
     },
     "kind": {
       "closure": "Uzavírka",
@@ -230,7 +232,11 @@
         "reference": "referenční data"
       },
       "dataDate": "stav dat: {d}",
-      "sources": "zdroje: {list}"
+      "sources": "zdroje: {list}",
+      "quiet": "Nic nehlášeno:",
+      "checked": "zkontrolováno {t}",
+      "never": "zatím nenačteno",
+      "onAsk": "ceny na vyžádání"
     },
     "ampel": {
       "head": "Semafor pro {road}",
@@ -349,7 +355,10 @@
       "error": "Parkoviště teď nelze přečíst.",
       "cap": "Zobrazeno: {n} z {m} – nejprve ta s údajem o volných místech, pak v pořadí trasy. Vyberte úsek a uvidíte všechna.",
       "noLive": "Bez údaje o volných místech: provozovatel žádný nehlásí.",
-      "osmCap": "Zobrazeno: {n} z {m}, v pořadí trasy. Vyberte úsek a uvidíte všechna."
+      "osmCap": "Zobrazeno: {n} z {m}, v pořadí trasy. Vyberte úsek a uvidíte všechna.",
+      "osm": "Další parkoviště a parkovací domy podle OpenStreetMap",
+      "offer": "Tyto záznamy pocházejí z naší databáze odvozené z OpenStreetMap. Úplnou strojově čitelnou kopii (CSV) pod licencí ODbL 1.0 vám na požádání zdarma pošleme – kontakt: {link}.",
+      "offerLink": "tiráž"
     },
     "charging": {
       "head": "Nabíjení",
@@ -440,7 +449,10 @@
       "jam": "Kolona",
       "junction": "Křižovatka nebo dálniční křižovatka",
       "notDrawn": "Hlášení příliš daleko od čáry, jsou jen v seznamech: {n}.",
-      "stand": "Stav {t}"
+      "stand": "Stav {t}",
+      "parking": "Odpočívka nebo parkoviště pro kamiony",
+      "charging": "Nabíjecí stanice",
+      "weather": "Silniční meteostanice"
     },
     "rules": {
       "head": "Na každé dálnici",
@@ -483,6 +495,51 @@
         "one": "{n} plánovaná úplná uzavírka",
         "few": "{n} plánované úplné uzavírky",
         "other": "{n} plánovaných úplných uzavírek"
+      },
+      "qTruck": "Kde u {road} najdu teď volné místo pro nákladní vozidlo?",
+      "aTruck": "{name} {where}: volných: {n} (stav {t}).",
+      "qCharge": "Kde u {road} mohu rychle nabít?",
+      "aCharge": "Na {n} s výkonem nejméně {kw} kW, například {name} {where}, až {max} kW (načteno {t}).",
+      "sites": {
+        "one": "{n} místě",
+        "few": "{n} místech",
+        "other": "{n} místech"
+      }
+    },
+    "amenity": {
+      "head": "Vybavení podle vydavatele: {list}",
+      "none": "Vybavení: neuvedeno",
+      "words": {
+        "toilet": "WC",
+        "accessible_toilet": "bezbariérové WC",
+        "shower": "sprcha",
+        "restaurant": "restaurace",
+        "snack": "občerstvení",
+        "cafe": "kavárna",
+        "shop": "obchod",
+        "fuel": "čerpací stanice",
+        "charging": "nabíjecí stanice",
+        "drinking_water": "pitná voda",
+        "picnic": "místo pro piknik",
+        "playground": "dětské hřiště",
+        "wifi": "Wi-Fi",
+        "security": "střežený areál"
+      },
+      "no": {
+        "toilet": "WC: není",
+        "accessible_toilet": "bezbariérové WC: není",
+        "shower": "sprcha: není",
+        "restaurant": "restaurace: není",
+        "snack": "občerstvení: není",
+        "cafe": "kavárna: není",
+        "shop": "obchod: není",
+        "fuel": "čerpací stanice: není",
+        "charging": "nabíjecí stanice: není",
+        "drinking_water": "pitná voda: není",
+        "picnic": "místo pro piknik: není",
+        "playground": "dětské hřiště: není",
+        "wifi": "Wi-Fi: není",
+        "security": "střežený areál: není"
       }
     }
   },

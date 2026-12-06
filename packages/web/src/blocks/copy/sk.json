@@ -179,7 +179,9 @@
           "other": "{n} križovatiek a diaľničných uzlov"
         }
       },
-      "listsHead": "Uzávierky, kolóny a práce na ceste na diaľnici {road}"
+      "listsHead": "Uzávierky, kolóny a práce na ceste na diaľnici {road}",
+      "noneHere": "žiadne",
+      "more": "a ďalšie: {n} – váš AI asistent uvedie všetky"
     },
     "kind": {
       "closure": "Uzávierka",
@@ -239,7 +241,11 @@
         "reference": "referenčné údaje"
       },
       "dataDate": "stav údajov: {d}",
-      "sources": "zdroje: {list}"
+      "sources": "zdroje: {list}",
+      "quiet": "Nič nenahlásené:",
+      "checked": "skontrolované {t}",
+      "never": "zatiaľ nenačítané",
+      "onAsk": "ceny na požiadanie"
     },
     "ampel": {
       "head": "Semafor pre diaľnicu {road}",
@@ -358,7 +364,10 @@
       "error": "Parkoviská sa teraz nedajú načítať.",
       "cap": "Zobrazené: {n} z {m} – najprv tie s údajom o voľných miestach, potom v poradí na trase. Vyberte úsek, ak chcete vidieť všetky.",
       "noLive": "Bez údaja o voľných miestach: prevádzkovateľ žiadny nehlási.",
-      "osmCap": "Zobrazené: {n} z {m}, v poradí na trase. Vyberte úsek, ak chcete vidieť všetky."
+      "osmCap": "Zobrazené: {n} z {m}, v poradí na trase. Vyberte úsek, ak chcete vidieť všetky.",
+      "osm": "Ďalšie parkoviská a parkovacie domy podľa OpenStreetMap",
+      "offer": "Tieto záznamy pochádzajú z našej databázy odvodenej z OpenStreetMap. Úplnú strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 pošleme na požiadanie bezplatne – kontakt nájdete v {link}.",
+      "offerLink": "tiráži"
     },
     "charging": {
       "head": "Nabíjanie",
@@ -450,7 +459,10 @@
       "jam": "Kolóna",
       "junction": "Križovatka alebo diaľničný uzol",
       "notDrawn": "Hlásenia príliš ďaleko od čiary, len v zoznamoch: {n}.",
-      "stand": "Stav {t}"
+      "stand": "Stav {t}",
+      "parking": "Odpočívadlo alebo parkovisko pre kamióny",
+      "charging": "Nabíjacia stanica",
+      "weather": "Cestná meteorologická stanica"
     },
     "rules": {
       "head": "Na každej diaľnici",
@@ -494,6 +506,52 @@
         "few": "{n} plánované úplné uzávierky",
         "many": "{n} plánovanej úplnej uzávierky",
         "other": "{n} plánovaných úplných uzávierok"
+      },
+      "qTruck": "Kde nájdem na diaľnici {road} práve voľné parkovacie miesto pre kamión?",
+      "aTruck": "{name} {where}: voľné: {n} (stav {t}).",
+      "qCharge": "Kde môžem na diaľnici {road} rýchlo nabíjať?",
+      "aCharge": "Na lokalitách s aspoň {kw} kW ({n}), napríklad {name} {where}, do {max} kW (načítané {t}).",
+      "sites": {
+        "one": "{n} lokalita",
+        "few": "{n} lokality",
+        "many": "{n} lokality",
+        "other": "{n} lokalít"
+      }
+    },
+    "amenity": {
+      "head": "Vybavenie podľa vydavateľa: {list}",
+      "none": "Vybavenie: neuvedené",
+      "words": {
+        "toilet": "WC",
+        "accessible_toilet": "bezbariérové WC",
+        "shower": "sprcha",
+        "restaurant": "reštaurácia",
+        "snack": "občerstvenie",
+        "cafe": "kaviareň",
+        "shop": "obchod",
+        "fuel": "čerpacia stanica",
+        "charging": "nabíjacia stanica",
+        "drinking_water": "pitná voda",
+        "picnic": "miesto na piknik",
+        "playground": "detské ihrisko",
+        "wifi": "Wi-Fi",
+        "security": "strážený areál"
+      },
+      "no": {
+        "toilet": "WC: nie je",
+        "accessible_toilet": "bezbariérové WC: nie je",
+        "shower": "sprcha: nie je",
+        "restaurant": "reštaurácia: nie je",
+        "snack": "občerstvenie: nie je",
+        "cafe": "kaviareň: nie je",
+        "shop": "obchod: nie je",
+        "fuel": "čerpacia stanica: nie je",
+        "charging": "nabíjacia stanica: nie je",
+        "drinking_water": "pitná voda: nie je",
+        "picnic": "miesto na piknik: nie je",
+        "playground": "detské ihrisko: nie je",
+        "wifi": "Wi-Fi: nie je",
+        "security": "strážený areál: nie je"
       }
     }
   },

@@ -161,7 +161,9 @@
           "other": "{n} aansluitingen en knooppunten"
         }
       },
-      "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}"
+      "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}",
+      "noneHere": "geen",
+      "more": "en nog {n} – je AI-assistent noemt ze allemaal"
     },
     "kind": {
       "closure": "Afsluiting",
@@ -219,7 +221,11 @@
         "reference": "referentiegegevens"
       },
       "dataDate": "gegevens van {d}",
-      "sources": "bronnen: {list}"
+      "sources": "bronnen: {list}",
+      "quiet": "Niets gemeld:",
+      "checked": "gecontroleerd {t}",
+      "never": "nog niet gelezen",
+      "onAsk": "prijzen op aanvraag"
     },
     "ampel": {
       "head": "Verkeerslicht voor de {road}",
@@ -332,7 +338,10 @@
       "error": "De parkeerplaatsen zijn nu niet leesbaar.",
       "cap": "Getoond: {n} van {m} – eerst die met vrije plaatsen, daarna in volgorde langs de weg. Kies een traject om alles te zien.",
       "noLive": "Geen aantal vrije plaatsen: de exploitant meldt er geen.",
-      "osmCap": "Getoond: {n} van {m}, in volgorde langs de weg. Kies een traject om alles te zien."
+      "osmCap": "Getoond: {n} van {m}, in volgorde langs de weg. Kies een traject om alles te zien.",
+      "osm": "Meer parkeerplaatsen en parkeergarages volgens OpenStreetMap",
+      "offer": "Deze gegevens komen uit onze database die is afgeleid van OpenStreetMap. Een volledige, machineleesbare kopie (CSV) onder de ODbL 1.0 sturen we op verzoek gratis – contactgegevens in het {link}.",
+      "offerLink": "colofon"
     },
     "charging": {
       "head": "Laden",
@@ -422,7 +431,10 @@
       "jam": "File",
       "junction": "Aansluiting of knooppunt",
       "notDrawn": "Meldingen die niet dicht genoeg bij de lijn liggen en alleen in de lijsten staan: {n}.",
-      "stand": "Bijgewerkt om {t}"
+      "stand": "Bijgewerkt om {t}",
+      "parking": "Verzorgingsplaats of vrachtwagenparking",
+      "charging": "Laadstation",
+      "weather": "Wegweerstation"
     },
     "rules": {
       "head": "Op elke snelweg",
@@ -464,6 +476,50 @@
       "plannedN": {
         "one": "{n} geplande volledige afsluiting",
         "other": "{n} geplande volledige afsluitingen"
+      },
+      "qTruck": "Waar vind ik nu een vrije vrachtwagenparkeerplaats aan de {road}?",
+      "aTruck": "{name} {where}: {n} vrij (stand {t}).",
+      "qCharge": "Waar kan ik snelladen aan de {road}?",
+      "aCharge": "Op {n} met minstens {kw} kW, bijvoorbeeld {name} {where}, tot {max} kW (gelezen {t}).",
+      "sites": {
+        "one": "{n} locatie",
+        "other": "{n} locaties"
+      }
+    },
+    "amenity": {
+      "head": "Voorzieningen volgens de uitgever: {list}",
+      "none": "Voorzieningen: niet opgegeven",
+      "words": {
+        "toilet": "toilet",
+        "accessible_toilet": "toegankelijk toilet",
+        "shower": "douche",
+        "restaurant": "restaurant",
+        "snack": "snackbar",
+        "cafe": "café",
+        "shop": "winkel",
+        "fuel": "tankstation",
+        "charging": "laadpaal",
+        "drinking_water": "drinkwater",
+        "picnic": "picknickplaats",
+        "playground": "speeltuin",
+        "wifi": "wifi",
+        "security": "beveiligd terrein"
+      },
+      "no": {
+        "toilet": "geen toilet",
+        "accessible_toilet": "geen toegankelijk toilet",
+        "shower": "geen douche",
+        "restaurant": "geen restaurant",
+        "snack": "geen snackbar",
+        "cafe": "geen café",
+        "shop": "geen winkel",
+        "fuel": "geen tankstation",
+        "charging": "geen laadpaal",
+        "drinking_water": "geen drinkwater",
+        "picnic": "geen picknickplaats",
+        "playground": "geen speeltuin",
+        "wifi": "geen wifi",
+        "security": "geen beveiligd terrein"
       }
     }
   },

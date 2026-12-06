@@ -161,7 +161,9 @@
           "other": "{n} tilslutningsanlæg og motorvejskryds"
         }
       },
-      "listsHead": "Spærringer, køer og vejarbejde på {road}"
+      "listsHead": "Spærringer, køer og vejarbejde på {road}",
+      "noneHere": "ingen",
+      "more": "og {n} mere – din AI-assistent nævner dem alle"
     },
     "kind": {
       "closure": "Spærring",
@@ -219,7 +221,11 @@
         "reference": "referencedata"
       },
       "dataDate": "data pr. {d}",
-      "sources": "kilder: {list}"
+      "sources": "kilder: {list}",
+      "quiet": "Intet meldt:",
+      "checked": "kontrolleret {t}",
+      "never": "endnu ikke læst",
+      "onAsk": "priser ved forespørgsel"
     },
     "ampel": {
       "head": "Trafiklys for {road}",
@@ -332,7 +338,10 @@
       "error": "Parkeringspladserne kan ikke læses lige nu.",
       "cap": "Vist: {n} af {m} – først dem med ledige pladser, derefter i rækkefølge langs vejen. Vælg en strækning for at se alle.",
       "noLive": "Intet tal for ledige pladser: operatøren melder ingen.",
-      "osmCap": "Vist: {n} af {m}, i rækkefølge langs vejen. Vælg en strækning for at se alle."
+      "osmCap": "Vist: {n} af {m}, i rækkefølge langs vejen. Vælg en strækning for at se alle.",
+      "osm": "Flere parkeringspladser og parkeringshuse ifølge OpenStreetMap",
+      "offer": "Disse poster stammer fra vores database, der er afledt af OpenStreetMap. En fuldstændig, maskinlæsbar kopi (CSV) under ODbL 1.0 sender vi gratis på forespørgsel – kontaktoplysninger i {link}.",
+      "offerLink": "kolofonen"
     },
     "charging": {
       "head": "Opladning",
@@ -422,7 +431,10 @@
       "jam": "Kø",
       "junction": "Tilslutningsanlæg eller motorvejskryds",
       "notDrawn": "Meldinger, der ligger for langt fra linjen og kun står i listerne: {n}.",
-      "stand": "Status {t}"
+      "stand": "Status {t}",
+      "parking": "Rasteplads eller lastbilparkering",
+      "charging": "Ladestation",
+      "weather": "Vejvejrstation"
     },
     "rules": {
       "head": "På alle motorveje",
@@ -464,6 +476,50 @@
       "plannedN": {
         "one": "{n} planlagt totalspærring",
         "other": "{n} planlagte totalspærringer"
+      },
+      "qTruck": "Hvor finder jeg en ledig lastbilparkering ved {road} lige nu?",
+      "aTruck": "{name} {where}: ledige {n} (pr. {t}).",
+      "qCharge": "Hvor kan jeg lynlade ved {road}?",
+      "aCharge": "Ved {n} med mindst {kw} kW, for eksempel {name} {where}, op til {max} kW (læst {t}).",
+      "sites": {
+        "one": "{n} sted",
+        "other": "{n} steder"
+      }
+    },
+    "amenity": {
+      "head": "Faciliteter ifølge udgiveren: {list}",
+      "none": "Faciliteter: ikke oplyst",
+      "words": {
+        "toilet": "toilet",
+        "accessible_toilet": "handicaptoilet",
+        "shower": "bad",
+        "restaurant": "restaurant",
+        "snack": "grillbar",
+        "cafe": "café",
+        "shop": "butik",
+        "fuel": "tankstation",
+        "charging": "ladestander",
+        "drinking_water": "drikkevand",
+        "picnic": "picnicplads",
+        "playground": "legeplads",
+        "wifi": "wi-fi",
+        "security": "overvåget område"
+      },
+      "no": {
+        "toilet": "toilet: findes ikke",
+        "accessible_toilet": "handicaptoilet: findes ikke",
+        "shower": "bad: findes ikke",
+        "restaurant": "restaurant: findes ikke",
+        "snack": "grillbar: findes ikke",
+        "cafe": "café: findes ikke",
+        "shop": "butik: findes ikke",
+        "fuel": "tankstation: findes ikke",
+        "charging": "ladestander: findes ikke",
+        "drinking_water": "drikkevand: findes ikke",
+        "picnic": "picnicplads: findes ikke",
+        "playground": "legeplads: findes ikke",
+        "wifi": "wi-fi: findes ikke",
+        "security": "overvåget område: findes ikke"
       }
     }
   },

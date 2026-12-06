@@ -1,0 +1,110 @@
+/**
+ * One card of the motorway page in the contract `filterCardsOf` reads (`<section class="pcard mwk" id="mwk-<kind>">`),
+ * and the cards' layout as today's page lays them (its `layoutCards`, `quietLineHtml`): the cards in the tier order
+ * (A live danger and blockage, B route and plan, C services, D reference; a card with entries before an empty one,
+ * then the registry's order), every card that holds nothing folded into the "nothing reported" line after the grid
+ * (`#mw-quiet`, one chip per kind, one "checked" time), a failed read standing in the grid with its error.
+ */
+import { esc } from "@viafrei/design";
+import type { Lang } from "../site/pages.js";
+import { berlinWhen, type BlockRead } from "./common.js";
+import { BLOCKS_COPY, fill, plural } from "./copy.js";
+
+/** The freshness sign of a card's answer: live with its Stand, or stale when the kept copy is past its life. */
+export function freshHtml(lang: Lang, r: BlockRead, now: Date): string {
+  const c = BLOCKS_COPY[lang].mw;
+  const at = new Date(r.meta.asOf ?? r.meta.generatedAt);
+  const state = r.stale ? "stale" : "live";
+  return `<span class="fresh fresh--${state}"><span class="fresh__w">${esc(c.panels.state[state])}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time></span>`;
+}
+
+/** One card in the contract `filterCardsOf` reads: header with the title, the count and the freshness, then the body. */
+export function cardHtml(lang: Lang, kind: string, title: string, n: number | null, fresh: string, body: string, foot = "", o: { readonly cls?: string; readonly nosnippet?: boolean } = {}): string {
+  const c = BLOCKS_COPY[lang].mw;
+  const count = n === null ? "" : `<data class="mwk__n" value="${String(n)}">${esc(plural(lang, c.cards.entries, n))}</data>`;
+  const attrs = `id="mwk-${kind}" aria-labelledby="mwk-${kind}-t"${o.nosnippet === true ? " data-nosnippet" : ""}`;
+  return `<section class="pcard mwk${o.cls === undefined ? "" : ` ${o.cls}`}" ${attrs}><header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${body}${foot}</section>`;
+}
+
+export const listHtml = (rows: readonly string[]): string => `<ul class="pcard__list motorway__list">${rows.join("")}</ul>`;
+
+/** Today's page's card registry, in its order, each kind with its tier (its `MOTORWAY_KINDS`, `MOTORWAY_KIND_META`). */
+export const CARD_KINDS = [
+  ["closures", "A"],
+  ["jams", "A"],
+  ["warnings", "A"],
+  ["weather", "A"],
+  ["roadweather", "A"],
+  ["roadworks", "B"],
+  ["planned", "B"],
+  ["crossings", "B"],
+  ["detours", "B"],
+  ["messages", "B"],
+  ["lorry", "B"],
+  ["parking", "C"],
+  ["charging", "C"],
+  ["fuel", "C"],
+  ["cities", "C"],
+  ["cameras", "C"],
+  ["speed", "C"],
+  ["bridges", "D"],
+  ["borders", "D"],
+] as const;
+const RANK = new Map<string, number>(CARD_KINDS.map(([k], i) => [k, i]));
+const TIER = new Map<string, string>(CARD_KINDS);
+
+type Laid = { readonly kind: string; readonly n: number | null; readonly failed: boolean; readonly html: string };
+
+const CARD_RE = /^<section class="pcard mwk[^"]*" id="mwk-([a-z]+)"/u;
+function parse(html: string): Laid {
+  const kind = CARD_RE.exec(html)?.[1];
+  if (kind === undefined || !RANK.has(kind)) throw new Error(`not a motorway card: ${html.slice(0, 80)}`);
+  const n = /<data class="mwk__n" value="(\d+)">/u.exec(html)?.[1];
+  return { kind, n: n === undefined ? null : Number(n), failed: html.includes('class="motorway__error"'), html };
+}
+
+/** Today's `compareCards`: the tier, then a card with entries before one without, then the registry. */
+function compare(a: Laid, b: Laid): number {
+  const t = (TIER.get(a.kind) ?? "D").localeCompare(TIER.get(b.kind) ?? "D");
+  if (t !== 0) return t;
+  const e = Number(a.n === 0) - Number(b.n === 0);
+  return e !== 0 ? e : (RANK.get(a.kind) ?? 0) - (RANK.get(b.kind) ?? 0);
+}
+
+const CHIP_RE =
+  /^<section class="pcard mwk([^"]*)" id="(mwk-[a-z]+)" aria-labelledby="([^"]+)"( data-nosnippet)?><header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="[^"]+">([\s\S]*?)<\/h3>(?:<data class="mwk__n"[^>]*>[\s\S]*?<\/data>)?([\s\S]*?)<\/header>([\s\S]*)<\/section>$/u;
+
+/** A card that holds nothing as a chip of the quiet line: its word, and its body (the "none" sentence) in the fold. */
+function chipOf(c: Laid): string {
+  const m = CHIP_RE.exec(c.html);
+  if (m === null) throw new Error(`a card out of its contract: ${c.kind}`);
+  const [, cls = "", id = "", head = "", nosnippet = "", title = "", fresh = "", body = ""] = m;
+  // a stale sign stands in the summary (never folded under "checked"); a live one in the fold
+  const alarm = fresh.includes("fresh--stale");
+  return (
+    `<details class="mwk mwk-chip${cls}" id="${id}" aria-labelledby="${head}"${nosnippet}><summary class="mwk-chip__s"><span class="mwk-chip__t" id="${head}">${title}</span>${alarm ? fresh : ""}</summary>` +
+    `<div class="mwk__foldbody">${alarm ? "" : fresh}${body}</div></details>`
+  );
+}
+
+export type CardLayout = { readonly html: string; readonly grid: readonly string[]; readonly quiet: readonly string[] };
+
+/**
+ * The lists' cards laid out as today's page lays them: the grid (`#mw-cards`) in the tier order, then the quiet line
+ * (`#mw-quiet`) of the cards that hold nothing, with its one "checked" time (`checkedAt`, the live read's Stand).
+ */
+export function layoutCardsHtml(lang: Lang, cards: readonly string[], checkedAt: Date | null, now: Date): CardLayout {
+  const laid = cards
+    .filter((x) => x !== "")
+    .map(parse)
+    .sort(compare);
+  const empty = (x: Laid): boolean => x.n === 0 && !x.failed;
+  const grid = laid.filter((x) => !empty(x));
+  const quiet = laid.filter(empty);
+  const p = BLOCKS_COPY[lang].mw.panels;
+  const checked = checkedAt === null ? "" : `<p class="mwk-quiet__checked"><time datetime="${esc(checkedAt.toISOString())}">${esc(fill(p.checked, { t: berlinWhen(lang, checkedAt, now) }))}</time></p>`;
+  const html =
+    (grid.length === 0 ? "" : `<div class="place__cards mwk-grid" id="mw-cards">${grid.map((x) => x.html).join("")}</div>`) +
+    (quiet.length === 0 ? "" : `<div class="mwk-quiet" id="mw-quiet"><p class="mwk-quiet__lead">${esc(p.quiet)}</p>${quiet.map(chipOf).join("")}${checked}</div>`);
+  return { html, grid: grid.map((x) => x.kind), quiet: quiet.map((x) => x.kind) };
+}

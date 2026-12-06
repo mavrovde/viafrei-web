@@ -170,7 +170,9 @@
           "other": "{n} čvorova i križanja"
         }
       },
-      "listsHead": "Zatvaranja, zastoji i radovi na cesti na autocesti {road}"
+      "listsHead": "Zatvaranja, zastoji i radovi na cesti na autocesti {road}",
+      "noneHere": "nema",
+      "more": "i još {n} – vaš AI asistent navodi sve"
     },
     "kind": {
       "closure": "Zatvaranje",
@@ -229,7 +231,11 @@
         "reference": "referentni podaci"
       },
       "dataDate": "stanje podataka: {d}",
-      "sources": "izvori: {list}"
+      "sources": "izvori: {list}",
+      "quiet": "Ništa nije prijavljeno:",
+      "checked": "provjereno {t}",
+      "never": "još nije očitano",
+      "onAsk": "cijene na upit"
     },
     "ampel": {
       "head": "Semafor za {road}",
@@ -345,7 +351,10 @@
       "error": "Parkirališta trenutačno nisu čitljiva.",
       "cap": "Prikazano: {n} od {m} – prvo ona koja javljaju slobodna mjesta, zatim redom uz cestu. Odaberite dionicu da vidite sva.",
       "noLive": "Bez broja slobodnih mjesta: operater ih ne javlja.",
-      "osmCap": "Prikazano: {n} od {m}, redom uz cestu. Odaberite dionicu da vidite sva."
+      "osmCap": "Prikazano: {n} od {m}, redom uz cestu. Odaberite dionicu da vidite sva.",
+      "osm": "Još parkirališta i garaža prema OpenStreetMapu",
+      "offer": "Ovi unosi dolaze iz naše baze podataka izvedene iz OpenStreetMapa. Cjelovitu strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0 šaljemo besplatno na zahtjev – kontakt je u {link}.",
+      "offerLink": "impresumu"
     },
     "charging": {
       "head": "Punjenje",
@@ -436,7 +445,10 @@
       "jam": "Zastoj",
       "junction": "Čvor ili križanje",
       "notDrawn": "Obavijesti koje su predaleko od crte i nalaze se samo na popisima: {n}.",
-      "stand": "Stanje {t}"
+      "stand": "Stanje {t}",
+      "parking": "Odmorište ili parkiralište za kamione",
+      "charging": "Punionica",
+      "weather": "Cestovna meteorološka postaja"
     },
     "rules": {
       "head": "Na svakoj autocesti",
@@ -479,6 +491,51 @@
         "one": "{n} planirano potpuno zatvaranje",
         "few": "{n} planirana potpuna zatvaranja",
         "other": "{n} planiranih potpunih zatvaranja"
+      },
+      "qTruck": "Gdje na {road} trenutačno mogu naći slobodno mjesto za kamion?",
+      "aTruck": "{name} {where}: slobodno {n} (stanje {t}).",
+      "qCharge": "Gdje na {road} mogu brzo napuniti auto?",
+      "aCharge": "S najmanje {kw} kW: {n}, primjerice {name} {where}, do {max} kW (pročitano {t}).",
+      "sites": {
+        "one": "{n} lokacija",
+        "few": "{n} lokacije",
+        "other": "{n} lokacija"
+      }
+    },
+    "amenity": {
+      "head": "Sadržaji prema izdavaču: {list}",
+      "none": "Sadržaji: nema podataka",
+      "words": {
+        "toilet": "WC",
+        "accessible_toilet": "WC za osobe s invaliditetom",
+        "shower": "tuš",
+        "restaurant": "restoran",
+        "snack": "zalogajnica",
+        "cafe": "kafić",
+        "shop": "trgovina",
+        "fuel": "benzinska postaja",
+        "charging": "punionica",
+        "drinking_water": "pitka voda",
+        "picnic": "mjesto za piknik",
+        "playground": "dječje igralište",
+        "wifi": "Wi-Fi",
+        "security": "čuvano područje"
+      },
+      "no": {
+        "toilet": "WC: nema",
+        "accessible_toilet": "WC za osobe s invaliditetom: nema",
+        "shower": "tuš: nema",
+        "restaurant": "restoran: nema",
+        "snack": "zalogajnica: nema",
+        "cafe": "kafić: nema",
+        "shop": "trgovina: nema",
+        "fuel": "benzinska postaja: nema",
+        "charging": "punionica: nema",
+        "drinking_water": "pitka voda: nema",
+        "picnic": "mjesto za piknik: nema",
+        "playground": "dječje igralište: nema",
+        "wifi": "Wi-Fi: nema",
+        "security": "čuvano područje: nema"
       }
     }
   },

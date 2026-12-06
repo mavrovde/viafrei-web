@@ -161,7 +161,9 @@
           "other": "{n} sorties et échangeurs"
         }
       },
-      "listsHead": "Fermetures, bouchons et travaux sur l’{road}"
+      "listsHead": "Fermetures, bouchons et travaux sur l’{road}",
+      "noneHere": "aucun",
+      "more": "et {n} de plus – votre assistant IA les cite tous"
     },
     "kind": {
       "closure": "Fermeture",
@@ -219,7 +221,11 @@
         "reference": "données de référence"
       },
       "dataDate": "données au {d}",
-      "sources": "sources : {list}"
+      "sources": "sources : {list}",
+      "quiet": "Rien de signalé :",
+      "checked": "vérifié {t}",
+      "never": "pas encore lu",
+      "onAsk": "prix sur demande"
     },
     "ampel": {
       "head": "Feu tricolore pour l’{road}",
@@ -332,7 +338,10 @@
       "error": "Les parkings ne peuvent pas être lus pour le moment.",
       "cap": "Affichés : {n} sur {m} – d’abord ceux qui signalent des places libres, puis dans l’ordre de la route. Choisissez un tronçon pour tout voir.",
       "noLive": "Pas de chiffre de places libres : l’exploitant n’en signale aucun.",
-      "osmCap": "Affichés : {n} sur {m}, dans l’ordre de la route. Choisissez un tronçon pour tout voir."
+      "osmCap": "Affichés : {n} sur {m}, dans l’ordre de la route. Choisissez un tronçon pour tout voir.",
+      "osm": "Autres parkings cartographiés par OpenStreetMap",
+      "offer": "Ces entrées proviennent de notre base de données dérivée d’OpenStreetMap. Sur demande, nous envoyons gratuitement une copie complète lisible par machine (CSV) sous licence ODbL 1.0 – coordonnées dans les {link}.",
+      "offerLink": "mentions légales"
     },
     "charging": {
       "head": "Recharge",
@@ -422,7 +431,10 @@
       "jam": "Bouchon",
       "junction": "Sortie ou échangeur",
       "notDrawn": "Signalements trop éloignés de la ligne, présents seulement dans les listes : {n}.",
-      "stand": "État {t}"
+      "stand": "État {t}",
+      "parking": "Aire de service ou parking poids lourds",
+      "charging": "Station de recharge",
+      "weather": "Station météo routière"
     },
     "rules": {
       "head": "Sur chaque autoroute",
@@ -464,6 +476,50 @@
       "plannedN": {
         "one": "{n} fermeture totale prévue",
         "other": "{n} fermetures totales prévues"
+      },
+      "qTruck": "Où trouver une place libre pour poids lourds sur l’{road} en ce moment ?",
+      "aTruck": "{name} {where} : libres : {n} (état : {t}).",
+      "qCharge": "Où recharger rapidement sur l’{road} ?",
+      "aCharge": "{n} d’au moins {kw} kW, par exemple {name} {where}, jusqu’à {max} kW (lu : {t}).",
+      "sites": {
+        "one": "{n} site",
+        "other": "{n} sites"
+      }
+    },
+    "amenity": {
+      "head": "Équipements selon l’éditeur : {list}",
+      "none": "Équipements : non indiqués",
+      "words": {
+        "toilet": "toilettes",
+        "accessible_toilet": "toilettes accessibles",
+        "shower": "douche",
+        "restaurant": "restaurant",
+        "snack": "snack",
+        "cafe": "café",
+        "shop": "boutique",
+        "fuel": "station-service",
+        "charging": "borne de recharge",
+        "drinking_water": "eau potable",
+        "picnic": "aire de pique-nique",
+        "playground": "aire de jeux",
+        "wifi": "Wi-Fi",
+        "security": "site sécurisé"
+      },
+      "no": {
+        "toilet": "pas de toilettes",
+        "accessible_toilet": "pas de toilettes accessibles",
+        "shower": "pas de douche",
+        "restaurant": "pas de restaurant",
+        "snack": "pas de snack",
+        "cafe": "pas de café",
+        "shop": "pas de boutique",
+        "fuel": "pas de station-service",
+        "charging": "pas de borne de recharge",
+        "drinking_water": "pas de eau potable",
+        "picnic": "pas de aire de pique-nique",
+        "playground": "pas de aire de jeux",
+        "wifi": "pas de Wi-Fi",
+        "security": "pas de site sécurisé"
       }
     }
   },

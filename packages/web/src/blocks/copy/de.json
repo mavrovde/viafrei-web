@@ -161,7 +161,9 @@
           "other": "{n} Anschlussstellen, Kreuze und Dreiecke"
         }
       },
-      "listsHead": "Sperrungen, Staus und Baustellen auf der {road}"
+      "listsHead": "Sperrungen, Staus und Baustellen auf der {road}",
+      "noneHere": "keine",
+      "more": "und {n} weitere – Ihr KI-Assistent nennt alle"
     },
     "kind": {
       "closure": "Sperrung",
@@ -219,7 +221,11 @@
         "reference": "Referenzdaten"
       },
       "dataDate": "Datenstand {d}",
-      "sources": "Quellen: {list}"
+      "sources": "Quellen: {list}",
+      "quiet": "Nichts gemeldet:",
+      "checked": "geprüft {t}",
+      "never": "noch kein Abruf",
+      "onAsk": "Preise beim Abruf"
     },
     "ampel": {
       "head": "Ampel für die {road}",
@@ -332,7 +338,10 @@
       "error": "Die Parkplätze sind gerade nicht lesbar.",
       "cap": "Gezeigt: {n} von {m} – zuerst die mit Angabe freier Plätze, dann in Streckenfolge. Wählen Sie einen Abschnitt für alle.",
       "noLive": "Ohne Angabe freier Plätze: Der Betreiber meldet keine.",
-      "osmCap": "Gezeigt: {n} von {m}, in Streckenfolge. Wählen Sie einen Abschnitt für alle."
+      "osmCap": "Gezeigt: {n} von {m}, in Streckenfolge. Wählen Sie einen Abschnitt für alle.",
+      "osm": "Weitere Parkplätze und Parkhäuser laut OpenStreetMap",
+      "offer": "Diese Einträge stammen aus unserer von OpenStreetMap abgeleiteten Datenbank. Eine vollständige, maschinenlesbare Kopie (CSV) unter der ODbL 1.0 senden wir auf Anfrage kostenlos – Kontakt im {link}.",
+      "offerLink": "Impressum"
     },
     "charging": {
       "head": "Laden",
@@ -422,7 +431,10 @@
       "jam": "Stau",
       "junction": "Anschlussstelle, Kreuz oder Dreieck",
       "notDrawn": "{n} Meldungen liegen nicht nahe genug an der Linie und sind nur in den Listen.",
-      "stand": "Stand {t}"
+      "stand": "Stand {t}",
+      "parking": "Rastanlage oder Lkw-Parkplatz",
+      "charging": "Ladestation",
+      "weather": "Straßenwetter-Station"
     },
     "rules": {
       "head": "Auf jeder Autobahn",
@@ -464,6 +476,50 @@
       "plannedN": {
         "one": "{n} geplante Vollsperrung",
         "other": "{n} geplante Vollsperrungen"
+      },
+      "qTruck": "Wo finde ich an der {road} gerade einen freien Lkw-Parkplatz?",
+      "aTruck": "{name} {where}: {n} frei (Stand {t}).",
+      "qCharge": "Wo kann ich an der {road} schnell laden?",
+      "aCharge": "An {n} mit mindestens {kw} kW, zum Beispiel {name} {where}, bis {max} kW (gelesen {t}).",
+      "sites": {
+        "one": "{n} Standort",
+        "other": "{n} Standorten"
+      }
+    },
+    "amenity": {
+      "head": "Ausstattung laut Herausgeber: {list}",
+      "none": "Ausstattung: keine Angaben",
+      "words": {
+        "toilet": "WC",
+        "accessible_toilet": "barrierefreies WC",
+        "shower": "Dusche",
+        "restaurant": "Restaurant",
+        "snack": "Imbiss",
+        "cafe": "Café",
+        "shop": "Shop",
+        "fuel": "Tankstelle",
+        "charging": "Ladesäule",
+        "drinking_water": "Trinkwasser",
+        "picnic": "Picknickplatz",
+        "playground": "Spielplatz",
+        "wifi": "WLAN",
+        "security": "gesichertes Gelände"
+      },
+      "no": {
+        "toilet": "kein WC",
+        "accessible_toilet": "kein barrierefreies WC",
+        "shower": "keine Dusche",
+        "restaurant": "kein Restaurant",
+        "snack": "kein Imbiss",
+        "cafe": "kein Café",
+        "shop": "kein Shop",
+        "fuel": "keine Tankstelle",
+        "charging": "keine Ladesäule",
+        "drinking_water": "kein Trinkwasser",
+        "picnic": "kein Picknickplatz",
+        "playground": "kein Spielplatz",
+        "wifi": "kein WLAN",
+        "security": "kein gesichertes Gelände"
       }
     }
   },

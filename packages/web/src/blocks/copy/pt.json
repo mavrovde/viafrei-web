@@ -161,7 +161,9 @@
           "other": "{n} nós"
         }
       },
-      "listsHead": "Cortes, filas e obras na {road}"
+      "listsHead": "Cortes, filas e obras na {road}",
+      "noneHere": "nenhum",
+      "more": "e mais {n} – o seu assistente de IA indica-os todos"
     },
     "kind": {
       "closure": "Corte",
@@ -219,7 +221,11 @@
         "reference": "dados de referência"
       },
       "dataDate": "dados de {d}",
-      "sources": "fontes: {list}"
+      "sources": "fontes: {list}",
+      "quiet": "Nada comunicado:",
+      "checked": "verificado {t}",
+      "never": "ainda sem leitura",
+      "onAsk": "preços a pedido"
     },
     "ampel": {
       "head": "Semáforo para a {road}",
@@ -332,7 +338,10 @@
       "error": "Os parques de estacionamento não estão legíveis neste momento.",
       "cap": "Mostrados: {n} de {m} – primeiro os que indicam lugares livres, depois pela ordem do traçado. Escolha um troço para ver todos.",
       "noLive": "Sem indicação de lugares livres: o operador não os comunica.",
-      "osmCap": "Mostrados: {n} de {m}, pela ordem do traçado. Escolha um troço para ver todos."
+      "osmCap": "Mostrados: {n} de {m}, pela ordem do traçado. Escolha um troço para ver todos.",
+      "osm": "Mais parques de estacionamento cartografados pelo OpenStreetMap",
+      "offer": "Estes registos vêm da nossa base de dados derivada do OpenStreetMap. Enviamos gratuitamente, a pedido, uma cópia completa legível por máquina (CSV) sob a ODbL 1.0 – contactos na {link}.",
+      "offerLink": "informação legal"
     },
     "charging": {
       "head": "Carregamento",
@@ -422,7 +431,10 @@
       "jam": "Fila de trânsito",
       "junction": "Nó",
       "notDrawn": "Ocorrências demasiado longe da linha, presentes só nas listas: {n}.",
-      "stand": "Situação às {t}"
+      "stand": "Situação às {t}",
+      "parking": "Área de serviço ou estacionamento para pesados",
+      "charging": "Posto de carregamento",
+      "weather": "Estação meteorológica rodoviária"
     },
     "rules": {
       "head": "Em todas as autoestradas",
@@ -464,6 +476,50 @@
       "plannedN": {
         "one": "{n} corte total programado",
         "other": "{n} cortes totais programados"
+      },
+      "qTruck": "Onde encontro neste momento um lugar livre para pesados na {road}?",
+      "aTruck": "{name} {where}: livres {n} (dados das {t}).",
+      "qCharge": "Onde posso carregar rapidamente na {road}?",
+      "aCharge": "Em {n} com pelo menos {kw} kW, por exemplo {name} {where}, até {max} kW (lido às {t}).",
+      "sites": {
+        "one": "{n} local",
+        "other": "{n} locais"
+      }
+    },
+    "amenity": {
+      "head": "Serviços segundo o editor: {list}",
+      "none": "Serviços: sem informação",
+      "words": {
+        "toilet": "casa de banho",
+        "accessible_toilet": "casa de banho acessível",
+        "shower": "duche",
+        "restaurant": "restaurante",
+        "snack": "snack-bar",
+        "cafe": "café",
+        "shop": "loja",
+        "fuel": "posto de combustível",
+        "charging": "posto de carregamento",
+        "drinking_water": "água potável",
+        "picnic": "parque de merendas",
+        "playground": "parque infantil",
+        "wifi": "Wi-Fi",
+        "security": "recinto vigiado"
+      },
+      "no": {
+        "toilet": "sem casa de banho",
+        "accessible_toilet": "sem casa de banho acessível",
+        "shower": "sem duche",
+        "restaurant": "sem restaurante",
+        "snack": "sem snack-bar",
+        "cafe": "sem café",
+        "shop": "sem loja",
+        "fuel": "sem posto de combustível",
+        "charging": "sem posto de carregamento",
+        "drinking_water": "sem água potável",
+        "picnic": "sem parque de merendas",
+        "playground": "sem parque infantil",
+        "wifi": "sem Wi-Fi",
+        "security": "sem recinto vigiado"
       }
     }
   },

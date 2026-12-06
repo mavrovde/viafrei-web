@@ -161,7 +161,9 @@
           "other": "{n} csomópont"
         }
       },
-      "listsHead": "Lezárások, dugók és útépítések – {road}"
+      "listsHead": "Lezárások, dugók és útépítések – {road}",
+      "noneHere": "nincs",
+      "more": "és további: {n} – MI-asszisztense mindet megnevezi"
     },
     "kind": {
       "closure": "Lezárás",
@@ -219,7 +221,11 @@
         "reference": "referenciaadat"
       },
       "dataDate": "adatok állapota: {d}",
-      "sources": "források: {list}"
+      "sources": "források: {list}",
+      "quiet": "Nincs bejelentés:",
+      "checked": "ellenőrizve: {t}",
+      "never": "még nincs lekérve",
+      "onAsk": "árak lekéréskor"
     },
     "ampel": {
       "head": "Közlekedési lámpa – {road}",
@@ -332,7 +338,10 @@
       "error": "A parkolók most nem olvashatók.",
       "cap": "Látható: {n} / {m} – először a szabad helyet jelentők, aztán útsorrendben. Válasszon szakaszt, hogy mindet lássa.",
       "noLive": "Nincs szabadhely-szám: az üzemeltető nem jelent ilyet.",
-      "osmCap": "Látható: {n} / {m}, útsorrendben. Válasszon szakaszt, hogy mindet lássa."
+      "osmCap": "Látható: {n} / {m}, útsorrendben. Válasszon szakaszt, hogy mindet lássa.",
+      "osm": "További parkolók az OpenStreetMap térképéről",
+      "offer": "Ezek a bejegyzések az OpenStreetMapből származtatott adatbázisunkból származnak. Kérésre ingyenesen elküldjük teljes, géppel olvasható másolatát (CSV) az ODbL 1.0 alatt – elérhetőség: {link}.",
+      "offerLink": "impresszum"
     },
     "charging": {
       "head": "Töltés",
@@ -422,7 +431,10 @@
       "jam": "Dugó",
       "junction": "Csomópont",
       "notDrawn": "Túl messze a vonaltól, csak a listákban szereplő bejelentések: {n}.",
-      "stand": "Állapot: {t}"
+      "stand": "Állapot: {t}",
+      "parking": "Pihenőhely vagy kamionparkoló",
+      "charging": "Töltőállomás",
+      "weather": "Útmeteorológiai állomás"
     },
     "rules": {
       "head": "Minden autópályán",
@@ -464,6 +476,50 @@
       "plannedN": {
         "one": "{n} tervezett teljes útlezárás",
         "other": "{n} tervezett teljes útlezárás"
+      },
+      "qTruck": "Hol találok most szabad kamionparkoló-helyet a(z) {road} autópályán?",
+      "aTruck": "{name} {where}: {n} szabad (állapot: {t}).",
+      "qCharge": "Hol tölthetek gyorsan a(z) {road} autópályán?",
+      "aCharge": "Legalább {kw} kW-tal: {n}, például {name} {where}, legfeljebb {max} kW (beolvasva: {t}).",
+      "sites": {
+        "one": "{n} helyszín",
+        "other": "{n} helyszín"
+      }
+    },
+    "amenity": {
+      "head": "Szolgáltatások a kiadó szerint: {list}",
+      "none": "Szolgáltatások: nincs adat",
+      "words": {
+        "toilet": "mosdó",
+        "accessible_toilet": "akadálymentes mosdó",
+        "shower": "zuhany",
+        "restaurant": "étterem",
+        "snack": "büfé",
+        "cafe": "kávézó",
+        "shop": "bolt",
+        "fuel": "benzinkút",
+        "charging": "töltőállomás",
+        "drinking_water": "ivóvíz",
+        "picnic": "pihenőhely piknikasztallal",
+        "playground": "játszótér",
+        "wifi": "wifi",
+        "security": "őrzött terület"
+      },
+      "no": {
+        "toilet": "mosdó: nincs",
+        "accessible_toilet": "akadálymentes mosdó: nincs",
+        "shower": "zuhany: nincs",
+        "restaurant": "étterem: nincs",
+        "snack": "büfé: nincs",
+        "cafe": "kávézó: nincs",
+        "shop": "bolt: nincs",
+        "fuel": "benzinkút: nincs",
+        "charging": "töltőállomás: nincs",
+        "drinking_water": "ivóvíz: nincs",
+        "picnic": "pihenőhely piknikasztallal: nincs",
+        "playground": "játszótér: nincs",
+        "wifi": "wifi: nincs",
+        "security": "őrzött terület: nincs"
       }
     }
   },
