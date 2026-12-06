@@ -825,6 +825,47 @@
         "motorways": "Sag mir hier im Chat Bescheid, wenn auf den Autobahnen bei {place} eine Sperrung dazukommt.",
         "charging": "Sag mir hier im Chat Bescheid, sobald an der nächsten Ladesäule in {place} ein Ladepunkt frei wird."
       }
+    },
+    "chargingFilter": {
+      "legend": "Ladesäulen filtern",
+      "operator": "Betreiber",
+      "operatorAll": "alle Betreiber",
+      "operatorNone": "Betreiber nicht angegeben",
+      "power": "Leistung",
+      "bandUpTo": "bis {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "ab {kw} kW",
+      "plug": "Stecker",
+      "type2": "Typ 2",
+      "freeNow": "jetzt frei",
+      "apply": "Anwenden",
+      "reset": "Filter zurücksetzen",
+      "summary": "Ladestandorte im Umkreis von {d}: {n}",
+      "terms": "Bedingungen",
+      "term": {
+        "open247": "rund um die Uhr",
+        "card": "Kartenzahlung am Gerät",
+        "free": "kostenlos",
+        "public": "öffentlich zugänglich"
+      },
+      "termSource": "Die Bedingungen nennt das Ladesäulenregister der Bundesnetzagentur; „kostenlos“ auch ein Betreiber, dessen veröffentlichter Ad-hoc-Tarif 0 beträgt (höchstens 90 Tage alt).",
+      "noMatch": "Im Umkreis von {d} passt kein Ladestandort zur Auswahl: {filters}.",
+      "matching": {
+        "one": "{n} von {m} Ladestandorten im Umkreis von {d} passt",
+        "other": "{n} von {m} Ladestandorten im Umkreis von {d} passen"
+      },
+      "hidden": "Ausgeblendet: {n}",
+      "among": "darunter {list}",
+      "noPower": "{n} ohne Leistungsangabe",
+      "noOperator": "{n} ohne Betreiberangabe",
+      "freeChecked": {
+        "one": "Jetzt frei: {f} von {n} geprüftem Ladestandort",
+        "other": "Jetzt frei: {f} von {n} geprüften Ladestandorten"
+      },
+      "taken": "{n} belegt oder außer Betrieb",
+      "stale": "{n} mit veraltetem Status (zuletzt {t})",
+      "noStatus": "{n} ohne Statusdaten",
+      "noLive": "Hier veröffentlicht kein Betreiber einen Live-Status – ob ein Ladepunkt frei ist, können wir nicht sagen."
     }
   },
   "board": {
@@ -969,7 +1010,13 @@
         "stepFree": "Stufenfrei",
         "stepFreeNote": "Stufenfrei: nur Gleise, deren Aufzug oder Rampe jetzt in Betrieb ist; ein unbekannter Zustand zählt nicht.",
         "reset": "Alles zurücksetzen"
-      }
+      },
+      "chipCancelled": "Ausfälle: {n}",
+      "chipLiftsOk": "alle Aufzüge und Fahrtreppen in Betrieb",
+      "chipLive": "Stand {t}",
+      "now": "Jetzt",
+      "servedBy": "Hier fahren",
+      "linesHere": "Linien hier"
     },
     "rail": {
       "late": "Mehr als {m} Min. verspätet: {n} von {of}",
@@ -980,7 +1027,11 @@
       "sight": "Sicht eingeschränkt: Echtzeitdaten möglicherweise veraltet",
       "line": "Linie {line}: {lamp}",
       "green": "Nach unseren Quellen nichts gemeldet – keine Garantie",
-      "few": "Zu wenige Fahrten für eine Aussage"
+      "few": "Zu wenige Fahrten für eine Aussage",
+      "dep": "Abfahrten",
+      "arr": "Ankünfte",
+      "lines": "Ampel je Linie",
+      "long": "Fernverkehr"
     },
     "lampGrey": "Grau",
     "alertLines": "Linie {lines}",
@@ -1004,6 +1055,30 @@
       "motorways": "Autobahnen in der Nähe",
       "stations": "Bahnhöfe in der Nähe",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Haltestellen in der Nähe",
+      "lead": "U-Bahn, Straßenbahn und Bus im Umkreis von {d} zu Fuß",
+      "none": "Keine weitere Haltestelle im Umkreis von {d}.",
+      "error": "Die Haltestellen in der Nähe sind gerade nicht lesbar.",
+      "noDepartures": "In der nächsten Stunde keine Abfahrt.",
+      "all": "Alle Abfahrten dieser Haltestelle",
+      "roadsTitle": "Verkehr rund um den Bahnhof",
+      "roadsInner": "Bis {d}",
+      "roadsOuter": "{a} bis {b}",
+      "roadsNone": "Keine Verkehrsmeldung im Umkreis von {d}.",
+      "roadsError": "Die Verkehrsmeldungen sind gerade nicht lesbar.",
+      "map": "Karte: der Bahnhof in der Mitte, die Haltestellen mit ihren Buchstaben"
+    },
+    "parkingCharging": {
+      "title": "Parken und Laden",
+      "lead": "Parkplätze und Ladesäulen im Umkreis von {d} um den Bahnhof",
+      "noParking": "Im Umkreis von {d} kennen wir keinen Parkplatz.",
+      "noCharging": "Im Umkreis von {d} kennen wir keine Ladesäule."
+    },
+    "sources": {
+      "title": "Quellen",
+      "lead": "Diese Seite nutzt offene Daten; jede Quelle mit Lizenz und Stand:"
     }
   },
   "state": {

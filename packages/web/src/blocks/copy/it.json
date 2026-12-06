@@ -826,6 +826,47 @@
         "motorways": "Avvisami qui in chat quando sulle autostrade vicino a {place} compare una nuova chiusura.",
         "charging": "Avvisami qui in chat non appena si libera un punto alla colonnina più vicina a {place}."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtra le colonnine",
+      "operator": "Operatore",
+      "operatorAll": "tutti gli operatori",
+      "operatorNone": "operatore non indicato",
+      "power": "Potenza",
+      "bandUpTo": "fino a {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "da {kw} kW",
+      "plug": "Presa",
+      "type2": "Tipo 2",
+      "freeNow": "libero ora",
+      "apply": "Applica",
+      "reset": "Azzera i filtri",
+      "summary": "Siti di ricarica entro {d}: {n}",
+      "terms": "Condizioni",
+      "term": {
+        "open247": "24 ore su 24",
+        "card": "carta alla colonnina",
+        "free": "gratuito",
+        "public": "accesso pubblico"
+      },
+      "termSource": "Il registro delle colonnine della Bundesnetzagentur indica queste condizioni; «gratuito» anche un operatore la cui tariffa ad hoc pubblicata è 0 (al massimo di 90 giorni).",
+      "noMatch": "Nessun sito di ricarica entro {d} corrisponde alla scelta: {filters}.",
+      "matching": {
+        "one": "{n} su {m} siti di ricarica entro {d} corrisponde",
+        "other": "{n} su {m} siti di ricarica entro {d} corrispondono"
+      },
+      "hidden": "Nascosti: {n}",
+      "among": "di cui {list}",
+      "noPower": "{n} senza potenza indicata",
+      "noOperator": "{n} senza operatore indicato",
+      "freeChecked": {
+        "one": "Libero ora: {f} su {n} sito di ricarica controllato",
+        "other": "Libero ora: {f} su {n} siti di ricarica controllati"
+      },
+      "taken": "{n} occupati o fuori servizio",
+      "stale": "{n} con stato non aggiornato (ultimo alle {t})",
+      "noStatus": "{n} senza dati di stato",
+      "noLive": "Qui nessun operatore pubblica lo stato in tempo reale: non possiamo dire se un punto di ricarica è libero."
     }
   },
   "board": {
@@ -970,7 +1011,13 @@
         "stepFree": "Senza gradini",
         "stepFreeNote": "Senza gradini: solo binari con ascensore o rampa in funzione ora; uno stato sconosciuto non conta.",
         "reset": "Reimposta tutto"
-      }
+      },
+      "chipCancelled": "Soppressioni: {n}",
+      "chipLiftsOk": "tutti gli ascensori e le scale mobili funzionano",
+      "chipLive": "Aggiornato {t}",
+      "now": "Adesso",
+      "servedBy": "Servita da",
+      "linesHere": "Linee qui"
     },
     "rail": {
       "late": "Ritardo oltre {m} min: {n} su {of}",
@@ -981,7 +1028,11 @@
       "sight": "Visibilità limitata: i dati in tempo reale potrebbero non essere aggiornati",
       "line": "Linea {line}: {lamp}",
       "green": "Nessuna segnalazione dalle nostre fonti – senza garanzia",
-      "few": "Troppo poche corse per una valutazione"
+      "few": "Troppo poche corse per una valutazione",
+      "dep": "partenze",
+      "arr": "arrivi",
+      "lines": "Semaforo per linea",
+      "long": "Lunga percorrenza"
     },
     "lampGrey": "Grigio",
     "alertLines": "linea {lines}",
@@ -1005,6 +1056,30 @@
       "motorways": "Autostrade vicine",
       "stations": "Stazioni vicine",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Fermate vicine",
+      "lead": "Metropolitana, tram e autobus entro {d} a piedi",
+      "none": "Nessun’altra fermata entro {d}.",
+      "error": "Le fermate vicine non sono leggibili al momento.",
+      "noDepartures": "Nessuna partenza nella prossima ora.",
+      "all": "Tutte le partenze da questa fermata",
+      "roadsTitle": "Traffico intorno alla stazione",
+      "roadsInner": "Entro {d}",
+      "roadsOuter": "Da {a} a {b}",
+      "roadsNone": "Nessuna notizia sul traffico entro {d}.",
+      "roadsError": "Le notizie sul traffico non sono leggibili al momento.",
+      "map": "Mappa: la stazione al centro, le fermate con le loro lettere"
+    },
+    "parkingCharging": {
+      "title": "Parcheggi e ricarica",
+      "lead": "Parcheggi e colonnine di ricarica entro {d} dalla stazione",
+      "noParking": "Non conosciamo alcun parcheggio entro {d}.",
+      "noCharging": "Non conosciamo alcuna colonnina di ricarica entro {d}."
+    },
+    "sources": {
+      "title": "Fonti",
+      "lead": "Questa pagina usa dati aperti; ogni fonte con licenza e data:"
     }
   },
   "state": {

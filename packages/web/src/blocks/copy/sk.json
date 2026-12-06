@@ -867,6 +867,51 @@
         "motorways": "Daj mi vedieť tu v chate, keď na diaľniciach pri lokalite {place} pribudne uzávierka.",
         "charging": "Daj mi vedieť tu v chate, len čo sa na najbližšej nabíjacej stanici v lokalite {place} uvoľní nabíjací bod."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtrovať nabíjačky",
+      "operator": "Prevádzkovateľ",
+      "operatorAll": "všetci prevádzkovatelia",
+      "operatorNone": "prevádzkovateľ neuvedený",
+      "power": "Výkon",
+      "bandUpTo": "do {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "od {kw} kW",
+      "plug": "Konektor",
+      "type2": "Typ 2",
+      "freeNow": "voľné teraz",
+      "apply": "Použiť",
+      "reset": "Zrušiť filtre",
+      "summary": "Nabíjacie miesta v okruhu {d}: {n}",
+      "terms": "Podmienky",
+      "term": {
+        "open247": "nonstop",
+        "card": "platba kartou pri stojane",
+        "free": "zadarmo",
+        "public": "verejne prístupné"
+      },
+      "termSource": "Tieto podmienky uvádza register nabíjacích staníc Bundesnetzagentur; „zadarmo“ aj prevádzkovateľ, ktorého zverejnená ad hoc tarifa je 0 (najviac 90 dní stará).",
+      "noMatch": "V okruhu {d} nevyhovuje výberu žiadne nabíjacie miesto: {filters}.",
+      "matching": {
+        "one": "{n} z {m} nabíjacích miest v okruhu {d} vyhovuje",
+        "few": "{n} z {m} nabíjacích miest v okruhu {d} vyhovujú",
+        "many": "{n} z {m} nabíjacích miest v okruhu {d} vyhovuje",
+        "other": "{n} z {m} nabíjacích miest v okruhu {d} vyhovuje"
+      },
+      "hidden": "Skryté: {n}",
+      "among": "z toho {list}",
+      "noPower": "{n} bez uvedeného výkonu",
+      "noOperator": "{n} bez uvedeného prevádzkovateľa",
+      "freeChecked": {
+        "one": "Voľné teraz: {f} z {n} skontrolovaného nabíjacieho miesta",
+        "few": "Voľné teraz: {f} z {n} skontrolovaných nabíjacích miest",
+        "many": "Voľné teraz: {f} z {n} skontrolovaných nabíjacích miest",
+        "other": "Voľné teraz: {f} z {n} skontrolovaných nabíjacích miest"
+      },
+      "taken": "{n} obsadené alebo mimo prevádzky",
+      "stale": "{n} so zastaraným stavom (naposledy {t})",
+      "noStatus": "{n} bez údajov o stave",
+      "noLive": "Tu žiadny prevádzkovateľ nezverejňuje stav v reálnom čase – nevieme povedať, či je nabíjací bod voľný."
     }
   },
   "board": {
@@ -1011,7 +1056,13 @@
         "stepFree": "Bezbariérovo",
         "stepFreeNote": "Bezbariérovo: len koľaje, ktorých výťah alebo rampa je teraz v prevádzke; neznámy stav sa nepočíta.",
         "reset": "Zrušiť všetko"
-      }
+      },
+      "chipCancelled": "Zrušené vlaky: {n}",
+      "chipLiftsOk": "všetky výťahy a eskalátory sú v prevádzke",
+      "chipLive": "Stav {t}",
+      "now": "Teraz",
+      "servedBy": "Obsluhované",
+      "linesHere": "Linky tu"
     },
     "rail": {
       "late": "Meškanie viac ako {m} min: {n} z {of}",
@@ -1022,7 +1073,11 @@
       "sight": "Obmedzený prehľad: údaje v reálnom čase môžu byť zastarané",
       "line": "Linka {line}: {lamp}",
       "green": "Podľa našich zdrojov nič nehlásené – bez záruky",
-      "few": "Príliš málo spojov na hodnotenie"
+      "few": "Príliš málo spojov na hodnotenie",
+      "dep": "odchody",
+      "arr": "príchody",
+      "lines": "Semafor podľa liniek",
+      "long": "Diaľková doprava"
     },
     "lampGrey": "Sivá",
     "alertLines": "linka {lines}",
@@ -1046,6 +1101,30 @@
       "motorways": "Diaľnice v okolí",
       "stations": "Stanice v okolí",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Zastávky v okolí",
+      "lead": "Metro, električka a autobus do {d} pešo",
+      "none": "Žiadna ďalšia zastávka do {d}.",
+      "error": "Zastávky v okolí sa teraz nedajú načítať.",
+      "noDepartures": "V nasledujúcej hodine žiadny odchod.",
+      "all": "Všetky odchody z tejto zastávky",
+      "roadsTitle": "Doprava okolo stanice",
+      "roadsInner": "Do {d}",
+      "roadsOuter": "{a} až {b}",
+      "roadsNone": "Žiadne dopravné hlásenie do {d}.",
+      "roadsError": "Dopravné hlásenia sa teraz nedajú načítať.",
+      "map": "Mapa: stanica v strede, zastávky s ich písmenami"
+    },
+    "parkingCharging": {
+      "title": "Parkovanie a nabíjanie",
+      "lead": "Parkoviská a nabíjacie stanice do {d} od stanice",
+      "noParking": "Do {d} nepoznáme žiadne parkovisko.",
+      "noCharging": "Do {d} nepoznáme žiadnu nabíjaciu stanicu."
+    },
+    "sources": {
+      "title": "Zdroje",
+      "lead": "Táto stránka používa otvorené údaje; každý zdroj s licenciou a dátumom:"
     }
   },
   "state": {

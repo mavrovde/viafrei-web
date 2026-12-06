@@ -825,6 +825,47 @@
         "motorways": "Laat het me hier in de chat weten als er op de snelwegen bij {place} een afsluiting bijkomt.",
         "charging": "Laat het me hier in de chat weten zodra bij de dichtstbijzijnde laadpaal in {place} een laadpunt vrijkomt."
       }
+    },
+    "chargingFilter": {
+      "legend": "Laadpalen filteren",
+      "operator": "Exploitant",
+      "operatorAll": "alle exploitanten",
+      "operatorNone": "exploitant niet vermeld",
+      "power": "Vermogen",
+      "bandUpTo": "tot {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "vanaf {kw} kW",
+      "plug": "Stekker",
+      "type2": "Type 2",
+      "freeNow": "nu vrij",
+      "apply": "Toepassen",
+      "reset": "Filters wissen",
+      "summary": "Laadlocaties binnen {d}: {n}",
+      "terms": "Voorwaarden",
+      "term": {
+        "open247": "24/7 open",
+        "card": "pinnen bij de laadpaal",
+        "free": "gratis",
+        "public": "openbaar toegankelijk"
+      },
+      "termSource": "Het laadpaalregister van de Bundesnetzagentur noemt deze voorwaarden; „gratis” ook een exploitant wiens gepubliceerde ad-hoctarief 0 is (hooguit 90 dagen oud).",
+      "noMatch": "Geen laadlocatie binnen {d} past bij uw keuze: {filters}.",
+      "matching": {
+        "one": "{n} van {m} laadlocaties binnen {d} past",
+        "other": "{n} van {m} laadlocaties binnen {d} passen"
+      },
+      "hidden": "Verborgen: {n}",
+      "among": "waarvan {list}",
+      "noPower": "{n} zonder vermeld vermogen",
+      "noOperator": "{n} zonder vermelde exploitant",
+      "freeChecked": {
+        "one": "Nu vrij: {f} van {n} gecontroleerde laadlocatie",
+        "other": "Nu vrij: {f} van {n} gecontroleerde laadlocaties"
+      },
+      "taken": "{n} bezet of buiten gebruik",
+      "stale": "{n} met een verouderde status (laatst {t})",
+      "noStatus": "{n} zonder statusgegevens",
+      "noLive": "Hier publiceert geen exploitant een live status – we kunnen niet zeggen of een laadpunt vrij is."
     }
   },
   "board": {
@@ -969,7 +1010,13 @@
         "stepFree": "Drempelvrij",
         "stepFreeNote": "Drempelvrij: alleen sporen waarvan de lift of helling nu werkt; een onbekende toestand telt niet.",
         "reset": "Alles wissen"
-      }
+      },
+      "chipCancelled": "Uitvallende treinen: {n}",
+      "chipLiftsOk": "alle liften en roltrappen werken",
+      "chipLive": "Bijgewerkt {t}",
+      "now": "Nu",
+      "servedBy": "Bediend door",
+      "linesHere": "Lijnen hier"
     },
     "rail": {
       "late": "Meer dan {m} min vertraagd: {n} van {of}",
@@ -980,7 +1027,11 @@
       "sight": "Beperkt zicht: realtimegegevens mogelijk verouderd",
       "line": "Lijn {line}: {lamp}",
       "green": "Volgens onze bronnen niets gemeld – geen garantie",
-      "few": "Te weinig ritten voor een oordeel"
+      "few": "Te weinig ritten voor een oordeel",
+      "dep": "vertrekken",
+      "arr": "aankomsten",
+      "lines": "Lamp per lijn",
+      "long": "Langeafstand"
     },
     "lampGrey": "Grijs",
     "alertLines": "lijn {lines}",
@@ -1004,6 +1055,30 @@
       "motorways": "Snelwegen in de buurt",
       "stations": "Stations in de buurt",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Haltes in de buurt",
+      "lead": "Metro, tram en bus binnen {d} lopen",
+      "none": "Geen andere halte binnen {d}.",
+      "error": "De haltes in de buurt zijn nu niet leesbaar.",
+      "noDepartures": "Geen vertrek in het komende uur.",
+      "all": "Alle vertrektijden van deze halte",
+      "roadsTitle": "Verkeer rond het station",
+      "roadsInner": "Tot {d}",
+      "roadsOuter": "{a} tot {b}",
+      "roadsNone": "Geen verkeersmelding binnen {d}.",
+      "roadsError": "De verkeersmeldingen zijn nu niet leesbaar.",
+      "map": "Kaart: het station in het midden, de haltes met hun letters"
+    },
+    "parkingCharging": {
+      "title": "Parkeren en opladen",
+      "lead": "Parkeerplaatsen en laadpalen binnen {d} van het station",
+      "noParking": "We kennen geen parkeerplaats binnen {d}.",
+      "noCharging": "We kennen geen laadpaal binnen {d}."
+    },
+    "sources": {
+      "title": "Bronnen",
+      "lead": "Deze pagina gebruikt open data; elke bron met licentie en datum:"
     }
   },
   "state": {

@@ -1,0 +1,5857 @@
+{
+  "_about": "The outline of today's home page (every h1 to h4 in page order, its id and its text with figures as #, and the panels of Deutschland jetzt in page order), in every live language: this repository's home layout at commit 3e0f33123b71cd1fb02b8d46d418d930fbb282c5 on the digest path, its live fragments from the pinned digest's own renderer (images.pin digest, version 2.6.65, sha256:3eee22bc58aabd71958225f62b966e917e4d2523727985e6feea0223c1da71b4) over the fixture of e2e/real-digest.ts. Written by packages/web/scripts/record-todays-home-outline.sh, never by hand; the API path's home is held to it (home-parity.test.ts).",
+  "outline": {
+    "de": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Die Echtzeit-Mobilitätsplattform für KI in Deutschland"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Ganz Deutschland"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autobahn und Straße"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Die zehn wichtigsten Meldungen gerade jetzt"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Stau in den Städten, jetzt"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Staumeldungen je Stadt"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Die längsten gemeldeten Staus"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autobahnen: jetzt am stärksten betroffen"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Bahn · Nahverkehr"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Pünktlichkeit, Bus und Bahn"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Die drei größten Städte (nach Fahrten)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Alle # Bundesländer"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Live an großen Bahnhöfen"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Aufzüge und Fahrtreppen an Bahnhöfen"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Bahnhöfe jetzt: Ausfälle, Verspätungen, Störungsmeldungen, Aufzüge"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Laden und Tanken"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Ladepunkte"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Kraftstoffpreise"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parken"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Lkw-Parken und Rastanlagen"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parkhäuser und P+R in Städten"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "In einer Minute startklar"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Ihr Tag mit ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Morgens zur Arbeit"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Mit Bus und Tram"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Am Bahnhof"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Mit dem Auto"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Eine Frage, die beim Tanken Geld sparen kann"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "Im Stau"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parken"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Laden"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Orte finden"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Bescheid sagen"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Neu bei ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Werkzeuge nach Thema · # Werkzeuge"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autobahn und Straße"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Bahn"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Nahverkehr"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Laden und Tanken"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Orte und Adressen"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Regeln und Wetter"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Für wen"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Für Reisende"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Für Entwickler"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Für Unternehmen"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Quellen und Vertrauen"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Die Quellen der Zahlen auf dieser Seite"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Was wir nicht beantworten"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Datenschutz in drei Sätzen"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "en": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "The German Real-Time Mobility Context Platform for AI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "All of Germany"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Motorways and roads"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "The ten things worth knowing right now"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Jams in the cities, now"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Jam reports per city"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "The longest jams reported"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Motorways: most affected now"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Rail · Public transport"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Punctuality, buses and trains"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "The three biggest cities (by trips)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "All # federal states"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Live at main stations"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Lifts and escalators at stations"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Stations now: cancellations, delays, disruption notices, lifts"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Charging and fuel"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Charge points"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Fuel prices"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parking"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Lorry parking and rest areas"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Car parks and P+R in cities"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Ready in one minute"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Your day with ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "The morning commute"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "By bus and tram"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "At the station"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "On the road"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "A question that can save money at the pump"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "Stuck in traffic"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parking"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Charging"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Finding places"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Tell me when"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "New on ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Tools by domain · # tools"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Motorways and roads"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Rail"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Public transport"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Charging and fuel"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Places and addresses"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Rules and weather"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Who it is for"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "For travellers"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "For developers"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "For business"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Sources and trust"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "The sources of the figures on this page"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "What we do not answer"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Privacy in three sentences"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "ru": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Немецкая платформа мобильности в реальном времени для ИИ"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Вся Германия"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Автобаны и дороги"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Десять вещей, которые стоит знать прямо сейчас"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Пробки в городах сейчас"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Сообщения о пробках по городам"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Самые длинные пробки по сообщениям"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Автомагистрали: больше всего проблем сейчас"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Железная дорога · Общественный транспорт"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Пунктуальность автобусов и поездов"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Три крупнейших города (по числу рейсов)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Все # федеральных земель"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Сейчас на крупных вокзалах"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Лифты и эскалаторы на вокзалах"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Вокзалы сейчас: отмены, задержки, сообщения о сбоях, лифты"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Зарядка и топливо"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Зарядные точки"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Цены на топливо"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Парковка"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Стоянки для грузовиков и площадки отдыха"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Городские парковки"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Готово за одну минуту"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Ваш день с ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Утром на работу"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "На автобусе и трамвае"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "На вокзале"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "За рулём"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Вопрос, который может сэкономить деньги на заправке"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "В пробке"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Парковка"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Зарядка"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Найти место"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Сообщить мне"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Новое в ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Инструменты по темам · # инструментов"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Автобаны и дороги"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Железная дорога"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Общественный транспорт"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Зарядка и топливо"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Места и адреса"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Правила и погода"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Для кого это"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Для путешественников"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Для разработчиков"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Для бизнеса"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Источники и доверие"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Источники цифр на этой странице"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "На что мы не отвечаем"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Конфиденциальность в трёх предложениях"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "bg": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Германската платформа за мобилност в реално време за ИИ"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Цяла Германия"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Магистрали и пътища"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Десетте неща, които си струва да знаете в момента"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Задръствания в градовете сега"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Съобщения за задръствания по градове"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Най-дългите съобщени задръствания"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Магистрали: най-засегнати в момента"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Железница · Обществен транспорт"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Точност на автобуси и влакове"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Трите най-големи града (по брой пътувания)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Всички # провинции"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "На живо от големите гари"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Асансьори и ескалатори на гарите"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Гари сега: отменени, закъснения, съобщения за смущения, асансьори"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Зареждане и гориво"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Зарядни точки"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Цени на горивата"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Паркиране"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Паркинги за камиони и места за почивка"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Градски паркинги"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Готово за една минута"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Вашият ден с ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Сутрин на работа"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "С автобус и трамвай"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "На гарата"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Зад волана"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Въпрос, който може да спести пари при зареждане"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "В задръстване"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Паркиране"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Зареждане"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Намиране на места"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Кажи ми, когато"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Ново във ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Инструменти по теми · # инструмента"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Магистрали и пътища"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Железница"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Обществен транспорт"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Зареждане и гориво"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Места и адреси"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Правила и време"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "За кого е"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "За пътуващи"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "За разработчици"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "За бизнеса"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Източници и доверие"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Източниците на цифрите на тази страница"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "На какво не отговаряме"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Поверителност в три изречения"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "uk": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Німецька платформа мобільності в реальному часі для ШІ"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Уся Німеччина"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Автобани й дороги"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Десять речей, які варто знати просто зараз"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Затори в містах зараз"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Повідомлення про затори за містами"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Найдовші повідомлені затори"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Автомагістралі: найбільше проблем зараз"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Залізниця · Громадський транспорт"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Пунктуальність автобусів і потягів"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Три найбільші міста (за кількістю рейсів)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Усі # федеральних земель"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Наживо на великих вокзалах"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Ліфти та ескалатори на вокзалах"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Вокзали зараз: скасування, затримки, повідомлення про збої, ліфти"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Зарядка та пальне"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Зарядні точки"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Ціни на пальне"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Паркування"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Стоянки для вантажівок і майданчики відпочинку"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Міські паркінги"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Готово за одну хвилину"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Ваш день із ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Зранку на роботу"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Автобусом і трамваєм"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "На вокзалі"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "За кермом"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Запитання, що може заощадити гроші на заправці"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "У заторі"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Паркування"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Зарядка"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Знайти місце"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Повідом мене"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Нове у ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Інструменти за темами · # інструментів"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Автобани й дороги"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Залізниця"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Громадський транспорт"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Зарядка та пальне"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Місця й адреси"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Правила та погода"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Для кого це"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Для мандрівників"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Для розробників"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Для бізнесу"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Джерела та довіра"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Джерела цифр на цій сторінці"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "На що ми не відповідаємо"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Конфіденційність у трьох реченнях"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "ro": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Platforma germană de mobilitate în timp real pentru AI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Toată Germania"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autostrăzi și drumuri"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Cele zece lucruri de știut chiar acum"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Ambuteiaje în orașe, acum"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Raportări de ambuteiaje pe oraș"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Cele mai lungi ambuteiaje raportate"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autostrăzi: cele mai afectate acum"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Cale ferată · Transport public"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Punctualitatea autobuzelor și trenurilor"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Cele mai mari trei orașe (după numărul de curse)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Toate cele # landuri"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "În direct din gările mari"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Lifturi și scări rulante în gări"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Gări acum: anulări, întârzieri, anunțuri de perturbări, lifturi"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Încărcare și carburant"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Puncte de încărcare"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Prețurile carburanților"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parcare"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Parcări pentru camioane și zone de odihnă"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parcări și P+R în orașe"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Gata într-un minut"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Ziua ta cu ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Dimineața spre serviciu"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Cu autobuzul și tramvaiul"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "La gară"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "La volan"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "O întrebare care poate economisi bani la pompă"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "În ambuteiaj"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parcare"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Încărcare"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Găsește locuri"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Anunță-mă"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Nou la ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Instrumente pe domenii · # instrumente"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autostrăzi și drumuri"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Cale ferată"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Transport public"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Încărcare și carburant"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Locuri și adrese"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Reguli și vreme"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Pentru cine este"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pentru călători"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pentru dezvoltatori"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pentru companii"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Surse și încredere"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Sursele cifrelor de pe această pagină"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "La ce nu răspundem"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Confidențialitate în trei propoziții"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "tr": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Yapay zekâ için Almanya'nın gerçek zamanlı mobilite platformu"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Tüm Almanya"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Otoyollar ve yollar"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Şu anda bilmeye değer on şey"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Şehirlerde trafik sıkışıklığı, şimdi"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Şehirlere göre sıkışıklık bildirimleri"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Bildirilen en uzun sıkışıklıklar"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Otoyollar: şu anda en çok etkilenenler"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Demiryolu · Toplu taşıma"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Otobüs ve trenlerin dakikliği"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "En büyük üç şehir (sefer sayısına göre)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "# eyaletin tümü"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Büyük istasyonlardan canlı"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "İstasyonlardaki asansörler ve yürüyen merdivenler"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "İstasyonlar şimdi: iptaller, gecikmeler, aksaklık duyuruları, asansörler"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Şarj ve yakıt"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Şarj noktaları"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Yakıt fiyatları"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Park etme"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Kamyon park yerleri ve dinlenme alanları"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Şehirlerde otoparklar ve P+R"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Bir dakikada hazır"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "ViaFrei ile gününüz"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Sabah işe giderken"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Otobüs ve tramvayla"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "İstasyonda"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Direksiyonda"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Yakıt alırken para kazandırabilecek bir soru"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "Trafik sıkışıklığında"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Park etme"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Şarj"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Yer bulma"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Haber ver"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "ViaFrei'de yeni"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Alanlara göre araçlar · # araç"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Otoyollar ve yollar"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Demiryolu"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Toplu taşıma"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Şarj ve yakıt"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Yerler ve adresler"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Kurallar ve hava durumu"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Kimin için"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Yolcular için"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Geliştiriciler için"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "İşletmeler için"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Kaynaklar ve güven"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Bu sayfadaki rakamların kaynakları"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Yanıtlamadıklarımız"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Üç cümlede gizlilik"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "fr": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "La plateforme allemande de mobilité en temps réel pour l’IA"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Toute l’Allemagne"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autoroutes et routes"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Les dix choses à savoir en ce moment"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Bouchons en ville, maintenant"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Bouchons signalés par ville"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Les plus longs bouchons signalés"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autoroutes : les plus touchées en ce moment"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Train · Transports en commun"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Ponctualité, bus et trains"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Les trois plus grandes villes (par nombre de trajets)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Les # Länder"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "En direct des gares principales"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Ascenseurs et escaliers mécaniques dans les gares"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Gares en ce moment : suppressions, retards, avis de perturbation, ascenseurs"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Recharge et carburant"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Points de recharge"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Prix des carburants"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Se garer"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Parkings poids lourds et aires de repos"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parkings et P+R en ville"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Prêt en une minute"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Votre journée avec ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Le trajet du matin"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "En bus et en tram"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "À la gare"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Sur la route"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Une question qui peut faire économiser à la pompe"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "Coincé dans les bouchons"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Se garer"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Recharger"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Trouver des lieux"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Prévenez-moi quand"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Nouveau sur ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Outils par domaine · # outils"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autoroutes et routes"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Train"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Transports en commun"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Recharge et carburant"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Lieux et adresses"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Règles et météo"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Pour qui"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pour les voyageurs"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pour les développeurs"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pour les entreprises"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Sources et confiance"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Les sources des chiffres de cette page"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Ce à quoi nous ne répondons pas"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "La confidentialité en trois phrases"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "es": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "La plataforma alemana de movilidad en tiempo real para la IA"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Toda Alemania"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autopistas y carreteras"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Las diez cosas que conviene saber ahora mismo"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Atascos en las ciudades, ahora"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Atascos notificados por ciudad"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Los atascos más largos notificados"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autopistas: las más afectadas ahora"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Tren · Transporte público"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Puntualidad, autobuses y trenes"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Las tres ciudades más grandes (por trayectos)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Los # estados federados"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "En directo desde las estaciones principales"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Ascensores y escaleras mecánicas en las estaciones"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Estaciones ahora: cancelaciones, retrasos, avisos de incidencias, ascensores"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Recarga y combustible"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Puntos de recarga"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Precios del combustible"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Aparcar"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Aparcamientos para camiones y áreas de descanso"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Aparcamientos y P+R en las ciudades"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Listo en un minuto"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Su día con ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "El trayecto de la mañana"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "En autobús y tranvía"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "En la estación"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "En la carretera"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Una pregunta que puede ahorrar dinero en el surtidor"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "En un atasco"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Aparcar"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Recargar"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Encontrar lugares"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Avíseme cuando"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Nuevo en ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Herramientas por ámbito · # herramientas"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autopistas y carreteras"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Tren"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Transporte público"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Recarga y combustible"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Lugares y direcciones"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Normas y meteorología"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Para quién es"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Para viajeros"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Para desarrolladores"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Para empresas"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Fuentes y confianza"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Las fuentes de las cifras de esta página"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Lo que no respondemos"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "La privacidad en tres frases"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "nl": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Het Duitse realtime mobiliteitsplatform voor AI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Heel Duitsland"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Snelweg en weg"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "De tien belangrijkste meldingen op dit moment"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Files in de steden, nu"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Filemeldingen per stad"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "De langste gemelde files"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Snelwegen: nu het zwaarst getroffen"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Trein · Openbaar vervoer"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Stiptheid, bus en trein"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "De drie grootste steden (naar ritten)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Alle zestien deelstaten"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Live op grote stations"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Liften en roltrappen op stations"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Stations nu: uitval, vertragingen, storingsmeldingen, liften"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Laden en tanken"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Laadpunten"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Brandstofprijzen"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parkeren"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Vrachtwagenparkeren en verzorgingsplaatsen"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parkeergarages en P+R in steden"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "In één minuut klaar"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Je dag met ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "’s Ochtends naar het werk"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Met bus en tram"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Op het station"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Met de auto"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Een vraag die je bij het tanken geld kan besparen"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "In de file"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parkeren"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Laden"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Plaatsen vinden"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Laat het me weten"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Nieuw bij ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Tools per onderwerp · # tools"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Snelweg en weg"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Trein"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Openbaar vervoer"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Laden en tanken"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Plaatsen en adressen"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Regels en weer"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Voor wie"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Voor reizigers"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Voor ontwikkelaars"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Voor bedrijven"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Bronnen en vertrouwen"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "De bronnen van de cijfers op deze pagina"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Wat we niet beantwoorden"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Privacy in drie zinnen"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "pl": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Niemiecka platforma mobilności w czasie rzeczywistym dla AI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Całe Niemcy"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autostrady i drogi"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Dziesięć najważniejszych komunikatów w tej chwili"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Korki w miastach, teraz"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Zgłoszone korki według miast"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Najdłuższe zgłoszone korki"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autostrady: najbardziej obciążone teraz"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Kolej · Komunikacja miejska"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Punktualność autobusów i pociągów"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Trzy największe miasta (według liczby kursów)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Wszystkie # krajów związkowych"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Na żywo z dużych dworców"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Windy i schody ruchome na dworcach"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Dworce teraz: odwołania, opóźnienia, komunikaty o utrudnieniach, windy"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Ładowanie i paliwo"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Punkty ładowania"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Ceny paliw"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parkowanie"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Parkingi dla ciężarówek i MOP-y"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parkingi i P+R w miastach"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Gotowe w minutę"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Twój dzień z ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Rano do pracy"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Autobusem i tramwajem"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Na dworcu"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Samochodem"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Pytanie, które może zaoszczędzić pieniądze przy tankowaniu"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "W korku"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parkowanie"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Ładowanie"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Szukanie miejsc"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Daj znać"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Nowe w ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Narzędzia według tematu · # narzędzia"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autostrady i drogi"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Kolej"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Komunikacja miejska"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Ładowanie i paliwo"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Miejsca i adresy"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Przepisy i pogoda"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Dla kogo"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Dla podróżnych"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Dla programistów"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Dla firm"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Źródła i zaufanie"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Źródła liczb na tej stronie"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Na co nie odpowiadamy"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Prywatność w trzech zdaniach"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "it": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "La piattaforma tedesca di mobilità in tempo reale per l’IA"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Tutta la Germania"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autostrade e strade"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Le dieci segnalazioni più importanti in questo momento"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Code in città, adesso"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Segnalazioni di coda per città"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Le code più lunghe segnalate"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autostrade: le più colpite adesso"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Treni · Trasporto pubblico locale"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Puntualità di autobus e treni"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Le tre città più grandi (per numero di corse)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Tutti i # Länder"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "In tempo reale nelle grandi stazioni"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Ascensori e scale mobili nelle stazioni"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Stazioni ora: soppressioni, ritardi, avvisi di perturbazione, ascensori"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Ricarica e carburante"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Punti di ricarica"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Prezzi dei carburanti"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parcheggio"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Parcheggi per mezzi pesanti e aree di servizio"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parcheggi multipiano e P+R in città"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Pronto in un minuto"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "La sua giornata con ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Al lavoro la mattina"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "In autobus e tram"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "In stazione"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "In auto"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Una domanda che può far risparmiare al distributore"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "In coda"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parcheggio"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Ricarica"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Trovare luoghi"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Avvisami"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Novità su ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Strumenti per tema · # strumenti"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autostrade e strade"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Treni"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Trasporto pubblico locale"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Ricarica e carburante"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Luoghi e indirizzi"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Regole e meteo"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Per chi è"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Per chi viaggia"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Per sviluppatori"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Per le aziende"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Fonti e affidabilità"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Le fonti dei dati di questa pagina"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "A che cosa non rispondiamo"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "La privacy in tre frasi"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "lt": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Vokietijos realaus laiko judumo platforma, skirta DI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Visa Vokietija"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Greitkeliai ir keliai"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Dešimt dalykų, kuriuos verta žinoti dabar"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Spūstys miestuose dabar"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Pranešimai apie spūstis pagal miestus"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Ilgiausios praneštos spūstys"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Greitkeliai: labiausiai paveikti dabar"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Geležinkelis · Viešasis transportas"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Punktualumas: autobusai ir traukiniai"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Trys didžiausi miestai (pagal reisus)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Visos # federalinių žemių"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Gyvai didžiosiose stotyse"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Liftai ir eskalatoriai stotyse"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Stotys dabar: atšaukti reisai, vėlavimai, pranešimai apie sutrikimus, liftai"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Įkrovimas ir degalai"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Įkrovimo taškai"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Degalų kainos"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parkavimas"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Sunkvežimių stovėjimo vietos ir poilsio aikštelės"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Automobilių stovėjimo aikštelės ir P+R miestuose"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Paruošta per minutę"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Jūsų diena su ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Rytinė kelionė į darbą"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Autobusu ir tramvajumi"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Stotyje"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Kelyje"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Klausimas, kuris degalinėje gali sutaupyti pinigų"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "Spūstyje"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parkavimas"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Įkrovimas"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Vietų paieška"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Praneškite, kai…"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Nauja ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Įrankiai pagal sritis · # įrankiai"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Greitkeliai ir keliai"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Geležinkelis"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Viešasis transportas"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Įkrovimas ir degalai"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Vietos ir adresai"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Taisyklės ir orai"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Kam tai skirta"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Keliautojams"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Kūrėjams"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Verslui"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Šaltiniai ir pasitikėjimas"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Šiame puslapyje pateiktų skaičių šaltiniai"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Į ką neatsakome"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Privatumas trimis sakiniais"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "cs": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Německá platforma mobility v reálném čase pro AI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Celé Německo"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Dálnice a silnice"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Deset nejdůležitějších hlášení právě teď"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Kolony ve městech, teď"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Hlášené kolony podle měst"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Nejdelší hlášené kolony"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Dálnice: nejvíce zasažené teď"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Železnice · Městská doprava"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Dochvilnost autobusů a vlaků"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Tři největší města (podle počtu spojů)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Všech # spolkových zemí"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Živě z velkých nádraží"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Výtahy a eskalátory na nádražích"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Nádraží teď: zrušené spoje, zpoždění, hlášení o mimořádnostech, výtahy"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Nabíjení a pohonné hmoty"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Nabíjecí body"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Ceny pohonných hmot"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parkování"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Parkování kamionů a odpočívky"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parkovací domy a P+R ve městech"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Připraveno za minutu"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Váš den s ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Ráno do práce"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Autobusem a tramvají"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Na nádraží"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Autem"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Otázka, která u pumpy může ušetřit peníze"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "V koloně"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parkování"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Nabíjení"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Hledání míst"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Dejte vědět"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Nové u ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Nástroje podle témat · # nástrojů"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Dálnice a silnice"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Železnice"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Městská doprava"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Nabíjení a pohonné hmoty"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Místa a adresy"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pravidla a počasí"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Pro koho"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pro cestující"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pro vývojáře"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pro firmy"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Zdroje a důvěra"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Zdroje čísel na této stránce"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Na co neodpovídáme"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Soukromí ve třech větách"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "hu": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "A valós idejű német mobilitási platform az MI számára"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Egész Németország"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autópálya és út"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "A tíz dolog, amelyet most érdemes tudni"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Dugók a városokban, most"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Dugóbejelentések városonként"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "A leghosszabb bejelentett dugók"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autópályák: most a leginkább érintettek"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Vasút · Helyi közlekedés"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Pontosság, buszok és vonatok"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "A három legnagyobb város (járatok szerint)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Mind a # tartomány"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Élőben a főpályaudvarokon"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Liftek és mozgólépcsők az állomásokon"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Állomások most: kimaradások, késések, zavarokról szóló közlemények, liftek"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Töltés és tankolás"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Töltőpontok"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Üzemanyagárak"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parkolás"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Kamionparkolók és pihenők"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parkolóházak és P+R a városokban"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Egy perc alatt kész"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Az Ön napja a ViaFreivel"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Reggeli munkába járás"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Busszal és villamossal"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Az állomáson"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Az úton"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Egy kérdés, amely pénzt takaríthat meg a kútnál"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "Dugóban"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parkolás"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Töltés"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Helyek keresése"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Szóljon, ha…"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Újdonságok a ViaFreinél"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Eszközök témák szerint · Eszközök: #"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autópálya és út"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Vasút"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Helyi közlekedés"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Töltés és tankolás"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Helyek és címek"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Szabályok és időjárás"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Kinek szól"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Utazóknak"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Fejlesztőknek"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Vállalatoknak"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Források és bizalom"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Az oldalon látható számok forrásai"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Amire nem válaszolunk"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Adatvédelem három mondatban"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "sk": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Nemecká platforma mobility v reálnom čase pre AI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Celé Nemecko"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Diaľnice a cesty"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Desať najdôležitejších hlásení práve teraz"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Kolóny v mestách, teraz"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Hlásenia o kolónach podľa miest"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Najdlhšie hlásené kolóny"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Diaľnice: najviac postihnuté teraz"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Železnica · Verejná doprava"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Presnosť autobusov a vlakov"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Tri najväčšie mestá (podľa jázd)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Všetkých # spolkových krajín"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Naživo na veľkých staniciach"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Výťahy a eskalátory na staniciach"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Stanice teraz: zrušené spoje, meškania, hlásenia o mimoriadnostiach, výťahy"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Nabíjanie a palivo"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Nabíjacie body"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Ceny palív"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parkovanie"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Parkovanie kamiónov a odpočívadlá"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parkovacie domy a P+R v mestách"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Pripravené za minútu"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Váš deň s ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Ráno do práce"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Autobusom a električkou"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Na stanici"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Autom"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Otázka, ktorá pri tankovaní môže ušetriť peniaze"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "V kolóne"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parkovanie"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Nabíjanie"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Hľadanie miest"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Dajte mi vedieť"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Nové vo ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Nástroje podľa oblasti · # nástrojov"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Diaľnice a cesty"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Železnica"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Verejná doprava"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Nabíjanie a palivo"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Miesta a adresy"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pravidlá a počasie"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Pre koho"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pre cestujúcich"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pre vývojárov"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Pre firmy"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Zdroje a dôvera"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Zdroje čísel na tejto stránke"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Na čo neodpovedáme"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Ochrana súkromia v troch vetách"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "da": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Den tyske realtidsplatform for mobilitet til AI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Hele Tyskland"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Motorvej og vej"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "De ti vigtigste meldinger lige nu"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Kø i byerne, nu"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Kømeldinger pr. by"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "De længste meldte køer"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Motorveje: hårdest ramt nu"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Tog · Kollektiv trafik"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Rettidighed, bus og tog"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "De tre største byer (efter afgange)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Alle seksten delstater"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Live på store stationer"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Elevatorer og rulletrapper på stationer"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Stationer nu: aflysninger, forsinkelser, driftsmeddelelser, elevatorer"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Opladning og brændstof"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Ladepunkter"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Brændstofpriser"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parkering"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Lastbilparkering og rastepladser"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parkeringshuse og P+R i byer"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Klar på ét minut"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Din dag med ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Til arbejde om morgenen"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Med bus og sporvogn"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "På stationen"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "I bil"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Et spørgsmål, der kan spare penge ved tankning"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "I kø"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parkering"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Opladning"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Find steder"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Sig til"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Nyt hos ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Værktøjer efter emne · # værktøjer"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Motorvej og vej"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Tog"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Kollektiv trafik"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Opladning og brændstof"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Steder og adresser"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Regler og vejr"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "For hvem"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "For rejsende"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "For udviklere"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "For virksomheder"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Kilder og tillid"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Kilderne til tallene på denne side"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Hvad vi ikke svarer på"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Privatliv i tre sætninger"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "pt": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "A plataforma alemã de mobilidade em tempo real para IA"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Toda a Alemanha"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autoestradas e estradas"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "As dez ocorrências mais importantes neste momento"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Filas nas cidades, agora"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Filas comunicadas por cidade"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "As filas mais longas comunicadas"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autoestradas: as mais afetadas agora"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Comboios · Transportes públicos"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Pontualidade de autocarros e comboios"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "As três maiores cidades (por número de viagens)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Os # estados federados"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Em direto nas grandes estações"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Elevadores e escadas rolantes nas estações"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Estações agora: supressões, atrasos, avisos de perturbação, elevadores"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Carregamento e combustível"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Pontos de carregamento"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Preços dos combustíveis"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Estacionamento"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Estacionamento para pesados e áreas de serviço"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Parques de estacionamento e P+R nas cidades"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Pronto num minuto"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "O seu dia com o ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "De manhã, a caminho do trabalho"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "De autocarro e elétrico"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Na estação"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "De carro"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Uma pergunta que pode poupar dinheiro no posto"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "Na fila"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Estacionamento"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Carregamento"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Encontrar locais"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Avise-me"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Novidades no ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Ferramentas por tema · # ferramentas"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autoestradas e estradas"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Comboios"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Transportes públicos"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Carregamento e combustível"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Locais e moradas"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Regras e meteorologia"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Para quem é"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Para quem viaja"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Para programadores"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Para empresas"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Fontes e confiança"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "As fontes dos números desta página"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "O que não respondemos"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Privacidade em três frases"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "hr": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Njemačka platforma za mobilnost u stvarnom vremenu za AI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Cijela Njemačka"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autoceste i ceste"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Deset najvažnijih obavijesti upravo sada"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Zastoji u gradovima, sada"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Obavijesti o zastojima po gradu"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Najduži prijavljeni zastoji"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autoceste: sada najpogođenije"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Željeznica · Javni prijevoz"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Točnost, autobusi i vlakovi"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Tri najveća grada (po vožnjama)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Svih # saveznih zemalja"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Uživo na velikim kolodvorima"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Dizala i pokretne stepenice na kolodvorima"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Kolodvori sada: otkazivanja, kašnjenja, obavijesti o smetnjama, dizala"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Punjenje i gorivo"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Priključci za punjenje"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Cijene goriva"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Parkiranje"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Parkiranje kamiona i odmorišta"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Garaže i P+R u gradovima"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Spremno za minutu"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Vaš dan s ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Jutarnji put na posao"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Autobusom i tramvajem"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Na kolodvoru"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Na cesti"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Pitanje koje na benzinskoj postaji može uštedjeti novac"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "U zastoju"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Parkiranje"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Punjenje"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Pronalaženje mjesta"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Javi mi kad"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Novo u ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Alati po temama · # alata"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autoceste i ceste"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Željeznica"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Javni prijevoz"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Punjenje i gorivo"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Mjesta i adrese"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Propisi i vrijeme"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Za koga je"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Za putnike"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Za programere"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Za tvrtke"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Izvori i povjerenje"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Izvori brojki na ovoj stranici"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Na što ne odgovaramo"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Privatnost u tri rečenice"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "sr": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Немачка платформа за мобилност у реалном времену за AI"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Цела Немачка"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Аутопутеви и путеви"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Десет најважнијих обавештења управо сада"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Застоји у градовима, сада"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Обавештења о застојима по граду"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Најдужи пријављени застоји"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Аутопутеви: сада најпогођенији"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Железница · Јавни превоз"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Тачност, аутобуси и возови"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Три највећа града (по вожњама)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Свих # савезних држава"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Уживо на великим станицама"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Лифтови и покретне степенице на станицама"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Станице сада: отказивања, кашњења, обавештења о сметњама, лифтови"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Пуњење и гориво"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Прикључци за пуњење"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Цене горива"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Паркирање"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Паркирање камиона и одморишта"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Гараже и P+R у градовима"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Спремно за минут"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Ваш дан са ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Јутарњи пут на посао"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Аутобусом и трамвајем"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "На станици"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "На путу"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Питање које на пумпи може да уштеди новац"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "У застоју"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Паркирање"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Пуњење"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Проналажење места"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Јави ми кад"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Ново у ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Алати по темама · # алата"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Аутопутеви и путеви"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Железница"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Јавни превоз"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Пуњење и гориво"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Места и адресе"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Прописи и време"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "За кога је"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "За путнике"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "За програмере"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "За фирме"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Извори и поверење"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Извори бројки на овој страници"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "На шта не одговарамо"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Приватност у три реченице"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "el": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Η γερμανική πλατφόρμα κινητικότητας σε πραγματικό χρόνο για την ΤΝ"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Όλη η Γερμανία"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Αυτοκινητόδρομοι και δρόμοι"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Τα δέκα σημαντικότερα αυτή τη στιγμή"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Μποτιλιάρισμα στις πόλεις, τώρα"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Αναφορές μποτιλιαρίσματος ανά πόλη"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Τα μεγαλύτερα αναφερόμενα μποτιλιαρίσματα"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Αυτοκινητόδρομοι: οι πιο επιβαρυμένοι τώρα"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Σιδηρόδρομος · Δημόσιες συγκοινωνίες"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Ακρίβεια δρομολογίων, λεωφορεία και τρένα"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Οι τρεις μεγαλύτερες πόλεις (ανά δρομολόγια)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Και τα # ομόσπονδα κρατίδια"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Ζωντανά στους μεγάλους σταθμούς"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Ανελκυστήρες και κυλιόμενες σκάλες στους σταθμούς"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Σταθμοί τώρα: ακυρώσεις, καθυστερήσεις, ανακοινώσεις διαταραχών, ανελκυστήρες"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Φόρτιση και καύσιμα"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Σημεία φόρτισης"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Τιμές καυσίμων"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Στάθμευση"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Στάθμευση φορτηγών και χώροι ανάπαυσης"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Χώροι στάθμευσης και P+R στις πόλεις"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Έτοιμοι σε ένα λεπτό"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Η μέρα σας με το ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Το πρωί στη δουλειά"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Με λεωφορείο και τραμ"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Στον σταθμό"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Με το αυτοκίνητο"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Μια ερώτηση που μπορεί να σας εξοικονομήσει χρήματα στο πρατήριο"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "Στο μποτιλιάρισμα"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Στάθμευση"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Φόρτιση"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Εύρεση τοποθεσιών"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Ειδοποιήστε με"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Νέα στο ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Εργαλεία ανά θέμα · # εργαλεία"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Αυτοκινητόδρομοι και δρόμοι"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Σιδηρόδρομος"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Δημόσιες συγκοινωνίες"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Φόρτιση και καύσιμα"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Τοποθεσίες και διευθύνσεις"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Κανόνες και καιρός"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Για ποιον είναι"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Για ταξιδιώτες"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Για προγραμματιστές"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Για επιχειρήσεις"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Πηγές και αξιοπιστία"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Οι πηγές των στοιχείων αυτής της σελίδας"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Σε τι δεν απαντάμε"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Ιδιωτικότητα σε τρεις προτάσεις"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    },
+    "lv": {
+      "headings": [
+        {
+          "tag": "h1",
+          "id": "",
+          "text": "Vācijas reāllaika mobilitātes platforma mākslīgajam intelektam"
+        },
+        {
+          "tag": "h2",
+          "id": "now-heading",
+          "text": "Visa Vācija"
+        },
+        {
+          "tag": "h3",
+          "id": "now-roads-h",
+          "text": "Autobāni un ceļi"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-reports-title",
+          "text": "Desmit lietas, kuras vērts zināt tagad"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-jams-title",
+          "text": "Sastrēgumi pilsētās tagad"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Ziņojumi par sastrēgumiem pa pilsētām"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Garākie ziņotie sastrēgumi"
+        },
+        {
+          "tag": "h2",
+          "id": "motorway-top-t",
+          "text": "Autobāni: tagad visvairāk skartie"
+        },
+        {
+          "tag": "h3",
+          "id": "now-rail-h",
+          "text": "Dzelzceļš · Sabiedriskais transports"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-punctuality-title",
+          "text": "Punktualitāte: autobusi un vilcieni"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Trīs lielākās pilsētas (pēc braucieniem)"
+        },
+        {
+          "tag": "h4",
+          "id": "",
+          "text": "Visas # federālās zemes"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-station-title",
+          "text": "Tiešsaistē lielākajās stacijās"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lifts-title",
+          "text": "Lifti un eskalatori stacijās"
+        },
+        {
+          "tag": "h2",
+          "id": "station-top-t",
+          "text": "Stacijas tagad: atcelti reisi, kavējumi, paziņojumi par traucējumiem, lifti"
+        },
+        {
+          "tag": "h3",
+          "id": "now-energy-h",
+          "text": "Uzlāde un degviela"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-charging-title",
+          "text": "Uzlādes punkti"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-fuel-title",
+          "text": "Degvielas cenas"
+        },
+        {
+          "tag": "h3",
+          "id": "now-parking-h",
+          "text": "Stāvvieta"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-lorry-title",
+          "text": "Kravas automašīnu stāvvietas un atpūtas vietas"
+        },
+        {
+          "tag": "h3",
+          "id": "tile-carparks-title",
+          "text": "Autostāvvietas un P+R pilsētās"
+        },
+        {
+          "tag": "h2",
+          "id": "start-heading",
+          "text": "Gatavs vienā minūtē"
+        },
+        {
+          "tag": "h2",
+          "id": "day-heading",
+          "text": "Jūsu diena ar ViaFrei"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-commute-title",
+          "text": "Rīta ceļš uz darbu"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-bus-title",
+          "text": "Ar autobusu un tramvaju"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-station-title",
+          "text": "Stacijā"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-driving-title",
+          "text": "Ceļā"
+        },
+        {
+          "tag": "h4",
+          "id": "fuelasks-heading",
+          "text": "Jautājums, kas degvielas uzpildes stacijā var ietaupīt naudu"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-jam-title",
+          "text": "Sastrēgumā"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-parking-title",
+          "text": "Stāvvieta"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-charging-title",
+          "text": "Uzlāde"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-places-title",
+          "text": "Vietu meklēšana"
+        },
+        {
+          "tag": "h3",
+          "id": "moment-watch-title",
+          "text": "Paziņojiet, kad…"
+        },
+        {
+          "tag": "h2",
+          "id": "news-h",
+          "text": "Jauns ViaFrei"
+        },
+        {
+          "tag": "h2",
+          "id": "tools-heading",
+          "text": "Rīki pa jomām · # rīki"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Autobāni un ceļi"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Dzelzceļš"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Sabiedriskais transports"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Uzlāde un degviela"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Vietas un adreses"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Noteikumi un laikapstākļi"
+        },
+        {
+          "tag": "h2",
+          "id": "audience-heading",
+          "text": "Kam tas paredzēts"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Ceļotājiem"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Izstrādātājiem"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Uzņēmumiem"
+        },
+        {
+          "tag": "h2",
+          "id": "sources-heading",
+          "text": "Avoti un uzticamība"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Šajā lapā redzamo skaitļu avoti"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Uz ko mēs neatbildam"
+        },
+        {
+          "tag": "h3",
+          "id": "",
+          "text": "Privātums trīs teikumos"
+        }
+      ],
+      "panels": [
+        "fact-roads",
+        "tile-reports",
+        "tile-jams",
+        "motorway-top",
+        "fact-punctuality",
+        "tile-punctuality",
+        "tile-station",
+        "tile-lifts",
+        "station-top",
+        "fact-charging",
+        "tile-charging",
+        "tile-fuel",
+        "fact-lorry",
+        "tile-lorry",
+        "tile-carparks"
+      ]
+    }
+  }
+}

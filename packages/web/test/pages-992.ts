@@ -36,6 +36,10 @@ export type Pages = {
   digestCrediting(credits: Readonly<Record<string, string | null>>, emptyFacts?: readonly string[]): Promise<string>;
   /** An origin nothing listens on: every read from it fails at once. */
   readonly deadUrl: string;
+  /** The fixture digest's own origin (the pinned digest's renderer). */
+  readonly digestUrl: string;
+  /** A module as the rendered pages hold it (their own instance, e.g. to clear a process store between renders). */
+  load(file: string): Promise<Record<string, unknown>>;
   close(): Promise<void>;
 };
 
@@ -59,6 +63,8 @@ export async function startPages(): Promise<Pages> {
   return {
     asksUrl: asks.url,
     deadUrl,
+    digestUrl: digest.url,
+    load: (file) => vite.ssrLoadModule(file),
     async render(file, lang, env = {}) {
       // the digest the page reads, with the examples of `env.mcp` (an asks stub, or none: null serves the digest's own empty list)
       const d = env.digest ?? digest.url;

@@ -78,6 +78,11 @@ export function fill(text: string, vars: Readonly<Record<string, string | number
 
 /** A count with its word in the page's plural form, `{n}` the number as the digest wrote it (unformatted). */
 export function plural(lang: Lang, word: Plural, n: number): string {
+  return pluralWith(lang, word, n, { n });
+}
+
+/** A plural form chosen by `n`, its holes filled from `vars` (a form holding more than the count). */
+export function pluralWith(lang: Lang, word: Plural, n: number, vars: Readonly<Record<string, string | number>>): string {
   const form = pluralRules(TAGS[lang]).select(n);
-  return fill((form === "other" ? undefined : word[form]) ?? word.other, { n });
+  return fill((form === "other" ? undefined : word[form]) ?? word.other, vars);
 }

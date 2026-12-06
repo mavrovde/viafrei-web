@@ -846,6 +846,49 @@
         "motorways": "Javi mi ovdje u chatu kad se na autocestama kod mjesta {place} pojavi zatvaranje.",
         "charging": "Javi mi ovdje u chatu čim se oslobodi priključak na najbližoj punionici u mjestu {place}."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtriraj punionice",
+      "operator": "Operater",
+      "operatorAll": "svi operateri",
+      "operatorNone": "operater nije naveden",
+      "power": "Snaga",
+      "bandUpTo": "do {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "od {kw} kW",
+      "plug": "Utikač",
+      "type2": "Tip 2",
+      "freeNow": "slobodno sada",
+      "apply": "Primijeni",
+      "reset": "Poništi filtre",
+      "summary": "Punionice u krugu od {d}: {n}",
+      "terms": "Uvjeti",
+      "term": {
+        "open247": "0–24",
+        "card": "kartica na punjaču",
+        "free": "besplatno",
+        "public": "javno dostupno"
+      },
+      "termSource": "Ove uvjete navodi registar punionica Bundesnetzagentura; „besplatno” i operater čija je objavljena ad hoc tarifa 0 (najviše 90 dana stara).",
+      "noMatch": "Nijedna punionica u krugu od {d} ne odgovara odabiru: {filters}.",
+      "matching": {
+        "one": "{n} od {m} punionica u krugu od {d} odgovara",
+        "few": "{n} od {m} punionica u krugu od {d} odgovaraju",
+        "other": "{n} od {m} punionica u krugu od {d} odgovara"
+      },
+      "hidden": "Skriveno: {n}",
+      "among": "od toga {list}",
+      "noPower": "{n} bez navedene snage",
+      "noOperator": "{n} bez navedenog operatera",
+      "freeChecked": {
+        "one": "Slobodno sada: {f} od {n} provjerene punionice",
+        "few": "Slobodno sada: {f} od {n} provjerene punionice",
+        "other": "Slobodno sada: {f} od {n} provjerenih punionica"
+      },
+      "taken": "{n} zauzeto ili izvan funkcije",
+      "stale": "{n} sa zastarjelim statusom (posljednji {t})",
+      "noStatus": "{n} bez podataka o statusu",
+      "noLive": "Ovdje nijedan operater ne objavljuje status u stvarnom vremenu – ne možemo reći je li priključak slobodan."
     }
   },
   "board": {
@@ -990,7 +1033,13 @@
         "stepFree": "Bez stepenica",
         "stepFreeNote": "Bez stepenica: samo kolosijeci čije dizalo ili rampa sada rade; nepoznato stanje se ne broji.",
         "reset": "Poništi sve"
-      }
+      },
+      "chipCancelled": "Otkazani vlakovi: {n}",
+      "chipLiftsOk": "svi dizala i pokretne stepenice rade",
+      "chipLive": "Stanje {t}",
+      "now": "Sada",
+      "servedBy": "Prometuje",
+      "linesHere": "Linije ovdje"
     },
     "rail": {
       "late": "Kašnjenje veće od {m} min: {n} od {of}",
@@ -1001,7 +1050,11 @@
       "sight": "Ograničen pregled: podaci u stvarnom vremenu možda su zastarjeli",
       "line": "Linija {line}: {lamp}",
       "green": "Prema našim izvorima ništa nije prijavljeno – bez jamstva",
-      "few": "Premalo vožnji za procjenu"
+      "few": "Premalo vožnji za procjenu",
+      "dep": "polasci",
+      "arr": "dolasci",
+      "lines": "Semafor po linijama",
+      "long": "Daljinski promet"
     },
     "lampGrey": "Sivo",
     "alertLines": "linija {lines}",
@@ -1025,6 +1078,30 @@
       "motorways": "Autoceste u blizini",
       "stations": "Kolodvori u blizini",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Stajališta u blizini",
+      "lead": "Podzemna, tramvaj i autobus unutar {d} pješice",
+      "none": "Nema drugog stajališta unutar {d}.",
+      "error": "Stajališta u blizini trenutačno se ne mogu pročitati.",
+      "noDepartures": "Nema polaska u sljedećih sat vremena.",
+      "all": "Svi polasci s ovog stajališta",
+      "roadsTitle": "Promet oko kolodvora",
+      "roadsInner": "Do {d}",
+      "roadsOuter": "Od {a} do {b}",
+      "roadsNone": "Nema prometne obavijesti unutar {d}.",
+      "roadsError": "Prometne obavijesti trenutačno se ne mogu pročitati.",
+      "map": "Karta: kolodvor u sredini, stajališta sa svojim slovima"
+    },
+    "parkingCharging": {
+      "title": "Parkiranje i punjenje",
+      "lead": "Parkirališta i punionice u krugu od {d} od kolodvora",
+      "noParking": "Ne znamo nijedno parkiralište u krugu od {d}.",
+      "noCharging": "Ne znamo nijednu punionicu u krugu od {d}."
+    },
+    "sources": {
+      "title": "Izvori",
+      "lead": "Ova stranica koristi otvorene podatke; svaki izvor s licencijom i datumom:"
     }
   },
   "state": {

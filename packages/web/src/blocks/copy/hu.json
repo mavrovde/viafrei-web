@@ -825,6 +825,47 @@
         "motorways": "Szóljon itt, ebben a csevegésben, ha lezárás jelenik meg az autópályákon {place} környékén.",
         "charging": "Szóljon itt, ebben a csevegésben, amint egy töltőpont felszabadul a legközelebbi töltőállomáson {place} területén."
       }
+    },
+    "chargingFilter": {
+      "legend": "Töltők szűrése",
+      "operator": "Üzemeltető",
+      "operatorAll": "minden üzemeltető",
+      "operatorNone": "üzemeltető nincs megadva",
+      "power": "Teljesítmény",
+      "bandUpTo": "legfeljebb {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "legalább {kw} kW",
+      "plug": "Csatlakozó",
+      "type2": "2-es típus",
+      "freeNow": "most szabad",
+      "apply": "Alkalmaz",
+      "reset": "Szűrők törlése",
+      "summary": "Töltőhelyek {d} körzetben: {n}",
+      "terms": "Feltételek",
+      "term": {
+        "open247": "éjjel-nappal",
+        "card": "kártya a töltőnél",
+        "free": "ingyenes",
+        "public": "nyilvános"
+      },
+      "termSource": "Ezeket a feltételeket a Bundesnetzagentur töltőállomás-nyilvántartása közli; az „ingyenes” jelzést az az üzemeltető is, amelynek közzétett ad hoc díja 0 (legfeljebb 90 napos).",
+      "noMatch": "{d} körzetben egyetlen töltőhely sem felel meg a választásnak: {filters}.",
+      "matching": {
+        "one": "{d} körzetben {m} töltőhelyből {n} felel meg",
+        "other": "{d} körzetben {m} töltőhelyből {n} felel meg"
+      },
+      "hidden": "Elrejtve: {n}",
+      "among": "ebből {list}",
+      "noPower": "{n} megadott teljesítmény nélkül",
+      "noOperator": "{n} megadott üzemeltető nélkül",
+      "freeChecked": {
+        "one": "Most szabad: {n} ellenőrzött töltőhelyből {f}",
+        "other": "Most szabad: {n} ellenőrzött töltőhelyből {f}"
+      },
+      "taken": "{n} foglalt vagy üzemen kívül",
+      "stale": "{n} elavult állapottal (utoljára {t})",
+      "noStatus": "{n} állapotadat nélkül",
+      "noLive": "Itt egyetlen üzemeltető sem tesz közzé valós idejű állapotot – nem tudjuk megmondani, szabad-e egy töltőpont."
     }
   },
   "board": {
@@ -969,7 +1010,13 @@
         "stepFree": "Lépcsőmentes",
         "stepFreeNote": "Lépcsőmentes: csak azok a vágányok, amelyek lifje vagy rámpája most üzemel; az ismeretlen állapot nem számít.",
         "reset": "Minden visszaállítása"
-      }
+      },
+      "chipCancelled": "Kimaradó vonatok: {n}",
+      "chipLiftsOk": "minden lift és mozgólépcső működik",
+      "chipLive": "Állapot: {t}",
+      "now": "Most",
+      "servedBy": "Itt közlekedik",
+      "linesHere": "Járatok itt"
     },
     "rail": {
       "late": "{m} percnél többet késik: {n} / {of}",
@@ -980,7 +1027,11 @@
       "sight": "Korlátozott rálátás: a valós idejű adatok elavultak lehetnek",
       "line": "{line} vonal: {lamp}",
       "green": "Forrásaink szerint nincs bejelentés – garancia nélkül",
-      "few": "Túl kevés járat az értékeléshez"
+      "few": "Túl kevés járat az értékeléshez",
+      "dep": "indulások",
+      "arr": "érkezések",
+      "lines": "Lámpa vonalanként",
+      "long": "Távolsági"
     },
     "lampGrey": "Szürke",
     "alertLines": "vonal: {lines}",
@@ -1004,6 +1055,30 @@
       "motorways": "Közeli autópályák",
       "stations": "Közeli pályaudvarok",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Megállók a közelben",
+      "lead": "Metró, villamos és busz {d} gyalogos távolságon belül",
+      "none": "Nincs más megálló {d} távolságon belül.",
+      "error": "A közeli megállók most nem olvashatók.",
+      "noDepartures": "A következő órában nincs indulás.",
+      "all": "A megálló összes indulása",
+      "roadsTitle": "Forgalom az állomás körül",
+      "roadsInner": "{d} távolságon belül",
+      "roadsOuter": "{a} – {b}",
+      "roadsNone": "Nincs forgalmi hír {d} távolságon belül.",
+      "roadsError": "A forgalmi hírek most nem olvashatók.",
+      "map": "Térkép: középen az állomás, a megállók a betűjükkel"
+    },
+    "parkingCharging": {
+      "title": "Parkolás és töltés",
+      "lead": "Parkolók és töltőállomások az állomástól {d} körzetben",
+      "noParking": "{d} körzetben nem ismerünk parkolót.",
+      "noCharging": "{d} körzetben nem ismerünk töltőállomást."
+    },
+    "sources": {
+      "title": "Források",
+      "lead": "Ez az oldal nyílt adatokat használ; minden forrás a licencével és dátumával:"
     }
   },
   "state": {

@@ -846,6 +846,49 @@
         "motorways": "Paziņo man šeit, šajā sarunā, kad uz autobāniem netālu no vietas {place} parādās slēgts posms.",
         "charging": "Paziņo man šeit, šajā sarunā, tiklīdz tuvākajā uzlādes stacijā vietā {place} atbrīvojas uzlādes punkts."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtrēt uzlādes stacijas",
+      "operator": "Operators",
+      "operatorAll": "visi operatori",
+      "operatorNone": "operators nav norādīts",
+      "power": "Jauda",
+      "bandUpTo": "līdz {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "no {kw} kW",
+      "plug": "Savienotājs",
+      "type2": "2. tips",
+      "freeNow": "brīvs tagad",
+      "apply": "Lietot",
+      "reset": "Notīrīt filtrus",
+      "summary": "Uzlādes vietas {d} rādiusā: {n}",
+      "terms": "Nosacījumi",
+      "term": {
+        "open247": "diennakts",
+        "card": "karte pie uzlādes stacijas",
+        "free": "bez maksas",
+        "public": "publiski pieejams"
+      },
+      "termSource": "Šos nosacījumus norāda Bundesnetzagentur uzlādes staciju reģistrs; “bez maksas” – arī operators, kura publicētais ad hoc tarifs ir 0 (ne vecāks par 90 dienām).",
+      "noMatch": "{d} rādiusā neviena uzlādes vieta neatbilst izvēlei: {filters}.",
+      "matching": {
+        "zero": "{d} rādiusā atbilst {n} no {m} uzlādes vietām",
+        "one": "{d} rādiusā atbilst {n} no {m} uzlādes vietām",
+        "other": "{d} rādiusā atbilst {n} no {m} uzlādes vietām"
+      },
+      "hidden": "Paslēptas: {n}",
+      "among": "tostarp {list}",
+      "noPower": "{n} bez norādītas jaudas",
+      "noOperator": "{n} bez norādīta operatora",
+      "freeChecked": {
+        "zero": "Brīvs tagad: {f} no {n} pārbaudītām uzlādes vietām",
+        "one": "Brīvs tagad: {f} no {n} pārbaudītas uzlādes vietas",
+        "other": "Brīvs tagad: {f} no {n} pārbaudītām uzlādes vietām"
+      },
+      "taken": "{n} aizņemtas vai nedarbojas",
+      "stale": "{n} ar novecojušu statusu (pēdējais {t})",
+      "noStatus": "{n} bez statusa datiem",
+      "noLive": "Šeit neviens operators nepublicē statusu reāllaikā – nevaram pateikt, vai uzlādes punkts ir brīvs."
     }
   },
   "board": {
@@ -990,7 +1033,13 @@
         "stepFree": "Bez pakāpieniem",
         "stepFreeNote": "Bez pakāpieniem: tikai sliežu ceļi, kuru lifts vai uzbrauktuve tagad darbojas; nezināms stāvoklis netiek skaitīts.",
         "reset": "Atiestatīt visu"
-      }
+      },
+      "chipCancelled": "Atcelti vilcieni: {n}",
+      "chipLiftsOk": "visi lifti un eskalatori darbojas",
+      "chipLive": "Dati {t}",
+      "now": "Tagad",
+      "servedBy": "Šeit kursē",
+      "linesHere": "Līnijas šeit"
     },
     "rail": {
       "late": "Kavējas vairāk nekā {m} min: {n} no {of}",
@@ -1001,7 +1050,11 @@
       "sight": "Ierobežots skats: reāllaika dati var būt novecojuši",
       "line": "Līnija {line}: {lamp}",
       "green": "Mūsu avoti neko neziņo – bez garantijas",
-      "few": "Pārāk maz reisu novērtējumam"
+      "few": "Pārāk maz reisu novērtējumam",
+      "dep": "atiešanas",
+      "arr": "pienākšanas",
+      "lines": "Luksofors pa līnijām",
+      "long": "Tālsatiksme"
     },
     "lampGrey": "Pelēks",
     "alertLines": "līnijas: {lines}",
@@ -1025,6 +1078,30 @@
       "motorways": "Tuvākās automaģistrāles",
       "stations": "Tuvākās stacijas",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Pieturas tuvumā",
+      "lead": "Metro, tramvajs un autobuss {d} rādiusā kājām",
+      "none": "Citas pieturas {d} rādiusā nav.",
+      "error": "Tuvējās pieturas pašlaik nevar nolasīt.",
+      "noDepartures": "Nākamajā stundā atiešanu nav.",
+      "all": "Visas atiešanas no šīs pieturas",
+      "roadsTitle": "Satiksme ap staciju",
+      "roadsInner": "Līdz {d}",
+      "roadsOuter": "No {a} līdz {b}",
+      "roadsNone": "Satiksmes ziņu {d} rādiusā nav.",
+      "roadsError": "Satiksmes ziņas pašlaik nevar nolasīt.",
+      "map": "Karte: stacija centrā, pieturas ar saviem burtiem"
+    },
+    "parkingCharging": {
+      "title": "Stāvvietas un uzlāde",
+      "lead": "Stāvvietas un uzlādes punkti {d} rādiusā no stacijas",
+      "noParking": "{d} rādiusā mēs nezinām nevienu stāvvietu.",
+      "noCharging": "{d} rādiusā mēs nezinām nevienu uzlādes punktu."
+    },
+    "sources": {
+      "title": "Avoti",
+      "lead": "Šajā lapā izmantoti atvērtie dati; katrs avots ar licenci un datumu:"
     }
   },
   "state": {
