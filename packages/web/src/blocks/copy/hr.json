@@ -169,7 +169,11 @@
           "few": "{n} čvora i križanja",
           "other": "{n} čvorova i križanja"
         }
-      }
+      },
+      "listsHead": "Zatvaranja, zastoji i radovi na cesti na autocesti {road}",
+      "noneHere": "nema",
+      "more": "i još {n} – vaš AI asistent navodi sve",
+      "landFrom": "odavde {land}"
     },
     "kind": {
       "closure": "Zatvaranje",
@@ -228,7 +232,11 @@
         "reference": "referentni podaci"
       },
       "dataDate": "stanje podataka: {d}",
-      "sources": "izvori: {list}"
+      "sources": "izvori: {list}",
+      "quiet": "Ništa nije prijavljeno:",
+      "checked": "provjereno {t}",
+      "never": "još nije očitano",
+      "onAsk": "cijene na upit"
     },
     "ampel": {
       "head": "Semafor za {road}",
@@ -267,7 +275,11 @@
       },
       "more": "Još razloga u popisima ispod: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Razlozi"
+      "reasonsLabel": "Razlozi",
+      "sight": {
+        "autobahnStale": "Ograničen pregled: obavijesti Autobahn GmbH možda su zastarjele (stanje {t})",
+        "autobahnMissing": "Ograničen pregled: obavijesti Autobahn GmbH trenutačno nisu čitljive"
+      }
     },
     "timeline": {
       "timelineHead": "Danas, sat po sat",
@@ -344,7 +356,10 @@
       "error": "Parkirališta trenutačno nisu čitljiva.",
       "cap": "Prikazano: {n} od {m} – prvo ona koja javljaju slobodna mjesta, zatim redom uz cestu. Odaberite dionicu da vidite sva.",
       "noLive": "Bez broja slobodnih mjesta: operater ih ne javlja.",
-      "osmCap": "Prikazano: {n} od {m}, redom uz cestu. Odaberite dionicu da vidite sva."
+      "osmCap": "Prikazano: {n} od {m}, redom uz cestu. Odaberite dionicu da vidite sva.",
+      "osm": "Još parkirališta i garaža prema OpenStreetMapu",
+      "offer": "Ovi unosi dolaze iz naše baze podataka izvedene iz OpenStreetMapa. Cjelovitu strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0 šaljemo besplatno na zahtjev – kontakt je u {link}.",
+      "offerLink": "impresumu"
     },
     "charging": {
       "head": "Punjenje",
@@ -422,7 +437,149 @@
       "point": "Svaki redak vrijedi za lokaciju postaje, a ne za cijelu dionicu.",
       "clearAdd": "prognoza stanja kolnika (model, ne mjerenje) na postaji {station}, {d}: {cls}"
     },
-    "km": "{km} od početka rute"
+    "km": "{km} od početka rute",
+    "map": {
+      "head": "Karta",
+      "title": "Shematska karta autoceste {road}",
+      "desc": "Autocesta {road}, dionica {a} – {b}, shematski ucrtana kroz svoje čvorove, s prijavljenim zatvaranjima, radovima na cesti i zastojima.",
+      "schematic": "Shematski: crta spaja točke Location Code List po redu – nije u mjerilu i nije navigacijska karta. Gdje popis ima prazninu, i crta je prekinuta.",
+      "sources": "Izvori karte",
+      "legend": "Legenda",
+      "closure": "Zatvaranje",
+      "roadworks": "Radovi na cesti",
+      "jam": "Zastoj",
+      "junction": "Čvor ili križanje",
+      "notDrawn": "Obavijesti koje su predaleko od crte i nalaze se samo na popisima: {n}.",
+      "stand": "Stanje {t}",
+      "parking": "Odmorište ili parkiralište za kamione",
+      "charging": "Punionica",
+      "weather": "Cestovna meteorološka postaja"
+    },
+    "rules": {
+      "head": "Na svakoj autocesti",
+      "speed": "Na autocesti nema općeg ograničenja brzine ondje gdje znak ne određuje drukčije; preporučena brzina je 130 km/h. Tko vozi brže, može u nesreći snositi dio odgovornosti. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Koridor za interventna vozila: čim se promet uspori na autocesti ili izvangradskoj cesti s najmanje dvije trake po smjeru, ostavite slobodan prolaz između krajnje lijeve trake i one do nje — odmah, a ne tek kad stignu plava svjetla. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 poziva hitnu pomoć i vatrogasce (u cijeloj Europi), 110 policiju — besplatno iz svake mreže, i bez kredita. (Notrufverordnung (NotrufV))",
+      "reviewed": "Provjereno {d} · Informativno, nije pravni savjet."
+    },
+    "faq": {
+      "head": "Pitanja o autocesti {road}",
+      "closedQ": "Je li autocesta {road} zatvorena?",
+      "closedYes": "Da – na {road} sada je prijavljeno: {counts} ({stand}).",
+      "closedNo": "Ne – na {road} trenutačno nije prijavljeno zatvaranje ({stand}).",
+      "worksQ": "Gdje su radovi na autocesti {road}?",
+      "worksYes": "Na {road} sada je prijavljeno: {counts} ({stand}).",
+      "worksNo": "Na {road} trenutačno nisu prijavljeni radovi ({stand}).",
+      "jamQ": "Ima li gužve na {road}?",
+      "jamYes": "Da – na {road} sada je prijavljeno: {counts} ({stand}).",
+      "jamNo": "Ne – na {road} trenutačno nije prijavljena gužva ({stand}).",
+      "at": "Gdje: {list}."
+    },
+    "ask": {
+      "head": "Pitajte svog AI asistenta",
+      "invite": "Povežite ViaFrei jednom sa svojim AI asistentom – a zatim samo pitajte. Bez računa, bez ključa.",
+      "address": "Adresa",
+      "how": "Kako ga povezati",
+      "example": "Na primjer",
+      "source": "Izvor: {s}",
+      "qJams": "Ima li trenutačno zastoja na {road}?",
+      "aJams": "Da, {jams}. Prvi: {where} (stanje {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Je li {road} trenutačno negdje zatvorena?",
+      "aClosures": "Da, {closures}, primjerice {where} (stanje {t}).",
+      "qPlanned": "Koja su potpuna zatvaranja planirana na {road} u sljedećih {d} dana?",
+      "aPlanned": "{planned}. Sljedeće od {s}: {where} (stanje {t}).",
+      "qRoute": "Gdje počinje, a gdje završava {road}?",
+      "aRoute": "Trasa autoceste {road}: {a} – {b}; ima {n}.",
+      "qRescue": "Na što moram paziti u zastoju na {road}?",
+      "plannedN": {
+        "one": "{n} planirano potpuno zatvaranje",
+        "few": "{n} planirana potpuna zatvaranja",
+        "other": "{n} planiranih potpunih zatvaranja"
+      },
+      "qTruck": "Gdje na {road} trenutačno mogu naći slobodno mjesto za kamion?",
+      "aTruck": "{name} {where}: slobodno {n} (stanje {t}).",
+      "qCharge": "Gdje na {road} mogu brzo napuniti auto?",
+      "aCharge": "S najmanje {kw} kW: {n}, primjerice {name} {where}, do {max} kW (pročitano {t}).",
+      "sites": {
+        "one": "{n} lokacija",
+        "few": "{n} lokacije",
+        "other": "{n} lokacija"
+      }
+    },
+    "amenity": {
+      "head": "Sadržaji prema izdavaču: {list}",
+      "none": "Sadržaji: nema podataka",
+      "words": {
+        "toilet": "WC",
+        "accessible_toilet": "WC za osobe s invaliditetom",
+        "shower": "tuš",
+        "restaurant": "restoran",
+        "snack": "zalogajnica",
+        "cafe": "kafić",
+        "shop": "trgovina",
+        "fuel": "benzinska postaja",
+        "charging": "punionica",
+        "drinking_water": "pitka voda",
+        "picnic": "mjesto za piknik",
+        "playground": "dječje igralište",
+        "wifi": "Wi-Fi",
+        "security": "čuvano područje"
+      },
+      "no": {
+        "toilet": "WC: nema",
+        "accessible_toilet": "WC za osobe s invaliditetom: nema",
+        "shower": "tuš: nema",
+        "restaurant": "restoran: nema",
+        "snack": "zalogajnica: nema",
+        "cafe": "kafić: nema",
+        "shop": "trgovina: nema",
+        "fuel": "benzinska postaja: nema",
+        "charging": "punionica: nema",
+        "drinking_water": "pitka voda: nema",
+        "picnic": "mjesto za piknik: nema",
+        "playground": "dječje igralište: nema",
+        "wifi": "Wi-Fi: nema",
+        "security": "čuvano područje: nema"
+      }
+    },
+    "intro": {
+      "route": "Autocesta {road} prolazi dionicom {a} – {b}",
+      "km": ", shematski duga oko {km}",
+      "lands": ", savezne zemlje: {list}",
+      "junctions": {
+        "one": ", s {n} čvorom",
+        "few": ", s {n} čvora i križanja autocesta",
+        "other": ", s {n} čvorova i križanja autocesta"
+      },
+      "interchanges": {
+        "one": " (od toga {n} križanje autocesta)",
+        "few": " (od toga {n} križanja autocesta)",
+        "other": " (od toga {n} križanja autocesta)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Pretraži {road}",
+      "hint": "Izlaz, njegov broj, grad ili riječ, na primjer {junction}, 33, odmorište ili zatvaranje.",
+      "button": "Traži",
+      "head": "Pretraga na {road}",
+      "found": {
+        "one": "{n} rezultat za „{q}”",
+        "few": "{n} rezultata za „{q}”",
+        "other": "{n} rezultata za „{q}”"
+      },
+      "none": "Na {road} ništa nije pronađeno za „{q}”.",
+      "didYouMean": "Jeste li mislili:",
+      "catalogue": "Pretraži sve autoceste",
+      "reset": "Očisti pretragu",
+      "junctions": "Izlazi i čvorišta",
+      "lands": "Savezne zemlje",
+      "rules": "Pravila",
+      "stretch": "Prikaži dionicu oko {junction}",
+      "stand": "stanje {t}",
+      "moreInGroup": "i još {n} — tražite preciznije"
+    }
   },
   "fuel": {
     "nearest": "Najbliže benzinske postaje u krugu od {d}",

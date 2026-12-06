@@ -160,7 +160,11 @@
           "one": "{n} Anschlussstelle, Kreuz oder Dreieck",
           "other": "{n} Anschlussstellen, Kreuze und Dreiecke"
         }
-      }
+      },
+      "listsHead": "Sperrungen, Staus und Baustellen auf der {road}",
+      "noneHere": "keine",
+      "more": "und {n} weitere – Ihr KI-Assistent nennt alle",
+      "landFrom": "ab hier {land}"
     },
     "kind": {
       "closure": "Sperrung",
@@ -218,7 +222,11 @@
         "reference": "Referenzdaten"
       },
       "dataDate": "Datenstand {d}",
-      "sources": "Quellen: {list}"
+      "sources": "Quellen: {list}",
+      "quiet": "Nichts gemeldet:",
+      "checked": "geprüft {t}",
+      "never": "noch kein Abruf",
+      "onAsk": "Preise beim Abruf"
     },
     "ampel": {
       "head": "Ampel für die {road}",
@@ -257,7 +265,11 @@
       },
       "more": "{n} weitere Gründe in den Listen unten.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Gründe"
+      "reasonsLabel": "Gründe",
+      "sight": {
+        "autobahnStale": "Sicht eingeschränkt: Meldungen der Autobahn GmbH möglicherweise veraltet (Stand {t})",
+        "autobahnMissing": "Sicht eingeschränkt: Meldungen der Autobahn GmbH derzeit nicht lesbar"
+      }
     },
     "timeline": {
       "timelineHead": "Heute, Stunde für Stunde",
@@ -331,7 +343,10 @@
       "error": "Die Parkplätze sind gerade nicht lesbar.",
       "cap": "Gezeigt: {n} von {m} – zuerst die mit Angabe freier Plätze, dann in Streckenfolge. Wählen Sie einen Abschnitt für alle.",
       "noLive": "Ohne Angabe freier Plätze: Der Betreiber meldet keine.",
-      "osmCap": "Gezeigt: {n} von {m}, in Streckenfolge. Wählen Sie einen Abschnitt für alle."
+      "osmCap": "Gezeigt: {n} von {m}, in Streckenfolge. Wählen Sie einen Abschnitt für alle.",
+      "osm": "Weitere Parkplätze und Parkhäuser laut OpenStreetMap",
+      "offer": "Diese Einträge stammen aus unserer von OpenStreetMap abgeleiteten Datenbank. Eine vollständige, maschinenlesbare Kopie (CSV) unter der ODbL 1.0 senden wir auf Anfrage kostenlos – Kontakt im {link}.",
+      "offerLink": "Impressum"
     },
     "charging": {
       "head": "Laden",
@@ -408,7 +423,144 @@
       "point": "Jede Zeile gilt für den Standort der Station, nicht für die ganze Strecke.",
       "clearAdd": "Straßenwetter-Prognose (Modell, keine Messung) an der Station {station}, {d}: {cls}"
     },
-    "km": "{km} ab Anfang der Strecke"
+    "km": "{km} ab Anfang der Strecke",
+    "map": {
+      "head": "Karte",
+      "title": "Schematische Karte der {road}",
+      "desc": "Die {road} von {a} bis {b}, schematisch über ihre Anschlussstellen gezeichnet, mit den gemeldeten Sperrungen, Baustellen und Staus.",
+      "schematic": "Schematisch: Die Linie verbindet die Punkte der Location Code List in ihrer Reihenfolge – nicht maßstabsgetreu, keine Navigationskarte. Wo die Liste eine Lücke hat, ist auch die Linie unterbrochen.",
+      "sources": "Quellen der Karte",
+      "legend": "Legende",
+      "closure": "Sperrung",
+      "roadworks": "Baustelle",
+      "jam": "Stau",
+      "junction": "Anschlussstelle, Kreuz oder Dreieck",
+      "notDrawn": "{n} Meldungen liegen nicht nahe genug an der Linie und sind nur in den Listen.",
+      "stand": "Stand {t}",
+      "parking": "Rastanlage oder Lkw-Parkplatz",
+      "charging": "Ladestation",
+      "weather": "Straßenwetter-Station"
+    },
+    "rules": {
+      "head": "Auf jeder Autobahn",
+      "speed": "Auf Autobahnen gibt es kein allgemeines Tempolimit, wo kein Schild etwas anderes anordnet; empfohlen ist die Richtgeschwindigkeit 130 km/h. Wer schneller fährt, kann bei einem Unfall mithaften. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Rettungsgasse: Sobald der Verkehr auf Autobahnen und Außerortsstraßen mit mindestens zwei Spuren je Richtung stockt, ist zwischen der äußerst linken und der daneben liegenden Spur eine Gasse frei zu halten — sofort, nicht erst wenn das Blaulicht kommt. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 ruft Rettungsdienst und Feuerwehr (europaweit), 110 die Polizei — kostenlos aus jedem Netz, auch ohne Guthaben. (Notrufverordnung (NotrufV))",
+      "reviewed": "Geprüft am {d} · Informativ, keine Rechtsberatung."
+    },
+    "faq": {
+      "head": "Fragen zur {road}",
+      "closedQ": "Ist die {road} gesperrt?",
+      "closedYes": "Ja – auf der {road} jetzt gemeldet: {counts} ({stand}).",
+      "closedNo": "Nein – auf der {road} ist derzeit keine Sperrung gemeldet ({stand}).",
+      "worksQ": "Wo sind Baustellen auf der {road}?",
+      "worksYes": "Auf der {road} jetzt gemeldet: {counts} ({stand}).",
+      "worksNo": "Auf der {road} ist derzeit keine Baustelle gemeldet ({stand}).",
+      "jamQ": "Gibt es Stau auf der {road}?",
+      "jamYes": "Ja – auf der {road} jetzt gemeldet: {counts} ({stand}).",
+      "jamNo": "Nein – auf der {road} ist derzeit kein Stau gemeldet ({stand}).",
+      "at": "Betroffen: {list}."
+    },
+    "ask": {
+      "head": "Fragen Sie Ihren KI-Assistenten",
+      "invite": "Verbinden Sie ViaFrei einmal mit Ihrem KI-Assistenten – danach fragen Sie einfach. Kein Konto, kein Schlüssel.",
+      "address": "Adresse",
+      "how": "So verbinden Sie ihn",
+      "example": "Zum Beispiel",
+      "source": "Quelle: {s}",
+      "qJams": "Gibt es gerade Stau auf der {road}?",
+      "aJams": "Ja, {jams}. Zuerst: {where} (Stand {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Ist die {road} gerade irgendwo gesperrt?",
+      "aClosures": "Ja, {closures}, zum Beispiel {where} (Stand {t}).",
+      "qPlanned": "Welche Vollsperrungen sind auf der {road} in den nächsten {d} Tagen geplant?",
+      "aPlanned": "{planned}. Die nächste ab {s}: {where} (Stand {t}).",
+      "qRoute": "Wo beginnt und wo endet die {road}?",
+      "aRoute": "Die {road} führt von {a} bis {b}, mit {n}.",
+      "qRescue": "Was muss ich bei Stau auf der {road} beachten?",
+      "plannedN": {
+        "one": "{n} geplante Vollsperrung",
+        "other": "{n} geplante Vollsperrungen"
+      },
+      "qTruck": "Wo finde ich an der {road} gerade einen freien Lkw-Parkplatz?",
+      "aTruck": "{name} {where}: {n} frei (Stand {t}).",
+      "qCharge": "Wo kann ich an der {road} schnell laden?",
+      "aCharge": "An {n} mit mindestens {kw} kW, zum Beispiel {name} {where}, bis {max} kW (gelesen {t}).",
+      "sites": {
+        "one": "{n} Standort",
+        "other": "{n} Standorten"
+      }
+    },
+    "amenity": {
+      "head": "Ausstattung laut Herausgeber: {list}",
+      "none": "Ausstattung: keine Angaben",
+      "words": {
+        "toilet": "WC",
+        "accessible_toilet": "barrierefreies WC",
+        "shower": "Dusche",
+        "restaurant": "Restaurant",
+        "snack": "Imbiss",
+        "cafe": "Café",
+        "shop": "Shop",
+        "fuel": "Tankstelle",
+        "charging": "Ladesäule",
+        "drinking_water": "Trinkwasser",
+        "picnic": "Picknickplatz",
+        "playground": "Spielplatz",
+        "wifi": "WLAN",
+        "security": "gesichertes Gelände"
+      },
+      "no": {
+        "toilet": "kein WC",
+        "accessible_toilet": "kein barrierefreies WC",
+        "shower": "keine Dusche",
+        "restaurant": "kein Restaurant",
+        "snack": "kein Imbiss",
+        "cafe": "kein Café",
+        "shop": "kein Shop",
+        "fuel": "keine Tankstelle",
+        "charging": "keine Ladesäule",
+        "drinking_water": "kein Trinkwasser",
+        "picnic": "kein Picknickplatz",
+        "playground": "kein Spielplatz",
+        "wifi": "kein WLAN",
+        "security": "kein gesichertes Gelände"
+      }
+    },
+    "intro": {
+      "route": "Die {road} führt von {a} bis {b}",
+      "km": ", schematisch etwa {km} lang",
+      "lands": ", durch {list}",
+      "junctions": {
+        "one": ", mit {n} Anschlussstelle",
+        "other": ", mit {n} Anschlussstellen, Kreuzen und Dreiecken"
+      },
+      "interchanges": {
+        "one": " (davon {n} Kreuz oder Dreieck)",
+        "other": " (davon {n} Kreuze und Dreiecke)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Auf der {road} suchen",
+      "hint": "Anschlussstelle, Nummer, Ort oder Stichwort, zum Beispiel {junction}, AS 33, Rastanlage oder Sperrung.",
+      "button": "Suchen",
+      "head": "Suche auf der {road}",
+      "found": {
+        "one": "{n} Treffer für „{q}“",
+        "other": "{n} Treffer für „{q}“"
+      },
+      "none": "Auf der {road} nichts gefunden für „{q}“.",
+      "didYouMean": "Meinten Sie:",
+      "catalogue": "In allen Autobahnen suchen",
+      "reset": "Suche zurücksetzen",
+      "junctions": "Anschlussstellen, Kreuze und Dreiecke",
+      "lands": "Bundesländer",
+      "rules": "Regeln",
+      "stretch": "Abschnitt um {junction} zeigen",
+      "stand": "Stand {t}",
+      "moreInGroup": "und {n} weitere – genauer suchen"
+    }
   },
   "fuel": {
     "nearest": "Die nächsten Tankstellen im Umkreis von {d}",

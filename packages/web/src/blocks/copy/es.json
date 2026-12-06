@@ -160,7 +160,11 @@
           "one": "{n} salida o enlace",
           "other": "{n} salidas y enlaces"
         }
-      }
+      },
+      "listsHead": "Cierres, atascos y obras en la {road}",
+      "noneHere": "ninguno",
+      "more": "y {n} más: su asistente de IA los nombra todos",
+      "landFrom": "desde aquí {land}"
     },
     "kind": {
       "closure": "Cierre",
@@ -218,7 +222,11 @@
         "reference": "datos de referencia"
       },
       "dataDate": "datos a {d}",
-      "sources": "fuentes: {list}"
+      "sources": "fuentes: {list}",
+      "quiet": "Nada notificado:",
+      "checked": "comprobado {t}",
+      "never": "aún sin lectura",
+      "onAsk": "precios a petición"
     },
     "ampel": {
       "head": "Semáforo de la {road}",
@@ -257,7 +265,11 @@
       },
       "more": "Otros motivos en las listas de abajo: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Motivos"
+      "reasonsLabel": "Motivos",
+      "sight": {
+        "autobahnStale": "Visibilidad limitada: los avisos de la Autobahn GmbH pueden estar desactualizados (actualizado: {t})",
+        "autobahnMissing": "Visibilidad limitada: los avisos de la Autobahn GmbH no se pueden leer en este momento"
+      }
     },
     "timeline": {
       "timelineHead": "Hoy, hora a hora",
@@ -331,7 +343,10 @@
       "error": "Los aparcamientos no se pueden leer en este momento.",
       "cap": "Se muestran {n} de {m}: primero los que notifican plazas libres, después por orden de la vía. Elija un tramo para verlos todos.",
       "noLive": "Sin cifra de plazas libres: el operador no notifica ninguna.",
-      "osmCap": "Se muestran {n} de {m}, por orden de la vía. Elija un tramo para verlos todos."
+      "osmCap": "Se muestran {n} de {m}, por orden de la vía. Elija un tramo para verlos todos.",
+      "osm": "Más aparcamientos cartografiados por OpenStreetMap",
+      "offer": "Estas entradas proceden de nuestra base de datos derivada de OpenStreetMap. Si lo solicita, le enviamos gratis una copia completa legible por máquina (CSV) bajo la ODbL 1.0; los datos de contacto están en el {link}.",
+      "offerLink": "aviso legal"
     },
     "charging": {
       "head": "Recarga",
@@ -408,7 +423,144 @@
       "point": "Cada línea vale para la ubicación de la estación, no para toda la carretera.",
       "clearAdd": "previsión del estado de la calzada (modelo, no medición) en la estación {station}, {d}: {cls}"
     },
-    "km": "{km} desde el inicio de la ruta"
+    "km": "{km} desde el inicio de la ruta",
+    "map": {
+      "head": "Mapa",
+      "title": "Mapa esquemático de la {road}",
+      "desc": "La {road} de {a} a {b}, dibujada de forma esquemática por sus salidas, con los cierres, obras y atascos notificados.",
+      "schematic": "Esquema: la línea une los puntos de la Location Code List en su orden; no está a escala y no es un mapa de navegación. Donde la lista tiene un hueco, la línea también se interrumpe.",
+      "sources": "Fuentes del mapa",
+      "legend": "Leyenda",
+      "closure": "Cierre",
+      "roadworks": "Obras",
+      "jam": "Atasco",
+      "junction": "Salida o enlace",
+      "notDrawn": "Avisos demasiado lejos de la línea, que solo figuran en las listas: {n}.",
+      "stand": "Estado {t}",
+      "parking": "Área de servicio o aparcamiento para camiones",
+      "charging": "Estación de recarga",
+      "weather": "Estación de meteorología vial"
+    },
+    "rules": {
+      "head": "En todas las autopistas",
+      "speed": "En la autopista alemana no hay límite general de velocidad donde ninguna señal indique otra cosa; la velocidad recomendada es de 130 km/h. Si circula más rápido, puede compartir la responsabilidad en caso de accidente. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Carril de emergencia: en cuanto el tráfico se ralentiza en una autopista o carretera interurbana con al menos dos carriles por sentido, deje libre un pasillo entre el carril de más a la izquierda y el de al lado, de inmediato, no cuando lleguen las luces azules. (§ 11 Abs. 2 StVO)",
+      "numbers": "El 112 comunica con ambulancias y bomberos (en toda Europa) y el 110 con la policía, gratis desde cualquier red, con o sin saldo. (Notrufverordnung (NotrufV))",
+      "reviewed": "Revisado el {d} · Información, no asesoramiento jurídico."
+    },
+    "faq": {
+      "head": "Preguntas sobre la {road}",
+      "closedQ": "¿Está cortada la {road}?",
+      "closedYes": "Sí – en la {road} se informa ahora de: {counts} ({stand}).",
+      "closedNo": "No – ahora no se informa de ningún corte en la {road} ({stand}).",
+      "worksQ": "¿Dónde hay obras en la {road}?",
+      "worksYes": "En la {road} se informa ahora de: {counts} ({stand}).",
+      "worksNo": "Ahora no se informa de obras en la {road} ({stand}).",
+      "jamQ": "¿Hay atascos en la {road}?",
+      "jamYes": "Sí – en la {road} se informa ahora de: {counts} ({stand}).",
+      "jamNo": "No – ahora no se informa de atascos en la {road} ({stand}).",
+      "at": "Dónde: {list}."
+    },
+    "ask": {
+      "head": "Pregunte a su asistente de IA",
+      "invite": "Conecte ViaFrei una vez a su asistente de IA y después solo tiene que preguntar. Sin cuenta, sin clave.",
+      "address": "Dirección",
+      "how": "Cómo conectarlo",
+      "example": "Por ejemplo",
+      "source": "Fuente: {s}",
+      "qJams": "¿Hay atascos ahora mismo en la {road}?",
+      "aJams": "Sí, {jams}. Primero: {where} (actualizado: {t}).",
+      "delay": "+{m} min",
+      "qClosures": "¿Está cerrada la {road} en algún punto ahora mismo?",
+      "aClosures": "Sí, {closures}, por ejemplo {where} (actualizado: {t}).",
+      "qPlanned": "¿Qué cortes totales hay previstos en la {road} en los próximos {d} días?",
+      "aPlanned": "{planned}. El próximo desde {s}: {where} (actualizado: {t}).",
+      "qRoute": "¿Dónde empieza y dónde termina la {road}?",
+      "aRoute": "La {road} va de {a} a {b}, con {n}.",
+      "qRescue": "¿Qué tengo que hacer en un atasco en la {road}?",
+      "plannedN": {
+        "one": "{n} corte total previsto",
+        "other": "{n} cortes totales previstos"
+      },
+      "qTruck": "¿Dónde encuentro ahora mismo una plaza libre para camiones en la {road}?",
+      "aTruck": "{name} {where}: libres: {n} (actualizado: {t}).",
+      "qCharge": "¿Dónde puedo cargar rápido en la {road}?",
+      "aCharge": "{n} con al menos {kw} kW, por ejemplo {name} {where}, hasta {max} kW (leído: {t}).",
+      "sites": {
+        "one": "{n} estación",
+        "other": "{n} estaciones"
+      }
+    },
+    "amenity": {
+      "head": "Servicios según el editor: {list}",
+      "none": "Servicios: sin datos",
+      "words": {
+        "toilet": "aseos",
+        "accessible_toilet": "aseos accesibles",
+        "shower": "ducha",
+        "restaurant": "restaurante",
+        "snack": "cafetería-snack",
+        "cafe": "cafetería",
+        "shop": "tienda",
+        "fuel": "gasolinera",
+        "charging": "punto de recarga",
+        "drinking_water": "agua potable",
+        "picnic": "zona de pícnic",
+        "playground": "parque infantil",
+        "wifi": "wifi",
+        "security": "recinto vigilado"
+      },
+      "no": {
+        "toilet": "sin aseos",
+        "accessible_toilet": "sin aseos accesibles",
+        "shower": "sin ducha",
+        "restaurant": "sin restaurante",
+        "snack": "sin cafetería-snack",
+        "cafe": "sin cafetería",
+        "shop": "sin tienda",
+        "fuel": "sin gasolinera",
+        "charging": "sin punto de recarga",
+        "drinking_water": "sin agua potable",
+        "picnic": "sin zona de pícnic",
+        "playground": "sin parque infantil",
+        "wifi": "sin wifi",
+        "security": "sin recinto vigilado"
+      }
+    },
+    "intro": {
+      "route": "La {road} va de {a} a {b}",
+      "km": ", con unos {km} de longitud (esquemático)",
+      "lands": ", atravesando: {list}",
+      "junctions": {
+        "one": ", con {n} salida",
+        "other": ", con {n} salidas y enlaces"
+      },
+      "interchanges": {
+        "one": " ({n} de ellos, enlace entre autopistas)",
+        "other": " ({n} de ellos, enlaces entre autopistas)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Buscar en la {road}",
+      "hint": "Una salida, su número, una ciudad o una palabra, por ejemplo {junction}, 33, área de servicio o cierre.",
+      "button": "Buscar",
+      "head": "Búsqueda en la {road}",
+      "found": {
+        "one": "{n} resultado para «{q}»",
+        "other": "{n} resultados para «{q}»"
+      },
+      "none": "No se encontró nada en la {road} para «{q}».",
+      "didYouMean": "Quizá quiso decir:",
+      "catalogue": "Buscar en todas las autopistas",
+      "reset": "Borrar la búsqueda",
+      "junctions": "Salidas y enlaces",
+      "lands": "Estados federados",
+      "rules": "Normas",
+      "stretch": "Mostrar el tramo en torno a {junction}",
+      "stand": "a las {t}",
+      "moreInGroup": "y {n} más – busque con más precisión"
+    }
   },
   "fuel": {
     "nearest": "Las gasolineras más cercanas en un radio de {d}",

@@ -12,7 +12,7 @@ import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startHeldDigest } from "./held-digest.js";
 import { t } from "../src/i18n/index.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -25,7 +25,7 @@ const FILES = {
   place: "/src/pages/[lang]/place/[slug].astro",
   motorway: "/src/pages/[lang]/autobahn/[road]/[...rest].astro",
 } as const;
-let digest: Awaited<ReturnType<typeof startRealDigest>> | undefined;
+let digest: Awaited<ReturnType<typeof startHeldDigest>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
 const saved = process.env["DIGEST_URL"];
@@ -33,14 +33,19 @@ const saved = process.env["DIGEST_URL"];
 const savedAround = process.env["VF_MOTORWAY_AROUND"];
 
 beforeAll(async () => {
-  digest = await startRealDigest();
+  digest = await startHeldDigest();
   process.env["DIGEST_URL"] = digest.url;
   process.env["VF_MOTORWAY_AROUND"] = "1";
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   container = await AstroContainer.create();
   for (const f of Object.values(FILES)) await vite.ssrLoadModule(f);
-}, 30_000);
+  // every page of every case rendered once before the cases, so a case's reads are answered from the front's memory and
+  // a loaded machine cannot push one past the page's own deadline (`held-digest.ts`); the warm-up has the time it needs
+  await digest.warm(async () => {
+    for (const lang of LIVE_LANGS) for (const p of pages(lang)) await render(p.file, p.params, `${SITE_ORIGIN}${p.path}`, lang);
+  });
+}, 180_000);
 
 afterAll(async () => {
   await vite?.close();

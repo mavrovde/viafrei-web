@@ -178,7 +178,11 @@
           "many": "{n} sankryžos",
           "other": "{n} sankryžų"
         }
-      }
+      },
+      "listsHead": "Uždarymai, spūstys ir kelio darbai greitkelyje {road}",
+      "noneHere": "nėra",
+      "more": "ir dar {n} – jūsų DI asistentas nurodys juos visus",
+      "landFrom": "nuo čia {land}"
     },
     "kind": {
       "closure": "Uždarymas",
@@ -238,7 +242,11 @@
         "reference": "nuorodiniai duomenys"
       },
       "dataDate": "duomenys {d}",
-      "sources": "šaltiniai: {list}"
+      "sources": "šaltiniai: {list}",
+      "quiet": "Nieko nepranešta:",
+      "checked": "patikrinta {t}",
+      "never": "dar nenuskaityta",
+      "onAsk": "kainos pagal užklausą"
     },
     "ampel": {
       "head": "Šviesoforas: greitkelis {road}",
@@ -277,7 +285,11 @@
       },
       "more": "Kitos priežastys žemiau esančiuose sąrašuose: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Priežastys"
+      "reasonsLabel": "Priežastys",
+      "sight": {
+        "autobahnStale": "Ribotas matomumas: Autobahn GmbH pranešimai gali būti pasenę (duomenys: {t})",
+        "autobahnMissing": "Ribotas matomumas: Autobahn GmbH pranešimų šiuo metu nuskaityti negalima"
+      }
     },
     "timeline": {
       "timelineHead": "Šiandien, valanda po valandos",
@@ -357,7 +369,10 @@
       "error": "Stovėjimo aikštelių šiuo metu nuskaityti negalima.",
       "cap": "Rodoma: {n} iš {m} – pirmiausia tos, kurios praneša laisvas vietas, tada kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas.",
       "noLive": "Laisvų vietų skaičiaus nėra: operatorius jo nepraneša.",
-      "osmCap": "Rodoma: {n} iš {m}, kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas."
+      "osmCap": "Rodoma: {n} iš {m}, kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas.",
+      "osm": "Daugiau automobilių stovėjimo aikštelių, pažymėtų OpenStreetMap",
+      "offer": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš OpenStreetMap. Paprašius nemokamai atsiunčiame visą mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
+      "offerLink": "rekvizituose"
     },
     "charging": {
       "head": "Įkrovimas",
@@ -436,7 +451,154 @@
       "point": "Kiekviena eilutė galioja pačios stoties vietai, o ne visam keliui.",
       "clearAdd": "kelio dangos prognozė (modelis, ne matavimas) stotyje {station}, {d}: {cls}"
     },
-    "km": "{km} nuo maršruto pradžios"
+    "km": "{km} nuo maršruto pradžios",
+    "map": {
+      "head": "Žemėlapis",
+      "title": "Schematinis greitkelio {road} žemėlapis",
+      "desc": "{road} nuo {a} iki {b}, schemiškai nubrėžtas per sankryžas, su praneštais uždarymais, kelio darbais ir spūstimis.",
+      "schematic": "Schema: linija jungia Vietų kodų sąrašo (Location Code List) taškus jų eilės tvarka – ne masteliu, ne navigacijos žemėlapis. Kur sąraše yra spraga, linija taip pat nutrūksta.",
+      "sources": "Žemėlapio šaltiniai",
+      "legend": "Legenda",
+      "closure": "Uždarymas",
+      "roadworks": "Kelio darbai",
+      "jam": "Spūstis",
+      "junction": "Sankryža",
+      "notDrawn": "Pranešimai per toli nuo linijos, todėl pateikti tik sąrašuose: {n}.",
+      "stand": "Būklė {t}",
+      "parking": "Poilsio aikštelė ar sunkvežimių stovėjimo vieta",
+      "charging": "Įkrovimo stotelė",
+      "weather": "Kelių orų stotis"
+    },
+    "rules": {
+      "head": "Kiekviename greitkelyje",
+      "speed": "Greitkelyje nėra bendro greičio apribojimo, kur ženklas nenurodo kitaip; rekomenduojamas greitis – 130 km/h. Važiuojant greičiau, per avariją galite prisiimti dalį atsakomybės. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Gelbėjimo koridorius: kai tik eismas sulėtėja greitkelyje ar užmiesčio kelyje su bent dviem eismo juostomis viena kryptimi, palikite laisvą koridorių tarp kairiausios juostos ir šalia jos esančios — iš karto, o ne tik atvykus švyturėliams. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 – greitoji pagalba ir ugniagesiai (visoje Europoje), 110 – policija — nemokamai iš bet kurio tinklo, su sąskaitos likučiu ar be jo. (Notrufverordnung (NotrufV))",
+      "reviewed": "Peržiūrėta {d} · Informacija, o ne teisinė konsultacija."
+    },
+    "faq": {
+      "head": "Klausimai apie {road}",
+      "closedQ": "Ar greitkelis {road} uždarytas?",
+      "closedYes": "Taip – kelyje {road} dabar pranešta: {counts} ({stand}).",
+      "closedNo": "Ne – kelyje {road} šiuo metu uždarymų nepranešta ({stand}).",
+      "worksQ": "Kur vyksta kelio darbai kelyje {road}?",
+      "worksYes": "Kelyje {road} dabar pranešta: {counts} ({stand}).",
+      "worksNo": "Kelyje {road} šiuo metu kelio darbų nepranešta ({stand}).",
+      "jamQ": "Ar kelyje {road} yra spūstis?",
+      "jamYes": "Taip – kelyje {road} dabar pranešta: {counts} ({stand}).",
+      "jamNo": "Ne – kelyje {road} šiuo metu spūsčių nepranešta ({stand}).",
+      "at": "Kur: {list}."
+    },
+    "ask": {
+      "head": "Paklauskite savo DI asistento",
+      "invite": "Vieną kartą prijunkite ViaFrei prie savo DI asistento – o tada tiesiog klauskite. Be paskyros, be rakto.",
+      "address": "Adresas",
+      "how": "Kaip jį prijungti",
+      "example": "Pavyzdžiui",
+      "source": "Šaltinis: {s}",
+      "qJams": "Ar šiuo metu greitkelyje {road} yra spūsčių?",
+      "aJams": "Taip, {jams}. Pirmoji: {where} (duomenys: {t}).",
+      "delay": "+{m} min.",
+      "qClosures": "Ar {road} šiuo metu kur nors uždarytas?",
+      "aClosures": "Taip, {closures}, pavyzdžiui, {where} (duomenys: {t}).",
+      "qPlanned": "Kokie visiški uždarymai greitkelyje {road} planuojami per artimiausias {d} d.?",
+      "aPlanned": "{planned}. Kitas nuo {s}: {where} (duomenys: {t}).",
+      "qRoute": "Kur prasideda ir baigiasi {road}?",
+      "aRoute": "{road} eina nuo {a} iki {b}, jame {n}.",
+      "qRescue": "Ką turiu daryti spūstyje greitkelyje {road}?",
+      "plannedN": {
+        "one": "{n} planuojamas visiškas uždarymas",
+        "few": "{n} planuojami visiški uždarymai",
+        "many": "{n} planuojamo visiško uždarymo",
+        "other": "{n} planuojamų visiškų uždarymų"
+      },
+      "qTruck": "Kur šiuo metu greitkelyje {road} rasti laisvą sunkvežimio stovėjimo vietą?",
+      "aTruck": "{name} {where}: laisva {n} (duomenys: {t}).",
+      "qCharge": "Kur greitkelyje {road} galiu greitai įsikrauti?",
+      "aCharge": "Yra {n} su ne mažiau kaip {kw} kW, pavyzdžiui, {name} {where}, iki {max} kW (nuskaityta {t}).",
+      "sites": {
+        "one": "{n} vieta",
+        "few": "{n} vietos",
+        "many": "{n} vietos",
+        "other": "{n} vietų"
+      }
+    },
+    "amenity": {
+      "head": "Įranga pagal leidėją: {list}",
+      "none": "Įranga: duomenų nėra",
+      "words": {
+        "toilet": "tualetas",
+        "accessible_toilet": "pritaikytas tualetas",
+        "shower": "dušas",
+        "restaurant": "restoranas",
+        "snack": "užkandinė",
+        "cafe": "kavinė",
+        "shop": "parduotuvė",
+        "fuel": "degalinė",
+        "charging": "įkrovimo stotelė",
+        "drinking_water": "geriamasis vanduo",
+        "picnic": "iškylų vieta",
+        "playground": "vaikų žaidimų aikštelė",
+        "wifi": "Wi-Fi",
+        "security": "saugoma teritorija"
+      },
+      "no": {
+        "toilet": "tualetas: nėra",
+        "accessible_toilet": "pritaikytas tualetas: nėra",
+        "shower": "dušas: nėra",
+        "restaurant": "restoranas: nėra",
+        "snack": "užkandinė: nėra",
+        "cafe": "kavinė: nėra",
+        "shop": "parduotuvė: nėra",
+        "fuel": "degalinė: nėra",
+        "charging": "įkrovimo stotelė: nėra",
+        "drinking_water": "geriamasis vanduo: nėra",
+        "picnic": "iškylų vieta: nėra",
+        "playground": "vaikų žaidimų aikštelė: nėra",
+        "wifi": "Wi-Fi: nėra",
+        "security": "saugoma teritorija: nėra"
+      }
+    },
+    "intro": {
+      "route": "{road} eina nuo {a} iki {b}",
+      "km": ", apie {km} ilgio (schemiškai)",
+      "lands": ", per žemes: {list}",
+      "junctions": {
+        "one": ", jame {n} sankryža",
+        "few": ", jame {n} sankryžos",
+        "many": ", jame {n} sankryžos",
+        "other": ", jame {n} sankryžų"
+      },
+      "interchanges": {
+        "one": " (iš jų {n} greitkelių sankryža)",
+        "few": " (iš jų {n} greitkelių sankryžos)",
+        "many": " (iš jų {n} greitkelių sankryžos)",
+        "other": " (iš jų {n} greitkelių sankryžų)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Ieškoti {road}",
+      "hint": "Nuvažiavimas, jo numeris, miestas ar žodis, pavyzdžiui, {junction}, 33, poilsio aikštelė ar uždarymas.",
+      "button": "Ieškoti",
+      "head": "Paieška {road}",
+      "found": {
+        "one": "{n} rezultatas pagal „{q}“",
+        "few": "{n} rezultatai pagal „{q}“",
+        "many": "{n} rezultato pagal „{q}“",
+        "other": "{n} rezultatų pagal „{q}“"
+      },
+      "none": "{road} nieko nerasta pagal „{q}“.",
+      "didYouMean": "Ar turėjote omenyje:",
+      "catalogue": "Ieškoti visuose greitkeliuose",
+      "reset": "Išvalyti paiešką",
+      "junctions": "Nuvažiavimai ir sankryžos",
+      "lands": "Federalinės žemės",
+      "rules": "Taisyklės",
+      "stretch": "Rodyti atkarpą prie {junction}",
+      "stand": "{t} duomenimis",
+      "moreInGroup": "ir dar {n} — ieškokite tiksliau"
+    }
   },
   "fuel": {
     "nearest": "Artimiausios degalinės {d} spinduliu",

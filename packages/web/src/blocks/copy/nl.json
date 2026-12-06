@@ -160,7 +160,11 @@
           "one": "{n} aansluiting of knooppunt",
           "other": "{n} aansluitingen en knooppunten"
         }
-      }
+      },
+      "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}",
+      "noneHere": "geen",
+      "more": "en nog {n} – je AI-assistent noemt ze allemaal",
+      "landFrom": "vanaf hier {land}"
     },
     "kind": {
       "closure": "Afsluiting",
@@ -218,7 +222,11 @@
         "reference": "referentiegegevens"
       },
       "dataDate": "gegevens van {d}",
-      "sources": "bronnen: {list}"
+      "sources": "bronnen: {list}",
+      "quiet": "Niets gemeld:",
+      "checked": "gecontroleerd {t}",
+      "never": "nog niet gelezen",
+      "onAsk": "prijzen op aanvraag"
     },
     "ampel": {
       "head": "Verkeerslicht voor de {road}",
@@ -257,7 +265,11 @@
       },
       "more": "Meer redenen in de lijsten hieronder: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Redenen"
+      "reasonsLabel": "Redenen",
+      "sight": {
+        "autobahnStale": "Beperkt zicht: de meldingen van Autobahn GmbH zijn mogelijk verouderd (stand {t})",
+        "autobahnMissing": "Beperkt zicht: de meldingen van Autobahn GmbH zijn nu niet leesbaar"
+      }
     },
     "timeline": {
       "timelineHead": "Vandaag, uur voor uur",
@@ -331,7 +343,10 @@
       "error": "De parkeerplaatsen zijn nu niet leesbaar.",
       "cap": "Getoond: {n} van {m} – eerst die met vrije plaatsen, daarna in volgorde langs de weg. Kies een traject om alles te zien.",
       "noLive": "Geen aantal vrije plaatsen: de exploitant meldt er geen.",
-      "osmCap": "Getoond: {n} van {m}, in volgorde langs de weg. Kies een traject om alles te zien."
+      "osmCap": "Getoond: {n} van {m}, in volgorde langs de weg. Kies een traject om alles te zien.",
+      "osm": "Meer parkeerplaatsen en parkeergarages volgens OpenStreetMap",
+      "offer": "Deze gegevens komen uit onze database die is afgeleid van OpenStreetMap. Een volledige, machineleesbare kopie (CSV) onder de ODbL 1.0 sturen we op verzoek gratis – contactgegevens in het {link}.",
+      "offerLink": "colofon"
     },
     "charging": {
       "head": "Laden",
@@ -408,7 +423,144 @@
       "point": "Elke regel geldt voor de locatie van het station zelf, niet voor de hele weg.",
       "clearAdd": "wegweerverwachting (model, geen meting) bij station {station}, {d}: {cls}"
     },
-    "km": "{km} vanaf het begin van de route"
+    "km": "{km} vanaf het begin van de route",
+    "map": {
+      "head": "Kaart",
+      "title": "Schematische kaart van de {road}",
+      "desc": "De {road} van {a} tot {b}, schematisch getekend langs de aansluitingen, met de gemelde afsluitingen, wegwerkzaamheden en files.",
+      "schematic": "Schematisch: de lijn verbindt de punten van de Location Code List in hun volgorde – niet op schaal, geen navigatiekaart. Waar de lijst een gat heeft, is ook de lijn onderbroken.",
+      "sources": "Bronnen van de kaart",
+      "legend": "Legenda",
+      "closure": "Afsluiting",
+      "roadworks": "Wegwerkzaamheden",
+      "jam": "File",
+      "junction": "Aansluiting of knooppunt",
+      "notDrawn": "Meldingen die niet dicht genoeg bij de lijn liggen en alleen in de lijsten staan: {n}.",
+      "stand": "Bijgewerkt om {t}",
+      "parking": "Verzorgingsplaats of vrachtwagenparking",
+      "charging": "Laadstation",
+      "weather": "Wegweerstation"
+    },
+    "rules": {
+      "head": "Op elke snelweg",
+      "speed": "Op de Duitse snelweg geldt geen algemene snelheidslimiet waar geen bord iets anders aangeeft; de adviessnelheid is 130 km/h. Wie harder rijdt, kan bij een ongeval medeaansprakelijk zijn. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Reddingsstrook: zodra het verkeer op een snelweg of weg buiten de bebouwde kom met minstens twee rijstroken per richting stokt, houd je een strook vrij tussen de meest linkse rijstrook en de rijstrook ernaast — meteen, niet pas als de zwaailichten komen. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 bereikt ambulance en brandweer (in heel Europa), 110 de politie — gratis vanuit elk netwerk, ook zonder beltegoed. (Notrufverordnung (NotrufV))",
+      "reviewed": "Gecontroleerd op {d} · Ter informatie, geen juridisch advies."
+    },
+    "faq": {
+      "head": "Vragen over de {road}",
+      "closedQ": "Is de {road} afgesloten?",
+      "closedYes": "Ja – op de {road} nu gemeld: {counts} ({stand}).",
+      "closedNo": "Nee – op de {road} is op dit moment geen afsluiting gemeld ({stand}).",
+      "worksQ": "Waar zijn werkzaamheden op de {road}?",
+      "worksYes": "Op de {road} nu gemeld: {counts} ({stand}).",
+      "worksNo": "Op de {road} zijn op dit moment geen werkzaamheden gemeld ({stand}).",
+      "jamQ": "Staat er file op de {road}?",
+      "jamYes": "Ja – op de {road} nu gemeld: {counts} ({stand}).",
+      "jamNo": "Nee – op de {road} is op dit moment geen file gemeld ({stand}).",
+      "at": "Waar: {list}."
+    },
+    "ask": {
+      "head": "Vraag het je AI-assistent",
+      "invite": "Verbind ViaFrei één keer met je AI-assistent – daarna vraag je gewoon. Geen account, geen sleutel.",
+      "address": "Adres",
+      "how": "Zo verbind je hem",
+      "example": "Bijvoorbeeld",
+      "source": "Bron: {s}",
+      "qJams": "Staat er nu file op de {road}?",
+      "aJams": "Ja, {jams}. Eerst: {where} (stand {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Is de {road} nu ergens afgesloten?",
+      "aClosures": "Ja, {closures}, bijvoorbeeld {where} (stand {t}).",
+      "qPlanned": "Welke volledige afsluitingen zijn er de komende {d} dagen gepland op de {road}?",
+      "aPlanned": "{planned}. De volgende vanaf {s}: {where} (stand {t}).",
+      "qRoute": "Waar begint en eindigt de {road}?",
+      "aRoute": "De {road} loopt van {a} tot {b}, met {n}.",
+      "qRescue": "Waar moet ik op letten bij een file op de {road}?",
+      "plannedN": {
+        "one": "{n} geplande volledige afsluiting",
+        "other": "{n} geplande volledige afsluitingen"
+      },
+      "qTruck": "Waar vind ik nu een vrije vrachtwagenparkeerplaats aan de {road}?",
+      "aTruck": "{name} {where}: {n} vrij (stand {t}).",
+      "qCharge": "Waar kan ik snelladen aan de {road}?",
+      "aCharge": "Op {n} met minstens {kw} kW, bijvoorbeeld {name} {where}, tot {max} kW (gelezen {t}).",
+      "sites": {
+        "one": "{n} locatie",
+        "other": "{n} locaties"
+      }
+    },
+    "amenity": {
+      "head": "Voorzieningen volgens de uitgever: {list}",
+      "none": "Voorzieningen: niet opgegeven",
+      "words": {
+        "toilet": "toilet",
+        "accessible_toilet": "toegankelijk toilet",
+        "shower": "douche",
+        "restaurant": "restaurant",
+        "snack": "snackbar",
+        "cafe": "café",
+        "shop": "winkel",
+        "fuel": "tankstation",
+        "charging": "laadpaal",
+        "drinking_water": "drinkwater",
+        "picnic": "picknickplaats",
+        "playground": "speeltuin",
+        "wifi": "wifi",
+        "security": "beveiligd terrein"
+      },
+      "no": {
+        "toilet": "geen toilet",
+        "accessible_toilet": "geen toegankelijk toilet",
+        "shower": "geen douche",
+        "restaurant": "geen restaurant",
+        "snack": "geen snackbar",
+        "cafe": "geen café",
+        "shop": "geen winkel",
+        "fuel": "geen tankstation",
+        "charging": "geen laadpaal",
+        "drinking_water": "geen drinkwater",
+        "picnic": "geen picknickplaats",
+        "playground": "geen speeltuin",
+        "wifi": "geen wifi",
+        "security": "geen beveiligd terrein"
+      }
+    },
+    "intro": {
+      "route": "De {road} loopt van {a} tot {b}",
+      "km": ", schematisch ongeveer {km} lang",
+      "lands": ", door {list}",
+      "junctions": {
+        "one": ", met {n} aansluiting",
+        "other": ", met {n} aansluitingen en knooppunten"
+      },
+      "interchanges": {
+        "one": " (waarvan {n} knooppunt)",
+        "other": " (waarvan {n} knooppunten)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Zoeken op de {road}",
+      "hint": "Een afrit, het nummer, een stad of een woord, bijvoorbeeld {junction}, 33, verzorgingsplaats of afsluiting.",
+      "button": "Zoeken",
+      "head": "Zoeken op de {road}",
+      "found": {
+        "one": "{n} resultaat voor ‘{q}’",
+        "other": "{n} resultaten voor ‘{q}’"
+      },
+      "none": "Niets gevonden op de {road} voor ‘{q}’.",
+      "didYouMean": "Bedoelde u:",
+      "catalogue": "Zoeken op alle autosnelwegen",
+      "reset": "Zoekopdracht wissen",
+      "junctions": "Afritten en knooppunten",
+      "lands": "Deelstaten",
+      "rules": "Regels",
+      "stretch": "Het traject rond {junction} tonen",
+      "stand": "stand {t}",
+      "moreInGroup": "en nog {n} – zoek preciezer"
+    }
   },
   "fuel": {
     "nearest": "De dichtstbijzijnde tankstations binnen {d}",

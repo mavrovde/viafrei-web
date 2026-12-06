@@ -160,7 +160,11 @@
           "one": "{n} csomópont",
           "other": "{n} csomópont"
         }
-      }
+      },
+      "listsHead": "Lezárások, dugók és útépítések – {road}",
+      "noneHere": "nincs",
+      "more": "és további: {n} – MI-asszisztense mindet megnevezi",
+      "landFrom": "innen {land}"
     },
     "kind": {
       "closure": "Lezárás",
@@ -218,7 +222,11 @@
         "reference": "referenciaadat"
       },
       "dataDate": "adatok állapota: {d}",
-      "sources": "források: {list}"
+      "sources": "források: {list}",
+      "quiet": "Nincs bejelentés:",
+      "checked": "ellenőrizve: {t}",
+      "never": "még nincs lekérve",
+      "onAsk": "árak lekéréskor"
     },
     "ampel": {
       "head": "Közlekedési lámpa – {road}",
@@ -257,7 +265,11 @@
       },
       "more": "További okok az alábbi listákban: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Okok"
+      "reasonsLabel": "Okok",
+      "sight": {
+        "autobahnStale": "Korlátozott rálátás: az Autobahn GmbH bejelentései elavultak lehetnek (állapot: {t})",
+        "autobahnMissing": "Korlátozott rálátás: az Autobahn GmbH bejelentései most nem olvashatók"
+      }
     },
     "timeline": {
       "timelineHead": "Ma, óráról órára",
@@ -331,7 +343,10 @@
       "error": "A parkolók most nem olvashatók.",
       "cap": "Látható: {n} / {m} – először a szabad helyet jelentők, aztán útsorrendben. Válasszon szakaszt, hogy mindet lássa.",
       "noLive": "Nincs szabadhely-szám: az üzemeltető nem jelent ilyet.",
-      "osmCap": "Látható: {n} / {m}, útsorrendben. Válasszon szakaszt, hogy mindet lássa."
+      "osmCap": "Látható: {n} / {m}, útsorrendben. Válasszon szakaszt, hogy mindet lássa.",
+      "osm": "További parkolók az OpenStreetMap térképéről",
+      "offer": "Ezek a bejegyzések az OpenStreetMapből származtatott adatbázisunkból származnak. Kérésre ingyenesen elküldjük teljes, géppel olvasható másolatát (CSV) az ODbL 1.0 alatt – elérhetőség: {link}.",
+      "offerLink": "impresszum"
     },
     "charging": {
       "head": "Töltés",
@@ -408,7 +423,144 @@
       "point": "Minden sor az állomás saját helyére vonatkozik, nem az egész útra.",
       "clearAdd": "útburkolat-előrejelzés (modell, nem mérés), állomás: {station}, {d}: {cls}"
     },
-    "km": "{km} az útvonal kezdetétől"
+    "km": "{km} az útvonal kezdetétől",
+    "map": {
+      "head": "Térkép",
+      "title": "Sematikus térkép – {road}",
+      "desc": "{road}: {a} – {b}, sematikusan a csomópontjain át rajzolva, a bejelentett lezárásokkal, útépítésekkel és dugókkal.",
+      "schematic": "Sematikus: a vonal a Location Code List pontjait köti össze sorrendjükben – nem méretarányos, nem navigációs térkép. Ahol a listában hézag van, ott a vonal is megszakad.",
+      "sources": "A térkép forrásai",
+      "legend": "Jelmagyarázat",
+      "closure": "Lezárás",
+      "roadworks": "Útépítés",
+      "jam": "Dugó",
+      "junction": "Csomópont",
+      "notDrawn": "Túl messze a vonaltól, csak a listákban szereplő bejelentések: {n}.",
+      "stand": "Állapot: {t}",
+      "parking": "Pihenőhely vagy kamionparkoló",
+      "charging": "Töltőállomás",
+      "weather": "Útmeteorológiai állomás"
+    },
+    "rules": {
+      "head": "Minden autópályán",
+      "speed": "Az autópályán nincs általános sebességkorlátozás, ahol tábla mást nem mond; az ajánlott sebesség 130 km/h. Aki gyorsabban hajt, baleset esetén részben felelőssé válhat. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Mentősáv: amint a forgalom lelassul egy irányonként legalább kétsávos autópályán vagy országúton, hagyjon szabad sávot a bal szélső sáv és a mellette lévő között — azonnal, nem csak amikor a kék fény megérkezik. (§ 11 Abs. 2 StVO)",
+      "numbers": "A 112 a mentőket és a tűzoltóságot éri el (Európa-szerte), a 110 a rendőrséget — ingyen, bármely hálózatról, egyenlegtől függetlenül. (Notrufverordnung (NotrufV))",
+      "reviewed": "Ellenőrizve: {d} · Tájékoztató jellegű, nem jogi tanács."
+    },
+    "faq": {
+      "head": "Kérdések a(z) {road} autópályáról",
+      "closedQ": "Le van zárva a(z) {road}?",
+      "closedYes": "Igen – a(z) {road} autópályán most bejelentve: {counts} ({stand}).",
+      "closedNo": "Nem – a(z) {road} autópályán jelenleg nincs bejelentett lezárás ({stand}).",
+      "worksQ": "Hol van útfelújítás a(z) {road} autópályán?",
+      "worksYes": "A(z) {road} autópályán most bejelentve: {counts} ({stand}).",
+      "worksNo": "A(z) {road} autópályán jelenleg nincs bejelentett útfelújítás ({stand}).",
+      "jamQ": "Van dugó a(z) {road} autópályán?",
+      "jamYes": "Igen – a(z) {road} autópályán most bejelentve: {counts} ({stand}).",
+      "jamNo": "Nem – a(z) {road} autópályán jelenleg nincs bejelentett dugó ({stand}).",
+      "at": "Hol: {list}."
+    },
+    "ask": {
+      "head": "Kérdezze meg MI-asszisztensét",
+      "invite": "Csatlakoztassa egyszer a ViaFreit az MI-asszisztenséhez – aztán csak kérdezzen. Nincs fiók, nincs kulcs.",
+      "address": "Cím",
+      "how": "Így csatlakoztathatja",
+      "example": "Például",
+      "source": "Forrás: {s}",
+      "qJams": "Vannak most dugók a(z) {road} autópályán?",
+      "aJams": "Igen, {jams}. Első: {where} (állapot: {t}).",
+      "delay": "+{m} perc",
+      "qClosures": "Le van most zárva valahol a(z) {road}?",
+      "aClosures": "Igen, {closures}, például: {where} (állapot: {t}).",
+      "qPlanned": "Milyen teljes útlezárások vannak tervben a(z) {road} autópályán a következő {d} napban?",
+      "aPlanned": "{planned}. A következő, kezdete: {s}: {where} (állapot: {t}).",
+      "qRoute": "Hol kezdődik és hol végződik a(z) {road}?",
+      "aRoute": "{road}: {a} – {b}, {n}.",
+      "qRescue": "Mit kell tennem dugóban a(z) {road} autópályán?",
+      "plannedN": {
+        "one": "{n} tervezett teljes útlezárás",
+        "other": "{n} tervezett teljes útlezárás"
+      },
+      "qTruck": "Hol találok most szabad kamionparkoló-helyet a(z) {road} autópályán?",
+      "aTruck": "{name} {where}: {n} szabad (állapot: {t}).",
+      "qCharge": "Hol tölthetek gyorsan a(z) {road} autópályán?",
+      "aCharge": "Legalább {kw} kW-tal: {n}, például {name} {where}, legfeljebb {max} kW (beolvasva: {t}).",
+      "sites": {
+        "one": "{n} helyszín",
+        "other": "{n} helyszín"
+      }
+    },
+    "amenity": {
+      "head": "Szolgáltatások a kiadó szerint: {list}",
+      "none": "Szolgáltatások: nincs adat",
+      "words": {
+        "toilet": "mosdó",
+        "accessible_toilet": "akadálymentes mosdó",
+        "shower": "zuhany",
+        "restaurant": "étterem",
+        "snack": "büfé",
+        "cafe": "kávézó",
+        "shop": "bolt",
+        "fuel": "benzinkút",
+        "charging": "töltőállomás",
+        "drinking_water": "ivóvíz",
+        "picnic": "pihenőhely piknikasztallal",
+        "playground": "játszótér",
+        "wifi": "wifi",
+        "security": "őrzött terület"
+      },
+      "no": {
+        "toilet": "mosdó: nincs",
+        "accessible_toilet": "akadálymentes mosdó: nincs",
+        "shower": "zuhany: nincs",
+        "restaurant": "étterem: nincs",
+        "snack": "büfé: nincs",
+        "cafe": "kávézó: nincs",
+        "shop": "bolt: nincs",
+        "fuel": "benzinkút: nincs",
+        "charging": "töltőállomás: nincs",
+        "drinking_water": "ivóvíz: nincs",
+        "picnic": "pihenőhely piknikasztallal: nincs",
+        "playground": "játszótér: nincs",
+        "wifi": "wifi: nincs",
+        "security": "őrzött terület: nincs"
+      }
+    },
+    "intro": {
+      "route": "{road}: {a} – {b}",
+      "km": ", kb. {km} hosszú (sematikus)",
+      "lands": ", tartományok: {list}",
+      "junctions": {
+        "one": ", csomópontok: {n}",
+        "other": ", csomópontok: {n}"
+      },
+      "interchanges": {
+        "one": " (ebből autópálya-csomópont: {n})",
+        "other": " (ebből autópálya-csomópont: {n})"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Keresés a(z) {road} autópályán",
+      "hint": "Egy kijárat, a száma, egy város vagy egy szó, például {junction}, 33, pihenőhely vagy lezárás.",
+      "button": "Keresés",
+      "head": "Keresés a(z) {road} autópályán",
+      "found": {
+        "one": "{n} találat erre: „{q}”",
+        "other": "{n} találat erre: „{q}”"
+      },
+      "none": "A(z) {road} autópályán nincs találat erre: „{q}”.",
+      "didYouMean": "Erre gondolt:",
+      "catalogue": "Keresés az összes autópályán",
+      "reset": "Keresés törlése",
+      "junctions": "Kijáratok és csomópontok",
+      "lands": "Szövetségi tartományok",
+      "rules": "Szabályok",
+      "stretch": "A(z) {junction} körüli szakasz megjelenítése",
+      "stand": "állapot: {t}",
+      "moreInGroup": "és még {n} — keressen pontosabban"
+    }
   },
   "fuel": {
     "nearest": "A legközelebbi benzinkutak {d} körzetben",

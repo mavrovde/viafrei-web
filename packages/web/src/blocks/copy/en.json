@@ -160,7 +160,11 @@
           "one": "{n} junction or interchange",
           "other": "{n} junctions and interchanges"
         }
-      }
+      },
+      "listsHead": "Closures, jams and roadworks on the {road}",
+      "noneHere": "none",
+      "more": "and {n} more – your AI assistant names them all",
+      "landFrom": "from here {land}"
     },
     "kind": {
       "closure": "Closure",
@@ -218,7 +222,11 @@
         "reference": "reference data"
       },
       "dataDate": "data as of {d}",
-      "sources": "sources: {list}"
+      "sources": "sources: {list}",
+      "quiet": "Nothing reported:",
+      "checked": "checked {t}",
+      "never": "not read yet",
+      "onAsk": "prices on request"
     },
     "ampel": {
       "head": "Traffic light for the {road}",
@@ -257,7 +265,11 @@
       },
       "more": "{n} more reasons in the lists below.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Reasons"
+      "reasonsLabel": "Reasons",
+      "sight": {
+        "autobahnStale": "Limited sight: the Autobahn GmbH reports may be out of date (as of {t})",
+        "autobahnMissing": "Limited sight: the Autobahn GmbH reports cannot be read right now"
+      }
     },
     "timeline": {
       "timelineHead": "Today, hour by hour",
@@ -331,7 +343,10 @@
       "error": "The car parks cannot be read right now.",
       "cap": "Shown: {n} of {m} – first those reporting free spaces, then in road order. Choose a stretch to see all.",
       "noLive": "No free-space figure: the operator reports none.",
-      "osmCap": "Shown: {n} of {m}, in road order. Choose a stretch to see all."
+      "osmCap": "Shown: {n} of {m}, in road order. Choose a stretch to see all.",
+      "osm": "More car parks mapped by OpenStreetMap",
+      "offer": "These entries come from our database derived from OpenStreetMap. We send a complete machine-readable copy (CSV) under the ODbL 1.0 free of charge on request – contact details in the {link}.",
+      "offerLink": "imprint"
     },
     "charging": {
       "head": "Charging",
@@ -408,7 +423,144 @@
       "point": "Each line is for the station's own location, not for the whole road.",
       "clearAdd": "road-surface forecast (model, not a measurement) at the {station} station, {d}: {cls}"
     },
-    "km": "{km} from the start of the route"
+    "km": "{km} from the start of the route",
+    "map": {
+      "head": "Map",
+      "title": "Schematic map of the {road}",
+      "desc": "The {road} from {a} to {b}, drawn schematically through its junctions, with the reported closures, roadworks and jams.",
+      "schematic": "Schematic: the line joins the points of the Location Code List in their order – not to scale, not a navigation map. Where the list has a gap, the line breaks too.",
+      "sources": "Map sources",
+      "legend": "Legend",
+      "closure": "Closure",
+      "roadworks": "Roadworks",
+      "jam": "Jam",
+      "junction": "Junction or interchange",
+      "notDrawn": "{n} reports lie too far from the line and are in the lists only.",
+      "stand": "As of {t}",
+      "parking": "Service area or lorry park",
+      "charging": "Charging station",
+      "weather": "Road-weather station"
+    },
+    "rules": {
+      "head": "On every motorway",
+      "speed": "On the Autobahn there is no general speed limit where no sign says otherwise; the advisory speed is 130 km/h. Drive faster and you can share liability in a crash. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Rescue lane: as soon as traffic slows on a motorway or rural road with at least two lanes per direction, keep a lane free between the leftmost lane and the one beside it — immediately, not once the blue lights arrive. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 reaches ambulance and fire service (Europe-wide), 110 the police — free from any network, credit or not. (Notrufverordnung (NotrufV))",
+      "reviewed": "Reviewed {d} · Informational, not legal advice."
+    },
+    "faq": {
+      "head": "Questions about the {road}",
+      "closedQ": "Is the {road} closed?",
+      "closedYes": "Yes – reported on the {road} now: {counts} ({stand}).",
+      "closedNo": "No – no closure is reported on the {road} at the moment ({stand}).",
+      "worksQ": "Where are roadworks on the {road}?",
+      "worksYes": "Reported on the {road} now: {counts} ({stand}).",
+      "worksNo": "No roadworks are reported on the {road} at the moment ({stand}).",
+      "jamQ": "Is there a traffic jam on the {road}?",
+      "jamYes": "Yes – reported on the {road} now: {counts} ({stand}).",
+      "jamNo": "No – no jam is reported on the {road} at the moment ({stand}).",
+      "at": "Where: {list}."
+    },
+    "ask": {
+      "head": "Ask your AI assistant",
+      "invite": "Connect ViaFrei to your AI assistant once – then just ask. No account, no key.",
+      "address": "Address",
+      "how": "How to connect it",
+      "example": "For example",
+      "source": "Source: {s}",
+      "qJams": "Are there jams on the {road} right now?",
+      "aJams": "Yes, {jams}. First: {where} (as of {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Is the {road} closed anywhere right now?",
+      "aClosures": "Yes, {closures}, for example {where} (as of {t}).",
+      "qPlanned": "Which full closures are planned on the {road} in the next {d} days?",
+      "aPlanned": "{planned}. The next from {s}: {where} (as of {t}).",
+      "qRoute": "Where does the {road} start and end?",
+      "aRoute": "The {road} runs from {a} to {b}, with {n}.",
+      "qRescue": "What do I have to do in a jam on the {road}?",
+      "plannedN": {
+        "one": "{n} planned full closure",
+        "other": "{n} planned full closures"
+      },
+      "qTruck": "Where can I find a free lorry parking space on the {road} right now?",
+      "aTruck": "{name} {where}: {n} free (as of {t}).",
+      "qCharge": "Where can I charge fast on the {road}?",
+      "aCharge": "At {n} with at least {kw} kW, for example {name} {where}, up to {max} kW (read {t}).",
+      "sites": {
+        "one": "{n} site",
+        "other": "{n} sites"
+      }
+    },
+    "amenity": {
+      "head": "Facilities per the publisher: {list}",
+      "none": "Facilities: not reported",
+      "words": {
+        "toilet": "toilet",
+        "accessible_toilet": "accessible toilet",
+        "shower": "shower",
+        "restaurant": "restaurant",
+        "snack": "snack bar",
+        "cafe": "café",
+        "shop": "shop",
+        "fuel": "fuel station",
+        "charging": "EV charger",
+        "drinking_water": "drinking water",
+        "picnic": "picnic area",
+        "playground": "playground",
+        "wifi": "Wi-Fi",
+        "security": "secured site"
+      },
+      "no": {
+        "toilet": "no toilet",
+        "accessible_toilet": "no accessible toilet",
+        "shower": "no shower",
+        "restaurant": "no restaurant",
+        "snack": "no snack bar",
+        "cafe": "no café",
+        "shop": "no shop",
+        "fuel": "no fuel station",
+        "charging": "no EV charger",
+        "drinking_water": "no drinking water",
+        "picnic": "no picnic area",
+        "playground": "no playground",
+        "wifi": "no Wi-Fi",
+        "security": "no secured site"
+      }
+    },
+    "intro": {
+      "route": "The {road} runs from {a} to {b}",
+      "km": ", about {km} long (schematic)",
+      "lands": ", through {list}",
+      "junctions": {
+        "one": ", with {n} junction",
+        "other": ", with {n} junctions and interchanges"
+      },
+      "interchanges": {
+        "one": " ({n} of them an interchange)",
+        "other": " ({n} of them interchanges)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Search the {road}",
+      "hint": "A junction, its number, a town or a word, for example {junction}, 33, rest area or closure.",
+      "button": "Search",
+      "head": "Search on the {road}",
+      "found": {
+        "one": "{n} result for “{q}”",
+        "other": "{n} results for “{q}”"
+      },
+      "none": "Nothing found on the {road} for “{q}”.",
+      "didYouMean": "Did you mean:",
+      "catalogue": "Search all motorways",
+      "reset": "Clear the search",
+      "junctions": "Exits and interchanges",
+      "lands": "Federal states",
+      "rules": "Rules",
+      "stretch": "Show the stretch around {junction}",
+      "stand": "as of {t}",
+      "moreInGroup": "and {n} more – search more precisely"
+    }
   },
   "fuel": {
     "nearest": "The nearest filling stations within {d}",

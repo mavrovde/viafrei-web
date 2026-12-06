@@ -169,7 +169,11 @@
           "few": "{n} noduri rutiere",
           "other": "{n} noduri rutiere"
         }
-      }
+      },
+      "listsHead": "Închideri, ambuteiaje și lucrări pe {road}",
+      "noneHere": "niciuna",
+      "more": "și încă {n} – asistentul tău AI le numește pe toate",
+      "landFrom": "de aici {land}"
     },
     "kind": {
       "closure": "Închidere",
@@ -228,7 +232,11 @@
         "reference": "date de referință"
       },
       "dataDate": "date la {d}",
-      "sources": "surse: {list}"
+      "sources": "surse: {list}",
+      "quiet": "Nimic semnalat:",
+      "checked": "verificat {t}",
+      "never": "încă necitit",
+      "onAsk": "prețuri la cerere"
     },
     "ampel": {
       "head": "Semafor pentru {road}",
@@ -267,7 +275,11 @@
       },
       "more": "Încă {n} motive în listele de mai jos.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Motive"
+      "reasonsLabel": "Motive",
+      "sight": {
+        "autobahnStale": "Vizibilitate limitată: mesajele Autobahn GmbH pot fi depășite (la {t})",
+        "autobahnMissing": "Vizibilitate limitată: mesajele Autobahn GmbH nu pot fi citite acum"
+      }
     },
     "timeline": {
       "timelineHead": "Azi, oră cu oră",
@@ -344,7 +356,10 @@
       "error": "Parcările nu pot fi citite acum.",
       "cap": "Afișate: {n} din {m} – întâi cele cu date despre locuri libere, apoi în ordinea drumului. Alegeți o porțiune pentru toate.",
       "noLive": "Fără date despre locuri libere: operatorul nu raportează.",
-      "osmCap": "Afișate: {n} din {m}, în ordinea drumului. Alegeți o porțiune pentru toate."
+      "osmCap": "Afișate: {n} din {m}, în ordinea drumului. Alegeți o porțiune pentru toate.",
+      "osm": "Alte parcări, conform OpenStreetMap",
+      "offer": "Aceste informații provin din baza noastră de date derivată din OpenStreetMap. Trimitem gratuit, la cerere, o copie completă, în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
+      "offerLink": "„Date legale”"
     },
     "charging": {
       "head": "Încărcare",
@@ -422,7 +437,149 @@
       "point": "Fiecare rând este pentru locul stației, nu pentru întregul drum.",
       "clearAdd": "prognoza carosabilului (model, nu măsurătoare) la stația {station}, {d}: {cls}"
     },
-    "km": "{km} de la începutul traseului"
+    "km": "{km} de la începutul traseului",
+    "map": {
+      "head": "Hartă",
+      "title": "Hartă schematică a {road}",
+      "desc": "{road} de la {a} la {b}, desenată schematic prin nodurile sale, cu închiderile, lucrările și ambuteiajele raportate.",
+      "schematic": "Schematic: linia unește punctele din Location Code List în ordinea lor – nu la scară, nu o hartă de navigație. Unde lista are un gol, și linia este întreruptă.",
+      "sources": "Sursele hărții",
+      "legend": "Legendă",
+      "closure": "Închidere",
+      "roadworks": "Lucrări",
+      "jam": "Ambuteiaj",
+      "junction": "Ieșire sau nod rutier",
+      "notDrawn": "{n} anunțuri sunt prea departe de linie și apar doar în liste.",
+      "stand": "Situația la {t}",
+      "parking": "Zonă de servicii sau parcare pentru camioane",
+      "charging": "Stație de încărcare",
+      "weather": "Stație meteo rutieră"
+    },
+    "rules": {
+      "head": "Pe orice autostradă",
+      "speed": "Pe autostrăzi nu există o limită generală de viteză acolo unde niciun indicator nu dispune altfel; viteza recomandată este de 130 km/h. Cine circulă mai repede poate purta o parte din răspundere la un accident. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Culoarul de salvare: de îndată ce traficul se blochează pe o autostradă sau pe un drum extraurban cu cel puțin două benzi pe sens, între banda cea mai din stânga și cea de lângă ea se lasă liber un culoar – imediat, nu abia când apar girofarurile. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 cheamă ambulanța și pompierii (în toată Europa), 110 poliția – gratuit din orice rețea, chiar și fără credit. (Notrufverordnung (NotrufV))",
+      "reviewed": "Verificat la {d} · Cu titlu informativ, nu consultanță juridică."
+    },
+    "faq": {
+      "head": "Întrebări despre {road}",
+      "closedQ": "Este închisă autostrada {road}?",
+      "closedYes": "Da – pe {road} se raportează acum: {counts} ({stand}).",
+      "closedNo": "Nu – pe {road} nu se raportează acum nicio închidere ({stand}).",
+      "worksQ": "Unde sunt lucrări pe {road}?",
+      "worksYes": "Pe {road} se raportează acum: {counts} ({stand}).",
+      "worksNo": "Pe {road} nu se raportează acum lucrări ({stand}).",
+      "jamQ": "Este ambuteiaj pe {road}?",
+      "jamYes": "Da – pe {road} se raportează acum: {counts} ({stand}).",
+      "jamNo": "Nu – pe {road} nu se raportează acum ambuteiaje ({stand}).",
+      "at": "Unde: {list}."
+    },
+    "ask": {
+      "head": "Întreabă-ți asistentul AI",
+      "invite": "Conectează ViaFrei o dată la asistentul tău AI – apoi doar întreabă. Fără cont, fără cheie.",
+      "address": "Adresă",
+      "how": "Cum îl conectezi",
+      "example": "De exemplu",
+      "source": "Sursa: {s}",
+      "qJams": "Sunt ambuteiaje pe {road} acum?",
+      "aJams": "Da, {jams}. Primul: {where} (situația la {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Este {road} închisă undeva acum?",
+      "aClosures": "Da, {closures}, de exemplu {where} (situația la {t}).",
+      "qPlanned": "Ce închideri totale sunt planificate pe {road} în următoarele {d} zile?",
+      "aPlanned": "{planned}. Următoarea de la {s}: {where} (situația la {t}).",
+      "qRoute": "Unde începe și unde se termină {road}?",
+      "aRoute": "{road} merge de la {a} la {b}, cu {n}.",
+      "qRescue": "Ce trebuie să fac într-un ambuteiaj pe {road}?",
+      "plannedN": {
+        "one": "{n} închidere totală planificată",
+        "few": "{n} închideri totale planificate",
+        "other": "{n} de închideri totale planificate"
+      },
+      "qTruck": "Unde găsesc acum pe {road} un loc liber de parcare pentru camion?",
+      "aTruck": "{name} {where}: {n} libere (situația la {t}).",
+      "qCharge": "Unde pot încărca rapid pe {road}?",
+      "aCharge": "În {n} de cel puțin {kw} kW, de exemplu {name} {where}, până la {max} kW (citit la {t}).",
+      "sites": {
+        "one": "{n} locație",
+        "few": "{n} locații",
+        "other": "{n} de locații"
+      }
+    },
+    "amenity": {
+      "head": "Dotări potrivit editorului: {list}",
+      "none": "Dotări: nu sunt raportate",
+      "words": {
+        "toilet": "toaletă",
+        "accessible_toilet": "toaletă accesibilă",
+        "shower": "duș",
+        "restaurant": "restaurant",
+        "snack": "bufet",
+        "cafe": "cafenea",
+        "shop": "magazin",
+        "fuel": "benzinărie",
+        "charging": "stație de încărcare",
+        "drinking_water": "apă potabilă",
+        "picnic": "loc de picnic",
+        "playground": "loc de joacă",
+        "wifi": "Wi-Fi",
+        "security": "zonă securizată"
+      },
+      "no": {
+        "toilet": "fără toaletă",
+        "accessible_toilet": "fără toaletă accesibilă",
+        "shower": "fără duș",
+        "restaurant": "fără restaurant",
+        "snack": "fără bufet",
+        "cafe": "fără cafenea",
+        "shop": "fără magazin",
+        "fuel": "fără benzinărie",
+        "charging": "fără stație de încărcare",
+        "drinking_water": "fără apă potabilă",
+        "picnic": "fără loc de picnic",
+        "playground": "fără loc de joacă",
+        "wifi": "fără Wi-Fi",
+        "security": "fără zonă securizată"
+      }
+    },
+    "intro": {
+      "route": "Autostrada {road} merge de la {a} până la {b}",
+      "km": ", circa {km} pe traseul schematic",
+      "lands": ", prin {list}",
+      "junctions": {
+        "one": ", cu {n} nod rutier",
+        "few": ", cu {n} noduri rutiere",
+        "other": ", cu {n} de noduri rutiere"
+      },
+      "interchanges": {
+        "one": " (dintre care {n} nod de autostrăzi)",
+        "few": " (dintre care {n} noduri de autostrăzi)",
+        "other": " (dintre care {n} de noduri de autostrăzi)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Căutați pe {road}",
+      "hint": "O ieșire, numărul ei, un oraș sau un cuvânt, de exemplu {junction}, 33, zonă de odihnă sau închidere.",
+      "button": "Căutați",
+      "head": "Căutare pe {road}",
+      "found": {
+        "one": "{n} rezultat pentru „{q}”",
+        "few": "{n} rezultate pentru „{q}”",
+        "other": "{n} de rezultate pentru „{q}”"
+      },
+      "none": "Nimic găsit pe {road} pentru „{q}”.",
+      "didYouMean": "Ați vrut să spuneți:",
+      "catalogue": "Căutați în toate autostrăzile",
+      "reset": "Ștergeți căutarea",
+      "junctions": "Ieșiri și noduri rutiere",
+      "lands": "Landuri federale",
+      "rules": "Reguli",
+      "stretch": "Afișați porțiunea din jurul {junction}",
+      "stand": "la {t}",
+      "moreInGroup": "și încă {n} — căutați mai precis"
+    }
   },
   "fuel": {
     "nearest": "Cele mai apropiate benzinării pe o rază de {d}",

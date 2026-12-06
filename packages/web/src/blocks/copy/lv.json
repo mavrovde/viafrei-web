@@ -169,7 +169,11 @@
           "one": "{n} mezgls vai krustojums",
           "other": "{n} mezgli un krustojumi"
         }
-      }
+      },
+      "listsHead": "Slēgti posmi, sastrēgumi un ceļa darbi uz {road}",
+      "noneHere": "nav",
+      "more": "un vēl {n} – jūsu MI asistents nosauks tos visus",
+      "landFrom": "no šejienes {land}"
     },
     "kind": {
       "closure": "Slēgšana",
@@ -228,7 +232,11 @@
         "reference": "atsauces dati"
       },
       "dataDate": "dati uz {d}",
-      "sources": "avoti: {list}"
+      "sources": "avoti: {list}",
+      "quiet": "Nekas nav ziņots:",
+      "checked": "pārbaudīts {t}",
+      "never": "vēl nav nolasīts",
+      "onAsk": "cenas pēc pieprasījuma"
     },
     "ampel": {
       "head": "Luksofors: autobāns {road}",
@@ -267,7 +275,11 @@
       },
       "more": "Citi iemesli zemāk esošajos sarakstos: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Iemesli"
+      "reasonsLabel": "Iemesli",
+      "sight": {
+        "autobahnStale": "Ierobežota redzamība: Autobahn GmbH ziņojumi var būt novecojuši (dati uz: {t})",
+        "autobahnMissing": "Ierobežota redzamība: Autobahn GmbH ziņojumus pašlaik nevar nolasīt"
+      }
     },
     "timeline": {
       "timelineHead": "Šodien, stundu pa stundai",
@@ -344,7 +356,10 @@
       "error": "Stāvvietas pašlaik nevar nolasīt.",
       "cap": "Parādīts: {n} no {m} – vispirms tās, kas ziņo brīvas vietas, tad ceļa secībā. Izvēlieties posmu, lai redzētu visas.",
       "noLive": "Brīvo vietu skaita nav: operators to neziņo.",
-      "osmCap": "Parādīts: {n} no {m}, ceļa secībā. Izvēlieties posmu, lai redzētu visas."
+      "osmCap": "Parādīts: {n} no {m}, ceļa secībā. Izvēlieties posmu, lai redzētu visas.",
+      "osm": "Vairāk autostāvvietu, kas atzīmētas OpenStreetMap",
+      "offer": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no OpenStreetMap. Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
+      "offerLink": "rekvizītos"
     },
     "charging": {
       "head": "Uzlāde",
@@ -422,7 +437,149 @@
       "point": "Katra rinda attiecas uz pašas stacijas atrašanās vietu, nevis uz visu ceļu.",
       "clearAdd": "ceļa seguma prognoze (modelis, nevis mērījums) stacijā {station}, {d}: {cls}"
     },
-    "km": "{km} no maršruta sākuma"
+    "km": "{km} no maršruta sākuma",
+    "map": {
+      "head": "Karte",
+      "title": "{road} shematiskā karte",
+      "desc": "{road} no {a} līdz {b}, shematiski uzzīmēts caur mezgliem, ar ziņotajiem slēgtajiem posmiem, ceļa darbiem un sastrēgumiem.",
+      "schematic": "Shēma: līnija savieno Vietu kodu saraksta (Location Code List) punktus to secībā – ne mērogā, ne navigācijas karte. Kur sarakstā ir robs, arī līnija pārtrūkst.",
+      "sources": "Kartes avoti",
+      "legend": "Leģenda",
+      "closure": "Slēgšana",
+      "roadworks": "Ceļa darbi",
+      "jam": "Sastrēgums",
+      "junction": "Mezgls vai krustojums",
+      "notDrawn": "Ziņojumi pārāk tālu no līnijas, tāpēc tikai sarakstos: {n}.",
+      "stand": "Stāvoklis {t}",
+      "parking": "Atpūtas vieta vai kravas automašīnu stāvvieta",
+      "charging": "Uzlādes stacija",
+      "weather": "Ceļu meteostacija"
+    },
+    "rules": {
+      "head": "Uz katra autobāna",
+      "speed": "Uz autobāna nav vispārēja ātruma ierobežojuma, kur zīme nenosaka citādi; ieteicamais ātrums ir 130 km/h. Braucot ātrāk, avārijā jūs varat uzņemties daļu atbildības. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Glābšanas koridors: tiklīdz satiksme palēninās uz autobāna vai ārpilsētas ceļa ar vismaz divām joslām katrā virzienā, atstājiet brīvu joslu starp kreisāko joslu un blakus esošo — nekavējoties, nevis tikai tad, kad ierodas bākugunis. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 – neatliekamā medicīniskā palīdzība un ugunsdzēsēji (visā Eiropā), 110 – policija — bez maksas no jebkura tīkla, ar vai bez kredīta. (Notrufverordnung (NotrufV))",
+      "reviewed": "Pārskatīts {d} · Informācija, nevis juridiska konsultācija."
+    },
+    "faq": {
+      "head": "Jautājumi par autobāni {road}",
+      "closedQ": "Vai autobānis {road} ir slēgts?",
+      "closedYes": "Jā – uz {road} tagad ziņots: {counts} ({stand}).",
+      "closedNo": "Nē – uz {road} pašlaik nav ziņots par slēgšanu ({stand}).",
+      "worksQ": "Kur uz {road} notiek ceļa darbi?",
+      "worksYes": "Uz {road} tagad ziņots: {counts} ({stand}).",
+      "worksNo": "Uz {road} pašlaik nav ziņots par ceļa darbiem ({stand}).",
+      "jamQ": "Vai uz {road} ir sastrēgums?",
+      "jamYes": "Jā – uz {road} tagad ziņots: {counts} ({stand}).",
+      "jamNo": "Nē – uz {road} pašlaik nav ziņots par sastrēgumu ({stand}).",
+      "at": "Kur: {list}."
+    },
+    "ask": {
+      "head": "Pajautājiet savam MI asistentam",
+      "invite": "Vienreiz pievienojiet ViaFrei savam MI asistentam – un tad vienkārši jautājiet. Bez konta, bez atslēgas.",
+      "address": "Adrese",
+      "how": "Kā to pievienot",
+      "example": "Piemēram",
+      "source": "Avots: {s}",
+      "qJams": "Vai uz {road} pašlaik ir sastrēgumi?",
+      "aJams": "Jā, {jams}. Pirmais: {where} (dati uz: {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Vai {road} pašlaik kaut kur ir slēgts?",
+      "aClosures": "Jā, {closures}, piemēram, {where} (dati uz: {t}).",
+      "qPlanned": "Kādas pilnīgas slēgšanas uz {road} plānotas nākamajās {d} dienās?",
+      "aPlanned": "{planned}. Nākamā no {s}: {where} (dati uz: {t}).",
+      "qRoute": "Kur sākas un beidzas {road}?",
+      "aRoute": "{road} ved no {a} līdz {b}, tajā {n}.",
+      "qRescue": "Kas man jādara sastrēgumā uz {road}?",
+      "plannedN": {
+        "zero": "{n} plānotas pilnīgas slēgšanas",
+        "one": "{n} plānota pilnīga slēgšana",
+        "other": "{n} plānotas pilnīgas slēgšanas"
+      },
+      "qTruck": "Kur uz {road} pašlaik atrast brīvu kravas automašīnas stāvvietu?",
+      "aTruck": "{name} {where}: brīvas {n} (dati uz: {t}).",
+      "qCharge": "Kur uz {road} varu ātri uzlādēt?",
+      "aCharge": "Ir {n} ar vismaz {kw} kW, piemēram, {name} {where}, līdz {max} kW (nolasīts {t}).",
+      "sites": {
+        "zero": "{n} vietas",
+        "one": "{n} vieta",
+        "other": "{n} vietas"
+      }
+    },
+    "amenity": {
+      "head": "Aprīkojums pēc izdevēja datiem: {list}",
+      "none": "Aprīkojums: nav norādīts",
+      "words": {
+        "toilet": "tualete",
+        "accessible_toilet": "pielāgota tualete",
+        "shower": "duša",
+        "restaurant": "restorāns",
+        "snack": "uzkodu bārs",
+        "cafe": "kafejnīca",
+        "shop": "veikals",
+        "fuel": "degvielas uzpildes stacija",
+        "charging": "uzlādes stacija",
+        "drinking_water": "dzeramais ūdens",
+        "picnic": "piknika vieta",
+        "playground": "rotaļu laukums",
+        "wifi": "Wi-Fi",
+        "security": "apsargāta teritorija"
+      },
+      "no": {
+        "toilet": "tualete: nav",
+        "accessible_toilet": "pielāgota tualete: nav",
+        "shower": "duša: nav",
+        "restaurant": "restorāns: nav",
+        "snack": "uzkodu bārs: nav",
+        "cafe": "kafejnīca: nav",
+        "shop": "veikals: nav",
+        "fuel": "degvielas uzpildes stacija: nav",
+        "charging": "uzlādes stacija: nav",
+        "drinking_water": "dzeramais ūdens: nav",
+        "picnic": "piknika vieta: nav",
+        "playground": "rotaļu laukums: nav",
+        "wifi": "Wi-Fi: nav",
+        "security": "apsargāta teritorija: nav"
+      }
+    },
+    "intro": {
+      "route": "{road} ved no {a} līdz {b}",
+      "km": ", aptuveni {km} garš (shematiski)",
+      "lands": ", caur federālajām zemēm: {list}",
+      "junctions": {
+        "zero": ", ar {n} mezgliem un krustojumiem",
+        "one": ", ar {n} mezglu",
+        "other": ", ar {n} mezgliem un krustojumiem"
+      },
+      "interchanges": {
+        "zero": " (no tiem {n} autobānu krustojumi)",
+        "one": " (no tiem {n} autobānu krustojums)",
+        "other": " (no tiem {n} autobānu krustojumi)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Meklēt uz {road}",
+      "hint": "Nobrauktuve, tās numurs, pilsēta vai vārds, piemēram, {junction}, 33, atpūtas vieta vai slēgšana.",
+      "button": "Meklēt",
+      "head": "Meklēšana uz {road}",
+      "found": {
+        "zero": "{n} rezultātu vaicājumam “{q}”",
+        "one": "{n} rezultāts vaicājumam “{q}”",
+        "other": "{n} rezultāti vaicājumam “{q}”"
+      },
+      "none": "Uz {road} nekas netika atrasts vaicājumam “{q}”.",
+      "didYouMean": "Vai domājāt:",
+      "catalogue": "Meklēt visos autobāņos",
+      "reset": "Notīrīt meklēšanu",
+      "junctions": "Nobrauktuves un mezgli",
+      "lands": "Federālās zemes",
+      "rules": "Noteikumi",
+      "stretch": "Rādīt posmu ap {junction}",
+      "stand": "uz {t}",
+      "moreInGroup": "un vēl {n} — meklējiet precīzāk"
+    }
   },
   "fuel": {
     "nearest": "Tuvākās degvielas uzpildes stacijas {d} rādiusā",
