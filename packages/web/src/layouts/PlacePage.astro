@@ -26,7 +26,7 @@ import type { PlaceCardId } from "../lib/topic-filter.js";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { placeMeta } from "../site/meta.js";
-import { liftPlaceFirst, placeNowOf } from "../lib/place-head.js";
+import { dropPlaceTitle, liftPlaceFirst, placeNowOf } from "../lib/place-head.js";
 import { landNameOf } from "@viafrei/design";
 import PageHead from "../components/PageHead.astro";
 import { placeCrumbs, placeJsonLd } from "../site/structured-data.js";
@@ -47,7 +47,9 @@ interface Props {
 const { lang, place: whole, slug, opened = false, topics = null, filtered = false } = Astro.props;
 // #1176: the status block stands under the H1; a filtered or opened render keeps the same block
 const lifted = liftPlaceFirst(whole.html);
-const place = { ...whole, html: lifted.html };
+// owner redesign, 2026-12-06: the fragment's own "Für: <Ort>" heading and its link to this very page would only
+// repeat the H1 just above (#564 duplicate-heading cleanup)
+const place = { ...whole, html: dropPlaceTitle(lifted.html) };
 // #1310 B2: the Land of a Gemeinde page (its key's first two digits), in the page's language, for the description
 const land = landNameOf(lang, place.at.replace(/^ags:/u, ""));
 // The lead around the town's name: the name is the gazetteer's German proper name, printed as such and marked

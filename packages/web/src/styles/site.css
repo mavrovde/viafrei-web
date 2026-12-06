@@ -78,10 +78,17 @@ strong { font-weight: var(--weight-strong); }
    keeps, and the lock with its words). Nothing in it is wider than the screen: a long sentence wraps, a long name
    ends in an ellipsis, the popular chips scroll sideways inside their row, never the page. */
 .site-head { position: relative; }
-.site-head .beta { padding-block: 0 var(--s-2); }
-.site-head .beta .band--slim { padding-block: var(--s-1); }
-.site-head .beta .beta__sign { --sign-size: 1.4rem; }
-.site-head .beta__label { font-size: inherit; margin: 0; }
+/* #1153/2026-12-06: the beta notice, a closed-by-default pill beside the brand — the full line and the link to the
+   explanation stand in its native `<details>` panel, open on tap or Enter, no script. */
+.beta-pop { position: relative; }
+.beta-pop > summary { list-style: none; cursor: pointer; }
+.beta-pop > summary::-webkit-details-marker { display: none; }
+.beta-pop__pill { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--target); padding: 2px var(--s-2); border-radius: var(--r-pill, 999px); background: var(--works-bg); color: var(--on-works); font-weight: var(--weight-strong); font-size: var(--fs-0); }
+.beta-pop__pill:hover { filter: brightness(0.96); }
+.beta-pop .beta__sign { --sign-size: 1.1rem; flex: none; }
+.beta-pop .beta__label { font-size: inherit; margin: 0; }
+.beta-pop__panel { position: absolute; top: calc(100% + var(--s-1)); left: 0; z-index: 40; width: max(16rem, 20vw); max-width: min(22rem, 90vw); padding: var(--s-3) var(--s-4); background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--elev-2); }
+.beta-pop .beta__text { margin: 0; font-size: var(--fs-1); line-height: 1.4; }
 .site-place { border-top: 1px solid var(--line); }
 .site-place__wrap { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-2); width: min(100% - 2 * var(--gutter), 40rem); padding-block: var(--s-2); }
 .site-place__wrap > *, .site-place__rows > * { min-width: 0; margin: 0; }
@@ -145,14 +152,10 @@ strong { font-weight: var(--weight-strong); }
   .site-place__wrap { gap: var(--s-1); padding-block: var(--s-1); }
   .site-place .placehead { row-gap: 2px; }
   .site-place .placehead__opt { padding-inline: var(--s-2); }
-  /* #1153: the beta notice is in the header now, above the place row: its caption in tighter lines */
-  .site-head .beta { padding-block: 0 var(--s-1); }
-  /* #1174: one line on a phone, in every language (e2e/first-screen-1174 measures all 22): the sign small, the panel slim */
-  .site-head .beta .band--slim { padding: 3px var(--s-2); box-shadow: inset 0 0 0 1px var(--on-works); }
-  .site-head .beta .sign__row { gap: var(--s-1); }
-  .site-head .beta .beta__sign { --sign-size: 1.05rem; flex: none; }
-  .site-head .beta__text { font-size: 0.75rem; line-height: 1.3; }
-  .site-head .beta__label { font-size: inherit; margin: 0; }
+  /* #1174/2026-12-06: the pill stays a single short line on a phone too; its panel is as wide as the viewport allows */
+  .beta-pop__pill { font-size: 0.75rem; }
+  .beta-pop .beta__sign { --sign-size: 0.95rem; }
+  .beta-pop__panel { left: auto; right: 0; max-width: calc(100vw - 2 * var(--gutter)); }
 }
 .site-results .ss-group__head { font-size: 1rem; margin: var(--s-3) 0 var(--s-1); }
 .site-results .ss-group__n, .site-results .place-opt__where { color: var(--fg-muted); font-weight: normal; }
@@ -950,6 +953,13 @@ body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); 
  * alone — every attention card also carries its badge word.
  * ------------------------------------------------------------------------- */
 .placebar { padding-block: var(--s-4) var(--s-2); }
+/* owner redesign, 2026-12-06: on the home, a seam between the landing pitch (the hero) and the visitor's own place
+   below it, so the two read as separate cards rather than one mixed column — a hairline rule that costs no extra
+   height (#1177's first-screen budget on a phone stays exactly as tight as it was; from 600 px up there is room to
+   also breathe a little). Scoped to the home: a place page's own block sits right under its H1 and status, where a
+   border would only repeat the breadcrumb's rule above it. */
+.desk--home .desk__col--place > .placebar { border-top: 1px solid var(--line); }
+@media (min-width: 600px) { .desk--home .desk__col--place > .placebar { margin-top: var(--s-5); padding-top: var(--s-4); } }
 .placepill { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); min-height: var(--target); padding: var(--s-2) var(--s-4); border-radius: var(--r-pill); border: 1.5px solid var(--accent); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-1); cursor: pointer; text-align: start; }
 .placepill:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .placepill { max-width: 100%; }
@@ -1215,6 +1225,13 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .motorway-top__lead { margin: 0; color: var(--fg-muted); max-width: 60ch; }
 .motorway-top__list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr; gap: var(--s-2); }
 @media (min-width: 600px) { .motorway-top__list { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); } }
+/* #716 revisited (owner redesign, 2026-12-06): the home's "most affected now" list keeps to its top 5 on every screen
+   (`li.is-desk` are the rows after the fifth, `page-head.ts` `TOP_ITEMS_DESK`) — the rest stays one click away at the
+   Autobahn directory (`RoadLinks`), never a second "show more" control for the same ten rows. */
+.now__wide .motorway-top__list > li.is-desk { display: none; }
+.now__wide .motorway-top__list { gap: var(--s-3); }
+.now__wide .mwcard { padding: var(--s-3) var(--s-4); }
+.now__wide .mwcard .shield { min-width: 3.2em; justify-content: center; }
 .mwcard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); min-height: var(--target); height: 100%; box-sizing: border-box; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--fg); text-decoration: none; transition: border-color var(--t-fast) var(--ease); }
 .mwcard:hover { border-color: var(--accent); }
 .mwcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -1940,9 +1957,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    standing too (e2e/first-screen-1174 measures each state). The breadcrumb is one line, its last step cut, never wrapped. */
 @media (max-width: 600px) {
   .site-head__row { min-height: 48px; gap: var(--s-2); }
-  .site-head .beta .beta__sign { display: none; }
-  .site-head .beta .band--slim { padding-block: 1px; }
-  .site-head .beta { padding-block: 0 2px; }
+  .beta-pop .beta__sign { display: none; }
   .site-place__wrap[data-fold] { gap: 2px; padding-block: 2px; }
   .site-place__wrap[data-fold] .placebar__forget { min-height: 24px; }
   .site-place__wrap[data-fold] .placebar__kept { line-height: 1.2; }
@@ -2076,18 +2091,17 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    1024 px); a page without the opener (the search page) keeps today's header. */
 @media (min-width: 1024px) {
   .site-head:has(> .site-place #place-open) {
-    /* #1201: the beta notice keeps 18rem (one line, or two broken at words), whatever the place cell holds */
-    display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, auto); column-gap: var(--s-4); align-items: center;
+    /* 2026-12-06: the beta notice is now a pill inside the header row (`.site-head__row`) beside the brand, not a row
+       of its own, so the grid under it keeps one column — the place bar alone. */
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
     padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2));
   }
-  .site-head:has(> .site-place #place-open) > .site-head__row { grid-area: 1 / 1 / 2 / -1; width: auto; margin: 0; min-height: 48px; }
+  .site-head:has(> .site-place #place-open) > .site-head__row { grid-area: 1 / 1; width: auto; margin: 0; min-height: 48px; }
   .site-head:has(> .site-place #place-open) .site-nav, .site-head:has(> .site-place #place-open) .brand__claim { display: none; }
   /* the button and the language at the row's right end, so the language panel (right-aligned to its summary) opens
      inside the viewport — left-clustered, it opened at x −96 at 1366 px (tiles.e2e, real fragments) */
   .site-head:has(> .site-place #place-open) > .site-head__row > .site-head__cta { margin-left: auto; }
-  .site-head:has(> .site-place #place-open) > .beta { grid-area: 2 / 1; min-width: 0; }
-  .site-head:has(> .site-place #place-open) > .beta .wrap { width: auto; }
-  .site-head:has(> .site-place #place-open) > .site-place { grid-area: 2 / 2; border-top: 0; min-width: 0; }
+  .site-head:has(> .site-place #place-open) > .site-place { grid-area: 2 / 1; border-top: 0; min-width: 0; }
   /* (the opener's id in the selector too: without it the folded rule above, which names #place-open, outweighs this one) */
   .site-head:has(> .site-place #place-open):has(> .site-place [data-fold="open"]) > .site-place { grid-area: 3 / 1 / 4 / -1; border-top: 1px solid var(--line); }
   .site-place .site-place__wrap:has(#place-open):not([data-fold="open"]) .btn.site-place__open { display: inline-flex; flex: none; justify-content: center; width: var(--target); min-height: var(--target); margin: 0; padding: 0; border-color: var(--line); }
@@ -2109,10 +2123,6 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .site-place__wrap:has(#place-open):not([data-fold="open"]) :is(.site-place__foot, .placehead__confirm) { flex-basis: 100%; line-height: 1.2; contain: inline-size; }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) .placehead__confirm .btn { min-height: 28px; padding-block: 0; }
   .site-place__wrap:has(#place-open):not([data-fold="open"]) .placebar__forget { min-height: 24px; }
-  .site-head .beta { padding-block: 0 var(--s-1); }
-  .site-head .beta .band--slim { padding-block: 2px; }
-  .site-head .beta .beta__sign { --sign-size: 1.1rem; }
-  .site-head .beta__text { font-size: var(--fs-0); }
 }
 /* #1180: a dashboard page's grid. The left column (about 60 %) holds the page's blocks in their DOM order — the head
    first (H1, status line, top items, jump links), then its sections; the right column (about 40 %) the page's map,
