@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.8.1](https://github.com/mavrovde/viafrei-web/compare/v0.8.0...v0.8.1) (2026-12-06)
+
+
+### Fixed
+
+* the place, charging and station area keeps today's neighbouring towns and low-emission-zone blocks ([#126](https://github.com/mavrovde/viafrei-web/issues/126)) ([#130](https://github.com/mavrovde/viafrei-web/issues/130)) ([7f86d26](https://github.com/mavrovde/viafrei-web/commit/7f86d26e40223dd09726798d3630c0b51bab2289))
+
 ## [0.8.0](https://github.com/mavrovde/viafrei-web/compare/v0.7.1...v0.8.0) (2026-12-06)
 
 
