@@ -74,11 +74,12 @@ describe("each home tile in its ok shape: the recorded /v1/germany and the propo
     expect(r?.html).not.toContain("data-outcome");
   });
 
-  it("asks no fuel and writes the fuel tile withheld, naming no fuel source (data-steward's Tankerkoenig ruling, viafrei-api#345)", () => {
+  it("asks no fuel and writes the fuel tile as the frame the digest fills (owner 2026-12-05), naming no fuel source", () => {
     expect(NOW_NEEDS).not.toContain("fuel");
     const page = pageFromApi("de", null, { now, heldMs: 0 }, null);
-    expect(page.fuel.html).toContain('data-outcome="withheld"');
-    expect(page.fuel.html).not.toMatch(/tankerk|mts-k/iu);
+    expect(page.fuel.fetched).toBe("deferred");
+    expect(page.fuel.html).toContain('data-vf-fill="/fragment/tile?id=fuel&amp;lang=de"');
+    expect(page.fuel.html).not.toMatch(/tankerk|mts-k|data-outcome/iu);
   });
 
   it("prints every note on each credit line when the answer does not split them by family", () => {
@@ -364,12 +365,12 @@ describe("the home's page from the two reads", () => {
   const now = base();
   const nat = nationalOf();
 
-  it("renders every embedded tile, the facts each answer carries, and the transit slot", () => {
+  it("renders every embedded tile but fuel (the digest's frame), the facts each answer carries, and no transit slot (never live, as today)", () => {
     const page = pageFromApi("en", { national: nat, heldMs: 0 }, { now, heldMs: 0 }, motorwaysOf());
-    for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe("ok");
+    for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe(id === "fuel" ? "deferred" : "ok");
     expect(page.facts.map((f) => f.id)).toEqual(["fact-roads", "fact-punctuality", "fact-charging"]);
     expect(page.facts.find((f) => f.id === "fact-punctuality")?.html).toContain("13 %");
-    expect(page.pending.transit?.html).toContain("tile-transit");
+    expect(page.pending.transit).toBeNull();
   });
 
   it("each read stands alone: tiles of the missing one are error tiles, its facts left out", () => {
@@ -379,11 +380,13 @@ describe("the home's page from the two reads", () => {
     expect(noNow.facts.map((f) => f.id)).toEqual(["fact-charging"]);
     const page = pageFromApi("en", null, null, null);
     for (const id of EMBEDDED_TILES) {
+      if (id === "fuel") continue;
       expect(page[id].fetched, id).toBe("error");
       expect(page[id].html).toContain("is-error");
     }
+    expect(page.fuel.fetched).toBe("deferred");
     expect(page.facts).toEqual([]);
-    expect(page.pending.transit?.html).toContain("tile-transit");
+    expect(page.pending.transit).toBeNull();
   });
 
   it("renders a fact that shows nothing with its state and its sentence, and no credit", () => {
@@ -415,9 +418,9 @@ describe("the home from the API through the site cache, a missing answer from th
     const { m, cache } = cacheOf(false);
     const page = await fetchTilesFromApi("en", { cache, timeoutMs: 2_000 });
     expect(m.calls.map((c) => c.operationId).sort()).toEqual(["getGermanyNow", "getNationalSummary", "listMotorways"]);
-    for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe("ok");
+    for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe(id === "fuel" ? "deferred" : "ok");
     expect(page.facts.map((f) => f.id)).toEqual(["fact-roads", "fact-punctuality", "fact-charging"]);
-    expect(page.pending.transit?.html).toContain("tile-transit");
+    expect(page.pending.transit).toBeNull();
     const direct = pageFromApi("en", { national: nationalOf(), heldMs: 0 }, { now: base(), heldMs: 0 }, motorwaysOf());
     expect(page.lifts.html).toBe(direct.lifts.html);
   });
@@ -427,7 +430,12 @@ describe("the home from the API through the site cache, a missing answer from th
     const good = await fetchTilesFromApi("en", { cache: cacheOf(false).cache, timeoutMs: 2_000 });
     const down = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000 });
     for (const id of EMBEDDED_TILES) {
-      // a live tile was kept and stands in; a tile that was not live (fuel, withheld) was never kept: its error tile
+      // the fuel tile is the digest's frame whatever the API answers, never kept
+      if (id === "fuel") {
+        expect(down.fuel.fetched).toBe("deferred");
+        continue;
+      }
+      // a live tile was kept and stands in; a tile that was not live was never kept: its error tile
       if (good[id].cadenceSeconds !== null && /is-(?:ok|stale)/u.test(good[id].html)) {
         expect(down[id], id).toMatchObject({ fetched: "ok", kept: true, html: good[id].html });
       } else {
@@ -441,7 +449,7 @@ describe("the home from the API through the site cache, a missing answer from th
     // with nothing kept, a page without any answer: every tile its error tile, no fact
     clearHomeKept();
     const bare = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000 });
-    for (const id of EMBEDDED_TILES) expect(bare[id].fetched, id).toBe("error");
+    for (const id of EMBEDDED_TILES) expect(bare[id].fetched, id).toBe(id === "fuel" ? "deferred" : "error");
     expect(bare.facts).toEqual([]);
   });
 

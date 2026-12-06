@@ -95,6 +95,15 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   return { html: `${open}<p class="motorway-top__lead">${esc(fill(c.lead, { t: stand }))}</p><ol class="motorway-top__list" aria-label="${esc(c.listLabel)}">${lis.join("")}</ol>${all}${foot}</section>`, state: "ok" };
 }
 
+/**
+ * The block as the home places it, by today's rule (`lib/motorway.ts` `fetchMotorwayTop`, `NationalBand.astro`): a
+ * block that did not arrive (no answer and nothing kept) is left out of the page, and the live map's loader with it;
+ * the list of every motorway stays in the band's road links. Every other state is shown as written.
+ */
+export function motorwayTopForHome(b: BlockHtml): { readonly kind: "ok"; readonly html: string } | { readonly kind: "failed" } {
+  return b.state === "error" ? { kind: "failed" } : { kind: "ok", html: b.html };
+}
+
 /** GET /v1/motorways through the site cache, written as the block. */
 export async function fetchMotorwayTopFromApi(lang: Lang, cache: ApiCache, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<BlockHtml> {
   return renderMotorwayTop(lang, await readBlock(cache, lang, MOTORWAYS_PATH, undefined, o));

@@ -6,18 +6,24 @@
  *    charging and lorry facts, and GET /v1/motorways, whose per-motorway reports sum to the roads fact (`national.ts`);
  *  - GET /v1/germany/now for what /v1/germany does not answer: the reports, fuel, punctuality, jams
  *    and main-station tiles (the punctuality fact is the punctuality tile's lead Land).
- * The transit slot is the site's own. A tile of an answer that did not arrive is the home's kept last good one
- * (`withKept`) and, without one, the slot's error tile (no figure, no credit); a fact of a missing answer is the
- * kept one or left out, as on the digest path. Every other outcome is rendered by the part itself (`tiles-render.ts`).
+ * The transit slot is the site's own and, by today's rule (`lib/tiles.ts` `fetchPending`), shown only when live: its
+ * one state, "arriving", carries no figure, so it is not shown, as today's page does not show it. The fuel tile stays
+ * the digest's (owner, 2026-12-05): this path writes only its frame, the loading tile the page fills from the digest in
+ * the background (`fuelFrame`), the frame today's page writes for a fuel tile still to come; no fuel read, no price and
+ * no fuel source here. A tile of an answer that did not arrive is the home's kept last good one (`withKept`) and,
+ * without one, the slot's error tile (no figure, no credit); a fact of a missing answer is the kept one or left out, as
+ * on the digest path. Every other outcome is rendered by the part itself (`tiles-render.ts`).
  *
  * Off by default: `WEB_API_SOURCES` holding `home` (or `WEB_HOME_SOURCE=api`), with `VIAFREI_API_URL`, switches it
  * on (`lib/env.ts` `fromApi`). Every read here is a released operation of the contract (GET /v1/germany/now since the
  * contract at f77fea88); none is pending.
  */
 import { createApiCache, type ApiCache } from "../api/cache.js";
-import { EMBEDDED_TILES, FACTS, errorTile, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileResult } from "../lib/tiles.js";
+import { t } from "../i18n/index.js";
+import { tilePlaceholder } from "../lib/fill.js";
+import { EMBEDDED_TILES, FACTS, errorTile, tileFillPath, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileResult } from "../lib/tiles.js";
 import type { Lang } from "../site/pages.js";
-import { FUEL_WITHHELD, readNow, type NowFacts, type NowRead, type NowTiles } from "./germany-now.js";
+import { readNow, type NowFacts, type NowRead, type NowTiles } from "./germany-now.js";
 import { readMotorwayReports, readNational, type MotorwaysRead, type NationalRead } from "./national.js";
 import { HOME_NEEDS, TRANSIT_ARRIVING, renderFact, renderTile, type RenderContext, type Rendered } from "./tiles-render.js";
 
@@ -36,8 +42,20 @@ const NO_ANSWER = "api: no answer";
 
 const result = (id: TileResult["id"], r: Rendered, cadenceSeconds: number | null): TileResult => ({ id, fetched: "ok", html: r.html, cadenceSeconds, credits: r.credits });
 
-/** What the home asks GET /v1/germany/now for: every live tile but fuel, which is withheld for good (viafrei-api#345). */
+/** What the home asks GET /v1/germany/now for: every live tile but fuel, which stays the digest's (`fuelFrame`). */
 export const NOW_NEEDS = HOME_NEEDS.filter((id) => id !== "fuel");
+
+/** Why the fuel tile is a frame on this path: the digest fills it in the browser. */
+export const FUEL_ON_DIGEST = "fuel stays on the digest";
+
+/**
+ * The home's fuel tile on the API path (owner, 2026-12-05: fuel stays on the digest): today's frame for a fuel tile
+ * still to come, the loading tile whose `data-vf-fill` the fill script asks `/fragment/tile?id=fuel` for, which the
+ * digest answers (`lib/fill.ts`, `pages/fragment/tile.ts`). It reads nothing and states no figure and no source.
+ */
+export function fuelFrame(lang: Lang): TileResult {
+  return { id: "fuel", fetched: "deferred", html: tilePlaceholder("fuel", t(lang, "tiles.fuel"), lang, tileFillPath("fuel", lang)), cadenceSeconds: null, reason: FUEL_ON_DIGEST };
+}
 
 /** Every home tile, fact and the transit slot from the API's answers, a missing one answered from the kept copy. */
 export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<PageTiles> {
@@ -50,7 +68,7 @@ export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<
     return r.fetched === "ok" ? [r] : [];
   });
   return {
-    ...(Object.fromEntries(EMBEDDED_TILES.map((id) => [id, withKept(page[id], `tile-${id}`, lang)])) as Record<EmbeddedTileId, TileResult>),
+    ...(Object.fromEntries(EMBEDDED_TILES.map((id) => [id, id === "fuel" ? page.fuel : withKept(page[id], `tile-${id}`, lang)])) as Record<EmbeddedTileId, TileResult>),
     facts,
     pending: page.pending,
   };
@@ -62,8 +80,9 @@ const ctxOf = (lang: Lang, meta: RenderContext["meta"], heldMs: number): RenderC
 export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowRead | null, motorways: MotorwaysRead | null): PageTiles {
   const nCtx = national === null ? null : ctxOf(lang, national.national.meta, national.heldMs);
   const wCtx = now === null ? null : ctxOf(lang, now.now.meta, now.heldMs);
-  const nowTiles: NowTiles = { ...now?.now.data.tiles, fuel: FUEL_WITHHELD };
+  const nowTiles: NowTiles = { ...now?.now.data.tiles };
   const embedded = EMBEDDED_TILES.map((id): TileResult => {
+    if (id === "fuel") return fuelFrame(lang);
     const fromNational = NATIONAL_TILES.has(id);
     const ctx = fromNational ? nCtx : wCtx;
     if (ctx === null) return { id, fetched: "error", html: errorTile(id, lang), cadenceSeconds: null, reason: NO_ANSWER };
@@ -85,7 +104,8 @@ export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowR
   return {
     ...(Object.fromEntries(embedded.map((r) => [r.id, r])) as Record<EmbeddedTileId, TileResult>),
     facts,
-    pending: { transit: transit === null ? null : result("transit", transit, TRANSIT_ARRIVING.cadenceSeconds) },
+    // today's rule for the pending slot: shown only when live (ok or stale), else not at all (`lib/tiles.ts` `fetchPending`)
+    pending: { transit: transit === null || (transit.state !== "ok" && transit.state !== "stale") ? null : result("transit", transit, TRANSIT_ARRIVING.cadenceSeconds) },
   };
 }
 
