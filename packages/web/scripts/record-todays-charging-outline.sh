@@ -22,7 +22,7 @@ OUT="$HERE/test/fixtures/todays-charging-outline.json"
 SERVER="$MAIN/packages/digest/src/server"
 SRC="$SERVER/object-area-1188.test.ts"
 
-if [ -z "$MAIN" ] || [ ! -f "$SRC" ] || [ ! -f "$MAIN/packages/digest/src/presentation/energy-page-html.ts" ]; then
+if [[ -z "$MAIN" || ! -f "$SRC" || ! -f "$MAIN/packages/digest/src/presentation/energy-page-html.ts" ]]; then
   echo "usage: $0 <checkout of the main app> (needs packages/digest/src/server/object-area-1188.test.ts)" >&2
   exit 2
 fi
@@ -30,7 +30,7 @@ if ! git -C "$MAIN" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "$MAIN is not a git checkout; record only from a commit" >&2
   exit 2
 fi
-if [ -n "$(git -C "$MAIN" status --porcelain)" ]; then
+if [[ -n "$(git -C "$MAIN" status --porcelain)" ]]; then
   echo "the main app's checkout is not clean; record only from a commit" >&2
   exit 2
 fi
@@ -97,7 +97,7 @@ EOF
 } > "$TMP"
 
 LOG="$(mktemp)"
-if ! (cd "$MAIN" && VF_OUTLINE_OUT="$OUT" npx vitest run packages/digest/src/server/zz-charging-outline-export.test.ts >"$LOG" 2>&1); then
+if ! (cd "$MAIN" && VF_OUTLINE_OUT="$OUT" ./node_modules/.bin/vitest run packages/digest/src/server/zz-charging-outline-export.test.ts >"$LOG" 2>&1); then
   cat "$LOG" >&2
   rm -f "$LOG"
   exit 2
