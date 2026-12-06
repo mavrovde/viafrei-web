@@ -120,6 +120,9 @@
   "/v1/stop-boards": {
     "statements": {}
   },
+  "/v1/train-boards/{eva}": {
+    "statements": {}
+  },
   "/v1/watch": {
     "statements": {}
   },

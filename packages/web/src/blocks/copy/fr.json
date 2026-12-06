@@ -674,6 +674,47 @@
         "motorways": "Préviens-moi ici, dans cette conversation, quand une fermeture apparaît sur les autoroutes près de {place}.",
         "charging": "Préviens-moi ici, dans cette conversation, dès qu’un point de recharge se libère à la station de recharge la plus proche à {place}."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtrer les bornes",
+      "operator": "Opérateur",
+      "operatorAll": "tous les opérateurs",
+      "operatorNone": "opérateur non indiqué",
+      "power": "Puissance",
+      "bandUpTo": "jusqu’à {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "à partir de {kw} kW",
+      "plug": "Prise",
+      "type2": "Type 2",
+      "freeNow": "libre maintenant",
+      "apply": "Appliquer",
+      "reset": "Réinitialiser les filtres",
+      "summary": "Sites de recharge dans un rayon de {d} : {n}",
+      "terms": "Conditions",
+      "term": {
+        "open247": "24 h/24",
+        "card": "carte à la borne",
+        "free": "gratuit",
+        "public": "accès public"
+      },
+      "termSource": "Le registre des bornes de la Bundesnetzagentur indique ces conditions ; « gratuit » aussi un opérateur dont le tarif ad hoc publié est de 0 (90 jours au plus).",
+      "noMatch": "Aucun site de recharge dans un rayon de {d} ne correspond à votre choix : {filters}.",
+      "matching": {
+        "one": "{n} des {m} sites de recharge dans un rayon de {d} correspond",
+        "other": "{n} des {m} sites de recharge dans un rayon de {d} correspondent"
+      },
+      "hidden": "Masqués : {n}",
+      "among": "dont {list}",
+      "noPower": "{n} sans puissance indiquée",
+      "noOperator": "{n} sans opérateur indiqué",
+      "freeChecked": {
+        "one": "Libre maintenant : {f} sur {n} site de recharge vérifié",
+        "other": "Libre maintenant : {f} sur {n} sites de recharge vérifiés"
+      },
+      "taken": "{n} occupés ou hors service",
+      "stale": "{n} avec un statut périmé (dernier à {t})",
+      "noStatus": "{n} sans données de statut",
+      "noLive": "Ici, aucun opérateur ne publie de statut en temps réel – nous ne pouvons pas dire si un point de recharge est libre."
     }
   },
   "board": {
@@ -818,7 +859,13 @@
         "stepFree": "Sans marche",
         "stepFreeNote": "Sans marche : seulement les voies dont l’ascenseur ou la rampe fonctionne maintenant ; un état inconnu ne compte pas.",
         "reset": "Tout réinitialiser"
-      }
+      },
+      "chipCancelled": "Suppressions : {n}",
+      "chipLiftsOk": "tous les ascenseurs et escaliers mécaniques fonctionnent",
+      "chipLive": "État {t}",
+      "now": "Maintenant",
+      "servedBy": "Desservie par",
+      "linesHere": "Lignes ici"
     },
     "rail": {
       "late": "Plus de {m} min de retard : {n} sur {of}",
@@ -829,7 +876,11 @@
       "sight": "Visibilité limitée : les données en temps réel peuvent être dépassées",
       "line": "Ligne {line} : {lamp}",
       "green": "Rien de signalé par nos sources – sans garantie",
-      "few": "Trop peu de trajets pour juger"
+      "few": "Trop peu de trajets pour juger",
+      "dep": "départs",
+      "arr": "arrivées",
+      "lines": "Feu par ligne",
+      "long": "Grandes lignes"
     },
     "lampGrey": "Gris",
     "alertLines": "ligne {lines}",
@@ -865,7 +916,8 @@
       "roadsInner": "Jusqu’à {d}",
       "roadsOuter": "De {a} à {b}",
       "roadsNone": "Aucun message de circulation à moins de {d}.",
-      "roadsError": "Les messages de circulation ne sont pas lisibles pour le moment."
+      "roadsError": "Les messages de circulation ne sont pas lisibles pour le moment.",
+      "map": "Carte : la gare au centre, les arrêts avec leurs lettres"
     },
     "parkingCharging": {
       "title": "Stationnement et recharge",

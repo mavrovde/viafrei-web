@@ -689,6 +689,49 @@
         "motorways": "Anunță-mă aici, în chat, dacă apare o închidere pe autostrăzile de lângă {place}.",
         "charging": "Anunță-mă aici, în chat, imediat ce se eliberează un punct de încărcare la cea mai apropiată stație din {place}."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtrează stațiile de încărcare",
+      "operator": "Operator",
+      "operatorAll": "toți operatorii",
+      "operatorNone": "operator nedeclarat",
+      "power": "Putere",
+      "bandUpTo": "până la {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "de la {kw} kW",
+      "plug": "Conector",
+      "type2": "Tip 2",
+      "freeNow": "liber acum",
+      "apply": "Aplică",
+      "reset": "Resetează filtrele",
+      "summary": "Stații de încărcare pe o rază de {d}: {n}",
+      "terms": "Condiții",
+      "term": {
+        "open247": "non-stop",
+        "card": "card la stație",
+        "free": "gratuit",
+        "public": "acces public"
+      },
+      "termSource": "Registrul stațiilor de încărcare al Bundesnetzagentur indică aceste condiții; „gratuit” și un operator al cărui tarif ad-hoc publicat este 0 (cel mult 90 de zile).",
+      "noMatch": "Pe o rază de {d} nicio stație de încărcare nu corespunde alegerii: {filters}.",
+      "matching": {
+        "one": "{n} din {m} stații de încărcare pe o rază de {d} corespunde",
+        "few": "{n} din {m} stații de încărcare pe o rază de {d} corespund",
+        "other": "{n} din {m} stații de încărcare pe o rază de {d} corespund"
+      },
+      "hidden": "Ascunse: {n}",
+      "among": "dintre care {list}",
+      "noPower": "{n} fără putere declarată",
+      "noOperator": "{n} fără operator declarat",
+      "freeChecked": {
+        "one": "Liber acum: {f} din {n} stație de încărcare verificată",
+        "few": "Liber acum: {f} din {n} stații de încărcare verificate",
+        "other": "Liber acum: {f} din {n} de stații de încărcare verificate"
+      },
+      "taken": "{n} ocupate sau defecte",
+      "stale": "{n} cu stare depășită (ultima la {t})",
+      "noStatus": "{n} fără date de stare",
+      "noLive": "Aici niciun operator nu publică starea în timp real – nu putem spune dacă un punct de încărcare este liber."
     }
   },
   "board": {
@@ -833,7 +876,13 @@
         "stepFree": "Fără trepte",
         "stepFreeNote": "Fără trepte: doar liniile al căror lift sau rampă funcționează acum; o stare necunoscută nu contează.",
         "reset": "Resetează tot"
-      }
+      },
+      "chipCancelled": "Trenuri anulate: {n}",
+      "chipLiftsOk": "toate lifturile și scările rulante funcționează",
+      "chipLive": "Actualizat {t}",
+      "now": "Acum",
+      "servedBy": "Deservită de",
+      "linesHere": "Linii aici"
     },
     "rail": {
       "late": "Întârziere de peste {m} min: {n} din {of}",
@@ -844,7 +893,11 @@
       "sight": "Vizibilitate limitată: datele în timp real pot fi învechite",
       "line": "Linia {line}: {lamp}",
       "green": "Sursele noastre nu semnalează nimic – fără garanție",
-      "few": "Prea puține curse pentru o evaluare"
+      "few": "Prea puține curse pentru o evaluare",
+      "dep": "plecări",
+      "arr": "sosiri",
+      "lines": "Semafor pe linii",
+      "long": "Lung parcurs"
     },
     "lampGrey": "Gri",
     "alertLines": "linia {lines}",
@@ -880,7 +933,8 @@
       "roadsInner": "Până la {d}",
       "roadsOuter": "De la {a} la {b}",
       "roadsNone": "Niciun anunț de trafic pe o rază de {d}.",
-      "roadsError": "Anunțurile de trafic nu pot fi citite acum."
+      "roadsError": "Anunțurile de trafic nu pot fi citite acum.",
+      "map": "Hartă: gara în centru, stațiile cu literele lor"
     },
     "parkingCharging": {
       "title": "Parcare și încărcare",

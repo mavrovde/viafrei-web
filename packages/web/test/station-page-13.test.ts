@@ -7,6 +7,7 @@
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
@@ -125,7 +126,9 @@ describe("the station page from the API", () => {
     // the recorded rail lamp (red: line 5; 3 of 38 cancelled) and the recorded lift out of service, in the main app's words
     expect(text(one(lifted.first ?? "", ".statusline__text"))).toBe("Linie 5: Rot · Ausfälle: 3 von 38 · Aufzüge/Rolltreppen außer Betrieb: 1 · Stand 19:45");
     expect(one(lifted.first ?? "", ".statusline").attrs["class"]).toBe("statusline statusline--red");
-    expect(stationNowOf(lifted.first)?.kind).toBe("disruption");
+    // the lifts card keeps the operator's condition note in view, so the block carries it and claims nothing to a snippet (today's `guardNow`)
+    expect(text(one(lifted.first ?? "", ".pagefirst__lines"))).toMatch(/Kölner Verkehrs-Betriebe AG/u);
+    expect(stationNowOf(lifted.first)).toBeNull();
     // the recorded answer lists no platform and no alert: those chips count 0 and stand out of the row, as today's
     expect(all(lifted.first ?? "", ".jumps__chip").map((x) => x.attrs["href"])).toEqual(["#pcard-station-board", "#pcard-station-lifts"]);
     expect(text(one(a.html, ".stpage__kicker"))).toBe("Bahnhof · Bahnhofskategorie 1");
@@ -138,7 +141,8 @@ describe("the station page from the API", () => {
     expect(q("describeLocation")).toEqual(["/v1/location?at=50.94181%2C6.95761&lang=de"]);
     expect(q("listStations")).toEqual(["/v1/stations?at=50.94181%2C6.95761&radius_m=25000&limit=6&railway=true&lang=de"]);
     expect(q("listStationFacilities")).toEqual([`/v1/stations/koeln-hbf/facilities?limit=${String(STATION_LIMITS.lifts)}&lang=de`]);
-    expect(q("getTrainBoard")).toEqual([]);
+    // DB's train board is read for its interchange alone (the lines here), one departure, the least it lists
+    expect(q("getTrainBoard")).toEqual(["/v1/train-boards/8000207?limit=1&lang=de"]);
   });
 
   it("writes the board, the lifts, the platforms, the disruptions and the facilities, each with its own credit", async () => {
@@ -227,7 +231,7 @@ describe("the station page from the API", () => {
     expect(text(one(quiet?.html ?? "", ".statusline__text"))).toBe(`${BLOCKS_COPY.en.station.rail.green} · as of 19:45`);
     const few = renderStationPage("en", reads({ page: blockOf(amp({ lamp: "unknown", trips: 1, reasons: [], lines: [] })), lifts: null }), NOW);
     expect(one(few?.html ?? "", ".statusline").attrs["class"]).toBe("statusline statusline--unknown");
-    expect(one(few?.html ?? "", ".statusline__lamp").attrs["aria-label"]).toBe(BLOCKS_COPY.en.station.lampGrey);
+    expect(one(few?.html ?? "", ".statusline__lamp").attrs["aria-label"]).toBe(PAGE_HEAD_COPY.en.lamp.unknown);
     const reasons = [
       { kind: "late", lamp: "red", n: 16, of: 40 },
       { kind: "median", lamp: "red", min: 15 },

@@ -694,6 +694,49 @@
         "motorways": "Dej mi tady v chatu vědět, až na dálnicích v okolí místa {place} přibude uzavírka.",
         "charging": "Dej mi tady v chatu vědět, jakmile se na nejbližší nabíječce v místě {place} uvolní nabíjecí bod."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtrovat nabíječky",
+      "operator": "Provozovatel",
+      "operatorAll": "všichni provozovatelé",
+      "operatorNone": "provozovatel neuveden",
+      "power": "Výkon",
+      "bandUpTo": "až {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "od {kw} kW",
+      "plug": "Konektor",
+      "type2": "Typ 2",
+      "freeNow": "volné nyní",
+      "apply": "Použít",
+      "reset": "Zrušit filtry",
+      "summary": "Nabíjecí místa v okruhu {d}: {n}",
+      "terms": "Podmínky",
+      "term": {
+        "open247": "nonstop",
+        "card": "platba kartou u stojanu",
+        "free": "zdarma",
+        "public": "veřejně přístupné"
+      },
+      "termSource": "Tyto podmínky uvádí registr nabíjecích stanic Bundesnetzagentur; „zdarma“ i provozovatel, jehož zveřejněný ad-hoc tarif je 0 (nejvýše 90 dní starý).",
+      "noMatch": "V okruhu {d} žádné nabíjecí místo neodpovídá výběru: {filters}.",
+      "matching": {
+        "one": "{n} z {m} nabíjecích míst v okruhu {d} odpovídá",
+        "few": "{n} z {m} nabíjecích míst v okruhu {d} odpovídají",
+        "other": "{n} z {m} nabíjecích míst v okruhu {d} odpovídá"
+      },
+      "hidden": "Skryto: {n}",
+      "among": "z toho {list}",
+      "noPower": "{n} bez uvedeného výkonu",
+      "noOperator": "{n} bez uvedeného provozovatele",
+      "freeChecked": {
+        "one": "Volné nyní: {f} z {n} zkontrolovaného nabíjecího místa",
+        "few": "Volné nyní: {f} z {n} zkontrolovaných nabíjecích míst",
+        "other": "Volné nyní: {f} z {n} zkontrolovaných nabíjecích míst"
+      },
+      "taken": "{n} obsazeno nebo mimo provoz",
+      "stale": "{n} se zastaralým stavem (naposledy {t})",
+      "noStatus": "{n} bez údajů o stavu",
+      "noLive": "Zde žádný provozovatel nezveřejňuje stav v reálném čase – nemůžeme říct, zda je nabíjecí bod volný."
     }
   },
   "board": {
@@ -838,7 +881,13 @@
         "stepFree": "Bezbariérově",
         "stepFreeNote": "Bezbariérově: jen koleje, jejichž výtah nebo rampa je nyní v provozu; neznámý stav se nepočítá.",
         "reset": "Zrušit vše"
-      }
+      },
+      "chipCancelled": "Zrušené vlaky: {n}",
+      "chipLiftsOk": "všechny výtahy a eskalátory jsou v provozu",
+      "chipLive": "Stav {t}",
+      "now": "Nyní",
+      "servedBy": "Obsluhováno",
+      "linesHere": "Linky zde"
     },
     "rail": {
       "late": "Zpoždění přes {m} min: {n} z {of}",
@@ -849,7 +898,11 @@
       "sight": "Omezený přehled: data v reálném čase mohou být zastaralá",
       "line": "Linka {line}: {lamp}",
       "green": "Podle našich zdrojů nic nehlášeno – bez záruky",
-      "few": "Příliš málo spojů pro hodnocení"
+      "few": "Příliš málo spojů pro hodnocení",
+      "dep": "odjezdy",
+      "arr": "příjezdy",
+      "lines": "Semafor podle linek",
+      "long": "Dálková doprava"
     },
     "lampGrey": "Šedá",
     "alertLines": "linka {lines}",
@@ -885,7 +938,8 @@
       "roadsInner": "Do {d}",
       "roadsOuter": "{a} až {b}",
       "roadsNone": "Žádné dopravní hlášení do {d}.",
-      "roadsError": "Dopravní hlášení teď nelze načíst."
+      "roadsError": "Dopravní hlášení teď nelze načíst.",
+      "map": "Mapa: nádraží uprostřed, zastávky s jejich písmeny"
     },
     "parkingCharging": {
       "title": "Parkování a nabíjení",

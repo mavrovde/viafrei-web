@@ -21,11 +21,11 @@ PRES="$MAIN/packages/digest/src/presentation"
 PAGE_SRC="$PRES/station-page-html.test.ts"
 LIVE_SRC="$PRES/station-live-html.test.ts"
 
-if [ -z "$MAIN" ] || [ ! -f "$PAGE_SRC" ] || [ ! -f "$LIVE_SRC" ] || [ ! -f "$PRES/station-live-html.ts" ]; then
+if [[ -z "$MAIN" || ! -f "$PAGE_SRC" || ! -f "$LIVE_SRC" || ! -f "$PRES/station-live-html.ts" ]]; then
   echo "usage: $0 <checkout of the main app> (needs packages/digest/src/presentation/station-page-html.test.ts and station-live-html.test.ts)" >&2
   exit 2
 fi
-if [ -n "$(git -C "$MAIN" status --porcelain)" ]; then
+if [[ -n "$(git -C "$MAIN" status --porcelain)" ]]; then
   echo "the main app's checkout is not clean; record only from a commit" >&2
   exit 2
 fi
@@ -65,8 +65,8 @@ function compose(pageHtml: string, live: string): string {
   const end = at + "</header>".length;
   return pageHtml.slice(0, end) + live + pageHtml.slice(end).replace(STATIC_PLATFORMS, "");
 }
-const strip = (s: string): string => s.replace(/<[^>]*>/g, "").replace(/\\s+/g, " ").trim();
-const decode = (s: string): string => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const strip = (s: string): string => s.replaceAll(/<[^>]*>/g, "").replaceAll(/\\s+/g, " ").trim();
+const decode = (s: string): string => s.replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
 describe("station outline export", () => {
   it("writes today's outline", () => {
     const p: StationPage = page();
@@ -79,7 +79,7 @@ describe("station outline export", () => {
       for (const m of heads) {
         const t = strip(decode(m[3] ?? ""));
         if (m[1] === "2") out.push({ id: /\\bid="([^"]*)"/.exec(m[2] ?? "")?.[1] ?? "", text: t, h3: [] });
-        else out[out.length - 1]?.h3.push(t);
+        else out.at(-1)?.h3.push(t);
       }
       outline[lang] = out;
     }
@@ -91,7 +91,7 @@ EOF
 } > "$TMP"
 
 LOG="$(mktemp)"
-if ! (cd "$MAIN" && VF_OUTLINE_OUT="$OUT" npx vitest run packages/digest/src/presentation/zz-station-outline-export.test.ts >"$LOG" 2>&1); then
+if ! (cd "$MAIN" && VF_OUTLINE_OUT="$OUT" node_modules/.bin/vitest run packages/digest/src/presentation/zz-station-outline-export.test.ts >"$LOG" 2>&1); then
   cat "$LOG" >&2
   rm -f "$LOG"
   exit 2

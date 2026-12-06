@@ -673,6 +673,47 @@
         "motorways": "Tell me here in this chat when a closure appears on the motorways near {place}.",
         "charging": "Tell me here in this chat as soon as a charge point turns free at the nearest charging station in {place}."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filter chargers",
+      "operator": "Operator",
+      "operatorAll": "all operators",
+      "operatorNone": "operator not stated",
+      "power": "Power",
+      "bandUpTo": "up to {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "from {kw} kW",
+      "plug": "Plug",
+      "type2": "Type 2",
+      "freeNow": "free now",
+      "apply": "Apply",
+      "reset": "Reset filters",
+      "summary": "Charging sites within {d}: {n}",
+      "terms": "Terms",
+      "term": {
+        "open247": "open 24/7",
+        "card": "card at the charger",
+        "free": "free of charge",
+        "public": "open to the public"
+      },
+      "termSource": "The Bundesnetzagentur's charging register states these terms; \"free of charge\" also comes from an operator whose published ad-hoc tariff is 0 (at most 90 days old).",
+      "noMatch": "No charging site within {d} matches your choice: {filters}.",
+      "matching": {
+        "one": "{n} of {m} charging sites within {d} matches",
+        "other": "{n} of {m} charging sites within {d} match"
+      },
+      "hidden": "Hidden: {n}",
+      "among": "including {list}",
+      "noPower": "{n} with no stated power",
+      "noOperator": "{n} with no operator named",
+      "freeChecked": {
+        "one": "Free now: {f} of {n} charging site checked",
+        "other": "Free now: {f} of {n} charging sites checked"
+      },
+      "taken": "{n} occupied or out of order",
+      "stale": "{n} with an out-of-date status (last {t})",
+      "noStatus": "{n} without status data",
+      "noLive": "No operator here publishes a live status – we cannot say whether a charging point is free."
     }
   },
   "board": {
@@ -817,7 +858,13 @@
         "stepFree": "Step-free",
         "stepFreeNote": "Step-free: only platforms whose lift or ramp is in service now; an unknown state does not count.",
         "reset": "Reset all"
-      }
+      },
+      "chipCancelled": "Cancellations: {n}",
+      "chipLiftsOk": "all lifts and escalators working",
+      "chipLive": "As of {t}",
+      "now": "Now",
+      "servedBy": "Served by",
+      "linesHere": "Lines here"
     },
     "rail": {
       "late": "More than {m} min late: {n} of {of}",
@@ -828,7 +875,11 @@
       "sight": "Limited view: real-time data may be out of date",
       "line": "Line {line}: {lamp}",
       "green": "Nothing reported by our sources – no guarantee",
-      "few": "Too few trips to judge"
+      "few": "Too few trips to judge",
+      "dep": "departures",
+      "arr": "arrivals",
+      "lines": "Lamp per line",
+      "long": "Long-distance"
     },
     "lampGrey": "Grey",
     "alertLines": "line {lines}",
@@ -864,7 +915,8 @@
       "roadsInner": "Within {d}",
       "roadsOuter": "{a} to {b}",
       "roadsNone": "No traffic report within {d}.",
-      "roadsError": "The traffic reports cannot be read right now."
+      "roadsError": "The traffic reports cannot be read right now.",
+      "map": "Map: the station in the centre, the stops with their letters"
     },
     "parkingCharging": {
       "title": "Parking and charging",

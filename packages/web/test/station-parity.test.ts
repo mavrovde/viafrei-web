@@ -13,9 +13,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { renderStationPage, STATION_NEARBY, STATION_PARKING_CHARGING_M, type StationReads } from "../src/blocks/station-page.js";
+import { chipsOf, renderStationPage, sectionsOf, STATION_AROUND_ROWS, STATION_NEARBY, STATION_PARKING_CHARGING_M, type StationReads } from "../src/blocks/station-page.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
-import { resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { apiRendersStation, resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { departuresOf } from "../src/blocks/departures.js";
+import { chipsHtml, lineGroupsOf, linesHereHtml, mapPoint, nearbyMapSvg, railLinesHtml, reasonHref, reasonText, servedOf, STATION_FIRST_DEPARTURES } from "../src/blocks/station-first.js";
+import { chargingFilterOf, connectorOf, operatorKeyOf, powerBandOf } from "../src/blocks/charging-filter-bar.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -67,14 +70,14 @@ const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => M
   return { m, a };
 };
 
-const strip = (s: string): string => s.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+const strip = (s: string): string => s.replaceAll(/<[^>]*>/g, "").replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll(/\s+/g, " ").trim();
 /** Each h2 in page order, its id, its text and the h3s under it: the recorder's own reading. */
 function outlineOf(html: string): Outline {
   const out: { id: string; text: string; h3: string[] }[] = [];
   for (const m of html.matchAll(/<h([23])\b([^>]*)>([\s\S]*?)<\/h\1>/g)) {
     const t = strip(m[3] ?? "");
     if (m[1] === "2") out.push({ id: /\bid="([^"]*)"/.exec(m[2] ?? "")?.[1] ?? "", text: t, h3: [] });
-    else out[out.length - 1]?.h3.push(t);
+    else out.at(-1)?.h3.push(t);
   }
   return out;
 }
@@ -137,9 +140,9 @@ describe("the station page's outline is today's", () => {
     turnsRed(check, a.html, a.html.replace(fac, "\u0000").replace(around, fac).replace("\u0000", around));
   });
 
-  it("DB's train board is no card of today's page: not read, not written", async () => {
+  it("DB's train board is no card of today's page: read for its interchange's lines alone, never written", async () => {
     const { a, m } = await page("de");
-    expect(m.calls.some((c) => c.operationId === "getTrainBoard")).toBe(false);
+    expect(m.calls.filter((c) => c.operationId === "getTrainBoard").map((c) => c.url.searchParams.get("limit"))).toEqual(["1"]);
     expect(a.html).not.toContain("pcard-station-trains");
   });
 });
@@ -300,7 +303,8 @@ describe("parking and charging: today's card", () => {
       expect(text(one(h, ".stpage__lead"))).toBe(fill(W.lead, { d: "500 m" }));
       const halves = all(h, "section.stlive__around");
       expect(halves.map((x) => text(one(x, "h3")))).toEqual([P.title.parking, P.title.charging]);
-      expect(halves.map((x) => kids(one(x, "ul.pcard__list"), "li"))).toEqual([inRing(env("listParkingOptions")), inRing(env("listChargingOptions"))]);
+      // each half lists today's three nearest (`CARD_ROWS`)
+      expect(halves.map((x) => kids(one(x, "ul.pcard__list"), "li"))).toEqual([Math.min(STATION_AROUND_ROWS, inRing(env("listParkingOptions"))), Math.min(STATION_AROUND_ROWS, inRing(env("listChargingOptions")))]);
       expect(halves.map((x) => first(x, ".pcard__foot") === null)).toEqual([false, false]);
     };
     turnsRed(check, card, card.replace(/(<ul class="pcard__list">)<li[\s\S]*?<\/li>/u, "$1"));
@@ -347,5 +351,242 @@ describe("the sources: today's card", () => {
     mocks.push(m);
     const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
     expect(a.kind).not.toBe("page");
+  });
+});
+
+// ---------------------------------------------------------------- round 2: the first block, the live head, the map, the charging bar
+
+describe("the first block: today's next departures, line lamps, linked reasons and sources", () => {
+  const c = BLOCKS_COPY.de.station;
+  const firstOf = (html: string): string => liftPlaceFirst(html).first ?? "";
+
+  it("the board's first three departures, each its line, its destination and its time, in the board's order", () => {
+    const html = firstOf(render("de"));
+    const deps = departuresOf((env("listStationDepartures").data as { departures: unknown[] }).departures).slice(0, STATION_FIRST_DEPARTURES);
+    const check = (h: string): void => {
+      expect(one(h, "ul.topitems").attrs["aria-label"]).toBe(c.live.boardTitle);
+      const rows = all(h, "li.topitems__row");
+      expect(rows.map((r) => text(one(r, ".topitems__what")))).toEqual(deps.map((d) => d.line));
+      expect(rows.map((r) => text(one(r, ".topitems__where")))).toEqual(deps.map((d) => d.destination));
+      expect(rows.every((r) => first(r, "time") !== null)).toBe(true);
+    };
+    turnsRed(check, html, html.replace(/<li class="topitems__row[^"]*">[\s\S]*?<\/li>/u, ""));
+  });
+
+  it("the judged line lamps, each its lamp and its line linking the board filtered to it; a grey line stands out", () => {
+    const html = firstOf(render("de"));
+    const check = (h: string): void => {
+      const lines = all(h, "li.railampel__line");
+      expect(lines.map((l) => l.attrs["class"])).toEqual(["railampel__line statusline--red", "railampel__line statusline--amber", "railampel__line statusline--green"]);
+      expect(lines.map((l) => one(l, "a").attrs["href"])).toEqual(["5", "16", "18"].map((l) => `/de/station/koeln-hbf?line=${l}#pcard-station-board`));
+    };
+    turnsRed(check, html, html.replace("?line=16#", "?line=61#"));
+    expect(railLinesHtml("de", "koeln-hbf", { lines: [{ line: "7", lamp: "unknown" }] })).toBe("");
+    expect(text(one(railLinesHtml("de", "koeln-hbf", { lines: [{ line: "", long: true, lamp: "green" }] }), "a"))).toBe(c.rail.long);
+  });
+
+  it("each reason links its card: a line its filtered board, an arrivals count the arrivals side, a message the alerts, the lifts the lifts", () => {
+    const html = firstOf(render("de"));
+    const check = (h: string): void => {
+      expect(all(h, "a.railampel__why").map((a) => a.attrs["href"])).toEqual(["/de/station/koeln-hbf?line=5#pcard-station-board", "#pcard-station-board", "#pcard-station-lifts"]);
+    };
+    turnsRed(check, html, html.replace('href="#pcard-station-lifts">Aufz', 'href="#pcard-station-board">Aufz'));
+    expect(reasonHref("de", "koeln-hbf", { kind: "late", side: "arr" })).toBe("/de/station/koeln-hbf?side=arr#pcard-station-board");
+    expect(reasonHref("de", "koeln-hbf", { kind: "alert" })).toBe("#pcard-station-alerts");
+    expect(reasonHref("de", "koeln-hbf", { kind: "line", long: true, line: "ICE" })).toBe("/de/station/koeln-hbf?mode=long#pcard-station-board");
+    expect(reasonText("de", { kind: "cancelled", n: 2, of: 9, side: "arr" })).toBe(`${fill(c.rail.cancelled, { n: 2, of: 9 })} (${c.rail.arr})`);
+  });
+
+  it("names the publishers of what it states, each linked to the credits of its card", () => {
+    const html = firstOf(render("de"));
+    const check = (h: string): void => {
+      const srcs = all(one(h, ".pagefirst__sources"), "a.pagefirst__src");
+      expect(srcs.map((a) => a.attrs["href"])).toEqual(["#pcard-station-board-sources", "#pcard-station-lifts-sources"]);
+      expect(text(srcs[1] ?? one(h, "p"))).toBe("Kölner Verkehrs-Betriebe AG");
+    };
+    turnsRed(check, html, html.replace('href="#pcard-station-lifts-sources"', 'href="#pcard-station-lifts"'));
+  });
+});
+
+describe("the head of the live part: today's chips, the modes served and the lines here", () => {
+  const k = BLOCKS_COPY.de.station.live;
+  const head = (o: Partial<StationReads> = {}): string => {
+    const html = outer(render("de", { stations: env("listStations"), trains: env("getTrainBoard"), ...o }), "station-live");
+    return html.slice(0, html.indexOf("<article"));
+  };
+
+  it("the chips: the alerts, the cancelled on the board, the lifts out of service, each linking its card; the board's Stand", () => {
+    const html = head();
+    const cancelled = departuresOf((env("listStationDepartures").data as { departures: unknown[] }).departures).filter((d) => d.cancelled).length;
+    const check = (h: string): void => {
+      const nav = one(h, "nav.stlive__chips");
+      expect(nav.attrs["aria-label"]).toBe(k.now);
+      expect(all(nav, "li").map((l) => [l.attrs["class"], one(l, "a").attrs["href"], text(l)])).toEqual([
+        ["stlive__chip", "#pcard-station-alerts", `✓${k.chipNoAlerts}`],
+        ["stlive__chip stlive__chip--warn", "#pcard-station-board", `✕${fill(k.chipCancelled, { n: cancelled })}`],
+        ["stlive__chip stlive__chip--warn", "#pcard-station-lifts", `⛔${fill(k.chipLiftsOut, { n: 1 })}`],
+      ]);
+      expect(text(one(nav, ".stpage__stand"))).toBe(fill(k.chipLive, { t: "19:45" }));
+    };
+    turnsRed(check, html, html.replace(/<li class="stlive__chip stlive__chip--warn"><a href="#pcard-station-board">[\s\S]*?<\/li>/u, ""));
+  });
+
+  it("step-free now: the platforms step-free now of those the inventory assessed, warned when fewer", () => {
+    const sec = (s: Section[]): void => {
+      const pl = s.find((x) => x.id === "platforms");
+      if (pl !== undefined) pl["platforms"] = { releasedOn: "2026-11-01", stations: [{ name: "Köln Hbf", station: null, stepFreeCounts: null, total: 2, list: [{ name: "Gleis 1", tracks: ["1"], facts: { stepFree: "yes" } }, { name: "Gleis 2", tracks: ["2"], facts: { stepFree: "no" } }] }] };
+      const sf = s.find((x) => x.id === "step_free_now");
+      if (sf !== undefined) sf["stepFreeNow"] = { platforms: [{ name: "Gleis 1", tracks: ["1"], lift: "ok" }], blocked: [], steplessAccess: "yes" };
+    };
+    const chips = chipsOf(sectionsOf(pageOf(sec).data) ?? {}, null, null);
+    expect(chips.stepFree).toEqual({ now: 1, of: 2 });
+    const html = chipsHtml("de", chips);
+    const check = (h: string): void => {
+      const chip = one(h, "li.stlive__chip--warn");
+      expect(one(chip, "a").attrs["href"]).toBe("#pcard-station-platforms");
+      expect(text(chip)).toBe(`♿${fill(k.chipStepFree, { n: 1, total: 2 })}`);
+    };
+    turnsRed(check, html, html.replace("stlive__chip stlive__chip--warn", "stlive__chip"));
+    expect(chipsOf(sectionsOf(pageOf().data) ?? {}, null, null).stepFree).toBeNull();
+  });
+
+  it("the modes served: the station's own records' modes, and the U-Bahn, tram and bus of its interchange, each a badge", () => {
+    const html = head();
+    const words = BLOCKS_COPY.de.place.stations.mode;
+    const check = (h: string): void => {
+      const p = one(h, "p.stlive__served");
+      expect(text(one(p, "strong"))).toBe(k.servedBy);
+      expect(all(p, ".pcard__badge").map((b) => [b.attrs["data-mode"], text(b)])).toEqual([["long", words.rail], ["sbahn", words.sbahn], ["tram", words.tram], ["bus", words.bus]]);
+    };
+    turnsRed(check, html, html.replace(/<span class="pcard__badge" data-mode="sbahn">[\s\S]*?<\/span><\/span> /u, ""));
+    expect(servedOf(null, null, true)).toBeNull();
+    expect(servedOf([], [{ modes: ["tram"], lines: ["U18"] }], true)).toEqual(["rail", "subway"]);
+    expect(servedOf(["bus"], null, false)).toEqual(["bus"]);
+  });
+
+  it("the lines here: the interchange's groups under their mode words, each line linking the board filtered to it", () => {
+    const html = head();
+    const groups = lineGroupsOf(env("getTrainBoard").data) ?? [];
+    const check = (h: string): void => {
+      const p = one(h, "p.stlive__lines");
+      expect(text(one(p, "strong"))).toBe(k.linesHere);
+      expect(all(p, ".stlive__mode")).toHaveLength(groups.length);
+      expect(all(p, "a").map((a) => text(a))).toEqual(groups.flatMap((g) => g.lines));
+      expect(all(p, "a").every((a) => a.attrs["rel"] === "nofollow" && (a.attrs["href"] ?? "").endsWith("#pcard-station-board"))).toBe(true);
+    };
+    expect(groups.length).toBeGreaterThan(1);
+    turnsRed(check, html, html.replace(/<span class="stlive__mode">[\s\S]*?(?=<span class="stlive__mode">)/u, ""));
+  });
+
+  it("a train board that failed says the place card's error in the lines' place; none asked (no EVA number) says nothing", () => {
+    const html = head({ trains: null });
+    const check = (h: string): void => {
+      expect(text(one(h, "p.stlive__lines--error"))).toBe(`${k.linesHere} ${BLOCKS_COPY.de.place.error}`);
+    };
+    turnsRed(check, html, html.replace(" stlive__lines--error", ""));
+    expect(linesHereHtml("de", "koeln-hbf", null)).toBe("");
+    expect(linesHereHtml("de", "koeln-hbf", [])).toBe("");
+  });
+});
+
+/** The page's static map, whole. */
+function outerSvg(html: string): string {
+  const i = html.indexOf('<svg class="stmap"');
+  return html.slice(i, html.indexOf("</svg>", i) + "</svg>".length);
+}
+
+describe("the stops nearby: today's static map", () => {
+  it("the ring, the scale, the station in the middle and each lettered stop at its place, linking its view", () => {
+    const at = { lat: 50.94181, lon: 6.957605 };
+    const stops = (env("listStopBoards").data as { stops: { name: string; location: { lat: number; lon: number } }[] }).stops;
+    const rathaus = stops.find((s) => s.name === "Köln Rathaus");
+    if (rathaus === undefined) throw new Error("no Rathaus");
+    const pB = mapPoint(at, rathaus.location, STATION_NEARBY.stopsM);
+    const svg = outerSvg(outer(render("de", { stops: env("listStopBoards") }), "pcard-station-nearby"));
+    const check = (h: string): void => {
+      const s = one(h, "svg.stmap");
+      expect(s.attrs["aria-label"]).toBe(BLOCKS_COPY.de.station.nearby.map);
+      expect(text(one(s, ".stmap__scale"))).toBe("400 m");
+      expect(one(s, "rect.stmap__station").attrs["x"]).toBe("113");
+      const marks = all(s, "a.stmap__stop");
+      // the stops within the walk but the station's own family, nearest first: Dom/Hbf, Breslauer Platz, Rathaus
+      expect(marks.map((m) => m.attrs["data-letter"])).toEqual(["A", "B", "C"]);
+      const b = one(marks[2] ?? s, "circle");
+      expect([b.attrs["cx"], b.attrs["cy"]]).toEqual([String(pB.x), String(pB.y)]);
+      expect(marks[2]?.attrs["href"]).toBe("/de/station/koeln-hbf/stop/de-05315-11114");
+    };
+    turnsRed(check, svg, svg.replace(`cx="${String(pB.x)}"`, `cx="${String(pB.x + 1)}"`));
+  });
+
+  it("a point past the frame is held at its edge; a stop without a point or a view is not drawn", () => {
+    const at = { lat: 50, lon: 7 };
+    expect(mapPoint(at, { lat: 51, lon: 7 }, 400)).toEqual({ x: 120, y: 12 });
+    expect(mapPoint(at, at, 400)).toEqual({ x: 120, y: 120 });
+    const svg = nearbyMapSvg("de", at, [{ letter: "A", name: "X", href: null, point: at }, { letter: "B", name: "Y", href: "/y", point: null }], 400);
+    expect(all(svg, "a.stmap__stop")).toEqual([]);
+    expect(one(svg, "svg").attrs["role"]).toBe("img");
+  });
+});
+
+describe("parking and charging: today's charging filter bar", () => {
+  const w = BLOCKS_COPY.de.place.chargingFilter;
+  const reads = (): StationReads => {
+    const p = pageOf();
+    return { page: { data: p.data, meta: { ...(p.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale: false }, board: env("listStationDepartures"), lifts: env("listStationFacilities"), charging: env("listChargingOptions"), parking: env("listParkingOptions") };
+  };
+  const half = (q: string): string => {
+    const r = renderStationPage("de", reads(), NOW, undefined, chargingFilterOf(new URLSearchParams(q)));
+    const card = outer(r?.html ?? "", "pcard-station-around");
+    return card.slice(card.lastIndexOf('<section class="stlive__around">'));
+  };
+  const ring = (): Record<string, unknown>[] => (env("listChargingOptions").data as Record<string, unknown>[]).filter((x) => (x["distanceM"] as number) <= STATION_PARKING_CHARGING_M);
+  const count = (o: El): number => Number(/\((\d+)\)$/u.exec(text(o))?.[1] ?? 0);
+
+  it("the circle's summary, then the bar offering what the circle holds: its operators with counts, its power bands, free now", () => {
+    const html = half("");
+    const sites = ring();
+    const check = (h: string): void => {
+      expect(text(one(h, "p.evst__sum"))).toBe(fill(w.summary, { d: "500 m", n: sites.length }));
+      const form = one(h, "form.evf");
+      expect([form.attrs["method"], form.attrs["action"], form.attrs["aria-label"]]).toEqual(["get", "#pcard-station-around", w.legend]);
+      const ops = all(form, "option");
+      expect(ops).toHaveLength(1 + new Set(sites.map((x) => operatorKeyOf(x["operator"]))).size);
+      expect(ops.slice(1).reduce((n, o) => n + count(o), 0)).toBe(sites.length);
+      expect(all(form, "input").map((i) => [i.attrs["name"], i.attrs["value"]])).toEqual([["ev_kw", "ac"], ["ev_free", "1"]]);
+      expect(first(form, "a.evf__reset")).toBeNull();
+    };
+    turnsRed(check, html, html.replace(/<option value="-">[\s\S]*?<\/option>/u, ""));
+  });
+
+  it("a choice filters the list and says what it kept and hid; a choice nothing meets names it and the way back", () => {
+    const op = operatorKeyOf(ring()[0]?.["operator"]);
+    const kept = half(`ev_op=${op}`);
+    const n = ring().filter((x) => operatorKeyOf(x["operator"]) === op).length;
+    const check = (h: string): void => {
+      expect(text(one(h, "p.evf__count"))).toContain(fill(w.matching.other, { n, m: ring().length, d: "500 m" }));
+      const chosen = all(h, "option").find((o) => o.attrs["value"] === op);
+      expect(chosen?.attrs["selected"]).toBe("");
+      expect(one(h, "a.evf__reset").attrs["href"]).toBe("?#pcard-station-around");
+    };
+    turnsRed(check, kept, kept.replace(" selected>", ">"));
+    const none = half("ev_kw=hpc");
+    expect(text(one(none, "p.evf__none"))).toContain(fill(w.noMatch, { d: "500 m", filters: "HPC ab 150 kW" }));
+    expect(first(none, "ul.pcard__list")).toBeNull();
+    // free now: the sites with a point reported available, of those examined; the others hidden with their reasons
+    const free = ring().filter((x) => (x["chargePoints"] as { availability: { state: string } | null }[]).some((p) => p.availability?.state === "available")).length;
+    const freeHalf = half("ev_free=1");
+    const said = `Jetzt frei: ${String(free)} von ${String(ring().length)} geprüften Ladestandorten. Ausgeblendet: ${String(ring().length - free)} (`;
+    expect(text(one(freeHalf, "p.evf__count")).slice(0, said.length)).toBe(said);
+    expect(kids(one(freeHalf, "ul.pcard__list"), "li")).toBe(Math.min(STATION_AROUND_ROWS, free));
+  });
+
+  it("reads the address's choices by their shape and drops what it does not know; the terms of use stay with today's page", () => {
+    expect(chargingFilterOf(new URLSearchParams("ev_kw=ac,zz&ev_plug=ccs2&ev_plug=schuko&ev_free=1&ev_op=EnBW"))).toEqual({ operators: ["enbw"], bands: ["ac"], plugs: ["ccs2"], freeNow: true });
+    expect(chargingFilterOf(new URLSearchParams("ev_op=a b"))).toEqual({ operators: [], bands: [], plugs: [], freeNow: false });
+    expect(powerBandOf(22.08)).toBe("ac");
+    expect([powerBandOf(0), powerBandOf(40), powerBandOf(149), powerBandOf(150)]).toEqual([null, "mid", "fast", "hpc"]);
+    expect(["CCS2", "Typ 2", "Type 2", "CHAdeMO", "MCS", "Schuko"].map(connectorOf)).toEqual(["ccs2", "type2", "type2", "chademo", "mcs", null]);
+    expect(apiRendersStation(new URLSearchParams("ev_kw=ac&line=5"))).toBe(true);
+    expect(apiRendersStation(new URLSearchParams("ev_term=card"))).toBe(false);
   });
 });

@@ -705,6 +705,51 @@
         "motorways": "Daj mi znać tu w czacie, gdy na autostradach w okolicy miejscowości {place} pojawi się zamknięcie.",
         "charging": "Daj mi znać tu w czacie, gdy tylko zwolni się punkt na najbliższej ładowarce w miejscowości {place}."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtruj stacje ładowania",
+      "operator": "Operator",
+      "operatorAll": "wszyscy operatorzy",
+      "operatorNone": "operator nie podany",
+      "power": "Moc",
+      "bandUpTo": "do {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "od {kw} kW",
+      "plug": "Złącze",
+      "type2": "Typ 2",
+      "freeNow": "wolne teraz",
+      "apply": "Zastosuj",
+      "reset": "Wyczyść filtry",
+      "summary": "Stacje ładowania w promieniu {d}: {n}",
+      "terms": "Warunki",
+      "term": {
+        "open247": "całodobowo",
+        "card": "karta przy ładowarce",
+        "free": "bezpłatnie",
+        "public": "dostęp publiczny"
+      },
+      "termSource": "Te warunki podaje rejestr ładowarek Bundesnetzagentur; „bezpłatnie” także operator, którego opublikowana taryfa ad hoc wynosi 0 (nie starsza niż 90 dni).",
+      "noMatch": "Żadna stacja ładowania w promieniu {d} nie pasuje do wyboru: {filters}.",
+      "matching": {
+        "one": "{n} z {m} stacji ładowania w promieniu {d} pasuje",
+        "few": "{n} z {m} stacji ładowania w promieniu {d} pasują",
+        "many": "{n} z {m} stacji ładowania w promieniu {d} pasuje",
+        "other": "{n} z {m} stacji ładowania w promieniu {d} pasuje"
+      },
+      "hidden": "Ukryte: {n}",
+      "among": "w tym {list}",
+      "noPower": "{n} bez podanej mocy",
+      "noOperator": "{n} bez podanego operatora",
+      "freeChecked": {
+        "one": "Wolne teraz: {f} z {n} sprawdzonej stacji ładowania",
+        "few": "Wolne teraz: {f} z {n} sprawdzonych stacji ładowania",
+        "many": "Wolne teraz: {f} z {n} sprawdzonych stacji ładowania",
+        "other": "Wolne teraz: {f} z {n} sprawdzonych stacji ładowania"
+      },
+      "taken": "{n} zajęte lub nieczynne",
+      "stale": "{n} z nieaktualnym statusem (ostatni {t})",
+      "noStatus": "{n} bez danych o statusie",
+      "noLive": "Tutaj żaden operator nie publikuje statusu na żywo – nie możemy powiedzieć, czy punkt ładowania jest wolny."
     }
   },
   "board": {
@@ -849,7 +894,13 @@
         "stepFree": "Bez schodów",
         "stepFreeNote": "Bez schodów: tylko tory, których winda lub pochylnia działa teraz; nieznany stan się nie liczy.",
         "reset": "Wyczyść wszystko"
-      }
+      },
+      "chipCancelled": "Odwołane: {n}",
+      "chipLiftsOk": "wszystkie windy i schody ruchome działają",
+      "chipLive": "Stan {t}",
+      "now": "Teraz",
+      "servedBy": "Obsługiwana przez",
+      "linesHere": "Linie tutaj"
     },
     "rail": {
       "late": "Opóźnienie ponad {m} min: {n} z {of}",
@@ -860,7 +911,11 @@
       "sight": "Ograniczony wgląd: dane w czasie rzeczywistym mogą być nieaktualne",
       "line": "Linia {line}: {lamp}",
       "green": "Według naszych źródeł nic nie zgłoszono – bez gwarancji",
-      "few": "Za mało kursów do oceny"
+      "few": "Za mało kursów do oceny",
+      "dep": "odjazdy",
+      "arr": "przyjazdy",
+      "lines": "Sygnalizator dla linii",
+      "long": "Dalekobieżne"
     },
     "lampGrey": "Szare",
     "alertLines": "linia {lines}",
@@ -896,7 +951,8 @@
       "roadsInner": "Do {d}",
       "roadsOuter": "Od {a} do {b}",
       "roadsNone": "Brak komunikatu drogowego w promieniu {d}.",
-      "roadsError": "Nie można teraz odczytać komunikatów drogowych."
+      "roadsError": "Nie można teraz odczytać komunikatów drogowych.",
+      "map": "Mapa: dworzec pośrodku, przystanki z ich literami"
     },
     "parkingCharging": {
       "title": "Parkowanie i ładowanie",

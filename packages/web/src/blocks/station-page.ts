@@ -10,18 +10,20 @@
  * The reads: `getStationPage` by the station's slug (`getStationPage.stationId` takes it; the page stands or falls
  * with it), and beside it `listStationDepartures`, `listStationFacilities` (by the same slug) and, at the station's
  * point, `listStopBoards`, `listRoadConditions`, `listParkingOptions`, `listChargingOptions`, `listNearby`,
- * `describeLocation` and `listStations`. DB's train board (`getTrainBoard`) is no card of today's page, so it is not
- * read. A read that fails says so in its card; nothing is guessed. No fuel datum is read here: the place cards of the
+ * `describeLocation` and `listStations`; for a station with an EVA number `getTrainBoard`, whose interchange names the
+ * lines here (DB's train board is no card of today's page, so its departures are not shown). A read that fails says so in its card; nothing is guessed. No fuel datum is read here: the place cards of the
  * station's point (`placeCardsArea`) keep the fuel card the person-gated fragment.
  */
-import { esc, jumpLinks, LAND_KEYS, landNameOf, raw, statusLine, type StatusLamp } from "@viafrei/design";
+import { esc, LAND_KEYS, landNameOf } from "@viafrei/design";
 import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
+import { departuresOf, departuresTable, modeChipsHtml, type Departure } from "./departures.js";
+import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
+import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
 import { chargingItems, nearbyQuery, parkingRow, PLACE_LIMITS } from "./place-cards.js";
@@ -47,6 +49,10 @@ export const STATION_LIMITS = { board: 15, lifts: 50 } as const;
  */
 export const STATION_NEARBY = { stopsM: 400, modes: ["subway", "tram", "bus"], stops: 8, shown: 3, roadsInM: 300, roadsOutM: 600, roads: 20 } as const;
 export const STATION_PARKING_CHARGING_M = 500;
+/** The rows each half lists, nearest first (today's `CARD_ROWS`, the place cards' own). */
+export const STATION_AROUND_ROWS = 3;
+/** The charging sites one read asks within that ring: the API's most, so the filter bar counts the whole circle. */
+export const STATION_CHARGING_CIRCLE = 100;
 /** The letters the stops are named with, nearest first (today's map and list). */
 export const STOP_LETTERS = "ABCDEFGH";
 
@@ -236,7 +242,8 @@ export const STATIC_CARDS = ["facilities", "around", "connections", "sources"] a
 type StaticCardId = (typeof STATIC_CARDS)[number];
 /** A static card (today's `card`: a section `station-<id>`, its heading `station-<id>-h`). */
 function staticCard(id: StaticCardId, title: string, body: string, foot = ""): string {
-  return `<section class="pcard stpage__card" id="station-${id}" aria-labelledby="station-${id}-h"><h2 class="pcard__title" id="station-${id}-h">${esc(title)}</h2>${body}${foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`}</section>`;
+  const f = foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`;
+  return `<section class="pcard stpage__card" id="station-${id}" aria-labelledby="station-${id}-h"><h2 class="pcard__title" id="station-${id}-h">${esc(title)}</h2>${body}${f}</section>`;
 }
 
 /** The stale line: the site's copy of the answer was kept past its life because the API did not answer again. */
@@ -343,11 +350,20 @@ export function boardCard(lang: Lang, r: BlockRead | null, now: Date, arrivals: 
 /** A stop's family (the stop place, `de:05315:11211` of `de:05315:11211:1:11`): the station's own is left out, its key names its view. */
 export const familyOf = (stopId: string | null): string | null => (stopId === null ? null : (/^[a-z]{2}:\d{5}:[^:]+/u.exec(stopId)?.[0] ?? null));
 /** A stop's view on the station's address (`/<lang>/station/<slug>/stop/<key>`, the key its family with the colons folded). */
-export const stopViewPath = (lang: Lang, slug: string, family: string): string => `${stationPath(lang, slug)}/stop/${family.replace(/:/g, "-")}`;
+export const stopViewPath = (lang: Lang, slug: string, family: string): string => `${stationPath(lang, slug)}/stop/${family.replaceAll(":", "-")}`;
 /** "350 m · 5 Min. zu Fuß": the distance, then the walk (the main app's `walkText`). */
 const walkText = (lang: Lang, m: number): string => `${distanceText(lang, m)} · ${fill(BLOCKS_COPY[lang].place.stations.walk, { w: Math.max(1, Math.ceil(m / 80)) })}`;
 
-type NearbyStop = { readonly letter: string; readonly name: string; readonly family: string | null; readonly metres: number; readonly raw: readonly Readonly<Record<string, unknown>>[] };
+type NearbyStop = { readonly letter: string; readonly name: string; readonly family: string | null; readonly metres: number; readonly point: { readonly lat: number; readonly lon: number } | null; readonly raw: readonly Readonly<Record<string, unknown>>[] };
+/** A stop's view on the station's address; null without a slug or a family. */
+const stopHref = (lang: Lang, slug: string | null, x: NearbyStop): string | null => (slug === null || x.family === null ? null : stopViewPath(lang, slug, x.family));
+/** A row's point (`location`); null when it states none. */
+function rowPoint(v: unknown): { readonly lat: number; readonly lon: number } | null {
+  if (!isObj(v)) return null;
+  const lat = num(v["lat"]);
+  const lon = num(v["lon"]);
+  return lat === null || lon === null ? null : { lat, lon };
+}
 /** The stops of the stop boards within the walk, the station's own left out (its family, or its page), nearest first, one per family, lettered. */
 export function nearbyStopsOf(data: unknown, own: { readonly slug: string | null; readonly family: string | null }): readonly NearbyStop[] | null {
   if (!isObj(data) || !Array.isArray(data["stops"])) return null;
@@ -362,7 +378,7 @@ export function nearbyStopsOf(data: unknown, own: { readonly slug: string | null
       if ((own.slug !== null && str(x["slug"]) === own.slug) || (family !== null && family === own.family)) return [];
       if (family !== null && seen.has(family)) return [];
       if (family !== null) seen.add(family);
-      return [{ name, family, metres, raw: arr(x["departures"]).filter(isObj) }];
+      return [{ name, family, metres, point: rowPoint(x["location"]), raw: arr(x["departures"]).filter(isObj) }];
     })
     .sort((a, b) => a.metres - b.metres)
     .slice(0, STATION_NEARBY.stops)
@@ -374,10 +390,11 @@ function nearbyStopHtml(lang: Lang, slug: string | null, x: NearbyStop, now: Dat
   const k = BLOCKS_COPY[lang].station.nearby;
   const deps = departuresOf(x.raw);
   const shown = deps.slice(0, STATION_NEARBY.shown);
-  const href = slug === null || x.family === null ? null : stopViewPath(lang, slug, x.family);
+  const href = stopHref(lang, slug, x);
   const name = href === null ? nameHtml(x.name) : `<a href="${esc(href)}" translate="no">${esc(x.name)}</a>`;
+  const stopId = x.family === null ? "" : ` id="stop-${esc(x.family.replaceAll(":", "-"))}"`;
   return (
-    `<li class="stlive__stop"${x.family === null ? "" : ` id="stop-${esc(x.family.replace(/:/g, "-"))}"`}>` +
+    `<li class="stlive__stop"${stopId}>` +
     `<h3 class="stlive__subhead"><span class="stlive__letter" aria-hidden="true">${esc(x.letter)}</span> ${name}</h3>` +
     `<p class="stlive__stopmeta">${esc(walkText(lang, x.metres))}</p>` +
     (shown.length === 0 ? noteP(k.noDepartures) : departuresTable(lang, shown, now)) +
@@ -395,8 +412,8 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date): { read
   if (roads === null || rows === null) return { html: `<section class="stlive__roads">${head}${noteP(k.roadsError)}</section>`, foot: "", count: 0 };
   if (rows.length === 0) return { html: `<section class="stlive__roads">${head}${noteP(fill(k.roadsNone, { d: distanceText(lang, STATION_NEARBY.roadsOutM) }))}${staleHtml(lang, roads, now)}</section>`, foot: "", count: 0 };
   const at = atOf(roads);
-  const ring = (title: string, xs: readonly RoadRow[]): string =>
-    xs.length === 0 ? "" : `<h4 class="stlive__ring">${esc(title)}</h4><ul class="pcard__list stlive__roadlist">${xs.map((x) => `<li>${entryHtml(lang, { situation: x, sources: sourceNames(roads.meta.attribution, x.sourceFamily) }, at)}</li>`).join("")}</ul>`;
+  const item = (x: RoadRow): string => "<li>" + entryHtml(lang, { situation: x, sources: sourceNames(roads.meta.attribution, x.sourceFamily) }, at) + "</li>";
+  const ring = (title: string, xs: readonly RoadRow[]): string => (xs.length === 0 ? "" : `<h4 class="stlive__ring">${esc(title)}</h4><ul class="pcard__list stlive__roadlist">${xs.map(item).join("")}</ul>`);
   const inner = rows.filter((x) => (num(x.distanceM) ?? Infinity) <= STATION_NEARBY.roadsInM);
   const outer = rows.filter((x) => !inner.includes(x));
   const html =
@@ -413,7 +430,7 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date): { read
  * (`listStopBoards`), each lettered, with its walk and its next departures (three shown; the link to its own view when
  * more leave); then the traffic around the station (`listRoadConditions`) in its two rings. Each half that failed says so.
  */
-export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null, roads: BlockRead | null, ownFamily: string | null, now: Date): string {
+export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null, roads: BlockRead | null, ownFamily: string | null, now: Date, at: { readonly lat: number; readonly lon: number } | null = null): string {
   const k = BLOCKS_COPY[lang].station.nearby;
   const d = distanceText(lang, STATION_NEARBY.stopsM);
   const list = stops === null ? null : nearbyStopsOf(stops.data, { slug: h.slug, family: ownFamily });
@@ -422,7 +439,8 @@ export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null
   if (stops === null || list === null) stopsHtml = noteP(k.error);
   else if (list.length === 0) stopsHtml = leadP(fill(k.lead, { d })) + noteP(fill(k.none, { d })) + staleHtml(lang, stops, now);
   else {
-    stopsHtml = leadP(fill(k.lead, { d })) + `<div class="stlive__nearby"><ol class="stlive__stops">${list.map((x) => nearbyStopHtml(lang, h.slug, x, now)).join("")}</ol></div>` + staleHtml(lang, stops, now);
+    const map = at === null ? "" : nearbyMapSvg(lang, at, list.map((x) => ({ letter: x.letter, name: x.name, href: stopHref(lang, h.slug, x), point: x.point })), STATION_NEARBY.stopsM);
+    stopsHtml = leadP(fill(k.lead, { d })) + `<div class="stlive__nearby">${map}<ol class="stlive__stops">${list.map((x) => nearbyStopHtml(lang, h.slug, x, now)).join("")}</ol></div>` + staleHtml(lang, stops, now);
     feet.push(footOf(lang, stops, list.flatMap((x) => x.raw.slice(0, STATION_NEARBY.shown).flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]))));
   }
   const roads2 = nearbyRoadsHtml(lang, roads, now);
@@ -440,23 +458,53 @@ const ringRows = (r: BlockRead | null): readonly Row[] | null => (r === null || 
  * nothing held says so with its radius, a half whose read failed says the place card's error sentence. Both halves
  * holding nothing, no card (a card naming no row would carry no credit), as today.
  */
-export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charging: BlockRead | null, now: Date): string {
+export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charging: BlockRead | null, now: Date, ev: ChargingFilter = NO_CHARGING_FILTER): string {
   const k = BLOCKS_COPY[lang].station.parkingCharging;
   const c = BLOCKS_COPY[lang].place;
   const d = distanceText(lang, STATION_PARKING_CHARGING_M);
   const parkRows = ringRows(parking);
   const chargeRows = ringRows(charging);
   if (parkRows?.length === 0 && chargeRows?.length === 0) return "";
-  const half = (title: string, none: string, r: BlockRead | null, rows: readonly Row[] | null, items: (rows: readonly Row[]) => string): string => {
-    const body = r === null || rows === null ? noteP(c.error) : rows.length === 0 ? noteP(fill(none, { d })) + staleHtml(lang, r, now) : items(rows) + staleHtml(lang, r, now) + `<footer class="pcard__foot">${footOf(lang, r, rows.map((y) => y["sourceFamily"]))}</footer>`;
-    return `<section class="stlive__around"><h3 class="stlive__subhead">${esc(title)}</h3>${body}</section>`;
+  const parkingBody = (rows: readonly Row[]): HalfBody => {
+    const shown = rows.slice(0, STATION_AROUND_ROWS);
+    const note = rows.some((x) => x["termsRequired"] === true) ? `<p class="pcard__note">${esc(c.parking.noLive)}</p>` : "";
+    return { html: `<ul class="pcard__list">${shown.map((x) => parkingRow(lang, "parking", x)).join("")}</ul>` + note, shown };
   };
-  const parkingHtml = half(c.title.parking, k.noParking, parking, parkRows, (rows) => `<ul class="pcard__list">${rows.map((x) => parkingRow(lang, "parking", x)).join("")}</ul>` + (rows.some((x) => x["termsRequired"] === true) ? `<p class="pcard__note">${esc(c.parking.noLive)}</p>` : ""));
-  const chargingHtml = half(c.title.charging, k.noCharging, charging, chargeRows, (rows) => {
-    const x = chargingItems(lang, rows, now);
-    return `<ul class="pcard__list">${x.items.join("")}</ul>` + (x.unknown ? `<p class="pcard__note">${esc(c.charging.unknownNote)}</p>` : "");
-  });
+  const parkingHtml = aroundHalf(lang, now, { title: c.title.parking, none: fill(k.noParking, { d }), r: parking, rows: parkRows }, parkingBody);
+  const chargingHtml = aroundHalf(lang, now, { title: c.title.charging, none: fill(k.noCharging, { d }), r: charging, rows: chargeRows }, (rows) => chargingHalfHtml(lang, rows, charging, ev, now));
   return card("around", k.title, leadP(fill(k.lead, { d })) + parkingHtml + chargingHtml);
+}
+
+type HalfBody = { readonly html: string; readonly shown: readonly Row[] };
+/** One half under its head: the place card's error when not read, its "none within" sentence, or its rows and their credits. */
+function aroundHalf(lang: Lang, now: Date, h: { readonly title: string; readonly none: string; readonly r: BlockRead | null; readonly rows: readonly Row[] | null }, body: (rows: readonly Row[]) => HalfBody): string {
+  const head = `<section class="stlive__around"><h3 class="stlive__subhead">${esc(h.title)}</h3>`;
+  if (h.r === null || h.rows === null) return head + noteP(BLOCKS_COPY[lang].place.error) + `</section>`;
+  if (h.rows.length === 0) return head + noteP(h.none) + staleHtml(lang, h.r, now) + `</section>`;
+  const b = body(h.rows);
+  const foot = b.shown.length === 0 ? "" : `<footer class="pcard__foot">${footOf(lang, h.r, b.shown.map((y) => y["sourceFamily"]))}</footer>`;
+  return head + b.html + staleHtml(lang, h.r, now) + foot + `</section>`;
+}
+
+/** The read held the whole circle: fewer sites than it asked for. */
+const wholeCircle = (r: BlockRead | null): boolean => r !== null && Array.isArray(r.data) && r.data.length < STATION_CHARGING_CIRCLE;
+
+/**
+ * The charging half's body (today's `chargingPiece`): the circle's summary line, the filter bar and what it did, then
+ * the sites it keeps (the nearest `STATION_AROUND_ROWS`), or the sentence that none matches and the way back. The
+ * summary and the bar count the circle's sites, so they stand only when the read held all of them.
+ */
+function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null, ev: ChargingFilter, now: Date): HalfBody {
+  const c = BLOCKS_COPY[lang].place;
+  const whole = wholeCircle(r);
+  const v = chargingViewOf(rows, whole ? ev : NO_CHARGING_FILTER, STATION_PARKING_CHARGING_M);
+  const anchor = "pcard-station-around";
+  const intro = whole ? chargingSummaryHtml(lang, v) + chargingFilterBarHtml(lang, v, anchor) + chargingFilterSummaryHtml(lang, v, now) : "";
+  if (v.shown.length === 0) return { html: intro + chargingNoMatchHtml(lang, v, anchor), shown: [] };
+  const shown = v.shown.slice(0, STATION_AROUND_ROWS);
+  const x = chargingItems(lang, shown, now);
+  const note = x.unknown ? `<p class="pcard__note">${esc(c.charging.unknownNote)}</p>` : "";
+  return { html: intro + `<ul class="pcard__list">${x.items.join("")}</ul>` + note, shown };
 }
 
 /**
@@ -587,51 +635,79 @@ export function facilitiesHtml(lang: Lang, page: BlockRead, s: StationSections):
   return `<section class="pcard stpage__card" id="station-facilities" aria-labelledby="station-facilities-h"><h2 class="pcard__title" id="station-facilities-h">${esc(c.title)}</h2>${body}${foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`}</section>`;
 }
 
-const LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "amber", green: "green" };
-
-/** The first screen: the rail lamp's status line (its reasons in the main app's words, the lifts out of service), the jumps. */
-export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts: BlockRead | null, now: Date, board: BlockRead | null = null): string {
-  const c = BLOCKS_COPY[lang].station;
-  const words = BLOCKS_COPY[lang].mw.ampel.lamp as Readonly<Record<string, string>>;
-  const ra = s["rail_ampel"]?.["railAmpel"];
-  const amp = isObj(ra) ? ra : { lamp: "unknown", reasons: [] };
-  const lamp = LAMP[str(amp["lamp"]) ?? ""] ?? "unknown";
-  const lampWord = lamp === "unknown" ? c.lampGrey : (words[str(amp["lamp"]) ?? ""] ?? c.lampGrey);
-  const why = arr(amp["reasons"]).filter(isObj).flatMap((x): string[] => {
-    const n = int(x["n"]) ?? 0;
-    const of = int(x["of"]) ?? 0;
-    switch (x["kind"]) {
-      case "line": return [fill(c.rail.line, { line: str(x["line"]) ?? "", lamp: words[str(x["lamp"]) ?? ""] ?? "" })];
-      case "cancelled": return [fill(c.rail.cancelled, { n, of })];
-      case "late": return [fill(c.rail.late, { m: 5, n, of })];
-      case "median": return [fill(c.rail.median, { m: int(x["min"]) ?? 0 })];
-      case "platform": return [fill(c.rail.platform, { n })];
-      case "alert": return [fill(c.rail.alert, { n })];
-      case "sight": return [c.rail.sight];
-      default: return [];
-    }
-  });
-  const counts = lifts !== null && isObj(lifts.data) && isObj(lifts.data["counts"]) ? lifts.data["counts"] : null;
-  const out = counts === null ? 0 : (int(counts["inactive"]) ?? 0);
-  const parts = [...why, ...(out > 0 ? [fill(BLOCKS_COPY[lang].stationTop.lifts, { n: out })] : [])];
-  const sentence = parts.length > 0 ? parts.join(" · ") : lamp === "green" ? c.rail.green : c.rail.few;
+/** The first screen's figures from the reads (`stationFirstHtml` writes it): the lamp, the Stand, the lifts, the alerts, the departures. */
+export function firstHtml(lang: Lang, page: BlockRead, s: StationSections, lifts: BlockRead | null, now: Date, board: BlockRead | null, cards: { readonly board: string; readonly lifts: string; readonly alerts: string }): string {
   const asOf = Date.parse(str(s["rail_ampel"]?.["asOf"]) ?? "");
   const stand = fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, Number.isNaN(asOf) ? atOf(page) : new Date(asOf), now) });
-  const status = statusLine({ lamp: parts.length === 0 && lamp !== "green" ? "unknown" : lamp, lampWord: raw(esc(lampWord)), sentence: raw(esc(sentence)), stand: raw(esc(stand)), id: "station-status" });
-  const total = counts === null ? null : out + (int(counts["active"]) ?? 0) + (int(counts["unknown"]) ?? 0);
-  // today's four jumps: a card with nothing to show counts 0 (the board without departures, no platform, no alert)
-  const departures = board !== null && isObj(board.data) && Array.isArray(board.data["departures"]) ? board.data["departures"].length : null;
   const alerts = s["service_alerts"]?.["alerts"];
-  const jumps = jumpLinks(
-    [
-      { target: "pcard-station-board", label: raw(esc(c.live.boardTitle)), count: departures === 0 ? 0 : null },
-      { target: "pcard-station-lifts", label: raw(esc(c.live.liftsTitle)), count: total },
-      { target: "pcard-station-platforms", label: raw(esc(c.platforms.title)), count: platformsOf(s).length === 0 ? 0 : null },
-      { target: "pcard-station-alerts", label: raw(esc(c.live.alertsTitle)), count: Array.isArray(alerts) ? alerts.length : 0 },
-    ],
-    raw(esc(c.page.jump)),
+  return stationFirstHtml(
+    lang,
+    {
+      slug: headerOf(s).slug,
+      ampel: s["rail_ampel"]?.["railAmpel"],
+      stand,
+      lifts: liftCountsOf(lifts),
+      alerts: Array.isArray(alerts) ? alerts.length : null,
+      departures: boardDeparturesOf(board),
+      hasPlatforms: platformsOf(s).length > 0,
+      cards,
+    },
+    now,
   );
-  return `<div class="pagefirst" id="page-first">${String(status)}${String(jumps)}</div><!--/page-first-->`;
+}
+
+/** The lifts read's counts: out of service, and all; null when it failed. */
+function liftCountsOf(lifts: BlockRead | null): { readonly out: number; readonly units: number } | null {
+  const counts = lifts !== null && isObj(lifts.data) && isObj(lifts.data["counts"]) ? lifts.data["counts"] : null;
+  if (counts === null) return null;
+  const out = int(counts["inactive"]) ?? 0;
+  return { out, units: out + (int(counts["active"]) ?? 0) + (int(counts["unknown"]) ?? 0) };
+}
+
+/** The board's departures; null when it could not be read. */
+const boardDeparturesOf = (board: BlockRead | null): readonly Departure[] | null => (board !== null && isObj(board.data) && Array.isArray(board.data["departures"]) ? departuresOf(board.data["departures"]) : null);
+
+/**
+ * The chips over the live cards (today's `stationChipsOf`): the page's alerts, the board's cancelled, the lifts out of
+ * service, the platforms step-free now of those the inventory assessed (only when it assessed one), the board's Stand.
+ */
+export function chipsOf(s: StationSections, lifts: BlockRead | null, board: BlockRead | null): StationChips {
+  const alerts = s["service_alerts"]?.["alerts"];
+  const deps = boardDeparturesOf(board);
+  const assessed = platformsOf(s).filter((p) => {
+    const f = isObj(p["facts"]) ? p["facts"]["stepFree"] : null;
+    return typeof f === "boolean" || (typeof f === "string" && f !== "unknown");
+  }).length;
+  const sf = s["step_free_now"]?.["stepFreeNow"];
+  const ok = isObj(sf) && Array.isArray(sf["platforms"]) ? sf["platforms"].length : null;
+  return {
+    alerts: Array.isArray(alerts) ? alerts.length : null,
+    cancelled: deps === null ? null : deps.filter((d) => d.cancelled).length,
+    liftsOut: liftCountsOf(lifts)?.out ?? null,
+    stepFree: ok === null || assessed === 0 ? null : { now: ok, of: assessed },
+    liveAt: board === null ? null : atOf(board),
+  };
+}
+
+/** The modes the station's own records name (its entries of `listStations`, by its EVA number or its page); null when the read failed. */
+export function recordModesOf(stations: BlockRead | null, h: StationHeader): readonly string[] | null {
+  if (stations === null || !Array.isArray(stations.data)) return null;
+  const own = stations.data.filter(isObj).filter((x) => (h.eva !== null && str(x["eva"]) === h.eva) || (h.slug !== null && str(x["slug"]) === h.slug));
+  return own.flatMap((x) => arr(x["modes"]).flatMap((m) => (typeof m === "string" ? [m] : [])));
+}
+
+/** The lines here: the interchange's groups; "error" when the train board was asked and failed; null when not asked. */
+function lineGroupsRead(h: StationHeader, trains: BlockRead | null | undefined): readonly LineGroup[] | null | "error" {
+  if (h.eva === null || trains === undefined) return null;
+  if (trains === null || !isObj(trains.data)) return "error";
+  return lineGroupsOf(trains.data);
+}
+
+/** The head of the live part (today's order): the chips, the modes served, the lines here. */
+function liveHeadHtml(lang: Lang, s: StationSections, h: StationHeader, reads: StationReads): string {
+  const groups = lineGroupsRead(h, reads.trains);
+  const served = servedOf(recordModesOf(reads.stations ?? null, h), groups === "error" ? null : groups, h.eva !== null);
+  return chipsHtml(lang, chipsOf(s, reads.lifts, reads.board)) + servedHtml(lang, served) + linesHereHtml(lang, h.slug, groups);
 }
 
 /** The register's kicker (Bahnhof · category), its address and its identifiers, as the main app's page head writes them. */
@@ -658,7 +734,8 @@ function jumpNavHtml(lang: Lang, cards: Readonly<Record<string, string>>): strin
   const titles: Readonly<Record<string, string>> = { platforms: c.platforms.title, facilities: c.facilities.title, around: c.around.title, connections: c.connections.title, sources: c.sources.title };
   const targets: Readonly<Record<string, string>> = { platforms: "pcard-station-platforms", facilities: "station-facilities", around: "station-around", connections: "station-connections", sources: "station-sources" };
   const present = Object.keys(titles).filter((id) => (cards[id] ?? "") !== "");
-  return `<nav class="stpage__jump" aria-label="${esc(c.page.jump)}"><ul>${present.map((id) => `<li><a href="#${targets[id] ?? ""}">${esc(titles[id] ?? "")}</a></li>`).join("")}</ul></nav>`;
+  const item = (id: string): string => `<li><a href="#${targets[id] ?? ""}">${esc(titles[id] ?? "")}</a></li>`;
+  return `<nav class="stpage__jump" aria-label="${esc(c.page.jump)}"><ul>${present.map(item).join("")}</ul></nav>`;
 }
 
 /** The reads one station page is written from; null where the API answered nothing usable (the point's: also no point). */
@@ -681,18 +758,20 @@ export type StationReads = {
   /** `listParkingOptions` and `listChargingOptions` within 500 m: the parking and charging card. */
   readonly parking?: BlockRead | null;
   readonly charging?: BlockRead | null;
+  /** `getTrainBoard` by the station's EVA number, for its interchange: the lines here; absent: not asked (no EVA number). */
+  readonly trains?: BlockRead | null;
 };
 
 /** The station's fragment from its reads, in the main app's contract; null when the page's own answer does not hold. */
-export function renderStationPage(lang: Lang, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER): StationRender | null {
+export function renderStationPage(lang: Lang, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender | null {
   const s = sectionsOf(reads.page.data);
-  return s === null ? null : renderStationSections(lang, s, reads, now, filter);
+  return s === null ? null : renderStationSections(lang, s, reads, now, filter, ev);
 }
 
 export type StationRender = { readonly html: string; readonly facts: StationFacts; readonly name: string };
 
 /** The station's fragment from the page answer's sections, already read (`sectionsOf(reads.page.data)`). */
-export function renderStationSections(lang: Lang, s: StationSections, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER): StationRender {
+export function renderStationSections(lang: Lang, s: StationSections, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender {
   const h = headerOf(s);
   const facts = factsOf(lang, s);
   const point = pointOf(s) !== null;
@@ -704,19 +783,25 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
     connections: connectionsCard(lang, h, reads.location ?? null, reads.nearby ?? null, reads.stations ?? null),
     sources: sourcesCard(lang, [reads.page, reads.nearby, reads.location, reads.stations]),
   };
+  const live = {
+    board: boardCard(lang, reads.board, now, reads.arrivals ?? null, h.slug === null ? null : { slug: h.slug, filter }),
+    lifts: liftsCard(lang, reads.lifts, now),
+    alerts: alertsCard(lang, reads.page, s, now),
+  };
   const ownFamily = reads.board !== null && isObj(reads.board.data) && isObj(reads.board.data["station"]) ? str(reads.board.data["station"]["stopCode"]) : null;
   const html =
     `<section class="station stpage" id="station">` +
     `<p class="stpage__name" translate="no">${esc(h.name)}</p>` +
-    firstHtml(lang, reads.page, s, reads.lifts, now, reads.board) +
+    firstHtml(lang, reads.page, s, reads.lifts, now, reads.board, live) +
     headHtml(lang, h, facts, cards) +
     `<section class="station-live stlive" id="station-live">` +
-    boardCard(lang, reads.board, now, reads.arrivals ?? null, h.slug === null ? null : { slug: h.slug, filter }) +
-    liftsCard(lang, reads.lifts, now) +
+    liveHeadHtml(lang, s, h, reads) +
+    live.board +
+    live.lifts +
     cards.platforms +
-    alertsCard(lang, reads.page, s, now) +
-    (point ? nearbyCard(lang, h, reads.stops ?? null, reads.roads ?? null, ownFamily, now) : "") +
-    (point ? parkingChargingCard(lang, reads.parking ?? null, reads.charging ?? null, now) : "") +
+    live.alerts +
+    (point ? nearbyCard(lang, h, reads.stops ?? null, reads.roads ?? null, ownFamily, now, pointOf(s)) : "") +
+    (point ? parkingChargingCard(lang, reads.parking ?? null, reads.charging ?? null, now, ev) : "") +
     `</section>` +
     cards.facilities +
     cards.around +
@@ -727,7 +812,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
 }
 
 /** The page's further reads, beside each other, once the page's own answer named the station (`at` its point, "lat,lon"). */
-export async function readStationParts(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number; readonly at?: string | null; readonly filter?: BoardFilter; readonly now?: Date } = {}): Promise<Omit<StationReads, "page">> {
+export async function readStationParts(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number; readonly at?: string | null; readonly eva?: string | null; readonly filter?: BoardFilter; readonly now?: Date } = {}): Promise<Omit<StationReads, "page">> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const at = o.at ?? null;
   // the person's choices are the API's to keep and count (the board filters); the bare board asks none
@@ -735,7 +820,8 @@ export async function readStationParts(cache: ApiCache, lang: Lang, slug: string
   const now = o.now ?? new Date();
   const boardQuery = (side: BoardSide) => ({ stationId: slug, limit: STATION_LIMITS.board, ...boardParams(f, side, now) });
   const n = STATION_NEARBY;
-  const [board, arrivals, lifts, nearby, location, stations, stops, roads, parking, charging] = await Promise.all([
+  const eva = o.eva ?? null;
+  const [board, arrivals, lifts, nearby, location, stations, stops, roads, parking, charging, trains] = await Promise.all([
     readBlock(cache, lang, "/v1/stations/{stationId}/departures", boardQuery("dep"), t),
     readBlock(cache, lang, "/v1/stations/{stationId}/departures", boardQuery("arr"), t),
     readBlock(cache, lang, "/v1/stations/{stationId}/facilities", { stationId: slug, limit: STATION_LIMITS.lifts }, t),
@@ -746,7 +832,9 @@ export async function readStationParts(cache: ApiCache, lang: Lang, slug: string
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: n.shown + 1, modes: n.modes.join(",") }, t),
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: n.roadsOutM, limit: n.roads }, t),
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/parking-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: PLACE_LIMITS.parking }, t),
-    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/charging-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: PLACE_LIMITS.charging }, t),
+    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/charging-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: STATION_CHARGING_CIRCLE }, t),
+    // the interchange's lines ride on the train board; one departure is the least it lists
+    eva === null ? Promise.resolve(undefined) : readBlock(cache, lang, "/v1/train-boards/{eva}", { eva, limit: 1 }, t),
   ]);
-  return { board, arrivals, lifts, nearby, location, stations, stops, roads, parking, charging };
+  return { board, arrivals, lifts, nearby, location, stations, stops, roads, parking, charging, ...(trains === undefined ? {} : { trains }) };
 }

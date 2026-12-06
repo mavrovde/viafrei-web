@@ -674,6 +674,47 @@
         "motorways": "Avisa-me aqui no chat quando aparecer um novo corte nas autoestradas perto de {place}.",
         "charging": "Avisa-me aqui no chat assim que ficar livre um ponto no posto de carregamento mais próximo em {place}."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtrar postos de carregamento",
+      "operator": "Operador",
+      "operatorAll": "todos os operadores",
+      "operatorNone": "operador não indicado",
+      "power": "Potência",
+      "bandUpTo": "até {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "a partir de {kw} kW",
+      "plug": "Ficha",
+      "type2": "Tipo 2",
+      "freeNow": "livre agora",
+      "apply": "Aplicar",
+      "reset": "Repor filtros",
+      "summary": "Locais de carregamento num raio de {d}: {n}",
+      "terms": "Condições",
+      "term": {
+        "open247": "24 horas",
+        "card": "cartão no carregador",
+        "free": "gratuito",
+        "public": "acesso público"
+      },
+      "termSource": "O registo de postos de carregamento da Bundesnetzagentur indica estas condições; «gratuito» também um operador cuja tarifa ad hoc publicada é 0 (no máximo 90 dias).",
+      "noMatch": "Nenhum local de carregamento num raio de {d} corresponde à sua escolha: {filters}.",
+      "matching": {
+        "one": "{n} de {m} locais de carregamento num raio de {d} corresponde",
+        "other": "{n} de {m} locais de carregamento num raio de {d} correspondem"
+      },
+      "hidden": "Ocultos: {n}",
+      "among": "incluindo {list}",
+      "noPower": "{n} sem potência indicada",
+      "noOperator": "{n} sem operador indicado",
+      "freeChecked": {
+        "one": "Livre agora: {f} de {n} local de carregamento verificado",
+        "other": "Livre agora: {f} de {n} locais de carregamento verificados"
+      },
+      "taken": "{n} ocupados ou avariados",
+      "stale": "{n} com estado desatualizado (último às {t})",
+      "noStatus": "{n} sem dados de estado",
+      "noLive": "Aqui nenhum operador publica o estado em tempo real – não podemos dizer se um ponto de carregamento está livre."
     }
   },
   "board": {
@@ -818,7 +859,13 @@
         "stepFree": "Sem degraus",
         "stepFreeNote": "Sem degraus: só linhas cujo elevador ou rampa funciona agora; um estado desconhecido não conta.",
         "reset": "Repor tudo"
-      }
+      },
+      "chipCancelled": "Supressões: {n}",
+      "chipLiftsOk": "todos os elevadores e escadas rolantes funcionam",
+      "chipLive": "Atualizado {t}",
+      "now": "Agora",
+      "servedBy": "Servida por",
+      "linesHere": "Linhas aqui"
     },
     "rail": {
       "late": "Mais de {m} min de atraso: {n} de {of}",
@@ -829,7 +876,11 @@
       "sight": "Visibilidade limitada: os dados em tempo real podem estar desatualizados",
       "line": "Linha {line}: {lamp}",
       "green": "Nada comunicado pelas nossas fontes – sem garantia",
-      "few": "Poucas viagens para avaliar"
+      "few": "Poucas viagens para avaliar",
+      "dep": "partidas",
+      "arr": "chegadas",
+      "lines": "Semáforo por linha",
+      "long": "Longo curso"
     },
     "lampGrey": "Cinzento",
     "alertLines": "linha {lines}",
@@ -865,7 +916,8 @@
       "roadsInner": "Até {d}",
       "roadsOuter": "De {a} a {b}",
       "roadsNone": "Nenhum aviso de trânsito a menos de {d}.",
-      "roadsError": "Os avisos de trânsito não podem ser lidos agora."
+      "roadsError": "Os avisos de trânsito não podem ser lidos agora.",
+      "map": "Mapa: a estação ao centro, as paragens com as suas letras"
     },
     "parkingCharging": {
       "title": "Estacionamento e carregamento",
