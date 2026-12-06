@@ -777,6 +777,7 @@
       "along": "a(z) {roads} mentén",
       "alongNone": "nincs autópálya {d} távolságon belül",
       "note": "Egy település lámpája az autópályái közül a legrosszabb, mindegyik a legközelebbi csomópontnál – ahogy a saját oldala mutatja.",
+      "stateUnread": "A települések lámpáit most nem sikerült beolvasni.",
       "unread": "A szomszédos településeket most nem sikerült beolvasni.",
       "big": "nagyváros",
       "mid": "középváros"

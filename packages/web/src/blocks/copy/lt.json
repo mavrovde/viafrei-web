@@ -819,6 +819,7 @@
       "along": "prie {roads}",
       "alongNone": "nėra greitkelio {d} spinduliu",
       "note": "Vietos šviesoforas yra blogiausias iš jos greitkelių, kiekvienas prie artimiausios nuovažos – kaip rodo jos pačios puslapis.",
+      "stateUnread": "Miestų šviesoforų šiuo metu nepavyko nuskaityti.",
       "unread": "Kaimyninių miestų šiuo metu nepavyko nuskaityti.",
       "big": "didelis miestas",
       "mid": "vidutinis miestas"

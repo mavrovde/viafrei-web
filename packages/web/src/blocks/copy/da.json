@@ -777,6 +777,7 @@
       "along": "ved {roads}",
       "alongNone": "ingen motorvej inden for {d}",
       "note": "En bys lys er det værste af dens motorveje, hver ved dens nærmeste frakørsel – som dens egen side viser det.",
+      "stateUnread": "Byernes lys kunne ikke læses lige nu.",
       "unread": "Nabobyerne kunne ikke læses lige nu.",
       "big": "storby",
       "mid": "mellemstor by"

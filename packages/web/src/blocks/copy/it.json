@@ -778,6 +778,7 @@
       "along": "sulla {roads}",
       "alongNone": "nessuna autostrada entro {d}",
       "note": "Il semaforo di una città è il peggiore delle sue autostrade, ognuna alla sua uscita più vicina – come lo mostra la sua pagina.",
+      "stateUnread": "I semafori delle città non sono stati letti in questo momento.",
       "unread": "Le città vicine non sono state lette in questo momento.",
       "big": "grande città",
       "mid": "città media"

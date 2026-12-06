@@ -504,19 +504,47 @@ describe("a point's low-emission zone block, today's rules", () => {
     expect(notes(zoneOf("de", zoneRead({ zones: [ROW, area], zoneVerdict: { ...VERDICT, kind: "transfer", transfer: "koeln/t1" } })))[0]).toBe(fill(z.zoneReleased, { where: z.wherePoint, zone: "Transferfläche Nord" }));
   });
 
-  it("the entry's sentence: green, none, its data not to be passed on, lifted — and beyond German and English the link to the place's German page", () => {
+  it("the entry's sentence: green, its data not to be passed on, lifted — and beyond German and English the link to the place's German page", () => {
     const city = (c: Record<string, unknown>, v: Record<string, unknown> = { ...VERDICT, kind: "unknown", zone: null }) => zoneRead({ zones: [], zoneVerdict: v, zoneCity: { name: "Köln", zone: null, ...c } });
     expect(notes(zoneOf("de", city({ plakette: "green", covered: true })))[0]).toBe(fill(z.green, { name: "Köln" }));
-    expect(notes(zoneOf("de", city({ plakette: null, covered: true })))[0]).toBe(fill(z.none, { name: "Köln" }));
     const excluded = zoneRead({ zones: [ROW], zoneVerdict: { ...VERDICT, plaque: { from: "curated_entry", entry: "Köln", plakette: null, covered: false } } });
     expect(notes(zoneOf("de", excluded))[1]).toBe(fill(z.excluded, { name: "Köln" }));
     // a lifted zone: its boundary is not shown, the entry says it was lifted and when
     const lifted = zoneOf("de", city({ plakette: null, covered: true }, { ...VERDICT, liftedOn: "2024-01-01" }));
-    expect(notes(lifted).slice(0, 1)).toEqual([fill(z.lifted, { name: "Köln", d: "1. Januar 2024" })]);
+    expect(notes(lifted).slice(0, 1)).toEqual([fill(z.lifted, { name: "Köln", d: "01.01.2024" })]);
     const fr = BLOCKS_COPY.fr.place.zone;
     const link = all(zoneOf("fr", city({ plakette: "green", covered: true }), { pageSlug: "koeln" }), "a[hreflang]");
     expect(link.map((a) => [a.attrs["href"], text(a)])).toEqual([["/de/place/koeln", fr.extentLink]]);
     expect(all(zoneOf("de", city({ plakette: "green", covered: true }), { pageSlug: "koeln" }), "a[hreflang]")).toEqual([]);
+  });
+
+  it("an entry without a plaque and no lifted day says nothing — never 'has no zone', which a lifted entry must not read", () => {
+    const entryOnly = zoneRead({ zones: [], zoneVerdict: { ...VERDICT, kind: "unknown", zone: null }, zoneCity: { name: "Köln", zone: null, plakette: null, covered: true } });
+    const withBoundary = zoneRead({ zones: [ROW], zoneVerdict: VERDICT, zoneCity: { name: "Köln", zone: null, plakette: null, covered: true } });
+    const none = fill(z.none, { name: "Köln" });
+    const check = (h: string): void => {
+      expect(notes(h).some((n) => n.includes(none))).toBe(false);
+    };
+    // no boundary: no block at all; a boundary: its sentence alone, the entry silent
+    expect(zoneOf("de", entryOnly)).toBe("");
+    const h = zoneOf("de", withBoundary);
+    expect(notes(h)[1]).toBe(fill(z.reviewed, { d: "1. Februar 2026" }));
+    check(h);
+    // mutant: the entry's "has no zone" said after the boundary
+    const mutant = h.replace(/(<p class="pcard__note">[^]*?<\/p>)/u, `$1<p class="pcard__note">${none}</p>`);
+    expect(mutant).not.toBe(h);
+    expect(() => check(mutant)).toThrow();
+  });
+
+  it("the boundary's distance in German and English as today's tool sentence (metres to 10, km to one decimal), the others the site's", () => {
+    const at = (lang: Lang, m: number): string => notes(zoneOf(lang, zoneRead({ zones: [{ ...ROW, inside: false, distanceM: m }], zoneVerdict: { ...VERDICT, kind: "outside", distanceM: m } })))[0] ?? "";
+    const want = { de: ["340 m", "960 m", "12,3 km"], en: ["340 m", "960 m", "12.3 km"], fr: [distanceText("fr", 340), distanceText("fr", 960), distanceText("fr", 12_300)] } as const;
+    for (const lang of ["de", "en", "fr"] as const) {
+      const zz = BLOCKS_COPY[lang].place.zone;
+      expect([340, 960, 12_300].map((m) => at(lang, m).split(". ")[0] + ".")).toEqual(want[lang].map((d) => `${fill(zz.zoneOut, { where: zz.wherePoint, zone: "Umweltzone Köln", d })}`.split(". ")[0] + "."));
+    }
+    // the site's own rounding differs (350 m, 1,0 km, 12 km): the two are told apart
+    expect(want.de).not.toEqual([distanceText("de", 340), distanceText("de", 960), distanceText("de", 12_300)]);
   });
 
   it("nothing when no boundary is near and no entry speaks, when the list holds no entry for the town, or when the read failed", () => {

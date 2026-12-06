@@ -778,6 +778,7 @@
       "along": "na {roads}",
       "alongNone": "nenhuma autoestrada a menos de {d}",
       "note": "O semáforo de uma localidade é o pior das suas autoestradas, cada uma na saída mais próxima – tal como a sua própria página o mostra.",
+      "stateUnread": "Não foi possível ler agora os semáforos das localidades.",
       "unread": "Não foi possível ler agora as localidades vizinhas.",
       "big": "grande cidade",
       "mid": "cidade média"

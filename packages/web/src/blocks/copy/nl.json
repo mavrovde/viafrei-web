@@ -777,6 +777,7 @@
       "along": "aan {roads}",
       "alongNone": "geen snelweg binnen {d}",
       "note": "Het stoplicht van een plaats is het slechtste van zijn snelwegen, elk bij de dichtstbijzijnde afrit – zoals zijn eigen pagina het toont.",
+      "stateUnread": "De stoplichten van de plaatsen konden zojuist niet worden gelezen.",
       "unread": "De buursteden konden zojuist niet worden gelezen.",
       "big": "grote stad",
       "mid": "middelgrote stad"

@@ -593,5 +593,6 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
-  return html === null ? { kind: "failed" } : { kind: "page", html, at, label: areaLabelOf(s, town, slug), place: location === null ? null : gemeindeOf(location.data, { nearest: true }), own: { slug } };
+  const place = location === null ? null : gemeindeOf(location.data, { nearest: true });
+  return html === null ? { kind: "failed" } : { kind: "page", html, at, label: areaLabelOf(s, town, slug), place, own: { slug } };
 }

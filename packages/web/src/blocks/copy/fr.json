@@ -778,6 +778,7 @@
       "along": "sur {roads}",
       "alongNone": "aucune autoroute à moins de {d}",
       "note": "Le feu d'une ville est le pire de ses autoroutes, chacune à sa sortie la plus proche – tel que sa propre page le montre.",
+      "stateUnread": "Les feux des villes n'ont pas pu être lus pour le moment.",
       "unread": "Les villes voisines n'ont pas pu être lues pour le moment.",
       "big": "grande ville",
       "mid": "ville moyenne"

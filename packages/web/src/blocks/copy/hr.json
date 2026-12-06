@@ -798,6 +798,7 @@
       "along": "uz {roads}",
       "alongNone": "nema autoceste unutar {d}",
       "note": "Semafor mjesta je najgori od njegovih autocesta, svaka na najbližem izlazu – kako ga prikazuje njegova vlastita stranica.",
+      "stateUnread": "Semafore mjesta trenutačno nije bilo moguće učitati.",
       "unread": "Susjedna mjesta trenutačno nije bilo moguće učitati.",
       "big": "veliki grad",
       "mid": "srednji grad"

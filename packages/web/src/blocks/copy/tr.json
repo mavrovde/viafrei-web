@@ -777,6 +777,7 @@
       "along": "{roads} üzerinde",
       "alongNone": "{d} içinde otoyol yok",
       "note": "Bir yerin ışığı, otoyollarının en kötüsüdür; her biri en yakın çıkışında – kendi sayfasının gösterdiği gibi.",
+      "stateUnread": "Şehirlerin ışıkları şu anda okunamadı.",
       "unread": "Komşu şehirler şu anda okunamadı.",
       "big": "büyük şehir",
       "mid": "orta büyüklükte şehir"

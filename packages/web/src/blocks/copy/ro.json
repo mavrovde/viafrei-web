@@ -798,6 +798,7 @@
       "along": "pe {roads}",
       "alongNone": "nicio autostradă pe o rază de {d}",
       "note": "Semaforul unei localități este cel mai rău dintre autostrăzile sale, fiecare la ieșirea cea mai apropiată – așa cum îl arată propria sa pagină.",
+      "stateUnread": "Semafoarele localităților nu au putut fi citite acum.",
       "unread": "Localitățile vecine nu au putut fi citite acum.",
       "big": "oraș mare",
       "mid": "oraș mijlociu"

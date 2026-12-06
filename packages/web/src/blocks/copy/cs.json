@@ -804,6 +804,7 @@
       "along": "u {roads}",
       "alongNone": "žádná dálnice do {d}",
       "note": "Semafor města je nejhorší z jeho dálnic, každá u nejbližšího sjezdu – tak, jak ho ukazuje jeho vlastní stránka.",
+      "stateUnread": "Semafory měst se teď nepodařilo načíst.",
       "unread": "Sousední města se teď nepodařilo načíst.",
       "big": "velkoměsto",
       "mid": "středně velké město"

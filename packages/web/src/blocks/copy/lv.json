@@ -798,6 +798,7 @@
       "along": "pie {roads}",
       "alongNone": "nav automaģistrāles {d} rādiusā",
       "note": "Vietas luksofors ir sliktākais no tās automaģistrālēm, katra pie tuvākās nobrauktuves – kā to rāda tās pašas lapa.",
+      "stateUnread": "Pilsētu luksoforus pašlaik neizdevās nolasīt.",
       "unread": "Kaimiņu pilsētas pašlaik neizdevās nolasīt.",
       "big": "lielpilsēta",
       "mid": "vidēja pilsēta"

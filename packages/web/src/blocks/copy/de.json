@@ -777,6 +777,7 @@
       "along": "an {roads}",
       "alongNone": "keine Autobahn in {d}",
       "note": "Die Ampel eines Ortes ist die schlimmste seiner Autobahnen, jede an seiner nächsten Anschlussstelle – so, wie seine eigene Seite sie zeigt.",
+      "stateUnread": "Die Ampeln der Orte konnten gerade nicht gelesen werden.",
       "unread": "Die Nachbarorte konnten gerade nicht gelesen werden.",
       "big": "Großstadt",
       "mid": "Mittelstadt"

@@ -499,12 +499,26 @@ export function motorwayReachM(population: number | null): number {
   return population !== null && population >= 20_000 ? 8_000 : 3_000;
 }
 
-/** A neighbour's state (today's `placeStateHtml`): its motorways and their worst lamp, or that none is within its reach. */
-function neighbourState(lang: Lang, roads: readonly string[], lamp: Lamp | null, population: number | null): string {
+/**
+ * A neighbour's state line (today's `placeStateHtml`): its motorways and their worst lamp, or that none is within its
+ * reach. `roads` null (its motorways were not read): no line, never "no motorway" (today's `neighboursPiece`).
+ */
+function neighbourState(lang: Lang, roads: readonly string[] | null, lamp: Lamp | null, population: number | null): string {
   const n = BLOCKS_COPY[lang].place.neighbours;
-  if (roads.length === 0) return esc(fill(n.alongNone, { d: distanceText(lang, motorwayReachM(population)) }));
+  if (roads === null) return "";
+  if (roads.length === 0) return `<span class="pcard__sub mwp-state">${esc(fill(n.alongNone, { d: distanceText(lang, motorwayReachM(population)) }))}</span>`;
   const links = roads.map((x) => `<a href="${esc(motorwayPath(lang, x))}" translate="no">${esc(x)}</a>`).join(", ");
-  return `${esc(fill(n.along, { roads: "\u0000" })).replace("\u0000", links)} · ${lampHtml(lang, lamp)}`;
+  return `<span class="pcard__sub mwp-state">${esc(fill(n.along, { roads: "\u0000" })).replace("\u0000", links)} · ${lampHtml(lang, lamp)}</span>`;
+}
+
+/** A neighbour's motorways; null when the answer holds no list of them (they were not read). */
+function roadsOf(t: Readonly<Record<string, unknown>>): string[] | null {
+  const m = t["motorways"];
+  if (!Array.isArray(m)) return null;
+  return m
+    .filter(isObj)
+    .map((x) => str(x["road"]))
+    .filter((x): x is string => x !== null && /^A\d{1,3}$/u.test(x));
 }
 
 /** The neighbouring towns, each with its motorways and its lamp there (`listNeighbouringPlaces`). */
@@ -524,15 +538,13 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date): string {
     const clsName = pop !== null && pop >= 100_000 ? "mwcity__cls mwcity__cls--big" : "mwcity__cls";
     const cls = size === "" ? "" : ` <span class="${clsName}">${esc(size)}</span>`;
     const dist = num(t["distanceM"]);
-    const roads = arr(t["motorways"])
-      .filter(isObj)
-      .map((m) => str(m["road"]))
-      .filter((x): x is string => x !== null && /^A\d{1,3}$/u.test(x));
     const lamp = isLamp(t["lamp"]) ? t["lamp"] : null;
     const loc = isObj(t["location"]) ? t["location"] : {};
-    return `<li>${town}${cls}${dist === null ? "" : ` · ${esc(distanceText(lang, dist))}`}${mapPart(lang, num(loc["lat"]), num(loc["lon"]))}<span class="pcard__sub mwp-state">${neighbourState(lang, roads, lamp, pop)}</span></li>`;
+    return `<li>${town}${cls}${dist === null ? "" : ` · ${esc(distanceText(lang, dist))}`}${mapPart(lang, num(loc["lat"]), num(loc["lon"]))}${neighbourState(lang, roadsOf(t), lamp, pop)}</li>`;
   });
-  return cardHtml("neighbours", c.title.neighbours, lead(fill(n.lead, { d })) + list(items) + note(n.note) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  // a state not read is said apart, never shown as "no motorway" (today's `neighboursPiece` and its `stateRead`)
+  const notes = rows.every((t) => roadsOf(t) !== null) ? n.note : n.stateUnread;
+  return cardHtml("neighbours", c.title.neighbours, lead(fill(n.lead, { d })) + list(items) + note(notes) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
 /** The planned speed enforcement: the official sites the city publishes and OpenStreetMap's, each with its kind and limit. */
@@ -604,13 +616,14 @@ const withName = (copy: string, name: string, d = ""): string => esc(fill(copy, 
 /**
  * The entry's sentence (today's `rulesHtml`): a lifted zone says so and when, a zone whose data may not be passed on
  * says that, a green zone what entering takes — with, beyond German and English, the link to the place's German page
- * that describes its area — else that the place has none.
+ * that describes its area. An entry without a plaque says nothing: the answer does not carry an entry's lifted day, so
+ * it cannot tell a lifted zone from none, and a lifted one must never read "has no zone" (today's rule).
  */
 function zoneEntryHtml(lang: Lang, e: ZoneEntry, liftedOn: string | null, pageSlug: string | null): string {
   const z = BLOCKS_COPY[lang].place.zone;
-  if (liftedOn !== null) return withName(z.lifted, e.name, calendarDay(liftedOn, lang));
+  if (liftedOn !== null) return withName(z.lifted, e.name, zoneDay(lang, liftedOn));
   if (!e.covered) return withName(z.excluded, e.name);
-  if (e.plakette !== "green") return withName(z.none, e.name);
+  if (e.plakette !== "green") return "";
   const link = pageSlug === null ? "" : `<a href="${esc(placePath("de", pageSlug))}" hreflang="de">${esc(z.extentLink)}</a>`;
   const extent = lang === "de" || lang === "en" || link === "" ? "" : ` ${esc(fill(z.extent, { link: "\u0000" })).replace("\u0000", link)}`;
   return withName(z.green, e.name) + extent;
@@ -623,6 +636,14 @@ function zoneDay(lang: Lang, day: string): string {
   return calendarDay(day, lang);
 }
 
+/** A boundary's distance as today's sentences print it: German and English the tool's (`lezDistance`: metres to 10, km to one decimal), the others the site's. */
+export function zoneDistance(lang: Lang, m: number): string {
+  if (lang !== "de" && lang !== "en") return distanceText(lang, m);
+  if (m < 1000) return `${String(Math.max(10, Math.round(m / 10) * 10))} m`;
+  const km = (Math.round(m / 100) / 10).toFixed(1);
+  return `${lang === "de" ? km.replace(".", ",") : km} km`;
+}
+
 /** The published boundary's verdict at the point, or the place's centre on a place's page (today's `boundaryHtml`), its plaque where no entry follows, and its data's date. */
 function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zones: readonly Readonly<Record<string, unknown>>[], where: string, plaqueHere: boolean): string {
   const z = BLOCKS_COPY[lang].place.zone;
@@ -633,7 +654,7 @@ function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zone
   };
   let verdict: string;
   if (v["kind"] === "inside") verdict = fill(z.zoneIn, { where, zone: named(v["zone"]) });
-  else if (v["kind"] === "outside") verdict = fill(z.zoneOut, { where, zone: named(v["zone"]), d: distanceText(lang, num(v["distanceM"]) ?? 0) });
+  else if (v["kind"] === "outside") verdict = fill(z.zoneOut, { where, zone: named(v["zone"]), d: zoneDistance(lang, num(v["distanceM"]) ?? 0) });
   else verdict = fill(z.zoneReleased, { where, zone: str(rowOf(v["transfer"])?.["name"]) ?? "" });
   const plaque = plaqueHere && isObj(v["plaque"]) && v["plaque"]["from"] === "national_fact" ? ` ${z.zoneGreenFact}` : "";
   const dataDate = str(v["dataDate"]);
@@ -644,31 +665,57 @@ function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zone
   return esc(verdict + plaque + date);
 }
 
+/** The zone block's two sentences from the answer: the boundary's (empty when none answers) and the entry's (empty when none speaks). */
+type ZoneSentences = { readonly boundary: string; readonly sentence: string; readonly entry: ZoneEntry | null };
+
+/**
+ * Which sentences the answer gives (today's `rulesHintFor`): the boundary's when its verdict answers for the point and
+ * its zone is not lifted, said of the place's centre on a place's page and of the point elsewhere; the entry's when
+ * the curated list holds one.
+ */
+function zoneSentencesOf(lang: Lang, data: Readonly<Record<string, unknown>>, at: { readonly town: string | null; readonly pageSlug: string | null; readonly centre: boolean }): ZoneSentences {
+  const z = BLOCKS_COPY[lang].place.zone;
+  const v = isObj(data["zoneVerdict"]) ? data["zoneVerdict"] : null;
+  const liftedOn = v === null ? null : str(v["liftedOn"]);
+  const plaque = v !== null && isObj(v["plaque"]) ? v["plaque"] : null;
+  const entry = zoneEntryOf(data, plaque);
+  const where = at.centre && at.town !== null ? fill(z.whereCentre, { place: at.town }) : z.wherePoint;
+  const answers = v !== null && ZONE_VERDICTS.has(v["kind"]) && liftedOn === null;
+  const boundary = answers ? zoneBoundaryHtml(lang, v, arr(data["zones"]).filter(isObj), where, entry === null) : "";
+  const sentence = entry === null ? "" : zoneEntryHtml(lang, entry, liftedOn, at.pageSlug);
+  return { boundary, sentence, entry };
+}
+
+/** The zone block's question to an assistant, naming the place (or the entry's town), with the note on connecting one. */
+function zoneAskHtml(lang: Lang, asked: string | null): string {
+  if (asked === null) return "";
+  const q = esc(fill(BLOCKS_COPY[lang].place.zone.ask, { place: "\u0000" })).replace("\u0000", nameHtml(asked));
+  return `<p class="pcard__ask"><span class="pcard__asklabel">${esc(BLOCKS_COPY[lang].place.ask.label)}:</span> <q class="pcard__q">${q}</q></p>${connectNoteLineHtml(lang, "place")}`;
+}
+
+/** A sentence as a note paragraph; nothing for an empty one. */
+const noteOf = (html: string): string => (html === "" ? "" : `<p class="pcard__note">${html}</p>`);
+
 /**
  * Today's low-emission-zone block after the cards of a point (today's site's `rulesHtml`): shown when the published
  * boundary answers for the point (inside, in a released area, outside within reach; a lifted zone's boundary is not
- * shown) or the curated list holds an entry for the point's Gemeinde. Its boundary sentence, its entry's sentence, the
- * review date, the question to an assistant and the answer's credits. A read that failed shows nothing, as today's.
+ * shown) or the curated list's entry for the point's Gemeinde says something. Its boundary sentence, its entry's
+ * sentence, the review date, the question to an assistant and the answer's credits. A read that failed shows nothing,
+ * as today's.
  */
 function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, pageSlug: string | null, centre: boolean): string {
   if (r === null || !isObj(r.data)) return "";
-  const z = BLOCKS_COPY[lang].place.zone;
-  const v = isObj(r.data["zoneVerdict"]) ? r.data["zoneVerdict"] : null;
-  const zones = arr(r.data["zones"]).filter(isObj);
-  const liftedOn = v === null ? null : str(v["liftedOn"]);
-  const entry = zoneEntryOf(r.data, v !== null && isObj(v["plaque"]) ? v["plaque"] : null);
-  const boundary = v !== null && ZONE_VERDICTS.has(v["kind"]) && liftedOn === null ? zoneBoundaryHtml(lang, v, zones, centre && town !== null ? fill(z.whereCentre, { place: town }) : z.wherePoint, entry === null) : "";
-  const sentence = entry === null ? "" : zoneEntryHtml(lang, entry, liftedOn, pageSlug);
+  const { boundary, sentence, entry } = zoneSentencesOf(lang, r.data, { town, pageSlug, centre });
   if (boundary === "" && sentence === "") return "";
+  const z = BLOCKS_COPY[lang].place.zone;
   const reviewed = str(r.data["reviewedOn"]);
-  const asked = town ?? entry?.name ?? null;
-  const ask = asked === null ? "" : `<p class="pcard__ask"><span class="pcard__asklabel">${esc(BLOCKS_COPY[lang].place.ask.label)}:</span> <q class="pcard__q">${esc(fill(z.ask, { place: "\u0000" })).replace("\u0000", nameHtml(asked))}</q></p>${connectNoteLineHtml(lang, "place")}`;
+  const reviewedHtml = reviewed === null ? "" : note(fill(z.reviewed, { d: calendarDay(reviewed, lang) }));
   return (
     `<aside class="place__rules" aria-labelledby="place-rules-t"><h3 class="place__rulestitle" id="place-rules-t">${esc(z.head)}</h3>` +
-    (boundary === "" ? "" : `<p class="pcard__note">${boundary}</p>`) +
-    (sentence === "" ? "" : `<p class="pcard__note">${sentence}</p>`) +
-    (reviewed === null ? "" : note(fill(z.reviewed, { d: calendarDay(reviewed, lang) }))) +
-    ask +
+    noteOf(boundary) +
+    noteOf(sentence) +
+    reviewedHtml +
+    zoneAskHtml(lang, town ?? entry?.name ?? null) +
     `<footer class="place__rulessrc">${footOf(lang, r)}</footer></aside>`
   );
 }
@@ -743,10 +790,21 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${heading}</h2>${share}` +
     placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now) +
     PLACE_CARD_ORDER.map((id) => cards[id]().replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label))).join("") +
-    (reads.zone === undefined ? "" : zoneHtml(lang, reads.zone, o.slug === null ? (o.town ?? null) : o.label, page, o.slug !== null)) +
+    placeZoneHtml(lang, reads, o, page) +
     quietHtml(lang, reads.weather, o.now) +
     `</section>`
   );
+}
+
+/**
+ * The zone block of a set (none when the zone was not asked): a place's page asks it of the place's centre, under the
+ * place's name; a point's area of the point, under its Gemeinde's name.
+ */
+function placeZoneHtml(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions, page: string | null): string {
+  if (reads.zone === undefined) return "";
+  const centre = o.slug !== null;
+  const town = centre ? o.label : (o.town ?? null);
+  return zoneHtml(lang, reads.zone, town, page, centre);
 }
 
 /** The newest instant of the reads (the page is written at it), or `fallback` when none answered. */

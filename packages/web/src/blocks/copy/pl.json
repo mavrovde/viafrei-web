@@ -819,6 +819,7 @@
       "along": "przy {roads}",
       "alongNone": "brak autostrady w promieniu {d}",
       "note": "Światło miejscowości to najgorsze z jej autostrad, każda przy najbliższym węźle – tak, jak pokazuje je jej własna strona.",
+      "stateUnread": "Nie udało się teraz odczytać świateł miejscowości.",
       "unread": "Nie udało się teraz odczytać sąsiednich miejscowości.",
       "big": "duże miasto",
       "mid": "średnie miasto"

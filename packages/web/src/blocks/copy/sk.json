@@ -819,6 +819,7 @@
       "along": "pri {roads}",
       "alongNone": "žiadna diaľnica do {d}",
       "note": "Semafor mesta je najhorší z jeho diaľnic, každá pri najbližšom zjazde – tak, ako ho ukazuje jeho vlastná stránka.",
+      "stateUnread": "Semafory miest sa teraz nepodarilo načítať.",
       "unread": "Susedné mestá sa teraz nepodarilo načítať.",
       "big": "veľkomesto",
       "mid": "stredne veľké mesto"

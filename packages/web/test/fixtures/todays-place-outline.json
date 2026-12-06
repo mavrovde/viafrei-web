@@ -1,5 +1,5 @@
 {
-  "_about": "The outline of today's place page's cards, recorded from today's site at commit 25ac109217de3141308347fd68a1950711dc7c77 in every language it renders: packages/digest/src/presentation/place-tiles.ts renderPlace over the planted world of its packages/digest/src/server/object-area-1188.test.ts moved to the town of Köln (its centre), with two neighbouring towns (Leverkusen along the A1 and A3 with a green lamp, Bergheim along none) and the published zone the centre lies in (the national register's, data of 2025-06-24). Per language: the h3s in order, the neighbouring towns' card (lead, rows, notes) and the zone block's notes. Written by packages/web/scripts/record-todays-place-outline.sh <checkout of today's site>, never by hand; the API path's place page is held to it (place-parity.test.ts).",
+  "_about": "The outline of today's place page's cards, recorded from today's site at commit 25ac109217de3141308347fd68a1950711dc7c77 in every language it renders: packages/digest/src/presentation/place-tiles.ts renderPlace over the planted world of its packages/digest/src/server/object-area-1188.test.ts moved to the town of Köln (its centre), with two neighbouring towns (Leverkusen along the A1 and A3 with a green lamp, Bergheim along none) and the published zone the centre lies in (the national register's, data of 2025-06-24). Per language: the h3s in order, the neighbouring towns' card (lead, rows, notes), the zone block's notes, and the zone block's notes over other verdicts (cases: Köln's centre outside its zone at 340 m, 960 m and 12.3 km; the same centre in the released area Transferfläche A96 - A95 of München's own document). Written by packages/web/scripts/record-todays-place-outline.sh <checkout of today's site>, never by hand; the API path's place page is held to it (place-parity.test.ts).",
   "place": {
     "de": {
       "h3": [
@@ -21,6 +21,28 @@
         ],
         "notes": [
           "Die Ampel eines Ortes ist die schlimmste seiner Autobahnen, jede an seiner nächsten Anschlussstelle – so, wie seine eigene Seite sie zeigt."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Der Mittelpunkt von Köln liegt außerhalb der Umweltzone Köln; ihre Grenze ist 340 m entfernt. Stand der Zonendaten: 24.06.2025 (Angabe des Herausgebers).",
+          "Köln: Umweltzone über weite Teile des Stadtgebiets innerhalb des Autobahnrings. Erforderlich: die grüne Plakette (Schadstoffgruppe 4). Sie gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten gegen Vorlage der Zulassungsbescheinigung Teil I. (Umweltbundesamt, Liste der Umweltzonen in Deutschland)",
+          "Geprüft am 22. Oktober 2026 · Informativ, keine Rechtsberatung."
+        ],
+        "outside960": [
+          "Der Mittelpunkt von Köln liegt außerhalb der Umweltzone Köln; ihre Grenze ist 960 m entfernt. Stand der Zonendaten: 24.06.2025 (Angabe des Herausgebers).",
+          "Köln: Umweltzone über weite Teile des Stadtgebiets innerhalb des Autobahnrings. Erforderlich: die grüne Plakette (Schadstoffgruppe 4). Sie gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten gegen Vorlage der Zulassungsbescheinigung Teil I. (Umweltbundesamt, Liste der Umweltzonen in Deutschland)",
+          "Geprüft am 22. Oktober 2026 · Informativ, keine Rechtsberatung."
+        ],
+        "outside12300": [
+          "Der Mittelpunkt von Köln liegt außerhalb der Umweltzone Köln; ihre Grenze ist 12,3 km entfernt. Stand der Zonendaten: 24.06.2025 (Angabe des Herausgebers).",
+          "Köln: Umweltzone über weite Teile des Stadtgebiets innerhalb des Autobahnrings. Erforderlich: die grüne Plakette (Schadstoffgruppe 4). Sie gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten gegen Vorlage der Zulassungsbescheinigung Teil I. (Umweltbundesamt, Liste der Umweltzonen in Deutschland)",
+          "Geprüft am 22. Oktober 2026 · Informativ, keine Rechtsberatung."
+        ],
+        "released": [
+          "Der Mittelpunkt von Köln liegt in der freigegebenen Fläche „Transferfläche A96 - A95“ am Rand der Umweltzone. Zonengrenze zuletzt abgerufen am 08.11.2026.",
+          "Köln: Umweltzone über weite Teile des Stadtgebiets innerhalb des Autobahnrings. Erforderlich: die grüne Plakette (Schadstoffgruppe 4). Sie gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten gegen Vorlage der Zulassungsbescheinigung Teil I. (Umweltbundesamt, Liste der Umweltzonen in Deutschland)",
+          "Geprüft am 22. Oktober 2026 · Informativ, keine Rechtsberatung."
         ]
       },
       "zone": [
@@ -51,6 +73,28 @@
           "A town's lamp is the worst of its motorways, each at its nearest exit – as its own page shows it."
         ]
       },
+      "cases": {
+        "outside340": [
+          "The centre of Köln lies outside the Umweltzone Köln; its boundary is 340 m away. Zone data as of 2025-06-24 (the publisher's date).",
+          "Köln: Zone covering much of the city inside the motorway ring. Required: the green plaque (emission group 4). You can buy it at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages on presentation of the vehicle registration document (part I). (Umweltbundesamt, Liste der Umweltzonen in Deutschland)",
+          "Reviewed 22 October 2026 · Informational, not legal advice."
+        ],
+        "outside960": [
+          "The centre of Köln lies outside the Umweltzone Köln; its boundary is 960 m away. Zone data as of 2025-06-24 (the publisher's date).",
+          "Köln: Zone covering much of the city inside the motorway ring. Required: the green plaque (emission group 4). You can buy it at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages on presentation of the vehicle registration document (part I). (Umweltbundesamt, Liste der Umweltzonen in Deutschland)",
+          "Reviewed 22 October 2026 · Informational, not legal advice."
+        ],
+        "outside12300": [
+          "The centre of Köln lies outside the Umweltzone Köln; its boundary is 12.3 km away. Zone data as of 2025-06-24 (the publisher's date).",
+          "Köln: Zone covering much of the city inside the motorway ring. Required: the green plaque (emission group 4). You can buy it at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages on presentation of the vehicle registration document (part I). (Umweltbundesamt, Liste der Umweltzonen in Deutschland)",
+          "Reviewed 22 October 2026 · Informational, not legal advice."
+        ],
+        "released": [
+          "The centre of Köln lies in the released area “Transferfläche A96 - A95” at the edge of the low-emission zone. Zone boundary last read on 2026-11-08.",
+          "Köln: Zone covering much of the city inside the motorway ring. Required: the green plaque (emission group 4). You can buy it at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages on presentation of the vehicle registration document (part I). (Umweltbundesamt, Liste der Umweltzonen in Deutschland)",
+          "Reviewed 22 October 2026 · Informational, not legal advice."
+        ]
+      },
       "zone": [
         "The centre of Köln lies inside the Umweltzone Köln (Umweltzone). Zone data as of 2025-06-24 (the publisher's date).",
         "Köln: Zone covering much of the city inside the motorway ring. Required: the green plaque (emission group 4). You can buy it at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages on presentation of the vehicle registration document (part I). (Umweltbundesamt, Liste der Umweltzonen in Deutschland)",
@@ -77,6 +121,28 @@
         ],
         "notes": [
           "Светофор города – худший из его автобанов, каждый у ближайшего съезда, – так, как его показывает собственная страница города."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Центр места Köln находится вне экологической зоны Umweltzone Köln; её граница в 350 m. Данные о зоне по состоянию на 24 июня 2025 г. (дата издателя).",
+          "Köln: экологическая зона — въезд только с зелёной наклейкой (группа выбросов 4). Зона охватывает территорию, описанную на немецкой странице этого места, — не обязательно весь населённый пункт. Источник: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено 22 октября 2026 г. · Только для информации, не юридическая консультация."
+        ],
+        "outside960": [
+          "Центр места Köln находится вне экологической зоны Umweltzone Köln; её граница в 1,0 km. Данные о зоне по состоянию на 24 июня 2025 г. (дата издателя).",
+          "Köln: экологическая зона — въезд только с зелёной наклейкой (группа выбросов 4). Зона охватывает территорию, описанную на немецкой странице этого места, — не обязательно весь населённый пункт. Источник: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено 22 октября 2026 г. · Только для информации, не юридическая консультация."
+        ],
+        "outside12300": [
+          "Центр места Köln находится вне экологической зоны Umweltzone Köln; её граница в 12 km. Данные о зоне по состоянию на 24 июня 2025 г. (дата издателя).",
+          "Köln: экологическая зона — въезд только с зелёной наклейкой (группа выбросов 4). Зона охватывает территорию, описанную на немецкой странице этого места, — не обязательно весь населённый пункт. Источник: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено 22 октября 2026 г. · Только для информации, не юридическая консультация."
+        ],
+        "released": [
+          "Центр места Köln находится на освобождённой территории у края экологической зоны (Transferfläche A96 - A95). Граница зоны последний раз загружена 8 ноября 2026 г..",
+          "Köln: экологическая зона — въезд только с зелёной наклейкой (группа выбросов 4). Зона охватывает территорию, описанную на немецкой странице этого места, — не обязательно весь населённый пункт. Источник: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено 22 октября 2026 г. · Только для информации, не юридическая консультация."
         ]
       },
       "zone": [
@@ -107,6 +173,28 @@
           "Светофарът на един град е най-лошият от неговите магистрали, всяка при най-близкия изход – както го показва неговата собствена страница."
         ]
       },
+      "cases": {
+        "outside340": [
+          "Центърът на Köln е извън екологичната зона Umweltzone Köln; границата ѝ е на 350 m. Данни за зоната към 24 юни 2025 г. (дата на издателя).",
+          "Köln: екологична зона — влизане само със зелен стикер (група емисии 4). Зоната обхваща района, описан на немската страница на това място — не непременно цялото населено място. Източник: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено на 22 октомври 2026 г. · Само за информация, не е правен съвет."
+        ],
+        "outside960": [
+          "Центърът на Köln е извън екологичната зона Umweltzone Köln; границата ѝ е на 1,0 km. Данни за зоната към 24 юни 2025 г. (дата на издателя).",
+          "Köln: екологична зона — влизане само със зелен стикер (група емисии 4). Зоната обхваща района, описан на немската страница на това място — не непременно цялото населено място. Източник: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено на 22 октомври 2026 г. · Само за информация, не е правен съвет."
+        ],
+        "outside12300": [
+          "Центърът на Köln е извън екологичната зона Umweltzone Köln; границата ѝ е на 12 km. Данни за зоната към 24 юни 2025 г. (дата на издателя).",
+          "Köln: екологична зона — влизане само със зелен стикер (група емисии 4). Зоната обхваща района, описан на немската страница на това място — не непременно цялото населено място. Източник: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено на 22 октомври 2026 г. · Само за информация, не е правен съвет."
+        ],
+        "released": [
+          "Центърът на Köln е в освободена площ в края на екологичната зона (Transferfläche A96 - A95). Границата на зоната е изтеглена последно на 8 ноември 2026 г..",
+          "Köln: екологична зона — влизане само със зелен стикер (група емисии 4). Зоната обхваща района, описан на немската страница на това място — не непременно цялото населено място. Източник: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено на 22 октомври 2026 г. · Само за информация, не е правен съвет."
+        ]
+      },
       "zone": [
         "Центърът на Köln е в екологичната зона Umweltzone Köln. Данни за зоната към 24 юни 2025 г. (дата на издателя).",
         "Köln: екологична зона — влизане само със зелен стикер (група емисии 4). Зоната обхваща района, описан на немската страница на това място — не непременно цялото населено място. Източник: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -133,6 +221,28 @@
         ],
         "notes": [
           "Світлофор міста – найгірший з його автобанів, кожен біля найближчого з'їзду, – так, як його показує власна сторінка міста."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Центр місця Köln знаходиться поза екологічною зоною Umweltzone Köln; її межа за 350 m. Дані про зону станом на 24 червня 2025 р. (дата видавця).",
+          "Köln: екологічна зона — в’їзд лише із зеленою наліпкою (група викидів 4). Зона охоплює територію, описану на німецькій сторінці цього місця, — не обов’язково весь населений пункт. Джерело: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Перевірено 22 жовтня 2026 р. · Лише для інформації, не юридична консультація."
+        ],
+        "outside960": [
+          "Центр місця Köln знаходиться поза екологічною зоною Umweltzone Köln; її межа за 1,0 km. Дані про зону станом на 24 червня 2025 р. (дата видавця).",
+          "Köln: екологічна зона — в’їзд лише із зеленою наліпкою (група викидів 4). Зона охоплює територію, описану на німецькій сторінці цього місця, — не обов’язково весь населений пункт. Джерело: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Перевірено 22 жовтня 2026 р. · Лише для інформації, не юридична консультація."
+        ],
+        "outside12300": [
+          "Центр місця Köln знаходиться поза екологічною зоною Umweltzone Köln; її межа за 12 km. Дані про зону станом на 24 червня 2025 р. (дата видавця).",
+          "Köln: екологічна зона — в’їзд лише із зеленою наліпкою (група викидів 4). Зона охоплює територію, описану на німецькій сторінці цього місця, — не обов’язково весь населений пункт. Джерело: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Перевірено 22 жовтня 2026 р. · Лише для інформації, не юридична консультація."
+        ],
+        "released": [
+          "Центр місця Köln знаходиться на звільненій ділянці біля краю екологічної зони (Transferfläche A96 - A95). Межу зони востаннє завантажено 8 листопада 2026 р..",
+          "Köln: екологічна зона — в’їзд лише із зеленою наліпкою (група викидів 4). Зона охоплює територію, описану на німецькій сторінці цього місця, — не обов’язково весь населений пункт. Джерело: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Перевірено 22 жовтня 2026 р. · Лише для інформації, не юридична консультація."
         ]
       },
       "zone": [
@@ -163,6 +273,28 @@
           "Semaforul unei localități este cel mai rău dintre autostrăzile sale, fiecare la ieșirea cea mai apropiată – așa cum îl arată propria sa pagină."
         ]
       },
+      "cases": {
+        "outside340": [
+          "Centrul localității Köln se află în afara zonei cu emisii reduse Umweltzone Köln; limita ei este la 350 m. Datele zonei la 24 iunie 2025 (data editorului).",
+          "Köln: zonă cu emisii reduse — intrare doar cu autocolantul verde (grupa de emisii 4). Zona cuprinde aria descrisă pe pagina în germană a acestui loc — nu neapărat întreaga localitate. Sursa: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Verificat la 22 octombrie 2026 · Informativ, nu este consultanță juridică."
+        ],
+        "outside960": [
+          "Centrul localității Köln se află în afara zonei cu emisii reduse Umweltzone Köln; limita ei este la 1,0 km. Datele zonei la 24 iunie 2025 (data editorului).",
+          "Köln: zonă cu emisii reduse — intrare doar cu autocolantul verde (grupa de emisii 4). Zona cuprinde aria descrisă pe pagina în germană a acestui loc — nu neapărat întreaga localitate. Sursa: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Verificat la 22 octombrie 2026 · Informativ, nu este consultanță juridică."
+        ],
+        "outside12300": [
+          "Centrul localității Köln se află în afara zonei cu emisii reduse Umweltzone Köln; limita ei este la 12 km. Datele zonei la 24 iunie 2025 (data editorului).",
+          "Köln: zonă cu emisii reduse — intrare doar cu autocolantul verde (grupa de emisii 4). Zona cuprinde aria descrisă pe pagina în germană a acestui loc — nu neapărat întreaga localitate. Sursa: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Verificat la 22 octombrie 2026 · Informativ, nu este consultanță juridică."
+        ],
+        "released": [
+          "Centrul localității Köln se află într-o suprafață exceptată la marginea zonei cu emisii reduse (Transferfläche A96 - A95). Limita zonei citită ultima dată la 8 noiembrie 2026.",
+          "Köln: zonă cu emisii reduse — intrare doar cu autocolantul verde (grupa de emisii 4). Zona cuprinde aria descrisă pe pagina în germană a acestui loc — nu neapărat întreaga localitate. Sursa: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Verificat la 22 octombrie 2026 · Informativ, nu este consultanță juridică."
+        ]
+      },
       "zone": [
         "Centrul localității Köln se află în zona cu emisii reduse Umweltzone Köln. Datele zonei la 24 iunie 2025 (data editorului).",
         "Köln: zonă cu emisii reduse — intrare doar cu autocolantul verde (grupa de emisii 4). Zona cuprinde aria descrisă pe pagina în germană a acestui loc — nu neapărat întreaga localitate. Sursa: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -189,6 +321,28 @@
         ],
         "notes": [
           "Bir yerin ışığı, otoyollarının en kötüsüdür; her biri en yakın çıkışında – kendi sayfasının gösterdiği gibi."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Köln merkezi Umweltzone Köln düşük emisyon bölgesinin dışında; sınırı 350 m uzaklıkta. Bölge verileri 24 Haziran 2025 tarihli (yayıncının tarihi).",
+          "Köln: düşük emisyon bölgesi — giriş yalnızca yeşil etiketle (emisyon grubu 4). Bölge, bu yerin Almanca sayfasında anlatılan alanı kapsar; yerleşim yerinin tamamını kapsamayabilir. Kaynak: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "22 Ekim 2026 tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir."
+        ],
+        "outside960": [
+          "Köln merkezi Umweltzone Köln düşük emisyon bölgesinin dışında; sınırı 1,0 km uzaklıkta. Bölge verileri 24 Haziran 2025 tarihli (yayıncının tarihi).",
+          "Köln: düşük emisyon bölgesi — giriş yalnızca yeşil etiketle (emisyon grubu 4). Bölge, bu yerin Almanca sayfasında anlatılan alanı kapsar; yerleşim yerinin tamamını kapsamayabilir. Kaynak: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "22 Ekim 2026 tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir."
+        ],
+        "outside12300": [
+          "Köln merkezi Umweltzone Köln düşük emisyon bölgesinin dışında; sınırı 12 km uzaklıkta. Bölge verileri 24 Haziran 2025 tarihli (yayıncının tarihi).",
+          "Köln: düşük emisyon bölgesi — giriş yalnızca yeşil etiketle (emisyon grubu 4). Bölge, bu yerin Almanca sayfasında anlatılan alanı kapsar; yerleşim yerinin tamamını kapsamayabilir. Kaynak: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "22 Ekim 2026 tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir."
+        ],
+        "released": [
+          "Köln merkezi düşük emisyon bölgesinin (Transferfläche A96 - A95) kenarında serbest bırakılmış bir alanda. Bölge sınırı en son 8 Kasım 2026 tarihinde okundu.",
+          "Köln: düşük emisyon bölgesi — giriş yalnızca yeşil etiketle (emisyon grubu 4). Bölge, bu yerin Almanca sayfasında anlatılan alanı kapsar; yerleşim yerinin tamamını kapsamayabilir. Kaynak: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "22 Ekim 2026 tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir."
         ]
       },
       "zone": [
@@ -219,6 +373,28 @@
           "Le feu d'une ville est le pire de ses autoroutes, chacune à sa sortie la plus proche – tel que sa propre page le montre."
         ]
       },
+      "cases": {
+        "outside340": [
+          "Le centre de Köln se trouve à l’extérieur de la zone (Umweltzone Köln) ; sa limite est à 350 m. Données de la zone à la date du 24 juin 2025 (date de l’éditeur).",
+          "Köln : zone à faibles émissions — accès uniquement avec la vignette verte (groupe d’émissions 4). La zone couvre le périmètre décrit sur la page allemande de ce lieu, pas forcément tout le lieu. Source : Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Vérifié le 22 octobre 2026 · À titre d’information, pas un conseil juridique."
+        ],
+        "outside960": [
+          "Le centre de Köln se trouve à l’extérieur de la zone (Umweltzone Köln) ; sa limite est à 1,0 km. Données de la zone à la date du 24 juin 2025 (date de l’éditeur).",
+          "Köln : zone à faibles émissions — accès uniquement avec la vignette verte (groupe d’émissions 4). La zone couvre le périmètre décrit sur la page allemande de ce lieu, pas forcément tout le lieu. Source : Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Vérifié le 22 octobre 2026 · À titre d’information, pas un conseil juridique."
+        ],
+        "outside12300": [
+          "Le centre de Köln se trouve à l’extérieur de la zone (Umweltzone Köln) ; sa limite est à 12 km. Données de la zone à la date du 24 juin 2025 (date de l’éditeur).",
+          "Köln : zone à faibles émissions — accès uniquement avec la vignette verte (groupe d’émissions 4). La zone couvre le périmètre décrit sur la page allemande de ce lieu, pas forcément tout le lieu. Source : Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Vérifié le 22 octobre 2026 · À titre d’information, pas un conseil juridique."
+        ],
+        "released": [
+          "Le centre de Köln se trouve dans une zone exemptée en bordure de la zone à faibles émissions (Transferfläche A96 - A95). Limite de la zone lue pour la dernière fois le 8 novembre 2026.",
+          "Köln : zone à faibles émissions — accès uniquement avec la vignette verte (groupe d’émissions 4). La zone couvre le périmètre décrit sur la page allemande de ce lieu, pas forcément tout le lieu. Source : Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Vérifié le 22 octobre 2026 · À titre d’information, pas un conseil juridique."
+        ]
+      },
       "zone": [
         "Le centre de Köln se trouve à l’intérieur de la zone : Umweltzone Köln. Données de la zone à la date du 24 juin 2025 (date de l’éditeur).",
         "Köln : zone à faibles émissions — accès uniquement avec la vignette verte (groupe d’émissions 4). La zone couvre le périmètre décrit sur la page allemande de ce lieu, pas forcément tout le lieu. Source : Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -245,6 +421,28 @@
         ],
         "notes": [
           "El semáforo de una localidad es el peor de sus autopistas, cada una en su salida más cercana, tal como lo muestra su propia página."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "El centro de Köln está fuera de la zona (Umweltzone Köln); su límite está a 350 m. Datos de la zona a fecha de 24 de junio de 2025 (fecha del editor).",
+          "Köln: zona de bajas emisiones; acceso solo con la etiqueta verde (grupo de emisiones 4). La zona abarca el área descrita en la página en alemán de este lugar, no necesariamente todo el lugar. Fuente: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Revisado el 22 de octubre de 2026 · Información, no asesoramiento jurídico."
+        ],
+        "outside960": [
+          "El centro de Köln está fuera de la zona (Umweltzone Köln); su límite está a 1,0 km. Datos de la zona a fecha de 24 de junio de 2025 (fecha del editor).",
+          "Köln: zona de bajas emisiones; acceso solo con la etiqueta verde (grupo de emisiones 4). La zona abarca el área descrita en la página en alemán de este lugar, no necesariamente todo el lugar. Fuente: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Revisado el 22 de octubre de 2026 · Información, no asesoramiento jurídico."
+        ],
+        "outside12300": [
+          "El centro de Köln está fuera de la zona (Umweltzone Köln); su límite está a 12 km. Datos de la zona a fecha de 24 de junio de 2025 (fecha del editor).",
+          "Köln: zona de bajas emisiones; acceso solo con la etiqueta verde (grupo de emisiones 4). La zona abarca el área descrita en la página en alemán de este lugar, no necesariamente todo el lugar. Fuente: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Revisado el 22 de octubre de 2026 · Información, no asesoramiento jurídico."
+        ],
+        "released": [
+          "El centro de Köln está en un área exenta en el borde de la zona de bajas emisiones (Transferfläche A96 - A95). Límite de la zona leído por última vez el 8 de noviembre de 2026.",
+          "Köln: zona de bajas emisiones; acceso solo con la etiqueta verde (grupo de emisiones 4). La zona abarca el área descrita en la página en alemán de este lugar, no necesariamente todo el lugar. Fuente: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Revisado el 22 de octubre de 2026 · Información, no asesoramiento jurídico."
         ]
       },
       "zone": [
@@ -275,6 +473,28 @@
           "Het stoplicht van een plaats is het slechtste van zijn snelwegen, elk bij de dichtstbijzijnde afrit – zoals zijn eigen pagina het toont."
         ]
       },
+      "cases": {
+        "outside340": [
+          "Het centrum van Köln ligt buiten de Umweltzone Köln; de grens ligt op 350 m. Zonegegevens per 24 juni 2025 (datum van de uitgever).",
+          "Köln: milieuzone — toegang alleen met de groene sticker (emissieklasse 4). De zone omvat het gebied dat op de Duitse pagina van deze plaats beschreven staat, niet noodzakelijk de hele plaats. Bron: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Gecontroleerd op 22 oktober 2026 · Ter informatie, geen juridisch advies."
+        ],
+        "outside960": [
+          "Het centrum van Köln ligt buiten de Umweltzone Köln; de grens ligt op 1,0 km. Zonegegevens per 24 juni 2025 (datum van de uitgever).",
+          "Köln: milieuzone — toegang alleen met de groene sticker (emissieklasse 4). De zone omvat het gebied dat op de Duitse pagina van deze plaats beschreven staat, niet noodzakelijk de hele plaats. Bron: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Gecontroleerd op 22 oktober 2026 · Ter informatie, geen juridisch advies."
+        ],
+        "outside12300": [
+          "Het centrum van Köln ligt buiten de Umweltzone Köln; de grens ligt op 12 km. Zonegegevens per 24 juni 2025 (datum van de uitgever).",
+          "Köln: milieuzone — toegang alleen met de groene sticker (emissieklasse 4). De zone omvat het gebied dat op de Duitse pagina van deze plaats beschreven staat, niet noodzakelijk de hele plaats. Bron: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Gecontroleerd op 22 oktober 2026 · Ter informatie, geen juridisch advies."
+        ],
+        "released": [
+          "Het centrum van Köln ligt in een vrijgesteld gebied aan de rand van de milieuzone (Transferfläche A96 - A95). Zonegrens laatst opgehaald op 8 november 2026.",
+          "Köln: milieuzone — toegang alleen met de groene sticker (emissieklasse 4). De zone omvat het gebied dat op de Duitse pagina van deze plaats beschreven staat, niet noodzakelijk de hele plaats. Bron: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Gecontroleerd op 22 oktober 2026 · Ter informatie, geen juridisch advies."
+        ]
+      },
       "zone": [
         "Het centrum van Köln ligt binnen de Umweltzone Köln. Zonegegevens per 24 juni 2025 (datum van de uitgever).",
         "Köln: milieuzone — toegang alleen met de groene sticker (emissieklasse 4). De zone omvat het gebied dat op de Duitse pagina van deze plaats beschreven staat, niet noodzakelijk de hele plaats. Bron: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -301,6 +521,28 @@
         ],
         "notes": [
           "Światło miejscowości to najgorsze z jej autostrad, każda przy najbliższym węźle – tak, jak pokazuje je jej własna strona."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Centrum miejscowości Köln leży poza strefą: Umweltzone Köln; jej granica jest 350 m stąd. Stan danych strefy: 24 czerwca 2025 (data wydawcy).",
+          "Köln: strefa ekologiczna — wjazd tylko z zieloną plakietką (grupa emisji 4). Strefa obejmuje obszar opisany na stronie niemieckiej stronie tego miejsca, niekoniecznie całą miejscowość. Źródło: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Sprawdzono 22 października 2026 · Informacja, nie porada prawna."
+        ],
+        "outside960": [
+          "Centrum miejscowości Köln leży poza strefą: Umweltzone Köln; jej granica jest 1,0 km stąd. Stan danych strefy: 24 czerwca 2025 (data wydawcy).",
+          "Köln: strefa ekologiczna — wjazd tylko z zieloną plakietką (grupa emisji 4). Strefa obejmuje obszar opisany na stronie niemieckiej stronie tego miejsca, niekoniecznie całą miejscowość. Źródło: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Sprawdzono 22 października 2026 · Informacja, nie porada prawna."
+        ],
+        "outside12300": [
+          "Centrum miejscowości Köln leży poza strefą: Umweltzone Köln; jej granica jest 12 km stąd. Stan danych strefy: 24 czerwca 2025 (data wydawcy).",
+          "Köln: strefa ekologiczna — wjazd tylko z zieloną plakietką (grupa emisji 4). Strefa obejmuje obszar opisany na stronie niemieckiej stronie tego miejsca, niekoniecznie całą miejscowość. Źródło: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Sprawdzono 22 października 2026 · Informacja, nie porada prawna."
+        ],
+        "released": [
+          "Centrum miejscowości Köln leży na wyłączonym obszarze na skraju strefy ekologicznej (Transferfläche A96 - A95). Granicę strefy ostatnio pobrano 8 listopada 2026.",
+          "Köln: strefa ekologiczna — wjazd tylko z zieloną plakietką (grupa emisji 4). Strefa obejmuje obszar opisany na stronie niemieckiej stronie tego miejsca, niekoniecznie całą miejscowość. Źródło: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Sprawdzono 22 października 2026 · Informacja, nie porada prawna."
         ]
       },
       "zone": [
@@ -331,6 +573,28 @@
           "Il semaforo di una città è il peggiore delle sue autostrade, ognuna alla sua uscita più vicina – come lo mostra la sua pagina."
         ]
       },
+      "cases": {
+        "outside340": [
+          "Il centro di Köln si trova fuori dalla zona Umweltzone Köln; il suo confine è a 350 m. Dati della zona aggiornati al 24 giugno 2025 (data dell’editore).",
+          "Köln: zona a basse emissioni — accesso solo con il bollino verde (classe di emissione 4). La zona comprende l’area descritta nella pagina in tedesco di questo luogo, non necessariamente l’intera località. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Verificato il 22 ottobre 2026 · A titolo informativo, non è consulenza legale."
+        ],
+        "outside960": [
+          "Il centro di Köln si trova fuori dalla zona Umweltzone Köln; il suo confine è a 1,0 km. Dati della zona aggiornati al 24 giugno 2025 (data dell’editore).",
+          "Köln: zona a basse emissioni — accesso solo con il bollino verde (classe di emissione 4). La zona comprende l’area descritta nella pagina in tedesco di questo luogo, non necessariamente l’intera località. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Verificato il 22 ottobre 2026 · A titolo informativo, non è consulenza legale."
+        ],
+        "outside12300": [
+          "Il centro di Köln si trova fuori dalla zona Umweltzone Köln; il suo confine è a 12 km. Dati della zona aggiornati al 24 giugno 2025 (data dell’editore).",
+          "Köln: zona a basse emissioni — accesso solo con il bollino verde (classe di emissione 4). La zona comprende l’area descritta nella pagina in tedesco di questo luogo, non necessariamente l’intera località. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Verificato il 22 ottobre 2026 · A titolo informativo, non è consulenza legale."
+        ],
+        "released": [
+          "Il centro di Köln si trova in un’area esclusa al margine della zona a basse emissioni (Transferfläche A96 - A95). Confine della zona letto l’ultima volta il 8 novembre 2026.",
+          "Köln: zona a basse emissioni — accesso solo con il bollino verde (classe di emissione 4). La zona comprende l’area descritta nella pagina in tedesco di questo luogo, non necessariamente l’intera località. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Verificato il 22 ottobre 2026 · A titolo informativo, non è consulenza legale."
+        ]
+      },
       "zone": [
         "Il centro di Köln si trova all’interno della zona: Umweltzone Köln. Dati della zona aggiornati al 24 giugno 2025 (data dell’editore).",
         "Köln: zona a basse emissioni — accesso solo con il bollino verde (classe di emissione 4). La zona comprende l’area descritta nella pagina in tedesco di questo luogo, non necessariamente l’intera località. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -357,6 +621,28 @@
         ],
         "notes": [
           "Vietos šviesoforas yra blogiausias iš jos greitkelių, kiekvienas prie artimiausios nuovažos – kaip rodo jos pačios puslapis."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Vietovės Köln centras yra už zonos ribų (Umweltzone Köln); jos riba už 350 m. Zonos duomenys: 2025 m. birželio 24 d. (leidėjo data).",
+          "Köln: mažos taršos zona — įvažiuoti tik su žaliu ženkleliu (taršos grupė 4). Zona apima teritoriją, aprašytą šios vietos vokiškame puslapyje, nebūtinai visą vietovę. Šaltinis: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Peržiūrėta 2026 m. spalio 22 d. · Informacija, o ne teisinė konsultacija."
+        ],
+        "outside960": [
+          "Vietovės Köln centras yra už zonos ribų (Umweltzone Köln); jos riba už 1,0 km. Zonos duomenys: 2025 m. birželio 24 d. (leidėjo data).",
+          "Köln: mažos taršos zona — įvažiuoti tik su žaliu ženkleliu (taršos grupė 4). Zona apima teritoriją, aprašytą šios vietos vokiškame puslapyje, nebūtinai visą vietovę. Šaltinis: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Peržiūrėta 2026 m. spalio 22 d. · Informacija, o ne teisinė konsultacija."
+        ],
+        "outside12300": [
+          "Vietovės Köln centras yra už zonos ribų (Umweltzone Köln); jos riba už 12 km. Zonos duomenys: 2025 m. birželio 24 d. (leidėjo data).",
+          "Köln: mažos taršos zona — įvažiuoti tik su žaliu ženkleliu (taršos grupė 4). Zona apima teritoriją, aprašytą šios vietos vokiškame puslapyje, nebūtinai visą vietovę. Šaltinis: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Peržiūrėta 2026 m. spalio 22 d. · Informacija, o ne teisinė konsultacija."
+        ],
+        "released": [
+          "Vietovės Köln centras yra išimties teritorijoje mažos taršos zonos pakraštyje (Transferfläche A96 - A95). Zonos riba paskutinį kartą nuskaityta 2026 m. lapkričio 8 d..",
+          "Köln: mažos taršos zona — įvažiuoti tik su žaliu ženkleliu (taršos grupė 4). Zona apima teritoriją, aprašytą šios vietos vokiškame puslapyje, nebūtinai visą vietovę. Šaltinis: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Peržiūrėta 2026 m. spalio 22 d. · Informacija, o ne teisinė konsultacija."
         ]
       },
       "zone": [
@@ -387,6 +673,28 @@
           "Semafor města je nejhorší z jeho dálnic, každá u nejbližšího sjezdu – tak, jak ho ukazuje jeho vlastní stránka."
         ]
       },
+      "cases": {
+        "outside340": [
+          "Střed místa Köln leží mimo zónu: Umweltzone Köln; její hranice je 350 m odsud. Stav dat zóny: 24. června 2025 (údaj vydavatele).",
+          "Köln: nízkoemisní zóna — vjezd jen se zelenou plaketou (emisní skupina 4). Zóna zahrnuje oblast popsanou na německé stránce tohoto místa, ne nutně celé místo. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ověřeno 22. října 2026 · Pro informaci, ne právní poradenství."
+        ],
+        "outside960": [
+          "Střed místa Köln leží mimo zónu: Umweltzone Köln; její hranice je 1,0 km odsud. Stav dat zóny: 24. června 2025 (údaj vydavatele).",
+          "Köln: nízkoemisní zóna — vjezd jen se zelenou plaketou (emisní skupina 4). Zóna zahrnuje oblast popsanou na německé stránce tohoto místa, ne nutně celé místo. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ověřeno 22. října 2026 · Pro informaci, ne právní poradenství."
+        ],
+        "outside12300": [
+          "Střed místa Köln leží mimo zónu: Umweltzone Köln; její hranice je 12 km odsud. Stav dat zóny: 24. června 2025 (údaj vydavatele).",
+          "Köln: nízkoemisní zóna — vjezd jen se zelenou plaketou (emisní skupina 4). Zóna zahrnuje oblast popsanou na německé stránce tohoto místa, ne nutně celé místo. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ověřeno 22. října 2026 · Pro informaci, ne právní poradenství."
+        ],
+        "released": [
+          "Střed místa Köln leží ve vyňaté oblasti na okraji nízkoemisní zóny (Transferfläche A96 - A95). Hranice zóny naposledy načtena 8. listopadu 2026.",
+          "Köln: nízkoemisní zóna — vjezd jen se zelenou plaketou (emisní skupina 4). Zóna zahrnuje oblast popsanou na německé stránce tohoto místa, ne nutně celé místo. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ověřeno 22. října 2026 · Pro informaci, ne právní poradenství."
+        ]
+      },
       "zone": [
         "Střed místa Köln leží v zóně: Umweltzone Köln. Stav dat zóny: 24. června 2025 (údaj vydavatele).",
         "Köln: nízkoemisní zóna — vjezd jen se zelenou plaketou (emisní skupina 4). Zóna zahrnuje oblast popsanou na německé stránce tohoto místa, ne nutně celé místo. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -413,6 +721,28 @@
         ],
         "notes": [
           "Egy település lámpája az autópályái közül a legrosszabb, mindegyik a legközelebbi csomópontnál – ahogy a saját oldala mutatja."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Köln központja ezen kívül fekszik: Umweltzone Köln; a határa 350 m távolságra van. Övezeti adatok, állapot: 2025. június 24. (a kiadó dátuma).",
+          "Köln: környezetvédelmi övezet — behajtás csak zöld matricával (4. kibocsátási csoport). Az övezet azt a területet fedi le, amelyet ez ír le: a hely német oldala – nem feltétlenül az egész települést. Forrás: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ellenőrizve: 2026. október 22. · Tájékoztató jellegű, nem jogi tanács."
+        ],
+        "outside960": [
+          "Köln központja ezen kívül fekszik: Umweltzone Köln; a határa 1,0 km távolságra van. Övezeti adatok, állapot: 2025. június 24. (a kiadó dátuma).",
+          "Köln: környezetvédelmi övezet — behajtás csak zöld matricával (4. kibocsátási csoport). Az övezet azt a területet fedi le, amelyet ez ír le: a hely német oldala – nem feltétlenül az egész települést. Forrás: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ellenőrizve: 2026. október 22. · Tájékoztató jellegű, nem jogi tanács."
+        ],
+        "outside12300": [
+          "Köln központja ezen kívül fekszik: Umweltzone Köln; a határa 12 km távolságra van. Övezeti adatok, állapot: 2025. június 24. (a kiadó dátuma).",
+          "Köln: környezetvédelmi övezet — behajtás csak zöld matricával (4. kibocsátási csoport). Az övezet azt a területet fedi le, amelyet ez ír le: a hely német oldala – nem feltétlenül az egész települést. Forrás: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ellenőrizve: 2026. október 22. · Tájékoztató jellegű, nem jogi tanács."
+        ],
+        "released": [
+          "Köln központja a környezetvédelmi övezet (Transferfläche A96 - A95) szélén lévő, felmentett területen fekszik. Az övezethatár utolsó beolvasása: 2026. november 8..",
+          "Köln: környezetvédelmi övezet — behajtás csak zöld matricával (4. kibocsátási csoport). Az övezet azt a területet fedi le, amelyet ez ír le: a hely német oldala – nem feltétlenül az egész települést. Forrás: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ellenőrizve: 2026. október 22. · Tájékoztató jellegű, nem jogi tanács."
         ]
       },
       "zone": [
@@ -443,6 +773,28 @@
           "Semafor mesta je najhorší z jeho diaľnic, každá pri najbližšom zjazde – tak, ako ho ukazuje jeho vlastná stránka."
         ]
       },
+      "cases": {
+        "outside340": [
+          "Stred miesta Köln leží mimo zóny Umweltzone Köln; jej hranica je vo vzdialenosti 350 m. Stav dát o zóne: 24. júna 2025 (údaj vydavateľa).",
+          "Köln: nízkoemisná zóna – vjazd len so zelenou plaketou (emisná skupina 4). Zóna zahŕňa územie opísané na nemeckej stránke tohto miesta, nie nutne celé miesto. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Overené 22. októbra 2026 · Informatívne, nie právne poradenstvo."
+        ],
+        "outside960": [
+          "Stred miesta Köln leží mimo zóny Umweltzone Köln; jej hranica je vo vzdialenosti 1,0 km. Stav dát o zóne: 24. júna 2025 (údaj vydavateľa).",
+          "Köln: nízkoemisná zóna – vjazd len so zelenou plaketou (emisná skupina 4). Zóna zahŕňa územie opísané na nemeckej stránke tohto miesta, nie nutne celé miesto. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Overené 22. októbra 2026 · Informatívne, nie právne poradenstvo."
+        ],
+        "outside12300": [
+          "Stred miesta Köln leží mimo zóny Umweltzone Köln; jej hranica je vo vzdialenosti 12 km. Stav dát o zóne: 24. júna 2025 (údaj vydavateľa).",
+          "Köln: nízkoemisná zóna – vjazd len so zelenou plaketou (emisná skupina 4). Zóna zahŕňa územie opísané na nemeckej stránke tohto miesta, nie nutne celé miesto. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Overené 22. októbra 2026 · Informatívne, nie právne poradenstvo."
+        ],
+        "released": [
+          "Stred miesta Köln leží vo vyňatej ploche na okraji nízkoemisnej zóny (Transferfläche A96 - A95). Hranica zóny naposledy načítaná 8. novembra 2026.",
+          "Köln: nízkoemisná zóna – vjazd len so zelenou plaketou (emisná skupina 4). Zóna zahŕňa územie opísané na nemeckej stránke tohto miesta, nie nutne celé miesto. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Overené 22. októbra 2026 · Informatívne, nie právne poradenstvo."
+        ]
+      },
       "zone": [
         "Stred miesta Köln leží vnútri zóny: Umweltzone Köln. Stav dát o zóne: 24. júna 2025 (údaj vydavateľa).",
         "Köln: nízkoemisná zóna – vjazd len so zelenou plaketou (emisná skupina 4). Zóna zahŕňa územie opísané na nemeckej stránke tohto miesta, nie nutne celé miesto. Zdroj: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -469,6 +821,28 @@
         ],
         "notes": [
           "En bys lys er det værste af dens motorveje, hver ved dens nærmeste frakørsel – som dens egen side viser det."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Midten af Köln ligger uden for Umweltzone Köln; grænsen er 350 m væk. Zonedata pr. 24. juni 2025 (udgiverens dato).",
+          "Köln: miljøzone — indkørsel kun med det grønne mærkat (emissionsgruppe 4). Zonen omfatter det område, der er beskrevet på den tyske side for dette sted, ikke nødvendigvis hele stedet. Kilde: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Kontrolleret den 22. oktober 2026 · Til information, ikke juridisk rådgivning."
+        ],
+        "outside960": [
+          "Midten af Köln ligger uden for Umweltzone Köln; grænsen er 1,0 km væk. Zonedata pr. 24. juni 2025 (udgiverens dato).",
+          "Köln: miljøzone — indkørsel kun med det grønne mærkat (emissionsgruppe 4). Zonen omfatter det område, der er beskrevet på den tyske side for dette sted, ikke nødvendigvis hele stedet. Kilde: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Kontrolleret den 22. oktober 2026 · Til information, ikke juridisk rådgivning."
+        ],
+        "outside12300": [
+          "Midten af Köln ligger uden for Umweltzone Köln; grænsen er 12 km væk. Zonedata pr. 24. juni 2025 (udgiverens dato).",
+          "Köln: miljøzone — indkørsel kun med det grønne mærkat (emissionsgruppe 4). Zonen omfatter det område, der er beskrevet på den tyske side for dette sted, ikke nødvendigvis hele stedet. Kilde: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Kontrolleret den 22. oktober 2026 · Til information, ikke juridisk rådgivning."
+        ],
+        "released": [
+          "Midten af Köln ligger i et undtaget område i udkanten af miljøzonen (Transferfläche A96 - A95). Zonegrænsen sidst hentet den 8. november 2026.",
+          "Köln: miljøzone — indkørsel kun med det grønne mærkat (emissionsgruppe 4). Zonen omfatter det område, der er beskrevet på den tyske side for dette sted, ikke nødvendigvis hele stedet. Kilde: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Kontrolleret den 22. oktober 2026 · Til information, ikke juridisk rådgivning."
         ]
       },
       "zone": [
@@ -499,6 +873,28 @@
           "O semáforo de uma localidade é o pior das suas autoestradas, cada uma na saída mais próxima – tal como a sua própria página o mostra."
         ]
       },
+      "cases": {
+        "outside340": [
+          "O centro de Köln fica fora da zona Umweltzone Köln; o seu limite está a 350 m. Dados da zona de 24 de junho de 2025 (data do editor).",
+          "Köln: zona de emissões reduzidas — entrada apenas com o dístico verde (grupo de emissões 4). A zona abrange a área descrita na página em alemão deste local, não necessariamente toda a localidade. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Revisto em 22 de outubro de 2026 · Informativo, não constitui aconselhamento jurídico."
+        ],
+        "outside960": [
+          "O centro de Köln fica fora da zona Umweltzone Köln; o seu limite está a 1,0 km. Dados da zona de 24 de junho de 2025 (data do editor).",
+          "Köln: zona de emissões reduzidas — entrada apenas com o dístico verde (grupo de emissões 4). A zona abrange a área descrita na página em alemão deste local, não necessariamente toda a localidade. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Revisto em 22 de outubro de 2026 · Informativo, não constitui aconselhamento jurídico."
+        ],
+        "outside12300": [
+          "O centro de Köln fica fora da zona Umweltzone Köln; o seu limite está a 12 km. Dados da zona de 24 de junho de 2025 (data do editor).",
+          "Köln: zona de emissões reduzidas — entrada apenas com o dístico verde (grupo de emissões 4). A zona abrange a área descrita na página em alemão deste local, não necessariamente toda a localidade. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Revisto em 22 de outubro de 2026 · Informativo, não constitui aconselhamento jurídico."
+        ],
+        "released": [
+          "O centro de Köln fica numa área excluída na orla da zona de emissões reduzidas (Transferfläche A96 - A95). Limite da zona lido pela última vez em 8 de novembro de 2026.",
+          "Köln: zona de emissões reduzidas — entrada apenas com o dístico verde (grupo de emissões 4). A zona abrange a área descrita na página em alemão deste local, não necessariamente toda a localidade. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Revisto em 22 de outubro de 2026 · Informativo, não constitui aconselhamento jurídico."
+        ]
+      },
       "zone": [
         "O centro de Köln fica dentro da zona Umweltzone Köln. Dados da zona de 24 de junho de 2025 (data do editor).",
         "Köln: zona de emissões reduzidas — entrada apenas com o dístico verde (grupo de emissões 4). A zona abrange a área descrita na página em alemão deste local, não necessariamente toda a localidade. Fonte: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -525,6 +921,28 @@
         ],
         "notes": [
           "Semafor mjesta je najgori od njegovih autocesta, svaka na najbližem izlazu – kako ga prikazuje njegova vlastita stranica."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Središte mjesta Köln nalazi se izvan zone Umweltzone Köln; njezina je granica udaljena 350 m. Podaci o zoni od 24. lipnja 2025. (datum izdavača).",
+          "Köln: ekološka zona — ulazak samo sa zelenom naljepnicom (skupina emisija 4). Zona obuhvaća područje opisano na njemačkoj stranici ovog mjesta, ne nužno cijelo mjesto. Izvor: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Provjereno 22. listopada 2026. · Informativno, nije pravni savjet."
+        ],
+        "outside960": [
+          "Središte mjesta Köln nalazi se izvan zone Umweltzone Köln; njezina je granica udaljena 1,0 km. Podaci o zoni od 24. lipnja 2025. (datum izdavača).",
+          "Köln: ekološka zona — ulazak samo sa zelenom naljepnicom (skupina emisija 4). Zona obuhvaća područje opisano na njemačkoj stranici ovog mjesta, ne nužno cijelo mjesto. Izvor: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Provjereno 22. listopada 2026. · Informativno, nije pravni savjet."
+        ],
+        "outside12300": [
+          "Središte mjesta Köln nalazi se izvan zone Umweltzone Köln; njezina je granica udaljena 12 km. Podaci o zoni od 24. lipnja 2025. (datum izdavača).",
+          "Köln: ekološka zona — ulazak samo sa zelenom naljepnicom (skupina emisija 4). Zona obuhvaća područje opisano na njemačkoj stranici ovog mjesta, ne nužno cijelo mjesto. Izvor: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Provjereno 22. listopada 2026. · Informativno, nije pravni savjet."
+        ],
+        "released": [
+          "Središte mjesta Köln nalazi se na izuzetom području na rubu ekološke zone (Transferfläche A96 - A95). Granica zone posljednji put dohvaćena 8. studenoga 2026..",
+          "Köln: ekološka zona — ulazak samo sa zelenom naljepnicom (skupina emisija 4). Zona obuhvaća područje opisano na njemačkoj stranici ovog mjesta, ne nužno cijelo mjesto. Izvor: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Provjereno 22. listopada 2026. · Informativno, nije pravni savjet."
         ]
       },
       "zone": [
@@ -555,6 +973,28 @@
           "Семафор места је најгори од његових аутопутева, сваки на најближем излазу – како га приказује његова сопствена страница."
         ]
       },
+      "cases": {
+        "outside340": [
+          "Центар места Köln налази се изван зоне Umweltzone Köln; њена граница је удаљена 350 m. Подаци о зони од 24. јун 2025. (датум издавача).",
+          "Köln: еколошка зона — улазак само са зеленом налепницом (група емисија 4). Зона обухвата област описану на немачкој страници овог места, не обавезно цело место. Извор: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено 22. октобар 2026. · Информативно, није правни савет."
+        ],
+        "outside960": [
+          "Центар места Köln налази се изван зоне Umweltzone Köln; њена граница је удаљена 1,0 km. Подаци о зони од 24. јун 2025. (датум издавача).",
+          "Köln: еколошка зона — улазак само са зеленом налепницом (група емисија 4). Зона обухвата област описану на немачкој страници овог места, не обавезно цело место. Извор: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено 22. октобар 2026. · Информативно, није правни савет."
+        ],
+        "outside12300": [
+          "Центар места Köln налази се изван зоне Umweltzone Köln; њена граница је удаљена 12 km. Подаци о зони од 24. јун 2025. (датум издавача).",
+          "Köln: еколошка зона — улазак само са зеленом налепницом (група емисија 4). Зона обухвата област описану на немачкој страници овог места, не обавезно цело место. Извор: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено 22. октобар 2026. · Информативно, није правни савет."
+        ],
+        "released": [
+          "Центар места Köln налази се на изузетој површини на ободу еколошке зоне (Transferfläche A96 - A95). Граница зоне последњи пут преузета 8. новембар 2026..",
+          "Köln: еколошка зона — улазак само са зеленом налепницом (група емисија 4). Зона обухвата област описану на немачкој страници овог места, не обавезно цело место. Извор: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Проверено 22. октобар 2026. · Информативно, није правни савет."
+        ]
+      },
       "zone": [
         "Центар места Köln налази се унутар зоне: Umweltzone Köln. Подаци о зони од 24. јун 2025. (датум издавача).",
         "Köln: еколошка зона — улазак само са зеленом налепницом (група емисија 4). Зона обухвата област описану на немачкој страници овог места, не обавезно цело место. Извор: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -583,6 +1023,28 @@
           "Το φανάρι μιας πόλης είναι το χειρότερο των αυτοκινητοδρόμων της, ο καθένας στην πλησιέστερη έξοδό της – όπως το δείχνει η δική της σελίδα."
         ]
       },
+      "cases": {
+        "outside340": [
+          "Το κέντρο της περιοχής Köln βρίσκεται εκτός της ζώνης Umweltzone Köln· το όριό της απέχει 350 m. Δεδομένα ζώνης της 24 Ιουνίου 2025 (ημερομηνία του εκδότη).",
+          "Köln: ζώνη χαμηλών εκπομπών — είσοδος μόνο με το πράσινο σήμα (κατηγορία ρύπων 4). Η ζώνη καλύπτει την περιοχή που περιγράφεται στη γερμανική σελίδα αυτής της τοποθεσίας, όχι απαραίτητα ολόκληρη την τοποθεσία. Πηγή: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ελέγχθηκε στις 22 Οκτωβρίου 2026 · Ενημερωτικό, όχι νομική συμβουλή."
+        ],
+        "outside960": [
+          "Το κέντρο της περιοχής Köln βρίσκεται εκτός της ζώνης Umweltzone Köln· το όριό της απέχει 1,0 km. Δεδομένα ζώνης της 24 Ιουνίου 2025 (ημερομηνία του εκδότη).",
+          "Köln: ζώνη χαμηλών εκπομπών — είσοδος μόνο με το πράσινο σήμα (κατηγορία ρύπων 4). Η ζώνη καλύπτει την περιοχή που περιγράφεται στη γερμανική σελίδα αυτής της τοποθεσίας, όχι απαραίτητα ολόκληρη την τοποθεσία. Πηγή: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ελέγχθηκε στις 22 Οκτωβρίου 2026 · Ενημερωτικό, όχι νομική συμβουλή."
+        ],
+        "outside12300": [
+          "Το κέντρο της περιοχής Köln βρίσκεται εκτός της ζώνης Umweltzone Köln· το όριό της απέχει 12 km. Δεδομένα ζώνης της 24 Ιουνίου 2025 (ημερομηνία του εκδότη).",
+          "Köln: ζώνη χαμηλών εκπομπών — είσοδος μόνο με το πράσινο σήμα (κατηγορία ρύπων 4). Η ζώνη καλύπτει την περιοχή που περιγράφεται στη γερμανική σελίδα αυτής της τοποθεσίας, όχι απαραίτητα ολόκληρη την τοποθεσία. Πηγή: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ελέγχθηκε στις 22 Οκτωβρίου 2026 · Ενημερωτικό, όχι νομική συμβουλή."
+        ],
+        "released": [
+          "Το κέντρο της περιοχής Köln βρίσκεται σε εξαιρούμενη περιοχή στο όριο της ζώνης χαμηλών εκπομπών (Transferfläche A96 - A95). Το όριο της ζώνης διαβάστηκε τελευταία φορά στις 8 Νοεμβρίου 2026.",
+          "Köln: ζώνη χαμηλών εκπομπών — είσοδος μόνο με το πράσινο σήμα (κατηγορία ρύπων 4). Η ζώνη καλύπτει την περιοχή που περιγράφεται στη γερμανική σελίδα αυτής της τοποθεσίας, όχι απαραίτητα ολόκληρη την τοποθεσία. Πηγή: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Ελέγχθηκε στις 22 Οκτωβρίου 2026 · Ενημερωτικό, όχι νομική συμβουλή."
+        ]
+      },
       "zone": [
         "Το κέντρο της περιοχής Köln βρίσκεται εντός της ζώνης Umweltzone Köln. Δεδομένα ζώνης της 24 Ιουνίου 2025 (ημερομηνία του εκδότη).",
         "Köln: ζώνη χαμηλών εκπομπών — είσοδος μόνο με το πράσινο σήμα (κατηγορία ρύπων 4). Η ζώνη καλύπτει την περιοχή που περιγράφεται στη γερμανική σελίδα αυτής της τοποθεσίας, όχι απαραίτητα ολόκληρη την τοποθεσία. Πηγή: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
@@ -609,6 +1071,28 @@
         ],
         "notes": [
           "Vietas luksofors ir sliktākais no tās automaģistrālēm, katra pie tuvākās nobrauktuves – kā to rāda tās pašas lapa."
+        ]
+      },
+      "cases": {
+        "outside340": [
+          "Vietas Köln centrs atrodas ārpus zonas (Umweltzone Köln); tās robeža ir 350 m attālumā. Zonas dati uz: 2025. gada 24. jūnijs (izdevēja datums).",
+          "Köln: zemu emisiju zona — iebraukt tikai ar zaļo uzlīmi (emisiju grupa 4). Zona aptver teritoriju, kas aprakstīta šīs vietas vāciskajā lapā, ne obligāti visu vietu. Avots: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Pārskatīts 2026. gada 22. oktobris · Informācija, nevis juridiska konsultācija."
+        ],
+        "outside960": [
+          "Vietas Köln centrs atrodas ārpus zonas (Umweltzone Köln); tās robeža ir 1,0 km attālumā. Zonas dati uz: 2025. gada 24. jūnijs (izdevēja datums).",
+          "Köln: zemu emisiju zona — iebraukt tikai ar zaļo uzlīmi (emisiju grupa 4). Zona aptver teritoriju, kas aprakstīta šīs vietas vāciskajā lapā, ne obligāti visu vietu. Avots: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Pārskatīts 2026. gada 22. oktobris · Informācija, nevis juridiska konsultācija."
+        ],
+        "outside12300": [
+          "Vietas Köln centrs atrodas ārpus zonas (Umweltzone Köln); tās robeža ir 12 km attālumā. Zonas dati uz: 2025. gada 24. jūnijs (izdevēja datums).",
+          "Köln: zemu emisiju zona — iebraukt tikai ar zaļo uzlīmi (emisiju grupa 4). Zona aptver teritoriju, kas aprakstīta šīs vietas vāciskajā lapā, ne obligāti visu vietu. Avots: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Pārskatīts 2026. gada 22. oktobris · Informācija, nevis juridiska konsultācija."
+        ],
+        "released": [
+          "Vietas Köln centrs atrodas izņēmuma teritorijā zemu emisiju zonas malā (Transferfläche A96 - A95). Zonas robeža pēdējoreiz nolasīta 2026. gada 8. novembris.",
+          "Köln: zemu emisiju zona — iebraukt tikai ar zaļo uzlīmi (emisiju grupa 4). Zona aptver teritoriju, kas aprakstīta šīs vietas vāciskajā lapā, ne obligāti visu vietu. Avots: Umweltbundesamt, Liste der Umweltzonen in Deutschland",
+          "Pārskatīts 2026. gada 22. oktobris · Informācija, nevis juridiska konsultācija."
         ]
       },
       "zone": [
