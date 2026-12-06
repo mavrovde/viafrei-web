@@ -299,20 +299,12 @@ export function familiesIn(v: unknown, out: Set<string> = new Set()): Set<string
   return out;
 }
 
-/**
- * One key of an object: the family it names, or the families it lists. As the shipped code read (its `else` bound to
- * the list's string test): no other key is looked into, and a list entry that is not a string reads the list again.
- */
+/** One key of an object: the family it names, the families it lists, or, for any other key, the families inside it. */
 function familiesOfEntry(k: string, x: unknown, out: Set<string>): void {
-  if ((k === "sourceFamily" || k === "family") && typeof x === "string") {
-    out.add(x);
-    return;
-  }
-  if (k !== "alsoFamilies" || !Array.isArray(x)) return;
-  for (const f of x) {
-    if (typeof f === "string") out.add(f);
-    else familiesIn(x, out);
-  }
+  if ((k === "sourceFamily" || k === "family") && typeof x === "string") out.add(x);
+  else if (k === "alsoFamilies" && Array.isArray(x)) {
+    for (const f of x) if (typeof f === "string") out.add(f);
+  } else familiesIn(x, out);
 }
 
 /** Whether a read holds a row: a non-empty list anywhere in its data. */
