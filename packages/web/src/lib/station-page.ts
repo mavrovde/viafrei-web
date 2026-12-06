@@ -33,8 +33,8 @@ import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
  * Whether the API path renders an address: the bare page, or one whose every key is a board choice (`BOARD_KEYS`) or a
  * charging filter's (`CHARGING_FILTER_KEYS`) but the terms of use, which no released answer states per site.
  */
-const API_KEYS: readonly string[] = [...BOARD_KEYS, ...CHARGING_FILTER_KEYS.filter((k) => k !== "ev_term")];
-export const apiRendersStation = (params: URLSearchParams): boolean => [...params.keys()].every((k) => API_KEYS.includes(k));
+const API_KEYS: ReadonlySet<string> = new Set([...BOARD_KEYS, ...CHARGING_FILTER_KEYS.filter((k) => k !== "ev_term")]);
+export const apiRendersStation = (params: URLSearchParams): boolean => [...params.keys()].every((k) => API_KEYS.has(k));
 import type { BlockRead } from "../blocks/common.js";
 import { metaOf } from "../home/germany-now.js";
 import { keyNotFound } from "../api/pending-operations.js";

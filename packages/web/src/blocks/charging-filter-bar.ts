@@ -118,8 +118,8 @@ function pointsOf(site: Row): readonly Point[] {
     .filter(isObj)
     .map((p) => {
       const a = isObj(p["availability"]) ? p["availability"] : null;
-      const plugs = arr(p["connectors"]).filter(isObj).map((c) => connectorOf(c["type"]));
-      return { band: powerBandOf(num(p["maxPowerKw"])), plugs: CONNECTORS.filter((c) => plugs.includes(c)), state: str(a?.["state"]), observedAt: str(a?.["observedAt"]) };
+      const plugs = new Set(arr(p["connectors"]).filter(isObj).map((c) => connectorOf(c["type"])));
+      return { band: powerBandOf(num(p["maxPowerKw"])), plugs: CONNECTORS.filter((c) => plugs.has(c)), state: str(a?.["state"]), observedAt: str(a?.["observedAt"]) };
     });
 }
 
@@ -292,7 +292,7 @@ export function chargingFilterSummaryHtml(lang: Lang, v: ChargingView, now: Date
     if (hidden !== null) lines.push(hidden);
   }
   if (v.filter.freeNow) lines.push(freeLine(lang, v, now));
-  return `<p class="pcard__note evf__count" role="status" aria-live="polite">${lines.map(esc).join("<br>")}</p>`;
+  return `<p class="pcard__note evf__count" role="status" aria-live="polite">${lines.map((l) => esc(l)).join("<br>")}</p>`;
 }
 
 /** The asked filters named (the no-match sentence), as HTML. */
