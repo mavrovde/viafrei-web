@@ -2,6 +2,16 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.8.0](https://github.com/mavrovde/viafrei-web/compare/v0.7.1...v0.8.0) (2026-12-06)
+
+
+### Added
+
+* **charging:** the API charging page's nearby block matches today's ([#126](https://github.com/mavrovde/viafrei-web/issues/126)) ([9475403](https://github.com/mavrovde/viafrei-web/commit/94754030d9dddb90e2c35bc02d9f18bdf6b7f9cf))
+* **home:** the home page from the API keeps today's sections and order ([#127](https://github.com/mavrovde/viafrei-web/issues/127)) ([2c0051f](https://github.com/mavrovde/viafrei-web/commit/2c0051fc377896f22e472462c6a3364d026b5b35))
+* **motorway:** the API road page carries today's sections and cards ([#125](https://github.com/mavrovde/viafrei-web/issues/125)) ([7aa1f3b](https://github.com/mavrovde/viafrei-web/commit/7aa1f3baed8927fe343d77430a356c2ad30251b2))
+* **station:** the station page from the API keeps today's sections and order ([#129](https://github.com/mavrovde/viafrei-web/issues/129)) ([0833bd1](https://github.com/mavrovde/viafrei-web/commit/0833bd11635b584d10e7fc56ae21b65a4ba8851d))
+
 ## [0.7.1](https://github.com/mavrovde/viafrei-web/compare/v0.7.0...v0.7.1) (2026-12-05)
 
 
