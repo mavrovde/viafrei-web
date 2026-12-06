@@ -1,5 +1,5 @@
 {
-  "_about": "The outline of today's charging site page, recorded from the main app at commit 25ac109217de3141308347fd68a1950711dc7c77 in every language it renders: the fragment of its packages/digest/src/presentation/energy-page-html.ts renderChargingPage over a site that mirrors the API mock's charging test site (TankE GmbH, Ludwigstr. 6, Köln; two 22 kW Type 2 points last seen hours before; the town, the Land, the junction A57 30 Köln-Ehrenfeld; two charging sites nearby with a page), and the around block of its /internal/charging/<slug>/area route over the planted world of its packages/digest/src/server/object-area-1188.test.ts (the site IONITY, Autohof 1, in Kitzingen). Written by packages/web/scripts/record-todays-charging-outline.sh <checkout of the main app>, never by hand; the API path's page is held to it (charging-parity.test.ts).",
+  "_about": "The outline of today's charging site page, recorded from the main app at commit 25ac109217de3141308347fd68a1950711dc7c77 in every language it renders: the fragment of its packages/digest/src/presentation/energy-page-html.ts renderChargingPage over a site that mirrors the API mock's charging test site (TankE GmbH, Ludwigstr. 6, Köln; two 22 kW Type 2 points last seen hours before; the town, the Land, the junction A57 30 Köln-Ehrenfeld; two charging sites nearby with a page), and the around block of its /internal/charging/<slug>/area route over the planted world of its packages/digest/src/server/object-area-1188.test.ts (the site IONITY, Autohof 1, in Kitzingen); each around entry's h3 are the headings of that block's render (packages/digest/src/presentation/place-tiles.ts renderPlace, as the route renders it) over the same world at a point in Köln that also holds a neighbouring town and the published zone the point lies in. Written by packages/web/scripts/record-todays-charging-outline.sh <checkout of the main app>, never by hand; the API path's page is held to it (charging-parity.test.ts).",
   "area": {
     "slug": "ionity-kitzingen-autohof",
     "operator": "IONITY",
@@ -1287,6 +1287,15 @@
   },
   "around": {
     "de": {
+      "h3": [
+        "Ampel für TankE GmbH, Ludwigstr., Köln",
+        "🚆 Öffentlicher Verkehr",
+        "⛽ Tanken",
+        "🚧 Straßen",
+        "🔌 Laden",
+        "🏙 Nachbarorte",
+        "Umweltzone"
+      ],
       "h2": [
         "In der Nähe von IONITY, Autohof 1, Kitzingen"
       ],
@@ -1294,6 +1303,15 @@
       "otherInCharging": true
     },
     "en": {
+      "h3": [
+        "Traffic light for TankE GmbH, Ludwigstr., Köln",
+        "🚆 Public transport",
+        "⛽ Fuel",
+        "🚧 Roads",
+        "🔌 Charging",
+        "🏙 Neighbouring towns",
+        "Low-emission zone"
+      ],
       "h2": [
         "Near IONITY, Autohof 1, Kitzingen"
       ],
@@ -1301,6 +1319,15 @@
       "otherInCharging": true
     },
     "ru": {
+      "h3": [
+        "Светофор для TankE GmbH, Ludwigstr., Köln",
+        "🚆 Общественный транспорт",
+        "⛽ Топливо",
+        "🚧 Дороги",
+        "🔌 Зарядка",
+        "🏙 Соседние города",
+        "Экологическая зона"
+      ],
       "h2": [
         "Рядом с IONITY, Autohof 1, Kitzingen"
       ],
@@ -1308,6 +1335,15 @@
       "otherInCharging": true
     },
     "bg": {
+      "h3": [
+        "Светофар за TankE GmbH, Ludwigstr., Köln",
+        "🚆 Обществен транспорт",
+        "⛽ Гориво",
+        "🚧 Пътища",
+        "🔌 Зареждане",
+        "🏙 Съседни градове",
+        "Екологична зона"
+      ],
       "h2": [
         "Близо до IONITY, Autohof 1, Kitzingen"
       ],
@@ -1315,6 +1351,15 @@
       "otherInCharging": true
     },
     "uk": {
+      "h3": [
+        "Світлофор для TankE GmbH, Ludwigstr., Köln",
+        "🚆 Громадський транспорт",
+        "⛽ Пальне",
+        "🚧 Дороги",
+        "🔌 Заряджання",
+        "🏙 Сусідні міста",
+        "Екологічна зона"
+      ],
       "h2": [
         "Поруч із IONITY, Autohof 1, Kitzingen"
       ],
@@ -1322,6 +1367,15 @@
       "otherInCharging": true
     },
     "ro": {
+      "h3": [
+        "Semafor pentru TankE GmbH, Ludwigstr., Köln",
+        "🚆 Transport public",
+        "⛽ Carburant",
+        "🚧 Drumuri",
+        "🔌 Încărcare",
+        "🏙 Localități vecine",
+        "Zonă cu emisii reduse"
+      ],
       "h2": [
         "Lângă IONITY, Autohof 1, Kitzingen"
       ],
@@ -1329,6 +1383,15 @@
       "otherInCharging": true
     },
     "tr": {
+      "h3": [
+        "TankE GmbH, Ludwigstr., Köln için trafik lambası",
+        "🚆 Toplu taşıma",
+        "⛽ Yakıt",
+        "🚧 Yollar",
+        "🔌 Şarj",
+        "🏙 Komşu şehirler",
+        "Düşük emisyon bölgesi"
+      ],
       "h2": [
         "IONITY, Autohof 1, Kitzingen yakınında"
       ],
@@ -1336,6 +1399,15 @@
       "otherInCharging": true
     },
     "fr": {
+      "h3": [
+        "Feu tricolore pour TankE GmbH, Ludwigstr., Köln",
+        "🚆 Transports en commun",
+        "⛽ Carburant",
+        "🚧 Routes",
+        "🔌 Recharge",
+        "🏙 Villes voisines",
+        "Zone à faibles émissions"
+      ],
       "h2": [
         "Près de IONITY, Autohof 1, Kitzingen"
       ],
@@ -1343,6 +1415,15 @@
       "otherInCharging": true
     },
     "es": {
+      "h3": [
+        "Semáforo para TankE GmbH, Ludwigstr., Köln",
+        "🚆 Transporte público",
+        "⛽ Combustible",
+        "🚧 Carreteras",
+        "🔌 Recarga",
+        "🏙 Localidades vecinas",
+        "Zona de bajas emisiones"
+      ],
       "h2": [
         "Cerca de IONITY, Autohof 1, Kitzingen"
       ],
@@ -1350,6 +1431,15 @@
       "otherInCharging": true
     },
     "nl": {
+      "h3": [
+        "Verkeerslicht voor TankE GmbH, Ludwigstr., Köln",
+        "🚆 Openbaar vervoer",
+        "⛽ Tanken",
+        "🚧 Wegen",
+        "🔌 Laden",
+        "🏙 Buursteden",
+        "Milieuzone"
+      ],
       "h2": [
         "In de buurt van IONITY, Autohof 1, Kitzingen"
       ],
@@ -1357,6 +1447,15 @@
       "otherInCharging": true
     },
     "pl": {
+      "h3": [
+        "Sygnalizator dla TankE GmbH, Ludwigstr., Köln",
+        "🚆 Transport publiczny",
+        "⛽ Paliwo",
+        "🚧 Drogi",
+        "🔌 Ładowanie",
+        "🏙 Sąsiednie miejscowości",
+        "Strefa ekologiczna"
+      ],
       "h2": [
         "W pobliżu: IONITY, Autohof 1, Kitzingen"
       ],
@@ -1364,6 +1463,15 @@
       "otherInCharging": true
     },
     "it": {
+      "h3": [
+        "Semaforo per TankE GmbH, Ludwigstr., Köln",
+        "🚆 Trasporto pubblico",
+        "⛽ Carburante",
+        "🚧 Strade",
+        "🔌 Ricarica",
+        "🏙 Città vicine",
+        "Zona a basse emissioni"
+      ],
       "h2": [
         "Vicino a IONITY, Autohof 1, Kitzingen"
       ],
@@ -1371,6 +1479,15 @@
       "otherInCharging": true
     },
     "lt": {
+      "h3": [
+        "Šviesoforas: TankE GmbH, Ludwigstr., Köln",
+        "🚆 Viešasis transportas",
+        "⛽ Degalai",
+        "🚧 Keliai",
+        "🔌 Įkrovimas",
+        "🏙 Kaimyniniai miestai",
+        "Mažos taršos zona"
+      ],
       "h2": [
         "Netoli: IONITY, Autohof 1, Kitzingen"
       ],
@@ -1378,6 +1495,15 @@
       "otherInCharging": true
     },
     "cs": {
+      "h3": [
+        "Semafor pro TankE GmbH, Ludwigstr., Köln",
+        "🚆 Veřejná doprava",
+        "⛽ Pohonné hmoty",
+        "🚧 Silnice",
+        "🔌 Nabíjení",
+        "🏙 Sousední města",
+        "Nízkoemisní zóna"
+      ],
       "h2": [
         "Poblíž: IONITY, Autohof 1, Kitzingen"
       ],
@@ -1385,6 +1511,15 @@
       "otherInCharging": true
     },
     "hu": {
+      "h3": [
+        "Közlekedési lámpa: TankE GmbH, Ludwigstr., Köln",
+        "🚆 Tömegközlekedés",
+        "⛽ Üzemanyag",
+        "🚧 Utak",
+        "🔌 Töltés",
+        "🏙 Szomszédos települések",
+        "Környezetvédelmi övezet"
+      ],
       "h2": [
         "IONITY, Autohof 1, Kitzingen közelében"
       ],
@@ -1392,6 +1527,15 @@
       "otherInCharging": true
     },
     "sk": {
+      "h3": [
+        "Semafor pre TankE GmbH, Ludwigstr., Köln",
+        "🚆 Verejná doprava",
+        "⛽ Palivo",
+        "🚧 Cesty",
+        "🔌 Nabíjanie",
+        "🏙 Susedné mestá",
+        "Nízkoemisná zóna"
+      ],
       "h2": [
         "V blízkosti: IONITY, Autohof 1, Kitzingen"
       ],
@@ -1399,6 +1543,15 @@
       "otherInCharging": true
     },
     "da": {
+      "h3": [
+        "Trafiklys for TankE GmbH, Ludwigstr., Köln",
+        "🚆 Offentlig transport",
+        "⛽ Brændstof",
+        "🚧 Veje",
+        "🔌 Opladning",
+        "🏙 Nabobyer",
+        "Miljøzone"
+      ],
       "h2": [
         "I nærheden af IONITY, Autohof 1, Kitzingen"
       ],
@@ -1406,6 +1559,15 @@
       "otherInCharging": true
     },
     "pt": {
+      "h3": [
+        "Semáforo para TankE GmbH, Ludwigstr., Köln",
+        "🚆 Transportes públicos",
+        "⛽ Combustível",
+        "🚧 Estradas",
+        "🔌 Carregamento",
+        "🏙 Localidades vizinhas",
+        "Zona de emissões reduzidas"
+      ],
       "h2": [
         "Perto de IONITY, Autohof 1, Kitzingen"
       ],
@@ -1413,6 +1575,15 @@
       "otherInCharging": true
     },
     "hr": {
+      "h3": [
+        "Semafor za TankE GmbH, Ludwigstr., Köln",
+        "🚆 Javni prijevoz",
+        "⛽ Gorivo",
+        "🚧 Ceste",
+        "🔌 Punjenje",
+        "🏙 Susjedna mjesta",
+        "Ekološka zona"
+      ],
       "h2": [
         "U blizini: IONITY, Autohof 1, Kitzingen"
       ],
@@ -1420,6 +1591,15 @@
       "otherInCharging": true
     },
     "sr": {
+      "h3": [
+        "Семафор за TankE GmbH, Ludwigstr., Köln",
+        "🚆 Јавни превоз",
+        "⛽ Гориво",
+        "🚧 Путеви",
+        "🔌 Пуњење",
+        "🏙 Суседна места",
+        "Еколошка зона"
+      ],
       "h2": [
         "У близини: IONITY, Autohof 1, Kitzingen"
       ],
@@ -1427,6 +1607,15 @@
       "otherInCharging": true
     },
     "el": {
+      "h3": [
+        "Φανάρι για TankE GmbH, Ludwigstr., Köln",
+        "🚆 Δημόσιες συγκοινωνίες",
+        "⛽ Καύσιμα",
+        "🚧 Δρόμοι",
+        "🔌 Φόρτιση",
+        "🏙 Γειτονικές πόλεις",
+        "Ζώνη χαμηλών εκπομπών"
+      ],
       "h2": [
         "Κοντά σε: IONITY, Autohof 1, Kitzingen"
       ],
@@ -1434,6 +1623,15 @@
       "otherInCharging": true
     },
     "lv": {
+      "h3": [
+        "Luksofors: TankE GmbH, Ludwigstr., Köln",
+        "🚆 Sabiedriskais transports",
+        "⛽ Degviela",
+        "🚧 Ceļi",
+        "🔌 Uzlāde",
+        "🏙 Kaimiņu pilsētas",
+        "Zemu emisiju zona"
+      ],
       "h2": [
         "Netālu: IONITY, Autohof 1, Kitzingen"
       ],

@@ -796,7 +796,9 @@
       "lead": "Najbliži veliki i srednji gradovi unutar {d}, svaki sa semaforom svojih autocesta:",
       "none": "Nema velikog ni srednjeg grada unutar {d}.",
       "along": "uz {roads}",
+      "alongNone": "nema autoceste unutar {d}",
       "note": "Semafor mjesta je najgori od njegovih autocesta, svaka na najbližem izlazu – kako ga prikazuje njegova vlastita stranica.",
+      "stateUnread": "Semafore mjesta trenutačno nije bilo moguće učitati.",
       "unread": "Susjedna mjesta trenutačno nije bilo moguće učitati.",
       "big": "veliki grad",
       "mid": "srednji grad"
@@ -816,6 +818,25 @@
       "hgv": "Teretna vozila",
       "unnamed": "mjesto bez ulice",
       "notice": "Napomena o korištenju (§ 23 Abs. 1c StVO): tko upravlja vozilom, ne smije tijekom vožnje rukovati niti koristiti tehnički uređaj ili funkciju aplikacije koja prikazuje ili ometa nadzor prometa. To vrijedi i za pametni telefon suputnika ako vozač od njega ima koristi (OLG Karlsruhe). Prekršaji koštaju 75 € i jedan bod u Flensburgu. Ovi su podaci namijenjeni samo planiranju prije polaska ili tijekom zaustavljanja. Lokacije potječu iz službenih i otvorenih izvora i mogu biti nepotpune ili zastarjele; mobilne kontrole moguće su bilo kada i bilo gdje. Uvijek se pridržavajte važećeg ograničenja brzine. Nije pravni savjet."
+    },
+    "zone": {
+      "head": "Ekološka zona",
+      "green": "{name}: ekološka zona — ulazak samo sa zelenom naljepnicom (skupina emisija 4).",
+      "extent": "Zona obuhvaća područje opisano na {link}, ne nužno cijelo mjesto.",
+      "extentLink": "njemačkoj stranici ovog mjesta",
+      "excluded": "{name} ima ekološku zonu; njezine podatke ne smijemo prosljeđivati. Bez zelene naljepnice radije ne ulazite.",
+      "none": "{name} nema ekološku zonu i ne traži naljepnicu.",
+      "lifted": "{name}: ekološka zona ukinuta je {d}; naljepnica ondje više nije potrebna — odlučuje signalizacija na licu mjesta.",
+      "reviewed": "Provjereno {d} · Informativno, nije pravni savjet.",
+      "ask": "Koja pravila vrijede za ekološku zonu u mjestu {place}?",
+      "whereCentre": "Središte mjesta {place}",
+      "wherePoint": "Odabrana točka",
+      "zoneIn": "{where} nalazi se unutar zone: {zone}.",
+      "zoneOut": "{where} nalazi se izvan zone {zone}; njezina je granica udaljena {d}.",
+      "zoneReleased": "{where} nalazi se na izuzetom području na rubu ekološke zone ({zone}).",
+      "zoneGreenFact": "Gotovo svaka označena zona traži zelenu naljepnicu; odlučuje dopunska ploča.",
+      "zoneDate": "Podaci o zoni od {d} (datum izdavača).",
+      "zoneRead": "Granica zone posljednji put dohvaćena {d}."
     },
     "ask": {
       "label": "Pitajte svog AI asistenta",

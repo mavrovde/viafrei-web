@@ -796,7 +796,9 @@
       "lead": "Tuvākās lielās un vidējās pilsētas {d} rādiusā, katra ar savu automaģistrāļu luksoforu:",
       "none": "Nav lielas vai vidējas pilsētas {d} rādiusā.",
       "along": "pie {roads}",
+      "alongNone": "nav automaģistrāles {d} rādiusā",
       "note": "Vietas luksofors ir sliktākais no tās automaģistrālēm, katra pie tuvākās nobrauktuves – kā to rāda tās pašas lapa.",
+      "stateUnread": "Pilsētu luksoforus pašlaik neizdevās nolasīt.",
       "unread": "Kaimiņu pilsētas pašlaik neizdevās nolasīt.",
       "big": "lielpilsēta",
       "mid": "vidēja pilsēta"
@@ -816,6 +818,25 @@
       "hgv": "Kravas auto",
       "unnamed": "vieta bez ielas",
       "notice": "Piezīme par lietošanu (§ 23 Abs. 1c StVO): transportlīdzekļa vadītājs braukšanas laikā nedrīkst darbināt vai izmantot tehnisku ierīci vai lietotnes funkciju, kas parāda satiksmes kontroles pasākumus vai traucē tos. Tas attiecas arī uz pasažiera viedtālruni, ja vadītājs no tā gūst labumu (OLG Karlsruhe). Pārkāpums maksā 75 € un vienu soda punktu Flensburgā. Šī informācija paredzēta tikai plānošanai pirms brauciena vai apstāšanās laikā. Vietas iegūtas no oficiāliem un atvērtiem avotiem, un tās var būt nepilnīgas vai novecojušas; mobilās pārbaudes iespējamas jebkurā laikā un vietā. Vienmēr ievērojiet noteikto ātruma ierobežojumu. Tā nav juridiska konsultācija."
+    },
+    "zone": {
+      "head": "Zemu emisiju zona",
+      "green": "{name}: zemu emisiju zona — iebraukt tikai ar zaļo uzlīmi (emisiju grupa 4).",
+      "extent": "Zona aptver teritoriju, kas aprakstīta {link}, ne obligāti visu vietu.",
+      "extentLink": "šīs vietas vāciskajā lapā",
+      "excluded": "{name} ir zemu emisiju zona; tās datus mēs nedrīkstam nodot. Bez zaļās uzlīmes labāk neiebrauciet.",
+      "none": "{name} nav zemu emisiju zonas, un uzlīme nav vajadzīga.",
+      "lifted": "{name}: zemu emisiju zona atcelta {d}; uzlīme tur vairs nav vajadzīga — izšķir ceļa zīmes uz vietas.",
+      "reviewed": "Pārskatīts {d} · Informācija, nevis juridiska konsultācija.",
+      "ask": "Kādi noteikumi ir spēkā zemu emisiju zonā vietā {place}?",
+      "whereCentre": "Vietas {place} centrs",
+      "wherePoint": "Izvēlētais punkts",
+      "zoneIn": "{where} atrodas zonā: {zone}.",
+      "zoneOut": "{where} atrodas ārpus zonas ({zone}); tās robeža ir {d} attālumā.",
+      "zoneReleased": "{where} atrodas izņēmuma teritorijā zemu emisiju zonas malā ({zone}).",
+      "zoneGreenFact": "Praktiski katra ar zīmēm apzīmēta zona prasa zaļo uzlīmi; izšķir papildzīme.",
+      "zoneDate": "Zonas dati uz: {d} (izdevēja datums).",
+      "zoneRead": "Zonas robeža pēdējoreiz nolasīta {d}."
     },
     "ask": {
       "label": "Pajautājiet savam MI asistentam",

@@ -22,7 +22,7 @@ import { metaOf } from "../src/home/germany-now.js";
 import { isOwnSite } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type FragmentOutline = {
   readonly h2: readonly string[];
@@ -40,7 +40,7 @@ type FragmentOutline = {
 type Recorded = {
   readonly area: { readonly slug: string; readonly operator: string; readonly name: string; readonly street: string; readonly town: string };
   readonly fragment: Readonly<Record<string, FragmentOutline>>;
-  readonly around: Readonly<Record<string, { readonly h2: readonly string[]; readonly ownInCharging: boolean; readonly otherInCharging: boolean }>>;
+  readonly around: Readonly<Record<string, { readonly h3: readonly string[]; readonly h2: readonly string[]; readonly ownInCharging: boolean; readonly otherInCharging: boolean }>>;
 };
 const TODAY = JSON.parse(readFileSync(new URL("./fixtures/todays-charging-outline.json", import.meta.url), "utf8")) as Recorded;
 
@@ -77,14 +77,31 @@ const nearAnswer = (): Env => {
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 
-type Respond = Partial<Record<"getChargingSite" | "describeLocation" | "listChargingOptions", (url: URL) => MockReply>>;
+/**
+ * The zone at the site's point (SYNTHETIC: no lez answer was recorded): inside the national register's zone of Köln,
+ * which the curated list's entry for Köln speaks for, as the recorded `describeLocation` places the point.
+ */
+const ZONE_KEY = "uba_umweltzonen/de:zone:DE_NW_23";
+const zoneAnswer = (): Env => {
+  const s = exampleOf<Env>("getDrivingRules");
+  s.data = {
+    ...s.data,
+    topic: "lez",
+    zones: [{ key: ZONE_KEY, role: "zone", name: "DE_NW_23", city: "Köln", publisher: "Umweltbundesamt", inside: true, distanceM: 0, sameZone: [], sourceFamily: "uba_umweltzonen" }],
+    zoneVerdict: { kind: "inside", zone: ZONE_KEY, transfer: null, exemptRoad: null, distanceM: null, plaque: { from: "curated_entry", entry: "Köln", plakette: "green", covered: true }, liftedOn: null, dataDate: "2025-06-24", boundaryReadAt: null },
+    zoneCity: { name: "Köln", zone: null, plakette: "green", covered: true },
+  };
+  return s;
+};
+
+type Respond = Partial<Record<"getChargingSite" | "describeLocation" | "listChargingOptions" | "getDrivingRules" | "listNeighbouringPlaces", (url: URL) => MockReply>>;
 let mocks: ApiMock[] = [];
 afterEach(() => {
   for (const m of mocks) m.assertClean();
   mocks = [];
 });
 const cacheOf = (r: Respond = {}) => {
-  const m = createApiMock({ respond: { getChargingSite: () => ok(siteAnswer()), describeLocation: () => ok(locationAnswer()), listChargingOptions: () => ok(nearAnswer()), ...r } });
+  const m = createApiMock({ respond: { getChargingSite: () => ok(siteAnswer()), describeLocation: () => ok(locationAnswer()), listChargingOptions: () => ok(nearAnswer()), getDrivingRules: () => ok(zoneAnswer()), ...r } });
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
@@ -223,6 +240,79 @@ describe("the around block against today's", () => {
     expect(rows.filter((s) => !isOwnSite(s, null)).some((s) => s.slug === SLUG)).toBe(true);
     // by the slug alone, as the main app: a row without the page's slug is another row
     expect(isOwnSite({ slug: null }, own)).toBe(false);
+  });
+});
+
+describe("the around block's cards against today's", () => {
+  /** The area's h3s that today's recording holds (today's block folds a card with nothing near into one line, so the API path's other cards are not compared). */
+  const h3Of = (html: string, today: readonly string[]): string[] =>
+    all(html, "h3")
+      .map((h) => text(h))
+      .filter((x) => today.includes(x));
+  const areaOf = async (lang: Lang, r: Respond = {}): Promise<string> => {
+    const a = await pageOf(lang, r);
+    if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
+    return a.area.html;
+  };
+  const turnsRed = (check: (html: string) => void, html: string, mutant: string): void => {
+    expect(mutant, "the mutant changes the block").not.toBe(html);
+    check(html);
+    expect(() => check(mutant)).toThrow();
+  };
+  const ZONE_BLOCK = /<aside class="place__rules"[\s\S]*?<\/aside>/u;
+
+  it("the recording holds today's neighbouring towns and low-emission zone, the zone last", () => {
+    for (const lang of LIVE_LANGS) {
+      const h3 = TODAY.around[lang]?.h3 ?? [];
+      expect(h3, lang).toContain(`🏙 ${BLOCKS_COPY[lang].place.title.neighbours}`);
+      expect(h3.at(-1), lang).toBe(BLOCKS_COPY[lang].place.zone.head);
+    }
+  });
+
+  it.each([...LIVE_LANGS])("%s: the Ampel and today's cards in today's order, the neighbouring towns among them and the zone after the last card", async (lang) => {
+    const today = TODAY.around[lang]?.h3 ?? [];
+    const html = await areaOf(lang);
+    const check = (h: string): void => {
+      expect(h3Of(h, today)).toEqual(today);
+      expect(all(h, "h3").map((x) => text(x)).at(-1)).toBe(BLOCKS_COPY[lang].place.zone.head);
+    };
+    // mutants: the neighbouring towns not asked, the zone not asked, the zone before the planned speed enforcement
+    const zone = ZONE_BLOCK.exec(html)?.[0] ?? "";
+    const speed = /<article[^>]*id="pcard-speed"[\s\S]*?<\/article>/u.exec(html)?.[0] ?? "";
+    turnsRed(check, html, html.replace(/<article[^>]*id="pcard-neighbours"[\s\S]*?<\/article>/u, ""));
+    turnsRed(check, html, html.replace(zone, ""));
+    turnsRed(check, html, html.replace(zone, "").replace(speed, zone + speed));
+  });
+
+  it("the neighbouring towns are those of the site's Gemeinde; the zone is asked at the site's point, with that Gemeinde for its entry", async () => {
+    const { m, cache } = cacheOf();
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    if (a.kind !== "page" || a.area.kind !== "ok") throw new Error("no area");
+    expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
+    expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => Object.fromEntries(c.url.searchParams))).toEqual([{ topic: "lez", at: "50.93836,6.95513", city: "Köln", lang: "de" }]);
+  });
+
+  it("the zone block says what the answer says: the point inside the named zone with the data's date, the entry's plaque, the question, the answer's credits", async () => {
+    const z = BLOCKS_COPY.de.place.zone;
+    const aside = first(await areaOf("de"), "aside.place__rules");
+    if (aside === null) throw new Error("no zone block");
+    const notes = all(aside, "p.pcard__note").map((p) => text(p));
+    expect(notes[0]).toBe(`${fill(z.zoneIn, { where: z.wherePoint, zone: "Umweltzone Köln" })} ${fill(z.zoneDate, { d: "24.06.2025" })}`);
+    expect(notes[1]).toBe(fill(z.green, { name: "Köln" }));
+    expect(all(aside, "q").map((q) => text(q))).toEqual([fill(z.ask, { place: "Köln" })]);
+    expect(all(aside, "footer").map((f) => text(f)).join(" ")).toContain("Verkehrsregeln: ViaFrei");
+  });
+
+  it("no zone block when the answer holds no boundary near and no entry, or the read failed; the neighbouring towns' card then says it could not read them", async () => {
+    const unknown = (): MockReply => {
+      const s = zoneAnswer();
+      s.data = { ...s.data, zones: [], zoneVerdict: { kind: "unknown", zone: null, transfer: null, exemptRoad: null, distanceM: null, plaque: null, liftedOn: null, dataDate: null, boundaryReadAt: null }, zoneCity: { name: "Köln", zone: null, plakette: null, covered: false } };
+      return ok(s);
+    };
+    expect(await areaOf("de", { getDrivingRules: unknown })).not.toMatch(ZONE_BLOCK);
+    const failed = await areaOf("de", { getDrivingRules: () => problem(503, "unavailable"), listNeighbouringPlaces: () => problem(503, "unavailable") });
+    expect(failed).not.toMatch(ZONE_BLOCK);
+    expect(all(failed, "#pcard-neighbours").map((c) => text(c)).join(" ")).toContain(BLOCKS_COPY.de.place.neighbours.unread);
   });
 });
 

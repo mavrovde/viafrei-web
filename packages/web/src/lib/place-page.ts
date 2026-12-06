@@ -17,7 +17,8 @@ import { esc } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
 import { keyNotFound } from "../api/pending-operations.js";
-import { placeCardsNow, readPlaceCards, renderPlaceCards } from "../blocks/place-cards.js";
+import { placeCardsNow, readPlaceCards, renderPlaceCards, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { readBlock } from "../blocks/common.js";
 
 export type PlacePageAnswer =
   | { readonly kind: "missing" }
@@ -129,7 +130,10 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   // #110: a person's view asks the cards' live answers beside the cards' reads, through the API (never the MCP); a
   // crawler, a prefetch or a HEAD gets the cards with their questions alone, as on the digest's path
   const asking = api.request !== undefined && personAsks(api.request, "document") ? readPlaceAsks(api.cache, lang, at, cards, t0) : null;
-  const [reads, where] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 })]);
+  // today's low-emission-zone block: the published boundary at the place's point, the curated entry of the place
+  const zoneRead = readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), t0);
+  const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 }), zoneRead]);
+  const reads = { ...cardReads, zone };
   const ags = agsOf(where.state === "fresh" || where.state === "stale" ? where.envelope.data : null);
   const now = api.now?.() ?? new Date();
   // answers still out once the cards are in wait the digest path's first-render deadline, no longer

@@ -639,3 +639,29 @@ describe("parking and charging: today's charging filter bar", () => {
     expect(apiRendersStation(new URLSearchParams("ev_term=card"))).toBe(false);
   });
 });
+
+describe("the station's around block carries today's neighbouring towns and low-emission zone", () => {
+  // SYNTHETIC lez answer: the station's point inside the national register's zone of its town
+  const KEY = "uba_umweltzonen/de:zone:DE_NW_23";
+  const zone = (): MockReply => {
+    const e = exampleOf<Env>("getDrivingRules");
+    const data = { ...(e.data as Record<string, unknown>), topic: "lez", zones: [{ key: KEY, role: "zone", name: "DE_NW_23", city: "Köln", publisher: "Umweltbundesamt", inside: true, distanceM: 0, sameZone: [], sourceFamily: "uba_umweltzonen" }], zoneVerdict: { kind: "inside", zone: KEY, transfer: null, exemptRoad: null, distanceM: null, plaque: { from: "national_fact", entry: null, plakette: "green", covered: null }, liftedOn: null, dataDate: "2025-06-24", boundaryReadAt: null } };
+    return ok({ ...e, data });
+  };
+
+  it.each([...LIVE_LANGS])("%s: the neighbouring towns' card of the station's Gemeinde, and the zone block after the last card", async (lang) => {
+    // the recorded description predates the released contract's required gemeinde.slug: the slug the contract names
+    const location = (): MockReply => {
+      const s = snap("describeLocation");
+      const d = s.data as Record<string, unknown>;
+      return ok({ ...s, data: { ...d, gemeinde: { ...(d["gemeinde"] as object), slug: "koeln" } } });
+    };
+    const { m, a } = await page(lang, { getDrivingRules: zone, describeLocation: location });
+    if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
+    const h3 = all(a.area.html, "h3").map((h) => text(h));
+    expect(h3).toContain(`🏙 ${BLOCKS_COPY[lang].place.title.neighbours}`);
+    expect(h3.at(-1)).toBe(BLOCKS_COPY[lang].place.zone.head);
+    expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
+    expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => c.url.searchParams.get("city"))).toEqual(["Köln"]);
+  });
+});

@@ -775,7 +775,9 @@
       "lead": "De nærmeste store og mellemstore byer inden for {d}, hver med lyset for sine motorveje:",
       "none": "Ingen stor eller mellemstor by inden for {d}.",
       "along": "ved {roads}",
+      "alongNone": "ingen motorvej inden for {d}",
       "note": "En bys lys er det værste af dens motorveje, hver ved dens nærmeste frakørsel – som dens egen side viser det.",
+      "stateUnread": "Byernes lys kunne ikke læses lige nu.",
       "unread": "Nabobyerne kunne ikke læses lige nu.",
       "big": "storby",
       "mid": "mellemstor by"
@@ -795,6 +797,25 @@
       "hgv": "Lastbiler",
       "unnamed": "sted uden gade",
       "notice": "Bemærkning om brug (§ 23 Abs. 1c StVO): den, der fører et køretøj, må under kørslen ikke betjene eller bruge noget teknisk apparat eller nogen app-funktion, der viser eller forstyrrer færdselskontrol. Det gælder også en passagers smartphone, hvis føreren har gavn af den (OLG Karlsruhe). Overtrædelser koster 75 € og ét point i Flensburg. Disse oplysninger er kun beregnet til planlægning før afgang eller under et ophold. Placeringerne stammer fra officielle og åbne kilder og kan være ufuldstændige eller forældede; mobile kontroller er mulige når som helst og overalt. Overhold altid den gældende hastighedsgrænse. Ikke juridisk rådgivning."
+    },
+    "zone": {
+      "head": "Miljøzone",
+      "green": "{name}: miljøzone — indkørsel kun med det grønne mærkat (emissionsgruppe 4).",
+      "extent": "Zonen omfatter det område, der er beskrevet på {link}, ikke nødvendigvis hele stedet.",
+      "extentLink": "den tyske side for dette sted",
+      "excluded": "{name} har en miljøzone; dens data må vi ikke give videre. Uden grønt mærkat er det bedst ikke at køre ind.",
+      "none": "{name} har ingen miljøzone og kræver intet mærkat.",
+      "lifted": "{name}: miljøzonen blev ophævet den {d}; der kræves ikke længere mærkat — skiltningen på stedet er afgørende.",
+      "reviewed": "Kontrolleret den {d} · Til information, ikke juridisk rådgivning.",
+      "ask": "Hvilke regler gælder for miljøzonen i {place}?",
+      "whereCentre": "Midten af {place}",
+      "wherePoint": "Det valgte punkt",
+      "zoneIn": "{where} ligger inden for {zone}.",
+      "zoneOut": "{where} ligger uden for {zone}; grænsen er {d} væk.",
+      "zoneReleased": "{where} ligger i et undtaget område i udkanten af miljøzonen ({zone}).",
+      "zoneGreenFact": "Praktisk talt alle skiltede zoner kræver det grønne mærkat; undertavlen er afgørende.",
+      "zoneDate": "Zonedata pr. {d} (udgiverens dato).",
+      "zoneRead": "Zonegrænsen sidst hentet den {d}."
     },
     "ask": {
       "label": "Spørg din AI-assistent",

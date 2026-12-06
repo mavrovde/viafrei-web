@@ -776,7 +776,9 @@
       "lead": "Le grandi e medie città più vicine entro {d}, ognuna con il semaforo delle sue autostrade:",
       "none": "Nessuna città grande o media entro {d}.",
       "along": "sulla {roads}",
+      "alongNone": "nessuna autostrada entro {d}",
       "note": "Il semaforo di una città è il peggiore delle sue autostrade, ognuna alla sua uscita più vicina – come lo mostra la sua pagina.",
+      "stateUnread": "I semafori delle città non sono stati letti in questo momento.",
       "unread": "Le città vicine non sono state lette in questo momento.",
       "big": "grande città",
       "mid": "città media"
@@ -796,6 +798,25 @@
       "hgv": "Mezzi pesanti",
       "unnamed": "luogo senza via",
       "notice": "Avviso sull'uso (§ 23 Abs. 1c StVO): chi guida un veicolo non può, durante la guida, azionare né utilizzare alcun dispositivo tecnico o funzione di un'app che segnali o disturbi i controlli del traffico. Ciò vale anche per lo smartphone di un passeggero, se il conducente ne trae vantaggio (OLG Karlsruhe). Le violazioni costano 75 € e un punto a Flensburg. Queste informazioni servono solo per pianificare prima della partenza o durante una sosta. Le posizioni provengono da fonti ufficiali e aperte e possono essere incomplete o non aggiornate; i controlli mobili sono possibili in qualsiasi momento e ovunque. Rispetta sempre il limite di velocità in vigore. Non costituisce consulenza legale."
+    },
+    "zone": {
+      "head": "Zona a basse emissioni",
+      "green": "{name}: zona a basse emissioni — accesso solo con il bollino verde (classe di emissione 4).",
+      "extent": "La zona comprende l’area descritta nella {link}, non necessariamente l’intera località.",
+      "extentLink": "pagina in tedesco di questo luogo",
+      "excluded": "{name} ha una zona a basse emissioni; non possiamo trasmetterne i dati. Senza bollino verde è meglio non entrare.",
+      "none": "{name} non ha una zona a basse emissioni e non richiede alcun bollino.",
+      "lifted": "{name}: la zona a basse emissioni è stata abolita il {d}; lì non serve più alcun bollino — fa fede la segnaletica sul posto.",
+      "reviewed": "Verificato il {d} · A titolo informativo, non è consulenza legale.",
+      "ask": "Quali regole valgono per la zona a basse emissioni di {place}?",
+      "whereCentre": "Il centro di {place}",
+      "wherePoint": "Il punto scelto",
+      "zoneIn": "{where} si trova all’interno della zona: {zone}.",
+      "zoneOut": "{where} si trova fuori dalla zona {zone}; il suo confine è a {d}.",
+      "zoneReleased": "{where} si trova in un’area esclusa al margine della zona a basse emissioni ({zone}).",
+      "zoneGreenFact": "In pratica ogni zona segnalata richiede il bollino verde; fa fede il pannello integrativo.",
+      "zoneDate": "Dati della zona aggiornati al {d} (data dell’editore).",
+      "zoneRead": "Confine della zona letto l’ultima volta il {d}."
     },
     "ask": {
       "label": "Chieda al suo assistente IA",

@@ -796,7 +796,9 @@
       "lead": "Cele mai apropiate orașe mari și mijlocii pe o rază de {d}, fiecare cu semaforul autostrăzilor sale:",
       "none": "Niciun oraș mare sau mijlociu pe o rază de {d}.",
       "along": "pe {roads}",
+      "alongNone": "nicio autostradă pe o rază de {d}",
       "note": "Semaforul unei localități este cel mai rău dintre autostrăzile sale, fiecare la ieșirea cea mai apropiată – așa cum îl arată propria sa pagină.",
+      "stateUnread": "Semafoarele localităților nu au putut fi citite acum.",
       "unread": "Localitățile vecine nu au putut fi citite acum.",
       "big": "oraș mare",
       "mid": "oraș mijlociu"
@@ -816,6 +818,25 @@
       "hgv": "Camioane",
       "unnamed": "loc fără stradă",
       "notice": "Notă privind utilizarea (§ 23 Abs. 1c StVO): cine conduce un vehicul nu are voie, în timpul mersului, să opereze sau să folosească vreun dispozitiv tehnic sau vreo funcție a unei aplicații care indică sau perturbă controalele de trafic. Acest lucru se aplică și smartphone-ului unui pasager, dacă șoferul beneficiază de el (OLG Karlsruhe). Încălcările costă 75 € și un punct la Flensburg. Aceste informații sunt destinate doar planificării înainte de plecare sau în timpul unei opriri. Locațiile provin din surse oficiale și deschise și pot fi incomplete sau depășite; controalele mobile sunt posibile oricând și oriunde. Respectați întotdeauna limita de viteză în vigoare. Nu constituie consultanță juridică."
+    },
+    "zone": {
+      "head": "Zonă cu emisii reduse",
+      "green": "{name}: zonă cu emisii reduse — intrare doar cu autocolantul verde (grupa de emisii 4).",
+      "extent": "Zona cuprinde aria descrisă pe {link} — nu neapărat întreaga localitate.",
+      "extentLink": "pagina în germană a acestui loc",
+      "excluded": "{name} are o zonă cu emisii reduse; nu avem voie să transmitem datele ei. Fără autocolant verde, mai bine nu intrați.",
+      "none": "{name} nu are zonă cu emisii reduse și nu cere autocolant.",
+      "lifted": "{name}: zona cu emisii reduse a fost desființată la {d}; acolo nu mai este nevoie de autocolant — decid indicatoarele de pe loc.",
+      "reviewed": "Verificat la {d} · Informativ, nu este consultanță juridică.",
+      "ask": "Ce reguli se aplică în zona cu emisii reduse din {place}?",
+      "whereCentre": "Centrul localității {place}",
+      "wherePoint": "Punctul ales",
+      "zoneIn": "{where} se află în zona cu emisii reduse {zone}.",
+      "zoneOut": "{where} se află în afara zonei cu emisii reduse {zone}; limita ei este la {d}.",
+      "zoneReleased": "{where} se află într-o suprafață exceptată la marginea zonei cu emisii reduse ({zone}).",
+      "zoneGreenFact": "Practic toate zonele semnalizate cer vigneta verde; decisiv este panoul suplimentar.",
+      "zoneDate": "Datele zonei la {d} (data editorului).",
+      "zoneRead": "Limita zonei citită ultima dată la {d}."
     },
     "ask": {
       "label": "Întrebați asistentul AI",

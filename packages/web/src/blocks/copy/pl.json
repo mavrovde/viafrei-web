@@ -817,7 +817,9 @@
       "lead": "Najbliższe duże i średnie miasta w promieniu {d}, każde ze światłem swoich autostrad:",
       "none": "Brak dużego ani średniego miasta w promieniu {d}.",
       "along": "przy {roads}",
+      "alongNone": "brak autostrady w promieniu {d}",
       "note": "Światło miejscowości to najgorsze z jej autostrad, każda przy najbliższym węźle – tak, jak pokazuje je jej własna strona.",
+      "stateUnread": "Nie udało się teraz odczytać świateł miejscowości.",
       "unread": "Nie udało się teraz odczytać sąsiednich miejscowości.",
       "big": "duże miasto",
       "mid": "średnie miasto"
@@ -837,6 +839,25 @@
       "hgv": "Ciężarowe",
       "unnamed": "miejsce bez ulicy",
       "notice": "Uwaga dotycząca użytkowania (§ 23 Abs. 1c StVO): osoba kierująca pojazdem nie może podczas jazdy obsługiwać ani używać żadnego urządzenia technicznego ani funkcji aplikacji, która wskazuje lub zakłóca kontrole ruchu drogowego. Dotyczy to również smartfona pasażera, jeśli kierowca z niego korzysta (OLG Karlsruhe). Wykroczenie kosztuje 75 € i jeden punkt we Flensburgu. Te informacje służą wyłącznie do planowania przed rozpoczęciem jazdy lub podczas postoju. Lokalizacje pochodzą ze źródeł urzędowych i otwartych i mogą być niekompletne lub nieaktualne; kontrole mobilne są możliwe zawsze i wszędzie. Zawsze przestrzegaj obowiązującego ograniczenia prędkości. To nie jest porada prawna."
+    },
+    "zone": {
+      "head": "Strefa ekologiczna",
+      "green": "{name}: strefa ekologiczna — wjazd tylko z zieloną plakietką (grupa emisji 4).",
+      "extent": "Strefa obejmuje obszar opisany na stronie {link}, niekoniecznie całą miejscowość.",
+      "extentLink": "niemieckiej stronie tego miejsca",
+      "excluded": "{name} ma strefę ekologiczną; jej danych nie możemy przekazywać. Bez zielonej plakietki lepiej nie wjeżdżać.",
+      "none": "{name} nie ma strefy ekologicznej i nie wymaga plakietki.",
+      "lifted": "{name}: strefę ekologiczną zniesiono {d}; plakietka nie jest tam już potrzebna — rozstrzyga oznakowanie na miejscu.",
+      "reviewed": "Sprawdzono {d} · Informacja, nie porada prawna.",
+      "ask": "Jakie zasady obowiązują w strefie ekologicznej w miejscowości {place}?",
+      "whereCentre": "Centrum miejscowości {place}",
+      "wherePoint": "Wybrany punkt",
+      "zoneIn": "{where} leży w strefie: {zone}.",
+      "zoneOut": "{where} leży poza strefą: {zone}; jej granica jest {d} stąd.",
+      "zoneReleased": "{where} leży na wyłączonym obszarze na skraju strefy ekologicznej ({zone}).",
+      "zoneGreenFact": "Praktycznie każda oznakowana strefa wymaga zielonej plakietki; rozstrzyga tabliczka pod znakiem.",
+      "zoneDate": "Stan danych strefy: {d} (data wydawcy).",
+      "zoneRead": "Granicę strefy ostatnio pobrano {d}."
     },
     "ask": {
       "label": "Zapytaj swojego asystenta AI",

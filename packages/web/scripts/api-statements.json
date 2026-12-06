@@ -15,6 +15,9 @@
   "/v1/charging-options/{chargingId}": {
     "statements": {}
   },
+  "/v1/driving-rules": {
+    "statements": {}
+  },
   "/v1/fuel-options": {
     "statements": {}
   },

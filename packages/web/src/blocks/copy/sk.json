@@ -817,7 +817,9 @@
       "lead": "Najbližšie veľké a stredne veľké mestá do {d}, každé so semaforom svojich diaľnic:",
       "none": "Žiadne veľké ani stredne veľké mesto do {d}.",
       "along": "pri {roads}",
+      "alongNone": "žiadna diaľnica do {d}",
       "note": "Semafor mesta je najhorší z jeho diaľnic, každá pri najbližšom zjazde – tak, ako ho ukazuje jeho vlastná stránka.",
+      "stateUnread": "Semafory miest sa teraz nepodarilo načítať.",
       "unread": "Susedné mestá sa teraz nepodarilo načítať.",
       "big": "veľkomesto",
       "mid": "stredne veľké mesto"
@@ -837,6 +839,25 @@
       "hgv": "Nákladné",
       "unnamed": "miesto bez ulice",
       "notice": "Upozornenie k používaniu (§ 23 Abs. 1c StVO): kto vedie vozidlo, nesmie počas jazdy obsluhovať ani používať žiadne technické zariadenie ani funkciu aplikácie, ktorá zobrazuje alebo ruší dopravné kontroly. To platí aj pre smartfón spolujazdca, ak z neho vodič profituje (OLG Karlsruhe). Priestupok stojí 75 € a jeden bod vo Flensburgu. Tieto údaje slúžia iba na plánovanie pred jazdou alebo počas zastávky. Miesta pochádzajú z úradných a otvorených zdrojov a môžu byť neúplné alebo zastarané; mobilné kontroly sú možné kedykoľvek a kdekoľvek. Vždy dodržiavajte platnú najvyššiu povolenú rýchlosť. Nejde o právne poradenstvo."
+    },
+    "zone": {
+      "head": "Nízkoemisná zóna",
+      "green": "{name}: nízkoemisná zóna – vjazd len so zelenou plaketou (emisná skupina 4).",
+      "extent": "Zóna zahŕňa územie opísané na {link}, nie nutne celé miesto.",
+      "extentLink": "nemeckej stránke tohto miesta",
+      "excluded": "{name} má nízkoemisnú zónu; jej dáta nesmieme odovzdávať. Bez zelenej plakety tam radšej nevchádzajte.",
+      "none": "{name} nemá nízkoemisnú zónu a nevyžaduje plaketu.",
+      "lifted": "{name}: nízkoemisná zóna bola zrušená {d}; plaketa tam už nie je potrebná — rozhoduje dopravné značenie na mieste.",
+      "reviewed": "Overené {d} · Informatívne, nie právne poradenstvo.",
+      "ask": "Aké pravidlá platia v nízkoemisnej zóne v lokalite {place}?",
+      "whereCentre": "Stred miesta {place}",
+      "wherePoint": "Zvolený bod",
+      "zoneIn": "{where} leží vnútri zóny: {zone}.",
+      "zoneOut": "{where} leží mimo zóny {zone}; jej hranica je vo vzdialenosti {d}.",
+      "zoneReleased": "{where} leží vo vyňatej ploche na okraji nízkoemisnej zóny ({zone}).",
+      "zoneGreenFact": "Prakticky každá označená zóna vyžaduje zelenú plaketu; rozhoduje dodatková tabuľa.",
+      "zoneDate": "Stav dát o zóne: {d} (údaj vydavateľa).",
+      "zoneRead": "Hranica zóny naposledy načítaná {d}."
     },
     "ask": {
       "label": "Opýtajte sa svojho AI asistenta",

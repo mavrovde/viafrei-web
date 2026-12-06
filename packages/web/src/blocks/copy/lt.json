@@ -817,7 +817,9 @@
       "lead": "Artimiausi dideli ir vidutiniai miestai {d} spinduliu, kiekvienas su savo greitkelių šviesoforu:",
       "none": "Nėra didelio ar vidutinio miesto {d} spinduliu.",
       "along": "prie {roads}",
+      "alongNone": "nėra greitkelio {d} spinduliu",
       "note": "Vietos šviesoforas yra blogiausias iš jos greitkelių, kiekvienas prie artimiausios nuovažos – kaip rodo jos pačios puslapis.",
+      "stateUnread": "Miestų šviesoforų šiuo metu nepavyko nuskaityti.",
       "unread": "Kaimyninių miestų šiuo metu nepavyko nuskaityti.",
       "big": "didelis miestas",
       "mid": "vidutinis miestas"
@@ -837,6 +839,25 @@
       "hgv": "Sunkvežimiai",
       "unnamed": "vieta be gatvės",
       "notice": "Pastaba dėl naudojimo (§ 23 Abs. 1c StVO): transporto priemonę vairuojantis asmuo važiuodamas negali valdyti ar naudoti jokio techninio prietaiso ar programėlės funkcijos, kuri rodo eismo kontrolės priemones arba joms trukdo. Tai taikoma ir keleivio išmaniajam telefonui, jei vairuotojas iš jo gauna naudos (OLG Karlsruhe). Pažeidimas kainuoja 75 € ir vieną baudos tašką Flensburge. Ši informacija skirta tik planuoti prieš kelionę arba sustojus. Vietos paimtos iš oficialių ir atvirų šaltinių ir gali būti neišsamios ar pasenusios; mobilūs patikrinimai galimi bet kada ir bet kur. Visada laikykitės galiojančio greičio apribojimo. Tai nėra teisinė konsultacija."
+    },
+    "zone": {
+      "head": "Mažos taršos zona",
+      "green": "{name}: mažos taršos zona — įvažiuoti tik su žaliu ženkleliu (taršos grupė 4).",
+      "extent": "Zona apima teritoriją, aprašytą {link}, nebūtinai visą vietovę.",
+      "extentLink": "šios vietos vokiškame puslapyje",
+      "excluded": "{name} turi mažos taršos zoną; jos duomenų perduoti negalime. Be žalio ženklelio geriau neįvažiuokite.",
+      "none": "{name} neturi mažos taršos zonos ir ženklelio nereikalauja.",
+      "lifted": "{name}: mažos taršos zona panaikinta {d}; ženklelio ten nebereikia — lemia ženklai vietoje.",
+      "reviewed": "Peržiūrėta {d} · Informacija, o ne teisinė konsultacija.",
+      "ask": "Kokios taisyklės galioja mažos taršos zonoje vietovėje {place}?",
+      "whereCentre": "Vietovės {place} centras",
+      "wherePoint": "Pasirinktas taškas",
+      "zoneIn": "{where} yra zonos viduje: {zone}.",
+      "zoneOut": "{where} yra už zonos ribų ({zone}); jos riba už {d}.",
+      "zoneReleased": "{where} yra išimties teritorijoje mažos taršos zonos pakraštyje ({zone}).",
+      "zoneGreenFact": "Praktiškai kiekviena ženklais pažymėta zona reikalauja žalio ženklelio; lemia papildomas ženklas.",
+      "zoneDate": "Zonos duomenys: {d} (leidėjo data).",
+      "zoneRead": "Zonos riba paskutinį kartą nuskaityta {d}."
     },
     "ask": {
       "label": "Paklauskite savo DI asistento",

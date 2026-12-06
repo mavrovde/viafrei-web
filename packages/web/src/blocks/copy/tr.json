@@ -775,7 +775,9 @@
       "lead": "{d} çevresindeki en yakın büyük ve orta ölçekli şehirler, her biri otoyollarının ışığıyla:",
       "none": "{d} çevresinde büyük ya da orta ölçekli şehir yok.",
       "along": "{roads} üzerinde",
+      "alongNone": "{d} içinde otoyol yok",
       "note": "Bir yerin ışığı, otoyollarının en kötüsüdür; her biri en yakın çıkışında – kendi sayfasının gösterdiği gibi.",
+      "stateUnread": "Şehirlerin ışıkları şu anda okunamadı.",
       "unread": "Komşu şehirler şu anda okunamadı.",
       "big": "büyük şehir",
       "mid": "orta büyüklükte şehir"
@@ -795,6 +797,25 @@
       "hgv": "Kamyon",
       "unnamed": "sokak adı olmayan yer",
       "notice": "Kullanım notu (§ 23 Abs. 1c StVO): araç kullanan kişi, sürüş sırasında trafik denetimlerini gösteren veya engelleyen hiçbir teknik cihazı ya da uygulama işlevini çalıştıramaz veya kullanamaz. Bu, sürücü yararlandığı takdirde bir yolcunun akıllı telefonu için de geçerlidir (OLG Karlsruhe). İhlaller 75 € para cezasına ve Flensburg'da bir puana yol açar. Bu bilgiler yalnızca yola çıkmadan önce veya mola sırasında planlama içindir. Konumlar resmi ve açık kaynaklardan gelir ve eksik veya güncel olmayabilir; mobil denetimler her zaman ve her yerde mümkündür. Her zaman geçerli hız sınırına uyun. Hukuki danışmanlık değildir."
+    },
+    "zone": {
+      "head": "Düşük emisyon bölgesi",
+      "green": "{name}: düşük emisyon bölgesi — giriş yalnızca yeşil etiketle (emisyon grubu 4).",
+      "extent": "Bölge, {link} anlatılan alanı kapsar; yerleşim yerinin tamamını kapsamayabilir.",
+      "extentLink": "bu yerin Almanca sayfasında",
+      "excluded": "{name} bir düşük emisyon bölgesine sahip; bölgenin verilerini aktaramıyoruz. Yeşil etiket olmadan girmemeniz daha iyi olur.",
+      "none": "{name} düşük emisyon bölgesine sahip değil ve etiket istemiyor.",
+      "lifted": "{name}: düşük emisyon bölgesi {d} tarihinde kaldırıldı; orada artık etiket gerekmiyor — yerindeki trafik işaretleri belirleyicidir.",
+      "reviewed": "{d} tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir.",
+      "ask": "{place} düşük emisyon bölgesinde hangi kurallar geçerli?",
+      "whereCentre": "{place} merkezi",
+      "wherePoint": "Seçilen nokta",
+      "zoneIn": "{where} {zone} düşük emisyon bölgesinin içinde.",
+      "zoneOut": "{where} {zone} düşük emisyon bölgesinin dışında; sınırı {d} uzaklıkta.",
+      "zoneReleased": "{where} düşük emisyon bölgesinin ({zone}) kenarında serbest bırakılmış bir alanda.",
+      "zoneGreenFact": "İşaretli neredeyse tüm bölgeler yeşil etiket ister; bağlayıcı olan ek levhadır.",
+      "zoneDate": "Bölge verileri {d} tarihli (yayıncının tarihi).",
+      "zoneRead": "Bölge sınırı en son {d} tarihinde okundu."
     },
     "ask": {
       "label": "Yapay zekâ asistanınıza sorun",

@@ -121,7 +121,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const now = api.now?.() ?? new Date();
   const reading = readStationParts(api.cache, lang, a.slug, { ...t, at: p === null ? null : `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, eva: h.eva, filter, now });
   // the cards link the page of the station's Gemeinde from the parts' own description of the point (one read of it)
-  const place = reading.then((x) => gemeindeOf(x.location?.data, { nearest: true })?.slug ?? null);
+  const place = reading.then((x) => gemeindeOf(x.location?.data, { nearest: true }));
   const [parts, area] = await Promise.all([
     reading,
     p === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : placeCardsArea(api.cache, lang, `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, h.name, { ...t, place, ...(api.now === undefined ? {} : { now: api.now() }) }),

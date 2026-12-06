@@ -775,7 +775,9 @@
       "lead": "A legközelebbi nagy- és középvárosok {d} távolságon belül, mindegyik az autópályái lámpájával:",
       "none": "Nincs nagy- vagy középváros {d} távolságon belül.",
       "along": "a(z) {roads} mentén",
+      "alongNone": "nincs autópálya {d} távolságon belül",
       "note": "Egy település lámpája az autópályái közül a legrosszabb, mindegyik a legközelebbi csomópontnál – ahogy a saját oldala mutatja.",
+      "stateUnread": "A települések lámpáit most nem sikerült beolvasni.",
       "unread": "A szomszédos településeket most nem sikerült beolvasni.",
       "big": "nagyváros",
       "mid": "középváros"
@@ -795,6 +797,25 @@
       "hgv": "Tehergépjármű",
       "unnamed": "utca nélküli hely",
       "notice": "Használati tudnivaló (§ 23 Abs. 1c StVO): aki járművet vezet, vezetés közben nem működtethet és nem használhat olyan technikai eszközt vagy alkalmazásfunkciót, amely a közlekedési ellenőrzéseket jelzi vagy zavarja. Ez az utas okostelefonjára is vonatkozik, ha abból a vezető hasznot húz (OLG Karlsruhe). A szabálysértés 75 €-ba és egy flensburgi pontba kerül. Ezek az adatok kizárólag az indulás előtti vagy megállás közbeni tervezésre szolgálnak. A helyszínek hivatalos és nyílt forrásokból származnak, hiányosak vagy elavultak lehetnek; mobil ellenőrzés bármikor és bárhol lehetséges. Mindig tartsa be az érvényes sebességkorlátozást. Nem minősül jogi tanácsadásnak."
+    },
+    "zone": {
+      "head": "Környezetvédelmi övezet",
+      "green": "{name}: környezetvédelmi övezet — behajtás csak zöld matricával (4. kibocsátási csoport).",
+      "extent": "Az övezet azt a területet fedi le, amelyet ez ír le: {link} – nem feltétlenül az egész települést.",
+      "extentLink": "a hely német oldala",
+      "excluded": "{name}: van környezetvédelmi övezet; az adatait nem adhatjuk tovább. Zöld matrica nélkül inkább ne hajtson be.",
+      "none": "{name}: nincs környezetvédelmi övezet, és nem kell matrica.",
+      "lifted": "{name}: a környezetvédelmi övezetet {d} napján megszüntették; matrica ott már nem kell — a helyszíni táblák döntenek.",
+      "reviewed": "Ellenőrizve: {d} · Tájékoztató jellegű, nem jogi tanács.",
+      "ask": "Milyen szabályok érvényesek a környezetvédelmi övezetre {place} területén?",
+      "whereCentre": "{place} központja",
+      "wherePoint": "A kiválasztott pont",
+      "zoneIn": "{where} ezen belül fekszik: {zone}.",
+      "zoneOut": "{where} ezen kívül fekszik: {zone}; a határa {d} távolságra van.",
+      "zoneReleased": "{where} a környezetvédelmi övezet ({zone}) szélén lévő, felmentett területen fekszik.",
+      "zoneGreenFact": "Gyakorlatilag minden kitáblázott övezet zöld matricát kér; a kiegészítő tábla dönt.",
+      "zoneDate": "Övezeti adatok, állapot: {d} (a kiadó dátuma).",
+      "zoneRead": "Az övezethatár utolsó beolvasása: {d}."
     },
     "ask": {
       "label": "Kérdezze meg MI-asszisztensét",
