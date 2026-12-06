@@ -124,13 +124,20 @@ function lampHtml(lang: Lang, lamp: Lamp | null): string {
 
 const kmText = (lang: Lang, m: number, digits = 1): string => `${numberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(m)} km`;
 
+/** The reason the Autobahn GmbH's limited sight gives: its reading is old (with its Stand) or missing; null when read. */
+function sightTextOf(lang: Lang, sight: AutobahnSight | null, now: Date): string | null {
+  if (sight === null) return null;
+  const c = BLOCKS_COPY[lang].mw.ampel.sight;
+  return sight.state === "stale" ? fill(c.autobahnStale, { t: berlinWhen(lang, sight.at, now) }) : c.autobahnMissing;
+}
+
 /** The Ampel: the road's lamp, its reasons grouped by code (the API counts them), the scope line. */
 export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: Date, scope: "road" | "choice" = "road", sight: AutobahnSight | null = null): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
   // today's limited sight of the Autobahn GmbH keeps the lamp from green and is said as a reason of its own
   const lamp: Lamp = sight !== null && d.lamp === "green" ? "amber" : d.lamp;
   const w = LAMP_WORD[lamp];
-  const sightText = sight === null ? null : sight.state === "stale" ? fill(c.sight.autobahnStale, { t: berlinWhen(lang, sight.at, now) }) : c.sight.autobahnMissing;
+  const sightText = sightTextOf(lang, sight, now);
   type Row = { readonly lamp: Lamp; readonly html: string; readonly head: string };
   const rows: Row[] = d.lampReasons
     .filter((x) => x.count > 0)
@@ -146,10 +153,8 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
     rows.length === 0
       ? `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${esc(fill(c.green, { t: berlinWhen(lang, atOf(r), now) }))}`
       : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${rows[0]?.head ?? ""}`;
-  const why =
-    rows.length === 0
-      ? ""
-      : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map((x) => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.html}</li>`).join("")}</ol>`;
+  const reason = (x: Row): string => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.html}</li>`;
+  const why = rows.length === 0 ? "" : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map(reason).join("")}</ol>`;
   return `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}</div></div></section>`;
 }
 
@@ -293,7 +298,7 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
     const km = x.km === null ? "" : ` <span class="motorway__km">${esc(fill(c.km, { km: kmText(lang, x.km, 0) }))}</span>`;
     return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${nameHtml(x.junction.name)}${km} → <span class="mwc__other">${others}</span></li>`;
   });
-  return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>`, `<p class="motorway__note">${esc(c.crossings.note)}</p>`);
+  return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>`, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
 }
 
 const textOrNull = (v: unknown): string | null => (typeof v === "string" ? v : null);
@@ -368,7 +373,7 @@ export function roadWeatherCard(lang: Lang, r: BlockRead | null, now: Date): str
     const at = s.junction === null ? "" : `, ${esc(BLOCKS_COPY[lang].mw.parking.at.replace("{junction}", "\u0000"))}`.replace("\u0000", nameHtml(s.junction.name));
     return `<li id="mw-rw${String(i)}">${nameHtml(s.name)} (${esc(seg)}${at}) · ${esc(fill(c.next, { t: berlinWhen(lang, new Date(h.validAt), now), cls, temp }))}${air}</li>`;
   });
-  return cardHtml(lang, "roadweather", BLOCKS_COPY[lang].mw.cards.kind.roadweather, rows.length, freshHtml(lang, r, now), note + listHtml(items), `<p class="motorway__note">${esc(c.slipNote)} ${esc(c.point)}</p>`);
+  return cardHtml(lang, "roadweather", BLOCKS_COPY[lang].mw.cards.kind.roadweather, rows.length, freshHtml(lang, r, now), note + listHtml(items), { foot: `<p class="motorway__note">${esc(c.slipNote)} ${esc(c.point)}</p>` });
 }
 
 /** The towns at the road's exits, each once at its nearest exit, with its own lamp. */
@@ -509,7 +514,22 @@ function pageLead(words: MotorwayWords, road: string, exit: Junction | null, cou
  * The Ampel and "reported now": a kept answer past its life is said to be old and shows no lamp, no hour and no live
  * row (never an old state as current); a fresh one its lamp, its quiet line when nothing is reported, and today's hours.
  */
-function liveHead(lang: Lang, road: string, d: Conditions, cond: BlockRead, timeline: BlockRead | null, exit: Junction | null, now: Date, search = "", unread = false, kept = false): string {
+type LiveHeadInput = {
+  readonly road: string;
+  readonly d: Conditions;
+  readonly cond: BlockRead;
+  readonly timeline: BlockRead | null;
+  readonly exit: Junction | null;
+  /** The search box's slot, before the heading. */
+  readonly search: string;
+  /** Autobahn GmbH was never read for this road. */
+  readonly unread: boolean;
+  /** The answer is a kept one past its life. */
+  readonly kept: boolean;
+};
+
+function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
+  const { road, d, cond, timeline, exit, search, unread, kept } = i;
   const c = BLOCKS_COPY[lang].mw.page;
   const scope = exit === null ? "road" : "choice";
   const head = `${search}<h2 class="motorway__h2" id="motorway-now-t">${esc(c.now)}</h2>`;
@@ -601,7 +621,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const map = roadMapHtml(lang, road, { lines, junctions, reports: cond.stale ? [] : placed, cond, parking, charging, roadWeather }, now);
   const SEARCH = "\u0000mws\u0000";
   const body =
-    liveHead(lang, road, d, cond, timeline, exit, now, SEARCH, unread, cond0.stale) +
+    liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale }, now) +
     map +
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
     live.foot +

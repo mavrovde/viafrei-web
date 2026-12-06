@@ -128,7 +128,8 @@ export function scaleKm(widthKm: number): number {
   const target = widthKm / 5;
   const p = 10 ** Math.floor(Math.log10(target));
   const m = target / p;
-  return (m >= 5 ? 5 : m >= 2 ? 2 : 1) * p;
+  if (m >= 5) return 5 * p;
+  return (m >= 2 ? 2 : 1) * p;
 }
 
 /** At most this many context labels on the road's map (today's `OVERVIEW_LABELS_MAX`). */
@@ -192,6 +193,14 @@ function mapContextOf(vb: { readonly x: number; readonly y: number; readonly w: 
  * row. "" when the lines are not read or hold no line of the road: today's page draws no map for a road whose course it
  * does not hold, and its heading goes with it.
  */
+/** The points of a road's path ("M x y L x y … M x y …", as `pathsOf` writes it), in order. */
+function pointsOfPath(d: string): { readonly x: number; readonly y: number }[] {
+  return d.split(/[ML]/u).flatMap((pair) => {
+    const xy = pair.trim().split(" ");
+    return xy.length === 2 && xy[0] !== "" && xy[1] !== "" ? [{ x: Number(xy[0]), y: Number(xy[1]) }] : [];
+  });
+}
+
 export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date): string {
   const { lines, junctions, reports, cond } = i;
   if (lines === null) return "";
@@ -199,7 +208,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   if (d === undefined || d === "") return "";
   const c = BLOCKS_COPY[lang].mw.map;
   const js = junctions ?? [];
-  const pts = [...d.matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/gu)].map((m) => ({ x: Number(m[1]), y: Number(m[2]) }));
+  const pts = pointsOfPath(d);
   const jp = js.map((j) => frameOf(j.lat, j.lon));
   const all = [...pts, ...jp];
   const x0 = Math.min(...all.map((p) => p.x));
@@ -219,7 +228,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const of = (k: MarkKind): typeof marks => marks.filter((m) => m.k === k);
   const dot = (p: { readonly x: number; readonly y: number }): string => `M${r1(p.x)} ${r1(p.y)}h0`;
   const first = jp[0];
-  const last = jp[jp.length - 1];
+  const last = jp.at(-1);
   const layer = pointMarks(lang, i);
   const avoid = [...pts.map((p) => pointBox(p, u * 0.6)), ...marks.map((m) => pointBox(m.p, u * 1.2))];
   const ctx = mapContextOf(vb, u, otherRoads(lines, road), avoid);
@@ -245,10 +254,10 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const counted = (t: string, n: number): string => `${t} (${String(n)})`;
   const kinds = (["closure", "roadworks", "jam"] as const).filter((k) => of(k).length > 0);
   const countsDesc = kinds.map((k) => counted(word[k], of(k).length)).join(", ");
-  const desc =
-    first === undefined || last === undefined || js[0] === undefined || js[js.length - 1] === undefined
-      ? ""
-      : `${fillHtml(c.desc, { a: svgName(js[0].name), b: svgName(js[js.length - 1]!.name) }, { road })}${countsDesc === "" ? "" : ` ${esc(countsDesc)}.`} ${esc(stand)}.`;
+  const ja = js[0];
+  const jb = js.at(-1);
+  const countedPart = countsDesc === "" ? "" : " " + esc(countsDesc) + ".";
+  const desc = first === undefined || last === undefined || ja === undefined || jb === undefined ? "" : `${fillHtml(c.desc, { a: svgName(ja.name), b: svgName(jb.name) }, { road })}${countedPart} ${esc(stand)}.`;
   const svg =
     `<svg class="motorway__svg" viewBox="${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}" role="${links.length > 0 ? "group" : "img"}" aria-labelledby="mw-map-t${desc === "" ? "" : " mw-map-d"}" preserveAspectRatio="xMidYMid meet">` +
     `<title id="mw-map-t">${esc(fill(c.title, { road }))}</title>` +
@@ -413,33 +422,57 @@ export type AskInput = {
  */
 export function askExamples(lang: Lang, i: AskInput, now: Date): readonly QA[] {
   const c = BLOCKS_COPY[lang].mw.ask;
+  const road = nameHtml(i.road);
+  const out: QA[] = [...liveExamples(lang, i, now), ...plannedExample(lang, i, now), ...siteExamples(lang, i, now), ...routeExample(lang, i)];
+  out.push({ q: fillHtml(c.qRescue, { road }), a: citedHtml(BLOCKS_COPY[lang].mw.rules.rescue), source: rulesAttribution().text });
+  return out.slice(0, ASK_EXAMPLES);
+}
+
+/** Where a report is, as an example says it: its stretch, else its headline, else the kind's word. */
+function exampleWhere(lang: Lang, s: Situation, kind: string): string {
+  const w = whereHtml(lang, s);
+  if (w !== "") return w;
+  return nameHtml(s.headline === "" ? kind : s.headline);
+}
+
+/** The jams and the closures, over a fresh read. */
+function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
+  if (i.cond.stale) return [];
+  const c = BLOCKS_COPY[lang].mw.ask;
   const n = BLOCKS_COPY[lang].mw.page.n;
   const road = nameHtml(i.road);
   const t = berlinWhen(lang, atOf(i.cond), now);
   const autobahn = sourceOf(i.cond, "autobahn");
   const out: QA[] = [];
-  const where = (s: Situation, kind: string): string => {
-    const w = whereHtml(lang, s);
-    return w === "" ? nameHtml(s.headline === "" ? kind : s.headline) : w;
-  };
-  if (!i.cond.stale) {
-    const jam = i.reports.find((r) => r.card === "jams");
-    if (i.counts.jams > 0 && jam !== undefined) {
-      const delay = jam.s.delayMin !== null && jam.s.delayMin >= 1 ? ` ${esc(fill(c.delay, { m: jam.s.delayMin }))}` : "";
-      out.push({ q: fillHtml(c.qJams, { road }), a: fillHtml(c.aJams, { where: where(jam.s, BLOCKS_COPY[lang].mw.kind.jam) + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), source: autobahn });
-    }
-    const closures = i.reports.filter((r) => r.card === "closures");
-    const closure = closures.find((r) => r.s.kind === "closure") ?? closures[0];
-    if (i.counts.closures > 0 && closure !== undefined) out.push({ q: fillHtml(c.qClosures, { road }), a: fillHtml(c.aClosures, { where: where(closure.s, BLOCKS_COPY[lang].mw.kind.closure) }, { closures: plural(lang, n.closures, i.counts.closures), t }), source: autobahn });
+  const jam = i.reports.find((r) => r.card === "jams");
+  if (i.counts.jams > 0 && jam !== undefined) {
+    const delay = jam.s.delayMin !== null && jam.s.delayMin >= 1 ? " " + esc(fill(c.delay, { m: jam.s.delayMin })) : "";
+    out.push({ q: fillHtml(c.qJams, { road }), a: fillHtml(c.aJams, { where: exampleWhere(lang, jam.s, BLOCKS_COPY[lang].mw.kind.jam) + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), source: autobahn });
   }
+  const closures = i.reports.filter((r) => r.card === "closures");
+  const closure = closures.find((r) => r.s.kind === "closure") ?? closures[0];
+  if (i.counts.closures > 0 && closure !== undefined) out.push({ q: fillHtml(c.qClosures, { road }), a: fillHtml(c.aClosures, { where: exampleWhere(lang, closure.s, BLOCKS_COPY[lang].mw.kind.closure) }, { closures: plural(lang, n.closures, i.counts.closures), t }), source: autobahn });
+  return out;
+}
+
+/** The next planned closure. */
+function plannedExample(lang: Lang, i: AskInput, now: Date): QA[] {
   const p = i.planned?.[0];
-  if (i.planned !== null && p !== undefined) {
-    const lead = p.title === null || p.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(p.title);
-    const what = (p.subtitle ?? "") === "" ? lead : `${lead} · ${nameHtml(p.subtitle ?? "")}`;
-    const s = p.from === null ? t : berlinWhen(lang, new Date(p.from), now);
-    out.push({ q: fillHtml(c.qPlanned, { road }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, i.planned.length), s, t }), source: autobahn });
-  }
-  const at = (j: { readonly name: string } | null): string => (j === null ? "" : `(${fillHtml(BLOCKS_COPY[lang].mw.parking.at, { junction: nameHtml(j.name) })})`);
+  if (i.planned === null || p === undefined) return [];
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const t = berlinWhen(lang, atOf(i.cond), now);
+  const lead = p.title === null || p.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(p.title);
+  const what = (p.subtitle ?? "") === "" ? lead : `${lead} · ${nameHtml(p.subtitle ?? "")}`;
+  const s = p.from === null ? t : berlinWhen(lang, new Date(p.from), now);
+  return [{ q: fillHtml(c.qPlanned, { road: nameHtml(i.road) }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, i.planned.length), s, t }), source: sourceOf(i.cond, "autobahn") }];
+}
+
+/** A free lorry space and a fast charger, each with its junction. */
+function siteExamples(lang: Lang, i: AskInput, now: Date): QA[] {
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const road = nameHtml(i.road);
+  const out: QA[] = [];
+  const at = (j: { readonly name: string } | null): string => (j === null ? "" : "(" + fillHtml(BLOCKS_COPY[lang].mw.parking.at, { junction: nameHtml(j.name) }) + ")");
   const truck = i.truck ?? null;
   if (truck !== null && i.parking !== undefined && i.parking !== null) {
     const name = nameHtml(truck.name ?? BLOCKS_COPY[lang].place.parking.kind.truck);
@@ -450,12 +483,26 @@ export function askExamples(lang: Lang, i: AskInput, now: Date): readonly QA[] {
     const vars = { n: plural(lang, c.sites, fast.n), kw: FAST_KW, max: fast.maxKw, t: berlinWhen(lang, atOf(i.charging), now) };
     out.push({ q: fillHtml(c.qCharge, { road }), a: fillHtml(c.aCharge, { name: nameHtml(fast.label), where: at(fast.junction) }, vars), source: sourceOf(i.charging, fast.family) });
   }
+  return out;
+}
+
+/** The route: from its first junction to its last. */
+function routeExample(lang: Lang, i: AskInput): QA[] {
   const js = i.junctions ?? [];
   const a = js[0];
-  const b = js[js.length - 1];
-  if (a !== undefined && b !== undefined && js.length > 1) out.push({ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: nameHtml(a.name), b: nameHtml(b.name) }, { n: plural(lang, n.junctions, js.length) }), source: sourceOf(i.list, "bast_lcl") });
-  out.push({ q: fillHtml(c.qRescue, { road }), a: citedHtml(BLOCKS_COPY[lang].mw.rules.rescue), source: rulesAttribution().text });
-  return out.slice(0, ASK_EXAMPLES);
+  const b = js.at(-1);
+  if (a === undefined || b === undefined || js.length <= 1) return [];
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const road = nameHtml(i.road);
+  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: nameHtml(a.name), b: nameHtml(b.name) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }), source: sourceOf(i.list, "bast_lcl") }];
+}
+
+/** One example: the question, the answer, its source line, and the connect note. */
+function exampleHtml(lang: Lang, x: QA, note: string): string {
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const by = '<span lang="de">' + esc(x.source ?? "") + "</span>";
+  const src = x.source === null ? "" : `<p class="motorway__src">${fillHtml(c.source, { s: by })}</p>`;
+  return `<li><q class="pcard__q">${x.q}</q><p class="motorway__answer">${x.a}</p>${src}${note}</li>`;
 }
 
 /** The block, after the information: the invitation, the connect button, the endpoint chip and the examples. */
@@ -466,9 +513,7 @@ export function askHtml(lang: Lang, i: AskInput, now: Date): string {
   const examples =
     qa.length === 0
       ? ""
-      : `<h3 class="motorway__h motorway__subhead">${esc(c.example)}</h3><ul class="motorway__examples">${qa
-          .map((x) => `<li><q class="pcard__q">${x.q}</q><p class="motorway__answer">${x.a}</p>${x.source === null ? "" : `<p class="motorway__src">${fillHtml(c.source, { s: `<span lang="de">${esc(x.source)}</span>` })}</p>`}${note}</li>`)
-          .join("")}</ul>`;
+      : `<h3 class="motorway__h motorway__subhead">${esc(c.example)}</h3><ul class="motorway__examples">${qa.map((x) => exampleHtml(lang, x, note)).join("")}</ul>`;
   return (
     `<aside class="motorway__ask" aria-labelledby="motorway-ask-t"><h2 class="motorway__h2" id="motorway-ask-t">${esc(c.head)}</h2>` +
     `<p>${esc(c.invite)}</p>` +

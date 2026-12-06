@@ -36,10 +36,10 @@ const TYPE_WORDS: ReadonlySet<string> = new Set(["as", "ak", "ad"]);
 export function foldSearch(s: string): string {
   return s
     .toLocaleLowerCase("de")
-    .replace(/ä/gu, "ae")
-    .replace(/ö/gu, "oe")
-    .replace(/ü/gu, "ue")
-    .replace(/ß/gu, "ss")
+    .replaceAll("ä", "ae")
+    .replaceAll("ö", "oe")
+    .replaceAll("ü", "ue")
+    .replaceAll("ß", "ss")
     .normalize("NFKD")
     .replace(/[̀-ͯ]/gu, "")
     .replace(/[^a-z0-9]+/gu, " ")
@@ -82,26 +82,25 @@ export type SearchDoc = {
  * begins a word of the text (or, from three letters, sits inside one); an exact junction 1000, a junction whose words
  * begin with the query's 800, any other junction match 600, any other row 100 (+ 50 when its first word matches).
  */
+/** Whether the query asks one junction type (AS, AK, AD) and the junction's name is another. */
+function otherType(words: readonly string[], tw: readonly string[]): boolean {
+  const asked = words.find((w) => TYPE_WORDS.has(w));
+  const own = tw.find((t) => TYPE_WORDS.has(t));
+  return asked !== undefined && own !== undefined && asked !== own;
+}
+
 export function scoreOf(q: SearchQuery, s: Pick<SearchDoc, "text" | "no" | "junction">): number {
   if (q.words.length === 0) return 0;
   const isJ = s.junction !== undefined;
   const tw = wordsOf(s.text);
   const no = s.no === undefined || s.no === null ? null : foldSearch(s.no).replace(/\s+/gu, "");
   if (isJ && q.number !== null && no !== null && no === q.number) return 1000;
-  const asked = q.words.find((w) => TYPE_WORDS.has(w));
-  const own = tw.find((t) => TYPE_WORDS.has(t));
-  if (isJ && asked !== undefined && own !== undefined && asked !== own) return 0;
+  if (isJ && otherType(q.words, tw)) return 0;
   const named = q.words.filter((w) => !TYPE_WORDS.has(w) || !isJ);
   if (named.length === 0) return 0;
-  let prefixes = true;
-  for (const w of named) {
-    if (tw.some((t) => t.startsWith(w))) continue;
-    if (w.length >= 3 && tw.some((t) => t.includes(w))) {
-      prefixes = false;
-      continue;
-    }
-    return 0;
-  }
+  const found = wordsFound(named, tw);
+  if (found === null) return 0;
+  const prefixes = found === "prefixes";
   const core = tw.filter((t) => !TYPE_WORDS.has(t));
   const atStart = core[0] !== undefined && named[0] !== undefined && core[0].startsWith(named[0]);
   if (isJ) {
@@ -109,6 +108,20 @@ export function scoreOf(q: SearchQuery, s: Pick<SearchDoc, "text" | "no" | "junc
     return prefixes && atStart ? 800 : 600;
   }
   return 100 + (atStart ? 50 : 0);
+}
+
+/**
+ * How the query's words sit in the text's: every one begins a word ("prefixes"), or some, from three letters, only
+ * sit inside one ("inside"); null when a word is in none.
+ */
+function wordsFound(named: readonly string[], tw: readonly string[]): "prefixes" | "inside" | null {
+  let found: "prefixes" | "inside" = "prefixes";
+  for (const w of named) {
+    if (tw.some((t) => t.startsWith(w))) continue;
+    if (w.length < 3 || !tw.some((t) => t.includes(w))) return null;
+    found = "inside";
+  }
+  return found;
 }
 
 /** Levenshtein distance, bounded by `max` (anything above is `max + 1`). */
@@ -147,11 +160,25 @@ export function suggestions(raw: string, names: readonly string[]): readonly str
 
 const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'", nbsp: " " };
 
+/**
+ * Each tag (from a "<" to the next ">") as a space, a "<" with no ">" after it kept: what `replace(/<[^>]*>/g, " ")`
+ * does, in one pass over the text (the expression scans to the end from every "<" when no ">" follows).
+ */
+function withoutTags(html: string): string {
+  let out = "";
+  let from = 0;
+  for (let open = html.indexOf("<"); open >= 0; open = html.indexOf("<", from)) {
+    const close = html.indexOf(">", open);
+    if (close < 0) break;
+    out += html.slice(from, open) + " ";
+    from = close + 1;
+  }
+  return out + html.slice(from);
+}
+
 /** The visible text of an HTML fragment: comments and tags dropped, entities decoded, spaces folded. */
 export function textOf(html: string): string {
-  return html
-    .replace(/<!--[\s\S]*?-->/gu, " ")
-    .replace(/<[^>]*>/gu, " ")
+  return withoutTags(html.replace(/<!--[\s\S]*?-->/gu, " "))
     .replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/gu, (_m, e: string) => ENTITIES[e] ?? " ")
     .replace(/\s+/gu, " ")
     .trim();
@@ -160,7 +187,7 @@ export function textOf(html: string): string {
 /** A row's line without its map part (" · Karte" and the app slot beside it): the words of a link, never the row's own. */
 const withoutMapLinks = (html: string): string =>
   html
-    .replace(new RegExp(`\\s*·\\s*<a href="[^"]*" rel="${MAP_REL}"[^>]*>[\\s\\S]*?</a>`, "gu"), "")
+    .replace(new RegExp(String.raw`\s*·\s*<a href="[^"]*" rel="${MAP_REL}"[^>]*>[\s\S]*?</a>`, "gu"), "")
     .replace(/<!--vf-map:[^>]*-->/gu, "");
 
 const pointOfRow = (html: string): { readonly lat: number; readonly lon: number } | null => {
@@ -227,16 +254,34 @@ function foundText(lang: Lang, word: Plural, n: number, q: string): string {
 
 type Hit = SearchDoc & { readonly score: number };
 
+/** A junction's result label: its name, and its number in brackets when it has one. */
+function junctionLabel(j: RoadJunction): string {
+  const no = j.number === null || j.number === "" ? "" : ` (<span translate="no">${esc(j.number)}</span>)`;
+  return `<span translate="no">${esc(j.name)}</span>${no}`;
+}
+
 function hitHtml(lang: Lang, road: string, h: Hit, slug: (j: RoadJunction) => string, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.search;
   const j = h.junction;
-  const label = j !== undefined ? `<span translate="no">${esc(j.name)}</span>${j.number === null || j.number === "" ? "" : ` (<span translate="no">${esc(j.number)}</span>)`}` : esc(cut(h.text));
+  const label = j === undefined ? esc(cut(h.text)) : junctionLabel(j);
   const parts = [`<a href="#${esc(h.anchor)}">${label}</a>`];
   if (h.stand !== null) parts.push(`<span class="mws__stand">${esc(fill(c.stand, { t: berlinWhen(lang, h.stand, now) }))}</span>`);
-  if (j !== undefined) parts.push(`<a href="${esc(motorwayExitPath(lang, road, slug(j)))}">${esc(fill(c.stretch, { junction: "\u0000" })).replace("\u0000", `<span translate="no">${esc(j.name)}</span>`)}</a>`);
+  if (j !== undefined) {
+    const name = `<span translate="no">${esc(j.name)}</span>`;
+    parts.push(`<a href="${esc(motorwayExitPath(lang, road, slug(j)))}">${esc(fill(c.stretch, { junction: "\u0000" })).replace("\u0000", name)}</a>`);
+  }
   const map = h.at === null ? "" : mapLink(lang, h.at.lat, h.at.lon);
   if (map !== "") parts.push(map.replace(/^\s*·\s*/u, ""));
   return `<li class="mws__hit">${parts.join(" · ")}</li>`;
+}
+
+/** A group's heading: the route's two, the rules, or the card kind's own word. */
+function groupTitle(lang: Lang, g: SearchGroup): string {
+  const c = BLOCKS_COPY[lang].mw.search;
+  if (g === "junctions") return c.junctions;
+  if (g === "lands") return c.lands;
+  if (g === "rules") return c.rules;
+  return BLOCKS_COPY[lang].mw.cards.kind[g];
 }
 
 export type SearchInput = {
@@ -274,7 +319,8 @@ export function motorwaySearchHtml(lang: Lang, i: SearchInput, now: Date): strin
   let body: string;
   if (hits.length === 0) {
     const s = suggestions(q.raw, js.map((j) => j.name));
-    const sugg = s.length === 0 ? "" : `<p class="mws__did">${esc(c.didYouMean)} ${s.map((n) => `<a href="${esc(`${action}?find=${encodeURIComponent(n)}`)}#mw-search" translate="no">${esc(n)}</a>`).join(", ")}</p>`;
+    const suggested = (n: string): string => `<a href="${esc(action + "?find=" + encodeURIComponent(n))}#mw-search" translate="no">${esc(n)}</a>`;
+    const sugg = s.length === 0 ? "" : `<p class="mws__did">${esc(c.didYouMean)} ${s.map(suggested).join(", ")}</p>`;
     body =
       `<p class="mws__n" role="status" aria-live="polite">${esc(fill(c.none, { q: q.raw, road: i.road }))} · ${reset}</p>` +
       sugg +
@@ -283,8 +329,8 @@ export function motorwaySearchHtml(lang: Lang, i: SearchInput, now: Date): strin
     const best = hits[0]!.group;
     const groups = GROUP_ORDER.map((g) => ({ g, hs: hits.filter((h) => h.group === g) }))
       .filter((x) => x.hs.length > 0)
-      .sort((a, b) => (a.g === best ? -1 : b.g === best ? 1 : 0));
-    const title = (g: SearchGroup): string => (g === "junctions" ? c.junctions : g === "lands" ? c.lands : g === "rules" ? c.rules : BLOCKS_COPY[lang].mw.cards.kind[g]);
+      .sort((a, b) => Number(b.g === best) - Number(a.g === best));
+    const title = (g: SearchGroup): string => groupTitle(lang, g);
     body =
       `<p class="mws__n" role="status" aria-live="polite">${esc(foundText(lang, c.found, hits.length, q.raw))} · ${reset}</p>` +
       groups

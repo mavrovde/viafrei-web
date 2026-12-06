@@ -66,8 +66,22 @@ export function stretchOf(s: Situation): string | null {
   const strip = (n: string | null | undefined): string => (n ?? "").replace(/\bAS\s+/gu, "").trim();
   const a = strip(s.position?.junctionFrom);
   const b = strip(s.position?.junctionTo);
-  const t = a !== "" && b !== "" && a !== b ? `${a} – ${b}` : a !== "" ? a : b;
+  if (a !== "" && b !== "" && a !== b) return `${a} – ${b}`;
+  const t = a === "" ? b : a;
   return t === "" ? null : t;
+}
+
+/** Since or until when a report holds, as the first block says it. */
+function whenOf(lang: Lang, card: PlacedReport["card"], from: Date, until: Date | null, now: Date): Exclude<TopItem["when"], undefined> {
+  const h = PAGE_HEAD_COPY[lang];
+  const since = (d: Date): string => esc(fill(h.since, { t: berlinWhen(lang, d, now) }));
+  const till = (d: Date): string => esc(fill(h.until, { t: berlinWhen(lang, d, now) }));
+  const begun = !Number.isNaN(from.getTime()) && from.getTime() <= now.getTime();
+  // a jam says since when; a closure or works with an end says since when too, once it has begun, so a long one reads as long
+  if (card === "jams") return begun ? raw(since(from)) : null;
+  if (until === null) return null;
+  const works = card === "closures" || card === "roadworks";
+  return works && begun && from < until ? [raw(since(from)), raw(till(until))] : raw(till(until));
 }
 
 /** One report as a first-block item: what, where (linked to its card) with its direction, and since or until when. */
@@ -77,12 +91,7 @@ function itemOf(lang: Lang, road: string, x: PlacedReport, now: Date): TopItem {
   const severity = SEVERITY[x.card];
   const from = new Date(s.validity.from);
   const until = s.validity.until === null ? null : new Date(s.validity.until);
-  const works = x.card === "closures" || x.card === "roadworks";
-  const since = (d: Date): string => esc(fill(h.since, { t: berlinWhen(lang, d, now) }));
-  const till = (d: Date): string => esc(fill(h.until, { t: berlinWhen(lang, d, now) }));
-  const begun = !Number.isNaN(from.getTime()) && from.getTime() <= now.getTime();
-  // a jam says since when; a closure or works with an end says since when too, once it has begun, so a long one reads as long
-  const when = x.card === "jams" ? (begun ? raw(since(from)) : null) : until === null ? null : works && begun && from < until ? [raw(since(from)), raw(till(until))] : raw(till(until));
+  const when = whenOf(lang, x.card, from, until, now);
   const dir = s.directionText === null || s.directionText.trim() === "" ? "" : ` · ${nameHtml(s.directionText.trim())}`;
   const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v !== "").join(" - ");
   return {
@@ -119,12 +128,19 @@ function firstSources(i: FirstInput): readonly string[] {
   return [...live, ...route].filter((x, k, xs) => xs.indexOf(x) === k);
 }
 
+/** The first block's sentence: the error when Autobahn GmbH was not read, the stale one, the counted line, or "nothing". */
+function firstSentence(h: (typeof PAGE_HEAD_COPY)[Lang], i: FirstInput): string {
+  if (i.unread === true) return h.error;
+  if (i.cond.stale) return h.stale;
+  return i.countsLine ?? h.nothing;
+}
+
 /** The first block: the lamp and the counted line, the first items, the sources, the jump chips. */
 export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string {
   const h = PAGE_HEAD_COPY[lang];
   const kind = BLOCKS_COPY[lang].mw.cards.kind;
   const lamp: StatusLamp = i.cond.stale ? "unknown" : LAMP[i.lamp];
-  const sentence = i.unread === true ? h.error : i.cond.stale ? h.stale : (i.countsLine ?? h.nothing);
+  const sentence = firstSentence(h, i);
   const stand = i.unread === true ? null : fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(i.cond), now) });
   const items = i.cond.stale ? [] : (["closures", "jams", "warnings", "roadworks"] as const).flatMap((card) => i.placed.filter((x) => x.card === card).slice(0, TOP_ITEMS_DESK).map((x) => itemOf(lang, i.road, x, now)));
   const texts = firstSources(i);
@@ -156,17 +172,29 @@ export function roadKm(lines: BlockRead | null, road: string): number | null {
   let m = 0;
   for (const f of features) {
     if (f.properties?.road !== road) continue;
-    const g = f.geometry;
-    const chains = (g?.type === "LineString" ? [g.coordinates] : g?.type === "MultiLineString" ? g.coordinates : []) as readonly (readonly (readonly number[])[])[];
-    for (const chain of chains) {
-      for (let k = 1; k < chain.length; k += 1) {
-        const a = chain[k - 1]!;
-        const b = chain[k]!;
-        m += metresBetween({ lat: a[1]!, lon: a[0]! }, { lat: b[1]!, lon: b[0]! });
-      }
-    }
+    for (const chain of chainsOf(f.geometry)) m += chainMetres(chain);
   }
   return m >= 1000 ? m / 1000 : null;
+}
+
+type Chain = readonly (readonly number[])[];
+
+/** A line's chains: a LineString's one, a MultiLineString's each, none of anything else. */
+function chainsOf(g: { type?: string; coordinates?: unknown } | undefined): readonly Chain[] {
+  if (g?.type === "LineString") return [g.coordinates as Chain];
+  if (g?.type === "MultiLineString") return g.coordinates as readonly Chain[];
+  return [];
+}
+
+/** A chain's length along its points, metres. */
+function chainMetres(chain: Chain): number {
+  let m = 0;
+  for (let k = 1; k < chain.length; k += 1) {
+    const a = chain[k - 1]!;
+    const b = chain[k]!;
+    m += metresBetween({ lat: a[1]!, lon: a[0]! }, { lat: b[1]!, lon: b[0]! });
+  }
+  return m;
 }
 
 /** The ids an HTML text renders: a link is made only to one of these. */
@@ -186,8 +214,11 @@ function fillHtml(template: string, slots: Readonly<Record<string, string>>): st
 function linkFigure(text: string, id: string, link: (id: string, html: string) => string): string {
   const m = /\d/u.exec(text);
   if (m === null) return esc(text);
-  const tail = /[).]+$/u.exec(text.slice(m.index))?.[0] ?? "";
-  const body = text.slice(m.index, text.length - tail.length);
+  // the closing brackets and full stops at the end, counted back from it (no regular expression: linear on any text)
+  let end = text.length;
+  while (end > m.index && (text[end - 1] === ")" || text[end - 1] === ".")) end -= 1;
+  const tail = text.slice(end);
+  const body = text.slice(m.index, end);
   return `${esc(text.slice(0, m.index))}${link(id, esc(body))}${esc(tail)}`;
 }
 
@@ -229,12 +260,13 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
   const link = (id: string, html: string): string => (ids.has(id) ? `<a class="mw-in" href="#${esc(id)}">${html}</a>` : html);
   const js = i.junctions ?? [];
   const first = js[0];
-  const last = js[js.length - 1];
+  const last = js.at(-1);
   const vb = /<svg class="motorway__svg" viewBox="([^"]+)"/u.exec(i.page)?.[1];
   const thumb = vb === undefined || !ids.has("mw-map-g") ? "" : `<a class="motorway__thumb" href="#mw-map-h" aria-label="${esc(PAGE_HEAD_COPY[lang].map)}"><svg viewBox="${esc(vb)}" aria-hidden="true" focusable="false"><use href="#mw-map-g"/></svg></a>`;
   const happening = happeningHtml(lang, i);
   if (js.length < 2 || first === undefined || last === undefined || first.name.trim() === "" || last.name.trim() === "") {
-    return `<p class="lead motorway__intro">${thumb}${esc(i.fallback)}${happening === "" ? "" : ` ${happening}`}</p>`;
+    const after = happening === "" ? "" : " " + happening;
+    return `<p class="lead motorway__intro">${thumb}${esc(i.fallback)}${after}</p>`;
   }
   const parts = [fillHtml(c.route, { road: nameHtml(i.road), a: link(junctionAnchor(first), nameHtml(first.name)), b: link(junctionAnchor(last), nameHtml(last.name)) })];
   const km = roadKm(i.lines, i.road);
@@ -252,7 +284,8 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
   parts.push(linkFigure(plural(lang, c.junctions, js.length), "mw-junctions", link));
   const k = js.filter((j) => j.kind === "AK" || j.kind === "AD" || /^(?:AK|AD)\b/u.test(j.name)).length;
   if (k > 0) parts.push(linkFigure(plural(lang, c.interchanges, k), "mwk-crossings", link));
-  return `<p class="lead motorway__intro">${thumb}${parts.join("")}${esc(c.end)}</p>${happening === "" ? "" : `<p class="motorway__note">${happening}</p>`}`;
+  const under = happening === "" ? "" : `<p class="motorway__note">${happening}</p>`;
+  return `<p class="lead motorway__intro">${thumb}${parts.join("")}${esc(c.end)}</p>${under}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -262,14 +295,24 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
 /** The families a read's rows name (`sourceFamily`, `alsoFamilies`, `family`), anywhere in its data. */
 export function familiesIn(v: unknown, out: Set<string> = new Set()): Set<string> {
   if (Array.isArray(v)) for (const x of v) familiesIn(x, out);
-  else if (typeof v === "object" && v !== null) {
-    for (const [k, x] of Object.entries(v)) {
-      if ((k === "sourceFamily" || k === "family") && typeof x === "string") out.add(x);
-      else if (k === "alsoFamilies" && Array.isArray(x)) for (const f of x) if (typeof f === "string") out.add(f);
-      else familiesIn(x, out);
-    }
-  }
+  else if (typeof v === "object" && v !== null) for (const [k, x] of Object.entries(v)) familiesOfEntry(k, x, out);
   return out;
+}
+
+/**
+ * One key of an object: the family it names, or the families it lists. As the shipped code read (its `else` bound to
+ * the list's string test): no other key is looked into, and a list entry that is not a string reads the list again.
+ */
+function familiesOfEntry(k: string, x: unknown, out: Set<string>): void {
+  if ((k === "sourceFamily" || k === "family") && typeof x === "string") {
+    out.add(x);
+    return;
+  }
+  if (k !== "alsoFamilies" || !Array.isArray(x)) return;
+  for (const f of x) {
+    if (typeof f === "string") out.add(f);
+    else familiesIn(x, out);
+  }
 }
 
 /** Whether a read holds a row: a non-empty list anywhere in its data. */

@@ -6,7 +6,7 @@
 #
 #   bash packages/web/scripts/record-todays-motorway-outline.sh <checkout of the main app>
 #
-# The checkout must have its dependencies installed. A temporary test is written beside the renderer
+# The checkout must have its dependencies installed (its own vitest is run from its node_modules/.bin, never fetched). A temporary test is written beside the renderer
 # (packages/digest/src/presentation/zz-outline-export.test.ts), run once and removed; the fixture's `_about` names the
 # main app's commit it was recorded from. Exit 2 when the checkout is not the main app or is not clean.
 set -euo pipefail
@@ -17,7 +17,7 @@ OUT="$HERE/test/fixtures/todays-motorway-outline.json"
 PRES="$MAIN/packages/digest/src/presentation"
 SRC="$PRES/motorway-seo.test.ts"
 
-if [ -z "$MAIN" ] || [ ! -f "$SRC" ] || [ ! -f "$PRES/motorway-tiles.ts" ]; then
+if [[ -z "$MAIN" || ! -f "$SRC" || ! -f "$PRES/motorway-tiles.ts" ]]; then
   echo "usage: $0 <checkout of the main app> (needs packages/digest/src/presentation/motorway-seo.test.ts)" >&2
   exit 2
 fi
@@ -25,7 +25,7 @@ if ! git -C "$MAIN" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   echo "$MAIN is not a git checkout; record only from a commit" >&2
   exit 2
 fi
-if [ -n "$(git -C "$MAIN" status --porcelain)" ]; then
+if [[ -n "$(git -C "$MAIN" status --porcelain)" ]]; then
   echo "the main app's checkout is not clean; record only from a commit" >&2
   exit 2
 fi
@@ -66,8 +66,13 @@ describe("outline export", () => {
 EOF
 } > "$TMP"
 
+VITEST="$MAIN/node_modules/.bin/vitest"
+if [[ ! -x "$VITEST" ]]; then
+  echo "$VITEST is missing; install the main app's dependencies first" >&2
+  exit 2
+fi
 LOG="$(mktemp)"
-if ! (cd "$MAIN" && VF_OUTLINE_OUT="$OUT" npx vitest run packages/digest/src/presentation/zz-outline-export.test.ts >"$LOG" 2>&1); then
+if ! (cd "$MAIN" && VF_OUTLINE_OUT="$OUT" "$VITEST" run packages/digest/src/presentation/zz-outline-export.test.ts >"$LOG" 2>&1); then
   cat "$LOG" >&2
   rm -f "$LOG"
   exit 2

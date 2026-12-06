@@ -118,7 +118,8 @@ export async function resolveMotorwayPage(lang: Lang, raw: string, rest: string 
   // the road page's search (`?find=`, today's box) is the API page's own: answered there, on the bare road page alone
   const searchOnly = segments.length === 0 && [...params.keys()].length > 0 && [...params.keys()].every((k) => k === "find");
   const viaApi = api !== undefined && ([...params.keys()].length === 0 || searchOnly) && (segments.length === 0 ? api.motorway : exit !== null && api.exit);
-  return viaApi ? apiMotorwayPage(lang, a.road, exit, api, searchOnly ? motorwaySearchText(params) : null) : digestMotorwayPage(lang, a.road, segments, exit, o, params);
+  if (!viaApi) return digestMotorwayPage(lang, a.road, segments, exit, o, params);
+  return apiMotorwayPage(lang, a.road, exit, api, searchOnly ? motorwaySearchText(params) : null);
 }
 
 export type MotorwayIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "redirect"; readonly to: `/${string}` } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };
