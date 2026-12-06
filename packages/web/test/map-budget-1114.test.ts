@@ -56,7 +56,9 @@ beforeAll(async () => {
   measured["München"] = heaviest(await get("/internal/place/cards?at=ags%3A09162000&lang=de"));
   measured["Köln Hbf"] = heaviest(await get("/internal/station/koeln-hbf/area?lang=de"));
   console.log(`#1114 map budget (gzip bytes, max ${String(MAP_GZIP_MAX)}): ${Object.entries(measured).map(([k, v]) => `${k} ${String(v)}`).join(", ")}`);
-}, 60_000);
+  // the measure is bytes, never time: the production-scale digest and every A7 exit page are ~20 s of CPU alone, and the
+  // hook has the time a loaded machine needs for them (a slower run measures the same bytes)
+}, 180_000);
 afterAll(async () => {
   await digest.close();
 });
