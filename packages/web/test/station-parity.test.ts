@@ -12,8 +12,9 @@ import { all, first, text, type El } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
+import { calendarDay } from "../src/lib/dates.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { chipsOf, renderStationPage, sectionsOf, STATION_AROUND_ROWS, STATION_NEARBY, STATION_PARKING_CHARGING_M, type StationReads } from "../src/blocks/station-page.js";
+import { chipsOf, renderStationPage, sectionsOf, sourcesCard, STATION_AROUND_ROWS, STATION_CHARGING_CIRCLE, STATION_NEARBY, STATION_PARKING_CHARGING_M, type StationReads } from "../src/blocks/station-page.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { apiRendersStation, resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { departuresOf } from "../src/blocks/departures.js";
@@ -341,6 +342,20 @@ describe("the sources: today's card", () => {
     turnsRed(check, html, html.replace(/<li>[\s\S]*?<\/li>/u, ""));
   });
 
+  it("the Stand is the Europe/Berlin day: late in the UTC evening it is already the next day", () => {
+    const r = env("listStationDepartures");
+    const late = { ...r, meta: { ...r.meta, attribution: r.meta.attribution.slice(0, 1), freshness: r.meta.attribution.slice(0, 1).map((a) => ({ family: a.family, dataAsOf: "2026-11-30T23:30:00Z" })) } };
+    const html = sourcesCard("de", [late]);
+    const check = (h: string): void => {
+      expect(text(one(h, ".stpage__stand"))).toBe(fill(c.page.stand, { t: calendarDay("2026-12-01", "de") }));
+    };
+    turnsRed(check, html, sourcesCard("de", [{ ...late, meta: { ...late.meta, freshness: late.meta.freshness.map((f) => ({ ...f, dataAsOf: "2026-11-30T22:30:00Z" })) } }]));
+  });
+
+  it("no ODbL notice for a station known only through the OpenStreetMap match: no answer marks it (a switch blocker)", () => {
+    expect(outer(render("de"), "station-sources")).not.toMatch(/OpenStreetMap|ODbL/u);
+  });
+
   it("a part not read adds no source: only the answers that came are credited", () => {
     const n = (o: Partial<StationReads>): number => all(outer(render("de", o), "station-sources"), "ul.stpage__sources li").length;
     expect(n({ nearby: env("listNearby"), stations: env("listStations") })).toBeGreaterThan(n({}));
@@ -534,8 +549,8 @@ describe("parking and charging: today's charging filter bar", () => {
     const p = pageOf();
     return { page: { data: p.data, meta: { ...(p.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale: false }, board: env("listStationDepartures"), lifts: env("listStationFacilities"), charging: env("listChargingOptions"), parking: env("listParkingOptions") };
   };
-  const half = (q: string): string => {
-    const r = renderStationPage("de", reads(), NOW, undefined, chargingFilterOf(new URLSearchParams(q)));
+  const half = (q: string, charging: BlockRead = env("listChargingOptions")): string => {
+    const r = renderStationPage("de", { ...reads(), charging }, NOW, undefined, chargingFilterOf(new URLSearchParams(q)));
     const card = outer(r?.html ?? "", "pcard-station-around");
     return card.slice(card.lastIndexOf('<section class="stlive__around">'));
   };
@@ -578,6 +593,40 @@ describe("parking and charging: today's charging filter bar", () => {
     const said = `Jetzt frei: ${String(free)} von ${String(ring().length)} geprüften Ladestandorten. Ausgeblendet: ${String(ring().length - free)} (`;
     expect(text(one(freeHalf, "p.evf__count")).slice(0, said.length)).toBe(said);
     expect(kids(one(freeHalf, "ul.pcard__list"), "li")).toBe(Math.min(STATION_AROUND_ROWS, free));
+  });
+
+  it("groups the operators by today's brand key: two EnBW spellings are one option counting both, and ev_op=enbw keeps both", () => {
+    const rows = (env("listChargingOptions").data as Record<string, unknown>[]).map((x) => ({ ...x }));
+    const near = rows.filter((x) => (x["distanceM"] as number) <= STATION_PARKING_CHARGING_M).sort((a, b) => (a["distanceM"] as number) - (b["distanceM"] as number));
+    const [one1, two] = near;
+    if (one1 === undefined || two === undefined) throw new Error("two sites in the ring");
+    one1["operator"] = "EnBW mobility+ AG";
+    two["operator"] = "EnBW ODR AG";
+    const r = block("listChargingOptions", rows);
+    const html = half("", r);
+    const check = (h: string): void => {
+      const enbw = all(h, "option").filter((o) => o.attrs["value"] === "enbw");
+      expect(enbw.map((o) => text(o))).toEqual(["EnBW mobility+ AG (2)"]);
+      expect(all(h, "option").filter((o) => /EnBW/u.test(text(o)))).toHaveLength(1);
+    };
+    turnsRed(check, html, html.replace('value="enbw"', 'value="enbwodr"'));
+    const kept = half("ev_op=enbw", r);
+    expect(all(one(kept, "ul.pcard__list"), "li").length).toBe(2);
+    expect(text(one(kept, "p.evf__count"))).toContain(fill(w.matching.other, { n: 2, m: ring().length, d: "500 m" }));
+    expect(["EnBW mobility+ AG", "EnBW ODR AG", "ENBW", "IONITY GmbH", "IONITY", "Tesla, Inc.", "Tesla Germany GmbH", "BP Europa SE", "E.ON Drive GmbH", "Stadtwerke GmbH", "", null].map(operatorKeyOf)).toEqual(["enbw", "enbw", "enbw", "ionity", "ionity", "tesla", "tesla", "bp", "eon", "-", "-", "-"]);
+  });
+
+  it("a read that filled its limit (100 sites) may not hold the whole circle: no summary and no bar, the nearest rows still shown", () => {
+    const base = env("listChargingOptions").data as Record<string, unknown>[];
+    const full = Array.from({ length: STATION_CHARGING_CIRCLE }, (_, i) => ({ ...base[i % base.length], id: `x${String(i)}` }));
+    const html = half("ev_kw=hpc", block("listChargingOptions", full));
+    const check = (h: string): void => {
+      expect(first(h, "p.evst__sum")).toBeNull();
+      expect(first(h, "form.evf")).toBeNull();
+      expect(first(h, "p.evf__none")).toBeNull();
+      expect(all(one(h, "ul.pcard__list"), "li")).toHaveLength(STATION_AROUND_ROWS);
+    };
+    turnsRed(check, html, half("ev_kw=hpc", block("listChargingOptions", full.slice(1))));
   });
 
   it("reads the address's choices by their shape and drops what it does not know; the terms of use stay with today's page", () => {

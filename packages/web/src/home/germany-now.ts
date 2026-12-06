@@ -213,13 +213,13 @@ export function asGermanyNow(envelope: unknown): GermanyNow | null {
   return { data: { tiles: parts }, meta };
 }
 
-/** An answer's meta, when it holds: `generatedAt` a date, every attribution complete, the notes present. */
 /** One family's freshness entry: its family and its data instant; none when it names no family. */
 function freshnessOf(f: Readonly<Record<string, unknown>>): { readonly family: string; readonly dataAsOf: string | null }[] {
   if (typeof f["family"] !== "string") return [];
   return [{ family: f["family"], dataAsOf: typeof f["dataAsOf"] === "string" ? f["dataAsOf"] : null }];
 }
 
+/** An answer's meta, when it holds: `generatedAt` a date, every attribution complete, the notes present. */
 export function metaOf(meta: unknown): NowMeta | null {
   if (!isObj(meta)) return null;
   if (typeof meta["generatedAt"] !== "string" || Number.isNaN(Date.parse(meta["generatedAt"]))) return null;

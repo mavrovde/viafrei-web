@@ -54,12 +54,36 @@ export function connectorOf(name: unknown): Connector | null {
   return null;
 }
 
-/** An operator's key: its published name folded to letters and digits, at most 40; "-" for none. */
+/** The words that never name a brand: legal forms and generic words (today's `OPERATOR_STOP_WORDS`). */
+export const OPERATOR_STOP_WORDS: readonly string[] = [
+  "gmbh", "mbh", "kgaa", "ohg", "gbr", "und", "haftungsbeschränkt",
+  "stadtwerke", "energie", "energieversorgung", "mobility", "mobilität",
+  "deutschland", "germany", "charging", "service", "services", "solution",
+  "solutions", "ladestation", "ladestationen", "holding", "gesellschaft",
+  "für", "der", "die", "das", "the", "emobility", "recharge", "inc", "ltd",
+  "cokg", "gmbhcokg",
+];
+
+/** The two-letter words that do name a brand (today's `OPERATOR_SHORT_BRANDS`): "BP Europa SE", "GP JOULE Connect GmbH". */
+export const OPERATOR_SHORT_BRANDS: readonly string[] = ["bp", "gp"];
+
+/** The characters a key word is made of; everything else separates words. */
+const WORD_SPLIT = /[^a-z0-9äöüß]+/u;
+
+/** Whether a word names a brand: three letters or more, or a short brand, and no stop word. */
+const brandWord = (w: string): boolean => (w.length >= 3 || OPERATOR_SHORT_BRANDS.includes(w)) && !OPERATOR_STOP_WORDS.includes(w);
+
+/**
+ * An operator's brand key (today's `operatorKey`): lower-cased, dots removed, split on anything not a letter or digit,
+ * the first word that names a brand kept. "EnBW mobility+ AG", "EnBW ODR AG" and "ENBW" are `enbw`; "IONITY GmbH" is
+ * `ionity`; "Tesla Germany GmbH" is `tesla`. "-" (operator not stated) when the name is absent or all stop words.
+ */
 export function operatorKeyOf(name: unknown): string {
-  const k = (str(name) ?? "").toLowerCase().replaceAll(/[^a-z0-9äöüß]/gu, "").slice(0, 40);
-  return k === "" ? NO_OPERATOR_KEY : k;
+  const words = (str(name) ?? "").toLowerCase().replaceAll(".", "").split(WORD_SPLIT);
+  return words.find(brandWord)?.slice(0, 40) ?? NO_OPERATOR_KEY;
 }
-const OP_VALUE = /^(?:-|[a-z0-9äöüß]{1,40})$/u;
+/** An operator key as the address may carry it: "-", a short brand, or 3 to 40 key characters (today's `OP_VALUE`). */
+const OP_VALUE = /^(?:-|bp|gp|[a-z0-9äöüß]{3,40})$/u;
 
 /** Each value of an address key, split at commas, trimmed, at most 16. */
 function valuesOf(q: URLSearchParams, key: string): readonly string[] {
@@ -167,16 +191,23 @@ const box = (name: string, value: string, on: boolean, label: string): string =>
 };
 const fieldset = (legend: string, boxes: readonly string[]): string => (boxes.length === 0 ? "" : `<fieldset class="tpf__set evf__set"><legend class="tpf__legend">${esc(legend)}</legend><div class="tpf__opts">${boxes.join("")}</div></fieldset>`);
 
-/** The operators of the circle with their sites, by key, in their first published spelling; "operator not stated" last. */
+/** The spelling most sites publish, the first in alphabet on a tie (today's facet label). */
+function labelOf(spellings: ReadonlyMap<string, number>): string | null {
+  return [...spellings].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+}
+
+/** The operators of the circle with their sites, by brand key, in their most published spelling; "operator not stated" last. */
 function operatorsOf(sites: readonly Row[]): readonly { readonly key: string; readonly label: string | null; readonly n: number }[] {
-  const by = new Map<string, { key: string; label: string | null; n: number }>();
+  const by = new Map<string, { n: number; spellings: Map<string, number> }>();
   for (const x of sites) {
     const key = operatorKeyOf(x["operator"]);
-    const o = by.get(key) ?? { key, label: str(x["operator"]), n: 0 };
+    const o = by.get(key) ?? { n: 0, spellings: new Map<string, number>() };
     o.n += 1;
+    const name = str(x["operator"]);
+    if (name !== null) o.spellings.set(name, (o.spellings.get(name) ?? 0) + 1);
     by.set(key, o);
   }
-  return [...by.values()].sort((a, b) => Number(a.key === NO_OPERATOR_KEY) - Number(b.key === NO_OPERATOR_KEY) || b.n - a.n || (a.label ?? "").localeCompare(b.label ?? ""));
+  return [...by].map(([key, o]) => ({ key, label: labelOf(o.spellings), n: o.n })).sort((a, b) => Number(a.key === NO_OPERATOR_KEY) - Number(b.key === NO_OPERATOR_KEY) || b.n - a.n || (a.label ?? "").localeCompare(b.label ?? ""));
 }
 
 /** The operator `<select>` with counts; "" when the circle names fewer than two and none is asked. */

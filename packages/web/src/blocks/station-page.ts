@@ -11,15 +11,16 @@
  * with it), and beside it `listStationDepartures`, `listStationFacilities` (by the same slug) and, at the station's
  * point, `listStopBoards`, `listRoadConditions`, `listParkingOptions`, `listChargingOptions`, `listNearby`,
  * `describeLocation` and `listStations`; for a station with an EVA number `getTrainBoard`, whose interchange names the
- * lines here (DB's train board is no card of today's page, so its departures are not shown). A read that fails says so in its card; nothing is guessed. No fuel datum is read here: the place cards of the
- * station's point (`placeCardsArea`) keep the fuel card the person-gated fragment.
+ * lines here (DB's train board is no card of today's page, so its departures are not shown). A read that fails says
+ * so in its card; nothing is guessed. No fuel datum is read here: the place cards of the station's point
+ * (`placeCardsArea`) keep the fuel card the person-gated fragment.
  */
 import { esc, LAND_KEYS, landNameOf } from "@viafrei/design";
 import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml, type Departure } from "./departures.js";
 import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
@@ -364,22 +365,31 @@ function rowPoint(v: unknown): { readonly lat: number; readonly lon: number } | 
   const lon = num(v["lon"]);
   return lat === null || lon === null ? null : { lat, lon };
 }
+type OwnStop = { readonly slug: string | null; readonly family: string | null };
+
+/** Whether a stop is the station's own: its page, or its family. */
+const isOwnStop = (x: Row, family: string | null, own: OwnStop): boolean => (own.slug !== null && str(x["slug"]) === own.slug) || (family !== null && family === own.family);
+
+/** One stop board as a stop of the list, when it is named, within the walk, not the station's own and the first of its family. */
+function nearbyStopOf(x: Row, own: OwnStop, seen: Set<string>): Omit<NearbyStop, "letter">[] {
+  const name = str(x["name"]);
+  const metres = num(x["distanceM"]);
+  const family = familyOf(str(x["stopId"]));
+  if (name === null || metres === null || metres > STATION_NEARBY.stopsM || isOwnStop(x, family, own)) return [];
+  if (family !== null) {
+    if (seen.has(family)) return [];
+    seen.add(family);
+  }
+  return [{ name, family, metres, point: rowPoint(x["location"]), raw: arr(x["departures"]).filter(isObj) }];
+}
+
 /** The stops of the stop boards within the walk, the station's own left out (its family, or its page), nearest first, one per family, lettered. */
-export function nearbyStopsOf(data: unknown, own: { readonly slug: string | null; readonly family: string | null }): readonly NearbyStop[] | null {
+export function nearbyStopsOf(data: unknown, own: OwnStop): readonly NearbyStop[] | null {
   if (!isObj(data) || !Array.isArray(data["stops"])) return null;
   const seen = new Set<string>();
   return data["stops"]
     .filter(isObj)
-    .flatMap((x) => {
-      const name = str(x["name"]);
-      const metres = num(x["distanceM"]);
-      const family = familyOf(str(x["stopId"]));
-      if (name === null || metres === null || metres > STATION_NEARBY.stopsM) return [];
-      if ((own.slug !== null && str(x["slug"]) === own.slug) || (family !== null && family === own.family)) return [];
-      if (family !== null && seen.has(family)) return [];
-      if (family !== null) seen.add(family);
-      return [{ name, family, metres, point: rowPoint(x["location"]), raw: arr(x["departures"]).filter(isObj) }];
-    })
+    .flatMap((x) => nearbyStopOf(x, own, seen))
     .sort((a, b) => a.metres - b.metres)
     .slice(0, STATION_NEARBY.stops)
     .map((x, i) => ({ ...x, letter: STOP_LETTERS[i] ?? "" }));
@@ -520,7 +530,7 @@ export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | unde
       if (seen.has(a.family) || a.family === "tankerkoenig") return [];
       seen.add(a.family);
       const day = r.meta.freshness?.find((f) => f.family === a.family)?.dataAsOf ?? null;
-      const t = day === null || Number.isNaN(Date.parse(day)) ? "" : `<span class="stpage__stand">${esc(fill(c.page.stand, { t: calendarDay(new Date(day).toISOString().slice(0, 10), lang) }))}</span>`;
+      const t = day === null || Number.isNaN(Date.parse(day)) ? "" : `<span class="stpage__stand">${esc(fill(c.page.stand, { t: calendarDay(berlinDayOf(new Date(day)), lang) }))}</span>`;
       return [`<li>${creditsOf(contextOf(lang, r), [a])}${t}</li>`];
     });
   });
