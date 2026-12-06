@@ -200,6 +200,18 @@ describe("the around block against today's", () => {
     expect(foot).not.toContain(line(own));
   });
 
+  it("the page's own site the only row around: the card credits no source at all", async () => {
+    const near = nearAnswer();
+    near.data = [(near.data as unknown as Record<string, unknown>[])[0]] as unknown as Env["data"];
+    const texts = (near.meta.attribution as { family: string; text: string }[]).map((x) => x.text);
+    const a = await pageOf("de", { listChargingOptions: () => ok(near) });
+    if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
+    const card = chargingCardOf(a.area.html);
+    expect(card).not.toBe("");
+    const foot = /<footer[\s\S]*?<\/footer>/u.exec(card)?.[0] ?? "";
+    for (const t of texts) expect(foot).not.toContain(t);
+  });
+
   it("the mutant that keeps the site in its card is caught by the same predicate", () => {
     const own = { slug: SLUG };
     const rows = (nearAnswer().data as unknown as unknown[]).flatMap((x) => {

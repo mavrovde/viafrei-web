@@ -175,9 +175,9 @@ const NEVER_CREDITED = new Set(["tankerkoenig"]);
  * shows none, every family the answer names. One answer can feed several cards (`listNearby`: stations, junctions,
  * needs), so a card credits its own rows' sources, never another card's.
  */
-function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = []): string {
+function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true): string {
   const families = new Set(rows.map((x) => (isObj(x) ? str(x["sourceFamily"]) : null)).filter((x): x is string => x !== null));
-  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && (families.size === 0 || families.has(a.family)));
+  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && ((emptyCreditsAll && families.size === 0) || families.has(a.family)));
   return sourcesFoot(lang, creditsOf(contextOf(lang, r), list));
 }
 
@@ -429,7 +429,7 @@ function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite |
     return `<li>${chargingBlockHtml(lang, s, now, where, s.slug === null ? null : energyPath("charging", lang, s.slug))}</li>`;
   });
   const unknown = shown.some(({ s }) => s.ended === null && s.points.some((x) => x.published) && tallyOf(s.points).unknown > 0);
-  return cardHtml("charging", c.title.charging, lead(fill(c.ring, { d })) + list(items) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), footOf(lang, r, kept));
+  return cardHtml("charging", c.title.charging, lead(fill(c.ring, { d })) + list(items) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), footOf(lang, r, kept, false));
 }
 
 /** The charging site whose page the cards stand on: its page slug. */
