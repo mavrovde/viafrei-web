@@ -265,7 +265,11 @@
       },
       "more": "Aşağıdaki listelerde {n} neden daha.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Nedenler"
+      "reasonsLabel": "Nedenler",
+      "sight": {
+        "autobahnStale": "Görüş kısıtlı: Autobahn GmbH bildirimleri güncel olmayabilir ({t} itibarıyla)",
+        "autobahnMissing": "Görüş kısıtlı: Autobahn GmbH bildirimleri şu anda okunamıyor"
+      }
     },
     "timeline": {
       "timelineHead": "Bugün, saat saat",

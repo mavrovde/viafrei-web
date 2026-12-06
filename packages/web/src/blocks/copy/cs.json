@@ -276,7 +276,11 @@
       },
       "more": "Další důvody v seznamech níže: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Důvody"
+      "reasonsLabel": "Důvody",
+      "sight": {
+        "autobahnStale": "Omezený přehled: hlášení Autobahn GmbH mohou být zastaralá (stav {t})",
+        "autobahnMissing": "Omezený přehled: hlášení Autobahn GmbH teď nelze načíst"
+      }
     },
     "timeline": {
       "timelineHead": "Dnes, hodinu po hodině",

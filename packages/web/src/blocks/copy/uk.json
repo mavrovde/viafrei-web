@@ -285,7 +285,11 @@
       },
       "more": "Ще {n} причин(и) у списках нижче.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Причини"
+      "reasonsLabel": "Причини",
+      "sight": {
+        "autobahnStale": "Обмежена видимість: повідомлення Autobahn GmbH можуть бути застарілими (станом на {t})",
+        "autobahnMissing": "Обмежена видимість: повідомлення Autobahn GmbH зараз недоступні"
+      }
     },
     "timeline": {
       "timelineHead": "Сьогодні, година за годиною",

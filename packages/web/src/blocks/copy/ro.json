@@ -275,7 +275,11 @@
       },
       "more": "Încă {n} motive în listele de mai jos.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Motive"
+      "reasonsLabel": "Motive",
+      "sight": {
+        "autobahnStale": "Vizibilitate limitată: mesajele Autobahn GmbH pot fi depășite (la {t})",
+        "autobahnMissing": "Vizibilitate limitată: mesajele Autobahn GmbH nu pot fi citite acum"
+      }
     },
     "timeline": {
       "timelineHead": "Azi, oră cu oră",

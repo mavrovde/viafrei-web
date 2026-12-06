@@ -285,7 +285,11 @@
       },
       "more": "Ещё {n} причин(ы) в списках ниже.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Причины"
+      "reasonsLabel": "Причины",
+      "sight": {
+        "autobahnStale": "Видимость ограничена: сообщения Autobahn GmbH могут быть устаревшими (на {t})",
+        "autobahnMissing": "Видимость ограничена: сообщения Autobahn GmbH сейчас недоступны"
+      }
     },
     "timeline": {
       "timelineHead": "Сегодня по часам",

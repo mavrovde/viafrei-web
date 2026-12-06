@@ -275,7 +275,11 @@
       },
       "more": "Citi iemesli zemāk esošajos sarakstos: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Iemesli"
+      "reasonsLabel": "Iemesli",
+      "sight": {
+        "autobahnStale": "Ierobežota redzamība: Autobahn GmbH ziņojumi var būt novecojuši (dati uz: {t})",
+        "autobahnMissing": "Ierobežota redzamība: Autobahn GmbH ziņojumus pašlaik nevar nolasīt"
+      }
     },
     "timeline": {
       "timelineHead": "Šodien, stundu pa stundai",

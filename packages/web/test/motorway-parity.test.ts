@@ -217,7 +217,9 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
         expect(text(first(html, `#mwk-${k} .motorway__none`) ?? { text: "" }), `${lang} ${k}`).toBe(BLOCKS_COPY[lang].mw.page.noneHere);
       }
       expect(html.match(/id="mwk-warnings"|<li id="mw-[cjb]\d[^>]*>.{0,200}/u)?.[0], lang).toBeUndefined();
-      expect(html, lang).not.toContain('id="ampel-why"');
+      // no reason drawn from a row; the limited-sight reason the answer states stays (it keeps today's lamp from green)
+      expect(all(html, "#ampel-why li").length, lang).toBe(1);
+      expect(html, lang).not.toMatch(/<a href="#mwk-/u);
       expect(html, lang).toContain(BLOCKS_COPY[lang].mw.page.quiet.split("{t}")[0] ?? "?");
       expect(html, lang).not.toMatch(/<a class="map-link" href="#mw-[cjb]\d/u);
       expect(outlineOf(html).map((h) => h.id), lang).toEqual(["ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "mw-faq-h", "motorway-ask-t"]);
@@ -519,7 +521,8 @@ describe("a road without its Autobahn GmbH reading: the Stand and the claims of 
   const withStamps = (f: (stamps: Stamp[]) => Stamp[]): Envelope => {
     const c = conditions();
     const d = c.data as Record<string, unknown>;
-    Object.assign(d, { roadWide: null, motorway: null, sourceStamps: f(d["sourceStamps"] as Stamp[]) });
+    // a green answer: only the page's own judgement of the Autobahn GmbH sight can keep the lamp from green
+    Object.assign(d, { lamp: "green", lampReasons: [], roadWide: null, motorway: null, sourceStamps: f(d["sourceStamps"] as Stamp[]) });
     return c;
   };
   const render = async (env: Envelope): Promise<{ readonly html: string; readonly state: string | false }> => {
@@ -548,23 +551,34 @@ describe("a road without its Autobahn GmbH reading: the Stand and the claims of 
     expect(html).not.toContain(`Stand ${clock(NOW)}`);
   });
 
-  it("never read (no Autobahn GmbH stamp): the situation is unknown, no quiet line, no FAQ, no Stand — never a 'no' that was not read", async () => {
+  /** Today's page keeps its Ampel whatever the live state: present, never green, its sight line said, and today's outline but the FAQ (motorway-faq-html.ts: none unless live or quiet). */
+  const keepsAmpel = (html: string, sight: string): void => {
+    const ampel = first(html, "#motorway-ampel");
+    expect(ampel).not.toBeNull();
+    expect(ampel?.attrs["class"]).not.toMatch(/ampel--green/u);
+    expect(all(html, "#ampel-why li").map((e) => text(e))).toContain(sight);
+    expect(text(first(html, "#ampel-line") ?? { text: "" })).toContain(sight);
+    expect(outlineOf(html).map((h) => h.id)).toEqual((RECORDED.outline["de"] ?? []).map((h) => h.id).filter((id) => id !== "mw-faq-h"));
+  };
+
+  it("never read (no Autobahn GmbH stamp): the situation is unknown, the Ampel says so, no quiet line, no FAQ, no Stand — never a 'no' that was not read", async () => {
     const { html, state } = await render(withStamps((s) => s.filter((x) => x.family !== "autobahn")));
     expect(state).toBe("error");
     expect(html).not.toContain('id="mw-faq-h"');
     expect(html).toContain(BLOCKS_COPY.de.mw.page.liveError);
+    keepsAmpel(html, BLOCKS_COPY.de.mw.ampel.sight.autobahnMissing);
     expect(html).not.toContain(BLOCKS_COPY.de.mw.page.quiet.split("{t}")[0] ?? "?");
     expect(text(first(html, "#road-status") ?? { text: "" })).toBe(PAGE_HEAD_COPY.de.error);
     expect(html).not.toContain('class="statusline__stand"');
     for (const no of noAnswers) expect(html, no).not.toContain(no);
   });
 
-  it("an Autobahn GmbH read possibly out of date: today's stale page, no current claim, no 'no' answer", async () => {
+  it("an Autobahn GmbH read possibly out of date: today's stale page with its Ampel, no current claim, no 'no' answer", async () => {
     const { html, state } = await render(withStamps((s) => s.map((x) => (x.family === "autobahn" ? { ...x, possiblyStale: true } : x))));
     expect(state).toBe("stale");
     expect(html).not.toContain('id="mw-faq-h"');
     expect(html).not.toContain(BLOCKS_COPY.de.mw.page.quiet.split("{t}")[0] ?? "?");
-    expect(html).not.toContain('id="motorway-ampel"');
+    keepsAmpel(html, fill(BLOCKS_COPY.de.mw.ampel.sight.autobahnStale, { t: clock(new Date(String((conditions().data["sourceStamps"] as Stamp[]).find((x) => x.family === "autobahn")?.lastCheckedAt))) }));
     expect(text(first(html, "#road-status .statusline__text") ?? { text: "" })).toContain(PAGE_HEAD_COPY.de.stale);
     for (const no of noAnswers) expect(html, no).not.toContain(no);
   });

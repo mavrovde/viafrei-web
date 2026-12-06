@@ -265,7 +265,11 @@
       },
       "more": "{n} more reasons in the lists below.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Reasons"
+      "reasonsLabel": "Reasons",
+      "sight": {
+        "autobahnStale": "Limited sight: the Autobahn GmbH reports may be out of date (as of {t})",
+        "autobahnMissing": "Limited sight: the Autobahn GmbH reports cannot be read right now"
+      }
     },
     "timeline": {
       "timelineHead": "Today, hour by hour",

@@ -265,7 +265,11 @@
       },
       "more": "Още {n} причини в списъците по-долу.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Причини"
+      "reasonsLabel": "Причини",
+      "sight": {
+        "autobahnStale": "Ограничена видимост: съобщенията на Autobahn GmbH може да са остарели (към {t})",
+        "autobahnMissing": "Ограничена видимост: съобщенията на Autobahn GmbH в момента не могат да бъдат прочетени"
+      }
     },
     "timeline": {
       "timelineHead": "Днес, час по час",

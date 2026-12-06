@@ -265,7 +265,11 @@
       },
       "more": "További okok az alábbi listákban: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Okok"
+      "reasonsLabel": "Okok",
+      "sight": {
+        "autobahnStale": "Korlátozott rálátás: az Autobahn GmbH bejelentései elavultak lehetnek (állapot: {t})",
+        "autobahnMissing": "Korlátozott rálátás: az Autobahn GmbH bejelentései most nem olvashatók"
+      }
     },
     "timeline": {
       "timelineHead": "Ma, óráról órára",

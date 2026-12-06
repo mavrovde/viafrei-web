@@ -265,7 +265,11 @@
       },
       "more": "Otros motivos en las listas de abajo: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Motivos"
+      "reasonsLabel": "Motivos",
+      "sight": {
+        "autobahnStale": "Visibilidad limitada: los avisos de la Autobahn GmbH pueden estar desactualizados (actualizado: {t})",
+        "autobahnMissing": "Visibilidad limitada: los avisos de la Autobahn GmbH no se pueden leer en este momento"
+      }
     },
     "timeline": {
       "timelineHead": "Hoy, hora a hora",

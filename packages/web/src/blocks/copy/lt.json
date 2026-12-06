@@ -285,7 +285,11 @@
       },
       "more": "Kitos priežastys žemiau esančiuose sąrašuose: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Priežastys"
+      "reasonsLabel": "Priežastys",
+      "sight": {
+        "autobahnStale": "Ribotas matomumas: Autobahn GmbH pranešimai gali būti pasenę (duomenys: {t})",
+        "autobahnMissing": "Ribotas matomumas: Autobahn GmbH pranešimų šiuo metu nuskaityti negalima"
+      }
     },
     "timeline": {
       "timelineHead": "Šiandien, valanda po valandos",

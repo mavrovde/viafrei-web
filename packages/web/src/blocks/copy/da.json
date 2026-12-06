@@ -265,7 +265,11 @@
       },
       "more": "Flere grunde i listerne nedenfor: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Grunde"
+      "reasonsLabel": "Grunde",
+      "sight": {
+        "autobahnStale": "Begrænset sigt: meldingerne fra Autobahn GmbH er måske forældede (pr. {t})",
+        "autobahnMissing": "Begrænset sigt: meldingerne fra Autobahn GmbH kan ikke læses lige nu"
+      }
     },
     "timeline": {
       "timelineHead": "I dag, time for time",

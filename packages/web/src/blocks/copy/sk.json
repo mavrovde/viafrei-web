@@ -285,7 +285,11 @@
       },
       "more": "Ďalšie dôvody v zoznamoch nižšie: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Dôvody"
+      "reasonsLabel": "Dôvody",
+      "sight": {
+        "autobahnStale": "Obmedzený výhľad: hlásenia Autobahn GmbH môžu byť zastarané (stav {t})",
+        "autobahnMissing": "Obmedzený výhľad: hlásenia Autobahn GmbH sa teraz nedajú načítať"
+      }
     },
     "timeline": {
       "timelineHead": "Dnes, hodinu po hodine",

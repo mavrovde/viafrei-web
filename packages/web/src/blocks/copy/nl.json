@@ -265,7 +265,11 @@
       },
       "more": "Meer redenen in de lijsten hieronder: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Redenen"
+      "reasonsLabel": "Redenen",
+      "sight": {
+        "autobahnStale": "Beperkt zicht: de meldingen van Autobahn GmbH zijn mogelijk verouderd (stand {t})",
+        "autobahnMissing": "Beperkt zicht: de meldingen van Autobahn GmbH zijn nu niet leesbaar"
+      }
     },
     "timeline": {
       "timelineHead": "Vandaag, uur voor uur",

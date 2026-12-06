@@ -275,7 +275,11 @@
       },
       "more": "Još razloga u popisima ispod: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Razlozi"
+      "reasonsLabel": "Razlozi",
+      "sight": {
+        "autobahnStale": "Ograničen pregled: obavijesti Autobahn GmbH možda su zastarjele (stanje {t})",
+        "autobahnMissing": "Ograničen pregled: obavijesti Autobahn GmbH trenutačno nisu čitljive"
+      }
     },
     "timeline": {
       "timelineHead": "Danas, sat po sat",

@@ -285,7 +285,11 @@
       },
       "more": "Kolejne powody na listach poniżej: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Powody"
+      "reasonsLabel": "Powody",
+      "sight": {
+        "autobahnStale": "Ograniczona widoczność: komunikaty Autobahn GmbH mogą być nieaktualne (stan {t})",
+        "autobahnMissing": "Ograniczona widoczność: komunikaty Autobahn GmbH są chwilowo nieczytelne"
+      }
     },
     "timeline": {
       "timelineHead": "Dziś, godzina po godzinie",

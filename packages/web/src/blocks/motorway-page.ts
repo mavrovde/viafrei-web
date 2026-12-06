@@ -89,8 +89,14 @@ function conditionsOf(v: unknown): Conditions | null {
   return quietOf(v as unknown as Conditions);
 }
 
-/** An answer without the road's Autobahn GmbH reading (`roadWide` null) is the quiet road today's page writes: no live row, no count. */
-const quietOf = (d: Conditions): Conditions => (d.roadWide === null ? { ...d, situations: [], lampReasons: [] } : d);
+/**
+ * An answer without the road's Autobahn GmbH reading (`roadWide` null) is the quiet road today's page writes: no live
+ * row, no count, no reason drawn from a row; the limited-sight reason stays, as it keeps today's lamp from green.
+ */
+const quietOf = (d: Conditions): Conditions => (d.roadWide === null ? { ...d, situations: [], lampReasons: d.lampReasons.filter((x) => x.reason === "limited_sight") } : d);
+
+/** Today's sight of the Autobahn GmbH (`sightOf`): read but possibly out of date (with its Stand), or not read at all. */
+type AutobahnSight = { readonly state: "stale"; readonly at: Date } | { readonly state: "missing" };
 
 /**
  * The road's read as today's page judges it (the main app's `liveOf`). With the road's Autobahn GmbH reading
@@ -119,25 +125,32 @@ function lampHtml(lang: Lang, lamp: Lamp | null): string {
 const kmText = (lang: Lang, m: number, digits = 1): string => `${numberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(m)} km`;
 
 /** The Ampel: the road's lamp, its reasons grouped by code (the API counts them), the scope line. */
-export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: Date, scope: "road" | "choice" = "road"): string {
+export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead, now: Date, scope: "road" | "choice" = "road", sight: AutobahnSight | null = null): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
-  const w = LAMP_WORD[d.lamp];
-  const reasons = d.lampReasons.filter((x) => x.count > 0);
+  // today's limited sight of the Autobahn GmbH keeps the lamp from green and is said as a reason of its own
+  const lamp: Lamp = sight !== null && d.lamp === "green" ? "amber" : d.lamp;
+  const w = LAMP_WORD[lamp];
+  const sightText = sight === null ? null : sight.state === "stale" ? fill(c.sight.autobahnStale, { t: berlinWhen(lang, sight.at, now) }) : c.sight.autobahnMissing;
+  type Row = { readonly lamp: Lamp; readonly html: string; readonly head: string; readonly sight?: true };
+  const rows: Row[] = d.lampReasons
+    .filter((x) => x.count > 0)
+    .map((x) => {
+      const what = `<strong>${esc(c.why[(WHY[x.reason] ?? "warning") as keyof typeof c.why])}</strong>`;
+      const word = `${what} · ${esc(fill(c.grouped, { n: x.count }))}`;
+      const to = WHY_CARD[x.reason];
+      return { lamp: x.lamp, head: what, html: to === undefined ? word : `<a href="${to}">${word}</a>` };
+    });
+  // the sight reason stands after the red reasons and before the yellow ones (today's order by lamp)
+  if (sightText !== null) rows.splice(rows.filter((x) => x.lamp === "red").length, 0, { lamp: "amber", head: esc(sightText), html: esc(sightText), sight: true });
   const line =
-    reasons.length === 0
+    rows.length === 0
       ? `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${esc(fill(c.green, { t: berlinWhen(lang, atOf(r), now) }))}`
-      : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — <strong>${esc(c.why[(WHY[reasons[0]?.reason ?? ""] ?? "warning") as keyof typeof c.why])}</strong>`;
+      : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${rows[0]?.head ?? ""}`;
   const why =
-    reasons.length === 0
+    rows.length === 0
       ? ""
-      : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${reasons
-          .map((x) => {
-            const word = `<strong>${esc(c.why[(WHY[x.reason] ?? "warning") as keyof typeof c.why])}</strong> · ${esc(fill(c.grouped, { n: x.count }))}`;
-            const to = WHY_CARD[x.reason];
-            return `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${to === undefined ? word : `<a href="${to}">${word}</a>`}</li>`;
-          })
-          .join("")}</ol>`;
-  return `<section class="pcard pcard--${LAMP_CARD[d.lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}</div></div></section>`;
+      : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map((x) => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}${x.sight === true ? " ampel__reason--sight" : ""}">${x.html}</li>`).join("")}</ol>`;
+  return `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}</div></div></section>`;
 }
 
 const two = (n: number): string => String(n).padStart(2, "0");
@@ -496,13 +509,21 @@ function pageLead(words: MotorwayWords, road: string, exit: Junction | null, cou
  * The Ampel and "reported now": a kept answer past its life is said to be old and shows no lamp, no hour and no live
  * row (never an old state as current); a fresh one its lamp, its quiet line when nothing is reported, and today's hours.
  */
-function liveHead(lang: Lang, road: string, d: Conditions, cond: BlockRead, timeline: BlockRead | null, exit: Junction | null, now: Date, search = "", unread = false): string {
+function liveHead(lang: Lang, road: string, d: Conditions, cond: BlockRead, timeline: BlockRead | null, exit: Junction | null, now: Date, search = "", unread = false, kept = false): string {
   const c = BLOCKS_COPY[lang].mw.page;
+  const scope = exit === null ? "road" : "choice";
   const head = `${search}<h2 class="motorway__h2" id="motorway-now-t">${esc(c.now)}</h2>`;
-  if (unread) return `${head}<p class="motorway__note">${esc(c.liveError)}</p>`;
-  if (cond.stale) return `${head}<p class="motorway__note">${esc(fill(c.stale, { t: berlinWhen(lang, new Date(cond.meta.asOf ?? cond.meta.generatedAt), now) }))}</p>`;
+  // today's page keeps its Ampel whatever the live state (its sight says the Autobahn GmbH is not read or old) and
+  // only says so under "reported now"; a kept answer past its life states no lamp or reason of its own as current
+  if (unread || cond.stale) {
+    const at = new Date(cond.meta.asOf ?? cond.meta.generatedAt);
+    const old: Conditions = kept ? { ...d, lamp: "amber", lampReasons: [] } : d;
+    const sight: AutobahnSight = unread ? { state: "missing" } : { state: "stale", at };
+    const note = unread ? c.liveError : fill(c.stale, { t: berlinWhen(lang, at, now) });
+    return ampelHtml(lang, road, old, cond, now, scope, sight) + `${head}<p class="motorway__note">${esc(note)}</p>`;
+  }
   return (
-    ampelHtml(lang, road, d, cond, now, exit === null ? "road" : "choice") +
+    ampelHtml(lang, road, d, cond, now, scope) +
     head +
     (d.situations.length === 0 ? `<p class="pcard__note">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
     (exit === null ? timelineHtml(lang, timeline?.data) : "")
@@ -580,7 +601,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const map = roadMapHtml(lang, road, { lines, junctions, reports: cond.stale ? [] : placed, cond, parking, charging, roadWeather }, now);
   const SEARCH = "\u0000mws\u0000";
   const body =
-    liveHead(lang, road, d, cond, timeline, exit, now, SEARCH, unread) +
+    liveHead(lang, road, d, cond, timeline, exit, now, SEARCH, unread, cond0.stale) +
     map +
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
     live.foot +

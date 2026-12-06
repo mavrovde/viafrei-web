@@ -21,6 +21,10 @@ if [ -z "$MAIN" ] || [ ! -f "$SRC" ] || [ ! -f "$PRES/motorway-tiles.ts" ]; then
   echo "usage: $0 <checkout of the main app> (needs packages/digest/src/presentation/motorway-seo.test.ts)" >&2
   exit 2
 fi
+if ! git -C "$MAIN" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "$MAIN is not a git checkout; record only from a commit" >&2
+  exit 2
+fi
 if [ -n "$(git -C "$MAIN" status --porcelain)" ]; then
   echo "the main app's checkout is not clean; record only from a commit" >&2
   exit 2

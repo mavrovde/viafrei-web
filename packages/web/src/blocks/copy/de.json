@@ -265,7 +265,11 @@
       },
       "more": "{n} weitere Gründe in den Listen unten.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Gründe"
+      "reasonsLabel": "Gründe",
+      "sight": {
+        "autobahnStale": "Sicht eingeschränkt: Meldungen der Autobahn GmbH möglicherweise veraltet (Stand {t})",
+        "autobahnMissing": "Sicht eingeschränkt: Meldungen der Autobahn GmbH derzeit nicht lesbar"
+      }
     },
     "timeline": {
       "timelineHead": "Heute, Stunde für Stunde",

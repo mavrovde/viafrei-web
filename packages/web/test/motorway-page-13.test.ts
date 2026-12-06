@@ -225,13 +225,17 @@ describe("the motorway page from the API", () => {
     expect(motorwayHeadOf("A3", html).first).toContain(PAGE_HEAD_COPY.de.nothing);
   });
 
-  it("says a kept answer past its life is old, and shows no lamp and no live row as current", () => {
+  it("says a kept answer past its life is old, keeps today's Ampel at limited sight, and shows no old lamp, reason or live row as current", () => {
     const reads: MotorwayReads = { cond: blockOf(conditions(), true), list: blockOf(motorways()), timeline: null, crossings: null, weather: null, roadWeather: null, places: null };
     const r = renderMotorwayPage("de", "A3", reads, undefined, NOW);
     const html = htmlOf(r);
     expect(r.kind === "page" && r.state).toBe("stale");
     expect(html).toContain("nicht mehr aktuell");
-    expect(html).not.toContain('id="motorway-ampel"');
+    // today's page keeps its Ampel whatever the live state: yellow at most for the old read, its sight said, no old reason
+    expect(html).toContain('class="pcard pcard--info ampel ampel--yellow" id="motorway-ampel"');
+    const why = all(html, "#ampel-why li").map((e) => text(e));
+    expect(why).toHaveLength(1);
+    expect(why[0]?.startsWith(BLOCKS_COPY.de.mw.ampel.sight.autobahnStale.split("{t}")[0] ?? "?")).toBe(true);
     expect(html).not.toContain('id="mwk-closures"');
     expect(motorwayHeadOf("A3", html).first).not.toContain("Sperrungen");
   });
