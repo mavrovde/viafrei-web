@@ -9,7 +9,7 @@ import { all, elements, parse, text } from "@viafrei/design/testing";
 export type Heading = { readonly tag: string; readonly id: string; readonly text: string };
 export type HomeOutline = { readonly headings: readonly Heading[]; readonly panels: readonly string[] };
 
-const shape = (s: string): string => s.replace(/\d+(?:[.,]\d+)*/gu, "#").replace(/\s+/gu, " ").trim();
+const shape = (s: string): string => s.replaceAll(/\d+(?:[.,]\d+)*/gu, "#").replaceAll(/\s+/gu, " ").trim();
 
 /** One section of the page by its id, nested sections included; null when the page has none. */
 export function sectionById(html: string, id: string): string | null {
