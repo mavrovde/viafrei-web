@@ -94,7 +94,9 @@ const headerPlace = blockHeaderPlace(lang, { source: here.source, place: here.pl
   <div class="wrap commute-slot" id="commute" hidden></div>
   <script is:inline set:html={commuteScript(lang)} />
   <Hero lang={lang} asks={asks} part="head" />
-  <PlaceBlock lang={lang} source={here.source} place={here.place} deferred={here.deferred ?? null} usedGeoIp={here.usedGeoIp} topics={topics} path={pathFor("start", lang)} />
+  {/* owner redesign, 2026-12-06: the home keeps the digest's own jump chips as its one category overview and drops
+      the "Topics" checkbox form, which only repeated the same names (#1050 kept it for a place page's own filtering) */}
+  <PlaceBlock lang={lang} source={here.source} place={here.place} deferred={here.deferred ?? null} usedGeoIp={here.usedGeoIp} topics={topics} path={pathFor("start", lang)} showTopicsFilter={false} />
   </div>
   {/* #1177: the place, Germany now, connecting in a minute, your day, the news, the tools, the sources */}
   <div class="desk__heat" id="desk-heat"></div>

@@ -17,7 +17,7 @@ import { islandScript } from "../location/island.js";
 import { islandLabels } from "../location/labels.js";
 import { farPlaceHtml, type PlaceFragment } from "../lib/place.js";
 import type { Lang } from "../site/pages.js";
-import { applyTopics, barAfterFirst, topicBarHtml, topicCardsOf, topicSumHtml, topicsScript, type PlaceCardId } from "../lib/topic-filter.js";
+import { applyTopics, barAfterFirst, retiredBoardCleanupScript, topicBarHtml, topicCardsOf, topicSumHtml, topicsScript, type PlaceCardId } from "../lib/topic-filter.js";
 import { chargingSubmitScript, keepChoicesInChargingForm, needsChargingSubmit } from "../lib/charging-filter.js";
 import { cardPagerScript, carriesDeparturesFold, carriesPager } from "../lib/card-more.js";
 import { cardRefreshScript, carriesRefresh } from "../lib/card-refresh.js";
@@ -40,8 +40,15 @@ interface Props {
   topics?: readonly PlaceCardId[] | null;
   /** #1050: the page's own path — the topic form's action, "Alle" and "Keine". */
   path: string;
+  /**
+   * The "Topics" checkbox filter (owner redesign, 2026-12-06): off on the home, where the digest's own jump chips
+   * already name every card with a count, so the two never stand duplicated; a place page keeps it, where it is the
+   * one way to narrow the cards shown. The URL's `?topics=`/`?f=1` choice still hides cards either way (`applyTopics`
+   * below), so a shared filtered link keeps working without the box.
+   */
+  showTopicsFilter?: boolean;
 }
-const { lang, source, place, deferred = null, usedGeoIp = false, topics = null, path } = Astro.props;
+const { lang, source, place, deferred = null, usedGeoIp = false, topics = null, path, showTopicsFilter = true } = Astro.props;
 const cards = place === null ? [] : topicCardsOf(place.html);
 const scope = blockHeaderPlace(lang, { source, place, deferred, path });
 Astro.locals.hasScript = true;
@@ -63,9 +70,9 @@ const refreshes = carriesRefresh(place?.html ?? "");
 // 2.4.4 review B2: without it, the charging filter's change-to-send rule rides alone — on every place block, because the
 // island swaps cards in after the first render (and a card with no fragment refreshes nothing).
 // #1194: the topic filter, after the fragment's first block when it carries one (the home), else before the slot
-const bar = topicBarHtml(lang, cards, topics, path);
+const bar = showTopicsFilter ? topicBarHtml(lang, cards, topics, path) : "";
 const cardsHtml = place === null ? "" : keepChoicesInChargingForm(applyTopics(place.html, topics), Astro.url.searchParams);
-const firstBar = place === null ? null : barAfterFirst(cardsHtml, bar);
+const firstBar = place === null || bar === "" ? null : barAfterFirst(cardsHtml, bar);
 const evSubmit = needsChargingSubmit({ refresh: refreshes, html: place?.html ?? "", swaps: true });
 ---
 
@@ -79,7 +86,7 @@ const evSubmit = needsChargingSubmit({ refresh: refreshes, html: place?.html ?? 
     */}
     {firstBar === null && <Fragment set:html={bar} />}
     <div class="place-slot" id="place-slot" data-loading={t(lang, "place.loadingCards")}>{place !== null ? <Fragment set:html={firstBar ?? cardsHtml} /> : deferred !== null ? <Fragment set:html={deferred.html} /> : source === "outside" && <Fragment set:html={farPlaceHtml(lang)} />}</div>
-    <Fragment set:html={topicSumHtml(lang, cards, topics)} />
+    {showTopicsFilter && <Fragment set:html={topicSumHtml(lang, cards, topics)} />}
     {
       usedGeoIp && (
         <p class="placebar__credit">
@@ -88,7 +95,7 @@ const evSubmit = needsChargingSubmit({ refresh: refreshes, html: place?.html ?? 
       )
     }
   </div>
-  {fuelScript && <script is:inline set:html={placeFuelScript()} />}<script is:inline set:html={script} /><script is:inline set:html={topicsScript(lang)} />
+  {fuelScript && <script is:inline set:html={placeFuelScript()} />}<script is:inline set:html={script} />{showTopicsFilter ? <script is:inline set:html={topicsScript(lang)} /> : <script is:inline set:html={retiredBoardCleanupScript()} />}
   {/* #1061: the card pager when the first render's cards carry a fold; a place the island swaps in later keeps each fold's no-script link */}
   {/* #938 E1: and on a place page when they carry a stop's departures fold (the home keeps its seven scripts; there the fold links the place page) */}
   {(carriesPager(place?.html ?? "") || (source === "page" && carriesDeparturesFold(place?.html ?? ""))) && <script is:inline set:html={cardPagerScript()} />}

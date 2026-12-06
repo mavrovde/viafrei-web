@@ -25,6 +25,19 @@ export function placeRoadsOf(html: string): string[] {
   return out;
 }
 
+/**
+ * #1176 revisited (owner redesign, 2026-12-06): a place page's own H1 already names the place (`PageHead`'s `h1`), so
+ * the fragment's own "Für: <Ort>" heading and its link to this very page (`place__share`, a link to itself) are
+ * dropped before the fragment reaches `PlaceBlock` — the home keeps both: there the heading is the visitor's own
+ * place, named nowhere else, and the link is the one way from the home to the place page.
+ */
+const PLACE_TITLE = /<h2 class="place__title"[^>]*>[\s\S]*?<\/h2>\s*(?:<p class="place__share">[\s\S]*?<\/p>)?/u;
+
+/** The fragment without its own "Für: <Ort>" heading and self-link; unchanged when it holds neither. */
+export function dropPlaceTitle(html: string): string {
+  return html.replace(PLACE_TITLE, "");
+}
+
 const PLACE_FIRST = /<div class="pagefirst" id="page-first">([\s\S]*?)<\/div><!--\/page-first-->/u;
 const TEXT_OF = (s: string): string => s.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ").replace(/\s([,.·])/gu, (_, x: string) => (x === "·" ? " ·" : x)).trim();
 
