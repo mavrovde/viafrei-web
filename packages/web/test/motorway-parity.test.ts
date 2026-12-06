@@ -168,16 +168,18 @@ describe("the API path's road page has today's sections, in today's order", () =
     const { cache } = cacheOf();
     const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW));
     expect(html).toMatch(/^<section class="motorway" id="motorway" [^>]* aria-labelledby="motorway-now-t">/u);
-    expect(html).toContain('<path class="mw-line"');
+    expect(first(html, "path.mw-line")).not.toBeNull();
     expect(html).toMatch(/<a class="map-link" href="#mw-c0">/u);
     expect(html).toContain('id="mw-c0"');
     expect(html).toMatch(/<div class="place__cards mwk-grid" id="mw-cards"><section class="pcard mwk" id="mwk-closures"/u);
     expect(html).toContain("Rettungsgasse");
-    expect(html).toContain('<span translate="no">§ 11 Abs. 2 StVO</span>');
+    expect(all(html, '#mw-rules span[translate="no"]').map((e) => text(e))).toContain("§ 11 Abs. 2 StVO");
     expect(html).toContain("Geprüft am 19. September 2026");
-    expect(html).toContain(`<dt>${fill(BLOCKS_COPY.de.mw.faq.closedQ, { road: ROAD })}</dt><dd>Ja`);
+    const faqRows = all(html, ".motorway-faq dt").map((e) => text(e));
+    expect(faqRows[0]).toBe(fill(BLOCKS_COPY.de.mw.faq.closedQ, { road: ROAD }));
+    expect(text(first(html, ".motorway-faq dd") ?? { text: "" })).toMatch(/^Ja/u);
     expect((html.match(/<q class="pcard__q">/gu) ?? []).length).toBe(3);
-    expect(html).toContain('class="endpoint-chip"');
+    expect(first(html, ".endpoint-chip")).not.toBeNull();
     // the map, the lists and the route in today's order, the questions and the assistant block after the sources
     const at = (s: string): number => html.indexOf(s);
     expect([at('id="motorway-ampel"'), at('id="motorway-now-t"'), at('id="mw-map-h"'), at('id="mw-lists"'), at('id="mw-route"'), at('id="mw-rules"'), at('id="mw-faq-h"'), at('id="motorway-ask-t"')].every((x, i, xs) => x > (xs[i - 1] ?? -1))).toBe(true);
@@ -295,7 +297,7 @@ describe("the service cards from the released motorway operations, with today's 
     expect(rest).toContain(c.place.parking.full);
     expect(lot).toContain(fill(c.mw.parking.at, { junction: "AK Probeort-22" }));
     expect(card).toContain(c.mw.parking.autohofNote);
-    expect(card).toContain('<span class="pk-free">');
+    expect(first(card, "span.pk-free")).not.toBeNull();
     const osm = first(card, ".pcard__osm");
     expect(text(osm ?? { text: "" })).toContain(c.mw.parking.osm);
     expect(lisOf(card, ".pcard__osm")).toEqual([expect.stringContaining("P+R Probeort")]);
@@ -335,7 +337,7 @@ describe("the service cards from the released motorway operations, with today's 
     const [official] = lisOf(card, "ul.motorway__list");
     expect(official).toContain("Probeort-Brücke");
     expect(official).toMatch(/· AK Probeort-12$/u);
-    expect(card).toContain('<p class="pcard__note">+2</p>');
+    expect(all(card, "p.pcard__note").map((e) => text(e))).toContain("+2");
     expect(lisOf(card, ".pcard__osm")[0]).toMatch(/· AS Probeort-25$/u);
     expect(card).toMatch(/<div class="pcard__osm">[\s\S]*<p class="tile__licence">/u);
     const none = await servicesPage("de", { listMotorwaySpeedCameras: () => ok({ ...(speedA7() as object), data: { road: ROAD, official: [], officialTotal: 0, osm: [], osmTotal: 0 } }) });
@@ -346,8 +348,10 @@ describe("the service cards from the released motorway operations, with today's 
     for (const lang of LIVE_LANGS) {
       const card = cardOf(await servicesPage(lang), "fuel");
       expect(card, lang).toMatch(/^<section class="pcard mwk motorway__fuel vf-noclarity" id="mwk-fuel" aria-labelledby="mwk-fuel-t" data-nosnippet>/u);
-      expect(card, lang).toContain(`<span class="fresh__w">${BLOCKS_COPY[lang].mw.panels.onAsk}</span>`);
-      expect(card, lang).toContain('<div class="motorway__fuelout" aria-live="polite"></div>');
+      expect(text(first(card, "span.fresh__w") ?? { text: "" }), lang).toBe(BLOCKS_COPY[lang].mw.panels.onAsk);
+      const out = first(card, 'div.motorway__fuelout[aria-live="polite"]');
+      expect(out, lang).not.toBeNull();
+      expect(out?.children ?? [], lang).toEqual([]);
       expect(card, lang).not.toMatch(/€|Tankerk|<li/u);
     }
   });
@@ -380,8 +384,8 @@ describe("the map's layers from released routes", () => {
     const map = first(html, "figure.motorway__map");
     expect(map).not.toBeNull();
     const fig = /<figure class="motorway__map"[\s\S]*?<\/figure>/u.exec(html)?.[0] ?? "";
-    for (const cls of ["mw-parking", "mw-charging", "mw-weather"]) expect(fig, cls).toContain(`<path class="${cls}"`);
-    for (const a of ["#mw-pk0", "#mw-pk1", "#mw-pk2", "#mw-ch0", "#mw-ch1", "#mw-rw0"]) expect(fig, a).toContain(`<a class="map-link" href="${a}">`);
+    for (const cls of ["mw-parking", "mw-charging", "mw-weather"]) expect(first(fig, `path.${cls}`), cls).not.toBeNull();
+    for (const a of ["#mw-pk0", "#mw-pk1", "#mw-pk2", "#mw-ch0", "#mw-ch1", "#mw-rw0"]) expect(first(fig, `a.map-link[href="${a}"]`), a).not.toBeNull();
     for (const a of ["mw-pk0", "mw-ch0", "mw-rw0"]) expect(html, a).toContain(`id="${a}"`);
     const keys = all(fig, ".motorway__legend li").map((e) => text(e));
     const m = BLOCKS_COPY.de.mw.map;
@@ -447,7 +451,7 @@ describe("today's head, intro, closure row, sources and search on the API road p
     expect(pf.indexOf("statusline")).toBeLessThan(pf.indexOf("topitems"));
     expect(pf.indexOf("topitems")).toBeLessThan(pf.indexOf("pagefirst__sources"));
     expect(pf.indexOf("pagefirst__sources")).toBeLessThan(pf.indexOf("jumps"));
-    expect(pf).not.toContain("<h1");
+    expect(first(pf, "h1")).toBeNull();
   });
 
   it("intro: today's links: the map's thumbnail, the two ends, the length, the three Länder, the junctions and the interchanges, then the affected exit", async () => {
@@ -456,7 +460,7 @@ describe("today's head, intro, closure row, sources and search on the API road p
     const intro = head.intro ?? "";
     expect(all(intro, "a").map((e) => e.attrs["href"])).toEqual(["#mw-map-h", "#mw-j-lcl-40000", "#mw-j-lcl-40029", "#mw-route", "#mw-land-01", "#mw-land-02", "#mw-land-03", "#mw-junctions", "#mwk-crossings"]);
     expect(plain(intro)).toBe("Die A7 führt von AS Probeort-0 bis AS Probeort-29, schematisch etwa 322 km lang, durch Schleswig-Holstein, Hamburg und Niedersachsen, mit 30 Anschlussstellen, Kreuzen und Dreiecken (davon 6 Kreuze und Dreiecke).");
-    expect(intro).toContain('<use href="#mw-map-g"/>');
+    expect(first(intro, 'a.motorway__thumb[href="#mw-map-h"] svg use[href="#mw-map-g"]')).not.toBeNull();
     expect(head.note).toBe('Betroffen: <a href="/de/autobahn/a7/exit-4-probeort-3" translate="no">AS Probeort-3</a>.');
     // every target stands on the page
     for (const id of ["mw-map-h", "mw-map-g", "mw-j-lcl-40000", "mw-j-lcl-40029", "mw-route", "mw-land-01", "mw-land-02", "mw-land-03", "mw-junctions", "mwk-crossings"]) expect(html, id).toContain(`id="${id}"`);
@@ -496,8 +500,8 @@ describe("today's head, intro, closure row, sources and search on the API road p
     const hit = first(box, ".mws__hit");
     expect(all(hit!, "a").slice(0, 2).map((e) => e.attrs["href"])).toEqual(["#mw-j-lcl-40001", "/de/autobahn/a7/exit-2-probeort-1"]);
     const none = boxOf(await mirrorPage("de", "Probeortx-7"));
-    expect(none).toContain('class="mws__');
-    expect(none).not.toContain('class="mws__hit"');
+    expect(first(none, "section.mws")).not.toBeNull();
+    expect(first(none, ".mws__hit")).toBeNull();
     expect(plain(none)).toContain("Probeort-7");
     const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
     const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams("find=Probeort-1"), { cache, catalogue: cache, motorway: true, exit: false });
@@ -569,7 +573,7 @@ describe("a road without its Autobahn GmbH reading: the Stand and the claims of 
     keepsAmpel(html, BLOCKS_COPY.de.mw.ampel.sight.autobahnMissing);
     expect(html).not.toContain(BLOCKS_COPY.de.mw.page.quiet.split("{t}")[0] ?? "?");
     expect(text(first(html, "#road-status") ?? { text: "" })).toBe(PAGE_HEAD_COPY.de.error);
-    expect(html).not.toContain('class="statusline__stand"');
+    expect(first(html, ".statusline__stand")).toBeNull();
     for (const no of noAnswers) expect(html, no).not.toContain(no);
   });
 

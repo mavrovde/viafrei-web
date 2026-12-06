@@ -23,7 +23,8 @@ export function cardHtml(lang: Lang, kind: string, title: string, n: number | nu
   const c = BLOCKS_COPY[lang].mw;
   const count = n === null ? "" : `<data class="mwk__n" value="${String(n)}">${esc(plural(lang, c.cards.entries, n))}</data>`;
   const attrs = `id="mwk-${kind}" aria-labelledby="mwk-${kind}-t"${o.nosnippet === true ? " data-nosnippet" : ""}`;
-  return `<section class="pcard mwk${o.cls === undefined ? "" : ` ${o.cls}`}" ${attrs}><header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${body}${foot}</section>`;
+  const cls = o.cls === undefined ? "pcard mwk" : `pcard mwk ${o.cls}`;
+  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${body}${foot}</section>`;
 }
 
 export const listHtml = (rows: readonly string[]): string => `<ul class="pcard__list motorway__list">${rows.join("")}</ul>`;

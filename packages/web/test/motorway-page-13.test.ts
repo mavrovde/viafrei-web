@@ -232,7 +232,7 @@ describe("the motorway page from the API", () => {
     expect(r.kind === "page" && r.state).toBe("stale");
     expect(html).toContain("nicht mehr aktuell");
     // today's page keeps its Ampel whatever the live state: yellow at most for the old read, its sight said, no old reason
-    expect(html).toContain('class="pcard pcard--info ampel ampel--yellow" id="motorway-ampel"');
+    expect(first(html, "section#motorway-ampel.pcard.pcard--info.ampel.ampel--yellow")).not.toBeNull();
     const why = all(html, "#ampel-why li").map((e) => text(e));
     expect(why).toHaveLength(1);
     expect(why[0]?.startsWith(BLOCKS_COPY.de.mw.ampel.sight.autobahnStale.split("{t}")[0] ?? "?")).toBe(true);

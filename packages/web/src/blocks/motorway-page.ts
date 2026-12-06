@@ -131,7 +131,7 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
   const lamp: Lamp = sight !== null && d.lamp === "green" ? "amber" : d.lamp;
   const w = LAMP_WORD[lamp];
   const sightText = sight === null ? null : sight.state === "stale" ? fill(c.sight.autobahnStale, { t: berlinWhen(lang, sight.at, now) }) : c.sight.autobahnMissing;
-  type Row = { readonly lamp: Lamp; readonly html: string; readonly head: string; readonly sight?: true };
+  type Row = { readonly lamp: Lamp; readonly html: string; readonly head: string };
   const rows: Row[] = d.lampReasons
     .filter((x) => x.count > 0)
     .map((x) => {
@@ -141,7 +141,7 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
       return { lamp: x.lamp, head: what, html: to === undefined ? word : `<a href="${to}">${word}</a>` };
     });
   // the sight reason stands after the red reasons and before the yellow ones (today's order by lamp)
-  if (sightText !== null) rows.splice(rows.filter((x) => x.lamp === "red").length, 0, { lamp: "amber", head: esc(sightText), html: esc(sightText), sight: true });
+  if (sightText !== null) rows.splice(rows.filter((x) => x.lamp === "red").length, 0, { lamp: "amber", head: esc(sightText), html: esc(sightText) });
   const line =
     rows.length === 0
       ? `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${esc(fill(c.green, { t: berlinWhen(lang, atOf(r), now) }))}`
@@ -149,7 +149,7 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
   const why =
     rows.length === 0
       ? ""
-      : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map((x) => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}${x.sight === true ? " ampel__reason--sight" : ""}">${x.html}</li>`).join("")}</ol>`;
+      : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map((x) => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.html}</li>`).join("")}</ol>`;
   return `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}</div></div></section>`;
 }
 
