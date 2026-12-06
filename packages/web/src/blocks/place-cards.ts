@@ -38,6 +38,7 @@ import { energyPath } from "../site/energy.js";
 import { areaError, type ObjectArea } from "../lib/object-area.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
 import { calendarDay } from "../lib/dates.js";
+import { mapPart } from "./map-app.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: 5_000, nearby: 15_000, speed: 5_000 } as const;
@@ -492,6 +493,20 @@ function needCard(lang: Lang, need: Need, r: BlockRead | null, now: Date): strin
   return cardHtml(need, title, lead(fill(part["widened"] === true ? c.needs.leadWide : c.needs.lead, { d })) + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
+/** The reach a town's motorways are read within, by its size (today's site's `CITY_REACH`): a Großstadt's, a Mittelstadt's, any other's. */
+export function motorwayReachM(population: number | null): number {
+  if (population !== null && population >= 100_000) return 15_000;
+  return population !== null && population >= 20_000 ? 8_000 : 3_000;
+}
+
+/** A neighbour's state (today's `placeStateHtml`): its motorways and their worst lamp, or that none is within its reach. */
+function neighbourState(lang: Lang, roads: readonly string[], lamp: Lamp | null, population: number | null): string {
+  const n = BLOCKS_COPY[lang].place.neighbours;
+  if (roads.length === 0) return esc(fill(n.alongNone, { d: distanceText(lang, motorwayReachM(population)) }));
+  const links = roads.map((x) => `<a href="${esc(motorwayPath(lang, x))}" translate="no">${esc(x)}</a>`).join(", ");
+  return `${esc(fill(n.along, { roads: "\u0000" })).replace("\u0000", links)} · ${lampHtml(lang, lamp)}`;
+}
+
 /** The neighbouring towns, each with its motorways and its lamp there (`listNeighbouringPlaces`). */
 function neighboursCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang].place;
@@ -513,9 +528,9 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date): string {
       .filter(isObj)
       .map((m) => str(m["road"]))
       .filter((x): x is string => x !== null && /^A\d{1,3}$/u.test(x));
-    const along = roads.length === 0 ? "" : `${esc(fill(n.along, { roads: "\u0000" })).replace("\u0000", roads.map((x) => `<a href="${esc(motorwayPath(lang, x))}" translate="no">${esc(x)}</a>`).join(", "))} · `;
     const lamp = isLamp(t["lamp"]) ? t["lamp"] : null;
-    return `<li>${town}${cls}${dist === null ? "" : ` · ${esc(distanceText(lang, dist))}`}<span class="pcard__sub mwp-state"> · ${along}${lampHtml(lang, lamp)}</span></li>`;
+    const loc = isObj(t["location"]) ? t["location"] : {};
+    return `<li>${town}${cls}${dist === null ? "" : ` · ${esc(distanceText(lang, dist))}`}${mapPart(lang, num(loc["lat"]), num(loc["lon"]))}<span class="pcard__sub mwp-state">${neighbourState(lang, roads, lamp, pop)}</span></li>`;
   });
   return cardHtml("neighbours", c.title.neighbours, lead(fill(n.lead, { d })) + list(items) + note(n.note) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
@@ -601,15 +616,21 @@ function zoneEntryHtml(lang: Lang, e: ZoneEntry, liftedOn: string | null, pageSl
   return withName(z.green, e.name) + extent;
 }
 
-/** The published boundary's verdict at the point (today's `boundaryHtml`), its plaque where no entry follows, and its data's date. */
-function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zones: readonly Readonly<Record<string, unknown>>[], plaqueHere: boolean): string {
+/** A zone data's day as today's sentences print it: German and English the tool's (`lezDay`: 24.06.2025, 2025-06-24), the others a calendar day. */
+function zoneDay(lang: Lang, day: string): string {
+  if (lang === "en") return day;
+  if (lang === "de") return day.split("-").reverse().join(".");
+  return calendarDay(day, lang);
+}
+
+/** The published boundary's verdict at the point, or the place's centre on a place's page (today's `boundaryHtml`), its plaque where no entry follows, and its data's date. */
+function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zones: readonly Readonly<Record<string, unknown>>[], where: string, plaqueHere: boolean): string {
   const z = BLOCKS_COPY[lang].place.zone;
   const rowOf = (key: unknown): Readonly<Record<string, unknown>> | undefined => zones.find((x) => x["key"] === key);
   const named = (key: unknown): string => {
     const row = rowOf(key);
     return row === undefined ? "" : zoneNameOf(row);
   };
-  const where = z.wherePoint;
   let verdict: string;
   if (v["kind"] === "inside") verdict = fill(z.zoneIn, { where, zone: named(v["zone"]) });
   else if (v["kind"] === "outside") verdict = fill(z.zoneOut, { where, zone: named(v["zone"]), d: distanceText(lang, num(v["distanceM"]) ?? 0) });
@@ -618,8 +639,8 @@ function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zone
   const dataDate = str(v["dataDate"]);
   const readAt = str(v["boundaryReadAt"]);
   let date = "";
-  if (dataDate !== null) date = ` ${fill(z.zoneDate, { d: calendarDay(dataDate, lang) })}`;
-  else if (readAt !== null) date = ` ${fill(z.zoneRead, { d: calendarDay(berlinDayOf(new Date(readAt)), lang) })}`;
+  if (dataDate !== null) date = ` ${fill(z.zoneDate, { d: zoneDay(lang, dataDate) })}`;
+  else if (readAt !== null) date = ` ${fill(z.zoneRead, { d: zoneDay(lang, berlinDayOf(new Date(readAt))) })}`;
   return esc(verdict + plaque + date);
 }
 
@@ -629,14 +650,14 @@ function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zone
  * shown) or the curated list holds an entry for the point's Gemeinde. Its boundary sentence, its entry's sentence, the
  * review date, the question to an assistant and the answer's credits. A read that failed shows nothing, as today's.
  */
-function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, pageSlug: string | null): string {
+function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, pageSlug: string | null, centre: boolean): string {
   if (r === null || !isObj(r.data)) return "";
   const z = BLOCKS_COPY[lang].place.zone;
   const v = isObj(r.data["zoneVerdict"]) ? r.data["zoneVerdict"] : null;
   const zones = arr(r.data["zones"]).filter(isObj);
   const liftedOn = v === null ? null : str(v["liftedOn"]);
   const entry = zoneEntryOf(r.data, v !== null && isObj(v["plaque"]) ? v["plaque"] : null);
-  const boundary = v !== null && ZONE_VERDICTS.has(v["kind"]) && liftedOn === null ? zoneBoundaryHtml(lang, v, zones, entry === null) : "";
+  const boundary = v !== null && ZONE_VERDICTS.has(v["kind"]) && liftedOn === null ? zoneBoundaryHtml(lang, v, zones, centre && town !== null ? fill(z.whereCentre, { place: town }) : z.wherePoint, entry === null) : "";
   const sentence = entry === null ? "" : zoneEntryHtml(lang, entry, liftedOn, pageSlug);
   if (boundary === "" && sentence === "") return "";
   const reviewed = str(r.data["reviewedOn"]);
@@ -722,7 +743,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${heading}</h2>${share}` +
     placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now) +
     PLACE_CARD_ORDER.map((id) => cards[id]().replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label))).join("") +
-    (reads.zone === undefined ? "" : zoneHtml(lang, reads.zone, o.town ?? null, page)) +
+    (reads.zone === undefined ? "" : zoneHtml(lang, reads.zone, o.slug === null ? (o.town ?? null) : o.label, page, o.slug !== null)) +
     quietHtml(lang, reads.weather, o.now) +
     `</section>`
   );

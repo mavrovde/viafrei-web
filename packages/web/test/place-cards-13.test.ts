@@ -492,7 +492,7 @@ describe("a point's low-emission zone block, today's rules", () => {
 
   it("inside a zone no entry speaks for: the zone named by its city, the national plaque fact, the boundary's read day; no entry sentence", () => {
     const h = zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: { ...VERDICT, plaque: { from: "national_fact", entry: null, plakette: "green", covered: null }, boundaryReadAt: "2026-11-17T23:26:40Z" } }));
-    expect(notes(h).slice(0, 2)).toEqual([`${fill(z.zoneIn, { where: z.wherePoint, zone: "Umweltzone Köln" })} ${z.zoneGreenFact} ${fill(z.zoneRead, { d: "18. November 2026" })}`, fill(z.reviewed, { d: "1. Februar 2026" })]);
+    expect(notes(h).slice(0, 2)).toEqual([`${fill(z.zoneIn, { where: z.wherePoint, zone: "Umweltzone Köln" })} ${z.zoneGreenFact} ${fill(z.zoneRead, { d: "18.11.2026" })}`, fill(z.reviewed, { d: "1. Februar 2026" })]);
     // the mutant: the plaque fact said beside an entry, which says the plaque itself
     const withEntry = zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: { ...VERDICT, plaque: { from: "national_fact", entry: null, plakette: "green", covered: null } }, zoneCity: { name: "Köln", zone: null, plakette: "green", covered: true } }));
     expect(notes(withEntry)[0]).not.toContain(z.zoneGreenFact);

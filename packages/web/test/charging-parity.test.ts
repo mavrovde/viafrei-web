@@ -297,7 +297,7 @@ describe("the around block's cards against today's", () => {
     const aside = first(await areaOf("de"), "aside.place__rules");
     if (aside === null) throw new Error("no zone block");
     const notes = all(aside, "p.pcard__note").map((p) => text(p));
-    expect(notes[0]).toBe(`${fill(z.zoneIn, { where: z.wherePoint, zone: "Umweltzone Köln" })} ${fill(z.zoneDate, { d: "24. Juni 2025" })}`);
+    expect(notes[0]).toBe(`${fill(z.zoneIn, { where: z.wherePoint, zone: "Umweltzone Köln" })} ${fill(z.zoneDate, { d: "24.06.2025" })}`);
     expect(notes[1]).toBe(fill(z.green, { name: "Köln" }));
     expect(all(aside, "q").map((q) => text(q))).toEqual([fill(z.ask, { place: "Köln" })]);
     expect(all(aside, "footer").map((f) => text(f)).join(" ")).toContain("Verkehrsregeln: ViaFrei");
