@@ -13,7 +13,7 @@
 #
 # The checkout must have its dependencies installed. A temporary test is written beside the main app's around-block
 # test (packages/digest/src/server/zz-charging-outline-export.test.ts), run once and removed; the fixture's `_about`
-# names the main app's commit it was recorded from. Exit 2 when the checkout is not the main app or is not clean.
+# names the main app's commit it was recorded from. Exit 2 when the checkout is not the main app, not a git checkout, or not clean.
 set -euo pipefail
 
 MAIN="${1:-}"
@@ -24,6 +24,10 @@ SRC="$SERVER/object-area-1188.test.ts"
 
 if [ -z "$MAIN" ] || [ ! -f "$SRC" ] || [ ! -f "$MAIN/packages/digest/src/presentation/energy-page-html.ts" ]; then
   echo "usage: $0 <checkout of the main app> (needs packages/digest/src/server/object-area-1188.test.ts)" >&2
+  exit 2
+fi
+if ! git -C "$MAIN" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "$MAIN is not a git checkout; record only from a commit" >&2
   exit 2
 fi
 if [ -n "$(git -C "$MAIN" status --porcelain)" ]; then

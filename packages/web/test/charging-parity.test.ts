@@ -185,8 +185,23 @@ describe("the around block against today's", () => {
     expect(card).toContain(`/${lang}/charging/rheinenergie-koeln-komoedienstr-asdfghjkla"`);
   });
 
+  it("the site left out is not credited either: its feed's line, on no other row, is not among the card's sources", async () => {
+    // the sites around: the page's own (its feed on no other row) and one other with a page
+    const near = nearAnswer();
+    const rows = near.data as unknown as Record<string, unknown>[];
+    near.data = [rows[0], rows[3]] as unknown as Env["data"];
+    const own = String(rows[0]?.["sourceFamily"]);
+    expect(String(rows[3]?.["sourceFamily"])).not.toBe(own);
+    const line = (family: string): string => String((near.meta.attribution as { family: string; text: string }[]).find((x) => x.family === family)?.text);
+    const a = await pageOf("de", { listChargingOptions: () => ok(near) });
+    if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
+    const foot = /<footer[\s\S]*?<\/footer>/u.exec(chargingCardOf(a.area.html))?.[0] ?? "";
+    expect(foot).toContain(line(String(rows[3]?.["sourceFamily"])));
+    expect(foot).not.toContain(line(own));
+  });
+
   it("the mutant that keeps the site in its card is caught by the same predicate", () => {
-    const own = { slug: SLUG, id: String(siteAnswer().data["id"]) };
+    const own = { slug: SLUG };
     const rows = (nearAnswer().data as unknown as unknown[]).flatMap((x) => {
       const s = siteOf(x);
       return s === null ? [] : [s];
@@ -194,9 +209,8 @@ describe("the around block against today's", () => {
     expect(rows.filter((s) => !isOwnSite(s, own)).some((s) => s.slug === SLUG)).toBe(false);
     // the mutant: no own site, every row kept
     expect(rows.filter((s) => !isOwnSite(s, null)).some((s) => s.slug === SLUG)).toBe(true);
-    // the site's id alone names it too (a row of the site without its page slug)
-    expect(isOwnSite({ slug: null, id: own.id }, own)).toBe(true);
-    expect(isOwnSite({ slug: "andere", id: "andere" }, own)).toBe(false);
+    // by the slug alone, as the main app: a row without the page's slug is another row
+    expect(isOwnSite({ slug: null }, own)).toBe(false);
   });
 });
 

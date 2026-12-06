@@ -401,8 +401,8 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date): string {
  * its class, the points and plugs, the live dots and words (or an ended source's line), the bay and the register
  * marker. The main app's order: an ended source's site yields `ENDED_SOURCE_YIELD_M` to a current one (#884), a site
  * whose every point is out of order comes last (#810). "No status data" is explained only where a site shows it.
- * On a charging site's own page (`own`) the site is no row of its card (the main app's `withoutOwnCharging`): the rows
- * the card holds, without the site, as the main app leaves it out of the card it judged.
+ * On a charging site's own page (`own`) the site is no row of its card and no line of its sources (the main app's
+ * `withoutOwnCharging`, then its credits of the rows shown): the rows the card holds, without the site.
  */
 function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite | null = null): string {
   const c = BLOCKS_COPY[lang].place;
@@ -411,10 +411,15 @@ function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite |
   const rows = r.data.filter(isObj).slice(0, PLACE_LIMITS.charging);
   const d = ring(lang, PLACE_RINGS_M.charging);
   if (rows.length === 0) return cardHtml("charging", c.title.charging, lead(fill(c.none, { d, list: c.title.charging })) + staleHtml(lang, r, now), footOf(lang, r, rows));
-  const sites = rows.flatMap((x) => {
+  // the main app credits the rows it shows: the page's own site, left out, is not credited either
+  const kept = rows.filter((x) => {
+    const s = siteOf(x);
+    return s === null || !isOwnSite(s, own);
+  });
+  const sites = kept.flatMap((x) => {
     const s = siteOf(x);
     const metres = num(x["distanceM"]);
-    return s === null || isOwnSite(s, own) ? [] : [{ s, metres }];
+    return s === null ? [] : [{ s, metres }];
   });
   const rank = (x: { readonly s: Site; readonly metres: number | null }): number => (x.metres ?? 0) + (x.s.ended === null ? 0 : ENDED_SOURCE_YIELD_M);
   const dead = (x: { readonly s: Site }): number => (x.s.ended === null && x.s.points.length > 0 && x.s.points.every((p) => p.state === "out_of_order") ? 1 : 0);
@@ -424,13 +429,13 @@ function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite |
     return `<li>${chargingBlockHtml(lang, s, now, where, s.slug === null ? null : energyPath("charging", lang, s.slug))}</li>`;
   });
   const unknown = shown.some(({ s }) => s.ended === null && s.points.some((x) => x.published) && tallyOf(s.points).unknown > 0);
-  return cardHtml("charging", c.title.charging, lead(fill(c.ring, { d })) + list(items) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml("charging", c.title.charging, lead(fill(c.ring, { d })) + list(items) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), footOf(lang, r, kept));
 }
 
-/** The charging site whose page the cards stand on: its page slug and its id. */
-export type OwnSite = { readonly slug: string; readonly id: string };
-/** A row is the page's own site when it carries the page's slug or the site's id. */
-export const isOwnSite = (s: { readonly slug: string | null; readonly id: string }, own: OwnSite | null): boolean => own !== null && (s.slug === own.slug || s.id === own.id);
+/** The charging site whose page the cards stand on: its page slug. */
+export type OwnSite = { readonly slug: string };
+/** A row is the page's own site when it carries the page's slug (the main app's `withoutOwnCharging`: by slug alone). */
+export const isOwnSite = (s: { readonly slug: string | null }, own: OwnSite | null): boolean => own !== null && s.slug === own.slug;
 
 type NeedKind = keyof (typeof BLOCKS_COPY)["de"]["place"]["needs"]["kind"];
 /** OpenStreetMap's kind (`amenity=fast_food`) as the main app's need word key (`fastFood`). */

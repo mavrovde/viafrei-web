@@ -563,7 +563,7 @@ export function areaLabelOf(s: Pick<Site, "operator" | "name" | "street">, town:
 }
 
 /** What the page's address resolves to: the page, the 404 page, a 301 to the site's current slug, or a 503. */
-export type ChargingResolved = { readonly kind: "page"; readonly html: string; readonly at: string | null; readonly label: string; readonly place: string | null; readonly own: { readonly slug: string; readonly id: string } } | { readonly kind: "missing" } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "failed" };
+export type ChargingResolved = { readonly kind: "page"; readonly html: string; readonly at: string | null; readonly label: string; readonly place: string | null; readonly own: { readonly slug: string } } | { readonly kind: "missing" } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "failed" };
 
 const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null => {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
@@ -593,5 +593,5 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
-  return html === null ? { kind: "failed" } : { kind: "page", html, at, label: areaLabelOf(s, town, slug), place: location === null ? null : (gemeindeOf(location.data, { nearest: true })?.slug ?? null), own: { slug, id: s.id } };
+  return html === null ? { kind: "failed" } : { kind: "page", html, at, label: areaLabelOf(s, town, slug), place: location === null ? null : (gemeindeOf(location.data, { nearest: true })?.slug ?? null), own: { slug } };
 }
