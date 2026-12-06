@@ -674,6 +674,47 @@
         "motorways": "Avísame aquí, en este chat, cuando aparezca un cierre en las autopistas cerca de {place}.",
         "charging": "Avísame aquí, en este chat, en cuanto quede libre un punto de recarga en la estación de recarga más cercana de {place}."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtrar puntos de recarga",
+      "operator": "Operador",
+      "operatorAll": "todos los operadores",
+      "operatorNone": "operador no indicado",
+      "power": "Potencia",
+      "bandUpTo": "hasta {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "desde {kw} kW",
+      "plug": "Conector",
+      "type2": "Tipo 2",
+      "freeNow": "libre ahora",
+      "apply": "Aplicar",
+      "reset": "Restablecer filtros",
+      "summary": "Puntos de recarga en un radio de {d}: {n}",
+      "terms": "Condiciones",
+      "term": {
+        "open247": "24 horas",
+        "card": "tarjeta en el cargador",
+        "free": "gratuito",
+        "public": "acceso público"
+      },
+      "termSource": "El registro de puntos de carga de la Bundesnetzagentur indica estas condiciones; «gratuito» también un operador cuya tarifa ad hoc publicada es 0 (de 90 días como máximo).",
+      "noMatch": "Ningún punto de recarga en un radio de {d} coincide con su selección: {filters}.",
+      "matching": {
+        "one": "{n} de {m} puntos de recarga en un radio de {d} coincide",
+        "other": "{n} de {m} puntos de recarga en un radio de {d} coinciden"
+      },
+      "hidden": "Ocultos: {n}",
+      "among": "entre ellos {list}",
+      "noPower": "{n} sin potencia indicada",
+      "noOperator": "{n} sin operador indicado",
+      "freeChecked": {
+        "one": "Libre ahora: {f} de {n} punto de recarga comprobado",
+        "other": "Libre ahora: {f} de {n} puntos de recarga comprobados"
+      },
+      "taken": "{n} ocupados o averiados",
+      "stale": "{n} con estado desactualizado (último a las {t})",
+      "noStatus": "{n} sin datos de estado",
+      "noLive": "Aquí ningún operador publica el estado en tiempo real: no podemos decir si un punto de recarga está libre."
     }
   },
   "board": {
@@ -818,7 +859,13 @@
         "stepFree": "Sin escalones",
         "stepFreeNote": "Sin escalones: solo vías cuyo ascensor o rampa funciona ahora; un estado desconocido no cuenta.",
         "reset": "Restablecer todo"
-      }
+      },
+      "chipCancelled": "Cancelaciones: {n}",
+      "chipLiftsOk": "todos los ascensores y escaleras mecánicas funcionan",
+      "chipLive": "Actualizado {t}",
+      "now": "Ahora",
+      "servedBy": "Servida por",
+      "linesHere": "Líneas aquí"
     },
     "rail": {
       "late": "Más de {m} min de retraso: {n} de {of}",
@@ -829,7 +876,11 @@
       "sight": "Visibilidad limitada: los datos en tiempo real pueden estar desactualizados",
       "line": "Línea {line}: {lamp}",
       "green": "Nuestras fuentes no notifican nada – sin garantía",
-      "few": "Muy pocos trayectos para valorar"
+      "few": "Muy pocos trayectos para valorar",
+      "dep": "salidas",
+      "arr": "llegadas",
+      "lines": "Semáforo por línea",
+      "long": "Larga distancia"
     },
     "lampGrey": "Gris",
     "alertLines": "línea {lines}",
@@ -853,6 +904,30 @@
       "motorways": "Autopistas cercanas",
       "stations": "Estaciones cercanas",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Paradas cercanas",
+      "lead": "Metro, tranvía y autobús a {d} a pie",
+      "none": "Ninguna otra parada a menos de {d}.",
+      "error": "Las paradas cercanas no se pueden leer ahora.",
+      "noDepartures": "Ninguna salida en la próxima hora.",
+      "all": "Todas las salidas de esta parada",
+      "roadsTitle": "Tráfico alrededor de la estación",
+      "roadsInner": "Hasta {d}",
+      "roadsOuter": "De {a} a {b}",
+      "roadsNone": "Ningún aviso de tráfico a menos de {d}.",
+      "roadsError": "Los avisos de tráfico no se pueden leer ahora.",
+      "map": "Mapa: la estación en el centro, las paradas con sus letras"
+    },
+    "parkingCharging": {
+      "title": "Aparcamiento y recarga",
+      "lead": "Aparcamientos y puntos de recarga en un radio de {d} de la estación",
+      "noParking": "No conocemos ningún aparcamiento en un radio de {d}.",
+      "noCharging": "No conocemos ningún punto de recarga en un radio de {d}."
+    },
+    "sources": {
+      "title": "Fuentes",
+      "lead": "Esta página usa datos abiertos; cada fuente con su licencia y fecha:"
     }
   },
   "state": {

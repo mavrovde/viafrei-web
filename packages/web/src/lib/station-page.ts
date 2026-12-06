@@ -26,9 +26,15 @@ import type { ApiCache } from "../api/cache.js";
 import { placeCardsArea } from "../blocks/place-cards.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf } from "../blocks/station-page.js";
 import { BOARD_KEYS, boardFilterOf } from "../blocks/station-board-filter.js";
+import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
+import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
 
-/** Whether the API path renders an address: the bare page, or one whose every key is a board choice (`BOARD_KEYS`). */
-export const apiRendersStation = (params: URLSearchParams): boolean => [...params.keys()].every((k) => BOARD_KEYS.includes(k));
+/**
+ * Whether the API path renders an address: the bare page, or one whose every key is a board choice (`BOARD_KEYS`) or a
+ * charging filter's (`CHARGING_FILTER_KEYS`) but the terms of use, which no released answer states per site.
+ */
+const API_KEYS: ReadonlySet<string> = new Set([...BOARD_KEYS, ...CHARGING_FILTER_KEYS.filter((k) => k !== "ev_term")]);
+export const apiRendersStation = (params: URLSearchParams): boolean => [...params.keys()].every((k) => API_KEYS.has(k));
 import type { BlockRead } from "../blocks/common.js";
 import { metaOf } from "../home/germany-now.js";
 import { keyNotFound } from "../api/pending-operations.js";
@@ -90,8 +96,8 @@ export type StationApiPath = { readonly cache: ApiCache; readonly timeoutMs?: nu
  *     (`keyNotFound`; the operation takes the slug since the contract at ecee25e5); any other
  *     failure (or an answer that names no station) a 503 — never a page that claims what it could not read;
  *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
- *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and
- *     `getTrainBoard` (`blocks/station-page.ts`), the place cards of its point (`placeCardsArea`).
+ *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and the
+ *     reads at its point (`blocks/station-page.ts`), the place cards of its point (`placeCardsArea`).
  * A part that failed says so in its card; the page itself stands with the station's own answer.
  */
 export async function resolveStationPageFromApi(lang: Lang, raw: string, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationPageAnswer> {
@@ -113,14 +119,14 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const p = pointOf(s);
   const filter = boardFilterOf(params);
   const now = api.now?.() ?? new Date();
-  const reading = readStationParts(api.cache, lang, a.slug, h.eva, { ...t, at: p === null ? null : `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, filter, now });
+  const reading = readStationParts(api.cache, lang, a.slug, { ...t, at: p === null ? null : `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, eva: h.eva, filter, now });
   // the cards link the page of the station's Gemeinde from the parts' own description of the point (one read of it)
   const place = reading.then((x) => gemeindeOf(x.location?.data, { nearest: true })?.slug ?? null);
   const [parts, area] = await Promise.all([
     reading,
     p === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : placeCardsArea(api.cache, lang, `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, h.name, { ...t, place, ...(api.now === undefined ? {} : { now: api.now() }) }),
   ]);
-  const out = renderStationSections(lang, s, { page, ...parts }, now, filter);
+  const out = renderStationSections(lang, s, { page, ...parts }, now, filter, chargingFilterOf(params));
   return { kind: "page", slug: a.slug, html: out.html, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area, loading: { any: false, static: false } };
 }
 

@@ -673,6 +673,47 @@
         "motorways": "Sig til her i chatten, når der kommer en spærring på motorvejene ved {place}.",
         "charging": "Sig til her i chatten, så snart et ladepunkt bliver ledigt ved den nærmeste ladestander i {place}."
       }
+    },
+    "chargingFilter": {
+      "legend": "Filtrér ladestandere",
+      "operator": "Operatør",
+      "operatorAll": "alle operatører",
+      "operatorNone": "operatør ikke oplyst",
+      "power": "Effekt",
+      "bandUpTo": "op til {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "fra {kw} kW",
+      "plug": "Stik",
+      "type2": "Type 2",
+      "freeNow": "ledig nu",
+      "apply": "Anvend",
+      "reset": "Nulstil filtre",
+      "summary": "Ladesteder inden for {d}: {n}",
+      "terms": "Vilkår",
+      "term": {
+        "open247": "døgnåbent",
+        "card": "kort ved laderen",
+        "free": "gratis",
+        "public": "offentligt tilgængelig"
+      },
+      "termSource": "Bundesnetzagenturs ladestanderregister oplyser disse vilkår; „gratis“ også en operatør, hvis offentliggjorte ad hoc-takst er 0 (højst 90 dage gammel).",
+      "noMatch": "Intet ladested inden for {d} passer til dit valg: {filters}.",
+      "matching": {
+        "one": "{n} af {m} ladesteder inden for {d} passer",
+        "other": "{n} af {m} ladesteder inden for {d} passer"
+      },
+      "hidden": "Skjult: {n}",
+      "among": "heraf {list}",
+      "noPower": "{n} uden oplyst effekt",
+      "noOperator": "{n} uden oplyst operatør",
+      "freeChecked": {
+        "one": "Ledig nu: {f} af {n} kontrolleret ladested",
+        "other": "Ledig nu: {f} af {n} kontrollerede ladesteder"
+      },
+      "taken": "{n} optaget eller ude af drift",
+      "stale": "{n} med forældet status (senest {t})",
+      "noStatus": "{n} uden statusdata",
+      "noLive": "Her offentliggør ingen operatør en live-status – vi kan ikke sige, om et ladepunkt er ledigt."
     }
   },
   "board": {
@@ -817,7 +858,13 @@
         "stepFree": "Trinfri",
         "stepFreeNote": "Trinfri: kun spor, hvis elevator eller rampe er i drift nu; en ukendt tilstand tæller ikke.",
         "reset": "Nulstil alt"
-      }
+      },
+      "chipCancelled": "Aflysninger: {n}",
+      "chipLiftsOk": "alle elevatorer og rulletrapper kører",
+      "chipLive": "Opdateret {t}",
+      "now": "Nu",
+      "servedBy": "Betjenes af",
+      "linesHere": "Linjer her"
     },
     "rail": {
       "late": "Mere end {m} min forsinket: {n} af {of}",
@@ -828,7 +875,11 @@
       "sight": "Begrænset udsyn: realtidsdata kan være forældede",
       "line": "Linje {line}: {lamp}",
       "green": "Intet meldt ifølge vores kilder – ingen garanti",
-      "few": "For få afgange til en vurdering"
+      "few": "For få afgange til en vurdering",
+      "dep": "afgange",
+      "arr": "ankomster",
+      "lines": "Lampe pr. linje",
+      "long": "Fjerntrafik"
     },
     "lampGrey": "Grå",
     "alertLines": "linje {lines}",
@@ -852,6 +903,30 @@
       "motorways": "Motorveje i nærheden",
       "stations": "Stationer i nærheden",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Stoppesteder i nærheden",
+      "lead": "Metro, sporvogn og bus inden for {d} til fods",
+      "none": "Intet andet stoppested inden for {d}.",
+      "error": "Stoppestederne i nærheden kan ikke læses lige nu.",
+      "noDepartures": "Ingen afgang i den næste time.",
+      "all": "Alle afgange fra dette stoppested",
+      "roadsTitle": "Trafik omkring stationen",
+      "roadsInner": "Inden for {d}",
+      "roadsOuter": "{a} til {b}",
+      "roadsNone": "Ingen trafikmelding inden for {d}.",
+      "roadsError": "Trafikmeldingerne kan ikke læses lige nu.",
+      "map": "Kort: stationen i midten, stoppestederne med deres bogstaver"
+    },
+    "parkingCharging": {
+      "title": "Parkering og opladning",
+      "lead": "Parkeringspladser og ladestandere inden for {d} af stationen",
+      "noParking": "Vi kender ingen parkeringsplads inden for {d}.",
+      "noCharging": "Vi kender ingen ladestander inden for {d}."
+    },
+    "sources": {
+      "title": "Kilder",
+      "lead": "Denne side bruger åbne data; hver kilde med licens og dato:"
     }
   },
   "state": {

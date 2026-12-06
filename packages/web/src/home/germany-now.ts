@@ -169,6 +169,8 @@ export type NowMeta = {
   readonly warnings: readonly { readonly code: string; readonly detail: string }[];
   /** meta.notes by the family each note belongs to (every data answer of the contract carries it); {} when an answer does not. */
   readonly notesByFamily: Readonly<Record<string, { readonly condition: readonly string[]; readonly purpose: readonly string[] }>>;
+  /** meta.freshness: each family's data instant (`dataAsOf`, null when unknown); absent when the answer carries none. */
+  readonly freshness?: readonly { readonly family: string; readonly dataAsOf: string | null }[];
 };
 export type GermanyNow = {
   readonly data: { readonly tiles?: NowTiles; readonly facts?: NowFacts };
@@ -212,6 +214,12 @@ export function asGermanyNow(envelope: unknown): GermanyNow | null {
   return { data: { tiles: parts }, meta };
 }
 
+/** One family's freshness entry: its family and its data instant; none when it names no family. */
+function freshnessOf(f: Readonly<Record<string, unknown>>): { readonly family: string; readonly dataAsOf: string | null }[] {
+  if (typeof f["family"] !== "string") return [];
+  return [{ family: f["family"], dataAsOf: typeof f["dataAsOf"] === "string" ? f["dataAsOf"] : null }];
+}
+
 /** An answer's meta, when it holds: `generatedAt` a date, every attribution complete, the notes present. */
 export function metaOf(meta: unknown): NowMeta | null {
   if (!isObj(meta)) return null;
@@ -228,6 +236,7 @@ export function metaOf(meta: unknown): NowMeta | null {
     notes: { condition: notes["condition"], purpose: notes["purpose"] },
     warnings: Array.isArray(meta["warnings"]) ? (meta["warnings"] as NowMeta["warnings"]) : [],
     notesByFamily: isObj(meta["notesByFamily"]) ? (meta["notesByFamily"] as NowMeta["notesByFamily"]) : {},
+    ...(Array.isArray(meta["freshness"]) ? { freshness: meta["freshness"].filter(isObj).flatMap(freshnessOf) } : {}),
   };
 }
 

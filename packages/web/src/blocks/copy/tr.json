@@ -673,6 +673,47 @@
         "motorways": "{place} yakınındaki otoyollarda bir kapatma olursa burada, sohbette bana haber ver.",
         "charging": "{place} içindeki en yakın şarj istasyonunda bir şarj noktası boşalır boşalmaz burada, sohbette bana haber ver."
       }
+    },
+    "chargingFilter": {
+      "legend": "Şarj istasyonlarını filtrele",
+      "operator": "İşletmeci",
+      "operatorAll": "tüm işletmeciler",
+      "operatorNone": "işletmeci belirtilmemiş",
+      "power": "Güç",
+      "bandUpTo": "{kw} kW'a kadar",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "{kw} kW ve üzeri",
+      "plug": "Soket",
+      "type2": "Tip 2",
+      "freeNow": "şu anda boş",
+      "apply": "Uygula",
+      "reset": "Filtreleri sıfırla",
+      "summary": "{d} çevresindeki şarj noktaları: {n}",
+      "terms": "Koşullar",
+      "term": {
+        "open247": "7/24 açık",
+        "card": "şarj cihazında kartla",
+        "free": "ücretsiz",
+        "public": "herkese açık"
+      },
+      "termSource": "Bu koşulları Bundesnetzagentur şarj istasyonu kaydı belirtir; „ücretsiz” bilgisini yayımlanan ad hoc tarifesi 0 olan bir işletmeci de verir (en fazla 90 günlük).",
+      "noMatch": "{d} çevresinde seçime uyan şarj noktası yok: {filters}.",
+      "matching": {
+        "one": "{d} çevresindeki {m} şarj noktasından {n} tanesi uyuyor",
+        "other": "{d} çevresindeki {m} şarj noktasından {n} tanesi uyuyor"
+      },
+      "hidden": "Gizlenen: {n}",
+      "among": "bunlardan {list}",
+      "noPower": "{n} tanesinin gücü belirtilmemiş",
+      "noOperator": "{n} tanesinin işletmecisi belirtilmemiş",
+      "freeChecked": {
+        "one": "Şu anda boş: kontrol edilen {n} şarj noktasından {f} tanesi",
+        "other": "Şu anda boş: kontrol edilen {n} şarj noktasından {f} tanesi"
+      },
+      "taken": "{n} tanesi dolu veya arızalı",
+      "stale": "{n} tanesinin durumu güncel değil (son {t})",
+      "noStatus": "{n} tanesinin durum verisi yok",
+      "noLive": "Burada hiçbir işletmeci canlı durum yayımlamıyor – bir şarj noktasının boş olup olmadığını söyleyemeyiz."
     }
   },
   "board": {
@@ -817,7 +858,13 @@
         "stepFree": "Basamaksız",
         "stepFreeNote": "Basamaksız: yalnızca asansörü veya rampası şu an çalışan hatlar; bilinmeyen durum sayılmaz.",
         "reset": "Tümünü sıfırla"
-      }
+      },
+      "chipCancelled": "İptaller: {n}",
+      "chipLiftsOk": "tüm asansörler ve yürüyen merdivenler çalışıyor",
+      "chipLive": "Güncelleme {t}",
+      "now": "Şimdi",
+      "servedBy": "Buradan geçenler",
+      "linesHere": "Buradaki hatlar"
     },
     "rail": {
       "late": "{m} dakikadan fazla gecikme: {of} seferden {n}",
@@ -828,7 +875,11 @@
       "sight": "Sınırlı görünüm: gerçek zamanlı veriler güncel olmayabilir",
       "line": "Hat {line}: {lamp}",
       "green": "Kaynaklarımıza göre bildirilen bir şey yok – garanti yok",
-      "few": "Değerlendirme için çok az sefer"
+      "few": "Değerlendirme için çok az sefer",
+      "dep": "kalkışlar",
+      "arr": "varışlar",
+      "lines": "Hat başına lamba",
+      "long": "Uzun mesafe"
     },
     "lampGrey": "Gri",
     "alertLines": "hat {lines}",
@@ -852,6 +903,30 @@
       "motorways": "Yakındaki otoyollar",
       "stations": "Yakındaki istasyonlar",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Yakındaki duraklar",
+      "lead": "Yürüyerek {d} içinde metro, tramvay ve otobüs",
+      "none": "{d} içinde başka durak yok.",
+      "error": "Yakındaki duraklar şu anda okunamıyor.",
+      "noDepartures": "Önümüzdeki saatte kalkış yok.",
+      "all": "Bu duraktan tüm kalkışlar",
+      "roadsTitle": "İstasyon çevresinde trafik",
+      "roadsInner": "{d} içinde",
+      "roadsOuter": "{a} ile {b} arası",
+      "roadsNone": "{d} içinde trafik duyurusu yok.",
+      "roadsError": "Trafik duyuruları şu anda okunamıyor.",
+      "map": "Harita: ortada istasyon, harfleriyle duraklar"
+    },
+    "parkingCharging": {
+      "title": "Park ve şarj",
+      "lead": "İstasyonun {d} çevresindeki otoparklar ve şarj noktaları",
+      "noParking": "{d} çevresinde bildiğimiz bir otopark yok.",
+      "noCharging": "{d} çevresinde bildiğimiz bir şarj noktası yok."
+    },
+    "sources": {
+      "title": "Kaynaklar",
+      "lead": "Bu sayfa açık veri kullanır; her kaynak lisansı ve tarihiyle:"
     }
   },
   "state": {

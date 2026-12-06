@@ -1,17 +1,18 @@
 /**
  * The station page from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=station`): `getStationPage` by the page's slug
- * (the proposed `getStationPage.stationId`, its SYNTHETIC header example), `listStationDepartures`,
- * `listStationFacilities` and `getTrainBoard` as recorded at Köln (`api-snapshots/`), the place cards of the station's
- * point. Every outcome: the page, an unknown slug (404 once the API takes slugs, 503 while proposed), a failed read (503), another spelling and a renamed station
+ * (the proposed `getStationPage.stationId`, its SYNTHETIC header example), `listStationDepartures` and
+ * `listStationFacilities` as recorded at Köln (`api-snapshots/`), the place cards of the station's point. Today's
+ * sections in today's order are held by `station-parity.test.ts`. Every outcome: the page, an unknown slug (404 once the API takes slugs, 503 while proposed), a failed read (503), another spelling and a renamed station
  * (301), each part empty, stale and unreadable; the fuel datum stays the person-gated fragment's.
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { aroundItemsOf, renderStationPage, STATION_LIMITS, trainDeparturesOf, type StationReads } from "../src/blocks/station-page.js";
+import { aroundItemsOf, renderStationPage, STATION_LIMITS, type StationReads } from "../src/blocks/station-page.js";
 import { AREA_SHAPE } from "../src/lib/object-area.js";
 import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
@@ -99,7 +100,7 @@ const blockOf = (body: unknown, stale = false): BlockRead => {
   const e = body as { data: unknown; meta: BlockRead["meta"] };
   return { data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale };
 };
-const reads = (o: Partial<StationReads> = {}): StationReads => ({ page: blockOf(pageOf()), board: blockOf(snap("listStationDepartures")), lifts: blockOf(snap("listStationFacilities")), trains: blockOf(snap("getTrainBoard")), ...o });
+const reads = (o: Partial<StationReads> = {}): StationReads => ({ page: blockOf(pageOf()), board: blockOf(snap("listStationDepartures")), lifts: blockOf(snap("listStationFacilities")), ...o });
 const render = (lang: Lang, o: Partial<StationReads> = {}): string => {
   const r = renderStationPage(lang, reads(o), NOW);
   if (r === null) throw new Error("no page");
@@ -125,10 +126,13 @@ describe("the station page from the API", () => {
     // the recorded rail lamp (red: line 5; 3 of 38 cancelled) and the recorded lift out of service, in the main app's words
     expect(text(one(lifted.first ?? "", ".statusline__text"))).toBe("Linie 5: Rot · Ausfälle: 3 von 38 · Aufzüge/Rolltreppen außer Betrieb: 1 · Stand 19:45");
     expect(one(lifted.first ?? "", ".statusline").attrs["class"]).toBe("statusline statusline--red");
-    expect(stationNowOf(lifted.first)?.kind).toBe("disruption");
-    expect(all(lifted.first ?? "", ".jumps__chip").map((x) => x.attrs["href"])).toEqual(["#pcard-station-board", "#pcard-station-lifts", "#pcard-station-platforms"]);
+    // the lifts card keeps the operator's condition note in view, so the block carries it and claims nothing to a snippet (today's `guardNow`)
+    expect(text(one(lifted.first ?? "", ".pagefirst__lines"))).toMatch(/Kölner Verkehrs-Betriebe AG/u);
+    expect(stationNowOf(lifted.first)).toBeNull();
+    // the recorded answer lists no platform and no alert: those chips count 0 and stand out of the row, as today's
+    expect(all(lifted.first ?? "", ".jumps__chip").map((x) => x.attrs["href"])).toEqual(["#pcard-station-board", "#pcard-station-lifts"]);
     expect(text(one(a.html, ".stpage__kicker"))).toBe("Bahnhof · Bahnhofskategorie 1");
-    // the page asked the slug once, each part by the same slug, DB's board by the register's EVA number
+    // the page asked the slug once, each part by the same slug; DB's train board is no card of today's page
     const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
     expect(q("getStationPage")).toEqual(["/v1/stations/koeln-hbf/page?departures=1&lang=de"]);
     expect(q("listStationDepartures")).toEqual([`/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&lang=de`, `/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&direction=arrivals&lang=de`]);
@@ -137,24 +141,17 @@ describe("the station page from the API", () => {
     expect(q("describeLocation")).toEqual(["/v1/location?at=50.94181%2C6.95761&lang=de"]);
     expect(q("listStations")).toEqual(["/v1/stations?at=50.94181%2C6.95761&radius_m=25000&limit=6&railway=true&lang=de"]);
     expect(q("listStationFacilities")).toEqual([`/v1/stations/koeln-hbf/facilities?limit=${String(STATION_LIMITS.lifts)}&lang=de`]);
-    expect(q("getTrainBoard")).toEqual([`/v1/train-boards/8000207?limit=${String(STATION_LIMITS.trains)}&lang=de`]);
+    // DB's train board is read for its interchange alone (the lines here), one departure, the least it lists
+    expect(q("getTrainBoard")).toEqual(["/v1/train-boards/8000207?limit=1&lang=de"]);
   });
 
-  it("writes the board, DB's train board, the lifts, the platforms, the disruptions and the facilities, each with its own credit", async () => {
+  it("writes the board, the lifts, the platforms, the disruptions and the facilities, each with its own credit", async () => {
     const { a } = await page("de");
     const board = one(a.html, "#pcard-station-board");
     const rec = snap("listStationDepartures").data as { departures: unknown[]; window: { matched: number } };
     expect(all(one(board, "#pcard-station-board-dep"), "tr.pcard__dep").length).toBe(rec.departures.length);
     expect(text(one(board, ".pcard__note"))).toBe(fill(BLOCKS_COPY.de.station.live.boardMore, { n: rec.window.matched - rec.departures.length }));
     expect(text(one(board, ".pcard__foot"))).toMatch(/DELFI/u);
-    // DB Timetables' board: a card of its own, credited to DB alone, never blended with the share-alike live feed
-    const trains = one(a.html, "#pcard-station-trains");
-    const tb = snap("getTrainBoard").data as { departures: { line: string }[] };
-    expect(all(trains, ".pcard__lc").map(text)).toEqual(tb.departures.map((d) => d.line));
-    expect(all(trains, "tr.pcard__dep")[0]?.attrs["data-mode"]).toBe("long");
-    const tfoot = text(one(trains, ".pcard__foot"));
-    expect(tfoot).toMatch(/Deutsche Bahn/u);
-    expect(tfoot).not.toMatch(/DELFI|BY-SA/u);
     const lifts = one(a.html, "#pcard-station-lifts");
     expect(lifts.attrs["class"]).toContain("pcard--attention");
     expect(text(one(lifts, ".stpage__lead"))).toBe("Anlagen an diesem Bahnhof: 4");
@@ -187,12 +184,13 @@ describe("the station page from the API", () => {
 
   it("stands when a part fails: each failed part says so in its card, the page and the others are written", async () => {
     const down = () => problem(503, "unavailable");
-    const { a } = await page("en", { listStationDepartures: down, listStationFacilities: down, getTrainBoard: down });
+    const { a } = await page("en", { listStationDepartures: down, listStationFacilities: down, listStopBoards: down, listRoadConditions: down, listParkingOptions: down, listChargingOptions: down });
     const l = BLOCKS_COPY.en.station.live;
     expect(text(one(one(a.html, "#pcard-station-board"), ".stpage__lead"))).toBe(l.boardError);
-    expect(text(one(one(a.html, "#pcard-station-trains"), ".stpage__lead"))).toBe(l.boardError);
     expect(text(one(one(a.html, "#pcard-station-lifts"), ".stpage__lead"))).toBe(l.liftsError);
-    for (const id of ["board", "trains", "lifts"]) expect(all(one(a.html, `#pcard-station-${id}`), ".pcard__foot"), id).toEqual([]);
+    for (const id of ["board", "lifts", "nearby", "around"]) expect(all(one(a.html, `#pcard-station-${id}`), ".pcard__foot"), id).toEqual([]);
+    // the stops nearby, the roads, the parking and the charging: each half says it could not read them, never "none"
+    expect(all(one(a.html, "#pcard-station-nearby"), ".stpage__note").map((x) => text(x))).toEqual([BLOCKS_COPY.en.station.nearby.error, BLOCKS_COPY.en.station.nearby.roadsError]);
     // the status line no longer counts lifts it could not read
     expect(text(one(a.html, ".statusline__text"))).toBe("Line 5: Red · Cancelled: 3 of 38 · as of 19:45");
   });
@@ -211,18 +209,15 @@ describe("the station page from the API", () => {
     const l = BLOCKS_COPY.de.station.live;
     const b = snap("listStationDepartures") as Env & { data: Record<string, unknown> };
     const f = snap("listStationFacilities") as Env & { data: Record<string, unknown> };
-    const t = snap("getTrainBoard") as Env & { data: Record<string, unknown> };
     const html = render("de", {
       board: blockOf({ ...b, data: { ...b.data, departures: [] } }),
       lifts: blockOf({ ...f, data: { ...f.data, facilities: [], counts: { active: 0, inactive: 0, unknown: 0 } } }),
-      trains: blockOf({ ...t, data: { ...t.data, departures: [] } }),
     });
     expect(text(one(one(html, "#pcard-station-board"), ".stpage__lead"))).toBe(fill(l.boardNone, { m: 60 }));
-    expect(text(one(one(html, "#pcard-station-trains"), ".stpage__lead"))).toBe(fill(l.boardNone, { m: 60 }));
     expect(text(one(one(html, "#pcard-station-lifts"), ".stpage__lead"))).toBe(l.liftsNone);
     expect(text(one(html, ".statusline__text"))).toBe("Linie 5: Rot · Ausfälle: 3 von 38 · Stand 19:45");
-    const stale = render("de", { board: blockOf(b, true), lifts: blockOf(f, true), trains: blockOf(t, true) });
-    for (const id of ["board", "trains", "lifts"]) expect(all(one(stale, `#pcard-station-${id}`), ".fresh--stale").length, id).toBe(1);
+    const stale = render("de", { board: blockOf(b, true), lifts: blockOf(f, true) });
+    for (const id of ["board", "lifts"]) expect(all(one(stale, `#pcard-station-${id}`), ".fresh--stale").length, id).toBe(1);
     expect(all(render("de"), ".fresh--stale")).toEqual([]);
   });
 
@@ -236,7 +231,7 @@ describe("the station page from the API", () => {
     expect(text(one(quiet?.html ?? "", ".statusline__text"))).toBe(`${BLOCKS_COPY.en.station.rail.green} · as of 19:45`);
     const few = renderStationPage("en", reads({ page: blockOf(amp({ lamp: "unknown", trips: 1, reasons: [], lines: [] })), lifts: null }), NOW);
     expect(one(few?.html ?? "", ".statusline").attrs["class"]).toBe("statusline statusline--unknown");
-    expect(one(few?.html ?? "", ".statusline__lamp").attrs["aria-label"]).toBe(BLOCKS_COPY.en.station.lampGrey);
+    expect(one(few?.html ?? "", ".statusline__lamp").attrs["aria-label"]).toBe(PAGE_HEAD_COPY.en.lamp.unknown);
     const reasons = [
       { kind: "late", lamp: "red", n: 16, of: 40 },
       { kind: "median", lamp: "red", min: 15 },
@@ -346,15 +341,15 @@ describe("the arrivals, around the station and its connections (the main app's c
       { need: "money", places: [place("amenity=atm", "Beispielbank", 80)] },
     ];
     const html = render("de", { nearby: block({ needs, junctions: [] }, ["osm"]) });
-    const card = one(html, "#pcard-station-around");
+    const card = one(html, "#station-around");
     expect(text(one(card, ".pcard__title"))).toBe(W.around.title);
     expect(text(one(card, ".stpage__lead"))).toBe(fill(W.around.lead, { m: 300 }));
     expect(all(card, ".stpage__h3").map((x) => text(x))).toEqual([W.around.kinds.pharmacy, W.around.kinds.food, W.around.kinds.atm]);
     expect(all(card, "li").map((x) => text(x).split(" ")[0])).toEqual(["Beispiel-Apotheke", "Muster-Apotheke", "Café", "Café", "Café", "Beispielbank"]);
     expect(text(one(card, ".pcard__sub"))).toMatch(/^\S+ m · Beispielweg 1 · /u);
-    expect(one(card, ".pcard__foot").attrs["id"]).toBe("pcard-station-around-sources");
-    expect(text(one(one(render("de", { nearby: block({ needs: [], junctions: [] }, ["osm"]) }), "#pcard-station-around"), ".stpage__lead"))).toBe(fill(W.around.none, { m: 300 }));
-    expect(text(one(one(render("de", { nearby: null }), "#pcard-station-around"), ".stpage__lead"))).toBe(W.around.error);
+    expect(text(one(card, ".pcard__foot"))).toMatch(/OpenStreetMap/u);
+    expect(text(one(one(render("de", { nearby: block({ needs: [], junctions: [] }, ["osm"]) }), "#station-around"), ".stpage__lead"))).toBe(fill(W.around.none, { m: 300 }));
+    expect(text(one(one(render("de", { nearby: null }), "#station-around"), ".stpage__lead"))).toBe(W.around.error);
   });
 
   it("names the town, the junctions near (a numbered motorway's, nearest first) and the stations near, each a link; none, no card", () => {
@@ -363,11 +358,11 @@ describe("the arrivals, around the station and its connections (the main app's c
     const nearbyB = block({ needs: [], junctions: [j("A57", "Beispiel-Nord", 3227), j("A559/A4", "Kreuz Beispiel", 4628), j("A4", "Beispiel-Süd", 2100, "12"), j(null, "Ohne Straße", 900)] }, ["osm"]);
     const st = (slug: string | null, name: string, distanceM: number) => ({ id: `x:${name}`, name, slug, location: { lat: 50.9, lon: 6.9 }, distanceM, sourceFamily: "delfi_static" });
     const stations = block([st("koeln-hbf", "Köln Hbf", 0), st("beispiel-west", "Beispiel West", 2400), st(null, "Ohne Seite", 900), st("beispiel-ost", "Beispiel Ost", 1800)], ["delfi_static"]);
-    const card = one(render("de", { location, nearby: nearbyB, stations }), "#pcard-station-connections");
+    const card = one(render("de", { location, nearby: nearbyB, stations }), "#station-connections");
     expect(text(one(card, ".stpage__block"))).toBe(`${W.connections.place}: Köln`);
     expect(all(card, "a").filter((x) => x.attrs["translate"] === "no").map((x) => text(x))).toEqual(["Köln", "A4 · Beispiel-Süd (12)", "A57 · Beispiel-Nord", "Beispiel Ost", "Beispiel West"]);
     expect(all(card, ".stpage__h3").map((x) => text(x))).toEqual([W.connections.motorways, W.connections.stations]);
-    expect(render("de", { location: null, nearby: null, stations: null })).not.toContain("pcard-station-connections");
+    expect(render("de", { location: null, nearby: null, stations: null })).not.toContain('id="station-connections"');
   });
 });
 
@@ -411,12 +406,6 @@ describe("the station page's readers of malformed answers (SYNTHETIC rows)", () 
     expect(aroundItemsOf(null)).toBeNull();
     expect(aroundItemsOf({ needs: {} })).toBeNull();
     expect(aroundItemsOf({ needs: [] })).toEqual([]);
-  });
-
-  it("the DB board's rows: not a row, or no planned time, left out; DB's delay makes a row live", () => {
-    expect(trainDeparturesOf(null)).toEqual([]);
-    const rows = trainDeparturesOf({ departures: [null, { plannedAt: "soon" }, { plannedAt: "2026-03-30T08:00:00Z", line: "ICE 5", category: "ICE", delayMin: 4, platform: "3" }, { plannedAt: "2026-03-30T08:10:00Z", line: "RE 1", cancelled: true }] });
-    expect(rows.map((d) => [d.line, d.live, d.delayMin, d.cancelled, d.travel])).toEqual([["ICE 5", true, 4, false, "long"], ["RE 1", false, null, true, "regional"]]);
   });
 });
 

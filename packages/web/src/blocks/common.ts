@@ -14,6 +14,11 @@ import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
+/** An instant's Europe/Berlin calendar day, `YYYY-MM-DD`. */
+export function berlinDayOf(at: Date): string {
+  return dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+}
+
 /** One read of an API answer: its data, its meta, and how long the site's cache has held it (stale = kept past its life). */
 export type BlockRead = { readonly data: unknown; readonly meta: NowMeta; readonly heldMs: number; readonly stale: boolean };
 
@@ -34,7 +39,7 @@ export const atOf = (r: BlockRead): Date => new Date(Date.parse(r.meta.generated
 
 /** The main app's `berlinWhen`: the Berlin clock time today, else the short date with it (and the year when another). */
 export function berlinWhen(lang: Lang, d: Date, now: Date): string {
-  const day = (x: Date): string => dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(x);
+  const day = berlinDayOf;
   const opts: Intl.DateTimeFormatOptions =
     day(d) === day(now)
       ? { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }
