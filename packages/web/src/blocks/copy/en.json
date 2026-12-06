@@ -796,6 +796,24 @@
       "unnamed": "place without a street",
       "notice": "Note on use (§ 23 Abs. 1c StVO): a person driving a vehicle may not, while driving, operate or use any technical device or app function that shows or disrupts traffic enforcement. This also applies to a passenger's smartphone if the driver benefits from it (OLG Karlsruhe). A violation costs €75 and one point in Flensburg. This information is meant only for planning before setting off or during a stop. The locations come from official and open sources and may be incomplete or out of date; mobile checks are possible at any time and anywhere. Always keep to the speed limit in force. Not legal advice."
     },
+    "zone": {
+      "head": "Low-emission zone",
+      "green": "{name}: low-emission zone — entry only with the green plaque (emission group 4).",
+      "extent": "The zone covers the area described on the {link}, not necessarily the whole place.",
+      "extentLink": "German page of this place",
+      "excluded": "{name} has a low-emission zone; we may not pass its data on. Without a green plaque, better not drive in.",
+      "none": "{name} has no low-emission zone and requires no plaque.",
+      "lifted": "{name}: the low-emission zone was lifted on {d}; no plaque is needed there any more — the signs on the spot still decide.",
+      "reviewed": "Reviewed {d} · Informational, not legal advice.",
+      "ask": "Which rules apply to the low-emission zone in {place}?",
+      "wherePoint": "The chosen point",
+      "zoneIn": "{where} lies inside the {zone} (Umweltzone).",
+      "zoneOut": "{where} lies outside the {zone}; its boundary is {d} away.",
+      "zoneReleased": "{where} lies in the released area “{zone}” at the edge of the low-emission zone.",
+      "zoneGreenFact": "In practice every signposted Umweltzone today requires the green plaque (emission group 4). The supplementary sign under the zone sign is what actually decides which plaque applies. (Umweltbundesamt, Umweltzonen in Deutschland; not confirmed: whether any single zone still admits yellow or red plaques — if in doubt, the supplementary sign decides — check the source)",
+      "zoneDate": "Zone data as of {d} (the publisher's date).",
+      "zoneRead": "Zone boundary last read on {d}."
+    },
     "ask": {
       "label": "Ask your AI assistant",
       "q": {

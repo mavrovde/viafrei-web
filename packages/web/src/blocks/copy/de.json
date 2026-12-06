@@ -796,6 +796,24 @@
       "unnamed": "Ort ohne Straßenangabe",
       "notice": "Hinweis zur Nutzung (§ 23 Abs. 1c StVO): Wer ein Fahrzeug führt, darf während der Fahrt kein technisches Gerät und keine App-Funktion betreiben oder nutzen, die Verkehrsüberwachungsmaßnahmen anzeigt oder stört. Das gilt auch für das Smartphone eines Beifahrers, wenn der Fahrer davon profitiert (OLG Karlsruhe). Verstöße kosten 75 € und einen Punkt in Flensburg. Diese Angaben sind nur zur Planung vor Fahrtantritt oder während eines Halts bestimmt. Die Standorte stammen aus amtlichen und offenen Quellen und können unvollständig oder veraltet sein; mobile Kontrollen sind jederzeit und überall möglich. Halten Sie sich immer an die geltende Höchstgeschwindigkeit. Keine Rechtsberatung."
     },
+    "zone": {
+      "head": "Umweltzone",
+      "green": "{name}: Umweltzone — Einfahrt nur mit der grünen Plakette (Schadstoffgruppe 4).",
+      "extent": "Die Zone umfasst das auf der {link} beschriebene Gebiet, nicht unbedingt den ganzen Ort.",
+      "extentLink": "deutschen Seite dieses Orts",
+      "excluded": "{name} hat eine Umweltzone; ihre Daten dürfen wir nicht weitergeben. Ohne grüne Plakette besser nicht hineinfahren.",
+      "none": "{name} hat keine Umweltzone und verlangt keine Plakette.",
+      "lifted": "{name}: Die Umweltzone wurde am {d} aufgehoben; eine Plakette ist dort nicht mehr nötig — maßgeblich bleibt die Beschilderung vor Ort.",
+      "reviewed": "Geprüft am {d} · Informativ, keine Rechtsberatung.",
+      "ask": "Welche Regeln gelten für die Umweltzone in {place}?",
+      "wherePoint": "Der gewählte Punkt",
+      "zoneIn": "{where} liegt in der {zone}.",
+      "zoneOut": "{where} liegt außerhalb der {zone}; ihre Grenze ist {d} entfernt.",
+      "zoneReleased": "{where} liegt in der freigegebenen Fläche „{zone}“ am Rand der Umweltzone.",
+      "zoneGreenFact": "Praktisch alle ausgeschilderten Umweltzonen verlangen heute die grüne Plakette (Schadstoffgruppe 4). Das Zusatzzeichen unter dem Schild sagt verbindlich, welche Plakette gilt. (Umweltbundesamt, Umweltzonen in Deutschland; nicht bestätigt: ob irgendwo noch eine einzelne Zone gelbe oder rote Plaketten zulässt — im Zweifel gilt das Zusatzzeichen — bitte an der Quelle nachlesen)",
+      "zoneDate": "Stand der Zonendaten: {d} (Angabe des Herausgebers).",
+      "zoneRead": "Zonengrenze zuletzt abgerufen am {d}."
+    },
     "ask": {
       "label": "Fragen Sie Ihren KI-Assistenten",
       "q": {

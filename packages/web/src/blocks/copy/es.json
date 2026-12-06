@@ -797,6 +797,24 @@
       "unnamed": "lugar sin calle",
       "notice": "Aviso de uso (§ 23 Abs. 1c StVO): quien conduce un vehículo no puede, durante la conducción, manejar ni utilizar ningún dispositivo técnico ni función de una aplicación que muestre o perturbe los controles de tráfico. Esto también se aplica al smartphone de un acompañante si el conductor se beneficia de él (OLG Karlsruhe). Las infracciones cuestan 75 € y un punto en Flensburg. Esta información está destinada únicamente a la planificación antes de iniciar el viaje o durante una parada. Las ubicaciones proceden de fuentes oficiales y abiertas y pueden estar incompletas o desactualizadas; los controles móviles son posibles en cualquier momento y lugar. Respete siempre el límite de velocidad vigente. No constituye asesoramiento jurídico."
     },
+    "zone": {
+      "head": "Zona de bajas emisiones",
+      "green": "{name}: zona de bajas emisiones; acceso solo con la etiqueta verde (grupo de emisiones 4).",
+      "extent": "La zona abarca el área descrita en la {link}, no necesariamente todo el lugar.",
+      "extentLink": "página en alemán de este lugar",
+      "excluded": "{name} tiene zona de bajas emisiones; no podemos transmitir sus datos. Sin etiqueta verde, mejor no entrar.",
+      "none": "{name} no tiene zona de bajas emisiones y no exige ninguna etiqueta.",
+      "lifted": "{name}: la zona de bajas emisiones se suprimió el {d}; allí ya no hace falta ninguna etiqueta — decide la señalización en el lugar.",
+      "reviewed": "Revisado el {d} · Información, no asesoramiento jurídico.",
+      "ask": "¿Qué normas rigen en la zona de bajas emisiones de {place}?",
+      "wherePoint": "El punto elegido",
+      "zoneIn": "{where} está dentro de la zona: {zone}.",
+      "zoneOut": "{where} está fuera de la zona ({zone}); su límite está a {d}.",
+      "zoneReleased": "{where} está en un área exenta en el borde de la zona de bajas emisiones ({zone}).",
+      "zoneGreenFact": "Prácticamente todas las zonas señalizadas exigen la etiqueta verde; decide la señal complementaria.",
+      "zoneDate": "Datos de la zona a fecha de {d} (fecha del editor).",
+      "zoneRead": "Límite de la zona leído por última vez el {d}."
+    },
     "ask": {
       "label": "Pregunte a su asistente de IA",
       "q": {

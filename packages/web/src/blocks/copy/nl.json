@@ -796,6 +796,24 @@
       "unnamed": "plaats zonder straat",
       "notice": "Gebruiksinstructie (§ 23 Abs. 1c StVO): wie een voertuig bestuurt, mag tijdens het rijden geen technisch apparaat en geen app-functie bedienen of gebruiken die verkeerscontroles weergeeft of verstoort. Dit geldt ook voor de smartphone van een passagier als de bestuurder daarvan profiteert (OLG Karlsruhe). Overtredingen kosten 75 € en één punt in Flensburg. Deze gegevens zijn uitsluitend bedoeld voor planning vóór vertrek of tijdens een stop. De locaties komen uit officiële en open bronnen en kunnen onvolledig of verouderd zijn; mobiele controles zijn altijd en overal mogelijk. Houd u altijd aan de geldende maximumsnelheid. Geen juridisch advies."
     },
+    "zone": {
+      "head": "Milieuzone",
+      "green": "{name}: milieuzone — toegang alleen met de groene sticker (emissieklasse 4).",
+      "extent": "De zone omvat het gebied dat op de {link} beschreven staat, niet noodzakelijk de hele plaats.",
+      "extentLink": "Duitse pagina van deze plaats",
+      "excluded": "{name} heeft een milieuzone; de gegevens ervan mogen we niet doorgeven. Zonder groene sticker kun je er beter niet in rijden.",
+      "none": "{name} heeft geen milieuzone en vereist geen sticker.",
+      "lifted": "{name}: de milieuzone is op {d} opgeheven; een sticker is daar niet meer nodig — de borden ter plaatse zijn beslissend.",
+      "reviewed": "Gecontroleerd op {d} · Ter informatie, geen juridisch advies.",
+      "ask": "Welke regels gelden voor de milieuzone in {place}?",
+      "wherePoint": "Het gekozen punt",
+      "zoneIn": "{where} ligt binnen de {zone}.",
+      "zoneOut": "{where} ligt buiten de {zone}; de grens ligt op {d}.",
+      "zoneReleased": "{where} ligt in een vrijgesteld gebied aan de rand van de milieuzone ({zone}).",
+      "zoneGreenFact": "Vrijwel elke bewegwijzerde zone vraagt de groene sticker; het onderbord is beslissend.",
+      "zoneDate": "Zonegegevens per {d} (datum van de uitgever).",
+      "zoneRead": "Zonegrens laatst opgehaald op {d}."
+    },
     "ask": {
       "label": "Vraag het je AI-assistent",
       "q": {

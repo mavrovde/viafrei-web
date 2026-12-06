@@ -797,6 +797,24 @@
       "unnamed": "local sem rua",
       "notice": "Nota de utilização (§ 23 Abs. 1c StVO): quem conduz um veículo não pode, durante a condução, operar nem utilizar qualquer dispositivo técnico ou função de aplicação que indique ou perturbe controlos de trânsito. Isto aplica-se também ao smartphone de um passageiro, se o condutor dele beneficiar (OLG Karlsruhe). As infrações custam 75 € e um ponto em Flensburg. Estas informações destinam-se apenas ao planeamento antes de iniciar a viagem ou durante uma paragem. As localizações provêm de fontes oficiais e abertas e podem estar incompletas ou desatualizadas; controlos móveis são possíveis a qualquer momento e em qualquer lugar. Respeite sempre o limite de velocidade em vigor. Não constitui aconselhamento jurídico."
     },
+    "zone": {
+      "head": "Zona de emissões reduzidas",
+      "green": "{name}: zona de emissões reduzidas — entrada apenas com o dístico verde (grupo de emissões 4).",
+      "extent": "A zona abrange a área descrita na {link}, não necessariamente toda a localidade.",
+      "extentLink": "página em alemão deste local",
+      "excluded": "{name} tem uma zona de emissões reduzidas; não podemos transmitir os seus dados. Sem dístico verde, é melhor não entrar.",
+      "none": "{name} não tem zona de emissões reduzidas e não exige dístico.",
+      "lifted": "{name}: a zona de emissões reduzidas foi abolida em {d}; já não é preciso dístico — o que conta é a sinalização no local.",
+      "reviewed": "Revisto em {d} · Informativo, não constitui aconselhamento jurídico.",
+      "ask": "Que regras se aplicam à zona de emissões reduzidas de {place}?",
+      "wherePoint": "O ponto escolhido",
+      "zoneIn": "{where} fica dentro da zona {zone}.",
+      "zoneOut": "{where} fica fora da zona {zone}; o seu limite está a {d}.",
+      "zoneReleased": "{where} fica numa área excluída na orla da zona de emissões reduzidas ({zone}).",
+      "zoneGreenFact": "Na prática, todas as zonas sinalizadas exigem o dístico verde; o que conta é o painel adicional.",
+      "zoneDate": "Dados da zona de {d} (data do editor).",
+      "zoneRead": "Limite da zona lido pela última vez em {d}."
+    },
     "ask": {
       "label": "Pergunte ao seu assistente de IA",
       "q": {

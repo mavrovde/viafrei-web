@@ -28,7 +28,7 @@ import type { Lang } from "../site/pages.js";
 import { motorwayPath } from "../site/motorways.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
@@ -37,6 +37,7 @@ import { chargingBlockHtml, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tally
 import { energyPath } from "../site/energy.js";
 import { areaError, type ObjectArea } from "../lib/object-area.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
+import { calendarDay } from "../lib/dates.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: 5_000, nearby: 15_000, speed: 5_000 } as const;
@@ -65,10 +66,22 @@ export type PlaceCardReads = {
   readonly stops: BlockRead | null;
   readonly speed: BlockRead | null;
   readonly neighbours?: BlockRead | null;
+  /**
+   * The low-emission zone at the point (`getDrivingRules`, topic lez): the published boundary there and the curated
+   * list's entry for the point's Gemeinde. Undefined: not asked (a place page's cards).
+   */
+  readonly zone?: BlockRead | null;
 };
 
 /** The nearby read's query at `at`: the junctions and every need. The station page asks the very same (one cached answer). */
 export const nearbyQuery = (at: string) => ({ at, radius_m: PLACE_RINGS_M.nearby, categories: ["junction", ...NEEDS].join(",") });
+
+/** The neighbouring towns' operation: the towns around a place, its own Gemeinde left out. */
+export const NEIGHBOURS_PATH = "/v1/places/{placeId}/neighbours";
+/** The driving rules' operation, asked with topic lez: the low-emission zone at a point. */
+export const ZONE_PATH = "/v1/driving-rules";
+/** The zone read's query at `at`; `town` (the point's Gemeinde) also asks the curated list's entry, as today's card reads it by the Gemeinde. */
+export const zoneQuery = (at: string, town: string | null) => ({ topic: "lez", at, ...(town !== null && town.length >= 2 && town.length <= 60 ? { city: town } : {}) });
 
 /** Every card's read, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks its neighbouring towns. */
 export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string } = {}): Promise<PlaceCardReads> {
@@ -83,7 +96,7 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
     readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t),
     readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: r.stops }, t),
     readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: r.speed, limit: PLACE_LIMITS.speed }, t),
-    o.placeId === undefined ? Promise.resolve(undefined) : readBlock(cache, lang, "/v1/places/{placeId}/neighbours", { placeId: o.placeId }, t),
+    o.placeId === undefined ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: o.placeId }, t),
   ]);
   return { roads, weather, parking, lorry, charging, nearby, stops, speed, ...(neighbours === undefined ? {} : { neighbours }) };
 }
@@ -537,6 +550,108 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
  * The main app's quiet block at the end of the set: what is quiet around the place (today: no DWD warning in force),
  * with the warnings' credits; written only when the weather answer holds no warning.
  */
+// ---------------------------------------------------------------- the low-emission zone
+
+/** A register key standing in for a zone's name ("DE_NW_23"): never shown as a name. */
+const REGISTER_KEY = /^[A-Z]{2}_[A-Z]{2}_\d+$/u;
+/** The verdicts that answer for the point; "unknown" says nothing here, since no boundary held is not that there is no zone. */
+const ZONE_VERDICTS: ReadonlySet<unknown> = new Set(["inside", "transfer", "outside"]);
+/** The national register's family: its rows are named by their city, never by their key. */
+const NATIONAL_ZONES = "uba_umweltzonen";
+
+/**
+ * A zone row's name as today's card names it (today's site's `zoneNameOf`): the publisher's own name where it names
+ * one, the word "Umweltzone" with its city where the name is a register key or lacks the city.
+ */
+export function zoneNameOf(row: Readonly<Record<string, unknown>>): string {
+  const name = str(row["name"]) ?? "";
+  const city = str(row["city"]);
+  if (row["sourceFamily"] === NATIONAL_ZONES || REGISTER_KEY.test(name)) return city === null ? `Umweltzone (${str(row["publisher"]) ?? ""})` : `Umweltzone ${city}`;
+  if (city !== null && !name.toLowerCase().includes(city.toLowerCase())) return `Umweltzone ${city}`;
+  return /umweltzone/iu.test(name) ? name : `Umweltzone ${name}`;
+}
+
+type ZoneEntry = { readonly name: string; readonly plakette: string | null; readonly covered: boolean };
+
+/** The curated list's entry that speaks for the point: its Gemeinde's (`zoneCity`, one the list holds), else the one the verdict's plaque names. */
+function zoneEntryOf(data: Readonly<Record<string, unknown>>, plaque: Readonly<Record<string, unknown>> | null): ZoneEntry | null {
+  const c = isObj(data["zoneCity"]) ? data["zoneCity"] : null;
+  const name = c === null ? null : str(c["name"]);
+  if (c !== null && name !== null && c["covered"] === true) return { name, plakette: str(c["plakette"]), covered: true };
+  const entry = plaque === null ? null : str(plaque["entry"]);
+  if (plaque === null || entry === null || plaque["from"] !== "curated_entry") return null;
+  return { name: entry, plakette: str(plaque["plakette"]), covered: plaque["covered"] === true };
+}
+
+/** `copy` filled with the entry's name (as a name) and `d`, escaped. */
+const withName = (copy: string, name: string, d = ""): string => esc(fill(copy, { name: "\u0000", d })).replace("\u0000", nameHtml(name));
+
+/**
+ * The entry's sentence (today's `rulesHtml`): a lifted zone says so and when, a zone whose data may not be passed on
+ * says that, a green zone what entering takes — with, beyond German and English, the link to the place's German page
+ * that describes its area — else that the place has none.
+ */
+function zoneEntryHtml(lang: Lang, e: ZoneEntry, liftedOn: string | null, pageSlug: string | null): string {
+  const z = BLOCKS_COPY[lang].place.zone;
+  if (liftedOn !== null) return withName(z.lifted, e.name, calendarDay(liftedOn, lang));
+  if (!e.covered) return withName(z.excluded, e.name);
+  if (e.plakette !== "green") return withName(z.none, e.name);
+  const link = pageSlug === null ? "" : `<a href="${esc(placePath("de", pageSlug))}" hreflang="de">${esc(z.extentLink)}</a>`;
+  const extent = lang === "de" || lang === "en" || link === "" ? "" : ` ${esc(fill(z.extent, { link: "\u0000" })).replace("\u0000", link)}`;
+  return withName(z.green, e.name) + extent;
+}
+
+/** The published boundary's verdict at the point (today's `boundaryHtml`), its plaque where no entry follows, and its data's date. */
+function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zones: readonly Readonly<Record<string, unknown>>[], plaqueHere: boolean): string {
+  const z = BLOCKS_COPY[lang].place.zone;
+  const rowOf = (key: unknown): Readonly<Record<string, unknown>> | undefined => zones.find((x) => x["key"] === key);
+  const named = (key: unknown): string => {
+    const row = rowOf(key);
+    return row === undefined ? "" : zoneNameOf(row);
+  };
+  const where = z.wherePoint;
+  let verdict: string;
+  if (v["kind"] === "inside") verdict = fill(z.zoneIn, { where, zone: named(v["zone"]) });
+  else if (v["kind"] === "outside") verdict = fill(z.zoneOut, { where, zone: named(v["zone"]), d: distanceText(lang, num(v["distanceM"]) ?? 0) });
+  else verdict = fill(z.zoneReleased, { where, zone: str(rowOf(v["transfer"])?.["name"]) ?? "" });
+  const plaque = plaqueHere && isObj(v["plaque"]) && v["plaque"]["from"] === "national_fact" ? ` ${z.zoneGreenFact}` : "";
+  const dataDate = str(v["dataDate"]);
+  const readAt = str(v["boundaryReadAt"]);
+  let date = "";
+  if (dataDate !== null) date = ` ${fill(z.zoneDate, { d: calendarDay(dataDate, lang) })}`;
+  else if (readAt !== null) date = ` ${fill(z.zoneRead, { d: calendarDay(berlinDayOf(new Date(readAt)), lang) })}`;
+  return esc(verdict + plaque + date);
+}
+
+/**
+ * Today's low-emission-zone block after the cards of a point (today's site's `rulesHtml`): shown when the published
+ * boundary answers for the point (inside, in a released area, outside within reach; a lifted zone's boundary is not
+ * shown) or the curated list holds an entry for the point's Gemeinde. Its boundary sentence, its entry's sentence, the
+ * review date, the question to an assistant and the answer's credits. A read that failed shows nothing, as today's.
+ */
+function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, pageSlug: string | null): string {
+  if (r === null || !isObj(r.data)) return "";
+  const z = BLOCKS_COPY[lang].place.zone;
+  const v = isObj(r.data["zoneVerdict"]) ? r.data["zoneVerdict"] : null;
+  const zones = arr(r.data["zones"]).filter(isObj);
+  const liftedOn = v === null ? null : str(v["liftedOn"]);
+  const entry = zoneEntryOf(r.data, v !== null && isObj(v["plaque"]) ? v["plaque"] : null);
+  const boundary = v !== null && ZONE_VERDICTS.has(v["kind"]) && liftedOn === null ? zoneBoundaryHtml(lang, v, zones, entry === null) : "";
+  const sentence = entry === null ? "" : zoneEntryHtml(lang, entry, liftedOn, pageSlug);
+  if (boundary === "" && sentence === "") return "";
+  const reviewed = str(r.data["reviewedOn"]);
+  const asked = town ?? entry?.name ?? null;
+  const ask = asked === null ? "" : `<p class="pcard__ask"><span class="pcard__asklabel">${esc(BLOCKS_COPY[lang].place.ask.label)}:</span> <q class="pcard__q">${esc(fill(z.ask, { place: "\u0000" })).replace("\u0000", nameHtml(asked))}</q></p>${connectNoteLineHtml(lang, "place")}`;
+  return (
+    `<aside class="place__rules" aria-labelledby="place-rules-t"><h3 class="place__rulestitle" id="place-rules-t">${esc(z.head)}</h3>` +
+    (boundary === "" ? "" : `<p class="pcard__note">${boundary}</p>`) +
+    (sentence === "" ? "" : `<p class="pcard__note">${sentence}</p>`) +
+    (reviewed === null ? "" : note(fill(z.reviewed, { d: calendarDay(reviewed, lang) }))) +
+    ask +
+    `<footer class="place__rulessrc">${footOf(lang, r)}</footer></aside>`
+  );
+}
+
 function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"]) || r.data["warnings"].length > 0) return "";
   const c = BLOCKS_COPY[lang].place;
@@ -569,6 +684,8 @@ export type PlaceCardsOptions = {
   readonly pageSlug?: string;
   /** A charging site's own page: the site, left out of the charging card (the main app's `withoutOwnCharging`). */
   readonly ownCharging?: OwnSite;
+  /** A point's cards: the name of the Gemeinde they resolved to, which the zone block asks about (today's `cards.place.name`). */
+  readonly town?: string;
 };
 
 /**
@@ -605,6 +722,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${heading}</h2>${share}` +
     placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now) +
     PLACE_CARD_ORDER.map((id) => cards[id]().replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label))).join("") +
+    (reads.zone === undefined ? "" : zoneHtml(lang, reads.zone, o.town ?? null, page)) +
     quietHtml(lang, reads.weather, o.now) +
     `</section>`
   );
@@ -616,23 +734,37 @@ export function placeCardsNow(reads: PlaceCardReads, fallback: Date): Date {
   return all.length === 0 ? fallback : new Date(Math.max(...all.map((x) => atOf(x).getTime())));
 }
 
+/** The Gemeinde a point's cards resolve to: its name and its place page's slug (`gemeindeOf`). */
+export type PointGemeinde = { readonly label: string; readonly slug: string };
+
 /**
- * The cards around a point as an object page's area (the exit page's, `WEB_API_SOURCES` `exit`): every card read at
- * `at`, rendered under `label`; the area's error when no read answered at all (nothing to show, no credit).
+ * The cards around a point as an object page's area (a station's, a charging site's, an exit's, a picked postcode's):
+ * every card read at `at`, rendered under `label`; the area's error when no read answered at all (nothing to show, no
+ * credit). Today's cards of a point (today's site's `pt:` cards) also carry the neighbouring towns and the
+ * low-emission zone: both are asked once the point's Gemeinde is known — the towns around that Gemeinde, the zone at
+ * the point with the curated entry of that Gemeinde — beside the cards' own reads.
  */
 export async function placeCardsArea(
   cache: ApiCache,
   lang: Lang,
   at: string,
   label: string,
-  o: { readonly timeoutMs?: number; readonly now?: Date; readonly fuel?: string | Promise<string>; readonly place?: Promise<string | null> | string | null; readonly ownCharging?: OwnSite } = {},
+  o: { readonly timeoutMs?: number; readonly now?: Date; readonly fuel?: string | Promise<string>; readonly place?: Promise<PointGemeinde | null> | PointGemeinde | null; readonly ownCharging?: OwnSite } = {},
 ): Promise<ObjectArea> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  // the page of the point's Gemeinde beside the cards' reads: the link by which the page's script reads the fuel card's
-  // prices. `place`: the caller's own `describeLocation` read of the same point (a station's, a charging site's), so
-  // the point is described once per page (`/v1/location` is never kept), or null for none; else read here.
-  const place = o.place !== undefined ? o.place : gemeindeOfPoint(cache, lang, at, { ...t, nearest: true }).then((g) => g?.slug ?? null);
-  const [reads, fuel, pageSlug] = await Promise.all([readPlaceCards(cache, lang, at, t), o.fuel, place]);
+  // the point's Gemeinde beside the cards' reads: the link by which the page's script reads the fuel card's prices, the
+  // place whose neighbouring towns are listed and whose zone entry is read. `place`: the caller's own `describeLocation`
+  // read of the same point (a station's, a charging site's), so the point is described once per page (`/v1/location`
+  // is never kept), or null for none; else read here.
+  const place = Promise.resolve(o.place === undefined ? gemeindeOfPoint(cache, lang, at, { ...t, nearest: true }) : o.place);
+  const aroundPoint = place.then((g) =>
+    Promise.all([g === null ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: g.slug }, t), readBlock(cache, lang, ZONE_PATH, zoneQuery(at, g?.label ?? null), t)]),
+  );
+  const [cardReads, fuel, g, [neighbours, zone]] = await Promise.all([readPlaceCards(cache, lang, at, t), o.fuel, place, aroundPoint]);
+  const reads: PlaceCardReads = { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone };
   if (Object.values(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
-  return { kind: "ok", html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(fuel === undefined ? {} : { fuel }), ...(pageSlug === null ? {} : { pageSlug }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }) };
+  return {
+    kind: "ok",
+    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }),
+  };
 }
