@@ -332,8 +332,8 @@ function parkingState(p: ParkingCopy, occ: Readonly<Record<string, unknown>> | n
   if (free === null) return "";
   return [fill(p.free, { n: free }), total === null || total === 0 ? "" : fill(p.pct, { p: Math.round(((total - free) / total) * 100) })].filter((t) => t !== "").join(", ");
 }
-/** One site's row: its kind, name, spaces, occupancy and distance. */
-function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Record<string, unknown>>): string {
+/** One site's row: its kind, name, spaces, occupancy and distance (the station page's parking half writes the same). */
+export function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Record<string, unknown>>): string {
   const p = BLOCKS_COPY[lang].place.parking;
   const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
   const name = str(x["name"]);
@@ -409,6 +409,12 @@ function chargingCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const rows = r.data.filter(isObj).slice(0, PLACE_LIMITS.charging);
   const d = ring(lang, PLACE_RINGS_M.charging);
   if (rows.length === 0) return cardHtml("charging", c.title.charging, lead(fill(c.none, { d, list: c.title.charging })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  const { items, unknown } = chargingItems(lang, rows, now);
+  return cardHtml("charging", c.title.charging, lead(fill(c.ring, { d })) + list(items) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), footOf(lang, r, rows));
+}
+
+/** The charging sites' blocks in the main app's order, and whether one shows "no status data" (the station page's charging half writes the same). */
+export function chargingItems(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], now: Date): { readonly items: readonly string[]; readonly unknown: boolean } {
   const sites = rows.flatMap((x) => {
     const s = siteOf(x);
     const metres = num(x["distanceM"]);
@@ -422,7 +428,7 @@ function chargingCard(lang: Lang, r: BlockRead | null, now: Date): string {
     return `<li>${chargingBlockHtml(lang, s, now, where, s.slug === null ? null : energyPath("charging", lang, s.slug))}</li>`;
   });
   const unknown = shown.some(({ s }) => s.ended === null && s.points.some((x) => x.published) && tallyOf(s.points).unknown > 0);
-  return cardHtml("charging", c.title.charging, lead(fill(c.ring, { d })) + list(items) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return { items, unknown };
 }
 
 type NeedKind = keyof (typeof BLOCKS_COPY)["de"]["place"]["needs"]["kind"];

@@ -853,6 +853,29 @@
       "motorways": "Autopistas cercanas",
       "stations": "Estaciones cercanas",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Paradas cercanas",
+      "lead": "Metro, tranvía y autobús a {d} a pie",
+      "none": "Ninguna otra parada a menos de {d}.",
+      "error": "Las paradas cercanas no se pueden leer ahora.",
+      "noDepartures": "Ninguna salida en la próxima hora.",
+      "all": "Todas las salidas de esta parada",
+      "roadsTitle": "Tráfico alrededor de la estación",
+      "roadsInner": "Hasta {d}",
+      "roadsOuter": "De {a} a {b}",
+      "roadsNone": "Ningún aviso de tráfico a menos de {d}.",
+      "roadsError": "Los avisos de tráfico no se pueden leer ahora."
+    },
+    "parkingCharging": {
+      "title": "Aparcamiento y recarga",
+      "lead": "Aparcamientos y puntos de recarga en un radio de {d} de la estación",
+      "noParking": "No conocemos ningún aparcamiento en un radio de {d}.",
+      "noCharging": "No conocemos ningún punto de recarga en un radio de {d}."
+    },
+    "sources": {
+      "title": "Fuentes",
+      "lead": "Esta página usa datos abiertos; cada fuente con su licencia y fecha:"
     }
   },
   "state": {

@@ -868,6 +868,29 @@
       "motorways": "Tuvākās automaģistrāles",
       "stations": "Tuvākās stacijas",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Pieturas tuvumā",
+      "lead": "Metro, tramvajs un autobuss {d} rādiusā kājām",
+      "none": "Citas pieturas {d} rādiusā nav.",
+      "error": "Tuvējās pieturas pašlaik nevar nolasīt.",
+      "noDepartures": "Nākamajā stundā atiešanu nav.",
+      "all": "Visas atiešanas no šīs pieturas",
+      "roadsTitle": "Satiksme ap staciju",
+      "roadsInner": "Līdz {d}",
+      "roadsOuter": "No {a} līdz {b}",
+      "roadsNone": "Satiksmes ziņu {d} rādiusā nav.",
+      "roadsError": "Satiksmes ziņas pašlaik nevar nolasīt."
+    },
+    "parkingCharging": {
+      "title": "Stāvvietas un uzlāde",
+      "lead": "Stāvvietas un uzlādes punkti {d} rādiusā no stacijas",
+      "noParking": "{d} rādiusā mēs nezinām nevienu stāvvietu.",
+      "noCharging": "{d} rādiusā mēs nezinām nevienu uzlādes punktu."
+    },
+    "sources": {
+      "title": "Avoti",
+      "lead": "Šajā lapā izmantoti atvērtie dati; katrs avots ar licenci un datumu:"
     }
   },
   "state": {

@@ -852,6 +852,29 @@
       "motorways": "Autobahnen in der Nähe",
       "stations": "Bahnhöfe in der Nähe",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Haltestellen in der Nähe",
+      "lead": "U-Bahn, Straßenbahn und Bus im Umkreis von {d} zu Fuß",
+      "none": "Keine weitere Haltestelle im Umkreis von {d}.",
+      "error": "Die Haltestellen in der Nähe sind gerade nicht lesbar.",
+      "noDepartures": "In der nächsten Stunde keine Abfahrt.",
+      "all": "Alle Abfahrten dieser Haltestelle",
+      "roadsTitle": "Verkehr rund um den Bahnhof",
+      "roadsInner": "Bis {d}",
+      "roadsOuter": "{a} bis {b}",
+      "roadsNone": "Keine Verkehrsmeldung im Umkreis von {d}.",
+      "roadsError": "Die Verkehrsmeldungen sind gerade nicht lesbar."
+    },
+    "parkingCharging": {
+      "title": "Parken und Laden",
+      "lead": "Parkplätze und Ladesäulen im Umkreis von {d} um den Bahnhof",
+      "noParking": "Im Umkreis von {d} kennen wir keinen Parkplatz.",
+      "noCharging": "Im Umkreis von {d} kennen wir keine Ladesäule."
+    },
+    "sources": {
+      "title": "Quellen",
+      "lead": "Diese Seite nutzt offene Daten; jede Quelle mit Lizenz und Stand:"
     }
   },
   "state": {

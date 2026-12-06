@@ -852,6 +852,29 @@
       "motorways": "Snelwegen in de buurt",
       "stations": "Stations in de buurt",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Haltes in de buurt",
+      "lead": "Metro, tram en bus binnen {d} lopen",
+      "none": "Geen andere halte binnen {d}.",
+      "error": "De haltes in de buurt zijn nu niet leesbaar.",
+      "noDepartures": "Geen vertrek in het komende uur.",
+      "all": "Alle vertrektijden van deze halte",
+      "roadsTitle": "Verkeer rond het station",
+      "roadsInner": "Tot {d}",
+      "roadsOuter": "{a} tot {b}",
+      "roadsNone": "Geen verkeersmelding binnen {d}.",
+      "roadsError": "De verkeersmeldingen zijn nu niet leesbaar."
+    },
+    "parkingCharging": {
+      "title": "Parkeren en opladen",
+      "lead": "Parkeerplaatsen en laadpalen binnen {d} van het station",
+      "noParking": "We kennen geen parkeerplaats binnen {d}.",
+      "noCharging": "We kennen geen laadpaal binnen {d}."
+    },
+    "sources": {
+      "title": "Bronnen",
+      "lead": "Deze pagina gebruikt open data; elke bron met licentie en datum:"
     }
   },
   "state": {

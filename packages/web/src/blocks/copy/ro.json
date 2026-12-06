@@ -868,6 +868,29 @@
       "motorways": "Autostrăzi în apropiere",
       "stations": "Gări în apropiere",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Stații în apropiere",
+      "lead": "Metrou, tramvai și autobuz pe o rază de {d} pe jos",
+      "none": "Nicio altă stație pe o rază de {d}.",
+      "error": "Stațiile din apropiere nu pot fi citite acum.",
+      "noDepartures": "Nicio plecare în ora următoare.",
+      "all": "Toate plecările din această stație",
+      "roadsTitle": "Traficul din jurul gării",
+      "roadsInner": "Până la {d}",
+      "roadsOuter": "De la {a} la {b}",
+      "roadsNone": "Niciun anunț de trafic pe o rază de {d}.",
+      "roadsError": "Anunțurile de trafic nu pot fi citite acum."
+    },
+    "parkingCharging": {
+      "title": "Parcare și încărcare",
+      "lead": "Parcări și stații de încărcare pe o rază de {d} în jurul gării",
+      "noParking": "Nu cunoaștem nicio parcare pe o rază de {d}.",
+      "noCharging": "Nu cunoaștem nicio stație de încărcare pe o rază de {d}."
+    },
+    "sources": {
+      "title": "Surse",
+      "lead": "Această pagină folosește date deschise; fiecare sursă cu licența și data ei:"
     }
   },
   "state": {

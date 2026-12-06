@@ -853,6 +853,29 @@
       "motorways": "Autoroutes à proximité",
       "stations": "Gares à proximité",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Arrêts à proximité",
+      "lead": "Métro, tram et bus à {d} à pied",
+      "none": "Aucun autre arrêt à moins de {d}.",
+      "error": "Les arrêts à proximité ne sont pas lisibles pour le moment.",
+      "noDepartures": "Aucun départ dans l’heure qui vient.",
+      "all": "Tous les départs de cet arrêt",
+      "roadsTitle": "Circulation autour de la gare",
+      "roadsInner": "Jusqu’à {d}",
+      "roadsOuter": "De {a} à {b}",
+      "roadsNone": "Aucun message de circulation à moins de {d}.",
+      "roadsError": "Les messages de circulation ne sont pas lisibles pour le moment."
+    },
+    "parkingCharging": {
+      "title": "Stationnement et recharge",
+      "lead": "Parkings et bornes de recharge dans un rayon de {d} autour de la gare",
+      "noParking": "Nous ne connaissons aucun parking dans un rayon de {d}.",
+      "noCharging": "Nous ne connaissons aucune borne de recharge dans un rayon de {d}."
+    },
+    "sources": {
+      "title": "Sources",
+      "lead": "Cette page utilise des données ouvertes ; chaque source avec sa licence et sa date :"
     }
   },
   "state": {

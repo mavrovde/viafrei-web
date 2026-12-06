@@ -852,6 +852,29 @@
       "motorways": "Motorveje i nærheden",
       "stations": "Stationer i nærheden",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Stoppesteder i nærheden",
+      "lead": "Metro, sporvogn og bus inden for {d} til fods",
+      "none": "Intet andet stoppested inden for {d}.",
+      "error": "Stoppestederne i nærheden kan ikke læses lige nu.",
+      "noDepartures": "Ingen afgang i den næste time.",
+      "all": "Alle afgange fra dette stoppested",
+      "roadsTitle": "Trafik omkring stationen",
+      "roadsInner": "Inden for {d}",
+      "roadsOuter": "{a} til {b}",
+      "roadsNone": "Ingen trafikmelding inden for {d}.",
+      "roadsError": "Trafikmeldingerne kan ikke læses lige nu."
+    },
+    "parkingCharging": {
+      "title": "Parkering og opladning",
+      "lead": "Parkeringspladser og ladestandere inden for {d} af stationen",
+      "noParking": "Vi kender ingen parkeringsplads inden for {d}.",
+      "noCharging": "Vi kender ingen ladestander inden for {d}."
+    },
+    "sources": {
+      "title": "Kilder",
+      "lead": "Denne side bruger åbne data; hver kilde med licens og dato:"
     }
   },
   "state": {

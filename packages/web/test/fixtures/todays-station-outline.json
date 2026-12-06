@@ -1,0 +1,1502 @@
+{
+  "_about": "The outline of today's station page (the main app's station renderers, packages/digest/src/presentation/station-page-html.ts and station-live-html.ts, put together as the site's lib/station-live.ts puts them), recorded from the main app at commit 25ac109217de3141308347fd68a1950711dc7c77 over the Köln Hbf test page of its station-page-html.test.ts and the busy minute of its station-live-html.test.ts, in every live language: each h2 in page order, its id, its text and the h3s under it. Written by packages/web/scripts/record-todays-station-outline.sh <checkout of the main app>, never by hand; the API path's page is held to it (station-parity.test.ts).",
+  "station": "koeln-hbf",
+  "outline": {
+    "de": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Abfahrt",
+        "h3": [
+          "Abfahrt",
+          "Ankunft"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Aufzüge und Fahrtreppen",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Bahnsteige",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Störungen",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Haltestellen in der Nähe",
+        "h3": [
+          "A Dom/Hbf",
+          "Verkehr rund um den Bahnhof"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parken und Laden",
+        "h3": [
+          "Parken",
+          "Laden"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Ausstattung",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Rund um den Bahnhof",
+        "h3": [
+          "Apotheke",
+          "Essen",
+          "Polizei"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Verbindungen",
+        "h3": [
+          "Autobahnen in der Nähe",
+          "Bahnhöfe in der Nähe"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Quellen",
+        "h3": []
+      }
+    ],
+    "en": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Departures",
+        "h3": [
+          "Departures",
+          "Arrivals"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Lifts and escalators",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Platforms",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Disruptions",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Stops nearby",
+        "h3": [
+          "A Dom/Hbf",
+          "Traffic around the station"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parking and charging",
+        "h3": [
+          "Parking",
+          "Charging"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Facilities",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Around the station",
+        "h3": [
+          "Pharmacy",
+          "Food",
+          "Police"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Connections",
+        "h3": [
+          "Motorways nearby",
+          "Stations nearby"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Sources",
+        "h3": []
+      }
+    ],
+    "ru": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Отправление",
+        "h3": [
+          "Отправление",
+          "Прибытие"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Лифты и эскалаторы",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Платформы",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Сбои",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Остановки поблизости",
+        "h3": [
+          "A Dom/Hbf",
+          "Движение вокруг вокзала"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Парковка и зарядка",
+        "h3": [
+          "Парковка",
+          "Зарядка"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Оснащение",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Вокруг вокзала",
+        "h3": [
+          "Аптека",
+          "Еда",
+          "Полиция"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Связи",
+        "h3": [
+          "Автобаны поблизости",
+          "Вокзалы поблизости"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Источники",
+        "h3": []
+      }
+    ],
+    "bg": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Заминаване",
+        "h3": [
+          "Заминаване",
+          "Пристигащи"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Асансьори и ескалатори",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Перони",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Смущения",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Спирки наблизо",
+        "h3": [
+          "A Dom/Hbf",
+          "Движение около гарата"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Паркиране и зареждане",
+        "h3": [
+          "Паркиране",
+          "Зареждане"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Оборудване",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Около гарата",
+        "h3": [
+          "Аптека",
+          "Храна",
+          "Полиция"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Връзки",
+        "h3": [
+          "Автомагистрали наблизо",
+          "Гари наблизо"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Източници",
+        "h3": []
+      }
+    ],
+    "uk": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Відправлення",
+        "h3": [
+          "Відправлення",
+          "Прибуття"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Ліфти й ескалатори",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Платформи",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Збої",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Зупинки поблизу",
+        "h3": [
+          "A Dom/Hbf",
+          "Рух навколо вокзалу"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Паркування та заряджання",
+        "h3": [
+          "Паркування",
+          "Заряджання"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Обладнання",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Навколо вокзалу",
+        "h3": [
+          "Аптека",
+          "Їжа",
+          "Поліція"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Зв’язки",
+        "h3": [
+          "Автобани поблизу",
+          "Вокзали поблизу"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Джерела",
+        "h3": []
+      }
+    ],
+    "ro": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Plecări",
+        "h3": [
+          "Plecări",
+          "Sosiri"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Lifturi și scări rulante",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Peroane",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Perturbări",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Stații în apropiere",
+        "h3": [
+          "A Dom/Hbf",
+          "Traficul din jurul gării"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parcare și încărcare",
+        "h3": [
+          "Parcare",
+          "Încărcare"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Dotări",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "În jurul gării",
+        "h3": [
+          "Farmacie",
+          "Mâncare",
+          "Poliție"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Legături",
+        "h3": [
+          "Autostrăzi în apropiere",
+          "Gări în apropiere"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Surse",
+        "h3": []
+      }
+    ],
+    "tr": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Kalkış",
+        "h3": [
+          "Kalkış",
+          "Varışlar"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Asansörler ve yürüyen merdivenler",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Peronlar",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Aksaklıklar",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Yakındaki duraklar",
+        "h3": [
+          "A Dom/Hbf",
+          "İstasyon çevresinde trafik"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Park ve şarj",
+        "h3": [
+          "Otopark",
+          "Şarj"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Olanaklar",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "İstasyonun çevresi",
+        "h3": [
+          "Eczane",
+          "Yemek",
+          "Polis"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Bağlantılar",
+        "h3": [
+          "Yakındaki otoyollar",
+          "Yakındaki istasyonlar"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Kaynaklar",
+        "h3": []
+      }
+    ],
+    "fr": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Départs",
+        "h3": [
+          "Départs",
+          "Arrivées"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Ascenseurs et escaliers mécaniques",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Quais",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Perturbations",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Arrêts à proximité",
+        "h3": [
+          "A Dom/Hbf",
+          "Circulation autour de la gare"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Stationnement et recharge",
+        "h3": [
+          "Stationnement",
+          "Recharge"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Équipements",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Autour de la gare",
+        "h3": [
+          "Pharmacie",
+          "Restauration",
+          "Police"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Correspondances",
+        "h3": [
+          "Autoroutes à proximité",
+          "Gares à proximité"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Sources",
+        "h3": []
+      }
+    ],
+    "es": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Salidas",
+        "h3": [
+          "Salidas",
+          "Llegadas"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Ascensores y escaleras mecánicas",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Andenes",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Incidencias",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Paradas cercanas",
+        "h3": [
+          "A Dom/Hbf",
+          "Tráfico alrededor de la estación"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Aparcamiento y recarga",
+        "h3": [
+          "Aparcamiento",
+          "Recarga"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Servicios",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Alrededor de la estación",
+        "h3": [
+          "Farmacia",
+          "Comida",
+          "Policía"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Conexiones",
+        "h3": [
+          "Autopistas cercanas",
+          "Estaciones cercanas"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Fuentes",
+        "h3": []
+      }
+    ],
+    "nl": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Vertrek",
+        "h3": [
+          "Vertrek",
+          "Aankomst"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Liften en roltrappen",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Perrons",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Storingen",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Haltes in de buurt",
+        "h3": [
+          "A Dom/Hbf",
+          "Verkeer rond het station"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parkeren en opladen",
+        "h3": [
+          "Parkeren",
+          "Laden"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Voorzieningen",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Rond het station",
+        "h3": [
+          "Apotheek",
+          "Eten",
+          "Politie"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Verbindingen",
+        "h3": [
+          "Snelwegen in de buurt",
+          "Stations in de buurt"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Bronnen",
+        "h3": []
+      }
+    ],
+    "pl": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Odjazdy",
+        "h3": [
+          "Odjazdy",
+          "Przyjazdy"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Windy i schody ruchome",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Perony",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Utrudnienia",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Przystanki w pobliżu",
+        "h3": [
+          "A Dom/Hbf",
+          "Ruch wokół dworca"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parkowanie i ładowanie",
+        "h3": [
+          "Parkowanie",
+          "Ładowanie"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Wyposażenie",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Wokół dworca",
+        "h3": [
+          "Apteka",
+          "Jedzenie",
+          "Policja"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Połączenia",
+        "h3": [
+          "Autostrady w pobliżu",
+          "Dworce w pobliżu"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Źródła",
+        "h3": []
+      }
+    ],
+    "it": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Partenze",
+        "h3": [
+          "Partenze",
+          "Arrivi"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Ascensori e scale mobili",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Marciapiedi",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Perturbazioni",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Fermate vicine",
+        "h3": [
+          "A Dom/Hbf",
+          "Traffico intorno alla stazione"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parcheggi e ricarica",
+        "h3": [
+          "Parcheggio",
+          "Ricarica"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Servizi",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Intorno alla stazione",
+        "h3": [
+          "Farmacia",
+          "Cibo",
+          "Polizia"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Collegamenti",
+        "h3": [
+          "Autostrade vicine",
+          "Stazioni vicine"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Fonti",
+        "h3": []
+      }
+    ],
+    "lt": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Išvykimas",
+        "h3": [
+          "Išvykimas",
+          "Atvykimas"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Liftai ir eskalatoriai",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Peronai",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Sutrikimai",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Stotelės netoliese",
+        "h3": [
+          "A Dom/Hbf",
+          "Eismas aplink stotį"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Stovėjimas ir įkrovimas",
+        "h3": [
+          "Parkavimas",
+          "Įkrovimas"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Įranga",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Aplink stotį",
+        "h3": [
+          "Vaistinė",
+          "Maistas",
+          "Policija"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Jungtys",
+        "h3": [
+          "Netoliese esantys greitkeliai",
+          "Netoliese esančios stotys"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Šaltiniai",
+        "h3": []
+      }
+    ],
+    "cs": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Odjezdy",
+        "h3": [
+          "Odjezdy",
+          "Příjezdy"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Výtahy a eskalátory",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Nástupiště",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Mimořádnosti",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Zastávky v okolí",
+        "h3": [
+          "A Dom/Hbf",
+          "Doprava kolem nádraží"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parkování a nabíjení",
+        "h3": [
+          "Parkování",
+          "Nabíjení"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Vybavení",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Okolí nádraží",
+        "h3": [
+          "Lékárna",
+          "Jídlo",
+          "Policie"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Spojení",
+        "h3": [
+          "Dálnice v okolí",
+          "Nádraží v okolí"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Zdroje",
+        "h3": []
+      }
+    ],
+    "hu": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Indulás",
+        "h3": [
+          "Indulás",
+          "Érkezés"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Liftek és mozgólépcsők",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Peronok",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Zavarok",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Megállók a közelben",
+        "h3": [
+          "A Dom/Hbf",
+          "Forgalom az állomás körül"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parkolás és töltés",
+        "h3": [
+          "Parkolás",
+          "Töltés"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Felszereltség",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "A pályaudvar környéke",
+        "h3": [
+          "Gyógyszertár",
+          "Étel",
+          "Rendőrség"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Kapcsolatok",
+        "h3": [
+          "Közeli autópályák",
+          "Közeli pályaudvarok"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Források",
+        "h3": []
+      }
+    ],
+    "sk": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Odchody",
+        "h3": [
+          "Odchody",
+          "Príchody"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Výťahy a eskalátory",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Nástupištia",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Mimoriadnosti",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Zastávky v okolí",
+        "h3": [
+          "A Dom/Hbf",
+          "Doprava okolo stanice"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parkovanie a nabíjanie",
+        "h3": [
+          "Parkovanie",
+          "Nabíjanie"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Vybavenie",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Okolie stanice",
+        "h3": [
+          "Lekáreň",
+          "Jedlo",
+          "Polícia"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Spojenia",
+        "h3": [
+          "Diaľnice v okolí",
+          "Stanice v okolí"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Zdroje",
+        "h3": []
+      }
+    ],
+    "da": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Afgang",
+        "h3": [
+          "Afgang",
+          "Ankomst"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Elevatorer og rulletrapper",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Perroner",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Driftsforstyrrelser",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Stoppesteder i nærheden",
+        "h3": [
+          "A Dom/Hbf",
+          "Trafik omkring stationen"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parkering og opladning",
+        "h3": [
+          "Parkering",
+          "Opladning"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Faciliteter",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Omkring stationen",
+        "h3": [
+          "Apotek",
+          "Mad",
+          "Politi"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Forbindelser",
+        "h3": [
+          "Motorveje i nærheden",
+          "Stationer i nærheden"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Kilder",
+        "h3": []
+      }
+    ],
+    "pt": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Partidas",
+        "h3": [
+          "Partidas",
+          "Chegadas"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Elevadores e escadas rolantes",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Plataformas",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Perturbações",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Paragens próximas",
+        "h3": [
+          "A Dom/Hbf",
+          "Trânsito à volta da estação"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Estacionamento e carregamento",
+        "h3": [
+          "Estacionamento",
+          "Carregamento"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Equipamentos",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "À volta da estação",
+        "h3": [
+          "Farmácia",
+          "Comida",
+          "Polícia"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Ligações",
+        "h3": [
+          "Autoestradas próximas",
+          "Estações próximas"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Fontes",
+        "h3": []
+      }
+    ],
+    "hr": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Polasci",
+        "h3": [
+          "Polasci",
+          "Dolasci"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Dizala i pokretne stepenice",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Peroni",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Smetnje",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Stajališta u blizini",
+        "h3": [
+          "A Dom/Hbf",
+          "Promet oko kolodvora"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Parkiranje i punjenje",
+        "h3": [
+          "Parkiranje",
+          "Punjenje"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Oprema",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Oko kolodvora",
+        "h3": [
+          "Ljekarna",
+          "Hrana",
+          "Policija"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Veze",
+        "h3": [
+          "Autoceste u blizini",
+          "Kolodvori u blizini"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Izvori",
+        "h3": []
+      }
+    ],
+    "sr": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Поласци",
+        "h3": [
+          "Поласци",
+          "Доласци"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Лифтови и покретне степенице",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Перони",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Сметње",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Стајалишта у близини",
+        "h3": [
+          "A Dom/Hbf",
+          "Саобраћај око станице"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Паркирање и пуњење",
+        "h3": [
+          "Паркирање",
+          "Пуњење"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Опрема",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Око станице",
+        "h3": [
+          "Апотека",
+          "Храна",
+          "Полиција"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Везе",
+        "h3": [
+          "Аутопутеви у близини",
+          "Станице у близини"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Извори",
+        "h3": []
+      }
+    ],
+    "el": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Αναχωρήσεις",
+        "h3": [
+          "Αναχωρήσεις",
+          "Αφίξεις"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Ανελκυστήρες και κυλιόμενες σκάλες",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Αποβάθρες",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Διαταραχές",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Στάσεις κοντά",
+        "h3": [
+          "A Dom/Hbf",
+          "Κυκλοφορία γύρω από τον σταθμό"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Στάθμευση και φόρτιση",
+        "h3": [
+          "Στάθμευση",
+          "Φόρτιση"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Εξοπλισμός",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Γύρω από τον σταθμό",
+        "h3": [
+          "Φαρμακείο",
+          "Φαγητό",
+          "Αστυνομία"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Συνδέσεις",
+        "h3": [
+          "Αυτοκινητόδρομοι κοντά",
+          "Σταθμοί κοντά"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Πηγές",
+        "h3": []
+      }
+    ],
+    "lv": [
+      {
+        "id": "pcard-station-board-t",
+        "text": "Atiešana",
+        "h3": [
+          "Atiešana",
+          "Pienākšana"
+        ]
+      },
+      {
+        "id": "pcard-station-lifts-t",
+        "text": "Lifti un eskalatori",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-platforms-t",
+        "text": "Peroni",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-alerts-t",
+        "text": "Traucējumi",
+        "h3": []
+      },
+      {
+        "id": "pcard-station-nearby-t",
+        "text": "Pieturas tuvumā",
+        "h3": [
+          "A Dom/Hbf",
+          "Satiksme ap staciju"
+        ]
+      },
+      {
+        "id": "pcard-station-around-t",
+        "text": "Stāvvietas un uzlāde",
+        "h3": [
+          "Stāvvietas",
+          "Uzlāde"
+        ]
+      },
+      {
+        "id": "station-facilities-h",
+        "text": "Aprīkojums",
+        "h3": []
+      },
+      {
+        "id": "station-around-h",
+        "text": "Ap staciju",
+        "h3": [
+          "Aptieka",
+          "Ēdiens",
+          "Policija"
+        ]
+      },
+      {
+        "id": "station-connections-h",
+        "text": "Savienojumi",
+        "h3": [
+          "Tuvākās automaģistrāles",
+          "Tuvākās stacijas"
+        ]
+      },
+      {
+        "id": "station-sources-h",
+        "text": "Avoti",
+        "h3": []
+      }
+    ]
+  }
+}

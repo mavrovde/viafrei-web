@@ -852,6 +852,29 @@
       "motorways": "Motorways nearby",
       "stations": "Stations nearby",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Stops nearby",
+      "lead": "U-Bahn, tram and bus within {d} on foot",
+      "none": "No other stop within {d}.",
+      "error": "The stops nearby cannot be read right now.",
+      "noDepartures": "No departure in the next hour.",
+      "all": "All departures from this stop",
+      "roadsTitle": "Traffic around the station",
+      "roadsInner": "Within {d}",
+      "roadsOuter": "{a} to {b}",
+      "roadsNone": "No traffic report within {d}.",
+      "roadsError": "The traffic reports cannot be read right now."
+    },
+    "parkingCharging": {
+      "title": "Parking and charging",
+      "lead": "Car parks and charging points within {d} of the station",
+      "noParking": "We know of no car park within {d}.",
+      "noCharging": "We know of no charging point within {d}."
+    },
+    "sources": {
+      "title": "Sources",
+      "lead": "This page uses open data; each source with its licence and date:"
     }
   },
   "state": {

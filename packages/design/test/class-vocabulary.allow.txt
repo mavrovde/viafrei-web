@@ -803,3 +803,17 @@ mw-key--line
 mw-line
 pcard__asklabel
 pcard__q
+# the station page's cards from the API, in today's classes (the stops nearby, the traffic around, parking and charging, the sources, the jump list)
+stlive__stop
+stlive__subhead
+stlive__letter
+stlive__stopmeta
+stlive__all
+stlive__roads
+stlive__ring
+stlive__roadlist
+stlive__nearby
+stlive__stops
+stlive__around
+stpage__sources
+stpage__jump

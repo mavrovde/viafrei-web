@@ -852,6 +852,29 @@
       "motorways": "Közeli autópályák",
       "stations": "Közeli pályaudvarok",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Megállók a közelben",
+      "lead": "Metró, villamos és busz {d} gyalogos távolságon belül",
+      "none": "Nincs más megálló {d} távolságon belül.",
+      "error": "A közeli megállók most nem olvashatók.",
+      "noDepartures": "A következő órában nincs indulás.",
+      "all": "A megálló összes indulása",
+      "roadsTitle": "Forgalom az állomás körül",
+      "roadsInner": "{d} távolságon belül",
+      "roadsOuter": "{a} – {b}",
+      "roadsNone": "Nincs forgalmi hír {d} távolságon belül.",
+      "roadsError": "A forgalmi hírek most nem olvashatók."
+    },
+    "parkingCharging": {
+      "title": "Parkolás és töltés",
+      "lead": "Parkolók és töltőállomások az állomástól {d} körzetben",
+      "noParking": "{d} körzetben nem ismerünk parkolót.",
+      "noCharging": "{d} körzetben nem ismerünk töltőállomást."
+    },
+    "sources": {
+      "title": "Források",
+      "lead": "Ez az oldal nyílt adatokat használ; minden forrás a licencével és dátumával:"
     }
   },
   "state": {

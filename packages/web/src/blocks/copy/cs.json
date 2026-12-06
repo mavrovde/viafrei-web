@@ -873,6 +873,29 @@
       "motorways": "Dálnice v okolí",
       "stations": "Nádraží v okolí",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Zastávky v okolí",
+      "lead": "Metro, tramvaj a autobus do {d} pěšky",
+      "none": "Žádná další zastávka do {d}.",
+      "error": "Zastávky v okolí teď nelze načíst.",
+      "noDepartures": "V příští hodině žádný odjezd.",
+      "all": "Všechny odjezdy z této zastávky",
+      "roadsTitle": "Doprava kolem nádraží",
+      "roadsInner": "Do {d}",
+      "roadsOuter": "{a} až {b}",
+      "roadsNone": "Žádné dopravní hlášení do {d}.",
+      "roadsError": "Dopravní hlášení teď nelze načíst."
+    },
+    "parkingCharging": {
+      "title": "Parkování a nabíjení",
+      "lead": "Parkoviště a nabíjecí stanice do {d} od nádraží",
+      "noParking": "Do {d} neznáme žádné parkoviště.",
+      "noCharging": "Do {d} neznáme žádnou nabíjecí stanici."
+    },
+    "sources": {
+      "title": "Zdroje",
+      "lead": "Tato stránka používá otevřená data; každý zdroj s licencí a datem:"
     }
   },
   "state": {

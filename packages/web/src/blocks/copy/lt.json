@@ -884,6 +884,29 @@
       "motorways": "Netoliese esantys greitkeliai",
       "stations": "Netoliese esančios stotys",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Stotelės netoliese",
+      "lead": "Metro, tramvajus ir autobusas {d} pėsčiomis",
+      "none": "Kitos stotelės {d} spinduliu nėra.",
+      "error": "Netoliese esančių stotelių dabar nepavyksta perskaityti.",
+      "noDepartures": "Per artimiausią valandą išvykimų nėra.",
+      "all": "Visi išvykimai iš šios stotelės",
+      "roadsTitle": "Eismas aplink stotį",
+      "roadsInner": "Iki {d}",
+      "roadsOuter": "Nuo {a} iki {b}",
+      "roadsNone": "Eismo pranešimų {d} spinduliu nėra.",
+      "roadsError": "Eismo pranešimų dabar nepavyksta perskaityti."
+    },
+    "parkingCharging": {
+      "title": "Stovėjimas ir įkrovimas",
+      "lead": "Stovėjimo aikštelės ir įkrovimo stotelės {d} spinduliu nuo stoties",
+      "noParking": "{d} spinduliu nežinome jokios stovėjimo aikštelės.",
+      "noCharging": "{d} spinduliu nežinome jokios įkrovimo stotelės."
+    },
+    "sources": {
+      "title": "Šaltiniai",
+      "lead": "Šiame puslapyje naudojami atvirieji duomenys; kiekvienas šaltinis su licencija ir data:"
     }
   },
   "state": {

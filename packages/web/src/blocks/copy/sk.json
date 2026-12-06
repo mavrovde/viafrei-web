@@ -884,6 +884,29 @@
       "motorways": "Diaľnice v okolí",
       "stations": "Stanice v okolí",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Zastávky v okolí",
+      "lead": "Metro, električka a autobus do {d} pešo",
+      "none": "Žiadna ďalšia zastávka do {d}.",
+      "error": "Zastávky v okolí sa teraz nedajú načítať.",
+      "noDepartures": "V nasledujúcej hodine žiadny odchod.",
+      "all": "Všetky odchody z tejto zastávky",
+      "roadsTitle": "Doprava okolo stanice",
+      "roadsInner": "Do {d}",
+      "roadsOuter": "{a} až {b}",
+      "roadsNone": "Žiadne dopravné hlásenie do {d}.",
+      "roadsError": "Dopravné hlásenia sa teraz nedajú načítať."
+    },
+    "parkingCharging": {
+      "title": "Parkovanie a nabíjanie",
+      "lead": "Parkoviská a nabíjacie stanice do {d} od stanice",
+      "noParking": "Do {d} nepoznáme žiadne parkovisko.",
+      "noCharging": "Do {d} nepoznáme žiadnu nabíjaciu stanicu."
+    },
+    "sources": {
+      "title": "Zdroje",
+      "lead": "Táto stránka používa otvorené údaje; každý zdroj s licenciou a dátumom:"
     }
   },
   "state": {

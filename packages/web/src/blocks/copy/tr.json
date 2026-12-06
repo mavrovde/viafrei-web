@@ -852,6 +852,29 @@
       "motorways": "Yakındaki otoyollar",
       "stations": "Yakındaki istasyonlar",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Yakındaki duraklar",
+      "lead": "Yürüyerek {d} içinde metro, tramvay ve otobüs",
+      "none": "{d} içinde başka durak yok.",
+      "error": "Yakındaki duraklar şu anda okunamıyor.",
+      "noDepartures": "Önümüzdeki saatte kalkış yok.",
+      "all": "Bu duraktan tüm kalkışlar",
+      "roadsTitle": "İstasyon çevresinde trafik",
+      "roadsInner": "{d} içinde",
+      "roadsOuter": "{a} ile {b} arası",
+      "roadsNone": "{d} içinde trafik duyurusu yok.",
+      "roadsError": "Trafik duyuruları şu anda okunamıyor."
+    },
+    "parkingCharging": {
+      "title": "Park ve şarj",
+      "lead": "İstasyonun {d} çevresindeki otoparklar ve şarj noktaları",
+      "noParking": "{d} çevresinde bildiğimiz bir otopark yok.",
+      "noCharging": "{d} çevresinde bildiğimiz bir şarj noktası yok."
+    },
+    "sources": {
+      "title": "Kaynaklar",
+      "lead": "Bu sayfa açık veri kullanır; her kaynak lisansı ve tarihiyle:"
     }
   },
   "state": {

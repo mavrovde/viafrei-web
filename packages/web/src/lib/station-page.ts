@@ -90,8 +90,8 @@ export type StationApiPath = { readonly cache: ApiCache; readonly timeoutMs?: nu
  *     (`keyNotFound`; the operation takes the slug since the contract at ecee25e5); any other
  *     failure (or an answer that names no station) a 503 — never a page that claims what it could not read;
  *   - the register's slug of the answer is another one (a renamed station) → 301 to its page;
- *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and
- *     `getTrainBoard` (`blocks/station-page.ts`), the place cards of its point (`placeCardsArea`).
+ *   - else the page: its cards from `getStationPage`, `listStationDepartures`, `listStationFacilities` and the
+ *     reads at its point (`blocks/station-page.ts`), the place cards of its point (`placeCardsArea`).
  * A part that failed says so in its card; the page itself stands with the station's own answer.
  */
 export async function resolveStationPageFromApi(lang: Lang, raw: string, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationPageAnswer> {
@@ -113,7 +113,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const p = pointOf(s);
   const filter = boardFilterOf(params);
   const now = api.now?.() ?? new Date();
-  const reading = readStationParts(api.cache, lang, a.slug, h.eva, { ...t, at: p === null ? null : `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, filter, now });
+  const reading = readStationParts(api.cache, lang, a.slug, { ...t, at: p === null ? null : `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, filter, now });
   // the cards link the page of the station's Gemeinde from the parts' own description of the point (one read of it)
   const place = reading.then((x) => gemeindeOf(x.location?.data, { nearest: true })?.slug ?? null);
   const [parts, area] = await Promise.all([

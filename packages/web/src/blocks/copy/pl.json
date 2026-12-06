@@ -884,6 +884,29 @@
       "motorways": "Autostrady w pobliżu",
       "stations": "Dworce w pobliżu",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Przystanki w pobliżu",
+      "lead": "Metro, tramwaj i autobus w promieniu {d} pieszo",
+      "none": "Brak innego przystanku w promieniu {d}.",
+      "error": "Nie można teraz odczytać przystanków w pobliżu.",
+      "noDepartures": "Brak odjazdu w najbliższej godzinie.",
+      "all": "Wszystkie odjazdy z tego przystanku",
+      "roadsTitle": "Ruch wokół dworca",
+      "roadsInner": "Do {d}",
+      "roadsOuter": "Od {a} do {b}",
+      "roadsNone": "Brak komunikatu drogowego w promieniu {d}.",
+      "roadsError": "Nie można teraz odczytać komunikatów drogowych."
+    },
+    "parkingCharging": {
+      "title": "Parkowanie i ładowanie",
+      "lead": "Parkingi i stacje ładowania w promieniu {d} od dworca",
+      "noParking": "Nie znamy żadnego parkingu w promieniu {d}.",
+      "noCharging": "Nie znamy żadnej stacji ładowania w promieniu {d}."
+    },
+    "sources": {
+      "title": "Źródła",
+      "lead": "Ta strona korzysta z otwartych danych; każde źródło z licencją i datą:"
     }
   },
   "state": {

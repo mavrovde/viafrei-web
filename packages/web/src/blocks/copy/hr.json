@@ -868,6 +868,29 @@
       "motorways": "Autoceste u blizini",
       "stations": "Kolodvori u blizini",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Stajališta u blizini",
+      "lead": "Podzemna, tramvaj i autobus unutar {d} pješice",
+      "none": "Nema drugog stajališta unutar {d}.",
+      "error": "Stajališta u blizini trenutačno se ne mogu pročitati.",
+      "noDepartures": "Nema polaska u sljedećih sat vremena.",
+      "all": "Svi polasci s ovog stajališta",
+      "roadsTitle": "Promet oko kolodvora",
+      "roadsInner": "Do {d}",
+      "roadsOuter": "Od {a} do {b}",
+      "roadsNone": "Nema prometne obavijesti unutar {d}.",
+      "roadsError": "Prometne obavijesti trenutačno se ne mogu pročitati."
+    },
+    "parkingCharging": {
+      "title": "Parkiranje i punjenje",
+      "lead": "Parkirališta i punionice u krugu od {d} od kolodvora",
+      "noParking": "Ne znamo nijedno parkiralište u krugu od {d}.",
+      "noCharging": "Ne znamo nijednu punionicu u krugu od {d}."
+    },
+    "sources": {
+      "title": "Izvori",
+      "lead": "Ova stranica koristi otvorene podatke; svaki izvor s licencijom i datumom:"
     }
   },
   "state": {
