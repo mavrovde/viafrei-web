@@ -52,11 +52,14 @@ type RoadStatusItem = { readonly status: string; readonly title: string | null; 
  */
 type Conditions = {
   readonly lamp: Lamp;
+  /** The Stand of each attributed source family (viafrei-api's `sourceStamps`); the Autobahn GmbH's dates a quiet road. */
+  readonly sourceStamps?: readonly SourceStamp[];
   readonly lampReasons: readonly LampReason[];
   readonly situations: readonly (Situation & { readonly kind: string })[];
   readonly roadWide: { readonly jams: number; readonly warnings: number; readonly closures: number; readonly roadworks: number } | null;
   readonly roadStatus: { readonly windowEnd: string | null; readonly items: readonly RoadStatusItem[] } | null;
 };
+type SourceStamp = { readonly family: string; readonly lastCheckedAt: string | null; readonly possiblyStale: boolean };
 type TimelineHour = { readonly hour: number; readonly observed: boolean; readonly reached: boolean; readonly jams: number; readonly items: readonly { readonly headline: string; readonly subtitle: string | null }[] };
 type Crossing = { readonly junction: Junction; readonly km: number | null; readonly roads: readonly { readonly road: string; readonly lamp: Lamp | null }[] };
 type Warning = { readonly headline: string; readonly description: string | null; readonly level: number; readonly until: string | null; readonly stretch: { readonly from: { readonly name: string }; readonly to: { readonly name: string } } | null };
@@ -88,6 +91,20 @@ function conditionsOf(v: unknown): Conditions | null {
 
 /** An answer without the road's Autobahn GmbH reading (`roadWide` null) is the quiet road today's page writes: no live row, no count. */
 const quietOf = (d: Conditions): Conditions => (d.roadWide === null ? { ...d, situations: [], lampReasons: [] } : d);
+
+/**
+ * The road's read as today's page judges it (the main app's `liveOf`). With the road's Autobahn GmbH reading
+ * (`roadWide`), the answer itself. Without it: Autobahn GmbH read at all → quiet, its Stand the last Autobahn GmbH read
+ * (the family's `sourceStamps` entry, never the answer's own time); possibly out of date → stale, no current claim;
+ * never read → unknown (`unread`): no quiet line, no FAQ, no Stand — never a "no" that was not read.
+ */
+function roadReadOf(cond: BlockRead, d: Conditions): { readonly cond: BlockRead; readonly unread: boolean } {
+  if (d.roadWide !== null) return { cond, unread: false };
+  const stamp = (d.sourceStamps ?? []).find((s) => s.family === "autobahn" && s.lastCheckedAt !== null);
+  if (stamp?.lastCheckedAt === undefined || stamp.lastCheckedAt === null) return { cond: { ...cond, stale: true }, unread: true };
+  const at = stamp.lastCheckedAt;
+  return { cond: { ...cond, meta: { ...cond.meta, generatedAt: at, asOf: at }, heldMs: 0, stale: cond.stale || stamp.possiblyStale }, unread: false };
+}
 
 /** The road-wide counts; none without the road's reading. */
 const countsOf = (d: Conditions): RoadCounts & { readonly warnings: number } => d.roadWide ?? { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
@@ -479,9 +496,10 @@ function pageLead(words: MotorwayWords, road: string, exit: Junction | null, cou
  * The Ampel and "reported now": a kept answer past its life is said to be old and shows no lamp, no hour and no live
  * row (never an old state as current); a fresh one its lamp, its quiet line when nothing is reported, and today's hours.
  */
-function liveHead(lang: Lang, road: string, d: Conditions, cond: BlockRead, timeline: BlockRead | null, exit: Junction | null, now: Date, search = ""): string {
+function liveHead(lang: Lang, road: string, d: Conditions, cond: BlockRead, timeline: BlockRead | null, exit: Junction | null, now: Date, search = "", unread = false): string {
   const c = BLOCKS_COPY[lang].mw.page;
   const head = `${search}<h2 class="motorway__h2" id="motorway-now-t">${esc(c.now)}</h2>`;
+  if (unread) return `${head}<p class="motorway__note">${esc(c.liveError)}</p>`;
   if (cond.stale) return `${head}<p class="motorway__note">${esc(fill(c.stale, { t: berlinWhen(lang, new Date(cond.meta.asOf ?? cond.meta.generatedAt), now) }))}</p>`;
   return (
     ampelHtml(lang, road, d, cond, now, exit === null ? "road" : "choice") +
@@ -522,9 +540,10 @@ function pageState(cond: BlockRead, d: Conditions): BlockState {
  * `noindex, follow`, so no exit page is noindex while the sitemap lists it, nor indexable while it does not.
  */
 export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = ""): MotorwayApiAnswer {
-  const { cond, list, timeline, crossings, weather, roadWeather, places, lines = null, parking = null, carParks = null, charging = null, speed = null } = reads;
-  const d = cond === null ? null : conditionsOf(cond.data);
-  if (cond === null || d === null) return { kind: "unavailable" };
+  const { cond: cond0, list, timeline, crossings, weather, roadWeather, places, lines = null, parking = null, carParks = null, charging = null, speed = null } = reads;
+  const d = cond0 === null ? null : conditionsOf(cond0.data);
+  if (cond0 === null || d === null) return { kind: "unavailable" };
+  const { cond, unread } = roadReadOf(cond0, d);
   const junctions = junctionsOf(list, road);
   const found = exitOfSegment(junctions, segment);
   if ("answer" in found) return found.answer;
@@ -561,7 +580,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const map = roadMapHtml(lang, road, { lines, junctions, reports: cond.stale ? [] : placed, cond, parking, charging, roadWeather }, now);
   const SEARCH = "\u0000mws\u0000";
   const body =
-    liveHead(lang, road, d, cond, timeline, exit, now, SEARCH) +
+    liveHead(lang, road, d, cond, timeline, exit, now, SEARCH, unread) +
     map +
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
     live.foot +
@@ -572,10 +591,10 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     askHtml(lang, { road, cond, list, counts: countsOf(d), reports: cond.stale ? [] : placed, planned, junctions, truck: truckSpaceOf(parking, js), fast: fastChargingOf(charging), parking, charging }, now);
   // the search reads the page it stands on, so a result only ever points at a row the page shows
   const page = body.replace(SEARCH, () => motorwaySearchHtml(lang, { road, junctions, find, page: body, slug: junctionSlug }, now));
-  const first = motorwayFirstHtml(lang, { road, lamp: d.lamp, cond, counts: countsOf(d), countsLine: countsText(lang, d), placed, junctions, list, map: map !== "" }, now);
+  const first = motorwayFirstHtml(lang, { road, lamp: d.lamp, cond, counts: countsOf(d), countsLine: countsText(lang, d), placed, junctions, list, map: map !== "", unread }, now);
   // the road's page: today's course sentence (the read stands in the first block); an exit page keeps its own read as its lead
   const intro = exit === null ? motorwayIntroHtml(lang, { road, junctions, lines, placed, page, fallback: lead, stale: cond.stale, slug: junctionSlug }) : `<p class="lead motorway__intro">${esc(lead)}</p>`;
   const html = root + `<div class="pagefirst" id="page-first">${first}</div><!--/page-first-->` + intro + page + `</section>`;
-  const state = pageState(cond, d);
+  const state: BlockState = unread ? "error" : pageState(cond, d);
   return { kind: "page", road, html, state, ...(exit === null ? {} : { exit: { name: exit.name, lat: exit.lat, lon: exit.lon } }) };
 }

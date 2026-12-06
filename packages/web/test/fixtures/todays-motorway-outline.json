@@ -1,5 +1,5 @@
 {
-  "_about": "The h2 outline of today's motorway page (the main app's road page renderer), recorded 2026-12-06 from its own renderer over its test page of the A7 (a fresh read with a closure, two jams, a planned closure and 30 junctions), in every live language: each h2 in page order, its id and its text. Written by a script from that renderer, never by hand; the API path's page is held to it (motorway-parity.test.ts).",
+  "_about": "The h2 outline of today's motorway page (the main app's road page renderer, packages/digest/src/presentation/motorway-tiles.ts), recorded from the main app at commit 25ac109217de3141308347fd68a1950711dc7c77 over the A7 test page of its packages/digest/src/presentation/motorway-seo.test.ts (a fresh read with a closure, two jams, a planned closure and 30 junctions), in every live language: each h2 in page order, its id and its text. Written by packages/web/scripts/record-todays-motorway-outline.sh <checkout of the main app>, never by hand; the API path's page is held to it (motorway-parity.test.ts).",
   "road": "A7",
   "outline": {
     "de": [

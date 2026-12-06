@@ -1,7 +1,8 @@
 /**
  * The motorway page from viafrei-api renders what today's page renders: its sections in its order, in every live
  * language (`fixtures/todays-motorway-outline.json`, the h2 outline recorded from today's page's own renderer over its
- * A7 test page, never typed by hand); a road whose conditions carry no Autobahn GmbH reading (`roadWide` and `motorway`
+ * A7 test page, never typed by hand: `bash packages/web/scripts/record-todays-motorway-outline.sh <checkout of the main
+ * app>`, recorded from the main app at commit 25ac109217de3141308347fd68a1950711dc7c77, which its `_about` names); a road whose conditions carry no Autobahn GmbH reading (`roadWide` and `motorway`
  * null) is the quiet page today's page writes, never unavailable; and the towns below the road, still a proposed
  * operation, are not asked until the released contract offers them.
  * FIXTURES: the RECORDED production answer of GET /v1/motorways/A3/conditions (rendered as the A7: the page reads the
@@ -510,5 +511,75 @@ describe("today's head, intro, closure row, sources and search on the API road p
     expect(scoreOf(queryOf("Kassel-Nord"), doc)).toBeGreaterThan(0);
     expect(scoreOf(queryOf("Zwickau"), doc)).toBe(0);
     expect(suggestions("Kasel-Nord", ["AS Kassel-Nord", "AS Fulda"])).toEqual(["AS Kassel-Nord"]);
+  });
+});
+
+describe("a road without its Autobahn GmbH reading: the Stand and the claims of today's page (`liveOf`)", () => {
+  type Stamp = { family: string; lastCheckedAt: string | null; unchangedSince: string | null; possiblyStale: boolean };
+  const withStamps = (f: (stamps: Stamp[]) => Stamp[]): Envelope => {
+    const c = conditions();
+    const d = c.data as Record<string, unknown>;
+    Object.assign(d, { roadWide: null, motorway: null, sourceStamps: f(d["sourceStamps"] as Stamp[]) });
+    return c;
+  };
+  const render = async (env: Envelope): Promise<{ readonly html: string; readonly state: string | false }> => {
+    const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(env) } });
+    const r = await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW);
+    return { html: htmlOf(r), state: r.kind === "page" && r.state };
+  };
+  const clock = (t: Date): string => new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(t);
+  const faq = BLOCKS_COPY.de.mw.faq;
+  // the words of each "no" between the road and the Stand ("ist derzeit keine Sperrung gemeldet (")
+  const noAnswers = [faq.closedNo, faq.worksNo, faq.jamNo].map((x) => x.split("{road}")[1]?.split("{stand}")[0] ?? "?");
+
+  it("Autobahn GmbH read: quiet, its Stand the last Autobahn GmbH read (never the answer's own time) in the quiet line, the first block and the FAQ", async () => {
+    const read = new Date(NOW.getTime() - 37 * 60_000);
+    const { html, state } = await render(withStamps((s) => s.map((x) => (x.family === "autobahn" ? { ...x, lastCheckedAt: read.toISOString(), possiblyStale: false } : x))));
+    expect(state).toBe("empty");
+    const t = clock(read);
+    expect(clock(NOW)).not.toBe(t);
+    expect(text(first(html, "#motorway .pcard__note") ?? { text: "" })).toBe(fill(BLOCKS_COPY.de.mw.page.quiet, { t }));
+    expect(text(first(html, "#road-status .statusline__stand") ?? { text: "" })).toBe(`· ${fill(BLOCKS_COPY.de.mw.page.stand, { t })}`);
+    expect(text(first(html, "#road-status .statusline__text") ?? { text: "" })).toContain(PAGE_HEAD_COPY.de.nothing);
+    const dds = all(html, ".motorway-faq dd").map((e) => text(e));
+    expect(dds).toHaveLength(3);
+    for (const dd of dds) expect(dd).toContain(fill(BLOCKS_COPY.de.mw.page.stand, { t }));
+    for (const no of noAnswers) expect(html, no).toContain(no);
+    expect(html).not.toContain(`Stand ${clock(NOW)}`);
+  });
+
+  it("never read (no Autobahn GmbH stamp): the situation is unknown, no quiet line, no FAQ, no Stand — never a 'no' that was not read", async () => {
+    const { html, state } = await render(withStamps((s) => s.filter((x) => x.family !== "autobahn")));
+    expect(state).toBe("error");
+    expect(html).not.toContain('id="mw-faq-h"');
+    expect(html).toContain(BLOCKS_COPY.de.mw.page.liveError);
+    expect(html).not.toContain(BLOCKS_COPY.de.mw.page.quiet.split("{t}")[0] ?? "?");
+    expect(text(first(html, "#road-status") ?? { text: "" })).toBe(PAGE_HEAD_COPY.de.error);
+    expect(html).not.toContain('class="statusline__stand"');
+    for (const no of noAnswers) expect(html, no).not.toContain(no);
+  });
+
+  it("an Autobahn GmbH read possibly out of date: today's stale page, no current claim, no 'no' answer", async () => {
+    const { html, state } = await render(withStamps((s) => s.map((x) => (x.family === "autobahn" ? { ...x, possiblyStale: true } : x))));
+    expect(state).toBe("stale");
+    expect(html).not.toContain('id="mw-faq-h"');
+    expect(html).not.toContain(BLOCKS_COPY.de.mw.page.quiet.split("{t}")[0] ?? "?");
+    expect(html).not.toContain('id="motorway-ampel"');
+    expect(text(first(html, "#road-status .statusline__text") ?? { text: "" })).toContain(PAGE_HEAD_COPY.de.stale);
+    for (const no of noAnswers) expect(html, no).not.toContain(no);
+  });
+});
+
+describe("the road page's search address is never indexed", () => {
+  it("a bare, empty or junk ?find= is a variant (noindex) rendered from the API", async () => {
+    for (const q of ["find=", "find=%20%20", "find=%3C%3E%22", "find=Probeort-1&find="]) {
+      const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
+      const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(q), { cache, catalogue: cache, motorway: true, exit: false });
+      expect(a.kind, q).toBe("page");
+      expect(a.kind === "page" && a.variant, q).toBe(true);
+    }
+    const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
+    const bare = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: true, exit: false });
+    expect(bare.kind === "page" && bare.variant).toBe(false);
   });
 });

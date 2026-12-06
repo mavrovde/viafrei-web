@@ -81,17 +81,17 @@ function exitSegmentOf(segments: readonly string[], params: URLSearchParams): st
 }
 
 /** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
-async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find = ""): Promise<MotorwayPageAnswer> {
+async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null): Promise<MotorwayPageAnswer> {
   const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   // an exit page's robots: index exactly when the API's exit catalogue lists it (the exit file's list), read beside the page
-  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
+  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   if (r.kind === "not-found") return { kind: "redirect", to: motorwayPath(lang, road) };
   // the exit's place cards from the API too, read at its junction's point once the page named it
   const area = r.exit === undefined ? undefined : await placeCardsArea(api.cache, lang, `${r.exit.lat.toFixed(5)},${r.exit.lon.toFixed(5)}`, `${road} ${r.exit.name}`, timeout);
   const path = exit === null ? motorwayPath(lang, road) : motorwayExitPath(lang, road, exit);
-  // a search is a variant: an ordinary, shareable page, never indexed
-  return { kind: "page", road, html: r.html, variant: find !== "", path, ...(area === undefined ? {} : { area }) };
+  // a search is a variant: an ordinary, shareable page, never indexed, whatever its text (a bare or junk `?find=` too)
+  return { kind: "page", road, html: r.html, variant: find !== null, path, ...(area === undefined ? {} : { area }) };
 }
 
 /** The page from the digest: a stretch, a direction, a layer or a query; an address not the page's own is redirected. */
@@ -118,7 +118,7 @@ export async function resolveMotorwayPage(lang: Lang, raw: string, rest: string 
   // the road page's search (`?find=`, today's box) is the API page's own: answered there, on the bare road page alone
   const searchOnly = segments.length === 0 && [...params.keys()].length > 0 && [...params.keys()].every((k) => k === "find");
   const viaApi = api !== undefined && ([...params.keys()].length === 0 || searchOnly) && (segments.length === 0 ? api.motorway : exit !== null && api.exit);
-  return viaApi ? apiMotorwayPage(lang, a.road, exit, api, searchOnly ? motorwaySearchText(params) : "") : digestMotorwayPage(lang, a.road, segments, exit, o, params);
+  return viaApi ? apiMotorwayPage(lang, a.road, exit, api, searchOnly ? motorwaySearchText(params) : null) : digestMotorwayPage(lang, a.road, segments, exit, o, params);
 }
 
 export type MotorwayIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "redirect"; readonly to: `/${string}` } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };

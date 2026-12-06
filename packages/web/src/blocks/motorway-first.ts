@@ -107,6 +107,8 @@ export type FirstInput = {
   readonly list: BlockRead | null;
   /** Whether the page draws its map (`#mw-map-h`). */
   readonly map: boolean;
+  /** Autobahn GmbH was never read for this road: the situation is unknown (today's `error`), with no Stand. */
+  readonly unread?: boolean;
 };
 
 /** The register lines the first block's statements come from: the Autobahn GmbH's sweep, and the junctions' register when the route is counted. */
@@ -122,8 +124,8 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
   const h = PAGE_HEAD_COPY[lang];
   const kind = BLOCKS_COPY[lang].mw.cards.kind;
   const lamp: StatusLamp = i.cond.stale ? "unknown" : LAMP[i.lamp];
-  const sentence = i.cond.stale ? h.stale : (i.countsLine ?? h.nothing);
-  const stand = fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(i.cond), now) });
+  const sentence = i.unread === true ? h.error : i.cond.stale ? h.stale : (i.countsLine ?? h.nothing);
+  const stand = i.unread === true ? null : fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(i.cond), now) });
   const items = i.cond.stale ? [] : (["closures", "jams", "warnings", "roadworks"] as const).flatMap((card) => i.placed.filter((x) => x.card === card).slice(0, TOP_ITEMS_DESK).map((x) => itemOf(lang, i.road, x, now)));
   const texts = firstSources(i);
   const n = i.cond.stale ? { closures: 0, jams: 0, roadworks: 0 } : i.counts;
@@ -135,7 +137,7 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
     { target: "mw-route", label: raw(esc(BLOCKS_COPY[lang].mw.page.route)), count: i.junctions?.length ?? 0 },
   ];
   return (
-    String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(esc(sentence)), stand: raw(esc(stand)), id: "road-status" })) +
+    String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(esc(sentence)), stand: stand === null ? null : raw(esc(stand)), id: "road-status" })) +
     String(topItems(items, raw(esc(h.top)))) +
     pageLinesHtml(texts.filter(alwaysShownText)) +
     pageSourcesHtml(lang, sourcesOfTexts(texts, "#mw-sources")) +
