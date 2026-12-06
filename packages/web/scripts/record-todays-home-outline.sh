@@ -22,7 +22,7 @@ if ! bash "$ROOT/scripts/pinned-app.sh" status >/dev/null 2>&1; then
   echo "the pinned digest is not installed from images.pin (run: bash scripts/pinned-app.sh install)" >&2
   exit 2
 fi
-if [ -n "$(git -C "$ROOT" status --porcelain -- packages/web/src packages/design/src)" ]; then
+if [[ -n "$(git -C "$ROOT" status --porcelain -- packages/web/src packages/design/src)" ]]; then
   echo "the site's sources differ from the commit; record only from a commit" >&2
   exit 2
 fi
@@ -58,7 +58,7 @@ describe("outline export", () => {
 EOF
 
 LOG="$(mktemp)"
-if ! (cd "$ROOT" && VF_OUTLINE_OUT="$OUT" npx vitest run packages/web/test/zz-home-outline-export.test.ts >"$LOG" 2>&1); then
+if ! (cd "$ROOT" && VF_OUTLINE_OUT="$OUT" node_modules/.bin/vitest run packages/web/test/zz-home-outline-export.test.ts >"$LOG" 2>&1); then
   cat "$LOG" >&2
   rm -f "$LOG"
   exit 2

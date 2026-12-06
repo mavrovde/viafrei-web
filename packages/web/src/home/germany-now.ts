@@ -1,8 +1,8 @@
 /**
  * The answer of viafrei-api's `GET /v1/germany/now` (viafrei-api#100), as the home reads it (viafrei-web#13): the live
  * tiles (the answer's `topics`). National fuel is not asked: data-steward's Tankerkoenig ruling (viafrei-api#345) withholds
- * it for good (`FUEL_WITHHELD`); the home's fuel tile stays the digest's, which fills the frame the API path writes
- * (`from-api.ts` `fuelFrame`, owner 2026-12-05).
+ * it for good (`FUEL_WITHHELD`); the home's fuel tile stays the digest's, which the API path reads from it
+ * (`from-api.ts` `fetchTilesFromApi`, owner 2026-12-05).
  *
  * The API answers codes and numbers only; the words are the site's (`copy.ts`). Every part carries its own `outcome`,
  * so one tile that failed never takes the others with it, and its `sources` name the families whose attribution sits in

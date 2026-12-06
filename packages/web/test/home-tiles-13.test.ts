@@ -404,6 +404,17 @@ describe("the home from the API through the site cache, a missing answer from th
     for (const m of mocks.splice(0)) m.assertClean();
     clearHomeKept();
   });
+  /** The digest the fuel tile is still read from: a live fuel tile crediting one source, or a refused connection. */
+  const FUEL_TILE = '<section class="tile is-ok" id="tile-fuel" aria-labelledby="tile-fuel-title"><h3 id="tile-fuel-title">Fuel</h3></section>';
+  const digestOf = (up: boolean) => {
+    const asked: string[] = [];
+    const fetchImpl = (url: string): Promise<Response> => {
+      asked.push(url);
+      if (!up) return Promise.reject(new Error("connection refused"));
+      return Promise.resolve(new Response(FUEL_TILE, { status: 200, headers: { "content-type": "text/html", "tile-cadence-seconds": "300", "tile-credits": "tankerkoenig" } }));
+    };
+    return { asked, o: { baseUrl: "http://digest.test", timeoutMs: 2_000, fetchImpl } };
+  };
   const cacheOf = (failing: boolean) => {
     const fail = () => ({ status: 503, body: { type: "about:blank", title: "Service Unavailable", status: 503 } });
     const m = createApiMock({
@@ -416,9 +427,13 @@ describe("the home from the API through the site cache, a missing answer from th
   it("reads the three answers at once and renders the page pageFromApi renders from them", async () => {
     clearHomeKept();
     const { m, cache } = cacheOf(false);
-    const page = await fetchTilesFromApi("en", { cache, timeoutMs: 2_000 });
+    const digest = digestOf(true);
+    const page = await fetchTilesFromApi("en", { cache, timeoutMs: 2_000, digest: digest.o });
     expect(m.calls.map((c) => c.operationId).sort()).toEqual(["getGermanyNow", "getNationalSummary", "listMotorways"]);
-    for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe(id === "fuel" ? "deferred" : "ok");
+    for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe("ok");
+    // the fuel tile is the digest's, credits and all; nothing else is asked of it
+    expect(digest.asked).toEqual(["http://digest.test/internal/tiles/fuel?lang=en"]);
+    expect(page.fuel).toMatchObject({ html: FUEL_TILE, cadenceSeconds: 300, credits: ["tankerkoenig"] });
     expect(page.facts.map((f) => f.id)).toEqual(["fact-roads", "fact-punctuality", "fact-charging"]);
     expect(page.pending.transit).toBeNull();
     const direct = pageFromApi("en", { national: nationalOf(), heldMs: 0 }, { now: base(), heldMs: 0 }, motorwaysOf());
@@ -427,14 +442,10 @@ describe("the home from the API through the site cache, a missing answer from th
 
   it("when no answer arrives: each tile and fact the home kept, the others the error tile and left out", async () => {
     clearHomeKept();
-    const good = await fetchTilesFromApi("en", { cache: cacheOf(false).cache, timeoutMs: 2_000 });
-    const down = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000 });
+    const good = await fetchTilesFromApi("en", { cache: cacheOf(false).cache, timeoutMs: 2_000, digest: digestOf(true).o });
+    const down = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000, digest: digestOf(false).o });
+    expect(down.fuel).toMatchObject({ fetched: "ok", kept: true });
     for (const id of EMBEDDED_TILES) {
-      // the fuel tile is the digest's frame whatever the API answers, never kept
-      if (id === "fuel") {
-        expect(down.fuel.fetched).toBe("deferred");
-        continue;
-      }
       // a live tile was kept and stands in; a tile that was not live was never kept: its error tile
       if (good[id].cadenceSeconds !== null && /is-(?:ok|stale)/u.test(good[id].html)) {
         expect(down[id], id).toMatchObject({ fetched: "ok", kept: true, html: good[id].html });
@@ -448,8 +459,8 @@ describe("the home from the API through the site cache, a missing answer from th
     expect(down.facts.every((f) => f.kept === true)).toBe(true);
     // with nothing kept, a page without any answer: every tile its error tile, no fact
     clearHomeKept();
-    const bare = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000 });
-    for (const id of EMBEDDED_TILES) expect(bare[id].fetched, id).toBe(id === "fuel" ? "deferred" : "error");
+    const bare = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000, digest: digestOf(false).o });
+    for (const id of EMBEDDED_TILES) expect(bare[id].fetched, id).toBe("error");
     expect(bare.facts).toEqual([]);
   });
 

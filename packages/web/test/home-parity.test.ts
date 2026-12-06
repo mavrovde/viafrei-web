@@ -3,8 +3,9 @@
  * every panel of "Deutschland jetzt" in its order, in every live language (`fixtures/todays-home-outline.json`,
  * recorded from today's page, never typed by hand: `bash packages/web/scripts/record-todays-home-outline.sh`, its
  * `_about` naming the commit and the pinned digest it was recorded from). Each port has its own test below:
- *  - the fuel tile stays the digest's (owner, 2026-12-05): the API path writes today's frame for a fuel tile still to
- *    come, which the page fills from the digest; no fuel read, no price, no fuel source;
+ *  - the fuel tile stays the digest's (owner, 2026-12-05): the API path reads it from the digest as today's page does,
+ *    under the panel deadline, its credits in the sources; nothing fuel is read from the API; a digest past the
+ *    deadline leaves today's frame the page fills in the background;
  *  - the transit slot is shown only when live, as today: its one state, "arriving", is not shown;
  *  - a motorway block that did not arrive is left out with the live map's loader, as today; every other missing
  *    answer says what today's page says (the error tiles, the station block's error state).
@@ -21,11 +22,10 @@ import { first, text } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayTopForHome } from "../src/blocks/motorway-top.js";
 import { FUEL_ON_DIGEST, fuelFrame, pageFromApi } from "../src/home/from-api.js";
-import { t } from "../src/i18n/index.js";
 import { tileFillPath } from "../src/lib/tiles.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
-import { counts, homeOutline, sectionById, type Heading, type HomeOutline } from "./home-outline.js";
+import { counts, homeOutline, sectionById, type HomeOutline } from "./home-outline.js";
 import { HOME, startPages, type Pages } from "./pages-992.js";
 
 const RECORDED = JSON.parse(readFileSync(new URL("./fixtures/todays-home-outline.json", import.meta.url), "utf8")) as { readonly _about: string; readonly outline: Readonly<Record<string, HomeOutline>> };
@@ -105,13 +105,6 @@ const textOf = (html: string): string => {
   const el = first(html, "section");
   return el === null ? "" : text(el);
 };
-const shape = (s: string): string => s.replace(/\d+(?:[.,]\d+)*/gu, "#").replace(/\s+/gu, " ").trim();
-/**
- * The outline with the fuel tile's heading as the frame names it: today's frame for a fuel tile still to come carries
- * the tile's short title (`tiles.fuel`), the digest's tile that fills it its own.
- */
-const asFramed = (o: HomeOutline, fuel: string): readonly Heading[] => o.headings.map((h) => (h.id === "tile-fuel-title" ? { ...h, text: fuel } : h));
-
 let api = "";
 beforeAll(async () => {
   pages = await startPages();
@@ -142,36 +135,74 @@ describe("the home from the API: today's headings and panels, in their order", (
     if (today === undefined) throw new Error(`no recorded outline for ${lang}`);
     const ours = homeOutline(await home(lang, api));
     expect(ours.panels).toEqual(today.panels);
-    // the fuel tile is today's frame, its heading the frame's words; every other heading is today's, word for word
-    const frame = shape(t(lang, "tiles.fuel"));
-    expect(ours.headings.find((h) => h.id === "tile-fuel-title")?.text).toBe(frame);
-    expect(asFramed(ours, frame)).toEqual(asFramed(today, frame));
+    expect(ours.headings).toEqual(today.headings);
   });
 });
 
-describe("the fuel tile: today's frame, which the digest fills", () => {
-  it("is the loading tile the fill script asks /fragment/tile for, with no price, no station and no fuel source; nothing fuel is read from the API", async () => {
+/** The fixture digest with its fuel tile answering `delayMs` late, past the panel deadline; the rest as it answers. */
+async function slowFuelDigest(delayMs: number): Promise<string> {
+  const s = createHttp((req, res) => {
+    const path = req.url ?? "/";
+    const relay = (): void => {
+      void fetch(`${pages.digestUrl}${path}`).then(
+        async (r) => {
+          const headers: Record<string, string> = {};
+          r.headers.forEach((v, k) => {
+            if (!["content-length", "content-encoding", "transfer-encoding"].includes(k)) headers[k] = v;
+          });
+          res.writeHead(r.status, headers).end(await r.text());
+        },
+        (e: unknown) => res.writeHead(502).end(String(e)),
+      );
+    };
+    setTimeout(relay, path.startsWith("/internal/tiles/fuel") ? delayMs : 0);
+  });
+  await new Promise<void>((r) => s.listen(0, "127.0.0.1", () => r()));
+  servers.push({ close: () => new Promise<void>((r) => s.close(() => r())) });
+  return `http://127.0.0.1:${String((s.address() as AddressInfo).port)}`;
+}
+
+/** The credit lines of the page's sources that name the fuel prices' source. */
+const fuelCredits = (html: string): readonly string[] =>
+  (sectionById(html, "sources") ?? "")
+    .split("<li")
+    .slice(1)
+    .map((li) => li.slice(0, li.indexOf("</li>")))
+    .filter((li) => /tankerk|mts-k/iu.test(li));
+
+describe("the fuel tile: today's, read from the digest", () => {
+  it("is the tile today's page carries, its credits in the sources; nothing fuel is read from the API", async () => {
     const { url, mock } = await apiAt();
     for (const lang of ["de", "en", "tr"] as const) {
-      const html = await home(lang, url);
-      const tile = sectionById(html, "tile-fuel") ?? "";
-      expect(tile, lang).toMatch(/^<section class="tile is-loading" id="tile-fuel" aria-labelledby="tile-fuel-title" aria-busy="true" data-vf-fill="([^"]+)" data-vf-shape="tile" data-vf-id="tile-fuel">/u);
-      expect(tile, lang).toContain(`data-vf-fill="${tileFillPath("fuel", lang).replace(/&/gu, "&amp;")}"`);
-      expect(tile, lang).not.toBe("");
-      expect(textOf(tile), lang).not.toMatch(/\d/u);
-      expect(tile, lang).not.toMatch(/tankerk|mts-k|credit/iu);
-      expect(tile, lang).not.toContain('data-outcome="withheld"');
+      const today = await home(lang, null);
+      const ours = await home(lang, url);
+      const tile = sectionById(ours, "tile-fuel") ?? "";
+      expect(tile, lang).toMatch(/^<section class="tile is-ok/u);
+      expect(tile, lang).toBe(sectionById(today, "tile-fuel"));
+      expect(fuelCredits(today).length, lang).toBeGreaterThan(0);
+      expect(fuelCredits(ours), lang).toEqual(fuelCredits(today));
       // the link to every price stays beside it, as today
-      expect(sectionById(html, "now-energy"), lang).toContain(`<a href="${pathFor("fuel", lang)}">`);
+      expect(first(sectionById(ours, "now-energy") ?? "", `a[href="${pathFor("fuel", lang)}"]`), lang).not.toBeNull();
     }
     expect(mock.calls.map((c) => c.url.pathname).filter((p) => /fuel/u.test(p))).toEqual([]);
   });
 
-  it("is the frame today's page writes for a fuel tile still to come, never kept and never a failure", () => {
+  it("a digest past the panel deadline: today's frame the page fills in the background, no figure and no fuel source", async () => {
+    const slow = await slowFuelDigest(1_500);
+    const today = await home("de", null, slow);
+    const ours = await home("de", api, slow);
+    const tile = sectionById(ours, "tile-fuel") ?? "";
+    expect(tile).toMatch(/^<section class="tile is-loading" id="tile-fuel" aria-labelledby="tile-fuel-title" aria-busy="true" data-vf-fill="/u);
+    expect(tile).toContain(`data-vf-fill="${tileFillPath("fuel", "de").replaceAll("&", "&amp;")}"`);
+    expect(tile).toBe(sectionById(today, "tile-fuel"));
+    expect(textOf(tile)).not.toMatch(/\d/u);
+    expect(fuelCredits(ours)).toEqual([]);
+  });
+
+  it("the API's answers alone leave the slot today's frame: pageFromApi reads no fuel", () => {
     const f = fuelFrame("de");
     expect(f).toMatchObject({ id: "fuel", fetched: "deferred", cadenceSeconds: null, reason: FUEL_ON_DIGEST });
-    const page = pageFromApi("de", null, null, null);
-    expect(page.fuel).toEqual(f);
+    expect(pageFromApi("de", null, null, null).fuel).toEqual(f);
   });
 });
 
@@ -189,21 +220,16 @@ describe("when an answer is missing: what today's page says", () => {
     for (const lang of ["de", "en"] as const) {
       const today = await home(lang, null, dead);
       const ours = await home(lang, dead, dead);
-      const frame = shape(t(lang, "tiles.fuel"));
-      expect(homeOutline(ours).panels, lang).toEqual(homeOutline(today).panels);
-      expect(asFramed(homeOutline(ours), frame), lang).toEqual(asFramed(homeOutline(today), frame));
+      expect(homeOutline(ours), lang).toEqual(homeOutline(today));
       for (const html of [today, ours]) {
         expect(html).not.toContain('id="motorway-top"');
         expect(html).not.toContain('id="lmap-home-slot"');
-        expect(html).toContain('<section class="station-top is-error" id="station-top"');
-        expect(html).toContain('class="wrap roadlinks"');
+        expect(first(html, "section#station-top.station-top.is-error")).not.toBeNull();
+        expect(first(html, ".wrap.roadlinks")).not.toBeNull();
         // every tile that read nothing is its error tile, no figure, no credit; the facts are left out
-        for (const id of ["reports", "jams", "punctuality", "station", "lifts", "charging", "lorry", "carparks"]) expect(sectionById(html, `tile-${id}`), `${lang} ${id}`).toMatch(/^<section class="tile is-error"/u);
+        for (const id of ["reports", "jams", "punctuality", "station", "lifts", "charging", "fuel", "lorry", "carparks"]) expect(sectionById(html, `tile-${id}`), `${lang} ${id}`).toMatch(/^<section class="tile is-error"/u);
         expect(html).not.toMatch(/id="fact-/u);
       }
-      // the fuel tile: today's error tile when its digest is dead, ours the frame the digest would fill
-      expect(sectionById(today, "tile-fuel"), lang).toMatch(/^<section class="tile is-error"/u);
-      expect(sectionById(ours, "tile-fuel"), lang).toMatch(/^<section class="tile is-loading"/u);
     }
   });
 
@@ -217,8 +243,7 @@ describe("when an answer is missing: what today's page says", () => {
     const { url } = await apiAt({ getGermanyNow: stale });
     const html = await home("de", url);
     expect(sectionById(html, "tile-reports")).toMatch(/^<section class="tile is-stale"/u);
-    const frame = shape(t("de", "tiles.fuel"));
-    expect(asFramed(homeOutline(html), frame)).toEqual(asFramed(RECORDED.outline["de"] ?? { headings: [], panels: [] }, frame));
+    expect(homeOutline(html)).toEqual(RECORDED.outline["de"]);
   });
 
   it("only GET /v1/motorways missing: the motorway block is left out with the map's loader, the rest stands", async () => {
@@ -227,7 +252,7 @@ describe("when an answer is missing: what today's page says", () => {
     expect(html).not.toContain('id="motorway-top"');
     expect(html).not.toContain('id="lmap-home-slot"');
     expect(html).not.toContain('{"lang":"de","v":');
-    expect(html).toContain('<section class="station-top" id="station-top"');
+    expect(first(html, "section#station-top")?.attrs.class).toBe("station-top");
     expect(sectionById(html, "tile-reports")).toMatch(/^<section class="tile is-ok"/u);
     const whole = await home("de", api);
     expect(whole).toContain('id="motorway-top"');

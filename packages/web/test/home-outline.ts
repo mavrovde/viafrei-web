@@ -4,7 +4,7 @@
  * the recorder of today's outline (`scripts/record-todays-home-outline.sh`) and the API path's parity test
  * (`home-parity.test.ts`), so both read a page the same way. Not a test file.
  */
-import { all, first, text } from "@viafrei/design/testing";
+import { all, elements, parse, text } from "@viafrei/design/testing";
 
 export type Heading = { readonly tag: string; readonly id: string; readonly text: string };
 export type HomeOutline = { readonly headings: readonly Heading[]; readonly panels: readonly string[] };
@@ -26,13 +26,16 @@ export function sectionById(html: string, id: string): string | null {
   return null;
 }
 
+const HEADINGS: ReadonlySet<string> = new Set(["h1", "h2", "h3", "h4"]);
+const PANEL = /^(?:tile-[a-z]+|fact-[a-z]+|motorway-top|station-top)$/u;
+
 export function homeOutline(html: string): HomeOutline {
-  const headings = [...html.matchAll(/<(h[1-4])\b([^>]*)>([\s\S]*?)<\/\1>/gu)].map((m) => {
-    const el = first(`<div>${m[3] ?? ""}</div>`, "div");
-    return { tag: m[1] ?? "", id: /\bid="([^"]*)"/u.exec(m[2] ?? "")?.[1] ?? "", text: el === null ? "" : shape(text(el)) };
-  });
-  const now = sectionById(html, "now") ?? "";
-  const panels = [...now.matchAll(/<section class="[^"]*" id="((?:tile|fact)-[a-z]+|motorway-top|station-top)"/gu)].map((m) => m[1] ?? "");
+  const headings = elements(parse(html).root)
+    .filter((e) => HEADINGS.has(e.tag))
+    .map((e) => ({ tag: e.tag, id: e.attrs.id ?? "", text: shape(text(e)) }));
+  const panels = all(sectionById(html, "now") ?? "", "section")
+    .map((e) => e.attrs.id ?? "")
+    .filter((id) => PANEL.test(id));
   return { headings, panels };
 }
 

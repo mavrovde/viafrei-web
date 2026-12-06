@@ -63,7 +63,9 @@ const o = { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs, mapPlatform: A
 // #744: the live assistant answers, held in the MCP process's memory, under the same deadline — none is simply no answer.
 // #1087 part 2: the stations most affected now, under the same deadline; a miss is the kept block or its error state.
 // viafrei-web#13: behind WEB_HOME_SOURCE=api (off by default), the site writes the tiles and both blocks from viafrei-api's answers.
-const api = env.homeSource === "api" && env.apiUrl !== undefined ? { cache: siteApiCache(env.apiUrl), timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) } : null;
+// The fuel tile stays the digest's on that path too (owner, 2026-12-05), read under the same deadline.
+const panelMs = Math.min(o.timeoutMs, PANEL_DEADLINE_MS);
+const api = env.homeSource === "api" && env.apiUrl !== undefined ? { cache: siteApiCache(env.apiUrl), timeoutMs: panelMs, digest: { ...o, timeoutMs: panelMs } } : null;
 const [tiles, here, top, asks, stationTop] = await Promise.all([
   api !== null ? fetchTilesFromApi(lang, api) : fetchTiles(lang, { ...o, deadlineMs: PANEL_DEADLINE_MS }),
   homePlace(Astro.request.headers, lang, { ...o, geoipFile: env.geoipFile, asksUrl: env.digestUrl, method: Astro.request.method, url: Astro.request.url, ev }),

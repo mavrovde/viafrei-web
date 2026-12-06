@@ -8,9 +8,9 @@
  *    and main-station tiles (the punctuality fact is the punctuality tile's lead Land).
  * The transit slot is the site's own and, by today's rule (`lib/tiles.ts` `fetchPending`), shown only when live: its
  * one state, "arriving", carries no figure, so it is not shown, as today's page does not show it. The fuel tile stays
- * the digest's (owner, 2026-12-05): this path writes only its frame, the loading tile the page fills from the digest in
- * the background (`fuelFrame`), the frame today's page writes for a fuel tile still to come; no fuel read, no price and
- * no fuel source here. A tile of an answer that did not arrive is the home's kept last good one (`withKept`) and,
+ * the digest's (owner, 2026-12-05): it is read from the digest as today's page reads it (`lib/tiles.ts` `fetchHomeTile`,
+ * under the panel deadline, its credits on the tile and so in the page's sources), and nothing fuel is read from the
+ * API; past the deadline it is today's frame the page fills in the background. A tile of an answer that did not arrive is the home's kept last good one (`withKept`) and,
  * without one, the slot's error tile (no figure, no credit); a fact of a missing answer is the kept one or left out, as
  * on the digest path. Every other outcome is rendered by the part itself (`tiles-render.ts`).
  *
@@ -21,7 +21,7 @@
 import { createApiCache, type ApiCache } from "../api/cache.js";
 import { t } from "../i18n/index.js";
 import { tilePlaceholder } from "../lib/fill.js";
-import { EMBEDDED_TILES, FACTS, errorTile, tileFillPath, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileResult } from "../lib/tiles.js";
+import { EMBEDDED_TILES, FACTS, errorTile, fetchHomeTile, tileFillPath, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileFetchOptions, type TileResult } from "../lib/tiles.js";
 import type { Lang } from "../site/pages.js";
 import { readNow, type NowFacts, type NowRead, type NowTiles } from "./germany-now.js";
 import { readMotorwayReports, readNational, type MotorwaysRead, type NationalRead } from "./national.js";
@@ -35,7 +35,12 @@ export function siteApiCache(apiUrl: string): ApiCache {
   return shared.cache;
 }
 
-export type ApiTileOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
+export type ApiTileOptions = {
+  readonly cache: ApiCache;
+  readonly timeoutMs: number;
+  /** The digest the fuel tile is still read from (owner, 2026-12-05), its `timeoutMs` the panel deadline. */
+  readonly digest: TileFetchOptions;
+};
 
 const NATIONAL_TILES: ReadonlySet<EmbeddedTileId> = new Set<EmbeddedTileId>(["charging", "lorry", "carparks", "lifts"]);
 const NO_ANSWER = "api: no answer";
@@ -45,13 +50,13 @@ const result = (id: TileResult["id"], r: Rendered, cadenceSeconds: number | null
 /** What the home asks GET /v1/germany/now for: every live tile but fuel, which stays the digest's (`fuelFrame`). */
 export const NOW_NEEDS = HOME_NEEDS.filter((id) => id !== "fuel");
 
-/** Why the fuel tile is a frame on this path: the digest fills it in the browser. */
+/** Why `pageFromApi`'s fuel slot is a frame: no API answer fills it; `fetchTilesFromApi` asks the digest. */
 export const FUEL_ON_DIGEST = "fuel stays on the digest";
 
 /**
- * The home's fuel tile on the API path (owner, 2026-12-05: fuel stays on the digest): today's frame for a fuel tile
- * still to come, the loading tile whose `data-vf-fill` the fill script asks `/fragment/tile?id=fuel` for, which the
- * digest answers (`lib/fill.ts`, `pages/fragment/tile.ts`). It reads nothing and states no figure and no source.
+ * The fuel slot of the API's answers alone (`pageFromApi`; owner, 2026-12-05: fuel stays on the digest): today's frame
+ * for a fuel tile still to come, the loading tile whose `data-vf-fill` the fill script asks `/fragment/tile?id=fuel`
+ * for. The page carries the digest's own tile, read by `fetchTilesFromApi`; this stands only where nothing was read.
  */
 export function fuelFrame(lang: Lang): TileResult {
   return { id: "fuel", fetched: "deferred", html: tilePlaceholder("fuel", t(lang, "tiles.fuel"), lang, tileFillPath("fuel", lang)), cadenceSeconds: null, reason: FUEL_ON_DIGEST };
@@ -60,7 +65,13 @@ export function fuelFrame(lang: Lang): TileResult {
 /** Every home tile, fact and the transit slot from the API's answers, a missing one answered from the kept copy. */
 export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<PageTiles> {
   const t = { timeoutMs: o.timeoutMs };
-  const [national, now, motorways] = await Promise.all([readNational(o.cache, lang, t), readNow(o.cache, lang, NOW_NEEDS, t), readMotorwayReports(o.cache, lang, t)]);
+  const [national, now, motorways, fuel] = await Promise.all([
+    readNational(o.cache, lang, t),
+    readNow(o.cache, lang, NOW_NEEDS, t),
+    readMotorwayReports(o.cache, lang, t),
+    // the fuel tile is today's: the digest's, under the same deadline
+    fetchHomeTile("fuel", lang, o.digest),
+  ]);
   const page = pageFromApi(lang, national, now, motorways);
   const facts = FACTS.flatMap((id): TileResult[] => {
     const got = page.facts.find((f) => f.id === `fact-${id}`) ?? { id: `fact-${id}`, fetched: "error", html: "", cadenceSeconds: null, reason: NO_ANSWER };
@@ -68,7 +79,7 @@ export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<
     return r.fetched === "ok" ? [r] : [];
   });
   return {
-    ...(Object.fromEntries(EMBEDDED_TILES.map((id) => [id, id === "fuel" ? page.fuel : withKept(page[id], `tile-${id}`, lang)])) as Record<EmbeddedTileId, TileResult>),
+    ...(Object.fromEntries(EMBEDDED_TILES.map((id) => [id, id === "fuel" ? fuel : withKept(page[id], `tile-${id}`, lang)])) as Record<EmbeddedTileId, TileResult>),
     facts,
     pending: page.pending,
   };
