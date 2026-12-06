@@ -36,7 +36,7 @@ import { fuelBoardSectionHtml, fuelCitiesHtml, fuelHereHtml } from "../src/lib/f
 import type { GeoIp } from "../src/location/geoip.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { carriesPager } from "../src/lib/card-more.js";
-import { API_BASE, RELEASED, createApiMock, onceKeysReleased, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, RELEASED, createApiMock, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Fuel = { data: Record<string, unknown>[]; osmWithoutPrice?: unknown; meta: { generatedAt: string; attribution: Record<string, unknown>[]; notes: { condition: string[]; purpose: string[] } } & Record<string, unknown> };
 const recorded = (): Fuel => {
@@ -234,12 +234,9 @@ describe("the fuel fragment from the API: a person's view", () => {
     for (const body of [a.body, placeFuelError("en")]) expect(body).not.toMatch(/fuelst__|\d,\d{3}/u);
   });
 
-  it("not found: a slug no place has (once the API takes slugs), a malformed request and a pager's page are 404 with no read", async () => {
-    // getPlaceOverview.placeId taking a slug is proposed: today's 404 is no answer, a 503, never the 404
-    const pending = await call(PATH, PERSON, { getPlaceOverview: () => problem(404, "not-found") });
-    expect(pending.res.status).toBe(503);
-    expect(fuelCalls(pending.m)).toHaveLength(0);
-    const a = await onceKeysReleased("getPlaceOverview", () => call(PATH, PERSON, { getPlaceOverview: () => problem(404, "not-found") }));
+  it("not found: a slug no place has, a malformed request and a pager's page are 404 with no read", async () => {
+    // getPlaceOverview takes the slug (the contract at ecee25e5): its 404 is "no such place", the 404
+    const a = await call(PATH, PERSON, { getPlaceOverview: () => problem(404, "not-found") });
     expect(a.res.status).toBe(404);
     expect(fuelCalls(a.m)).toHaveLength(0);
     for (const url of ["http://site.test/fragment/place-fuel?lang=de", "http://site.test/fragment/place-fuel?place=koeln&lang=xx", `${PATH}&from=4`]) {

@@ -26,11 +26,17 @@ export function unavailableSitemap(retryAfterS: number): Response {
   return new Response(null, { status: 503, headers: { "retry-after": String(retryAfterS), "cache-control": "no-store" } });
 }
 
-/** `xml` built now (kept for the next miss and answered), or null: the held body for `key`, else the 503. */
-export function sitemapAnswer(key: string, xml: string | null, retryAfterS = 300): Response {
+/**
+ * `xml` built now (kept for the next miss and answered), or null: the held body for `key`, else the 503. `degraded`:
+ * `xml` was built from a held list rather than a list read now (the exit file, `readExits`), answered as a held body is.
+ */
+export function sitemapAnswer(key: string, xml: string | null, retryAfterS = 300, degraded = false): Response {
   if (xml !== null) {
     store.set(key, xml, null);
-    return new Response(xml, { headers: XML_HEADERS });
+    if (!degraded) return new Response(xml, { headers: XML_HEADERS });
+    const headers = new Headers(XML_HEADERS);
+    headers.set(DEGRADED_HEADER, "1");
+    return new Response(xml, { headers });
   }
   const last = store.get(key);
   if (last === null) return unavailableSitemap(retryAfterS);

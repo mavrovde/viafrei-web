@@ -60,12 +60,13 @@
 import { isLang } from "../i18n/index.js";
 import { isPlaceSlug } from "../site/places.js";
 import { isEnergySlug } from "../site/energy.js";
-import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fuelQuery as noteQuery, personAsks, type FuelNote, type PostLike } from "./fuel-refresh.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fuelQuery as noteQuery, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
 import { fuelAnswer, fuelLoaderJs, isFragmentOf, readFuelFragment, refillOf } from "./fuel-fragment.js";
 import { placeKeyOfSlug } from "./place.js";
 import { mapQuery, type TileFetchOptions } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
 import { scriptLiteral } from "./script-literal.js";
+import { readDeadline } from "./read-deadline.js";
 
 /** The off switch (h): false answers every request with the sentence, and no page carries the script. */
 export const PLACE_FUEL_FRAGMENT_ON = true;
@@ -91,7 +92,7 @@ export function isPlaceFuelFragment(body: string): boolean {
   return isFragmentOf(ROOT, body) || isFragmentOf(NONE, body);
 }
 
-export type PlaceFuelOptions = TileFetchOptions & { readonly refreshUrl?: string | undefined; readonly refreshFetch?: PostLike };
+export type PlaceFuelOptions = TileFetchOptions & { readonly refreshUrl?: RefreshTarget | undefined; readonly refreshFetch?: PostLike };
 
 /**
  * The query: a stored place slug, a site language, `held=1` (ask nothing), and (#1061) the pager's `from` and `v` —
@@ -146,13 +147,16 @@ export async function placeFuelRoute(req: Request, o: PlaceFuelOptions): Promise
 /** A pager page of the stations: 200 with the fragment's root, 409 passed on, anything else a 502 (the fold keeps its link). */
 async function pageOf(url: string, o: TileFetchOptions): Promise<Response> {
   const fetchImpl = o.fetchImpl ?? ((u: string, init?: RequestInit) => digestFetch(u, init));
+  const deadline = readDeadline(o.timeoutMs);
   try {
-    const r = await fetchImpl(url, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "text/html" } });
+    const r = await fetchImpl(url, { signal: deadline.signal, headers: { accept: "text/html" } });
     if (r.status === 409) return fuelAnswer(409, "");
     const body = r.status === 200 ? await r.text() : "";
     return r.status === 200 && isFragmentOf(ROOT, body) ? fuelAnswer(200, body) : fuelAnswer(502, "");
   } catch {
     return fuelAnswer(504, "");
+  } finally {
+    deadline.clear();
   }
 }
 

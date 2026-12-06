@@ -52,7 +52,7 @@ describe("Themenauswahl: what reaches whom", () => {
     expect(themen).toContain("Google erreicht sie auch dann nicht, wenn Sie Google Analytics zugestimmt haben");
     expect(themen).toContain("Gemessen wird nur die Startseite, nie eine Ortsseite");
     // the facts behind it
-    const consent = read("packages/web/src/components/Consent.svelte");
+    const consent = read("packages/web/src/analytics/consent-ui.ts");
     expect(consent).toMatch(/gtag\("config", tag, \{ send_page_view: false, page_location: cleanLocation\(window\.location\.href\)/);
     expect(ANALYTICS_PAGES).toContain("start");
     expect(MEASURED_DYNAMIC_PAGES).not.toContain("start");

@@ -2,6 +2,166 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.8.1](https://github.com/mavrovde/viafrei-web/compare/v0.8.0...v0.8.1) (2026-12-06)
+
+
+### Fixed
+
+* the place, charging and station area keeps today's neighbouring towns and low-emission-zone blocks ([#126](https://github.com/mavrovde/viafrei-web/issues/126)) ([#130](https://github.com/mavrovde/viafrei-web/issues/130)) ([7f86d26](https://github.com/mavrovde/viafrei-web/commit/7f86d26e40223dd09726798d3630c0b51bab2289))
+
+## [0.8.0](https://github.com/mavrovde/viafrei-web/compare/v0.7.1...v0.8.0) (2026-12-06)
+
+
+### Added
+
+* **charging:** the API charging page's nearby block matches today's ([#126](https://github.com/mavrovde/viafrei-web/issues/126)) ([9475403](https://github.com/mavrovde/viafrei-web/commit/94754030d9dddb90e2c35bc02d9f18bdf6b7f9cf))
+* **home:** the home page from the API keeps today's sections and order ([#127](https://github.com/mavrovde/viafrei-web/issues/127)) ([2c0051f](https://github.com/mavrovde/viafrei-web/commit/2c0051fc377896f22e472462c6a3364d026b5b35))
+* **motorway:** the API road page carries today's sections and cards ([#125](https://github.com/mavrovde/viafrei-web/issues/125)) ([7aa1f3b](https://github.com/mavrovde/viafrei-web/commit/7aa1f3baed8927fe343d77430a356c2ad30251b2))
+* **station:** the station page from the API keeps today's sections and order ([#129](https://github.com/mavrovde/viafrei-web/issues/129)) ([0833bd1](https://github.com/mavrovde/viafrei-web/commit/0833bd11635b584d10e7fc56ae21b65a4ba8851d))
+
+## [0.7.1](https://github.com/mavrovde/viafrei-web/compare/v0.7.0...v0.7.1) (2026-12-05)
+
+
+### Fixed
+
+* **motorway:** an untitled planned closure no longer throws on the API path ([#121](https://github.com/mavrovde/viafrei-web/issues/121)) ([08eb276](https://github.com/mavrovde/viafrei-web/commit/08eb276ae5e8bb02167c12575a761bba08190810))
+
+## [0.7.0](https://github.com/mavrovde/viafrei-web/compare/v0.6.1...v0.7.0) (2026-12-05)
+
+
+### Added
+
+* **search:** districts and points of interest as today's place list lists them ([#90](https://github.com/mavrovde/viafrei-web/issues/90)) ([#119](https://github.com/mavrovde/viafrei-web/issues/119)) ([ce65770](https://github.com/mavrovde/viafrei-web/commit/ce65770f585f433e452db624d80cade12c0a83e5))
+
+## [0.6.1](https://github.com/mavrovde/viafrei-web/compare/v0.6.0...v0.6.1) (2026-12-05)
+
+
+### Fixed
+
+* **web:** the heap stores' budgets are shares of the old space, and every read frees its deadline ([#116](https://github.com/mavrovde/viafrei-web/issues/116)) ([#117](https://github.com/mavrovde/viafrei-web/issues/117)) ([ea0a0a7](https://github.com/mavrovde/viafrei-web/commit/ea0a0a74d0854bf39421d90302ea63739e0712fb))
+
+
+### Dependencies
+
+* Bump minimatch from 11.0.9 to 11.0.10 ([#113](https://github.com/mavrovde/viafrei-web/issues/113)) ([bd23310](https://github.com/mavrovde/viafrei-web/commit/bd233106af5d8120e26c9a37bee65113ae00baef))
+
+## [0.6.0](https://github.com/mavrovde/viafrei-web/compare/v0.5.0...v0.6.0) (2026-12-05)
+
+
+### Added
+
+* **place:** the API's place cards ask their questions and carry the live answers ([#110](https://github.com/mavrovde/viafrei-web/issues/110)) ([#114](https://github.com/mavrovde/viafrei-web/issues/114)) ([3ecd0fe](https://github.com/mavrovde/viafrei-web/commit/3ecd0fe7f3a8645102d46ab3de40f78faf5aabd5))
+
+## [0.5.0](https://github.com/mavrovde/viafrei-web/compare/v0.4.0...v0.5.0) (2026-12-05)
+
+
+### Added
+
+* **map:** the live map reads viafrei-api; the Land page draws it cropped to the Land ([#97](https://github.com/mavrovde/viafrei-web/issues/97)) ([#111](https://github.com/mavrovde/viafrei-web/issues/111)) ([96ca589](https://github.com/mavrovde/viafrei-web/commit/96ca589374340bbf964c1808a5f794025dc42110))
+
+## [0.4.0](https://github.com/mavrovde/viafrei-web/compare/v0.3.5...v0.4.0) (2026-12-04)
+
+
+### Added
+
+All three ship switched off: each reads the API only under its `WEB_API_SOURCES` group (`search`; `place`; `exit` together with `sitemaps`), and the deployed set (`news`) switches none of them on.
+
+* **exit:** the exit pages' robots and the exit sitemap read one list from the API; point cards link their Gemeinde ([#107](https://github.com/mavrovde/viafrei-web/issues/107)) ([974e657](https://github.com/mavrovde/viafrei-web/commit/974e6576f33385d99f7aab77b537b6496a4854fc))
+* **place:** a picked postcode or city district resolves its point from the API ([#103](https://github.com/mavrovde/viafrei-web/issues/103)) ([#106](https://github.com/mavrovde/viafrei-web/issues/106)) ([75422ab](https://github.com/mavrovde/viafrei-web/commit/75422abf6ee37b984206a90d8ab239b236ab30b1))
+* **search:** a typed postcode is listed from the API's postcode read ([#90](https://github.com/mavrovde/viafrei-web/issues/90)) ([#105](https://github.com/mavrovde/viafrei-web/issues/105)) ([c6a20af](https://github.com/mavrovde/viafrei-web/commit/c6a20afcecda223293a51a288e77fe583848080b))
+
+## [0.3.5](https://github.com/mavrovde/viafrei-web/compare/v0.3.4...v0.3.5) (2026-12-04)
+
+
+### Fixed
+
+* **state:** the Land page's week, stations, map links and credits ([#101](https://github.com/mavrovde/viafrei-web/issues/101)) ([bedbc8a](https://github.com/mavrovde/viafrei-web/commit/bedbc8abbe943f086dd7b24e9cb66436bf8eeb7e))
+
+## [0.3.4](https://github.com/mavrovde/viafrei-web/compare/v0.3.3...v0.3.4) (2026-12-04)
+
+
+### Fixed
+
+* **search:** every catalogue page and today's one place list ([#90](https://github.com/mavrovde/viafrei-web/issues/90)) ([#91](https://github.com/mavrovde/viafrei-web/issues/91)) ([862be1c](https://github.com/mavrovde/viafrei-web/commit/862be1cbc4daffb5861280c2e883eeaf7aad8607))
+* **state:** the Land page from the API draws today's map and hour-by-hour strip ([#93](https://github.com/mavrovde/viafrei-web/issues/93)) ([#98](https://github.com/mavrovde/viafrei-web/issues/98)) ([c68ad94](https://github.com/mavrovde/viafrei-web/commit/c68ad94b93474f716c98e5cd426b92645a1cabc8))
+
+
+### Dependencies
+
+* Bump the dev-tooling group with 4 updates ([#95](https://github.com/mavrovde/viafrei-web/issues/95)) ([e34cd03](https://github.com/mavrovde/viafrei-web/commit/e34cd030e3b58a8fe41c2206582c578280db5912))
+
+
+### Build and CI
+
+* Bump anchore/sbom-action from 0.24.3 to 0.24.4 ([#96](https://github.com/mavrovde/viafrei-web/issues/96)) ([99a3d5a](https://github.com/mavrovde/viafrei-web/commit/99a3d5a2267a6eb175d74f51360a3cde2dfd3f60))
+* Bump github/codeql-action/init from 4.39.3 to 4.39.5 ([#60](https://github.com/mavrovde/viafrei-web/issues/60)) ([84dd4c5](https://github.com/mavrovde/viafrei-web/commit/84dd4c5eb93874846325239bcec594dd6e03c4ec))
+* Bump github/codeql-action/upload-sarif from 4.39.3 to 4.39.5 ([#59](https://github.com/mavrovde/viafrei-web/issues/59)) ([0d6fdb5](https://github.com/mavrovde/viafrei-web/commit/0d6fdb505b359dc5f1e75eaca14ba87208887a75))
+* Bump sigstore/cosign-installer from 4.1.3 to 4.1.4 ([#94](https://github.com/mavrovde/viafrei-web/issues/94)) ([5cd8949](https://github.com/mavrovde/viafrei-web/commit/5cd8949c8e78a689b9ab3e55344e9771cda91f32))
+
+## [0.3.3](https://github.com/mavrovde/viafrei-web/compare/v0.3.2...v0.3.3) (2026-12-03)
+
+
+### Fixed
+
+* **news:** the long closures are the national reading's only; a city or Land feed's closure is never an entry ([#87](https://github.com/mavrovde/viafrei-web/issues/87)) ([#88](https://github.com/mavrovde/viafrei-web/issues/88)) ([658f0dd](https://github.com/mavrovde/viafrei-web/commit/658f0ddf5636c0d8b224c121e1ea3036824522cb))
+
+## [0.3.2](https://github.com/mavrovde/viafrei-web/compare/v0.3.1...v0.3.2) (2026-12-03)
+
+
+### Fixed
+
+* **image:** the carried images' files sit at the path the Dockerfile copies (v0.3.1 publish failed) ([#85](https://github.com/mavrovde/viafrei-web/issues/85)) ([1bccf7b](https://github.com/mavrovde/viafrei-web/commit/1bccf7b0fbf0018abf8481681d8c1e3e1b491e07))
+
+## [0.3.1](https://github.com/mavrovde/viafrei-web/compare/v0.3.0...v0.3.1) (2026-12-03)
+
+
+### Fixed
+
+* **web:** the release run's two races - a shot of a settled page, the phone header read after its script ([#82](https://github.com/mavrovde/viafrei-web/issues/82)) ([469d111](https://github.com/mavrovde/viafrei-web/commit/469d11166ba39ac96138929c5bc26a6833c84cb5))
+
+## [0.3.0](https://github.com/mavrovde/viafrei-web/compare/v0.2.1...v0.3.0) (2026-12-03)
+
+
+### Added
+
+* **api:** the site reads the API's group 1 contract; one switch per page group ([#75](https://github.com/mavrovde/viafrei-web/issues/75)) ([13e6a7b](https://github.com/mavrovde/viafrei-web/commit/13e6a7bb389cfc836f1ea157f5242df687bc19c8))
+* **gates:** the API plan gate checks that every statement behind the site's endpoints is planned once, uses no large scan and no temp blocks, and stays inside its budget ([#63](https://github.com/mavrovde/viafrei-web/issues/63)) ([#70](https://github.com/mavrovde/viafrei-web/issues/70)) ([40f45fa](https://github.com/mavrovde/viafrei-web/commit/40f45fa3fa2762e50cdb35d6fbdc2111ef54654c))
+* **web#13:** every page group renders from the API (mock-first), fuel cards live ([#74](https://github.com/mavrovde/viafrei-web/issues/74)) ([50edd8a](https://github.com/mavrovde/viafrei-web/commit/50edd8a6f4a01bfb5b12d1eb8dac6237eb2fa40f))
+* **web:** the site's own API cache: one heap budget, fresh/stale rules per path, per-visitor reads never stored (Refs [#52](https://github.com/mavrovde/viafrei-web/issues/52)) ([#66](https://github.com/mavrovde/viafrei-web/issues/66)) ([d516e39](https://github.com/mavrovde/viafrei-web/commit/d516e39d6766ebbbd8a931f2c684e4d4c2d492fc))
+
+
+### Fixed
+
+* **image:** OpenSSL 3.5.10-r0, since 3.5.9-r2 left the Alpine index ([#65](https://github.com/mavrovde/viafrei-web/issues/65)) ([470f80a](https://github.com/mavrovde/viafrei-web/commit/470f80a1cf009024a81809a37340322e0b48a8e3))
+* **lighthouse:** measure each page in its own language, median of five runs ([#46](https://github.com/mavrovde/viafrei-web/issues/46)) ([f877708](https://github.com/mavrovde/viafrei-web/commit/f877708cf8de00311de88f29e85702a4bc14a509))
+* **web:** the Lighthouse gate runs each measurement in a browser of its own ([#81](https://github.com/mavrovde/viafrei-web/issues/81)) ([456e018](https://github.com/mavrovde/viafrei-web/commit/456e018f8c21656725da3ff833ed7b4cac34d275))
+* **web:** the release gates after the PageSpeed merge - module scripts counted apart, the reference link keeps its line ([#80](https://github.com/mavrovde/viafrei-web/issues/80)) ([90fa9b0](https://github.com/mavrovde/viafrei-web/commit/90fa9b0cbdadf5cad9f23f2db52aa561801ed51a))
+
+
+### Changed
+
+* **web:** PageSpeed findings - a lighter home, one connect how-to per page, the reload waits for the reader ([#79](https://github.com/mavrovde/viafrei-web/issues/79)) ([4afc2a9](https://github.com/mavrovde/viafrei-web/commit/4afc2a97fab23539c602f3aaec13fe126b1986fc))
+
+
+### Dependencies
+
+* Bump cross-spawn from 7.0.6 to 7.1.2 ([#64](https://github.com/mavrovde/viafrei-web/issues/64)) ([4ee9862](https://github.com/mavrovde/viafrei-web/commit/4ee98627d6d24e3504548665db627d4a145f8bf9))
+* Bump minimatch, eslint and typescript-eslint ([#42](https://github.com/mavrovde/viafrei-web/issues/42)) ([eeea7fc](https://github.com/mavrovde/viafrei-web/commit/eeea7fc337fdd727a60b0361e69b1f4557c273fa))
+* Bump node from 26.13.0-alpine3.24 to 26.13.1-alpine3.24 ([#56](https://github.com/mavrovde/viafrei-web/issues/56)) ([6d7394b](https://github.com/mavrovde/viafrei-web/commit/6d7394b7a7181caa5b728eccc1b63984f65c5ba3))
+* Bump the dev-tooling group across 1 directory with 10 updates ([#72](https://github.com/mavrovde/viafrei-web/issues/72)) ([5a07a4c](https://github.com/mavrovde/viafrei-web/commit/5a07a4c035650bd713e019258f10a07e24a14aeb))
+
+
+### Documentation
+
+* **changelog:** note the 2026-12-02 history rewrite that removed third-party data from test fixtures ([f955ac3](https://github.com/mavrovde/viafrei-web/commit/f955ac3cc40ebb2caa77f20d4deaf19633f2bdd9))
+* **privacy:** fuel refresh requests stored by municipality key only, 30 days ([#35](https://github.com/mavrovde/viafrei-web/issues/35)) ([04d6bc8](https://github.com/mavrovde/viafrei-web/commit/04d6bc842b80f2053499fc8b74317b79adcf4a81))
+
+
+### Build and CI
+
+* **gates:** the site reaches viafrei-api only, viafrei-mcp for the examples; every job at most 30 minutes ([#51](https://github.com/mavrovde/viafrei-web/issues/51)) ([#68](https://github.com/mavrovde/viafrei-web/issues/68)) ([b49012a](https://github.com/mavrovde/viafrei-web/commit/b49012aaa74ee87380e57f62be6abd146c9d3f07))
+* **release:** the browser checks run Chromium only; the Firefox tests of first-screen-1174 are removed ([#69](https://github.com/mavrovde/viafrei-web/issues/69)) ([#71](https://github.com/mavrovde/viafrei-web/issues/71)) ([9bbe305](https://github.com/mavrovde/viafrei-web/commit/9bbe305cbaed5ac3b9f28d74726514b92c325537))
+
 ## [0.2.1](https://github.com/mavrovde/viafrei-web/compare/v0.2.0...v0.2.1) (2026-11-18)
 
 

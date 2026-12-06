@@ -16,6 +16,7 @@ import { mapQuery, type FetchLike, type TileFetchOptions } from "./tiles.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
 import { isPlaceSlug } from "../site/places.js";
 import { digestFetch } from "./agent-class.js";
+import { readDeadline } from "./read-deadline.js";
 
 /** The public route (the digest's `MORE_FRAGMENT_PATH`). */
 export const CARD_MORE_ROUTE = "/fragment/more";
@@ -114,8 +115,9 @@ export async function cardMoreRoute(request: Request, o: TileFetchOptions): Prom
   // answered no-store; every other card's page is the kept fragment of #1061
   const live = params.get("card") === DEPARTURES_CARD;
   const get: FetchLike = live ? (o.fetchImpl ?? ((u, init) => digestFetch(u, init))) : viaFragmentCache({ ...o });
+  const deadline = readDeadline(o.timeoutMs);
   try {
-    const r = await get(target, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "text/html" } });
+    const r = await get(target, { signal: deadline.signal, headers: { accept: "text/html" } });
     if (r.status === 409) return new Response("", { status: 409, headers: { ...CARD_MORE_HEADERS, "Cache-Control": "no-store" } });
     if (r.status === 404) return new Response("", { status: 404, headers: { ...CARD_MORE_HEADERS, "Cache-Control": "no-store" } });
     const body = r.status === 200 ? await r.text() : "";
@@ -123,6 +125,8 @@ export async function cardMoreRoute(request: Request, o: TileFetchOptions): Prom
     return new Response(body, { status: 200, headers: live ? DEPARTURES_MORE_HEADERS : CARD_MORE_HEADERS });
   } catch {
     return new Response("", { status: 504, headers: { ...CARD_MORE_HEADERS, "Cache-Control": "no-store" } });
+  } finally {
+    deadline.clear();
   }
 }
 

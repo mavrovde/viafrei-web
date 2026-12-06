@@ -123,7 +123,7 @@ describe("#1187, #1198: a fuel station's page and the fuel board carry the heade
       const board = await render("/src/pages/[lang]/fuel.astro", { lang }, `${SITE_ORIGIN}/${lang}/fuel`, lang);
       expect(board, lang).toContain('id="place-pill"');
       expect(board, lang).toContain(ISLAND);
-      expect(board, lang).not.toMatch(/googletagmanager|clarity\.ms|gtag\(|<astro-island\b|application\/ld\+json/);
+      expect(board, lang).not.toMatch(/googletagmanager|clarity\.ms|gtag\(|<astro-island\b|<vf-consent\b|application\/ld\+json/);
     }
   });
 });

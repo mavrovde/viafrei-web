@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE } from "@viafrei/ingest";
-import { ATTRIBUTION } from "@viafrei/mcp";
+import { ATTRIBUTION } from "@viafrei/ingest";
 import { describe, expect, it } from "vitest";
 
 const I18N_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "i18n");

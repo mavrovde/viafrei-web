@@ -1,7 +1,7 @@
 /**
  * #1185 R3/R4/R5 (data-steward ruling 2026-11-04), rendered: the footer's "Privacy settings" link is on every page
  * exactly when a `GOOGLE_TAG` is configured, and which consent island a page carries follows the measured set — the
- * bar (`Consent.svelte`) on a measured page, the settings dialog only (`ConsentSettings.svelte`, which loads nothing)
+ * bar (`mountBar`, analytics/consent-ui.ts) on a measured page, the settings dialog only (`mountSettings`, which loads nothing)
  * on a page without analytics, and no island on the fuel board, which runs no script (its link goes to the Datenschutz
  * page's settings anchor). The real page components are compiled by Astro's Vite plugin over the e2e fixture's real
  * digest (loopback, no database, no network), as in `in-page-anchors.test.ts`. The browser half is
@@ -77,9 +77,10 @@ async function render(p: Page, googleTag: string | undefined): Promise<string> {
   });
 }
 
+/** The dialog's host and its mode (`ConsentHost.astro`: the configuration is the host's JSON attribute). */
 const islands = (html: string): { bar: number; settings: number } => ({
-  bar: [...html.matchAll(/component-url="[^"]*\/Consent\.svelte[^"]*"/gu)].length,
-  settings: [...html.matchAll(/component-url="[^"]*\/ConsentSettings\.svelte[^"]*"/gu)].length,
+  bar: [...html.matchAll(/<vf-consent data-config="\{&quot;mode&quot;:&quot;bar&quot;/gu)].length,
+  settings: [...html.matchAll(/<vf-consent data-config="\{&quot;mode&quot;:&quot;settings&quot;/gu)].length,
 });
 const label = (lang: Lang): string => (JSON.parse(readFileSync(new URL(`../src/i18n/${lang}.json`, import.meta.url), "utf8")) as { footer: { privacySettings: string } }).footer.privacySettings;
 const settingsLinks = (html: string): readonly string[] => [...html.matchAll(/<a\b[^>]*\bdata-vf-consent-settings\b[^>]*>([^<]*)<\/a>/gu)].map((m) => m[0]);
@@ -115,34 +116,37 @@ describe("#1185 R3/R4: the footer link and the island each page carries", () => 
   });
 });
 
+const UI = readFileSync(new URL("../src/analytics/consent-ui.ts", import.meta.url), "utf8");
+/** One function of the dialog's module: its text up to the closing brace at the start of a line. */
+const body = (name: string): string => new RegExp(`^(?:export )?function ${name}\\([\\s\\S]*?\\n\\}`, "mu").exec(UI)?.[0] ?? "";
+
 describe("#1185 R4: the settings dialog loads nothing", () => {
-  it("imports only the panel, the cookie expiry and the store, and names no tag, no Clarity and no script element", () => {
-    const src = readFileSync(new URL("../src/components/ConsentSettings.svelte", import.meta.url), "utf8");
-    const code = src.replace(/\/\*\*[\s\S]*?\*\//gu, "");
-    const imports = [...code.matchAll(/^\s*import\b[^"]*"([^"]+)";$/gmu)].map((m) => m[1]);
-    expect(imports.sort()).toEqual(["../analytics/consent-store.js", "../analytics/ga-cookies.js", "./ConsentPanel.svelte", "svelte"]);
-    expect(code).not.toMatch(/googletagmanager|clarity\.ms|gtag|dataLayer|createElement\(|loadClarity|startClarity|import\(/u);
+  it("names no tag, no Clarity, no gtag and creates no script element (its behaviour: test/consent-ui.test.ts)", () => {
+    const code = body("mountSettings");
+    expect(code).toContain("expireGaCookies(win.document, win.location.hostname);");
+    expect(code).not.toMatch(/googletagmanager|clarity\.ms|gtag|dataLayer|createElement\(|\bClarity\b|startClarity|import\(/u);
   });
 });
 
 describe("#1185 R5: one panel for the bar and the dialog, its two buttons alike", () => {
-  const panel = readFileSync(new URL("../src/components/ConsentPanel.svelte", import.meta.url), "utf8");
+  const panel = body("openPanel");
   it('decline first, then accept, both `class="btn"` and nothing else to tell them apart', () => {
-    const buttons = [...panel.matchAll(/<button\b[^>]*>/gu)].map((m) => m[0]);
+    const buttons = [...panel.matchAll(/el\(doc, "button", \{[^}]*\}/gu)].map((m) => m[0]);
     expect(buttons.length).toBe(2);
-    expect(buttons[0]).toContain('data-vf-consent="denied"');
-    expect(buttons[1]).toContain('data-vf-consent="granted"');
+    expect(buttons[0]).toContain('"data-vf-consent": "denied"');
+    expect(buttons[1]).toContain('"data-vf-consent": "granted"');
     for (const b of buttons) {
-      expect(b).toMatch(/\sclass="btn"/u);
-      expect(b).not.toMatch(/style=|btn--/u);
+      expect(b).toMatch(/\sclass: "btn"/u);
+      expect(b).not.toMatch(/style|btn--/u);
     }
   });
   it("Escape is a refusal, never a consent", () => {
-    const onKey = /function onKey\([^)]*\)[^{]*\{([\s\S]*?)\n  \}/u.exec(panel)?.[1] ?? "";
+    const onKey = /root\.addEventListener\("keydown", \(e\) => \{([\s\S]*?)\n  \}\);/u.exec(panel)?.[1] ?? "";
     expect(onKey).toContain('if (e.key === "Escape") onDecide("denied");');
     expect(onKey).not.toContain("granted");
   });
-  it("both islands render the panel", () => {
-    for (const f of ["Consent.svelte", "ConsentSettings.svelte"]) expect(readFileSync(new URL(`../src/components/${f}`, import.meta.url), "utf8"), f).toMatch(/<ConsentPanel\b/u);
+  it("the bar and the settings dialog open the one panel", () => {
+    for (const f of ["mountBar", "mountSettings"]) expect(body(f), f).toContain("const ui = dialog(win, host, c);");
+    expect(body("dialog")).toContain("const p = openPanel(win, host, w, stateText, sheet, onDecide);");
   });
 });

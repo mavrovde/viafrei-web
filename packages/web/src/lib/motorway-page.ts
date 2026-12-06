@@ -17,10 +17,11 @@ import type { ApiCache } from "../api/cache.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
 import { placeCardsArea } from "../blocks/place-cards.js";
 import { pathFor } from "../site/pages.js";
-import { fetchMotorwayIndex, fetchMotorwayPage, motorwayChoice, motorwayIndexChoice, motorwayViewQuery } from "./motorway.js";
+import { fetchMotorwayIndex, fetchMotorwayPage, motorwayChoice, motorwayIndexChoice, motorwaySearchText, motorwayViewQuery } from "./motorway.js";
 import type { TileFetchOptions } from "./tiles.js";
 import { EXIT_SEGMENT } from "./motorway.js";
 import { fetchArea, type ObjectArea } from "./object-area.js";
+import { exitListed } from "./sitemap-api.js";
 
 /** #1188: the query the around block's topic form writes (`topicsOf`): an exit page with it is still its junction's. */
 const AROUND_TOPIC_KEYS: ReadonlySet<string> = new Set(["topics", "f"]);
@@ -68,8 +69,10 @@ export function motorwayAddress(lang: Lang, raw: string): { readonly kind: "cano
  * `api`: the API path (`WEB_API_SOURCES` `motorway` / `exit`, viafrei-web#13). The bare road page and an exit page with
  * no query render from the API when their group is on; a stretch, a direction or a layer stays on the digest's path
  * (the API names no junction's kilometre yet). An exit the API's junctions do not hold is a 301 to the road's page.
+ * `catalogue`: the sitemaps' cache (`sitemapApiCache`), from which an exit page reads whether the API's exit catalogue
+ * lists it (`exitListed`): its robots are `index` exactly then, so the page and the exit file answer from one list.
  */
-export type MotorwayApiPath = { readonly cache: ApiCache; readonly motorway: boolean; readonly exit: boolean; readonly timeoutMs?: number };
+export type MotorwayApiPath = { readonly cache: ApiCache; readonly catalogue: ApiCache; readonly motorway: boolean; readonly exit: boolean; readonly timeoutMs?: number };
 
 /** The exit page's segment: one `exit-…` segment and no query but the block's own topic choice (#1188); null otherwise. */
 function exitSegmentOf(segments: readonly string[], params: URLSearchParams): string | null {
@@ -78,15 +81,17 @@ function exitSegmentOf(segments: readonly string[], params: URLSearchParams): st
 }
 
 /** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
-async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath): Promise<MotorwayPageAnswer> {
+async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null): Promise<MotorwayPageAnswer> {
   const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(exit === null ? {} : { segment: exit }) });
+  // an exit page's robots: index exactly when the API's exit catalogue lists it (the exit file's list), read beside the page
+  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   if (r.kind === "not-found") return { kind: "redirect", to: motorwayPath(lang, road) };
   // the exit's place cards from the API too, read at its junction's point once the page named it
   const area = r.exit === undefined ? undefined : await placeCardsArea(api.cache, lang, `${r.exit.lat.toFixed(5)},${r.exit.lon.toFixed(5)}`, `${road} ${r.exit.name}`, timeout);
   const path = exit === null ? motorwayPath(lang, road) : motorwayExitPath(lang, road, exit);
-  return { kind: "page", road, html: r.html, variant: false, path, ...(area === undefined ? {} : { area }) };
+  // a search is a variant: an ordinary, shareable page, never indexed, whatever its text (a bare or junk `?find=` too)
+  return { kind: "page", road, html: r.html, variant: find !== null, path, ...(area === undefined ? {} : { area }) };
 }
 
 /** The page from the digest: a stretch, a direction, a layer or a query; an address not the page's own is redirected. */
@@ -110,8 +115,11 @@ export async function resolveMotorwayPage(lang: Lang, raw: string, rest: string 
   if (segments.length > 2) return { kind: "redirect", to: motorwayPath(lang, a.road) };
   // an exit page asks its junction's cards beside the page, under the same deadline
   const exit = exitSegmentOf(segments, params);
-  const viaApi = api !== undefined && [...params.keys()].length === 0 && (segments.length === 0 ? api.motorway : exit !== null && api.exit);
-  return viaApi ? apiMotorwayPage(lang, a.road, exit, api) : digestMotorwayPage(lang, a.road, segments, exit, o, params);
+  // the road page's search (`?find=`, today's box) is the API page's own: answered there, on the bare road page alone
+  const searchOnly = segments.length === 0 && [...params.keys()].length > 0 && [...params.keys()].every((k) => k === "find");
+  const viaApi = api !== undefined && ([...params.keys()].length === 0 || searchOnly) && (segments.length === 0 ? api.motorway : exit !== null && api.exit);
+  if (!viaApi) return digestMotorwayPage(lang, a.road, segments, exit, o, params);
+  return apiMotorwayPage(lang, a.road, exit, api, searchOnly ? motorwaySearchText(params) : null);
 }
 
 export type MotorwayIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "redirect"; readonly to: `/${string}` } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };

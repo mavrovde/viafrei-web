@@ -24,8 +24,10 @@ describe("FS10f: the sheet is the Google-only bar opened by itself, nothing else
     expect(isConsentSheet({ clarity: "abc123", stateText: "x" })).toBe(false);
   });
   it("the bar decides by that predicate, and the settings dialog never asks for the sheet", () => {
-    expect(read("components/Consent.svelte")).toContain("sheet={isConsentSheet({ clarity, stateText })}");
-    expect(read("components/ConsentSettings.svelte")).not.toMatch(/\ssheet[=\s{]/u);
+    const ui = read("analytics/consent-ui.ts");
+    expect(ui).toContain("ui.open(stateText, isConsentSheet({ clarity, stateText }), decide);");
+    expect(ui).toContain("ui.open(undefined, isConsentSheet({ clarity, stateText: undefined }), decide);");
+    expect(ui).toContain("const open = (): void => ui.open(stateSentence(win, c.states), false, decide);");
   });
 });
 

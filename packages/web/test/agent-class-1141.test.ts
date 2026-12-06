@@ -113,14 +113,11 @@ describe("#1141: the middleware opens the scope around the whole request", () =>
 });
 
 describe("#1141: every fetcher in src/lib defaults to digestFetch", () => {
-  // Not the digest's: the MCP server's examples (ask.ts, place-asks.ts), and the fuel refresh, which a crawler never
-  // triggers (`fuel-refresh.ts` `personAsks` refuses a crawler before any request is made).
-  const EXEMPT = new Map([
-    ["ask.ts", "asks the MCP server, not the digest"],
-    ["place-asks.ts", "asks the MCP server, not the digest"],
-    ["try-it.ts", "asks the MCP server for its recorded call, not the digest (#992)"],
-    ["fuel-refresh.ts", "never runs for a crawler (personAsks)"],
-  ]);
+  // Only the fuel refresh, which a crawler never triggers (`fuel-refresh.ts` `personAsks` refuses a crawler before any
+  // request is made). Since the main app's 2.6.60 the examples (ask.ts, place-asks.ts, try-it.ts) are the DIGEST's routes, so
+  // they carry the class like every other fragment; the browser suite's agent-class-1141.e2e.ts went red on /de when
+  // they were still exempt.
+  const EXEMPT = new Map([["fuel-refresh.ts", "never runs for a crawler (personAsks)"]]);
   it("no default `(u, init) => fetch(u, init)` is left outside the exempt files, and each exemption is still needed", () => {
     // any arrow handing (u, init) straight to the global fetch — behind `??` or not (station-area.ts had the bare form)
     const bare = /\(\s*(?:u|url)(?::\s*string)?\s*,\s*init[^)]*\)\s*=>\s*fetch\(/;

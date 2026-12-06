@@ -16,7 +16,7 @@ import { C, CONNECT_SOURCES } from "@viafrei/design";
 import { all, first, text, wellFormed } from "@viafrei/design/testing";
 import { MOTORWAY_EXTRAS_COPY } from "../../../.pinned/app/packages/digest/dist/src/presentation/i18n-motorway-extras.js";
 import { t } from "../src/i18n/index.js";
-import { connectGuideHref, connectNoteHtml } from "../src/lib/connect-note.js";
+import { CONNECT_HOW_ID, connectGuideHref, connectNoteHtml, oneConnectNote } from "../src/lib/connect-note.js";
 import { CONNECT_CLIENT_IDS, NOTE_CLIENTS, clientAnchor, connectClients } from "../src/site/connect-clients.js";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -130,5 +130,39 @@ describe("no renderer of an example answer can leave the note out (#1001)", () =
     expect(read("components/LiveAsk.astro")).toContain("answerHtml(lang, entry, now, source)");
     expect(read("lib/place-asks.ts")).toContain('answerHtml(lang, e, now, "place")');
     expect(read("components/Sign.astro").match(/connectNoteHtml\(lang, "home"\)/gu)).toHaveLength(2);
+  });
+});
+
+describe("one how-to per page (oneConnectNote, the middleware's last step before the nonce)", () => {
+  const note = connectNoteHtml("de", "home");
+  const doc = (body: string): string => `<!doctype html><html lang="de"><body>${body}</body></html>`;
+
+  it("the first note keeps its expansion, marked; every later one is the same line, linking to it", () => {
+    const out = oneConnectNote(doc(`<section>${note}</section><section>${note}</section><section>${note}</section>`));
+    expect(all(out, `#${CONNECT_HOW_ID}`)).toHaveLength(1);
+    expect(all(out, `details.${C.connectNote}`)).toHaveLength(1);
+    const refs = all(out, `p.${C.connectNote}.connect-note--ref`);
+    expect(refs).toHaveLength(2);
+    for (const r of refs) {
+      expect(text(r)).toBe(text(first(note, `.${C.connectNoteSummary}`)!));
+      expect(first(r, `a.${C.connectNoteLink}`)?.attrs.href).toBe(`#${CONNECT_HOW_ID}`);
+    }
+    expect(wellFormed(out)).toEqual([]);
+    // every visible sentence of the expansion is still on the page, once
+    expect(text(first(out, `.${C.connectNoteBody}`)!)).toBe(text(first(note, `.${C.connectNoteBody}`)!));
+  });
+
+  it("leaves a fragment, a page without notes, an unclosed note and a note it does not recognise as they are", () => {
+    expect(oneConnectNote(`${note}${note}`)).toBe(`${note}${note}`);
+    expect(oneConnectNote(doc("<p>nothing</p>"))).toBe(doc("<p>nothing</p>"));
+    const odd = `<details class="${C.connectNote}"><summary>other</summary></details>`;
+    const noLink = `<details class="${C.connectNote}"><summary class="${C.connectNoteSummary}">no link</summary></details>`;
+    const open = `<details class="${C.connectNote}"><summary class="${C.connectNoteSummary}">open`;
+    const out = oneConnectNote(doc(`${odd}${note}${odd}${noLink}${note}${open}`));
+    expect(out.split(odd)).toHaveLength(3);
+    expect(out).toContain(noLink);
+    expect(all(out, `#${CONNECT_HOW_ID}`)).toHaveLength(1);
+    expect(all(out, ".connect-note--ref")).toHaveLength(1);
+    expect(out.endsWith(`${open}</body></html>`)).toBe(true);
   });
 });

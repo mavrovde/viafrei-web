@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FUEL_BOARD_PER_LAND } from "@viafrei/digest";
 import { readFileSync } from "node:fs";
-import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, inspect, judge, lighterThanProfile, motorwayCards, motorwayPlan, subresources, type Measured } from "../scripts/budget.js";
+import { AROUND_BLOCK, BOARD_STATIONS, ENERGY_PAGES, EXIT_PAGE, ENERGY_RAW_MAX, LIMITS, MOTORWAY_PROFILE, MOTORWAY_ROADS, PLACE_FILTER_QUERY, PLACE_PAGE, PLACE_PAGE_FILTERED, RUNGS, STATION_PAGE, crossingsOffProfile, crossingsShape, firstPaintRequests, inspect, measuredRow, moduleScripts, judge, lighterThanProfile, motorwayCards, motorwayPlan, subresources, type Measured } from "../scripts/budget.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { AUTOHOF_POINTS, autohofChargingPage, autohofFuelPage } from "../e2e/energy-autohof.js";
 import { ENERGY_POINTS_SHOWN, renderChargingPage, renderFuelPage } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
@@ -10,7 +10,7 @@ import { chargingCard } from "../../../.pinned/app/packages/digest/dist/src/card
 import { chargingFilterOf, type ChargingFacetRow } from "@viafrei/ingest";
 import { all } from "@viafrei/design/testing";
 
-const ok: Measured = { path: "/de", status: 200, rawHtml: 30_000, gzipTotal: 13_000, requests: 2, thirdParty: [], page: "start", errorTiles: 0, boardStations: 0, scripts: 1, analytics: 0, island: true };
+const ok: Measured = { path: "/de", status: 200, rawHtml: 30_000, gzipTotal: 13_000, requests: 2, modules: 1, thirdParty: [], page: "start", errorTiles: 0, boardStations: 0, scripts: 1, analytics: 0, island: true };
 const fuel: Measured = { ...ok, path: "/de/fuel", page: "fuel", boardStations: BOARD_STATIONS, scripts: 5, analytics: 0, island: false };
 
 describe("page-weight gate (#381 item 2) — planted failures", () => {
@@ -78,6 +78,8 @@ describe("page-weight gate (#381 item 2) — planted failures", () => {
     const html = '<section class="tile is-error" id="tile-x"></section><ul><li class="fuel-board__station"></li><li class="fuel-board__station fuel-board__station--older"></li></ul><astro-island uid="1"></astro-island><script nonce="n">1</script>';
     expect(inspect(html)).toEqual({ errorTiles: 1, boardStations: 2, scripts: 1, analytics: 0, island: true });
     expect(inspect('<p class="fuel-board__stations"></p>')).toEqual({ errorTiles: 0, boardStations: 0, scripts: 0, analytics: 0, island: false });
+    // the consent dialog's host (no framework since the Svelte islands left) counts as the island
+    expect(inspect('<vf-consent data-config="{}"></vf-consent>').island).toBe(true);
     // #1198: a script that loads or calls analytics is counted; a class name "vf-noclarity" is not
     expect(inspect('<div class="vf-noclarity"></div><script nonce="n">gtag("config","G-1")</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script><script src="https://www.clarity.ms/tag/x"></script><script nonce="n">var a=1</script>').analytics).toBe(3);
     // #564: a panel that missed the deadline weighs nothing in the first HTML either — the gate cannot judge that page
@@ -89,6 +91,36 @@ describe("page-weight gate (#381 item 2) — planted failures", () => {
   it("finds stylesheets and scripts, including protocol-relative third parties", () => {
     const r = subresources('<link rel="stylesheet" href="/_a/site.1.css"><script type="module" src="//cdn.example/x.js"></script>');
     expect(r).toEqual({ css: ["/_a/site.1.css"], js: ["//cdn.example/x.js"] });
+  });
+  it("counts the HTML, its stylesheets and its classic scripts as first-paint requests; a module script is the island's graph", () => {
+    const css = '<link rel="stylesheet" href="/_a/site.1.css">';
+    expect(firstPaintRequests(css)).toBe(2);
+    expect(firstPaintRequests(`${css}<vf-consent></vf-consent><script type="module" src="/_a/consent.1.js"></script>`)).toBe(2);
+    expect(firstPaintRequests(`${css}<script src="/_a/x.js"></script>`)).toBe(3);
+    expect(firstPaintRequests(`${css}<script defer src="/_a/x.js"></script><script src="/_a/m.js" type="module"></script>`)).toBe(3);
+    expect(firstPaintRequests(`${css}<script type="module">import "/_a/y.js";</script>`)).toBe(2);
+  });
+  it("counts module scripts apart, at most one: the consent host's; a second module script is red", () => {
+    const consent = '<link rel="stylesheet" href="/_a/site.1.css"><vf-consent></vf-consent><script type="module" src="/_a/consent.1.js"></script>';
+    expect(moduleScripts(consent)).toBe(1);
+    expect(moduleScripts(`${consent}<script type="module">import "/_a/y.js";</script>`)).toBe(1);
+    const planted = `${consent}<script type="module" src="/_a/other.2.js"></script>`;
+    expect(moduleScripts(planted)).toBe(2);
+    expect(firstPaintRequests(planted)).toBe(2);
+    expect(judge([{ ...ok, modules: moduleScripts(consent) }]).code).toBe(0);
+    const red = judge([{ ...ok, modules: moduleScripts(planted) }]);
+    expect(red.code).toBe(1);
+    expect(red.lines.join("\n")).toContain("2 module scripts > 1");
+    // the row a measured page records: both counts, its label, its own limit, the motorway profile only when asked
+    const row = measuredRow("start", "/de", 200, planted, 900, [], {});
+    expect(row).toMatchObject({ path: "/de", status: 200, rawHtml: planted.length, gzipTotal: 900, requests: 2, modules: 2, thirdParty: [], page: "start" });
+    expect(row).not.toHaveProperty("cards");
+    expect(row).not.toHaveProperty("rawMax");
+    expect(judge([row]).lines.join("\n")).toContain("2 module scripts > 1");
+    const asked = measuredRow("motorways", "/de/autobahn/a1", 200, consent, 900, ["//x.example/a.js"], { label: " [A1]", profile: true, rawMax: 1000 });
+    expect(asked).toMatchObject({ path: "/de/autobahn/a1 [A1]", requests: 2, modules: 1, rawMax: 1000, thirdParty: ["//x.example/a.js"] });
+    expect(asked).toHaveProperty("cards");
+    expect(asked).toHaveProperty("crossings");
   });
 });
 

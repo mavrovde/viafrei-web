@@ -1,6 +1,7 @@
 /**
  * #992: the developers and business pages as rendered — Astro's container over the e2e fixture digest and the asks
- * stub (both loopback; no database, no public server, no provider). `MCP_INTERNAL_URL` and `DIGEST_URL` are read by
+ * stub (both loopback; no database, no public server, no provider), the asks stub behind a front that serves the
+ * digest's other routes from the fixture (the examples are the digest's since 2.6.60). `DIGEST_URL` is read by
  * the pages at render time (`readEnv()`), so one harness renders the held, the dead and the stale states by pointing
  * them elsewhere between renders. Not a test file: the helper the `*-992.test.ts` files share.
  */
@@ -11,7 +12,7 @@ import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text, type El } from "@viafrei/design/testing";
-import { startAsksStub } from "../e2e/asks-stub.js";
+import { startAsksStub, withAsks } from "../e2e/asks-stub.js";
 import { startRealDigest } from "../e2e/real-digest.js";
 import type { Lang } from "../src/site/pages.js";
 
@@ -35,6 +36,10 @@ export type Pages = {
   digestCrediting(credits: Readonly<Record<string, string | null>>, emptyFacts?: readonly string[]): Promise<string>;
   /** An origin nothing listens on: every read from it fails at once. */
   readonly deadUrl: string;
+  /** The fixture digest's own origin (the pinned digest's renderer). */
+  readonly digestUrl: string;
+  /** A module as the rendered pages hold it (their own instance, e.g. to clear a process store between renders). */
+  load(file: string): Promise<Record<string, unknown>>;
   close(): Promise<void>;
 };
 
@@ -46,21 +51,27 @@ export async function startPages(): Promise<Pages> {
   await new Promise<void>((r) => probe.listen(0, "127.0.0.1", () => r()));
   const deadUrl = `http://127.0.0.1:${String((probe.address() as AddressInfo).port)}`;
   await new Promise<void>((r) => probe.close(() => r()));
-  const saved = { DIGEST_URL: process.env["DIGEST_URL"], MCP_INTERNAL_URL: process.env["MCP_INTERNAL_URL"] };
+  const saved = { DIGEST_URL: process.env["DIGEST_URL"] };
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   const vite: ViteDevServer = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   const container = await AstroContainer.create();
   for (const f of [DEVELOPERS, BUSINESS, HOME]) await vite.ssrLoadModule(f);
-  const set = (k: "DIGEST_URL" | "MCP_INTERNAL_URL", v: string | undefined): void => {
+  const set = (k: "DIGEST_URL", v: string | undefined): void => {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;
   };
   return {
     asksUrl: asks.url,
     deadUrl,
+    digestUrl: digest.url,
+    load: (file) => vite.ssrLoadModule(file),
     async render(file, lang, env = {}) {
-      set("DIGEST_URL", env.digest ?? digest.url);
-      set("MCP_INTERNAL_URL", env.mcp === null ? undefined : (env.mcp ?? asks.url));
+      // the digest the page reads, with the examples of `env.mcp` (an asks stub, or none: null serves the digest's own empty list)
+      const d = env.digest ?? digest.url;
+      const examples = env.mcp === null ? d : (env.mcp ?? asks.url);
+      const front = await withAsks(d, examples);
+      extra.push(front);
+      set("DIGEST_URL", front.url);
       const mod = (await vite.ssrLoadModule(file)) as { default: Parameters<AstroContainer["renderToString"]>[0] };
       const page = file === DEVELOPERS ? "developers" : file === HOME ? "" : "business";
       return container.renderToString(mod.default, {
@@ -108,7 +119,6 @@ export async function startPages(): Promise<Pages> {
       await asks.close();
       for (const s of extra) await s.close();
       set("DIGEST_URL", saved.DIGEST_URL);
-      set("MCP_INTERNAL_URL", saved.MCP_INTERNAL_URL);
     },
   };
 }

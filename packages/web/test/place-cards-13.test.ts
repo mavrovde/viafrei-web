@@ -12,10 +12,11 @@ import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { AREA_SHAPE } from "../src/lib/object-area.js";
+import { placeFuelScript } from "../src/lib/place-fuel.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, RELEASED, createApiMock, exampleOf, onceKeysReleased, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, RELEASED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -62,7 +63,6 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
-const NEIGHBOURS = ["listNeighbouringPlaces"];
 /** The proposed stop field the public transport card links with (`StopBoard.slug`, its SYNTHETIC example). */
 const SLUG = ["StopBoard.slug"];
 const cards = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, placeId: string | null = "koeln") => {
@@ -92,7 +92,7 @@ const FUEL = /tankerk(?:ö|oe)nig|MTS-K|creativecommons\.tankerkoenig|fuel-price
 
 describe("the place cards from the API", () => {
   it("write the digest's root, the Ampel, then every card in the main app's order", async () => {
-    const { m, html } = await cards("de", { offered: NEIGHBOURS });
+    const { m, html } = await cards("de", {});
     expect(html).toMatch(AREA_SHAPE);
     expect(text(one(html, "#place-title"))).toBe("Für Köln");
     expect(one(html, "a.place__page").attrs["href"]).toBe("/de/place/koeln");
@@ -142,8 +142,8 @@ describe("the place cards from the API", () => {
     expect(one(html, "#place-ampel").attrs["class"]).toContain("ampel--yellow");
   });
 
-  it("say the neighbours could not be read while the proposed operation is not served", async () => {
-    const { html } = await cards("de");
+  it("say the neighbours could not be read when their read fails", async () => {
+    const { html } = await cards("de", { respond: { listNeighbouringPlaces: () => problem(503, "unavailable") } });
     expect(text(one(card(html, "neighbours"), ".pcard__lead"))).toBe(BLOCKS_COPY.de.place.neighbours.unread);
   });
 
@@ -244,7 +244,7 @@ describe("the place cards from the API", () => {
 
   it("frame the fuel card only: its prices are the person-gated fragment, and no Tankerkönig datum is written", async () => {
     for (const lang of ["de", "en"] as const) {
-      const { m, html } = await cards(lang, { offered: NEIGHBOURS });
+      const { m, html } = await cards(lang, {});
       expect(all(card(html, "fuel"), ".pcard__fuelslot .pcard__fuelout").length).toBe(1);
       expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
       expect(html).not.toMatch(FUEL);
@@ -342,7 +342,7 @@ describe("the place cards from the API", () => {
 
 describe("the place page from the API", () => {
   it("names the place by its slug's overview and writes its cards and its Land", async () => {
-    const { cache, m } = cacheOf({ offered: NEIGHBOURS });
+    const { cache, m } = cacheOf({});
     const a = await resolvePlacePageFromApi("de", "koeln", { cache, now: () => NOW });
     if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
     expect(a.place.label).toBe("Köln");
@@ -353,12 +353,10 @@ describe("the place page from the API", () => {
     expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
   });
 
-  it("is the 404 for a slug the API does not know (a 503 while slugs are proposed), a 503 when the overview fails, and leaves a typed name to the digest", async () => {
+  it("is the 404 for a slug the API does not know, a 503 when the overview fails, and leaves a typed name to the digest", async () => {
+    // getPlaceOverview takes the slug (the contract at ecee25e5): its 404 is "no such place"
     const nf = cacheOf({ respond: { getPlaceOverview: () => problem(404, "not_found") } });
-    // getPlaceOverview.placeId taking a slug is proposed: today's 404 says "no slugs yet", not "no such place"
-    expect(await resolvePlacePageFromApi("de", "nirgendwo", { cache: nf.cache })).toEqual({ kind: "unavailable" });
-    const nf2 = cacheOf({ respond: { getPlaceOverview: () => problem(404, "not_found") } });
-    expect(await onceKeysReleased("getPlaceOverview", () => resolvePlacePageFromApi("de", "nirgendwo", { cache: nf2.cache }))).toEqual({ kind: "missing" });
+    expect(await resolvePlacePageFromApi("de", "nirgendwo", { cache: nf.cache })).toEqual({ kind: "missing" });
     const down = cacheOf({ respond: { getPlaceOverview: () => problem(500, "internal") } });
     expect(await resolvePlacePageFromApi("de", "koeln", { cache: down.cache })).toEqual({ kind: "unavailable" });
     // an overview without the place's point or name is not a page
@@ -379,7 +377,7 @@ describe("the exit page's place cards", () => {
     const s = snap("listMotorways") as { data: Record<string, unknown>[]; meta: unknown };
     const exits = [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }];
     const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }) } });
-    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, motorway: false, exit: true });
+    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
     if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
     expect(r.area.html).toMatch(AREA_SHAPE);
     expect(text(one(r.area.html, "#place-title"))).toBe("In der Nähe von A3 AS Passau-Nord");
@@ -389,9 +387,42 @@ describe("the exit page's place cards", () => {
     expect(m.calls.find((c) => c.operationId === "listRoadConditions")?.url.searchParams.get("at")).toBe("48.60000,13.40000");
   });
 
+  // The fuel card is a slot the page's one script fills (lib/place-fuel.ts placeFuelScript): it reads the prices for
+  // the place the cards link as their page (`a.place__page`), and with no such link it can only show the failed line.
+  // The digest's cards around a point link the page of the point's Gemeinde; the API's read it by describeLocation.
+  it("link the page of the exit's Gemeinde, by which the page's script fills the fuel card", async () => {
+    const s = snap("listMotorways") as { data: Record<string, unknown>[]; meta: unknown };
+    const exits = [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }];
+    const loc = snap("describeLocation") as { data: Record<string, unknown>; meta: unknown };
+    const gemeinde = { name: "Passau", code: "09262000", inside: true, kreis: "Passau", bezirk: "Niederbayern", sourceFamily: "bkg_gvisys", slug: "passau" };
+    const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde } }) } });
+    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
+    if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
+    expect(all(r.area.html, "#pcard-fuel .pcard__fuelslot")).toHaveLength(1);
+    // the script's own pattern for the link, as shipped
+    const link = /a\?\(a\.getAttribute\("href"\)\|\|""\)\.match\((\/.+?\/)\):null/u.exec(placeFuelScript())?.[1];
+    if (link === undefined) throw new Error("the script reads no place link");
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped pattern is the point
+    const pattern = new Function(`return ${link}`)() as RegExp;
+    const hrefs = all(r.area.html, "a.place__page").map((a) => a.attrs["href"] ?? "");
+    expect(hrefs).toEqual(["/de/place/passau"]);
+    expect(pattern.exec(hrefs[0] ?? "")?.[2]).toBe("passau");
+    expect(m.calls.find((c) => c.operationId === "describeLocation")?.url.searchParams.get("at")).toBe("48.60000,13.40000");
+    // only the nearest Gemeinde (inside false): still linked, as the digest links a point's NEAREST Gemeinde
+    const near = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: { ...gemeinde, inside: false } } }) } });
+    const r1 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: near.cache, catalogue: near.cache, motorway: false, exit: true });
+    if (r1.kind !== "page" || r1.area?.kind !== "ok") throw new Error(`no area: ${r1.kind}`);
+    expect(all(r1.area.html, "a.place__page").map((a) => a.attrs["href"])).toEqual(["/de/place/passau"]);
+    // no Gemeinde (the point may lie outside Germany, or none near): no link, as the digest's point without an ags
+    const none = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: null } }) } });
+    const r2 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: none.cache, catalogue: none.cache, motorway: false, exit: true });
+    if (r2.kind !== "page" || r2.area?.kind !== "ok") throw new Error(`no area: ${r2.kind}`);
+    expect(all(r2.area.html, "a.place__page")).toEqual([]);
+  });
+
   it("are the area's error when no card's read answered", async () => {
     const fail = () => problem(503, "unavailable");
-    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras"].map((k) => [k, fail]));
+    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listNeighbouringPlaces", "getDrivingRules"].map((k) => [k, fail]));
     const { cache } = cacheOf({ respond });
     expect((await placeCardsArea(cache, "de", AT, "A3 AS Passau-Nord")).kind).toBe("error");
   });
@@ -437,9 +468,98 @@ describe("the place cards' words", () => {
   it("matches the golden of the German and English cards from the recorded and proposed answers", async () => {
     const lines: string[] = [];
     for (const lang of ["de", "en"] as const) {
-      const { html } = await cards(lang, { offered: NEIGHBOURS });
+      const { html } = await cards(lang, {});
       lines.push(`${lang}\t${html.replace(/\n/gu, "\\n")}`);
     }
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__golden__/place-cards-13.tsv");
+  });
+});
+
+describe("a point's low-emission zone block, today's rules", () => {
+  // SYNTHETIC answers of getDrivingRules (topic lez), each a case of today's `rulesHintFor` and `rulesHtml`
+  const KEY = "uba_umweltzonen/de:zone:DE_NW_23";
+  const ROW = { key: KEY, role: "zone", name: "DE_NW_23", city: "Köln", publisher: "Umweltbundesamt", inside: true, distanceM: 0, sameZone: [], sourceFamily: "uba_umweltzonen" };
+  const VERDICT = { kind: "inside", zone: KEY, transfer: null, exemptRoad: null, distanceM: null, plaque: null, liftedOn: null, dataDate: null, boundaryReadAt: null };
+  const zoneRead = (data: Record<string, unknown>): BlockRead => {
+    const e = exampleOf<{ data: Record<string, unknown>; meta: BlockRead["meta"] }>("getDrivingRules");
+    return blockOf({ ...e, data: { ...e.data, topic: "lez", ...data } });
+  };
+  const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
+  const zoneOf = (lang: Lang, zone: BlockRead | null, o: { town?: string; pageSlug?: string } = {}): string =>
+    /<aside class="place__rules"[\s\S]*?<\/aside>/u.exec(renderPlaceCards(lang, { ...none, zone }, { label: "TankE GmbH, Ludwigstr., Köln", slug: null, now: NOW, ...o }))?.[0] ?? "";
+  const notes = (h: string): string[] => all(h, "p.pcard__note").map((p) => text(p));
+  const z = BLOCKS_COPY.de.place.zone;
+
+  it("inside a zone no entry speaks for: the zone named by its city, the national plaque fact, the boundary's read day; no entry sentence", () => {
+    const h = zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: { ...VERDICT, plaque: { from: "national_fact", entry: null, plakette: "green", covered: null }, boundaryReadAt: "2026-11-17T23:26:40Z" } }));
+    expect(notes(h).slice(0, 2)).toEqual([`${fill(z.zoneIn, { where: z.wherePoint, zone: "Umweltzone Köln" })} ${z.zoneGreenFact} ${fill(z.zoneRead, { d: "18.11.2026" })}`, fill(z.reviewed, { d: "1. Februar 2026" })]);
+    // the mutant: the plaque fact said beside an entry, which says the plaque itself
+    const withEntry = zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: { ...VERDICT, plaque: { from: "national_fact", entry: null, plakette: "green", covered: null } }, zoneCity: { name: "Köln", zone: null, plakette: "green", covered: true } }));
+    expect(notes(withEntry)[0]).not.toContain(z.zoneGreenFact);
+  });
+
+  it("outside: the nearest zone and its distance; released: the released area by its name", () => {
+    expect(notes(zoneOf("de", zoneRead({ zones: [{ ...ROW, inside: false, distanceM: 1250 }], zoneVerdict: { ...VERDICT, kind: "outside", distanceM: 1250 } })))[0]).toBe(fill(z.zoneOut, { where: z.wherePoint, zone: "Umweltzone Köln", d: "1,3 km" }));
+    const area = { ...ROW, key: "koeln/t1", role: "transfer", name: "Transferfläche Nord", sourceFamily: "koeln_umweltzone" };
+    expect(notes(zoneOf("de", zoneRead({ zones: [ROW, area], zoneVerdict: { ...VERDICT, kind: "transfer", transfer: "koeln/t1" } })))[0]).toBe(fill(z.zoneReleased, { where: z.wherePoint, zone: "Transferfläche Nord" }));
+  });
+
+  it("the entry's sentence: green, its data not to be passed on, lifted — and beyond German and English the link to the place's German page", () => {
+    const city = (c: Record<string, unknown>, v: Record<string, unknown> = { ...VERDICT, kind: "unknown", zone: null }) => zoneRead({ zones: [], zoneVerdict: v, zoneCity: { name: "Köln", zone: null, ...c } });
+    expect(notes(zoneOf("de", city({ plakette: "green", covered: true })))[0]).toBe(fill(z.green, { name: "Köln" }));
+    const excluded = zoneRead({ zones: [ROW], zoneVerdict: { ...VERDICT, plaque: { from: "curated_entry", entry: "Köln", plakette: null, covered: false } } });
+    expect(notes(zoneOf("de", excluded))[1]).toBe(fill(z.excluded, { name: "Köln" }));
+    // a lifted zone: its boundary is not shown, the entry says it was lifted and when
+    const lifted = zoneOf("de", city({ plakette: null, covered: true }, { ...VERDICT, liftedOn: "2024-01-01" }));
+    expect(notes(lifted).slice(0, 1)).toEqual([fill(z.lifted, { name: "Köln", d: "01.01.2024" })]);
+    const fr = BLOCKS_COPY.fr.place.zone;
+    const link = all(zoneOf("fr", city({ plakette: "green", covered: true }), { pageSlug: "koeln" }), "a[hreflang]");
+    expect(link.map((a) => [a.attrs["href"], text(a)])).toEqual([["/de/place/koeln", fr.extentLink]]);
+    expect(all(zoneOf("de", city({ plakette: "green", covered: true }), { pageSlug: "koeln" }), "a[hreflang]")).toEqual([]);
+  });
+
+  it("an entry without a plaque and no lifted day says nothing — never 'has no zone', which a lifted entry must not read", () => {
+    const entryOnly = zoneRead({ zones: [], zoneVerdict: { ...VERDICT, kind: "unknown", zone: null }, zoneCity: { name: "Köln", zone: null, plakette: null, covered: true } });
+    const withBoundary = zoneRead({ zones: [ROW], zoneVerdict: VERDICT, zoneCity: { name: "Köln", zone: null, plakette: null, covered: true } });
+    const none = fill(z.none, { name: "Köln" });
+    const check = (h: string): void => {
+      expect(notes(h).some((n) => n.includes(none))).toBe(false);
+    };
+    // no boundary: no block at all; a boundary: its sentence alone, the entry silent
+    expect(zoneOf("de", entryOnly)).toBe("");
+    const h = zoneOf("de", withBoundary);
+    expect(notes(h)[1]).toBe(fill(z.reviewed, { d: "1. Februar 2026" }));
+    check(h);
+    // mutant: the entry's "has no zone" said after the boundary
+    const mutant = h.replace(/(<p class="pcard__note">[^]*?<\/p>)/u, `$1<p class="pcard__note">${none}</p>`);
+    expect(mutant).not.toBe(h);
+    expect(() => check(mutant)).toThrow();
+  });
+
+  it("the boundary's distance in German and English as today's tool sentence (metres to 10, km to one decimal), the others the site's", () => {
+    const at = (lang: Lang, m: number): string => notes(zoneOf(lang, zoneRead({ zones: [{ ...ROW, inside: false, distanceM: m }], zoneVerdict: { ...VERDICT, kind: "outside", distanceM: m } })))[0] ?? "";
+    const want = { de: ["340 m", "960 m", "12,3 km"], en: ["340 m", "960 m", "12.3 km"], fr: [distanceText("fr", 340), distanceText("fr", 960), distanceText("fr", 12_300)] } as const;
+    for (const lang of ["de", "en", "fr"] as const) {
+      const zz = BLOCKS_COPY[lang].place.zone;
+      expect([340, 960, 12_300].map((m) => at(lang, m).split(". ")[0] + ".")).toEqual(want[lang].map((d) => `${fill(zz.zoneOut, { where: zz.wherePoint, zone: "Umweltzone Köln", d })}`.split(". ")[0] + "."));
+    }
+    // the site's own rounding differs (350 m, 1,0 km, 12 km): the two are told apart
+    expect(want.de).not.toEqual([distanceText("de", 340), distanceText("de", 960), distanceText("de", 12_300)]);
+  });
+
+  it("nothing when no boundary is near and no entry speaks, when the list holds no entry for the town, or when the read failed", () => {
+    const unknown = { ...VERDICT, kind: "unknown", zone: null };
+    expect(zoneOf("de", zoneRead({ zones: [], zoneVerdict: unknown }))).toBe("");
+    // no entry: the asked town comes back uncovered, which is not that it has no zone
+    expect(zoneOf("de", zoneRead({ zones: [], zoneVerdict: unknown, zoneCity: { name: "Köln", zone: null, plakette: null, covered: false } }))).toBe("");
+    expect(zoneOf("de", null)).toBe("");
+    // the mutant: an unknown verdict shown is caught by the same render with a zone near
+    expect(zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: VERDICT }))).not.toBe("");
+  });
+
+  it("the question names the point's Gemeinde, and the credits are the answer's", () => {
+    const h = zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: VERDICT }), { town: "Köln" });
+    expect(all(h, "q").map((q) => text(q))).toEqual([fill(z.ask, { place: "Köln" })]);
+    expect(all(h, "footer").map((f) => text(f)).join(" ")).toContain("Verkehrsregeln: ViaFrei");
   });
 });

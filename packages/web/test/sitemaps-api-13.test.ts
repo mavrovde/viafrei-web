@@ -7,10 +7,11 @@
  * that is malformed or does not add up; robots.txt and the index name the same de and en files and no charging file;
  * no fuel operation is asked and no Tankerkönig datum is written.
  */
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { createApiCache } from "../src/api/cache.js";
-import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearSitemapApiCache, exitEntriesOf, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
+import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearHeldExits, clearSitemapApiCache, exitEntriesOf, exitListed, warmExitCatalogue, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
 import { fetchExitRegister, fetchMotorwayList } from "../src/lib/motorway.js";
 import { fetchStationList } from "../src/lib/station.js";
 import { fetchRoadList } from "../src/lib/road-page.js";
@@ -222,8 +223,9 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     mocks.push(m);
     clearSitemapApiCache();
     clearHeldSitemaps();
+    clearHeldExits();
     vi.stubEnv("VIAFREI_API_URL", API_BASE);
-    vi.stubEnv("WEB_API_SOURCES", "sitemaps");
+    vi.stubEnv("WEB_API_SOURCES", "sitemaps,exit");
     vi.stubGlobal("fetch", (u: string, init: { headers: Record<string, string>; signal: AbortSignal }) => m.fetch(u, init));
   });
   afterEach(() => {
@@ -231,6 +233,7 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     vi.unstubAllGlobals();
     clearSitemapApiCache();
     clearHeldSitemaps();
+    clearHeldExits();
   });
   const ctx = (lang: string): APIContext => ({ params: { lang } }) as unknown as APIContext;
   const body = async (r: Response | Promise<Response>): Promise<{ status: number; text: string; degraded: string | null }> => {
@@ -307,6 +310,60 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     respond = () => problem(503, "unavailable");
     const held = await body(stationsRoute(ctx("en")) as Promise<Response>);
     expect(held).toEqual({ status: 200, text: good.text, degraded: "1" });
+  });
+
+  // viafrei-web#13 review: the exit pages' robots and the exit file read ONE list (`readExits`), so after one good read
+  // a catalogue that fails past the cache's day, answers a 4xx or is malformed never makes them disagree
+  it.each([
+    ["a 4xx", () => problem(404, "not-found")],
+    ["a malformed list", catalogueReply(ROWS, 50_000, { total: 99 })],
+    ["the API away", () => problem(503, "unavailable")],
+  ] as const)("after one good read, %s: the page and the exit file give the same answer, from the held list", async (_, fail) => {
+    const cache = sitemapApiCache(API_BASE);
+    const good = await body(exitsRoute(ctx("en")) as Promise<Response>);
+    expect(good.status).toBe(200);
+    expect(locs(good.text)).toContain("https://viafrei.de/en/autobahn/a1/exit-1-hamburg-horn");
+    expect(await exitListed(cache, "a1", "exit-1-hamburg-horn")).toBe(true);
+    // the cache's copy gone (its day over, or a new list refused) and the catalogue failing
+    clearSitemapApiCache();
+    respond = fail;
+    const held = await body(exitsRoute(ctx("en")) as Promise<Response>);
+    expect(held).toEqual({ status: 200, text: good.text, degraded: "1" });
+    const after = sitemapApiCache(API_BASE);
+    expect(await exitListed(after, "a1", "exit-1-hamburg-horn")).toBe(true);
+    expect(await exitListed(after, "a7", "exit-nesselwang")).toBe(true);
+    expect(await exitListed(after, "a1", "exit-9-not-listed")).toBe(false);
+    expect(locs(held.text).some((u) => u.endsWith("/exit-9-not-listed"))).toBe(false);
+  });
+
+  it("a newer list a page read last is the one the exit file holds too, never the file's own older body", async () => {
+    expect((await exitsRoute(ctx("en")) as Response).status).toBe(200);
+    clearSitemapApiCache();
+    respond = catalogueReply({ ...ROWS, exits: [...ROWS.exits, { slug: "A3/exit-115-passau-nord", lastModified: null }] });
+    expect(await exitListed(sitemapApiCache(API_BASE), "a3", "exit-115-passau-nord")).toBe(true);
+    clearSitemapApiCache();
+    respond = () => problem(503, "unavailable");
+    const held = await body(exitsRoute(ctx("en")) as Promise<Response>);
+    expect(held.degraded).toBe("1");
+    expect(locs(held.text)).toContain("https://viafrei.de/en/autobahn/a3/exit-115-passau-nord");
+    expect(await exitListed(sitemapApiCache(API_BASE), "a3", "exit-115-passau-nord")).toBe(true);
+  });
+
+  it("no list ever read: the page is noindex and the exit file the 503, the same answer", async () => {
+    respond = () => problem(404, "not-found");
+    expect(await exitListed(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn")).toBe(false);
+    expect((await exitsRoute(ctx("en")) as Response).status).toBe(503);
+  });
+
+  it("cold start: the exit catalogue is asked once from the first request, so the first exit page under its short deadline reads it", async () => {
+    warmExitCatalogue(API_BASE);
+    warmExitCatalogue(API_BASE);
+    await vi.waitFor(() => expect(m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits")).toHaveLength(1));
+    await vi.waitFor(async () => expect(await exitListed(sitemapApiCache(API_BASE), "a1", "exit-1-hamburg-horn", 1)).toBe(true));
+    expect(m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits")).toHaveLength(1);
+    // asked from every request of a process whose exit pages read the API (idempotent), the way the station list is
+    const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
+    expect(mw).toMatch(/if \(fromApi\(env, "exit"\)\) warmExitCatalogue\(env\.apiUrl\);/);
   });
 
   it("another language answers 404 before the API is asked", async () => {

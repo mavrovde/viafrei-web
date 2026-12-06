@@ -6,7 +6,9 @@
  *     button opened the section but hid the OTHER section's button (the first `[aria-controls="desk-s0"]`).
  *   - A section the reader opened that comes back from an in-place refresh (a new element, the same id) stands open.
  *   - A phone runs none of it: no `--desk-top`, no observer, no resize listener.
- *   - From 1024 px the header's height is followed by a `ResizeObserver` (the place bar opening grows it).
+ *   - From 1024 px the header's height is followed by a `ResizeObserver` (the place bar opening grows it), and is
+ *     never read while the script runs (the perf round of 2026-12-02: that read forced a layout of the half-parsed
+ *     page) — the observer's answer carries it; without an observer it is read in the next frame.
  */
 import { describe, expect, it } from "vitest";
 import { DESK_JS, type DeskConfig } from "../src/lib/desk.js";
@@ -26,6 +28,7 @@ class El {
   textContent = "";
   focused = false;
   rect = { height: 0 };
+  reads = 0;
   doc: Doc;
   constructor(doc: Doc, tag: string, cls: string[] = [], attrs: Record<string, string> = {}) {
     this.doc = doc;
@@ -42,7 +45,7 @@ class El {
     while (e?.parentNode) e = e.parentNode;
     return e === this.doc.body;
   }
-  getBoundingClientRect(): { height: number } { return this.rect; }
+  getBoundingClientRect(): { height: number } { this.reads++; return this.rect; }
   get classList() {
     return {
       add: (c: string) => this.classes.add(c),
@@ -115,19 +118,20 @@ function section(doc: Doc, id?: string): El {
   return s;
 }
 
-function boot(src: string, desktop: boolean) {
+function boot(src: string, desktop: boolean, observer = true) {
   const doc = new Doc();
   const head = new El(doc, "header", ["site-head"]);
   head.rect = { height: 101 };
   doc.body.append(head);
   const root = new El(doc, "div", ["desk"]);
   doc.body.append(root);
-  const win: { listeners: Record<string, Fn[]>; observers: number } = { listeners: {}, observers: 0 };
+  const win: { listeners: Record<string, Fn[]>; observers: number; seen: Fn[]; frames: Fn[] } = { listeners: {}, observers: 0, seen: [], frames: [] };
   const window = {
     addEventListener: (n: string, f: Fn) => { (win.listeners[n] ??= []).push(f); },
     removeEventListener: (n: string, f: Fn) => { win.listeners[n] = (win.listeners[n] ?? []).filter((x) => x !== f); },
     matchMedia: true,
-    ResizeObserver: class { constructor() { win.observers++; } observe(): void {} disconnect(): void { win.observers--; } },
+    requestAnimationFrame: (f: Fn) => { win.frames.push(f); },
+    ResizeObserver: observer ? class { constructor(f: Fn) { win.observers++; win.seen.push(f); } observe(): void {} disconnect(): void { win.observers--; } } : undefined,
   };
   const mq = { matches: desktop, addEventListener: () => undefined };
   const run = (): void => {
@@ -136,7 +140,7 @@ function boot(src: string, desktop: boolean) {
       doc, window, () => mq, { hash: "" }, window.ResizeObserver,
     );
   };
-  return { doc, root, win, run };
+  return { doc, root, win, run, head };
 }
 
 for (const [name, src] of [["source", DESK_JS], ["shipped", INLINE_SCRIPTS.desk]] as const) {
@@ -188,14 +192,35 @@ for (const [name, src] of [["source", DESK_JS], ["shipped", INLINE_SCRIPTS.desk]
       expect(a.hasAttribute("data-desk")).toBe(false);
       expect(a.id).toBe("");
     });
-    it("from 1024 px it writes the header's height and follows it with one ResizeObserver across runs", () => {
+    it("from 1024 px it follows the header's height with one ResizeObserver across runs, reading no layout while it runs", () => {
       const p = boot(src, true);
       p.root.append(section(p.doc));
       p.run();
       p.doc.fire("vf:loaded");
       p.doc.fire("vf:main");
-      expect(p.doc.rootStyle["--desk-top"]).toBe("101px");
+      expect(p.head.reads).toBe(0);
+      expect(p.doc.rootStyle["--desk-top"]).toBeUndefined();
       expect(p.win.observers).toBe(1);
+      // the observer's answer, after the browser's layout, carries the box: written from it, still no read
+      p.win.seen[0]!([{ borderBoxSize: [{ blockSize: 100.2 }] }]);
+      expect(p.doc.rootStyle["--desk-top"]).toBe("101px");
+      expect(p.head.reads).toBe(0);
+      // an engine whose answer has no borderBoxSize: the box is read then, inside the observer (layout is clean there)
+      p.head.rect = { height: 120 };
+      p.win.seen[0]!([{ contentRect: {} }]);
+      expect(p.doc.rootStyle["--desk-top"]).toBe("120px");
+      p.win.seen[0]!([{ borderBoxSize: [] }]);
+      expect(p.head.reads).toBe(2);
+    });
+    it("without a ResizeObserver the height is read in the next frame and on each resize, never during the run", () => {
+      const p = boot(src, true, false);
+      p.root.append(section(p.doc));
+      p.run();
+      expect(p.head.reads).toBe(0);
+      expect(p.win.frames).toHaveLength(1);
+      p.win.frames[0]!();
+      expect(p.doc.rootStyle["--desk-top"]).toBe("101px");
+      expect(p.win.listeners.resize).toHaveLength(1);
     });
   });
 }

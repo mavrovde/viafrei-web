@@ -33,6 +33,7 @@ import { PNG } from "pngjs";
 import { chromium, type BrowserContext, type Page } from "playwright";
 import { NOW as FIXTURE_NOW, startRealDigest } from "../e2e/real-digest.js";
 import { startShell } from "../e2e/server.js";
+import { connectExamples } from "../src/site/live-examples.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { PAGES, pathFor, type Lang } from "../src/site/pages.js";
 
@@ -138,6 +139,64 @@ async function settled(page: Page): Promise<void> {
   });
 }
 
+/** Takes everything laid out before `where` out of the flow, level by level up to `body`, so `where` starts the page. */
+async function anchorFoot(page: Page, where: string): Promise<void> {
+  await page.locator(where).evaluate((foot) => {
+    for (let n: Element | null = foot; n !== null && n !== document.body; n = n.parentElement) {
+      for (let s = n.previousElementSibling; s !== null; s = s.previousElementSibling) (s as HTMLElement).style.display = "none";
+    }
+  });
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+/**
+ * The foot's panel opens upwards: with the footer at the page's top it would start above the page and be cut off
+ * (review B3). Measures how far the open panel reaches above the page's top and puts a spacer of exactly that height
+ * before the footer's top-level ancestor, so the whole panel lies on the page — still the same pixels whatever the
+ * height of the content `anchorFoot` took out.
+ */
+async function roomAbove(page: Page, where: string, panel: string): Promise<void> {
+  await page.locator(where).evaluate((foot, sel) => {
+    const p = foot.querySelector(sel);
+    if (p === null) throw new Error(`no ${sel} in the footer`);
+    const over = Math.ceil(-(p.getBoundingClientRect().top + window.scrollY));
+    if (over <= 0) return;
+    let top: Element = foot;
+    while (top.parentElement !== null && top.parentElement !== document.body) top = top.parentElement;
+    const spacer = document.createElement("div");
+    spacer.style.height = `${over}px`;
+    top.before(spacer);
+  }, panel);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // the spacer moved the panel under the pointer that opened it: rest the pointer on the menu's button again, so no
+  // language in the shot carries a hover
+  await page.locator(`${where} .langmenu__summary`).hover();
+}
+
+/** How many shots `steadyShot` takes at most before it calls the page unsettled. */
+export const STEADY_TRIES = 5;
+
+/** A page that gave no two equal shots in a row: named by the shot it was for, never compared. */
+export class Unsettled extends Error {}
+
+/**
+ * A shot of a page that has stopped moving, in Playwright's own `toHaveScreenshot` order: the first shot when `accept`
+ * takes it (a passing shot costs one capture), else shots until two in a row are byte-equal, and that one. One shot
+ * caught a passing render state: the 0.3.0 release run's `quiet-a61-de-390-light.png` differed by 29 % from its
+ * baseline while the same block, shot again in the same job, was identical to it. A stable wrong render still gives
+ * two equal shots and fails its comparison; a page that never gives two equal shots in `tries` throws `Unsettled`.
+ */
+export async function steadyShot(take: () => Promise<Buffer>, accept: (png: Buffer) => boolean = () => false, tries = STEADY_TRIES): Promise<Buffer> {
+  let last = await take();
+  if (accept(last)) return last;
+  for (let i = 1; i < tries; i++) {
+    const next = await take();
+    if (next.equals(last)) return next;
+    last = next;
+  }
+  throw new Unsettled(`did not settle: no two of ${String(tries)} shots in a row were equal`);
+}
+
 /** A page in a fresh context whose `Date.now()` is `FROZEN_AT` from the first script on (timers still run). */
 export async function frozenPage(ctx: BrowserContext): Promise<Page> {
   const page = await ctx.newPage();
@@ -170,54 +229,107 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(2);
   }
   const digest = await startRealDigest();
-  const shell = await startShell(18990, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  // 2.6.60 cut: the server's clock is the browser's (src/site/clock.ts), so a card's stated end passing on the
+  // calendar never changes a shot.
+  const frozen = FROZEN_AT.toISOString();
+  const shell = await startShell(18990, { VF_FROZEN_NOW: frozen, DIGEST_URL: digest.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   // #1032: the around block's shell (its map needs the flag and a position)
-  const around = await startShell(18991, { DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  const around = await startShell(18991, { VF_FROZEN_NOW: frozen, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   const browser = await chromium.launch();
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
   let shots = 0;
+  // A failing shot is kept for the release job to upload (VISUAL_ACTUAL_DIR): the next miss shows its own pixels, not a
+  // re-shot that by construction passes.
+  const actualDir = process.env["VISUAL_ACTUAL_DIR"] ?? "";
+  // ONE comparison per shot: the comparison `steadyShot`'s accept made of a buffer is the one its site reads (a full
+  // page decoded three times took the visual step from 4 to 7.5 minutes in the first dry run).
+  const judged = new Map<string, { readonly png: Buffer; readonly c: ReturnType<typeof compare> }>();
+  const compareOnce = (name: string, png: Buffer): ReturnType<typeof compare> => {
+    const seen = judged.get(name);
+    if (seen !== undefined && seen.png === png) return seen.c;
+    const c = compare(png, readFileSync(join(BASELINE_DIR, name)));
+    judged.set(name, { png, c });
+    return c;
+  };
+  const matches = (png: Buffer, name: string): boolean => {
+    if (!existsSync(join(BASELINE_DIR, name))) return false;
+    const c = compareOnce(name, png);
+    return "ratio" in c && c.ratio <= MAX_DIFF_RATIO;
+  };
+  /** A taken shot: recorded under --update, else compared with its baseline, its line and exit code folded in. */
+  const judgeShot = (name: string, png: Buffer): void => {
+    if (update) {
+      writeFileSync(join(outDir, name), png);
+      return;
+    }
+    if (!existsSync(join(BASELINE_DIR, name))) {
+      code = 2;
+      lines.push(`✗ ${name}: no baseline`);
+      return;
+    }
+    const c = compareOnce(name, png);
+    if ("why" in c) {
+      code = 2;
+      lines.push(`✗ ${name}: ${c.why}`);
+    } else if (c.ratio > MAX_DIFF_RATIO) {
+      if (code === 0) code = 1; // a size or baseline problem (2) outranks a difference (1)
+      lines.push(`✗ ${name}: ${(c.ratio * 100).toFixed(3)} % of pixels differ (> ${MAX_DIFF_RATIO * 100} %)`);
+    }
+  };
+  /** One shot of `name`, steady; null (and its line, exit 2) when the page never settled. */
+  const shoot = async (name: string, take: () => Promise<Buffer>): Promise<Buffer | null> => {
+    try {
+      const png = await steadyShot(take, update ? undefined : (p) => matches(p, name));
+      if (!update && actualDir !== "" && !matches(png, name)) {
+        mkdirSync(actualDir, { recursive: true });
+        writeFileSync(join(actualDir, name), png);
+      }
+      return png;
+    } catch (e) {
+      if (!(e instanceof Unsettled)) throw e;
+      code = 2;
+      lines.push(`✗ ${name}: ${e.message}`);
+      return null;
+    }
+  };
   try {
     if (update) mkdirSync(outDir, { recursive: true });
+    // The shell must honour the frozen clock: a shell built without the seam (`npm run build -w @viafrei/web`, the
+    // image's build) renders the connect page at the real clock, and its shots would hold the calendar again.
+    const connectHtml = await (await fetch(`http://127.0.0.1:18990${pathFor("connect", "de")}`)).text();
+    const cardsSeen = [...connectHtml.matchAll(/<article class="card answer" aria-labelledby="ans-([a-z0-9]+)"/g)].map((m) => m[1] ?? "").sort((x, y) => x.localeCompare(y)).join(",");
+    const cardsWant = connectExamples(FROZEN_AT).map((e) => e.key).sort((x, y) => x.localeCompare(y)).join(",");
+    if (cardsSeen !== cardsWant) throw new Error(`the shell's connect page holds the cards [${cardsSeen}], the frozen clock's are [${cardsWant}]: build it with \`npm run web:build\` (VF_TEST_BUILD=1)`);
     for (const p of PAGES) for (const lang of LANGS) for (const width of WIDTHS) for (const scheme of SCHEMES) {
       const path = pathFor(p.id, lang);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18990${path}`, { waitUntil: "networkidle" });
       await settled(page);
-      const png = await page.screenshot({ fullPage: true, animations: "disabled", mask: PAGE_MASKS.map((m) => page.locator(m)) });
+      const name = shotName(path, width, scheme);
+      const png = await shoot(name, () => page.screenshot({ fullPage: true, animations: "disabled", mask: PAGE_MASKS.map((m) => page.locator(m)) }));
       await ctx.close();
       shots++;
-      const name = shotName(path, width, scheme);
-      if (update) { writeFileSync(join(outDir, name), png); continue; }
-      const base = join(BASELINE_DIR, name);
-      if (!existsSync(base)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(base));
-      if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
-      if (c.ratio > MAX_DIFF_RATIO) {
-        if (code === 0) code = 1; // a size or baseline problem (2) outranks a difference (1)
-        lines.push(`✗ ${name}: ${(c.ratio * 100).toFixed(3)} % of pixels differ (> ${MAX_DIFF_RATIO * 100} %)`);
-      }
+      if (png !== null) judgeShot(name, png);
     }
     for (const where of MENUS) for (const lang of LANGS) for (const width of MENU_WIDTHS) for (const scheme of SCHEMES) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
       await page.goto(`http://127.0.0.1:18990${pathFor("start", lang)}`, { waitUntil: "networkidle" });
       await settled(page);
+      // The foot's menu is anchored (review N1): everything laid out before the footer is taken out of the flow, so
+      // the footer starts at the page's top and its panel lands on the same pixels whatever the home's height above
+      // it is (a change above it once moved the panel by a sub-pixel and failed all six foot shots).
+      // Once open, the panel opens upwards: roomAbove puts back exactly the room it needs above the footer (review B3).
+      if (where === ".site-foot") await anchorFoot(page, where);
       await page.click(`${where} .langmenu__summary`);
-      const png = await page.locator(`${where} .langmenu__panel`).screenshot({ animations: "disabled" });
+      if (where === ".site-foot") await roomAbove(page, where, ".langmenu__panel");
+      const name = menuShotName(where, lang, width, scheme);
+      const png = await shoot(name, () => page.locator(`${where} .langmenu__panel`).screenshot({ animations: "disabled" }));
       await ctx.close();
       shots++;
-      const name = menuShotName(where, lang, width, scheme);
-      if (update) { writeFileSync(join(outDir, name), png); continue; }
-      const base = join(BASELINE_DIR, name);
-      if (!existsSync(base)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(base));
-      if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
-      if (c.ratio > MAX_DIFF_RATIO) {
-        if (code === 0) code = 1;
-        lines.push(`✗ ${name}: ${(c.ratio * 100).toFixed(3)} % of pixels differ (> ${MAX_DIFF_RATIO * 100} %)`);
-      }
+      if (png !== null) judgeShot(name, png);
     }
     for (const width of QUIET_WIDTHS) for (const scheme of SCHEMES) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
@@ -229,19 +341,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       await page.locator(".motorway__fuel").scrollIntoViewIfNeeded();
       await page.locator(".motorway__fuelloading").waitFor({ state: "hidden", timeout: 2_000 });
       // only the visible time: a closed chip's <time> has no box, and masking it painted over the words
-      const png = await page.locator("#mw-quiet").screenshot({ animations: "disabled", mask: [page.locator("#mw-quiet time:visible")] });
+      const name = quietShotName(width, scheme);
+      const png = await shoot(name, () => page.locator("#mw-quiet").screenshot({ animations: "disabled", mask: [page.locator("#mw-quiet time:visible")] }));
       await ctx.close();
       shots++;
-      const name = quietShotName(width, scheme);
-      if (update) { writeFileSync(join(outDir, name), png); continue; }
-      const base = join(BASELINE_DIR, name);
-      if (!existsSync(base)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(base));
-      if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
-      if (c.ratio > MAX_DIFF_RATIO) {
-        if (code === 0) code = 1;
-        lines.push(`✗ ${name}: ${(c.ratio * 100).toFixed(3)} % of pixels differ (> ${MAX_DIFF_RATIO * 100} %)`);
-      }
+      if (png !== null) judgeShot(name, png);
     }
     for (const what of RELATED_SHOTS) for (const width of RELATED_WIDTHS) for (const scheme of SCHEMES) {
       const map = what === "map";
@@ -258,19 +362,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       // shot is of the rows, so the card is opened first, as the visitor does (and as motorway-related-1032.e2e.ts does)
       if (!map && width >= 1024) await page.click("#mwk-crossings > .desk__more", { timeout: 2_000 });
       await target.scrollIntoViewIfNeeded();
-      const png = await target.screenshot({ animations: "disabled", mask: [page.locator("#mwk-crossings time:visible, #motorway-around time:visible")] });
+      const name = relatedShotName(what, width, scheme);
+      const png = await shoot(name, () => target.screenshot({ animations: "disabled", mask: [page.locator("#mwk-crossings time:visible, #motorway-around time:visible")] }));
       await ctx.close();
       shots++;
-      const name = relatedShotName(what, width, scheme);
-      if (update) { writeFileSync(join(outDir, name), png); continue; }
-      const file = join(BASELINE_DIR, name);
-      if (!existsSync(file)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(file));
-      if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
-      if (c.ratio > MAX_DIFF_RATIO) {
-        if (code === 0) code = 1;
-        lines.push(`✗ ${name}: ${(c.ratio * 100).toFixed(3)} % of pixels differ (> ${MAX_DIFF_RATIO * 100} %)`);
-      }
+      if (png !== null) judgeShot(name, png);
     }
     for (const b of BOARD_SHOTS) for (const width of b.widths) for (const scheme of SCHEMES) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
@@ -280,19 +376,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       await unfold(page);
       const target = page.locator(b.card);
       await target.scrollIntoViewIfNeeded();
-      const png = await target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${b.card} ${m}`)) });
+      const name = boardShotName(b.what, width, scheme);
+      const png = await shoot(name, () => target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${b.card} ${m}`)) }));
       await ctx.close();
       shots++;
-      const name = boardShotName(b.what, width, scheme);
-      if (update) { writeFileSync(join(outDir, name), png); continue; }
-      const file = join(BASELINE_DIR, name);
-      if (!existsSync(file)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(file));
-      if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
-      if (c.ratio > MAX_DIFF_RATIO) {
-        if (code === 0) code = 1;
-        lines.push(`✗ ${name}: ${(c.ratio * 100).toFixed(3)} % of pixels differ (> ${MAX_DIFF_RATIO * 100} %)`);
-      }
+      if (png !== null) judgeShot(name, png);
     }
     for (const scheme of SCHEMES) {
       const ctx = await browser.newContext({ viewport: { width: CHARGING_FILTER_SHOT.width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
@@ -302,19 +390,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       await unfold(page);
       const target = page.locator(CHARGING_FILTER_SHOT.card);
       await target.scrollIntoViewIfNeeded();
-      const png = await target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${CHARGING_FILTER_SHOT.card} ${m}`)) });
+      const name = chargingFilterShotName(scheme);
+      const png = await shoot(name, () => target.screenshot({ animations: "disabled", mask: BOARD_MASKS.map((m) => page.locator(`${CHARGING_FILTER_SHOT.card} ${m}`)) }));
       await ctx.close();
       shots++;
-      const name = chargingFilterShotName(scheme);
-      if (update) { writeFileSync(join(outDir, name), png); continue; }
-      const file = join(BASELINE_DIR, name);
-      if (!existsSync(file)) { code = 2; lines.push(`✗ ${name}: no baseline`); continue; }
-      const c = compare(png, readFileSync(file));
-      if ("why" in c) { code = 2; lines.push(`✗ ${name}: ${c.why}`); continue; }
-      if (c.ratio > MAX_DIFF_RATIO) {
-        if (code === 0) code = 1;
-        lines.push(`✗ ${name}: ${(c.ratio * 100).toFixed(3)} % of pixels differ (> ${MAX_DIFF_RATIO * 100} %)`);
-      }
+      if (png !== null) judgeShot(name, png);
     }
   } catch (e) {
     code = 2;

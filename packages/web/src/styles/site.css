@@ -637,6 +637,8 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 @keyframes bar-in { from { opacity: 0; visibility: hidden; transform: translateY(100%); } to { opacity: 1; visibility: visible; transform: none; } }
 
 /* --------------------------------------------------------- consent bar --- */
+/* the dialog's host (`ConsentHost.astro`) takes no box: the dialog is fixed to the viewport, as under the island before */
+vf-consent { display: contents; }
 .consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 30px rgb(from var(--shadow) r g b / 0.14); padding: var(--s-4) 0 calc(var(--s-4) + env(safe-area-inset-bottom)); }
 .consent__row { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .consent__title { margin: 0 0 2px; font-weight: var(--weight-strong); }
@@ -647,7 +649,7 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 body:has(.consent) .actionbar { display: none; } /* consent replaces the bar, never covers it */
 body:has(.consent) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); } /* 2.3.8: room for the bar itself (184 px on a phone), so the page's end is never under it */
 /* #1174: a first-time visitor's bar on a phone is a sheet of at most 120 px (safe area apart): the whole text in a box that
-   scrolls, the two equal buttons whole; no word of it is gone, and both answers stay one tap (`ConsentPanel.svelte`) */
+   scrolls, the two equal buttons whole; no word of it is gone, and both answers stay one tap (`openPanel`, analytics/consent-ui.ts) */
 @media (max-width: 600px) {
   .consent.consent--sheet { padding: var(--s-2) 0 calc(var(--s-2) + env(safe-area-inset-bottom)); }
   .consent--sheet .consent__row { gap: var(--s-1); }
@@ -1616,6 +1618,13 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
    carries the plug, the sentence and a plain link. Set in like the bubble above it, one short line on a phone. */
 .connect-note { margin: var(--s-1) 0 0 var(--s-5); font-size: var(--fs-0); color: var(--fg); }
 .connect-note__summary { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-1); min-height: var(--target); cursor: pointer; list-style: none; }
+/* a page's later notes (`oneConnectNote`): the summary's line, its link to the page's one how-to */
+.connect-note--ref { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-1); min-height: var(--target); }
+/* at least 24 px tall (WCAG 2.5.8) and the line's own height: the 5 px of padding are the target, the equal negative margin
+   keeps the line box where the summary's line was (padding on both sides grew every later note 6 px and took the examples
+   page over its 27 screens). Upward only: the note's own top margin is above it, while a control can sit flush below it
+   (a fold's summary), and a target reaching into that control is obscured (axe target-size). */
+.connect-note--ref > .connect-note__link { display: inline-block; padding-top: 5px; margin-top: -5px; }
 .connect-note__summary::-webkit-details-marker { display: none; }
 .connect-note__icon { display: inline-block; flex: none; vertical-align: -0.2em; margin-right: var(--s-1); color: var(--accent); }
 .connect-note__text { font-weight: 600; }

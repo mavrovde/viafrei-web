@@ -24,23 +24,25 @@ const job = (t: string, id: string): string => {
 const SIBLING_PINS: Record<string, string> = {
   "actions/attest-build-provenance": "4d101475d8b20a2381f78447822ac1eab6504dd8",
   "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
-  "actions/dependency-review-action": "a1d282b36b6f3519aa1f3fc636f609c47dddb294",
+  "actions/dependency-review-action": "bbc44d14a204704ccc493733616cd1e93a0321ec",
   "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
   "actions/setup-node": "949feb2413d6458794dcd2491c4babbbce0c15c1",
   "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-  "anchore/sbom-action": "66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c",
+  "anchore/sbom-action": "dfcb83b97731532d72be422cbc51ee64adb6fd56",
   "docker/build-push-action": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
   "docker/login-action": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
   "docker/setup-buildx-action": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
   "docker/setup-qemu-action": "99012661954931238ded8c8b007157a8430204e1",
-  "github/codeql-action/analyze": "33d7b85da1a04171e211befe2c739303b9a4c066",
-  "github/codeql-action/init": "33d7b85da1a04171e211befe2c739303b9a4c066",
-  "github/codeql-action/upload-sarif": "33d7b85da1a04171e211befe2c739303b9a4c066",
+  // v4.39.5, newer than the sibling pins at v4.39.3.
+  "github/codeql-action/analyze": "915412ff23e8b7659517e607487dbeae018f2934",
+  "github/codeql-action/init": "915412ff23e8b7659517e607487dbeae018f2934",
+  "github/codeql-action/upload-sarif": "915412ff23e8b7659517e607487dbeae018f2934",
   "googleapis/release-please-action": "45996ed1f6d02564a971a2fa1b5860e934307cf7",
-  "ossf/scorecard-action": "fa7117db83c52d787ae5a89f350999701505d78e",
-  "sigstore/cosign-installer": "756fe2d284c7292c4e9b62c8a28f1e5629c59532",
-  // v8.4.1, the commit of the upstream tag v8.4.1, newer than viafrei-api main's v8.4.0 (4d1dc0c…).
-  "SonarSource/sonarqube-scan-action": "e805d875275f728fac1885b413934be6d7c63f65",
+  // v2.6.0, newer than the sibling pins at v2.5.0.
+  "ossf/scorecard-action": "23f22cd43608bae7a1f1fa2603d7314dee9538a5",
+  "sigstore/cosign-installer": "881c63bd87e38389154debd8331404ce7ca8a3ab",
+  // v8.5.1, the commit of the upstream tag v8.5.1, newer than viafrei-api main's v8.4.0 (4d1dc0c…).
+  "SonarSource/sonarqube-scan-action": "70bad232163b09d998ea0707ee80c0ec80798c16",
 };
 
 describe("the workflows", () => {
@@ -325,7 +327,11 @@ describe("the workflows", () => {
       expect(i, `web-judge runs ${st} after the step before`).toBeGreaterThan(at);
       at = i;
     }
-    expect(judge.split("\n        if:").length - 1, "only the two bootstrap steps are conditional").toBe(2);
+    expect(judge.split("\n        if:").length - 1, "only the failed-shot upload and the two bootstrap steps are conditional").toBe(3);
+    // the shots that failed are uploaded as this run took them, on a visual failure only
+    expect(judge).toContain('        run: VISUAL_ACTUAL_DIR="$RUNNER_TEMP/visual-actual" npm run web:visual\n');
+    expect(judge).toContain("        if: failure() && steps.visual.outcome == 'failure'\n        uses: actions/upload-artifact@");
+    expect(judge).toContain("          name: visual-actual-linux\n          path: ${{ runner.temp }}/visual-actual\n");
     // the fan-in keeps the name and fails on anything but two successes, a cancelled run aside
     const web = job(r, "web");
     expect(web).toMatch(/^ {4}name: Web \(the site shell, built and judged\)\n {4}needs: \[gate, web-e2e, web-judge\]\n/u);

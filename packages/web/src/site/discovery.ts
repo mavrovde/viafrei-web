@@ -326,7 +326,7 @@ function llmsBody(full: boolean, now: Date = new Date()): string {
   ];
   if (full) {
     lines.push(
-      `## Tools (${catalogue.tools.length}, as the server lists them in release ${catalogue.release.version})`,
+      `## Tools (${catalogue.tools.length}, as the server lists them in release ${catalogue.serverCard.version})`,
       "",
       ...catalogue.tools.map((x) => `- \`${x.name}\` — ${x.title}: ${x.description}`),
       "",
@@ -371,13 +371,12 @@ export const llmsFullTxt = (): string => llmsBody(true);
  * `/.well-known/mcp/server-card.json`: the MCP Server Card (SEP-2127, #534),
  * the SAME document mcp.viafrei.de serves on `/.well-known/mcp.json` and
  * `/mcp/server-card`. It is not built here: `scripts/generate-catalogue.ts`
- * calls the server's own `serverCard()` (`packages/mcp/src/server/server-card.ts`)
- * at build time and writes its output into `generated/catalogue.json`, so the
- * name, the version (`SERVER_VERSION` of this tree, the release the catalogue
- * names), the remotes and `_meta` are the server's and typed nowhere in this
- * package — which reads no database and imports no workspace that holds one
- * (`scripts/check_web_boundary.sh`). `test/discovery.test.ts` pins this copy
- * deep-equal to the server's card.
+ * carries the card the old server built (2.6.59), and since the main app's 2.6.60 stamps it
+ * with viafrei-mcp's version from that server's recorded listing
+ * (`recorded/viafrei-mcp-listing.json`), so the name, the version, the remotes
+ * and `_meta` are the server's and typed nowhere in this package — which reads no database and imports no workspace that holds one
+ * (`scripts/check_web_boundary.sh`). `test/discovery.test.ts` checks the copy's
+ * version and the catalogue's names against that recorded listing.
  */
 export const serverCard = (): typeof catalogue.serverCard => catalogue.serverCard;
 
@@ -392,7 +391,7 @@ export const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=jUqCmjmgZc7SVATg6yb5ainO
 /**
  * The server card's two `/.well-known/` paths (#734). Both hosts answer both,
  * with the one document above: mcp.viafrei.de's `SERVER_CARD_PATHS`
- * (`packages/mcp/src/server/server-card.ts`) holds the same two, and
+ * (viafrei-mcp) holds the same two, and
  * `test/discovery.test.ts` fails when they part.
  */
 export const CARD_WELL_KNOWN_PATHS = ["/.well-known/mcp/server-card.json", "/.well-known/mcp.json"] as const;

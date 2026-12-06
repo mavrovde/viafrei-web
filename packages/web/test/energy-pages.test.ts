@@ -19,6 +19,7 @@ import { LIVE_LANGS } from "../src/site/pages.js";
 
 import type { FetchLike } from "../src/lib/tiles.js";
 import type { PostLike } from "../src/lib/fuel-refresh.js";
+import { API, apiAnswer, askBody } from "./refresh-api.js";
 
 const SLUG = "beispiel-beispielstadt-beispielweg-abcdefghij";
 const BASE = "http://digest.test";
@@ -137,16 +138,16 @@ describe("#1076 the page: resolved before anything renders", () => {
   });
 });
 
-const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 const req = (h: Record<string, string>, q = `station=${SLUG}&lang=de`, method = "GET") => new Request(`https://viafrei.de${FUEL_STATION_PATH}?${q}`, { method, headers: h });
 const PRICES = `<div class="${FUEL_STATION_ROOT}"><p>Super E5 1,69<sup>9</sup></p></div>`;
 const SENTENCE = `<div class="${FUEL_STATION_ROOT}"><p class="pcard__note">nur beim Ansehen</p></div>`;
 
 function refresh(): PostLike & { asked: string[] } {
   const asked: string[] = [];
-  const f = ((_u: string, init: { body: string }) => {
+  const f = ((_u: string, init: { body: string; headers: Record<string, string> }) => {
     asked.push(init.body);
-    return Promise.resolve({ status: 200, json: () => Promise.resolve({ state: "pending", queue: { position: 1, etaMs: 2000 } }) });
+    return Promise.resolve(apiAnswer(init, { state: "pending", queue: { position: 1, etaMs: 2000 } }));
   }) as unknown as PostLike & { asked: string[] };
   f.asked = asked;
   return f;
@@ -157,17 +158,17 @@ describe("#1076 the prices of one station: a person's view only (PF2/PF3), and a
   it("a person's view with nothing current asks the site door about the station's point, then shows the answer to be re-read", async () => {
     const d = digest(stale);
     const r = refresh();
-    const res = await fuelStationRoute(req(PERSON), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d, refreshUrl: "http://mcp.test", refreshFetch: r });
+    const res = await fuelStationRoute(req(PERSON), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d, refreshUrl: API, refreshFetch: r });
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("private, no-store");
     expect(res.headers.get("x-robots-tag")).toContain("noindex");
-    expect(r.asked).toEqual([JSON.stringify({ at: "pt:49.4500,11.0600" })]);
+    expect(r.asked).toEqual([askBody({ at: "pt:49.4500,11.0600" })]);
     expect(d.asked).toEqual([`${BASE}/internal/fuel/${SLUG}/prices?lang=de`, `${BASE}/internal/fuel/${SLUG}/prices?lang=de&fuel=pending&fuelPos=1&fuelEta=2`]);
     expect(await res.text()).toMatch(/^<div class="fuel-station" data-vf-refill="\d+"/);
   });
   it("prices inside the window: shown, nothing asked", async () => {
     const r = refresh();
-    const res = await fuelStationRoute(req(PERSON), { baseUrl: BASE, timeoutMs: 500, fetchImpl: digest(() => ({ body: PRICES })), refreshUrl: "http://mcp.test", refreshFetch: r });
+    const res = await fuelStationRoute(req(PERSON), { baseUrl: BASE, timeoutMs: 500, fetchImpl: digest(() => ({ body: PRICES })), refreshUrl: API, refreshFetch: r });
     expect(await res.text()).toBe(PRICES);
     expect(r.asked).toEqual([]);
   });
@@ -185,7 +186,7 @@ describe("#1076 the prices of one station: a person's view only (PF2/PF3), and a
       expect(stationPersonAsks(req(h))).toBe(false);
       const d = digest(stale);
       const r = refresh();
-      const res = await fuelStationRoute(req(h), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d, refreshUrl: "http://mcp.test", refreshFetch: r });
+      const res = await fuelStationRoute(req(h), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d, refreshUrl: API, refreshFetch: r });
       expect(await res.text()).toBe(SENTENCE);
       expect(res.headers.get("cache-control")).toBe("private, no-store");
       expect(d.asked).toEqual([`${BASE}/internal/fuel/${SLUG}/prices?lang=de&refused=1`]);
@@ -194,7 +195,7 @@ describe("#1076 the prices of one station: a person's view only (PF2/PF3), and a
   it("a HEAD asks nothing either; a malformed query is a 404 that asks nothing; a foreign answer is a 502", async () => {
     const r = refresh();
     const d = digest(stale);
-    await fuelStationRoute(req(PERSON, undefined, "HEAD"), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d, refreshUrl: "http://mcp.test", refreshFetch: r });
+    await fuelStationRoute(req(PERSON, undefined, "HEAD"), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d, refreshUrl: API, refreshFetch: r });
     expect(r.asked).toEqual([]);
     const d2 = digest(stale);
     for (const q of ["station=Aral&lang=de", "station=aral-52062&lang=de", `station=${SLUG}&lang=xx`, `lang=de`]) expect((await fuelStationRoute(req(PERSON, q), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d2 })).status).toBe(404);

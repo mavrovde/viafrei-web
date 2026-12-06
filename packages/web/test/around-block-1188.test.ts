@@ -222,7 +222,7 @@ describe("#1188 AC 2/4: the fuel rows under a fuel page leave its station out, a
     };
     return { f, asked };
   };
-  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
   beforeEach(() => resetSlugKeys());
 
   it("`not` is forwarded by its slug shape only, to a person's read; a crawler's answer reads nothing and carries none", async () => {

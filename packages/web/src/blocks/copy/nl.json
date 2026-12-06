@@ -160,7 +160,11 @@
           "one": "{n} aansluiting of knooppunt",
           "other": "{n} aansluitingen en knooppunten"
         }
-      }
+      },
+      "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}",
+      "noneHere": "geen",
+      "more": "en nog {n} – je AI-assistent noemt ze allemaal",
+      "landFrom": "vanaf hier {land}"
     },
     "kind": {
       "closure": "Afsluiting",
@@ -218,7 +222,11 @@
         "reference": "referentiegegevens"
       },
       "dataDate": "gegevens van {d}",
-      "sources": "bronnen: {list}"
+      "sources": "bronnen: {list}",
+      "quiet": "Niets gemeld:",
+      "checked": "gecontroleerd {t}",
+      "never": "nog niet gelezen",
+      "onAsk": "prijzen op aanvraag"
     },
     "ampel": {
       "head": "Verkeerslicht voor de {road}",
@@ -257,7 +265,11 @@
       },
       "more": "Meer redenen in de lijsten hieronder: {n}.",
       "grouped": "{n} ×",
-      "reasonsLabel": "Redenen"
+      "reasonsLabel": "Redenen",
+      "sight": {
+        "autobahnStale": "Beperkt zicht: de meldingen van Autobahn GmbH zijn mogelijk verouderd (stand {t})",
+        "autobahnMissing": "Beperkt zicht: de meldingen van Autobahn GmbH zijn nu niet leesbaar"
+      }
     },
     "timeline": {
       "timelineHead": "Vandaag, uur voor uur",
@@ -331,7 +343,10 @@
       "error": "De parkeerplaatsen zijn nu niet leesbaar.",
       "cap": "Getoond: {n} van {m} – eerst die met vrije plaatsen, daarna in volgorde langs de weg. Kies een traject om alles te zien.",
       "noLive": "Geen aantal vrije plaatsen: de exploitant meldt er geen.",
-      "osmCap": "Getoond: {n} van {m}, in volgorde langs de weg. Kies een traject om alles te zien."
+      "osmCap": "Getoond: {n} van {m}, in volgorde langs de weg. Kies een traject om alles te zien.",
+      "osm": "Meer parkeerplaatsen en parkeergarages volgens OpenStreetMap",
+      "offer": "Deze gegevens komen uit onze database die is afgeleid van OpenStreetMap. Een volledige, machineleesbare kopie (CSV) onder de ODbL 1.0 sturen we op verzoek gratis – contactgegevens in het {link}.",
+      "offerLink": "colofon"
     },
     "charging": {
       "head": "Laden",
@@ -408,7 +423,144 @@
       "point": "Elke regel geldt voor de locatie van het station zelf, niet voor de hele weg.",
       "clearAdd": "wegweerverwachting (model, geen meting) bij station {station}, {d}: {cls}"
     },
-    "km": "{km} vanaf het begin van de route"
+    "km": "{km} vanaf het begin van de route",
+    "map": {
+      "head": "Kaart",
+      "title": "Schematische kaart van de {road}",
+      "desc": "De {road} van {a} tot {b}, schematisch getekend langs de aansluitingen, met de gemelde afsluitingen, wegwerkzaamheden en files.",
+      "schematic": "Schematisch: de lijn verbindt de punten van de Location Code List in hun volgorde – niet op schaal, geen navigatiekaart. Waar de lijst een gat heeft, is ook de lijn onderbroken.",
+      "sources": "Bronnen van de kaart",
+      "legend": "Legenda",
+      "closure": "Afsluiting",
+      "roadworks": "Wegwerkzaamheden",
+      "jam": "File",
+      "junction": "Aansluiting of knooppunt",
+      "notDrawn": "Meldingen die niet dicht genoeg bij de lijn liggen en alleen in de lijsten staan: {n}.",
+      "stand": "Bijgewerkt om {t}",
+      "parking": "Verzorgingsplaats of vrachtwagenparking",
+      "charging": "Laadstation",
+      "weather": "Wegweerstation"
+    },
+    "rules": {
+      "head": "Op elke snelweg",
+      "speed": "Op de Duitse snelweg geldt geen algemene snelheidslimiet waar geen bord iets anders aangeeft; de adviessnelheid is 130 km/h. Wie harder rijdt, kan bij een ongeval medeaansprakelijk zijn. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Reddingsstrook: zodra het verkeer op een snelweg of weg buiten de bebouwde kom met minstens twee rijstroken per richting stokt, houd je een strook vrij tussen de meest linkse rijstrook en de rijstrook ernaast — meteen, niet pas als de zwaailichten komen. (§ 11 Abs. 2 StVO)",
+      "numbers": "112 bereikt ambulance en brandweer (in heel Europa), 110 de politie — gratis vanuit elk netwerk, ook zonder beltegoed. (Notrufverordnung (NotrufV))",
+      "reviewed": "Gecontroleerd op {d} · Ter informatie, geen juridisch advies."
+    },
+    "faq": {
+      "head": "Vragen over de {road}",
+      "closedQ": "Is de {road} afgesloten?",
+      "closedYes": "Ja – op de {road} nu gemeld: {counts} ({stand}).",
+      "closedNo": "Nee – op de {road} is op dit moment geen afsluiting gemeld ({stand}).",
+      "worksQ": "Waar zijn werkzaamheden op de {road}?",
+      "worksYes": "Op de {road} nu gemeld: {counts} ({stand}).",
+      "worksNo": "Op de {road} zijn op dit moment geen werkzaamheden gemeld ({stand}).",
+      "jamQ": "Staat er file op de {road}?",
+      "jamYes": "Ja – op de {road} nu gemeld: {counts} ({stand}).",
+      "jamNo": "Nee – op de {road} is op dit moment geen file gemeld ({stand}).",
+      "at": "Waar: {list}."
+    },
+    "ask": {
+      "head": "Vraag het je AI-assistent",
+      "invite": "Verbind ViaFrei één keer met je AI-assistent – daarna vraag je gewoon. Geen account, geen sleutel.",
+      "address": "Adres",
+      "how": "Zo verbind je hem",
+      "example": "Bijvoorbeeld",
+      "source": "Bron: {s}",
+      "qJams": "Staat er nu file op de {road}?",
+      "aJams": "Ja, {jams}. Eerst: {where} (stand {t}).",
+      "delay": "+{m} min",
+      "qClosures": "Is de {road} nu ergens afgesloten?",
+      "aClosures": "Ja, {closures}, bijvoorbeeld {where} (stand {t}).",
+      "qPlanned": "Welke volledige afsluitingen zijn er de komende {d} dagen gepland op de {road}?",
+      "aPlanned": "{planned}. De volgende vanaf {s}: {where} (stand {t}).",
+      "qRoute": "Waar begint en eindigt de {road}?",
+      "aRoute": "De {road} loopt van {a} tot {b}, met {n}.",
+      "qRescue": "Waar moet ik op letten bij een file op de {road}?",
+      "plannedN": {
+        "one": "{n} geplande volledige afsluiting",
+        "other": "{n} geplande volledige afsluitingen"
+      },
+      "qTruck": "Waar vind ik nu een vrije vrachtwagenparkeerplaats aan de {road}?",
+      "aTruck": "{name} {where}: {n} vrij (stand {t}).",
+      "qCharge": "Waar kan ik snelladen aan de {road}?",
+      "aCharge": "Op {n} met minstens {kw} kW, bijvoorbeeld {name} {where}, tot {max} kW (gelezen {t}).",
+      "sites": {
+        "one": "{n} locatie",
+        "other": "{n} locaties"
+      }
+    },
+    "amenity": {
+      "head": "Voorzieningen volgens de uitgever: {list}",
+      "none": "Voorzieningen: niet opgegeven",
+      "words": {
+        "toilet": "toilet",
+        "accessible_toilet": "toegankelijk toilet",
+        "shower": "douche",
+        "restaurant": "restaurant",
+        "snack": "snackbar",
+        "cafe": "café",
+        "shop": "winkel",
+        "fuel": "tankstation",
+        "charging": "laadpaal",
+        "drinking_water": "drinkwater",
+        "picnic": "picknickplaats",
+        "playground": "speeltuin",
+        "wifi": "wifi",
+        "security": "beveiligd terrein"
+      },
+      "no": {
+        "toilet": "geen toilet",
+        "accessible_toilet": "geen toegankelijk toilet",
+        "shower": "geen douche",
+        "restaurant": "geen restaurant",
+        "snack": "geen snackbar",
+        "cafe": "geen café",
+        "shop": "geen winkel",
+        "fuel": "geen tankstation",
+        "charging": "geen laadpaal",
+        "drinking_water": "geen drinkwater",
+        "picnic": "geen picknickplaats",
+        "playground": "geen speeltuin",
+        "wifi": "geen wifi",
+        "security": "geen beveiligd terrein"
+      }
+    },
+    "intro": {
+      "route": "De {road} loopt van {a} tot {b}",
+      "km": ", schematisch ongeveer {km} lang",
+      "lands": ", door {list}",
+      "junctions": {
+        "one": ", met {n} aansluiting",
+        "other": ", met {n} aansluitingen en knooppunten"
+      },
+      "interchanges": {
+        "one": " (waarvan {n} knooppunt)",
+        "other": " (waarvan {n} knooppunten)"
+      },
+      "end": "."
+    },
+    "search": {
+      "label": "Zoeken op de {road}",
+      "hint": "Een afrit, het nummer, een stad of een woord, bijvoorbeeld {junction}, 33, verzorgingsplaats of afsluiting.",
+      "button": "Zoeken",
+      "head": "Zoeken op de {road}",
+      "found": {
+        "one": "{n} resultaat voor ‘{q}’",
+        "other": "{n} resultaten voor ‘{q}’"
+      },
+      "none": "Niets gevonden op de {road} voor ‘{q}’.",
+      "didYouMean": "Bedoelde u:",
+      "catalogue": "Zoeken op alle autosnelwegen",
+      "reset": "Zoekopdracht wissen",
+      "junctions": "Afritten en knooppunten",
+      "lands": "Deelstaten",
+      "rules": "Regels",
+      "stretch": "Het traject rond {junction} tonen",
+      "stand": "stand {t}",
+      "moreInGroup": "en nog {n} – zoek preciezer"
+    }
   },
   "fuel": {
     "nearest": "De dichtstbijzijnde tankstations binnen {d}",
@@ -623,7 +775,9 @@
       "lead": "De dichtstbijzijnde grote en middelgrote steden binnen {d}, elk met het stoplicht van zijn snelwegen:",
       "none": "Geen grote of middelgrote stad binnen {d}.",
       "along": "aan {roads}",
+      "alongNone": "geen snelweg binnen {d}",
       "note": "Het stoplicht van een plaats is het slechtste van zijn snelwegen, elk bij de dichtstbijzijnde afrit – zoals zijn eigen pagina het toont.",
+      "stateUnread": "De stoplichten van de plaatsen konden zojuist niet worden gelezen.",
       "unread": "De buursteden konden zojuist niet worden gelezen.",
       "big": "grote stad",
       "mid": "middelgrote stad"
@@ -643,6 +797,96 @@
       "hgv": "Vrachtwagens",
       "unnamed": "plaats zonder straat",
       "notice": "Gebruiksinstructie (§ 23 Abs. 1c StVO): wie een voertuig bestuurt, mag tijdens het rijden geen technisch apparaat en geen app-functie bedienen of gebruiken die verkeerscontroles weergeeft of verstoort. Dit geldt ook voor de smartphone van een passagier als de bestuurder daarvan profiteert (OLG Karlsruhe). Overtredingen kosten 75 € en één punt in Flensburg. Deze gegevens zijn uitsluitend bedoeld voor planning vóór vertrek of tijdens een stop. De locaties komen uit officiële en open bronnen en kunnen onvolledig of verouderd zijn; mobiele controles zijn altijd en overal mogelijk. Houd u altijd aan de geldende maximumsnelheid. Geen juridisch advies."
+    },
+    "zone": {
+      "head": "Milieuzone",
+      "green": "{name}: milieuzone — toegang alleen met de groene sticker (emissieklasse 4).",
+      "extent": "De zone omvat het gebied dat op de {link} beschreven staat, niet noodzakelijk de hele plaats.",
+      "extentLink": "Duitse pagina van deze plaats",
+      "excluded": "{name} heeft een milieuzone; de gegevens ervan mogen we niet doorgeven. Zonder groene sticker kun je er beter niet in rijden.",
+      "none": "{name} heeft geen milieuzone en vereist geen sticker.",
+      "lifted": "{name}: de milieuzone is op {d} opgeheven; een sticker is daar niet meer nodig — de borden ter plaatse zijn beslissend.",
+      "reviewed": "Gecontroleerd op {d} · Ter informatie, geen juridisch advies.",
+      "ask": "Welke regels gelden voor de milieuzone in {place}?",
+      "whereCentre": "Het centrum van {place}",
+      "wherePoint": "Het gekozen punt",
+      "zoneIn": "{where} ligt binnen de {zone}.",
+      "zoneOut": "{where} ligt buiten de {zone}; de grens ligt op {d}.",
+      "zoneReleased": "{where} ligt in een vrijgesteld gebied aan de rand van de milieuzone ({zone}).",
+      "zoneGreenFact": "Vrijwel elke bewegwijzerde zone vraagt de groene sticker; het onderbord is beslissend.",
+      "zoneDate": "Zonegegevens per {d} (datum van de uitgever).",
+      "zoneRead": "Zonegrens laatst opgehaald op {d}."
+    },
+    "ask": {
+      "label": "Vraag het je AI-assistent",
+      "q": {
+        "warnings": "Is er nu een noodweerwaarschuwing voor {place}?",
+        "stations": "Wat vertrekt er als volgende in {place}, en is het op tijd?",
+        "fuel": "Waar tank ik in {place} nu het goedkoopst?",
+        "parking": "Waar kan ik parkeren in {place}?",
+        "roads": "Zijn er afsluitingen of files bij {place}?",
+        "motorways": "Zijn er nu files of afsluitingen op de snelweg bij {place}?",
+        "lorry": "Waar vind ik een vrachtwagenparkeerplaats bij {place}?",
+        "charging": "Waar is de dichtstbijzijnde laadpaal in {place}?",
+        "groceries": "Waar is de dichtstbijzijnde supermarkt in {place}?",
+        "health": "Waar is de dichtstbijzijnde apotheek in {place}?",
+        "money": "Waar is de dichtstbijzijnde geldautomaat in {place}?",
+        "food": "Waar kan ik eten in {place}?",
+        "lodging": "Waar vind ik een hotel in {place}?",
+        "garage": "Waar is de dichtstbijzijnde autogarage in {place}?",
+        "police": "Waar is het dichtstbijzijnde politiebureau in {place}?",
+        "toilets": "Waar is het dichtstbijzijnde openbare toilet in {place}?",
+        "neighbours": "Hoe is de situatie in de plaatsen rondom?",
+        "speed": "Waar staan de flitspalen in {place}?"
+      },
+      "watch": {
+        "warnings": "Laat het me hier in de chat weten zodra er een noodweerwaarschuwing voor {place} komt.",
+        "stations": "Laat het me hier in de chat weten als de volgende vertrekken in {place} vertraging hebben.",
+        "roads": "Laat het me hier in de chat weten als de verkeerssituatie bij {place} verandert.",
+        "motorways": "Laat het me hier in de chat weten als er op de snelwegen bij {place} een afsluiting bijkomt.",
+        "charging": "Laat het me hier in de chat weten zodra bij de dichtstbijzijnde laadpaal in {place} een laadpunt vrijkomt."
+      }
+    },
+    "chargingFilter": {
+      "legend": "Laadpalen filteren",
+      "operator": "Exploitant",
+      "operatorAll": "alle exploitanten",
+      "operatorNone": "exploitant niet vermeld",
+      "power": "Vermogen",
+      "bandUpTo": "tot {kw} kW",
+      "bandRange": "{a}–{b} kW",
+      "bandFrom": "vanaf {kw} kW",
+      "plug": "Stekker",
+      "type2": "Type 2",
+      "freeNow": "nu vrij",
+      "apply": "Toepassen",
+      "reset": "Filters wissen",
+      "summary": "Laadlocaties binnen {d}: {n}",
+      "terms": "Voorwaarden",
+      "term": {
+        "open247": "24/7 open",
+        "card": "pinnen bij de laadpaal",
+        "free": "gratis",
+        "public": "openbaar toegankelijk"
+      },
+      "termSource": "Het laadpaalregister van de Bundesnetzagentur noemt deze voorwaarden; „gratis” ook een exploitant wiens gepubliceerde ad-hoctarief 0 is (hooguit 90 dagen oud).",
+      "noMatch": "Geen laadlocatie binnen {d} past bij uw keuze: {filters}.",
+      "matching": {
+        "one": "{n} van {m} laadlocaties binnen {d} past",
+        "other": "{n} van {m} laadlocaties binnen {d} passen"
+      },
+      "hidden": "Verborgen: {n}",
+      "among": "waarvan {list}",
+      "noPower": "{n} zonder vermeld vermogen",
+      "noOperator": "{n} zonder vermelde exploitant",
+      "freeChecked": {
+        "one": "Nu vrij: {f} van {n} gecontroleerde laadlocatie",
+        "other": "Nu vrij: {f} van {n} gecontroleerde laadlocaties"
+      },
+      "taken": "{n} bezet of buiten gebruik",
+      "stale": "{n} met een verouderde status (laatst {t})",
+      "noStatus": "{n} zonder statusgegevens",
+      "noLive": "Hier publiceert geen exploitant een live status – we kunnen niet zeggen of een laadpunt vrij is."
     }
   },
   "board": {
@@ -787,7 +1031,13 @@
         "stepFree": "Drempelvrij",
         "stepFreeNote": "Drempelvrij: alleen sporen waarvan de lift of helling nu werkt; een onbekende toestand telt niet.",
         "reset": "Alles wissen"
-      }
+      },
+      "chipCancelled": "Uitvallende treinen: {n}",
+      "chipLiftsOk": "alle liften en roltrappen werken",
+      "chipLive": "Bijgewerkt {t}",
+      "now": "Nu",
+      "servedBy": "Bediend door",
+      "linesHere": "Lijnen hier"
     },
     "rail": {
       "late": "Meer dan {m} min vertraagd: {n} van {of}",
@@ -798,7 +1048,11 @@
       "sight": "Beperkt zicht: realtimegegevens mogelijk verouderd",
       "line": "Lijn {line}: {lamp}",
       "green": "Volgens onze bronnen niets gemeld – geen garantie",
-      "few": "Te weinig ritten voor een oordeel"
+      "few": "Te weinig ritten voor een oordeel",
+      "dep": "vertrekken",
+      "arr": "aankomsten",
+      "lines": "Lamp per lijn",
+      "long": "Langeafstand"
     },
     "lampGrey": "Grijs",
     "alertLines": "lijn {lines}",
@@ -822,6 +1076,30 @@
       "motorways": "Snelwegen in de buurt",
       "stations": "Stations in de buurt",
       "km": "{km} km"
+    },
+    "nearby": {
+      "title": "Haltes in de buurt",
+      "lead": "Metro, tram en bus binnen {d} lopen",
+      "none": "Geen andere halte binnen {d}.",
+      "error": "De haltes in de buurt zijn nu niet leesbaar.",
+      "noDepartures": "Geen vertrek in het komende uur.",
+      "all": "Alle vertrektijden van deze halte",
+      "roadsTitle": "Verkeer rond het station",
+      "roadsInner": "Tot {d}",
+      "roadsOuter": "{a} tot {b}",
+      "roadsNone": "Geen verkeersmelding binnen {d}.",
+      "roadsError": "De verkeersmeldingen zijn nu niet leesbaar.",
+      "map": "Kaart: het station in het midden, de haltes met hun letters"
+    },
+    "parkingCharging": {
+      "title": "Parkeren en opladen",
+      "lead": "Parkeerplaatsen en laadpalen binnen {d} van het station",
+      "noParking": "We kennen geen parkeerplaats binnen {d}.",
+      "noCharging": "We kennen geen laadpaal binnen {d}."
+    },
+    "sources": {
+      "title": "Bronnen",
+      "lead": "Deze pagina gebruikt open data; elke bron met licentie en datum:"
     }
   },
   "state": {
@@ -890,7 +1168,11 @@
       "more": "+{n} meer",
       "note": "Wegwerkzaamheden van korte duur worden op korte termijn gepland en vaak gewijzigd; ze vervangen noch een vergunning voor exceptioneel en zwaar transport noch de routecontrole vóór vertrek (onze vertaling van de opmerking van de uitgever)."
     },
-    "longHead": "Volledige afsluitingen langer dan een dag"
+    "longHead": "Volledige afsluitingen langer dan een dag",
+    "mapDesc": "Kaart van {land} met de meldingen op de snelwegen die een locatie hebben: {n}.",
+    "mapNote": "Vereenvoudigde kaart: de grenzen van het BKG, elk punt op de gemelde plek.",
+    "mapRoads": "Snelwegen in {land}",
+    "timelineNote": "Files op de snelwegen van de deelstaat, per uur; een file telt in de deelstaat waar zijn gemelde punt ligt."
   },
   "news": {
     "badge": "Verkeer",
@@ -927,5 +1209,41 @@
     "staleOnly": "status van {t} — mogelijk verouderd",
     "type2": "Type 2",
     "stand": "stand {t}"
+  },
+  "lmap": {
+    "layers": "Lagen",
+    "roads": "Autosnelweg",
+    "works": "Wegwerkzaamheden",
+    "zoom": "Zoom",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "reset": "Hele kaart",
+    "time": "Tijd",
+    "now": "Nu",
+    "asOf": "Stand {t} – niet actueel",
+    "loading": "Laden …",
+    "none": "Voor dit tijdstip zijn er geen gegevens.",
+    "hint": "Verschuiven: slepen of pijltjestoetsen. Zoomen: muiswiel, twee vingers of + en −.",
+    "free": "vrij",
+    "roadworks": "wegwerkzaamheden",
+    "jam": "file",
+    "closure": "afsluiting",
+    "rail": "Trein",
+    "warn": "Weerswaarschuwingen",
+    "sa": "Vertragingen (CC BY-SA)",
+    "railLegend": "Trajecten: alleen het net van DB InfraGO, vereenvoudigd",
+    "station": "Station",
+    "warnLegend": "Weerswaarschuwing in ten minste een deel van de Kreis (samengevat)",
+    "warnPast": "De kaart toont weerswaarschuwingen alleen voor nu.",
+    "saLicence": "De spoorlaag met vertragingskleuren en gemarkeerde lijnen is gebaseerd op gegevens uit {db} onder licentie CC BY-SA (gelijk delen): wie ze doorgeeft of er iets nieuws op bouwt, moet het resultaat onder dezelfde licentie en met deze bronvermeldingen vrijgeven. Wij geven deze laag vrij onder {licence}.",
+    "saLateKey": "Station met één uitval of met ten minste {latePct} % van de vertrekken in het komende uur meer dan {min} min vertraagd",
+    "saBadKey": "Station met ten minste {cancelledPct} % van de vertrekken in het komende uur uitgevallen of ten minste {redLatePct} % meer dan {min} min vertraagd",
+    "saShareKey": "Aandelen tellen vanaf {n} vertrekken in het uur",
+    "mapTitle": "De Duitse snelwegen, schematisch",
+    "mapDesc": "Elke snelweg als lijn door de punten van de Location Code List; gemarkeerd zijn die met nu een afsluiting of een file.",
+    "mapLine": "Snelweg (schematisch)",
+    "mapHot": "met nu een afsluiting of file",
+    "mapHead": "Overzicht",
+    "nothing": "niets gemeld"
   }
 }

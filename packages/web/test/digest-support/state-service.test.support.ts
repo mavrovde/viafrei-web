@@ -6,8 +6,10 @@ import type pg from "pg";
 import {
   JAM_HISTORY_SQL,
   JAM_USUAL_SQL,
+  LAND_TRAFFIC_KEY_SQL,
   LAND_TRAFFIC_SQL,
   LAND_TRAFFIC_TICK_SQL,
+  LAND_TRAFFIC_UNTIL_SQL,
   LIVE_FEEDS_CHECKED_SQL,
   MOTORWAY_PLAN_CHECKS_SQL,
   MOTORWAY_PLANS_SQL,
@@ -70,6 +72,9 @@ export function stateDb(
     readonly rows?: readonly LandTrafficRow[];
     readonly cities?: readonly StateCityRow[];
     readonly fail?: () => boolean;
+    /** 2.6.43: the national read's data key (`LAND_TRAFFIC_KEY_SQL`) and the instant its answer can change on the clock. */
+    readonly key?: () => string;
+    readonly until?: Date | null;
     /** #1182: the later sections' answers; a statement named in `failExtra` is rejected. */
     readonly extents?: readonly StateExtentRow[];
     readonly warnings?: readonly StateWarningRow[];
@@ -96,6 +101,8 @@ export function stateDb(
     if (o.fail?.() === true) return Promise.reject(new Error("boom"));
     if (text === LAND_TRAFFIC_TICK_SQL) return Promise.resolve(result([{ tick: o.tick === undefined ? new Date(STATE_AT.getTime() - 120_000) : o.tick, roads: 3 }]));
     if (text === LAND_TRAFFIC_SQL) return Promise.resolve(result(o.rows ?? [stateRow()]));
+    if (text === LAND_TRAFFIC_KEY_SQL) return Promise.resolve(result([{ key: o.key?.() ?? "k" }]));
+    if (text === LAND_TRAFFIC_UNTIL_SQL) return Promise.resolve(result([{ until: o.until ?? null }]));
     if (text === STATE_CITIES_SQL) return Promise.resolve(result(o.cities ?? [{ ags: "09162000", name: "München" }]));
     const x = (k: StateExtraKey, rows: readonly unknown[]): Promise<pg.QueryResult> =>
       o.failExtra?.includes(k) === true ? Promise.reject(new Error(`${k} down`)) : Promise.resolve(result(rows));

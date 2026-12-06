@@ -34,6 +34,7 @@ import type { Lang } from "../site/pages.js";
 import { digestFetch } from "./agent-class.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import type { FetchLike, TileFetchOptions } from "./tiles.js";
+import { readDeadline } from "./read-deadline.js";
 
 /** The public route the script asks. */
 export const LIVE_MAP_ROUTE = "/fragment/motorway-overlay";
@@ -409,10 +410,17 @@ fetch("${LIVE_MAP_FIGURE_ROUTE}?lang=" + C.lang, { credentials: "omit", headers:
   })
   .catch(function () {});`;
 
-/** The live map script's version: its minified text's hash, so a file kept a day is never an old script. */
+/**
+ * The live map script's version: its minified text's hash. The file's body is that text and the `lang` of its address,
+ * nothing else, so one address is one body for ever and the file is kept a year, immutable (the perf round of
+ * 2026-12-02: a day's lifetime made every visitor of the next day ask for the same bytes again).
+ */
 export function liveMapScriptVersion(): string {
   return createHash("sha256").update(INLINE_SCRIPTS.lmap).digest("base64url").slice(0, 12);
 }
+
+/** The script file's lifetime: its address names its body (`liveMapScriptVersion`), so it never changes under it. */
+export const LIVE_MAP_SCRIPT_CACHE = "public, max-age=31536000, immutable";
 
 /** The home's call of the loader. */
 export function liveMapLoaderScript(lang: Lang): string {
@@ -421,14 +429,14 @@ export function liveMapLoaderScript(lang: Lang): string {
 
 /**
  * GET `/fragment/live-map.js?lang=<l>&v=<version>`: the live map's script as a file — the inline one's exact text, so
- * the home runs the same code as the index. Kept a day under its version; any other version or parameter is refused.
+ * the home runs the same code as the index. Kept a year, immutable, under its version; any other version or parameter is refused.
  */
 export function liveMapScriptFile(req: Request): Response {
   if (req.method !== "GET") return empty(405, { allow: "GET" });
   const q = new URL(req.url).searchParams;
   const lang = q.get("lang") ?? "";
   if (!isLang(lang) || q.get("v") !== liveMapScriptVersion() || [...q.keys()].some((k) => k !== "lang" && k !== "v")) return empty(400);
-  return new Response(liveMapScript(lang), { status: 200, headers: { "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "public, max-age=86400" } });
+  return new Response(liveMapScript(lang), { status: 200, headers: { "content-type": "text/javascript; charset=utf-8", "x-robots-tag": "noindex", "cache-control": LIVE_MAP_SCRIPT_CACHE } });
 }
 
 /** The home's figure as the digest renders it: one live map, under the home's id, nothing that runs. */
@@ -472,9 +480,10 @@ export async function liveMapFigureRoute(req: Request, o: TileFetchOptions): Pro
   // A tag is forwarded only when it was made with THIS wrapper; another (an older release's) asks unconditionally.
   const asked = req.headers.get("if-none-match");
   const inner = asked !== null && asked.endsWith(fold) ? `${asked.slice(0, -fold.length)}"` : null;
+  const deadline = readDeadline(o.timeoutMs);
   try {
     const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const r = await get(`${o.baseUrl}/internal/map/live?lang=${lang}`, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "text/html", ...(inner !== null && ETAG.test(inner) ? { "if-none-match": inner } : {}) } });
+    const r = await get(`${o.baseUrl}/internal/map/live?lang=${lang}`, { signal: deadline.signal, headers: { accept: "text/html", ...(inner !== null && ETAG.test(inner) ? { "if-none-match": inner } : {}) } });
     const etag = r.headers.get("etag");
     const own: Record<string, string> = { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "no-cache" };
     if (etag !== null && ETAG.test(etag)) own["etag"] = `${etag.slice(0, -1)}${fold}`;
@@ -488,6 +497,8 @@ export async function liveMapFigureRoute(req: Request, o: TileFetchOptions): Pro
     return new Response(homeMapFold(lang, body), { status: 200, headers: own });
   } catch {
     return empty(504);
+  } finally {
+    deadline.clear();
   }
 }
 /** What the overlay route answers with, beside the body. */
@@ -534,9 +545,11 @@ export async function motorwayOverlayRoute(req: Request, o: TileFetchOptions): P
   const h = q.get("h");
   if (!isLang(lang) || (h !== null && !/^(?:[0-9]|1[0-9]|2[0-3])$/.test(h)) || [...q.keys()].some((k) => k !== "lang" && k !== "h")) return empty(400);
   const asked = req.headers.get("if-none-match");
+  const hour = h === null ? "" : `&h=${h}`;
+  const deadline = readDeadline(o.timeoutMs);
   try {
     const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const r = await get(`${o.baseUrl}/internal/motorway/overlay?lang=${lang}${h === null ? "" : `&h=${h}`}`, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "application/json", ...(asked !== null && ETAG.test(asked) ? { "if-none-match": asked } : {}) } });
+    const r = await get(`${o.baseUrl}/internal/motorway/overlay?lang=${lang}${hour}`, { signal: deadline.signal, headers: { accept: "application/json", ...(asked !== null && ETAG.test(asked) ? { "if-none-match": asked } : {}) } });
     const etag = r.headers.get("etag");
     const own: Record<string, string> = { ...HEADERS, "cache-control": h === null ? "no-cache" : "private, max-age=600" };
     if (etag !== null && ETAG.test(etag)) own["etag"] = etag;
@@ -551,6 +564,8 @@ export async function motorwayOverlayRoute(req: Request, o: TileFetchOptions): P
     return new Response(body, { status: 200, headers: own });
   } catch {
     return empty(504);
+  } finally {
+    deadline.clear();
   }
 }
 
@@ -588,10 +603,11 @@ export async function mapLayerRoute(req: Request, o: TileFetchOptions): Promise<
   const l = q.get("l") ?? "";
   if (!isLang(lang) || !["rail", "kreise", "sa"].includes(l) || [...q.keys()].some((k) => k !== "lang" && k !== "l")) return empty(400);
   const asked = req.headers.get("if-none-match");
+  const deadline = readDeadline(o.timeoutMs);
   try {
     const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
     const path = l === "sa" ? "rail-sa" : l;
-    const r = await get(`${o.baseUrl}/internal/map/${path}?lang=${lang}`, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: l === "sa" ? "application/json" : "image/svg+xml", ...(asked !== null && ETAG.test(asked) ? { "if-none-match": asked } : {}) } });
+    const r = await get(`${o.baseUrl}/internal/map/${path}?lang=${lang}`, { signal: deadline.signal, headers: { accept: l === "sa" ? "application/json" : "image/svg+xml", ...(asked !== null && ETAG.test(asked) ? { "if-none-match": asked } : {}) } });
     const etag = r.headers.get("etag");
     const own: Record<string, string> = { "content-type": l === "sa" ? "application/json; charset=utf-8" : "image/svg+xml; charset=utf-8", "x-robots-tag": "noindex", "cache-control": l === "sa" ? "no-cache" : "public, max-age=86400" };
     if (etag !== null && ETAG.test(etag)) own["etag"] = etag;
@@ -606,5 +622,7 @@ export async function mapLayerRoute(req: Request, o: TileFetchOptions): Promise<
     return new Response(body, { status: 200, headers: own });
   } catch {
     return empty(504);
+  } finally {
+    deadline.clear();
   }
 }

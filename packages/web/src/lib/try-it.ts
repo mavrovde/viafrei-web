@@ -1,7 +1,7 @@
 /**
  * The developers page's "try it" (#992): ONE whole `tools/call` result as our own server received it minutes ago,
- * read from the MCP process's internal listener (`/internal/examples/call?key=charging`, compose network only — the
- * MCP side's `INTERNAL_EXAMPLE_CALL_ROUTE`). The MCP side serves it only while it is younger than its own age ceiling;
+ * read from the digest (the main app's 2.6.60; `/internal/examples/call?key=charging`, cluster only — the
+ * digest's `EXAMPLE_CALL_ROUTE`). The digest serves it only while it is younger than its own age ceiling;
  * this side refuses anything older than `TRY_IT_MAX_AGE_MS` as well, so a page can never print a stale call as the
  * server's answer, and refuses any shape it does not know. No call held, a slow listener or a refused body is the
  * page's error state, never a sample: there is no recorded fallback by construction.
@@ -9,6 +9,8 @@
  * Nothing here calls the public server: a test serves the route from a loopback stub (`e2e/asks-stub.ts`).
  */
 import type { FetchLike } from "./tiles.js";
+import { digestFetch } from "./agent-class.js";
+import { readDeadline } from "./read-deadline.js";
 
 export const TRY_IT_PATH = "/internal/examples/call?key=charging";
 /** The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. */
@@ -48,13 +50,16 @@ export function parseTryIt(body: unknown, now: Date): TryItCall | null {
 /** One GET under its deadline; no listener configured, a timeout, a non-200 or a refused body: null. */
 export async function fetchTryIt(o: { readonly baseUrl: string | undefined; readonly timeoutMs: number; readonly fetchImpl?: FetchLike; readonly now?: Date }): Promise<TryItCall | null> {
   if (o.baseUrl === undefined) return null;
-  const f: FetchLike = o.fetchImpl ?? ((url, init) => fetch(url, init));
+  const f: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
+  const deadline = readDeadline(o.timeoutMs);
   try {
-    const r = await f(`${o.baseUrl}${TRY_IT_PATH}`, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "application/json" } });
+    const r = await f(`${o.baseUrl}${TRY_IT_PATH}`, { signal: deadline.signal, headers: { accept: "application/json" } });
     if (r.status !== 200) return null;
     return parseTryIt(JSON.parse(await r.text()), o.now ?? new Date());
   } catch {
     return null;
+  } finally {
+    deadline.clear();
   }
 }
 

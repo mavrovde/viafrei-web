@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { defineMiddleware } from "astro:middleware";
 import { logLine } from "./lib/log.js";
 import { DEGRADED_HEADER } from "./lib/degraded.js";
-import { readEnv } from "./lib/env.js";
+import { fromApi, readEnv } from "./lib/env.js";
 import { legacyDecision, legacyRedirect } from "./lib/legacy-redirects.js";
 import { budgetFrom } from "./lib/page-budget.js";
 import { routeTemplate } from "./lib/log-mask.js";
@@ -14,12 +14,14 @@ import { varyWith } from "./lib/vary.js";
 import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
 import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
 import { keepStationNames } from "./lib/station-names.js";
+import { warmExitCatalogue } from "./lib/sitemap-api.js";
 import { requestAgentClass } from "./overload/verified-class.js";
 import { REDIRECT_VARY, decideLanguage, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
 import { overloadGate, PASS_ROUTE, passRoute } from "./overload/challenge.js";
 import { overloadDeps } from "./overload/index.js";
 import { passKeyFrom } from "./overload/pass.js";
 import { stagingOf, withStagingRobots } from "./lib/staging.js";
+import { oneConnectNote } from "./lib/connect-note.js";
 
 /**
  * One nonce per request, the CSP header for it, and the nonce written onto the script and style elements of the
@@ -87,7 +89,10 @@ const CLARITY = STAGING ? undefined : CLARITY_ID;
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   // #1205: the station list is held from this process's first request, not from its first station page's
-  keepStationNames({ baseUrl: readEnv().digestUrl });
+  const env = readEnv();
+  keepStationNames({ baseUrl: env.digestUrl });
+  // viafrei-web#13: the exit catalogue the exit pages' robots read, asked from the first request too (`warmExitCatalogue`)
+  if (fromApi(env, "exit")) warmExitCatalogue(env.apiUrl);
   // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one
   // reads on the digest's search lane, an unverified claim of it does not
   const cls = await requestAgentClass(context.request.headers, overloadDeps());
@@ -199,7 +204,8 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // #1103: the nonce goes onto every page's <style> and <script> elements — a page's inline style does not depend on
   // whether it carries a script, and every page's policy names the nonce in `style-src` (`noScriptPolicy`).
   // viafrei-web#13: the API pages' map-app slots become the request's platform links as the page leaves
-  const html = withNonce(resolveMapApps(raw, context.locals.mapPlatform), nonce);
+  // a page of many example answers carries the connect how-to once, every later note a link to it
+  const html = withNonce(oneConnectNote(resolveMapApps(raw, context.locals.mapPlatform)), nonce);
   headers.delete("content-length");
   return new Response(html, { status: response.status, headers });
 };

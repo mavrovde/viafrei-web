@@ -25,9 +25,7 @@ export default defineConfig({
       // cross-repo (viafrei-web#2, docs/moved-from-viafrei.md): whole files whose other side is a RECORDED
       // fixture of viafrei's — provider payloads and real local answers, which do not travel into this
       // repository (it is to be public, and the payloads' terms are viafrei's) — so they are not run here.
-      "packages/web/test/city-jams-agreement.test.ts", // fixtures/mobilithek/recorded/*.xml + a migrated database
-      "packages/web/test/station-describe-parity.test.ts", // fixtures/stada/station-pages.json
-      "packages/web/test/place-asks.test.ts", // packages/mcp/src/server/site-examples.fixture.json
+      "packages/web/test/place-asks.test.ts", // packages/digest/src/server/site-examples.fixture.json
     ],
     setupFiles: ["./test/offline-setup.ts"],
     testTimeout: 20_000,

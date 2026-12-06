@@ -29,12 +29,8 @@ api      env:VIAFREI_API_URL
 api      env:VIAFREI_API_KEY
 api      host:api
 
-# --- viafrei-mcp: the example asks, wherever the site shows them (decision 4) --------------------
-# The example asks and the live try-it call; the pages and the fragment that show those examples
-# are the only ones that hand the address on.
-mcp      env:MCP_INTERNAL_URL  scope=packages/web/src/lib/env.ts
-mcp      field:mcpInternalUrl  scope=packages/web/src/lib/env.ts,packages/web/src/layouts/Home.astro,packages/web/src/layouts/BusinessPage.astro,packages/web/src/layouts/DevelopersPage.astro,packages/web/src/layouts/ExamplesPage.astro,packages/web/src/pages/fragment/place.ts,packages/web/src/pages/[lang]/place/[slug].astro
-mcp      host:mcp              scope=packages/web/src/lib/env.ts
+# --- viafrei-mcp: none. The example asks and the try-it call are the digest's routes since the main
+# app's 2.6.60 (`/internal/examples…`, pending below with the digest); the site has no address of its own for it.
 
 # --- the site itself ------------------------------------------------------------------------------
 self     host:127.0.0.1:8792
@@ -58,6 +54,9 @@ setting  env:APP_BUILT_AT
 setting  env:ASTRO_NODE_AUTOSTART
 setting  env:ASTRO_TELEMETRY_DISABLED
 setting  env:NODE_ENV
+# The test build's switch (the root `npm run web:build`): read at BUILD time by astro.config.mjs to freeze the
+# server clock for the browser checks (src/site/clock.ts); names no address, and the image builds without it.
+setting  env:VF_TEST_BUILD
 setting  env:VF_MOTORWAY_AROUND
 setting  env:IMPRESSUM_NAME
 setting  env:IMPRESSUM_STREET
@@ -70,6 +69,7 @@ setting  env:CONTACT_EMAIL
 setting  env:WEB_PASS_KEY
 setting  env:HOME
 setting  env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD
+setting  env:NODE_OPTIONS scope=packages/web/src/lib/heap-budget.ts
 
 # --- the browser, behind consent or as a map asset (decision 6) ------------------------------------
 # Google tag and Analytics, Microsoft Clarity: started by the consent island after accept only.
@@ -91,9 +91,6 @@ pending  host:127.0.0.1:8791      until=#13
 pending  host:fragcache           until=#13
 pending  field:digestUrl          until=#13
 pending  field:fragmentUrl        until=#13
-# The fuel card's on-demand refresh, asked of the MCP process's internal listener: through the API (#13).
-pending  env:FUEL_REFRESH_URL     until=#13
-pending  field:fuelRefreshUrl     until=#13
 # Crawler verification (the operators' published ranges, reverse DNS): moves to the edge (#55, decision 5).
 pending  module:node:dns/promises until=#55
 pending  host:developers.google.com    until=#55

@@ -112,7 +112,7 @@ export function renderExampleFuel(lang: Lang, key: ExampleFuelKey, r: BlockRead 
     const price = priceText(lang, pick.eur);
     const [euro = "", cent = ""] = price.split(/[,.]/u);
     const station = pick.s.brand ?? pick.s.name ?? "";
-    // the address the answer carries (proposed `FuelStation.address`), else how far the station is: never a made-up place
+    // the address the answer carries (`FuelStation.address`), else how far the station is: never a made-up place
     const address = pick.s.address === null || pick.s.address === undefined ? distanceText(lang, pick.s.distanceM) : addressText(pick.s.address);
     const reported = berlinWhen(lang, new Date(pick.reportedAt), at);
     sentence = pick.current
@@ -164,17 +164,25 @@ export function exampleFuelSlot(lang: Lang, key: ExampleFuelKey): string {
 
 /**
  * The page's script for the slots: each asks its answer once, when it comes into view and the page is shown (never
- * while hidden or prerendering), from this origin; an answer of another shape, or none, shows the failure line.
+ * while hidden or prerendering), from this origin; an answer of another shape, or none, shows the failure line. The
+ * shape: the example's own root, and no script, style, frame, image, SVG, object or embed tag, no `javascript:` and no
+ * `on…=` handler attribute — nothing in it can run when it is set as the slot's HTML.
+ *
+ * One copy per page (`FuelLive.astro`), so it wires the slots once the document is parsed: a slot printed after the
+ * script is wired as well. The reader's sentence stays until the slot is asked: an answer below the fold is never
+ * left without words. The text holds no `<script` or `<style` of its own: the middleware writes the nonce onto every
+ * such text of the page (`withNonce`), which would have turned the shape check into a different pattern.
  */
 export function exampleFuelScript(): string {
   return (
     `(()=>{if(window.vfFuelex)return;window.vfFuelex=1;const vis=()=>document.hidden!==true&&document.prerendering!==true;` +
     `const shown=()=>vis()?Promise.resolve():new Promise(r=>{const v=()=>{if(vis()){document.removeEventListener("visibilitychange",v);document.removeEventListener("prerenderingchange",v);r()}};document.addEventListener("visibilitychange",v);document.addEventListener("prerenderingchange",v)});` +
     `const one=s=>{const o=s.querySelector(".fuelex-out"),j=s.querySelector(".fuelex-js"),w=s.querySelector(".fuelex-wait"),f=s.querySelector(".fuelex-failed"),ex=s.getAttribute("data-ex")||"",lang=s.getAttribute("data-lang")||"";` +
-    `if(!o||!/^[a-z]{1,16}$/.test(ex)||!/^[a-z]{2}$/.test(lang))return;if(j)j.hidden=true;` +
-    `const go=async()=>{await shown();if(w)w.hidden=false;try{const r=await fetch(${JSON.stringify(EXAMPLE_FUEL_PATH)}+"?"+new URLSearchParams({ex,lang}).toString(),{credentials:"same-origin",headers:{accept:"text/html"}});const t=await r.text();` +
-    `if(!r.ok||!t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')||/<script|<style|javascript:|<iframe|<img/i.test(t))throw new Error("shape");o.innerHTML=t}catch(x){if(f)f.hidden=false}finally{if(w)w.hidden=true}};` +
+    `if(!o||!/^[a-z]{1,16}$/.test(ex)||!/^[a-z]{2}$/.test(lang))return;` +
+    `const go=async()=>{await shown();if(j)j.hidden=true;if(w)w.hidden=false;try{const r=await fetch(${JSON.stringify(EXAMPLE_FUEL_PATH)}+"?"+new URLSearchParams({ex,lang}).toString(),{credentials:"same-origin",headers:{accept:"text/html"}});const t=await r.text();` +
+    `if(!r.ok||!t.startsWith('<div class="${EXAMPLE_FUEL_ROOT}">')||/<(?:script|style|iframe|img|svg|object|embed)\\b|javascript:|[\\s/]on[a-z]+\\s*=/i.test(t))throw new Error("shape");o.innerHTML=t}catch(x){if(f)f.hidden=false}finally{if(w)w.hidden=true}};` +
     `if(typeof IntersectionObserver!=="function"){go();return}const v=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){v.disconnect();go()}});v.observe(s)};` +
-    `const seen=new WeakSet();for(const s of document.querySelectorAll(".fuelex-slot")){if(seen.has(s))continue;seen.add(s);one(s)}})();`
+    `const seen=new WeakSet();const all=()=>{for(const s of document.querySelectorAll(".fuelex-slot")){if(seen.has(s))continue;seen.add(s);one(s)}};` +
+    `if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",all,{once:true});else all()})();`
   );
 }

@@ -278,7 +278,7 @@ function glossaryPhrase(lang: Lang, what: string): string | null {
   return g?.[normPhrase(what)] ?? null;
 }
 
-/** The named ends of a place, each with the exit page the answer names for it (proposed `exitSlugs`). */
+/** The named ends of a place, each with the exit page the answer names for it (`exitSlugs`). */
 function endsOf(place: NowPlace): readonly Junction[] {
   if (place.kind === "section") return sectionOf(place.text ?? "") ?? [];
   if (place.kind === "note") {

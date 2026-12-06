@@ -1,0 +1,357 @@
+/**
+ * The head of the API road page as today's page writes it (the main app's `motorwayFirstHtml`, `motorwayIntroHtml` and
+ * `sourcesFootHtml`), from released reads alone:
+ *
+ *  - the first block (`#page-first`): the whole road's lamp and counted line with its Stand, the first reported items
+ *    (each linked to its card), the publishers those statements come from (linked to `#mw-sources`) and one jump chip
+ *    per section that holds something;
+ *  - the intro: the map's thumbnail, then the road's course in one sentence — its ends, its length along the lines
+ *    layer, its Länder, its junctions and interchanges — each figure a link to the section that shows it, where the page
+ *    renders that section; then the junctions where something is reported now, each a link to its exit page;
+ *  - the page's sources: only the publishers whose rows the page shows, never every family an answer lists.
+ */
+import { alwaysShownText, esc, jumpLinks, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, TOP_ITEMS_DESK, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import catalogue from "../generated/catalogue.json" with { type: "json" };
+import type { Attribution } from "../home/germany-now.js";
+import { TAGS } from "../lib/dates.js";
+import { listFormat } from "../lib/intl-formats.js";
+import { motorwayExitPath } from "../site/motorways.js";
+import type { Lang } from "../site/pages.js";
+import { atOf, berlinWhen, type BlockRead } from "./common.js";
+import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import type { Situation } from "./entry.js";
+import { distanceText } from "./place-fuel.js";
+import { metresBetween } from "./site-search.js";
+import type { PlacedReport } from "./motorway-sections.js";
+
+/** A junction of the road as viafrei-api lists it (`/v1/motorways`, `exits`). */
+export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number };
+
+/** The anchor of a junction's row in the route (`routeHtml`). */
+export const junctionAnchor = (j: Pick<RoadJunction, "id">): string => `mw-j-${j.id.replace(/[^A-Za-z0-9_-]/g, "-")}`;
+/** The anchor of the first junction of a Land in the route (today's `mw-land-<ags>`). */
+export const landAnchor = (state: string): string => `mw-land-${state}`;
+
+/** At most this many junctions named under the intro (today's `INTRO_JUNCTIONS_MAX`); the cards hold the rest. */
+export const INTRO_JUNCTIONS_MAX = 5;
+
+const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
+const bare = (n: string): string => n.replace(/^(?:AS|AK|AD)\.?\s+/u, "").trim().toLocaleLowerCase("de");
+
+/** The road's junction a report's position names (its number first, else its name), or null. */
+export function junctionOfName(junctions: readonly RoadJunction[] | null, name: string | null | undefined, no: string | null | undefined): RoadJunction | null {
+  if (junctions === null || name === null || name === undefined || name.trim() === "") return null;
+  if (no !== null && no !== undefined && no !== "") {
+    const byNo = junctions.find((j) => j.number === no && bare(j.name) === bare(name));
+    if (byNo !== undefined) return byNo;
+  }
+  return junctions.find((j) => bare(j.name) === bare(name)) ?? null;
+}
+
+/** The junction a report is placed at: the first its position names. */
+export function junctionOfReport(junctions: readonly RoadJunction[] | null, s: Situation): RoadJunction | null {
+  const p = s.position;
+  return junctionOfName(junctions, p?.junctionFrom, p?.junctionFromNumber) ?? junctionOfName(junctions, p?.junctionTo, p?.junctionToNumber);
+}
+
+// ---------------------------------------------------------------------------
+// The first block
+// ---------------------------------------------------------------------------
+
+const SEVERITY = { closures: "closure", jams: "jam", warnings: "disruption", roadworks: "roadworks" } as const;
+const LAMP: Readonly<Record<"red" | "amber" | "green", StatusLamp>> = { red: "red", amber: "amber", green: "green" };
+
+/** A listed stretch as today's first block writes it: "AS X - AS Y" without the "AS" mark, an en dash between; null when the report names no junction. */
+export function stretchOf(s: Situation): string | null {
+  const strip = (n: string | null | undefined): string => (n ?? "").replace(/\bAS\s+/gu, "").trim();
+  const a = strip(s.position?.junctionFrom);
+  const b = strip(s.position?.junctionTo);
+  if (a !== "" && b !== "" && a !== b) return `${a} – ${b}`;
+  const t = a === "" ? b : a;
+  return t === "" ? null : t;
+}
+
+/** Since or until when a report holds, as the first block says it. */
+function whenOf(lang: Lang, card: PlacedReport["card"], from: Date, until: Date | null, now: Date): Exclude<TopItem["when"], undefined> {
+  const h = PAGE_HEAD_COPY[lang];
+  const since = (d: Date): string => esc(fill(h.since, { t: berlinWhen(lang, d, now) }));
+  const till = (d: Date): string => esc(fill(h.until, { t: berlinWhen(lang, d, now) }));
+  const begun = !Number.isNaN(from.getTime()) && from.getTime() <= now.getTime();
+  // a jam says since when; a closure or works with an end says since when too, once it has begun, so a long one reads as long
+  if (card === "jams") return begun ? raw(since(from)) : null;
+  if (until === null) return null;
+  const works = card === "closures" || card === "roadworks";
+  return works && begun && from < until ? [raw(since(from)), raw(till(until))] : raw(till(until));
+}
+
+/** One report as a first-block item: what, where (linked to its card) with its direction, and since or until when. */
+function itemOf(lang: Lang, road: string, x: PlacedReport, now: Date): TopItem {
+  const h = PAGE_HEAD_COPY[lang];
+  const s = x.s;
+  const severity = SEVERITY[x.card];
+  const from = new Date(s.validity.from);
+  const until = s.validity.until === null ? null : new Date(s.validity.until);
+  const when = whenOf(lang, x.card, from, until, now);
+  const dir = s.directionText === null || s.directionText.trim() === "" ? "" : ` · ${nameHtml(s.directionText.trim())}`;
+  const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v !== "").join(" - ");
+  return {
+    severity,
+    what: raw(esc(h.what[severity])),
+    where: raw(`<a class="mw-in" href="#mwk-${x.card}">${nameHtml(stretchOf(s) ?? road)}</a>${dir}`),
+    when,
+    key: `${severity}|${section}|${s.directionText ?? ""}`,
+    length: x.card === "jams" && s.delayMin !== null ? s.delayMin : null,
+  };
+}
+
+export type FirstInput = {
+  readonly road: string;
+  readonly lamp: "red" | "amber" | "green";
+  readonly cond: BlockRead;
+  readonly counts: { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
+  /** The road-wide counted line ("1 Sperrung, 2 Staus"), null when nothing is reported. */
+  readonly countsLine: string | null;
+  readonly placed: readonly PlacedReport[];
+  readonly junctions: readonly RoadJunction[] | null;
+  readonly list: BlockRead | null;
+  /** Whether the page draws its map (`#mw-map-h`). */
+  readonly map: boolean;
+  /** Autobahn GmbH was never read for this road: the situation is unknown (today's `error`), with no Stand. */
+  readonly unread?: boolean;
+};
+
+/** The register lines the first block's statements come from: the Autobahn GmbH's sweep, and the junctions' register when the route is counted. */
+function firstSources(i: FirstInput): readonly string[] {
+  if (i.cond.stale) return [];
+  const live = i.cond.meta.attribution.filter((a) => a.family === "autobahn").map((a) => a.text);
+  const route = i.junctions !== null && i.junctions.length > 0 && i.list !== null ? i.list.meta.attribution.filter((a) => a.family === "bast_lcl").map((a) => a.text) : [];
+  return [...live, ...route].filter((x, k, xs) => xs.indexOf(x) === k);
+}
+
+/** The first block's sentence: the error when Autobahn GmbH was not read, the stale one, the counted line, or "nothing". */
+function firstSentence(h: (typeof PAGE_HEAD_COPY)[Lang], i: FirstInput): string {
+  if (i.unread === true) return h.error;
+  if (i.cond.stale) return h.stale;
+  return i.countsLine ?? h.nothing;
+}
+
+/** The first block: the lamp and the counted line, the first items, the sources, the jump chips. */
+export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string {
+  const h = PAGE_HEAD_COPY[lang];
+  const kind = BLOCKS_COPY[lang].mw.cards.kind;
+  const lamp: StatusLamp = i.cond.stale ? "unknown" : LAMP[i.lamp];
+  const sentence = firstSentence(h, i);
+  const stand = i.unread === true ? null : fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(i.cond), now) });
+  const items = i.cond.stale ? [] : (["closures", "jams", "warnings", "roadworks"] as const).flatMap((card) => i.placed.filter((x) => x.card === card).slice(0, TOP_ITEMS_DESK).map((x) => itemOf(lang, i.road, x, now)));
+  const texts = firstSources(i);
+  const n = i.cond.stale ? { closures: 0, jams: 0, roadworks: 0 } : i.counts;
+  const links: JumpLink[] = [
+    { target: "mwk-closures", label: raw(esc(kind.closures)), count: n.closures },
+    { target: "mwk-jams", label: raw(esc(kind.jams)), count: n.jams },
+    { target: "mwk-roadworks", label: raw(esc(kind.roadworks)), count: n.roadworks },
+    ...(i.map ? [{ target: "mw-map-h", label: raw(esc(h.map)), count: null }] : []),
+    { target: "mw-route", label: raw(esc(BLOCKS_COPY[lang].mw.page.route)), count: i.junctions?.length ?? 0 },
+  ];
+  return (
+    String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(esc(sentence)), stand: stand === null ? null : raw(esc(stand)), id: "road-status" })) +
+    String(topItems(items, raw(esc(h.top)))) +
+    pageLinesHtml(texts.filter(alwaysShownText)) +
+    pageSourcesHtml(lang, sourcesOfTexts(texts, "#mw-sources")) +
+    String(jumpLinks(links, raw(esc(h.jumps))))
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The intro
+// ---------------------------------------------------------------------------
+
+/** The road's length along its own chains of the lines layer, km (the steps between two chains not counted); null without a line. */
+export function roadKm(lines: BlockRead | null, road: string): number | null {
+  const data = lines?.data;
+  const features = typeof data === "object" && data !== null && Array.isArray((data as { features?: unknown }).features) ? ((data as { features: unknown[] }).features as { geometry?: { type?: string; coordinates?: unknown }; properties?: { road?: unknown } }[]) : [];
+  let m = 0;
+  for (const f of features) {
+    if (f.properties?.road !== road) continue;
+    for (const chain of chainsOf(f.geometry)) m += chainMetres(chain);
+  }
+  return m >= 1000 ? m / 1000 : null;
+}
+
+type Chain = readonly (readonly number[])[];
+
+/** A line's chains: a LineString's one, a MultiLineString's each, none of anything else. */
+function chainsOf(g: { type?: string; coordinates?: unknown } | undefined): readonly Chain[] {
+  if (g?.type === "LineString") return [g.coordinates as Chain];
+  if (g?.type === "MultiLineString") return g.coordinates as readonly Chain[];
+  return [];
+}
+
+/** A chain's length along its points, metres. */
+function chainMetres(chain: Chain): number {
+  let m = 0;
+  for (let k = 1; k < chain.length; k += 1) {
+    const a = chain[k - 1]!;
+    const b = chain[k]!;
+    m += metresBetween({ lat: a[1]!, lon: a[0]! }, { lat: b[1]!, lon: b[0]! });
+  }
+  return m;
+}
+
+/** The ids an HTML text renders: a link is made only to one of these. */
+export const idsIn = (html: string): ReadonlySet<string> => new Set([...html.matchAll(/\sid="([^"]+)"/gu)].map((x) => x[1]!));
+
+/** A template with HTML slots: the template escaped, the slots put in as given. */
+function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
+  const keys = Object.keys(slots);
+  let out: string = esc(fill(template, Object.fromEntries(keys.map((k, n) => [k, `\u0000${String(n)}\u0000`]))));
+  keys.forEach((k, n) => {
+    out = out.replace(`\u0000${String(n)}\u0000`, () => slots[k] ?? "");
+  });
+  return out;
+}
+
+/** The figure inside a counted phrase as a link: from its first digit to the end, a closing bracket or full stop left outside. */
+function linkFigure(text: string, id: string, link: (id: string, html: string) => string): string {
+  const m = /\d/u.exec(text);
+  if (m === null) return esc(text);
+  // the closing brackets and full stops at the end, counted back from it (no regular expression: linear on any text)
+  let end = text.length;
+  while (end > m.index && (text[end - 1] === ")" || text[end - 1] === ".")) end -= 1;
+  const tail = text.slice(end);
+  const body = text.slice(m.index, end);
+  return `${esc(text.slice(0, m.index))}${link(id, esc(body))}${esc(tail)}`;
+}
+
+export type IntroInput = {
+  readonly road: string;
+  readonly junctions: readonly RoadJunction[] | null;
+  readonly lines: BlockRead | null;
+  readonly placed: readonly PlacedReport[];
+  /** The rest of the page, rendered: its ids are the links' targets, its map's frame the thumbnail's. */
+  readonly page: string;
+  /** The lead to stand in for the course when the route's ends are not held. */
+  readonly fallback: string;
+  readonly stale: boolean;
+  /** An exit page's path segment (the page's `junctionSlug`). */
+  readonly slug: (j: RoadJunction) => string;
+};
+
+/** "Betroffen: AS X, AK Y." — the junctions with a closure, a jam or roadworks reported now, in road order, each linked to its exit page; "" when none. */
+export function happeningHtml(lang: Lang, i: Pick<IntroInput, "road" | "junctions" | "placed" | "stale" | "slug">): string {
+  if (i.stale || i.junctions === null) return "";
+  const js = i.junctions;
+  const at = [...new Set(i.placed.filter((x) => x.card !== "warnings").flatMap((x) => {
+    const j = junctionOfReport(js, x.s);
+    return j === null ? [] : [js.indexOf(j)];
+  }))]
+    .sort((a, b) => a - b)
+    .slice(0, INTRO_JUNCTIONS_MAX)
+    .map((k) => {
+      const j = js[k]!;
+      return `<a href="${esc(motorwayExitPath(lang, i.road, i.slug(j)))}" translate="no">${esc(j.name)}</a>`;
+    });
+  return at.length === 0 ? "" : fillHtml(BLOCKS_COPY[lang].mw.faq.at, { list: at.join(", ") });
+}
+
+/** The intro paragraph and, under it, the junctions where something is reported now. */
+export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
+  const c = BLOCKS_COPY[lang].mw.intro;
+  const ids = idsIn(i.page);
+  const link = (id: string, html: string): string => (ids.has(id) ? `<a class="mw-in" href="#${esc(id)}">${html}</a>` : html);
+  const js = i.junctions ?? [];
+  const first = js[0];
+  const last = js.at(-1);
+  const vb = /<svg class="motorway__svg" viewBox="([^"]+)"/u.exec(i.page)?.[1];
+  const thumb = vb === undefined || !ids.has("mw-map-g") ? "" : `<a class="motorway__thumb" href="#mw-map-h" aria-label="${esc(PAGE_HEAD_COPY[lang].map)}"><svg viewBox="${esc(vb)}" aria-hidden="true" focusable="false"><use href="#mw-map-g"/></svg></a>`;
+  const happening = happeningHtml(lang, i);
+  if (js.length < 2 || first === undefined || last === undefined || first.name.trim() === "" || last.name.trim() === "") {
+    const after = happening === "" ? "" : " " + happening;
+    return `<p class="lead motorway__intro">${thumb}${esc(i.fallback)}${after}</p>`;
+  }
+  const parts = [fillHtml(c.route, { road: nameHtml(i.road), a: link(junctionAnchor(first), nameHtml(first.name)), b: link(junctionAnchor(last), nameHtml(last.name)) })];
+  const km = roadKm(i.lines, i.road);
+  if (km !== null) parts.push(fillHtml(c.km, { km: link("mw-route", esc(distanceText(lang, km * 1000))) }));
+  const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
+  const lands = [...new Set(js.map((j) => j.state).filter((s): s is string => s !== null && names[s] !== undefined))];
+  if (lands.length > 0) {
+    const keys = lands.map((_, k) => `\u0001${String(k)}\u0001`);
+    let list: string = esc(listFormat(TAGS[lang], { type: "conjunction" }).format(keys));
+    lands.forEach((s, k) => {
+      list = list.replace(keys[k]!, () => link(landAnchor(s), esc(names[s]!)));
+    });
+    parts.push(fillHtml(c.lands, { list }));
+  }
+  parts.push(linkFigure(plural(lang, c.junctions, js.length), "mw-junctions", link));
+  const k = js.filter((j) => j.kind === "AK" || j.kind === "AD" || /^(?:AK|AD)\b/u.test(j.name)).length;
+  if (k > 0) parts.push(linkFigure(plural(lang, c.interchanges, k), "mwk-crossings", link));
+  const under = happening === "" ? "" : `<p class="motorway__note">${happening}</p>`;
+  return `<p class="lead motorway__intro">${thumb}${parts.join("")}${esc(c.end)}</p>${under}`;
+}
+
+// ---------------------------------------------------------------------------
+// The page's sources
+// ---------------------------------------------------------------------------
+
+/** The families a read's rows name (`sourceFamily`, `alsoFamilies`, `family`), anywhere in its data. */
+export function familiesIn(v: unknown, out: Set<string> = new Set()): Set<string> {
+  if (Array.isArray(v)) for (const x of v) familiesIn(x, out);
+  else if (typeof v === "object" && v !== null) for (const [k, x] of Object.entries(v)) familiesOfEntry(k, x, out);
+  return out;
+}
+
+/** One key of an object: the family it names, the families it lists, or, for any other key, the families inside it. */
+function familiesOfEntry(k: string, x: unknown, out: Set<string>): void {
+  if ((k === "sourceFamily" || k === "family") && typeof x === "string") out.add(x);
+  else if (k === "alsoFamilies" && Array.isArray(x)) {
+    for (const f of x) if (typeof f === "string") out.add(f);
+  } else familiesIn(x, out);
+}
+
+/** Whether a read holds a row: a non-empty list anywhere in its data. */
+function holdsRows(v: unknown): boolean {
+  if (Array.isArray(v)) return v.length > 0;
+  return typeof v === "object" && v !== null && Object.values(v).some(holdsRows);
+}
+
+/** The register's line for the Länder the route names (BKG administrative units), as an answer's attribution. */
+export function landsAttribution(): Attribution {
+  const r = catalogue.credits.find((x) => x.id === "bkg_gvisys");
+  if (r === undefined) throw new Error("the register holds no bkg_gvisys line");
+  return { family: "bkg_gvisys", domain: "reference", publisher: r.text, text: r.text, licence: r.licence?.name ?? "", licenceUrl: r.licence?.url ?? "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
+}
+
+export type UsedInput = {
+  readonly cond: BlockRead;
+  readonly placed: readonly PlacedReport[];
+  readonly list: BlockRead | null;
+  /** Whether the route names the junctions (the BASt register) and their Länder (the BKG's). */
+  readonly route: boolean;
+  /** The further reads whose cards the page shows; a stale one, or one without a row, states nothing. */
+  readonly reads: readonly (BlockRead | null | undefined)[];
+};
+
+/**
+ * The attributions of what the page shows, each family once: the Autobahn GmbH's for the live state, the publishers of
+ * the reports listed, the junctions' register and the Länder's for the route, and, of every further read, the families
+ * its rows name (all its lines when its rows name none). A read that is stale or holds no row adds nothing.
+ */
+export function usedAttributions(i: UsedInput): readonly Attribution[] {
+  const out: Attribution[] = [];
+  const add = (r: BlockRead, keep: (a: Attribution) => boolean): void => {
+    for (const a of r.meta.attribution) if (keep(a)) out.push(a);
+  };
+  if (!i.cond.stale) {
+    const shown = new Set(i.placed.map((x) => x.s.sourceFamily));
+    add(i.cond, (a) => a.family === "autobahn" || shown.has(a.family));
+  }
+  if (i.route && i.list !== null) {
+    add(i.list, (a) => a.family === "bast_lcl");
+    out.push(landsAttribution());
+  }
+  for (const r of i.reads) {
+    if (r === null || r === undefined || r.stale || !holdsRows(r.data)) continue;
+    const named = familiesIn(r.data);
+    add(r, (a) => named.size === 0 || named.has(a.family));
+  }
+  return out.filter((a, k, all) => all.findIndex((b) => b.family === a.family && b.text === a.text) === k);
+}

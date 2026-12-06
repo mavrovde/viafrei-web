@@ -7,9 +7,9 @@
  * the facts (address, operator, town, Land, nearest junction) and the sources with the Stand.
  *
  * The reads:
- *   - `getChargingSite` by the page's slug (the proposed `getChargingSite.chargingId`), with the proposed
+ *   - `getChargingSite` by the page's slug (`getChargingSite.chargingId` takes it), with
  *     `ChargingSite.slug`, `ChargingSite.address` and `ChargePoint.connectors`. The page stands or falls with it: its
- *     404 is the 404 page once the API takes slugs (a 503 while that is proposed, `keyNotFound`), another slug in the answer a 301, any other failure a 503.
+ *     404 is the 404 page (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), another slug in the answer a 301, any other failure a 503.
  *   - `describeLocation` at the site's point: the town (its place page by `LocationData.gemeinde.slug`),
  *     the Land, the nearest junction (its exit page by `LocationData.junction.number`), each credited to
  *     the family the answer names for it.
@@ -35,7 +35,7 @@ import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
 import { berlinWhen, contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { distanceText } from "./place-fuel.js";
+import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
@@ -139,9 +139,9 @@ export type Site = {
   readonly city: string | null;
   readonly points: readonly Point[];
   readonly family: string;
-  /** The proposed `ChargingSite.bay`: the on-street bay sensors beside the charger, when any report. */
+  /** `ChargingSite.bay`: the on-street bay sensors beside the charger, when any report. */
   readonly bay: BayTally | null;
-  /** The proposed `ChargingSite.sourceEnded`: the publisher ended the row's source; its last publication, when known. */
+  /** `ChargingSite.sourceEnded`: the publisher ended the row's source; its last publication, when known. */
   readonly ended: { readonly lastBodyAt: Date | null } | null;
 };
 /** The bay sensors beside a charger (the main app's `BayTally`): a bay with no current reading is unknown, never free. */
@@ -551,8 +551,19 @@ function chargingFirst(lang: Lang, s: Site, t: Tally, now: Date): string {
   );
 }
 
+/**
+ * The heading of the page's around block, as the main app names a charging site's cards: the operator (else the site's
+ * own name) and the street, then the town the cards are read in ("In der Nähe von TankE GmbH, Ludwigstr., Köln"); the
+ * slug when the site names neither, the town left out when unknown or already the name.
+ */
+export function areaLabelOf(s: Pick<Site, "operator" | "name" | "street">, town: string | null, slug: string): string {
+  const name = [s.operator ?? s.name ?? "", s.street ?? ""].map((x) => x.trim()).filter((x) => x !== "").join(", ") || slug;
+  const t = (town ?? "").trim();
+  return t === "" || t === name ? name : `${name}, ${t}`;
+}
+
 /** What the page's address resolves to: the page, the 404 page, a 301 to the site's current slug, or a 503. */
-export type ChargingResolved = { readonly kind: "page"; readonly html: string; readonly at: string | null; readonly name: string } | { readonly kind: "missing" } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "failed" };
+export type ChargingResolved = { readonly kind: "page"; readonly html: string; readonly at: string | null; readonly label: string; readonly place: { readonly label: string; readonly slug: string } | null; readonly own: { readonly slug: string } } | { readonly kind: "missing" } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "failed" };
 
 const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null => {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
@@ -566,7 +577,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const apiLang = lang === "de" ? "de" : "en";
   const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { siteLang: lang, apiLang, ...t });
-  // while getChargingSite.chargingId taking a slug is proposed, the API's 404 is "no slugs yet" (503), never the 404 page
+  // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (answer.state === "not-found") return keyNotFound("getChargingSite") === "missing" ? { kind: "missing" } : { kind: "failed" };
   const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);
@@ -581,5 +592,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
           cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, { at, radius_m: ENERGY_NEAR_M, limit: ENERGY_ALTERNATIVES_SHOWN + 1 }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
-  return html === null ? { kind: "failed" } : { kind: "page", html, at, name: s.operator ?? s.name ?? slug };
+  const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
+  const place = location === null ? null : gemeindeOf(location.data, { nearest: true });
+  return html === null ? { kind: "failed" } : { kind: "page", html, at, label: areaLabelOf(s, town, slug), place, own: { slug } };
 }

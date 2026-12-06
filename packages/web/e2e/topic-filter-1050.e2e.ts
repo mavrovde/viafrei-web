@@ -180,7 +180,8 @@ describe("the home", () => {
     await page.goto(`${BASE}/de?topics=parking`, { waitUntil: "networkidle" });
     expect(await page.getAttribute('meta[name="robots"]', "content")).toBe("noindex, follow");
     expect(await page.getAttribute('link[rel="canonical"]', "href")).toMatch(/\/de$/);
-    expect(await page.getAttribute('meta[http-equiv="refresh"]', "content")).toMatch(/;url=\?r=auto&topics=parking$/);
+    // the automatic reload (a script since 2026-12-02, `lib/auto-reload.ts`) keeps the choice in its marked address
+    expect(await page.content()).toContain('"to":"?r=auto&topics=parking"');
     // #1112: "use my location" is in the position bar, on the page — no window to open
     // #1177 (decision 3): a home that knows a place folds its bar on a phone; the person opens it first
     if (await page.locator("#place-open").isVisible()) await page.click("#place-open");
@@ -198,7 +199,7 @@ describe("the home", () => {
     const page = await ctx.newPage();
     await page.goto(`${BASE}/de`, { waitUntil: "networkidle" });
     expect(await page.$('meta[name="robots"]')).toBeNull();
-    expect(await page.getAttribute('meta[http-equiv="refresh"]', "content")).toMatch(/;url=\?r=auto$/);
+    expect(await page.content()).toContain('"to":"?r=auto"');
     await ctx.close();
   });
 });

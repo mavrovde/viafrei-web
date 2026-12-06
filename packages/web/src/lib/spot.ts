@@ -24,6 +24,7 @@ import { esc } from "./answer-html.js";
 import { bodyOf } from "./fragment-route.js";
 import { personAsks } from "./fuel-refresh.js";
 import { logFragmentFailure } from "./log.js";
+import { readDeadline } from "./read-deadline.js";
 
 /** Under the island's 2 s, with the digest's own deadlines (connect 500 ms, statement 800 ms) inside it. */
 export const SPOT_TIMEOUT_MS = 1_500;
@@ -55,8 +56,9 @@ export async function spotRoute(req: Request, o: SpotOptions): Promise<Response>
   const url = `${o.baseUrl}/internal/spot`;
   const t0 = Date.now();
   const f: SpotFetch = o.fetch ?? ((u, init) => digestFetch(u, init));
+  const deadline = readDeadline(o.timeoutMs ?? SPOT_TIMEOUT_MS);
   try {
-    const res = await f(url, { method: "POST", headers: { "content-type": "application/json", accept: "text/html" }, body: JSON.stringify({ lat, lon, acc, lang }), signal: AbortSignal.timeout(o.timeoutMs ?? SPOT_TIMEOUT_MS) });
+    const res = await f(url, { method: "POST", headers: { "content-type": "application/json", accept: "text/html" }, body: JSON.stringify({ lat, lon, acc, lang }), signal: deadline.signal });
     if (res.status === 200) {
       const href = res.headers.get("spot-href") ?? "";
       const m = SPOT_HREF.exec(href);
@@ -78,5 +80,7 @@ export async function spotRoute(req: Request, o: SpotOptions): Promise<Response>
   } catch (e) {
     logFragmentFailure(url, null, e instanceof Error && e.name === "TimeoutError" ? "timeout" : "spot unreachable", Date.now() - t0);
     return none();
+  } finally {
+    deadline.clear();
   }
 }

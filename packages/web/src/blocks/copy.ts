@@ -3,7 +3,7 @@
  * motorways" and "stations now" blocks, the count words they share with the motorway pages, and the sources footer.
  * Carried from the main app's release 2.6.57 digest packs (`MOTORWAY_EXTRAS_COPY.home`, `.ask.delay`,
  * `MOTORWAY_COPY.n`, `.index.stale`/`.liveError`, `STATION_COPY.top`, `.index.search`/`.head`,
- * `MOTORWAY_PANELS_COPY.credits`/`.creditsMore`), unchanged.
+ * `MOTORWAY_PANELS_COPY.credits`/`.creditsMore`, the live map's `LIVE_MAP_COPY`), unchanged.
  *
  * The API answers codes and numbers; every word around them is here. German's key set is the type, and
  * `test/blocks-copy-13.test.ts` holds every catalogue to it (keys, placeholders, plural forms, no empty value).
@@ -61,6 +61,8 @@ export type BlocksCopy = {
   readonly news: Readonly<Record<keyof typeof de.news, string>>;
   /** The charging site page's words (the main app's `ENERGY_PAGES_COPY`, its place card's point states, the filter's Type 2 and the motorway page's Stand). */
   readonly energy: Readonly<Record<keyof typeof de.energy, string>>;
+  /** The live map's words (the main app's `LIVE_MAP_COPY`, `MOTORWAY_EXTRAS_COPY.index`'s map words and `MOTORWAY_COPY.index.nothing`): its controls, legend and line names. */
+  readonly lmap: Readonly<Record<keyof typeof de.lmap, string>>;
 };
 
 export const BLOCKS_COPY: Readonly<Record<Lang, BlocksCopy>> = Object.freeze({ de, en, ru, bg, uk, ro, tr, fr, es, it, pt, nl, da, pl, cs, sk, hu, hr, sr, lt, lv, el });
@@ -76,6 +78,11 @@ export function fill(text: string, vars: Readonly<Record<string, string | number
 
 /** A count with its word in the page's plural form, `{n}` the number as the digest wrote it (unformatted). */
 export function plural(lang: Lang, word: Plural, n: number): string {
+  return pluralWith(lang, word, n, { n });
+}
+
+/** A plural form chosen by `n`, its holes filled from `vars` (a form holding more than the count). */
+export function pluralWith(lang: Lang, word: Plural, n: number, vars: Readonly<Record<string, string | number>>): string {
   const form = pluralRules(TAGS[lang]).select(n);
-  return fill((form === "other" ? undefined : word[form]) ?? word.other, { n });
+  return fill((form === "other" ? undefined : word[form]) ?? word.other, vars);
 }

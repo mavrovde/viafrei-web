@@ -4,10 +4,10 @@
  * fed by the real digest renderer over the fixture snapshot. Floors:
  * performance ≥ 95, accessibility = 100, SEO ≥ 95, best practices ≥ 95.
  *
- * ONE exception, the same one `e2e/a11y.e2e.ts` makes and for the same owner
- * decision (2026-10-03, D3 amended): on the two home pages the `meta-refresh`
- * audit is skipped, and only after the page is read and its refresh is exactly
- * HOME_REFRESH_S — a home with any other refresh fails here.
+ * No audit is skipped. The home's 20-minute reload (owner 2026-10-03, D3 amended) is a script since the perf round
+ * of 2026-12-02 (`lib/auto-reload.ts`), so the `meta-refresh` audit is judged on the home like on every page; the gate
+ * still reads each home first and refuses one whose reload is gone (its `<noscript>` refresh is exactly
+ * HOME_REFRESH_CONTENT and the reload script is there).
  *
  * The pages are fetched through `e2e/gzip-front.ts`, the edge's compression rule read from `the edge configuration`
  * (2.5.2): the shell compresses nothing, and Lighthouse's simulated slow-4G paint times over its raw ~270 KB pages
@@ -15,9 +15,14 @@
  * edge at 24–37 KB.
  *
  * Chrome is Playwright's own Chromium (no download, no second browser), driven
- * through chrome-launcher. Exit 1 names each page and category under its floor;
- * exit 2 is "could not check" — a run that produced no score, or fewer runs
- * than asked (§5b: a gate over zero runs is not a pass).
+ * through chrome-launcher — a FRESH browser for every run (`measureOnce`), as Lighthouse's own CLI does: one browser
+ * kept for all 35 runs collected the garbage of the run before during the next page's first paint, an unattributed
+ * 50–300 ms main-thread task (V8 sweeping, no script) that the simulated 4× CPU turned into up to 693 ms of blocking
+ * time — the medians fell from 100 to 83–93 on whichever pages the noise hit, a different set in every release run
+ * since v0.2.0. A browser per run measured 35 of 35 runs at perf 100, blocking time 0.
+ *
+ * Exit 1 names each page and category under its floor; exit 2 is "could not check" — a run that produced no score, or
+ * fewer runs than asked (§5b: a gate over zero runs is not a pass).
  *
  *   npm run build -w @viafrei/web && npx tsx packages/web/scripts/lighthouse.ts
  */
@@ -29,6 +34,7 @@ import { startGzipFront } from "../e2e/gzip-front.js";
 import { startRealDigest } from "../e2e/real-digest.js";
 import { startShell } from "../e2e/server.js";
 import { HOME_REFRESH_CONTENT, LIVE_LANGS, pathFor } from "../src/site/pages.js";
+import { homeReload } from "../src/lib/auto-reload.js";
 
 // #747 (2.1.24): the examples page joins the gate, the longest page of answer cards beside the connect page
 export const PAGES = ["/de", "/en", "/de/connect", "/de/developers", "/de/business", "/de/fuel", "/de/examples"] as const;
@@ -49,15 +55,41 @@ export function acceptLanguageOf(page: string): string {
   return lang;
 }
 
+/** The config one Lighthouse run of `page` takes: the default config and the page's own `Accept-Language`; no audit skipped. */
+export function lighthouseConfig(page: string): { extends: "lighthouse:default"; settings: { extraHeaders: Record<string, string> } } {
+  return { extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": acceptLanguageOf(page) } } };
+}
+
+/** What `measureOnce` needs of chrome-launcher and lighthouse: injected, so the tests hold the browser's life. */
+export type Launch = () => Promise<{ readonly port: number; kill(): void }>;
+export type RunLighthouse<R> = (url: string, port: number, page: string) => Promise<R>;
+
 /**
- * The config one Lighthouse run of `page` takes: the default config, the page's own `Accept-Language`, and on a
- * home page the `meta-refresh` audit skipped (the home's refresh is the gate's own check, above the runs).
+ * One Lighthouse run of `page` in a browser of its own: launched for this run and killed after it, also when the run
+ * throws — never shared with another run, whose garbage would be collected inside this page's load.
  */
-export function lighthouseConfig(page: string, home: boolean): { extends: "lighthouse:default"; settings: { extraHeaders: Record<string, string>; skipAudits?: string[] } } {
-  return {
-    extends: "lighthouse:default",
-    settings: { extraHeaders: { "Accept-Language": acceptLanguageOf(page) }, ...(home ? { skipAudits: ["meta-refresh"] } : {}) },
-  };
+export async function measureOnce<R>(url: string, page: string, launch: Launch, run: RunLighthouse<R>): Promise<R> {
+  const browser = await launch();
+  try {
+    return await run(url, browser.port, page);
+  } finally {
+    browser.kill();
+  }
+}
+
+/** The flags every run's browser starts with. */
+export const CHROME_FLAGS = ["--headless=new", "--no-sandbox"] as const;
+
+/** A `Launch` of Playwright's Chromium at `chromePath` through `launchFn` (chrome-launcher's `launch`). */
+export function chromeLaunch(launchFn: (o: { chromePath: string; chromeFlags: string[] }) => ReturnType<Launch>, chromePath: string): Launch {
+  return () => launchFn({ chromePath, chromeFlags: [...CHROME_FLAGS] });
+}
+
+/** A `RunLighthouse` through `lh` (lighthouse's default export): JSON, errors only, the page's own config. */
+export function runWith<R>(
+  lh: (url: string, flags: { port: number; output: "json"; logLevel: "error" }, config: ReturnType<typeof lighthouseConfig>) => Promise<R>,
+): RunLighthouse<R> {
+  return (url, port, page) => lh(url, { port, output: "json", logLevel: "error" }, lighthouseConfig(page));
 }
 
 /** A run that ended anywhere but where it was asked judged another page: it throws, naming where it ended. */
@@ -96,7 +128,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const digest = await startRealDigest();
   const shell = await startShell(shellPort, { DIGEST_URL: digest.url });
   const front = await startGzipFront(port, shellPort);
-  const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ["--headless=new", "--no-sandbox"] });
   const runs = new Map<string, Scores[]>();
   let code: 0 | 1 | 2 = 2;
   try {
@@ -105,18 +136,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const home = LIVE_LANGS.some((l) => page === pathFor("start", l));
       if (home) {
         const html = await (await fetch(`http://127.0.0.1:${port}${page}`)).text();
-        const refresh = /<meta http-equiv="refresh" content="([^"]+)"/.exec(html)?.[1];
-        if (refresh !== HOME_REFRESH_CONTENT) throw new Error(`${page}: refresh is ${refresh ?? "absent"}, the excepted value is ${HOME_REFRESH_CONTENT}`);
+        const reload = homeReload(html);
+        if (reload.noscript !== HOME_REFRESH_CONTENT || !reload.script) throw new Error(`${page}: the reload is gone (noscript refresh ${reload.noscript ?? "absent"}, script ${String(reload.script)}); the home reloads by ${HOME_REFRESH_CONTENT}`);
       }
       // A run Lighthouse returns without every category is retried, at most twice per page — and said.
       let attempts = 0;
       while (rs.length < RUNS && attempts < RUNS + 2) {
         attempts++;
-        const r = await lighthouse(
-          `http://127.0.0.1:${port}${page}`,
-          { port: chrome.port, output: "json", logLevel: "error" },
-          lighthouseConfig(page, home),
-        );
+        const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, chromeLaunch(chromeLauncher.launch, chromium.executablePath()), runWith(lighthouse));
         if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         const cats = r?.lhr.categories;
         if (!cats) continue;
@@ -133,7 +160,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } catch (e) {
     console.log(`✗ lighthouse: could not check — ${(e as Error).message}`);
   } finally {
-    chrome.kill();
     await new Promise<void>((done) => front.close(() => done()));
     shell.kill();
     await digest.close();

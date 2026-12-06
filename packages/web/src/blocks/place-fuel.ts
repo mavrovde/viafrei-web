@@ -72,9 +72,9 @@ export type FuelStation = {
   readonly distanceM: number;
   readonly openingState: string;
   readonly prices: readonly FuelPrice[];
-  /** proposed (`FuelStation.address`) */
+  /** `FuelStation.address` */
   readonly address?: Address | null;
-  /** proposed (`FuelStation.slug`): the station's own page */
+  /** `FuelStation.slug`: the station's own page */
   readonly slug?: string | null;
 };
 type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number };
@@ -216,7 +216,7 @@ export type FuelBlock = BlockRead & { readonly osm?: unknown };
  * The card from one `listFuelOptions` answer: the fragment's body, the empty root when no station stands in the ring,
  * the error sentence when the answer does not hold. `grade` is the visitor's chosen column (its shape checked).
  */
-export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, now: Date = atOf(f.read)): string {
+export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, now: Date = atOf(f.read), o: { readonly gradeSwitch?: boolean } = {}): string {
   const c = BLOCKS_COPY[lang].fuel;
   if (!Array.isArray(f.read.data)) return placeFuelError(lang);
   const all = f.read.data.map(stationOf);
@@ -232,8 +232,10 @@ export function renderPlaceFuel(lang: Lang, f: FuelRead, grade: string | null, n
   // (the note is the ruling's German text, checked above, so it is marked German whatever the answer's language)
   const fuelCtx: RenderContext = { ...ctx, meta: { ...ctx.meta, language: "de", notesByFamily: Object.keys(ctx.meta.notesByFamily).length > 0 ? ctx.meta.notesByFamily : { tankerkoenig: ctx.meta.notes } } };
   const ring = `${numberFormat(TAGS[lang], { maximumFractionDigits: 0 }).format(f.radiusM / 1000)} km`;
+  // the grade switch only where the page's script binds it (`placeFuelScript`, the slot's `.pcard__fuelout`): the
+  // digest draws it in its `fuel` route's body alone (`fuelSwitch`), never in the cards it renders whole
   const gradeSwitch =
-    order.grades.length < 2
+    o.gradeSwitch === false || order.grades.length < 2
       ? ""
       : `<p class="fuelg" role="group" aria-label="${esc(c.sortBy)}"><span class="fuelg__label">${esc(c.sortBy)}</span> ` +
         order.grades.map((g) => `<button type="button" class="chip fuelg__opt" value="${g}" aria-pressed="${g === grade ? "true" : "false"}">${esc(c.grades[g])}</button>`).join(" ") +
@@ -296,13 +298,13 @@ async function readFuelEnvelope(cache: ApiCache, lang: Lang, at: string, radiusM
 }
 
 /**
- * The point of a place by its slug: the overview's place (`getPlaceOverview`, its id or, proposed, its slug). Null for
- * no place (a malformed slug; the API's 404 once it takes slugs), undefined when it could not be read (a 503).
+ * The point of a place by its slug: the overview's place (`getPlaceOverview`, its id or its slug). Null for
+ * no place (a malformed slug; the API's 404), undefined when it could not be read (a 503).
  */
 export async function placePointOf(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<string | null | undefined> {
   if (!isPlaceSlug(slug)) return null;
   const answer = await cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
-  // while getPlaceOverview.placeId taking a slug is proposed, the API's 404 is "no slugs yet" (undefined: a 503), never a 404
+  // the API takes the slug, so its 404 is no place (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (answer.state === "not-found") return keyNotFound("getPlaceOverview") === "missing" ? null : undefined;
   if (answer.state !== "fresh" && answer.state !== "stale") return undefined;
   const place = isObj(answer.envelope.data) ? answer.envelope.data["place"] : null;
@@ -345,10 +347,30 @@ export async function fuelHereFromApi(
   const cell = motorwayIpCell(headers, o);
   const at = cell.at === null ? null : /^(?:pt:)?(-?\d{1,3}(?:\.\d+)?,-?\d{1,3}(?:\.\d+)?)$/u.exec(cell.at)?.[1];
   if (at === undefined || at === null) return null;
-  const answer = await o.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", timeoutMs: o.timeoutMs, visitor: true });
-  if (answer.state !== "fresh" && answer.state !== "stale") return null;
-  const g = isObj(answer.envelope.data) ? answer.envelope.data["gemeinde"] : null;
-  if (!isObj(g) || g["inside"] === false) return null;
+  return gemeindeOfPoint(o.cache, lang, at, { timeoutMs: o.timeoutMs, visitor: true });
+}
+
+/**
+ * The Gemeinde a point lies in, by `describeLocation` (`LocationData.gemeinde`): its name and its place page's slug;
+ * null outside Germany, for a slug that is no place page, or when the read did not answer. `/v1/location` is never kept
+ * (`NEVER_CACHED`, api/cache.ts): every call is one read of the API. `visitor`: the point is a visitor's own cell (the
+ * fuel index's IP cell), marked as the visitor's read. `nearest`: also the Gemeinde that is only the nearest one
+ * (`inside` false), see `gemeindeOf`.
+ */
+export async function gemeindeOfPoint(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly visitor?: boolean; readonly nearest?: boolean } = {}): Promise<{ readonly label: string; readonly slug: string } | null> {
+  const answer = await cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.visitor === true ? { visitor: true } : {}) });
+  return answer.state !== "fresh" && answer.state !== "stale" ? null : gemeindeOf(answer.envelope.data, o.nearest === true ? { nearest: true } : {});
+}
+
+/**
+ * `LocationData.gemeinde` of a `describeLocation` answer's data, when it has a place page: the Gemeinde the position
+ * lies in. `nearest`: also the one that is only the nearest Gemeinde (`inside` false), as the digest's cards around a
+ * point link the page of the point's NEAREST Gemeinde (place-service.ts, `judgePosition`'s `nearest`); without it
+ * (the fuel index's "your place") only the town the position lies in.
+ */
+export function gemeindeOf(data: unknown, o: { readonly nearest?: boolean } = {}): { readonly label: string; readonly slug: string } | null {
+  const g = isObj(data) ? data["gemeinde"] : null;
+  if (!isObj(g) || (g["inside"] === false && o.nearest !== true)) return null;
   const label = str(g["name"]);
   const slug = str(g["slug"]);
   return label === null || slug === null || !isPlaceSlug(slug) ? null : { label, slug };

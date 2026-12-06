@@ -9,6 +9,7 @@ import MotorwayPage from "../../../../layouts/MotorwayPage.astro";
 import { isLang } from "../../../../i18n/index.js";
 import { fromApi, readEnv } from "../../../../lib/env.js";
 import { siteApiCache } from "../../../../home/from-api.js";
+import { sitemapApiCache } from "../../../../lib/sitemap-api.js";
 import { unavailableAnswer } from "../../../../lib/degraded.js";
 import { resolveMotorwayPage } from "../../../../lib/motorway-page.js";
 import { withinBudget } from "../../../../lib/page-budget.js";
@@ -19,8 +20,9 @@ if (!isLang(lang)) return Astro.rewrite("/404");
 // strip's exit links are relative to the page's own address, `exitHrefFrom`)
 if (Astro.url.pathname.endsWith("/")) return Astro.redirect(`${Astro.url.pathname.replace(/\/+$/, "")}${Astro.url.search}`, 301);
 const env = readEnv();
-// viafrei-web#13: the road page and its exit pages from the API when their WEB_API_SOURCES group is on (off by default)
-const api = env.apiUrl !== undefined && (fromApi(env, "motorway") || fromApi(env, "exit")) ? { cache: siteApiCache(env.apiUrl), motorway: fromApi(env, "motorway"), exit: fromApi(env, "exit"), timeoutMs: env.placeTimeoutMs } : undefined;
+// viafrei-web#13: the road page and its exit pages from the API when their WEB_API_SOURCES group is on (off by default);
+// an exit page's robots read the exit catalogue from the sitemaps' cache, the list the exit file serves (`exitListed`)
+const api = env.apiUrl !== undefined && (fromApi(env, "motorway") || fromApi(env, "exit")) ? { cache: siteApiCache(env.apiUrl), catalogue: sitemapApiCache(env.apiUrl), motorway: fromApi(env, "motorway"), exit: fromApi(env, "exit"), timeoutMs: env.placeTimeoutMs } : undefined;
 // #1166: the request's two-second budget, shared with a legacy lookup before it and the "around you" block after it
 const a = await resolveMotorwayPage(lang, Astro.params["road"] ?? "", Astro.params["rest"], withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.placeTimeoutMs, mapPlatform: Astro.locals.mapPlatform }, Astro.locals.budgetEndsAt), Astro.url.searchParams, api);
 if (a.kind === "redirect") return Astro.redirect(a.to, a.status ?? 301);

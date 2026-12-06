@@ -83,7 +83,7 @@ import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG, AUTOHOF_POINTS } from "../e2e
 import { energyPath } from "../src/site/energy.js";
 import { ENERGY_POINTS_SHOWN } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
 import { startShell } from "../e2e/server.js";
-import { startAsksStub } from "../e2e/asks-stub.js";
+import { startAsksStub, withAsks } from "../e2e/asks-stub.js";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -120,7 +120,7 @@ export const RUNGS = [
  * since #891 before it (owner 2026-10-21, from 60 KB: the parking cards name
  * what is near each listed site). The raw-HTML limit was 500 KB then.
  */
-export const LIMITS = { rawHtml: 700 * 1024, gzipTotal: 200 * 1024, requests: 2 } as const;
+export const LIMITS = { rawHtml: 700 * 1024, gzipTotal: 200 * 1024, requests: 2, modules: 1 } as const;
 
 /**
  * The home's raw-HTML bound on the e2e fragments: the one constant `tiles.e2e.ts` (its history) and
@@ -204,6 +204,8 @@ export type Measured = {
   readonly gzipTotal: number;
   /** HTML + stylesheets + classic scripts — the island's module graph is not a first-paint request. */
   readonly requests: number;
+  /** Module scripts (`<script type="module" src>`), counted apart from `requests`: the consent dialog's host loads one; a second is red. */
+  readonly modules: number;
   readonly thirdParty: readonly string[];
   /** Which page of the map this is — the 404 may answer 404, the fuel page must carry the board. */
   readonly page: PageId;
@@ -215,6 +217,7 @@ export type Measured = {
   readonly scripts: number;
   /** #1198: scripts that load or call analytics (Google's tag, Clarity) — never on the fuel page. */
   readonly analytics: number;
+  /** The consent dialog's host (`<vf-consent>`) or an Astro island: neither belongs on the fuel page. */
   readonly island: boolean;
   /** #1064: a motorway page's card entry counts (`motorwayCards`), judged against production's profile; absent on every other page. */
   readonly cards?: Readonly<Record<string, number>>;
@@ -234,7 +237,7 @@ export function inspect(html: string): Pick<Measured, "errorTiles" | "boardStati
     boardStations: (html.match(/<li class="fuel-board__station[ "]/g) ?? []).length,
     scripts: (html.match(/<script\b(?![^>]*\btype="application\/ld\+json")/g) ?? []).length,
     analytics: (html.match(/<script\b[^>]*\bsrc="[^"]*(?:googletagmanager\.com|clarity\.ms)|<script\b[^>]*>(?:(?!<\/script>)[\s\S])*?(?:googletagmanager\.com|clarity\.ms|gtag\(|dataLayer)/g) ?? []).length,
-    island: /<astro-island\b/.test(html),
+    island: /<(?:astro-island|vf-consent)\b/.test(html),
   };
 }
 
@@ -243,6 +246,29 @@ export function subresources(html: string): { readonly css: string[]; readonly j
   const css = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => m[1]!);
   const js = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]!);
   return { css, js };
+}
+
+/**
+ * The page's module scripts (`<script type="module" src>`): the island's module requests, which the header's
+ * contract counts separately (`LIMITS.modules`) — the Svelte islands loaded theirs from `<astro-island>`
+ * attributes, the consent dialog's host loads one module script. Weighed in the gzip total all the same.
+ */
+export function moduleScripts(html: string): number {
+  return (html.match(/<script\b(?=[^>]*\btype="module")[^>]*\bsrc="[^"]+"/g) ?? []).length;
+}
+
+/** The page's first-paint requests: the HTML, its stylesheets and its CLASSIC scripts (`moduleScripts` apart). */
+export function firstPaintRequests(html: string): number {
+  const { css, js } = subresources(html);
+  return 1 + css.length + js.length - moduleScripts(html);
+}
+
+/** How `measure` is asked to read a page: its rung, its label, what must render, its own limits. */
+export type MeasureAs = { readonly ip?: string; readonly label?: string; readonly expect?: RegExp; readonly profile?: boolean; readonly rawMax?: number; readonly around?: boolean };
+
+/** A measured page's row from what `measure` read: the HTML, its status, its gzip total and third parties. */
+export function measuredRow(page: PageId, path: string, status: number, html: string, gz: number, thirdParty: readonly string[], as: MeasureAs): Measured {
+  return { path: `${path}${as.label ?? ""}`, status, rawHtml: Buffer.byteLength(html), gzipTotal: gz, requests: firstPaintRequests(html), modules: moduleScripts(html), thirdParty, page, ...inspect(html), ...(as.profile === true ? { cards: motorwayCards(html), crossings: crossingsShape(html) } : {}), ...(as.rawMax === undefined ? {} : { rawMax: as.rawMax }) };
 }
 
 export function judge(rows: readonly Measured[]): { readonly code: 0 | 1 | 2; readonly lines: readonly string[] } {
@@ -266,12 +292,13 @@ export function judge(rows: readonly Measured[]): { readonly code: 0 | 1 | 2; re
     if (r.rawHtml > rawMax) why.push(`raw HTML ${r.rawHtml} B > ${rawMax}`);
     if (r.gzipTotal >= LIMITS.gzipTotal) why.push(`gzip total ${r.gzipTotal} B ≥ ${LIMITS.gzipTotal}`);
     if (r.requests > LIMITS.requests) why.push(`${r.requests} requests > ${LIMITS.requests}`);
+    if (r.modules > LIMITS.modules) why.push(`${r.modules} module scripts > ${LIMITS.modules}`);
     if (r.thirdParty.length > 0) why.push(`third-party: ${r.thirdParty.join(", ")}`);
     if (r.page === "fuel" && (r.analytics > 0 || r.island)) why.push(`analytics on the fuel page: ${r.analytics} script(s)${r.island ? ", the consent island" : ""}`);
     if (why.length > 0) lines.push(`✗ ${r.path}: ${why.join("; ")}`);
   }
   if (lines.length > 0) return { code: 1, lines };
-  return { code: 0, lines: [`✓ budget: ${rows.length} page(s) within raw ≤ ${LIMITS.rawHtml / 1024} KB, gzip < ${LIMITS.gzipTotal / 1024} KB, ≤ 2 requests, no third party`] };
+  return { code: 0, lines: [`✓ budget: ${rows.length} page(s) within raw ≤ ${LIMITS.rawHtml / 1024} KB, gzip < ${LIMITS.gzipTotal / 1024} KB, ≤ 2 requests and ≤ 1 module script, no third party`] };
 }
 
 /**
@@ -314,7 +341,7 @@ export const EXIT_PAGE = { road: "A4", segment: exitSlug({ no: "8", name: "Köln
  */
 export const AROUND_BLOCK = /data-vf-around[\s\S]*?<section class="place" id="place-cards" aria-labelledby="place-title">[\s\S]*?<article class="pcard/;
 
-async function measure(base: string, page: PageId, path: string, cache: Map<string, number>, as: { readonly ip?: string; readonly label?: string; readonly expect?: RegExp; readonly profile?: boolean; readonly rawMax?: number; readonly around?: boolean } = {}): Promise<Measured> {
+async function measure(base: string, page: PageId, path: string, cache: Map<string, number>, as: MeasureAs = {}): Promise<Measured> {
   const res = await fetch(base + path, { redirect: "manual", headers: as.ip === undefined ? {} : { "x-forwarded-for": as.ip } });
   const html = await res.text();
   const { css, js } = subresources(html);
@@ -339,22 +366,22 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
     const paired = (html.match(/class="qa-answer live-ask__answer/g) ?? []).length;
     if (paired < 3) throw new Error(`${path}${as.label ?? ""}: ${String(paired)} live answer(s) in the Heute strip, 3 expected`);
   }
-  return { path: `${path}${as.label ?? ""}`, status: res.status, rawHtml: Buffer.byteLength(html), gzipTotal: gz, requests: 1 + css.length + js.length, thirdParty, page, ...inspect(html), ...(as.profile === true ? { cards: motorwayCards(html), crossings: crossingsShape(html) } : {}), ...(as.rawMax === undefined ? {} : { rawMax: as.rawMax }) };
+  return measuredRow(page, path, res.status, html, gz, thirdParty, as);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = 18_900 + randomInt(90); // spreads parallel runs over ports; not a secret
   // #1064: the fixture at production's size (the motorway pages' cards at production's profile)
   const digest = await startRealDigest({ scale: "production", energy: "autohof" });
-  // #744: production's recorded assistant answers, from a stand-in for the MCP internal listener.
+  // #744: production's recorded assistant answers, from a stand-in for the digest's example routes (the main app's 2.6.60), in front
   const mcp = await startAsksStub();
+  const front = await withAsks(digest.url, mcp.url);
   const geoDir = mkdtempSync(join(tmpdir(), "vf-budget-geo-"));
   const here = fileURLToPath(new URL(".", import.meta.url));
   execFileSync("node", [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
   const shell = await startShell(port, {
     GEOIP_FILE: join(geoDir, "geoip.vfgeo"),
-    DIGEST_URL: digest.url,
-    MCP_INTERNAL_URL: mcp.url,
+    DIGEST_URL: front.url,
     IMPRESSUM_NAME: "Budget Probe",
     IMPRESSUM_STREET: "Probestraße 1",
     IMPRESSUM_CITY: "00000 Probe",
@@ -398,6 +425,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     shell.kill();
     await digest.close();
     await mcp.close();
+    await front.close();
     rmSync(geoDir, { recursive: true, force: true });
   }
   process.exit(code);

@@ -1,0 +1,525 @@
+/**
+ * The motorway page's sections beside its live cards, as today's page (the main app's road page) writes them, in its
+ * order: the map (`mw-map-h`), the rules of every motorway (`mw-rules`), the road's questions (`mw-faq-h`) and the
+ * assistant block (`motorway-ask-t`). Each is written from the answers the page already reads and nothing else:
+ *
+ *  - the map: the road's line of `/v1/map/layers/motorways` (the BASt LCL chains the live map draws), its junctions of
+ *    `listMotorways` and the reports of `getMotorwayConditions` that carry a point, each mark linked to its row;
+ *  - the rules: today's page's own curated lines (the speed, the rescue lane, the emergency numbers), their review
+ *    date and their credit line from the site's register (`viafrei_rules`). Today's page also states the lorry ban's
+ *    next day per Land; viafrei-api serves no such outlook, so that part is left out, never guessed;
+ *  - the questions: the road-wide counts of the conditions, and the junctions the reports are placed on;
+ *  - the assistant block: the connect button, the endpoint chip and up to three example questions answered from this
+ *    page's rows (`ASK_EXAMPLES`), each with its source and the connect note.
+ *
+ * Pure; every value is escaped here.
+ */
+import { esc } from "@viafrei/design";
+import catalogue from "../generated/catalogue.json" with { type: "json" };
+import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
+import type { Attribution } from "../home/germany-now.js";
+import { creditLine } from "../home/tiles-render.js";
+import { connectNoteLineHtml, endpointChipHtml } from "../lib/connect-note.js";
+import { dateTimeFormat } from "../lib/intl-formats.js";
+import { TAGS } from "../lib/dates.js";
+import { motorwayExitPath } from "../site/motorways.js";
+import { pathFor, type Lang } from "../site/pages.js";
+import { exitSlug } from "../site/slug.js";
+import { atOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { whereHtml, type Situation } from "./entry.js";
+import { frameOf } from "./state-map.js";
+import { pathsOf } from "./live-map.js";
+import { FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
+
+/** A junction of the road, as `listMotorways` states it. */
+export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number };
+/** A report of the conditions, with the card it is listed in (`closures`, `jams`, `roadworks`, `warnings`) and its row's anchor. */
+export type PlacedReport = { readonly s: Situation & { readonly kind: string }; readonly card: "closures" | "jams" | "roadworks" | "warnings"; readonly anchor: string };
+/** A planned full closure of the coming days (`roadStatus`, status planned). */
+export type PlannedItem = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null };
+
+const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
+const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`;
+const r1 = (n: number): string => String(Math.round(n * 10) / 10);
+
+/** A template with HTML slots: the template escaped, the slots put in as given. */
+function fillHtml(template: string, slots: Readonly<Record<string, string>>, vars: Readonly<Record<string, string | number>> = {}): string {
+  const keys = Object.keys(slots);
+  let out: string = esc(fill(template, { ...vars, ...Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`])) }));
+  keys.forEach((k, i) => {
+    out = out.replace(`\u0000${String(i)}\u0000`, () => slots[k] ?? "");
+  });
+  return out;
+}
+
+/** The junction's own name without the register's type word ("AS Pocking" → "Pocking"), the form a report is placed by. */
+const bareName = (n: string): string => n.replace(/^(?:AS|AK|AD|AD\.|AK\.)\s+/u, "").trim();
+
+/** The exit page of a junction, as the route's strip links it. */
+const exitHref = (lang: Lang, road: string, j: RoadJunction): string => motorwayExitPath(lang, road, exitSlug({ no: j.number, name: bareName(j.name) }));
+
+// ---------------------------------------------------------------------------
+// The map
+// ---------------------------------------------------------------------------
+
+/** The frame's margin around the road's points, as a share of its larger side. */
+const MAP_PAD = 0.06;
+/** The smallest side of the frame, km: a short road still shows its surroundings. */
+const MAP_MIN_KM = 40;
+
+type MarkKind = "closure" | "roadworks" | "jam";
+const MARK_OF: Readonly<Record<PlacedReport["card"], MarkKind | null>> = { closures: "closure", roadworks: "roadworks", jams: "jam", warnings: null };
+
+export type RoadMapInput = {
+  readonly lines: BlockRead | null;
+  readonly junctions: readonly RoadJunction[] | null;
+  readonly reports: readonly PlacedReport[];
+  readonly cond: BlockRead;
+  readonly parking?: BlockRead | null;
+  readonly charging?: BlockRead | null;
+  readonly roadWeather?: BlockRead | null;
+};
+
+/** A point mark of a service layer: its frame point, the row it links to, the link's name and its publisher's family. */
+type PointMark = { readonly p: { readonly x: number; readonly y: number }; readonly anchor: string; readonly label: string; readonly family: string };
+
+const objOf = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+const listOf = (v: unknown): readonly unknown[] => (Array.isArray(v) ? (v as unknown[]) : []);
+const textOf = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
+function latLonOf(v: unknown): { readonly lat: number; readonly lon: number } | null {
+  const o = objOf(v);
+  const lat = o?.["lat"];
+  const lon = o?.["lon"];
+  return typeof lat === "number" && typeof lon === "number" && Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : null;
+}
+
+/** The map's point layers (today's M6 marks): the parking sites, the chargers and the road-weather stations, each linked to its row. */
+function pointMarks(lang: Lang, i: RoadMapInput): { readonly parking: PointMark[]; readonly charging: PointMark[]; readonly weather: PointMark[] } {
+  const c = BLOCKS_COPY[lang].mw.map;
+  const named = (kind: string, n: string | null): string => (n === null ? esc(kind) : `${esc(kind)} · ${svgName(n)}`);
+  const parking = listOf(i.parking?.data).flatMap((v, k) => {
+    const o = objOf(v);
+    const at = latLonOf(o?.["location"]);
+    // a site whose reading is given only after the terms are accepted is never marked (today's `neverMarked`)
+    if (o === null || at === null || o["termsRequired"] === true) return [];
+    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, textOf(o["name"])), family: textOf(o["sourceFamily"]) ?? "" }];
+  });
+  const charging = listOf(objOf(i.charging?.data)?.["sites"]).flatMap((v, k) => {
+    const o = objOf(v);
+    const at = latLonOf(o?.["location"]);
+    const family = textOf(o?.["sourceFamily"]);
+    if (o === null || at === null || textOf(o["siteId"]) === null || family === null) return [];
+    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-ch${String(k)}`, label: named(c.charging, textOf(o["name"]) ?? textOf(o["operator"])), family }];
+  });
+  const rw = objOf(i.roadWeather?.data);
+  // the card's own rows: a station with its next hour, in its order (`mw-rw<i>`)
+  const stations = rw === null || rw["available"] === false ? [] : listOf(rw["stations"]).filter((v) => listOf(objOf(v)?.["hours"]).length > 0);
+  const weather = stations.flatMap((v, k) => {
+    const o = objOf(v);
+    const at = latLonOf(o?.["location"]);
+    return o === null || at === null ? [] : [{ p: frameOf(at.lat, at.lon), anchor: `mw-rw${String(k)}`, label: named(c.weather, textOf(o["name"])), family: "" }];
+  });
+  return { parking, charging, weather };
+}
+
+/** The scale bar's length: the 1–2–5 step nearest below a fifth of the frame's width, km (today's `scaleKm`). */
+export function scaleKm(widthKm: number): number {
+  const target = widthKm / 5;
+  const p = 10 ** Math.floor(Math.log10(target));
+  const m = target / p;
+  if (m >= 5) return 5 * p;
+  return (m >= 2 ? 2 : 1) * p;
+}
+
+/** At most this many context labels on the road's map (today's `OVERVIEW_LABELS_MAX`). */
+export const MAP_LABELS_MAX = 40;
+/** A label's width per character and its padding, as a share of its font size (today's `CTX_CHAR_EM`, `CTX_PAD_EM`). */
+const CHAR_EM = 0.6;
+const PAD_EM = 0.3;
+type Rect = { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number };
+const overlaps = (a: Rect, b: Rect): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+const within = (a: Rect, f: Rect): boolean => a.x0 >= f.x0 && a.x1 <= f.x1 && a.y0 >= f.y0 && a.y1 <= f.y1;
+const pointBox = (p: { readonly x: number; readonly y: number }, half: number): Rect => ({ x0: p.x - half, y0: p.y - half, x1: p.x + half, y1: p.y + half });
+
+/** The other motorways of the lines answer as one path (the road's own left out). */
+function otherRoads(lines: BlockRead, road: string): string {
+  const features = listOf(objOf(lines.data)?.["features"]).filter((f) => objOf(objOf(f)?.["properties"])?.["road"] !== road);
+  return [...pathsOf({ features }).values()].join("");
+}
+
+/**
+ * The map's context, as today's overview draws it (its `renderContext`, overview mode): the other motorways thin under
+ * the line, the scale bar and the north arrow (our own drawing), and each Land's name inside the frame (VG2500), kept
+ * clear of the line, the marks, the scale and the arrow, at most `MAP_LABELS_MAX`.
+ */
+function mapContextOf(vb: { readonly x: number; readonly y: number; readonly w: number; readonly h: number }, u: number, roads: string, avoid: readonly Rect[]): { readonly under: string; readonly over: string } {
+  const under = roads === "" ? "" : `<g class="mwc-roads" aria-hidden="true"><path d="${roads}" stroke-width="${r1(u * 0.35)}"/></g>`;
+  const taken: Rect[] = [...avoid];
+  const km = scaleKm(vb.w);
+  const sx = vb.x + u * 2.5;
+  const sy = vb.y + vb.h - u * 2.5;
+  const tick = u * 0.9;
+  const fs = u * 1.6;
+  const kmText = km >= 1 ? String(km) : String(Math.round(km * 10) / 10);
+  const scale = `<g class="mwc-scale" aria-hidden="true"><path d="M${r1(sx)} ${r1(sy - tick)}v${r1(tick)}h${r1(km)}v${r1(-tick)}"/><text x="${r1(sx)}" y="${r1(sy - tick - u * 0.5)}" font-size="${r1(fs)}">${kmText} km</text></g>`;
+  taken.push({ x0: sx - u, y0: sy - tick - u * 0.5 - fs * 1.3, x1: sx + Math.max(km, 6 * fs * CHAR_EM) + u, y1: sy + u });
+  const nx = vb.x + u * 3;
+  const ny = vb.y + u * 3.5;
+  const north = `<g class="mwc-north" aria-hidden="true"><path d="M${r1(nx)} ${r1(ny - u * 2)}L${r1(nx + u)} ${r1(ny + u)}L${r1(nx)} ${r1(ny + u * 0.3)}L${r1(nx - u)} ${r1(ny + u)}Z"/></g>`;
+  taken.push({ x0: nx - u * 1.5, y0: ny - u * 2.5, x1: nx + u * 1.5, y1: ny + u * 1.5 });
+  const size = u * 1.7;
+  const frame: Rect = { x0: vb.x + u * 0.5, y0: vb.y + u * 0.5, x1: vb.x + vb.w - u * 0.5, y1: vb.y + vb.h - u * 0.5 };
+  const placed: string[] = [];
+  for (const l of VG2500.lands) {
+    if (placed.length >= MAP_LABELS_MAX) break;
+    if (l.x < vb.x || l.x > vb.x + vb.w || l.y < vb.y || l.y > vb.y + vb.h) continue;
+    const y = l.y + size * 0.35;
+    const half = ([...l.name].length * size * CHAR_EM) / 2;
+    const pad = size * PAD_EM;
+    const box: Rect = { x0: l.x - half - pad, y0: y - size - pad, x1: l.x + half + pad, y1: y + size * 0.25 + pad };
+    if (!within(box, frame) || taken.some((t) => overlaps(t, box))) continue;
+    taken.push(box);
+    placed.push(`<text x="${r1(l.x)}" y="${r1(y)}" font-size="${r1(size)}">${esc(l.name)}</text>`);
+  }
+  const lands = placed.length === 0 ? "" : `<g class="mwc-lands" translate="no">${placed.join("")}</g>`;
+  return { under, over: scale + north + lands };
+}
+
+/**
+ * The road's map (today's page's `motorwayMapHtml`): Germany's outline and Länder, the other motorways, the road's line,
+ * its two ends and its junctions, the scale, the north arrow and the Land names, the parking sites, the chargers and the
+ * road-weather stations, and a mark at each closure, roadworks and jam that carries a point, every mark linked to its
+ * row. "" when the lines are not read or hold no line of the road: today's page draws no map for a road whose course it
+ * does not hold, and its heading goes with it.
+ */
+/** The points of a road's path ("M x y L x y … M x y …", as `pathsOf` writes it), in order. */
+function pointsOfPath(d: string): { readonly x: number; readonly y: number }[] {
+  return d.split(/[ML]/u).flatMap((pair) => {
+    const xy = pair.trim().split(" ");
+    return xy.length === 2 && xy[0] !== "" && xy[1] !== "" ? [{ x: Number(xy[0]), y: Number(xy[1]) }] : [];
+  });
+}
+
+export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date): string {
+  const { lines, junctions, reports, cond } = i;
+  if (lines === null) return "";
+  const d = pathsOf(lines.data).get(road);
+  if (d === undefined || d === "") return "";
+  const c = BLOCKS_COPY[lang].mw.map;
+  const js = junctions ?? [];
+  const pts = pointsOfPath(d);
+  const jp = js.map((j) => frameOf(j.lat, j.lon));
+  const all = [...pts, ...jp];
+  const x0 = Math.min(...all.map((p) => p.x));
+  const x1 = Math.max(...all.map((p) => p.x));
+  const y0 = Math.min(...all.map((p) => p.y));
+  const y1 = Math.max(...all.map((p) => p.y));
+  const side = Math.max(x1 - x0, y1 - y0, MAP_MIN_KM);
+  const pad = side * MAP_PAD;
+  const w = Math.max(x1 - x0, MAP_MIN_KM) + 2 * pad;
+  const h = Math.max(y1 - y0, MAP_MIN_KM) + 2 * pad;
+  const vb = { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
+  const u = Math.max(w, h) / 110;
+  const marks = reports.flatMap((r) => {
+    const k = MARK_OF[r.card];
+    return k === null || r.s.location === null ? [] : [{ r, k, p: frameOf(r.s.location.lat, r.s.location.lon) }];
+  });
+  const of = (k: MarkKind): typeof marks => marks.filter((m) => m.k === k);
+  const dot = (p: { readonly x: number; readonly y: number }): string => `M${r1(p.x)} ${r1(p.y)}h0`;
+  const first = jp[0];
+  const last = jp.at(-1);
+  const layer = pointMarks(lang, i);
+  const avoid = [...pts.map((p) => pointBox(p, u * 0.6)), ...marks.map((m) => pointBox(m.p, u * 1.2))];
+  const ctx = mapContextOf(vb, u, otherRoads(lines, road), avoid);
+  const dots = (cls: string, ms: readonly PointMark[], size: number): string[] => (ms.length === 0 ? [] : [`<path class="${cls}" d="${ms.map((m) => dot(m.p)).join("")}" stroke-width="${r1(u * size)}"/>`]);
+  const parts = [
+    `<path class="mw-land" d="${VG2500.outline}"/>`,
+    `<path class="mw-borders" d="${VG2500.borders}"/>`,
+    ctx.under,
+    `<path class="mw-line" d="${d}" stroke-width="${r1(u * 0.7)}"/>`,
+    ...(first === undefined || last === undefined ? [] : [`<path class="mw-ends" d="${dot(first)}${dot(last)}" stroke-width="${r1(u * 1.3)}"/>`]),
+    ...(jp.length === 0 ? [] : [`<path class="mw-junctions" d="${jp.map(dot).join("")}" stroke-width="${r1(u / 3)}"/>`]),
+    ctx.over,
+    ...dots("mw-parking", layer.parking, 0.8),
+    ...dots("mw-charging", layer.charging, 0.7),
+    ...dots("mw-weather", layer.weather, 0.8),
+    ...(["roadworks", "jam", "closure"] as const).flatMap((k) => (of(k).length === 0 ? [] : [`<path class="mw-${k}" d="${of(k).map((m) => dot(m.p)).join("")}" stroke-width="${r1(u * 1.5)}"/>`])),
+  ];
+  const word: Readonly<Record<MarkKind, string>> = { closure: c.closure, roadworks: c.roadworks, jam: c.jam };
+  const linkOf = (anchor: string, label: string, p: { readonly x: number; readonly y: number }): string => `<a class="map-link" href="#${esc(anchor)}"><title>${label}</title><path class="map-hit" d="${dot(p)}"/></a>`;
+  // the reports' links last: an SVG has no z-index, and a report's target must lie above a site's at the same spot
+  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.map((m) => linkOf(m.r.anchor, `${esc(word[m.k])} · ${svgName(m.r.s.headline)}`, m.p))];
+  const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
+  const counted = (t: string, n: number): string => `${t} (${String(n)})`;
+  const kinds = (["closure", "roadworks", "jam"] as const).filter((k) => of(k).length > 0);
+  const countsDesc = kinds.map((k) => counted(word[k], of(k).length)).join(", ");
+  const ja = js[0];
+  const jb = js.at(-1);
+  const countedPart = countsDesc === "" ? "" : " " + esc(countsDesc) + ".";
+  const desc = first === undefined || last === undefined || ja === undefined || jb === undefined ? "" : `${fillHtml(c.desc, { a: svgName(ja.name), b: svgName(jb.name) }, { road })}${countedPart} ${esc(stand)}.`;
+  const svg =
+    `<svg class="motorway__svg" viewBox="${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}" role="${links.length > 0 ? "group" : "img"}" aria-labelledby="mw-map-t${desc === "" ? "" : " mw-map-d"}" preserveAspectRatio="xMidYMid meet">` +
+    `<title id="mw-map-t">${esc(fill(c.title, { road }))}</title>` +
+    (desc === "" ? "" : `<desc id="mw-map-d">${desc}</desc>`) +
+    `<g id="mw-map-g">${parts.join("")}</g>` +
+    (links.length === 0 ? "" : `<g class="map-links">${links.join("")}</g>`) +
+    `<text class="mw-stand" x="${r1(vb.x + u)}" y="${r1(vb.y + vb.h - u)}" font-size="${r1(u * 1.9)}">${esc(stand)}</text>` +
+    `</svg>`;
+  // the keys in today's tier order: the line, the reports, then the parking, the chargers and the stations
+  const key = (cls: string, t: string): string => `<li><span class="mw-key mw-key--${cls}" aria-hidden="true"></span>${esc(t)}</li>`;
+  const keys = [
+    key("line", c.junction),
+    ...kinds.map((k) => key(k, counted(word[k], of(k).length))),
+    ...(layer.parking.length === 0 ? [] : [key("parking", c.parking)]),
+    ...(layer.charging.length === 0 ? [] : [key("charging", c.charging)]),
+    ...(layer.weather.length === 0 ? [] : [key("weather", c.weather)]),
+  ];
+  const notDrawn = reports.filter((r) => MARK_OF[r.card] !== null && r.s.location === null).length;
+  // the sources of what is drawn: the base map, the lines' own line (the BASt LCL), the reports' publishers, and each
+  // drawn layer's own publishers
+  const drawnFamilies = new Set(marks.map((m) => m.r.s.sourceFamily));
+  const layerCredits = (r: BlockRead | null | undefined, ms: readonly PointMark[], all = false): string[] => (r === undefined || r === null || ms.length === 0 ? [] : creditsOf(lang, r, (a) => all || ms.some((m) => m.family === a.family)));
+  const credits = [
+    ...creditsOf(lang, lines, () => true),
+    ...creditsOf(lang, cond, (a) => drawnFamilies.has(a.family)),
+    ...layerCredits(i.parking, layer.parking),
+    ...layerCredits(i.charging, layer.charging),
+    ...layerCredits(i.roadWeather, layer.weather, true),
+  ]
+    .filter((x, k, xs) => xs.indexOf(x) === k)
+    .join("");
+  return (
+    `<figure class="motorway__map" aria-labelledby="mw-map-h">` +
+    `<h2 class="motorway__h2" id="mw-map-h">${esc(c.head)}</h2>` +
+    svg +
+    `<figcaption><ul class="motorway__legend" aria-label="${esc(c.legend)}">${keys.join("")}</ul><p class="motorway__note">${esc(stand)}</p><p class="motorway__note">${esc(c.schematic)}</p>` +
+    (notDrawn === 0 ? "" : `<p class="motorway__note">${esc(fill(c.notDrawn, { n: notDrawn }))}</p>`) +
+    `<div class="motorway__mapsrc"><p class="motorway__subhead">${esc(c.sources)}</p>${VG2500_CREDIT_DE}${credits}</div></figcaption>` +
+    `</figure>`
+  );
+}
+
+/** The credit lines of `r`'s attributions that `keep` admits, each family once, as the answer states them. */
+function creditsOf(lang: Lang, r: BlockRead, keep: (a: Attribution) => boolean): string[] {
+  const ctx = contextOf(lang, r);
+  return r.meta.attribution.filter((a, i, all) => keep(a) && all.findIndex((b) => b.family === a.family) === i).map((a) => creditLine(ctx, a));
+}
+
+// ---------------------------------------------------------------------------
+// The rules of every motorway
+// ---------------------------------------------------------------------------
+
+/** The day today's page's curated motorway rules were last read against their sources (its `RULES_LAST_REVIEWED`). */
+export const RULES_REVIEWED = "2026-09-19";
+/** The statutes the rule lines cite: proper names, printed as the law writes them in every language. */
+const CITATIONS: readonly string[] = ["Autobahn-Richtgeschwindigkeits-V", "Notrufverordnung (NotrufV)", "§ 11 Abs. 2 StVO"];
+
+/** A rule line, its citation marked as a name. */
+export function citedHtml(text: string): string {
+  let out: string = esc(text);
+  for (const c of CITATIONS) out = out.split(esc(c)).join(nameHtml(c));
+  return out;
+}
+
+/** The register's line for the curated rules, as every credit line is written. */
+function rulesAttribution(): Attribution {
+  const r = catalogue.credits.find((x) => x.id === "viafrei_rules");
+  if (r === undefined) throw new Error("the register holds no viafrei_rules line");
+  return { family: "viafrei_rules", domain: "rules", publisher: r.text, text: r.text, licence: "", licenceUrl: "", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: r.url };
+}
+
+const calendarDay = (lang: Lang, iso: string): string => dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${iso}T12:00:00Z`));
+
+/** "On every motorway": the speed, the rescue lane and the emergency numbers, the review date and the credit line. */
+export function rulesHtml(lang: Lang, cond: BlockRead): string {
+  const c = BLOCKS_COPY[lang].mw.rules;
+  const credit = sourcesFoot(lang, creditLine(contextOf(lang, cond), rulesAttribution()));
+  return (
+    `<section class="motorway__layer motorway__rules" id="mw-rules" aria-labelledby="mw-rules-t"><h2 class="motorway__h2" id="mw-rules-t">${esc(c.head)}</h2>` +
+    `<ul class="motorway__list"><li>${citedHtml(c.speed)}</li><li>${citedHtml(c.rescue)}</li><li>${citedHtml(c.numbers)}</li></ul>` +
+    `<p class="motorway__note">${citedHtml(fill(c.reviewed, { d: calendarDay(lang, RULES_REVIEWED) }))}</p>` +
+    `<footer class="motorway__foot">${credit}</footer></section>`
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The road's questions
+// ---------------------------------------------------------------------------
+
+/** At most this many junctions named per answer, in road order (today's page's `FAQ_JUNCTIONS_MAX`). */
+export const FAQ_JUNCTIONS_MAX = 3;
+
+export type RoadCounts = { readonly closures: number; readonly roadworks: number; readonly jams: number };
+
+/** The junctions of `junctions` a report of `card` is placed on, in road order, each once. */
+function junctionsOf(junctions: readonly RoadJunction[], reports: readonly PlacedReport[], card: PlacedReport["card"]): RoadJunction[] {
+  const names = new Set(reports.filter((r) => r.card === card).flatMap((r) => [r.s.position?.junctionFrom ?? null, r.s.position?.junctionTo ?? null]).filter((n): n is string => n !== null).map(bareName));
+  return junctions.filter((j) => names.has(bareName(j.name)));
+}
+
+/**
+ * "Is the A7 closed?", "Where are roadworks on the A7?", "Is there a jam on the A7?" (today's page's `motorwayFaqHtml`),
+ * each answered from this read with its Stand, the junctions it names each a link to that exit's page. Only over a
+ * fresh read: an old answer has no questions, never a "no" that was not read. The bare road's page only.
+ */
+export function faqHtml(lang: Lang, road: string, counts: RoadCounts, junctions: readonly RoadJunction[] | null, reports: readonly PlacedReport[], cond: BlockRead, now: Date): string {
+  if (cond.stale) return "";
+  const c = BLOCKS_COPY[lang].mw.faq;
+  const n = BLOCKS_COPY[lang].mw.page.n;
+  const stand = fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(cond), now) });
+  const qs = [
+    { card: "closures", count: counts.closures, q: c.closedQ, yes: c.closedYes, no: c.closedNo, word: n.closures },
+    { card: "roadworks", count: counts.roadworks, q: c.worksQ, yes: c.worksYes, no: c.worksNo, word: n.roadworks },
+    { card: "jams", count: counts.jams, q: c.jamQ, yes: c.jamYes, no: c.jamNo, word: n.jams },
+  ] as const;
+  const items = qs.map((x) => {
+    const dt = `<dt>${esc(fill(x.q, { road }))}</dt>`;
+    if (x.count === 0) return `${dt}<dd>${fillHtml(x.no, { road: nameHtml(road) }, { stand })}</dd>`;
+    const at = junctionsOf(junctions ?? [], reports, x.card)
+      .slice(0, FAQ_JUNCTIONS_MAX)
+      .map((j) => `<a href="${esc(exitHref(lang, road, j))}" translate="no">${esc(j.name)}</a>`);
+    const where = at.length === 0 ? "" : ` ${fillHtml(c.at, { list: at.join(", ") })}`;
+    return `${dt}<dd>${fillHtml(x.yes, { road: nameHtml(road) }, { stand, counts: plural(lang, x.word, x.count) })}${where}</dd>`;
+  });
+  return `<section class="motorway-faq" aria-labelledby="mw-faq-h"><h2 class="motorway__h2" id="mw-faq-h">${fillHtml(c.head, { road: nameHtml(road) })}</h2><dl>${items.join("")}</dl></section>`;
+}
+
+// ---------------------------------------------------------------------------
+// The assistant block
+// ---------------------------------------------------------------------------
+
+/** How many example questions the block shows (today's page's `ASK_EXAMPLES`). */
+export const ASK_EXAMPLES = 3;
+/** The days the planned closures' question names (today's page's `PLANNED_DAYS`). */
+export const PLANNED_DAYS = 7;
+
+type QA = { readonly q: string; readonly a: string; readonly source: string | null };
+
+/** The text of the answer's attribution of `family`, or null when the answer carries none. */
+const sourceOf = (r: BlockRead | null, family: string): string | null => r?.meta.attribution.find((a) => a.family === family)?.text ?? null;
+
+export type AskInput = {
+  readonly road: string;
+  readonly cond: BlockRead;
+  readonly list: BlockRead | null;
+  readonly counts: RoadCounts;
+  readonly reports: readonly PlacedReport[];
+  readonly planned: readonly PlannedItem[] | null;
+  readonly junctions: readonly RoadJunction[] | null;
+  /** The free lorry space to name (`truckSpaceOf`), its read; null when there is none. */
+  readonly truck?: ReturnType<typeof truckSpaceOf>;
+  readonly parking?: BlockRead | null;
+  /** The fast chargers to name (`fastChargingOf`), their read; null when there is none. */
+  readonly fast?: ReturnType<typeof fastChargingOf>;
+  readonly charging?: BlockRead | null;
+};
+
+/**
+ * The examples in today's page's order (`askExamplesOf`): the jams and the closures over a fresh read, the planned
+ * closures, a free lorry space (an operator's fresh reading), a fast charger (`FAST_KW`), the route, the rescue lane,
+ * the first `ASK_EXAMPLES`. Today's page also offers the lorry ban's next day; viafrei-api serves no such outlook.
+ */
+export function askExamples(lang: Lang, i: AskInput, now: Date): readonly QA[] {
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const road = nameHtml(i.road);
+  const out: QA[] = [...liveExamples(lang, i, now), ...plannedExample(lang, i, now), ...siteExamples(lang, i, now), ...routeExample(lang, i)];
+  out.push({ q: fillHtml(c.qRescue, { road }), a: citedHtml(BLOCKS_COPY[lang].mw.rules.rescue), source: rulesAttribution().text });
+  return out.slice(0, ASK_EXAMPLES);
+}
+
+/** Where a report is, as an example says it: its stretch, else its headline, else the kind's word. */
+function exampleWhere(lang: Lang, s: Situation, kind: string): string {
+  const w = whereHtml(lang, s);
+  if (w !== "") return w;
+  return nameHtml(s.headline === "" ? kind : s.headline);
+}
+
+/** The jams and the closures, over a fresh read. */
+function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
+  if (i.cond.stale) return [];
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const n = BLOCKS_COPY[lang].mw.page.n;
+  const road = nameHtml(i.road);
+  const t = berlinWhen(lang, atOf(i.cond), now);
+  const autobahn = sourceOf(i.cond, "autobahn");
+  const out: QA[] = [];
+  const jam = i.reports.find((r) => r.card === "jams");
+  if (i.counts.jams > 0 && jam !== undefined) {
+    const delay = jam.s.delayMin !== null && jam.s.delayMin >= 1 ? " " + esc(fill(c.delay, { m: jam.s.delayMin })) : "";
+    out.push({ q: fillHtml(c.qJams, { road }), a: fillHtml(c.aJams, { where: exampleWhere(lang, jam.s, BLOCKS_COPY[lang].mw.kind.jam) + delay }, { jams: plural(lang, n.jams, i.counts.jams), t }), source: autobahn });
+  }
+  const closures = i.reports.filter((r) => r.card === "closures");
+  const closure = closures.find((r) => r.s.kind === "closure") ?? closures[0];
+  if (i.counts.closures > 0 && closure !== undefined) out.push({ q: fillHtml(c.qClosures, { road }), a: fillHtml(c.aClosures, { where: exampleWhere(lang, closure.s, BLOCKS_COPY[lang].mw.kind.closure) }, { closures: plural(lang, n.closures, i.counts.closures), t }), source: autobahn });
+  return out;
+}
+
+/** The next planned closure. */
+function plannedExample(lang: Lang, i: AskInput, now: Date): QA[] {
+  const p = i.planned?.[0];
+  if (i.planned === null || p === undefined) return [];
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const t = berlinWhen(lang, atOf(i.cond), now);
+  const lead = p.title === null || p.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(p.title);
+  const what = (p.subtitle ?? "") === "" ? lead : `${lead} · ${nameHtml(p.subtitle ?? "")}`;
+  const s = p.from === null ? t : berlinWhen(lang, new Date(p.from), now);
+  return [{ q: fillHtml(c.qPlanned, { road: nameHtml(i.road) }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, i.planned.length), s, t }), source: sourceOf(i.cond, "autobahn") }];
+}
+
+/** A free lorry space and a fast charger, each with its junction. */
+function siteExamples(lang: Lang, i: AskInput, now: Date): QA[] {
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const road = nameHtml(i.road);
+  const out: QA[] = [];
+  const at = (j: { readonly name: string } | null): string => (j === null ? "" : "(" + fillHtml(BLOCKS_COPY[lang].mw.parking.at, { junction: nameHtml(j.name) }) + ")");
+  const truck = i.truck ?? null;
+  if (truck !== null && i.parking !== undefined && i.parking !== null) {
+    const name = nameHtml(truck.name ?? BLOCKS_COPY[lang].place.parking.kind.truck);
+    out.push({ q: fillHtml(c.qTruck, { road }), a: fillHtml(c.aTruck, { name, where: at(truck.junction) }, { n: truck.free, t: berlinWhen(lang, truck.at, now) }), source: sourceOf(i.parking, truck.family) });
+  }
+  const fast = i.fast ?? null;
+  if (fast !== null && i.charging !== undefined && i.charging !== null) {
+    const vars = { n: plural(lang, c.sites, fast.n), kw: FAST_KW, max: fast.maxKw, t: berlinWhen(lang, atOf(i.charging), now) };
+    out.push({ q: fillHtml(c.qCharge, { road }), a: fillHtml(c.aCharge, { name: nameHtml(fast.label), where: at(fast.junction) }, vars), source: sourceOf(i.charging, fast.family) });
+  }
+  return out;
+}
+
+/** The route: from its first junction to its last. */
+function routeExample(lang: Lang, i: AskInput): QA[] {
+  const js = i.junctions ?? [];
+  const a = js[0];
+  const b = js.at(-1);
+  if (a === undefined || b === undefined || js.length <= 1) return [];
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const road = nameHtml(i.road);
+  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: nameHtml(a.name), b: nameHtml(b.name) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }), source: sourceOf(i.list, "bast_lcl") }];
+}
+
+/** One example: the question, the answer, its source line, and the connect note. */
+function exampleHtml(lang: Lang, x: QA, note: string): string {
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const by = '<span lang="de">' + esc(x.source ?? "") + "</span>";
+  const src = x.source === null ? "" : `<p class="motorway__src">${fillHtml(c.source, { s: by })}</p>`;
+  return `<li><q class="pcard__q">${x.q}</q><p class="motorway__answer">${x.a}</p>${src}${note}</li>`;
+}
+
+/** The block, after the information: the invitation, the connect button, the endpoint chip and the examples. */
+export function askHtml(lang: Lang, i: AskInput, now: Date): string {
+  const c = BLOCKS_COPY[lang].mw.ask;
+  const qa = askExamples(lang, i, now);
+  const note = connectNoteLineHtml(lang, "motorway");
+  const examples =
+    qa.length === 0
+      ? ""
+      : `<h3 class="motorway__h motorway__subhead">${esc(c.example)}</h3><ul class="motorway__examples">${qa.map((x) => exampleHtml(lang, x, note)).join("")}</ul>`;
+  return (
+    `<aside class="motorway__ask" aria-labelledby="motorway-ask-t"><h2 class="motorway__h2" id="motorway-ask-t">${esc(c.head)}</h2>` +
+    `<p>${esc(c.invite)}</p>` +
+    `<p class="motorway__connect"><a class="btn btn--primary btn--sm" href="${esc(pathFor("connect", lang))}">${esc(c.how)}</a></p>` +
+    `<p>${esc(c.address)}: ${endpointChipHtml(lang, "motorway")}</p>` +
+    examples +
+    `</aside>`
+  );
+}

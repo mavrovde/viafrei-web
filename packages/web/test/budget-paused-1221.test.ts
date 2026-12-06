@@ -3,10 +3,9 @@
  * fuel doors: when the MCP process answers `paused` (the site door's request budget is spent, no request was made),
  * each door answers 200 with the held prices the digest renders — said `paused` to the digest, so the card carries the
  * line — and is NOT wrapped to be re-read: the pause is final for this view, never an error, an empty card or a loop.
- * The shell holds no provider client at all; that no provider request is made is the MCP side's acceptance
- * (`packages/mcp/src/tools/fuel-refresh.db.test.ts` for the two tools, `packages/mcp/src/server/internal.db.test.ts`
- * for the site door), the held prices with their times the digest's (`presentation/place-tiles.test.ts`,
- * `server/energy-routes.test.ts`), and the opening-hours cycle's `packages/ingest/src/schedulers/tankerkoenig.test.ts`.
+ * The shell holds no provider client at all; that no provider request is made is tested where the request is
+ * made (viafrei-mcp for the two tools, viafrei-api for the site door), and the held prices with their times
+ * where they are kept, not here.
  */
 import { describe, expect, it } from "vitest";
 import { placeRoute } from "../src/lib/fragment-route.js";
@@ -14,8 +13,9 @@ import { FUEL_STATION_PATH, fuelStationRoute } from "../src/lib/fuel-station.js"
 import { MOTORWAY_FUEL_PATH, motorwayFuelRoute } from "../src/lib/motorway-fuel.js";
 import type { PostLike } from "../src/lib/fuel-refresh.js";
 import type { FetchLike } from "../src/lib/tiles.js";
+import { API, BUDGET_REASONS, apiAnswer } from "./refresh-api.js";
 
-const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
 /** What the digest holds: a dated price, echoed with the note it was told. */
 const HELD = (note: string): string => `<p class="pcard__fresh pcard__fresh--${note}">${note}</p><ul><li>ARAL 1,68<sup>9</sup> <time datetime="2026-11-08T06:00:00.000Z">vor 3 Std.</time></li></ul>`;
 
@@ -23,7 +23,7 @@ function mcpPaused() {
   const asked: string[] = [];
   const f: PostLike = (url, init) => {
     asked.push(`${url} ${init.body}`);
-    return Promise.resolve({ status: 200, json: () => Promise.resolve({ state: "paused", settledAt: null, reused: false }) });
+    return Promise.resolve(apiAnswer(init, { state: "refused", reason: BUDGET_REASONS[0] }));
   };
   return { asked, f };
 }
@@ -40,7 +40,7 @@ function digest(wrap: (inner: string) => string, ask: string | null) {
   return { asked, f };
 }
 
-const opts = (d: ReturnType<typeof digest>, m: ReturnType<typeof mcpPaused>) => ({ baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: "http://mcp:8788", refreshFetch: m.f });
+const opts = (d: ReturnType<typeof digest>, m: ReturnType<typeof mcpPaused>) => ({ baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f });
 
 function expectHeldAnswer(status: number, body: string): void {
   expect(status).toBe(200);
@@ -70,7 +70,7 @@ describe("#1221 a spent budget: every shell door answers with the held prices an
     const d = digest((x) => `<div class="fuel-station">${x}</div>`, "pt:49.4500,11.0600");
     const res = await fuelStationRoute(new Request(`https://viafrei.de${FUEL_STATION_PATH}?station=${slug}&lang=de`, { headers: PERSON }), opts(d, m));
     expectHeldAnswer(res.status, await res.text());
-    expect(m.asked).toEqual(['http://mcp:8788/internal/fuel/refresh {"at":"pt:49.4500,11.0600"}']);
+    expect(m.asked).toEqual(['http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"pt:49.4500,11.0600"}}']);
     expect(d.asked).toEqual([`http://digest/internal/fuel/${slug}/prices?lang=de`, `http://digest/internal/fuel/${slug}/prices?lang=de&fuel=paused`]);
   });
 

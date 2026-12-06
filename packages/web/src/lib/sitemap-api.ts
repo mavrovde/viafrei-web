@@ -22,6 +22,7 @@
  *   place slug no place page takes (`placeSlugsOf`) and a motorway that is no road number (`readMotorwayRoads`). The station, road and Land files refuse their whole list for one bad record.
  */
 import { createApiCache, type ApiCache, type CacheRule } from "../api/cache.js";
+import { heapShareBytes } from "./heap-budget.js";
 import { STATES, isStateSlug } from "../site/states.js";
 import { isPlaceSlug } from "../site/places.js";
 import { isStationSlug } from "../site/stations.js";
@@ -39,8 +40,8 @@ export const MOTORWAYS_PATH = "/v1/motorways" as const;
 
 /** Asked at most every three hours; the last good list kept a day while the API fails. */
 export const CATALOGUE_RULE: CacheRule = { freshMs: 3 * 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
-/** The lists' own heap: every list of every kind at once (the stations' ~8,500 records are about 0.6 MB of JSON), with room. */
-export const SITEMAP_API_BUDGET_BYTES = 24 * 1024 * 1024;
+/** The lists' own heap: every list of every kind at once (the stations' ~8,500 records are about 0.6 MB of JSON), with room, at most; a share of the old space (viafrei-web#116). */
+export const SITEMAP_API_BUDGET_BYTES = heapShareBytes("sitemap", 24 * 1024 * 1024);
 /** The digest's lists were read with 8 s (`INDEX_TIMEOUT_MS`); the API's are given the same. */
 export const SITEMAP_API_TIMEOUT_MS = 8_000;
 /** The most the API gives in one page, and the most pages followed (a cursor that never ends is no list). */
@@ -49,12 +50,17 @@ export const CATALOGUE_MAX_PAGES = 20;
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
-/** The sitemaps' own cache per API origin, for the life of the process. */
+/**
+ * The sitemaps' own cache per API origin, for the life of the process. One process's: web runs one replica today;
+ * should web run several replicas, each would hold and refresh its own copy at its own times, so a page served by one
+ * and a file served by another could stand on two reads up to `CATALOGUE_RULE.freshMs` apart. Within one process
+ * they read one list.
+ */
 export function sitemapApiCache(apiUrl: string): ApiCache {
   if (shared?.url !== apiUrl) {
     shared = {
       url: apiUrl,
-      cache: createApiCache({ baseUrl: apiUrl, budgetBytes: SITEMAP_API_BUDGET_BYTES, maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, rules: { [CATALOGUE_PATH]: CATALOGUE_RULE, [MOTORWAYS_PATH]: CATALOGUE_RULE } }),
+      cache: createApiCache({ baseUrl: apiUrl, budgetBytes: SITEMAP_API_BUDGET_BYTES, name: "sitemap", maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, rules: { [CATALOGUE_PATH]: CATALOGUE_RULE, [MOTORWAYS_PATH]: CATALOGUE_RULE } }),
     };
   }
   return shared.cache;
@@ -87,7 +93,7 @@ function cataloguePageOf(d: unknown, kind: SitemapCatalogueKind): { readonly tot
 }
 
 /** The next page's cursor, or null when the answer says there is none. */
-const nextCursorOf = (p: unknown): string | null => (isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null);
+export const nextCursorOf = (p: unknown): string | null => (isObj(p) && p["hasMore"] === true && typeof p["nextCursor"] === "string" && p["nextCursor"] !== "" ? p["nextCursor"] : null);
 
 /**
  * Every record of `kind`, following the catalogue's cursor; null when a page is not given, is not the kind asked, holds
@@ -135,6 +141,60 @@ export function exitEntriesOf(rows: readonly CatalogueRow[]): readonly ExitRegis
     out.push({ road: upper, slug: segment, day: r.lastModified === null ? null : berlinDay(new Date(r.lastModified)) });
   }
   return out;
+}
+
+/** The exit entries of the last whole exit catalogue this process read: what the exit file and the pages fall back to. */
+let heldExits: readonly ExitRegisterEntry[] | null = null;
+/** The API origin whose exit catalogue `warmExitCatalogue` has asked. */
+let warmed: string | null = null;
+
+/** The exit list, `held` when the catalogue gave none now and this is the last one this process read whole. */
+export type ExitList = { readonly entries: readonly ExitRegisterEntry[]; readonly held: boolean };
+
+/**
+ * The exit list the exit file and the exit pages' robots BOTH read (viafrei-web#13 review): the catalogue's, else
+ * (a failure past the cache's day, a 4xx, a malformed or short list) the last list this process read whole, held for
+ * the life of the process as the exit file's last body is (`sitemap-held.ts`); null when the process never read one.
+ * One list for both, so a page is never noindex while the file still lists it, nor the reverse.
+ */
+export async function readExits(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<ExitList | null> {
+  const rows = await readCatalogue(cache, "exits", timeoutMs);
+  if (rows !== null) {
+    heldExits = exitEntriesOf(rows);
+    return { entries: heldExits, held: false };
+  }
+  return heldExits === null ? null : { entries: heldExits, held: true };
+}
+
+/**
+ * Whether the exit list (`readExits`) lists `<road>/<segment>`: the exit page's robots under `WEB_API_SOURCES` `exit`
+ * (viafrei-web#13), from the list the exit file reads. False when no list answers within `timeoutMs` and the process
+ * holds none: never indexable without the list. The page is `no-store`; the exit file is sent with `max-age=3600`
+ * (`XML_HEADERS`), so a copy of the file a reader kept can trail the page's list by at most that hour.
+ */
+export async function exitListed(cache: ApiCache, road: string, segment: string, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<boolean> {
+  const list = await readExits(cache, timeoutMs);
+  if (list === null) return false;
+  const upper = road.toUpperCase();
+  return list.entries.some((e) => e.road === upper && e.slug === segment);
+}
+
+/**
+ * Asks the exit catalogue once per process, from its first request (the readiness probe's, before any visitor), the
+ * way `keepStationNames` holds the station list: an exit page reads the list under the page's short deadline, which a
+ * cold read of the whole catalogue misses, so without this a fresh replica's first exit pages were noindex while its
+ * exit file, read with the 8 s deadline, listed them. Idempotent; a failed read leaves the pages to the next one.
+ */
+export function warmExitCatalogue(apiUrl: string): void {
+  if (warmed === apiUrl) return;
+  warmed = apiUrl;
+  void readExits(sitemapApiCache(apiUrl));
+}
+
+/** Forget the held exit list and the warm-up (tests: each starts from an empty process). */
+export function clearHeldExits(): void {
+  heldExits = null;
+  warmed = null;
 }
 
 /** The station file's entries; null when a record is no station page or none is listed (the digest's list: one bad line, no list). */

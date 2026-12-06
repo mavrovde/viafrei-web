@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { isAutomaticReload } from "../src/analytics/listener.js";
 import { HOME_REFRESH_URL } from "../src/site/pages.js";
 
-const CONSENT = readFileSync(join(fileURLToPath(new URL("..", import.meta.url)), "src/components/Consent.svelte"), "utf8");
+const CONSENT = readFileSync(join(fileURLToPath(new URL("..", import.meta.url)), "src/analytics/consent-ui.ts"), "utf8");
 
 describe("the automatic reload is no visit", () => {
   it("recognises the meta refresh's own target, and nothing else", () => {

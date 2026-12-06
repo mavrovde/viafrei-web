@@ -329,7 +329,7 @@ jobs:
             --format sarif --output /out/trivy-image.sarif viafrei-web:ci
       - name: Upload SARIF to code scanning
         if: always() && hashFiles('sarif/trivy-image.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: sarif/trivy-image.sarif
           category: trivy-image
@@ -411,6 +411,6 @@ jobs:
           path: coverage
       - name: The coverage report is there
         run: test -s coverage/lcov.info
-      - uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

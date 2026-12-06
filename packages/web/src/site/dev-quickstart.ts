@@ -33,7 +33,7 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
 
 /**
  * The try-it's request when no call is held: the same question the MCP side asks itself for its `charging` example
- * (`packages/mcp/src/server/site-examples.ts`), so the curl a reader copies is the one whose answer the page shows.
+ * (viafrei-mcp), so the curl a reader copies is the one whose answer the page shows.
  * Only the REQUEST is a constant; the response is never one.
  */
 export const TRY_IT_FALLBACK = { name: "find_charging_station", arguments: { place: "Leipzig", min_power_kw: 150, language: "de" } } as const;

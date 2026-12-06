@@ -53,6 +53,7 @@ describe("Datenschutz follows the tag", () => {
     expect(html).toContain("5. Kein Tracking, keine Drittanbieter");
     expect(html).not.toContain("Google Analytics — nur mit Ihrer Einwilligung");
     expect(all(html, "astro-island")).toHaveLength(0);
+    expect(all(html, "vf-consent")).toHaveLength(0);
     expect(html).toContain("Legal Probe");
   });
   it("#901 D11 (G5.13 (vii)): every language's Datenschutz says the motorway block may name and link the nearest junction, which the map service sees only on a click", async () => {
@@ -141,13 +142,13 @@ describe("no consent bar outside the four content pages (GA rule 6)", () => {
   for (const p of ["/impressum", "/en/impressum", "/datenschutz", "/de/404", "/en/404", "/nope"]) {
     it(`${p} with a tag carries no consent bar`, async () => {
       const html = await (await fetch(url(TAG, p))).text();
-      // the bar renders nothing until hydrated, so the island's component is what to look for
-      expect(html).not.toMatch(/component-url="\/_a\/Consent\./);
+      // the bar is drawn by its script, so the host and its mode are what to look for
+      expect(html).not.toMatch(/<vf-consent data-config="\{&quot;mode&quot;:&quot;bar&quot;/);
       expect(html).not.toContain("googletagmanager");
     });
   }
   it("/de/connect with a tag does carry it (the rule is not vacuous)", async () => {
-    expect(await (await fetch(url(TAG, "/de/connect"))).text()).toMatch(/component-url="\/_a\/Consent\./);
+    expect(await (await fetch(url(TAG, "/de/connect"))).text()).toMatch(/<vf-consent data-config="\{&quot;mode&quot;:&quot;bar&quot;/);
   });
 });
 

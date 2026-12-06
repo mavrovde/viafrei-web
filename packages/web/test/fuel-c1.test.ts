@@ -22,6 +22,7 @@ import { resolvePlacePage } from "../src/lib/place-page.js";
 import type { FetchLike, TileFetchOptions } from "../src/lib/tiles.js";
 import { homePlace } from "../src/location/server.js";
 import type { GeoIp } from "../src/location/geoip.js";
+import { API, apiAnswer } from "./refresh-api.js";
 
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 /** The walk's request, as the ruling read it off the landing log: a browser's headers, forged, and no script ever run. */
@@ -33,7 +34,7 @@ function mcp(state = "refreshed") {
   const asked: string[] = [];
   const f: PostLike = (url, init) => {
     asked.push(`${url} ${init.body}`);
-    return Promise.resolve({ status: 200, json: () => Promise.resolve({ state, settledAt: 1_760_270_000_000, reused: false }) });
+    return Promise.resolve(apiAnswer(init, { state, settledAt: 1_760_270_000_000 }));
   };
   return { asked, f };
 }
@@ -59,7 +60,7 @@ function digest() {
 
 /** The refresh handed to a document path ANYWAY — its options have no such field (#981 C1); a render that used one is caught. */
 const withRefresh = (m: ReturnType<typeof mcp>, d: ReturnType<typeof digest>) =>
-  ({ baseUrl: "http://digest", timeoutMs: 1_000, fetchImpl: d.f, refreshUrl: "http://mcp:8788", refreshFetch: m.f }) as unknown as TileFetchOptions;
+  ({ baseUrl: "http://digest", timeoutMs: 1_000, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f }) as unknown as TileFetchOptions;
 
 /** Every `fetch` of the process is watched too: `askRefresh` falls back to it when no fetch is injected. */
 let globalCalls: string[] = [];
@@ -119,9 +120,9 @@ describe("a person still gets fresh prices, from the fuel card's own fragment (#
     expect(html).not.toContain("data-vf-fill");
     expect(d0.asked.every((u) => u.includes("&fuelRows=0")), d0.asked.join("\n")).toBe(true);
     const d = digest();
-    const res = await placeFuelRoute(view(), { baseUrl: "http://digest", timeoutMs: 1_000, fetchImpl: d.f, refreshUrl: "http://mcp:8788", refreshFetch: m.f });
+    const res = await placeFuelRoute(view(), { baseUrl: "http://digest", timeoutMs: 1_000, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f });
     expect(res.status).toBe(200);
-    expect(m.asked).toEqual(['http://mcp:8788/internal/fuel/refresh {"at":"ags:05334002"}']);
+    expect(m.asked).toEqual(['http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"ags:05334002"}}']);
     expect(await res.text()).toContain("pcard__fresh--refreshed");
   });
 
@@ -138,7 +139,7 @@ describe("a person still gets fresh prices, from the fuel card's own fragment (#
 
   it("a bot, a cross-site fetch, a navigation, a script without Fetch Metadata and `held` ask nothing — on the card's fragment and on the island's POST", async () => {
     const m = mcp("refreshed");
-    const o = { baseUrl: "http://digest", timeoutMs: 1_000, fetchImpl: digest().f, refreshUrl: "http://mcp:8788", refreshFetch: m.f };
+    const o = { baseUrl: "http://digest", timeoutMs: 1_000, fetchImpl: digest().f, refreshUrl: API, refreshFetch: m.f };
     for (const h of [
       { ...PERSON, "user-agent": "Mozilla/5.0 (compatible; bingbot/2.0)" },
       { ...PERSON, "sec-fetch-site": "cross-site" },

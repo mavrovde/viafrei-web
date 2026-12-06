@@ -11,6 +11,6 @@
  */
 import inline from "../generated/inline-scripts.json" with { type: "json" };
 
-export const INLINE_SCRIPT_NAMES = ["island", "retry", "filter", "ages", "pager", "topics", "refresh", "sid", "evf", "placehead", "suggest", "near", "recent", "actionbar", "desk", "lmap", "lmapload"] as const;
+export const INLINE_SCRIPT_NAMES = ["island", "retry", "filter", "ages", "pager", "topics", "refresh", "sid", "evf", "placehead", "suggest", "near", "recent", "actionbar", "desk", "lmap", "lmapload", "reload", "connecthow"] as const;
 export type InlineScriptName = (typeof INLINE_SCRIPT_NAMES)[number];
 export const INLINE_SCRIPTS: Readonly<Record<InlineScriptName, string>> = inline;

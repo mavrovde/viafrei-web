@@ -10,19 +10,19 @@
  * out of THAT answer and said, "some results not shown"):
  *
  *  - motorway: the released `listMotorways`, matched in code (the digest's register read);
- *  - exit: `listMotorways` with the proposed `with_exits=true` (every road's junctions, the released `MotorwayJunction`),
+ *  - exit: `listMotorways` with `with_exits=true` (every road's junctions, the released `MotorwayJunction`),
  *    held an hour like the digest's junction index and matched in code; an interchange links the page of its point on
  *    the motorway first in natural order, the motorways it joins beside it; "a96 karbach" asks the place read for
  *    "karbach" and lists the A96's junctions nearest it;
  *  - road: the catalogue's `roads` (the road pages' ids), held, a typed B, L or S number matched in code;
- *  - station: the catalogue's `stations` with the proposed entry fields `name`, `town`, `category` and
- *    `sourceFamily` (the digest's station index), held and matched in code: by name, then by town, the larger station
- *    first on a tie;
- *  - place: `listPlaces` (municipalities) with `PlaceItem.slug`: its place page, the home's
- *    cards at its AGS beside it, its Kreis and Land said;
- *  - poi: `listPois` by name with `Poi.id`: the home at that point of interest (`?at=poi:`);
- *  - area: the released `listAddresses` for a typed street and number: the home at its POSTCODE, never at the point (an
- *    address is a person's and travels in no URL).
+ *  - station: the catalogue's `stations` with the entry fields `name`, `town`, `category` and
+ *    `sourceFamily` (the digest's station index), EVERY page of it (viafrei-web#90: the API answers 1 000 records
+ *    unless asked for more), held and matched in code: by name, then by town, the larger station first on a tie;
+ *  - place, area, poi: the digest's ONE place list of at most eight (`placeListOf`, viafrei-web#90), from
+ *    `listPlaces` (municipalities with `PlaceItem.slug`: the place page, the home's cards at its AGS beside it, its
+ *    Kreis and Land said; city districts: the home at the district's point), `listPois` by name with `Poi.id` (the home
+ *    at it, `?at=poi:`) and, for a typed street and number, the released `listAddresses` (the home at its POSTCODE,
+ *    never at the point: an address is a person's and travels in no URL).
  *
  * The held lists (motorways, junctions, roads, stations) are kept in this module's own cache an hour, read with a
  * longer deadline than the page waits, so a slow first read still lands for the next search. What was typed goes to
@@ -33,14 +33,17 @@ import { createApiCache, type ApiCache, type ApiCacheOptions, type CacheRule } f
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { adapterLine, creditLine, type RenderContext } from "../home/tiles-render.js";
+import { offerOsmHtml } from "../lib/answer-html.js";
 import { compareMotorways, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { placePath } from "../site/places.js";
 import { isRoadId, roadLabelOfId, roadPath, ROAD_LAND_SLUGS } from "../site/roads.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
+import { CATALOGUE_MAX_PAGES, CATALOGUE_PAGE_LIMIT, nextCursorOf } from "../lib/sitemap-api.js";
 import { junctionSlug } from "./motorway-page.js";
 import { junctionWordAsks, matchScore, matchScoreOfKey, parseSearchQuery, ROAD_PAGE_KEY, roadRefKey, searchKey, type MatchScore, type SearchQuery } from "../lib/search-query.js";
 import type { BlockRead } from "./common.js";
+import { heapShareBytes } from "../lib/heap-budget.js";
 
 /** The digest's kinds, in the order a tie is broken by (`lib/site-search.ts` `DIGEST_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -52,22 +55,18 @@ export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 export const SEARCH_HELD_RULE: CacheRule = { freshMs: 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
 /** A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). */
 export const SEARCH_HELD_TIMEOUT_MS = 8_000;
-/** The held lists' heap: the station and junction lists of one language with room. */
-export const SEARCH_API_BUDGET_BYTES = 24 * 1024 * 1024;
+/** The held lists' heap: the station and junction lists of one language with room, at most; a share of the old space (viafrei-web#116). */
+export const SEARCH_API_BUDGET_BYTES = heapShareBytes("search", 24 * 1024 * 1024);
 /** The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. */
 export const SEARCH_SUGGEST_DEADLINE_MS = 250;
 export const SEARCH_RESULTS_DEADLINE_MS = 1_200;
-/** The most the released per-query reads give: places 10, points of interest 25 a page, addresses 5. */
-export const PLACES_LIMIT = 10;
-export const POIS_LIMIT = 25;
-export const ADDRESSES_LIMIT = 5;
 /** The LCL's interchanges: an Autobahnkreuz or an Autobahndreieck; two of one name this close are one (the digest's `SAME_INTERCHANGE_M`). */
 const INTERCHANGE_KINDS: ReadonlySet<string> = new Set(["interchange", "triangle"]);
 export const SAME_INTERCHANGE_M = 3_000;
 
 /** A search cache: its own heap, the held lists' rule and deadline (`fetchImpl` and `env` for a test's API). */
 export function createSearchApiCache(apiUrl: string, o: Pick<ApiCacheOptions, "fetchImpl" | "env" | "now"> = {}): ApiCache {
-  return createApiCache({ ...o, baseUrl: apiUrl, budgetBytes: SEARCH_API_BUDGET_BYTES, maxTimeoutMs: SEARCH_HELD_TIMEOUT_MS, defaultRule: SEARCH_HELD_RULE, rules: { [MOTORWAYS_PATH]: SEARCH_HELD_RULE, [CATALOGUE_PATH]: SEARCH_HELD_RULE } });
+  return createApiCache({ ...o, baseUrl: apiUrl, budgetBytes: SEARCH_API_BUDGET_BYTES, name: "search", maxTimeoutMs: SEARCH_HELD_TIMEOUT_MS, defaultRule: SEARCH_HELD_RULE, rules: { [MOTORWAYS_PATH]: SEARCH_HELD_RULE, [CATALOGUE_PATH]: SEARCH_HELD_RULE } });
 }
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
@@ -88,6 +87,11 @@ export type SearchHit = {
   readonly family: string | null;
   /** The read the hit came from, for its credit lines. */
   readonly read: BlockRead | null;
+  /**
+   * The hit is a row computed from a share-alike database (a postcode's area, from OpenStreetMap's addresses): beside
+   * it stands the ODbL § 4.6 offer its read's attribution gives (`shareAlikeOffer`), not only the credit line.
+   */
+  readonly derived?: true;
 };
 
 export type ApiSearchAsk = { readonly full: false } | { readonly full: true; readonly kind: ApiSearchKind | null; readonly page: number };
@@ -282,7 +286,7 @@ export function roadHits(lang: Lang, ids: readonly string[], text: string): Sear
   return out.map((x) => x.hit);
 }
 
-/** One station of the held index (the catalogue's station records with their proposed fields `name`, `town`, `category`, `sourceFamily`). */
+/** One station of the held index (the catalogue's station records with their fields `name`, `town`, `category`, `sourceFamily`; `name` null is no station). */
 type StationEntry = { readonly slug: string; readonly name: string; readonly town: string | null; readonly category: number | null; readonly family: string | null; readonly key: string; readonly townKey: string | null };
 
 export function stationIndex(data: unknown): readonly StationEntry[] {
@@ -352,6 +356,27 @@ export function poiHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
   return distinct(out);
 }
 
+/** A typed postcode: its five digits alone, as the API's postcode read takes them (never a prefix, never paged). */
+export const POSTCODE_QUERY = /^\d{5}$/u;
+
+/**
+ * The postcode a query names (`listPlaces`, kind postcode, at most one row): the digest's area "code town" (the code
+ * alone when no town names it), the home at the postcode (`?at=plz:<code>`), ranked as an exact name. A row whose
+ * `postcode` is not the five digits asked is not listed.
+ */
+export function postcodeHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+  const asked = q.text.trim();
+  for (const p of arr(r.data)) {
+    if (!isObj(p) || p["kind"] !== "postcode") continue;
+    const code = str(p["postcode"]);
+    if (code === null || code !== asked || code === "00000") continue;
+    const town = str(p["name"]);
+    const name = town === null || town === code ? code : `${code} ${town}`;
+    return [{ kind: "area", name, where: [], href: homeAt(lang, `plz:${code}`), score: 3, family: str(p["sourceFamily"]), read: r, derived: true }];
+  }
+  return [];
+}
+
 /** The addresses a typed street and number find (`listAddresses`): the home at their postcode, never at the point. */
 export function addressHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
   const out: SearchHit[] = [];
@@ -391,6 +416,9 @@ export function creditsHtml(lang: Lang, hits: readonly SearchHit[]): string {
     for (const a of list) lines.push(creditLine(c, a));
     const sa = list.find((a) => a.shareAlike);
     if (sa !== undefined) lines.push(adapterLine(c, sa));
+    // the § 4.6 offer of the share-alike source a derived row came from, where the API's attribution names one
+    const derived = new Set(hits.filter((h) => h.read === r && h.derived === true && h.family !== null).map((h) => h.family));
+    for (const a of list) if (derived.has(a.family) && a.shareAlike && a.shareAlikeOffer !== null && /^https:\/\//u.test(a.shareAlikeOffer)) lines.push(offerOsmHtml(lang, a.shareAlikeOffer));
   }
   return [...new Set(lines)].join("");
 }
@@ -428,7 +456,9 @@ export async function apiSiteSearch(lang: Lang, raw: string, ask: ApiSearchAsk, 
   return { groups, partial: API_SEARCH_KINDS.filter((k) => partial.includes(k)), credits: shown.length === 0 ? "" : creditsHtml(lang, shown) };
 }
 
-type SearchAsk = { readonly kinds: readonly ApiSearchKind[]; readonly run: () => Promise<Partial<Record<ApiSearchKind, SearchHit[]>>> };
+/** An ask's hits per kind, and the kinds one of its parts could not answer (`missing`: said, the rest listed). */
+type AskAnswer = Partial<Record<ApiSearchKind, SearchHit[]>> & { readonly missing?: readonly ApiSearchKind[] };
+type SearchAsk = { readonly kinds: readonly ApiSearchKind[]; readonly run: () => Promise<AskAnswer> };
 const need = (r: BlockRead | null): BlockRead => {
   if (r === null) throw new Error("no answer");
   return r;
@@ -453,10 +483,161 @@ async function exitHitsOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: n
   return junctionHits(lang, junctionIndex(held.data), held, q, placePointOf(near));
 }
 
+/**
+ * Every record of a held catalogue (viafrei-web#90): the API answers 1 000 records unless asked for more, and the
+ * station catalogue holds about 8 500, so each page is asked at the contract's largest and every next page followed.
+ * Null (the kind missing, never a cut list) when a page is not given or not a catalogue page, when the pages state
+ * different totals, or when they do not add up to the stated total. The frame (meta, age) is the first page's.
+ */
+export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roads"): Promise<BlockRead | null> {
+  const items: unknown[] = [];
+  let first: BlockRead | null = null;
+  let total: number | null = null;
+  let cursor: string | undefined;
+  for (let page = 0; page < CATALOGUE_MAX_PAGES; page++) {
+    const params = { kind, limit: CATALOGUE_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }) };
+    const a = await cache.get<unknown>(CATALOGUE_PATH, params, { siteLang: "de", apiLang: "de", timeoutMs: SEARCH_HELD_TIMEOUT_MS });
+    const r = frameOf(a);
+    if (r === null || (a.state !== "fresh" && a.state !== "stale")) return null;
+    const d = r.data;
+    if (!isObj(d) || !Array.isArray(d["items"]) || typeof d["total"] !== "number" || (total !== null && d["total"] !== total)) return null;
+    total = d["total"];
+    first ??= r;
+    const page: readonly unknown[] = d["items"];
+    items.push(...page);
+    const e = a.envelope;
+    const next = nextCursorOf(isObj(e) && isObj(e["meta"]) ? e["meta"]["page"] : undefined);
+    if (next === null) return items.length === total ? { ...first, data: { ...(first.data as Record<string, unknown>), items } } : null;
+    cursor = next;
+  }
+  return null;
+}
+
 /** The road pages' ids of the held catalogue. */
 async function roadIdsOf(o: ApiSearchOptions): Promise<string[]> {
-  const r = need(await readHeld(o.cache, CATALOGUE_PATH, { kind: "roads" }));
+  const r = need(await readHeldCatalogue(o.cache, "roads"));
   return (isObj(r.data) ? arr(r.data["items"]) : []).flatMap((x) => (isObj(x) && typeof x["slug"] === "string" ? [x["slug"]] : []));
+}
+
+/** The digest's place list (`suggestPlaces`): at most eight entries across places, areas and points of interest. */
+export const PLACE_SUGGEST_LIMIT = 8;
+/** The digest's addresses in that list (`ADDRESS_SUGGEST_LIMIT`). */
+export const ADDRESS_SUGGEST_LIMIT = 3;
+/** The digest's districts in that list (`place-pick.ts` `DISTRICT_SUGGEST_LIMIT`). */
+export const DISTRICT_SUGGEST_LIMIT = 5;
+/** The digest's points of interest in that list (`place-pick.ts` `POI_SUGGEST_LIMIT`). */
+export const POI_SUGGEST_LIMIT = 3;
+/** The kinds the place list answers, as the digest's one read answers them. */
+const PLACE_LIST_KINDS: readonly ApiSearchKind[] = ["place", "area", "poi"];
+/** The digest's ranks (`rankSuggestions`): an address, a Gemeinde named exactly, a district named exactly, a prefix, the rest. */
+const RANK = { address: 0, town: 1, exact: 2, prefix: 3, fuzzy: 4 } as const;
+
+/** How many city districts the district read asks: the API's largest `limit` for `listPlaces`, so the five listed are chosen from more. */
+export const DISTRICT_ASK_LIMIT = 10;
+
+/** Whether a query asks for city districts at all (the digest's `suggestDistricts`): three letters at least, not digits alone. */
+export function asksDistricts(q: SearchQuery): boolean {
+  const folded = searchKey(q.text);
+  return folded.length >= 3 && !/^\d+$/u.test(folded);
+}
+
+/**
+ * The city districts a query names (`listPlaces`, kind locality), as the digest's `suggestDistricts` lists them:
+ * "name, town", the home's cards for the district (`?at=dst:<geonameid>`, the digest's pick key, whose cards are
+ * titled with the district). Only a name that IS the text or begins with it is a district match (the API also answers
+ * names holding the text as a part, which the digest never listed). Exact names first, then the larger district (the
+ * digest ranks namesakes by their Gemeinde's population, which a district row does not carry; its own population is
+ * the nearest the API gives), else the API's order; five at most.
+ *
+ * The key is `PlaceItem.geonameId`, which the API gives every city district and only those: a locality without it is
+ * no city district (an island, kind locality too) and is not one the district list offers.
+ */
+export function districtHits(lang: Lang, r: BlockRead, q: SearchQuery): SearchHit[] {
+  const out: { readonly hit: SearchHit; readonly population: number; readonly i: number }[] = [];
+  for (const p of arr(r.data)) {
+    if (!isObj(p) || p["kind"] !== "locality") continue;
+    const name = str(p["name"]);
+    const id = p["geonameId"];
+    const key = typeof id === "number" && Number.isInteger(id) ? String(id) : "";
+    if (name === null || !/^[1-9]\d{0,9}$/.test(key)) continue;
+    const score = matchScore(name, q.keys);
+    if (score < 2) continue;
+    const town = str(p["partOf"]);
+    const label = town === null || town === name ? name : `${name}, ${town}`;
+    const hit: SearchHit = { kind: "area", name: label, where: [], href: homeAt(lang, `dst:${key}`), score, family: str(p["sourceFamily"]), read: r };
+    out.push({ hit, population: num(p["population"]) ?? -1, i: out.length });
+  }
+  const ranked = out.sort((a, b) => b.hit.score - a.hit.score || b.population - a.population || a.i - b.i).map((x) => x.hit);
+  return distinct(ranked).slice(0, DISTRICT_SUGGEST_LIMIT);
+}
+
+/**
+ * The digest's place list for what was typed (viafrei-web#90, `suggestPlaces` + `placeHits`): ONE ranked list of at
+ * most eight, split into places, areas and points of interest. Its order is the digest's: the addresses an
+ * address-shaped query finds, a Gemeinde named exactly, a district named exactly, the Gemeinden and districts the name
+ * begins, then the points of interest (one named exactly ranks with the exact names while no Gemeinde begins with the
+ * text), then every other Gemeinde; stable inside a rank. A point of interest bearing a listed Gemeinde's very name is
+ * not offered beside it, and a query of one word offers a point of interest only by its exact name, as the digest's
+ * nationwide read. So a town's name ("Berlin") lists the town and its districts, never 25 same-named shops.
+ * The sizes are the digest's: towns by prefix 8, districts 5, points of interest 3, addresses 3.
+ *
+ * As the digest bounds each part on its own: the towns not answering leave all three kinds missing (the ask fails);
+ * the districts, the points of interest or the addresses not answering leave that part out and its kind in `missing`
+ * (the page says some results are not shown), the rest listed.
+ *
+ * Deliberately not the digest's: its list also ranks railway stations as fuzzy entries, which its results page then
+ * dropped for the station kind's own group (the catalogue's here).
+ *
+ * A typed postcode (five digits alone) also asks the API's postcode read (`listPlaces` kind postcode, limit 1, never
+ * paged or prefixed) and lists its one row as an area ranked with the exact names, deduplicated against an address's
+ * area at the same postcode; the read not answering leaves the areas missing.
+ */
+async function placeListOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number): Promise<AskAnswer> {
+  const addressShaped = /\d/u.test(q.text) && q.text.length >= 5;
+  const postcodeShaped = POSTCODE_QUERY.test(q.text.trim());
+  const districtShaped = asksDistricts(q);
+  const [towns, districts, pois, addresses, postcodes] = await Promise.all([
+    readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "municipality", limit: PLACE_SUGGEST_LIMIT }, ms),
+    districtShaped ? readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "locality", limit: DISTRICT_ASK_LIMIT }, ms) : Promise.resolve(null),
+    readTyped(o.cache, lang, "/v1/pois", { name: q.text, limit: POI_SUGGEST_LIMIT }, ms),
+    addressShaped ? readTyped(o.cache, lang, "/v1/addresses", { q: q.text, limit: ADDRESS_SUGGEST_LIMIT }, ms) : Promise.resolve(null),
+    postcodeShaped ? readTyped(o.cache, lang, "/v1/places", { q: q.text.trim(), kind: "postcode", limit: 1 }, ms) : Promise.resolve(null),
+  ]);
+  const townHits = placeHits(lang, need(towns), q);
+  const missing: ApiSearchKind[] = [];
+  const part = (r: BlockRead | null, kind: ApiSearchKind): BlockRead | null => {
+    if (r === null) missing.push(kind);
+    return r;
+  };
+  const addressRead = addressShaped ? part(addresses, "area") : null;
+  const postcodeRead = postcodeShaped ? part(postcodes, "area") : null;
+  const districtRead = districtShaped ? part(districts, "area") : null;
+  const poiRead = part(pois, "poi");
+  const ranked: { readonly h: SearchHit; readonly rank: number }[] = [];
+  if (addressRead !== null) for (const h of addressHits(lang, addressRead, q)) ranked.push({ h, rank: RANK.address });
+  for (const h of townHits) if (h.score === 3) ranked.push({ h, rank: RANK.town });
+  if (postcodeRead !== null) {
+    // the digest's dedupe key: one area per postcode, an address's area at it kept first
+    const listed = new Set(ranked.map((x) => x.h.href));
+    for (const h of postcodeHits(lang, postcodeRead, q)) if (!listed.has(h.href)) ranked.push({ h, rank: RANK.exact });
+  }
+  if (districtRead !== null) for (const h of districtHits(lang, districtRead, q)) ranked.push({ h, rank: h.score === 3 ? RANK.exact : RANK.prefix });
+  const prefixTowns = townHits.filter((h) => h.score === 2);
+  for (const h of prefixTowns) ranked.push({ h, rank: RANK.prefix });
+  const townNames = new Set(townHits.filter((h) => h.score >= 2).map((h) => searchKey(h.name)));
+  // one word nationwide is a point of interest's exact name only (the digest's `POI_EXACT_SQL`): "Berlin" lists no "Berlin Imbiss"
+  const oneWord = !/\s/u.test(q.text.trim());
+  for (const h of poiRead === null ? [] : poiHits(lang, poiRead, q)) {
+    if (townNames.has(searchKey(h.name)) || (oneWord && h.score !== 3)) continue;
+    ranked.push({ h, rank: h.score === 3 && prefixTowns.length === 0 ? RANK.exact : RANK.fuzzy });
+  }
+  for (const h of townHits) if (h.score < 2) ranked.push({ h, rank: RANK.fuzzy });
+  const list = ranked
+    .map((x, i) => ({ ...x, i }))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .slice(0, PLACE_SUGGEST_LIMIT)
+    .map((x) => x.h);
+  return { place: list.filter((h) => h.kind === "place"), area: list.filter((h) => h.kind === "area"), poi: list.filter((h) => h.kind === "poi"), missing };
 }
 
 /** One read per kind wanted, each written as that kind's hits. */
@@ -466,21 +647,18 @@ function searchAsks(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number,
   if (want("road")) asks.push({ kinds: ["road"], run: async () => ({ road: roadHits(lang, await roadIdsOf(o), q.text) }) });
   if (want("exit")) asks.push({ kinds: ["exit"], run: async () => ({ exit: await exitHitsOf(lang, q, o, ms) }) });
   if (want("station")) asks.push({ kinds: ["station"], run: async () => {
-    const r = need(await readHeld(o.cache, CATALOGUE_PATH, { kind: "stations" }));
-    // a catalogue whose entries carry no name (the proposed `CatalogueEntry.name` not served) finds nothing: missing, never guessed
+    const r = need(await readHeldCatalogue(o.cache, "stations"));
+    // a catalogue whose entries carry no name (`CatalogueEntry.name` null on every entry) finds nothing: missing, never guessed
     if (!namesStations(r.data)) throw new Error("the stations' catalogue names no station");
     return { station: stationHits(lang, stationIndex(r.data), r, q) };
   } });
-  if (want("place")) asks.push({ kinds: ["place"], run: async () => ({ place: placeHits(lang, need(await readTyped(o.cache, lang, "/v1/places", { q: q.text, kind: "municipality", limit: PLACES_LIMIT }, ms)), q) }) });
-  if (want("poi")) asks.push({ kinds: ["poi"], run: async () => ({ poi: poiHits(lang, need(await readTyped(o.cache, lang, "/v1/pois", { name: q.text, limit: POIS_LIMIT }, ms)), q) }) });
-  // an address is a street and a number: a query without a digit names none, and the API asks five characters at least
-  if (want("area") && /\d/u.test(q.text) && q.text.length >= 5)
-    asks.push({ kinds: ["area"], run: async () => ({ area: addressHits(lang, need(await readTyped(o.cache, lang, "/v1/addresses", { q: q.text, limit: ADDRESSES_LIMIT }, ms)), q) }) });
+  // places, areas and points of interest: the digest's ONE place list (viafrei-web#90), asked once for any of them
+  if (PLACE_LIST_KINDS.some(want)) asks.push({ kinds: PLACE_LIST_KINDS, run: () => placeListOf(lang, q, o, ms) });
   return asks;
 }
 
 /** The kinds found, each page's hits with its total, and the kinds whose read did not answer in time. */
-function foundOf(answers: readonly { readonly a: SearchAsk; readonly v: Partial<Record<ApiSearchKind, SearchHit[]>> | symbol }[], ask: ApiSearchAsk, want: (k: ApiSearchKind) => boolean): { readonly partial: readonly ApiSearchKind[]; readonly found: ReadonlyMap<ApiSearchKind, { readonly hits: readonly SearchHit[]; readonly total: number }> } {
+function foundOf(answers: readonly { readonly a: SearchAsk; readonly v: AskAnswer | symbol }[], ask: ApiSearchAsk, want: (k: ApiSearchKind) => boolean): { readonly partial: readonly ApiSearchKind[]; readonly found: ReadonlyMap<ApiSearchKind, { readonly hits: readonly SearchHit[]; readonly total: number }> } {
   const partial: ApiSearchKind[] = [];
   const found = new Map<ApiSearchKind, { readonly hits: readonly SearchHit[]; readonly total: number }>();
   for (const { a, v } of answers) {
@@ -488,8 +666,10 @@ function foundOf(answers: readonly { readonly a: SearchAsk; readonly v: Partial<
       partial.push(...a.kinds.filter(want));
       continue;
     }
-    // each ask is pushed only for a kind wanted, so every kind it answers is one
-    for (const k of a.kinds) {
+    const missing: readonly ApiSearchKind[] = v.missing ?? [];
+    partial.push(...missing.filter(want));
+    // the place list answers places, areas and points of interest at once: only the kinds wanted are kept
+    for (const k of a.kinds.filter(want)) {
       const all = (v[k] ?? []).filter(attributed);
       const from = ask.full ? (Math.max(1, ask.page) - 1) * RESULTS_PER_PAGE : 0;
       const hits = all.slice(from, from + (ask.full ? RESULTS_PER_PAGE : SUGGEST_PER_KIND));

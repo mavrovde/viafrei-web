@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { all, classesIn } from "@viafrei/design/testing";
 import { EMBEDDED_TILES, errorTile, fetchTile, fetchTiles, isFragment, parseCredits, type FetchLike } from "../src/lib/tiles.js";
 import { readEnv } from "../src/lib/env.js";
+import { refreshTarget } from "../src/api/client.js";
 
 const fragment = (id: string, state = "ok"): string =>
   `<section class="tile is-${state}" id="tile-${id}" aria-labelledby="tile-${id}-title"><header class="tile__head"><h3 class="tile__title" id="tile-${id}-title">x</h3><p class="age"><span class="age__dot" aria-hidden="true"></span><span class="age__state">aktuell</span></p></header><footer class="tile__foot"><p class="credit" lang="de"><a href="https://verkehr.autobahn.de" rel="license noreferrer">Verkehrsdaten: Autobahn GmbH des Bundes</a></p></footer></section>`;
@@ -146,10 +147,26 @@ describe("readEnv — the shell's whole configuration", () => {
     // #1166: a tile's deadline under the same ceiling, refused at startup above it (it was 10 000)
     expect(readEnv({ WEB_TILE_TIMEOUT_MS: "2000" })).toMatchObject({ tileTimeoutMs: 2000 });
     for (const bad of ["2001", "4000", "10000"]) expect(() => readEnv({ WEB_TILE_TIMEOUT_MS: bad })).toThrow(/WEB_TILE_TIMEOUT_MS must be an integer between 100 and 2000/);
-    // #744: the assistant answers' origin is its own variable, apart from the fuel refresh.
-    expect(readEnv({ MCP_INTERNAL_URL: "http://mcp:8788" })).toMatchObject({ mcpInternalUrl: "http://mcp:8788" });
-    expect(readEnv({ FUEL_REFRESH_URL: "http://mcp:8788" })).not.toHaveProperty("mcpInternalUrl");
-    for (const bad of ["mcp:8788", "http://mcp:8788/internal", "ftp://mcp"]) expect(() => readEnv({ MCP_INTERNAL_URL: bad })).toThrow(/MCP_INTERNAL_URL/);
+    // the main app's 2.6.60: the fuel refresh is viafrei-api's, with the site's key; the key is checked, never a WebEnv field and never
+    // echoed, and the refresh is asked only when both are set (viafrei-web reads the API keyless without one)
+    const KEY = "site-key-0123456789abcdef";
+    const both = readEnv({ VIAFREI_API_URL: "http://api:8080", VIAFREI_API_KEY: KEY });
+    expect(JSON.stringify(both)).not.toContain(KEY);
+    expect(refreshTarget(both.apiUrl, { VIAFREI_API_KEY: KEY })).toEqual({ url: "http://api:8080", key: KEY });
+    expect(refreshTarget(readEnv({ VIAFREI_API_URL: "http://api:8080" }).apiUrl, {})).toBeUndefined();
+    expect(refreshTarget(readEnv({}).apiUrl, { VIAFREI_API_KEY: KEY })).toBeUndefined();
+    for (const bad of ["api:8080", "http://api:8080/v1", "ftp://api"]) expect(() => readEnv({ VIAFREI_API_URL: bad, VIAFREI_API_KEY: KEY })).toThrow(/VIAFREI_API_URL/);
+    expect(() => readEnv({ VIAFREI_API_KEY: KEY })).toThrow(/VIAFREI_API_KEY needs VIAFREI_API_URL/);
+    let message = "";
+    try {
+      readEnv({ VIAFREI_API_URL: "http://api:8080", VIAFREI_API_KEY: "short-key" });
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toMatch(/VIAFREI_API_KEY must be/);
+    expect(message).not.toContain("short-key");
+    // the main app's 2.6.60: the old MCP process's two origins are read no more
+    expect(readEnv({ MCP_INTERNAL_URL: "http://mcp:8788", FUEL_REFRESH_URL: "http://mcp:8788" })).toEqual(readEnv({}));
     const env = readEnv({ DATABASE_URL: "postgresql://x", DIGEST_DATABASE_URL: "postgresql://y" });
     expect(JSON.stringify(env)).not.toContain("postgres");
   });

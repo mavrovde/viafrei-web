@@ -3,8 +3,10 @@
  * The document shell every page shares (#375 A1, A6, A8).
  *
  * What is here and why: both stylesheets (Astro bundles them into the ONE
- * external file), the meta refresh only where a page asks for it (D3, amended by
- * the owner 2026-10-03: the home reloads every 20 min, `HOME_REFRESH_S`), the hreflang alternates for the LIVE languages only (D6),
+ * external file), the automatic reload only where a page asks for it (D3, amended by
+ * the owner 2026-10-03: the home reloads every 20 min, `HOME_REFRESH_S`) — a script that waits while the person types,
+ * touches the page or has the tab hidden (`lib/auto-reload.ts`), with the meta refresh only inside `<noscript>` —
+ * the hreflang alternates for the LIVE languages only (D6),
  * no font, no image but the favicon, no inline style, and — only when a tag
  * is configured — the consent island as the one script on the site. Every
  * page also carries the beta notice (#471) — since #1153 in the header, with the
@@ -13,8 +15,7 @@
 import "../../../design/tokens.css";
 import "../../../design/brand.css";
 import "../styles/site.css";
-import Consent from "../components/Consent.svelte";
-import ConsentSettings from "../components/ConsentSettings.svelte";
+import ConsentHost from "../components/ConsentHost.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { t } from "../i18n/index.js";
@@ -25,6 +26,7 @@ import { OG_IMAGE, OG_LOCALE, pageMeta, type PageMeta } from "../site/meta.js";
 import { deployedVersion, pageJsonLd } from "../site/structured-data.js";
 import { suggestScript } from "../lib/suggest.js";
 import { DEGRADED_WAIT_PARAM, DROP_WAIT_SCRIPT } from "../lib/degraded.js";
+import { autoReloadScript, metaRefreshContent } from "../lib/auto-reload.js";
 import type { HeaderPlace } from "../lib/header-place.js";
 
 interface Props {
@@ -129,7 +131,8 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
     <meta name="description" content={meta.description} />
     <meta name="color-scheme" content="light dark" />
     {robots !== undefined && <meta name="robots" content={robots} />}
-    {refresh !== undefined && <meta http-equiv="refresh" content={refreshTo === undefined ? String(refresh) : `${String(refresh)};url=${refreshTo}`} />}
+    {/* The automatic reload is the script at the end of <body>; a browser without scripts keeps the meta refresh, which one with scripts never parses into the document. */}
+    {refresh !== undefined && <noscript><meta http-equiv="refresh" content={metaRefreshContent(refresh, refreshTo)} /></noscript>}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {/* #1181 feature 7: the installable site, and the sentence a kept page says when it is served offline (`lib/pwa.ts`) */}
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -166,35 +169,40 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
     {/* The footer's "reloads every 20 minutes" sentence is said exactly when this page sets that reload (#564: place pages share the home's page id and set none). */}
     <Footer lang={lang} page={page} hrefs={dynamic?.alternates} refreshes={refresh !== undefined} settings={tag !== undefined} />
     {suggests && <script is:inline set:html={suggestScript()} />}
+    {refresh !== undefined && <script is:inline set:html={autoReloadScript(refresh, refreshTo)} />}
     {/* #1205 review N5: the degraded page's reload landed on the real page — its wait counter leaves the address. */}
     {Astro.url.searchParams.has(DEGRADED_WAIT_PARAM) && <script is:inline set:html={DROP_WAIT_SCRIPT} />}
     {
       measured && tag !== undefined && (
-        <Consent
-          client:load
-          tag={tag}
-          {...(clarity !== undefined ? { clarity } : {})}
-          title={t(lang, clarity !== undefined ? "consent.titleClarity" : "consent.title")}
-          body={t(lang, clarity !== undefined ? "consent.bodyClarity" : "consent.body")}
-          accept={t(lang, "consent.accept")}
-          decline={t(lang, "consent.decline")}
-          more={t(lang, "consent.more")}
-          privacyHref={pathFor("datenschutz", lang)}
-          states={consentStates}
+        <ConsentHost
+          config={{
+            mode: "bar",
+            tag,
+            ...(clarity !== undefined ? { clarity } : {}),
+            title: t(lang, clarity !== undefined ? "consent.titleClarity" : "consent.title"),
+            body: t(lang, clarity !== undefined ? "consent.bodyClarity" : "consent.body"),
+            accept: t(lang, "consent.accept"),
+            decline: t(lang, "consent.decline"),
+            more: t(lang, "consent.more"),
+            privacyHref: pathFor("datenschutz", lang),
+            states: consentStates,
+          }}
         />
       )
     }
     {
       settingsOnly && (
-        <ConsentSettings
-          client:load
-          title={t(lang, clarityAnywhere ? "consent.titleClarity" : "consent.title")}
-          body={t(lang, clarityAnywhere ? "consent.bodyClarity" : "consent.body")}
-          accept={t(lang, "consent.accept")}
-          decline={t(lang, "consent.decline")}
-          more={t(lang, "consent.more")}
-          privacyHref={pathFor("datenschutz", lang)}
-          states={consentStates}
+        <ConsentHost
+          config={{
+            mode: "settings",
+            title: t(lang, clarityAnywhere ? "consent.titleClarity" : "consent.title"),
+            body: t(lang, clarityAnywhere ? "consent.bodyClarity" : "consent.body"),
+            accept: t(lang, "consent.accept"),
+            decline: t(lang, "consent.decline"),
+            more: t(lang, "consent.more"),
+            privacyHref: pathFor("datenschutz", lang),
+            states: consentStates,
+          }}
         />
       )
     }

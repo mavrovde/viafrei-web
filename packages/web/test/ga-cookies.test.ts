@@ -67,7 +67,7 @@ describe("expireGaCookies (F-10)", () => {
   });
 
   it("is called on decline and on withdrawal", () => {
-    const consent = readFileSync(join(WEB, "src/components/Consent.svelte"), "utf8");
+    const consent = readFileSync(join(WEB, "src/analytics/consent-ui.ts"), "utf8");
     const decide = /function decide\(v: Decision\): void \{([\s\S]*?)\n  \}/.exec(consent)?.[1] ?? "";
     expect(decide).toContain("expireGaCookies(document, window.location.hostname)");
     const withdraw = readFileSync(join(WEB, "src/components/ConsentWithdraw.svelte"), "utf8");

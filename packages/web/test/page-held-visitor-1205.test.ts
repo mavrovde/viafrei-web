@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startHeldDigest } from "./held-digest.js";
 import { pathFor } from "../src/site/pages.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { DEGRADED_HEADER } from "../src/lib/degraded.js";
@@ -20,7 +20,7 @@ import { clearHeldPages, keepRendered, verifiedReplay } from "../src/lib/page-he
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ORIGIN = "https://viafrei.de";
 const saved = { DIGEST_URL: process.env["DIGEST_URL"], VF_MOTORWAY_AROUND: process.env["VF_MOTORWAY_AROUND"] };
-let digest: Awaited<ReturnType<typeof startRealDigest>> | undefined;
+let digest: Awaited<ReturnType<typeof startHeldDigest>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
 
@@ -30,9 +30,17 @@ const MOTORWAY = "/src/pages/[lang]/autobahn/[road]/[...rest].astro";
 const FUEL = "/src/pages/[lang]/fuel.astro";
 const station = `/de/station`;
 const a7 = motorwayPath("de", "A7");
+/** The renders the cases make, for the warm-up. */
+const WARM: readonly Page[] = [
+  { name: "station index", file: STATION, params: { lang: "de" }, path: station },
+  { name: "station search", file: STATION, params: { lang: "de" }, path: `${station}?q=koeln` },
+  { name: "motorway", file: MOTORWAY, params: { lang: "de", road: "a7" }, path: a7, around: true },
+  { name: "motorway, whole road", file: MOTORWAY, params: { lang: "de", road: "a7" }, path: `${a7}?scope=de`, around: true },
+  { name: "fuel board", file: FUEL, params: { lang: "de" }, path: pathFor("fuel", "de") },
+];
 
 beforeAll(async () => {
-  digest = await startRealDigest();
+  digest = await startHeldDigest();
   process.env["DIGEST_URL"] = digest.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
@@ -41,7 +49,13 @@ beforeAll(async () => {
   container.addServerRenderer({ name: "@astrojs/svelte", renderer: svelte.default });
   container.addClientRenderer({ name: "@astrojs/svelte", entrypoint: "@astrojs/svelte/client.js" });
   for (const f of [STATION, MOTORWAY, FUEL]) await vite.ssrLoadModule(f);
-});
+  // every render of the cases once before them, so a case's reads are answered from the front's memory and a loaded
+  // machine cannot push one past the page's own deadline (`held-digest.ts`); what the warm-up kept is dropped after it
+  await digest.warm(async () => {
+    for (const p of WARM) await renderAndKeep(p);
+  });
+  clearHeldPages();
+}, 180_000);
 
 afterAll(async () => {
   await vite?.close();

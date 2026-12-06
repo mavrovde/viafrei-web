@@ -20,6 +20,7 @@ import { isLang } from "../i18n/index.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { digestFetch } from "./agent-class.js";
 import type { FetchLike, TileFetchOptions } from "./tiles.js";
+import { readDeadline } from "./read-deadline.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
@@ -72,14 +73,17 @@ export async function sidRoute(req: Request, o: Pick<TileFetchOptions, "baseUrl"
   if (f === null) return refuse(400);
   if (f.accept !== SID_ACCEPT) return refuse(403);
   const target = `${o.baseUrl}${SID_DIGEST_PATH}?ids=${f.ids}&lang=${f.lang}&accept=${SID_ACCEPT}`;
+  const deadline = readDeadline(Math.min(o.timeoutMs, SID_DEADLINE_MS));
   try {
     const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const r = await get(target, { signal: AbortSignal.timeout(Math.min(o.timeoutMs, SID_DEADLINE_MS)), headers: { accept: "text/html" } });
+    const r = await get(target, { signal: deadline.signal, headers: { accept: "text/html" } });
     const body = r.status === 200 ? await r.text() : "";
     if (r.status !== 200 || !SHAPE.test(body)) return refuse(502);
     return new Response(body, { status: 200, headers: { ...SID_HEADERS } });
   } catch {
     return refuse(504);
+  } finally {
+    deadline.clear();
   }
 }
 

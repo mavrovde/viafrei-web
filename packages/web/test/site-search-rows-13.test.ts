@@ -68,6 +68,9 @@ describe("the hits of each list", () => {
 
   it("stations: an answer without items, rows without a slug or a name, or with a slug that is no station page's, are left out", () => {
     expect(stationIndex(null)).toEqual([]);
+    // the released CatalogueEntry: `name` and `sourceFamily` null (every kind but a station): no row, never a nameless one
+    expect(stationIndex({ items: [{ slug: "koeln-hbf", name: null, sourceFamily: null }] })).toEqual([]);
+    expect(stationIndex({ items: [{ slug: "koeln-hbf", name: "Köln Hbf", sourceFamily: null }] }).map((s) => [s.slug, s.family])).toEqual([["koeln-hbf", null]]);
     expect(stationIndex({ items: [null, { slug: "koeln-hbf" }, { name: "Köln Hbf" }, { slug: "../x", name: "X" }, { slug: "koeln-hbf", name: "Köln Hbf", town: "Köln", category: 1 }] }).map((s) => s.slug)).toEqual(["koeln-hbf"]);
   });
 

@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { ROUTE_WORDS } from "../site/slug.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 
-/** The released RoadSituation's fields the entry reads, and the proposed `state` and `town` (api-proposed.json). */
+/** The released RoadSituation's fields the entry reads, `state` and `town` among them. */
 export type Situation = {
   readonly id: string;
   readonly kind: "closure" | "roadworks" | "jam" | "accident" | "hazard" | "restriction" | "weather" | "other";
@@ -38,14 +38,14 @@ export type Situation = {
   readonly position: {
     readonly junctionFrom: string | null;
     readonly junctionTo: string | null;
-    /** Proposed: the junctions' numbers in the BASt register. */
+    /** The junctions' numbers in the BASt register. */
     readonly junctionFromNumber?: string | null;
     readonly junctionToNumber?: string | null;
   } | null;
   readonly sourceFamily: string;
-  /** Proposed: the Land's two-digit code. */
+  /** The Land's two-digit code. */
   readonly state?: string | null;
-  /** Proposed: the nearest town, with its slug for the place page. */
+  /** The nearest town, with its slug for the place page. */
   readonly town?: { readonly name: string; readonly slug: string | null } | null;
 };
 
@@ -61,6 +61,8 @@ export type EntryInput = {
   readonly wordingHidden?: boolean;
   /** Extra HTML after the lines (a card's detail, as the main app's motorway jam rows carry). */
   readonly tail?: string;
+  /** A road page's link of a junction the row names to that junction's exit page (its name, its register number); null: plain. */
+  readonly junctionHref?: (name: string, no: string | null | undefined) => string | null;
 };
 
 const name = (n: string): string => `<span translate="no">${esc(n)}</span>`;
@@ -76,14 +78,19 @@ function fillHtml(template: string, slots: Readonly<Record<string, string>>): st
 }
 
 /** Line 1: where. */
-export function whereHtml(lang: Lang, s: Situation): string {
+export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["junctionHref"] = undefined): string {
   const c = BLOCKS_COPY[lang].entries;
   const p = s.position;
   const a = p?.junctionFrom ?? null;
   const b = p?.junctionTo ?? null;
   // two equal numbers say nothing (the register numbers an exit and its interchange alike): the pair is named bare
   const bare = (p?.junctionFromNumber ?? null) !== null && p?.junctionFromNumber === p?.junctionToNumber;
-  const named = (n: string, no: string | null | undefined): string => (bare || no === null || no === undefined || no === "" ? name(n) : `${name(n)} (${name(no)})`);
+  const plain = (n: string, no: string | null | undefined): string => (bare || no === null || no === undefined || no === "" ? name(n) : `${name(n)} (${name(no)})`);
+  // on a road page, today's row links the junction to its exit page
+  const named = (n: string, no: string | null | undefined): string => {
+    const href = junctionHref?.(n, no) ?? null;
+    return href === null ? plain(n, no) : `<a href="${esc(href)}">${plain(n, no)}</a>`;
+  };
   const head =
     a !== null && b !== null && a !== b
       ? fillHtml(c.where.between, { a: named(a, p?.junctionFromNumber), b: named(b, p?.junctionToNumber) })
@@ -186,7 +193,7 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
   const src = [sources, mapHtml(lang, s)].filter((x) => x !== "").join(" · ");
   return (
     `<div class="entry"${input.id === undefined ? "" : ` id="${esc(input.id)}"`}>` +
-    line('<span class="entry__l entry__where">', whereHtml(lang, s)) +
+    line('<span class="entry__l entry__where">', whereHtml(lang, s, input.junctionHref)) +
     line('<span class="entry__l entry__dir">', directionHtml(lang, s)) +
     line('<span class="entry__l entry__when">', esc(whenText(lang, s, now))) +
     line('<span class="entry__l entry__impact">', impactHtml(lang, s)) +

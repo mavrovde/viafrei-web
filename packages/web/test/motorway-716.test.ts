@@ -22,6 +22,7 @@ import { MOTORWAY_FORM_MARK, MOTORWAY_LAYERS, MOTORWAY_SEARCH_FORM_MARK, carries
 import { contentSecurityPolicy } from "../src/security/csp.js";
 import { MOTORWAY_REGISTER, motorwayPageAt, motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { API, apiAnswer, type RefreshOutcome } from "./refresh-api.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const NONCE = "abcdefghijklmnopqrstuv";
@@ -63,7 +64,7 @@ describe("what may reach Google from a motorway page (G3, G4)", () => {
     expect(cleanLocation("https://www.example.org/search?q=a7+stau#top")).toBe("https://www.example.org/search");
     expect(cleanLocation("")).toBe("");
     expect(cleanLocation("not a url")).toBe("");
-    const consent = readFileSync(join(SRC, "components", "Consent.svelte"), "utf8");
+    const consent = readFileSync(join(SRC, "analytics", "consent-ui.ts"), "utf8");
     expect(consent).toContain("send_page_view: false, page_location: cleanLocation(window.location.href), page_referrer: cleanLocation(document.referrer)");
     // the one page_view is the listener's, sent with the pathname alone
     expect(consent).toContain("send(pageView(window.location.pathname, lang));");
@@ -251,12 +252,12 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
   });
 
   it("#901 review: no element carries data-vf-pos, and the analytics read no position marker but the data-vf-location rule", () => {
-    const files = [readSrc("location", "island.ts"), readSrc("components", "MotorwayPlace.astro"), readSrc("components", "Consent.svelte"), readSrc("analytics", "listener.ts"), readSrc("layouts", "Base.astro"), readSrc("layouts", "MotorwayPage.astro")];
+    const files = [readSrc("location", "island.ts"), readSrc("components", "MotorwayPlace.astro"), readSrc("analytics", "consent-ui.ts"), readSrc("analytics", "listener.ts"), readSrc("layouts", "Base.astro"), readSrc("layouts", "MotorwayPage.astro")];
     for (const f of files) expect(f).not.toContain("data-vf-pos");
     const readsOf = (f: string): (string | undefined)[] => [...f.matchAll(/getAttribute\("(data-vf-[a-z-]+)"\)|dataset\.(vf[A-Za-z]+)/g)].map((m) => m[1] ?? m[2]);
     // the sweep can see a read: Consent's own data-vf-location read is found
-    expect(readsOf(readSrc("components", "Consent.svelte"))).toContain("data-vf-location");
-    for (const f of [readSrc("components", "Consent.svelte"), readSrc("analytics", "listener.ts")]) expect(readsOf(f).filter((x) => x !== "data-vf-location")).toEqual([]);
+    expect(readsOf(readSrc("analytics", "consent-ui.ts"))).toContain("data-vf-location");
+    for (const f of [readSrc("analytics", "consent-ui.ts"), readSrc("analytics", "listener.ts")]) expect(readsOf(f).filter((x) => x !== "data-vf-location")).toEqual([]);
   });
 
   it("a motorway page's pill shows the road before the place, and the island stores the place alone (review 2.3.6)", async () => {
@@ -310,7 +311,7 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     expect(home.seen.root.getAttribute("data-vf-location")).toBe("ip");
     expect(home.seen.dispatched).toContain("vf:location");
     // Consent's only sources for location_source are exactly those two signals
-    const consent = readSrc("components", "Consent.svelte");
+    const consent = readSrc("analytics", "consent-ui.ts");
     expect((consent.match(/event\("location_source"/g) ?? []).length).toBe(1);
     expect(consent).toContain('document.documentElement.getAttribute("data-vf-location")');
     expect(consent).toContain('document.addEventListener("vf:location"');
@@ -545,7 +546,7 @@ describe("the filter form (M30)", () => {
 });
 
 describe("the deferred fuel fragment (M16)", () => {
-  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
   const BODY = '<div class="motorway-fuel"><p>Preise</p></div>';
   const call = async (path: string, headers: Record<string, string>, method = "GET", body = BODY) => {
     const asked: string[] = [];
@@ -643,7 +644,7 @@ describe("the deferred fuel fragment (M16)", () => {
  * wraps the layer to be re-read, like the place card.
  */
 describe("a click on an empty fuel layer asks, through the same queue (#712)", () => {
-  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/131.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
+  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
   const ASK = "pt:50.8123,6.1234";
   /** The digest stub: empty with a Fuel-Ask point until `priced`, then the stations; the note echoed in the body. */
   function digest(o: { ask?: string | null; priced?: boolean } = {}) {
@@ -657,16 +658,16 @@ describe("a click on an empty fuel layer asks, through the same queue (#712)", (
     };
     return { asked, f };
   }
-  function mcp(answer: Record<string, unknown>) {
+  function mcp(answer: RefreshOutcome) {
     const asked: string[] = [];
     const f: PostLike = (url, init) => {
       asked.push(`${url} ${init.body}`);
-      return Promise.resolve({ status: 200, json: () => Promise.resolve(answer) });
+      return Promise.resolve(apiAnswer(init, answer));
     };
     return { asked, f };
   }
   const call = (path: string, headers: Record<string, string>, d: ReturnType<typeof digest>, m: ReturnType<typeof mcp>) =>
-    motorwayFuelRoute(new Request(`https://viafrei.de${path}`, { headers }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: "http://mcp:8788", refreshFetch: m.f });
+    motorwayFuelRoute(new Request(`https://viafrei.de${path}`, { headers }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f });
   const PATH = `${MOTORWAY_FUEL_PATH}?road=A4&lang=de&stretch=koeln-ost-to-koeln-sued`;
 
   it("a person's click on an empty stretch asks the site door about the ONE point the digest named, and the layer says the queue place, wrapped to be re-read", async () => {
@@ -675,7 +676,7 @@ describe("a click on an empty fuel layer asks, through the same queue (#712)", (
     const res = await call(PATH, PERSON, d, m);
     expect(res.status).toBe(200);
     // #775 W3: the body says the point is the stretch's public anchor, so a wide refresh is sent about it as it is
-    expect(m.asked).toEqual([`http://mcp:8788/internal/fuel/refresh {"at":"${ASK}","anchor":true}`]);
+    expect(m.asked).toEqual([`http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"${ASK}","anchor":true}}`]);
     expect(d.asked).toEqual(["http://digest/internal/motorway/A4/fuel?lang=de&stretch=koeln-ost-to-koeln-sued", "http://digest/internal/motorway/A4/fuel?lang=de&stretch=koeln-ost-to-koeln-sued&fuel=pending&fuelPos=2&fuelEta=118"]);
     const body = await res.text();
     expect(body).toBe('<div class="motorway-fuel" data-vf-refill="119500" data-vf-polls="1" data-vf-head="0"><p class="pcard__fresh pcard__fresh--pending">2/118</p></div>');
@@ -707,7 +708,7 @@ describe("a click on an empty fuel layer asks, through the same queue (#712)", (
       expect(d.asked).toEqual(["http://digest/internal/motorway/A4/fuel?lang=de&refused=1"]);
     }
     const m = mcp({ state: "pending" });
-    await motorwayFuelRoute(new Request(`https://viafrei.de${PATH}`, { method: "HEAD", headers: PERSON }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest().f, refreshUrl: "http://mcp:8788", refreshFetch: m.f });
+    await motorwayFuelRoute(new Request(`https://viafrei.de${PATH}`, { method: "HEAD", headers: PERSON }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest().f, refreshUrl: API, refreshFetch: m.f });
     expect(m.asked).toEqual([]);
   });
 

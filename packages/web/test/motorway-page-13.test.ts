@@ -5,6 +5,7 @@
  * no fuel datum anywhere, the 22 languages' words, and one generated golden.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
@@ -13,9 +14,12 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
+import { readEnv } from "../src/lib/env.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
+import { exitEntriesOf } from "../src/lib/sitemap-api.js";
+import { exitsLangXml } from "../src/site/sitemaps.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, exampleOf, problem, RELEASED, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Envelope = { data: Record<string, unknown> & { situations: Record<string, unknown>[] }; meta: { generatedAt: string; asOf?: string } & Record<string, unknown> };
 const conditions = (): Envelope => {
@@ -24,7 +28,8 @@ const conditions = (): Envelope => {
   return structuredClone(s);
 };
 const NOW = new Date(conditions().meta.generatedAt);
-const PROPOSED = ["getMotorwayTimeline", "listMotorwayCrossings", "listMotorwayWeatherWarnings", "listMotorwayRoadWeather", "listMotorwayPlaces"];
+/** The one proposed read below the road (the towns); the others are released and served without asking. */
+const PROPOSED = ["listMotorwayPlaces"];
 
 /** SYNTHETIC junctions of the A3, in route order (the released `MotorwayRow.exits`). */
 const EXITS = [
@@ -40,6 +45,102 @@ const motorways = (): unknown => {
   return { ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits: EXITS }] };
 };
 
+/** A response schema of the released document, as far as the nulling below reads it. */
+type Schema = { readonly $ref?: string; readonly type?: string | readonly string[]; readonly properties?: Readonly<Record<string, Schema>>; readonly items?: Schema; readonly anyOf?: readonly Schema[]; readonly oneOf?: readonly Schema[] };
+const SCHEMAS = (RELEASED.components?.schemas ?? {}) as Readonly<Record<string, Schema>>;
+const deref = (s: Schema | undefined): Schema | undefined => {
+  let x = s;
+  for (let i = 0; i < 32 && x?.$ref !== undefined; i++) x = SCHEMAS[x.$ref.split("/").pop() ?? ""];
+  return x;
+};
+const isNullType = (s: Schema | undefined): boolean => s?.type === "null";
+/** Whether the contract lets the property be null. */
+const nullableOf = (s: Schema | undefined): boolean => (Array.isArray(s?.type) ? (s?.type as readonly string[]).includes("null") : [...(s?.anyOf ?? []), ...(s?.oneOf ?? [])].some((x) => isNullType(deref(x))));
+/** The schema a non-null value has: the property's own, or its non-null branch. */
+const valueSchema = (s: Schema | undefined): Schema | undefined => deref([...(s?.anyOf ?? []), ...(s?.oneOf ?? [])].find((x) => !isNullType(deref(x))) ?? s);
+/** The 200 answer's schema of a released operation, or undefined when the released document has no such operation. */
+function releasedSchema(operationId: string): Schema | undefined {
+  const paths = RELEASED.paths as unknown as Readonly<Record<string, Readonly<Record<string, { readonly operationId?: string; readonly responses?: Readonly<Record<string, { readonly content?: Readonly<Record<string, { readonly schema?: Schema }>> }>> }>>>>;
+  for (const item of Object.values(paths)) for (const op of Object.values(item)) if (op.operationId === operationId) return deref(op.responses?.["200"]?.content?.["application/json"]?.schema);
+  return undefined;
+}
+type EnumSchema = Schema & { readonly enum?: readonly unknown[] };
+/**
+ * `v` with each list, at every depth, holding a row in every value the contract enumerates for its rows' fields: for
+ * each enumerated field, a copy of the list's first row per value no row holds yet. A recorded answer without, say, a
+ * planned closure then still carries one, so the nulling below reaches the card that lists it.
+ */
+function widened(schema: Schema | undefined, v: unknown): unknown {
+  const s = valueSchema(schema);
+  if (s === undefined || v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) {
+    const rows = v.map((x) => widened(s.items, x));
+    const row = valueSchema(s.items);
+    const head = rows[0];
+    if (row?.properties === undefined || head === null || typeof head !== "object") return rows;
+    const extra = Object.entries(row.properties).flatMap(([key, prop]) => {
+      const values = (valueSchema(prop) as EnumSchema | undefined)?.enum ?? [];
+      return values.filter((x) => !rows.some((r) => (r as Record<string, unknown>)[key] === x)).map((x) => ({ ...(head as Record<string, unknown>), [key]: x }));
+    });
+    return [...rows, ...extra];
+  }
+  if (s.properties === undefined) return v;
+  const o: Record<string, unknown> = { ...(v as Record<string, unknown>) };
+  for (const [key, prop] of Object.entries(s.properties)) if (key in o) o[key] = widened(prop, o[key]);
+  return o;
+}
+/**
+ * The lists `widened` is meant to widen (their rows have an enumerated field) that are empty in `v`, by path: an empty
+ * list gains no row, so the cards it feeds would go unread.
+ */
+function unwidenable(schema: Schema | undefined, v: unknown): readonly string[] {
+  const empty = new Set<string>();
+  const filled = new Set<string>();
+  const walk = (sc: Schema | undefined, x: unknown, path: string): void => {
+    const s = valueSchema(sc);
+    if (s === undefined || x === null || typeof x !== "object") return;
+    if (Array.isArray(x)) {
+      const enumerated = Object.values(valueSchema(s.items)?.properties ?? {}).some((p) => ((valueSchema(p) as EnumSchema | undefined)?.enum ?? []).length > 0);
+      if (enumerated) (x.length === 0 ? empty : filled).add(path);
+      for (const row of x) walk(s.items, row, `${path}[]`);
+      return;
+    }
+    for (const [key, prop] of Object.entries(s.properties ?? {})) if (key in x) walk(prop, (x as Record<string, unknown>)[key], `${path}.${key}`);
+  };
+  walk(schema, v, "");
+  // a list empty in one row and filled in another is reached
+  return [...empty].filter((p) => !filled.has(p));
+}
+/**
+ * `v` with every property the contract marks nullable at nullable depth `k` set to null (present in the answer or not),
+ * the nullable ones above it kept so the ones below are reached: rendering k = 1, 2, … sets every nullable property, at
+ * every depth, to null once. `hit`: whether any was.
+ */
+function nulledAt(schema: Schema | undefined, v: unknown, k: number, depth = 0): { readonly value: unknown; readonly hit: boolean } {
+  const s = valueSchema(schema);
+  if (s === undefined || v === null || v === undefined) return { value: v, hit: false };
+  if (Array.isArray(v)) {
+    const out = v.map((x) => nulledAt(s.items, x, k, depth));
+    return { value: out.map((x) => x.value), hit: out.some((x) => x.hit) };
+  }
+  if (typeof v !== "object" || s.properties === undefined) return { value: v, hit: false };
+  const o: Record<string, unknown> = { ...(v as Record<string, unknown>) };
+  let hit = false;
+  for (const [key, prop] of Object.entries(s.properties)) {
+    const own = deref(prop);
+    const d = nullableOf(own) ? depth + 1 : depth;
+    if (d === k && d > depth) {
+      o[key] = null;
+      hit = true;
+    } else if (key in o) {
+      const r = nulledAt(own, o[key], k, d);
+      o[key] = r.value;
+      hit ||= r.hit;
+    }
+  }
+  return { value: o, hit };
+}
+
 let mocks: ApiMock[] = [];
 afterEach(() => {
   for (const m of mocks) m.assertClean();
@@ -51,9 +152,12 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
+/** An exit page as the exit catalogue lists it (`indexed`); `exit-robots-13.test.ts` holds the one it does not. */
 const page = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, segment?: string) => {
   const { m, cache } = cacheOf(o);
-  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, segment === undefined ? {} : { segment }, () => NOW);
+  // the towns are asked exactly when the mock offers their proposed operation, as the released contract will (`placesReleased`)
+  const places = (o.offered ?? []).includes("listMotorwayPlaces");
+  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, { places, ...(segment === undefined ? {} : { segment, indexed: true }) }, () => NOW);
   return { m, r };
 };
 const htmlOf = (r: Awaited<ReturnType<typeof fetchMotorwayPageFromApi>>): string => {
@@ -77,16 +181,18 @@ describe("the motorway page from the API", () => {
     expect(head.description).toContain("AS Pocking");
     expect(head.robots).toBe("index, follow");
     expect(head.first).toContain("Sperrungen");
-    expect(head.intro).toMatch(/^Jetzt auf der A3 gemeldet: /u);
+    // today's road page: the read stands in the first block, the intro is the road's course
+    expect(head.first).toMatch(/<p class="statusline statusline--red" id="road-status">/u);
+    expect(head.intro).toMatch(/^Die <span translate="no">A3<\/span> führt von /u);
     const lifted = liftAmpel(head.html);
     expect(lifted.ampel).toMatch(/^<section class="pcard pcard--attention ampel ampel--red" id="motorway-ampel" /u);
     expect(lifted.ampel).toContain("Ampel für die A3");
-    expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "planned", "crossings", "weather", "roadweather", "cities"]);
+    expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "parking", "charging", "fuel", "cities", "speed", "planned"]);
     expect(html).toContain('id="mw-tl"');
     expect(html).toContain('href="/de/autobahn/a3/exit-115-passau-nord"');
     expect(html).toContain("Durch Bayern, Hessen, Nordrhein-Westfalen");
     expect(html).toContain("Autobahn GmbH");
-    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
+    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/map/layers/motorways", "/v1/motorways", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
   });
 
   it("asks no fuel operation and writes no fuel datum; the fuel card stays the person-gated fragment", async () => {
@@ -97,11 +203,13 @@ describe("the motorway page from the API", () => {
     }
   });
 
-  it("renders on today's API: a proposed read it does not answer leaves its card out, the released ones stand", async () => {
+  it("renders on today's API: the proposed read it does not answer (the towns) leaves its card out, the released ones stand", async () => {
     const { r } = await page("en");
     const html = htmlOf(r);
-    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "planned"]);
-    expect(html).not.toContain('id="mw-tl"');
+    // the contract at ecee25e5 serves the timeline, crossings, weather and road weather; listMotorwayPlaces stays proposed
+    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "parking", "charging", "fuel", "speed", "planned"]);
+    expect(html).toContain('id="mw-tl"');
+    expect(html).not.toContain('id="mwk-cities"');
     expect(html).toContain('id="mw-route"');
   });
 
@@ -114,16 +222,20 @@ describe("the motorway page from the API", () => {
     expect(html).toContain("ampel--green");
     expect(html).toContain("keine Garantie für freie Fahrt");
     expect(html).not.toContain('id="ampel-why"');
-    expect(motorwayHeadOf("A3", html).intro).toMatch(/^Auf der A3 ist derzeit nichts gemeldet/u);
+    expect(motorwayHeadOf("A3", html).first).toContain(PAGE_HEAD_COPY.de.nothing);
   });
 
-  it("says a kept answer past its life is old, and shows no lamp and no live row as current", () => {
+  it("says a kept answer past its life is old, keeps today's Ampel at limited sight, and shows no old lamp, reason or live row as current", () => {
     const reads: MotorwayReads = { cond: blockOf(conditions(), true), list: blockOf(motorways()), timeline: null, crossings: null, weather: null, roadWeather: null, places: null };
     const r = renderMotorwayPage("de", "A3", reads, undefined, NOW);
     const html = htmlOf(r);
     expect(r.kind === "page" && r.state).toBe("stale");
     expect(html).toContain("nicht mehr aktuell");
-    expect(html).not.toContain('id="motorway-ampel"');
+    // today's page keeps its Ampel whatever the live state: yellow at most for the old read, its sight said, no old reason
+    expect(first(html, "section#motorway-ampel.pcard.pcard--info.ampel.ampel--yellow")).not.toBeNull();
+    const why = all(html, "#ampel-why li").map((e) => text(e));
+    expect(why).toHaveLength(1);
+    expect(why[0]?.startsWith(BLOCKS_COPY.de.mw.ampel.sight.autobahnStale.split("{t}")[0] ?? "?")).toBe(true);
     expect(html).not.toContain('id="mwk-closures"');
     expect(motorwayHeadOf("A3", html).first).not.toContain("Sperrungen");
   });
@@ -159,6 +271,80 @@ describe("the motorway page from the API", () => {
     expect(first(htmlOf(renderMotorwayPage("en", "A3", withStatus(null), undefined, NOW)), "#mwk-planned")).toBeNull();
   });
 
+  it("a planned closure the API sends without a title or subtitle (both nullable there) is listed by its kind's word, never a throw", async () => {
+    const base = conditions();
+    const roadStatus = {
+      windowEnd: null,
+      items: [
+        { status: "planned", title: null, subtitle: null, from: "2026-12-03T20:00:00Z", to: null },
+        { status: "planned", title: null, subtitle: "Vollsperrung", from: null, to: null },
+        { status: "planned", title: "   ", subtitle: null, from: null, to: null },
+        { status: "planned", title: "AS Beispielort - AS Musterstadt", subtitle: null, from: null, to: null },
+      ],
+    };
+    const withNull = { ...base, data: { ...base.data, roadStatus } };
+    for (const lang of ["de", "en"] as const) {
+      const { r } = await page(lang, { respond: { getMotorwayConditions: () => ok(withNull) } });
+      const card = first(htmlOf(r), "#mwk-planned");
+      if (card === null) throw new Error("no planned card");
+      const rows = all(card, "li").map((e) => text(e));
+      const word = BLOCKS_COPY[lang].mw.kind.closure;
+      expect(rows).toHaveLength(4);
+      const from = BLOCKS_COPY[lang].mw.planned.from.split("{t}")[0] ?? "?";
+      expect(rows[0]?.startsWith(`${word} · ${from}`)).toBe(true);
+      expect(rows[0]?.split(" · ")).toHaveLength(2);
+      expect(rows[1]).toBe(`${word} · Vollsperrung`);
+      expect(rows[2]).toBe(word);
+      expect(rows[3]).toBe("AS Beispielort - AS Musterstadt");
+    }
+  });
+
+  it("every nullable field of every released read, at every depth, null: the road's page and an exit page render in de and en", async () => {
+    // the reads the pages make, from one plain render; the proposed ones (not in the released document) are left as served
+    const { m } = await page("de");
+    const ops = [...new Set(m.calls.map((c) => c.operationId))].filter((id) => releasedSchema(id) !== undefined);
+    expect(ops).toEqual(expect.arrayContaining(["getMotorwayConditions", "listMotorways", "getMotorwayTimeline", "listMotorwayCrossings", "listMotorwayWeatherWarnings", "listMotorwayRoadWeather"]));
+    const served = (id: string): unknown => widened(releasedSchema(id), id === "listMotorways" ? motorways() : (snapshotOf<unknown>(id) ?? exampleOf<unknown>(id)));
+    // every list widened is meant to reach is non-empty as served, the planned closures among them
+    // the empty lists the pages do not read: the detour guidance and each answer's own warnings (`meta.warnings`)
+    const UNREAD = ["getMotorwayConditions .data.roadStatus.guidance"];
+    const empty = ops.flatMap((id) => unwidenable(releasedSchema(id), served(id)).map((p) => `${id} ${p}`));
+    expect(empty.filter((x) => !UNREAD.includes(x) && !x.endsWith(" .meta.warnings"))).toEqual([]);
+    const statuses = (served("getMotorwayConditions") as { data: { roadStatus: { items: { status: string }[] } | null } }).data.roadStatus?.items.map((x) => x.status) ?? [];
+    expect(statuses).toContain("planned");
+    let variants = 0;
+    for (const id of ops) {
+      for (let k = 1; ; k++) {
+        const original = served(id);
+        const { value, hit } = nulledAt(releasedSchema(id), original, k);
+        if (!hit) break;
+        variants += 1;
+        const list = (id === "listMotorways" ? value : motorways()) as { data: { road: string; exits: { number: string | null; name: string }[] }[] };
+        const exit = list.data.find((x) => x.road === "A3")?.exits[0];
+        if (exit === undefined) throw new Error("no exit of the A3 in the list");
+        for (const lang of ["de", "en"] as const) {
+          for (const segment of [undefined, junctionSlug(exit)]) {
+            const where = `${id} k=${String(k)} ${lang} ${segment ?? "road"}`;
+            const r = (await page(lang, { respond: { [id]: () => ok(value) } }, segment)).r;
+            // no refusal: conditions without `roadWide` (no motorway answer) are the quiet road today's page writes
+            expect(r.kind, where).toBe("page");
+          }
+        }
+      }
+    }
+    expect(variants).toBeGreaterThanOrEqual(ops.length);
+  });
+
+  it("a road-weather station without a segment type (nullable in the API) reads as a road, not a bridge", () => {
+    const meta = conditions().meta;
+    const R = BLOCKS_COPY.en.mw.roadWeather;
+    const h = { validAt: "2026-12-01T19:00:00Z", runAt: "2026-12-01T18:00:00Z", surfaceTempC: 1, airTempC: null, roadCondition: null };
+    const rw = roadWeatherCard("en", blockOf({ data: { road: "A3", runAt: null, stale: false, available: true, stations: [{ name: "Beispielmessstelle", segmentType: null, junction: null, hours: [h] }] }, meta }), NOW);
+    const row = text(first(rw, "#mw-rw0") ?? { text: "" });
+    expect(row).toContain(`(${R.segment.road})`);
+    expect(row).not.toContain(R.segment.bridge);
+  });
+
   it("a report without a place on the map is counted in the footnote", () => {
     const base = conditions();
     const d = base.data as { situations: Record<string, unknown>[] };
@@ -179,7 +365,10 @@ describe("the motorway page from the API", () => {
     expect(ids("#mwk-roadworks")).toEqual(["mw-b0"]);
     expect(ids("#mwk-warnings")).toEqual(["mw-w0"]);
     expect(text(first(html, "#mw-w0") ?? { text: "" })).toContain(BLOCKS_COPY.en.entries.kinds.other);
-    expect(first(html, "#mwk-jams")).toBeNull();
+    // no jam row, but the road-wide count says six: the card stands with "and 6 more", never "none"
+    expect(all(html, "#mwk-jams li")).toHaveLength(0);
+    expect(text(first(html, "#mwk-jams .motorway__more") ?? { text: "" })).toBe(fill(BLOCKS_COPY.en.mw.page.more, { n: 6 }));
+    expect(first(html, "#mw-quiet #mwk-jams")).toBeNull();
   });
 
   it("the hours' levels: none, one, two or three, more; a day without a jam says it was quiet", () => {
@@ -212,14 +401,14 @@ describe("the motorway page from the API", () => {
 
   it("a warning of a level the words do not name says none; road weather without a condition, a temperature or a junction says so", () => {
     const meta = conditions().meta;
-    const warn = (level: number) => ({ headline: "Glätte", description: null, level, until: null, stretch: null });
-    const w = weatherCard("en", blockOf({ data: [warn(9), warn(2)], meta }), NOW);
+    const warn = (level: number) => ({ warning: { headline: "Glätte", description: null, level, validity: { from: "2026-12-01T18:00:00Z", until: null } }, stretch: null, location: null });
+    const w = weatherCard("en", blockOf({ data: { road: "A3", warnings: [warn(9), warn(2)] }, meta }), NOW);
     expect(first(w, "#mw-w0 strong")).toBeNull();
     expect(text(first(w, "#mw-w1 strong") ?? { text: "" })).toBe(BLOCKS_COPY.en.mw.warnLevel[2]);
     const R = BLOCKS_COPY.en.mw.roadWeather;
     const hour = (roadCondition: number | null, surfaceTempC: number | null, airTempC: number | null) => ({ validAt: "2026-12-01T19:00:00Z", runAt: "2026-12-01T18:00:00Z", surfaceTempC, airTempC, roadCondition });
     const station = (name: string, h: ReturnType<typeof hour>, junction: { name: string } | null) => ({ name, segmentType: 1, junction, hours: [h] });
-    const rw = roadWeatherCard("en", blockOf({ data: [station("Beispielmessstelle 1", hour(null, null, null), null), station("Beispielmessstelle 2", hour(99, 1.5, 3), { name: "Beispielkreuz" })], meta }), NOW);
+    const rw = roadWeatherCard("en", blockOf({ data: { road: "A3", runAt: "2026-12-01T18:00:00Z", stale: false, available: true, stations: [station("Beispielmessstelle 1", hour(null, null, null), null), station("Beispielmessstelle 2", hour(99, 1.5, 3), { name: "Beispielkreuz" })] }, meta }), NOW);
     const one = text(first(rw, "#mw-rw0") ?? { text: "" });
     expect(one).toContain(R.clsNone);
     expect(one).toContain(R.tempNone);
@@ -239,12 +428,51 @@ describe("the motorway page from the API", () => {
     expect(renderMotorwayPage("en", "A3", { ...reads, list: withA3 }, "exit-1-beispiel", NOW).kind).toBe("not-found");
   });
 
+  it("the released weather answers: each warning with its level, window, stretch and the DWD's words; each station's next hour under the run", () => {
+    const meta = conditions().meta;
+    const ex = exampleOf<{ data: { warnings: { warning: { headline: string; description: string | null }; stretch: { from: { name: string }; to: { name: string } } | null }[] } }>("listMotorwayWeatherWarnings");
+    const w = weatherCard("de", blockOf({ data: ex.data, meta }), NOW);
+    expect(ex.data.warnings.length).toBeGreaterThan(0);
+    expect(all(w, "li[id^=mw-w]").length).toBe(ex.data.warnings.length);
+    expect(w).not.toContain(BLOCKS_COPY.de.mw.weather.none);
+    ex.data.warnings.forEach((x, k) => {
+      const row = text(first(w, `#mw-w${String(k)}`) ?? { text: "" });
+      expect(row).toContain(x.warning.headline);
+      if (x.stretch !== null) expect(row).toContain(x.stretch.from.name);
+    });
+    const R = BLOCKS_COPY.de.mw.roadWeather;
+    const rex = exampleOf<{ data: { runAt: string; stale: boolean; stations: { name: string; hours: unknown[] }[] } }>("listMotorwayRoadWeather");
+    const rw = roadWeatherCard("de", blockOf({ data: rex.data, meta }), NOW);
+    expect(all(rw, "li[id^=mw-rw]").length).toBe(rex.data.stations.filter((x) => x.hours.length > 0).length);
+    for (const st of rex.data.stations.filter((x) => x.hours.length > 0)) expect(rw).toContain(st.name);
+    expect(rw.includes(R.stale)).toBe(rex.data.stale);
+  });
+
+  it("road weather: a stale run is said first, a forecast not offered or with no station is no card; a weather read without its list is the error line, never 'no warning'", () => {
+    const meta = conditions().meta;
+    const R = BLOCKS_COPY.en.mw.roadWeather;
+    const rex = exampleOf<{ data: Record<string, unknown> & { stations: unknown[] } }>("listMotorwayRoadWeather");
+    const stale = roadWeatherCard("en", blockOf({ data: { ...rex.data, stale: true }, meta }), NOW);
+    expect(text(first(stale, ".motorway__note") ?? { text: "" }).startsWith(R.stale)).toBe(true);
+    expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, stale: false }, meta }), NOW)).not.toContain(R.stale);
+    expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, available: false }, meta }), NOW)).toBe("");
+    expect(roadWeatherCard("en", blockOf({ data: { ...rex.data, available: true, runAt: null, stations: [] }, meta }), NOW)).toBe("");
+    expect(roadWeatherCard("en", blockOf({ data: [], meta }), NOW)).toBe("");
+    expect(roadWeatherCard("en", null, NOW)).toBe("");
+    const W = BLOCKS_COPY.en.mw.weather;
+    for (const bad of [null, blockOf({ data: [], meta }), blockOf({ data: { road: "A3" }, meta })]) {
+      const html = weatherCard("en", bad, NOW);
+      expect(html).toContain(W.error);
+      expect(html).not.toContain(W.none);
+    }
+  });
+
   it("writes each proposed card's empty answer in its own words", () => {
     const empty = blockOf({ data: [], meta: conditions().meta });
     expect(crossingsCard("de", "A3", empty, NOW)).toContain(fill(BLOCKS_COPY.de.mw.crossings.none, { road: "A3" }));
-    expect(weatherCard("de", empty, NOW)).toContain(BLOCKS_COPY.de.mw.weather.none);
+    expect(weatherCard("de", blockOf({ data: { road: "A3", warnings: [] }, meta: conditions().meta }), NOW)).toContain(BLOCKS_COPY.de.mw.weather.none);
     expect(citiesCard("de", "A3", empty, NOW)).toContain(fill(BLOCKS_COPY.de.mw.cities.none, { road: "A3" }));
-    expect(roadWeatherCard("de", empty, NOW)).toBe("");
+    expect(roadWeatherCard("de", blockOf({ data: { road: "A3", runAt: null, stale: false, available: true, stations: [] }, meta: conditions().meta }), NOW)).toBe("");
     expect(timelineHtml("de", { hours: [{ hour: 0, observed: false, reached: true, jams: 0, items: [] }] })).toBe("");
     for (const card of [crossingsCard, citiesCard]) expect(card("de", "A3", null, NOW)).toBe("");
   });
@@ -284,13 +512,74 @@ describe("the route's switch", () => {
   const digest = { baseUrl: "http://digest.invalid", timeoutMs: 50 };
   it("reads the API for the bare road and its exits when their groups are on, and redirects an unknown exit", async () => {
     const { cache } = cacheOf();
-    const a = await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache, motorway: true, exit: false });
+    const a = await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache, catalogue: cache, motorway: true, exit: false });
     expect(a.kind === "page" && a.path).toBe("/de/autobahn/a3");
     const { cache: c2 } = cacheOf();
-    const b = await resolveMotorwayPage("de", "a3", "exit-999-nowhere", digest, new URLSearchParams(), { cache: c2, motorway: false, exit: true });
+    const b = await resolveMotorwayPage("de", "a3", "exit-999-nowhere", digest, new URLSearchParams(), { cache: c2, catalogue: c2, motorway: false, exit: true });
     expect(b).toEqual({ kind: "redirect", to: "/de/autobahn/a3" });
     const { cache: c3 } = cacheOf({ respond: { getMotorwayConditions: () => problem(503, "unavailable") } });
-    expect(await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache: c3, motorway: true, exit: false })).toEqual({ kind: "unavailable" });
+    expect(await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache: c3, catalogue: c3, motorway: true, exit: false })).toEqual({ kind: "unavailable" });
+  });
+});
+
+/**
+ * The exit page's robots under `exit` follow the API's exit catalogue, the list the exit sitemap writes under `sitemaps`
+ * (the two switch together, `readEnv`): index exactly when the catalogue lists `<road>/<segment>`, both directions.
+ * FIXTURE: SYNTHETIC catalogue rows in the catalogue's shape (as `sitemaps-api-13.test.ts`).
+ */
+describe("the exit page's robots from the API's exit catalogue", () => {
+  const digest = { baseUrl: "http://digest.invalid", timeoutMs: 50 };
+  const catalogue = (slugs: readonly string[]) => (): MockReply =>
+    ok({
+      data: { kind: "exits", total: slugs.length, items: slugs.map((slug) => ({ slug, lastModified: null })) },
+      meta: { requestId: "00000000-0000-0000-0000-000000000000", generatedAt: "2026-12-01T19:00:00Z", language: "de", asOf: null, freshness: [], attribution: [], notes: { condition: [], purpose: [] }, warnings: [], page: { limit: 50_000, hasMore: false, nextCursor: null }, query: {} },
+    });
+  const robotsOf = async (segment: string, listCatalogue: () => MockReply): Promise<string | null> => {
+    const { cache } = cacheOf({ respond: { listCatalogue } });
+    const r = await resolveMotorwayPage("de", "a3", segment, digest, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
+    if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
+    return motorwayHeadOf("A3", r.html, "de").robots;
+  };
+
+  it("an exit the catalogue lists is indexable", async () => {
+    expect(await robotsOf("exit-115-passau-nord", catalogue(["A3/exit-115-passau-nord"]))).toBe("index, follow");
+  });
+
+  it("an exit the catalogue does not list is noindex, though its junction is the road's", async () => {
+    expect(await robotsOf("exit-115-passau-nord", catalogue(["A3/exit-118-pocking", "A1/exit-115-passau-nord"]))).toBe("noindex, follow");
+  });
+
+  it("no catalogue (the API failing, nothing kept) is noindex: never indexable without the list", async () => {
+    expect(await robotsOf("exit-115-passau-nord", () => problem(503, "unavailable"))).toBe("noindex, follow");
+  });
+
+  it("every exit of the road: indexable exactly when the exit sitemap lists its page, both directions", async () => {
+    const slugs = EXITS.map((e) => junctionSlug(e));
+    const listed = slugs.filter((_, i) => i % 2 === 0);
+    const rows = listed.map((s) => ({ slug: `A3/${s}`, lastModified: null }));
+    const xml = exitsLangXml("de", exitEntriesOf(rows));
+    for (const s of slugs) {
+      const inSitemap = xml.includes(`/de/autobahn/a3/${s}<`);
+      expect(inSitemap, s).toBe(listed.includes(s));
+      expect(await robotsOf(s, catalogue(listed.map((x) => `A3/${x}`))), s).toBe(inSitemap ? "index, follow" : "noindex, follow");
+    }
+  });
+
+  it("the road's own page stays indexable whatever the catalogue holds, and asks it nothing", async () => {
+    const { cache, m } = cacheOf();
+    const r = await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache, catalogue: cache, motorway: true, exit: false });
+    if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
+    expect(motorwayHeadOf("A3", r.html, "de").robots).toBe("index, follow");
+    expect(m.calls.some((c) => c.operationId === "listCatalogue")).toBe(false);
+  });
+
+  it("the switch: exit and sitemaps on together, never one without the other", () => {
+    const api = { VIAFREI_API_URL: "http://api:8080" };
+    expect(() => readEnv({ ...api, WEB_API_SOURCES: "exit" })).toThrow(/exit and sitemaps switch together/u);
+    expect(() => readEnv({ ...api, WEB_API_SOURCES: "sitemaps" })).toThrow(/exit and sitemaps switch together/u);
+    expect(() => readEnv({ ...api, WEB_API_SOURCES: "motorway,sitemaps" })).toThrow(/exit and sitemaps switch together/u);
+    expect([...(readEnv({ ...api, WEB_API_SOURCES: "sitemaps,exit" }).apiSources ?? [])].sort()).toEqual(["exit", "sitemaps"]);
+    expect(readEnv({ ...api, WEB_API_SOURCES: "motorway" }).apiSources?.has("motorway")).toBe(true);
   });
 });
 

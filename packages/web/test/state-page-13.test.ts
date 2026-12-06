@@ -14,7 +14,7 @@ import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { citiesCard, factsCard, lampOf, longestJams, railCard, renderStatePage, STATE_LIMITS, stateFirstHtml, stationsBlock, trafficCard, weekBlock, type StateReads } from "../src/blocks/state-page.js";
+import { citiesCard, factsCard, lampOf, longestJams, mapRoads, railCard, renderStatePage, STATE_LIMITS, stateFirstHtml, stationsBlock, trafficCard, weekBlock, type StateReads } from "../src/blocks/state-page.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
 import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
@@ -63,13 +63,13 @@ afterEach(() => {
   mocks = [];
 });
 type Respond = Readonly<Record<string, (url: URL) => MockReply>>;
-const apiOf = (respond: Respond = {}, fields: readonly string[] = FIELDS, offered: readonly string[] = ["getStateFacts"]) => {
-  const m = createApiMock({ fields, offered, respond: { listStateRoadConditions: roadsFor(fields), ...(offered.includes("getStateFacts") ? { getStateFacts: factsFor } : {}), ...respond } });
+const apiOf = (respond: Respond = {}, fields: readonly string[] = FIELDS) => {
+  const m = createApiMock({ fields, respond: { listStateRoadConditions: roadsFor(fields), getStateFacts: factsFor, ...respond } });
   mocks.push(m);
   return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW } };
 };
-const page = async (lang: Lang, respond: Respond = {}, fields?: readonly string[], offered?: readonly string[]) => {
-  const { m, api } = apiOf(respond, fields, offered);
+const page = async (lang: Lang, respond: Respond = {}, fields?: readonly string[]) => {
+  const { m, api } = apiOf(respond, fields);
   const a = await resolveStatePageFromApi(lang, NRW, api);
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
   return { m, a, html: a.head.html };
@@ -132,12 +132,13 @@ describe("the Land page from the API", () => {
     ]);
     // one read of each, by the Land's code; no fuel operation asked
     const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
-    expect(q("listStateRoadConditions").sort()).toEqual([`/v1/states/05/road-conditions?kinds=jam&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=roadworks&horizon_days=7&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=closure&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&min_age_h=24&lang=de`].sort());
+    expect(q("listStateRoadConditions").sort()).toEqual([`/v1/states/05/road-conditions?kinds=jam&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=roadworks&horizon_days=7&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&starting=true&lang=de`, `/v1/states/05/road-conditions?road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=closure&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&min_age_h=24&lang=de`].sort());
     expect(q("getNationalSummary")).toEqual(["/v1/germany?lang=de"]);
     expect(q("listStateServiceAlerts")).toEqual([`/v1/states/05/service-alerts?limit=${String(STATE_LIMITS.alerts)}&lang=de`]);
     expect(q("listStateWeatherWarnings")).toEqual(["/v1/states/05/weather?lang=de"]);
     expect(q("getStateFacts")).toEqual(["/v1/states/05/facts?lang=de"]);
-    expect(q("listAffectedStations")).toEqual([`/v1/affected-stations?limit=${String(STATE_LIMITS.affected)}&lang=de`]);
+    expect(q("listAffectedStations")).toEqual([`/v1/affected-stations?limit=${String(STATE_LIMITS.affected)}&state=05&lang=de`]);
+    expect(q("listMotorways")).toEqual(["/v1/motorways?lang=de"]);
     expect(m.calls.map((c) => c.operationId).filter((id) => /fuel/iu.test(id))).toEqual([]);
   });
 
@@ -158,7 +159,8 @@ describe("the Land page from the API", () => {
     expect(roads[0]).toBe("A45 · Vollsperrungen: 12, Baustellen: 64");
     expect(roads[1]).toBe("A1 · Vollsperrungen: 9, Staus: 2, Baustellen: 111");
     expect(roads.length).toBe(12);
-    expect(text(one(c, ".statepage__method"))).toBe(fill(BLOCKS_COPY.de.state.method, { km: 20 }));
+    // the timeline's note first (the contract serves getStateTimeline since ecee25e5), then the card's method
+    expect(all(c, ".statepage__method").map(text)).toEqual([BLOCKS_COPY.de.state.timelineNote, fill(BLOCKS_COPY.de.state.method, { km: 20 })]);
     // only the Autobahn GmbH's credit and the gazetteer's, never another family the read names
     expect(text(one(c, ".statepage__src"))).toMatch(/Autobahn GmbH/u);
     expect(text(one(c, ".statepage__src"))).not.toMatch(/Mobilithek|DWD|Wetterdienst/u);
@@ -214,7 +216,7 @@ describe("the Land page from the API", () => {
     expect(text(facts)).toMatch(/Destatis/u);
     expect(text(facts)).toMatch(/BKG/u);
     // the cards in the main app's order, the map left out (no API answer draws it)
-    expect(all(html, ".statepage__card").map((x) => x.attrs["id"])).toEqual(["state-traffic", "state-rail", "state-weather", "state-elsewhere", "state-fuel", "state-cities", "state-facts"]);
+    expect(all(html, ".statepage__card").map((x) => x.attrs["id"])).toEqual(["state-map", "state-traffic", "state-rail", "state-weather", "state-elsewhere", "state-fuel", "state-cities", "state-facts"]);
   });
 
   it("answers 404 for no Land, 301 for another spelling, both without a read, and 503 when the motorways read fails", async () => {
@@ -231,8 +233,8 @@ describe("the Land page from the API", () => {
     }
   });
 
-  it("stands with today's API: no counts (the lamp unknown, said so), no towns, no facts, the towns of the rail card unlinked", async () => {
-    const { html, m } = await page("de", {}, [], []);
+  it("stands without the added fields and the facts: no counts (the lamp unknown, said so), no towns, no facts, the towns of the rail card unlinked", async () => {
+    const { html, m } = await page("de", { getStateFacts: () => problem(503, "unavailable") }, []);
     const f = first3(html);
     expect(one(f, ".statusline").attrs["class"]).toBe("statusline statusline--unknown");
     expect(text(one(f, ".statusline__text"))).toMatch(new RegExp(`^${PAGE_HEAD_COPY.de.error} · Stand`, "u"));
@@ -252,9 +254,15 @@ describe("the Land page from the API", () => {
       listStateServiceAlerts: fail,
       listStateWeatherWarnings: fail,
       getStateFacts: fail,
+      getStateTimeline: fail,
     });
     const t = BLOCKS_COPY.de.state;
     expect(all(card(html, "traffic"), ".statepage__failed").map(text)).toEqual([t.sectionFailed]);
+    // a missing read drops only its own block (#93): no map without the facts, no strip without the timeline,
+    // the traffic card standing around where the strip was
+    expect(first(html, "#state-map")).toBeNull();
+    expect(first(html, "#st-tl")).toBeNull();
+    expect(first(html, "#state-traffic")).not.toBeNull();
     expect(all(card(html, "rail"), ".statepage__failed").map(text)).toEqual([t.railFailed, t.sectionFailed]);
     expect(text(one(card(html, "weather"), ".statepage__failed"))).toBe(t.weatherFailed);
     expect(first(html, "#state-cities")).toBeNull();
@@ -378,7 +386,7 @@ describe("the index of the sixteen from the API", () => {
     const by = at(all(a.html, ".stateindex__row"), 8);
     expect(by.attrs["class"]).toBe("stateindex__row stateindex__row--unknown");
     expect(text(by)).toBe(`Bayern · ${PAGE_HEAD_COPY.de.lamp.unknown}`);
-    const today = await resolveStateIndexFromApi("de", apiOf({}, [], []).api);
+    const today = await resolveStateIndexFromApi("de", apiOf({}, []).api);
     expect(all(today.kind === "page" ? today.html : "", ".stateindex__counts")).toEqual([]);
     const none = await resolveStateIndexFromApi("de", apiOf({ listStateRoadConditions: () => problem(500, "internal") }).api);
     expect(none.kind).toBe("unavailable");
@@ -465,6 +473,53 @@ describe("the Land's roadworks of the week and its most affected stations (the m
     expect(all(html, "a.sttop").map((x) => x.attrs["href"])).toEqual(["/de/station/beispiel-hbf"]);
     expect(all(html, ".sttop__chip").map((x) => x.attrs["data-kind"])).toEqual(["cancelled", "late", "late"]);
     expect(text(one(stationsBlock("de", "05", blockOfW([st("Anderswo Hbf", "09162", 9, 9, "anderswo-hbf")], ["delfi_static"])), ".statepage__none"))).toBe(fill(W.stationsNone, { land: "Nordrhein-Westfalen" }));
+  });
+
+  /** SYNTHETIC: one attribution row per family, each its own publisher, so a credit line names exactly the families kept. */
+  const credited = (data: unknown, families: readonly string[]): BlockRead => {
+    const m = meta(["autobahn"]);
+    const row = m.attribution[0] as BlockRead["meta"]["attribution"][number];
+    return { data, meta: { ...m, attribution: families.map((f) => ({ ...row, family: f, text: `Daten: Herausgeber ${f}`, publisher: `Herausgeber ${f}` })) }, heldMs: 0, stale: false };
+  };
+  const creditLine = (html: string): string => text(one(html, ".sources__line"));
+
+  it("viafrei-web#100: when the API refuses the Land's parameters, the week and the stations say unreadable, never the unfiltered lists", async () => {
+    const refused = () => problem(400, "invalid-parameter");
+    const { html } = await page("de", { listStateRoadConditions: (u) => (u.searchParams.has("starting") ? refused() : roadsFor(FIELDS)(u)), listAffectedStations: refused });
+    const t = BLOCKS_COPY.de.state;
+    for (const sel of [".statepage__week", ".statepage__stations"]) expect(first(html, sel)).toBeNull();
+    expect(all(html, ".statepage__failed").map(text).filter((x) => x === t.sectionFailed).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("viafrei-web#100: credits only the families of the stations shown; a row naming none credits every family", () => {
+    const st = (name: string, cancelled: number, families?: string[]) => ({ id: name, name, slug: null, districtCode: "05111", cancelled, late: 0, alerts: 0, liftsOut: 0, ...(families === undefined ? {} : { families }) });
+    const shown = creditLine(stationsBlock("de", "05", credited([st("Eins Hbf", 2, ["fa", "fb"]), st("Zwei Hbf", 1, ["fa"]), st("Still Bf", 0, ["fc"])], ["fa", "fb", "fc", "fd"])));
+    expect(shown).toContain("Herausgeber fa");
+    expect(shown).toContain("Herausgeber fb");
+    expect(shown).not.toContain("Herausgeber fc");
+    expect(shown).not.toContain("Herausgeber fd");
+    const older = creditLine(stationsBlock("de", "05", credited([st("Eins Hbf", 2, ["fa"]), st("Zwei Hbf", 1)], ["fa", "fb", "fc"])));
+    for (const f of ["fa", "fb", "fc"]) expect(older).toContain(`Herausgeber ${f}`);
+    const none = creditLine(stationsBlock("de", "05", credited([st("Still Bf", 0, ["fa"])], ["fa", "fb"])));
+    for (const f of ["fa", "fb"]) expect(none).toContain(`Herausgeber ${f}`);
+  });
+
+  it("viafrei-web#100: a plan that began yesterday and is next in force tomorrow is listed from tomorrow (the API's next window)", () => {
+    const html = weekBlock("de", "05", blockOfW({ situations: [sit("nacht", "A1", "2026-12-02T20:00:00Z")] }, ["autobahn"]), NOW_W);
+    expect(all(html, "li").map((x) => text(x).split(" ")[0])).toEqual(["A1"]);
+    expect(first(html, ".statepage__none")).toBeNull();
+  });
+
+  it("viafrei-web#100: under the map, the Land's motorways as links in road order, credited with their families; nothing without them", () => {
+    const mw = (road: string, states: string[], sourceFamily: string | null = "fa") => ({ road, name: road, states, ...(sourceFamily === null ? {} : { sourceFamily }) });
+    const html = mapRoads("de", "05", credited([mw("A43", ["05"]), mw("A3", ["05", "06"], "fb"), mw("A7", ["03"], "fc"), mw("A1", ["05"])], ["fa", "fb", "fc"]));
+    expect(text(one(html, "h3"))).toBe(fill(W.mapRoads, { land: "Nordrhein-Westfalen" }));
+    expect(all(html, ".statepage__maproads a").map((x) => [text(x), x.attrs["href"]])).toEqual([["A1", "/de/autobahn/a1"], ["A3", "/de/autobahn/a3"], ["A43", "/de/autobahn/a43"]]);
+    expect(creditLine(html)).not.toContain("Herausgeber fc");
+    expect(creditLine(mapRoads("de", "05", credited([mw("A1", ["05"], null)], ["fa", "fc"])))).toContain("Herausgeber fc");
+    expect(mapRoads("de", "05", credited([mw("A7", ["03"])], ["fa"]))).toBe("");
+    expect(mapRoads("de", "05", null)).toBe("");
+    expect(mapRoads("de", "05", credited({ roads: [] }, ["fa"]))).toBe("");
   });
 });
 

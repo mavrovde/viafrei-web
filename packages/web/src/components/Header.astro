@@ -26,6 +26,7 @@ import { headerPlaceFor, type HeaderPlace } from "../lib/header-place.js";
 import { placeHeadScript } from "../lib/place-scope.js";
 import { recentKindsScript } from "../lib/recent-kinds.js";
 import { actionBarScript } from "../lib/action-bar.js";
+import { connectHowScript } from "../lib/connect-how.js";
 import { islandScript } from "../location/island.js";
 import { islandLabels } from "../location/labels.js";
 
@@ -107,7 +108,7 @@ const ownIsland = scripts && !place.island ? islandScript({ lang, server: { sour
   {scripts && <script is:inline set:html={headScript} />}{ownIsland !== null && <script is:inline set:html={ownIsland} />}
   {/* #1186: a recent place stored before the types is upgraded once (`lib/recent-kinds.ts`) */}
   {scripts && <script is:inline set:html={recentKindsScript()} />}
-  {scripts && <script is:inline set:html={actionBarScript()} />}
+  {scripts && <script is:inline set:html={actionBarScript() + connectHowScript()} />}
 </header>
 <div class="actionbar">
   <a class="btn btn--primary" href={page === "start" ? "#start" : connect}><span class="cta-long">{t(lang, "hero.primary")}</span><span class="cta-short">{t(lang, "nav.cta")}</span></a>

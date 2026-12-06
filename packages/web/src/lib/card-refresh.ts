@@ -19,6 +19,7 @@ import { stationLiveChoice } from "./station.js";
 import { CHARGING_FILTER_PAIR_SOURCE, EVF_SUBMIT_JS, chargingFilterTail } from "./charging-filter.js";
 import { digestFetch } from "./agent-class.js";
 import { askAgain, RETRY_WAITS_MS } from "./fragment-retry.js";
+import { readDeadline } from "./read-deadline.js";
 
 /** The public route (the digest's `CARD_FRAGMENT_PATH`). */
 export const CARD_REFRESH_ROUTE = "/fragment/card";
@@ -115,9 +116,10 @@ export async function cardRefreshRoute(request: Request, o: TileFetchOptions): P
   const refuse = (status: number): Response => new Response("", { status, headers: { ...CARD_REFRESH_HEADERS, "Cache-Control": "no-store" } });
   if (target === null) return refuse(400);
   const asked = validatorOf(request.headers.get("if-none-match"));
+  const deadline = readDeadline(o.timeoutMs);
   try {
     const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const r = await get(target, { signal: AbortSignal.timeout(o.timeoutMs), headers: { accept: "text/html", ...(asked !== null ? { "if-none-match": asked } : {}) } });
+    const r = await get(target, { signal: deadline.signal, headers: { accept: "text/html", ...(asked !== null ? { "if-none-match": asked } : {}) } });
     const etag = r.headers.get("etag");
     const asOf = r.headers.get("x-fragment-as-of");
     const own: Record<string, string> = { ...CARD_REFRESH_HEADERS };
@@ -141,6 +143,8 @@ export async function cardRefreshRoute(request: Request, o: TileFetchOptions): P
     return new Response(body, { status: 200, headers: own });
   } catch {
     return refuse(504);
+  } finally {
+    deadline.clear();
   }
 }
 

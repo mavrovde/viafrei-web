@@ -3,8 +3,9 @@
  *
  * Server side only. Nothing an island or the browser loads imports this module (`test/api-client.test.ts` holds
  * that), and the site's key never leaves it:
- *  - it is read here, from `VIAFREI_API_KEY`, per call, and only ever written into this module's own request header
- *    (`Authorization: Bearer …`, RFC 6750, the API's `bearerKey` scheme);
+ *  - it is read here, from `VIAFREI_API_KEY`, per call, and only ever written into a request header of the site's own
+ *    (`Authorization: Bearer …`, RFC 6750, the API's `bearerKey` scheme): this module's reads, and the fuel card's
+ *    refresh POST, which `refreshTarget` hands it to (`lib/fuel-refresh.ts` `askRefresh`, the main app's 2.6.60);
  *  - it is not a field of `WebEnv`, never returned and never logged: a failure is reported by the path alone;
  *  - no key is no header: the API then answers as it answers a keyless read.
  *
@@ -18,6 +19,10 @@
  */
 import { API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 import { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
+import type { RefreshTarget } from "../lib/fuel-refresh.js";
+import { readDeadline } from "../lib/read-deadline.js";
+
+export { readDeadline };
 
 export { API_CONTRACT, API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-operations.js";
 export { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
@@ -65,6 +70,16 @@ export function apiHeaders(env: Readonly<Record<string, string | undefined>>): R
 }
 
 /**
+ * the main app's 2.6.60: where the fuel card's on-demand refresh is asked — viafrei-api's origin (`apiUrl`, `VIAFREI_API_URL`) and the
+ * site's own key, as the main app asks it since its 2.6.60 (`POST /v1/refreshes`). Undefined unless both are set (a
+ * laptop): the card then answers from held prices. Server side only; the key goes into that POST's header and nowhere else.
+ */
+export function refreshTarget(apiUrl: string | undefined, env: Readonly<Record<string, string | undefined>> = process.env): RefreshTarget | undefined {
+  const key = (env[API_KEY_ENV] ?? "").trim();
+  return apiUrl === undefined || key === "" ? undefined : { url: apiUrl, key };
+}
+
+/**
  * `baseUrl` + one of the contract's paths, its `{…}` parameters filled from `params` and the rest sent as its query
  * parameters, `lang` among them when the operation takes it. A path or a parameter the contract does not have, or a
  * missing path parameter, is refused: the client cannot be pointed at anything the API does not serve.
@@ -97,8 +112,9 @@ export function createApiClient(o: ApiClientOptions): ApiClient {
   return {
     get: async <T, P extends ApiGetPath = ApiGetPath>(path: P, params?: ApiParams<P>, opt?: { readonly timeoutMs?: number; readonly lang?: ApiLang }): Promise<ApiEnvelope<T> | null> => {
       const timeoutMs = Math.min(opt?.timeoutMs ?? API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS);
+      const deadline = readDeadline(timeoutMs);
       try {
-        const res = await fetchImpl(apiUrlOf(o.baseUrl, path, params, opt?.lang), { headers: apiHeaders(env), signal: AbortSignal.timeout(timeoutMs) });
+        const res = await fetchImpl(apiUrlOf(o.baseUrl, path, params, opt?.lang), { headers: apiHeaders(env), signal: deadline.signal });
         if (res.status < 200 || res.status > 299) return null;
         if (!(res.headers.get("content-type") ?? "").includes("json")) return null;
         const body = await res.json();
@@ -106,6 +122,8 @@ export function createApiClient(o: ApiClientOptions): ApiClient {
         return body as ApiEnvelope<T>;
       } catch {
         return null;
+      } finally {
+        deadline.clear();
       }
     },
   };

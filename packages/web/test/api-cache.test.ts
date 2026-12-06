@@ -220,7 +220,8 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
   });
 
   it("caps the caller's deadline at the site's two seconds", async () => {
-    const spy = vi.spyOn(AbortSignal, "timeout");
+    // the read's deadline is its own timer (`readDeadline`, viafrei-web#116), cleared once the read is done
+    const spy = vi.spyOn(globalThis, "setTimeout");
     try {
       const api = fakeApi(() => ({ status: 200, body: env1(1) }));
       const cache = createApiCache(base({ fetchImpl: api.fetchImpl }));
@@ -228,7 +229,7 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
       await cache.get("/v1/germany", undefined, { siteLang: "en", timeoutMs: 300 });
       await cache.get("/v1/germany", undefined, { siteLang: "fr" });
       await cache.get("/v1/germany", undefined, { siteLang: "it", visitor: true, timeoutMs: 60_000 });
-      expect(spy.mock.calls.map((c) => c[0])).toEqual([API_MAX_TIMEOUT_MS, 300, API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS]);
+      expect(spy.mock.calls.map((c) => c[1])).toEqual([API_MAX_TIMEOUT_MS, 300, API_MAX_TIMEOUT_MS, API_MAX_TIMEOUT_MS]);
       expect(API_MAX_TIMEOUT_MS).toBe(2_000);
     } finally {
       spy.mockRestore();
@@ -347,11 +348,16 @@ describe("AC6: the built-in classes", () => {
     "/v1/motorways/{road}/places": "shared",
     "/v1/places/{placeId}/neighbours": "shared",
     "/v1/states/{state}/facts": "shared",
+    "/v1/states/{state}/timeline": "shared",
     "/v1/charging-options/{chargingId}": "shared",
     "/v1/driving-rules": "shared",
     "/v1/fuel-options": "shared",
     "/v1/fuel-options/{fuelId}": "shared",
     "/v1/germany": "shared",
+    "/v1/map/layers/motorways": "shared",
+    "/v1/map/layers/rail-stations": "shared",
+    "/v1/map/layers/weather-districts": "shared",
+    "/v1/map/motorway-states": "shared",
     "/v1/germany/now": "shared",
     "/v1/hydrogen-options": "shared",
     "/v1/key": "never",
@@ -361,6 +367,9 @@ describe("AC6: the built-in classes", () => {
     "/v1/motorways": "shared",
     "/v1/motorways/{road}/conditions": "shared",
     "/v1/motorways/{road}/parking-options": "shared",
+    "/v1/motorways/{road}/car-parks": "shared",
+    "/v1/motorways/{road}/charging": "shared",
+    "/v1/motorways/{road}/speed-cameras": "shared",
     "/v1/nearby": "shared",
     "/v1/ops/statements": "shared",
     "/v1/parking-bays": "shared",

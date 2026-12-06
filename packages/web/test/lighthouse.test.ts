@@ -3,8 +3,9 @@
  * ended on another page is refused, and the medians of RUNS runs are judged against the floors.
  */
 import { describe, expect, it } from "vitest";
-import { LIVE_LANGS } from "../src/site/pages.js";
-import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, lighthouseConfig, median, type Scores } from "../scripts/lighthouse.js";
+import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
+import { autoReloadScript, homeReload } from "../src/lib/auto-reload.js";
+import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
 
 const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };
 const runsOf = (s: Scores): Scores[] => Array.from({ length: RUNS }, () => s);
@@ -24,14 +25,26 @@ describe("the Lighthouse gate's language", () => {
 });
 
 describe("the config of one run", () => {
-  it("sends the page's language and skips meta-refresh only on a home page", () => {
-    expect(lighthouseConfig("/de", true)).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": "de" }, skipAudits: ["meta-refresh"] } });
-    const other = lighthouseConfig("/en/connect", false);
-    expect(other).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": "en" } } });
-    expect("skipAudits" in other.settings).toBe(false);
+  it("sends the page's language and skips no audit, the home's meta-refresh included", () => {
+    for (const p of ["/de", "/en"]) {
+      const c = lighthouseConfig(p);
+      expect(c).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": p.slice(1) } } });
+      expect("skipAudits" in c.settings).toBe(false);
+    }
+    expect(lighthouseConfig("/en/connect")).toEqual({ extends: "lighthouse:default", settings: { extraHeaders: { "Accept-Language": "en" } } });
   });
   it("throws for a page with no live language", () => {
-    expect(() => lighthouseConfig("/xx", false)).toThrow(/no live language/u);
+    expect(() => lighthouseConfig("/xx")).toThrow(/no live language/u);
+  });
+});
+
+describe("the home's reload, read before the runs", () => {
+  const script = `<script nonce="n">${autoReloadScript(HOME_REFRESH_S, HOME_REFRESH_URL)}</script>`;
+  it("reads the noscript refresh and the reload script", () => {
+    expect(homeReload(`<head><noscript><meta http-equiv="refresh" content="${HOME_REFRESH_CONTENT}"></noscript></head>${script}`)).toEqual({ noscript: HOME_REFRESH_CONTENT, script: true });
+  });
+  it("a meta refresh outside <noscript> is no fallback, and a page without the script says so", () => {
+    expect(homeReload(`<meta http-equiv="refresh" content="${HOME_REFRESH_CONTENT}">`)).toEqual({ noscript: null, script: false });
   });
 });
 
@@ -67,5 +80,68 @@ describe("the median and the judgement", () => {
   it("could not check: nothing measured, or fewer runs than RUNS", () => {
     expect(judge(new Map()).code).toBe(2);
     expect(judge(new Map([["/de", runsOf(ok).slice(1)]])).code).toBe(2);
+  });
+});
+
+describe("each run's browser", () => {
+  const fakeBrowsers = (): { launch: Launch; log: string[] } => {
+    const log: string[] = [];
+    let n = 0;
+    const launch: Launch = () => {
+      n += 1;
+      const port = 9000 + n;
+      log.push(`launch ${String(port)}`);
+      return Promise.resolve({ port, kill: () => log.push(`kill ${String(port)}`) });
+    };
+    return { launch, log };
+  };
+
+  it("is launched for that run alone and killed after it: no run shares a browser with another", async () => {
+    const { launch, log } = fakeBrowsers();
+    const seen: number[] = [];
+    for (const page of ["/de", "/de", "/en"]) {
+      const r = await measureOnce(`http://127.0.0.1:1${page}`, page, launch, (url, port, p) => {
+        seen.push(port);
+        log.push(`run ${p} on ${String(port)}`);
+        return Promise.resolve(url);
+      });
+      expect(r).toBe(`http://127.0.0.1:1${page}`);
+    }
+    expect(new Set(seen).size).toBe(3);
+    expect(log).toEqual(["launch 9001", "run /de on 9001", "kill 9001", "launch 9002", "run /de on 9002", "kill 9002", "launch 9003", "run /en on 9003", "kill 9003"]);
+  });
+
+  it("is killed when the run throws, and the error is the run's", async () => {
+    const { launch, log } = fakeBrowsers();
+    await expect(measureOnce("http://127.0.0.1:1/de", "/de", launch, () => Promise.reject(new Error("ended on /en")))).rejects.toThrow("ended on /en");
+    expect(log).toEqual(["launch 9001", "kill 9001"]);
+  });
+});
+
+describe("the adapters the gate runs with", () => {
+  it("launches the Chromium at the path given, headless and unsandboxed, a new launch per call", async () => {
+    const asked: { chromePath: string; chromeFlags: string[] }[] = [];
+    const launch = chromeLaunch((o) => {
+      asked.push(o);
+      return Promise.resolve({ port: 9100 + asked.length, kill: () => undefined });
+    }, "/ms-playwright/chromium/chrome");
+    expect((await launch()).port).toBe(9101);
+    expect((await launch()).port).toBe(9102);
+    expect(asked).toEqual([
+      { chromePath: "/ms-playwright/chromium/chrome", chromeFlags: ["--headless=new", "--no-sandbox"] },
+      { chromePath: "/ms-playwright/chromium/chrome", chromeFlags: ["--headless=new", "--no-sandbox"] },
+    ]);
+    expect(asked[0]?.chromeFlags).not.toBe(CHROME_FLAGS);
+  });
+
+  it("runs Lighthouse on the browser's port, JSON, errors only, with the page's own language", async () => {
+    const calls: unknown[][] = [];
+    const run = runWith((...a) => {
+      calls.push(a);
+      return Promise.resolve("lhr");
+    });
+    expect(await run("http://127.0.0.1:1/en", 9101, "/en")).toBe("lhr");
+    expect(calls).toEqual([["http://127.0.0.1:1/en", { port: 9101, output: "json", logLevel: "error" }, lighthouseConfig("/en")]]);
+    expect(lighthouseConfig("/en").settings.extraHeaders["Accept-Language"]).toBe("en");
   });
 });

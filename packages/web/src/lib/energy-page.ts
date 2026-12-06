@@ -142,7 +142,9 @@ export type ChargingApiPath = { readonly cache: ApiCache; readonly timeoutMs?: n
  * viafrei-web#13: a charging site's page from the API (`WEB_API_SOURCES` `charging`), the same answers as the
  * digest's: a slug that cannot be a page → the 404 page, nothing asked; the API's 404 → the 404 page; another slug in
  * the answer (another wording of the same key) → 301; any other failure → 503. The page's around block is the place
- * cards of the site's point (`placeCardsArea`), asked once the site's point is known.
+ * cards of the site's point (`placeCardsArea`), asked once the site's point is known, headed as today's page heads
+ * it (`areaLabelOf`: "In der Nähe von <operator>, <street>, <town>") and with the site itself left out of its
+ * charging card, as today's page leaves it out.
  */
 export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: ChargingApiPath): Promise<EnergyPageAnswer> {
   if (!isEnergySlug(raw)) return { kind: "missing" };
@@ -150,6 +152,6 @@ export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: C
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
   if (r.kind === "moved") return isEnergySlug(r.slug) ? { kind: "redirect", to: energyPath("charging", lang, r.slug) } : { kind: "unavailable" };
-  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.name, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now() }) });
+  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now() }) });
   return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
 }

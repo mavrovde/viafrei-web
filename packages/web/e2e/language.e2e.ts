@@ -15,7 +15,7 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DWD_LEVEL_NAMES, DWD_ROAD_SUMMARY_LINE, DWD_SUMMARY_LINE, DWD_TRANSLATED_LINE } from "@viafrei/digest";
 import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, POI_NEEDS, conditionAsRegistered, datedAttribution } from "@viafrei/ingest";
-import { ATTRIBUTION } from "@viafrei/mcp";
+import { ATTRIBUTION } from "@viafrei/ingest";
 import { shortSource } from "@viafrei/design";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { LIVE_LANGS, pathFor, type PageId } from "../src/site/pages.js";

@@ -64,7 +64,7 @@ const H = level === 4 ? "h4" : "h3";
   <div class="answer__talk">
   <p class="answer__q"><span class="answer__mark" aria-hidden="true">{t(lang, "quote.open")}</span>{question.map((p) => (p.name ? <span translate="no">{p.text}</span> : p.text))}<span class="answer__mark" aria-hidden="true">{t(lang, "quote.close")}</span></p>
   {live !== null ? (
-    <div class="answer__a"><FuelLive lang={lang} ex={live} source={source} note={false} /></div>
+    <div class="answer__a"><FuelLive lang={lang} ex={live} source={source} note={false} frame={false} /></div>
     <p class="answer__meta"><code>{e.tool}</code></p>
   ) : (
     <div class="answer__a">
