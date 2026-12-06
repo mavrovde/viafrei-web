@@ -1,0 +1,1444 @@
+{
+  "_about": "The outline of today's charging site page, recorded from the main app at commit 25ac109217de3141308347fd68a1950711dc7c77 in every language it renders: the fragment of its packages/digest/src/presentation/energy-page-html.ts renderChargingPage over a site that mirrors the API mock's charging test site (TankE GmbH, Ludwigstr. 6, Köln; two 22 kW Type 2 points last seen hours before; the town, the Land, the junction A57 30 Köln-Ehrenfeld; two charging sites nearby with a page), and the around block of its /internal/charging/<slug>/area route over the planted world of its packages/digest/src/server/object-area-1188.test.ts (the site IONITY, Autohof 1, in Kitzingen). Written by packages/web/scripts/record-todays-charging-outline.sh <checkout of the main app>, never by hand; the API path's page is held to it (charging-parity.test.ts).",
+  "area": {
+    "slug": "ionity-kitzingen-autohof",
+    "operator": "IONITY",
+    "name": "Ionity Kitzingen",
+    "street": "Autohof 1",
+    "town": "Kitzingen"
+  },
+  "fragment": {
+    "de": {
+      "h2": [
+        "Ladepunkte",
+        "Ladestationen in der Nähe",
+        "Quellen"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/de/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/de/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/de/place/koeln",
+        "/de/state/nordrhein-westfalen",
+        "/de/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adresse: Ludwigstr. 6, 50667 Köln",
+        "Betreiber: TankE GmbH",
+        "Ort: Köln",
+        "Bundesland: Nordrhein-Westfalen",
+        "Nächste Anschlussstelle: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/de/place/koeln",
+        "/de/state/nordrhein-westfalen",
+        "/de/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/de/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/de/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Typ 2",
+          "22 kW",
+          "Status von 16:44 — möglicherweise veraltet"
+        ],
+        [
+          "Typ 2",
+          "22 kW",
+          "Status von 18:08 — möglicherweise veraltet"
+        ]
+      ]
+    },
+    "en": {
+      "h2": [
+        "Charge points",
+        "Charging stations nearby",
+        "Sources"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/en/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/en/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/en/place/koeln",
+        "/en/state/nordrhein-westfalen",
+        "/en/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Address: Ludwigstr. 6, 50667 Köln",
+        "Operator: TankE GmbH",
+        "Town: Köln",
+        "Federal state: North Rhine-Westphalia",
+        "Nearest junction: A57 30 Köln-Ehrenfeld 3.2 km"
+      ],
+      "factLinks": [
+        "/en/place/koeln",
+        "/en/state/nordrhein-westfalen",
+        "/en/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/en/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/en/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Type 2",
+          "22 kW",
+          "status from 16:44 — possibly out of date"
+        ],
+        [
+          "Type 2",
+          "22 kW",
+          "status from 18:08 — possibly out of date"
+        ]
+      ]
+    },
+    "ru": {
+      "h2": [
+        "Точки зарядки",
+        "Зарядные станции поблизости",
+        "Источники"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/ru/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/ru/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/ru/place/koeln",
+        "/ru/state/nordrhein-westfalen",
+        "/ru/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Адрес: Ludwigstr. 6, 50667 Köln",
+        "Оператор: TankE GmbH",
+        "Населённый пункт: Köln",
+        "Федеральная земля: Северный Рейн — Вестфалия",
+        "Ближайший съезд: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/ru/place/koeln",
+        "/ru/state/nordrhein-westfalen",
+        "/ru/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/ru/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/ru/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Тип 2",
+          "22 kW",
+          "статус на 16:44 — возможно, устарел"
+        ],
+        [
+          "Тип 2",
+          "22 kW",
+          "статус на 18:08 — возможно, устарел"
+        ]
+      ]
+    },
+    "bg": {
+      "h2": [
+        "Зарядни точки",
+        "Зарядни станции наблизо",
+        "Източници"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/bg/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/bg/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/bg/place/koeln",
+        "/bg/state/nordrhein-westfalen",
+        "/bg/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Адрес: Ludwigstr. 6, 50667 Köln",
+        "Оператор: TankE GmbH",
+        "Населено място: Köln",
+        "Провинция: Северен Рейн-Вестфалия",
+        "Най-близък изход: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/bg/place/koeln",
+        "/bg/state/nordrhein-westfalen",
+        "/bg/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/bg/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/bg/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Тип 2",
+          "22 kW",
+          "статус от 16:44 — възможно остарял"
+        ],
+        [
+          "Тип 2",
+          "22 kW",
+          "статус от 18:08 — възможно остарял"
+        ]
+      ]
+    },
+    "uk": {
+      "h2": [
+        "Точки заряджання",
+        "Зарядні станції поблизу",
+        "Джерела"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/uk/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/uk/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/uk/place/koeln",
+        "/uk/state/nordrhein-westfalen",
+        "/uk/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Адреса: Ludwigstr. 6, 50667 Köln",
+        "Оператор: TankE GmbH",
+        "Населений пункт: Köln",
+        "Федеральна земля: Північний Рейн — Вестфалія",
+        "Найближчий з’їзд: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/uk/place/koeln",
+        "/uk/state/nordrhein-westfalen",
+        "/uk/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/uk/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/uk/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Тип 2",
+          "22 kW",
+          "статус на 16:44 — можливо, застарів"
+        ],
+        [
+          "Тип 2",
+          "22 kW",
+          "статус на 18:08 — можливо, застарів"
+        ]
+      ]
+    },
+    "ro": {
+      "h2": [
+        "Puncte de încărcare",
+        "Stații de încărcare în apropiere",
+        "Surse"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/ro/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/ro/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/ro/place/koeln",
+        "/ro/state/nordrhein-westfalen",
+        "/ro/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adresă: Ludwigstr. 6, 50667 Köln",
+        "Operator: TankE GmbH",
+        "Localitate: Köln",
+        "Land federal: Renania de Nord-Westfalia",
+        "Cea mai apropiată ieșire: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/ro/place/koeln",
+        "/ro/state/nordrhein-westfalen",
+        "/ro/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/ro/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/ro/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Tip 2",
+          "22 kW",
+          "stare de la 16:44 — posibil depășită"
+        ],
+        [
+          "Tip 2",
+          "22 kW",
+          "stare de la 18:08 — posibil depășită"
+        ]
+      ]
+    },
+    "tr": {
+      "h2": [
+        "Şarj noktaları",
+        "Yakındaki şarj istasyonları",
+        "Kaynaklar"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/tr/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/tr/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/tr/place/koeln",
+        "/tr/state/nordrhein-westfalen",
+        "/tr/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adres: Ludwigstr. 6, 50667 Köln",
+        "İşletmeci: TankE GmbH",
+        "Yer: Köln",
+        "Eyalet: Kuzey Ren-Vestfalya",
+        "En yakın kavşak: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/tr/place/koeln",
+        "/tr/state/nordrhein-westfalen",
+        "/tr/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/tr/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/tr/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Tip 2",
+          "22 kW",
+          "16:44 tarihli durum — güncel olmayabilir"
+        ],
+        [
+          "Tip 2",
+          "22 kW",
+          "18:08 tarihli durum — güncel olmayabilir"
+        ]
+      ]
+    },
+    "fr": {
+      "h2": [
+        "Points de charge",
+        "Bornes de recharge à proximité",
+        "Sources"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/fr/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/fr/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/fr/place/koeln",
+        "/fr/state/nordrhein-westfalen",
+        "/fr/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adresse: Ludwigstr. 6, 50667 Köln",
+        "Opérateur: TankE GmbH",
+        "Localité: Köln",
+        "Land: Rhénanie-du-Nord-Westphalie",
+        "Échangeur le plus proche: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/fr/place/koeln",
+        "/fr/state/nordrhein-westfalen",
+        "/fr/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/fr/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/fr/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Type 2",
+          "22 kW",
+          "état de 16:44 — peut-être plus à jour"
+        ],
+        [
+          "Type 2",
+          "22 kW",
+          "état de 18:08 — peut-être plus à jour"
+        ]
+      ]
+    },
+    "es": {
+      "h2": [
+        "Puntos de carga",
+        "Estaciones de carga cercanas",
+        "Fuentes"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/es/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/es/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/es/place/koeln",
+        "/es/state/nordrhein-westfalen",
+        "/es/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Dirección: Ludwigstr. 6, 50667 Köln",
+        "Operador: TankE GmbH",
+        "Localidad: Köln",
+        "Estado federado: Renania del Norte-Westfalia",
+        "Enlace más cercano: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/es/place/koeln",
+        "/es/state/nordrhein-westfalen",
+        "/es/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/es/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/es/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Tipo 2",
+          "22 kW",
+          "estado de 16:44: quizá desactualizado"
+        ],
+        [
+          "Tipo 2",
+          "22 kW",
+          "estado de 18:08: quizá desactualizado"
+        ]
+      ]
+    },
+    "nl": {
+      "h2": [
+        "Laadpunten",
+        "Laadstations in de buurt",
+        "Bronnen"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/nl/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/nl/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/nl/place/koeln",
+        "/nl/state/nordrhein-westfalen",
+        "/nl/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adres: Ludwigstr. 6, 50667 Köln",
+        "Exploitant: TankE GmbH",
+        "Plaats: Köln",
+        "Deelstaat: Noordrijn-Westfalen",
+        "Dichtstbijzijnde aansluiting: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/nl/place/koeln",
+        "/nl/state/nordrhein-westfalen",
+        "/nl/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/nl/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/nl/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Type 2",
+          "22 kW",
+          "status van 16:44 — mogelijk verouderd"
+        ],
+        [
+          "Type 2",
+          "22 kW",
+          "status van 18:08 — mogelijk verouderd"
+        ]
+      ]
+    },
+    "pl": {
+      "h2": [
+        "Punkty ładowania",
+        "Stacje ładowania w pobliżu",
+        "Źródła"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/pl/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/pl/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/pl/place/koeln",
+        "/pl/state/nordrhein-westfalen",
+        "/pl/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adres: Ludwigstr. 6, 50667 Köln",
+        "Operator: TankE GmbH",
+        "Miejscowość: Köln",
+        "Kraj związkowy: Nadrenia Północna-Westfalia",
+        "Najbliższy węzeł: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/pl/place/koeln",
+        "/pl/state/nordrhein-westfalen",
+        "/pl/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/pl/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/pl/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Typ 2",
+          "22 kW",
+          "stan z 16:44 — może nieaktualny"
+        ],
+        [
+          "Typ 2",
+          "22 kW",
+          "stan z 18:08 — może nieaktualny"
+        ]
+      ]
+    },
+    "it": {
+      "h2": [
+        "Punti di ricarica",
+        "Stazioni di ricarica nelle vicinanze",
+        "Fonti"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/it/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/it/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/it/place/koeln",
+        "/it/state/nordrhein-westfalen",
+        "/it/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Indirizzo: Ludwigstr. 6, 50667 Köln",
+        "Gestore: TankE GmbH",
+        "Località: Köln",
+        "Land: Renania Settentrionale-Vestfalia",
+        "Svincolo più vicino: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/it/place/koeln",
+        "/it/state/nordrhein-westfalen",
+        "/it/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/it/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/it/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Tipo 2",
+          "22 kW",
+          "stato delle 16:44 — forse non aggiornato"
+        ],
+        [
+          "Tipo 2",
+          "22 kW",
+          "stato delle 18:08 — forse non aggiornato"
+        ]
+      ]
+    },
+    "lt": {
+      "h2": [
+        "Įkrovimo taškai",
+        "Įkrovimo stotelės netoliese",
+        "Šaltiniai"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/lt/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/lt/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/lt/place/koeln",
+        "/lt/state/nordrhein-westfalen",
+        "/lt/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adresas: Ludwigstr. 6, 50667 Köln",
+        "Operatorius: TankE GmbH",
+        "Vietovė: Köln",
+        "Federacinė žemė: Šiaurės Reinas-Vestfalija",
+        "Artimiausia sankryža: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/lt/place/koeln",
+        "/lt/state/nordrhein-westfalen",
+        "/lt/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/lt/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/lt/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "2 tipas",
+          "22 kW",
+          "būsena iš 16:44 — gali būti pasenusi"
+        ],
+        [
+          "2 tipas",
+          "22 kW",
+          "būsena iš 18:08 — gali būti pasenusi"
+        ]
+      ]
+    },
+    "cs": {
+      "h2": [
+        "Nabíjecí body",
+        "Nabíjecí stanice v okolí",
+        "Zdroje"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/cs/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/cs/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/cs/place/koeln",
+        "/cs/state/nordrhein-westfalen",
+        "/cs/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adresa: Ludwigstr. 6, 50667 Köln",
+        "Provozovatel: TankE GmbH",
+        "Obec: Köln",
+        "Spolková země: Severní Porýní-Vestfálsko",
+        "Nejbližší sjezd: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/cs/place/koeln",
+        "/cs/state/nordrhein-westfalen",
+        "/cs/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/cs/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/cs/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Typ 2",
+          "22 kW",
+          "stav z 16:44 — možná zastaralý"
+        ],
+        [
+          "Typ 2",
+          "22 kW",
+          "stav z 18:08 — možná zastaralý"
+        ]
+      ]
+    },
+    "hu": {
+      "h2": [
+        "Töltőpontok",
+        "Töltőállomások a közelben",
+        "Források"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/hu/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/hu/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/hu/place/koeln",
+        "/hu/state/nordrhein-westfalen",
+        "/hu/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Cím: Ludwigstr. 6, 50667 Köln",
+        "Üzemeltető: TankE GmbH",
+        "Település: Köln",
+        "Szövetségi tartomány: Észak-Rajna-Vesztfália",
+        "Legközelebbi csomópont: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/hu/place/koeln",
+        "/hu/state/nordrhein-westfalen",
+        "/hu/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/hu/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/hu/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "2-es típus",
+          "22 kW",
+          "állapot ideje: 16:44 — esetleg elavult"
+        ],
+        [
+          "2-es típus",
+          "22 kW",
+          "állapot ideje: 18:08 — esetleg elavult"
+        ]
+      ]
+    },
+    "sk": {
+      "h2": [
+        "Nabíjacie body",
+        "Nabíjacie stanice v okolí",
+        "Zdroje"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/sk/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/sk/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/sk/place/koeln",
+        "/sk/state/nordrhein-westfalen",
+        "/sk/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adresa: Ludwigstr. 6, 50667 Köln",
+        "Prevádzkovateľ: TankE GmbH",
+        "Obec: Köln",
+        "Spolková krajina: Severné Porýnie-Vestfálsko",
+        "Najbližší zjazd: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/sk/place/koeln",
+        "/sk/state/nordrhein-westfalen",
+        "/sk/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/sk/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/sk/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Typ 2",
+          "22 kW",
+          "stav z 16:44 – možno zastaraný"
+        ],
+        [
+          "Typ 2",
+          "22 kW",
+          "stav z 18:08 – možno zastaraný"
+        ]
+      ]
+    },
+    "da": {
+      "h2": [
+        "Ladepunkter",
+        "Ladestationer i nærheden",
+        "Kilder"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/da/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/da/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/da/place/koeln",
+        "/da/state/nordrhein-westfalen",
+        "/da/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adresse: Ludwigstr. 6, 50667 Köln",
+        "Operatør: TankE GmbH",
+        "By: Köln",
+        "Delstat: Nordrhein-Westfalen",
+        "Nærmeste frakørsel: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/da/place/koeln",
+        "/da/state/nordrhein-westfalen",
+        "/da/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/da/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/da/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Type 2",
+          "22 kW",
+          "status fra 16.44 — måske forældet"
+        ],
+        [
+          "Type 2",
+          "22 kW",
+          "status fra 18.08 — måske forældet"
+        ]
+      ]
+    },
+    "pt": {
+      "h2": [
+        "Pontos de carregamento",
+        "Postos de carregamento próximos",
+        "Fontes"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/pt/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/pt/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/pt/place/koeln",
+        "/pt/state/nordrhein-westfalen",
+        "/pt/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Morada: Ludwigstr. 6, 50667 Köln",
+        "Operador: TankE GmbH",
+        "Localidade: Köln",
+        "Estado federado: Renânia do Norte-Vestefália",
+        "Nó mais próximo: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/pt/place/koeln",
+        "/pt/state/nordrhein-westfalen",
+        "/pt/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/pt/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/pt/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Tipo 2",
+          "22 kW",
+          "estado das 16:44 — possivelmente desatualizado"
+        ],
+        [
+          "Tipo 2",
+          "22 kW",
+          "estado das 18:08 — possivelmente desatualizado"
+        ]
+      ]
+    },
+    "hr": {
+      "h2": [
+        "Mjesta punjenja",
+        "Punionice u blizini",
+        "Izvori"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/hr/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/hr/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/hr/place/koeln",
+        "/hr/state/nordrhein-westfalen",
+        "/hr/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adresa: Ludwigstr. 6, 50667 Köln",
+        "Operator: TankE GmbH",
+        "Mjesto: Köln",
+        "Savezna zemlja: Sjeverna Rajna-Vestfalija",
+        "Najbliži čvor: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/hr/place/koeln",
+        "/hr/state/nordrhein-westfalen",
+        "/hr/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/hr/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/hr/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Tip 2",
+          "22 kW",
+          "stanje od 16:44 — možda zastarjelo"
+        ],
+        [
+          "Tip 2",
+          "22 kW",
+          "stanje od 18:08 — možda zastarjelo"
+        ]
+      ]
+    },
+    "sr": {
+      "h2": [
+        "Места пуњења",
+        "Пуњачи у близини",
+        "Извори"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/sr/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/sr/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/sr/place/koeln",
+        "/sr/state/nordrhein-westfalen",
+        "/sr/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Адреса: Ludwigstr. 6, 50667 Köln",
+        "Оператер: TankE GmbH",
+        "Место: Köln",
+        "Савезна покрајина: Северна Рајна-Вестфалија",
+        "Најближа петља: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/sr/place/koeln",
+        "/sr/state/nordrhein-westfalen",
+        "/sr/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/sr/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/sr/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Тип 2",
+          "22 kW",
+          "стање од 16:44 — можда застарело"
+        ],
+        [
+          "Тип 2",
+          "22 kW",
+          "стање од 18:08 — можда застарело"
+        ]
+      ]
+    },
+    "el": {
+      "h2": [
+        "Σημεία φόρτισης",
+        "Σταθμοί φόρτισης κοντά",
+        "Πηγές"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/el/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/el/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/el/place/koeln",
+        "/el/state/nordrhein-westfalen",
+        "/el/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Διεύθυνση: Ludwigstr. 6, 50667 Köln",
+        "Φορέας λειτουργίας: TankE GmbH",
+        "Τοποθεσία: Köln",
+        "Ομόσπονδο κρατίδιο: Βόρεια Ρηνανία-Βεστφαλία",
+        "Πλησιέστερος κόμβος: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/el/place/koeln",
+        "/el/state/nordrhein-westfalen",
+        "/el/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/el/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/el/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "Τύπος 2",
+          "22 kW",
+          "κατάσταση από 16:44 — ίσως παλιά"
+        ],
+        [
+          "Τύπος 2",
+          "22 kW",
+          "κατάσταση από 18:08 — ίσως παλιά"
+        ]
+      ]
+    },
+    "lv": {
+      "h2": [
+        "Uzlādes punkti",
+        "Uzlādes stacijas tuvumā",
+        "Avoti"
+      ],
+      "sections": [
+        "pagefirst",
+        "h2",
+        "fuelst__wrap",
+        "energypage__site",
+        "h2",
+        "energypage__near",
+        "energypage__lead",
+        "energypage__facts",
+        "energypage__src",
+        "h2"
+      ],
+      "li": 7,
+      "links": [
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "https://www.openstreetmap.org/?mlat=50.93836&mlon=6.95513#map=15/50.93836/6.95513",
+        "/lv/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/lv/charging/tanke-koeln-gereonstr-yxcvbnmlkj",
+        "/lv/place/koeln",
+        "/lv/state/nordrhein-westfalen",
+        "/lv/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "sources": 6,
+      "facts": [
+        "Adrese: Ludwigstr. 6, 50667 Köln",
+        "Operators: TankE GmbH",
+        "Apdzīvota vieta: Köln",
+        "Federālā zeme: Ziemeļreina-Vestfālene",
+        "Tuvākais mezgls: A57 30 Köln-Ehrenfeld 3,2 km"
+      ],
+      "factLinks": [
+        "/lv/place/koeln",
+        "/lv/state/nordrhein-westfalen",
+        "/lv/autobahn/a57/exit-30-koeln-ehrenfeld"
+      ],
+      "near": [
+        "/lv/charging/rheinenergie-koeln-komoedienstr-asdfghjkla",
+        "/lv/charging/tanke-koeln-gereonstr-yxcvbnmlkj"
+      ],
+      "points": [
+        [
+          "2. tips",
+          "22 kW",
+          "statuss no 16:44 — var būt novecojis"
+        ],
+        [
+          "2. tips",
+          "22 kW",
+          "statuss no 18:08 — var būt novecojis"
+        ]
+      ]
+    }
+  },
+  "around": {
+    "de": {
+      "h2": [
+        "In der Nähe von IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "en": {
+      "h2": [
+        "Near IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "ru": {
+      "h2": [
+        "Рядом с IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "bg": {
+      "h2": [
+        "Близо до IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "uk": {
+      "h2": [
+        "Поруч із IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "ro": {
+      "h2": [
+        "Lângă IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "tr": {
+      "h2": [
+        "IONITY, Autohof 1, Kitzingen yakınında"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "fr": {
+      "h2": [
+        "Près de IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "es": {
+      "h2": [
+        "Cerca de IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "nl": {
+      "h2": [
+        "In de buurt van IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "pl": {
+      "h2": [
+        "W pobliżu: IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "it": {
+      "h2": [
+        "Vicino a IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "lt": {
+      "h2": [
+        "Netoli: IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "cs": {
+      "h2": [
+        "Poblíž: IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "hu": {
+      "h2": [
+        "IONITY, Autohof 1, Kitzingen közelében"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "sk": {
+      "h2": [
+        "V blízkosti: IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "da": {
+      "h2": [
+        "I nærheden af IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "pt": {
+      "h2": [
+        "Perto de IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "hr": {
+      "h2": [
+        "U blizini: IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "sr": {
+      "h2": [
+        "У близини: IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "el": {
+      "h2": [
+        "Κοντά σε: IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    },
+    "lv": {
+      "h2": [
+        "Netālu: IONITY, Autohof 1, Kitzingen"
+      ],
+      "ownInCharging": false,
+      "otherInCharging": true
+    }
+  }
+}

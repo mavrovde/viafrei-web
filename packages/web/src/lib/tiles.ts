@@ -280,11 +280,20 @@ export async function fetchTiles(lang: Lang, o: TileFetchOptions & { readonly de
   // arrive answered from the home's own last good one before it becomes a placeholder or is left out.
   const first: TileFetchOptions = { ...o, timeoutMs: Math.min(o.timeoutMs, o.deadlineMs) };
   const [tiles, facts, transit] = await Promise.all([
-    Promise.all(EMBEDDED_TILES.map(async (id) => deferred(withKept(await fetchTile(id, lang, first), `tile-${id}`, lang), id, lang))),
+    Promise.all(EMBEDDED_TILES.map((id) => fetchHomeTile(id, lang, first))),
     Promise.all(FACTS.map(async (id) => withKept(await fetchFact(id, lang, first), `fact-${id}`, lang))),
     fetchPendingRaw("transit", lang, first).then((r) => withKept(r, "pending-transit", lang)),
   ]);
   return pageOf(tiles, facts, transit.fetched === "ok" ? transit : null);
+}
+
+/**
+ * One home tile from the digest under the panel deadline (`o.timeoutMs`, already capped by it): a live answer, or the
+ * home's kept last good one, or, past the deadline, the loading placeholder the page fills in the background; any other
+ * miss is the slot's error tile.
+ */
+export async function fetchHomeTile(id: EmbeddedTileId, lang: Lang, o: TileFetchOptions): Promise<TileResult> {
+  return deferred(withKept(await fetchTile(id, lang, o), `tile-${id}`, lang), id, lang);
 }
 
 function pageOf(tiles: readonly TileResult[], facts: readonly TileResult[], transit: TileResult | null): PageTiles {
