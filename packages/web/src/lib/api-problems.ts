@@ -7,6 +7,10 @@
  * page's existing line (`route_5xx`, or `page_degraded` for a page that answered but met a refusal): no line of its
  * own per read, so a burst of refusals is one line per page, never a line per read, and never none. A read outside any
  * request (a timer's) records nothing here; its outcome is its caller's.
+ *
+ * Concurrent reads of one key share one API call (`api/cache.ts`), and that call runs in the scope of the request that
+ * started it: when two requests coalesce on one read, only the first counts its refusal; the second's page serves the
+ * same outcome (a stale copy or the card's error) without it on its line.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 
@@ -35,10 +39,22 @@ export function problemTypeOf(body: unknown): ApiProblemType {
   return code === "overloaded" || code === "rate-limited" ? code : "other";
 }
 
-const scope = new AsyncLocalStorage<Map<ApiProblemKey, number>>();
+/** The refusals of one request, counted while its render runs (`inApiProblems`) and read once its body is read. */
+export type ApiProblemCount = Map<ApiProblemKey, number>;
+const scope = new AsyncLocalStorage<ApiProblemCount>();
+
+/** A fresh count for one request. */
+export const newApiProblems = (): ApiProblemCount => new Map();
+
+/**
+ * Runs `fn` with `count` as the request's count. The middleware runs the page's `next()` AND the read of its body in
+ * it: Astro streams, so a layout's frontmatter (the home's, the news', the fuel pages') runs while the body is read,
+ * after `next()` has resolved.
+ */
+export const inApiProblems = <T>(count: ApiProblemCount, fn: () => T): T => scope.run(count, fn);
 
 /** Runs `fn` (a page's render) with a fresh count of its refusals. */
-export const withApiProblems = <T>(fn: () => T): T => scope.run(new Map(), fn);
+export const withApiProblems = <T>(fn: () => T): T => scope.run(newApiProblems(), fn);
 
 /** Counts one refusal against the request this code runs for; nothing outside a request. */
 export function noteApiProblem(key: ApiProblemKey): void {
@@ -46,8 +62,10 @@ export function noteApiProblem(key: ApiProblemKey): void {
   if (m !== undefined) m.set(key, (m.get(key) ?? 0) + 1);
 }
 
-/** The refusals the current request met so far, or undefined for none (or no request). */
-export function apiProblemsNow(): Readonly<Partial<Record<ApiProblemKey, number>>> | undefined {
-  const m = scope.getStore();
-  return m === undefined || m.size === 0 ? undefined : Object.fromEntries(m);
+/** A count's refusals, or undefined for none. */
+export function apiProblemsOf(count: ApiProblemCount | undefined): Readonly<Partial<Record<ApiProblemKey, number>>> | undefined {
+  return count === undefined || count.size === 0 ? undefined : Object.fromEntries(count);
 }
+
+/** The refusals the current request met so far, or undefined for none (or no request). */
+export const apiProblemsNow = (): Readonly<Partial<Record<ApiProblemKey, number>>> | undefined => apiProblemsOf(scope.getStore());

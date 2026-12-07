@@ -11,12 +11,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, createApiCache, createApiLimiter, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, LIMITER_MIN_START_MS, maxInFlightOf, NEVER_CACHED, retryAfterMsOf, SITE_CACHE_RULES, type ApiCacheOptions } from "../src/api/cache.js";
+import { API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, BACKGROUND_MAX_IN_FLIGHT, createApiCache, createApiLimiter, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, LIMITER_MIN_START_MS, maxInFlightOf, NEVER_CACHED, retryAfterMsOf, SITE_CACHE_RULES, type ApiCacheOptions } from "../src/api/cache.js";
 import { API_GET_OPERATIONS, type ApiFetch, type ApiGetPath, type ApiResponse } from "../src/api/client.js";
 import { ROAD_FORECAST_READ, trimSiteAnswer } from "../src/api/trim.js";
 import { apiProblemsNow, problemTypeOf, withApiProblems } from "../src/lib/api-problems.js";
+import { readEnv } from "../src/lib/env.js";
 import { formatLogLine, setLogSink } from "../src/lib/log.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -84,30 +86,56 @@ describe("the limiter", () => {
     expect(maxInFlightOf({ [API_MAX_IN_FLIGHT_ENV]: " 6 " })).toBe(6);
     for (const bad of ["0", "-1", "2.5", "four"]) expect(() => maxInFlightOf({ [API_MAX_IN_FLIGHT_ENV]: bad })).toThrow(/positive integer/u);
     const l = createApiLimiter(2);
-    const a = await l.acquire(false, 1_000);
-    const b = await l.acquire(false, 1_000);
-    expect(l.stats()).toEqual({ max: 2, inFlight: 2, queued: 0 });
+    const a = await l.acquire("card", 1_000);
+    const b = await l.acquire("card", 1_000);
+    expect(l.stats()).toEqual({ max: 2, inFlight: 2, background: 0, queued: 0 });
     const order: string[] = [];
-    const card = l.acquire(false, 1_000).then((r) => (order.push("card"), r));
-    const own = l.acquire(true, 1_000).then((r) => (order.push("first"), r));
-    expect(l.stats().queued).toBe(2);
+    const list = l.acquire("background", 1_000).then((r) => (order.push("background"), r));
+    const card = l.acquire("card", 1_000).then((r) => (order.push("card"), r));
+    const own = l.acquire("first", 1_000).then((r) => (order.push("first"), r));
+    expect(l.stats().queued).toBe(3);
     a!();
     a!(); // a release is counted once
     (await own)!();
     b!();
     (await card)!();
-    expect(order).toEqual(["first", "card"]);
-    expect(l.stats()).toEqual({ max: 2, inFlight: 0, queued: 0 });
+    (await list)!();
+    expect(order).toEqual(["first", "card", "background"]);
+    expect(l.stats()).toEqual({ max: 2, inFlight: 0, background: 0, queued: 0 });
+  });
+
+  it("the variable is read at boot (`readEnv`): a value that is not a positive integer stops the start, another is kept", () => {
+    for (const bad of ["0", "-1", "2.5", "four"]) expect(() => readEnv({ [API_MAX_IN_FLIGHT_ENV]: bad }), bad).toThrow(/positive integer/u);
+    expect(readEnv({ [API_MAX_IN_FLIGHT_ENV]: "6" }).apiMaxInFlight).toBe(6);
+    expect(readEnv({})).not.toHaveProperty("apiMaxInFlight");
+    expect(readEnv({ [API_MAX_IN_FLIGHT_ENV]: String(API_MAX_IN_FLIGHT) })).not.toHaveProperty("apiMaxInFlight");
+  });
+
+  it("background lists hold at most BACKGROUND_MAX_IN_FLIGHT permits: the rest stay the pages'", async () => {
+    expect(BACKGROUND_MAX_IN_FLIGHT).toBe(1);
+    const l = createApiLimiter(4);
+    const bg = await l.acquire("background", 1_000);
+    expect(bg).not.toBeNull();
+    const second = l.acquire("background", 1_000);
+    expect(l.stats()).toMatchObject({ inFlight: 1, background: 1, queued: 1 });
+    const cards = await Promise.all([l.acquire("card", 1_000), l.acquire("card", 1_000), l.acquire("first", 1_000)]);
+    expect(cards.every((r) => r !== null)).toBe(true);
+    bg!();
+    (await second)!();
+    for (const r of cards) r!();
+    expect(l.stats()).toMatchObject({ inFlight: 0, background: 0, queued: 0 });
   });
 
   it("a queued read that cannot start before its deadline fails at once, counted as the limiter's; one with no wait left is never queued", async () => {
     const l = createApiLimiter(1);
-    const held = await l.acquire(true, 1_000);
-    expect(await l.acquire(false, 0)).toBeNull();
+    const held = await l.acquire("first", 1_000);
+    expect(await l.acquire("card", 0)).toBeNull();
     const t0 = Date.now();
-    expect(await l.acquire(false, 50)).toBeNull();
+    expect(await l.acquire("card", 50)).toBeNull();
     expect(Date.now() - t0).toBeLessThan(500);
     held!();
+    // a free permit does not start a read with no wait left
+    expect(await createApiLimiter(1).acquire("first", 0)).toBeNull();
     // through a cache: one slot held by a hanging read, the next read of 300 ms waits 300 - LIMITER_MIN_START_MS, then fails
     let release: () => void = () => undefined;
     const hang: ApiFetch = (_u, init) => new Promise((_r, reject) => { release = () => reject(new Error("done")); init.signal.addEventListener("abort", () => reject(new Error("aborted"))); });
@@ -123,6 +151,34 @@ describe("the limiter", () => {
       expect(await first).toEqual({ state: "error" });
     });
     expect(cache.stats().apiCalls).toBe(1);
+  });
+
+  it("a read of 50 ms, a permit free: no API call, it fails at once (less than LIMITER_MIN_START_MS of its deadline)", async () => {
+    expect(LIMITER_MIN_START_MS).toBeGreaterThan(50);
+    let calls = 0;
+    const cache = site(() => (calls++, Promise.resolve(refusal(200, "never"))));
+    await withApiProblems(async () => {
+      expect(await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 50 })).toEqual({ state: "error" });
+      expect(apiProblemsNow()).toEqual({ limiter: 1 });
+    });
+    expect(calls).toBe(0);
+    expect(cache.stats().apiCalls).toBe(0);
+  });
+
+  it("4 slow catalogue reads (the sitemaps' 8 s lists) and a charging page on one key: the page is a 200 with its cards", async () => {
+    const limiter = createApiLimiter(4);
+    let slow = 0;
+    const hanging: ApiFetch = (_u, init) => new Promise((_r, reject) => { slow++; init.signal.addEventListener("abort", () => reject(new Error("aborted"))); });
+    const lists = site(hanging, { limiter, background: true, maxTimeoutMs: 8_000 });
+    const held = ["stations", "roads", "places", "exits"].map((kind) => lists.get("/v1/catalogue/{kind}", { kind }, { timeoutMs: 1_500 }));
+    const m = mockOf();
+    const pages = site(m.fetch, { limiter });
+    const page = await resolveChargingPageFromApi("de", SLUG, { cache: pages, now: () => NOW });
+    expect(slow).toBe(1);
+    expect(page.kind).toBe("page");
+    if (page.kind !== "page" || page.area.kind !== "ok") throw new Error("no cards");
+    expect(m.calls.length).toBe(14);
+    expect(await Promise.all(held)).toEqual(held.map(() => ({ state: "error" })));
   });
 
   it("10 cold charging pages at once against an API that refuses past 4 in flight and answers in ~100 ms: no 429, no page 503, every site read answered", async () => {
@@ -215,11 +271,7 @@ describe("each 429 and 503 by the API's problem type", () => {
     expect(none).not.toHaveProperty("problems");
   });
 
-  it("the middleware writes them on its existing lines, and a 200 that met a refusal writes its page_degraded line", () => {
-    const src = readFileSync(join(import.meta.dirname, "../src/middleware.ts"), "utf8");
-    expect(src).toMatch(/kind: "route_5xx"[^\n]*problems/u);
-    expect(src).toMatch(/DEGRADED_HEADER\) !== null \|\| problems !== undefined\) logLine\(40, \{ kind: "page_degraded"[^\n]*problems/u);
-  });
+  // the middleware's lines, behavioural: `page-held-middleware-1205.test.ts` (a layout's 429 while the body streams)
 });
 
 describe("the trimmed answers", () => {
@@ -249,7 +301,7 @@ describe("the trimmed answers", () => {
 
   it("no source reads what is dropped: the road conditions' sight, any answer's links, terms or query, the forecast past its read", () => {
     const dir = join(import.meta.dirname, "../src");
-    const files = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith(".ts") && !f.endsWith("api/trim.ts"));
+    const files = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => (f.endsWith(".ts") || f.endsWith(".astro")) && !f.endsWith("api/trim.ts"));
     const hits: string[] = [];
     for (const f of files) {
       const s = readFileSync(join(dir, f), "utf8");
@@ -276,6 +328,18 @@ describe("the trimmed answers", () => {
       const b = await resolveChargingPageFromApi(lang, SLUG, { cache: trimmed, now: () => NOW });
       expect(a.kind).toBe("page");
       expect(JSON.stringify(b)).toBe(JSON.stringify(a));
+    }
+  });
+
+  it("a state page (the Land's road conditions, /v1/states/{state}/road-conditions) and the states' index render the same from the trimmed answers", async () => {
+    const whole = site(mockOf().fetch);
+    const trimmed = site(mockOf().fetch, { trim: trimSiteAnswer });
+    const now = new Date(snap("listStateRoadConditions").meta.generatedAt);
+    for (const lang of ["de", "en"] as const) {
+      const page = async (c: typeof whole): Promise<unknown> => ({ page: await resolveStatePageFromApi(lang, "bayern", { cache: c, now: () => now }), index: await resolveStateIndexFromApi(lang, { cache: c, now: () => now }) });
+      const a = (await page(whole)) as { page: { kind: string; head?: unknown } };
+      expect(a.page.kind).toBe("page");
+      expect(JSON.stringify(await page(trimmed))).toBe(JSON.stringify(a));
     }
   });
 

@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { defineMiddleware } from "astro:middleware";
 import { logLine } from "./lib/log.js";
-import { apiProblemsNow, withApiProblems } from "./lib/api-problems.js";
+import { apiProblemsOf, inApiProblems, newApiProblems } from "./lib/api-problems.js";
 import { DEGRADED_HEADER } from "./lib/degraded.js";
 import { fromApi, readEnv } from "./lib/env.js";
 import { legacyDecision, legacyRedirect } from "./lib/legacy-redirects.js";
@@ -144,15 +144,12 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // visitor asked for, and a server error the page answered is one too.
   const t0 = Date.now();
   let response: Response;
-  // the API's refusals the render met (429/503 by problem type, and the limiter's late card reads), carried on this
-  // page's one line below (`lib/api-problems.ts`)
-  let problems: ReturnType<typeof apiProblemsNow>;
+  // the API's refusals the render met (429/503 by problem type, and the limiter's late card reads), counted through
+  // the render AND the read of its body (Astro streams: a layout's frontmatter runs while the body is read), and carried
+  // on this page's one line, written once the body is read (`lib/api-problems.ts`)
+  const seen = newApiProblems();
   try {
-    response = await withApiProblems(async () => {
-      const r = await next();
-      problems = apiProblemsNow();
-      return r;
-    });
+    response = await inApiProblems(seen, () => next());
   } catch (err) {
     logLine(50, { kind: "ssr_exception", key: routeTemplate(context.routePattern), status: 500, ms: Date.now() - t0, err }, "a page threw while it rendered");
     throw err;
@@ -169,26 +166,32 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
     context.locals.clarityPage = replay.flags.clarityPage;
   }
   if (cls === "search" && response.status >= 500) countVerifiedRefused(routeTemplate(context.routePattern), response.status, Date.now() - t0);
-  if (response.status >= 500) logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: response.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page answered with a server error");
-  // #1205: a person's page whose fragment was refused, late or failed is a degraded 200 (`lib/degraded.ts`), never a
-  // silent one: the same structured line, at warn, so the refusal stays counted. A page that answered while one of its
-  // API reads was refused (a card's error, or a stale copy served) writes it too, with the refusals by problem type.
-  else if (response.headers.get(DEGRADED_HEADER) !== null || problems !== undefined) logLine(40, { kind: "page_degraded", key: routeTemplate(context.routePattern), status: response.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page was answered degraded: its fragment was refused, late or failed");
+  const final = response;
+  const logOutcome = (): void => {
+    const problems = apiProblemsOf(seen);
+    if (final.status >= 500) logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page answered with a server error");
+    // #1205: a person's page whose fragment was refused, late or failed is a degraded 200 (`lib/degraded.ts`), never a
+    // silent one: the same structured line, at warn, so the refusal stays counted. A page that answered while one of its
+    // API reads was refused (a card's error, or a stale copy served) writes it too, with the refusals by problem type.
+    else if (final.headers.get(DEGRADED_HEADER) !== null || problems !== undefined) logLine(40, { kind: "page_degraded", key: routeTemplate(context.routePattern), status: final.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page was answered degraded: its fragment was refused, late or failed");
+  };
   // #939: a 304 (a card revalidated by its ETag) carries no body, and a Response of that status may not be given one
   // — re-wrapping it threw and the visitor got the 404 page; it passes through as it is.
-  if (response.status === 304 || response.status === 204) return response;
+  if (response.status === 304 || response.status === 204) return (logOutcome(), response);
   const type = response.headers.get("content-type") ?? "";
-  if (!type.startsWith("text/html")) return response;
+  if (!type.startsWith("text/html")) return (logOutcome(), response);
   // #1144: an address no route matches is answered by rendering `404.astro`, and that render runs this middleware
   // once more inside the first pass's `next()` — with its OWN nonce, written onto the body. The outer pass then set
   // its nonce in the header while the scripts carried the inner one, and the browser blocked them. A response this
   // middleware already secured is final: its policy and its body's nonce are one pair.
-  if (response.headers.has("Content-Security-Policy")) return response;
+  if (response.headers.has("Content-Security-Policy")) return (logOutcome(), response);
 
   const headers = new Headers(response.headers);
-  const raw = await response.text();
+  const raw = await inApiProblems(seen, () => response.text());
+  logOutcome();
+  const apiRefused = apiProblemsOf(seen) !== undefined;
   // #1205 review S3/B1: a verified crawler's own render of a held page family, whole and about no visitor, is kept for its next miss
-  keepRendered({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, perVisitor: context.locals.perVisitor === true, status: response.status, headers, cookie: context.request.headers.has("cookie"), raw, nonce, flags: { hasScript: context.locals.hasScript === true, hasForm: context.locals.hasForm === true, clarityPage: context.locals.clarityPage === true } });
+  keepRendered({ method: context.request.method, url: context.url, mapPlatform: context.locals.mapPlatform, cls, perVisitor: context.locals.perVisitor === true, status: response.status, headers, cookie: context.request.headers.has("cookie"), raw, nonce, flags: { hasScript: context.locals.hasScript === true, hasForm: context.locals.hasForm === true, clarityPage: context.locals.clarityPage === true }, apiRefused });
   // The page DECLARES its script (`locals.hasScript`, set while it rendered —
   // the body has been read, so rendering is done): never sniffed from the
   // HTML, where a `<script` inside an embedded fragment would switch the

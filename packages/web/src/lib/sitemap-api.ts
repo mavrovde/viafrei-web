@@ -60,7 +60,7 @@ export function sitemapApiCache(apiUrl: string): ApiCache {
   if (shared?.url !== apiUrl) {
     shared = {
       url: apiUrl,
-      cache: createApiCache({ baseUrl: apiUrl, budgetBytes: SITEMAP_API_BUDGET_BYTES, name: "sitemap", limiter: siteApiLimiter(), maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, rules: { [CATALOGUE_PATH]: CATALOGUE_RULE, [MOTORWAYS_PATH]: CATALOGUE_RULE } }),
+      cache: createApiCache({ baseUrl: apiUrl, budgetBytes: SITEMAP_API_BUDGET_BYTES, name: "sitemap", limiter: siteApiLimiter(), background: true, maxTimeoutMs: SITEMAP_API_TIMEOUT_MS, defaultRule: CATALOGUE_RULE, rules: { [CATALOGUE_PATH]: CATALOGUE_RULE, [MOTORWAYS_PATH]: CATALOGUE_RULE } }),
     };
   }
   return shared.cache;

@@ -41,7 +41,7 @@ const flags = { hasScript: true, hasForm: false, clarityPage: false };
 /** What every database page layout sends: `no-store`, for freshness. */
 const ok = (more: Record<string, string> = {}): Headers => new Headers({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...more });
 const refused = (): Response => new Response(null, { status: 503, headers: { "retry-after": "60", [DEGRADED_HEADER]: "1" } });
-type KeepOpts = { cls?: string | null; perVisitor?: boolean; cookie?: boolean; status?: number; headers?: Headers; method?: string; mapPlatform?: string; raw?: string };
+type KeepOpts = { cls?: string | null; perVisitor?: boolean; cookie?: boolean; status?: number; headers?: Headers; method?: string; mapPlatform?: string; raw?: string; apiRefused?: boolean };
 const keep = (path: string, o: KeepOpts = {}): boolean =>
   keepRendered({
     method: o.method ?? "GET",
@@ -55,6 +55,7 @@ const keep = (path: string, o: KeepOpts = {}): boolean =>
     raw: o.raw ?? BODY(path),
     nonce: NONCE,
     flags,
+    ...(o.apiRefused === undefined ? {} : { apiRefused: o.apiRefused }),
   });
 const replay = (path: string, cls: string | null, o: { method?: string; mapPlatform?: string; response?: Response } = {}) =>
   verifiedReplay({ method: o.method ?? "GET", url: new URL(`http://shell${path}`), mapPlatform: o.mapPlatform ?? "other", cls, response: o.response ?? refused() });
@@ -111,6 +112,15 @@ describe("#1205 review B1: only a verified crawler's own render that read no vis
     expect(keep("/de/place/koeln", { cls: "seo" }), "an SEO tool").toBe(false);
     expect(heldPages().pages).toBe(0);
     expect(replay("/de/place/koeln", "search").response.status, "so nothing is replayed").toBe(503);
+  });
+
+  it("a verified crawler's 200 whose render met an API refusal (a card its error) never replaces the fuller copy held", () => {
+    expect(keep("/de/charging/tanke-koeln", { raw: "<p>all cards</p>" })).toBe(true);
+    expect(keep("/de/charging/tanke-koeln", { raw: "<p>error cards</p>", apiRefused: true })).toBe(false);
+    expect(heldPages().pages).toBe(1);
+    expect(replay("/de/charging/tanke-koeln", "search").response.status).toBe(200);
+    expect(keep("/de/place/koeln", { apiRefused: true })).toBe(false);
+    expect(keep("/de/place/koeln", { apiRefused: false })).toBe(true);
   });
 
   it("a verified crawler's render that read the visitor (locals.perVisitor) is never held, and so never replayed", () => {

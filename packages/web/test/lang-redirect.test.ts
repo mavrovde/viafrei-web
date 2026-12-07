@@ -242,7 +242,7 @@ describe("wired once, in the middleware, before the page renders; the menu carri
     const mw = read("src/middleware.ts");
     const at = mw.indexOf("languageResponse(decideLanguage(context.request.method, context.url, context.request.headers))");
     expect(at).toBeGreaterThan(-1);
-    expect(at).toBeLessThan(mw.indexOf("const r = await next()"));
+    expect(at).toBeLessThan(mw.indexOf("inApiProblems(seen, () => next())"));
     expect(mw).toContain("mayRedirect(context.url.pathname)");
     expect(mw).toContain('headers.set("Cache-Control", "private, no-cache")');
   });

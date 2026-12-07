@@ -1,5 +1,6 @@
 import { clarityConfigOf } from "../analytics/clarity.js";
 import { stagingOf } from "./staging.js";
+import { API_MAX_IN_FLIGHT, maxInFlightOf } from "../api/cache.js";
 
 /**
  * What this process is told, and nothing else (#375 A2): where the digest is,
@@ -32,6 +33,11 @@ export type WebEnv = {
    * Retry-After inside this deadline.
    */
   readonly placeTimeoutMs: number;
+  /**
+   * The site key's API calls in flight (`VIAFREI_API_MAX_IN_FLIGHT`, `api/cache.ts` `siteApiLimiter`), set only when it
+   * differs from the default 4, the key's share. A value that is no positive integer is refused here, at boot.
+   */
+  readonly apiMaxInFlight?: number;
   readonly googleTag: string | undefined;
   /**
    * #717: the Microsoft Clarity project id the consent island starts after
@@ -130,6 +136,7 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   // without the other would serve noindex pages the sitemap lists, or indexable ones it leaves out.
   if (sources.includes("exit") !== sources.includes("sitemaps")) throw new Error("WEB_API_SOURCES: exit and sitemaps switch together (an exit page's robots and the exit sitemap read one list)");
   const homeSource = homeOwn === "api" || sources.includes("home") ? "api" : "digest";
+  const apiMaxInFlight = maxInFlightOf(env);
   return {
     digestUrl, tileTimeoutMs, placeTimeoutMs, googleTag: tag === "" ? undefined : tag, geoipFile: geo === "" ? undefined : geo,
     ...(frag === "" || frag === digestUrl ? {} : { fragmentUrl: frag }),
@@ -137,5 +144,6 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
     ...(homeSource === "api" ? { homeSource } : {}),
     ...(sources.length === 0 ? {} : { apiSources: new Set(sources as ApiSourceGroup[]) }),
     ...(clarity === undefined ? {} : { clarityProjectId: clarity }),
+    ...(apiMaxInFlight === API_MAX_IN_FLIGHT ? {} : { apiMaxInFlight }),
   };
 }

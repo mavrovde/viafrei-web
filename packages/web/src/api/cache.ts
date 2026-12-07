@@ -33,9 +33,10 @@
  *   moment slower rather than a 503. Every other outcome is answered at once, as for any read.
  * - **At most `maxInFlight` API calls at once** (default `API_MAX_IN_FLIGHT`, 4: the site key's share of the API's
  *   admission), across every cache that is handed the same `limiter` (`siteApiLimiter`: the site's, the search's and
- *   the sitemaps' caches, one key). The rest wait in two queues, each under its own read's deadline: a read marked
+ *   the sitemaps' caches, one key). The rest wait in three lanes, each read under its own deadline: a read marked
  *   `first` or `essential` (the page's own: a charging site's, a place's lookup and whereabouts) starts before any card
- *   read. A queued read that cannot start with `LIMITER_MIN_START_MS` of its deadline left fails at once, as any failed
+ *   read, and a card read before a `background` cache's (the sitemaps' and the search's held lists), which hold at most
+ *   `BACKGROUND_MAX_IN_FLIGHT` permits at once. A read, queued or not, that cannot start with `LIMITER_MIN_START_MS` of its deadline left fails at once, as any failed
  *   read does: its stale copy, else its card's error; the page still answers. A held fresh copy never queues.
  * - **Retry-After**: an essential read's next attempt waits at least the refusal's `Retry-After`; when that is longer
  *   than what is left of the deadline, the read fails at once instead of waiting to fail.
@@ -69,51 +70,73 @@ export const ESSENTIAL_MIN_ATTEMPT_MS = 250;
 export const API_MAX_IN_FLIGHT = 4;
 /** The variable that sets another number of calls in flight (a positive integer); unset is `API_MAX_IN_FLIGHT`. */
 export const API_MAX_IN_FLIGHT_ENV = "VIAFREI_API_MAX_IN_FLIGHT";
-/** A queued read with less than this left of its deadline is not started: it fails at once (about one API answer's time). */
-export const LIMITER_MIN_START_MS = 100;
+/**
+ * A read with less than this left of its deadline is not started: it fails at once. 200 ms is the site key's measured
+ * answer time once admission is out of the way: storage took 89 ms at the median and 184 ms at p90 on the API's
+ * request log of the 2026-12-07 charging switch (29 109 answers of 200; `durationMs` less `admissionWaitMs`), so a
+ * read started with this left answers in time about nine times in ten, and a permit is not spent on one that cannot.
+ */
+export const LIMITER_MIN_START_MS = 200;
+/**
+ * The permits background reads may hold at once: the sitemaps' and the search's held lists, read with deadlines of
+ * seconds. With all the permits theirs, a page's reads would wait behind them; with one, three stay for the pages.
+ */
+export const BACKGROUND_MAX_IN_FLIGHT = 1;
+
+/** Who a read is for: the page's own (`first`), a card of a page (`card`), or a held list no visitor waits on (`background`). */
+export type ApiLane = "first" | "card" | "background";
 
 /**
  * The calls one key may have in flight, shared by the caches that read with that key. `acquire` resolves with the
- * release of a slot, or null when the read could not start within `waitMs` (it is then failed, never started late).
+ * release of a permit, or null when the read could not start within `waitMs` (it is then failed, never started late);
+ * a read with no wait left (`waitMs <= 0`, less than `LIMITER_MIN_START_MS` of its deadline) is refused at once, even
+ * with a permit free.
  */
 export type ApiLimiter = {
-  readonly acquire: (first: boolean, waitMs: number) => Promise<(() => void) | null>;
-  readonly stats: () => { readonly max: number; readonly inFlight: number; readonly queued: number };
+  readonly acquire: (lane: ApiLane, waitMs: number) => Promise<(() => void) | null>;
+  readonly stats: () => { readonly max: number; readonly inFlight: number; readonly background: number; readonly queued: number };
 };
 
-/** A limiter of `max` calls in flight; reads marked `first` are started before any other queued read. */
+/**
+ * A limiter of `max` calls in flight. Queued reads start in lane order: the page's own first, then the cards, then
+ * the background lists, of which at most `BACKGROUND_MAX_IN_FLIGHT` (and never all `max`) are in flight at once.
+ */
 export function createApiLimiter(max: number): ApiLimiter {
   if (!(Number.isInteger(max) && max > 0)) throw new Error("api limiter: the calls in flight must be a positive integer");
+  const backgroundMax = Math.max(1, Math.min(BACKGROUND_MAX_IN_FLIGHT, max - 1));
   type Waiter = { readonly grant: (release: (() => void) | null) => void; timer: ReturnType<typeof setTimeout> | null };
-  const queues: [Waiter[], Waiter[]] = [[], []];
+  const queues: Readonly<Record<ApiLane, Waiter[]>> = { first: [], card: [], background: [] };
   let inFlight = 0;
-  const pump = (): void => {
-    while (inFlight < max) {
-      const w = queues[0].shift() ?? queues[1].shift();
-      if (w === undefined) return;
-      if (w.timer !== null) clearTimeout(w.timer);
-      inFlight++;
-      w.grant(releaser());
-    }
-  };
-  function releaser(): () => void {
+  let background = 0;
+  const may = (lane: ApiLane): boolean => inFlight < max && (lane !== "background" || background < backgroundMax);
+  const take = (lane: ApiLane): (() => void) => {
+    inFlight++;
+    if (lane === "background") background++;
     let done = false;
     return () => {
       if (done) return;
       done = true;
       inFlight--;
+      if (lane === "background") background--;
       pump();
     };
-  }
+  };
+  const pump = (): void => {
+    for (;;) {
+      const lane = (["first", "card", "background"] as const).find((l) => queues[l].length > 0 && may(l));
+      if (lane === undefined) return;
+      const w = queues[lane].shift()!;
+      if (w.timer !== null) clearTimeout(w.timer);
+      w.grant(take(lane));
+    }
+  };
+  const ahead = (lane: ApiLane): boolean => queues.first.length > 0 || (lane !== "first" && queues.card.length > 0) || (lane === "background" && queues.background.length > 0);
   return {
-    acquire: (first, waitMs) => {
-      if (inFlight < max && queues[0].length === 0 && (first || queues[1].length === 0)) {
-        inFlight++;
-        return Promise.resolve(releaser());
-      }
+    acquire: (lane, waitMs) => {
       if (!(waitMs > 0)) return Promise.resolve(null);
+      if (may(lane) && !ahead(lane)) return Promise.resolve(take(lane));
       return new Promise((resolve) => {
-        const q = queues[first ? 0 : 1];
+        const q = queues[lane];
         const w: Waiter = { grant: resolve, timer: null };
         w.timer = setTimeout(() => {
           const i = q.indexOf(w);
@@ -123,7 +146,7 @@ export function createApiLimiter(max: number): ApiLimiter {
         q.push(w);
       });
     },
-    stats: () => ({ max, inFlight, queued: queues[0].length + queues[1].length }),
+    stats: () => ({ max, inFlight, background, queued: queues.first.length + queues.card.length + queues.background.length }),
   };
 }
 
@@ -242,6 +265,8 @@ export type ApiCacheOptions = {
   readonly maxTimeoutMs?: number;
   /** The limiter of the key this cache reads with (default: one of its own, `maxInFlight` calls). */
   readonly limiter?: ApiLimiter;
+  /** A cache of held lists no visitor waits on (the sitemaps', the search's): its reads are the limiter's `background` lane. */
+  readonly background?: boolean;
   /** The calls in flight of the cache's own limiter, when it is handed none (default `API_MAX_IN_FLIGHT`). */
   readonly maxInFlight?: number;
   /** What of an answer of `path` is kept and handed on (default: all of it). It must keep what every reader of `path` reads. */
@@ -335,7 +360,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // problem type, on the request's page line
   const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, first: boolean): Promise<Read> => {
     const t0 = performance.now();
-    const release = await limiter.acquire(first, timeoutMs - LIMITER_MIN_START_MS);
+    const release = await limiter.acquire(o.background === true ? "background" : first ? "first" : "card", timeoutMs - LIMITER_MIN_START_MS);
     if (release === null) {
       noteApiProblem(LIMITER_PROBLEM);
       return { kind: "fail" };

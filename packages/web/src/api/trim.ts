@@ -1,8 +1,8 @@
 /**
  * What the site cache keeps of an answer (`createApiCache`'s `trim`, the site cache's): the answer less the parts no
  * renderer of the site reads, so its heap budget holds more of the answers pages re-read. Only parts proven unread
- * are dropped (`test/api-trim.test.ts` holds the proof: no source reads them, and the cards render the same from the
- * trimmed answer as from the whole one). Every row of `data`, every row field and every credit is kept.
+ * are dropped (`test/site-api-budget.test.ts` holds the proof: no source, `.ts` or `.astro`, reads them, and the
+ * charging and state pages render the same from the trimmed answer as from the whole one). Every row of `data`, every row field and every credit is kept.
  *
  * - every answer: its `links` (no renderer follows one), and `meta.query` and `meta.terms` (the API's echo of the
  *   request and its terms text: no renderer reads either; the site prints its own terms);
