@@ -119,7 +119,7 @@ function agsOf(data: unknown): string | null {
 export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: PlaceApiPath): Promise<PlacePageAnswer | null> {
   if (!isPlaceSlug(slug)) return null;
   const t0 = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 });
+  const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: lang === "de" ? "de" : "en", ...t0 });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (o.state === "not-found") return { kind: keyNotFound("getPlaceOverview") };
   if (o.state !== "fresh" && o.state !== "stale") return { kind: "unavailable" };
@@ -132,7 +132,7 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   const asking = api.request !== undefined && personAsks(api.request, "document") ? readPlaceAsks(api.cache, lang, at, cards, t0) : null;
   // today's low-emission-zone block: the published boundary at the place's point, the curated entry of the place
   const zoneRead = readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), t0);
-  const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 }), zoneRead]);
+  const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { apiLang: lang === "de" ? "de" : "en", ...t0 }), zoneRead]);
   const reads = { ...cardReads, zone };
   const ags = agsOf(where.state === "fresh" || where.state === "stale" ? where.envelope.data : null);
   const now = api.now?.() ?? new Date();

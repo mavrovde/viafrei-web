@@ -129,13 +129,13 @@ export function within<T>(p: Promise<T>, ms: number): Promise<T | typeof LATE> {
 
 /** A held list: read as the German site (one copy for every language: names and codes only), with its own long deadline. */
 async function readHeld<P extends ApiGetPath>(cache: ApiCache, path: P, params: ApiParams<P>): Promise<BlockRead | null> {
-  const a = await cache.get<unknown>(path, params, { siteLang: "de", apiLang: "de", timeoutMs: SEARCH_HELD_TIMEOUT_MS });
+  const a = await cache.get<unknown>(path, params, { apiLang: "de", timeoutMs: SEARCH_HELD_TIMEOUT_MS });
   return frameOf(a);
 }
 
 /** A per-query read: what was typed is the visitor's, so the answer is never stored. */
 async function readTyped<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P>, timeoutMs: number): Promise<BlockRead | null> {
-  const a = await cache.get<unknown>(path, params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", timeoutMs, visitor: true });
+  const a = await cache.get<unknown>(path, params, { apiLang: lang === "de" ? "de" : "en", timeoutMs, visitor: true });
   return frameOf(a);
 }
 
@@ -496,7 +496,7 @@ export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roa
   let cursor: string | undefined;
   for (let page = 0; page < CATALOGUE_MAX_PAGES; page++) {
     const params = { kind, limit: CATALOGUE_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }) };
-    const a = await cache.get<unknown>(CATALOGUE_PATH, params, { siteLang: "de", apiLang: "de", timeoutMs: SEARCH_HELD_TIMEOUT_MS });
+    const a = await cache.get<unknown>(CATALOGUE_PATH, params, { apiLang: "de", timeoutMs: SEARCH_HELD_TIMEOUT_MS });
     const r = frameOf(a);
     if (r === null || (a.state !== "fresh" && a.state !== "stale")) return null;
     const d = r.data;

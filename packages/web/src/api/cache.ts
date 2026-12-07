@@ -18,8 +18,11 @@
  *   `HEAP_FACTOR`, plus its key and `ENTRY_OVERHEAD_BYTES`. The factor is measured on fixture-shaped envelopes
  *   (`test/api-cache.test.ts`, AC2). At the budget the least recently used entries are evicted first, so the
  *   cache never grows past it. An entry larger than the whole budget is served but not kept.
- * - **Keys**: the site language (all 22, not only the API's `lang`) plus the exact request URL. An omitted
- *   parameter and a `0` are different URLs, so different keys. The stored envelope is the API's own, so a `null`
+ * - **Keys**: the exact request URL, and nothing else. A read whose answer depends on the language carries the API's
+ *   `lang` in its URL (`apiLang`), so a German copy never answers a request that asks `lang=en`; a read without `lang`
+ *   has a body in no language, the same for every page. So the 21 site languages that ask `lang=en` share one read,
+ *   where each language was a key, and a read, of its own. An omitted parameter and a `0` are different URLs, so
+ *   different keys. The stored envelope is the API's own, so a `null`
  *   stays `null` and a `0` stays `0`.
  * - **Per-visitor reads** are fetched every time, never stored and never served from the heap. A read is per
  *   visitor when it passes `visitor: true` (a position the visitor gave), carries `accept_terms` (either value: the
@@ -36,7 +39,6 @@
  * edge a page it believes is newer than it is.
  */
 import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
-import type { Lang } from "../site/pages.js";
 import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
 
@@ -104,9 +106,7 @@ export type CachedAnswer<T> =
   | { readonly state: "error" };
 
 export type CachedReadOptions = {
-  /** The page's language: part of the key, so a German copy never answers an English page. */
-  readonly siteLang: Lang;
-  /** The API's own `lang` parameter, for an operation that takes it. */
+  /** The API's own `lang` parameter, for an operation that takes it: part of the URL, so of the key. */
   readonly apiLang?: ApiLang;
   readonly timeoutMs?: number;
   /** A per-visitor read: never stored, never served from the heap. */
@@ -159,9 +159,9 @@ function checkRule(path: string, r: CacheRule): void {
   if (!(r.freshMs >= 0) || !(r.maxStaleMs >= r.freshMs)) throw new Error(`api cache: the rule of ${path} needs 0 <= freshMs <= maxStaleMs`);
 }
 
-/** The key of one read: the site language, then the exact URL the API is asked. */
-export function cacheKey(siteLang: Lang, url: string): string {
-  return `${siteLang} ${url}`;
+/** The key of one read: the exact URL the API is asked, its `lang` among its parameters. */
+export function cacheKey(url: string): string {
+  return url;
 }
 
 export function createApiCache(o: ApiCacheOptions): ApiCache {
@@ -282,7 +282,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
         if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
         return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
       }
-      const key = cacheKey(opt.siteLang, url);
+      const key = cacheKey(url);
       const running = inflight.get(key);
       if (running !== undefined) return (await running) as CachedAnswer<T>;
       const p = answer(key, url, policy, timeoutMs, opt.essential === true).finally(() => inflight.delete(key));

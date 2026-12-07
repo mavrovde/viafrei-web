@@ -13,9 +13,10 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, ESSENTIAL_RETRIES, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, ENERGY_ALTERNATIVES_SHOWN, ENERGY_NEAR_M, nearOf } from "../src/blocks/charging-page.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import type { BlockRead } from "../src/blocks/common.js";
-import { PLACE_RINGS_M, readSpeedCell, SPEED_CELL_MARGIN_M, speedCellOf } from "../src/blocks/place-cards.js";
+import { readBlock, type BlockRead } from "../src/blocks/common.js";
+import { cellCentreOf, geodesicMetres, LORRY_CELL_DEG, LORRY_CELL_LIMIT, lorryRowsAt, mergedRows, PLACE_LIMITS, PLACE_RINGS_M, readLorry, readSpeedCell, renderPlaceCards, SPEED_CELL_MARGIN_M, speedCellOf } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: Record<string, unknown>; meta: Record<string, unknown> & { generatedAt: string } };
@@ -81,6 +82,25 @@ describe("the API reads of one charging page", () => {
       getDrivingRules: 1,
     });
     expect(m.calls).toHaveLength(14);
+  });
+
+  it("a crawler's sweep of one page in the 22 site languages asks 48 reads, not 22 x 14: the 21 that ask lang=en share theirs, all but the whereabouts", async () => {
+    const m = mockOf();
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
+    expect(LIVE_LANGS).toHaveLength(22);
+    for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW })).kind, l).toBe("page");
+    // German 14; English 14 shared by 21 languages, but for the whereabouts (`/v1/location`, NEVER_CACHED: a position
+    // is the visitor's), asked by each of the 21: 14 + 13 + 21
+    expect(m.calls).toHaveLength(48);
+    expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(22);
+    // every other URL is asked at most twice, once with lang=de and once with lang=en
+    const byUrl = new Map<string, number>();
+    for (const c of m.calls.filter((x) => x.operationId !== "describeLocation")) {
+      const u = new URL(c.url);
+      u.searchParams.delete("lang");
+      byUrl.set(u.toString(), (byUrl.get(u.toString()) ?? 0) + 1);
+    }
+    expect(Math.max(...byUrl.values())).toBeLessThanOrEqual(2);
   });
 
   it("the same page a minute later asks only what changes by the minute: the zone and the speed cell are kept", async () => {
@@ -200,5 +220,85 @@ describe("the shared reads' rules", () => {
     const r = await readSpeedCell(cache, "de", "50.93836,6.95513");
     expect(asked).toEqual([`?at=50.93%2C6.95&radius_m=${String(PLACE_RINGS_M.speed + SPEED_CELL_MARGIN_M)}&limit=50&lang=de`]);
     expect((r?.data as { osm: unknown[] }).osm).toHaveLength(osm.length - 1);
+  });
+});
+
+describe("the lorry card's reads, shared by cell: the rows and distances of a read at the point", () => {
+  type Row = Record<string, unknown> & { id: string; location: { lat: number; lon: number }; sourceFamily: string };
+  const recorded = snap("listParkingOptions") as unknown as { data: Row[]; meta: { attribution: { family: string }[] } };
+  const RECORDED_AT = { lat: 50.9413, lon: 6.9583 };
+  /** The API's parking list as its contract says: within the radius, nearest first then by id, the limit, the distance in metres; the credits of its rows' families and the lines that credit no row. */
+  const parkingApi = (rows: readonly Row[]) => (u: URL): MockReply => {
+    const [lat, lon] = (u.searchParams.get("at") ?? "").split(",").map(Number);
+    const at = { lat: lat!, lon: lon! };
+    const radius = Number(u.searchParams.get("radius_m"));
+    const limit = Number(u.searchParams.get("limit"));
+    const kind = u.searchParams.get("kind");
+    const out = rows
+      .filter((x) => kind === null || x["kind"] === kind)
+      .map((x) => ({ x, m: geodesicMetres(at, x.location) }))
+      .filter((p) => p.m <= radius)
+      .sort((a, b) => a.m - b.m || (a.x.id < b.x.id ? -1 : a.x.id > b.x.id ? 1 : 0))
+      .slice(0, limit)
+      .map((p) => ({ ...p.x, distanceM: Math.round(p.m) }));
+    const fams = new Set(out.map((x) => x.sourceFamily));
+    const rowFams = new Set(rows.map((x) => x.sourceFamily));
+    return ok({ ...recorded, data: out, meta: { ...recorded.meta, attribution: recorded.meta.attribution.filter((a) => fams.has(a.family) || !rowFams.has(a.family)) } });
+  };
+  const lorryCard = (read: BlockRead | null): string => {
+    const html = renderPlaceCards("de", { roads: null, weather: null, parking: null, lorry: read, charging: null, nearby: null, stops: null, speed: null }, { label: "X", slug: null, now: NOW });
+    const from = html.indexOf('id="pcard-lorry"');
+    if (from < 0) throw new Error("no lorry card");
+    return html.slice(from, html.indexOf("</article>", from));
+  };
+  /** Today's read: each kind at the point, merged as the card merges them (`mergedRows`). */
+  const today = async (rows: readonly Row[], at: string): Promise<string> => {
+    const m = mockOf({ listParkingOptions: parkingApi(rows) });
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    const [a, b] = await Promise.all((["truck", "rest_area"] as const).map((kind) => readBlock(cache, "de", "/v1/parking-options", { at, radius_m: PLACE_RINGS_M.lorry, limit: PLACE_LIMITS.lorry, kind })));
+    return lorryCard(mergedRows(a ?? null, b ?? null));
+  };
+
+  it("the distance the cell path gives is the API's: on the recorded answer, to the metre", () => {
+    for (const r of recorded.data) expect(Math.round(geodesicMetres(RECORDED_AT, r.location))).toBe(r["distanceM"]);
+  });
+
+  it("on the recorded Köln answer, at 30 points around it, the card's rows and distances are today's, read once per cell and kind", async () => {
+    // SYNTHETIC: the recorded Köln car parks as lorry parks, every second one a rest area
+    const rows: Row[] = recorded.data.map((r, i) => ({ ...r, kind: i % 2 === 0 ? "truck" : "rest_area" }));
+    const points: string[] = [];
+    for (const dLat of [-0.12, -0.03, 0, 0.004, 0.02, 0.11]) for (const dLon of [-0.2, -0.01, 0, 0.006, 0.15]) points.push(`${(RECORDED_AT.lat + dLat).toFixed(5)},${(RECORDED_AT.lon + dLon).toFixed(5)}`);
+    const m = mockOf({ listParkingOptions: parkingApi(rows) });
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    let listed = 0;
+    for (const at of points) {
+      const got = lorryCard(await readLorry(cache, "de", at));
+      expect(got, at).toBe(await today(rows, at));
+      if (all(got, "li").length > 0) listed++;
+    }
+    expect(listed).toBeGreaterThan(10);
+    // 30 points of two kinds were 60 reads; now one per cell and kind, no point read
+    const cells = new Set(points.map((p) => { const [la, lo] = p.split(",").map(Number); return JSON.stringify(cellCentreOf({ lat: la!, lon: lo! }, LORRY_CELL_DEG)); }));
+    expect(cells.size).toBeLessThan(points.length);
+    expect(m.calls).toHaveLength(2 * cells.size);
+    expect(m.calls.every((c) => c.url.searchParams.get("limit") === String(LORRY_CELL_LIMIT))).toBe(true);
+  });
+
+  it("a cell answer cut at its limit that cannot prove the point's rows complete is not used: that kind is read at the point", async () => {
+    // SYNTHETIC: more lorry parks than the cell's limit, nearest to the cell's centre, so the cut answer misses the point's own
+    const centre = cellCentreOf(RECORDED_AT, LORRY_CELL_DEG);
+    const ring = (n: number, metres: number, kind: string, tag: string): Row[] =>
+      Array.from({ length: n }, (_, i) => ({ id: `${tag}${String(i).padStart(3, "0")}`, kind, sourceFamily: "park_koeln_static", location: { lat: centre.lat + (metres / 111_195) * Math.cos((2 * Math.PI * i) / n), lon: centre.lon + (metres / 70_000) * Math.sin((2 * Math.PI * i) / n) } }));
+    const rows = [...ring(LORRY_CELL_LIMIT + 10, 300, "truck", "a"), ...ring(5, 400, "rest_area", "r")];
+    const at = `${(centre.lat + 0.02).toFixed(5)},${(centre.lon + 0.02).toFixed(5)}`;
+    const m = mockOf({ listParkingOptions: parkingApi(rows) });
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    expect(lorryCard(await readLorry(cache, "de", at))).toBe(await today(rows, at));
+    expect(m.calls.filter((c) => c.url.searchParams.get("limit") === String(PLACE_LIMITS.lorry)).map((c) => c.url.searchParams.get("kind"))).toEqual(["truck"]);
+  });
+
+  it("a row without a location cannot be placed: the cell answer is not used", () => {
+    const r = { data: [{ id: "a", distanceM: 10 }], meta: snap("listParkingOptions").meta as unknown as BlockRead["meta"], heldMs: 0, stale: false } as BlockRead;
+    expect(lorryRowsAt(r, RECORDED_AT, cellCentreOf(RECORDED_AT, LORRY_CELL_DEG))).toBeNull();
   });
 });

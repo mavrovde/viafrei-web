@@ -257,7 +257,7 @@ export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly
   let cursor: string | undefined;
   for (let i = 0; i < NEWS_MAX_PAGES; i++) {
     const params = { state: "de", kinds: "closure", min_duration_h: ANNOUNCE_MIN_S / 3600, limit: NEWS_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }) };
-    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o }));
+    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { apiLang: lang === "de" ? "de" : "en", ...o }));
     // a first page not given is no answer; a later one leaves the pages read (the longest are judged among them)
     if (page === null) return { pages: pages.length === 0 ? null : pages };
     pages.push(page.read);

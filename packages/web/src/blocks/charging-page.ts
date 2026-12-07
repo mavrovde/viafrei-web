@@ -603,7 +603,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const apiLang = lang === "de" ? "de" : "en";
   // the one read the page cannot stand without: a refusal (429) with nothing held is asked again (`essential`), so a
   // busy moment of the API's admission is a slower page, not a 503
-  const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { siteLang: lang, apiLang, essential: true, ...t });
+  const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { apiLang, essential: true, ...t });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (answer.state === "not-found") return keyNotFound("getChargingSite") === "missing" ? { kind: "missing" } : { kind: "failed" };
   const site = blockOf(answer);
@@ -615,9 +615,9 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
     at === null
       ? [null, null]
       : await Promise.all([
-          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
+          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang, ...t }).then((a) => blockOf(a)),
           // the charging card's own read (one cached answer for both): the sites nearby are its nearest rows
-          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { siteLang: lang, apiLang, ...t }).then((a) => nearOf(blockOf(a))),
+          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang, ...t }).then((a) => nearOf(blockOf(a))),
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);

@@ -485,7 +485,7 @@ export async function readOverlay(cache: ApiCache, lang: Lang, hour: number | nu
   const hp = hour === null ? undefined : { hour };
   const [lines, statesAnswer, stations, warn] = await Promise.all([
     readBlock(cache, lang, "/v1/map/layers/motorways", undefined, o),
-    cache.get<unknown>("/v1/map/motorway-states", hp, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o }),
+    cache.get<unknown>("/v1/map/motorway-states", hp, { apiLang: lang === "de" ? "de" : "en", ...o }),
     readBlock(cache, lang, "/v1/map/layers/rail-stations", undefined, o),
     hour === null ? readBlock(cache, lang, "/v1/map/layers/weather-districts", undefined, o) : Promise.resolve(null),
   ]);

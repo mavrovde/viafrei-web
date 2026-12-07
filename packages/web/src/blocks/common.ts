@@ -26,7 +26,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 
 /** GET `path` through the site cache; null when the API failed and nothing is kept, or the frame does not hold. */
 export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P> | undefined, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<BlockRead | null> {
-  const answer = await cache.get<unknown>(path, params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>(path, params, { apiLang: lang === "de" ? "de" : "en", ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope;
   if (!isObj(e) || !isObj(e["meta"])) return null;

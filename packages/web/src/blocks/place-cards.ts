@@ -150,10 +150,118 @@ export const SPEED_CELL_DEG = 0.02;
 /** The cell's half diagonal, rounded up: 0.01 degrees of latitude (1.11 km) and of longitude at 47 degrees north (0.76 km). */
 export const SPEED_CELL_MARGIN_M = 1_400;
 
+/** The centre of the grid cell of `deg` degrees that `at` lies in. */
+export function cellCentreOf(at: Point, deg: number): Point {
+  const centre = (v: number): number => Number(((Math.floor(v / deg) + 0.5) * deg).toFixed(4));
+  return { lat: centre(at.lat), lon: centre(at.lon) };
+}
+const atText = (p: Point): string => `${String(p.lat)},${String(p.lon)}`;
+
 /** The centre of the speed cell `at` lies in, "lat,lon". */
 export function speedCellOf(at: Point): string {
-  const centre = (v: number): string => ((Math.floor(v / SPEED_CELL_DEG) + 0.5) * SPEED_CELL_DEG).toFixed(2);
-  return `${centre(at.lat)},${centre(at.lon)}`;
+  return atText(cellCentreOf(at, SPEED_CELL_DEG));
+}
+
+/**
+ * Metres between two points on the WGS 84 ellipsoid (Vincenty's inverse formula), the distance the API measures and
+ * rounds into `distanceM`: on every recorded answer, `Math.round` of it is the API's figure to the metre, so a row
+ * read at a cell's centre is given the distance a read at the page's own point gives it.
+ */
+export function geodesicMetres(p: Point, q: Point): number {
+  const a = 6_378_137;
+  const f = 1 / 298.257223563;
+  const b = a * (1 - f);
+  const rad = Math.PI / 180;
+  const L = (q.lon - p.lon) * rad;
+  const U1 = Math.atan((1 - f) * Math.tan(p.lat * rad));
+  const U2 = Math.atan((1 - f) * Math.tan(q.lat * rad));
+  const [sU1, cU1, sU2, cU2] = [Math.sin(U1), Math.cos(U1), Math.sin(U2), Math.cos(U2)];
+  let lambda = L;
+  let sinS = 0;
+  let cosS = 1;
+  let sigma = 0;
+  let cos2A = 1;
+  let cos2M = 0;
+  for (let i = 0; i < 200; i++) {
+    const sinL = Math.sin(lambda);
+    const cosL = Math.cos(lambda);
+    sinS = Math.sqrt((cU2 * sinL) ** 2 + (cU1 * sU2 - sU1 * cU2 * cosL) ** 2);
+    if (sinS === 0) return 0;
+    cosS = sU1 * sU2 + cU1 * cU2 * cosL;
+    sigma = Math.atan2(sinS, cosS);
+    const sinA = (cU1 * cU2 * sinL) / sinS;
+    cos2A = 1 - sinA * sinA;
+    cos2M = cos2A === 0 ? 0 : cosS - (2 * sU1 * sU2) / cos2A;
+    const C = (f / 16) * cos2A * (4 + f * (4 - 3 * cos2A));
+    const prev = lambda;
+    lambda = L + (1 - C) * f * sinA * (sigma + C * sinS * (cos2M + C * cosS * (-1 + 2 * cos2M * cos2M)));
+    if (Math.abs(lambda - prev) < 1e-12) break;
+  }
+  const u2 = (cos2A * (a * a - b * b)) / (b * b);
+  const A = 1 + (u2 / 16_384) * (4_096 + u2 * (-768 + u2 * (320 - 175 * u2)));
+  const B = (u2 / 1_024) * (256 + u2 * (-128 + u2 * (74 - 47 * u2)));
+  const dS = B * sinS * (cos2M + (B / 4) * (cosS * (-1 + 2 * cos2M * cos2M) - (B / 6) * cos2M * (-3 + 4 * sinS * sinS) * (-3 + 4 * cos2M * cos2M)));
+  return b * A * (sigma - dS);
+}
+
+/**
+ * The lorry card's two reads (lorry parks, rest areas) are shared by every point of a cell, as the speed card's: each
+ * kind is asked once at the centre of the point's `LORRY_CELL_DEG` cell, within the card's 15 km plus the cell's half
+ * diagonal (`LORRY_CELL_MARGIN_M`) and up to `LORRY_CELL_LIMIT` rows. A point keeps the rows within its own 15 km, the
+ * nearest `PLACE_LIMITS.lorry` by their distance from the point (then by id, the API's order), each given that
+ * distance (`geodesicMetres`, rounded as the API rounds): the rows and figures a read at the point gives.
+ *
+ * Exact or not used: a row the cell's answer left out (it holds `LORRY_CELL_LIMIT` rows) lies at least as far from the
+ * centre as its farthest row, so at least that, less the point's distance from the centre, from the point. When that
+ * bound does not prove the point's rows complete, or a row has no location, the kind is read at the point, as before.
+ */
+export const LORRY_CELL_DEG = 0.05;
+/** The half diagonal of a 0.05 degree cell, rounded up: 2.78 km of latitude and 1.90 km of longitude at 47 degrees north. */
+export const LORRY_CELL_MARGIN_M = 3_500;
+export const LORRY_CELL_LIMIT = 50;
+const LORRY_KINDS = ["truck", "rest_area"] as const;
+
+/** The point's rows off a cell's answer of one lorry kind; null when they cannot be proved to be a point read's rows. */
+export function lorryRowsAt(r: BlockRead, point: Point, centre: Point): BlockRead | null {
+  if (!Array.isArray(r.data)) return r;
+  const rows = r.data.filter(isObj);
+  if (rows.length !== r.data.length) return null;
+  const placed = rows.map((x) => ({ x, at: pointAt(x) }));
+  if (placed.some((p) => p.at === null)) return null;
+  const truncated = rows.length >= LORRY_CELL_LIMIT;
+  const bound = truncated ? Math.max(...placed.map((p) => geodesicMetres(centre, p.at!))) - geodesicMetres(centre, point) : Number.POSITIVE_INFINITY;
+  const id = (x: Readonly<Record<string, unknown>>): string => str(x["id"]) ?? "";
+  const near = placed
+    .map((p) => ({ x: p.x, m: geodesicMetres(point, p.at!) }))
+    .filter((p) => p.m <= PLACE_RINGS_M.lorry)
+    .sort((a, b) => a.m - b.m || (id(a.x) < id(b.x) ? -1 : id(a.x) > id(b.x) ? 1 : 0));
+  const kept = near.slice(0, PLACE_LIMITS.lorry);
+  const exact = kept.length === PLACE_LIMITS.lorry ? kept[kept.length - 1]!.m < bound : PLACE_RINGS_M.lorry < bound;
+  if (!exact) return null;
+  // the credits of the rows kept, and every line that credits no row of the answer (as a point's answer carries them)
+  const rowFamilies = new Set(rows.map((x) => str(x["sourceFamily"])));
+  const keptFamilies = new Set(kept.map((p) => str(p.x["sourceFamily"])));
+  const attribution = r.meta.attribution.filter((a) => keptFamilies.has(a.family) || !rowFamilies.has(a.family));
+  return { ...r, data: kept.map((p) => ({ ...p.x, distanceM: Math.round(p.m) })), meta: { ...r.meta, attribution } };
+}
+
+/** One lorry kind's read for the point `at`: off its cell's answer when that is exact (`lorryRowsAt`), else at the point. */
+async function readLorryKind(cache: ApiCache, lang: Lang, at: string, kind: (typeof LORRY_KINDS)[number], t: { readonly timeoutMs?: number }): Promise<BlockRead | null> {
+  const atPoint = (): Promise<BlockRead | null> => readBlock(cache, lang, "/v1/parking-options", { at, radius_m: PLACE_RINGS_M.lorry, limit: PLACE_LIMITS.lorry, kind }, t);
+  const [lat, lon] = at.split(",").map(Number);
+  if (lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon)) return atPoint();
+  const point = { lat, lon };
+  const centre = cellCentreOf(point, LORRY_CELL_DEG);
+  const cell = await readBlock(cache, lang, "/v1/parking-options", { at: atText(centre), radius_m: PLACE_RINGS_M.lorry + LORRY_CELL_MARGIN_M, limit: LORRY_CELL_LIMIT, kind }, t);
+  // a cell read that failed is the card's error, as a point read that failed is: no second read while the API refuses
+  if (cell === null) return null;
+  return lorryRowsAt(cell, point, centre) ?? atPoint();
+}
+
+/** The lorry card's read: both kinds (`readLorryKind`), merged (`mergedRows`). */
+export async function readLorry(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number } = {}): Promise<BlockRead | null> {
+  const [a, b] = await Promise.all(LORRY_KINDS.map((kind) => readLorryKind(cache, lang, at, kind, t)));
+  return mergedRows(a ?? null, b ?? null);
 }
 
 /** The speed read of the cell `at` lies in, with only the rows within the card's ring of `at`. */
@@ -167,7 +275,7 @@ export async function readSpeedCell(cache: ApiCache, lang: Lang, at: string, t: 
     Array.isArray(v)
       ? v.filter((x) => {
           const p = isObj(x) ? pointAt(x) : null;
-          return p !== null && metresBetween(point, p) <= PLACE_RINGS_M.speed;
+          return p !== null && geodesicMetres(point, p) <= PLACE_RINGS_M.speed;
         })
       : v;
   return { ...r, data: { ...r.data, official: within(r.data["official"]), osm: within(r.data["osm"]) } };
@@ -181,7 +289,7 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
     readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: r.roads, limit: PLACE_LIMITS.roads }, t),
     readBlock(cache, lang, "/v1/weather-risk", { at }, t),
     readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.parking, limit: PLACE_LIMITS.parking }, t),
-    Promise.all((["truck", "rest_area"] as const).map((kind) => readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.lorry, limit: PLACE_LIMITS.lorry, kind }, t))).then(([a, b]) => mergedRows(a ?? null, b ?? null)),
+    readLorry(cache, lang, at, t),
     readBlock(cache, lang, CHARGING_LIST_PATH, chargingCardQuery(at), t),
     readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t),
     readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: r.stops }, t),
@@ -199,7 +307,7 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
  * rows nearest first, the credits of both, stale when either is; null when either did not answer with a list, so the
  * card says it could not be read rather than show half of what it names.
  */
-function mergedRows(a: BlockRead | null, b: BlockRead | null): BlockRead | null {
+export function mergedRows(a: BlockRead | null, b: BlockRead | null): BlockRead | null {
   if (a === null || b === null || !Array.isArray(a.data) || !Array.isArray(b.data)) return null;
   const reads = [a, b];
   const head = a;

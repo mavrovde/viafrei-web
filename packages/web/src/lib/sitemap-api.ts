@@ -106,7 +106,7 @@ export async function readCatalogue(cache: ApiCache, kind: SitemapCatalogueKind,
   let total: number | null = null;
   for (let page = 0; page < CATALOGUE_MAX_PAGES; page++) {
     const params = { kind, limit: CATALOGUE_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }), ...(kind === "places" ? { min_population: PLACE_SITEMAP_MIN_POPULATION } : {}) };
-    const a = await cache.get<unknown, typeof CATALOGUE_PATH>(CATALOGUE_PATH, params, { siteLang: "de", timeoutMs });
+    const a = await cache.get<unknown, typeof CATALOGUE_PATH>(CATALOGUE_PATH, params, { timeoutMs });
     if (a.state !== "fresh" && a.state !== "stale") return null;
     const got = cataloguePageOf(a.envelope.data, kind);
     if (got === null || (total !== null && got.total !== total)) return null;
@@ -218,7 +218,7 @@ export function stateEntriesOf(rows: readonly CatalogueRow[]): readonly { readon
 
 /** The motorway file's roads from GET /v1/motorways (by road number, as the register lists them); null for none. */
 export async function readMotorwayRoads(cache: ApiCache, timeoutMs: number = SITEMAP_API_TIMEOUT_MS): Promise<readonly string[] | null> {
-  const a = await cache.get<unknown, typeof MOTORWAYS_PATH>(MOTORWAYS_PATH, {}, { siteLang: "de", apiLang: "de", timeoutMs });
+  const a = await cache.get<unknown, typeof MOTORWAYS_PATH>(MOTORWAYS_PATH, {}, { apiLang: "de", timeoutMs });
   if ((a.state !== "fresh" && a.state !== "stale") || !Array.isArray(a.envelope.data)) return null;
   const roads = a.envelope.data.flatMap((m: unknown) => (isObj(m) && typeof m["road"] === "string" && MOTORWAY_NUMBER.test(m["road"]) ? [m["road"]] : []));
   return roads.length === 0 ? null : roads;
