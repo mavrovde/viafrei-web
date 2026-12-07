@@ -173,7 +173,8 @@
       "listsHead": "Uzavírky, kolony a práce na silnici na {road}",
       "noneHere": "žádné",
       "more": "a další: {n} – váš AI asistent je uvede všechny",
-      "landFrom": "odsud {land}"
+      "landFrom": "odsud {land}",
+      "length": "asi {km} podél bodů Location Code List (schematicky)"
     },
     "kind": {
       "closure": "Uzavírka",
@@ -509,7 +510,9 @@
         "one": "{n} místě",
         "few": "{n} místech",
         "other": "{n} místech"
-      }
+      },
+      "qBan": "Kdy platí na {road} nejbližší zákaz jízdy nákladních vozidel?",
+      "aRouteKm": "Podél bodů Location Code List je to asi {km} (schematicky)."
     },
     "amenity": {
       "head": "Vybavení podle vydavatele: {list}",
@@ -583,7 +586,8 @@
       "rules": "Pravidla",
       "stretch": "Zobrazit úsek kolem {junction}",
       "stand": "stav {t}",
-      "moreInGroup": "a dalších {n} — hledejte přesněji"
+      "moreInGroup": "a dalších {n} — hledejte přesněji",
+      "km": "{km} od začátku trasy"
     },
     "messages": {
       "wording": "Znění vydavatele ({source}):",
@@ -690,6 +694,34 @@
       "service": "Odpočívadlo s čerpací stanicí",
       "parking": "Parkování",
       "charging": "Nabíjení"
+    },
+    "ban": {
+      "head": "Zákaz jízdy nákladních vozidel",
+      "scope": "V neděli a o svátcích nesmějí nákladní vozidla nad 7,5 t a nákladní vozidla s přívěsem jezdit od 0:00 do 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Dnes ({why}) platí zákaz do {t}.",
+      "nowLands": "Dnes ({why}) platí zákaz do {t} – u této dálnice jen v: {lands}.",
+      "nextOne": "Nejbližší den zákazu: {list}.",
+      "next": "Nejbližší dny zákazu: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), jen v: {lands}",
+      "sunday": "neděle",
+      "summer": "Prázdninový zákaz v {days}, 7:00–20:00, na úsecích uvedených ve Ferienreiseverordnung – zda k nim patří tato dálnice, říká nařízení.",
+      "reviewed": "Svátky podle § 30 Abs. 4 StVO, ověřeno {d} · Informace, nikoli právní rada.",
+      "landsNote": "Spolkové země této dálnice podle nejbližší obce každé křižovatky.",
+      "holiday": {
+        "neujahr": "Nový rok",
+        "karfreitag": "Velký pátek",
+        "ostermontag": "Velikonoční pondělí",
+        "maifeiertag": "1. máj",
+        "himmelfahrt": "Nanebevstoupení Páně",
+        "pfingstmontag": "Svatodušní pondělí",
+        "fronleichnam": "Boží tělo",
+        "einheit": "Den německé jednoty",
+        "reformationstag": "Den reformace",
+        "allerheiligen": "Všech svatých",
+        "weihnacht1": "1. svátek vánoční",
+        "weihnacht2": "2. svátek vánoční"
+      }
     }
   },
   "fuel": {

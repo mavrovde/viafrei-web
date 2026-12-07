@@ -164,7 +164,8 @@
       "listsHead": "Chiusure, code e lavori sulla {road}",
       "noneHere": "nessuna",
       "more": "e altre {n} – il suo assistente IA le indica tutte",
-      "landFrom": "da qui {land}"
+      "landFrom": "da qui {land}",
+      "length": "circa {km} lungo i punti della Location Code List (schematico)"
     },
     "kind": {
       "closure": "Chiusura",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} ubicazione",
         "other": "{n} ubicazioni"
-      }
+      },
+      "qBan": "Quando vale il prossimo divieto di circolazione per i mezzi pesanti sulla {road}?",
+      "aRouteKm": "Lungo i punti della Location Code List sono circa {km} (schematico)."
     },
     "amenity": {
       "head": "Servizi secondo l’editore: {list}",
@@ -559,7 +562,8 @@
       "rules": "Regole",
       "stretch": "Mostra il tratto intorno a {junction}",
       "stand": "aggiornato alle {t}",
-      "moreInGroup": "e altri {n} – cerca in modo più preciso"
+      "moreInGroup": "e altri {n} – cerca in modo più preciso",
+      "km": "{km} dall’inizio del percorso"
     },
     "messages": {
       "wording": "Testo dell’editore ({source}):",
@@ -665,6 +669,34 @@
       "service": "Area di servizio con distributore",
       "parking": "Parcheggio",
       "charging": "Ricarica"
+    },
+    "ban": {
+      "head": "Divieto di circolazione per i mezzi pesanti",
+      "scope": "La domenica e nei giorni festivi i mezzi pesanti oltre 7,5 t e i mezzi pesanti con rimorchio non possono circolare dalle 0:00 alle 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Oggi ({why}) il divieto vale fino alle {t}.",
+      "nowLands": "Oggi ({why}) il divieto vale fino alle {t} – lungo questa autostrada solo in: {lands}.",
+      "nextOne": "Prossimo giorno di divieto: {list}.",
+      "next": "Prossimi giorni di divieto: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), solo in: {lands}",
+      "sunday": "domenica",
+      "summer": "Divieto per il periodo delle vacanze: {days}, dalle 7:00 alle 20:00, sui tratti indicati nella Ferienreiseverordnung – se questa autostrada ne fa parte, lo dice il regolamento.",
+      "reviewed": "Giorni festivi secondo il § 30 Abs. 4 StVO, verificato il {d} · A titolo informativo, non è consulenza legale.",
+      "landsNote": "I Länder di questa autostrada in base al comune più vicino a ogni svincolo.",
+      "holiday": {
+        "neujahr": "Capodanno",
+        "karfreitag": "Venerdì santo",
+        "ostermontag": "Lunedì dell’Angelo",
+        "maifeiertag": "Primo maggio",
+        "himmelfahrt": "Ascensione",
+        "pfingstmontag": "Lunedì di Pentecoste",
+        "fronleichnam": "Corpus Domini",
+        "einheit": "Giorno dell’unità tedesca",
+        "reformationstag": "Festa della Riforma",
+        "allerheiligen": "Ognissanti",
+        "weihnacht1": "Natale",
+        "weihnacht2": "Santo Stefano"
+      }
     }
   },
   "fuel": {

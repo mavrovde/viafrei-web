@@ -164,7 +164,8 @@
       "listsHead": "Cortes, filas e obras na {road}",
       "noneHere": "nenhum",
       "more": "e mais {n} – o seu assistente de IA indica-os todos",
-      "landFrom": "a partir daqui {land}"
+      "landFrom": "a partir daqui {land}",
+      "length": "cerca de {km} ao longo dos pontos da Location Code List (esquemático)"
     },
     "kind": {
       "closure": "Corte",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} local",
         "other": "{n} locais"
-      }
+      },
+      "qBan": "Quando se aplica a próxima proibição de circulação de pesados na {road}?",
+      "aRouteKm": "Ao longo dos pontos da Location Code List, são cerca de {km} (esquemático)."
     },
     "amenity": {
       "head": "Serviços segundo o editor: {list}",
@@ -559,7 +562,8 @@
       "rules": "Regras",
       "stretch": "Mostrar o troço à volta de {junction}",
       "stand": "às {t}",
-      "moreInGroup": "e mais {n} – pesquise com mais precisão"
+      "moreInGroup": "e mais {n} – pesquise com mais precisão",
+      "km": "{km} desde o início do percurso"
     },
     "messages": {
       "wording": "Texto do editor ({source}):",
@@ -665,6 +669,34 @@
       "service": "Área de serviço com combustível",
       "parking": "Estacionamento",
       "charging": "Carregamento"
+    },
+    "ban": {
+      "head": "Proibição de circulação de pesados",
+      "scope": "Aos domingos e feriados, os pesados com mais de 7,5 t e os pesados com reboque não podem circular entre as 0:00 e as 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Hoje ({why}) a proibição aplica-se até às {t}.",
+      "nowLands": "Hoje ({why}) a proibição aplica-se até às {t} – ao longo desta autoestrada só em: {lands}.",
+      "nextOne": "Próximo dia de proibição: {list}.",
+      "next": "Próximos dias de proibição: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), só em: {lands}",
+      "sunday": "domingo",
+      "summer": "Proibição no período de férias: {days}, das 7:00 às 20:00, nos troços indicados na Ferienreiseverordnung – se esta autoestrada é um deles, di-lo o regulamento.",
+      "reviewed": "Feriados segundo o § 30 Abs. 4 StVO, revisto em {d} · Informativo, não constitui aconselhamento jurídico.",
+      "landsNote": "Os estados federados desta autoestrada segundo o município mais próximo de cada nó.",
+      "holiday": {
+        "neujahr": "Ano Novo",
+        "karfreitag": "Sexta-feira Santa",
+        "ostermontag": "Segunda-feira de Páscoa",
+        "maifeiertag": "1.º de Maio",
+        "himmelfahrt": "Dia da Ascensão",
+        "pfingstmontag": "Segunda-feira de Pentecostes",
+        "fronleichnam": "Corpo de Deus",
+        "einheit": "Dia da Unidade Alemã",
+        "reformationstag": "Dia da Reforma",
+        "allerheiligen": "Dia de Todos os Santos",
+        "weihnacht1": "Dia de Natal",
+        "weihnacht2": "Segundo dia de Natal"
+      }
     }
   },
   "fuel": {

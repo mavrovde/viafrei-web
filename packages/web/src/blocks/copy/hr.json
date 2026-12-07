@@ -173,7 +173,8 @@
       "listsHead": "Zatvaranja, zastoji i radovi na cesti na autocesti {road}",
       "noneHere": "nema",
       "more": "i još {n} – vaš AI asistent navodi sve",
-      "landFrom": "odavde {land}"
+      "landFrom": "odavde {land}",
+      "length": "oko {km} duž točaka Location Code List (shematski)"
     },
     "kind": {
       "closure": "Zatvaranje",
@@ -505,7 +506,9 @@
         "one": "{n} lokacija",
         "few": "{n} lokacije",
         "other": "{n} lokacija"
-      }
+      },
+      "qBan": "Kada na {road} vrijedi sljedeća zabrana vožnje za kamione?",
+      "aRouteKm": "Duž točaka Location Code List to je oko {km} (shematski)."
     },
     "amenity": {
       "head": "Sadržaji prema izdavaču: {list}",
@@ -578,7 +581,8 @@
       "rules": "Pravila",
       "stretch": "Prikaži dionicu oko {junction}",
       "stand": "stanje {t}",
-      "moreInGroup": "i još {n} — tražite preciznije"
+      "moreInGroup": "i još {n} — tražite preciznije",
+      "km": "{km} od početka rute"
     },
     "messages": {
       "wording": "Izvorni tekst izdavača ({source}):",
@@ -685,6 +689,34 @@
       "service": "Odmorište s benzinskom postajom",
       "parking": "Parkiranje",
       "charging": "Punjenje"
+    },
+    "ban": {
+      "head": "Zabrana vožnje za kamione",
+      "scope": "Nedjeljom i blagdanom kamioni teži od 7,5 t i kamioni s prikolicom ne smiju voziti od 00:00 do 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Danas ({why}) zabrana vrijedi do {t}.",
+      "nowLands": "Danas ({why}) zabrana vrijedi do {t} – uz ovu autocestu samo u: {lands}.",
+      "nextOne": "Sljedeći dan zabrane: {list}.",
+      "next": "Sljedeći dani zabrane: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), samo u: {lands}",
+      "sunday": "nedjelja",
+      "summer": "Zabrana tijekom sezone godišnjih odmora: {days}, 07:00–20:00, na dionicama navedenima u Ferienreiseverordnung – je li ova autocesta među njima, piše u uredbi.",
+      "reviewed": "Blagdani prema § 30 Abs. 4 StVO, provjereno {d} · Informativno, nije pravni savjet.",
+      "landsNote": "Savezne zemlje autoceste prema najbližoj općini svakog čvora.",
+      "holiday": {
+        "neujahr": "Nova godina",
+        "karfreitag": "Veliki petak",
+        "ostermontag": "Uskrsni ponedjeljak",
+        "maifeiertag": "Praznik rada (1. svibnja)",
+        "himmelfahrt": "Uzašašće",
+        "pfingstmontag": "Duhovski ponedjeljak",
+        "fronleichnam": "Tijelovo",
+        "einheit": "Dan njemačkog jedinstva",
+        "reformationstag": "Dan reformacije",
+        "allerheiligen": "Svi sveti",
+        "weihnacht1": "Božić",
+        "weihnacht2": "Drugi dan Božića"
+      }
     }
   },
   "fuel": {

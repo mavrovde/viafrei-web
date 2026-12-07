@@ -173,7 +173,8 @@
       "listsHead": "Slēgti posmi, sastrēgumi un ceļa darbi uz {road}",
       "noneHere": "nav",
       "more": "un vēl {n} – jūsu MI asistents nosauks tos visus",
-      "landFrom": "no šejienes {land}"
+      "landFrom": "no šejienes {land}",
+      "length": "aptuveni {km} pa Vietu kodu saraksta punktiem (shematiski)"
     },
     "kind": {
       "closure": "Slēgšana",
@@ -505,7 +506,9 @@
         "zero": "{n} vietas",
         "one": "{n} vieta",
         "other": "{n} vietas"
-      }
+      },
+      "qBan": "Kad ir nākamais kravas automašīnu braukšanas aizliegums uz {road}?",
+      "aRouteKm": "Pa Vietu kodu saraksta punktiem tas ir aptuveni {km} (shematiski)."
     },
     "amenity": {
       "head": "Aprīkojums pēc izdevēja datiem: {list}",
@@ -578,7 +581,8 @@
       "rules": "Noteikumi",
       "stretch": "Rādīt posmu ap {junction}",
       "stand": "uz {t}",
-      "moreInGroup": "un vēl {n} — meklējiet precīzāk"
+      "moreInGroup": "un vēl {n} — meklējiet precīzāk",
+      "km": "{km} no maršruta sākuma"
     },
     "messages": {
       "wording": "Izdevēja formulējums ({source}):",
@@ -685,6 +689,34 @@
       "service": "Atpūtas vieta ar degvielas staciju",
       "parking": "Stāvvieta",
       "charging": "Uzlāde"
+    },
+    "ban": {
+      "head": "Kravas automašīnu braukšanas aizliegums",
+      "scope": "Svētdienās un svētku dienās kravas automašīnām virs 7,5 t un kravas automašīnām ar piekabēm braukt aizliegts no 00:00 līdz 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Šodien ({why}) aizliegums ir spēkā līdz {t}.",
+      "nowLands": "Šodien ({why}) aizliegums ir spēkā līdz {t} – gar šo autobānu tikai: {lands}.",
+      "nextOne": "Nākamā aizlieguma diena: {list}.",
+      "next": "Nākamās aizlieguma dienas: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), tikai: {lands}",
+      "sunday": "Svētdiena",
+      "summer": "Brīvdienu sezonas aizliegums {days}, 07:00–20:00, Ferienreiseverordnung uzskaitītajos posmos – vai šis autobāns ir starp tiem, nosaka pati regula.",
+      "reviewed": "Svētku dienas pēc § 30 Abs. 4 StVO, pārskatīts {d} · Informācija, nevis juridiska konsultācija.",
+      "landsNote": "Autobāna federālās zemes pēc katra mezgla tuvākās pašvaldības.",
+      "holiday": {
+        "neujahr": "Jaungada diena",
+        "karfreitag": "Lielā piektdiena",
+        "ostermontag": "Otrās Lieldienas",
+        "maifeiertag": "1. maijs",
+        "himmelfahrt": "Debesbraukšanas diena",
+        "pfingstmontag": "Otrie Vasarsvētki",
+        "fronleichnam": "Kristus Miesas un Asins svētki",
+        "einheit": "Vācijas Vienotības diena",
+        "reformationstag": "Reformācijas diena",
+        "allerheiligen": "Visu svēto diena",
+        "weihnacht1": "Ziemassvētki",
+        "weihnacht2": "Otrie Ziemassvētki"
+      }
     }
   },
   "fuel": {

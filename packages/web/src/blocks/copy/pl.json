@@ -182,7 +182,8 @@
       "listsHead": "Zamknięcia, korki i roboty drogowe na {road}",
       "noneHere": "brak",
       "more": "i kolejne: {n} – Twój asystent AI poda wszystkie",
-      "landFrom": "od tego miejsca {land}"
+      "landFrom": "od tego miejsca {land}",
+      "length": "ok. {km} wzdłuż punktów Location Code List (schematycznie)"
     },
     "kind": {
       "closure": "Zamknięcie",
@@ -521,7 +522,9 @@
         "few": "{n} lokalizacjach",
         "many": "{n} lokalizacjach",
         "other": "{n} lokalizacji"
-      }
+      },
+      "qBan": "Kiedy na {road} obowiązuje najbliższy zakaz ruchu ciężarówek?",
+      "aRouteKm": "Wzdłuż punktów Location Code List to ok. {km} (schematycznie)."
     },
     "amenity": {
       "head": "Wyposażenie według wydawcy: {list}",
@@ -597,7 +600,8 @@
       "rules": "Przepisy",
       "stretch": "Pokaż odcinek wokół {junction}",
       "stand": "stan na {t}",
-      "moreInGroup": "i jeszcze {n} — szukaj dokładniej"
+      "moreInGroup": "i jeszcze {n} — szukaj dokładniej",
+      "km": "{km} od początku trasy"
     },
     "messages": {
       "wording": "Treść wydawcy ({source}):",
@@ -705,6 +709,34 @@
       "service": "MOP ze stacją paliw",
       "parking": "Parkowanie",
       "charging": "Ładowanie"
+    },
+    "ban": {
+      "head": "Zakaz ruchu ciężarówek",
+      "scope": "W niedziele i święta ciężarówki powyżej 7,5 t oraz ciężarówki z przyczepą nie mogą jeździć od 0:00 do 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Dziś ({why}) zakaz obowiązuje do {t}.",
+      "nowLands": "Dziś ({why}) zakaz obowiązuje do {t} – przy tej autostradzie tylko w: {lands}.",
+      "nextOne": "Najbliższy dzień zakazu: {list}.",
+      "next": "Najbliższe dni zakazu: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), tylko w: {lands}",
+      "sunday": "niedziela",
+      "summer": "Wakacyjny zakaz ruchu w {days}, 7:00–20:00, na odcinkach wymienionych w Ferienreiseverordnung – czy ta autostrada do nich należy, mówi rozporządzenie.",
+      "reviewed": "Święta według § 30 Abs. 4 StVO, sprawdzono {d} · Informacja, nie porada prawna.",
+      "landsNote": "Kraje związkowe tej autostrady według najbliższej gminy każdego węzła.",
+      "holiday": {
+        "neujahr": "Nowy Rok",
+        "karfreitag": "Wielki Piątek",
+        "ostermontag": "Poniedziałek Wielkanocny",
+        "maifeiertag": "1 Maja",
+        "himmelfahrt": "Wniebowstąpienie",
+        "pfingstmontag": "Poniedziałek Zielonych Świątek",
+        "fronleichnam": "Boże Ciało",
+        "einheit": "Dzień Jedności Niemiec",
+        "reformationstag": "Dzień Reformacji",
+        "allerheiligen": "Wszystkich Świętych",
+        "weihnacht1": "Boże Narodzenie (pierwszy dzień)",
+        "weihnacht2": "Boże Narodzenie (drugi dzień)"
+      }
     }
   },
   "fuel": {

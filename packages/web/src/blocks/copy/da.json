@@ -164,7 +164,8 @@
       "listsHead": "Spærringer, køer og vejarbejde på {road}",
       "noneHere": "ingen",
       "more": "og {n} mere – din AI-assistent nævner dem alle",
-      "landFrom": "herfra {land}"
+      "landFrom": "herfra {land}",
+      "length": "ca. {km} langs punkterne i Location Code List (skematisk)"
     },
     "kind": {
       "closure": "Spærring",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} sted",
         "other": "{n} steder"
-      }
+      },
+      "qBan": "Hvornår gælder det næste kørselsforbud for lastbiler på {road}?",
+      "aRouteKm": "Langs punkterne i Location Code List er det ca. {km} (skematisk)."
     },
     "amenity": {
       "head": "Faciliteter ifølge udgiveren: {list}",
@@ -559,7 +562,8 @@
       "rules": "Regler",
       "stretch": "Vis strækningen omkring {junction}",
       "stand": "pr. {t}",
-      "moreInGroup": "og {n} mere – søg mere præcist"
+      "moreInGroup": "og {n} mere – søg mere præcist",
+      "km": "{km} fra rutens start"
     },
     "messages": {
       "wording": "Udgiverens ordlyd ({source}):",
@@ -665,6 +669,34 @@
       "service": "Rasteplads med tankstation",
       "parking": "Parkering",
       "charging": "Opladning"
+    },
+    "ban": {
+      "head": "Kørselsforbud for lastbiler",
+      "scope": "Søn- og helligdage må lastbiler over 7,5 t og lastbiler med anhænger ikke køre mellem kl. 0 og 22. (§ 30 Abs. 3 StVO)",
+      "now": "I dag ({why}) gælder forbuddet indtil {t}.",
+      "nowLands": "I dag ({why}) gælder forbuddet indtil {t} – langs denne motorvej kun i {lands}.",
+      "nextOne": "Næste forbudsdag: {list}.",
+      "next": "Næste forbudsdage: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), kun i {lands}",
+      "sunday": "søndag",
+      "summer": "Ferierejseforbud på {days}, kl. 7–20, på de strækninger, der er nævnt i Ferienreiseverordnung – om denne motorvej hører med, står i forordningen.",
+      "reviewed": "Helligdage ifølge § 30 Abs. 4 StVO, kontrolleret den {d} · Til information, ikke juridisk rådgivning.",
+      "landsNote": "Motorvejens delstater efter den nærmeste kommune ved hvert tilslutningsanlæg.",
+      "holiday": {
+        "neujahr": "Nytårsdag",
+        "karfreitag": "Langfredag",
+        "ostermontag": "2. påskedag",
+        "maifeiertag": "1. maj",
+        "himmelfahrt": "Kristi himmelfartsdag",
+        "pfingstmontag": "2. pinsedag",
+        "fronleichnam": "Kristi legemsfest",
+        "einheit": "Den tyske genforeningsdag",
+        "reformationstag": "Reformationsdag",
+        "allerheiligen": "Allehelgensdag",
+        "weihnacht1": "1. juledag",
+        "weihnacht2": "2. juledag"
+      }
     }
   },
   "fuel": {

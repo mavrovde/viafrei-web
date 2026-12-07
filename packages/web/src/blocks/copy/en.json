@@ -164,7 +164,8 @@
       "listsHead": "Closures, jams and roadworks on the {road}",
       "noneHere": "none",
       "more": "and {n} more – your AI assistant names them all",
-      "landFrom": "from here {land}"
+      "landFrom": "from here {land}",
+      "length": "about {km} along the points of the Location Code List (schematic)"
     },
     "kind": {
       "closure": "Closure",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} site",
         "other": "{n} sites"
-      }
+      },
+      "qBan": "When is the next lorry driving ban on the {road}?",
+      "aRouteKm": "Along the points of the Location Code List that is about {km} (schematic)."
     },
     "amenity": {
       "head": "Facilities per the publisher: {list}",
@@ -559,7 +562,8 @@
       "rules": "Rules",
       "stretch": "Show the stretch around {junction}",
       "stand": "as of {t}",
-      "moreInGroup": "and {n} more – search more precisely"
+      "moreInGroup": "and {n} more – search more precisely",
+      "km": "{km} from the start of the route"
     },
     "messages": {
       "wording": "The publisher's wording ({source}):",
@@ -665,6 +669,34 @@
       "service": "Service area with fuel",
       "parking": "Parking",
       "charging": "Charging"
+    },
+    "ban": {
+      "head": "Lorry driving ban",
+      "scope": "On Sundays and public holidays, lorries over 7.5 t and lorries with trailers may not drive between 00:00 and 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Today ({why}) the ban applies until {t}.",
+      "nowLands": "Today ({why}) the ban applies until {t} – along this motorway only in {lands}.",
+      "nextOne": "Next ban day: {list}.",
+      "next": "Next ban days: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), only in {lands}",
+      "sunday": "Sunday",
+      "summer": "Holiday-season ban on {days}, 07:00–20:00, on the sections listed in the Ferienreiseverordnung – whether this motorway is one of them, the regulation says.",
+      "reviewed": "Holidays per § 30 Abs. 4 StVO, reviewed {d} · Informational, not legal advice.",
+      "landsNote": "The motorway's states by the nearest municipality of each junction.",
+      "holiday": {
+        "neujahr": "New Year's Day",
+        "karfreitag": "Good Friday",
+        "ostermontag": "Easter Monday",
+        "maifeiertag": "1 May",
+        "himmelfahrt": "Ascension Day",
+        "pfingstmontag": "Whit Monday",
+        "fronleichnam": "Corpus Christi",
+        "einheit": "German Unity Day",
+        "reformationstag": "Reformation Day",
+        "allerheiligen": "All Saints' Day",
+        "weihnacht1": "Christmas Day",
+        "weihnacht2": "Boxing Day"
+      }
     }
   },
   "fuel": {

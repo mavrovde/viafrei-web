@@ -182,7 +182,8 @@
       "listsHead": "Uzávierky, kolóny a práce na ceste na diaľnici {road}",
       "noneHere": "žiadne",
       "more": "a ďalšie: {n} – váš AI asistent uvedie všetky",
-      "landFrom": "odtiaľto {land}"
+      "landFrom": "odtiaľto {land}",
+      "length": "asi {km} pozdĺž bodov Location Code List (schematicky)"
     },
     "kind": {
       "closure": "Uzávierka",
@@ -521,7 +522,9 @@
         "few": "{n} lokality",
         "many": "{n} lokality",
         "other": "{n} lokalít"
-      }
+      },
+      "qBan": "Kedy platí na diaľnici {road} najbližší zákaz jazdy nákladných vozidiel?",
+      "aRouteKm": "Pozdĺž bodov Location Code List je to asi {km} (schematicky)."
     },
     "amenity": {
       "head": "Vybavenie podľa vydavateľa: {list}",
@@ -597,7 +600,8 @@
       "rules": "Pravidlá",
       "stretch": "Zobraziť úsek okolo {junction}",
       "stand": "stav {t}",
-      "moreInGroup": "a ďalších {n} — hľadajte presnejšie"
+      "moreInGroup": "a ďalších {n} — hľadajte presnejšie",
+      "km": "{km} od začiatku trasy"
     },
     "messages": {
       "wording": "Znenie hlásenia ({source}):",
@@ -705,6 +709,34 @@
       "service": "Odpočívadlo s čerpacou stanicou",
       "parking": "Parkovanie",
       "charging": "Nabíjanie"
+    },
+    "ban": {
+      "head": "Zákaz jazdy nákladných vozidiel",
+      "scope": "V nedeľu a vo sviatok nesmú nákladné vozidlá nad 7,5 t a nákladné vozidlá s prívesom jazdiť od 0:00 do 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Dnes ({why}) platí zákaz do {t}.",
+      "nowLands": "Dnes ({why}) platí zákaz do {t} – na tejto diaľnici len v týchto krajinách: {lands}.",
+      "nextOne": "Najbližší deň zákazu: {list}.",
+      "next": "Najbližšie dni zákazu: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), len v týchto krajinách: {lands}",
+      "sunday": "nedeľa",
+      "summer": "Prázdninový zákaz {days}, 7:00 – 20:00, na úsekoch uvedených vo Ferienreiseverordnung – či k nim patrí aj táto diaľnica, uvádza nariadenie.",
+      "reviewed": "Sviatky podľa § 30 Abs. 4 StVO, overené {d} · Informatívne, nie právne poradenstvo.",
+      "landsNote": "Krajiny tejto diaľnice podľa najbližšej obce každej križovatky.",
+      "holiday": {
+        "neujahr": "Nový rok",
+        "karfreitag": "Veľký piatok",
+        "ostermontag": "Veľkonočný pondelok",
+        "maifeiertag": "1. máj",
+        "himmelfahrt": "Nanebovstúpenie Pána",
+        "pfingstmontag": "Svätodušný pondelok",
+        "fronleichnam": "Božie telo",
+        "einheit": "Deň nemeckej jednoty",
+        "reformationstag": "Pamiatka reformácie",
+        "allerheiligen": "Sviatok všetkých svätých",
+        "weihnacht1": "1. sviatok vianočný",
+        "weihnacht2": "2. sviatok vianočný"
+      }
     }
   },
   "fuel": {

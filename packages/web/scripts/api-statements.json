@@ -33,6 +33,9 @@
   "/v1/location": {
     "statements": {}
   },
+  "/v1/lorry-rules/outlook": {
+    "statements": {}
+  },
   "/v1/map/layers/motorways": {
     "statements": {}
   },
@@ -48,6 +51,9 @@
   "/v1/motorways": {
     "statements": {}
   },
+  "/v1/motorways/{road}/along": {
+    "statements": {}
+  },
   "/v1/motorways/{road}/car-parks": {
     "statements": {}
   },
@@ -60,7 +66,13 @@
   "/v1/motorways/{road}/crossings": {
     "statements": {}
   },
+  "/v1/motorways/{road}/exits/{exitId}": {
+    "statements": {}
+  },
   "/v1/motorways/{road}/parking-options": {
+    "statements": {}
+  },
+  "/v1/motorways/{road}/places": {
     "statements": {}
   },
   "/v1/motorways/{road}/road-weather": {

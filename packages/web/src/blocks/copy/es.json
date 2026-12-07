@@ -164,7 +164,8 @@
       "listsHead": "Cierres, atascos y obras en la {road}",
       "noneHere": "ninguno",
       "more": "y {n} más: su asistente de IA los nombra todos",
-      "landFrom": "desde aquí {land}"
+      "landFrom": "desde aquí {land}",
+      "length": "unos {km} a lo largo de los puntos de la Location Code List (esquemático)"
     },
     "kind": {
       "closure": "Cierre",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} estación",
         "other": "{n} estaciones"
-      }
+      },
+      "qBan": "¿Cuándo es la próxima prohibición de circulación para camiones en la {road}?",
+      "aRouteKm": "A lo largo de los puntos de la Location Code List son unos {km} (esquemático)."
     },
     "amenity": {
       "head": "Servicios según el editor: {list}",
@@ -559,7 +562,8 @@
       "rules": "Normas",
       "stretch": "Mostrar el tramo en torno a {junction}",
       "stand": "a las {t}",
-      "moreInGroup": "y {n} más – busque con más precisión"
+      "moreInGroup": "y {n} más – busque con más precisión",
+      "km": "{km} desde el inicio de la ruta"
     },
     "messages": {
       "wording": "El texto del editor ({source}):",
@@ -665,6 +669,34 @@
       "service": "Área de servicio con combustible",
       "parking": "Aparcamiento",
       "charging": "Recarga"
+    },
+    "ban": {
+      "head": "Prohibición de circulación para camiones",
+      "scope": "Los domingos y festivos, los camiones de más de 7,5 t y los camiones con remolque no pueden circular entre las 0:00 y las 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Hoy ({why}) la prohibición rige hasta {t}.",
+      "nowLands": "Hoy ({why}) la prohibición rige hasta {t}; a lo largo de esta autopista, solo en: {lands}.",
+      "nextOne": "Próximo día de prohibición: {list}.",
+      "next": "Próximos días de prohibición: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), solo en: {lands}",
+      "sunday": "domingo",
+      "summer": "Prohibición en temporada de vacaciones los {days}, de 7:00 a 20:00, en los tramos que enumera la Ferienreiseverordnung; si esta autopista es uno de ellos, lo dice el reglamento.",
+      "reviewed": "Festivos según el § 30 Abs. 4 StVO, revisado el {d} · Información, no asesoramiento jurídico.",
+      "landsNote": "Los estados federados de la autopista según el municipio más cercano a cada salida.",
+      "holiday": {
+        "neujahr": "Año Nuevo",
+        "karfreitag": "Viernes Santo",
+        "ostermontag": "Lunes de Pascua",
+        "maifeiertag": "1 de mayo",
+        "himmelfahrt": "Día de la Ascensión",
+        "pfingstmontag": "Lunes de Pentecostés",
+        "fronleichnam": "Corpus Christi",
+        "einheit": "Día de la Unidad Alemana",
+        "reformationstag": "Día de la Reforma",
+        "allerheiligen": "Todos los Santos",
+        "weihnacht1": "Navidad",
+        "weihnacht2": "San Esteban (26 de diciembre)"
+      }
     }
   },
   "fuel": {

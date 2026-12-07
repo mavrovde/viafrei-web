@@ -164,7 +164,8 @@
       "listsHead": "Fermetures, bouchons et travaux sur l’{road}",
       "noneHere": "aucun",
       "more": "et {n} de plus – votre assistant IA les cite tous",
-      "landFrom": "à partir d’ici {land}"
+      "landFrom": "à partir d’ici {land}",
+      "length": "environ {km} le long des points de la Location Code List (schématique)"
     },
     "kind": {
       "closure": "Fermeture",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} site",
         "other": "{n} sites"
-      }
+      },
+      "qBan": "Quand a lieu la prochaine interdiction de circuler pour les poids lourds sur l’{road} ?",
+      "aRouteKm": "Le long des points de la Location Code List, cela fait environ {km} (schématique)."
     },
     "amenity": {
       "head": "Équipements selon l’éditeur : {list}",
@@ -559,7 +562,8 @@
       "rules": "Règles",
       "stretch": "Afficher le tronçon autour de {junction}",
       "stand": "à {t}",
-      "moreInGroup": "et {n} de plus – précisez la recherche"
+      "moreInGroup": "et {n} de plus – précisez la recherche",
+      "km": "{km} depuis le début du trajet"
     },
     "messages": {
       "wording": "Le texte de l’éditeur ({source}) :",
@@ -665,6 +669,34 @@
       "service": "Aire de service avec carburant",
       "parking": "Stationnement",
       "charging": "Recharge"
+    },
+    "ban": {
+      "head": "Interdiction de circuler pour les poids lourds",
+      "scope": "Les dimanches et jours fériés, les poids lourds de plus de 7,5 t et les camions avec remorque ne peuvent pas circuler entre 0 h et 22 h. (§ 30 Abs. 3 StVO)",
+      "now": "Aujourd’hui ({why}), l’interdiction s’applique jusqu’à {t}.",
+      "nowLands": "Aujourd’hui ({why}), l’interdiction s’applique jusqu’à {t} – le long de cette autoroute seulement dans les Länder suivants : {lands}.",
+      "nextOne": "Prochain jour d’interdiction : {list}.",
+      "next": "Prochains jours d’interdiction : {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), seulement dans : {lands}",
+      "sunday": "dimanche",
+      "summer": "Interdiction pendant les vacances d’été les {days}, de 7 h à 20 h, sur les tronçons listés dans la Ferienreiseverordnung – c’est ce règlement qui dit si cette autoroute en fait partie.",
+      "reviewed": "Jours fériés selon le § 30 Abs. 4 StVO, vérifié le {d} · À titre d’information, pas un conseil juridique.",
+      "landsNote": "Les Länder de l’autoroute d’après la commune la plus proche de chaque sortie.",
+      "holiday": {
+        "neujahr": "Jour de l’An",
+        "karfreitag": "Vendredi saint",
+        "ostermontag": "Lundi de Pâques",
+        "maifeiertag": "1er mai",
+        "himmelfahrt": "Ascension",
+        "pfingstmontag": "Lundi de Pentecôte",
+        "fronleichnam": "Fête-Dieu",
+        "einheit": "Jour de l’Unité allemande",
+        "reformationstag": "Fête de la Réformation",
+        "allerheiligen": "Toussaint",
+        "weihnacht1": "Noël",
+        "weihnacht2": "Saint-Étienne (26 décembre)"
+      }
     }
   },
   "fuel": {

@@ -34,7 +34,10 @@ import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.
 import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, truckSpaceOf } from "./motorway-layers.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
-import { askHtml, faqHtml, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
+import { askHtml, banStatesOf, faqHtml, lorryBanHtml, roadLengthKm, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
+
+/** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
+export const BAN_DAYS = 7;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
 
@@ -436,7 +439,10 @@ export function routeHtml(lang: Lang, road: string, junctions: readonly Junction
     const mark = land === null ? "" : `<span class="motorway__landmark" id="${landAnchor(land)}">${esc(fill(c.landFrom, { land: names[land]! }))}</span> `;
     return `<li id="${esc(junctionAnchor(j))}">${mark}<a href="${esc(motorwayExitPath(lang, road, junctionSlug(j)))}">${label}</a>${mapPart(lang, j.lat, j.lon)}</li>`;
   });
-  return `${h}<p>${ends} · ${esc(plural(lang, c.n.junctions, junctions.length))}</p>${landsLine}<h3 class="motorway__h" id="mw-junctions">${esc(c.junctions)}</h3><ol class="motorway__junctions motorway__strip">${rows.join("")}</ol>`;
+  // today's `lengthHtml`: the road's schematic length, from the kilometre viafrei-api 2.7.1 states for its last junction
+  const km = roadLengthKm(junctions);
+  const length = km === null ? "" : `<p class="motorway__note">${esc(fill(c.length, { km: distanceText(lang, km * 1000) }))}</p>`;
+  return `${h}<p>${ends} · ${esc(plural(lang, c.n.junctions, junctions.length))}</p>${length}${landsLine}<h3 class="motorway__h" id="mw-junctions">${esc(c.junctions)}</h3><ol class="motorway__junctions motorway__strip">${rows.join("")}</ol>`;
 }
 
 /** An exit's path segment as the main app writes it: `exit-115-passau-nord` (the type prefix "AS " is not part of it). */
@@ -486,7 +492,13 @@ export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: 
           const exit = junctionsOf(list, road)?.find((j) => junctionSlug(j) === segment);
           return exit === undefined ? null : readBlock(cache, lang, "/v1/motorways/{road}/exits/{exitId}", { road, exitId: exit.id }, t);
         });
-  const [indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays] = await Promise.all([
+  // the lorry ban's outlook over the road's Länder, an exit page's over its junction's (today's `sectionLands`): asked once the list named them
+  const banP = listP.then((list) => {
+    const js = junctionsOf(list, road);
+    const states = js === null ? null : banStatesOf(js, segment === undefined ? null : (js.find((j) => junctionSlug(j) === segment) ?? null));
+    return states === null ? null : readBlock(cache, lang, "/v1/lorry-rules/outlook", { states, days: BAN_DAYS }, t);
+  });
+  const [indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
     o.indexed ?? false,
     readBlock(cache, lang, "/v1/motorways/{road}/conditions", at, t),
     listP,
@@ -502,12 +514,13 @@ export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: 
     readBlock(cache, lang, "/v1/motorways/{road}/charging", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/speed-cameras", at, t),
     exitP,
+    banP,
   ]);
-  return renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays }, o.segment, nowOf(), indexed, o.find ?? "");
+  return renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "");
 }
 
 /** The reads one page is written from; null where the API answered nothing usable (`lines`: the map's, absent: no map). */
-export type MotorwayReads = { readonly cond: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly lines?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null };
+export type MotorwayReads = { readonly cond: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly ban?: BlockRead | null; readonly lines?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null };
 
 type MotorwayWords = (typeof BLOCKS_COPY)[Lang]["mw"];
 
@@ -657,10 +670,10 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
     live.foot +
     routeHtml(lang, road, junctions) +
-    rulesHtml(lang, cond) +
+    rulesHtml(lang, cond, lorryBanHtml(lang, reads.ban, now)) +
     `<footer class="motorway__foot" id="mw-sources">${credits}</footer>` +
     (exit === null ? faqHtml(lang, road, countsOf(d), junctions, placed, cond, now) : "") +
-    askHtml(lang, { road, cond, list, counts: countsOf(d), reports: cond.stale ? [] : placed, planned, junctions, truck: truckSpaceOf(parking, js), fast: fastChargingOf(charging), parking, charging }, now);
+    askHtml(lang, { road, cond, list, counts: countsOf(d), reports: cond.stale ? [] : placed, planned, junctions, truck: truckSpaceOf(parking, js), fast: fastChargingOf(charging), parking, charging, ban: reads.ban ?? null }, now);
   // the search reads the page it stands on, so a result only ever points at a row the page shows
   const page = body.replace(SEARCH, () => motorwaySearchHtml(lang, { road, junctions, find, page: body, slug: junctionSlug }, now));
   const first = motorwayFirstHtml(lang, { road, lamp: d.lamp, cond, counts: countsOf(d), countsLine: countsText(lang, d), placed, junctions, list, map: map !== "", unread, ways }, now);

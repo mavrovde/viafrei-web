@@ -360,7 +360,8 @@ describe("the service cards from the released motorway operations, with today's 
     const html = await servicesPage("de", { getMotorwayConditions: () => ok(quiet) });
     const c = BLOCKS_COPY.de.mw.ask;
     const qs = all(html, ".motorway__examples q").map((e) => text(e));
-    expect(qs).toEqual([fill(c.qTruck, { road: ROAD }), fill(c.qCharge, { road: ROAD }), fill(c.qRoute, { road: ROAD })]);
+    // today's order: the lorry space, the charger, then the lorry ban's outlook before the route
+    expect(qs).toEqual([fill(c.qTruck, { road: ROAD }), fill(c.qCharge, { road: ROAD }), fill(c.qBan, { road: ROAD })]);
     const answers = all(html, ".motorway__examples .motorway__answer").map((e) => text(e));
     expect(answers[0]).toMatch(/^Autohof Probeort \(bei AS Probeort-5\): 12 frei \(Stand /u);
     expect(answers[1]).toMatch(/^An 1 Standort mit mindestens 150 kW, zum Beispiel Schnelllader Probeort \(bei AS Probeort-3\), bis 300 kW/u);

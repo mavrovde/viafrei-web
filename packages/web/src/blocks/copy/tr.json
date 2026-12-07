@@ -164,7 +164,8 @@
       "listsHead": "{road} otoyolunda kapanmalar, sıkışıklık ve yol çalışmaları",
       "noneHere": "yok",
       "more": "ve {n} tane daha – yapay zekâ asistanınız hepsini sayar",
-      "landFrom": "buradan itibaren {land}"
+      "landFrom": "buradan itibaren {land}",
+      "length": "Location Code List noktaları boyunca yaklaşık {km} (şematik)"
     },
     "kind": {
       "closure": "Kapatma",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n}",
         "other": "{n}"
-      }
+      },
+      "qBan": "{road} üzerinde bir sonraki kamyon yasağı ne zaman?",
+      "aRouteKm": "Location Code List noktaları boyunca bu yaklaşık {km} (şematik)."
     },
     "amenity": {
       "head": "Yayıncıya göre olanaklar: {list}",
@@ -559,7 +562,8 @@
       "rules": "Kurallar",
       "stretch": "{junction} çevresindeki kesimi göster",
       "stand": "{t} itibarıyla",
-      "moreInGroup": "ve {n} tane daha — daha kesin arayın"
+      "moreInGroup": "ve {n} tane daha — daha kesin arayın",
+      "km": "güzergâhın başından {km}"
     },
     "messages": {
       "wording": "Bildirim metni ({source}):",
@@ -665,6 +669,34 @@
       "service": "Akaryakıt ve dinlenme tesisi",
       "parking": "Otopark",
       "charging": "Şarj"
+    },
+    "ban": {
+      "head": "Kamyon trafik yasağı",
+      "scope": "Pazar günleri ve resmî tatillerde saat 0 ile 22 arasında 7,5 tonun üzerindeki kamyonlar ile römorklu kamyonlar yola çıkamaz. (§ 30 Abs. 3 StVO)",
+      "now": "Bugün ({why}) yasak saat {t}'e kadar geçerli.",
+      "nowLands": "Bugün ({why}) yasak saat {t}'e kadar geçerli – bu otoyolda yalnızca şu eyaletlerde: {lands}.",
+      "nextOne": "Bir sonraki yasak günü: {list}.",
+      "next": "Sonraki yasak günleri: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), yalnızca şu eyaletlerde: {lands}",
+      "sunday": "Pazar",
+      "summer": "Tatil sezonu yasağı: {days}, saat 7–20 arası, Ferienreiseverordnung'da sayılan kesimlerde – bu otoyolun bunlardan biri olup olmadığını yönetmelik söyler.",
+      "reviewed": "§ 30 Abs. 4 StVO'ya göre tatiller, {d} tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir.",
+      "landsNote": "Bu otoyolun eyaletleri, her kavşağın en yakın belediyesine göre.",
+      "holiday": {
+        "neujahr": "Yılbaşı",
+        "karfreitag": "Kutsal Cuma",
+        "ostermontag": "Paskalya Pazartesisi",
+        "maifeiertag": "1 Mayıs",
+        "himmelfahrt": "Göğe Yükseliş Günü",
+        "pfingstmontag": "Pentekost Pazartesisi",
+        "fronleichnam": "Kutsal Beden Bayramı",
+        "einheit": "Alman Birliği Günü",
+        "reformationstag": "Reform Günü",
+        "allerheiligen": "Azizler Günü",
+        "weihnacht1": "Noel",
+        "weihnacht2": "Noel'in ikinci günü"
+      }
     }
   },
   "fuel": {

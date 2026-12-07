@@ -164,7 +164,8 @@
       "listsHead": "Sperrungen, Staus und Baustellen auf der {road}",
       "noneHere": "keine",
       "more": "und {n} weitere – Ihr KI-Assistent nennt alle",
-      "landFrom": "ab hier {land}"
+      "landFrom": "ab hier {land}",
+      "length": "etwa {km} entlang der Punkte der Location Code List (schematisch)"
     },
     "kind": {
       "closure": "Sperrung",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} Standort",
         "other": "{n} Standorten"
-      }
+      },
+      "qBan": "Wann gilt auf der {road} das nächste Lkw-Fahrverbot?",
+      "aRouteKm": "Entlang der Punkte der Location Code List sind das etwa {km} (schematisch)."
     },
     "amenity": {
       "head": "Ausstattung laut Herausgeber: {list}",
@@ -559,7 +562,8 @@
       "rules": "Regeln",
       "stretch": "Abschnitt um {junction} zeigen",
       "stand": "Stand {t}",
-      "moreInGroup": "und {n} weitere – genauer suchen"
+      "moreInGroup": "und {n} weitere – genauer suchen",
+      "km": "{km} ab Anfang der Strecke"
     },
     "messages": {
       "wording": "Wortlaut der Meldung ({source}):",
@@ -665,6 +669,34 @@
       "service": "Tank- und Rastanlage",
       "parking": "Parken",
       "charging": "Laden"
+    },
+    "ban": {
+      "head": "Lkw-Fahrverbot",
+      "scope": "Sonntags und an Feiertagen dürfen Lkw über 7,5 t sowie Lkw mit Anhänger von 0 bis 22 Uhr nicht fahren. (§ 30 Abs. 3 StVO)",
+      "now": "Heute ({why}) gilt das Verbot bis {t}.",
+      "nowLands": "Heute ({why}) gilt das Verbot bis {t} – an dieser Autobahn nur in {lands}.",
+      "nextOne": "Nächster Verbotstag: {list}.",
+      "next": "Nächste Verbotstage: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), nur in {lands}",
+      "sunday": "Sonntag",
+      "summer": "Ferienreiseverbot am {days} von 7 bis 20 Uhr auf den in der Ferienreiseverordnung genannten Abschnitten – ob diese Autobahn dazugehört, steht in der Verordnung.",
+      "reviewed": "Feiertage nach § 30 Abs. 4 StVO, geprüft am {d} · Informativ, keine Rechtsberatung.",
+      "landsNote": "Länder dieser Autobahn nach der nächstgelegenen Gemeinde jeder Anschlussstelle.",
+      "holiday": {
+        "neujahr": "Neujahr",
+        "karfreitag": "Karfreitag",
+        "ostermontag": "Ostermontag",
+        "maifeiertag": "1. Mai",
+        "himmelfahrt": "Christi Himmelfahrt",
+        "pfingstmontag": "Pfingstmontag",
+        "fronleichnam": "Fronleichnam",
+        "einheit": "Tag der Deutschen Einheit",
+        "reformationstag": "Reformationstag",
+        "allerheiligen": "Allerheiligen",
+        "weihnacht1": "1. Weihnachtstag",
+        "weihnacht2": "2. Weihnachtstag"
+      }
     }
   },
   "fuel": {

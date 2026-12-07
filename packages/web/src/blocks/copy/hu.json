@@ -164,7 +164,8 @@
       "listsHead": "Lezárások, dugók és útépítések – {road}",
       "noneHere": "nincs",
       "more": "és további: {n} – MI-asszisztense mindet megnevezi",
-      "landFrom": "innen {land}"
+      "landFrom": "innen {land}",
+      "length": "kb. {km} a Location Code List pontjai mentén (sematikus)"
     },
     "kind": {
       "closure": "Lezárás",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} helyszín",
         "other": "{n} helyszín"
-      }
+      },
+      "qBan": "Mikor lesz a következő teherforgalmi tilalom a(z) {road} autópályán?",
+      "aRouteKm": "A Location Code List pontjai mentén ez kb. {km} (sematikus)."
     },
     "amenity": {
       "head": "Szolgáltatások a kiadó szerint: {list}",
@@ -559,7 +562,8 @@
       "rules": "Szabályok",
       "stretch": "A(z) {junction} körüli szakasz megjelenítése",
       "stand": "állapot: {t}",
-      "moreInGroup": "és még {n} — keressen pontosabban"
+      "moreInGroup": "és még {n} — keressen pontosabban",
+      "km": "{km} az útvonal kezdetétől"
     },
     "messages": {
       "wording": "A kiadó szövege ({source}):",
@@ -665,6 +669,34 @@
       "service": "Pihenőhely benzinkúttal",
       "parking": "Parkolás",
       "charging": "Töltés"
+    },
+    "ban": {
+      "head": "Teherforgalmi tilalom",
+      "scope": "Vasárnap és ünnepnapokon a 7,5 t feletti tehergépjárművek és a pótkocsis tehergépjárművek 00:00 és 22:00 között nem közlekedhetnek. (§ 30 Abs. 3 StVO)",
+      "now": "Ma ({why}) a tilalom eddig érvényes: {t}.",
+      "nowLands": "Ma ({why}) a tilalom eddig érvényes: {t} – ezen az autópályán csak itt: {lands}.",
+      "nextOne": "Következő tilalmi nap: {list}.",
+      "next": "Következő tilalmi napok: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), csak itt: {lands}",
+      "sunday": "vasárnap",
+      "summer": "Nyári szezonális tilalom ezeken a napokon: {days}, 07:00–20:00, a Ferienreiseverordnung által felsorolt szakaszokon – hogy ez az autópálya köztük van-e, azt a rendelet mondja meg.",
+      "reviewed": "Ünnepnapok a § 30 Abs. 4 StVO szerint, ellenőrizve: {d} · Tájékoztató jellegű, nem jogi tanács.",
+      "landsNote": "Az autópálya tartományai minden csomópont legközelebbi települése szerint.",
+      "holiday": {
+        "neujahr": "Újév",
+        "karfreitag": "Nagypéntek",
+        "ostermontag": "Húsvéthétfő",
+        "maifeiertag": "Május 1.",
+        "himmelfahrt": "Áldozócsütörtök",
+        "pfingstmontag": "Pünkösdhétfő",
+        "fronleichnam": "Úrnapja",
+        "einheit": "A német egység napja",
+        "reformationstag": "A reformáció napja",
+        "allerheiligen": "Mindenszentek",
+        "weihnacht1": "Karácsony első napja",
+        "weihnacht2": "Karácsony második napja"
+      }
     }
   },
   "fuel": {

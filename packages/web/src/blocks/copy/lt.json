@@ -182,7 +182,8 @@
       "listsHead": "Uždarymai, spūstys ir kelio darbai greitkelyje {road}",
       "noneHere": "nėra",
       "more": "ir dar {n} – jūsų DI asistentas nurodys juos visus",
-      "landFrom": "nuo čia {land}"
+      "landFrom": "nuo čia {land}",
+      "length": "apie {km} pagal Vietų kodų sąrašo taškus (schemiškai)"
     },
     "kind": {
       "closure": "Uždarymas",
@@ -521,7 +522,9 @@
         "few": "{n} vietos",
         "many": "{n} vietos",
         "other": "{n} vietų"
-      }
+      },
+      "qBan": "Kada kitas sunkvežimių eismo draudimas greitkelyje {road}?",
+      "aRouteKm": "Pagal Vietų kodų sąrašo taškus tai apie {km} (schemiškai)."
     },
     "amenity": {
       "head": "Įranga pagal leidėją: {list}",
@@ -597,7 +600,8 @@
       "rules": "Taisyklės",
       "stretch": "Rodyti atkarpą prie {junction}",
       "stand": "{t} duomenimis",
-      "moreInGroup": "ir dar {n} — ieškokite tiksliau"
+      "moreInGroup": "ir dar {n} — ieškokite tiksliau",
+      "km": "{km} nuo maršruto pradžios"
     },
     "messages": {
       "wording": "Leidėjo formuluotė ({source}):",
@@ -705,6 +709,34 @@
       "service": "Poilsio aikštelė su degaline",
       "parking": "Parkavimas",
       "charging": "Įkrovimas"
+    },
+    "ban": {
+      "head": "Sunkvežimių eismo draudimas",
+      "scope": "Sekmadieniais ir šventinėmis dienomis sunkvežimiams virš 7,5 t ir sunkvežimiams su priekabomis važiuoti draudžiama nuo 00:00 iki 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Šiandien ({why}) draudimas galioja iki {t}.",
+      "nowLands": "Šiandien ({why}) draudimas galioja iki {t} – palei šį greitkelį tik: {lands}.",
+      "nextOne": "Kita draudimo diena: {list}.",
+      "next": "Kitos draudimo dienos: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), tik: {lands}",
+      "sunday": "Sekmadienis",
+      "summer": "Atostogų sezono draudimas {days}, 07:00–20:00, Ferienreiseverordnung išvardytose atkarpose – ar šis greitkelis yra tarp jų, nurodo pats reglamentas.",
+      "reviewed": "Šventės pagal § 30 Abs. 4 StVO, peržiūrėta {d} · Informacija, o ne teisinė konsultacija.",
+      "landsNote": "Greitkelio žemės pagal artimiausią kiekvienos sankryžos savivaldybę.",
+      "holiday": {
+        "neujahr": "Naujieji metai",
+        "karfreitag": "Didysis penktadienis",
+        "ostermontag": "Velykų pirmadienis",
+        "maifeiertag": "Gegužės 1-oji",
+        "himmelfahrt": "Kristaus Žengimas į dangų",
+        "pfingstmontag": "Sekminių pirmadienis",
+        "fronleichnam": "Devintinės",
+        "einheit": "Vokietijos vienybės diena",
+        "reformationstag": "Reformacijos diena",
+        "allerheiligen": "Visų šventųjų diena",
+        "weihnacht1": "Kalėdos",
+        "weihnacht2": "Antroji Kalėdų diena"
+      }
     }
   },
   "fuel": {

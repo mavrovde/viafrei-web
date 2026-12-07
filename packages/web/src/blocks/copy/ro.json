@@ -173,7 +173,8 @@
       "listsHead": "Închideri, ambuteiaje și lucrări pe {road}",
       "noneHere": "niciuna",
       "more": "și încă {n} – asistentul tău AI le numește pe toate",
-      "landFrom": "de aici {land}"
+      "landFrom": "de aici {land}",
+      "length": "aproximativ {km} de-a lungul punctelor din Location Code List (schematic)"
     },
     "kind": {
       "closure": "Închidere",
@@ -505,7 +506,9 @@
         "one": "{n} locație",
         "few": "{n} locații",
         "other": "{n} de locații"
-      }
+      },
+      "qBan": "Când este următoarea interdicție pentru camioane pe {road}?",
+      "aRouteKm": "De-a lungul punctelor din Location Code List sunt aproximativ {km} (schematic)."
     },
     "amenity": {
       "head": "Dotări potrivit editorului: {list}",
@@ -578,7 +581,8 @@
       "rules": "Reguli",
       "stretch": "Afișați porțiunea din jurul {junction}",
       "stand": "la {t}",
-      "moreInGroup": "și încă {n} — căutați mai precis"
+      "moreInGroup": "și încă {n} — căutați mai precis",
+      "km": "{km} de la începutul traseului"
     },
     "messages": {
       "wording": "Textul mesajului ({source}):",
@@ -685,6 +689,34 @@
       "service": "Benzinărie și zonă de odihnă",
       "parking": "Parcare",
       "charging": "Încărcare"
+    },
+    "ban": {
+      "head": "Interdicția de circulație pentru camioane",
+      "scope": "Duminica și în zilele de sărbătoare, între orele 0 și 22, camioanele de peste 7,5 t și camioanele cu remorcă nu au voie să circule. (§ 30 Abs. 3 StVO)",
+      "now": "Astăzi ({why}) interdicția se aplică până la {t}.",
+      "nowLands": "Astăzi ({why}) interdicția se aplică până la {t} – pe această autostradă doar în: {lands}.",
+      "nextOne": "Următoarea zi cu interdicție: {list}.",
+      "next": "Următoarele zile cu interdicție: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), doar în: {lands}",
+      "sunday": "duminică",
+      "summer": "Interdicția din sezonul de vacanță pe {days}, între orele 7 și 20, pe porțiunile enumerate în Ferienreiseverordnung – dacă această autostradă se numără printre ele, o spune regulamentul.",
+      "reviewed": "Sărbători conform § 30 Abs. 4 StVO, verificat la {d} · Cu titlu informativ, nu consultanță juridică.",
+      "landsNote": "Landurile acestei autostrăzi – după cea mai apropiată comună a fiecărui nod.",
+      "holiday": {
+        "neujahr": "Anul Nou",
+        "karfreitag": "Vinerea Mare",
+        "ostermontag": "a doua zi de Paște",
+        "maifeiertag": "1 Mai",
+        "himmelfahrt": "Înălțarea Domnului",
+        "pfingstmontag": "a doua zi de Rusalii",
+        "fronleichnam": "Sărbătoarea Trupului Domnului",
+        "einheit": "Ziua Unității Germane",
+        "reformationstag": "Ziua Reformei",
+        "allerheiligen": "Ziua Tuturor Sfinților",
+        "weihnacht1": "Crăciunul",
+        "weihnacht2": "a doua zi de Crăciun"
+      }
     }
   },
   "fuel": {

@@ -24,8 +24,8 @@ import { distanceText } from "./place-fuel.js";
 import { metresBetween } from "./site-search.js";
 import type { PlacedReport } from "./motorway-sections.js";
 
-/** A junction of the road as viafrei-api lists it (`/v1/motorways`, `exits`). */
-export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number };
+/** A junction of the road as viafrei-api lists it (`/v1/motorways`, `exits`); since 2.7.1 with its schematic kilometre and its place in the road's order (null where the register holds none). */
+export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
 
 /** The anchor of a junction's row in the route (`routeHtml`). */
 export const junctionAnchor = (j: Pick<RoadJunction, "id">): string => `mw-j-${j.id.replace(/[^A-Za-z0-9_-]/g, "-")}`;

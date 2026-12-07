@@ -27,14 +27,17 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+/** A row's text or number, or the word the card says where the answer leaves it out. */
+const strOr = (v: unknown, fallback: string): string => str(v) ?? fallback;
+const numOr = (v: unknown, fallback: number): number => num(v) ?? fallback;
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 
 /** A template with HTML slots: the template escaped, the slots put in as given. */
 function fillHtml(template: string, slots: Readonly<Record<string, string>>, vars: Readonly<Record<string, string | number>> = {}): string {
   const keys = Object.keys(slots);
   let out: string = esc(fill(template, { ...vars, ...Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`])) }));
-  keys.forEach((k, i) => {
-    out = out.replace(`\u0000${String(i)}\u0000`, () => slots[k] ?? "");
+  Object.values(slots).forEach((v, i) => {
+    out = out.replace(`\u0000${String(i)}\u0000`, () => v);
   });
   return out;
 }
@@ -74,7 +77,7 @@ function junctionLinkHtml(j: AlongJunction): string {
 }
 
 /** The where line of a row placed between two junctions (or at one), with its Land, as the page's entries write it. */
-function placedWhere(lang: Lang, a: AlongJunction | null, b: AlongJunction | null): string {
+function placedWhere(lang: Lang, a: AlongJunction, b: AlongJunction | null): string {
   const s: Situation = {
     id: "",
     kind: "other",
@@ -89,15 +92,12 @@ function placedWhere(lang: Lang, a: AlongJunction | null, b: AlongJunction | nul
     textLanguage: "de",
     blocked: false,
     closureScope: null,
-    position: { junctionFrom: a?.name ?? null, junctionTo: b?.name ?? null, junctionFromNumber: a?.number ?? null, junctionToNumber: b?.number ?? null },
+    position: { junctionFrom: a.name, junctionTo: b?.name ?? null, junctionFromNumber: a.number, junctionToNumber: b?.number ?? null },
     sourceFamily: "",
-    state: a?.state ?? b?.state ?? null,
+    state: a.state,
   };
-  const byName = new Map([a, b].filter((x): x is AlongJunction => x !== null).map((x) => [x.name, x]));
-  return whereHtml(lang, s, (n) => {
-    const j = byName.get(n);
-    return j === undefined ? null : `#${junctionAnchor(j)}`;
-  });
+  // the names asked are the two junctions' own: the start's, else the end's (asked only when the row names one)
+  return whereHtml(lang, s, (n) => `#${junctionAnchor(n === a.name ? a : b!)}`);
 }
 
 /** The part of the answer, or null when the answer has none (not asked, or no answer at all). */
@@ -131,17 +131,17 @@ export function coverageHtml(lang: Lang, sight: readonly Record<string, unknown>
 function messageRow(lang: Lang, r: BlockRead, m: Record<string, unknown>, k: number, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.messages;
   const kinds = c.kinds as Readonly<Record<string, string>>;
-  const kind = `<strong>${esc(kinds[str(m["kind"]) ?? "other"] ?? c.kinds.other)}</strong>`;
+  const kind = `<strong>${esc(kinds[strOr(m["kind"], "other")] ?? c.kinds.other)}</strong>`;
   const j = junctionOf(m["junction"]);
   const where = j === null ? "" : placedWhere(lang, j, j);
   const delayS = num(m["delaySeconds"]);
   const delay = delayS !== null && delayS >= 60 ? esc(fill(c.delay, { m: Math.round(delayS / 60) })) : "";
   const both = m["bothDirections"] === true ? esc(c.both) : "";
-  const copies = num(m["copies"]) ?? 1;
+  const copies = numOr(m["copies"], 1);
   const fold = copies > 1 ? `<span class="motorway__fold">${esc(plural(lang, c.fold, copies))}</span>` : "";
   const facts = [kind, delay, both, fold].filter((x) => x !== "").join(" · ");
   const words = [...new Set([m["title"], m["place"], m["detail"]].map(str).filter((x): x is string => x !== null).map((x) => x.trim()))].join(" — ");
-  const author = str(m["authorFamily"]) ?? str(m["sourceFamily"]) ?? "";
+  const author = str(m["authorFamily"]) ?? strOr(m["sourceFamily"], "");
   const authorName = sourceNames(r.meta.attribution, author)[0] ?? author;
   const wording = lang === "de" && words !== "" ? `<span class="pcard__sub motorway__wording">${fillHtml(c.wording, { source: nameHtml(authorName) })} <q lang="de">${esc(words)}</q></span>` : "";
   const credited = Array.isArray(m["creditedFamilies"]) ? (m["creditedFamilies"] as unknown[]).filter((x): x is string => typeof x === "string") : [];
@@ -174,7 +174,7 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   const listed = items.slice(0, MESSAGES_SHOWN);
   const more = items.length > listed.length ? `<p class="motorway__more">${esc(fill(m.more, { n: items.length - listed.length }))}</p>` : "";
   const german = lang !== "de" && listed.length > 0 ? `<p class="motorway__note">${esc(m.wordingGerman)}</p>` : "";
-  const toldN = num(p["toldByLand"]) ?? 0;
+  const toldN = numOr(p["toldByLand"], 0);
   const told = toldN > 0 ? `<p class="motorway__note">${esc(fill(m.toldByLand, { n: toldN }))}</p>` : "";
   const cut = p["truncated"] === true ? `<p class="motorway__note">${esc(m.truncated)}</p>` : "";
   const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list motorway__msgs">${listed.map((x, k) => messageRow(lang, r, x, k, now)).join("")}</ul>`;
@@ -194,7 +194,7 @@ export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const b = c.bridges;
   const items = arr(p["items"]);
   const rows = items.map((x, k) => {
-    const name = str(x["name"]) ?? "";
+    const name = strOr(x["name"], "");
     const state = `<strong>${esc(x["state"] === "closed" ? b.closed : b.restricted)}</strong>`;
     const text = str(x["text"]);
     const words = lang === "de" && text !== null ? ` · ${fillHtml(b.state, { state: `<q lang="de">${esc(text)}</q>` })}` : "";
@@ -247,7 +247,7 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string 
     const b = standingEnd(x["toNumber"], x["to"], junctionOf(x["toJunction"]));
     const between = a !== "" && b !== "" ? ` · ${fillHtml(d.between, { a, b })}` : "";
     const dir = str(x["direction"]);
-    rows.push(`<li><strong>${fillHtml(d.bw, { u: nameHtml(str(x["uNumber"]) ?? "") })}</strong>${between}${dir === null ? "" : ` · ${nameHtml(dir)}`}</li>`);
+    rows.push(`<li><strong>${fillHtml(d.bw, { u: nameHtml(strOr(x["uNumber"], "")) })}</strong>${between}${dir === null ? "" : ` · ${nameHtml(dir)}`}</li>`);
   }
   const more = standingAll.length > standing.length ? `<p class="motorway__more">${esc(fill(d.moreBw, { n: standingAll.length - standing.length }))}</p>` : "";
   const hh =
@@ -257,7 +257,7 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string 
           .map((x) => {
             const street = str(x["detail"]);
             const nearest = street === null ? "" : `${fillHtml(d.nearest, { street: nameHtml(street) })}; `;
-            return `<li>${nameHtml(str(x["name"]) ?? "")} (${nearest}${esc(distanceText(lang, num(x["distanceM"]) ?? 0))})${mapOf(lang, x["location"])}</li>`;
+            return `<li>${nameHtml(strOr(x["name"], ""))} (${nearest}${esc(distanceText(lang, numOr(x["distanceM"], 0)))})${mapOf(lang, x["location"])}</li>`;
           })
           .join("")}</ul></div>`;
   const n = rows.length + near.length;
@@ -285,7 +285,7 @@ export function bordersCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const c = BLOCKS_COPY[lang].mw;
   const rows = items.map((x) => {
     const ferry = x["variant"] === "ferry" ? ` (${esc(c.borders.ferry)})` : "";
-    return `<li>${nameHtml(str(x["name"]) ?? "")}${ferry} · ${esc(distanceText(lang, num(x["distanceM"]) ?? 0))}${mapOf(lang, x["location"])}</li>`;
+    return `<li>${nameHtml(strOr(x["name"], ""))}${ferry} · ${esc(distanceText(lang, numOr(x["distanceM"], 0)))}${mapOf(lang, x["location"])}</li>`;
   });
   const note = `<p class="motorway__note motorway__border">${esc(c.borders.coverage)}</p>`;
   return cardHtml(lang, "borders", c.cards.kind.borders, rows.length, freshHtml(lang, r, now), (rows.length === 0 ? "" : listHtml(rows)) + note + (rows.length === 0 ? "" : creditsFor(lang, r, familiesOf(items))));
@@ -318,7 +318,7 @@ export function lorryKindOf(kind: string): LorryKindWord {
 /** A restriction's kind and value as today's card prints it ("Durchfahrtshöhe 3,8 m"), with its additional signs. */
 export function lorryWhatHtml(lang: Lang, x: Record<string, unknown>): string {
   const l = BLOCKS_COPY[lang].mw.lorry;
-  const kind = lorryKindOf(str(x["kind"]) ?? "other");
+  const kind = lorryKindOf(strOr(x["kind"], "other"));
   const word = l.kind[kind];
   const value = num(x["value"]);
   const unit = str(x["unit"]);
@@ -334,7 +334,7 @@ export function lorryWhatHtml(lang: Lang, x: Record<string, unknown>): string {
     what = esc(kind === "hgv_ban" ? `${fill(l.hgvOver, { kind: word, v })}${signNo}` : `${word} ${v}`);
   }
   const signs = (Array.isArray(x["additionalSigns"]) ? (x["additionalSigns"] as unknown[]) : []).filter((s): s is string => typeof s === "string" && s.trim() !== "");
-  return what + signs.map((s) => `, ${fillHtml(l.additionalSign, { text: `${esc(l.quote[0] ?? "")}${nameHtml(s.trim())}${esc(l.quote[1] ?? "")}` })}`).join("");
+  return what + signs.map((s) => `, ${fillHtml(l.additionalSign, { text: l.quote.map(esc).join(nameHtml(s.trim())) })}`).join("");
 }
 
 /** One lorry row as today's entry writes it: where (its junctions), what (and its street), when (as published), who. */
@@ -349,11 +349,11 @@ function lorryOfferHtml(lang: Lang, dbs: readonly string[]): string {
   if (dbs.length === 0) return "";
   const l = BLOCKS_COPY[lang].mw.lorry;
   const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(BLOCKS_COPY[lang].mw.parking.offerLink)}</a>`;
-  const q = (d: string): string => `${l.quote[0] ?? ""}${d}${l.quote[1] ?? ""}`;
+  const q = (d: string): string => l.quote.join(d);
   const text =
     dbs.length === 1
-      ? fill(l.odblOffer, { db: dbs[0] ?? "", link: "\u0000" })
-      : fill(l.odblOfferMany, { dbs: `${dbs.slice(0, -1).map(q).join(", ")} ${l.and} ${q(dbs[dbs.length - 1] ?? "")}`, link: "\u0000" });
+      ? fill(l.odblOffer, { db: dbs.join(""), link: "\u0000" })
+      : fill(l.odblOfferMany, { dbs: `${dbs.slice(0, -1).map(q).join(", ")} ${l.and} ${dbs.slice(-1).map(q).join("")}`, link: "\u0000" });
   return `<p class="tile__licence">${esc(text).replace("\u0000", link)}</p>`;
 }
 
@@ -372,15 +372,15 @@ export function lorryCard(lang: Lang, r: BlockRead | null, order: ReadonlyMap<st
   if (blocks.length === 0) return "";
   const n = (x: number): string => numberFormat(TAGS[lang]).format(x);
   const counts = blocks.map((b) => {
-    const who = nameHtml(str(b["publisher"]) ?? "");
+    const who = nameHtml(strOr(b["publisher"], ""));
     const out: string[] = [];
-    const restrictions = num(b["restrictions"]) ?? 0;
-    const kinds = arr(b["kinds"]).map((k) => `${esc(l.kind[lorryKindOf(str(k["kind"]) ?? "other")])} ${esc(n(num(k["count"]) ?? 0))}`).join(", ");
+    const restrictions = numOr(b["restrictions"], 0);
+    const kinds = arr(b["kinds"]).map((k) => `${esc(l.kind[lorryKindOf(strOr(k["kind"], "other"))])} ${esc(n(numOr(k["count"], 0)))}`).join(", ");
     if (restrictions > 0) out.push(`<li>${fillHtml(l.restrictions, { who, n: esc(n(restrictions)), kinds })}</li>`);
-    const segments = num(b["prioritySegments"]) ?? 0;
-    if (segments > 0) out.push(`<li>${fillHtml(l.priority, { who, n: esc(n(segments)), routes: esc(n(num(b["priorityRoutes"]) ?? 0)) })}</li>`);
-    const items = num(b["itemsLeftOut"]) ?? 0;
-    const sections = num(b["sectionsLeftOut"]) ?? 0;
+    const segments = numOr(b["prioritySegments"], 0);
+    if (segments > 0) out.push(`<li>${fillHtml(l.priority, { who, n: esc(n(segments)), routes: esc(n(numOr(b["priorityRoutes"], 0))) })}</li>`);
+    const items = numOr(b["itemsLeftOut"], 0);
+    const sections = numOr(b["sectionsLeftOut"], 0);
     const rest = [...(items > 0 ? [fill(l.cutItems, { n: n(items) })] : []), ...(sections > 0 ? [fill(l.cutSections, { n: n(sections) })] : [])];
     if (rest.length > 0) out.push(`<li>${fillHtml(l.cut, { who, rest: esc(rest.join(", ")) })}</li>`);
     return out.join("");
@@ -388,29 +388,32 @@ export function lorryCard(lang: Lang, r: BlockRead | null, order: ReadonlyMap<st
   const rows: { readonly html: string; readonly at: number }[] = [];
   let unplaced = 0;
   for (const b of blocks) {
-    const publisher = str(b["publisher"]) ?? "";
-    unplaced += num(b["unplaced"]) ?? 0;
-    const place = (a: AlongJunction | null): number | null => (a === null ? null : (order.get(a.id) ?? null));
+    const publisher = strOr(b["publisher"], "");
+    unplaced += numOr(b["unplaced"], 0);
+    // a row's own start junction and its place in the route's order; null when the route does not hold it
+    const placed = (v: unknown): { readonly a: AlongJunction; readonly at: number } | null => {
+      const a = junctionOf(v);
+      const at = a === null ? undefined : order.get(a.id);
+      return a === null || at === undefined ? null : { a, at };
+    };
     for (const x of arr(b["items"])) {
-      const a = junctionOf(x["junctionFrom"]);
-      const at = place(a);
-      if (at === null) {
+      const p = placed(x["junctionFrom"]);
+      if (p === null) {
         unplaced += 1;
         continue;
       }
       const street = [str(x["street"]), str(x["municipality"])].filter((s): s is string => s !== null).join(", ");
       const what = street === "" ? lorryWhatHtml(lang, x) : `${lorryWhatHtml(lang, x)} — ${nameHtml(street)}`;
       const hours = [lang === "de" ? str(x["days"]) : null, str(x["times"])].filter((s): s is string => s !== null).join(" ");
-      rows.push({ at, html: lorryRowHtml(lang, placedWhere(lang, a, junctionOf(x["junctionTo"])), what, hours, publisher, x["location"]) });
+      rows.push({ at: p.at, html: lorryRowHtml(lang, placedWhere(lang, p.a, junctionOf(x["junctionTo"])), what, hours, publisher, x["location"]) });
     }
     for (const x of arr(b["stretches"])) {
-      const a = junctionOf(x["junctionFrom"]);
-      const at = place(a);
-      if (at === null) {
+      const p = placed(x["junctionFrom"]);
+      if (p === null) {
         unplaced += 1;
         continue;
       }
-      rows.push({ at, html: lorryRowHtml(lang, placedWhere(lang, a, junctionOf(x["junctionTo"])), esc(l.priorityPlain), "", publisher, x["location"]) });
+      rows.push({ at: p.at, html: lorryRowHtml(lang, placedWhere(lang, p.a, junctionOf(x["junctionTo"])), esc(l.priorityPlain), "", publisher, x["location"]) });
     }
   }
   const sorted = [...rows].sort((a, b) => a.at - b.at).map((x) => x.html);
@@ -441,7 +444,7 @@ export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const rows = items.map((x, k) => {
     const j = junctionOf(x["junction"]);
     const at = j === null ? esc(c.parking.along) : fillHtml(c.parking.at, { junction: junctionLinkHtml(j) });
-    return `<li id="mw-cam${String(k)}">${nameHtml(str(x["label"]) ?? "")} · ${at}${mapOf(lang, x["location"])}</li>`;
+    return `<li id="mw-cam${String(k)}">${nameHtml(strOr(x["label"], ""))} · ${at}${mapOf(lang, x["location"])}</li>`;
   });
   const viewOn = str(p["viewOn"]);
   const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${esc(c.cameras.viewOn)}</a>. `;
@@ -473,14 +476,15 @@ function stopHtml(lang: Lang, next: Record<string, unknown> | null, withinM: num
   if (next === null) return `<p class="exitways__next">${esc(fill(c.noStop, { d: distanceText(lang, withinM) }))}</p>`;
   const kind = next["kind"] === "charging" ? c.charging : next["kind"] === "parking" ? c.parking : c.service;
   const name = str(next["name"]);
-  const ahead = num(next["aheadM"]) ?? 0;
+  const ahead = numOr(next["aheadM"], 0);
   const where = ahead < 1 ? esc(c.atJunction) : esc(distanceText(lang, ahead));
   return `<p class="exitways__next"><strong>${esc(c.nextStop)}</strong>: ${esc(kind)}${name === null ? "" : ` · ${nameHtml(name)}`} · ${where}${mapOf(lang, next["at"])}</p>`;
 }
 
 function wayHtml(lang: Lang, w: Record<string, unknown>, live: string, aroundM: number, withinM: number): string {
   const c = BLOCKS_COPY[lang].mw.exitWays;
-  const kinds = BLOCKS_COPY[lang].mw.messages.kinds as Readonly<Record<string, string>>;
+  const words = BLOCKS_COPY[lang].mw.messages.kinds;
+  const kinds = words as Readonly<Record<string, string>>;
   const sense = w["direction"] === "neg" ? "neg" : "pos";
   const to = isObj(w["towards"]) ? str(w["towards"]["name"]) : null;
   const head = to === null ? esc(sense === "pos" ? "→" : "←") : fillHtml(c.towards, { to: nameHtml(to) });
@@ -495,10 +499,10 @@ function wayHtml(lang: Lang, w: Record<string, unknown>, live: string, aroundM: 
         ? `<p class="exitways__none">${esc(fill(c.nothing, { d: distanceText(lang, aroundM) }))}</p>`
         : `<ul class="exitways__list">${listed
             .map((s) => {
-              const kind = str(s["kind"]) ?? "warning";
+              const kind = strOr(s["kind"], "warning");
               const title = str(s["title"]);
-              const line = `<strong>${esc(kinds[kind] ?? kinds["other"] ?? "")}</strong>${title === null ? "" : ` · ${esc(title)}`}`;
-              return `<li class="exitways__item exitways__item--${esc(kind)}">${line}<br><span class="exitways__pos">${esc(aheadText(lang, num(s["aheadM"]) ?? 0, num(s["distanceM"]) ?? 0))}</span></li>`;
+              const line = `<strong>${esc(kinds[kind] ?? words.other)}</strong>${title === null ? "" : ` · ${esc(title)}`}`;
+              return `<li class="exitways__item exitways__item--${esc(kind)}">${line}<br><span class="exitways__pos">${esc(aheadText(lang, numOr(s["aheadM"], 0), numOr(s["distanceM"], 0)))}</span></li>`;
             })
             .join("")}${rest > 0 ? `<li class="exitways__more"><a class="mw-in" href="#motorway-now-t">+${String(rest)}</a></li>` : ""}</ul>`;
   return `<div class="exitways__way exitways__way--${sense}" role="group" aria-labelledby="${id}"><h3 class="exitways__to" id="${id}">${head}</h3>${events}${stopHtml(lang, isObj(w["next"]) ? w["next"] : null, withinM)}</div>`;
@@ -515,9 +519,9 @@ export function exitWaysHtml(lang: Lang, r: BlockRead | null): string {
   const c = BLOCKS_COPY[lang].mw.exitWays;
   const ways = arr(d["ways"]);
   if (ways.length === 0) return "";
-  const live = str(d["live"]) ?? "unread";
-  const aroundM = num(d["aroundM"]) ?? 0;
-  const withinM = num(d["nextWithinM"]) ?? 0;
+  const live = strOr(d["live"], "unread");
+  const aroundM = numOr(d["aroundM"], 0);
+  const withinM = numOr(d["nextWithinM"], 0);
   const unread = live === "unread" ? `<p class="exitways__unread">${esc(c.unread)}</p>` : "";
   return (
     `<section class="exitways" id="exit-ways" aria-labelledby="exit-ways-h"><h2 class="exitways__h" id="exit-ways-h">${esc(fill(c.head, { d: distanceText(lang, aroundM) }))}</h2>${unread}` +

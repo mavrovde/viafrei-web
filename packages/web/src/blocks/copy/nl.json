@@ -164,7 +164,8 @@
       "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}",
       "noneHere": "geen",
       "more": "en nog {n} – je AI-assistent noemt ze allemaal",
-      "landFrom": "vanaf hier {land}"
+      "landFrom": "vanaf hier {land}",
+      "length": "ongeveer {km} langs de punten van de Location Code List (schematisch)"
     },
     "kind": {
       "closure": "Afsluiting",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} locatie",
         "other": "{n} locaties"
-      }
+      },
+      "qBan": "Wanneer geldt op de {road} het volgende rijverbod voor vrachtwagens?",
+      "aRouteKm": "Langs de punten van de Location Code List is dat ongeveer {km} (schematisch)."
     },
     "amenity": {
       "head": "Voorzieningen volgens de uitgever: {list}",
@@ -559,7 +562,8 @@
       "rules": "Regels",
       "stretch": "Het traject rond {junction} tonen",
       "stand": "stand {t}",
-      "moreInGroup": "en nog {n} – zoek preciezer"
+      "moreInGroup": "en nog {n} – zoek preciezer",
+      "km": "{km} vanaf het begin van de route"
     },
     "messages": {
       "wording": "Tekst van de uitgever ({source}):",
@@ -665,6 +669,34 @@
       "service": "Verzorgingsplaats met tankstation",
       "parking": "Parkeren",
       "charging": "Laden"
+    },
+    "ban": {
+      "head": "Rijverbod voor vrachtwagens",
+      "scope": "Op zon- en feestdagen mogen vrachtwagens boven 7,5 t en vrachtwagens met aanhanger tussen 0.00 en 22.00 uur niet rijden. (§ 30 Abs. 3 StVO)",
+      "now": "Vandaag ({why}) geldt het verbod tot {t}.",
+      "nowLands": "Vandaag ({why}) geldt het verbod tot {t} – langs deze snelweg alleen in {lands}.",
+      "nextOne": "Volgende verboden dag: {list}.",
+      "next": "Volgende verboden dagen: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), alleen in {lands}",
+      "sunday": "zondag",
+      "summer": "Vakantierijverbod op {days}, 7.00–20.00 uur, op de trajecten die in de Ferienreiseverordnung staan – of deze snelweg daarbij hoort, staat in de verordening.",
+      "reviewed": "Feestdagen volgens § 30 Abs. 4 StVO, gecontroleerd op {d} · Ter informatie, geen juridisch advies.",
+      "landsNote": "De deelstaten van de snelweg volgens de dichtstbijzijnde gemeente van elke aansluiting.",
+      "holiday": {
+        "neujahr": "Nieuwjaarsdag",
+        "karfreitag": "Goede Vrijdag",
+        "ostermontag": "Tweede Paasdag",
+        "maifeiertag": "1 mei",
+        "himmelfahrt": "Hemelvaartsdag",
+        "pfingstmontag": "Tweede Pinksterdag",
+        "fronleichnam": "Sacramentsdag",
+        "einheit": "Dag van de Duitse Eenheid",
+        "reformationstag": "Hervormingsdag",
+        "allerheiligen": "Allerheiligen",
+        "weihnacht1": "Eerste Kerstdag",
+        "weihnacht2": "Tweede Kerstdag"
+      }
     }
   },
   "fuel": {
