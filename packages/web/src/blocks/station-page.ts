@@ -27,7 +27,7 @@ import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, 
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
-import { chargingItems, nearbyQuery, parkingRow, PLACE_LIMITS } from "./place-cards.js";
+import { chargingItems, nearbyQuery, parkingRow } from "./place-cards.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
 import { motorwayPath, MOTORWAY_NUMBER } from "../site/motorways.js";
@@ -50,6 +50,8 @@ export const STATION_LIMITS = { board: 15, lifts: 50 } as const;
  */
 export const STATION_NEARBY = { stopsM: 400, modes: ["subway", "tram", "bus"], stops: 8, shown: 3, roadsInM: 300, roadsOutM: 600, roads: 20 } as const;
 export const STATION_PARKING_CHARGING_M = 500;
+/** How many parking sites the station page asks for (its own read, unchanged by the place cards' ring rule). */
+export const STATION_PARKING_LIMIT = 5;
 /** The rows each half lists, nearest first (today's `CARD_ROWS`, the place cards' own). */
 export const STATION_AROUND_ROWS = 3;
 /** The charging sites one read asks within that ring: the API's most, so the filter bar counts the whole circle. */
@@ -841,7 +843,7 @@ export async function readStationParts(cache: ApiCache, lang: Lang, slug: string
     // one more stop than shown, and one more departure than shown: the station's own stop may be among the nearest, and the fourth says "more leave"
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: n.shown + 1, modes: n.modes.join(",") }, t),
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: n.roadsOutM, limit: n.roads }, t),
-    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/parking-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: PLACE_LIMITS.parking }, t),
+    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/parking-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: STATION_PARKING_LIMIT }, t),
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/charging-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: STATION_CHARGING_CIRCLE }, t),
     // the interchange's lines ride on the train board; one departure is the least it lists
     eva === null ? Promise.resolve(undefined) : readBlock(cache, lang, "/v1/train-boards/{eva}", { eva, limit: 1 }, t),

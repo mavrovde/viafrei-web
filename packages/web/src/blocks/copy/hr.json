@@ -173,7 +173,8 @@
       "listsHead": "Zatvaranja, zastoji i radovi na cesti na autocesti {road}",
       "noneHere": "nema",
       "more": "i još {n} – vaš AI asistent navodi sve",
-      "landFrom": "odavde {land}"
+      "landFrom": "odavde {land}",
+      "length": "oko {km} duž točaka Location Code List (shematski)"
     },
     "kind": {
       "closure": "Zatvaranje",
@@ -505,7 +506,9 @@
         "one": "{n} lokacija",
         "few": "{n} lokacije",
         "other": "{n} lokacija"
-      }
+      },
+      "qBan": "Kada na {road} vrijedi sljedeća zabrana vožnje za kamione?",
+      "aRouteKm": "Duž točaka Location Code List to je oko {km} (shematski)."
     },
     "amenity": {
       "head": "Sadržaji prema izdavaču: {list}",
@@ -578,7 +581,142 @@
       "rules": "Pravila",
       "stretch": "Prikaži dionicu oko {junction}",
       "stand": "stanje {t}",
-      "moreInGroup": "i još {n} — tražite preciznije"
+      "moreInGroup": "i još {n} — tražite preciznije",
+      "km": "{km} od početka rute"
+    },
+    "messages": {
+      "wording": "Izvorni tekst izdavača ({source}):",
+      "wordingGerman": "Izvorni tekst izdavača nalazi se na njemačkoj stranici.",
+      "alsoBy": "također prijavio: {list}",
+      "none": "U izvorima koje čitamo nema obavijesti policije ni saveznih zemalja na autocesti {road}.",
+      "error": "Obavijesti policije i saveznih zemalja trenutačno se nisu mogle pročitati.",
+      "more": "Još obavijesti: {n} – računaju se u semaforu.",
+      "truncated": "Ova autocesta ima više obavijesti nego što stranica čita odjednom; popis je nepotpun.",
+      "coverage": "Aktualne obavijesti policije i saveznih zemalja ovdje čitamo za: {held}.",
+      "coverageMissing": "Za {missing} nemamo ažuran vlastiti izvor policije – ondje je semafor najviše žut.",
+      "coverageNone": "Ni za jednu saveznu zemlju uz ovu autocestu nemamo ažuran vlastiti izvor policije – semafor je najviše žut.",
+      "toldByLand": "Proslijeđene obavijesti navedene su pod izvorom svoje savezne zemlje, ne dvaput: {n}.",
+      "fold": {
+        "one": "{n} istovjetna obavijest",
+        "few": "{n} istovjetne obavijesti",
+        "other": "{n} istovjetnih obavijesti"
+      },
+      "kinds": {
+        "closure": "Zatvaranje",
+        "accident": "Prometna nesreća",
+        "jam": "Zastoj",
+        "roadworks": "Radovi na cesti",
+        "restriction": "Ograničenje",
+        "warning": "Upozorenje",
+        "other": "Obavijest"
+      },
+      "delay": "+{m} min",
+      "both": "u oba smjera"
+    },
+    "bridges": {
+      "state": "Stanje prema cestovnoj upravi savezne zemlje: {state}",
+      "closed": "zatvoren",
+      "restricted": "s ograničenjem",
+      "coverage": "Stanje mostova imamo samo za saveznu zemlju Schleswig-Holstein (tri mosta); drugdje semafor ne govori ništa o mostovima."
+    },
+    "detours": {
+      "signage": "Uputa na signalizaciju, a ne preporuka rute.",
+      "via": "preko: {via}",
+      "vehicles": "samo za određena vozila",
+      "bw": "Stalna obilaznica {u}",
+      "between": "{a} – {b}",
+      "coverage": "Označene obilaznice ovdje prikazujemo za Sjevernu Rajnu-Vestfaliju, Baden-Württemberg i Hamburg. Obilaznice savezne zemlje Schleswig-Holstein također imamo, ali nisu vezane ni uz jednu autocestu. Obilaznice ne daju semaforu boju.",
+      "moreBw": "Još stalnih obilaznica na ovoj autocesti: {n}.",
+      "signed": "Označene obilaznice",
+      "hhHead": "Obilaznice za promet s autoceste u blizini (znakovi 460/455)",
+      "nearest": "najbliža dionica: {street}"
+    },
+    "borders": {
+      "coverage": "Granični prijelazi: samo Brandenburg – bez podataka je li prijelaz otvoren i koliko se čeka.",
+      "ferry": "trajekt"
+    },
+    "lorry": {
+      "lead": "Što baze podataka saveznih zemalja za kamione bilježe na ovoj autocesti ili neposredno uz nju, svaki izdavač zasebno.",
+      "restrictions": "{who}: ograničenja za kamione na autocesti ili uz nju: {n} ({kinds})",
+      "priority": "{who}: prioritetna mreža za kamione na dionicama ove autoceste: {n} (rute: {routes})",
+      "note": "Samo informativno: obvezujuća je isključivo signalizacija na licu mjesta; podaci nisu namijenjeni navođenju rute.",
+      "error": "Mreže za kamione trenutačno se nisu mogle pročitati.",
+      "cut": "{who}: popis prikazuje prve unose duž autoceste; nije navedeno: {rest}.",
+      "cutItems": "ostala ograničenja: {n}",
+      "cutSections": "ostale dionice: {n}",
+      "kind": {
+        "hgv_ban": "zabrana prometa za teretna vozila",
+        "max_weight": "ograničenje mase",
+        "max_axle_load": "ograničenje osovinskog opterećenja",
+        "max_width": "ograničenje širine",
+        "max_height": "ograničenje visine",
+        "max_length": "ograničenje duljine",
+        "hazmat_ban": "zabrana za opasne tvari",
+        "water_hazard_ban": "zabrana za teret opasan za vode",
+        "vehicle_ban": "zabrana za sva vozila",
+        "motor_vehicle_ban": "zabrana za motorna vozila",
+        "cycle_street": "biciklistička ulica",
+        "other": "prometni znak"
+      },
+      "priorityPlain": "ruta koju izdavač preporučuje za kamione – nije obveza ni dozvola; vrijedi signalizacija na mjestu",
+      "notStated": "vrijednost nije navedena, vrijedi signalizacija na licu mjesta",
+      "banScopeNotStated": "masa, kategorija vozila i vremena nisu navedeni, vrijedi signalizacija na licu mjesta",
+      "hgvOver": "{kind} iznad {v}",
+      "signNo": "znak {sign}",
+      "additionalSign": "dopunska ploča {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Ovi unosi za kamione dolaze iz naše baze podataka izvedene iz „{db}“ (ODbL 1.0; geometrija dolazi iz OpenStreetMapa). Cjelovitu strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0 šaljemo besplatno na zahtjev – kontakt je u {link}.",
+      "odblOfferMany": "Unosi iz {dbs} na ovoj kartici potječu iz naših iz njih izvedenih baza podataka (svaka pod ODbL 1.0; geometrija potječe iz OpenStreetMapa). Na zahtjev besplatno šaljemo potpunu strojno čitljivu kopiju (CSV) svake od tih baza podataka pod ODbL 1.0 – kontakt u {link}.",
+      "and": "i"
+    },
+    "cameras": {
+      "viewOn": "pogledajte snimke na portalu Verkehrsportal Hamburg",
+      "caveat": "Izdavač navodi da prometni centar (Verkehrsleitzentrale) povremeno zaustavlja prijenos na internet zbog zaštite podataka, pa snimke kamera nisu pouzdano dostupne 24 sata dnevno."
+    },
+    "exitWays": {
+      "head": "Oba smjera, {d} s obje strane čvora",
+      "towards": "Prema {to}",
+      "before": "{d} prije",
+      "after": "{d} poslije",
+      "atJunction": "na čvoru",
+      "nothing": "Unutar {d} ništa nije prijavljeno.",
+      "unread": "Stanje prometa trenutačno se ne može pročitati.",
+      "nextStop": "Sljedeće zaustavljanje",
+      "noStop": "Unutar {d} nema odmorišta ni punionice.",
+      "service": "Odmorište s benzinskom postajom",
+      "parking": "Parkiranje",
+      "charging": "Punjenje"
+    },
+    "ban": {
+      "head": "Zabrana vožnje za kamione",
+      "scope": "Nedjeljom i blagdanom kamioni teži od 7,5 t i kamioni s prikolicom ne smiju voziti od 00:00 do 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Danas ({why}) zabrana vrijedi do {t}.",
+      "nowLands": "Danas ({why}) zabrana vrijedi do {t} – uz ovu autocestu samo u: {lands}.",
+      "nextOne": "Sljedeći dan zabrane: {list}.",
+      "next": "Sljedeći dani zabrane: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), samo u: {lands}",
+      "sunday": "nedjelja",
+      "summer": "Zabrana tijekom sezone godišnjih odmora: {days}, 07:00–20:00, na dionicama navedenima u Ferienreiseverordnung – je li ova autocesta među njima, piše u uredbi.",
+      "reviewed": "Blagdani prema § 30 Abs. 4 StVO, provjereno {d} · Informativno, nije pravni savjet.",
+      "landsNote": "Savezne zemlje autoceste prema najbližoj općini svakog čvora.",
+      "holiday": {
+        "neujahr": "Nova godina",
+        "karfreitag": "Veliki petak",
+        "ostermontag": "Uskrsni ponedjeljak",
+        "maifeiertag": "Praznik rada (1. svibnja)",
+        "himmelfahrt": "Uzašašće",
+        "pfingstmontag": "Duhovski ponedjeljak",
+        "fronleichnam": "Tijelovo",
+        "einheit": "Dan njemačkog jedinstva",
+        "reformationstag": "Dan reformacije",
+        "allerheiligen": "Svi sveti",
+        "weihnacht1": "Božić",
+        "weihnacht2": "Drugi dan Božića"
+      }
     }
   },
   "fuel": {
@@ -836,7 +974,9 @@
       "zoneReleased": "{where} nalazi se na izuzetom području na rubu ekološke zone ({zone}).",
       "zoneGreenFact": "Gotovo svaka označena zona traži zelenu naljepnicu; odlučuje dopunska ploča.",
       "zoneDate": "Podaci o zoni od {d} (datum izdavača).",
-      "zoneRead": "Granica zone posljednji put dohvaćena {d}."
+      "zoneRead": "Granica zone posljednji put dohvaćena {d}.",
+      "doubt": "Nije potvrđena svaka pojedinost — provjerite kod izvora.",
+      "source": "Izvor: {s}"
     },
     "ask": {
       "label": "Pitajte svog AI asistenta",
@@ -910,6 +1050,100 @@
       "stale": "{n} sa zastarjelim statusom (posljednji {t})",
       "noStatus": "{n} bez podataka o statusu",
       "noLive": "Ovdje nijedan operater ne objavljuje status u stvarnom vremenu – ne možemo reći je li priključak slobodan."
+    },
+    "compass": [
+      "sjeverno",
+      "sjeveroistočno",
+      "istočno",
+      "jugoistočno",
+      "južno",
+      "jugozapadno",
+      "zapadno",
+      "sjeverozapadno"
+    ],
+    "prHead": "P+R parkirališta iz izvora {db} ({lic}), vode se zasebno — nisu usklađena s gornjim podacima",
+    "sa": {
+      "adapter": "Unosi iz izvora {db} licencirani su pod {lic} (dijeli pod istim uvjetima) od svog izvora: tko ih prosljeđuje ili na njima nešto gradi, mora rezultat objaviti pod istom licencom i s ovim navodom izvora. Našu obradu objavljujemo pod",
+      "notCarried": "popunjenost ne preuzimamo"
+    },
+    "bays": {
+      "head": "Mjesta za osobe s invaliditetom uz ulicu (senzor)",
+      "headStatic": "Mjesta za osobe s invaliditetom uz ulicu",
+      "free": "slobodno (senzor, {t})",
+      "occupied": "zauzeto (senzor, {t})",
+      "stale": "nema trenutačnog očitanja senzora (posljednje {t})",
+      "none": "nema očitanja senzora",
+      "counts": "U krugu od {d}: mjesta za osobe s invaliditetom sa senzorom: {n}, od toga javljeno slobodnih {free} i zauzetih {occupied}; ostala bez trenutačnog očitanja.",
+      "permit": "Samo za imatelje parkirne iskaznice za osobe s invaliditetom. „Nema trenutačnog očitanja senzora“ znači nepoznato, a ne slobodno.",
+      "site": "rezervirana mjesta: {n}{when} (bez senzora, popunjenost se ne objavljuje)",
+      "siteWhen": ", rezervirano: „{w}“",
+      "siteCounts": "Bez senzora u krugu od {d}: lokacije: {sites}, ukupno rezerviranih mjesta: {spaces} — je li mjesto slobodno, ne objavljuje se.",
+      "permitOnly": "Samo za imatelje parkirne iskaznice za osobe s invaliditetom."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Za turističke autobuse: gradska mjesta u blizini",
+        "street_parking": "Parkirna mjesta uz rub ceste u blizini (popis grada)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "za parkiranje",
+          "stop_only": "samo za zaustavljanje (ulazak i izlazak)"
+        },
+        "coaches": {
+          "few": "{n} autobusa",
+          "one": "{n} autobus",
+          "other": "{n} autobusa"
+        },
+        "onSite": "vrijedi signalizacija na licu mjesta"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "s parkirnom kartom",
+          "disc": "s parkirnim satom",
+          "unmanaged": "bez naplate i ograničenja",
+          "disabled": "za osobe s invaliditetom (iskaznica)",
+          "ev_charging": "samo za punjenje električnih vozila",
+          "loading": "zona za utovar",
+          "sharing": "za carsharing",
+          "disabled_personal": "osobno mjesto za osobu s invaliditetom",
+          "restricted_stopping": "ograničena zabrana zaustavljanja",
+          "no_stopping": "potpuna zabrana zaustavljanja",
+          "unresolved": "pravilo nerazjašnjeno",
+          "other": "pravilo nije navedeno"
+        },
+        "days": {
+          "mon": "pon",
+          "tue": "uto",
+          "wed": "sri",
+          "thu": "čet",
+          "fri": "pet",
+          "sat": "sub",
+          "sun": "ned",
+          "mon_fri": "pon–pet",
+          "mon_sat": "pon–sub",
+          "daily": "svaki dan"
+        },
+        "bays": {
+          "few": "{n} parkirna mjesta",
+          "one": "{n} parkirno mjesto",
+          "other": "{n} parkirnih mjesta"
+        },
+        "inRadius": {
+          "few": "{n} parkirna mjesta u krugu od {m} m",
+          "one": "{n} parkirno mjesto u krugu od {m} m",
+          "other": "{n} parkirnih mjesta u krugu od {m} m"
+        },
+        "maxStay": "najviše {min} min",
+        "vehicles": {
+          "cars": "osobni automobili",
+          "motorcycles": "motocikli",
+          "buses": "autobusi"
+        },
+        "unreadable": "vremena nisu čitljiva",
+        "noOccupancy": "grad ne objavljuje zauzetost – nije poznato je li mjesto slobodno",
+        "onSite": "vrijedi signalizacija na licu mjesta"
+      }
     }
   },
   "board": {

@@ -92,7 +92,7 @@ describe("viafrei-web#103: a picked key from the API", () => {
       expect(res.status).toBe(200);
       const counts: Record<string, number> = {};
       for (const c of m.calls) counts[c.operationId] = (counts[c.operationId] ?? 0) + 1;
-      expect(counts).toEqual({ listPlaces: 1, describeLocation: 1, listRoadConditions: 1, getWeatherRisk: 1, listParkingOptions: 3, listChargingOptions: 1, listNearby: 1, listStopBoards: 1, listSpeedCameras: 1, listNeighbouringPlaces: 1, getDrivingRules: 1 });
+      expect(counts).toEqual({ listPlaces: 1, describeLocation: 1, listRoadConditions: 1, getWeatherRisk: 1, listParkingOptions: 3, listChargingOptions: 1, listNearby: 1, listStopBoards: 1, listSpeedCameras: 1, listParkingBays: 1, listNeighbouringPlaces: 1, getDrivingRules: 1 });
       expect(all(await res.text(), "a.place__page").map((a) => a.attrs["href"])).toEqual(["/en/place/berlin"]);
     }
     // no Gemeinde (the point may lie outside Germany, or none near): no link, as the digest's point without an ags
@@ -109,9 +109,10 @@ describe("viafrei-web#103: a picked key from the API", () => {
     expect(asked).toEqual([]);
     const pc = m.calls.filter((c) => c.url.pathname === "/v1/places").map((c) => c.url.searchParams.toString());
     expect(pc).toEqual(["q=10115&kind=postcode&limit=1&lang=en"]);
-    // every card read at the postcode's point
-    const ats = new Set(m.calls.filter((c) => c.url.searchParams.has("at")).map((c) => c.url.searchParams.get("at")));
+    // every card read at the postcode's point; the speed and lorry cards' at the centre of the point's cell (`readSpeedCell`, `readLorry`)
+    const ats = new Set(m.calls.filter((c) => c.url.searchParams.has("at") && c.url.pathname !== "/v1/speed-cameras" && !["truck", "rest_area"].includes(c.url.searchParams.get("kind") ?? "")).map((c) => c.url.searchParams.get("at")));
     expect([...ats]).toEqual(["52.53234,13.38461"]);
+    expect(m.calls.filter((c) => c.url.pathname === "/v1/speed-cameras").map((c) => c.url.searchParams.get("at"))).toEqual(["52.53,13.39"]);
     const body = await res.text();
     expect(first(body, "#place-cards")).not.toBeNull();
     const credits = first(body, ".place__pick-credits");
@@ -134,7 +135,7 @@ describe("viafrei-web#103: a picked key from the API", () => {
     expect(decodeURIComponent(res.headers.get("place-label") ?? "")).toBe("Seedorf, Bad Segeberg");
     expect(asked).toEqual([]);
     expect(m.calls.filter((c) => c.url.pathname === "/v1/places").map((c) => c.url.searchParams.toString())).toEqual(["limit=1&geoname_id=2950158&lang=en"]);
-    expect([...new Set(m.calls.filter((c) => c.url.searchParams.has("at")).map((c) => c.url.searchParams.get("at")))]).toEqual(["53.93512,10.42110"]);
+    expect([...new Set(m.calls.filter((c) => c.url.searchParams.has("at") && c.url.pathname !== "/v1/speed-cameras" && !["truck", "rest_area"].includes(c.url.searchParams.get("kind") ?? "")).map((c) => c.url.searchParams.get("at")))]).toEqual(["53.93512,10.42110"]);
     const body = await res.text();
     expect(first(body, "#place-cards")).not.toBeNull();
     expect(first(body, ".place__pick-credits")).not.toBeNull();

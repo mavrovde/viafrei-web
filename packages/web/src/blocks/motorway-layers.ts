@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
-import { atOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, sourcesFoot, speedRowsOn, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { chargingBlockHtml, type Point, type PointState, type Site } from "./charging-page.js";
 import { mapPart } from "./map-app.js";
@@ -49,7 +49,7 @@ export const OSM_PARKING_SHOWN = 24;
 export const SPEED_OSM_SHOWN = 20;
 
 /** Today's `listWithMore`: the first rows, the rest behind a `<details>` that opens with no script. */
-function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST): string {
+export function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST): string {
   if (lis.length <= first + 1) return listHtml(lis);
   return `${listHtml(lis.slice(0, first))}<details class="pcard__more mwk__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length }))}</summary><div class="pcard__morebody">${listHtml(lis.slice(first))}</div></details>`;
 }
@@ -77,14 +77,14 @@ function atJunctionHtml(lang: Lang, j: LayerJunction | null): string {
 }
 
 /** The answer's credit lines for the families of the rows shown, each family once. */
-function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
+export function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
   const ctx = contextOf(lang, r);
   const lines = r.meta.attribution.filter((a, i, all) => families.has(a.family) && all.findIndex((b) => b.family === a.family) === i).map((a: Attribution) => creditLine(ctx, a));
   return lines.length === 0 ? "" : sourcesFoot(lang, lines.join(""));
 }
 
 /** The ODbL offer under a block of OpenStreetMap rows (today's `odbl.offer`, the Impressum linked). */
-function offerHtml(lang: Lang): string {
+export function offerHtml(lang: Lang): string {
   const c = BLOCKS_COPY[lang].mw.parking;
   const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(c.offerLink)}</a>`;
   return `<p class="tile__licence">${esc(fill(c.offer, { link: "\u0000" })).replace("\u0000", link)}</p>`;
@@ -320,12 +320,13 @@ function datesHtml(lang: Lang, rows: readonly Record<string, unknown>[]): string
 /** The speed-enforcement card, or "" when nothing is published along the road (never "free of checks"). */
 export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   if (r === null || r.stale || !isObj(r.data)) return "";
-  const official = arr(r.data["official"]).filter(isObj);
+  const listed = arr(r.data["official"]).filter(isObj);
+  const official = speedRowsOn(listed, now);
   const osmAll = arr(r.data["osm"]).filter(isObj);
   if (official.length === 0 && osmAll.length === 0) return "";
   const c = BLOCKS_COPY[lang];
   const osmTotal = Math.max(num(r.data["osmTotal"]) ?? 0, osmAll.length);
-  const more = Math.max(0, (num(r.data["officialTotal"]) ?? official.length) - official.length);
+  const more = Math.max(0, (num(r.data["officialTotal"]) ?? listed.length) - listed.length);
   const osmRows = osmAll.slice(0, SPEED_OSM_SHOWN);
   const fam = (rows: readonly Record<string, unknown>[]): Set<string> => new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
   const plus = (n: number): string => (n > 0 ? `<p class="pcard__note">+${String(n)}</p>` : "");

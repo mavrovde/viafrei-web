@@ -171,6 +171,8 @@ export type NowMeta = {
   readonly notesByFamily: Readonly<Record<string, { readonly condition: readonly string[]; readonly purpose: readonly string[] }>>;
   /** meta.freshness: each family's data instant (`dataAsOf`, null when unknown); absent when the answer carries none. */
   readonly freshness?: readonly { readonly family: string; readonly dataAsOf: string | null }[];
+  /** meta.around (the parking answer's): what lies around the asked point beside the list, as the API sends it; absent when an answer carries none. */
+  readonly around?: Readonly<Record<string, unknown>>;
 };
 export type GermanyNow = {
   readonly data: { readonly tiles?: NowTiles; readonly facts?: NowFacts };
@@ -237,6 +239,7 @@ export function metaOf(meta: unknown): NowMeta | null {
     warnings: Array.isArray(meta["warnings"]) ? (meta["warnings"] as NowMeta["warnings"]) : [],
     notesByFamily: isObj(meta["notesByFamily"]) ? (meta["notesByFamily"] as NowMeta["notesByFamily"]) : {},
     ...(Array.isArray(meta["freshness"]) ? { freshness: meta["freshness"].filter(isObj).flatMap(freshnessOf) } : {}),
+    ...(isObj(meta["around"]) ? { around: meta["around"] } : {}),
   };
 }
 
@@ -249,7 +252,7 @@ export type NowRead = { readonly now: GermanyNow; readonly heldMs: number };
  * notes are then printed in German or English, as every other attribution line is). `null`: no answer to render.
  */
 export async function readNow(cache: ApiCache, lang: Lang, needs: readonly string[], o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<NowRead | null> {
-  const answer = await cache.get<unknown>(NOW_PATH, { needs: needs.join(",") }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>(NOW_PATH, { needs: needs.join(",") }, { apiLang: lang === "de" ? "de" : "en", ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const now = asGermanyNow(answer.envelope);
   return now === null ? null : { now, heldMs: answer.ageMs };

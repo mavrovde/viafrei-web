@@ -130,7 +130,7 @@ export function asNational(envelope: unknown): National | null {
 
 /** GET /v1/germany through the site cache, in German on a German page and in English on every other. */
 export async function readNational(cache: ApiCache, lang: Lang, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<NationalRead | null> {
-  const answer = await cache.get<unknown>(NATIONAL_PATH, undefined, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>(NATIONAL_PATH, undefined, { apiLang: lang === "de" ? "de" : "en", ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const national = asNational(answer.envelope);
   return national === null ? null : { national, heldMs: answer.ageMs };
@@ -153,7 +153,7 @@ export function asMotorwayReports(envelope: unknown): { readonly roads: Part<Now
 
 /** GET /v1/motorways through the site cache. */
 export async function readMotorwayReports(cache: ApiCache, lang: Lang, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<MotorwaysRead | null> {
-  const answer = await cache.get<unknown>(MOTORWAYS_PATH, undefined, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>(MOTORWAYS_PATH, undefined, { apiLang: lang === "de" ? "de" : "en", ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const r = asMotorwayReports(answer.envelope);
   return r === null ? null : { ...r, heldMs: answer.ageMs };

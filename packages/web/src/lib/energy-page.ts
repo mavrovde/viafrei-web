@@ -25,6 +25,7 @@ import { digestFetch } from "./agent-class.js";
 import { unescapeAttr } from "./motorway-head.js";
 import { fetchArea, type ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
+import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { readChargingPage } from "../blocks/charging-page.js";
 import { placeCardsArea } from "../blocks/place-cards.js";
 
@@ -148,10 +149,12 @@ export type ChargingApiPath = { readonly cache: ApiCache; readonly timeoutMs?: n
  */
 export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: ChargingApiPath): Promise<EnergyPageAnswer> {
   if (!isEnergySlug(raw)) return { kind: "missing" };
+  // one deadline for the page: the cards are given what is left of it after the site's reads
+  const endsAt = Date.now() + (api.timeoutMs ?? API_MAX_TIMEOUT_MS);
   const r = await readChargingPage(api.cache, lang, raw, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now }) });
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
   if (r.kind === "moved") return isEnergySlug(r.slug) ? { kind: "redirect", to: energyPath("charging", lang, r.slug) } : { kind: "unavailable" };
-  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now() }) });
+  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
   return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
 }

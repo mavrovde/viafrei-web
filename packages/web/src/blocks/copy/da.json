@@ -164,7 +164,8 @@
       "listsHead": "Spærringer, køer og vejarbejde på {road}",
       "noneHere": "ingen",
       "more": "og {n} mere – din AI-assistent nævner dem alle",
-      "landFrom": "herfra {land}"
+      "landFrom": "herfra {land}",
+      "length": "ca. {km} langs punkterne i Location Code List (skematisk)"
     },
     "kind": {
       "closure": "Spærring",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} sted",
         "other": "{n} steder"
-      }
+      },
+      "qBan": "Hvornår gælder det næste kørselsforbud for lastbiler på {road}?",
+      "aRouteKm": "Langs punkterne i Location Code List er det ca. {km} (skematisk)."
     },
     "amenity": {
       "head": "Faciliteter ifølge udgiveren: {list}",
@@ -559,7 +562,141 @@
       "rules": "Regler",
       "stretch": "Vis strækningen omkring {junction}",
       "stand": "pr. {t}",
-      "moreInGroup": "og {n} mere – søg mere præcist"
+      "moreInGroup": "og {n} mere – søg mere præcist",
+      "km": "{km} fra rutens start"
+    },
+    "messages": {
+      "wording": "Udgiverens ordlyd ({source}):",
+      "wordingGerman": "Udgiverens ordlyd står på den tyske side.",
+      "alsoBy": "også meldt af: {list}",
+      "none": "Ingen trafikmelding fra politi eller delstater på {road} i de kilder, vi læser.",
+      "error": "Trafikmeldingerne fra politi og delstater kunne ikke læses lige nu.",
+      "more": "Flere meldinger: {n} — de tæller med i trafiklyset.",
+      "truncated": "På denne motorvej er der flere meldinger, end siden læser på én gang; listen er ufuldstændig.",
+      "coverage": "Aktuelle trafikmeldinger fra politi og delstater læser vi her for: {held}.",
+      "coverageMissing": "For {missing} har vi ingen aktuel egen kilde fra politiet — dér er trafiklyset højst gult.",
+      "coverageNone": "For ingen af delstaterne langs denne motorvej har vi en aktuel egen kilde fra politiet — trafiklyset er højst gult.",
+      "toldByLand": "Videresendte meldinger ({n}) står under deres egen delstats kilde, ikke to gange.",
+      "fold": {
+        "one": "{n} enslydende melding",
+        "other": "{n} enslydende meldinger"
+      },
+      "kinds": {
+        "closure": "Spærring",
+        "accident": "Ulykke",
+        "jam": "Kø",
+        "roadworks": "Vejarbejde",
+        "restriction": "Gener",
+        "warning": "Advarsel",
+        "other": "Melding"
+      },
+      "delay": "+{m} min.",
+      "both": "i begge retninger"
+    },
+    "bridges": {
+      "state": "Tilstand ifølge vejmyndigheden: {state}",
+      "closed": "spærret",
+      "restricted": "begrænset",
+      "coverage": "Broers tilstand har vi kun for Slesvig-Holsten (tre broer); andre steder siger trafiklyset intet om broer."
+    },
+    "detours": {
+      "signage": "En henvisning til skiltene ved vejen, ingen ruteanbefaling.",
+      "via": "via {via}",
+      "vehicles": "kun for bestemte køretøjer",
+      "bw": "Fast omkørsel {u}",
+      "between": "fra {a} til {b}",
+      "coverage": "Skiltede omkørsler viser vi her for Nordrhein-Westfalen, Baden-Württemberg og Hamborg. Slesvig-Holstens omkørselsruter har vi også, men de er ikke knyttet til nogen motorvej. Omkørsler giver ikke trafiklyset nogen farve.",
+      "moreBw": "Flere faste omkørsler på denne motorvej: {n}.",
+      "signed": "Skiltede omkørsler",
+      "hhHead": "Skiltede omkørsler for motorvejstrafik i nærheden (tavle 460/455)",
+      "nearest": "nærmeste strækning: {street}"
+    },
+    "borders": {
+      "coverage": "Grænseovergange: kun Brandenburg — uden oplysning om, hvorvidt en overgang er åben, eller hvor længe man venter.",
+      "ferry": "færge"
+    },
+    "lorry": {
+      "lead": "Hvad delstaternes lastbildatabaser registrerer på eller lige ved denne motorvej, hver udgiver for sig.",
+      "restrictions": "{who}: begrænsninger for lastbiler på eller ved motorvejen: {n} ({kinds})",
+      "priority": "{who}: prioriteret net for lastbiler, strækninger på denne motorvej: {n} (ruter: {routes})",
+      "note": "Kun til information: kun skiltningen på stedet er bindende; dataene er ikke beregnet til rutevejledning.",
+      "error": "Lastbilnettene kunne ikke læses lige nu.",
+      "cut": "{who}: listen viser de første poster langs motorvejen; ikke vist: {rest}.",
+      "cutItems": "flere begrænsninger: {n}",
+      "cutSections": "flere strækninger: {n}",
+      "kind": {
+        "hgv_ban": "kørselsforbud for lastbiler",
+        "max_weight": "vægtgrænse",
+        "max_axle_load": "akseltryksgrænse",
+        "max_width": "breddegrænse",
+        "max_height": "højdegrænse",
+        "max_length": "længdegrænse",
+        "hazmat_ban": "forbud mod farligt gods",
+        "water_hazard_ban": "forbud mod vandforurenende last",
+        "vehicle_ban": "forbud for alle køretøjer",
+        "motor_vehicle_ban": "forbud for motorkøretøjer",
+        "cycle_street": "cykelgade",
+        "other": "færdselstavle"
+      },
+      "priorityPlain": "en rute, som udgiveren anbefaler til lastbiler – ingen pligt og ingen tilladelse; skiltningen på stedet gælder",
+      "notStated": "ingen værdi angivet, skiltningen på stedet gælder",
+      "banScopeNotStated": "vægt, køretøjsklasse og tider ikke angivet, skiltningen på stedet gælder",
+      "hgvOver": "{kind} over {v}",
+      "signNo": "tavle {sign}",
+      "additionalSign": "undertavle {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Disse lastbilposter stammer fra vores database, der er afledt af „{db}“ (ODbL 1.0; geometrien stammer fra OpenStreetMap). En fuldstændig, maskinlæsbar kopi (CSV) under ODbL 1.0 sender vi gratis på forespørgsel – kontaktoplysninger i {link}.",
+      "odblOfferMany": "Posterne fra {dbs} på dette kort stammer fra vores databaser afledt af dem (hver under ODbL 1.0; geometrien stammer fra OpenStreetMap). På anmodning sender vi gratis en komplet, maskinlæsbar kopi (CSV) af hver af disse databaser under ODbL 1.0 – kontaktoplysninger i {link}.",
+      "and": "og"
+    },
+    "cameras": {
+      "viewOn": "se billederne på Verkehrsportal Hamburg",
+      "caveat": "Udgiveren oplyser, at trafikcentralen af og til afbryder overførslen til internettet af hensyn til databeskyttelse, så kamerabillederne ikke er pålideligt tilgængelige døgnet rundt."
+    },
+    "exitWays": {
+      "head": "Begge retninger, {d} på hver side af frakørslen",
+      "towards": "Mod {to}",
+      "before": "{d} før",
+      "after": "{d} efter",
+      "atJunction": "ved frakørslen",
+      "nothing": "Intet meldt inden for {d}.",
+      "unread": "Trafiksituationen kan ikke læses lige nu.",
+      "nextStop": "Næste stop",
+      "noStop": "Ingen rasteplads eller ladestation inden for {d}.",
+      "service": "Rasteplads med tankstation",
+      "parking": "Parkering",
+      "charging": "Opladning"
+    },
+    "ban": {
+      "head": "Kørselsforbud for lastbiler",
+      "scope": "Søn- og helligdage må lastbiler over 7,5 t og lastbiler med anhænger ikke køre mellem kl. 0 og 22. (§ 30 Abs. 3 StVO)",
+      "now": "I dag ({why}) gælder forbuddet indtil {t}.",
+      "nowLands": "I dag ({why}) gælder forbuddet indtil {t} – langs denne motorvej kun i {lands}.",
+      "nextOne": "Næste forbudsdag: {list}.",
+      "next": "Næste forbudsdage: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), kun i {lands}",
+      "sunday": "søndag",
+      "summer": "Ferierejseforbud på {days}, kl. 7–20, på de strækninger, der er nævnt i Ferienreiseverordnung – om denne motorvej hører med, står i forordningen.",
+      "reviewed": "Helligdage ifølge § 30 Abs. 4 StVO, kontrolleret den {d} · Til information, ikke juridisk rådgivning.",
+      "landsNote": "Motorvejens delstater efter den nærmeste kommune ved hvert tilslutningsanlæg.",
+      "holiday": {
+        "neujahr": "Nytårsdag",
+        "karfreitag": "Langfredag",
+        "ostermontag": "2. påskedag",
+        "maifeiertag": "1. maj",
+        "himmelfahrt": "Kristi himmelfartsdag",
+        "pfingstmontag": "2. pinsedag",
+        "fronleichnam": "Kristi legemsfest",
+        "einheit": "Den tyske genforeningsdag",
+        "reformationstag": "Reformationsdag",
+        "allerheiligen": "Allehelgensdag",
+        "weihnacht1": "1. juledag",
+        "weihnacht2": "2. juledag"
+      }
     }
   },
   "fuel": {
@@ -815,7 +952,9 @@
       "zoneReleased": "{where} ligger i et undtaget område i udkanten af miljøzonen ({zone}).",
       "zoneGreenFact": "Praktisk talt alle skiltede zoner kræver det grønne mærkat; undertavlen er afgørende.",
       "zoneDate": "Zonedata pr. {d} (udgiverens dato).",
-      "zoneRead": "Zonegrænsen sidst hentet den {d}."
+      "zoneRead": "Zonegrænsen sidst hentet den {d}.",
+      "doubt": "Ikke alle detaljer er bekræftet — tjek kilden.",
+      "source": "Kilde: {s}"
     },
     "ask": {
       "label": "Spørg din AI-assistent",
@@ -887,6 +1026,97 @@
       "stale": "{n} med forældet status (senest {t})",
       "noStatus": "{n} uden statusdata",
       "noLive": "Her offentliggør ingen operatør en live-status – vi kan ikke sige, om et ladepunkt er ledigt."
+    },
+    "compass": [
+      "nord",
+      "nordøst",
+      "øst",
+      "sydøst",
+      "syd",
+      "sydvest",
+      "vest",
+      "nordvest"
+    ],
+    "prHead": "P+R-anlæg fra {db} ({lic}), holdt for sig — ikke afstemt med oplysningerne ovenfor",
+    "sa": {
+      "adapter": "Posterne fra {db} er udgivet under {lic} (deling på samme vilkår), sådan licenserer kilden dem: den, der giver dem videre eller bygger noget nyt på dem, skal udgive resultatet under samme licens og med denne kildeangivelse. Vores bearbejdning udgiver vi under",
+      "notCarried": "belægningen overtager vi ikke"
+    },
+    "bays": {
+      "head": "Handicapparkeringspladser langs gaden (sensor)",
+      "headStatic": "Handicapparkeringspladser langs gaden",
+      "free": "ledig (sensor, {t})",
+      "occupied": "optaget (sensor, {t})",
+      "stale": "ingen aktuel sensormelding (senest {t})",
+      "none": "ingen sensormelding",
+      "counts": "Inden for {d}: handicapparkeringspladser med sensor: {n}, heraf meldt ledige: {free} og optaget: {occupied}; resten uden aktuel melding.",
+      "permit": "Kun for indehavere af et handicapparkeringskort. „Ingen aktuel sensormelding“ betyder ukendt, ikke ledig.",
+      "site": "reserverede pladser: {n}{when} (ingen sensor, ingen belægning offentliggjort)",
+      "siteWhen": ", reserveret: „{w}“",
+      "siteCounts": "Uden sensor inden for {d}: placeringer: {sites}, reserverede pladser i alt: {spaces} — om en plads er ledig, offentliggøres ikke.",
+      "permitOnly": "Kun for indehavere af et handicapparkeringskort."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "For turistbusser: byens pladser i nærheden",
+        "street_parking": "Parkeringsbåse langs gaden i nærheden (byens register)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "til parkering",
+          "stop_only": "kun til standsning (af- og påstigning)"
+        },
+        "coaches": {
+          "one": "{n} bus",
+          "other": "{n} busser"
+        },
+        "onSite": "skiltningen på stedet gælder"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "med p-billet",
+          "disc": "med p-skive",
+          "unmanaged": "uden betaling eller tidsbegrænsning",
+          "disabled": "for indehavere af handicapparkeringskort",
+          "ev_charging": "kun til opladning af elbiler",
+          "loading": "læssezone",
+          "sharing": "for delebiler",
+          "disabled_personal": "personlig handicapparkeringsplads",
+          "restricted_stopping": "parkeringsforbud",
+          "no_stopping": "standsningsforbud",
+          "unresolved": "regel uafklaret",
+          "other": "regel ikke angivet"
+        },
+        "days": {
+          "mon": "man.",
+          "tue": "tirs.",
+          "wed": "ons.",
+          "thu": "tors.",
+          "fri": "fre.",
+          "sat": "lør.",
+          "sun": "søn.",
+          "mon_fri": "man.–fre.",
+          "mon_sat": "man.–lør.",
+          "daily": "dagligt"
+        },
+        "bays": {
+          "one": "{n} parkeringsbås",
+          "other": "{n} parkeringsbåse"
+        },
+        "inRadius": {
+          "one": "{n} parkeringsbås inden for {m} m",
+          "other": "{n} parkeringsbåse inden for {m} m"
+        },
+        "maxStay": "højst {min} min.",
+        "vehicles": {
+          "cars": "personbiler",
+          "motorcycles": "motorcykler",
+          "buses": "busser"
+        },
+        "unreadable": "tider ikke læsbare",
+        "noOccupancy": "byen offentliggør ingen belægning — om en plads er ledig, vides ikke",
+        "onSite": "skiltningen på stedet gælder"
+      }
     }
   },
   "board": {

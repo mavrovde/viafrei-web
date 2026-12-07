@@ -1,7 +1,8 @@
 /**
  * viafrei-web#116: the API cache's budget is derived from the process's own old space, with the other heap stores,
  * and its stats are logged at its making and when it evicts at the budget. AC4 (a load test of distinct place pages
- * under the production heap flags, every store filled) is `scripts/place-heap-load.ts`.
+ * under the production heap flags, every store filled) is `scripts/place-heap-load-run.mjs` (`npm run web:heap-load`),
+ * which bundles and runs `scripts/place-heap-load.ts`.
  */
 import { getHeapStatistics, setFlagsFromString } from "node:v8";
 import { execFileSync } from "node:child_process";
@@ -110,7 +111,7 @@ const answerOf = (u: URL): unknown => (u.pathname.startsWith("/v1/catalogue/") ?
 /** Fills a cache with `reads` and reports what it counts and the heap it really holds. */
 async function held(budgetBytes: number, reads: readonly (readonly [ApiGetPath, Readonly<Record<string, unknown>>])[]): Promise<{ entries: number; counted: number; real: number }> {
   let cache: ApiCache | null = createApiCache({ baseUrl: "http://api.test", fetchImpl: fakeApi(answerOf), env: {}, oldSpaceBytes: PROD_OLD, budgetBytes });
-  for (const [path, params] of reads) await cache.get(path, params as never, { siteLang: "de", apiLang: "de" });
+  for (const [path, params] of reads) await cache.get(path, params as never, { apiLang: "de" });
   const { entries, bytes } = cache.stats();
   collect();
   const before = process.memoryUsage().heapUsed;
@@ -180,18 +181,18 @@ describe("AC3: stats logged at the making and, at warn, when the budget evicts",
     const fetchImpl = fakeApi(() => body);
     const one = Math.ceil(Buffer.byteLength(JSON.stringify(body)) * HEAP_FACTOR) + ENTRY_OVERHEAD_BYTES + 200;
     const unnamed = createApiCache({ baseUrl: "http://api.test", fetchImpl, env: {}, budgetBytes: one * 2 });
-    for (let i = 0; i < 4; i++) await unnamed.get("/v1/fuel-options", { at: `u${String(i)}` }, { siteLang: "de" });
+    for (let i = 0; i < 4; i++) await unnamed.get("/v1/fuel-options", { at: `u${String(i)}` }, {});
     expect(lines).toHaveLength(0);
     const cache = createApiCache({ baseUrl: "http://api.test", fetchImpl, env: {}, budgetBytes: one * 2, oldSpaceBytes: PROD_OLD, name: "site", now: () => t });
     expect(lines).toEqual([expect.objectContaining({ level: 30, kind: "api_cache_budget", key: "site", cache: { entries: 0, bytes: 0, budgetBytes: one * 2, oldSpaceBytes: PROD_OLD } })]);
-    for (let i = 0; i < 2; i++) await cache.get("/v1/fuel-options", { at: `a${String(i)}` }, { siteLang: "de" });
+    for (let i = 0; i < 2; i++) await cache.get("/v1/fuel-options", { at: `a${String(i)}` }, {});
     expect(lines).toHaveLength(1);
     // the third evicts: one warn line; the next evictions within the minute are counted into the following line
-    for (let i = 2; i < 6; i++) await cache.get("/v1/fuel-options", { at: `a${String(i)}` }, { siteLang: "de" });
+    for (let i = 2; i < 6; i++) await cache.get("/v1/fuel-options", { at: `a${String(i)}` }, {});
     expect(lines).toHaveLength(2);
     expect(lines[1]).toMatchObject({ level: 40, kind: "api_cache_evict", key: "site", count: 1, cache: { entries: 2, budgetBytes: one * 2, oldSpaceBytes: PROD_OLD } });
     t += EVICTION_LOG_INTERVAL_MS;
-    await cache.get("/v1/fuel-options", { at: "a6" }, { siteLang: "de" });
+    await cache.get("/v1/fuel-options", { at: "a6" }, {});
     expect(lines).toHaveLength(3);
     expect(lines[2]).toMatchObject({ level: 40, kind: "api_cache_evict", count: 4 });
   });

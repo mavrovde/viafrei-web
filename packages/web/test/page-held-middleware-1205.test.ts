@@ -71,3 +71,46 @@ describe("#1205 review N7: the middleware holds only a verified crawler's own re
     expect(r.status).toBe(503);
   });
 });
+
+describe("the API's refusals a page met: counted through the streamed body, on the page's one line", () => {
+  /** A page whose layout reads the API while its body streams (Astro renders a layout as the body is read): the read is refused. */
+  const streamed = (code: string) => (): (() => Promise<Response>) => async () => {
+    const { createApiCache } = await import("../src/api/cache.js");
+    const cache = createApiCache({ baseUrl: "http://api.test", env: {}, fetchImpl: () => Promise.resolve({ status: 429, headers: { get: (n: string) => (n === "content-type" ? "application/problem+json" : null) }, json: () => Promise.resolve({ type: `https://api.viafrei.de/problems/${code}`, code }) }) });
+    let sent = false;
+    const body = new ReadableStream<Uint8Array>({
+      async pull(c) {
+        if (sent) return c.close();
+        sent = true;
+        const a = await cache.get("/v1/weather-risk", { at: "50.9,6.9" }, {});
+        c.enqueue(new TextEncoder().encode(`<!doctype html><html><head></head><body><h1>${a.state}</h1></body></html>`));
+      },
+    });
+    return new Response(body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  };
+
+  it("a layout's read refused (429) while the body streams: the 200 writes its page_degraded line with the problem type", async () => {
+    const { setLogSink } = await import("../src/lib/log.js");
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      const r = await run("person", streamed("overloaded"));
+      expect(r.status).toBe(200);
+      expect(all(await r.text(), "h1").map(textOf)).toEqual(["error"]);
+      const degraded = lines.map((l) => JSON.parse(l) as Record<string, unknown>).filter((l) => l["kind"] === "page_degraded");
+      expect(degraded).toHaveLength(1);
+      expect(degraded[0]!["problems"]).toEqual({ "429 overloaded": 1 });
+      expect(degraded[0]!["status"]).toBe(200);
+    } finally {
+      restore();
+    }
+  });
+
+  it("a verified crawler's 200 that met a refusal is not held: the fuller copy held before stays the replay", async () => {
+    await run("crawler", page("full-render"));
+    expect(heldPages().pages).toBe(1);
+    expect((await run("crawler", streamed("rate-limited"))).status).toBe(200);
+    const miss = await run("crawler", unavailable);
+    expect(all(await miss.text(), "h1").map(textOf)).toEqual(["full-render"]);
+  });
+});

@@ -1,0 +1,414 @@
+/**
+ * The site key's budget at the API (the 2026-12-07 charging switch: the site's reads met the key's share of the API's
+ * admission, and its cache evicted what pages re-read):
+ *  - the limiter: at most `API_MAX_IN_FLIGHT` calls at once, the page's own reads first, a queued card read failed at
+ *    its deadline as that card's error;
+ *  - a refusal's Retry-After longer than what is left fails the read at once;
+ *  - each 429 and 503 counted by the API's problem type, for the page's own line;
+ *  - the trimmed answers: what no renderer reads is not kept, the pages render the same, and a warmed sweep evicts
+ *    nothing a page of it re-reads.
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, BACKGROUND_MAX_IN_FLIGHT, createApiCache, createApiLimiter, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, LIMITER_MIN_START_MS, maxInFlightOf, NEVER_CACHED, retryAfterMsOf, SITE_CACHE_RULES, type ApiCacheOptions } from "../src/api/cache.js";
+import { API_GET_OPERATIONS, type ApiFetch, type ApiGetPath, type ApiResponse } from "../src/api/client.js";
+import { ROAD_FORECAST_READ, trimSiteAnswer } from "../src/api/trim.js";
+import { apiProblemsNow, problemTypeOf, withApiProblems } from "../src/lib/api-problems.js";
+import { readEnv } from "../src/lib/env.js";
+import { formatLogLine, setLogSink } from "../src/lib/log.js";
+import { createSearchApiCache, readHeldCatalogue } from "../src/blocks/site-search.js";
+import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
+import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+
+type Env = { data: Record<string, unknown>; meta: Record<string, unknown> & { generatedAt: string } };
+const snap = (id: string): Env => {
+  const s = snapshotOf<Env>(id);
+  if (s === undefined) throw new Error(`no recorded ${id}`);
+  return s;
+};
+const MiB = 1024 * 1024;
+/** The production old space (`--max-old-space-size=96`): the site cache's budget derives from it. */
+const PROD_OLD = 96 * MiB;
+const SLUG = "tanke-koeln-ludwigstr-6-qwertzuiop";
+const NEIGHBOUR = "tanke-koeln-gereonstr-yxcvbnmlkj";
+const NOW = new Date(snap("getChargingSite").meta.generatedAt);
+const ok = (body: unknown): MockReply => ({ status: 200, body });
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** The recorded site under `slug`, moved by `dLat` degrees (SYNTHETIC: the slug and the move). */
+const siteAt = (slug: string, dLat = 0): Env => {
+  const s = snap("getChargingSite");
+  const loc = s.data["location"] as { lat: number; lon: number };
+  s.data["slug"] = slug;
+  s.data["location"] = { lat: loc.lat + dLat, lon: loc.lon };
+  return s;
+};
+const locationAnswer = (): Env => {
+  const s = snap("describeLocation");
+  s.data["gemeinde"] = { ...(s.data["gemeinde"] as object), slug: "koeln" };
+  return s;
+};
+/** Ten distinct slugs, each its own site, cells apart (SYNTHETIC). */
+const SLUGS = Array.from({ length: 10 }, (_, i) => `tanke-koeln-ludwigstr-6-qwertzuio${"abcdefghij"[i]!}`);
+
+let mocks: ApiMock[] = [];
+afterEach(() => {
+  for (const m of mocks) m.assertClean();
+  mocks = [];
+});
+const mockOf = (): ApiMock => {
+  const m = createApiMock({
+    respond: {
+      getChargingSite: (u) => {
+        const slug = decodeURIComponent(u.pathname.split("/").pop() ?? "");
+        const i = SLUGS.indexOf(slug);
+        return ok(siteAt(slug, slug === NEIGHBOUR ? -0.002 : i >= 0 ? 0.2 * (i + 1) : 0));
+      },
+      describeLocation: () => ok(locationAnswer()),
+    },
+  });
+  mocks.push(m);
+  return m;
+};
+const site = (fetchImpl: ApiFetch, o: Partial<ApiCacheOptions> = {}) => createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, rules: SITE_CACHE_RULES, ...o });
+const refusal = (status: number, code: string, retryAfter: string | null = null): ApiResponse => ({
+  status,
+  headers: { get: (n: string) => (n === "content-type" ? "application/problem+json" : n === "retry-after" ? retryAfter : null) },
+  json: () => Promise.resolve({ type: `https://api.viafrei.de/problems/${code}`, title: code, status, code }),
+});
+
+describe("the limiter", () => {
+  it("at most its calls in flight; the default is the key's share, 4, and another is set by its variable", async () => {
+    expect(API_MAX_IN_FLIGHT).toBe(4);
+    expect(maxInFlightOf({})).toBe(4);
+    expect(maxInFlightOf({ [API_MAX_IN_FLIGHT_ENV]: " 6 " })).toBe(6);
+    for (const bad of ["0", "-1", "2.5", "four"]) expect(() => maxInFlightOf({ [API_MAX_IN_FLIGHT_ENV]: bad })).toThrow(/positive integer/u);
+    const l = createApiLimiter(2);
+    const a = await l.acquire("card", 1_000);
+    const b = await l.acquire("card", 1_000);
+    expect(l.stats()).toEqual({ max: 2, inFlight: 2, background: 0, queued: 0 });
+    const order: string[] = [];
+    const list = l.acquire("background", 1_000).then((r) => (order.push("background"), r));
+    const card = l.acquire("card", 1_000).then((r) => (order.push("card"), r));
+    const own = l.acquire("first", 1_000).then((r) => (order.push("first"), r));
+    expect(l.stats().queued).toBe(3);
+    a!();
+    a!(); // a release is counted once
+    (await own)!();
+    b!();
+    (await card)!();
+    (await list)!();
+    expect(order).toEqual(["first", "card", "background"]);
+    expect(l.stats()).toEqual({ max: 2, inFlight: 0, background: 0, queued: 0 });
+  });
+
+  it("the variable is read at boot (`readEnv`): a value that is not a positive integer stops the start, another is kept", () => {
+    for (const bad of ["0", "-1", "2.5", "four"]) expect(() => readEnv({ [API_MAX_IN_FLIGHT_ENV]: bad }), bad).toThrow(/positive integer/u);
+    expect(readEnv({ [API_MAX_IN_FLIGHT_ENV]: "6" }).apiMaxInFlight).toBe(6);
+    expect(readEnv({})).not.toHaveProperty("apiMaxInFlight");
+    expect(readEnv({ [API_MAX_IN_FLIGHT_ENV]: String(API_MAX_IN_FLIGHT) })).not.toHaveProperty("apiMaxInFlight");
+  });
+
+  it("background lists hold at most BACKGROUND_MAX_IN_FLIGHT permits: the rest stay the pages'", async () => {
+    expect(BACKGROUND_MAX_IN_FLIGHT).toBe(1);
+    const l = createApiLimiter(4);
+    const bg = await l.acquire("background", 1_000);
+    expect(bg).not.toBeNull();
+    const second = l.acquire("background", 1_000);
+    expect(l.stats()).toMatchObject({ inFlight: 1, background: 1, queued: 1 });
+    const cards = await Promise.all([l.acquire("card", 1_000), l.acquire("card", 1_000), l.acquire("first", 1_000)]);
+    expect(cards.every((r) => r !== null)).toBe(true);
+    bg!();
+    (await second)!();
+    for (const r of cards) r!();
+    expect(l.stats()).toMatchObject({ inFlight: 0, background: 0, queued: 0 });
+  });
+
+  it("a queued read that cannot start before its deadline fails at once, counted as the limiter's; one with no wait left is never queued", async () => {
+    const l = createApiLimiter(1);
+    const held = await l.acquire("first", 1_000);
+    expect(await l.acquire("card", 0)).toBeNull();
+    const t0 = Date.now();
+    expect(await l.acquire("card", 50)).toBeNull();
+    expect(Date.now() - t0).toBeLessThan(500);
+    held!();
+    // a free permit does not start a read with no wait left
+    expect(await createApiLimiter(1).acquire("first", 0)).toBeNull();
+    // through a cache: one slot held by a hanging read, the next read of 300 ms waits 300 - LIMITER_MIN_START_MS, then fails
+    let release: () => void = () => undefined;
+    const hang: ApiFetch = (_u, init) => new Promise((_r, reject) => { release = () => reject(new Error("done")); init.signal.addEventListener("abort", () => reject(new Error("aborted"))); });
+    const cache = site(hang, { maxInFlight: 1 });
+    await withApiProblems(async () => {
+      const first = cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 2_000 });
+      const s0 = Date.now();
+      expect(await cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: 300 })).toEqual({ state: "error" });
+      expect(Date.now() - s0).toBeGreaterThanOrEqual(300 - LIMITER_MIN_START_MS - 20);
+      expect(Date.now() - s0).toBeLessThan(300);
+      expect(apiProblemsNow()).toEqual({ limiter: 1 });
+      release();
+      expect(await first).toEqual({ state: "error" });
+    });
+    expect(cache.stats().apiCalls).toBe(1);
+  });
+
+  it("a read of 50 ms, a permit free: no API call, it fails at once (less than LIMITER_MIN_START_MS of its deadline)", async () => {
+    expect(LIMITER_MIN_START_MS).toBeGreaterThan(50);
+    let calls = 0;
+    const cache = site(() => (calls++, Promise.resolve(refusal(200, "never"))));
+    await withApiProblems(async () => {
+      expect(await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 50 })).toEqual({ state: "error" });
+      expect(apiProblemsNow()).toEqual({ limiter: 1 });
+    });
+    expect(calls).toBe(0);
+    expect(cache.stats().apiCalls).toBe(0);
+  });
+
+  it("4 slow catalogue reads (the sitemaps' 8 s lists) and a charging page on one key: the page is a 200 with its cards", async () => {
+    const limiter = createApiLimiter(4);
+    let slow = 0;
+    const hanging: ApiFetch = (_u, init) => new Promise((_r, reject) => { slow++; init.signal.addEventListener("abort", () => reject(new Error("aborted"))); });
+    const lists = site(hanging, { limiter, background: true, maxTimeoutMs: 8_000 });
+    const held = ["stations", "roads", "places", "exits"].map((kind) => lists.get("/v1/catalogue/{kind}", { kind }, { timeoutMs: 1_500 }));
+    const m = mockOf();
+    const pages = site(m.fetch, { limiter });
+    const page = await resolveChargingPageFromApi("de", SLUG, { cache: pages, now: () => NOW });
+    expect(slow).toBe(1);
+    expect(page.kind).toBe("page");
+    if (page.kind !== "page" || page.area.kind !== "ok") throw new Error("no cards");
+    expect(m.calls.length).toBe(14);
+    expect(await Promise.all(held)).toEqual(held.map(() => ({ state: "error" })));
+  });
+
+  it("a visitor's typed search through the search cache is never the background's: with the held lists' permit taken and another list queued, it starts at once", async () => {
+    const limiter = createApiLimiter(4);
+    const asked: string[] = [];
+    const api: ApiFetch = (url, init) => {
+      const path = new URL(url).pathname;
+      asked.push(path);
+      if (path.startsWith("/v1/catalogue/")) return new Promise((_r, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted"))));
+      return Promise.resolve({ status: 200, headers: { get: (n: string) => (n === "content-type" ? "application/json" : null) }, json: () => Promise.resolve({ data: [], meta: {} }) });
+    };
+    const search = createSearchApiCache(API_BASE, { fetchImpl: api, limiter });
+    const held = [readHeldCatalogue(search, "stations"), readHeldCatalogue(search, "roads")];
+    await sleep(0);
+    expect(limiter.stats()).toMatchObject({ inFlight: 1, background: 1, queued: 1 });
+    // the page's other reads hold two more permits
+    const cards = [await limiter.acquire("card", 1_000), await limiter.acquire("card", 1_000)];
+    const t0 = Date.now();
+    expect(await search.get("/v1/places", { q: "Köln", kind: "municipality", limit: 5 }, { apiLang: "de", timeoutMs: 1_000, visitor: true })).toMatchObject({ state: "fresh" });
+    expect(Date.now() - t0).toBeLessThan(100);
+    expect(asked.filter((p) => p === "/v1/places")).toHaveLength(1);
+    for (const r of cards) r!();
+    expect(await Promise.all(held)).toEqual([null, null]);
+  }, 20_000);
+
+  it("10 cold charging pages at once against an API that refuses past 4 in flight and answers in ~100 ms: no 429, no page 503, every site read answered", async () => {
+    const m = mockOf();
+    let inFlight = 0;
+    let peak = 0;
+    let refused = 0;
+    const api: ApiFetch = async (url, init) => {
+      if (inFlight >= 4) {
+        refused++;
+        return refusal(429, "overloaded");
+      }
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      try {
+        await sleep(100);
+        return await m.fetch(url, init);
+      } finally {
+        inFlight--;
+      }
+    };
+    const cache = site(api);
+    const t0 = Date.now();
+    const { pages, problems } = await withApiProblems(async () => ({ pages: await Promise.all(SLUGS.map((s) => resolveChargingPageFromApi("de", s, { cache, now: () => NOW }))), problems: apiProblemsNow() }));
+    const ms = Date.now() - t0;
+    expect(refused).toBe(0);
+    expect(peak).toBe(4);
+    expect(pages.map((p) => p.kind)).toEqual(SLUGS.map(() => "page"));
+    // the page's own read is never starved: each site read was asked once and answered, none failed by the limiter
+    const sites = m.calls.filter((c) => c.operationId === "getChargingSite");
+    expect(sites).toHaveLength(10);
+    // what did not fit the deadline is the limiter's, never the API's
+    expect(Object.keys(problems ?? {}).filter((k) => k !== "limiter")).toEqual([]);
+    const late = problems?.limiter ?? 0;
+    // within the pages' one deadline (2 s) and the cards' last answer
+    expect(ms).toBeLessThan(2_000 + 300);
+    // each card read either reached the API or was failed by the limiter at its deadline
+    expect(m.calls.length + late).toBeGreaterThan(10 * 10);
+  }, 10_000);
+});
+
+describe("Retry-After", () => {
+  it("reads the header: delay seconds or an HTTP date", () => {
+    expect(retryAfterMsOf("2")).toBe(2_000);
+    expect(retryAfterMsOf(new Date(10_000).toUTCString(), 7_000)).toBe(3_000);
+    expect(retryAfterMsOf(null)).toBeUndefined();
+    expect(retryAfterMsOf("soon")).toBeUndefined();
+  });
+
+  it("an essential read refused with a Retry-After longer than what is left fails at once, never asked again", async () => {
+    let calls = 0;
+    const pauses: number[] = [];
+    const cache = site(() => (calls++, Promise.resolve(refusal(429, "overloaded", "5"))), { sleep: (ms) => (pauses.push(ms), Promise.resolve()) });
+    expect(await cache.get("/v1/germany", undefined, { essential: true, timeoutMs: 2_000 })).toEqual({ state: "error" });
+    expect(calls).toBe(1);
+    expect(pauses).toEqual([]);
+  });
+
+  it("one within what is left is waited, not the shorter pause", async () => {
+    let calls = 0;
+    const pauses: number[] = [];
+    const cache = site(() => (++calls === 1 ? Promise.resolve(refusal(429, "overloaded", "1")) : Promise.resolve({ status: 200, headers: { get: (n: string) => (n === "content-type" ? "application/json" : null) }, json: () => Promise.resolve({ data: {}, meta: {} }) })), { sleep: (ms) => (pauses.push(ms), Promise.resolve()) });
+    expect(await cache.get("/v1/germany", undefined, { essential: true, timeoutMs: 2_000 })).toMatchObject({ state: "fresh" });
+    expect(pauses).toEqual([1_000]);
+  });
+});
+
+describe("each 429 and 503 by the API's problem type", () => {
+  it("counted per request, by status and type; outside a request nothing is kept", async () => {
+    expect(problemTypeOf({ type: "https://api.viafrei.de/problems/overloaded" })).toBe("overloaded");
+    expect(problemTypeOf({ code: "rate-limited" })).toBe("rate-limited");
+    expect(problemTypeOf({ code: "quota-exceeded" })).toBe("other");
+    expect(problemTypeOf("not json")).toBe("other");
+    const replies = [refusal(429, "overloaded"), refusal(429, "rate-limited"), refusal(503, "deadline-exhausted"), refusal(429, "overloaded")];
+    let i = 0;
+    const cache = site(() => Promise.resolve(replies[i++]!));
+    const seen = await withApiProblems(async () => {
+      for (const at of ["1,1", "2,2", "3,3", "4,4"]) await cache.get("/v1/weather-risk", { at }, {});
+      return apiProblemsNow();
+    });
+    expect(seen).toEqual({ "429 overloaded": 2, "429 rate-limited": 1, "503 other": 1 });
+    await cache.get("/v1/weather-risk", { at: "5,5" }, {});
+    expect(apiProblemsNow()).toBeUndefined();
+  });
+
+  it("the page's line carries them, and only the fixed keys", () => {
+    const line = JSON.parse(formatLogLine(40, { kind: "page_degraded", key: "/de/charging/:slug", status: 200, problems: { "429 overloaded": 3, limiter: 2, "<script>": 1 } }, "m", () => 0)) as Record<string, unknown>;
+    expect(line["problems"]).toEqual({ "429 overloaded": 3, limiter: 2 });
+    const none = JSON.parse(formatLogLine(50, { kind: "route_5xx", status: 503 }, "m", () => 0)) as Record<string, unknown>;
+    expect(none).not.toHaveProperty("problems");
+  });
+
+  // the middleware's lines, behavioural: `page-held-middleware-1205.test.ts` (a layout's 429 while the body streams)
+});
+
+describe("the trimmed answers", () => {
+  const entryOf = (e: unknown): number => Math.ceil(Buffer.byteLength(JSON.stringify(e)) * HEAP_FACTOR) + ENTRY_OVERHEAD_BYTES;
+  const kept = (Object.entries(API_GET_OPERATIONS) as [ApiGetPath, { operationId: string }][]).filter(([p, op]) => !NEVER_CACHED.has(p) && snapshotOf(op.operationId) !== undefined);
+
+  it("keep every row and every credit; on the recorded answers an entry is smaller", () => {
+    let before = 0;
+    let after = 0;
+    for (const [path, op] of kept) {
+      const whole = snap(op.operationId);
+      const t = trimSiteAnswer(path, whole) as Env;
+      expect(t.meta["attribution"], op.operationId).toEqual(whole.meta["attribution"]);
+      expect(t.meta["notes"], op.operationId).toEqual(whole.meta["notes"]);
+      if (Array.isArray(whole.data)) expect(t.data, op.operationId).toEqual(whole.data);
+      before += entryOf(whole);
+      after += entryOf(t);
+    }
+    expect(after).toBeLessThan(before);
+    const road = snap("listRoadConditions");
+    const tr = trimSiteAnswer("/v1/road-conditions", road) as Env;
+    expect(tr.data["situations"]).toEqual(road.data["situations"]);
+    expect(tr.data).not.toHaveProperty("sight");
+    const w = trimSiteAnswer("/v1/weather-risk", snap("getWeatherRisk")) as Env;
+    expect((w.data["roadForecast"] as unknown[]).length).toBeLessThanOrEqual(ROAD_FORECAST_READ);
+  });
+
+  it("no source reads what is dropped: the road conditions' sight, any answer's links, terms or query, the forecast past its read", () => {
+    const dir = join(import.meta.dirname, "../src");
+    const files = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => (f.endsWith(".ts") || f.endsWith(".astro")) && !f.endsWith("api/trim.ts"));
+    const hits: string[] = [];
+    for (const f of files) {
+      const s = readFileSync(join(dir, f), "utf8");
+      for (const re of [/\["sight"\]/u, /\.sight\b/u, /\.links\b/u, /\["links"\]/u, /meta(\?)?\.(terms|query)\b/u, /\["(terms|query)"\]/u, /roadForecast/u]) if (re.test(s)) hits.push(`${f} ${re.source}`);
+    }
+    // none an answer's: the contract's own query parameters (a type), the copy's words for sight (`mw.ampel.sight`,
+    // `c.sight`), the police coverage rows of the motorway page (`policeSight`, another operation's), and the place
+    // card's look-ahead, sliced to its read
+    expect(hits.sort()).toEqual([
+      "api/client.ts \\[\"(terms|query)\"\\]",
+      "blocks/motorway-along.ts \\[\"sight\"\\]",
+      "blocks/motorway-page.ts \\.sight\\b",
+      "blocks/place-cards.ts roadForecast",
+      "blocks/station-first.ts \\.sight\\b",
+    ]);
+    expect(readFileSync(join(dir, "blocks/place-cards.ts"), "utf8")).toContain('arr(d["roadForecast"]).filter(isObj).slice(0, ROAD_FORECAST_READ)');
+  });
+
+  it("a charging page renders the same from the trimmed answers as from the whole ones", async () => {
+    const whole = site(mockOf().fetch);
+    const trimmed = site(mockOf().fetch, { trim: trimSiteAnswer });
+    for (const lang of ["de", "en"] as const) {
+      const a = await resolveChargingPageFromApi(lang, SLUG, { cache: whole, now: () => NOW });
+      const b = await resolveChargingPageFromApi(lang, SLUG, { cache: trimmed, now: () => NOW });
+      expect(a.kind).toBe("page");
+      expect(JSON.stringify(b)).toBe(JSON.stringify(a));
+    }
+  });
+
+  it("a state page (the Land's road conditions, /v1/states/{state}/road-conditions) and the states' index render the same from the trimmed answers", async () => {
+    const whole = site(mockOf().fetch);
+    const trimmed = site(mockOf().fetch, { trim: trimSiteAnswer });
+    const now = new Date(snap("listStateRoadConditions").meta.generatedAt);
+    for (const lang of ["de", "en"] as const) {
+      const page = async (c: typeof whole): Promise<unknown> => ({ page: await resolveStatePageFromApi(lang, "bayern", { cache: c, now: () => now }), index: await resolveStateIndexFromApi(lang, { cache: c, now: () => now }) });
+      const a = (await page(whole)) as { page: { kind: string; head?: unknown } };
+      expect(a.page.kind).toBe("page");
+      expect(JSON.stringify(await page(trimmed))).toBe(JSON.stringify(a));
+    }
+  });
+
+  it("a warmed sweep (22 languages, and a second charging page of the same cell) evicts nothing a page of it re-reads", async () => {
+    const m = mockOf();
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      const cache = site(m.fetch, { trim: trimSiteAnswer, oldSpaceBytes: PROD_OLD, name: "site" });
+      const sweep = async (): Promise<void> => {
+        for (const l of LIVE_LANGS) {
+          expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW })).kind, l).toBe("page");
+          expect((await resolveChargingPageFromApi(l, NEIGHBOUR, { cache, now: () => NOW })).kind, l).toBe("page");
+        }
+      };
+      await sweep();
+      const warm = m.calls.length;
+      const { entries, bytes, budgetBytes } = cache.stats();
+      await sweep();
+      // the second sweep asks only the whereabouts, never kept (a position is the visitor's): 2 pages x 22 languages
+      const again = m.calls.slice(warm);
+      expect(again.every((c) => c.operationId === "describeLocation")).toBe(true);
+      expect(again).toHaveLength(2 * 22);
+      expect(cache.stats().entries).toBe(entries);
+      expect(bytes).toBeLessThanOrEqual(budgetBytes);
+      expect(lines.filter((l) => l.includes('"api_cache_evict"'))).toEqual([]);
+    } finally {
+      restore();
+    }
+  });
+});
+
+describe("a refused card under the limiter is that card's error; the page answers", () => {
+  it("every card refused: the page still stands", async () => {
+    const m = createApiMock({
+      respond: {
+        getChargingSite: () => ok(siteAt(SLUG)),
+        describeLocation: () => ok(locationAnswer()),
+        ...Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules"].map((k) => [k, () => problem(429, "overloaded")])),
+      },
+    });
+    mocks.push(m);
+    const cache = site(m.fetch);
+    const r = await withApiProblems(async () => ({ page: await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW }), p: apiProblemsNow() }));
+    expect(r.page.kind).toBe("page");
+    expect(r.p?.["429 overloaded"]).toBeGreaterThan(5);
+  });
+});

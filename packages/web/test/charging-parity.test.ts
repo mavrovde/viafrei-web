@@ -157,9 +157,9 @@ describe("the page's fragment against today's", () => {
     const today = TODAY.fragment["de"];
     const reads = async (o: { near?: boolean; location?: boolean }) => {
       const { cache } = cacheOf();
-      const site = await cache.get(CHARGING_SITE_PATH, { chargingId: SLUG }, { siteLang: "de", apiLang: "de" });
-      const loc = await cache.get(LOCATION_PATH, { at: "50.93836,6.95513" }, { siteLang: "de", apiLang: "de" });
-      const near = await cache.get(CHARGING_NEAR_PATH, { at: "50.93836,6.95513", radius_m: 1500, limit: 4 }, { siteLang: "de", apiLang: "de" });
+      const site = await cache.get(CHARGING_SITE_PATH, { chargingId: SLUG }, { apiLang: "de" });
+      const loc = await cache.get(LOCATION_PATH, { at: "50.93836,6.95513" }, { apiLang: "de" });
+      const near = await cache.get(CHARGING_NEAR_PATH, { at: "50.93836,6.95513", radius_m: 1500, limit: 4 }, { apiLang: "de" });
       const block = (a: typeof site): BlockRead => {
         const e = a.state === "fresh" ? (a.envelope as { data: unknown; meta: unknown }) : null;
         const meta = e === null ? null : metaOf(e.meta);

@@ -888,3 +888,20 @@ stmap__ring
 stmap__scale
 stmap__station
 stmap__stop
+# viafrei-api 2.7.1: the motorway, exit and place pages' blocks (src/blocks/motorway-along.ts, motorway-page.ts, place-cards.ts), the main app's digest names carried over, each styled by the site's stylesheet as today's.
+motorway__fold
+pcard__subhead
+pcard__deps
+exitways__h
+exitways__cols
+exitways__list
+exitways__pos
+exitways__to
+exitways__next
+exitways__none
+exitways__unread
+mwcity__cls--big
+# the same blocks, unstyled: today's digest hooks the tests read as structure (a column's direction, an entry's kind, the overflow link).
+exitways__way
+exitways__item
+exitways__more

@@ -16,6 +16,7 @@ import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js
 import { esc } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
+import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { placeCardsNow, readPlaceCards, renderPlaceCards, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { readBlock } from "../blocks/common.js";
@@ -119,20 +120,24 @@ function agsOf(data: unknown): string | null {
 export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: PlaceApiPath): Promise<PlacePageAnswer | null> {
   if (!isPlaceSlug(slug)) return null;
   const t0 = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 });
+  // one deadline for the page: the reads after the place's own lookup are given what is left of it, so a card read
+  // queued at the limiter waits within the page's time, as on the charging page
+  const endsAt = Date.now() + (api.timeoutMs ?? API_MAX_TIMEOUT_MS);
+  const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: lang === "de" ? "de" : "en", first: true, ...t0 });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (o.state === "not-found") return { kind: keyNotFound("getPlaceOverview") };
   if (o.state !== "fresh" && o.state !== "stale") return { kind: "unavailable" };
   const named = namedPointOf(o.envelope.data);
   if (named === null) return { kind: "unavailable" };
   const { name, at } = named;
-  const cards = readPlaceCards(api.cache, lang, at, { ...t0, placeId: slug });
+  const left = { timeoutMs: Math.max(1, endsAt - Date.now()) };
+  const cards = readPlaceCards(api.cache, lang, at, { ...left, placeId: slug });
   // #110: a person's view asks the cards' live answers beside the cards' reads, through the API (never the MCP); a
   // crawler, a prefetch or a HEAD gets the cards with their questions alone, as on the digest's path
-  const asking = api.request !== undefined && personAsks(api.request, "document") ? readPlaceAsks(api.cache, lang, at, cards, t0) : null;
+  const asking = api.request !== undefined && personAsks(api.request, "document") ? readPlaceAsks(api.cache, lang, at, cards, left) : null;
   // today's low-emission-zone block: the published boundary at the place's point, the curated entry of the place
-  const zoneRead = readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), t0);
-  const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...t0 }), zoneRead]);
+  const zoneRead = readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), left);
+  const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { apiLang: lang === "de" ? "de" : "en", first: true, ...left }), zoneRead]);
   const reads = { ...cardReads, zone };
   const ags = agsOf(where.state === "fresh" || where.state === "stale" ? where.envelope.data : null);
   const now = api.now?.() ?? new Date();

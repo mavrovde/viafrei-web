@@ -173,7 +173,8 @@
       "listsHead": "Slēgti posmi, sastrēgumi un ceļa darbi uz {road}",
       "noneHere": "nav",
       "more": "un vēl {n} – jūsu MI asistents nosauks tos visus",
-      "landFrom": "no šejienes {land}"
+      "landFrom": "no šejienes {land}",
+      "length": "aptuveni {km} pa Vietu kodu saraksta punktiem (shematiski)"
     },
     "kind": {
       "closure": "Slēgšana",
@@ -505,7 +506,9 @@
         "zero": "{n} vietas",
         "one": "{n} vieta",
         "other": "{n} vietas"
-      }
+      },
+      "qBan": "Kad ir nākamais kravas automašīnu braukšanas aizliegums uz {road}?",
+      "aRouteKm": "Pa Vietu kodu saraksta punktiem tas ir aptuveni {km} (shematiski)."
     },
     "amenity": {
       "head": "Aprīkojums pēc izdevēja datiem: {list}",
@@ -578,7 +581,142 @@
       "rules": "Noteikumi",
       "stretch": "Rādīt posmu ap {junction}",
       "stand": "uz {t}",
-      "moreInGroup": "un vēl {n} — meklējiet precīzāk"
+      "moreInGroup": "un vēl {n} — meklējiet precīzāk",
+      "km": "{km} no maršruta sākuma"
+    },
+    "messages": {
+      "wording": "Izdevēja formulējums ({source}):",
+      "wordingGerman": "Izdevēja formulējums ir vāciskajā lapā.",
+      "alsoBy": "ziņoja arī: {list}",
+      "none": "Mūsu nolasītajos avotos uz {road} nav neviena policijas vai federālās zemes satiksmes ziņojuma.",
+      "error": "Policijas un federālo zemju satiksmes ziņojumus pašlaik neizdevās nolasīt.",
+      "more": "Vēl ziņojumi: {n} — tie tiek ņemti vērā luksoforā.",
+      "truncated": "Šim autobānam ir vairāk ziņojumu, nekā lapa nolasa vienlaikus; saraksts nav pilnīgs.",
+      "coverage": "Šeit nolasām pašreizējos policijas un federālo zemju satiksmes ziņojumus: {held}.",
+      "coverageMissing": "{missing} – mums nav pašreizēja sava policijas avota, tāpēc tur luksofors labākajā gadījumā ir dzeltens.",
+      "coverageNone": "Nevienai federālajai zemei gar šo autobānu mums nav pašreizēja sava policijas avota — luksofors labākajā gadījumā ir dzeltens.",
+      "toldByLand": "Pārsūtīti ziņojumi: {n} — tie ir uzskaitīti pie savas federālās zemes avota, nevis divreiz.",
+      "fold": {
+        "zero": "{n} vienādi ziņojumi",
+        "one": "{n} vienāds ziņojums",
+        "other": "{n} vienādi ziņojumi"
+      },
+      "kinds": {
+        "closure": "Slēgšana",
+        "accident": "Satiksmes negadījums",
+        "jam": "Sastrēgums",
+        "roadworks": "Ceļa darbi",
+        "restriction": "Ierobežojums",
+        "warning": "Brīdinājums",
+        "other": "Ziņojums"
+      },
+      "delay": "+{m} min",
+      "both": "abos virzienos"
+    },
+    "bridges": {
+      "state": "Stāvoklis pēc ceļu iestādes datiem: {state}",
+      "closed": "slēgts",
+      "restricted": "ierobežots",
+      "coverage": "Tiltu stāvoklis mums ir tikai Šlēsvigai-Holšteinai (trīs tilti); citur luksofors par tiltiem neko nesaka."
+    },
+    "detours": {
+      "signage": "Norāde uz zīmēm uz ceļa, nevis maršruta ieteikums.",
+      "via": "caur {via}",
+      "vehicles": "tikai noteiktiem transportlīdzekļiem",
+      "bw": "Pastāvīgs apbraucamais ceļš {u}",
+      "between": "no {a} līdz {b}",
+      "coverage": "Norādītie apbraucamie ceļi šeit tiek rādīti Ziemeļreinai-Vestfālenei, Bādenei-Virtembergai un Hamburgai. Mums ir arī Šlēsvigas-Holšteinas apbraucamo ceļu maršruti, bet tie nav piesaistīti autobānam. Apbraucamie ceļi luksofora krāsu nenosaka.",
+      "moreBw": "Vēl pastāvīgi apbraucamie ceļi uz šī autobāna: {n}.",
+      "signed": "Norādīti apbraucamie ceļi",
+      "hhHead": "Norādītie autobānu apbraucamie ceļi tuvumā (zīmes 460/455)",
+      "nearest": "tuvākais posms: {street}"
+    },
+    "borders": {
+      "coverage": "Robežšķērsošanas vietas: tikai Brandenburga — bez ziņām, vai šķērsošanas vieta ir atvērta un cik ilgi jāgaida.",
+      "ferry": "prāmis"
+    },
+    "lorry": {
+      "lead": "Ko federālo zemju kravas automašīnu datubāzes reģistrē uz šī autobāna vai tieši pie tā, katrs izdevējs atsevišķi.",
+      "restrictions": "{who}: kravas automašīnu ierobežojumi uz autobāna vai pie tā: {n} ({kinds})",
+      "priority": "{who}: kravas automašīnu prioritārais tīkls uz šī autobāna – posmi: {n}, maršruti: {routes}",
+      "note": "Tikai informācijai: saistošas ir tikai zīmes uz vietas; dati nav paredzēti maršruta vadībai.",
+      "error": "Kravas automašīnu tīklus tikko neizdevās nolasīt.",
+      "cut": "{who}: sarakstā redzami pirmie ieraksti gar autoceļu; nav uzskaitīti: {rest}.",
+      "cutItems": "citi ierobežojumi: {n}",
+      "cutSections": "citi posmi: {n}",
+      "kind": {
+        "hgv_ban": "kravas automašīnu satiksmes aizliegums",
+        "max_weight": "masas ierobežojums",
+        "max_axle_load": "ass slodzes ierobežojums",
+        "max_width": "platuma ierobežojums",
+        "max_height": "augstuma ierobežojums",
+        "max_length": "garuma ierobežojums",
+        "hazmat_ban": "bīstamo kravu aizliegums",
+        "water_hazard_ban": "ūdeņiem bīstamu kravu aizliegums",
+        "vehicle_ban": "transportlīdzekļiem aizliegts",
+        "motor_vehicle_ban": "mehāniskajiem transportlīdzekļiem aizliegts",
+        "cycle_street": "velosipēdu iela",
+        "other": "ceļa zīme"
+      },
+      "priorityPlain": "izdevēja kravas automobiļiem ieteikts maršruts – ne pienākums un ne atļauja; spēkā ir ceļa zīmes uz vietas",
+      "notStated": "vērtība nav norādīta, spēkā ir zīmes uz vietas",
+      "banScopeNotStated": "masa, transportlīdzekļu kategorija un laiki nav norādīti, spēkā ir zīmes uz vietas",
+      "hgvOver": "{kind} virs {v}",
+      "signNo": "zīme {sign}",
+      "additionalSign": "papildzīme {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Šie kravas automašīnu ieraksti nāk no mūsu datubāzes, kas atvasināta no „{db}“ (ODbL 1.0; tās ģeometrija nāk no OpenStreetMap). Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
+      "odblOfferMany": "Šīs kartītes ieraksti no {dbs} ir ņemti no mūsu no tiem atvasinātajām datubāzēm (katra saskaņā ar ODbL 1.0; ģeometrija ņemta no OpenStreetMap). Pēc pieprasījuma bez maksas nosūtām pilnīgu, mašīnlasāmu katras šīs datubāzes kopiju (CSV) saskaņā ar ODbL 1.0 – kontakti {link}.",
+      "and": "un"
+    },
+    "cameras": {
+      "viewOn": "skatīt attēlus Verkehrsportal Hamburg",
+      "caveat": "Izdevējs norāda, ka Verkehrsleitzentrale datu aizsardzības dēļ laiku pa laikam aptur pārraidi internetā, tāpēc kameru attēli nav droši pieejami visu diennakti."
+    },
+    "exitWays": {
+      "head": "Abi virzieni, {d} abpus mezglam",
+      "towards": "Virzienā uz {to}",
+      "before": "{d} pirms",
+      "after": "{d} pēc",
+      "atJunction": "mezglā",
+      "nothing": "{d} robežās nekas nav ziņots.",
+      "unread": "Satiksmes situāciju pašlaik nevar nolasīt.",
+      "nextStop": "Nākamā pietura",
+      "noStop": "{d} robežās nav ne atpūtas vietas, ne uzlādes stacijas.",
+      "service": "Atpūtas vieta ar degvielas staciju",
+      "parking": "Stāvvieta",
+      "charging": "Uzlāde"
+    },
+    "ban": {
+      "head": "Kravas automašīnu braukšanas aizliegums",
+      "scope": "Svētdienās un svētku dienās kravas automašīnām virs 7,5 t un kravas automašīnām ar piekabēm braukt aizliegts no 00:00 līdz 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Šodien ({why}) aizliegums ir spēkā līdz {t}.",
+      "nowLands": "Šodien ({why}) aizliegums ir spēkā līdz {t} – gar šo autobānu tikai: {lands}.",
+      "nextOne": "Nākamā aizlieguma diena: {list}.",
+      "next": "Nākamās aizlieguma dienas: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), tikai: {lands}",
+      "sunday": "Svētdiena",
+      "summer": "Brīvdienu sezonas aizliegums {days}, 07:00–20:00, Ferienreiseverordnung uzskaitītajos posmos – vai šis autobāns ir starp tiem, nosaka pati regula.",
+      "reviewed": "Svētku dienas pēc § 30 Abs. 4 StVO, pārskatīts {d} · Informācija, nevis juridiska konsultācija.",
+      "landsNote": "Autobāna federālās zemes pēc katra mezgla tuvākās pašvaldības.",
+      "holiday": {
+        "neujahr": "Jaungada diena",
+        "karfreitag": "Lielā piektdiena",
+        "ostermontag": "Otrās Lieldienas",
+        "maifeiertag": "1. maijs",
+        "himmelfahrt": "Debesbraukšanas diena",
+        "pfingstmontag": "Otrie Vasarsvētki",
+        "fronleichnam": "Kristus Miesas un Asins svētki",
+        "einheit": "Vācijas Vienotības diena",
+        "reformationstag": "Reformācijas diena",
+        "allerheiligen": "Visu svēto diena",
+        "weihnacht1": "Ziemassvētki",
+        "weihnacht2": "Otrie Ziemassvētki"
+      }
     }
   },
   "fuel": {
@@ -836,7 +974,9 @@
       "zoneReleased": "{where} atrodas izņēmuma teritorijā zemu emisiju zonas malā ({zone}).",
       "zoneGreenFact": "Praktiski katra ar zīmēm apzīmēta zona prasa zaļo uzlīmi; izšķir papildzīme.",
       "zoneDate": "Zonas dati uz: {d} (izdevēja datums).",
-      "zoneRead": "Zonas robeža pēdējoreiz nolasīta {d}."
+      "zoneRead": "Zonas robeža pēdējoreiz nolasīta {d}.",
+      "doubt": "Ne katra detaļa ir apstiprināta — pārbaudiet avotā.",
+      "source": "Avots: {s}"
     },
     "ask": {
       "label": "Pajautājiet savam MI asistentam",
@@ -910,6 +1050,100 @@
       "stale": "{n} ar novecojušu statusu (pēdējais {t})",
       "noStatus": "{n} bez statusa datiem",
       "noLive": "Šeit neviens operators nepublicē statusu reāllaikā – nevaram pateikt, vai uzlādes punkts ir brīvs."
+    },
+    "compass": [
+      "ziemeļiem",
+      "ziemeļaustrumiem",
+      "austrumiem",
+      "dienvidaustrumiem",
+      "dienvidiem",
+      "dienvidrietumiem",
+      "rietumiem",
+      "ziemeļrietumiem"
+    ],
+    "prHead": "P+R stāvvietas no {db} ({lic}), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem",
+    "sa": {
+      "adapter": "{db} ierakstus to avots licencē ar {lic} („share-alike“): ikvienam, kas tos nodod tālāk vai uz to pamata kaut ko veido, rezultāts jāpublicē ar to pašu licenci un ar šo avota norādi. Savu pielāgojumu mēs publicējam saskaņā ar",
+      "notCarried": "noslogojumu mēs nenododam"
+    },
+    "bays": {
+      "head": "Stāvvietas personām ar invaliditāti uz ielas (sensors)",
+      "headStatic": "Stāvvietas personām ar invaliditāti uz ielas",
+      "free": "brīva (sensors, {t})",
+      "occupied": "aizņemta (sensors, {t})",
+      "stale": "nav pašreizēja sensora rādījuma (pēdējais {t})",
+      "none": "nav sensora rādījuma",
+      "counts": "{d} rādiusā: vietas personām ar invaliditāti ar sensoru {n}, no tām ziņotas brīvas {free} un aizņemtas {occupied}; pārējām nav pašreizēja rādījuma.",
+      "permit": "Tikai invalīda stāvvietas atļaujas turētājiem. „Nav pašreizēja sensora rādījuma“ nozīmē nezināms, nevis brīvs.",
+      "site": "rezervētas vietas: {n}{when} (bez sensora, noslogojums netiek publicēts)",
+      "siteWhen": ", rezervēts: „{w}“",
+      "siteCounts": "Bez sensora {d} rādiusā: vietas {sites}, kurās kopā rezervētas vietas {spaces} — vai vieta ir brīva, netiek publicēts.",
+      "permitOnly": "Tikai invalīda stāvvietas atļaujas turētājiem."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Tūristu autobusiem: pilsētas ierādītās vietas tuvumā",
+        "street_parking": "Stāvvietas uz ielas tuvumā (pilsētas reģistrs)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "stāvēšanai",
+          "stop_only": "tikai apstāšanās (pasažieru izkāpšanai un iekāpšanai)"
+        },
+        "coaches": {
+          "one": "{n} autobuss",
+          "other": "{n} autobusi",
+          "zero": "{n} autobusi"
+        },
+        "onSite": "spēkā ir zīmes uz vietas"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "ar stāvvietas biļeti",
+          "disc": "ar stāvēšanas disku",
+          "unmanaged": "maksa vai ierobežojums nav noteikts",
+          "disabled": "invalīda kartes turētājiem",
+          "ev_charging": "tikai uzlādējamiem elektroauto",
+          "loading": "iekraušanas vieta",
+          "sharing": "koplietošanas automašīnām",
+          "disabled_personal": "personiska invalīda stāvvieta",
+          "restricted_stopping": "ierobežota apstāšanās",
+          "no_stopping": "apstāties aizliegts",
+          "unresolved": "noteikums nav noskaidrots",
+          "other": "noteikums nav norādīts"
+        },
+        "days": {
+          "mon": "P",
+          "tue": "O",
+          "wed": "T",
+          "thu": "C",
+          "fri": "Pk",
+          "sat": "S",
+          "sun": "Sv",
+          "mon_fri": "P–Pk",
+          "mon_sat": "P–S",
+          "daily": "katru dienu"
+        },
+        "bays": {
+          "one": "{n} vieta",
+          "other": "{n} vietas",
+          "zero": "{n} vietas"
+        },
+        "inRadius": {
+          "one": "{m} m rādiusā {n} vieta",
+          "other": "{m} m rādiusā {n} vietas",
+          "zero": "{m} m rādiusā {n} vietas"
+        },
+        "maxStay": "ne ilgāk kā {min} min",
+        "vehicles": {
+          "cars": "vieglie auto",
+          "motorcycles": "motocikli",
+          "buses": "autobusi"
+        },
+        "unreadable": "laiki nav nolasāmi",
+        "noOccupancy": "pilsēta noslogojumu nepublicē — vai vieta ir brīva, nav zināms",
+        "onSite": "spēkā ir zīmes uz vietas"
+      }
     }
   },
   "board": {

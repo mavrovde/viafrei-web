@@ -19,14 +19,41 @@ export function berlinDayOf(at: Date): string {
   return dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 }
 
+/**
+ * The speed rows still true on `now`'s Europe/Berlin day: an announced mobile check whose last day (`lastDay`, else
+ * `firstDay`) is before that day is left out. The API leaves such a check out of a fresh answer; a copy held across
+ * midnight still lists it, so the card drops it when it renders.
+ */
+export function speedRowsOn<T>(rows: readonly T[], now: Date): T[] {
+  const today = berlinDayOf(now);
+  return rows.filter((x) => {
+    if (!isObj(x) || x["kind"] !== "mobile_announced") return true;
+    const last = typeof x["lastDay"] === "string" ? x["lastDay"] : typeof x["firstDay"] === "string" ? x["firstDay"] : null;
+    return last === null || last >= today;
+  });
+}
+
 /** One read of an API answer: its data, its meta, and how long the site's cache has held it (stale = kept past its life). */
 export type BlockRead = { readonly data: unknown; readonly meta: NowMeta; readonly heldMs: number; readonly stale: boolean };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+/**
+ * `r` with `kept`, some of its rows, as its data, and the credits a read giving only those rows carries: the lines of
+ * the kept rows' families, and every line that credits no row of the answer (the API's own credits of an answer).
+ */
+export function withRows(r: BlockRead, kept: readonly Readonly<Record<string, unknown>>[]): BlockRead {
+  const all = Array.isArray(r.data) ? r.data.filter(isObj) : [];
+  const family = (x: Readonly<Record<string, unknown>>): unknown => x["sourceFamily"];
+  const rowFamilies = new Set(all.map(family));
+  const keptFamilies = new Set(kept.map(family));
+  const attribution = r.meta.attribution.filter((a) => keptFamilies.has(a.family) || !rowFamilies.has(a.family));
+  return { ...r, data: kept, meta: { ...r.meta, attribution } };
+}
+
 /** GET `path` through the site cache; null when the API failed and nothing is kept, or the frame does not hold. */
 export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P> | undefined, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<BlockRead | null> {
-  const answer = await cache.get<unknown>(path, params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>(path, params, { apiLang: lang === "de" ? "de" : "en", ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope;
   if (!isObj(e) || !isObj(e["meta"])) return null;

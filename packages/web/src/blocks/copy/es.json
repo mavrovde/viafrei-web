@@ -164,7 +164,8 @@
       "listsHead": "Cierres, atascos y obras en la {road}",
       "noneHere": "ninguno",
       "more": "y {n} más: su asistente de IA los nombra todos",
-      "landFrom": "desde aquí {land}"
+      "landFrom": "desde aquí {land}",
+      "length": "unos {km} a lo largo de los puntos de la Location Code List (esquemático)"
     },
     "kind": {
       "closure": "Cierre",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} estación",
         "other": "{n} estaciones"
-      }
+      },
+      "qBan": "¿Cuándo es la próxima prohibición de circulación para camiones en la {road}?",
+      "aRouteKm": "A lo largo de los puntos de la Location Code List son unos {km} (esquemático)."
     },
     "amenity": {
       "head": "Servicios según el editor: {list}",
@@ -559,7 +562,141 @@
       "rules": "Normas",
       "stretch": "Mostrar el tramo en torno a {junction}",
       "stand": "a las {t}",
-      "moreInGroup": "y {n} más – busque con más precisión"
+      "moreInGroup": "y {n} más – busque con más precisión",
+      "km": "{km} desde el inicio de la ruta"
+    },
+    "messages": {
+      "wording": "El texto del editor ({source}):",
+      "wordingGerman": "El texto del editor está en la página en alemán.",
+      "alsoBy": "también notificado por: {list}",
+      "none": "Ningún aviso de tráfico de la policía o de un estado en la {road} en las fuentes que leemos.",
+      "error": "Los avisos de tráfico de la policía y de los estados no se han podido leer en este momento.",
+      "more": "Otros avisos: {n}; cuentan para el semáforo.",
+      "truncated": "Esta autopista tiene más avisos de los que la página lee de una vez; la lista está incompleta.",
+      "coverage": "Aquí leemos los avisos de tráfico actuales de la policía y de los estados para: {held}.",
+      "coverageMissing": "Para {missing} no tenemos ninguna fuente policial propia y actual: allí el semáforo está, como mucho, en ámbar.",
+      "coverageNone": "Para ninguno de los estados a lo largo de esta autopista tenemos una fuente policial propia y actual: el semáforo está, como mucho, en ámbar.",
+      "toldByLand": "Avisos retransmitidos que figuran bajo la fuente de su propio estado, no dos veces: {n}.",
+      "fold": {
+        "one": "{n} aviso idéntico",
+        "other": "{n} avisos idénticos"
+      },
+      "kinds": {
+        "closure": "Cierre",
+        "accident": "Accidente",
+        "jam": "Atasco",
+        "roadworks": "Obras",
+        "restriction": "Restricción",
+        "warning": "Aviso",
+        "other": "Incidencia"
+      },
+      "delay": "+{m} min",
+      "both": "ambos sentidos"
+    },
+    "bridges": {
+      "state": "Estado según la administración de carreteras: {state}",
+      "closed": "cerrado",
+      "restricted": "con restricciones",
+      "coverage": "Solo tenemos el estado de los puentes de Schleswig-Holstein (tres puentes); en el resto, el semáforo no dice nada sobre puentes."
+    },
+    "detours": {
+      "signage": "Una referencia a las señales de la carretera, no una recomendación de ruta.",
+      "via": "por {via}",
+      "vehicles": "solo para determinados vehículos",
+      "bw": "Desvío permanente {u}",
+      "between": "de {a} a {b}",
+      "coverage": "Aquí se muestran desvíos señalizados para Renania del Norte-Westfalia, Baden-Wurtemberg y Hamburgo. También tenemos las rutas de desvío de Schleswig-Holstein, pero no están vinculadas a ninguna autopista. Los desvíos no dan color al semáforo.",
+      "moreBw": "Otros desvíos permanentes en esta autopista: {n}.",
+      "signed": "Desvíos señalizados",
+      "hhHead": "Desvíos de autopista señalizados cercanos (señales 460/455)",
+      "nearest": "tramo más cercano: {street}"
+    },
+    "borders": {
+      "coverage": "Pasos fronterizos: solo Brandeburgo, sin indicar si un paso está abierto ni cuánto dura la espera.",
+      "ferry": "ferri"
+    },
+    "lorry": {
+      "lead": "Lo que registran las bases de datos de camiones de los estados federados sobre esta autopista o junto a ella, cada editor por separado.",
+      "restrictions": "{who}: restricciones para camiones en la autopista o junto a ella: {n} ({kinds})",
+      "priority": "{who}: red prioritaria para camiones en tramos de esta autopista: {n} (rutas: {routes})",
+      "note": "Solo a título informativo: solo la señalización en el lugar es vinculante; los datos no sirven para el guiado de rutas.",
+      "error": "Las redes para camiones no se han podido leer en este momento.",
+      "cut": "{who}: la lista muestra las primeras entradas a lo largo de la autopista; no incluidos: {rest}.",
+      "cutItems": "otras restricciones: {n}",
+      "cutSections": "otros tramos: {n}",
+      "kind": {
+        "hgv_ban": "prohibición de circulación para camiones",
+        "max_weight": "límite de peso",
+        "max_axle_load": "límite de carga por eje",
+        "max_width": "límite de anchura",
+        "max_height": "límite de altura",
+        "max_length": "límite de longitud",
+        "hazmat_ban": "prohibición para mercancías peligrosas",
+        "water_hazard_ban": "prohibición para cargas contaminantes del agua",
+        "vehicle_ban": "prohibido el paso de vehículos",
+        "motor_vehicle_ban": "prohibido el paso de vehículos de motor",
+        "cycle_street": "calle ciclista",
+        "other": "señal de tráfico"
+      },
+      "priorityPlain": "ruta que el editor recomienda para camiones – no es una obligación ni un permiso; rige la señalización en el lugar",
+      "notStated": "sin valor indicado; prevalece la señalización en el lugar",
+      "banScopeNotStated": "peso, tipo de vehículo y horario sin indicar; prevalece la señalización en el lugar",
+      "hgvOver": "{kind} de más de {v}",
+      "signNo": "señal {sign}",
+      "additionalSign": "panel complementario {text}",
+      "quote": [
+        "«",
+        "»"
+      ],
+      "odblOffer": "Estas entradas para camiones proceden de nuestra base de datos derivada de «{db}» (ODbL 1.0; su geometría procede de OpenStreetMap). Si lo solicita, le enviamos gratis una copia completa legible por máquina (CSV) bajo la ODbL 1.0; los datos de contacto están en el {link}.",
+      "odblOfferMany": "Las entradas de {dbs} en esta tarjeta proceden de nuestras bases de datos derivadas de ellas (cada una bajo ODbL 1.0; la geometría procede de OpenStreetMap). Previa solicitud, enviamos gratuitamente una copia completa legible por máquina (CSV) de cada una de estas bases de datos bajo la ODbL 1.0 – datos de contacto en el {link}.",
+      "and": "y"
+    },
+    "cameras": {
+      "viewOn": "ver las imágenes en el Verkehrsportal Hamburg",
+      "caveat": "El editor indica que la Verkehrsleitzentrale interrumpe ocasionalmente la transmisión por internet por motivos de protección de datos, así que las imágenes de las cámaras no están disponibles de forma fiable las 24 horas."
+    },
+    "exitWays": {
+      "head": "Ambos sentidos, {d} a cada lado del enlace",
+      "towards": "Dirección {to}",
+      "before": "{d} antes",
+      "after": "{d} después",
+      "atJunction": "en el enlace",
+      "nothing": "Nada notificado en {d}.",
+      "unread": "La situación del tráfico no se puede leer ahora.",
+      "nextStop": "Próxima parada",
+      "noStop": "Ningún área de servicio ni punto de recarga en {d}.",
+      "service": "Área de servicio con combustible",
+      "parking": "Aparcamiento",
+      "charging": "Recarga"
+    },
+    "ban": {
+      "head": "Prohibición de circulación para camiones",
+      "scope": "Los domingos y festivos, los camiones de más de 7,5 t y los camiones con remolque no pueden circular entre las 0:00 y las 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Hoy ({why}) la prohibición rige hasta {t}.",
+      "nowLands": "Hoy ({why}) la prohibición rige hasta {t}; a lo largo de esta autopista, solo en: {lands}.",
+      "nextOne": "Próximo día de prohibición: {list}.",
+      "next": "Próximos días de prohibición: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), solo en: {lands}",
+      "sunday": "domingo",
+      "summer": "Prohibición en temporada de vacaciones los {days}, de 7:00 a 20:00, en los tramos que enumera la Ferienreiseverordnung; si esta autopista es uno de ellos, lo dice el reglamento.",
+      "reviewed": "Festivos según el § 30 Abs. 4 StVO, revisado el {d} · Información, no asesoramiento jurídico.",
+      "landsNote": "Los estados federados de la autopista según el municipio más cercano a cada salida.",
+      "holiday": {
+        "neujahr": "Año Nuevo",
+        "karfreitag": "Viernes Santo",
+        "ostermontag": "Lunes de Pascua",
+        "maifeiertag": "1 de mayo",
+        "himmelfahrt": "Día de la Ascensión",
+        "pfingstmontag": "Lunes de Pentecostés",
+        "fronleichnam": "Corpus Christi",
+        "einheit": "Día de la Unidad Alemana",
+        "reformationstag": "Día de la Reforma",
+        "allerheiligen": "Todos los Santos",
+        "weihnacht1": "Navidad",
+        "weihnacht2": "San Esteban (26 de diciembre)"
+      }
     }
   },
   "fuel": {
@@ -816,7 +953,9 @@
       "zoneReleased": "{where} está en un área exenta en el borde de la zona de bajas emisiones ({zone}).",
       "zoneGreenFact": "Prácticamente todas las zonas señalizadas exigen la etiqueta verde; decide la señal complementaria.",
       "zoneDate": "Datos de la zona a fecha de {d} (fecha del editor).",
-      "zoneRead": "Límite de la zona leído por última vez el {d}."
+      "zoneRead": "Límite de la zona leído por última vez el {d}.",
+      "doubt": "No todos los detalles están confirmados: compruebe la fuente.",
+      "source": "Fuente: {s}"
     },
     "ask": {
       "label": "Pregunte a su asistente de IA",
@@ -888,6 +1027,97 @@
       "stale": "{n} con estado desactualizado (último a las {t})",
       "noStatus": "{n} sin datos de estado",
       "noLive": "Aquí ningún operador publica el estado en tiempo real: no podemos decir si un punto de recarga está libre."
+    },
+    "compass": [
+      "norte",
+      "noreste",
+      "este",
+      "sureste",
+      "sur",
+      "suroeste",
+      "oeste",
+      "noroeste"
+    ],
+    "prHead": "P+R de {db} ({lic}), mantenidos aparte, sin contrastar con las entradas de arriba",
+    "sa": {
+      "adapter": "Su fuente publica las entradas de {db} con licencia {lic} (compartir igual): quien las transmita o construya algo a partir de ellas debe publicar el resultado con la misma licencia y con esta atribución. Publicamos nuestra adaptación bajo",
+      "notCarried": "ocupación no incorporada por nosotros"
+    },
+    "bays": {
+      "head": "Plazas para personas con discapacidad en la calle (sensor)",
+      "headStatic": "Plazas para personas con discapacidad en la calle",
+      "free": "libre (sensor, {t})",
+      "occupied": "ocupada (sensor, {t})",
+      "stale": "sin lectura actual del sensor (última: {t})",
+      "none": "sin lectura del sensor",
+      "counts": "En un radio de {d}: plazas para personas con discapacidad con sensor: {n}; libres: {free}, ocupadas: {occupied}; el resto no tiene lectura actual.",
+      "permit": "Solo para titulares de la tarjeta de estacionamiento para personas con discapacidad. «Sin lectura actual del sensor» significa desconocido, no libre.",
+      "site": "plazas reservadas: {n}{when} (sin sensor, no se publica la ocupación)",
+      "siteWhen": ", reservadas: «{w}»",
+      "siteCounts": "Sin sensor en un radio de {d}: ubicaciones: {sites}, con {spaces} plazas reservadas entre todas; no se publica si una plaza está libre.",
+      "permitOnly": "Solo para titulares de la tarjeta de estacionamiento para personas con discapacidad."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Para autocares: plazas que la ciudad reserva cerca",
+        "street_parking": "Plazas de aparcamiento en la calle cercanas (registro de la ciudad)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "para estacionar",
+          "stop_only": "solo para parar (bajar y recoger pasajeros)"
+        },
+        "coaches": {
+          "one": "{n} autocar",
+          "other": "{n} autocares"
+        },
+        "onSite": "prevalece la señalización en el lugar"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "de pago con tique",
+          "disc": "disco de estacionamiento",
+          "unmanaged": "sin tarifa ni límite fijados",
+          "disabled": "para titulares de tarjeta de discapacidad",
+          "ev_charging": "solo vehículos eléctricos cargando",
+          "loading": "zona de carga",
+          "sharing": "para coche compartido",
+          "disabled_personal": "plaza personal para persona con discapacidad",
+          "restricted_stopping": "parada restringida",
+          "no_stopping": "prohibido parar",
+          "unresolved": "norma sin determinar",
+          "other": "norma sin indicar"
+        },
+        "days": {
+          "mon": "lun.",
+          "tue": "mar.",
+          "wed": "miér.",
+          "thu": "jue.",
+          "fri": "vie.",
+          "sat": "sáb.",
+          "sun": "dom.",
+          "mon_fri": "lun.–vie.",
+          "mon_sat": "lun.–sáb.",
+          "daily": "a diario"
+        },
+        "bays": {
+          "one": "{n} plaza",
+          "other": "{n} plazas"
+        },
+        "inRadius": {
+          "one": "{n} plaza en un radio de {m} m",
+          "other": "{n} plazas en un radio de {m} m"
+        },
+        "maxStay": "como máximo {min} min",
+        "vehicles": {
+          "cars": "turismos",
+          "motorcycles": "motocicletas",
+          "buses": "autobuses"
+        },
+        "unreadable": "horario ilegible",
+        "noOccupancy": "la ciudad no publica la ocupación: no se sabe si hay una plaza libre",
+        "onSite": "prevalece la señalización en el lugar"
+      }
     }
   },
   "board": {
