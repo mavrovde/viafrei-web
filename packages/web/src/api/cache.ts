@@ -24,6 +24,10 @@
  * - **Per-visitor reads** are fetched every time, never stored and never served from the heap. A read is per
  *   visitor when it passes `visitor: true` (a position the visitor gave), carries `accept_terms` (either value: the
  *   consent-gated occupancy), or reads a path in `NEVER_CACHED`.
+ * - **An essential read** (`essential: true`: the one read a page cannot stand without, a charging site's own) that
+ *   the API refuses with a 429 while no copy is held is asked again, `ESSENTIAL_RETRIES` times at most, after
+ *   `ESSENTIAL_RETRY_PAUSE_MS` times the attempt: the API's admission refuses a burst, not the read, so the page is a
+ *   moment slower rather than a 503. Every other outcome is answered at once, as for any read.
  * - **Concurrent reads of one key** share one API call, and with it the FIRST caller's deadline. A later caller
  *   with a shorter `timeoutMs` waits as long as the first one does, never longer than `API_MAX_TIMEOUT_MS` (a cache's own `maxTimeoutMs`).
  *
@@ -42,6 +46,20 @@ export type CacheRule = { readonly freshMs: number; readonly maxStaleMs: number 
 export type CachePolicy = CacheRule | "never";
 
 export const DEFAULT_RULE: CacheRule = { freshMs: 30_000, maxStaleMs: 10 * 60_000 };
+/** How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this). */
+export const ESSENTIAL_RETRIES = 2;
+export const ESSENTIAL_RETRY_PAUSE_MS = 250;
+
+/**
+ * The site cache's own rules (`siteApiCache`): answers that change rarely are kept long, keyed as every read is.
+ *  - `/v1/driving-rules`: the curated rules and the published zone boundaries, reviewed every few weeks;
+ *  - `/v1/speed-cameras`: the planned enforcement of the day and OpenStreetMap's fixed sites, read per grid cell
+ *    (`readSpeedCell`), so one answer serves every page of a cell for its life.
+ */
+export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
+  "/v1/driving-rules": { freshMs: 6 * 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 },
+  "/v1/speed-cameras": { freshMs: 60 * 60_000, maxStaleMs: 6 * 60 * 60_000 },
+};
 /** The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. */
 export const DEFAULT_BUDGET_BYTES = 64 * 1024 * 1024;
 /** At most one eviction line a minute per cache; each counts the evictions since the last. */
@@ -93,6 +111,8 @@ export type CachedReadOptions = {
   readonly timeoutMs?: number;
   /** A per-visitor read: never stored, never served from the heap. */
   readonly visitor?: boolean;
+  /** The one read the page cannot stand without: a 429 with no copy held is asked again (`ESSENTIAL_RETRIES`). */
+  readonly essential?: boolean;
 };
 
 export type ApiCacheOptions = {
@@ -108,6 +128,8 @@ export type ApiCacheOptions = {
   readonly rules?: Readonly<Partial<Record<ApiGetPath, CachePolicy>>>;
   readonly defaultRule?: CacheRule;
   readonly now?: () => number;
+  /** The pause before an essential read is asked again (tests); default a timer. */
+  readonly sleep?: (ms: number) => Promise<void>;
   /**
    * The longest deadline a read of this cache may have (default and at most for the page caches: `API_MAX_TIMEOUT_MS`).
    * Only a cache no visitor waits on sets more: the sitemaps' lists (`lib/sitemap-api.ts`), read with the deadline the
@@ -125,7 +147,7 @@ type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: nu
 type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number }
   | { readonly kind: "not-modified" }
-  | { readonly kind: "fail" }
+  | { readonly kind: "fail"; readonly refused?: true }
   | { readonly kind: "gone"; readonly notFound: boolean };
 
 /** A 4xx that settles the answer: every one but 408 (timeout) and 429 (rate limit), which are passing. */
@@ -146,6 +168,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const fetchImpl: ApiFetch = o.fetchImpl ?? ((url, init) => fetch(url, init));
   const env = o.env ?? process.env;
   const now = o.now ?? Date.now;
+  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const oldSpaceBytes = o.oldSpaceBytes ?? OLD_SPACE_BYTES;
   const budgetBytes = apiCacheBudgetBytes(oldSpaceBytes, o.budgetBytes);
   if (!(budgetBytes > 0)) throw new Error("api cache: the heap budget must be above zero");
@@ -204,6 +227,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const res = await fetchImpl(url, { headers, signal: deadline.signal });
       if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified" };
       if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
+      if (res.status === 429) return { kind: "fail", refused: true };
       if (res.status < 200 || res.status > 299) return { kind: "fail" };
       if (!(res.headers.get("content-type") ?? "").includes("json")) return { kind: "fail" };
       const body: unknown = await res.json();
@@ -216,13 +240,18 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     }
   };
 
-  const answer = async (key: string, url: string, rule: CacheRule, timeoutMs: number): Promise<CachedAnswer<unknown>> => {
+  const answer = async (key: string, url: string, rule: CacheRule, timeoutMs: number, essential: boolean): Promise<CachedAnswer<unknown>> => {
     const held = entries.get(key);
     if (held !== undefined && now() - held.storedAt <= rule.freshMs) {
       touch(key, held);
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt };
     }
-    const r = await read(url, held?.etag ?? null, timeoutMs);
+    let r = await read(url, held?.etag ?? null, timeoutMs);
+    // an essential read the API's admission refused, with no copy to answer from: asked again after a pause
+    for (let n = 1; essential && held === undefined && r.kind === "fail" && r.refused === true && n <= ESSENTIAL_RETRIES; n++) {
+      await sleep(ESSENTIAL_RETRY_PAUSE_MS * n);
+      r = await read(url, null, timeoutMs);
+    }
     if (r.kind === "ok") {
       store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES });
       return { state: "fresh", envelope: r.envelope, ageMs: 0 };
@@ -256,7 +285,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const key = cacheKey(opt.siteLang, url);
       const running = inflight.get(key);
       if (running !== undefined) return (await running) as CachedAnswer<T>;
-      const p = answer(key, url, policy, timeoutMs).finally(() => inflight.delete(key));
+      const p = answer(key, url, policy, timeoutMs, opt.essential === true).finally(() => inflight.delete(key));
       inflight.set(key, p);
       return (await p) as CachedAnswer<T>;
     },

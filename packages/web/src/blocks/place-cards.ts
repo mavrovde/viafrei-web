@@ -33,7 +33,7 @@ import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
-import { chargingBlockHtml, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
+import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
 import { areaError, type ObjectArea } from "../lib/object-area.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
@@ -46,12 +46,12 @@ import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
-export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: 5_000, nearby: 15_000, speed: 5_000 } as const;
+export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
 /**
  * How many rows each card asks for. The parking, lorry and charging cards show at most `PLACE_SHOWN` of them, the
  * main app's rule (`withinRing`); speed asks the API's most (50), as the main app lists every site in its ring.
  */
-export const PLACE_LIMITS = { roads: 20, stations: 5, parking: 20, lorry: 3, charging: 5, speed: 50 } as const;
+export const PLACE_LIMITS = { roads: 20, stations: 5, parking: 20, lorry: 3, charging: CHARGING_CARD_LIMIT, speed: 50 } as const;
 /** The rows a listing card shows (the main app's `CARD_ROWS`). */
 export const PLACE_SHOWN = 3;
 /** The main app's rings, metres: a card's rows are those inside the ring its nearest row falls in. */
@@ -128,6 +128,51 @@ export const ZONE_PATH = "/v1/driving-rules";
 /** The zone read's query at `at`; `town` (the point's Gemeinde) also asks the curated list's entry, as today's card reads it by the Gemeinde. */
 export const zoneQuery = (at: string, town: string | null) => ({ topic: "lez", at, ...(town !== null && town.length >= 2 && town.length <= 60 ? { city: town } : {}) });
 
+/**
+ * The disabled-badge bays' own read. It is an extra read the API's parking answer is to carry in a later release; the
+ * day it does, this function and its one call in `readPlaceCards` go, and `PlaceCardReads.bays` is read off the parking
+ * answer instead. Nothing else reads the bays.
+ */
+export function readBays(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number } = {}): Promise<BlockRead | null> {
+  return readBlock(cache, lang, "/v1/parking-bays", { at, kind: "disabled", radius_m: BAY_RADIUS_M, limit: BAY_ROWS }, t);
+}
+
+/**
+ * The speed card's read is shared by every point in one grid cell (`SPEED_CELL_DEG` square, about 2.2 km by 1.4 km):
+ * it is asked once at the cell's centre, within the card's ring plus the cell's half diagonal (`SPEED_CELL_MARGIN_M`),
+ * so it holds every site within the ring of any point of the cell. Each point then keeps the rows within its own ring
+ * (`PLACE_RINGS_M.speed`), by the row's location, so the card lists what a read at the point lists. Neighbouring object
+ * pages (the charging sites of one town, a station and its stops) thus ask the API once per cell, not once each. A row
+ * without a location cannot be placed in a ring and is not listed. Where the cell holds more sites than the read's
+ * limit, the API's choice of rows covers the wider ring, as at the point it covers the point's ring: either is a part.
+ */
+export const SPEED_CELL_DEG = 0.02;
+/** The cell's half diagonal, rounded up: 0.01 degrees of latitude (1.11 km) and of longitude at 47 degrees north (0.76 km). */
+export const SPEED_CELL_MARGIN_M = 1_400;
+
+/** The centre of the speed cell `at` lies in, "lat,lon". */
+export function speedCellOf(at: Point): string {
+  const centre = (v: number): string => ((Math.floor(v / SPEED_CELL_DEG) + 0.5) * SPEED_CELL_DEG).toFixed(2);
+  return `${centre(at.lat)},${centre(at.lon)}`;
+}
+
+/** The speed read of the cell `at` lies in, with only the rows within the card's ring of `at`. */
+export async function readSpeedCell(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number } = {}): Promise<BlockRead | null> {
+  const [lat, lon] = at.split(",").map(Number);
+  if (lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const point = { lat, lon };
+  const r = await readBlock(cache, lang, "/v1/speed-cameras", { at: speedCellOf(point), radius_m: PLACE_RINGS_M.speed + SPEED_CELL_MARGIN_M, limit: PLACE_LIMITS.speed }, t);
+  if (r === null || !isObj(r.data)) return r;
+  const within = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.filter((x) => {
+          const p = isObj(x) ? pointAt(x) : null;
+          return p !== null && metresBetween(point, p) <= PLACE_RINGS_M.speed;
+        })
+      : v;
+  return { ...r, data: { ...r.data, official: within(r.data["official"]), osm: within(r.data["osm"]) } };
+}
+
 /** Every card's read, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks its neighbouring towns. */
 export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string } = {}): Promise<PlaceCardReads> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -137,11 +182,11 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
     readBlock(cache, lang, "/v1/weather-risk", { at }, t),
     readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.parking, limit: PLACE_LIMITS.parking }, t),
     Promise.all((["truck", "rest_area"] as const).map((kind) => readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.lorry, limit: PLACE_LIMITS.lorry, kind }, t))).then(([a, b]) => mergedRows(a ?? null, b ?? null)),
-    readBlock(cache, lang, "/v1/charging-options", { at, radius_m: r.charging, limit: PLACE_LIMITS.charging }, t),
+    readBlock(cache, lang, CHARGING_LIST_PATH, chargingCardQuery(at), t),
     readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t),
     readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: r.stops }, t),
-    readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: r.speed, limit: PLACE_LIMITS.speed }, t),
-    readBlock(cache, lang, "/v1/parking-bays", { at, kind: "disabled", radius_m: BAY_RADIUS_M, limit: BAY_ROWS }, t),
+    readSpeedCell(cache, lang, at, t),
+    readBays(cache, lang, at, t),
     o.placeId === undefined ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: o.placeId }, t),
   ]);
   const [lat, lon] = at.split(",").map(Number);
