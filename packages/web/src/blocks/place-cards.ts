@@ -22,6 +22,7 @@
  * (`pcard__ask`, the digest's `card()` words), the cards an assistant can also watch a second line, then the "only with
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
+import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
@@ -455,8 +456,6 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
 export const ROAD_WEATHER_HOURS = 6;
 /** A road class from this one on is slippery (today's `SLIPPERY_FROM`: snow, hoar frost, freezing wet, black ice). */
 const SLIPPERY_FROM = 3;
-/** How many stations the slippery look-ahead reads (today's `ROAD_FORECAST_READ`). */
-const ROAD_FORECAST_READ = 2;
 const HOUR_MS = 3_600_000;
 
 type ForecastHour = { readonly at: Date; readonly runAt: Date | null; readonly rc: number | null; readonly ts: number | null; readonly air: number | null };

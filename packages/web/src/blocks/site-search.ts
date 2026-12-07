@@ -29,7 +29,7 @@
  * the API in the per-query reads only, each one read as a visitor's (never stored, `api/cache.ts`), and nowhere else.
  */
 import { esc, landNameOf } from "@viafrei/design";
-import { createApiCache, type ApiCache, type ApiCacheOptions, type CacheRule } from "../api/cache.js";
+import { createApiCache, siteApiLimiter, type ApiCache, type ApiCacheOptions, type CacheRule } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { adapterLine, creditLine, type RenderContext } from "../home/tiles-render.js";
@@ -65,8 +65,8 @@ const INTERCHANGE_KINDS: ReadonlySet<string> = new Set(["interchange", "triangle
 export const SAME_INTERCHANGE_M = 3_000;
 
 /** A search cache: its own heap, the held lists' rule and deadline (`fetchImpl` and `env` for a test's API). */
-export function createSearchApiCache(apiUrl: string, o: Pick<ApiCacheOptions, "fetchImpl" | "env" | "now"> = {}): ApiCache {
-  return createApiCache({ ...o, baseUrl: apiUrl, budgetBytes: SEARCH_API_BUDGET_BYTES, name: "search", maxTimeoutMs: SEARCH_HELD_TIMEOUT_MS, defaultRule: SEARCH_HELD_RULE, rules: { [MOTORWAYS_PATH]: SEARCH_HELD_RULE, [CATALOGUE_PATH]: SEARCH_HELD_RULE } });
+export function createSearchApiCache(apiUrl: string, o: Pick<ApiCacheOptions, "fetchImpl" | "env" | "now" | "limiter"> = {}): ApiCache {
+  return createApiCache({ ...(o.fetchImpl === undefined ? { limiter: siteApiLimiter() } : {}), ...o, baseUrl: apiUrl, budgetBytes: SEARCH_API_BUDGET_BYTES, name: "search", maxTimeoutMs: SEARCH_HELD_TIMEOUT_MS, defaultRule: SEARCH_HELD_RULE, rules: { [MOTORWAYS_PATH]: SEARCH_HELD_RULE, [CATALOGUE_PATH]: SEARCH_HELD_RULE } });
 }
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;

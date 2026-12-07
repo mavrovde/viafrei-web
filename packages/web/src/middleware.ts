@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { defineMiddleware } from "astro:middleware";
 import { logLine } from "./lib/log.js";
+import { apiProblemsNow, withApiProblems } from "./lib/api-problems.js";
 import { DEGRADED_HEADER } from "./lib/degraded.js";
 import { fromApi, readEnv } from "./lib/env.js";
 import { legacyDecision, legacyRedirect } from "./lib/legacy-redirects.js";
@@ -143,8 +144,15 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // visitor asked for, and a server error the page answered is one too.
   const t0 = Date.now();
   let response: Response;
+  // the API's refusals the render met (429/503 by problem type, and the limiter's late card reads), carried on this
+  // page's one line below (`lib/api-problems.ts`)
+  let problems: ReturnType<typeof apiProblemsNow>;
   try {
-    response = await next();
+    response = await withApiProblems(async () => {
+      const r = await next();
+      problems = apiProblemsNow();
+      return r;
+    });
   } catch (err) {
     logLine(50, { kind: "ssr_exception", key: routeTemplate(context.routePattern), status: 500, ms: Date.now() - t0, err }, "a page threw while it rendered");
     throw err;
@@ -161,10 +169,11 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
     context.locals.clarityPage = replay.flags.clarityPage;
   }
   if (cls === "search" && response.status >= 500) countVerifiedRefused(routeTemplate(context.routePattern), response.status, Date.now() - t0);
-  if (response.status >= 500) logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: response.status, ms: Date.now() - t0 }, "a page answered with a server error");
+  if (response.status >= 500) logLine(50, { kind: "route_5xx", key: routeTemplate(context.routePattern), status: response.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page answered with a server error");
   // #1205: a person's page whose fragment was refused, late or failed is a degraded 200 (`lib/degraded.ts`), never a
-  // silent one: the same structured line, at warn, so the refusal stays counted
-  else if (response.headers.get(DEGRADED_HEADER) !== null) logLine(40, { kind: "page_degraded", key: routeTemplate(context.routePattern), status: response.status, ms: Date.now() - t0 }, "a page was answered degraded: its fragment was refused, late or failed");
+  // silent one: the same structured line, at warn, so the refusal stays counted. A page that answered while one of its
+  // API reads was refused (a card's error, or a stale copy served) writes it too, with the refusals by problem type.
+  else if (response.headers.get(DEGRADED_HEADER) !== null || problems !== undefined) logLine(40, { kind: "page_degraded", key: routeTemplate(context.routePattern), status: response.status, ms: Date.now() - t0, ...(problems === undefined ? {} : { problems }) }, "a page was answered degraded: its fragment was refused, late or failed");
   // #939: a 304 (a card revalidated by its ETag) carries no body, and a Response of that status may not be given one
   // — re-wrapping it threw and the visitor got the 404 page; it passes through as it is.
   if (response.status === 304 || response.status === 204) return response;

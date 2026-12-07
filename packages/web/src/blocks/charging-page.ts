@@ -22,6 +22,7 @@
 import { esc, landNameOf, PAGE_HEAD_COPY, raw, statusLine, type StatusLamp } from "@viafrei/design";
 import { mapLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
+import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { creditLine, momentText } from "../home/tiles-render.js";
@@ -604,6 +605,9 @@ const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null
 /** The reads and the fragment of one site by its page slug (the slug already checked by `isEnergySlug`). */
 export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number; readonly now?: () => Date } = {}): Promise<ChargingResolved> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  // the page's one deadline: the reads after the site's are given what is left of it, so a queued read waits within
+  // the page's time, never a deadline of its own after it
+  const endsAt = Date.now() + (o.timeoutMs ?? API_MAX_TIMEOUT_MS);
   const apiLang = lang === "de" ? "de" : "en";
   // the one read the page cannot stand without: a refusal (429) with nothing held is asked again (`essential`), so a
   // busy moment of the API's admission is a slower page, not a 503
@@ -619,9 +623,10 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
     at === null
       ? [null, null]
       : await Promise.all([
-          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang, ...t }).then((a) => blockOf(a)),
+          // the page's own whereabouts (its town, its Gemeinde): started before any card read when calls queue
+          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a)),
           // the charging card's own read (one cached answer for both): the sites nearby are its nearest rows
-          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang, ...t }).then((a) => nearOf(blockOf(a))),
+          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => nearOf(blockOf(a))),
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);

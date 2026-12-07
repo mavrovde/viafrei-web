@@ -18,7 +18,8 @@
  * on (`lib/env.ts` `fromApi`). Every read here is a released operation of the contract (GET /v1/germany/now since the
  * contract at f77fea88); none is pending.
  */
-import { createApiCache, SITE_CACHE_RULES, type ApiCache } from "../api/cache.js";
+import { createApiCache, SITE_CACHE_RULES, siteApiLimiter, type ApiCache } from "../api/cache.js";
+import { trimSiteAnswer } from "../api/trim.js";
 import { t } from "../i18n/index.js";
 import { tilePlaceholder } from "../lib/fill.js";
 import { EMBEDDED_TILES, FACTS, errorTile, fetchHomeTile, tileFillPath, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileFetchOptions, type TileResult } from "../lib/tiles.js";
@@ -31,7 +32,7 @@ let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
 /** The one site cache per API origin, for the life of the process. */
 export function siteApiCache(apiUrl: string): ApiCache {
-  if (shared?.url !== apiUrl) shared = { url: apiUrl, cache: createApiCache({ baseUrl: apiUrl, name: "site", rules: SITE_CACHE_RULES }) };
+  if (shared?.url !== apiUrl) shared = { url: apiUrl, cache: createApiCache({ baseUrl: apiUrl, name: "site", rules: SITE_CACHE_RULES, limiter: siteApiLimiter(), trim: trimSiteAnswer }) };
   return shared.cache;
 }
 
