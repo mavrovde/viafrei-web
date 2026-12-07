@@ -21,6 +21,7 @@ import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { digestFetch } from "./agent-class.js";
 import type { FetchLike, TileFetchOptions } from "./tiles.js";
 import { readDeadline } from "./read-deadline.js";
+import { SETTINGS } from "./settings.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
@@ -29,7 +30,7 @@ export const SID_DIGEST_PATH = "/internal/sid/occupancy";
 /** The click's token: section 2 of the terms, version 1. */
 export const SID_ACCEPT = "sid-terms-1";
 /** The visitor waits at most this long (owner 2026-10-26, the two-second ceiling). */
-export const SID_DEADLINE_MS = 2_000;
+export const SID_DEADLINE_MS = SETTINGS.sidDeadlineMs;
 
 /** Every answer: one person's click, never cached, never indexed. */
 export const SID_HEADERS: Readonly<Record<string, string>> = {
@@ -41,7 +42,7 @@ export const SID_HEADERS: Readonly<Record<string, string>> = {
 const IDS = /^[1-9][0-9]{0,18}(?:,[1-9][0-9]{0,18}){0,39}$/;
 /** What the digest's answer begins with. */
 const SHAPE = /^<div class="sid-figures">/;
-const MAX_BODY = 2_048;
+const MAX_BODY = SETTINGS.sidMaxBodyBytes;
 
 const refuse = (status: number, extra: Record<string, string> = {}): Response => new Response("", { status, headers: { ...SID_HEADERS, ...extra } });
 

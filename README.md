@@ -12,6 +12,7 @@ from small live fragments that another ViaFrei service produces.
 
 - [docs/architecture.md](docs/architecture.md): how the site is built and how a page is put together.
 - [docs/development.md](docs/development.md): running it, testing it and changing it.
+- [docs/settings.md](docs/settings.md): every operational setting (limits, timeouts, caps), its default and its check.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the command list and the rules the checks hold.
 - [docs/RELEASING.md](docs/RELEASING.md): how a release and its image are made.
 - [SECURITY.md](SECURITY.md): how to report a problem, and what CI may show.

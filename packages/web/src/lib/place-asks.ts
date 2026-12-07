@@ -33,13 +33,14 @@ import { parseAsk, type AskEntry, type AskKey, type AskProjection, type AskSet }
 import type { FetchLike } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
 import { readDeadline } from "./read-deadline.js";
+import { SETTINGS } from "./settings.js";
 
 /** Which local answer answers which card's question. */
 export const PLACE_CARD_ASK: Readonly<Record<string, AskKey>> = { warnings: "weather", roads: "roadsNear", health: "poi", charging: "chargingNear", parking: "parking" };
 
 /** How long a first render waits for a place's answers, ms; the background fill waits longer. */
-export const PLACE_ASKS_SSR_MS = 400;
-export const PLACE_ASKS_FILL_MS = 2_500;
+export const PLACE_ASKS_SSR_MS = SETTINGS.placeAsksSsrMs;
+export const PLACE_ASKS_FILL_MS = SETTINGS.placeAsksFillMs;
 
 export const LOCAL_ASKS_PATH = "/internal/examples/local";
 

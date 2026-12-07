@@ -30,11 +30,12 @@
 import { DEGRADED_HEADER } from "./degraded.js";
 import { HeldStore } from "./held-store.js";
 import { logLine } from "./log.js";
+import { SETTINGS } from "./settings.js";
 
 /** The page families held for a verified crawler: a place, a station (and its stop), a motorway, a road, a Land, a charging site, and their indexes — never fuel. */
 export const HELD_PAGE = /^\/[a-z]{2}\/(?:place|station|autobahn|road|state|states|charging)(?:\/|$)/;
-export const PAGE_HELD_MAX_BYTES = 8 * 1024 * 1024;
-export const PAGE_HELD_ENTRY_MAX_BYTES = 1024 * 1024;
+export const PAGE_HELD_MAX_BYTES = SETTINGS.pageHeldMaxBytes;
+export const PAGE_HELD_ENTRY_MAX_BYTES = SETTINGS.pageHeldEntryMaxBytes;
 
 /** What the replay needs besides the body: the page's own declarations, which pick its CSP. */
 export type HeldFlags = { readonly hasScript: boolean; readonly hasForm: boolean; readonly clarityPage: boolean; readonly cacheControl: string | null };

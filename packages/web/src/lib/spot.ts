@@ -25,9 +25,10 @@ import { bodyOf } from "./fragment-route.js";
 import { personAsks } from "./fuel-refresh.js";
 import { logFragmentFailure } from "./log.js";
 import { readDeadline } from "./read-deadline.js";
+import { SETTINGS } from "./settings.js";
 
 /** Under the island's 2 s, with the digest's own deadlines (connect 500 ms, statement 800 ms) inside it. */
-export const SPOT_TIMEOUT_MS = 1_500;
+export const SPOT_TIMEOUT_MS = SETTINGS.spotTimeoutMs;
 /** The four page kinds an object lookup may open: `/<lang>/<kind>/<slug>`. */
 export const SPOT_HREF = /^\/([a-z]{2})\/(?:station|fuel|charging|autobahn)\/[a-z0-9][a-z0-9-]*$/;
 

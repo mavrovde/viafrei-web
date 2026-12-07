@@ -8,8 +8,9 @@
  * the two seconds instead of adding up.
  */
 import { currentAgentClass, type AgentClass } from "./agent-class.js";
+import { SETTINGS } from "./settings.js";
 
-export const PAGE_BUDGET_MS = 2_000;
+export const PAGE_BUDGET_MS = SETTINGS.pageBudgetMs;
 
 /**
  * #1310 A2/A3 (owner 2026-11-14: a verified search engine or AI assistant is never refused): the budget of a request on
@@ -20,7 +21,7 @@ export const PAGE_BUDGET_MS = 2_000;
  * second, 2026-11-15 03:38:34Z. Eight seconds sit below the landing's 12 s `proxy_read_timeout`
  * (`vf-web-proxy.inc`), with room for the render after the read.
  */
-export const CRAWLER_PAGE_BUDGET_MS = 8_000;
+export const CRAWLER_PAGE_BUDGET_MS = SETTINGS.crawlerPageBudgetMs;
 
 /** The budget of a request of class `cls`: a verified crawler's eight seconds, everyone else's two. */
 export const pageBudgetMs = (cls: AgentClass | null = currentAgentClass()): number => (cls === "search" ? CRAWLER_PAGE_BUDGET_MS : PAGE_BUDGET_MS);

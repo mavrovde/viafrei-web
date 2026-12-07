@@ -1,6 +1,7 @@
 import { clarityConfigOf } from "../analytics/clarity.js";
 import { stagingOf } from "./staging.js";
-import { API_MAX_IN_FLIGHT, LIMITER_MIN_START_MS, maxInFlightOf } from "../api/cache.js";
+import { API_MAX_IN_FLIGHT, maxInFlightOf } from "../api/cache.js";
+import { readSettings, SETTINGS } from "./settings.js";
 
 /**
  * What this process is told, and nothing else (#375 A2): where the digest is,
@@ -89,35 +90,41 @@ export type ApiSourceGroup = (typeof API_SOURCE_GROUPS)[number];
 /** Whether `group` is written from the API on this instance (its URL known and the group switched on). */
 export const fromApi = (env: Pick<WebEnv, "apiUrl" | "apiSources">, group: ApiSourceGroup): env is WebEnv & { readonly apiUrl: string } => env.apiUrl !== undefined && env.apiSources?.has(group) === true;
 
-export const DEFAULT_TILE_TIMEOUT_MS = 2_000;
-/** #1166: the two-second ceiling for a tile too — the most `WEB_TILE_TIMEOUT_MS` may say, refused at startup above it. */
-export const MAX_TILE_TIMEOUT_MS = 2_000;
-/** #1166: the two-second ceiling — the default and the most `WEB_PLACE_TIMEOUT_MS` may say. */
-export const DEFAULT_PLACE_TIMEOUT_MS = 2_000;
-export const MAX_PLACE_TIMEOUT_MS = 2_000;
+/** #1166: the ceiling (`WEB_READ_TIMEOUT_CEILING_MS`, two seconds) for a tile too — the most `WEB_TILE_TIMEOUT_MS` may say, refused at startup above it. */
+export const MAX_TILE_TIMEOUT_MS = SETTINGS.readTimeoutCeilingMs;
+export const DEFAULT_TILE_TIMEOUT_MS = Math.min(2_000, MAX_TILE_TIMEOUT_MS);
+/** #1166: the ceiling — the default and the most `WEB_PLACE_TIMEOUT_MS` may say. */
+export const MAX_PLACE_TIMEOUT_MS = SETTINGS.readTimeoutCeilingMs;
+export const DEFAULT_PLACE_TIMEOUT_MS = Math.min(2_000, MAX_PLACE_TIMEOUT_MS);
 
 /**
  * The least per-read deadline (`WEB_TILE_TIMEOUT_MS`, `WEB_PLACE_TIMEOUT_MS`): more than `LIMITER_MIN_START_MS`, as
  * the site's API reads run under these deadlines and the limiter starts none with that little left; a smaller one
  * would fail every API read of its pages, so it stops the start instead.
  */
-export const MIN_READ_TIMEOUT_MS = LIMITER_MIN_START_MS + 1;
+export const MIN_READ_TIMEOUT_MS = SETTINGS.limiterMinStartMs + 1;
 
 export function readEnv(env: Readonly<Record<string, string | undefined>> = process.env): WebEnv {
+  // every operational setting (`lib/settings.ts`), validated here at boot with its cross-checks; the deadlines below
+  // take their floor and ceiling from the same reading
+  const settings = readSettings(env);
+  const minRead = settings.limiterMinStartMs + 1;
+  const ceiling = settings.readTimeoutCeilingMs;
+  const defaultRead = Math.min(2_000, ceiling);
   const digestUrl = (env["DIGEST_URL"] ?? "").trim() || "http://127.0.0.1:8791";
   if (!/^https?:\/\/[^/\s]+$/.test(digestUrl)) throw new Error(`DIGEST_URL must be an origin like http://digest:8791, got '${digestUrl}'`);
   const frag = (env["DIGEST_FRAGMENT_URL"] ?? "").trim();
   if (frag !== "" && !/^https?:\/\/[^/\s]+$/.test(frag)) throw new Error(`DIGEST_FRAGMENT_URL must be an origin like http://fragcache:8793, got '${frag}'`);
   const raw = (env["WEB_TILE_TIMEOUT_MS"] ?? "").trim();
-  const tileTimeoutMs = raw === "" ? DEFAULT_TILE_TIMEOUT_MS : Number(raw);
-  if (!Number.isInteger(tileTimeoutMs) || tileTimeoutMs < MIN_READ_TIMEOUT_MS || tileTimeoutMs > MAX_TILE_TIMEOUT_MS) {
-    throw new Error(`WEB_TILE_TIMEOUT_MS must be an integer between ${String(MIN_READ_TIMEOUT_MS)} and ${String(MAX_TILE_TIMEOUT_MS)}, got '${raw}'`);
+  const tileTimeoutMs = raw === "" ? defaultRead : Number(raw);
+  if (!Number.isInteger(tileTimeoutMs) || tileTimeoutMs < minRead || tileTimeoutMs > ceiling) {
+    throw new Error(`WEB_TILE_TIMEOUT_MS must be an integer between ${String(minRead)} and ${String(ceiling)}, got '${raw}'`);
   }
   const rawPlace = (env["WEB_PLACE_TIMEOUT_MS"] ?? "").trim();
-  const placeTimeoutMs = rawPlace === "" ? DEFAULT_PLACE_TIMEOUT_MS : Number(rawPlace);
-  if (!Number.isInteger(placeTimeoutMs) || placeTimeoutMs < MIN_READ_TIMEOUT_MS || placeTimeoutMs > MAX_PLACE_TIMEOUT_MS) {
+  const placeTimeoutMs = rawPlace === "" ? defaultRead : Number(rawPlace);
+  if (!Number.isInteger(placeTimeoutMs) || placeTimeoutMs < minRead || placeTimeoutMs > ceiling) {
     // #1166: the two-second ceiling; nginx's proxy_read_timeout (the edge shell proxy rules) outlasts it by far.
-    throw new Error(`WEB_PLACE_TIMEOUT_MS must be an integer between ${String(MIN_READ_TIMEOUT_MS)} and ${String(MAX_PLACE_TIMEOUT_MS)}, got '${rawPlace}'`);
+    throw new Error(`WEB_PLACE_TIMEOUT_MS must be an integer between ${String(minRead)} and ${String(ceiling)}, got '${rawPlace}'`);
   }
   // #1235: the staging site configures no analytics, whatever the host's .env holds (`lib/staging.ts`).
   const staging = stagingOf(env);

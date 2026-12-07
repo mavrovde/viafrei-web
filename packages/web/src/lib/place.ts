@@ -18,6 +18,7 @@ import { viaFragmentCache } from "./fragment-cache.js";
 import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
 import { digestFetch } from "./agent-class.js";
 import { didNotAnswer } from "./fragment-retry.js";
+import { SETTINGS } from "./settings.js";
 
 export type PlaceFragment = {
   readonly html: string;
@@ -182,7 +183,7 @@ export async function placeKeyOfSlug(slug: string, o: TileFetchOptions): Promise
 }
 
 /** #1279 review: how soon a slug whose key came without a name asks the digest for it again. */
-export const SLUG_NAME_RETRY_MS = 60_000;
+export const SLUG_NAME_RETRY_MS = SETTINGS.slugNameRetryMs;
 const nameAskedAt = new Map<string, number>();
 
 /** #1279: the name the digest gave beside a slug's key (`Place-Label`), kept with the key; null when none came. */
@@ -204,7 +205,7 @@ function placeLabelOf(raw: string | null): string | null {
 }
 
 /** How many slug → key answers the shell keeps (every Gemeinde, ~11 000, fits; the bound stops a walk over invented slugs). */
-export const SLUG_KEYS_MAX = 12_000;
+export const SLUG_KEYS_MAX = SETTINGS.slugKeysMax;
 const slugKeys = new Map<string, string>();
 /** For tests: forget the kept slug keys (and the kept pick points). */
 export function resetSlugKeys(): void {

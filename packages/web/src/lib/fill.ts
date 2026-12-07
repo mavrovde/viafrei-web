@@ -37,6 +37,7 @@ import { t } from "../i18n/index.js";
 import type { How } from "./fuel-refresh.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import { RETRY_WAITS_MS, type askAgain as AskAgain } from "./fragment-retry.js";
+import { SETTINGS } from "./settings.js";
 
 /**
  * The per-panel deadline of the first render, ms. Measured 2026-10-12: the
@@ -48,7 +49,7 @@ import { RETRY_WAITS_MS, type askAgain as AskAgain } from "./fragment-retry.js";
  * HTML with two orders of magnitude to spare and bounds the page at half a
  * second when a source is slow, instead of the 2 s tile deadline.
  */
-export const PANEL_DEADLINE_MS = 500;
+export const PANEL_DEADLINE_MS = SETTINGS.panelDeadlineMs;
 
 /**
  * #1239: the longest a visitor looks at a tile's loading state before it says its error, ms, counted from the moment the

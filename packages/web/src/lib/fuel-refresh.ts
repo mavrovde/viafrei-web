@@ -58,6 +58,7 @@ import { CRAWLER } from "../location/server.js";
 import { HOME_REFRESH_URL } from "../site/pages.js";
 import { isAutomationAgent } from "../site/crawlers.js";
 import { logLine } from "./log.js";
+import { SETTINGS } from "./settings.js";
 
 /**
  * How the island says it got the place (`how` in the POST body); `fill` is the
@@ -89,7 +90,7 @@ export type How = (typeof HOWS)[number];
 export const isHow = (v: unknown): v is How => typeof v === "string" && (HOWS as readonly string[]).includes(v);
 
 /** How long a background request (the island's POST) waits for it: just over viafrei-api's own 1 200 ms deadline for the source. */
-export const FUEL_REFRESH_BG_MS = 1_500;
+export const FUEL_REFRESH_BG_MS = SETTINGS.fuelRefreshBgMs;
 
 /** A POST-capable fetch, injected by the tests (never a provider: viafrei-api, stubbed). */
 export type PostLike = (url: string, init: { readonly method: "POST"; readonly signal: AbortSignal; readonly headers: Record<string, string>; readonly body: string }) => Promise<{ readonly status: number; json(): Promise<unknown> }>;
@@ -132,13 +133,13 @@ function queueOf(v: unknown): FuelNote["queue"] {
  * alone in the page; `test/fill.test.ts` holds them equal), and the motorway
  * layer's script has them interpolated from these names.
  */
-export const FUEL_FILL_MIN_MS = 2_000;
+export const FUEL_FILL_MIN_MS = SETTINGS.fuelFillMinMs;
 /** The longest wait between two re-reads of a pending card, ms. */
-export const FUEL_FILL_MAX_MS = 300_000;
+export const FUEL_FILL_MAX_MS = SETTINGS.fuelFillMaxMs;
 /** The head's back-off ceiling: one key spacing, within which the head's own request is sent. */
-export const FUEL_FILL_HEAD_MAX_MS = 60_000;
+export const FUEL_FILL_HEAD_MAX_MS = SETTINGS.fuelFillHeadMaxMs;
 /** Our own process unreachable or answering 5xx (a restart): the re-read waits this long. */
-export const FUEL_FILL_RETRY_MS = 30_000;
+export const FUEL_FILL_RETRY_MS = SETTINGS.fuelFillRetryMs;
 /**
  * `polls` only counts (a page's re-reads so far); it saturates here and limits
  * nothing. It is also the bound a request's `polls` is read inside: a larger
@@ -154,7 +155,7 @@ export const FUEL_FILL_POLLS_SEEN = 1_000;
  */
 export const FUEL_FILL_HEAD_STEPS = Math.ceil(Math.log2(FUEL_FILL_HEAD_MAX_MS / FUEL_FILL_MIN_MS));
 /** Added to the queue's ETA: the request's own time to be sent and stored. */
-export const FUEL_FILL_MARGIN_MS = 1_500;
+export const FUEL_FILL_MARGIN_MS = SETTINGS.fuelFillMarginMs;
 
 /** A request that announces itself as a prefetch or prerender — never a person's action. */
 function isPrefetch(h: { get(n: string): string | null }): boolean {

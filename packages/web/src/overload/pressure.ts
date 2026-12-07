@@ -10,10 +10,11 @@
  */
 import type { ApiGetPath } from "../generated/api-operations.js";
 import { readDeadline } from "../lib/read-deadline.js";
+import { SETTINGS } from "../lib/settings.js";
 
 export const PRESSURE_ROUTE = "/internal/pressure";
-export const PRESSURE_MIN_INTERVAL_MS = 1_000;
-export const PRESSURE_TIMEOUT_MS = 250;
+export const PRESSURE_MIN_INTERVAL_MS = SETTINGS.pressureMinIntervalMs;
+export const PRESSURE_TIMEOUT_MS = SETTINGS.pressureTimeoutMs;
 
 export type PressureFetch = (url: string, init: { signal: AbortSignal }) => Promise<{ status: number; text(): Promise<string> }>;
 

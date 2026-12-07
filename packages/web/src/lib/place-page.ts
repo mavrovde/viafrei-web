@@ -20,6 +20,7 @@ import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { placeCardsNow, readPlaceCards, renderPlaceCards, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { readBlock } from "../blocks/common.js";
+import { SETTINGS } from "./settings.js";
 
 export type PlacePageAnswer =
   | { readonly kind: "missing" }
@@ -40,11 +41,11 @@ export type PlacePageAnswer =
  * the slug's key, the cards, and when the cards are late the place index's name. A late digest is a page whose
  * cards load in the browser, never a page that waits; only a place that cannot be identified in time is a 503.
  */
-export const PLACE_PAGE_BUDGET_MS = 2_000;
+export const PLACE_PAGE_BUDGET_MS = SETTINGS.placePageBudgetMs;
 /** How long a place page's first render waits for its cards before it renders them as loading (#1166). */
-export const PLACE_PAGE_CARDS_MS = 1_200;
+export const PLACE_PAGE_CARDS_MS = SETTINGS.placePageCardsMs;
 /** The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool). */
-const PLACE_INDEX_RESERVE_MS = 400;
+const PLACE_INDEX_RESERVE_MS = SETTINGS.placeIndexReserveMs;
 
 export async function resolvePlacePage(
   lang: Lang,
@@ -183,7 +184,7 @@ async function deferredPage(lang: Lang, slug: string, ags: string, placeholder: 
  * year; ten minutes bounds a burst of guessed addresses to one digest read and
  * puts a reload on the site within ten minutes.
  */
-export const PLACE_NAME_INDEX_TTL_MS = 10 * 60_000;
+export const PLACE_NAME_INDEX_TTL_MS = SETTINGS.placeNameIndexTtlMs;
 
 let indexCache: { readonly at: number; readonly entries: readonly PlaceIndexEntry[] } | null = null;
 

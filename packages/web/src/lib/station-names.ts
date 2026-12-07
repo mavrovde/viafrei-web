@@ -6,8 +6,9 @@
  * not hold is not a station page this shell can vouch for, so that answer stays the digest's to give.
  */
 import { STATION_LIST_TIMEOUT_MS, fetchStationList, type StationFetchOptions } from "./station.js";
+import { SETTINGS } from "./settings.js";
 
-export const STATION_NAMES_TTL_MS = 10 * 60_000;
+export const STATION_NAMES_TTL_MS = SETTINGS.stationNamesTtlMs;
 
 let held: ReadonlyMap<string, string> | null = null;
 let at = 0;
@@ -15,7 +16,7 @@ let asking: Promise<void> | null = null;
 let tried = Number.NEGATIVE_INFINITY;
 
 /** A failed ask is repeated after this long, not on every page. */
-export const STATION_NAMES_RETRY_MS = 60_000;
+export const STATION_NAMES_RETRY_MS = SETTINGS.stationNamesRetryMs;
 
 /** The held name of a station page, null for a slug the held list does not name, undefined while no list is held. */
 export function heldStationName(slug: string): string | null | undefined {

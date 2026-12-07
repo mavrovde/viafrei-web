@@ -32,9 +32,10 @@
  * motorway pages).
  */
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
+import { SETTINGS } from "./settings.js";
 
 /** The motorway panel's kept age, s: the digest's `MOTORWAY_STALE_MAX_SECONDS` (the shell imports no digest module; the test holds them equal). */
-export const MOTORWAY_TOP_KEPT_SECONDS = 600;
+export const MOTORWAY_TOP_KEPT_SECONDS = SETTINGS.motorwayTopKeptSeconds;
 
 /** A home slot: a tile, a fact, the pending slot, or the motorway panel. Type-only, so this module imports nothing of `tiles.ts`. */
 export type HomeSlot = `tile-${string}` | `fact-${string}` | `pending-${string}` | "motorway-top" | "station-top";

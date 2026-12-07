@@ -19,12 +19,13 @@ import { logFragmentFailure } from "./log.js";
 import { mapQuery, type FetchLike, type TileFetchOptions } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
 import { unescapeAttr } from "./motorway-head.js";
+import { SETTINGS } from "./settings.js";
 
 /** The digest's bounds on a road page's head (`ROAD_TITLE_MAX`, `ROAD_DESCRIPTION_MAX`); anything longer is not the digest's. */
 export const ROAD_HEAD_TITLE_LIMIT = 100;
 export const ROAD_HEAD_DESCRIPTION_LIMIT = 200;
 /** The sitemap's read of the road list: the sitemaps' own deadline (a list of a few thousand lines). */
-export const ROAD_LIST_TIMEOUT_MS = 2_000;
+export const ROAD_LIST_TIMEOUT_MS = SETTINGS.roadListTimeoutMs;
 
 export const ROAD_PAGE_SHAPE = /^<section class="roadpage" id="roadpage"([^>]*)>/;
 
