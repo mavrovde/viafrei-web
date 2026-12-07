@@ -16,6 +16,7 @@
  * It is a fetch the client takes (`ApiFetch`), not a network interceptor: the client and the cache already take one,
  * and the site needs no new dependency for it. A test overrides one operation only for its special case.
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import type { ApiFetch, ApiResponse } from "../src/api/client.js";
 
@@ -185,6 +186,10 @@ export const PLACE_CARD_QUERIES: Readonly<Record<string, (at: string, place: str
   neighbours: (_at, place) => [`/v1/places/${encodeURIComponent(place)}/neighbours`, {}],
 };
 
+/** The cards the contract's `PlaceCardsData` names; each has its query above, or the mock is broken. */
+const PLACE_CARD_NAMES: readonly string[] = Object.keys((SPEC.components?.schemas?.["PlaceCardsData"] as { readonly properties?: Readonly<Record<string, unknown>> } | undefined)?.properties ?? {});
+for (const name of PLACE_CARD_NAMES) if (PLACE_CARD_QUERIES[name] === undefined) throw new Error(`api mock: no query for listPlaceCards' card ${name}`);
+
 export type MockReply = { readonly status: number; readonly body: unknown; readonly headers?: Readonly<Record<string, string>> };
 export type MockCall = { readonly operationId: string; readonly url: URL; readonly headers: Readonly<Record<string, string>> };
 
@@ -228,26 +233,50 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
     return answerOf(hit.op, url).then(reply);
   };
   // `listPlaceCards`, as the API builds it: each card is what its own operation answers the card's query (the same
-  // fixture, the same `respond` override, the same parameter check), status and body; the bundle is a 200 whenever its
-  // own query holds, max-age=60 while every card answered, a short one (5 s) when one did not. Its cards are no calls of their own.
+  // fixture, the same `respond` override, the same parameter check), status and body; its cards are no calls of their
+  // own. A city outside 2 to 60 characters refuses the whole request (400 invalid-parameter, no card). Otherwise a
+  // 200: max-age=60 while no card failed for a passing cause, at most 15 s (`cache.cards_failed_max_age`'s default)
+  // while one did (a 5xx, 429 or 408); a card refused for good (another 4xx) keeps 60. no-store when every card failed
+  // or an answered card has no validator (a reply whose `etag` header is ""; else its validator is its `etag` header,
+  // or its body's hash). The ETag stands for every card's own validator and each failed card's status. A card the
+  // contract does not name, or a card query its operation does not declare, is a broken mock: it throws.
   const bundleOf = async (url: URL): Promise<MockReply> => {
     const q = url.searchParams;
     const at = q.get("at") ?? "";
     const place = q.get("place");
     const city = q.get("city");
+    if (city !== null && ([...city].length < 2 || [...city].length > 60)) {
+      refused.push("listPlaceCards: city");
+      return { status: 400, body: { type: "https://api.viafrei.de/problems/invalid-parameter", title: "Invalid parameter", status: 400, errors: [{ parameter: "query.city", code: "invalid" }] } };
+    }
     const cards: Record<string, { readonly status: number; readonly answer: unknown }> = {};
+    const tags: string[] = [];
+    let unversioned = false;
     for (const [card, ask] of Object.entries(PLACE_CARD_QUERIES)) {
+      if (!PLACE_CARD_NAMES.includes(card)) throw new Error(`api mock: listPlaceCards names no card ${card}`);
       if (card === "neighbours" && place === null) continue;
       const [path, params] = ask(at, place ?? "", city);
       const single = new URL(`${API_BASE}${path}`);
       for (const [k, v] of Object.entries(params)) single.searchParams.set(k, v);
       const lang = q.get("lang");
       if (lang !== null) single.searchParams.set("lang", lang);
-      const r = await answerOf(MATCHERS.find((m) => m.re.test(single.pathname))!.op, single);
+      const op = MATCHERS.find((m) => m.re.test(single.pathname))?.op;
+      if (op === undefined) throw new Error(`api mock: card ${card} asks ${path}, which no operation answers`);
+      const unknown = [...single.searchParams.keys()].filter((k) => !op.query.includes(k));
+      if (unknown.length > 0) throw new Error(`api mock: card ${card} asks ${op.operationId} with ${unknown.join(", ")}, which it does not declare`);
+      const r = await answerOf(op, single);
       cards[card] = { status: r.status, answer: r.body };
+      if (r.status === 200) {
+        const etag = r.headers?.["etag"] ?? createHash("sha256").update(JSON.stringify(r.body)).digest("hex").slice(0, 16);
+        if (etag === "") unversioned = true;
+        tags.push(`${card}=${etag}`);
+      } else tags.push(`${card}:${r.status}`);
     }
-    const all = Object.values(cards).every((c) => c.status === 200);
-    return { status: 200, body: { data: cards, meta: { generatedAt: new Date(0).toISOString(), attribution: [] }, links: {} }, headers: { "cache-control": all ? "public, max-age=60" : "public, max-age=5" } };
+    const statuses = Object.values(cards).map((c) => c.status);
+    const passing = statuses.some((s) => s >= 500 || s === 429 || s === 408);
+    const cacheControl = unversioned || statuses.every((s) => s !== 200) ? "no-store" : passing ? "public, max-age=15" : "public, max-age=60";
+    const etag = `"${createHash("sha256").update(tags.join(";")).digest("hex").slice(0, 32)}"`;
+    return { status: 200, body: { data: cards, meta: { generatedAt: new Date(0).toISOString(), attribution: [] }, links: {} }, headers: { "cache-control": cacheControl, etag } };
   };
   const answerOf = (op: MockOp, url: URL): Promise<MockReply> => {
     const keys = [...new Set(url.searchParams.keys())];

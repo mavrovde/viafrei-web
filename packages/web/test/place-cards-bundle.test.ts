@@ -7,7 +7,7 @@
  * lorry read derives its rows from its grid cell's answer by their distance to the page's point (`lorryRowsAt`), where
  * the bundle asks at the point, as the single read does when the cell's answer is not exact; an API that answers at
  * the asked point gives both the same rows, the fixed list does not.
- *  - parity: the rendered page, bundled and single, byte for byte (place and charging pages, de and en);
+ *  - parity: the rendered page, bundled and single, the same HTML (place and charging pages, de and en);
  *  - the read count of a cold page: one card read in place of eleven and more (the charging page's sites nearby are
  *    the bundle's charging card, so that page asks three reads in all);
  *  - a failed card (a non-200 status inside the 200) is that card's error alone, as a failed single read is; its last
@@ -31,7 +31,7 @@ import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
 import { readSettings, SETTING_SPECS } from "../src/lib/settings.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, PLACE_CARD_QUERIES, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, createApiMock, OPS, PLACE_CARD_QUERIES, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: Record<string, unknown>; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -136,7 +136,7 @@ describe("the read count of a cold page", () => {
     const bundled = await chargingPage("de", true);
     expect(counts(bundled.m)).toEqual({ getChargingSite: 1, describeLocation: 1, listPlaceCards: 1 });
     expect(bundled.m.calls.map((c) => c.operationId)).toEqual(["getChargingSite", "describeLocation", "listPlaceCards"]);
-    expect(bundled.page.html).toBe((await chargingPage("de", false)).page.html);
+    expect(bundled.html).toBe((await chargingPage("de", false)).html);
     const single = await chargingPage("de", false);
     expect(single.m.calls).toHaveLength(14);
   });
@@ -175,19 +175,20 @@ describe("a failed card is that card's error alone", () => {
     expect(bundles()).toBe(2);
     expect([b.speed?.stale, b.speed?.heldMs]).toEqual([true, 61_000]);
     expect([b.roads?.stale, b.roads?.heldMs]).toEqual([false, 0]);
-    // the mock's failing bundle says max-age=5: every page within it is answered from the kept bundle, no read
+    // a card failed for a passing cause (503): the bundle says max-age=15 (`cache.cards_failed_max_age`), and every
+    // page within it is answered from the kept bundle, no read
     const t0 = clock;
-    for (const dt of [1_000, 2_500, 5_000]) {
+    for (const dt of [1_000, 7_500, 15_000]) {
       clock = t0 + dt;
       const c = await readPlaceCardsBundle(cache, "de", at, {});
       expect(bundles(), `+${String(dt)} ms`).toBe(2);
       expect(c.speed?.stale).toBe(true);
     }
-    clock = t0 + 5_001;
+    clock = t0 + 15_001;
     const d = await readPlaceCardsBundle(cache, "de", at, {});
     expect(bundles()).toBe(3);
     // the held card keeps the time of the answer it came from: the failing bundles stored since never refresh it
-    expect([d.speed?.stale, d.speed?.heldMs]).toEqual([true, 66_001]);
+    expect([d.speed?.stale, d.speed?.heldMs]).toEqual([true, 76_001]);
   });
 
   it("past what the site may serve, the held card is no answer: it ages out from its own answer, however many failing bundles came since", async () => {
@@ -231,6 +232,72 @@ describe("a failed card is that card's error alone", () => {
     const m = mockOf(r);
     const a = await resolveChargingPageFromApi("de", SLUG, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES }), now: () => NOW, cardsBundle: true });
     expect([a.kind, a.kind === "page" ? a.area.kind : null]).toEqual(["page", "error"]);
+  });
+});
+
+describe("the mock's bundle answers as the API's (listPlaceCards' contract)", () => {
+  const AT = "50.93836,6.95513";
+  const ask = async (r: Readonly<Record<string, (url: URL) => MockReply>>, query = `at=${AT}`) => {
+    const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listParkingOptions: parkingAt, ...r } });
+    const a = await m.fetch(`${API_BASE}${PLACE_CARDS_PATH}?${query}`, { headers: {}, signal: new AbortController().signal });
+    return { m, status: a.status, cc: a.headers.get("cache-control"), etag: a.headers.get("etag") };
+  };
+  const cardIds = Object.values(PLACE_CARD_PATHS).flatMap((p) => OPS.filter((o) => o.path === p).map((o) => o.operationId));
+
+  it("every card answered: max-age=60 and an ETag", async () => {
+    const a = await ask({});
+    expect([a.status, a.cc]).toEqual([200, "public, max-age=60"]);
+    expect(a.etag).toMatch(/^"[0-9a-f]{32}"$/u);
+    a.m.assertClean();
+  });
+
+  it.each([503, 500, 429, 408])("a card failed for a passing cause (%d): at most 15 s", async (status) => {
+    expect((await ask({ listSpeedCameras: () => problem(status, "passing") })).cc).toBe("public, max-age=15");
+  });
+
+  it.each([404, 403])("a card refused for good (%d): the normal max-age", async (status) => {
+    expect((await ask({ listSpeedCameras: () => problem(status, "refused") })).cc).toBe("public, max-age=60");
+  });
+
+  it("every card failed, or an answered card with no validator: no-store", async () => {
+    expect((await ask(Object.fromEntries(cardIds.map((id) => [id, () => problem(503, "overloaded")])))).cc).toBe("no-store");
+    expect((await ask({ listSpeedCameras: () => ({ ...ok(snap("listSpeedCameras")), headers: { etag: "" } }) })).cc).toBe("no-store");
+  });
+
+  it("the ETag stands for each failed card's status", async () => {
+    const tags = await Promise.all([ask({}), ask({ listSpeedCameras: () => problem(503, "x") }), ask({ listSpeedCameras: () => problem(429, "x") }), ask({ listSpeedCameras: () => problem(503, "x") })]);
+    expect(new Set(tags.map((t) => t.etag)).size).toBe(3);
+    expect(tags[1]!.etag).toBe(tags[3]!.etag);
+  });
+
+  it("a city outside 2 to 60 characters is refused with 400, no card answered", async () => {
+    for (const city of ["K", "x".repeat(61)]) {
+      const a = await ask({}, `at=${AT}&city=${encodeURIComponent(city)}`);
+      expect(a.status, city).toBe(400);
+      expect(a.m.refused).toEqual(["listPlaceCards: city"]);
+    }
+    // 60 characters are code points: a name of 60 astral characters (120 UTF-16 units) is a valid city
+    expect((await ask({}, `at=${AT}&city=${encodeURIComponent("𝔄".repeat(60))}`)).status).toBe(200);
+  });
+});
+
+describe("the site never sends a city the bundle refuses", () => {
+  it.each([
+    ["K", false],
+    ["x".repeat(61), false],
+    ["", false],
+    ["Köln", true],
+    ["x".repeat(60), true],
+    ["𝔄".repeat(60), true],
+    ["𝔄".repeat(61), false],
+  ] as const)("the town %j: city sent %s, the bundle answered", async (town, sent) => {
+    const m = mockOf();
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
+    const r = await readPlaceCardsBundle(cache, "de", "50.93836,6.95513", { town });
+    const call = m.calls.find((c) => c.operationId === "listPlaceCards")!;
+    expect(call.url.searchParams.get("city")).toBe(sent ? town : null);
+    expect(m.refused).toEqual([]);
+    expect(r.roads).not.toBeNull();
   });
 });
 

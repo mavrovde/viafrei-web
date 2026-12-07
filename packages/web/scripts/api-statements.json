@@ -96,6 +96,9 @@
   "/v1/parking-options": {
     "statements": {}
   },
+  "/v1/place-cards": {
+    "statements": {}
+  },
   "/v1/places": {
     "statements": {}
   },

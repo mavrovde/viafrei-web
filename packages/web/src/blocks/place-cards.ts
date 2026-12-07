@@ -317,8 +317,15 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
  */
 export const PLACE_CARDS_BUNDLE = SETTINGS.placeCardsBundle === 1;
 
-/** The town name the zone is asked with (`city`), as `zoneQuery` passes it: 2 to 60 characters, else none. */
-const cityOf = (town: string | null | undefined): string | null => (town !== null && town !== undefined && town.length >= 2 && town.length <= 60 ? town : null);
+/**
+ * The town name the zone is asked with (`city`), as `zoneQuery` and the bundle pass it: 2 to 60 characters (code
+ * points, as the API counts them), else none. The bundle refuses a city outside them with 400 for the whole request,
+ * so such a name is never sent: the zone is then asked by the point alone.
+ */
+const cityOf = (town: string | null | undefined): string | null => {
+  const n = town === null || town === undefined ? 0 : [...town].length;
+  return n >= 2 && n <= 60 ? (town ?? null) : null;
+};
 
 /**
  * Every card of `at` in one read (`listPlaceCards`), as `readPlaceCards` and the zone read (`zoneQuery`) answer them,
