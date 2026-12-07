@@ -134,7 +134,7 @@ describe("the rows an answer leaves sparse: today's words where a field is missi
   it("bridges, detours, cameras: a row without its name or distance keeps its place", () => {
     expect(all(bridgesCard("en", along({ bridges: { outcome: "ok", items: [{}] } }), NOW), "li")).toHaveLength(1);
     const d = detoursCard("en", along({ messages: null, detours: { outcome: "ok", items: [{}], standing: [{ fromJunction: { id: "58:1:1", name: "Erstort", number: null } }] } }), NOW);
-    expect(text(first(d, ".pcard__context li") ?? { text: "" })).toContain("0 m");
+    expect(text(first(d.slice(d.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain("0 m");
     expect(all(camerasCard("en", along({ webcams: { outcome: "ok", items: [{ junction: { id: "58:1:1", name: "Erstort" } }] } }), NOW), "li")).toHaveLength(1);
   });
 

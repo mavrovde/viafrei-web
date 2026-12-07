@@ -123,8 +123,8 @@ export function coverageHtml(lang: Lang, sight: readonly Record<string, unknown>
   const name = (l: unknown): string | null => (typeof l === "string" ? (lands[l] ?? null) : null);
   const held = sight.filter((x) => x["sight"] === "fresh").map((x) => name(x["land"])).filter((x): x is string => x !== null);
   const missing = sight.filter((x) => x["sight"] !== "fresh").map((x) => name(x["land"])).filter((x): x is string => x !== null);
-  if (held.length === 0) return `<p class="motorway__note motorway__coverage">${esc(c.coverageNone)}</p>`;
-  return `<p class="motorway__note motorway__coverage">${esc(fill(c.coverage, { held: held.join(", ") }))}${missing.length === 0 ? "" : ` ${esc(fill(c.coverageMissing, { missing: missing.join(", ") }))}`}</p>`;
+  if (held.length === 0) return `<p class="motorway__note">${esc(c.coverageNone)}</p>`;
+  return `<p class="motorway__note">${esc(fill(c.coverage, { held: held.join(", ") }))}${missing.length === 0 ? "" : ` ${esc(fill(c.coverageMissing, { missing: missing.join(", ") }))}`}</p>`;
 }
 
 /** One message: what, where (its junction linked to the route), when, the delay and the folded copies, the German wording on the German page, and who else told it. */
@@ -143,7 +143,7 @@ function messageRow(lang: Lang, r: BlockRead, m: Record<string, unknown>, k: num
   const words = [...new Set([m["title"], m["place"], m["detail"]].map(str).filter((x): x is string => x !== null).map((x) => x.trim()))].join(" — ");
   const author = str(m["authorFamily"]) ?? strOr(m["sourceFamily"], "");
   const authorName = sourceNames(r.meta.attribution, author)[0] ?? author;
-  const wording = lang === "de" && words !== "" ? `<span class="pcard__sub motorway__wording">${fillHtml(c.wording, { source: nameHtml(authorName) })} <q lang="de">${esc(words)}</q></span>` : "";
+  const wording = lang === "de" && words !== "" ? `<span class="pcard__sub">${fillHtml(c.wording, { source: nameHtml(authorName) })} <q lang="de">${esc(words)}</q></span>` : "";
   const credited = Array.isArray(m["creditedFamilies"]) ? (m["creditedFamilies"] as unknown[]).filter((x): x is string => typeof x === "string") : [];
   // a family the answer credits no line to is named by its family, as today's `sourceTitle` falls back to the id
   const others = [...new Set(credited.filter((f) => f !== author && f !== m["sourceFamily"] && f !== "bast_lcl").flatMap((f) => { const t = sourceNames(r.meta.attribution, f); return t.length === 0 ? [f] : t; }))];
@@ -177,7 +177,7 @@ export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now:
   const toldN = numOr(p["toldByLand"], 0);
   const told = toldN > 0 ? `<p class="motorway__note">${esc(fill(m.toldByLand, { n: toldN }))}</p>` : "";
   const cut = p["truncated"] === true ? `<p class="motorway__note">${esc(m.truncated)}</p>` : "";
-  const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list motorway__msgs">${listed.map((x, k) => messageRow(lang, r, x, k, now)).join("")}</ul>`;
+  const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list">${listed.map((x, k) => messageRow(lang, r, x, k, now)).join("")}</ul>`;
   const credits = creditsFor(lang, r, familiesOf(listed, ["sourceFamily", "creditedFamilies"]));
   return cardHtml(lang, "messages", title, items.length, freshHtml(lang, r, now), body + more + german + told + cut + coverageHtml(lang, sight) + credits);
 }
@@ -253,7 +253,7 @@ export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const hh =
     near.length === 0
       ? ""
-      : `<div class="pcard__context"><p class="pcard__subhead">${esc(d.hhHead)}</p><ul class="pcard__list">${near
+      : `<div><p class="pcard__subhead">${esc(d.hhHead)}</p><ul class="pcard__list">${near
           .map((x) => {
             const street = str(x["detail"]);
             const nearest = street === null ? "" : `${fillHtml(d.nearest, { street: nameHtml(street) })}; `;
@@ -287,7 +287,7 @@ export function bordersCard(lang: Lang, r: BlockRead | null, now: Date): string 
     const ferry = x["variant"] === "ferry" ? ` (${esc(c.borders.ferry)})` : "";
     return `<li>${nameHtml(strOr(x["name"], ""))}${ferry} · ${esc(distanceText(lang, numOr(x["distanceM"], 0)))}${mapOf(lang, x["location"])}</li>`;
   });
-  const note = `<p class="motorway__note motorway__border">${esc(c.borders.coverage)}</p>`;
+  const note = `<p class="motorway__note">${esc(c.borders.coverage)}</p>`;
   return cardHtml(lang, "borders", c.cards.kind.borders, rows.length, freshHtml(lang, r, now), (rows.length === 0 ? "" : listHtml(rows)) + note + (rows.length === 0 ? "" : creditsFor(lang, r, familiesOf(items))));
 }
 
@@ -524,7 +524,7 @@ export function exitWaysHtml(lang: Lang, r: BlockRead | null): string {
   const withinM = numOr(d["nextWithinM"], 0);
   const unread = live === "unread" ? `<p class="exitways__unread">${esc(c.unread)}</p>` : "";
   return (
-    `<section class="exitways" id="exit-ways" aria-labelledby="exit-ways-h"><h2 class="exitways__h" id="exit-ways-h">${esc(fill(c.head, { d: distanceText(lang, aroundM) }))}</h2>${unread}` +
+    `<section id="exit-ways" aria-labelledby="exit-ways-h"><h2 class="exitways__h" id="exit-ways-h">${esc(fill(c.head, { d: distanceText(lang, aroundM) }))}</h2>${unread}` +
     `<div class="exitways__cols">${ways.map((w) => wayHtml(lang, w, live, aroundM, withinM)).join("")}</div></section>`
   );
 }

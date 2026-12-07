@@ -5,7 +5,7 @@
  * `withheld`, `empty`) as today's card says it. Rows are the contract's examples or SYNTHETIC ones.
  */
 import { describe, expect, it } from "vitest";
-import { all, first, text } from "@viafrei/design/testing";
+import { all, classesIn, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
@@ -81,7 +81,7 @@ describe("the messages card (listMotorwayAlong messages)", () => {
   });
 
   it("the coverage line names only the Länder it knows", () => {
-    expect(coverageHtml("de", [{ land: "05", sight: "fresh" }, { land: "99", sight: "stale" }, { land: 5, sight: "missing" }])).toBe(`<p class="motorway__note motorway__coverage">${fill(BLOCKS_COPY.de.mw.messages.coverage, { held: "Nordrhein-Westfalen" })}</p>`);
+    expect(coverageHtml("de", [{ land: "05", sight: "fresh" }, { land: "99", sight: "stale" }, { land: 5, sight: "missing" }])).toBe(`<p class="motorway__note">${fill(BLOCKS_COPY.de.mw.messages.coverage, { held: "Nordrhein-Westfalen" })}</p>`);
   });
 });
 
@@ -123,10 +123,10 @@ describe("the bridges, detours and border crossings cards", () => {
     expect(all(de, ".motorway__list a.mw-in").map((e) => e.attrs["href"])).toContain("#mw-j-58-1-1001");
     expect(de).toContain(fill(d.moreBw, { n: 2 }));
     expect(de).toContain(d.hhHead);
-    expect(text(first(de, ".pcard__context li") ?? { text: "" })).toContain("U 7");
+    expect(text(first(de.slice(de.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain("U 7");
     expect(first(detoursCard("en", r, NOW), ".motorway__list q")).toBeNull();
     const withStreet = detoursCard("de", along("context", { detours: { ...ctx, items: [{ ...(ctx["items"] as Record<string, unknown>[])[0], detail: "Hafenstraße" }], standing: [] } }), NOW);
-    expect(text(first(withStreet, ".pcard__context li") ?? { text: "" })).toContain(fill(d.nearest, { street: "Hafenstraße" }));
+    expect(text(first(withStreet.slice(withStreet.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain(fill(d.nearest, { street: "Hafenstraße" }));
     const none = detoursCard("de", along("context", { messages: null, detours: { outcome: "empty", items: [], standing: [] } }), NOW);
     expect(none).toContain(d.coverage);
     expect(none).not.toContain(d.signage);
@@ -173,7 +173,7 @@ describe("the lorry networks card", () => {
     const l = BLOCKS_COPY.en.mw.lorry;
     expect(all(html, ".motorway__list li").map((e) => text(e))).toEqual([fill(l.cut, { who: "NRW.Mobidrom (SEVAS)", rest: `${fill(l.cutItems, { n: "4" })}, ${fill(l.cutSections, { n: "2" })}` })]);
     expect(all(html, ".entry")).toHaveLength(0);
-    expect(html).toContain('class="pcard__note entry__footnote"');
+    expect(all(html, "p.pcard__note.entry__footnote")).toHaveLength(1);
     expect(html).toContain(fill(l.odblOffer, { db: "SEVAS (NRW.Mobidrom)", link: "" }).slice(0, 30));
     for (const outcome of ["unavailable", "timeout"]) expect(lorryCard("en", along("lorry", { lorryNetwork: { outcome } }), ORDER, NOW)).toContain(l.error);
     expect(lorryCard("en", along("lorry", { lorryNetwork: { outcome: "empty", blocks: [], note: "", odblOffer: null } }), ORDER, NOW)).toBe("");
@@ -279,7 +279,7 @@ describe("the page asks the along and exit reads once each, within today's budge
       expect(m.calls.length, String(segment)).toBe(14 + exits);
       if (exits === 1 && r.kind === "page") {
         expect(r.html).toContain('id="exit-ways"');
-        expect(r.html).not.toContain('class="topitems');
+        expect([...classesIn(r.html)].filter((c) => c.startsWith("topitems"))).toEqual([]);
       }
     }
   });
