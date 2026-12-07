@@ -8,7 +8,8 @@
  * the bundle asks at the point, as the single read does when the cell's answer is not exact; an API that answers at
  * the asked point gives both the same rows, the fixed list does not.
  *  - parity: the rendered page, bundled and single, byte for byte (place and charging pages, de and en);
- *  - the read count of a cold page: one card read in place of eleven and more;
+ *  - the read count of a cold page: one card read in place of eleven and more (the charging page's sites nearby are
+ *    the bundle's charging card, so that page asks three reads in all);
  *  - a failed card (a non-200 status inside the 200) is that card's error alone, as a failed single read is; the copy
  *    held before answers it while it may (no-store: the bundle is not kept);
  *  - the bundle not read at all: every card's error, the page stands;
@@ -124,9 +125,11 @@ describe("the read count of a cold page", () => {
     expect(cardReads.map((c) => c.operationId)).not.toContain("listPlaceCards");
   });
 
-  it("the charging page: the site, its whereabouts, its sites nearby and ONE card read, where the single reads are 14 in all", async () => {
+  it("the charging page: the site, its whereabouts and ONE card read, whose charging card is also its sites nearby, where the single reads are 14 in all", async () => {
     const bundled = await chargingPage("de", true);
-    expect(counts(bundled.m)).toEqual({ getChargingSite: 1, describeLocation: 1, listChargingOptions: 1, listPlaceCards: 1 });
+    expect(counts(bundled.m)).toEqual({ getChargingSite: 1, describeLocation: 1, listPlaceCards: 1 });
+    expect(bundled.m.calls.map((c) => c.operationId)).toEqual(["getChargingSite", "describeLocation", "listPlaceCards"]);
+    expect(bundled.page.html).toBe((await chargingPage("de", false)).page.html);
     const single = await chargingPage("de", false);
     expect(single.m.calls).toHaveLength(14);
   });
@@ -141,6 +144,13 @@ describe("a failed card is that card's error alone", () => {
     expect(text(first(bundled.html, "#pcard-speed")!)).toContain(BLOCKS_COPY.de.place.error);
     expect(text(first(bundled.html, "#pcard-roads")!)).not.toContain(BLOCKS_COPY.de.place.error);
     expect(counts(bundled.m)["listPlaceCards"]).toBe(1);
+  });
+
+  it("the charging card refused: the charging page's sites nearby and its card fail together, the page the same in both modes", async () => {
+    const r = { listChargingOptions: () => problem(503, "overloaded") };
+    const [bundled, single] = await Promise.all([chargingPage("de", true, r), chargingPage("de", false, r)]);
+    expect(JSON.stringify(bundled.page)).toBe(JSON.stringify(single.page));
+    expect(text(first(bundled.html, "#pcard-charging")!)).toContain(BLOCKS_COPY.de.place.error);
   });
 
   it("the copy held before answers a card that fails later, stale, while the site may serve it; the failing bundle is not kept", async () => {

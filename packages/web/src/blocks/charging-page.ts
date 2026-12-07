@@ -38,6 +38,7 @@ import { berlinWhen, contextOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
+import type { PlaceCardReads } from "./place-cards.js";
 
 export const CHARGING_SITE_PATH = "/v1/charging-options/{chargingId}" as const;
 export const CHARGING_NEAR_PATH = "/v1/charging-options" as const;
@@ -593,7 +594,23 @@ export function areaLabelOf(s: Pick<Site, "operator" | "name" | "street">, town:
 }
 
 /** What the page's address resolves to: the page, the 404 page, a 301 to the site's current slug, or a 503. */
-export type ChargingResolved = { readonly kind: "page"; readonly html: string; readonly at: string | null; readonly label: string; readonly place: { readonly label: string; readonly slug: string } | null; readonly own: { readonly slug: string } } | { readonly kind: "missing" } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "failed" };
+export type ChargingResolved =
+  | {
+      readonly kind: "page";
+      readonly html: string;
+      readonly at: string | null;
+      readonly label: string;
+      readonly place: { readonly label: string; readonly slug: string } | null;
+      readonly own: { readonly slug: string };
+      /** The around block's cards, when the page read them itself (`cardsOf`): its sites nearby are their charging card. */
+      readonly cards?: PlaceCardReads;
+    }
+  | { readonly kind: "missing" }
+  | { readonly kind: "moved"; readonly slug: string }
+  | { readonly kind: "failed" };
+
+/** The around block's cards of the site's point, read once its Gemeinde is known (the bundled read), within `timeoutMs`. */
+export type ChargingCardsOf = (at: string, place: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => Promise<PlaceCardReads>;
 
 const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null => {
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
@@ -603,7 +620,14 @@ const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null
 };
 
 /** The reads and the fragment of one site by its page slug (the slug already checked by `isEnergySlug`). */
-export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number; readonly now?: () => Date } = {}): Promise<ChargingResolved> {
+/**
+ * The reads and the fragment of one site by its page slug (the slug already checked by `isEnergySlug`). With `cardsOf`
+ * (the bundled card read) the around block's cards are read here, once the whereabouts name the site's Gemeinde, and
+ * the sites nearby are their charging card's rows: the very answer the single nearby read gets (`chargingCardQuery`),
+ * so the page asks it once. The page renders as one response, nothing painted before the cards: waiting for them costs
+ * the page nothing it did not wait for before, as the cards were asked after the whereabouts in either mode.
+ */
+export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number; readonly now?: () => Date; readonly cardsOf?: ChargingCardsOf } = {}): Promise<ChargingResolved> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   // the page's one deadline: the reads after the site's are given what is left of it, so a queued read waits within
   // the page's time, never a deadline of its own after it
@@ -619,17 +643,24 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   if (site === null || s === null) return { kind: "failed" };
   if (s.slug !== null && s.slug !== slug) return { kind: "moved", slug: s.slug };
   const at = s.lat === null || s.lon === null ? null : `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`;
-  const [location, near] =
-    at === null
-      ? [null, null]
-      : await Promise.all([
-          // the page's own whereabouts (its town, its Gemeinde): started before any card read when calls queue
-          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a)),
-          // the charging card's own read (one cached answer for both): the sites nearby are its nearest rows
-          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => nearOf(blockOf(a))),
-        ]);
+  // the page's own whereabouts (its town, its Gemeinde): started before any card read when calls queue
+  const whereabouts = (p: string): Promise<BlockRead | null> => cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a));
+  let cards: PlaceCardReads | undefined;
+  let location: BlockRead | null = null;
+  let near: BlockRead | null = null;
+  if (at !== null && o.cardsOf !== undefined) {
+    location = await whereabouts(at);
+    cards = await o.cardsOf(at, location === null ? null : gemeindeOf(location.data, { nearest: true }), Math.max(1, endsAt - Date.now()));
+    near = nearOf(cards.charging);
+  } else if (at !== null) {
+    [location, near] = await Promise.all([
+      whereabouts(at),
+      // the charging card's own read (one cached answer for both): the sites nearby are its nearest rows
+      cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => nearOf(blockOf(a))),
+    ]);
+  }
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
   const place = location === null ? null : gemeindeOf(location.data, { nearest: true });
-  return html === null ? { kind: "failed" } : { kind: "page", html, at, label: areaLabelOf(s, town, slug), place, own: { slug } };
+  return html === null ? { kind: "failed" } : { kind: "page", html, at, label: areaLabelOf(s, town, slug), place, own: { slug }, ...(cards === undefined ? {} : { cards }) };
 }

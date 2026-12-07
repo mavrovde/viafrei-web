@@ -27,7 +27,7 @@ import { fetchArea, type ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { readChargingPage } from "../blocks/charging-page.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
 
 export const ENERGY_HEAD_TITLE_LIMIT = 140;
 export const ENERGY_HEAD_DESCRIPTION_LIMIT = 300;
@@ -157,10 +157,14 @@ export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: C
   if (!isEnergySlug(raw)) return { kind: "missing" };
   // one deadline for the page: the cards are given what is left of it after the site's reads
   const endsAt = Date.now() + (api.timeoutMs ?? API_MAX_TIMEOUT_MS);
-  const r = await readChargingPage(api.cache, lang, raw, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now }) });
+  // bundled: the cards are read with the site's whereabouts, and the sites nearby are their charging card (one read)
+  const cardsOf = (api.cardsBundle ?? PLACE_CARDS_BUNDLE)
+    ? (at: string, p: { readonly label: string; readonly slug: string } | null, timeoutMs: number) => readPlaceCardsBundle(api.cache, lang, at, { timeoutMs, ...(p === null ? {} : { placeId: p.slug, town: p.label }) })
+    : undefined;
+  const r = await readChargingPage(api.cache, lang, raw, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), ...(api.now === undefined ? {} : { now: api.now }), ...(cardsOf === undefined ? {} : { cardsOf }) });
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
   if (r.kind === "moved") return isEnergySlug(r.slug) ? { kind: "redirect", to: energyPath("charging", lang, r.slug) } : { kind: "unavailable" };
-  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, bundle: api.cardsBundle ?? PLACE_CARDS_BUNDLE, timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
+  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, ...(r.cards === undefined ? {} : { reads: r.cards }), timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
   return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
 }

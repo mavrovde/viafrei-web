@@ -1419,8 +1419,8 @@ export async function placeCardsArea(
     readonly fuel?: string | Promise<string>;
     readonly place?: Promise<PointGemeinde | null> | PointGemeinde | null;
     readonly ownCharging?: OwnSite;
-    /** The cards in one bundled read (`readPlaceCardsBundle`), asked once the point's Gemeinde is known (the charging page's, `PLACE_CARDS_BUNDLE`). */
-    readonly bundle?: boolean;
+    /** The cards already read by the caller (the charging page's bundled read, `readPlaceCardsBundle`): nothing is read here. */
+    readonly reads?: PlaceCardReads;
   } = {},
 ): Promise<ObjectArea> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -1437,7 +1437,7 @@ export async function placeCardsArea(
     return { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone };
   };
   const [reads, fuel, g] = await Promise.all([
-    o.bundle === true ? place.then((p) => readPlaceCardsBundle(cache, lang, at, { ...t, ...(p === null ? {} : { placeId: p.slug, town: p.label }) })) : singleReads(),
+    o.reads ?? singleReads(),
     o.fuel,
     place,
   ]);
