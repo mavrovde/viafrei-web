@@ -145,7 +145,7 @@ export const FUEL_FILL_RETRY_MS = SETTINGS.fuelFillRetryMs;
  * nothing. It is also the bound a request's `polls` is read inside: a larger
  * one is not a count this shell wrote, and is read as 0.
  */
-export const FUEL_FILL_POLLS_SEEN = 1_000;
+export const FUEL_FILL_POLLS_SEEN = SETTINGS.fuelFillPollsSeen;
 /**
  * The head's back-off steps (`head`): the delay is `FUEL_FILL_MIN_MS × 2^head`
  * up to `FUEL_FILL_HEAD_MAX_MS`, which it reaches at

@@ -39,6 +39,7 @@ import { LIVE_LANGS } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { slugify } from "../src/site/slug.js";
 import type { FetchLike } from "../src/lib/tiles.js";
+import { SETTINGS } from "../src/lib/settings.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..", "..");
@@ -2903,7 +2904,9 @@ describe("#1171 'use my location' at a station, a fuel station, a charging site 
     await flush();
     expect(cardsAsked(f)).toEqual([at]);
     expect(f.assigned).toEqual([]);
-    expect(readFileSync(join(LOC, "island.ts"), "utf8")).toContain("const SPOT_MS = 2_000;");
+    // the lookup's limit is a setting (`WEB_ISLAND_SPOT_MS`, 2 s) the server renders into the island's config
+    expect(readFileSync(join(LOC, "island.ts"), "utf8")).toContain("const SPOT_MS = cfg.spotMs ?? 2_000;");
+    expect(SETTINGS.islandSpotMs).toBe(2_000);
   });
 
   it("an answer that is not one of our object pages, or the page already open, opens nothing", async () => {

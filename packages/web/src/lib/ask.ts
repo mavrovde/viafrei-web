@@ -20,6 +20,7 @@ import type { FetchLike } from "./tiles.js";
 import { numberFormat } from "./intl-formats.js";
 import { digestFetch } from "./agent-class.js";
 import { readDeadline } from "./read-deadline.js";
+import { SETTINGS } from "./settings.js";
 
 export const ASK_KEYS = ["roads", "lorryPark", "hydrogen", "weatherLand", "transit", "charging", "chargingNear", "parking", "roadsNear", "weather", "nearby", "poi"] as const;
 export type AskKey = (typeof ASK_KEYS)[number];
@@ -171,7 +172,7 @@ export function answerTime(lang: Lang, e: AskEntry): string {
  * few minutes old when asked, every answer turned stale for the last minutes of every cycle and back on the next pass.
  * The data's time stays printed beside the dot.
  */
-export const ANSWER_FRESH_MS = 20 * 60_000;
+export const ANSWER_FRESH_MS = SETTINGS.answerFreshMs;
 
 /** `is-ok` while the answer was asked within one refresh cycle, `is-stale` once a refresh has been missed. */
 export function answerState(e: AskEntry, now: Date): "is-ok" | "is-stale" {
@@ -179,7 +180,7 @@ export function answerState(e: AskEntry, now: Date): "is-ok" | "is-stale" {
 }
 
 /** #992: the business and developers pages carry no example older than a day — a stale answer is left out there, not shown as stale. */
-export const EXAMPLE_MAX_AGE_MS = 24 * 3_600_000;
+export const EXAMPLE_MAX_AGE_MS = SETTINGS.exampleMaxAgeMs;
 
 /** The held answers young enough for those pages: asked AND about data no older than a day (the older of the two counts), none from the future. */
 export function withinDay<K>(asks: ReadonlyMap<K, AskEntry>, now: Date): ReadonlyMap<K, AskEntry> {

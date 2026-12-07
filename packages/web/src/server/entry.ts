@@ -11,21 +11,46 @@
  * `./no-autostart.js` must stay the FIRST import: it stops the adapter's module from starting a server
  * on import, so the one server is the one started here. A caller's own ASTRO_NODE_AUTOSTART=disabled
  * (preview.js sets it) is kept, and then nothing starts.
+ *
+ * Before it starts, the environment is read once (`readEnv`, every setting of `lib/settings.ts` and its
+ * cross-checks): a value it refuses stops the process with exit code 1 and the message, and nothing listens. The
+ * pages read it per request too; without this a bad value would boot and every request would answer 500.
  */
 import { AUTOSTART_DISABLED_BY_CALLER } from "./no-autostart.js";
 import { options, startServer as startAdapterServer } from "@astrojs/node/server.js";
-import { withIdleTimeouts } from "@viafrei/design/http-idle";
+import { withIdleTimeouts, type IdleTimeouts } from "@viafrei/design/http-idle";
 
-/** The adapter's standalone server with the shared idle keep-alive; what `entry.mjs` runs at start. */
-export function startServer(): ReturnType<typeof startAdapterServer> {
+/** The adapter's standalone server with the configured idle keep-alive; what `entry.mjs` runs at start. */
+export function startServer(timeouts?: IdleTimeouts): ReturnType<typeof startAdapterServer> {
   const started = startAdapterServer();
-  withIdleTimeouts(started.server.server);
+  withIdleTimeouts(started.server.server, timeouts);
   return started;
+}
+
+/**
+ * The environment's settings checked before anything listens: the server's idle timeouts when `readEnv` takes
+ * them (`WEB_KEEP_ALIVE_TIMEOUT_MS`, `WEB_HEADERS_TIMEOUT_MS`), else the message on stderr, `exit(1)` and null.
+ * Imported here, not at the top, so a value the settings module itself refuses at import is caught the same way.
+ */
+export async function bootChecked(env: Readonly<Record<string, string | undefined>>, exit: (code: number) => void = (c) => process.exit(c)): Promise<IdleTimeouts | null> {
+  try {
+    const [{ readEnv }, { readSettings }] = await Promise.all([import("../lib/env.js"), import("../lib/settings.js")]);
+    readEnv(env);
+    const s = readSettings(env);
+    return { keepAliveTimeoutMs: s.keepAliveTimeoutMs, headersTimeoutMs: s.headersTimeoutMs };
+  } catch (e) {
+    console.error(`viafrei-web: refusing to start: ${e instanceof Error ? e.message : String(e)}`);
+    exit(1);
+    return null;
+  }
 }
 
 // `options` is the adapter's virtual config module, which carries no type: read its one field as what it is.
 // The adapter's own rule: start in standalone mode unless the caller disabled the autostart.
-if ((options as { readonly mode?: unknown }).mode === "standalone" && !AUTOSTART_DISABLED_BY_CALLER) startServer();
+if ((options as { readonly mode?: unknown }).mode === "standalone" && !AUTOSTART_DISABLED_BY_CALLER) {
+  const timeouts = await bootChecked(process.env);
+  if (timeouts !== null) startServer(timeouts);
+}
 
 export { handler } from "@astrojs/node/server.js";
 export { options };

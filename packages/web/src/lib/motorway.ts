@@ -38,7 +38,7 @@ export const MOTORWAY_FRAGMENT_CACHE_MAX = SETTINGS.motorwayFragmentCacheMax;
  * V8 holds the text (`heapBytesOf`); the least recently used goes first.
  * viafrei-web#116: at most 16 MiB, a share of the old space (`lib/heap-budget.ts`; 6.72 MiB, about 46 A7-sized fragments, on the production flags).
  */
-export const MOTORWAY_FRAGMENT_CACHE_BYTES = heapShareBytes("motorway", 16 * 1024 * 1024);
+export const MOTORWAY_FRAGMENT_CACHE_BYTES = heapShareBytes("motorway", SETTINGS.motorwayStoreCeilingBytes);
 
 /** What a string costs on V8's heap: one byte a character while all are Latin-1, two once one is not (the digest's `heapBytesOf`; the shell imports no digest module). */
 export function heapBytesOf(s: string): number {

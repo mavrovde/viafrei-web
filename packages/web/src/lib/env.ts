@@ -1,7 +1,7 @@
 import { clarityConfigOf } from "../analytics/clarity.js";
 import { stagingOf } from "./staging.js";
-import { API_MAX_IN_FLIGHT, maxInFlightOf } from "../api/cache.js";
-import { readSettings, SETTINGS } from "./settings.js";
+import { API_MAX_IN_FLIGHT } from "../api/cache.js";
+import { readSettings, SETTING_SPECS, SETTINGS } from "./settings.js";
 
 /**
  * What this process is told, and nothing else (#375 A2): where the digest is,
@@ -36,7 +36,7 @@ export type WebEnv = {
   readonly placeTimeoutMs: number;
   /**
    * The site key's API calls in flight (`VIAFREI_API_MAX_IN_FLIGHT`, `api/cache.ts` `siteApiLimiter`), set only when it
-   * differs from the default 4, the key's share. A value that is no positive integer is refused here, at boot.
+   * differs from the default 4, the key's share. A value out of its range (1 to 40) is refused here, at boot.
    */
   readonly apiMaxInFlight?: number;
   readonly googleTag: string | undefined;
@@ -90,12 +90,14 @@ export type ApiSourceGroup = (typeof API_SOURCE_GROUPS)[number];
 /** Whether `group` is written from the API on this instance (its URL known and the group switched on). */
 export const fromApi = (env: Pick<WebEnv, "apiUrl" | "apiSources">, group: ApiSourceGroup): env is WebEnv & { readonly apiUrl: string } => env.apiUrl !== undefined && env.apiSources?.has(group) === true;
 
-/** #1166: the ceiling (`WEB_READ_TIMEOUT_CEILING_MS`, two seconds) for a tile too — the most `WEB_TILE_TIMEOUT_MS` may say, refused at startup above it. */
+/** #1166: the ceiling (`WEB_READ_TIMEOUT_CEILING_MS`, two seconds) — the most `WEB_TILE_TIMEOUT_MS` may say, refused at startup above it. */
 export const MAX_TILE_TIMEOUT_MS = SETTINGS.readTimeoutCeilingMs;
-export const DEFAULT_TILE_TIMEOUT_MS = Math.min(2_000, MAX_TILE_TIMEOUT_MS);
-/** #1166: the ceiling — the default and the most `WEB_PLACE_TIMEOUT_MS` may say. */
+/** `WEB_TILE_TIMEOUT_MS`'s default (`lib/settings.ts`). */
+export const DEFAULT_TILE_TIMEOUT_MS = SETTING_SPECS.tileTimeoutMs.def;
+/** #1166: the ceiling — the most `WEB_PLACE_TIMEOUT_MS` may say. */
 export const MAX_PLACE_TIMEOUT_MS = SETTINGS.readTimeoutCeilingMs;
-export const DEFAULT_PLACE_TIMEOUT_MS = Math.min(2_000, MAX_PLACE_TIMEOUT_MS);
+/** `WEB_PLACE_TIMEOUT_MS`'s default (`lib/settings.ts`). */
+export const DEFAULT_PLACE_TIMEOUT_MS = SETTING_SPECS.placeTimeoutMs.def;
 
 /**
  * The least per-read deadline (`WEB_TILE_TIMEOUT_MS`, `WEB_PLACE_TIMEOUT_MS`): more than `LIMITER_MIN_START_MS`, as
@@ -108,24 +110,12 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   // every operational setting (`lib/settings.ts`), validated here at boot with its cross-checks; the deadlines below
   // take their floor and ceiling from the same reading
   const settings = readSettings(env);
-  const minRead = settings.limiterMinStartMs + 1;
-  const ceiling = settings.readTimeoutCeilingMs;
-  const defaultRead = Math.min(2_000, ceiling);
   const digestUrl = (env["DIGEST_URL"] ?? "").trim() || "http://127.0.0.1:8791";
   if (!/^https?:\/\/[^/\s]+$/.test(digestUrl)) throw new Error(`DIGEST_URL must be an origin like http://digest:8791, got '${digestUrl}'`);
   const frag = (env["DIGEST_FRAGMENT_URL"] ?? "").trim();
   if (frag !== "" && !/^https?:\/\/[^/\s]+$/.test(frag)) throw new Error(`DIGEST_FRAGMENT_URL must be an origin like http://fragcache:8793, got '${frag}'`);
-  const raw = (env["WEB_TILE_TIMEOUT_MS"] ?? "").trim();
-  const tileTimeoutMs = raw === "" ? defaultRead : Number(raw);
-  if (!Number.isInteger(tileTimeoutMs) || tileTimeoutMs < minRead || tileTimeoutMs > ceiling) {
-    throw new Error(`WEB_TILE_TIMEOUT_MS must be an integer between ${String(minRead)} and ${String(ceiling)}, got '${raw}'`);
-  }
-  const rawPlace = (env["WEB_PLACE_TIMEOUT_MS"] ?? "").trim();
-  const placeTimeoutMs = rawPlace === "" ? defaultRead : Number(rawPlace);
-  if (!Number.isInteger(placeTimeoutMs) || placeTimeoutMs < minRead || placeTimeoutMs > ceiling) {
-    // #1166: the two-second ceiling; nginx's proxy_read_timeout (the edge shell proxy rules) outlasts it by far.
-    throw new Error(`WEB_PLACE_TIMEOUT_MS must be an integer between ${String(minRead)} and ${String(ceiling)}, got '${rawPlace}'`);
-  }
+  // #1166: the tile's and the place's deadlines, above the start floor and at most the ceiling (`readSettings`)
+  const { tileTimeoutMs, placeTimeoutMs } = settings;
   // #1235: the staging site configures no analytics, whatever the host's .env holds (`lib/staging.ts`).
   const staging = stagingOf(env);
   const tag = staging ? "" : (env["GOOGLE_TAG"] ?? "").trim();
@@ -150,7 +140,7 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   // without the other would serve noindex pages the sitemap lists, or indexable ones it leaves out.
   if (sources.includes("exit") !== sources.includes("sitemaps")) throw new Error("WEB_API_SOURCES: exit and sitemaps switch together (an exit page's robots and the exit sitemap read one list)");
   const homeSource = homeOwn === "api" || sources.includes("home") ? "api" : "digest";
-  const apiMaxInFlight = maxInFlightOf(env);
+  const apiMaxInFlight = settings.apiMaxInFlight;
   return {
     digestUrl, tileTimeoutMs, placeTimeoutMs, googleTag: tag === "" ? undefined : tag, geoipFile: geo === "" ? undefined : geo,
     ...(frag === "" || frag === digestUrl ? {} : { fragmentUrl: frag }),

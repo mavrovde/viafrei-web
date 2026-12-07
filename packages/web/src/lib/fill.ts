@@ -59,7 +59,7 @@ export const PANEL_DEADLINE_MS = SETTINGS.panelDeadlineMs;
  * replaces the error tile. 1.5 s leaves a slow-but-live tile its room (a warm digest answers in milliseconds, the e2e
  * stub's "slow" tile in 1 s) and the page half a second to start its script inside the ceiling.
  */
-export const TILE_SHOW_BY_MS = 1_500;
+export const TILE_SHOW_BY_MS = SETTINGS.tileShowByMs;
 
 /** Resolve with `p`, or with `fallback` once `ms` passed — whichever is first. Never rejects if `p` does not. */
 export async function withDeadline<T, F>(p: Promise<T>, ms: number, fallback: F): Promise<T | F> {
@@ -121,7 +121,7 @@ export function placeFill(inner: string | null, body: PlaceFillBody, failText: s
  * through their asks (#1224): their placeholder is the honest state of a cold read, and `place.failed` comes only when
  * the asks are spent.
  */
-export function panelFill(w: any, askAgain: typeof AskAgain, waits: readonly number[], showByMs: number): void {
+export function panelFill(w: any, askAgain: typeof AskAgain, waits: readonly number[], showByMs: number, waitsMs: { readonly minMs: number; readonly maxMs: number; readonly retryMs: number }): void {
   const d = w.document;
   const SHAPES: Record<string, RegExp> = {
     // #717 C-4: the fuel tile's root also carries the Clarity stop marker after its state
@@ -141,12 +141,10 @@ export function panelFill(w: any, askAgain: typeof AskAgain, waits: readonly num
     if (text !== null && sel !== null) for (const n of Array.from<any>(el.querySelectorAll(sel))) n.textContent = text;
     for (const n of Array.from<any>(el.querySelectorAll("[data-vf-failtext]"))) n.textContent = n.getAttribute("data-vf-failtext");
   };
-  // #712, no lost requests, info ASAP: a re-read waits what the route said (the queue's ETA), 2 s at least and five
-  // minutes at most (`FUEL_FILL_MIN_MS`/`FUEL_FILL_MAX_MS`); a failed read is tried again after 30 s
-  // (`FUEL_FILL_RETRY_MS`). Literals here because this text runs alone in the page.
-  const MIN_DELAY_MS = 2_000;
-  const MAX_DELAY_MS = 300_000;
-  const RETRY_MS = 30_000;
+  // #712: a re-read waits the route's ETA within the fill's settings; a failed one is tried again after its retry
+  const MIN_DELAY_MS = waitsMs.minMs;
+  const MAX_DELAY_MS = waitsMs.maxMs;
+  const RETRY_MS = waitsMs.retryMs;
   // Paused while the page is hidden, resumed when it is shown again.
   const shown = (): Promise<void> =>
     d.hidden !== true
@@ -244,5 +242,7 @@ export function panelFill(w: any, askAgain: typeof AskAgain, waits: readonly num
 export function fillScript(): string {
   // #1224: with the one ask-again of a part that did not answer, and its waits (`lib/fragment-retry.ts`)
   // #1239: and the moment a tile stops making the visitor wait (`TILE_SHOW_BY_MS`)
-  return `(${panelFill.toString()})(window, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${String(TILE_SHOW_BY_MS)});`;
+  // and the fill's waits, the same settings the fill route answers with (`lib/fuel-refresh.ts`)
+  const waitsMs = { minMs: SETTINGS.fuelFillMinMs, maxMs: SETTINGS.fuelFillMaxMs, retryMs: SETTINGS.fuelFillRetryMs };
+  return `(${panelFill.toString()})(window, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)}, ${String(TILE_SHOW_BY_MS)}, ${JSON.stringify(waitsMs)});`;
 }

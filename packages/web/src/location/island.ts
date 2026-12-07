@@ -150,6 +150,7 @@
 import { CELL_DEG } from "./ladder.js";
 import { INLINE_SCRIPTS } from "../lib/inline-scripts.js";
 import { RETRY_WAITS_MS, type askAgain as AskAgain } from "../lib/fragment-retry.js";
+import { SETTINGS } from "../lib/settings.js";
 
 export type IslandLabels = {
   readonly exact: string;
@@ -193,6 +194,11 @@ export type IslandConfig = {
   readonly around?: { readonly road: string; r: number; readonly s?: string | null; readonly l?: readonly string[] | null; readonly follow?: boolean; readonly rd?: number };
   /** #1182 (steward ruling 2026-11-08, point 2): false — the page asks no exact position (`/fragment/spot`); the cell sorts its list. */
   readonly spot?: false;
+  /** Rendered by `islandScript` from the settings: the hold's and the settle's longest waits. */
+  readonly holdMs?: number;
+  readonly settleMs?: number;
+  /** Rendered from `WEB_ISLAND_SPOT_MS`: how long the exact-position lookup may take. */
+  readonly spotMs?: number;
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument -- the island runs in a browser and is tested against a fake one; `any` is the honest type of both */
@@ -500,7 +506,7 @@ export function placeIsland(w: any, cfg: IslandConfig, askAgain: typeof AskAgain
   };
   if (pending) {
     // Armed first, so nothing below can leave the slot hidden for good.
-    w.setTimeout(unhold, 8_000);
+    w.setTimeout(unhold, cfg.holdMs ?? 8_000);
     slot.setAttribute("data-pending", "");
     slot.setAttribute("aria-busy", "true");
     if (early !== null) setPill(early.label, "saved", early.at);
@@ -523,7 +529,7 @@ export function placeIsland(w: any, cfg: IslandConfig, askAgain: typeof AskAgain
   const APPROX_M = 1_000;
   // #1171: the vaguest fix the object lookup is asked for (the digest's `SPOT_MAX_ACC`), and how long it may take.
   const SPOT_ACC = 150;
-  const SPOT_MS = 2_000;
+  const SPOT_MS = cfg.spotMs ?? 2_000;
 
   // 2.4.4: the newest ask wins. Two asks can be in flight (the first load and a radius chip pressed before it
   // answered); an answer that arrives after a newer ask was made swaps nothing and fires nothing — the newer one does.
@@ -917,7 +923,7 @@ export function placeIsland(w: any, cfg: IslandConfig, askAgain: typeof AskAgain
       return;
     }
     // Armed BEFORE the permission query: a query that never settles must not leave the rung untold.
-    w.setTimeout(settle, 10_000);
+    w.setTimeout(settle, cfg.settleMs ?? 10_000);
     const st = await state();
     let saved = savedOf();
     // A browser-found area goes when the location is BLOCKED for this site (header, "Notes"; Art. 7(3) GDPR).
@@ -1308,10 +1314,15 @@ export function placeIsland(w: any, cfg: IslandConfig, askAgain: typeof AskAgain
 }
 /* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-argument */
 
+/** The longest wait before the held place is shown (`WEB_ISLAND_HOLD_MS`); the island falls back to 8 s without it. */
+export const ISLAND_HOLD_MS = SETTINGS.islandHoldMs;
+/** The longest wait for the permission query before the island settles (`WEB_ISLAND_SETTLE_MS`); 10 s without it. */
+export const ISLAND_SETTLE_MS = SETTINGS.islandSettleMs;
+
 /** The script text the page carries: the island and its configuration, nothing else. */
 export function islandScript(cfg: IslandConfig): string {
   // `<` is escaped so no label can close the element it is printed into.
-  const json = JSON.stringify({ ...cfg, cell: CELL_DEG }).replaceAll("<", "\\u003c");
+  const json = JSON.stringify({ ...cfg, cell: CELL_DEG, holdMs: ISLAND_HOLD_MS, settleMs: ISLAND_SETTLE_MS, spotMs: SETTINGS.islandSpotMs }).replaceAll("<", "\\u003c");
   // #1064: the island as the build minified it (`src/generated/inline-scripts.json`, `scripts/inline-min.ts`)
   // #1224: with the one ask-again of a part that did not answer, and its waits (`lib/fragment-retry.ts`)
   return `(${INLINE_SCRIPTS.island})(window, ${json}, ${INLINE_SCRIPTS.retry}, ${JSON.stringify(RETRY_WAITS_MS)});`;

@@ -1,121 +1,174 @@
 # Settings
 
 Every limit, cap, timeout, queue bound and threshold the site's server works under is a setting: an environment
-variable read once at boot, today's value its default. `readEnv` (`packages/web/src/lib/env.ts`) reads them all through
+variable, today's value its default. The server entry (`packages/web/src/server/entry.ts`) checks them before
+anything listens and exits with code 1 and the message when one is refused; `readEnv` (`packages/web/src/lib/env.ts`) reads them all through
 `readSettings` (`packages/web/src/lib/settings.ts`) and refuses to start, naming the variable, when a value is out of
 its range or the values do not fit together:
 
-- every API read deadline (`WEB_API_MAX_TIMEOUT_MS`, the list and page deadlines, `WEB_READ_TIMEOUT_CEILING_MS`,
-  `WEB_TILE_TIMEOUT_MS` and `WEB_PLACE_TIMEOUT_MS`) is above `WEB_LIMITER_MIN_START_MS`: the limiter starts no read
-  with that little left;
+- every API read deadline and attempt floor (`WEB_API_MAX_TIMEOUT_MS`, the list, page, search, live map, header
+  suggest and place-question deadlines, `WEB_ESSENTIAL_MIN_ATTEMPT_MS`, `WEB_TILE_TIMEOUT_MS`, `WEB_PLACE_TIMEOUT_MS`
+  and `WEB_READ_TIMEOUT_CEILING_MS`) is above `WEB_LIMITER_MIN_START_MS`: the limiter starts no read with that little
+  left; the tile and place deadlines are at most `WEB_READ_TIMEOUT_CEILING_MS`;
+- `WEB_HEADERS_TIMEOUT_MS` is above `WEB_KEEP_ALIVE_TIMEOUT_MS`, which is above `WEB_UPSTREAM_IDLE_MS`;
+- `WEB_DEGRADED_REFRESH_S` is at most `WEB_DEGRADED_REFRESH_MAX_S`;
 - the five heap shares sum to at most 1, leave `WEB_HEAP_HEADROOM_FRACTION` of the old space, and fit under
   `WEB_LIVE_MAX_FRACTION`;
-- `WEB_BACKGROUND_MAX_IN_FLIGHT` is below `VIAFREI_API_MAX_IN_FLIGHT` (the pages keep a permit);
+- `WEB_BACKGROUND_MAX_IN_FLIGHT` is below `VIAFREI_API_MAX_IN_FLIGHT` (the pages keep a permit; 1 when that is 1);
 - each fresh time is at most its stale limit, each held entry at most its store, the place page's cards and name
   index fit its budget, and the fuel fill's least and head waits are at most its most.
 
-Milliseconds, seconds and bytes are as each name says; a fraction is a decimal above 0 and at most 1. The table is
-`SETTING_SPECS`; `packages/web/test/settings.test.ts` keeps it equal to this page.
+
+Milliseconds, seconds and bytes are as each name says. Each range is a plausible one, about a tenth to ten times the
+default, narrower where a bound says so: the proof of work 10 to 20 bits, a pass at most a day and 6000 uses, a
+challenge at most an hour, the trip at most 100 in at most 10 minutes, the crawler verdicts at most 7 days (verified),
+a day (unverified) and an hour (unknown), the fuel card's read at most the 25 stations of the data ruling, the server's
+timeouts below Node's 300 s request timeout. The table is `SETTING_SPECS`; `packages/web/test/settings.test.ts` keeps
+it equal to this page.
+
+The browser's timers (`WEB_AUTO_RELOAD_*`, `WEB_SEARCH_DEBOUNCE_MS`, `WEB_SW_MAX_PAGES`, `WEB_STAR_MAX_PAGES`,
+`WEB_TILE_SHOW_BY_MS`, `WEB_LIVE_MAP_REFRESH_MS`, `WEB_ISLAND_*`, and the fill's `WEB_FUEL_FILL_MIN_MS`, `_MAX_MS`, `_RETRY_MS`) are rendered by the server into the script or its
+configuration; the place island falls back to its defaults when its configuration carries none.
+
+Not settings: the test scripts' gate thresholds (`packages/web/scripts/`: `budget.ts`, `latency.ts`,
+`lighthouse-budget.ts`, `api-plan-gate.ts` and the like) are the oracles a change is measured against and stay fixed
+in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made a setting, as it must hold the shares); the measurement models (`HEAP_FACTOR`,
+`ENTRY_OVERHEAD_BYTES`, `DEFAULT_SEMI_SPACE_MIB`); and the page's copy and layout (counts shown, radii, title lengths).
 
 | Variable | Default | Range | Read in (`packages/web/src/`) | What it bounds |
 |-|-|-|-|-|
-| `WEB_LIMITER_MIN_START_MS` | 200 | 1–60000 | api/cache.ts `LIMITER_MIN_START_MS` | A read with this or less left of its deadline is not started (the site key's measured storage time: p50 89 ms, p90 184 ms). |
-| `WEB_BACKGROUND_MAX_IN_FLIGHT` | 1 | 1–1000 | api/cache.ts `BACKGROUND_MAX_IN_FLIGHT` | Permits the held lists (sitemaps', search's) may hold at once; below VIAFREI_API_MAX_IN_FLIGHT. |
+| `WEB_LIMITER_MIN_START_MS` | 200 | 20–2000 | api/cache.ts `LIMITER_MIN_START_MS` | A read with this or less left of its deadline is not started (the site key's measured storage time: p50 89 ms, p90 184 ms). |
+| `WEB_BACKGROUND_MAX_IN_FLIGHT` | 1 | 1–10 | api/cache.ts `BACKGROUND_MAX_IN_FLIGHT` | Permits the held lists (sitemaps', search's) may hold at once; below VIAFREI_API_MAX_IN_FLIGHT. |
 | `WEB_ESSENTIAL_RETRIES` | 2 | 0–10 | api/cache.ts `ESSENTIAL_RETRIES` | How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this). |
-| `WEB_ESSENTIAL_RETRY_PAUSE_MS` | 250 | 0–60000 | api/cache.ts `ESSENTIAL_RETRY_PAUSE_MS` | Pause before essential attempt n is n times this, or the refusal's Retry-After when longer. |
-| `WEB_ESSENTIAL_MIN_ATTEMPT_MS` | 250 | 1–60000 | api/cache.ts `ESSENTIAL_MIN_ATTEMPT_MS` | The least time an essential read's next attempt is given: with less left of the caller's deadline, none is made. |
-| `WEB_API_CACHE_CEILING_BYTES` | 67108864 | 1–4294967296 | api/cache.ts `DEFAULT_BUDGET_BYTES` | The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. |
-| `WEB_EVICTION_LOG_INTERVAL_MS` | 60000 | 1–86400000 | api/cache.ts `EVICTION_LOG_INTERVAL_MS` | At most one eviction line a minute per cache; each counts the evictions since the last. |
-| `WEB_API_DEFAULT_FRESH_MS` | 30000 | 0–604800000 | api/cache.ts `DEFAULT_RULE` | An API answer is served without asking for this long (the default rule). |
-| `WEB_API_DEFAULT_MAX_STALE_MS` | 600000 | 0–604800000 | api/cache.ts `DEFAULT_RULE` | The last good copy is served this long when the API fails (the default rule). |
-| `WEB_DRIVING_RULES_FRESH_MS` | 21600000 | 0–604800000 | api/cache.ts `SITE_CACHE_RULES` | /v1/driving-rules: served without asking for this long. |
-| `WEB_DRIVING_RULES_MAX_STALE_MS` | 86400000 | 0–604800000 | api/cache.ts `SITE_CACHE_RULES` | /v1/driving-rules: last good copy kept this long. |
-| `WEB_SPEED_CAMERAS_FRESH_MS` | 3600000 | 0–604800000 | api/cache.ts `SITE_CACHE_RULES` | /v1/speed-cameras: served without asking for this long. |
-| `WEB_SPEED_CAMERAS_MAX_STALE_MS` | 21600000 | 0–604800000 | api/cache.ts `SITE_CACHE_RULES` | /v1/speed-cameras: last good copy kept this long. |
-| `WEB_READ_TIMEOUT_CEILING_MS` | 2000 | 1–60000 | lib/env.ts `MAX_TILE_TIMEOUT_MS`, `MAX_PLACE_TIMEOUT_MS` | The most WEB_TILE_TIMEOUT_MS and WEB_PLACE_TIMEOUT_MS may say (#1166: the edge proxy outlasts it by far); their default when unset, if lower than 2 s. |
-| `WEB_API_MAX_TIMEOUT_MS` | 2000 | 1–60000 | api/client.ts `API_MAX_TIMEOUT_MS` | The site's two-second ceiling (#1166), the API's own hard deadline as well. |
-| `WEB_HEAP_SHARE_API` | 0.16 | (0, 1] | lib/heap-budget.ts `HEAP_SHARES.api` | The site API cache's share of the old space. |
-| `WEB_HEAP_SHARE_SEARCH` | 0.06 | (0, 1] | lib/heap-budget.ts `HEAP_SHARES.search` | The search's held lists' share of the old space. |
-| `WEB_HEAP_SHARE_SITEMAP` | 0.06 | (0, 1] | lib/heap-budget.ts `HEAP_SHARES.sitemap` | The sitemaps' held lists' share of the old space. |
-| `WEB_HEAP_SHARE_MOTORWAY` | 0.07 | (0, 1] | lib/heap-budget.ts `HEAP_SHARES.motorway` | The motorway fragment cache's share of the old space. |
-| `WEB_HEAP_SHARE_STATION` | 0.03 | (0, 1] | lib/heap-budget.ts `HEAP_SHARES.station` | The station fragment cache's share of the old space. |
-| `WEB_HEAP_HEADROOM_FRACTION` | 0.6 | (0, 1] | lib/heap-budget.ts `HEAP_HEADROOM_FRACTION` | The least part of the old space the stores together leave to everything else. |
-| `WEB_LIVE_MAX_FRACTION` | 0.8 | (0, 1] | scripts/place-heap-load.ts `LIVE_MAX_FRACTION` | The most of the old space the heap may hold after a full collection, every store full. |
-| `WEB_SEARCH_HELD_TIMEOUT_MS` | 8000 | 1–120000 | blocks/site-search.ts `SEARCH_HELD_TIMEOUT_MS` | A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). |
-| `WEB_SEARCH_SUGGEST_DEADLINE_MS` | 250 | 1–60000 | blocks/site-search.ts `SEARCH_SUGGEST_DEADLINE_MS` | The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. |
-| `WEB_SEARCH_RESULTS_DEADLINE_MS` | 1200 | 1–60000 | blocks/site-search.ts `SEARCH_RESULTS_DEADLINE_MS` | How long the results page waits for its reads. |
-| `WEB_SEARCH_HELD_FRESH_MS` | 3600000 | 0–604800000 | blocks/site-search.ts `SEARCH_HELD_RULE` | The search's held lists: asked at most this often. |
-| `WEB_SEARCH_HELD_MAX_STALE_MS` | 86400000 | 0–604800000 | blocks/site-search.ts `SEARCH_HELD_RULE` | The search's held lists: the last good list kept this long. |
-| `WEB_SITEMAP_API_TIMEOUT_MS` | 8000 | 1–120000 | lib/sitemap-api.ts `SITEMAP_API_TIMEOUT_MS` | The digest's lists were read with 8 s (`INDEX_TIMEOUT_MS`); the API's are given the same. |
-| `WEB_CATALOGUE_FRESH_MS` | 10800000 | 0–604800000 | lib/sitemap-api.ts `CATALOGUE_RULE` | The sitemaps' catalogues: asked at most this often. |
-| `WEB_CATALOGUE_MAX_STALE_MS` | 86400000 | 0–604800000 | lib/sitemap-api.ts `CATALOGUE_RULE` | The sitemaps' catalogues: the last good list kept this long. |
-| `WEB_CATALOGUE_PAGE_LIMIT` | 50000 | 1–50000 | lib/sitemap-api.ts `CATALOGUE_PAGE_LIMIT` | The most the API gives in one page, and the most pages followed (a cursor that never ends is no list). |
-| `WEB_CATALOGUE_MAX_PAGES` | 20 | 1–1000 | lib/sitemap-api.ts `CATALOGUE_MAX_PAGES` | The most catalogue pages one list reads. |
-| `WEB_SITEMAP_PLACES_INDEX_TIMEOUT_MS` | 8000 | 1–120000 | pages/sitemap-places.xml.ts `INDEX_TIMEOUT_MS` | The digest's index can take longer than one tile: it lists every town. |
-| `WEB_PAGE_HELD_MAX_BYTES` | 8388608 | 1–1073741824 | lib/page-held.ts `PAGE_HELD_MAX_BYTES` | Held crawler pages, gzip, in all. |
-| `WEB_PAGE_HELD_ENTRY_MAX_BYTES` | 1048576 | 1–1073741824 | lib/page-held.ts `PAGE_HELD_ENTRY_MAX_BYTES` | One held crawler page, gzip, at most. |
-| `WEB_SITEMAP_HELD_MAX` | 2000 | 1–1000000 | lib/sitemap-held.ts `SITEMAP_HELD_MAX` | Bound of the held bodies: every sitemap address of every language and part, with room to spare. |
-| `WEB_SITEMAP_HELD_MAX_BYTES` | 4194304 | 1–1073741824 | lib/sitemap-held.ts `SITEMAP_HELD_MAX_BYTES` | Held sitemap bodies, gzip, in all. |
-| `WEB_SITEMAP_HELD_ENTRY_MAX_BYTES` | 1048576 | 1–1073741824 | lib/sitemap-held.ts `SITEMAP_HELD_ENTRY_MAX_BYTES` | One held sitemap body, gzip, at most. |
-| `WEB_MOTORWAY_FRAGMENT_CACHE_MAX` | 1000 | 1–1000000 | lib/motorway.ts `MOTORWAY_FRAGMENT_CACHE_MAX` | Motorway fragments kept, count. |
-| `WEB_MOTORWAY_KEPT_SERVE_SECONDS` | 1800 | 0–604800 | lib/motorway.ts `MOTORWAY_KEPT_SERVE_SECONDS` | A kept motorway fragment is served this long when the digest fails. |
-| `WEB_STATION_FRAGMENT_CACHE_MAX` | 1000 | 1–1000000 | lib/station.ts `STATION_FRAGMENT_CACHE_MAX` | At most this many fragments are kept, and this many bytes of them (the shell runs in 128 MB; a station page is ~10–25 KB). The bytes: at most 8 MiB, a share of the old space (viafrei-web#116, `lib/heap-budget.ts`; 2.88 MiB on the production flags). |
-| `WEB_STATION_KEPT_SERVE_SECONDS` | 86400 | 0–604800 | lib/station.ts `STATION_KEPT_SERVE_SECONDS` | A kept station fragment is served this long when the digest fails. |
-| `WEB_MOTORWAY_TOP_KEPT_SECONDS` | 600 | 0–604800 | lib/home-kept.ts `MOTORWAY_TOP_KEPT_SECONDS` | The motorway panel's kept age, s: the digest's `MOTORWAY_STALE_MAX_SECONDS` (the shell imports no digest module; the test holds them equal). |
-| `WEB_STATION_TOP_KEPT_SECONDS` | 600 | 0–604800 | lib/station-top.ts `STATION_TOP_KEPT_SECONDS` | The block's kept age, s: the digest's `STATION_TOP_STALE_S` (the shell imports no digest module; the test holds them equal). |
-| `WEB_PAGE_BUDGET_MS` | 2000 | 1–60000 | lib/page-budget.ts `PAGE_BUDGET_MS` | A person's page budget. |
-| `WEB_CRAWLER_PAGE_BUDGET_MS` | 8000 | 1–120000 | lib/page-budget.ts `CRAWLER_PAGE_BUDGET_MS` | A verified crawler's page budget. |
-| `WEB_PLACE_PAGE_BUDGET_MS` | 2000 | 1–60000 | lib/place-page.ts `PLACE_PAGE_BUDGET_MS` | A place page's budget. |
-| `WEB_PLACE_PAGE_CARDS_MS` | 1200 | 1–60000 | lib/place-page.ts `PLACE_PAGE_CARDS_MS` | How long a place page's first render waits for its cards before it renders them as loading (#1166). |
-| `WEB_PLACE_INDEX_RESERVE_MS` | 400 | 0–60000 | lib/place-page.ts `PLACE_INDEX_RESERVE_MS` | The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool). |
-| `WEB_PLACE_NAME_INDEX_TTL_MS` | 600000 | 1–604800000 | lib/place-page.ts `PLACE_NAME_INDEX_TTL_MS` | The place name index is read again after this. |
-| `WEB_CARDS_MIN_MS` | 250 | 1–60000 | lib/place-first.ts `CARDS_MIN_MS` | The least time the cards get, ms: a warm digest answers in well under 10. |
-| `WEB_PANEL_DEADLINE_MS` | 500 | 1–60000 | lib/fill.ts `PANEL_DEADLINE_MS` | A page panel's read deadline. |
-| `WEB_STATE_LIST_TIMEOUT_MS` | 2000 | 1–60000 | lib/state-page.ts `STATE_LIST_TIMEOUT_MS` | The sitemap's read of the Land list: sixteen lines. |
-| `WEB_ROAD_LIST_TIMEOUT_MS` | 2000 | 1–60000 | lib/road-page.ts `ROAD_LIST_TIMEOUT_MS` | The sitemap's read of the road list: the sitemaps' own deadline (a list of a few thousand lines). |
-| `WEB_STATION_LIST_TIMEOUT_MS` | 2000 | 1–60000 | lib/station.ts `STATION_LIST_TIMEOUT_MS` | The station list's deadline: the digest answers it from its warm index (the two-second ceiling, owner 2026-10-26). |
-| `WEB_SEARCH_PAGE_TIMEOUT_MS` | 1500 | 1–60000 | lib/search-page.ts `SEARCH_PAGE_TIMEOUT_MS` | The search page's read deadline. |
-| `WEB_HEADER_SUGGEST_TIMEOUT_MS` | 300 | 1–60000 | lib/header-suggest.ts `HEADER_SUGGEST_TIMEOUT_MS` | The header suggestions' read deadline. |
-| `WEB_SPOT_TIMEOUT_MS` | 1500 | 1–60000 | lib/spot.ts `SPOT_TIMEOUT_MS` | Under the island's 2 s, with the digest's own deadlines (connect 500 ms, statement 800 ms) inside it. |
-| `WEB_SID_DEADLINE_MS` | 2000 | 1–60000 | lib/sid.ts `SID_DEADLINE_MS` | The visitor waits at most this long (owner 2026-10-26, the two-second ceiling). |
-| `WEB_PLACE_ASKS_SSR_MS` | 400 | 1–60000 | lib/place-asks.ts `PLACE_ASKS_SSR_MS` | How long a first render waits for a place's answers, ms; the background fill waits longer. |
-| `WEB_PLACE_ASKS_FILL_MS` | 2500 | 1–60000 | lib/place-asks.ts `PLACE_ASKS_FILL_MS` | How long the place questions' fill waits. |
-| `WEB_LIVE_MAP_READ_MS` | 600 | 1–60000 | blocks/live-map.ts `LIVE_MAP_READ_MS` | How long a Land page waits for the live map's reads before it draws the base map instead (the main app's `LIVE_MAP_READ_MS`). |
-| `WEB_AROUND_MIN_MS` | 250 | 1–60000 | lib/motorway-around.ts `AROUND_MIN_MS` | The least time worth reading a motorway's surroundings. |
-| `WEB_PLACE_BUSY_REFILL_MS` | 2000 | 1–600000 | lib/fragment-route.ts `PLACE_BUSY_REFILL_MS` | #1184: how long the placeholder of a refused fill waits before it asks again (the filler's own floor). |
-| `WEB_FRAGMENT_MAX_BODY_BYTES` | 512 | 1–1048576 | lib/fragment-route.ts `MAX_BODY` | The largest fragment request body. |
-| `WEB_SID_MAX_BODY_BYTES` | 2048 | 1–1048576 | lib/sid.ts `MAX_BODY` | The largest SID request body. |
-| `WEB_FUEL_REFRESH_BG_MS` | 1500 | 1–600000 | lib/fuel-refresh.ts `FUEL_REFRESH_BG_MS` | How long a background request (the island's POST) waits for it: just over viafrei-api's own 1 200 ms deadline for the source. |
-| `WEB_FUEL_FILL_MIN_MS` | 2000 | 1–3600000 | lib/fuel-refresh.ts `FUEL_FILL_MIN_MS` | The fuel fill's least wait. |
-| `WEB_FUEL_FILL_MAX_MS` | 300000 | 1–3600000 | lib/fuel-refresh.ts `FUEL_FILL_MAX_MS` | The longest wait between two re-reads of a pending card, ms. |
-| `WEB_FUEL_FILL_HEAD_MAX_MS` | 60000 | 1–3600000 | lib/fuel-refresh.ts `FUEL_FILL_HEAD_MAX_MS` | The head's back-off ceiling: one key spacing, within which the head's own request is sent. |
-| `WEB_FUEL_FILL_RETRY_MS` | 30000 | 1–3600000 | lib/fuel-refresh.ts `FUEL_FILL_RETRY_MS` | Our own process unreachable or answering 5xx (a restart): the re-read waits this long. |
-| `WEB_FUEL_FILL_MARGIN_MS` | 1500 | 0–3600000 | lib/fuel-refresh.ts `FUEL_FILL_MARGIN_MS` | Added to the queue's ETA: the request's own time to be sent and stored. |
-| `WEB_FRAGMENT_CACHE_FLUSH_MS` | 300000 | 1–86400000 | lib/fragment-cache.ts `FLUSH_MS` | The fragment cache's flush interval. |
-| `WEB_STATION_NAMES_TTL_MS` | 600000 | 1–604800000 | lib/station-names.ts `STATION_NAMES_TTL_MS` | Station names are read again after this. |
-| `WEB_STATION_NAMES_RETRY_MS` | 60000 | 1–86400000 | lib/station-names.ts `STATION_NAMES_RETRY_MS` | A failed ask is repeated after this long, not on every page. |
-| `WEB_SLUG_NAME_RETRY_MS` | 60000 | 1–86400000 | lib/place.ts `SLUG_NAME_RETRY_MS` | #1279 review: how soon a slug whose key came without a name asks the digest for it again. |
-| `WEB_SLUG_KEYS_MAX` | 12000 | 1–1000000 | lib/place.ts `SLUG_KEYS_MAX` | How many slug → key answers the shell keeps (every Gemeinde, ~11 000, fits; the bound stops a walk over invented slugs). |
-| `WEB_GEOIP_RECHECK_MS` | 3600000 | 1–604800000 | location/geoip.ts `GEOIP_RECHECK_MS` | How often the shared reader looks whether the monthly refresh replaced the file (a rename keeps the old inode open). |
-| `WEB_TRY_IT_MAX_AGE_MS` | 86400000 | 1–2592000000 | lib/try-it.ts `TRY_IT_MAX_AGE_MS` | The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. |
-| `WEB_TRY_IT_MAX_BYTES` | 64000 | 1–16777216 | lib/try-it.ts `TRY_IT_MAX_BYTES` | The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). |
-| `WEB_CRAWLER_VERIFIED_TTL_MS` | 86400000 | 1–2592000000 | overload/crawler-verify.ts `VERIFIED_TTL_MS` | A verified crawler's verdict is kept this long. |
-| `WEB_CRAWLER_UNVERIFIED_TTL_MS` | 3600000 | 1–2592000000 | overload/crawler-verify.ts `UNVERIFIED_TTL_MS` | A refused crawler claim's verdict is kept this long. |
-| `WEB_CRAWLER_UNKNOWN_TTL_MS` | 60000 | 1–2592000000 | overload/crawler-verify.ts `UNKNOWN_TTL_MS` | An undecided verdict (lookup failed) is kept this long. |
-| `WEB_CRAWLER_VERDICT_MAX` | 50000 | 1–10000000 | overload/crawler-verify.ts `VERDICT_MAX` | Crawler verdicts kept, count. |
-| `WEB_CRAWLER_LOOKUP_TIMEOUT_MS` | 500 | 1–60000 | overload/crawler-verify.ts `LOOKUP_TIMEOUT_MS` | A crawler's DNS lookup deadline. |
-| `WEB_CRAWLER_RANGES_REFRESH_MS` | 86400000 | 1–2592000000 | overload/crawler-verify.ts `RANGES_REFRESH_MS` | A range file is fetched at most once a day; a failed fetch is tried again after an hour. |
-| `WEB_CRAWLER_RANGES_RETRY_MS` | 3600000 | 1–2592000000 | overload/crawler-verify.ts `RANGES_RETRY_MS` | A failed ranges read is asked again after this. |
-| `WEB_TRIP_WINDOW_MS` | 10000 | 1–86400000 | overload/trip.ts `TRIP_WINDOW_MS` | How long one client's count runs. |
-| `WEB_TRIP_LIMIT` | 4 | 1–1000000 | overload/trip.ts `TRIP_LIMIT` | Requests one client may make in a trip window under pressure. |
-| `WEB_TRIP_MAX_CLIENTS` | 20000 | 1–10000000 | overload/trip.ts `TRIP_MAX_CLIENTS` | The most clients counted at once; past it the oldest count is dropped. |
-| `WEB_TRIP_FLUSH_MS` | 3600000 | 1–2592000000 | overload/trip.ts `TRIP_FLUSH_MS` | How often the counts are written: hourly aggregates only (#1184 P9). |
-| `WEB_PRESSURE_MIN_INTERVAL_MS` | 1000 | 1–86400000 | overload/pressure.ts `PRESSURE_MIN_INTERVAL_MS` | The pressure reading is taken at most this often. |
-| `WEB_PRESSURE_TIMEOUT_MS` | 250 | 1–60000 | overload/pressure.ts `PRESSURE_TIMEOUT_MS` | The pressure reading's deadline. |
-| `WEB_PASS_MAX_AGE_S` | 43200 | 1–2592000 | overload/pass.ts `PASS_MAX_AGE_S` | P3: the most a pass is accepted after its signed issue time — twelve hours. |
-| `WEB_PASS_MAX_USES` | 600 | 1–1000000 | overload/pass.ts `PASS_MAX_USES` | P5: how many pages one pass may carry while the overload lasts; a person reads far fewer in twelve hours. |
-| `WEB_CHALLENGE_TTL_S` | 600 | 1–86400 | overload/pass.ts `CHALLENGE_TTL_S` | How long a challenge may be solved after it was issued. |
-| `WEB_POW_BITS` | 12 | 1–32 | overload/pass.ts `POW_BITS` | The challenge's proof-of-work difficulty, bits. |
-| `WEB_PASS_MEMORY_MAX` | 50000 | 1–10000000 | overload/pass.ts `PASS_MEMORY_MAX` | Bounds of the two in-memory maps (P5, P9's bound). |
-| `WEB_CHALLENGE_RETRY_AFTER_S` | 60 | 1–86400 | overload/challenge.ts `RETRY_AFTER_S` | The challenge page's Retry-After. |
-| `WEB_CHALLENGE_GUARD_S` | 30 | 0–86400 | overload/challenge.ts `GUARD_S` | How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. |
+| `WEB_ESSENTIAL_RETRY_PAUSE_MS` | 250 | 25–2500 | api/cache.ts `ESSENTIAL_RETRY_PAUSE_MS` | Pause before essential attempt n is n times this, or the refusal's Retry-After when longer. |
+| `WEB_ESSENTIAL_MIN_ATTEMPT_MS` | 250 | 25–2500 | api/cache.ts `ESSENTIAL_MIN_ATTEMPT_MS` | The least time an essential read's next attempt is given: with less left of the caller's deadline, none is made. |
+| `WEB_API_CACHE_CEILING_BYTES` | 67108864 | 6710887–671088640 | api/cache.ts `DEFAULT_BUDGET_BYTES` | The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. |
+| `WEB_EVICTION_LOG_INTERVAL_MS` | 60000 | 6000–600000 | api/cache.ts `EVICTION_LOG_INTERVAL_MS` | At most one eviction line a minute per cache; each counts the evictions since the last. |
+| `WEB_API_DEFAULT_FRESH_MS` | 30000 | 3000–300000 | api/cache.ts `DEFAULT_RULE` | An API answer is served without asking for this long (the default rule). |
+| `WEB_API_DEFAULT_MAX_STALE_MS` | 600000 | 60000–6000000 | api/cache.ts `DEFAULT_RULE` | The last good copy is served this long when the API fails (the default rule). |
+| `WEB_DRIVING_RULES_FRESH_MS` | 21600000 | 2160000–216000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/driving-rules: served without asking for this long. |
+| `WEB_DRIVING_RULES_MAX_STALE_MS` | 86400000 | 8640000–864000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/driving-rules: last good copy kept this long. |
+| `WEB_SPEED_CAMERAS_FRESH_MS` | 3600000 | 360000–36000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/speed-cameras: served without asking for this long. |
+| `WEB_SPEED_CAMERAS_MAX_STALE_MS` | 21600000 | 2160000–216000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/speed-cameras: last good copy kept this long. |
+| `WEB_READ_TIMEOUT_CEILING_MS` | 2000 | 200–20000 | lib/env.ts `MAX_TILE_TIMEOUT_MS`, `MAX_PLACE_TIMEOUT_MS` | The most WEB_TILE_TIMEOUT_MS and WEB_PLACE_TIMEOUT_MS may say (#1166: the edge proxy outlasts it by far); their default when unset, if lower than 2 s. |
+| `WEB_API_MAX_TIMEOUT_MS` | 2000 | 200–20000 | api/client.ts `API_MAX_TIMEOUT_MS` | The site's two-second ceiling (#1166), the API's own hard deadline as well. |
+| `WEB_HEAP_SHARE_API` | 0.16 | 0.016–1 | lib/heap-budget.ts `HEAP_SHARES.api` | The site API cache's share of the old space. |
+| `WEB_HEAP_SHARE_SEARCH` | 0.06 | 0.006–1 | lib/heap-budget.ts `HEAP_SHARES.search` | The search's held lists' share of the old space. |
+| `WEB_HEAP_SHARE_SITEMAP` | 0.06 | 0.006–1 | lib/heap-budget.ts `HEAP_SHARES.sitemap` | The sitemaps' held lists' share of the old space. |
+| `WEB_HEAP_SHARE_MOTORWAY` | 0.07 | 0.007–1 | lib/heap-budget.ts `HEAP_SHARES.motorway` | The motorway fragment cache's share of the old space. |
+| `WEB_HEAP_SHARE_STATION` | 0.03 | 0.003–1 | lib/heap-budget.ts `HEAP_SHARES.station` | The station fragment cache's share of the old space. |
+| `WEB_HEAP_HEADROOM_FRACTION` | 0.6 | 0.06–0.9 | lib/heap-budget.ts `HEAP_HEADROOM_FRACTION` | The least part of the old space the stores together leave to everything else. |
+| `WEB_LIVE_MAX_FRACTION` | 0.8 | 0.08–1 | scripts/place-heap-load.ts `LIVE_MAX_FRACTION` | The most of the old space the heap may hold after a full collection, every store full. |
+| `WEB_SEARCH_HELD_TIMEOUT_MS` | 8000 | 800–80000 | blocks/site-search.ts `SEARCH_HELD_TIMEOUT_MS` | A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). |
+| `WEB_SEARCH_SUGGEST_DEADLINE_MS` | 250 | 25–2500 | blocks/site-search.ts `SEARCH_SUGGEST_DEADLINE_MS` | The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. |
+| `WEB_SEARCH_RESULTS_DEADLINE_MS` | 1200 | 120–12000 | blocks/site-search.ts `SEARCH_RESULTS_DEADLINE_MS` | How long the results page waits for its reads. |
+| `WEB_SEARCH_HELD_FRESH_MS` | 3600000 | 360000–36000000 | blocks/site-search.ts `SEARCH_HELD_RULE` | The search's held lists: asked at most this often. |
+| `WEB_SEARCH_HELD_MAX_STALE_MS` | 86400000 | 8640000–864000000 | blocks/site-search.ts `SEARCH_HELD_RULE` | The search's held lists: the last good list kept this long. |
+| `WEB_SITEMAP_API_TIMEOUT_MS` | 8000 | 800–80000 | lib/sitemap-api.ts `SITEMAP_API_TIMEOUT_MS` | The digest's lists were read with 8 s (`INDEX_TIMEOUT_MS`); the API's are given the same. |
+| `WEB_CATALOGUE_FRESH_MS` | 10800000 | 1080000–108000000 | lib/sitemap-api.ts `CATALOGUE_RULE` | The sitemaps' catalogues: asked at most this often. |
+| `WEB_CATALOGUE_MAX_STALE_MS` | 86400000 | 8640000–864000000 | lib/sitemap-api.ts `CATALOGUE_RULE` | The sitemaps' catalogues: the last good list kept this long. |
+| `WEB_CATALOGUE_PAGE_LIMIT` | 50000 | 5000–500000 | lib/sitemap-api.ts `CATALOGUE_PAGE_LIMIT` | The most the API gives in one page, and the most pages followed (a cursor that never ends is no list). |
+| `WEB_CATALOGUE_MAX_PAGES` | 20 | 2–200 | lib/sitemap-api.ts `CATALOGUE_MAX_PAGES` | The most catalogue pages one list reads. |
+| `WEB_SITEMAP_PLACES_INDEX_TIMEOUT_MS` | 8000 | 800–80000 | pages/sitemap-places.xml.ts `INDEX_TIMEOUT_MS` | The digest's index can take longer than one tile: it lists every town. |
+| `WEB_PAGE_HELD_MAX_BYTES` | 8388608 | 838861–83886080 | lib/page-held.ts `PAGE_HELD_MAX_BYTES` | Held crawler pages, gzip, in all. |
+| `WEB_PAGE_HELD_ENTRY_MAX_BYTES` | 1048576 | 104858–10485760 | lib/page-held.ts `PAGE_HELD_ENTRY_MAX_BYTES` | One held crawler page, gzip, at most. |
+| `WEB_SITEMAP_HELD_MAX` | 2000 | 200–20000 | lib/sitemap-held.ts `SITEMAP_HELD_MAX` | Bound of the held bodies: every sitemap address of every language and part, with room to spare. |
+| `WEB_SITEMAP_HELD_MAX_BYTES` | 4194304 | 419431–41943040 | lib/sitemap-held.ts `SITEMAP_HELD_MAX_BYTES` | Held sitemap bodies, gzip, in all. |
+| `WEB_SITEMAP_HELD_ENTRY_MAX_BYTES` | 1048576 | 104858–10485760 | lib/sitemap-held.ts `SITEMAP_HELD_ENTRY_MAX_BYTES` | One held sitemap body, gzip, at most. |
+| `WEB_MOTORWAY_FRAGMENT_CACHE_MAX` | 1000 | 100–10000 | lib/motorway.ts `MOTORWAY_FRAGMENT_CACHE_MAX` | Motorway fragments kept, count. |
+| `WEB_MOTORWAY_KEPT_SERVE_SECONDS` | 1800 | 180–18000 | lib/motorway.ts `MOTORWAY_KEPT_SERVE_SECONDS` | A kept motorway fragment is served this long when the digest fails. |
+| `WEB_STATION_FRAGMENT_CACHE_MAX` | 1000 | 100–10000 | lib/station.ts `STATION_FRAGMENT_CACHE_MAX` | At most this many fragments are kept, and this many bytes of them (the shell runs in 128 MB; a station page is ~10–25 KB). The bytes: at most 8 MiB, a share of the old space (viafrei-web#116, `lib/heap-budget.ts`; 2.88 MiB on the production flags). |
+| `WEB_STATION_KEPT_SERVE_SECONDS` | 86400 | 8640–864000 | lib/station.ts `STATION_KEPT_SERVE_SECONDS` | A kept station fragment is served this long when the digest fails. |
+| `WEB_MOTORWAY_TOP_KEPT_SECONDS` | 600 | 60–6000 | lib/home-kept.ts `MOTORWAY_TOP_KEPT_SECONDS` | The motorway panel's kept age, s: the digest's `MOTORWAY_STALE_MAX_SECONDS` (the shell imports no digest module; the test holds them equal). |
+| `WEB_STATION_TOP_KEPT_SECONDS` | 600 | 60–6000 | lib/station-top.ts `STATION_TOP_KEPT_SECONDS` | The block's kept age, s: the digest's `STATION_TOP_STALE_S` (the shell imports no digest module; the test holds them equal). |
+| `WEB_PAGE_BUDGET_MS` | 2000 | 200–20000 | lib/page-budget.ts `PAGE_BUDGET_MS` | A person's page budget. |
+| `WEB_CRAWLER_PAGE_BUDGET_MS` | 8000 | 800–80000 | lib/page-budget.ts `CRAWLER_PAGE_BUDGET_MS` | A verified crawler's page budget. |
+| `WEB_PLACE_PAGE_BUDGET_MS` | 2000 | 200–20000 | lib/place-page.ts `PLACE_PAGE_BUDGET_MS` | A place page's budget. |
+| `WEB_PLACE_PAGE_CARDS_MS` | 1200 | 120–12000 | lib/place-page.ts `PLACE_PAGE_CARDS_MS` | How long a place page's first render waits for its cards before it renders them as loading (#1166). |
+| `WEB_PLACE_INDEX_RESERVE_MS` | 400 | 40–4000 | lib/place-page.ts `PLACE_INDEX_RESERVE_MS` | The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool). |
+| `WEB_PLACE_NAME_INDEX_TTL_MS` | 600000 | 60000–6000000 | lib/place-page.ts `PLACE_NAME_INDEX_TTL_MS` | The place name index is read again after this. |
+| `WEB_CARDS_MIN_MS` | 250 | 25–2500 | lib/place-first.ts `CARDS_MIN_MS` | The least time the cards get, ms: a warm digest answers in well under 10. |
+| `WEB_PANEL_DEADLINE_MS` | 500 | 50–5000 | lib/fill.ts `PANEL_DEADLINE_MS` | A page panel's read deadline. |
+| `WEB_STATE_LIST_TIMEOUT_MS` | 2000 | 200–20000 | lib/state-page.ts `STATE_LIST_TIMEOUT_MS` | The sitemap's read of the Land list: sixteen lines. |
+| `WEB_ROAD_LIST_TIMEOUT_MS` | 2000 | 200–20000 | lib/road-page.ts `ROAD_LIST_TIMEOUT_MS` | The sitemap's read of the road list: the sitemaps' own deadline (a list of a few thousand lines). |
+| `WEB_STATION_LIST_TIMEOUT_MS` | 2000 | 200–20000 | lib/station.ts `STATION_LIST_TIMEOUT_MS` | The station list's deadline: the digest answers it from its warm index (the two-second ceiling, owner 2026-10-26). |
+| `WEB_SEARCH_PAGE_TIMEOUT_MS` | 1500 | 150–15000 | lib/search-page.ts `SEARCH_PAGE_TIMEOUT_MS` | The search page's read deadline. |
+| `WEB_HEADER_SUGGEST_TIMEOUT_MS` | 300 | 30–3000 | lib/header-suggest.ts `HEADER_SUGGEST_TIMEOUT_MS` | The header suggestions' read deadline. |
+| `WEB_SPOT_TIMEOUT_MS` | 1500 | 150–15000 | lib/spot.ts `SPOT_TIMEOUT_MS` | Under the island's 2 s, with the digest's own deadlines (connect 500 ms, statement 800 ms) inside it. |
+| `WEB_SID_DEADLINE_MS` | 2000 | 200–20000 | lib/sid.ts `SID_DEADLINE_MS` | The visitor waits at most this long (owner 2026-10-26, the two-second ceiling). |
+| `WEB_PLACE_ASKS_SSR_MS` | 400 | 40–4000 | lib/place-asks.ts `PLACE_ASKS_SSR_MS` | How long a first render waits for a place's answers, ms; the background fill waits longer. |
+| `WEB_PLACE_ASKS_FILL_MS` | 2500 | 250–25000 | lib/place-asks.ts `PLACE_ASKS_FILL_MS` | How long the place questions' fill waits. |
+| `WEB_LIVE_MAP_READ_MS` | 600 | 60–6000 | blocks/live-map.ts `LIVE_MAP_READ_MS` | How long a Land page waits for the live map's reads before it draws the base map instead (the main app's `LIVE_MAP_READ_MS`). |
+| `WEB_AROUND_MIN_MS` | 250 | 25–2500 | lib/motorway-around.ts `AROUND_MIN_MS` | The least time worth reading a motorway's surroundings. |
+| `WEB_PLACE_BUSY_REFILL_MS` | 2000 | 200–20000 | lib/fragment-route.ts `PLACE_BUSY_REFILL_MS` | #1184: how long the placeholder of a refused fill waits before it asks again (the filler's own floor). |
+| `WEB_FRAGMENT_MAX_BODY_BYTES` | 512 | 52–5120 | lib/fragment-route.ts `MAX_BODY` | The largest fragment request body. |
+| `WEB_SID_MAX_BODY_BYTES` | 2048 | 205–20480 | lib/sid.ts `MAX_BODY` | The largest SID request body. |
+| `WEB_FUEL_REFRESH_BG_MS` | 1500 | 150–15000 | lib/fuel-refresh.ts `FUEL_REFRESH_BG_MS` | How long a background request (the island's POST) waits for it: just over viafrei-api's own 1 200 ms deadline for the source. |
+| `WEB_FUEL_FILL_MIN_MS` | 2000 | 200–20000 | lib/fuel-refresh.ts `FUEL_FILL_MIN_MS` | The fuel fill's least wait. |
+| `WEB_FUEL_FILL_MAX_MS` | 300000 | 30000–3000000 | lib/fuel-refresh.ts `FUEL_FILL_MAX_MS` | The longest wait between two re-reads of a pending card, ms. |
+| `WEB_FUEL_FILL_HEAD_MAX_MS` | 60000 | 6000–600000 | lib/fuel-refresh.ts `FUEL_FILL_HEAD_MAX_MS` | The head's back-off ceiling: one key spacing, within which the head's own request is sent. |
+| `WEB_FUEL_FILL_RETRY_MS` | 30000 | 3000–300000 | lib/fuel-refresh.ts `FUEL_FILL_RETRY_MS` | Our own process unreachable or answering 5xx (a restart): the re-read waits this long. |
+| `WEB_FUEL_FILL_MARGIN_MS` | 1500 | 150–15000 | lib/fuel-refresh.ts `FUEL_FILL_MARGIN_MS` | Added to the queue's ETA: the request's own time to be sent and stored. |
+| `WEB_FRAGMENT_CACHE_FLUSH_MS` | 300000 | 30000–3000000 | lib/fragment-cache.ts `FLUSH_MS` | The fragment cache's flush interval. |
+| `WEB_STATION_NAMES_TTL_MS` | 600000 | 60000–6000000 | lib/station-names.ts `STATION_NAMES_TTL_MS` | Station names are read again after this. |
+| `WEB_STATION_NAMES_RETRY_MS` | 60000 | 6000–600000 | lib/station-names.ts `STATION_NAMES_RETRY_MS` | A failed ask is repeated after this long, not on every page. |
+| `WEB_SLUG_NAME_RETRY_MS` | 60000 | 6000–600000 | lib/place.ts `SLUG_NAME_RETRY_MS` | #1279 review: how soon a slug whose key came without a name asks the digest for it again. |
+| `WEB_SLUG_KEYS_MAX` | 12000 | 1200–120000 | lib/place.ts `SLUG_KEYS_MAX` | How many slug → key answers the shell keeps (every Gemeinde, ~11 000, fits; the bound stops a walk over invented slugs). |
+| `WEB_GEOIP_RECHECK_MS` | 3600000 | 360000–36000000 | location/geoip.ts `GEOIP_RECHECK_MS` | How often the shared reader looks whether the monthly refresh replaced the file (a rename keeps the old inode open). |
+| `WEB_TRY_IT_MAX_AGE_MS` | 86400000 | 8640000–864000000 | lib/try-it.ts `TRY_IT_MAX_AGE_MS` | The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. |
+| `WEB_TRY_IT_MAX_BYTES` | 64000 | 6400–640000 | lib/try-it.ts `TRY_IT_MAX_BYTES` | The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). |
+| `WEB_CRAWLER_VERIFIED_TTL_MS` | 86400000 | 8640000–604800000 | overload/crawler-verify.ts `VERIFIED_TTL_MS` | A verified crawler's verdict is kept this long. |
+| `WEB_CRAWLER_UNVERIFIED_TTL_MS` | 3600000 | 360000–86400000 | overload/crawler-verify.ts `UNVERIFIED_TTL_MS` | A refused crawler claim's verdict is kept this long. |
+| `WEB_CRAWLER_UNKNOWN_TTL_MS` | 60000 | 6000–3600000 | overload/crawler-verify.ts `UNKNOWN_TTL_MS` | An undecided verdict (lookup failed) is kept this long. |
+| `WEB_CRAWLER_VERDICT_MAX` | 50000 | 5000–500000 | overload/crawler-verify.ts `VERDICT_MAX` | Crawler verdicts kept, count. |
+| `WEB_CRAWLER_LOOKUP_TIMEOUT_MS` | 500 | 50–5000 | overload/crawler-verify.ts `LOOKUP_TIMEOUT_MS` | A crawler's DNS lookup deadline. |
+| `WEB_CRAWLER_RANGES_REFRESH_MS` | 86400000 | 8640000–864000000 | overload/crawler-verify.ts `RANGES_REFRESH_MS` | A range file is fetched at most once a day; a failed fetch is tried again after an hour. |
+| `WEB_CRAWLER_RANGES_RETRY_MS` | 3600000 | 360000–36000000 | overload/crawler-verify.ts `RANGES_RETRY_MS` | A failed ranges read is asked again after this. |
+| `WEB_TRIP_WINDOW_MS` | 10000 | 1000–600000 | overload/trip.ts `TRIP_WINDOW_MS` | How long one client's count runs. |
+| `WEB_TRIP_LIMIT` | 4 | 1–100 | overload/trip.ts `TRIP_LIMIT` | Requests one client may make in a trip window under pressure. |
+| `WEB_TRIP_MAX_CLIENTS` | 20000 | 2000–200000 | overload/trip.ts `TRIP_MAX_CLIENTS` | The most clients counted at once; past it the oldest count is dropped. |
+| `WEB_TRIP_FLUSH_MS` | 3600000 | 360000–36000000 | overload/trip.ts `TRIP_FLUSH_MS` | How often the counts are written: hourly aggregates only (#1184 P9). |
+| `WEB_PRESSURE_MIN_INTERVAL_MS` | 1000 | 100–10000 | overload/pressure.ts `PRESSURE_MIN_INTERVAL_MS` | The pressure reading is taken at most this often. |
+| `WEB_PRESSURE_TIMEOUT_MS` | 250 | 25–2500 | overload/pressure.ts `PRESSURE_TIMEOUT_MS` | The pressure reading's deadline. |
+| `WEB_PASS_MAX_AGE_S` | 43200 | 4320–86400 | overload/pass.ts `PASS_MAX_AGE_S` | P3: the most a pass is accepted after its signed issue time — twelve hours. |
+| `WEB_PASS_MAX_USES` | 600 | 60–6000 | overload/pass.ts `PASS_MAX_USES` | P5: how many pages one pass may carry while the overload lasts; a person reads far fewer in twelve hours. |
+| `WEB_CHALLENGE_TTL_S` | 600 | 60–3600 | overload/pass.ts `CHALLENGE_TTL_S` | How long a challenge may be solved after it was issued. |
+| `WEB_POW_BITS` | 12 | 10–20 | overload/pass.ts `POW_BITS` | The challenge's proof-of-work difficulty, bits. |
+| `WEB_PASS_MEMORY_MAX` | 50000 | 5000–500000 | overload/pass.ts `PASS_MEMORY_MAX` | Bounds of the two in-memory maps (P5, P9's bound). |
+| `WEB_CHALLENGE_RETRY_AFTER_S` | 60 | 6–600 | overload/challenge.ts `RETRY_AFTER_S` | The challenge page's Retry-After. |
+| `WEB_CHALLENGE_GUARD_S` | 30 | 3–300 | overload/challenge.ts `GUARD_S` | How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. |
+| `VIAFREI_API_MAX_IN_FLIGHT` | 4 | 1–40 | api/cache.ts `API_MAX_IN_FLIGHT` (default), `maxInFlightOf` | API calls at once across the site's caches: the site key's share of the API's admission. |
+| `WEB_TILE_TIMEOUT_MS` | 2000 | 200–20000 | lib/env.ts `readEnv` (`tileTimeoutMs`) | A tile's read deadline; at most WEB_READ_TIMEOUT_CEILING_MS (#1166). |
+| `WEB_PLACE_TIMEOUT_MS` | 2000 | 200–20000 | lib/env.ts `readEnv` (`placeTimeoutMs`) | A place read's deadline; at most WEB_READ_TIMEOUT_CEILING_MS (#1166). |
+| `WEB_UPSTREAM_IDLE_MS` | 90000 | 9000–280000 | server/entry.ts (checked against the keep-alive) | What the proxy in front keeps an idle upstream connection for; the keep-alive must outlast it (`@viafrei/design/http-idle`). |
+| `WEB_KEEP_ALIVE_TIMEOUT_MS` | 120000 | 12000–290000 | server/entry.ts `withIdleTimeouts` | How long the server keeps an idle keep-alive connection: above WEB_UPSTREAM_IDLE_MS. |
+| `WEB_HEADERS_TIMEOUT_MS` | 125000 | 12500–299000 | server/entry.ts `withIdleTimeouts` | How long the server waits for a request's headers: above the keep-alive, below Node's 300 s requestTimeout. |
+| `WEB_SEARCH_STORE_CEILING_BYTES` | 25165824 | 2516583–251658240 | blocks/site-search.ts `SEARCH_API_BUDGET_BYTES` (ceiling) | The most held heap the search's store may have, whatever its share. |
+| `WEB_SITEMAP_STORE_CEILING_BYTES` | 25165824 | 2516583–251658240 | lib/sitemap-api.ts `SITEMAP_API_BUDGET_BYTES` (ceiling) | The most held heap the sitemaps' store may have, whatever its share. |
+| `WEB_MOTORWAY_STORE_CEILING_BYTES` | 16777216 | 1677722–167772160 | lib/motorway.ts `MOTORWAY_FRAGMENT_CACHE_BYTES` (ceiling) | The most held heap the motorway fragments may have, whatever their share. |
+| `WEB_STATION_STORE_CEILING_BYTES` | 8388608 | 838861–83886080 | lib/station.ts `STATION_FRAGMENT_CACHE_BYTES` (ceiling) | The most held heap the station fragments may have, whatever their share. |
+| `WEB_NEWS_PAGE_LIMIT` | 100 | 10–1000 | blocks/news-traffic.ts `NEWS_PAGE_LIMIT` | Closures asked per page of the news read. |
+| `WEB_NEWS_MAX_PAGES` | 3 | 1–30 | blocks/news-traffic.ts `NEWS_MAX_PAGES` | Pages of the news read at most. |
+| `WEB_FUEL_STATIONS_READ` | 25 | 3–25 | blocks/place-fuel.ts `FUEL_STATIONS_READ` | Stations the fuel card reads, nearest first; at most 25, the data ruling's bound, at least the 3 it shows. |
+| `WEB_STAR_MAX_PAGES` | 12 | 2–120 | lib/star.ts `STAR_MAX_PAGES` | Starred pages a browser keeps, the oldest dropped (rendered into the script). |
+| `WEB_INTL_FORMATS_MAX` | 512 | 52–5120 | lib/intl-formats.ts `INTL_FORMATS_MAX` | Intl formatters kept at once. |
+| `WEB_FUEL_FILL_POLLS_SEEN` | 1000 | 100–10000 | lib/fuel-refresh.ts `FUEL_FILL_POLLS_SEEN` | The highest poll count a fill's counter carries. |
+| `WEB_ANSWER_FRESH_MS` | 1200000 | 120000–12000000 | lib/ask.ts `ANSWER_FRESH_MS` | An AI answer younger than this is shown as fresh. |
+| `WEB_EXAMPLE_MAX_AGE_MS` | 86400000 | 8640000–864000000 | lib/ask.ts `EXAMPLE_MAX_AGE_MS` | An example card older than this is not shown. |
+| `WEB_DEGRADED_REFRESH_S` | 5 | 1–50 | lib/degraded.ts `DEGRADED_REFRESH_S` | A degraded page's first refresh; doubled per step up to WEB_DEGRADED_REFRESH_MAX_S. |
+| `WEB_DEGRADED_REFRESH_MAX_S` | 60 | 6–600 | lib/degraded.ts `DEGRADED_REFRESH_MAX_S` | A degraded page's longest refresh. |
+| `WEB_HOME_REFRESH_S` | 1200 | 120–12000 | site/pages.ts `HOME_REFRESH_S` | The home reloads after this long (owner 2026-10-03: 20 min). |
+| `WEB_NATIONAL_CADENCE_S` | 60 | 6–600 | home/national.ts `CADENCE_S` | The national figures' stated refresh cadence. |
+| `WEB_TILE_SHOW_BY_MS` | 1500 | 150–15000 | lib/fill.ts `TILE_SHOW_BY_MS` | A tile says its error once the visitor has looked at loading this long (rendered into the script). |
+| `WEB_LIVE_MAP_REFRESH_MS` | 120000 | 12000–1200000 | lib/live-map.ts `LIVE_MAP_REFRESH_MS` | The live map reloads its layer this often while visible (rendered into the script). |
+| `WEB_SEO_CRAWL_DELAY_S` | 10 | 1–100 | site/discovery.ts `SEO_CRAWL_DELAY_S` | robots.txt Crawl-delay for the SEO tools and paced crawlers. |
+| `WEB_LOG_MESSAGE_MAX_CHARS` | 300 | 30–3000 | lib/log-mask.ts `MESSAGE_MAX_CHARS` | A logged message is cut to this many characters. |
+| `WEB_LOG_STACK_MAX_BYTES` | 2048 | 205–20480 | lib/log-mask.ts `STACK_MAX_BYTES` | A logged stack is cut to this many bytes. |
+| `WEB_LOG_KEY_MAX_CHARS` | 64 | 7–640 | lib/log-mask.ts `KEY_MAX_CHARS` | A logged key is cut to this many characters. |
+| `WEB_AUTO_RELOAD_IDLE_MS` | 60000 | 6000–600000 | lib/auto-reload.ts `AUTO_RELOAD_IDLE_MS` | The auto-reload waits for this long without input (rendered into the script's config). |
+| `WEB_AUTO_RELOAD_RETRY_MS` | 15000 | 1500–150000 | lib/auto-reload.ts `AUTO_RELOAD_RETRY_MS` | The auto-reload tries again after this while the visitor is busy (rendered into the script's config). |
+| `WEB_SEARCH_DEBOUNCE_MS` | 250 | 25–2500 | lib/motorway-search.ts `SEARCH_DEBOUNCE_MS` | The motorway search waits this long after a keystroke (rendered into the script). |
+| `WEB_SW_MAX_PAGES` | 20 | 2–200 | lib/pwa.ts `SW_MAX_PAGES` | Pages the service worker keeps for offline, the oldest dropped (rendered into the worker). |
+| `WEB_ISLAND_HOLD_MS` | 8000 | 800–80000 | location/island.ts `ISLAND_HOLD_MS` | The place island shows the held place after this long at the latest (rendered into its config). |
+| `WEB_ISLAND_SETTLE_MS` | 10000 | 1000–100000 | location/island.ts `ISLAND_SETTLE_MS` | The place island settles after this long if the permission query never does (rendered into its config). |
+| `WEB_ISLAND_SPOT_MS` | 2000 | 200–20000 | location/island.ts `SPOT_MS` (its config) | How long the island's exact-position lookup may take in the browser (rendered into its config). |

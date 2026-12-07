@@ -15,9 +15,10 @@
  * Bounded: the keys are code literals × the site's languages; `INTL_FORMATS_MAX`
  * per kind caps a caller that builds options from data (the oldest goes first).
  */
+import { SETTINGS } from "./settings.js";
 
 /** The most formatters kept per kind. */
-export const INTL_FORMATS_MAX = 512;
+export const INTL_FORMATS_MAX = SETTINGS.intlFormatsMax;
 
 type Ctor<O, F> = new (locale: string | readonly string[] | undefined, options?: O) => F;
 

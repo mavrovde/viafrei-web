@@ -107,4 +107,37 @@ describe("#1332: the shell's server entry", () => {
     expect(s.headersTimeout).toBe(HEADERS_TIMEOUT_MS);
     adapter.mode = "standalone";
   });
+
+  it("refuses to start on a setting it cannot take: the message, exit code 1, nothing listens; a good one starts with the configured timeouts", async () => {
+    const before = { ...process.env };
+    const exit = vi.spyOn(process, "exit").mockImplementation((() => undefined) as never);
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      for (const bad of [{ WEB_POW_BITS: "40" }, { WEB_HEADERS_TIMEOUT_MS: "100000" }, { DIGEST_URL: "not a url" }]) {
+        vi.resetModules();
+        adapter.mode = "standalone";
+        delete process.env["ASTRO_NODE_AUTOSTART"];
+        Object.assign(process.env, bad);
+        // the settings module reads the environment when first imported; the entry catches that too
+        await import("../src/server/entry.js");
+        expect(adapter.started, JSON.stringify(bad)).toHaveLength(0);
+        expect(exit).toHaveBeenLastCalledWith(1);
+        expect(String(err.mock.lastCall?.[0])).toMatch(new RegExp(`^viafrei-web: refusing to start: ${Object.keys(bad)[0]!}`, "u"));
+        for (const k of Object.keys(bad)) delete process.env[k];
+      }
+      vi.resetModules();
+      exit.mockClear();
+      delete process.env["ASTRO_NODE_AUTOSTART"];
+      Object.assign(process.env, { WEB_KEEP_ALIVE_TIMEOUT_MS: "100000", WEB_HEADERS_TIMEOUT_MS: "110000" });
+      await import("../src/server/entry.js");
+      expect(exit).not.toHaveBeenCalled();
+      expect(adapter.started).toHaveLength(1);
+      expect([adapter.started[0]!.keepAliveTimeout, adapter.started[0]!.headersTimeout]).toEqual([100_000, 110_000]);
+    } finally {
+      for (const k of Object.keys(process.env)) if (!(k in before)) delete process.env[k];
+      Object.assign(process.env, before);
+      exit.mockRestore();
+      err.mockRestore();
+    }
+  });
 });

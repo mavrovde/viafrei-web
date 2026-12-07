@@ -19,9 +19,10 @@
  */
 import type { Lang } from "../site/pages.js";
 import { scriptLiteral } from "./script-literal.js";
+import { SETTINGS } from "./settings.js";
 
 export const STAR_STORE = "viafrei.star";
-export const STAR_MAX_PAGES = 12;
+export const STAR_MAX_PAGES = SETTINGS.starMaxPages;
 export const STAR_MAX_ITEMS = 8;
 export const COMMUTE_ROUTE = "/fragment/commute";
 export const SW_PATH = "/sw.js";

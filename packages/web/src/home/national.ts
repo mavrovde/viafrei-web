@@ -21,10 +21,11 @@
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
 import { metaOf, type NowFact, type NowFacts, type NowLifts, type NowMeta, type NowSeen, type NowSourceCount, type NowTiles, type Part } from "./germany-now.js";
+import { SETTINGS } from "../lib/settings.js";
 
 export const NATIONAL_PATH = "/v1/germany";
 /** How often the digest rendered these tiles (its tile cadence); the API's answer does not name one. */
-const CADENCE_S = 60;
+const CADENCE_S = SETTINGS.nationalCadenceS;
 /** A family the answer names no freshness for is a figure of unknown age: shown as never seen, and stale. */
 const UNSEEN: NowSeen = { at: null, ageS: null, staleAfterS: 0, stale: true };
 

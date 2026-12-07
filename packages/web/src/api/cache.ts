@@ -54,7 +54,7 @@ import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelop
 import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
 import { LIMITER_PROBLEM, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
-import { SETTINGS } from "../lib/settings.js";
+import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
 export type CacheRule = { readonly freshMs: number; readonly maxStaleMs: number };
@@ -68,9 +68,9 @@ export const ESSENTIAL_RETRY_PAUSE_MS = SETTINGS.essentialRetryPauseMs;
 /** The least time an essential read's next attempt is given: with less left of the caller's deadline, none is made. */
 export const ESSENTIAL_MIN_ATTEMPT_MS = SETTINGS.essentialMinAttemptMs;
 /** The most API calls in flight at once by default: the site key's share of the API's admission (its tier cap). */
-export const API_MAX_IN_FLIGHT = 4;
+export const API_MAX_IN_FLIGHT = SETTING_SPECS.apiMaxInFlight.def;
 /** The variable that sets another number of calls in flight (a positive integer); unset is `API_MAX_IN_FLIGHT`. */
-export const API_MAX_IN_FLIGHT_ENV = "VIAFREI_API_MAX_IN_FLIGHT";
+export const API_MAX_IN_FLIGHT_ENV = SETTING_SPECS.apiMaxInFlight.env;
 /**
  * A read with less than this left of its deadline is not started: it fails at once. 200 ms is the site key's measured
  * answer time once admission is out of the way: storage took 89 ms at the median and 184 ms at p90 on the API's
@@ -151,12 +151,9 @@ export function createApiLimiter(max: number): ApiLimiter {
   };
 }
 
-/** The calls in flight `env` sets (`API_MAX_IN_FLIGHT_ENV`), else the default; a value that is no positive integer is refused. */
+/** The calls in flight `env` sets (`API_MAX_IN_FLIGHT_ENV`, a setting), else the default; a value out of its range is refused. */
 export function maxInFlightOf(env: Readonly<Record<string, string | undefined>>): number {
-  const v = (env[API_MAX_IN_FLIGHT_ENV] ?? "").trim();
-  if (v === "") return API_MAX_IN_FLIGHT;
-  if (!/^[1-9]\d*$/u.test(v)) throw new Error(`api limiter: ${API_MAX_IN_FLIGHT_ENV} must be a positive integer`);
-  return Number(v);
+  return readSetting("apiMaxInFlight", env);
 }
 
 let siteLimiter: ApiLimiter | null = null;

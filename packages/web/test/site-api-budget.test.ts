@@ -85,7 +85,7 @@ describe("the limiter", () => {
     expect(API_MAX_IN_FLIGHT).toBe(4);
     expect(maxInFlightOf({})).toBe(4);
     expect(maxInFlightOf({ [API_MAX_IN_FLIGHT_ENV]: " 6 " })).toBe(6);
-    for (const bad of ["0", "-1", "2.5", "four"]) expect(() => maxInFlightOf({ [API_MAX_IN_FLIGHT_ENV]: bad })).toThrow(/positive integer/u);
+    for (const bad of ["0", "-1", "2.5", "four"]) expect(() => maxInFlightOf({ [API_MAX_IN_FLIGHT_ENV]: bad })).toThrow(/^VIAFREI_API_MAX_IN_FLIGHT must be an integer between 1 and 40/u);
     const l = createApiLimiter(2);
     const a = await l.acquire("card", 1_000);
     const b = await l.acquire("card", 1_000);
@@ -106,7 +106,7 @@ describe("the limiter", () => {
   });
 
   it("the variable is read at boot (`readEnv`): a value that is not a positive integer stops the start, another is kept", () => {
-    for (const bad of ["0", "-1", "2.5", "four"]) expect(() => readEnv({ [API_MAX_IN_FLIGHT_ENV]: bad }), bad).toThrow(/positive integer/u);
+    for (const bad of ["0", "-1", "2.5", "four"]) expect(() => readEnv({ [API_MAX_IN_FLIGHT_ENV]: bad }), bad).toThrow(/^VIAFREI_API_MAX_IN_FLIGHT must be an integer between 1 and 40/u);
     expect(readEnv({ [API_MAX_IN_FLIGHT_ENV]: "6" }).apiMaxInFlight).toBe(6);
     expect(readEnv({})).not.toHaveProperty("apiMaxInFlight");
     expect(readEnv({ [API_MAX_IN_FLIGHT_ENV]: String(API_MAX_IN_FLIGHT) })).not.toHaveProperty("apiMaxInFlight");

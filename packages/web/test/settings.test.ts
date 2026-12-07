@@ -5,9 +5,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BACKGROUND_MAX_IN_FLIGHT, DEFAULT_RULE, ESSENTIAL_MIN_ATTEMPT_MS, ESSENTIAL_RETRIES, ESSENTIAL_RETRY_PAUSE_MS, LIMITER_MIN_START_MS, SITE_CACHE_RULES } from "../src/api/cache.js";
+import { HEADERS_TIMEOUT_MS, KEEP_ALIVE_TIMEOUT_MS, UPSTREAM_IDLE_MS } from "@viafrei/design/http-idle";
+import { API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, BACKGROUND_MAX_IN_FLIGHT, DEFAULT_RULE, ESSENTIAL_MIN_ATTEMPT_MS, ESSENTIAL_RETRIES, ESSENTIAL_RETRY_PAUSE_MS, LIMITER_MIN_START_MS, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { HEAP_HEADROOM_FRACTION, HEAP_SHARES } from "../src/lib/heap-budget.js";
-import { MAX_PLACE_TIMEOUT_MS, MIN_READ_TIMEOUT_MS, readEnv } from "../src/lib/env.js";
+import { DEFAULT_PLACE_TIMEOUT_MS, DEFAULT_TILE_TIMEOUT_MS, MAX_PLACE_TIMEOUT_MS, MIN_READ_TIMEOUT_MS, readEnv } from "../src/lib/env.js";
+import { ISLAND_HOLD_MS, ISLAND_SETTLE_MS, islandScript } from "../src/location/island.js";
 import { HEAP_SHARE_KEYS, READ_DEADLINES, readSettings, SETTING_DEFAULTS, SETTING_SPECS, SETTINGS, type SettingKey } from "../src/lib/settings.js";
 import { SEARCH_HELD_RULE, SEARCH_HELD_TIMEOUT_MS } from "../src/blocks/site-search.js";
 import { CATALOGUE_RULE, SITEMAP_API_TIMEOUT_MS } from "../src/lib/sitemap-api.js";
@@ -18,9 +20,16 @@ const KEYS = Object.keys(SETTING_SPECS) as SettingKey[];
 const otherOf = (k: SettingKey): string => {
   const s = SETTING_SPECS[k];
   if (s.kind === "frac") return String(Math.round((s.def + 0.01) * 100) / 100);
+  // the tile and place deadlines sit at the ceiling: one lower keeps them under it
+  if (k === "tileTimeoutMs" || k === "placeTimeoutMs") return String(s.def - 1);
   return String(s.def + 1 <= s.max ? s.def + 1 : s.def - 1);
 };
 const env = (k: SettingKey, v: string): Record<string, string> => ({ [SETTING_SPECS[k].env]: v });
+/** The start floor at `floor`, every API read deadline above it (its default, or one more than the floor). */
+const floorAt = (floor: number): Record<string, string> => ({
+  ...env("limiterMinStartMs", String(floor)),
+  ...Object.fromEntries(READ_DEADLINES.map((d) => [SETTING_SPECS[d].env, String(Math.max(SETTING_DEFAULTS[d], floor + 1))])),
+});
 
 describe("each setting", () => {
   it("is unique by variable, its default within its range, and the process's value is the default (no variable set)", () => {
@@ -39,16 +48,63 @@ describe("each setting", () => {
     const s = SETTING_SPECS[k];
     const v = otherOf(k);
     expect(readSettings(env(k, ` ${v} `))[k]).toBe(Number(v));
-    const bad = s.kind === "frac" ? ["0", "1.5", "-0.1", "half"] : [String(s.max + 1), "-1", "2.5", "soon", ...(s.min > 0 ? [String(s.min - 1)] : [])];
+    const below = s.kind === "frac" ? String(s.min / 2) : String(s.min - 1);
+    const above = s.kind === "frac" ? (s.max < 1 ? String(Math.round((s.max + 0.05) * 100) / 100) : "1.5") : String(s.max + 1);
+    const bad = s.kind === "frac" ? ["0", below, above, "-0.1", "half"] : [above, "-1", "2.5", "soon", ...(s.min > 0 ? [below] : [])];
     for (const b of bad) expect(() => readSettings(env(k, b)), `${k}=${b}`).toThrow(new RegExp(`^${s.env} must be`, "u"));
+  });
+});
+
+describe("the ranges are plausible", () => {
+  it("about a tenth to ten times each default (a fraction at most 1), or the bound named for it", () => {
+    for (const k of KEYS) {
+      const s = SETTING_SPECS[k];
+      // the reviewer's named bounds: the trip at most 100 in 10 minutes, an unverified crawler's verdict at most a day, an unknown one an hour
+      const named: Partial<Record<SettingKey, number>> = { tripLimit: 100, tripWindowMs: 600_000, unverifiedTtlMs: 86_400_000, unknownTtlMs: 3_600_000 };
+      expect(s.max, k).toBeLessThanOrEqual(s.kind === "frac" ? 1 : (named[k] ?? s.def * 10));
+      expect(s.min, k).toBeGreaterThanOrEqual(s.kind === "frac" ? s.def / 10 - 1e-9 : Math.floor(s.def / 10));
+    }
+  });
+
+  it.each([
+    ["powBits", 10, 20], ["passMaxUses", 60, 6_000], ["passMaxAgeS", 4_320, 86_400], ["challengeTtlS", 60, 3_600],
+    ["tripLimit", 1, 100], ["tripWindowMs", 1_000, 600_000], ["verifiedTtlMs", 8_640_000, 604_800_000],
+    ["unverifiedTtlMs", 360_000, 86_400_000], ["unknownTtlMs", 6_000, 3_600_000], ["verdictMax", 5_000, 500_000],
+    ["passMemoryMax", 5_000, 500_000], ["tripMaxClients", 2_000, 200_000], ["fuelStationsRead", 3, 25],
+  ] as const)("%s: %i to %i, the default inside, both edges taken and one past each refused", (k, lo, hi) => {
+    const s = SETTING_SPECS[k];
+    expect([s.min, s.max]).toEqual([lo, hi]);
+    expect(s.def).toBeGreaterThanOrEqual(lo);
+    expect(s.def).toBeLessThanOrEqual(hi);
+    expect(readSettings(env(k, String(lo)))[k]).toBe(lo);
+    expect(readSettings(env(k, String(hi)))[k]).toBe(hi);
+    const refused = new RegExp(`^${s.env} must be an integer between ${String(lo)} and ${String(hi)}`, "u");
+    expect(() => readSettings(env(k, String(lo - 1)))).toThrow(refused);
+    expect(() => readSettings(env(k, String(hi + 1)))).toThrow(refused);
   });
 });
 
 describe("the cross-checks", () => {
   it("every API read deadline above the limiter's start floor", () => {
     for (const k of READ_DEADLINES) {
-      expect(() => readSettings(env(k, String(SETTING_DEFAULTS.limiterMinStartMs))), k).toThrow(new RegExp(`${SETTING_SPECS[k].env} .* must be above WEB_LIMITER_MIN_START_MS`, "u"));
+      const floor = Math.max(SETTING_SPECS[k].min, SETTING_SPECS.limiterMinStartMs.min);
+      expect(() => readSettings({ ...floorAt(floor), ...env(k, String(floor)) }), k).toThrow(new RegExp(`${SETTING_SPECS[k].env} .* must be above WEB_LIMITER_MIN_START_MS`, "u"));
     }
+  });
+
+  it.each(["searchSuggestDeadlineMs", "searchResultsDeadlineMs", "liveMapReadMs", "headerSuggestTimeoutMs", "essentialMinAttemptMs", "placeAsksSsrMs", "placeAsksFillMs", "tileTimeoutMs", "placeTimeoutMs"] as const)("%s is one of them: at the start floor it is refused, above it taken", (k) => {
+    expect(READ_DEADLINES).toContain(k);
+    const v = Math.max(SETTING_SPECS[k].min, SETTING_SPECS.limiterMinStartMs.min);
+    expect(() => readSettings({ ...floorAt(v), ...env(k, String(v)) })).toThrow(new RegExp(`^${SETTING_SPECS[k].env} \\(${String(v)}\\) must be above WEB_LIMITER_MIN_START_MS \\(${String(v)}\\)`, "u"));
+    expect(readSettings({ ...floorAt(v), ...env(k, String(v + 1)) })[k]).toBe(v + 1);
+  });
+
+  it("the tile and place deadlines at most the ceiling; the idle timeouts in order; the degraded refresh within its most", () => {
+    expect(() => readSettings(env("readTimeoutCeilingMs", "1500"))).toThrow(/WEB_TILE_TIMEOUT_MS \(2000\) must be at most WEB_READ_TIMEOUT_CEILING_MS \(1500\)/u);
+    expect(readSettings({ ...env("readTimeoutCeilingMs", "1500"), ...env("tileTimeoutMs", "1500"), ...env("placeTimeoutMs", "1400") })).toMatchObject({ tileTimeoutMs: 1500, placeTimeoutMs: 1400 });
+    expect(() => readSettings(env("keepAliveTimeoutMs", "90000"))).toThrow(/WEB_KEEP_ALIVE_TIMEOUT_MS \(90000\) must be above WEB_UPSTREAM_IDLE_MS \(90000\)/u);
+    expect(() => readSettings(env("headersTimeoutMs", "120000"))).toThrow(/WEB_HEADERS_TIMEOUT_MS \(120000\) must be above WEB_KEEP_ALIVE_TIMEOUT_MS \(120000\)/u);
+    expect(() => readSettings({ ...env("degradedRefreshS", "50"), ...env("degradedRefreshMaxS", "40") })).toThrow(/WEB_DEGRADED_REFRESH_S must be at most WEB_DEGRADED_REFRESH_MAX_S/u);
   });
 
   it("the heap shares: at most 1 together, the headroom left, under the live bound", () => {
@@ -61,17 +117,19 @@ describe("the cross-checks", () => {
   it("the background cap below the calls in flight", () => {
     expect(() => readSettings(env("backgroundMaxInFlight", "4"))).toThrow(/WEB_BACKGROUND_MAX_IN_FLIGHT \(4\) must be below VIAFREI_API_MAX_IN_FLIGHT \(4\)/u);
     expect(readSettings({ ...env("backgroundMaxInFlight", "5"), VIAFREI_API_MAX_IN_FLIGHT: "8" }).backgroundMaxInFlight).toBe(5);
+    // the calls in flight are a setting too: a value out of range is refused, never taken as the default
+    expect(() => readSettings({ VIAFREI_API_MAX_IN_FLIGHT: "four" })).toThrow(/^VIAFREI_API_MAX_IN_FLIGHT must be an integer between 1 and 40/u);
     expect(readSettings({ VIAFREI_API_MAX_IN_FLIGHT: "1" }).backgroundMaxInFlight).toBe(1);
     expect(() => readSettings({ ...env("backgroundMaxInFlight", "2"), VIAFREI_API_MAX_IN_FLIGHT: "1" })).toThrow(/must be 1 when VIAFREI_API_MAX_IN_FLIGHT is 1/u);
   });
 
   it("fresh within stale, held entries within their stores, the place page's parts within its budget, the fuel fill's waits within its most", () => {
-    expect(() => readSettings(env("apiDefaultFreshMs", String(SETTING_DEFAULTS.apiDefaultMaxStaleMs + 1)))).toThrow(/WEB_API_DEFAULT_FRESH_MS .* must be at most WEB_API_DEFAULT_MAX_STALE_MS/u);
-    expect(() => readSettings(env("catalogueMaxStaleMs", "1000"))).toThrow(/WEB_CATALOGUE_FRESH_MS .* must be at most WEB_CATALOGUE_MAX_STALE_MS/u);
+    expect(() => readSettings({ ...env("apiDefaultFreshMs", "300000"), ...env("apiDefaultMaxStaleMs", "200000") })).toThrow(/WEB_API_DEFAULT_FRESH_MS .* must be at most WEB_API_DEFAULT_MAX_STALE_MS/u);
+    expect(() => readSettings(env("catalogueMaxStaleMs", "9000000"))).toThrow(/WEB_CATALOGUE_FRESH_MS .* must be at most WEB_CATALOGUE_MAX_STALE_MS/u);
     expect(() => readSettings(env("pageHeldEntryMaxBytes", String(SETTING_DEFAULTS.pageHeldMaxBytes + 1)))).toThrow(/WEB_PAGE_HELD_ENTRY_MAX_BYTES must be at most/u);
-    expect(() => readSettings(env("sitemapHeldMaxBytes", "1000"))).toThrow(/WEB_SITEMAP_HELD_ENTRY_MAX_BYTES must be at most/u);
+    expect(() => readSettings(env("sitemapHeldMaxBytes", "500000"))).toThrow(/WEB_SITEMAP_HELD_ENTRY_MAX_BYTES must be at most/u);
     expect(() => readSettings(env("placePageCardsMs", "1700"))).toThrow(/must fit in WEB_PLACE_PAGE_BUDGET_MS/u);
-    expect(() => readSettings(env("fuelFillMinMs", String(SETTING_DEFAULTS.fuelFillMaxMs + 1)))).toThrow(/must be at most WEB_FUEL_FILL_MAX_MS/u);
+    expect(() => readSettings(env("fuelFillMaxMs", "30000"))).toThrow(/must be at most WEB_FUEL_FILL_MAX_MS/u);
   });
 });
 
@@ -80,11 +138,13 @@ describe("at boot", () => {
     expect(() => readEnv(env("limiterMinStartMs", "soon"))).toThrow(/WEB_LIMITER_MIN_START_MS must be/u);
     expect(() => readEnv(env("tripLimit", "0"))).toThrow(/WEB_TRIP_LIMIT must be/u);
     // a higher start floor raises the least deadline the tiles and places may be given
-    expect(() => readEnv({ ...env("limiterMinStartMs", "500"), WEB_PLACE_TIMEOUT_MS: "450" })).toThrow(/WEB_PLACE_TIMEOUT_MS must be an integer between 501 and 2000/u);
-    expect(readEnv({ ...env("limiterMinStartMs", "500"), WEB_PLACE_TIMEOUT_MS: "501" }).placeTimeoutMs).toBe(501);
-    // the ceiling: a lower one is the default too, and a value above it is refused
-    expect(readEnv(env("readTimeoutCeilingMs", "1500"))).toMatchObject({ tileTimeoutMs: 1500, placeTimeoutMs: 1500 });
-    expect(() => readEnv({ ...env("readTimeoutCeilingMs", "1500"), WEB_TILE_TIMEOUT_MS: "1600" })).toThrow(/WEB_TILE_TIMEOUT_MS must be an integer between 201 and 1500/u);
+    expect(() => readEnv({ ...floorAt(500), WEB_PLACE_TIMEOUT_MS: "450" })).toThrow(/WEB_PLACE_TIMEOUT_MS \(450\) must be above WEB_LIMITER_MIN_START_MS \(500\)/u);
+    expect(readEnv({ ...floorAt(500), WEB_PLACE_TIMEOUT_MS: "501" }).placeTimeoutMs).toBe(501);
+    // the ceiling: a lower one needs the deadlines set under it (no hidden default), and a value above it is refused
+    expect(() => readEnv(env("readTimeoutCeilingMs", "1500"))).toThrow(/WEB_TILE_TIMEOUT_MS \(2000\) must be at most WEB_READ_TIMEOUT_CEILING_MS \(1500\)/u);
+    expect(readEnv({ ...env("readTimeoutCeilingMs", "1500"), WEB_TILE_TIMEOUT_MS: "1500", WEB_PLACE_TIMEOUT_MS: "1500" })).toMatchObject({ tileTimeoutMs: 1500, placeTimeoutMs: 1500 });
+    expect(() => readEnv({ ...env("readTimeoutCeilingMs", "1500"), WEB_TILE_TIMEOUT_MS: "1600", WEB_PLACE_TIMEOUT_MS: "1500" })).toThrow(/WEB_TILE_TIMEOUT_MS \(1600\) must be at most WEB_READ_TIMEOUT_CEILING_MS \(1500\)/u);
+    expect(readEnv({ VIAFREI_API_MAX_IN_FLIGHT: "6" }).apiMaxInFlight).toBe(6);
     expect(MIN_READ_TIMEOUT_MS).toBe(SETTINGS.limiterMinStartMs + 1);
     expect(MAX_PLACE_TIMEOUT_MS).toBe(SETTINGS.readTimeoutCeilingMs);
   });
@@ -98,6 +158,12 @@ describe("at boot", () => {
     expect([SEARCH_HELD_TIMEOUT_MS, SITEMAP_API_TIMEOUT_MS]).toEqual([8_000, 8_000]);
     expect(HEAP_SHARES).toEqual({ api: 0.16, search: 0.06, sitemap: 0.06, motorway: 0.07, station: 0.03 });
     expect([HEAP_HEADROOM_FRACTION, LIVE_MAX_FRACTION]).toEqual([0.6, 0.8]);
+    expect([API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, DEFAULT_TILE_TIMEOUT_MS, DEFAULT_PLACE_TIMEOUT_MS]).toEqual([4, "VIAFREI_API_MAX_IN_FLIGHT", 2_000, 2_000]);
+    expect([SETTINGS.upstreamIdleMs, SETTINGS.keepAliveTimeoutMs, SETTINGS.headersTimeoutMs]).toEqual([UPSTREAM_IDLE_MS, KEEP_ALIVE_TIMEOUT_MS, HEADERS_TIMEOUT_MS]);
+    // the browser's timers reach it through what the server renders
+    const island = islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } });
+    expect(island).toContain(`"holdMs":${String(SETTINGS.islandHoldMs)},"settleMs":${String(SETTINGS.islandSettleMs)}`);
+    expect([ISLAND_HOLD_MS, ISLAND_SETTLE_MS]).toEqual([8_000, 10_000]);
     // no module keeps its own number for a setting: each reads SETTINGS (a named constant: its defining line)
     const src = join(import.meta.dirname, "..");
     for (const k of KEYS) {
@@ -105,8 +171,8 @@ describe("at boot", () => {
       if (m === null) continue;
       const file = m[1]!.startsWith("scripts/") ? join(src, m[1]!) : join(src, "src", m[1]!);
       const text = readFileSync(file, "utf8");
-      expect(text, `${k} in ${m[1]!}`).toContain(`SETTINGS.${k}`);
-      if (SETTING_SPECS[k].usedIn === `${m[1]!} \`${m[2]!}\`` && !/RULES?$/u.test(m[2]!)) expect(text, `${k} in ${m[1]!}`).toMatch(new RegExp(`const ${m[2]!}(?::[^=]+)? = SETTINGS\\.${k};`, "u"));
+      expect(text, `${k} in ${m[1]!}`).toMatch(new RegExp(`SETTINGS\\.${k}\\b|SETTING_SPECS\\.${k}\\b|readSetting\\("${k}"`, "u"));
+      if (SETTING_SPECS[k].usedIn === `${m[1]!} \`${m[2]!}\`` && !/RULES?$/u.test(m[2]!) && !m[1]!.startsWith("server/")) expect(text, `${k} in ${m[1]!}`).toMatch(new RegExp(`const ${m[2]!}(?::[^=]+)? = SETTINGS\\.${k};`, "u"));
     }
   });
 });
@@ -118,7 +184,7 @@ describe("docs/settings.md", () => {
     expect(rows).toHaveLength(KEYS.length);
     for (const k of KEYS) {
       const s = SETTING_SPECS[k];
-      const range = s.kind === "int" ? `${String(s.min)}–${String(s.max)}` : "(0, 1]";
+      const range = `${String(s.min)}–${String(s.max)}`;
       expect(rows.some((r) => r.startsWith(`| \`${s.env}\` | ${String(s.def)} | ${range} |`)), s.env).toBe(true);
     }
   });
