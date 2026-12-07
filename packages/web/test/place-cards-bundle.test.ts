@@ -264,6 +264,33 @@ describe("the mock's bundle answers as the API's (listPlaceCards' contract)", ()
     expect((await ask({ listSpeedCameras: () => ({ ...ok(snap("listSpeedCameras")), headers: { etag: "" } }) })).cc).toBe("no-store");
   });
 
+  it("meta.attribution: every family the answered cards credit, once, in the order of the cards; a failed card credits nothing", async () => {
+    type Credit = { family: string };
+    const credited = (id: string, families: readonly string[]) => () => {
+      const s = snap(id);
+      return ok({ ...s, meta: { ...s.meta, attribution: families.map((family) => ({ family })) } });
+    };
+    const read = async (r: Readonly<Record<string, (url: URL) => MockReply>>) => {
+      const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listParkingOptions: parkingAt, ...r } });
+      const a = await m.fetch(`${API_BASE}${PLACE_CARDS_PATH}?at=${AT}`, { headers: {}, signal: new AbortController().signal });
+      const b = (await a.json()) as { data: Record<string, { status: number; answer: { meta?: { attribution?: Credit[] } } }>; meta: { attribution: Credit[] } };
+      return { cards: b.data, families: b.meta.attribution.map((x) => x.family) };
+    };
+    // roads (the first card) credits zz_shared and zz_roads; speed credits zz_shared again and zz_speed
+    const both = await read({ listRoadConditions: credited("listRoadConditions", ["zz_shared", "zz_roads"]), listSpeedCameras: credited("listSpeedCameras", ["zz_shared", "zz_speed"]) });
+    expect(both.families.slice(0, 2)).toEqual(["zz_shared", "zz_roads"]);
+    expect(both.families.filter((f) => f === "zz_shared")).toHaveLength(1);
+    expect(both.families).toContain("zz_speed");
+    expect(new Set(both.families).size).toBe(both.families.length);
+    // exactly the answered cards' families
+    const answered = Object.values(both.cards).filter((c) => c.status === 200).flatMap((c) => (c.answer.meta?.attribution ?? []).map((x) => x.family));
+    expect(new Set(both.families)).toEqual(new Set(answered));
+    // speed failed: its own family goes, the one another card credits stays
+    const failed = await read({ listRoadConditions: credited("listRoadConditions", ["zz_shared", "zz_roads"]), listSpeedCameras: () => problem(503, "overloaded") });
+    expect(failed.families).not.toContain("zz_speed");
+    expect(failed.families).toContain("zz_shared");
+  });
+
   it("the ETag stands for each failed card's status", async () => {
     const tags = await Promise.all([ask({}), ask({ listSpeedCameras: () => problem(503, "x") }), ask({ listSpeedCameras: () => problem(429, "x") }), ask({ listSpeedCameras: () => problem(503, "x") })]);
     expect(new Set(tags.map((t) => t.etag)).size).toBe(3);

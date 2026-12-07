@@ -238,8 +238,9 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
   // 200: max-age=60 while no card failed for a passing cause, at most 15 s (`cache.cards_failed_max_age`'s default)
   // while one did (a 5xx, 429 or 408); a card refused for good (another 4xx) keeps 60. no-store when every card failed
   // or an answered card has no validator (a reply whose `etag` header is ""; else its validator is its `etag` header,
-  // or its body's hash). The ETag stands for every card's own validator and each failed card's status. A card the
-  // contract does not name, or a card query its operation does not declare, is a broken mock: it throws.
+  // or its body's hash). The ETag stands for every card's own validator and each failed card's status; meta.attribution
+  // every family the answered cards credit, once. A card the contract does not name, or a card query its operation
+  // does not declare, is a broken mock: it throws.
   const bundleOf = async (url: URL): Promise<MockReply> => {
     const q = url.searchParams;
     const at = q.get("at") ?? "";
@@ -276,7 +277,21 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
     const passing = statuses.some((s) => s >= 500 || s === 429 || s === 408);
     const cacheControl = unversioned || statuses.every((s) => s !== 200) ? "no-store" : passing ? "private, max-age=15" : "private, max-age=60";
     const etag = `"${createHash("sha256").update(tags.join(";")).digest("hex").slice(0, 32)}"`;
-    return { status: 200, body: { data: cards, meta: { generatedAt: new Date(0).toISOString(), attribution: [] }, links: {} }, headers: { "cache-control": cacheControl, etag } };
+    // meta.attribution: every family an answered card credits in its own meta.attribution, once, in the order of the
+    // cards and of each card's list (the API's cardsAttribution); a failed card credits nothing
+    const seen = new Set<string>();
+    const attribution: unknown[] = [];
+    for (const c of Object.values(cards)) {
+      if (c.status !== 200) continue;
+      const credits = (c.answer as { readonly meta?: { readonly attribution?: readonly { readonly family?: string }[] } } | null)?.meta?.attribution ?? [];
+      for (const a of credits) {
+        if (a.family === undefined || seen.has(a.family)) continue;
+        seen.add(a.family);
+        attribution.push(a);
+      }
+    }
+    const meta = { requestId: "mock-request", generatedAt: new Date(0).toISOString(), language: q.get("lang") ?? "de", attribution };
+    return { status: 200, body: { data: cards, meta, links: { self: `${API_BASE}${url.pathname}` } }, headers: { "cache-control": cacheControl, etag } };
   };
   const answerOf = (op: MockOp, url: URL): Promise<MockReply> => {
     const keys = [...new Set(url.searchParams.keys())];
