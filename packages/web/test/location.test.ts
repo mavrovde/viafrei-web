@@ -2905,7 +2905,7 @@ describe("#1171 'use my location' at a station, a fuel station, a charging site 
     expect(cardsAsked(f)).toEqual([at]);
     expect(f.assigned).toEqual([]);
     // the lookup's limit is a setting (`WEB_ISLAND_SPOT_MS`, 2 s) the server renders into the island's config
-    expect(readFileSync(join(LOC, "island.ts"), "utf8")).toContain("const SPOT_MS = cfg.spotMs ?? 2_000;");
+    expect(readFileSync(join(LOC, "island.ts"), "utf8")).toContain("const SPOT_MS = cfg.spotMs;");
     expect(SETTINGS.islandSpotMs).toBe(2_000);
   });
 

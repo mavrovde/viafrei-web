@@ -164,6 +164,23 @@ describe("at boot", () => {
     const island = islandScript({ lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } });
     expect(island).toContain(`"holdMs":${String(SETTINGS.islandHoldMs)},"settleMs":${String(SETTINGS.islandSettleMs)}`);
     expect([ISLAND_HOLD_MS, ISLAND_SETTLE_MS]).toEqual([8_000, 10_000]);
+    // every island the server prints carries all three waits, whatever the page passes (the island has no default)
+    const configOf = (script: string): Record<string, unknown> => {
+      // `(island)(window, <config JSON>, retry, waits);`: the JSON has no ", " of its own outside strings, and these pages' strings none
+      const from = script.indexOf(")(window, ") + ")(window, ".length;
+      return JSON.parse(script.slice(from, script.indexOf("}, ", from) + 1)) as Record<string, unknown>;
+    };
+    for (const page of [
+      { lang: "de", server: { source: "none", at: null, label: null }, labels: {} as never, cell: { lat: 0, lon: 0 } },
+      { lang: "en", server: { source: "page", at: "ags:05315000", label: "Köln" }, labels: {} as never, cell: { lat: 1, lon: 1 }, spot: false, around: { road: "A1", r: 5 } },
+    ] as const) {
+      const c = configOf(islandScript(page));
+      expect([c["holdMs"], c["settleMs"], c["spotMs"]]).toEqual([SETTINGS.islandHoldMs, SETTINGS.islandSettleMs, SETTINGS.islandSpotMs]);
+    }
+    expect([SETTINGS.islandHoldMs, SETTINGS.islandSettleMs, SETTINGS.islandSpotMs]).toEqual([SETTING_SPECS.islandHoldMs.def, SETTING_SPECS.islandSettleMs.def, SETTING_SPECS.islandSpotMs.def]);
+    // and the island's source keeps no number of its own for them
+    const islandSrc = readFileSync(join(import.meta.dirname, "..", "src", "location", "island.ts"), "utf8");
+    expect(islandSrc).not.toMatch(/cfg\.(?:holdMs|settleMs|spotMs)\s*\?\?/u);
     // no module keeps its own number for a setting: each reads SETTINGS (a named constant: its defining line)
     const src = join(import.meta.dirname, "..");
     for (const k of KEYS) {
