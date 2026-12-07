@@ -1050,7 +1050,18 @@
       "stale": "{n} ar novecojušu statusu (pēdējais {t})",
       "noStatus": "{n} bez statusa datiem",
       "noLive": "Šeit neviens operators nepublicē statusu reāllaikā – nevaram pateikt, vai uzlādes punkts ir brīvs."
-    }
+    },
+    "compass": [
+      "ziemeļiem",
+      "ziemeļaustrumiem",
+      "austrumiem",
+      "dienvidaustrumiem",
+      "dienvidiem",
+      "dienvidrietumiem",
+      "rietumiem",
+      "ziemeļrietumiem"
+    ],
+    "prHead": "P+R stāvvietas no {db} ({lic}), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem"
   },
   "board": {
     "colTime": "Laiks",

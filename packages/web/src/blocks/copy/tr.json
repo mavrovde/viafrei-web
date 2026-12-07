@@ -1026,7 +1026,18 @@
       "stale": "{n} tanesinin durumu güncel değil (son {t})",
       "noStatus": "{n} tanesinin durum verisi yok",
       "noLive": "Burada hiçbir işletmeci canlı durum yayımlamıyor – bir şarj noktasının boş olup olmadığını söyleyemeyiz."
-    }
+    },
+    "compass": [
+      "kuzeyinde",
+      "kuzeydoğusunda",
+      "doğusunda",
+      "güneydoğusunda",
+      "güneyinde",
+      "güneybatısında",
+      "batısında",
+      "kuzeybatısında"
+    ],
+    "prHead": "{db}'den P+R otoparkları ({lic}), ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmamıştır"
   },
   "board": {
     "colTime": "Saat",

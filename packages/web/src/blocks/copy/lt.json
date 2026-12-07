@@ -1074,7 +1074,18 @@
       "stale": "{n} su pasenusia būsena (paskutinė {t})",
       "noStatus": "{n} be būsenos duomenų",
       "noLive": "Čia nė vienas operatorius neskelbia būsenos realiu laiku – negalime pasakyti, ar įkrovimo taškas laisvas."
-    }
+    },
+    "compass": [
+      "šiaurę",
+      "šiaurės rytus",
+      "rytus",
+      "pietryčius",
+      "pietus",
+      "pietvakarius",
+      "vakarus",
+      "šiaurės vakarus"
+    ],
+    "prHead": "P+R aikštelės iš {db} ({lic}), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais"
   },
   "board": {
     "colTime": "Laikas",

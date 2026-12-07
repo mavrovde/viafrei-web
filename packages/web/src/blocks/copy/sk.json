@@ -1074,7 +1074,18 @@
       "stale": "{n} so zastaraným stavom (naposledy {t})",
       "noStatus": "{n} bez údajov o stave",
       "noLive": "Tu žiadny prevádzkovateľ nezverejňuje stav v reálnom čase – nevieme povedať, či je nabíjací bod voľný."
-    }
+    },
+    "compass": [
+      "severne",
+      "severovýchodne",
+      "východne",
+      "juhovýchodne",
+      "južne",
+      "juhozápadne",
+      "západne",
+      "severozápadne"
+    ],
+    "prHead": "Parkoviská P+R z {db} ({lic}), vedené samostatne – neporovnané s údajmi vyššie"
   },
   "board": {
     "colTime": "Čas",

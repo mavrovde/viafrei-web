@@ -1050,7 +1050,18 @@
       "stale": "{n} sa zastarjelim statusom (posljednji {t})",
       "noStatus": "{n} bez podataka o statusu",
       "noLive": "Ovdje nijedan operater ne objavljuje status u stvarnom vremenu – ne možemo reći je li priključak slobodan."
-    }
+    },
+    "compass": [
+      "sjeverno",
+      "sjeveroistočno",
+      "istočno",
+      "jugoistočno",
+      "južno",
+      "jugozapadno",
+      "zapadno",
+      "sjeverozapadno"
+    ],
+    "prHead": "P+R parkirališta iz izvora {db} ({lic}), vode se zasebno — nisu usklađena s gornjim podacima"
   },
   "board": {
     "colTime": "Vrijeme",

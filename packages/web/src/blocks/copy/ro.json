@@ -1050,7 +1050,18 @@
       "stale": "{n} cu stare depășită (ultima la {t})",
       "noStatus": "{n} fără date de stare",
       "noLive": "Aici niciun operator nu publică starea în timp real – nu putem spune dacă un punct de încărcare este liber."
-    }
+    },
+    "compass": [
+      "la nord",
+      "la nord-est",
+      "la est",
+      "la sud-est",
+      "la sud",
+      "la sud-vest",
+      "la vest",
+      "la nord-vest"
+    ],
+    "prHead": "Parcări P+R din {db} ({lic}), ținute separat — necomparate cu datele de mai sus"
   },
   "board": {
     "colTime": "Ora",

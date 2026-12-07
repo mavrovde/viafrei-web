@@ -1026,7 +1026,18 @@
       "stale": "{n} mit veraltetem Status (zuletzt {t})",
       "noStatus": "{n} ohne Statusdaten",
       "noLive": "Hier veröffentlicht kein Betreiber einen Live-Status – ob ein Ladepunkt frei ist, können wir nicht sagen."
-    }
+    },
+    "compass": [
+      "nördlich",
+      "nordöstlich",
+      "östlich",
+      "südöstlich",
+      "südlich",
+      "südwestlich",
+      "westlich",
+      "nordwestlich"
+    ],
+    "prHead": "P+R-Anlagen aus {db} ({lic}), separat geführt — nicht mit den Angaben oben abgeglichen"
   },
   "board": {
     "colTime": "Zeit",

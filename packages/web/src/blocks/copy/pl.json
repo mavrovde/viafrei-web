@@ -1074,7 +1074,18 @@
       "stale": "{n} z nieaktualnym statusem (ostatni {t})",
       "noStatus": "{n} bez danych o statusie",
       "noLive": "Tutaj żaden operator nie publikuje statusu na żywo – nie możemy powiedzieć, czy punkt ładowania jest wolny."
-    }
+    },
+    "compass": [
+      "północ",
+      "północny wschód",
+      "wschód",
+      "południowy wschód",
+      "południe",
+      "południowy zachód",
+      "zachód",
+      "północny zachód"
+    ],
+    "prHead": "Parkingi P+R z {db} ({lic}), prowadzone osobno — nieporównywane z powyższymi danymi"
   },
   "board": {
     "colTime": "Godzina",

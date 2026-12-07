@@ -1026,7 +1026,18 @@
       "stale": "{n} elavult állapottal (utoljára {t})",
       "noStatus": "{n} állapotadat nélkül",
       "noLive": "Itt egyetlen üzemeltető sem tesz közzé valós idejű állapotot – nem tudjuk megmondani, szabad-e egy töltőpont."
-    }
+    },
+    "compass": [
+      "észak",
+      "északkelet",
+      "kelet",
+      "délkelet",
+      "dél",
+      "délnyugat",
+      "nyugat",
+      "északnyugat"
+    ],
+    "prHead": "P+R parkolók innen: {db} ({lic}), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel"
   },
   "board": {
     "colTime": "Idő",

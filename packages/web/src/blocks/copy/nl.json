@@ -1026,7 +1026,18 @@
       "stale": "{n} met een verouderde status (laatst {t})",
       "noStatus": "{n} zonder statusgegevens",
       "noLive": "Hier publiceert geen exploitant een live status – we kunnen niet zeggen of een laadpunt vrij is."
-    }
+    },
+    "compass": [
+      "ten noorden",
+      "ten noordoosten",
+      "ten oosten",
+      "ten zuidoosten",
+      "ten zuiden",
+      "ten zuidwesten",
+      "ten westen",
+      "ten noordwesten"
+    ],
+    "prHead": "P+R-terreinen uit {db} ({lic}), apart bijgehouden — niet vergeleken met de gegevens hierboven"
   },
   "board": {
     "colTime": "Tijd",

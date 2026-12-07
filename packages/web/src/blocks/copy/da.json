@@ -1026,7 +1026,18 @@
       "stale": "{n} med forældet status (senest {t})",
       "noStatus": "{n} uden statusdata",
       "noLive": "Her offentliggør ingen operatør en live-status – vi kan ikke sige, om et ladepunkt er ledigt."
-    }
+    },
+    "compass": [
+      "nord",
+      "nordøst",
+      "øst",
+      "sydøst",
+      "syd",
+      "sydvest",
+      "vest",
+      "nordvest"
+    ],
+    "prHead": "P+R-anlæg fra {db} ({lic}), holdt for sig — ikke afstemt med oplysningerne ovenfor"
   },
   "board": {
     "colTime": "Tid",

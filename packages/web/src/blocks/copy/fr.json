@@ -1027,7 +1027,18 @@
       "stale": "{n} avec un statut périmé (dernier à {t})",
       "noStatus": "{n} sans données de statut",
       "noLive": "Ici, aucun opérateur ne publie de statut en temps réel – nous ne pouvons pas dire si un point de recharge est libre."
-    }
+    },
+    "compass": [
+      "nord",
+      "nord-est",
+      "est",
+      "sud-est",
+      "sud",
+      "sud-ouest",
+      "ouest",
+      "nord-ouest"
+    ],
+    "prHead": "P+R de {db} ({lic}), tenus à part — non recoupés avec les entrées ci-dessus"
   },
   "board": {
     "colTime": "Heure",

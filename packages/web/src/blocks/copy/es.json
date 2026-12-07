@@ -1027,7 +1027,18 @@
       "stale": "{n} con estado desactualizado (último a las {t})",
       "noStatus": "{n} sin datos de estado",
       "noLive": "Aquí ningún operador publica el estado en tiempo real: no podemos decir si un punto de recarga está libre."
-    }
+    },
+    "compass": [
+      "norte",
+      "noreste",
+      "este",
+      "sureste",
+      "sur",
+      "suroeste",
+      "oeste",
+      "noroeste"
+    ],
+    "prHead": "P+R de {db} ({lic}), mantenidos aparte, sin contrastar con las entradas de arriba"
   },
   "board": {
     "colTime": "Hora",

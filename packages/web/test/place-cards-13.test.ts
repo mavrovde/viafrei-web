@@ -97,9 +97,10 @@ describe("the place cards from the API", () => {
     expect(text(one(html, "#place-title"))).toBe("Für Köln");
     expect(one(html, "a.place__page").attrs["href"]).toBe("/de/place/koeln");
     const ids = all(html, "article.pcard").map((e) => e.attrs["id"]);
-    // no DWD warning in force at the recording: no warnings card, the quiet block at the end says so
-    expect(ids).toEqual(PLACE_CARD_ORDER.filter((id) => id !== "warnings").map((id) => `pcard-${id}`));
-    expect(text(one(html, ".place__clearlist"))).toBe(`⛈ ${BLOCKS_COPY.de.place.title.warnings} — ${BLOCKS_COPY.de.place.warnings.clear}`);
+    // no DWD warning in force at the recording, but the DWD road forecast: today's warnings card with its all-clear, no quiet block
+    expect(ids).toEqual(PLACE_CARD_ORDER.map((id) => `pcard-${id}`));
+    expect(text(one(html, "#pcard-warnings .pcard__lead"))).toBe(BLOCKS_COPY.de.place.warnings.clear);
+    expect(all(html, ".place__clearlist")).toHaveLength(0);
     // every card read at the place's point, each in its own ring
     const q = (op: string) => m.calls.filter((c) => c.operationId === op).map((c) => Object.fromEntries(c.url.searchParams));
     expect(q("listRoadConditions")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.roads), limit: String(PLACE_LIMITS.roads), lang: "de" }]);

@@ -1027,7 +1027,18 @@
       "stale": "{n} com estado desatualizado (último às {t})",
       "noStatus": "{n} sem dados de estado",
       "noLive": "Aqui nenhum operador publica o estado em tempo real – não podemos dizer se um ponto de carregamento está livre."
-    }
+    },
+    "compass": [
+      "norte",
+      "nordeste",
+      "este",
+      "sudeste",
+      "sul",
+      "sudoeste",
+      "oeste",
+      "noroeste"
+    ],
+    "prHead": "Parques dissuasores de {db} ({lic}), mantidos à parte — não cruzados com as indicações acima"
   },
   "board": {
     "colTime": "Hora",

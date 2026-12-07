@@ -1027,7 +1027,18 @@
       "stale": "{n} con stato non aggiornato (ultimo alle {t})",
       "noStatus": "{n} senza dati di stato",
       "noLive": "Qui nessun operatore pubblica lo stato in tempo reale: non possiamo dire se un punto di ricarica è libero."
-    }
+    },
+    "compass": [
+      "nord",
+      "nord-est",
+      "est",
+      "sud-est",
+      "sud",
+      "sud-ovest",
+      "ovest",
+      "nord-ovest"
+    ],
+    "prHead": "Parcheggi di interscambio da {db} ({lic}), tenuti a parte — non confrontati con le indicazioni qui sopra"
   },
   "board": {
     "colTime": "Ora",

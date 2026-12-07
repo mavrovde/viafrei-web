@@ -1026,7 +1026,18 @@
       "stale": "{n} with an out-of-date status (last {t})",
       "noStatus": "{n} without status data",
       "noLive": "No operator here publishes a live status – we cannot say whether a charging point is free."
-    }
+    },
+    "compass": [
+      "north",
+      "north-east",
+      "east",
+      "south-east",
+      "south",
+      "south-west",
+      "west",
+      "north-west"
+    ],
+    "prHead": "P+R sites from {db} ({lic}), held separately — not cross-checked with the entries above"
   },
   "board": {
     "colTime": "Time",

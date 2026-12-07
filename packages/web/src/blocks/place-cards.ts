@@ -39,7 +39,9 @@ import { areaError, type ObjectArea } from "../lib/object-area.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
 import { calendarDay } from "../lib/dates.js";
 import { mapPart } from "./map-app.js";
+import { numberFormat } from "../lib/intl-formats.js";
 import { creditsFor, offerHtml } from "./motorway-layers.js";
+import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: 5_000, nearby: 15_000, speed: 5_000 } as const;
@@ -55,7 +57,9 @@ export const PLACE_RINGS = [5_000, 15_000, 50_000] as const;
 /** OpenStreetMap's car parks on the parking card, at most (the main app's `OSM_PARKING_CARD_MAX`). */
 export const OSM_PARKING_SHOWN = 5;
 /** An OpenStreetMap car park this near a listed site is that site (the main app's `OSM_TWIN_M`). */
-export const OSM_TWIN_M = 75;
+export { OSM_TWIN_M } from "../lib/parking-names.js";
+/** The share-alike P+R NRW database (CC BY-SA): its rows stand in a block of their own, never counted or compared with the main list's. */
+export const PR_FAMILY = "mobilithek_park_nrw_pr";
 
 /**
  * The rows a card shows, as the main app's `withinRing`: those inside the ring its nearest row falls in, nearest
@@ -81,8 +85,13 @@ const ICON: Readonly<Record<PlaceCardId, string>> = {
   money: "🏧", food: "☕", lodging: "🛏️", garage: "🔧", police: "🚓", toilets: "🚻", neighbours: "🏙", speed: "📷",
 };
 
+/** The reads themselves, without the point they were read at. */
+const blockReads = (reads: PlaceCardReads): readonly (BlockRead | null | undefined)[] => Object.entries(reads).flatMap(([k, v]) => (k === "at" ? [] : [v as BlockRead | null | undefined]));
+
 /** The reads of one place's cards; `neighbours` undefined: not asked (a point that is no place, an exit). */
 export type PlaceCardReads = {
+  /** The point the cards are read at; the compass word of an OpenStreetMap car park is taken from it. */
+  readonly at?: Point;
   readonly roads: BlockRead | null;
   readonly weather: BlockRead | null;
   readonly parking: BlockRead | null;
@@ -125,7 +134,9 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
     readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: r.speed, limit: PLACE_LIMITS.speed }, t),
     o.placeId === undefined ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: o.placeId }, t),
   ]);
-  return { roads, weather, parking, lorry, charging, nearby, stops, speed, ...(neighbours === undefined ? {} : { neighbours }) };
+  const [lat, lon] = at.split(",").map(Number);
+  const point = lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? {} : { at: { lat, lon } };
+  return { ...point, roads, weather, parking, lorry, charging, nearby, stops, speed, ...(neighbours === undefined ? {} : { neighbours }) };
 }
 
 /**
@@ -217,7 +228,8 @@ const NEVER_CREDITED = new Set(["tankerkoenig"]);
  */
 function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true): string {
   const families = new Set(rows.map((x) => (isObj(x) ? str(x["sourceFamily"]) : null)).filter((x): x is string => x !== null));
-  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && ((emptyCreditsAll && families.size === 0) || families.has(a.family)));
+  // P+R NRW is credited in its own block (`prBlock`), never in the card foot
+  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && a.family !== PR_FAMILY && ((emptyCreditsAll && families.size === 0) || families.has(a.family)));
   return sourcesFoot(lang, creditsOf(contextOf(lang, r), list));
 }
 
@@ -275,13 +287,75 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
 
 // ---------------------------------------------------------------- the cards
 
+/** The road-forecast rows the weather card lists for its nearest station (today's `ROAD_WEATHER_HOURS`). */
+export const ROAD_WEATHER_HOURS = 6;
+/** A road class from this one on is slippery (today's `SLIPPERY_FROM`: snow, hoar frost, freezing wet, black ice). */
+const SLIPPERY_FROM = 3;
+/** How many stations the slippery look-ahead reads (today's `ROAD_FORECAST_READ`). */
+const ROAD_FORECAST_READ = 2;
+const HOUR_MS = 3_600_000;
+
+type ForecastHour = { readonly at: Date; readonly runAt: Date | null; readonly rc: number | null; readonly ts: number | null; readonly air: number | null };
+
+/** A station's hours from the current slot on (never a slot that is over), oldest first. */
+function hoursOf(s: Readonly<Record<string, unknown>>, now: Date): ForecastHour[] {
+  const from = Math.floor(now.getTime() / 60_000) * 60_000;
+  return arr(s["hours"])
+    .filter(isObj)
+    .flatMap((h) => {
+      const at = str(h["validAt"]);
+      const run = str(h["runAt"]);
+      return at === null || Date.parse(at) < from ? [] : [{ at: new Date(at), runAt: run === null ? null : new Date(run), rc: num(h["roadCondition"]), ts: num(h["surfaceTempC"]), air: num(h["airTempC"]) }];
+    })
+    .sort((a, b) => a.at.getTime() - b.at.getTime());
+}
+
+/**
+ * The DWD road-surface forecast as a block of the weather card, as today's page shows it on every place page, a
+ * warning in force or none: a head that says model forecast with the run time (the stale caution first when the run is
+ * older than four hours), the nearest station's next hours, the stations with their first slippery hour when one
+ * forecasts one, else the one "none until" sentence, and the point-not-road sentence. Nothing when no station has an
+ * hour to come or the run is older than a day.
+ */
+function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now: Date): string {
+  const c = BLOCKS_COPY[lang].mw.roadWeather;
+  const stations = arr(d["roadForecast"]).filter(isObj).slice(0, ROAD_FORECAST_READ).map((s) => ({ s, hours: hoursOf(s, now) }));
+  const nearest = stations[0];
+  const first = nearest?.hours[0];
+  if (nearest === undefined || first === undefined) return "";
+  const runAt = first.runAt ?? first.at;
+  if (now.getTime() - runAt.getTime() > 24 * HOUR_MS) return "";
+  const until = new Date(now.getTime() + 24 * HOUR_MS);
+  const deg = (v: number): string => numberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.round(v * 10) / 10).replace(/^-/, "−");
+  const cls = (rc: number | null): string => (rc === null ? c.clsNone : (c.cls[rc] ?? c.clsNone));
+  const temp = (ts: number | null): string => (ts === null ? c.tempNone : fill(c.temp, { v: deg(ts) }));
+  const rows = nearest.hours.slice(0, ROAD_WEATHER_HOURS).map((h) => {
+    const parts = [...(h.air === null ? [] : [fill(c.air, { v: deg(h.air) })]), `${temp(h.ts)}, ${cls(h.rc)}`];
+    return `<li><span class="num">${esc(berlinWhen(lang, h.at, now))}</span> ${esc(parts.join(" · "))}</li>`;
+  });
+  const slips = stations.map(({ s, hours }) => ({ s, slip: hours.find((h) => h.at <= until && h.rc !== null && h.rc >= SLIPPERY_FROM) }));
+  const slippery = slips.some((x) => x.slip !== undefined);
+  const none = fill(c.noSlip, { t: berlinWhen(lang, until, now) });
+  const lines = slips.map(({ s, slip }) => {
+    const m = num(s["distanceM"]);
+    const seg = s["segmentType"] === 2 ? c.segment.bridge : c.segment.road;
+    const when = slip === undefined ? esc(none) : `<strong>${esc(fill(c.slip, { t: berlinWhen(lang, slip.at, now), cls: cls(slip.rc), temp: temp(slip.ts) }))}</strong>`;
+    return `<li>${nameHtml(str(s["name"]) ?? "")} (${esc(seg)}${m === null ? "" : `, ${esc(distanceText(lang, m))}`}) · ${when}</li>`;
+  });
+  const notes = [slippery ? c.slipNote : `${none.charAt(0).toUpperCase()}${none.slice(1)}.`, c.point].map((n) => note(n)).join("");
+  const stale = now.getTime() - runAt.getTime() > 4 * HOUR_MS ? `${esc(c.stale)} ` : "";
+  return `<div class="pcard__roadweather"><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p>${note(fill(c.hoursHead, { station: str(nearest.s["name"]) ?? "" }))}<ul class="pcard__deps">${rows.join("")}</ul>${slippery ? list(lines) : ""}${notes}</div>`;
+}
+
 /** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */
 function warningsCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang].place;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"])) return errorCard(lang, "warnings", c.title.warnings);
   const rows = r.data["warnings"].filter(isObj);
-  // none in force: no card; the set's quiet block at its end says so (`quietHtml`)
-  if (rows.length === 0) return "";
+  // today's page: the road forecast stands in the card on every day, a warning in force or none
+  const road = roadForecastHtml(lang, r.data, now);
+  // none in force and no forecast: no card; the set's quiet block at its end says so (`quietHtml`)
+  if (rows.length === 0 && road === "") return "";
   const items = rows.map((w) => {
     const level = num(w["level"]);
     const word = level !== null && String(level) in c.warnings.level ? c.warnings.level[String(level) as keyof typeof c.warnings.level] : "";
@@ -293,7 +367,9 @@ function warningsCard(lang: Lang, r: BlockRead | null, now: Date): string {
     return `<li>${headline === null ? "" : `<strong>${nameHtml(headline)}</strong> · `}${esc(word)} · ${esc(when)}</li>`;
   });
   const count = rows.length === 1 ? c.warnings.countOne : fill(c.warnings.count, { n: rows.length });
-  return cardHtml("warnings", c.title.warnings, lead(count) + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows), true);
+  // the forecast's line is credited beside the warnings' when it is shown (its station catalogue carries the same words, said once)
+  const credited = road === "" ? rows : [...(rows.length === 0 ? [] : [{ sourceFamily: "dwd_warnings" }]), { sourceFamily: "dwd_road_forecast" }];
+  return cardHtml("warnings", c.title.warnings, (rows.length === 0 ? lead(c.warnings.clear) : lead(count) + list(items)) + road + staleHtml(lang, r, now), footOf(lang, r, credited), true);
 }
 
 const STOP_MODES = ["rail", "sbahn", "subway", "tram", "bus"] as const;
@@ -387,26 +463,29 @@ export function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Reco
 }
 
 /** Parking (or lorry parking): the nearest sites, each with its spaces and, where the operator publishes it, its occupancy. */
-function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date, nearby: BlockRead | null = null): string {
+function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date, nearby: BlockRead | null = null, from: Point | null = null): string {
   const c = BLOCKS_COPY[lang].place;
   const p = c.parking;
   const title = c.title[id];
   if (r === null || !Array.isArray(r.data)) return errorCard(lang, id, title);
-  // the main app's rows: inside the ring of the nearest, at most three
-  const shown = withinRing(r.data.filter(isObj), PLACE_SHOWN);
+  const all = r.data.filter(isObj);
+  // the main app's rows: inside the ring of the nearest, at most three; P+R NRW's share-alike rows never among them
+  const shown = withinRing(all.filter((x) => x["sourceFamily"] !== PR_FAMILY), PLACE_SHOWN);
   const rows = shown?.rows ?? [];
+  const pr = prBlock(lang, id, r, all.filter((x) => x["sourceFamily"] === PR_FAMILY), rows, shown?.ringM ?? null);
   // OpenStreetMap's car parks in a block of their own (the city card only)
-  const osm = id === "parking" ? osmParkingHtml(lang, nearby, rows) : "";
-  if (rows.length === 0 && osm === "") return cardHtml(id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  const osm = id === "parking" ? osmParkingHtml(lang, nearby, [...rows, ...pr.rows], from) : "";
+  if (rows.length === 0 && osm === "" && pr.html === "") return cardHtml(id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
   const withheld = rows.some((x) => x["termsRequired"] === true);
   const items = rows.map((x) => parkingRow(lang, id, x));
   // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where to ask
   const live = withheld || id === "lorry" ? note(p.noLive) : "";
   const main = shown === null ? "" : lead(fill(c.ring, { d: ring(lang, shown.ringM) })) + list(items) + live;
-  return cardHtml(id, title, main + osm + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml(id, title, main + pr.html + osm + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
-const pointAt = (x: Readonly<Record<string, unknown>>): { readonly lat: number; readonly lon: number } | null => {
+type Point = { readonly lat: number; readonly lon: number };
+const pointAt = (x: Readonly<Record<string, unknown>>): Point | null => {
   const l = isObj(x["location"]) ? x["location"] : {};
   const lat = num(l["lat"]);
   const lon = num(l["lon"]);
@@ -414,7 +493,7 @@ const pointAt = (x: Readonly<Record<string, unknown>>): { readonly lat: number; 
 };
 
 /** Great-circle metres between two points: enough to say two car parks are one. */
-function metresBetween(a: { readonly lat: number; readonly lon: number }, b: { readonly lat: number; readonly lon: number }): number {
+function metresBetween(a: Point, b: Point): number {
   const rad = Math.PI / 180;
   const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
   return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
@@ -425,20 +504,64 @@ function metresBetween(a: { readonly lat: number; readonly lon: number }, b: { r
  * main app's parking card adds them: inside its first ring, none within `OSM_TWIN_M` of a site listed above, at most
  * `OSM_PARKING_SHOWN`, nearest first, with the database's credit and the ODbL offer; "" when none.
  */
-function osmParkingHtml(lang: Lang, nearby: BlockRead | null, listed: readonly Readonly<Record<string, unknown>>[]): string {
+function osmParkingHtml(lang: Lang, nearby: BlockRead | null, listed: readonly Readonly<Record<string, unknown>>[], from: Point | null): string {
   if (nearby === null || !isObj(nearby.data)) return "";
-  const points = listed.map(pointAt).filter((q): q is { readonly lat: number; readonly lon: number } => q !== null);
-  const rows = arr(nearby.data["osmParking"])
-    .filter(isObj)
-    .flatMap((o) => {
-      const m = num(o["distanceM"]);
-      const q = pointAt(o);
-      return m === null || m > PLACE_RINGS[0] || (q !== null && points.some((l) => metresBetween(l, q) <= OSM_TWIN_M)) ? [] : [{ name: str(o["name"]) ?? "", m, q }];
-    })
-    .slice(0, OSM_PARKING_SHOWN);
+  const sites = listed.flatMap(named);
+  const kept: Named[] = [];
+  for (const o of arr(nearby.data["osmParking"]).filter(isObj)) {
+    const m = num(o["distanceM"]);
+    const q = pointAt(o);
+    if (m === null || m > PLACE_RINGS[0]) continue;
+    const n: Named = { name: str(o["name"]), q, m };
+    // a site listed above (`isOsmParkingTwin`), and an earlier OpenStreetMap car park of the same name (`foldOsmParking`)
+    if (isTwin(n, sites) || kept.some((k) => k.q !== null && q !== null && sameParkingName(k.name, n.name) && metresBetween(k.q, q) <= OSM_SAME_SITE_M)) continue;
+    kept.push(n);
+  }
+  const rows = kept.slice(0, OSM_PARKING_SHOWN);
   if (rows.length === 0) return "";
-  const items = rows.map((o) => `<li>${nameHtml(o.name)} · ${esc(distanceText(lang, o.m))}${mapPart(lang, o.q?.lat, o.q?.lon)}</li>`);
+  const items = rows.map((o) => `<li>${nameHtml(o.name ?? "")} · ${esc(distanceText(lang, o.m) + compassOf(lang, from, o.q))}${mapPart(lang, o.q?.lat, o.q?.lon)}</li>`);
   return `<div class="pcard__osm">${note(BLOCKS_COPY[lang].mw.parking.osm)}${list(items)}${creditsFor(lang, nearby, new Set(["osm"]))}${offerHtml(lang)}</div>`;
+}
+
+type Named = { readonly name: string | null; readonly q: Point | null; readonly m: number };
+const named = (x: Readonly<Record<string, unknown>>): Named[] => {
+  const q = pointAt(x);
+  return q === null ? [] : [{ name: str(x["name"]), q, m: 0 }];
+};
+
+/** Today's twin rule (`isOsmParkingTwin`): within `OSM_TWIN_M` of a listed site, or within `OSM_NAMED_TWIN_M` under its name. */
+function isTwin(o: Named, sites: readonly Named[]): boolean {
+  const q = o.q;
+  if (q === null) return false;
+  return sites.some((h) => {
+    const d = metresBetween(h.q as Point, q);
+    return d <= OSM_TWIN_M || (d <= OSM_NAMED_TWIN_M && sameParkingName(h.name, o.name));
+  });
+}
+
+/** " südwestlich" after a distance: the eighth of the compass the row lies in, seen from the point (today's `bearingSuffix`); "" without both points or at the point itself. */
+function compassOf(lang: Lang, from: Point | null, to: Point | null): string {
+  if (from === null || to === null || (Math.abs(from.lat - to.lat) < 1e-6 && Math.abs(from.lon - to.lon) < 1e-6)) return "";
+  const dx = (to.lon - from.lon) * Math.cos((from.lat * Math.PI) / 180);
+  const deg = ((Math.atan2(dx, to.lat - from.lat) * 180) / Math.PI + 360) % 360;
+  return ` ${BLOCKS_COPY[lang].place.compass[Math.round(deg / 45) % 8] as string}`;
+}
+
+/**
+ * P+R NRW's share-alike rows (CC BY-SA) as today's card holds them: a block of their own after the main list, with its
+ * head saying they are held apart and not compared with the entries above, their own list inside the card's ring (the
+ * main list's; with none, the nearest P+R row's), none that is a site the main list shows (today's twin rule), at
+ * most three, and their own credit with the adapter licence; never counted in the main list.
+ */
+function prBlock(lang: Lang, id: "parking" | "lorry", r: BlockRead, prRows: readonly Readonly<Record<string, unknown>>[], mainShown: readonly Readonly<Record<string, unknown>>[], ringM: number | null): { readonly html: string; readonly rows: readonly Readonly<Record<string, unknown>>[] } {
+  const sites = mainShown.flatMap(named);
+  const free = prRows.filter((x) => !isTwin({ name: str(x["name"]), q: pointAt(x), m: 0 }, sites));
+  const reach = ringM ?? withinRing(free, PLACE_SHOWN)?.ringM ?? null;
+  const rows = reach === null ? [] : free.filter((x) => (num(x["distanceM"]) ?? Infinity) <= reach).sort((a, b) => (num(a["distanceM"]) as number) - (num(b["distanceM"]) as number)).slice(0, PLACE_SHOWN);
+  if (rows.length === 0) return { html: "", rows };
+  const head = fill(BLOCKS_COPY[lang].place.prHead, { db: "P+R NRW", lic: "CC BY-SA" });
+  const credit = sourcesFoot(lang, creditsOf(contextOf(lang, r), r.meta.attribution.filter((a) => a.family === PR_FAMILY)));
+  return { html: `<div class="pcard__osm pcard__sa pcard__sa--nrw_pr"><p class="pcard__note"><strong>${esc(head)}</strong></p>${list(rows.map((x) => parkingRow(lang, id, x)))}${credit}</div>`, rows };
 }
 
 /** Roads: the messages around the point, each row the shared entry (the motorway pages' own). */
@@ -821,7 +944,8 @@ function zoneHtml(lang: Lang, r: BlockRead | null, town: string | null, pageSlug
 }
 
 function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"]) || r.data["warnings"].length > 0) return "";
+  // a card is shown or quiet, never both: with the road forecast the warnings card stands and says the all-clear itself
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["warnings"]) || r.data["warnings"].length > 0 || roadForecastHtml(lang, r.data, now) !== "") return "";
   const c = BLOCKS_COPY[lang].place;
   return (
     `<div class="place__clear"><p class="place__clearlead"><span aria-hidden="true">✓</span> <strong>${esc(c.clearLead)}</strong></p>` +
@@ -870,7 +994,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     warnings: () => warningsCard(lang, reads.weather, o.now),
     stations: () => stationsCard(lang, reads.stops, o.now),
     fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml("fuel", c.title.fuel, o.fuel)),
-    parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby),
+    parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null),
     roads: () => roadsCard(lang, reads.roads, o.now),
     motorways: () => motorwaysCard(lang, reads.nearby, o.now),
     lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now),
@@ -909,7 +1033,7 @@ function placeZoneHtml(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions, 
 
 /** The newest instant of the reads (the page is written at it), or `fallback` when none answered. */
 export function placeCardsNow(reads: PlaceCardReads, fallback: Date): Date {
-  const all = Object.values(reads).filter((x): x is BlockRead => x !== null && x !== undefined);
+  const all = blockReads(reads).filter((x): x is BlockRead => x !== null && x !== undefined);
   return all.length === 0 ? fallback : new Date(Math.max(...all.map((x) => atOf(x).getTime())));
 }
 
@@ -941,7 +1065,7 @@ export async function placeCardsArea(
   );
   const [cardReads, fuel, g, [neighbours, zone]] = await Promise.all([readPlaceCards(cache, lang, at, t), o.fuel, place, aroundPoint]);
   const reads: PlaceCardReads = { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone };
-  if (Object.values(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
+  if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
   return {
     kind: "ok",
     html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }),

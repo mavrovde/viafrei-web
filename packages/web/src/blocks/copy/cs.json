@@ -1056,7 +1056,18 @@
       "stale": "{n} se zastaralým stavem (naposledy {t})",
       "noStatus": "{n} bez údajů o stavu",
       "noLive": "Zde žádný provozovatel nezveřejňuje stav v reálném čase – nemůžeme říct, zda je nabíjecí bod volný."
-    }
+    },
+    "compass": [
+      "sever",
+      "severovýchod",
+      "východ",
+      "jihovýchod",
+      "jih",
+      "jihozápad",
+      "západ",
+      "severozápad"
+    ],
+    "prHead": "Parkoviště P+R z {db} ({lic}), vedená zvlášť — neporovnávaná s údaji výše"
   },
   "board": {
     "colTime": "Čas",
