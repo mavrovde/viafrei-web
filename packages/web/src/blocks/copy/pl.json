@@ -1085,7 +1085,25 @@
       "zachód",
       "północny zachód"
     ],
-    "prHead": "Parkingi P+R z {db} ({lic}), prowadzone osobno — nieporównywane z powyższymi danymi"
+    "prHead": "Parkingi P+R z {db} ({lic}), prowadzone osobno — nieporównywane z powyższymi danymi",
+    "sa": {
+      "adapter": "Wpisy z {db} są objęte licencją {lic} (share-alike), tak jak licencjonuje je źródło: kto je przekazuje dalej albo tworzy na ich podstawie coś nowego, musi udostępnić wynik na tej samej licencji i z tym oznaczeniem źródła. Nasze opracowanie udostępniamy na licencji",
+      "notCarried": "zajętości nie przejmujemy"
+    },
+    "bays": {
+      "head": "Miejsca dla osób z niepełnosprawnościami przy ulicy (czujnik)",
+      "headStatic": "Miejsca dla osób z niepełnosprawnościami przy ulicy",
+      "free": "wolne (czujnik, {t})",
+      "occupied": "zajęte (czujnik, {t})",
+      "stale": "brak bieżącego odczytu czujnika (ostatnio {t})",
+      "none": "brak odczytu czujnika",
+      "counts": "W promieniu {d}: miejsca dla osób z niepełnosprawnościami z czujnikiem: {n}, zgłoszone jako wolne: {free}, jako zajęte: {occupied}; pozostałe bez bieżącego odczytu.",
+      "permit": "Tylko dla posiadaczy karty parkingowej osoby z niepełnosprawnością. „Brak bieżącego odczytu czujnika” znaczy nieznany, a nie wolny.",
+      "site": "zarezerwowane miejsca: {n}{when} (bez czujnika, bez opublikowanej zajętości)",
+      "siteWhen": ", zarezerwowane: „{w}”",
+      "siteCounts": "Bez czujnika w promieniu {d}: lokalizacje: {sites}, razem zarezerwowanych miejsc: {spaces} — czy miejsce jest wolne, nie jest publikowane.",
+      "permitOnly": "Tylko dla posiadaczy karty parkingowej osoby z niepełnosprawnością."
+    }
   },
   "board": {
     "colTime": "Godzina",

@@ -1061,7 +1061,25 @@
       "rietumiem",
       "ziemeļrietumiem"
     ],
-    "prHead": "P+R stāvvietas no {db} ({lic}), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem"
+    "prHead": "P+R stāvvietas no {db} ({lic}), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem",
+    "sa": {
+      "adapter": "{db} ierakstus to avots licencē ar {lic} („share-alike“): ikvienam, kas tos nodod tālāk vai uz to pamata kaut ko veido, rezultāts jāpublicē ar to pašu licenci un ar šo avota norādi. Savu pielāgojumu mēs publicējam saskaņā ar",
+      "notCarried": "noslogojumu mēs nenododam"
+    },
+    "bays": {
+      "head": "Stāvvietas personām ar invaliditāti uz ielas (sensors)",
+      "headStatic": "Stāvvietas personām ar invaliditāti uz ielas",
+      "free": "brīva (sensors, {t})",
+      "occupied": "aizņemta (sensors, {t})",
+      "stale": "nav pašreizēja sensora rādījuma (pēdējais {t})",
+      "none": "nav sensora rādījuma",
+      "counts": "{d} rādiusā: vietas personām ar invaliditāti ar sensoru {n}, no tām ziņotas brīvas {free} un aizņemtas {occupied}; pārējām nav pašreizēja rādījuma.",
+      "permit": "Tikai invalīda stāvvietas atļaujas turētājiem. „Nav pašreizēja sensora rādījuma“ nozīmē nezināms, nevis brīvs.",
+      "site": "rezervētas vietas: {n}{when} (bez sensora, noslogojums netiek publicēts)",
+      "siteWhen": ", rezervēts: „{w}“",
+      "siteCounts": "Bez sensora {d} rādiusā: vietas {sites}, kurās kopā rezervētas vietas {spaces} — vai vieta ir brīva, netiek publicēts.",
+      "permitOnly": "Tikai invalīda stāvvietas atļaujas turētājiem."
+    }
   },
   "board": {
     "colTime": "Laiks",

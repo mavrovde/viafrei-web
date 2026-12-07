@@ -90,6 +90,9 @@
   "/v1/nearby": {
     "statements": {}
   },
+  "/v1/parking-bays": {
+    "statements": {}
+  },
   "/v1/parking-options": {
     "statements": {}
   },

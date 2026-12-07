@@ -1037,7 +1037,25 @@
       "ten westen",
       "ten noordwesten"
     ],
-    "prHead": "P+R-terreinen uit {db} ({lic}), apart bijgehouden — niet vergeleken met de gegevens hierboven"
+    "prHead": "P+R-terreinen uit {db} ({lic}), apart bijgehouden — niet vergeleken met de gegevens hierboven",
+    "sa": {
+      "adapter": "De gegevens uit {db} vallen onder {lic} (gelijk delen), zo licentieert de bron ze: wie ze doorgeeft of er iets nieuws op bouwt, moet het resultaat onder dezelfde licentie en met deze bronvermelding doorgeven. Onze bewerking geven we door onder",
+      "notCarried": "bezetting nemen we niet over"
+    },
+    "bays": {
+      "head": "Gehandicaptenparkeerplaatsen langs de straat (sensor)",
+      "headStatic": "Gehandicaptenparkeerplaatsen langs de straat",
+      "free": "vrij (sensor, {t})",
+      "occupied": "bezet (sensor, {t})",
+      "stale": "geen actuele sensormelding (laatst {t})",
+      "none": "geen sensormelding",
+      "counts": "Binnen {d}: gehandicaptenparkeerplaatsen met sensor: {n}, waarvan {free} vrij en {occupied} bezet gemeld; de rest zonder actuele melding.",
+      "permit": "Alleen voor houders van een gehandicaptenparkeerkaart. “Geen actuele sensormelding” betekent onbekend, niet vrij.",
+      "site": "gereserveerde plaatsen: {n}{when} (geen sensor, geen bezetting gepubliceerd)",
+      "siteWhen": ", gereserveerd: “{w}”",
+      "siteCounts": "Zonder sensor binnen {d}: locaties: {sites}, samen gereserveerde plaatsen: {spaces} — of een plaats vrij is, wordt niet gepubliceerd.",
+      "permitOnly": "Alleen voor houders van een gehandicaptenparkeerkaart."
+    }
   },
   "board": {
     "colTime": "Tijd",

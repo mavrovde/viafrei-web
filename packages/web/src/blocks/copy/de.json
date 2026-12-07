@@ -1037,7 +1037,25 @@
       "westlich",
       "nordwestlich"
     ],
-    "prHead": "P+R-Anlagen aus {db} ({lic}), separat geführt — nicht mit den Angaben oben abgeglichen"
+    "prHead": "P+R-Anlagen aus {db} ({lic}), separat geführt — nicht mit den Angaben oben abgeglichen",
+    "sa": {
+      "adapter": "Die Einträge aus {db} stehen unter {lic} (Share-alike), so lizenziert sie die Quelle: wer sie weitergibt oder daraus etwas Neues ableitet, muss das Ergebnis unter derselben Lizenz und mit dieser Quellenangabe weitergeben. Unsere Bearbeitung geben wir weiter unter",
+      "notCarried": "Belegung übernehmen wir nicht"
+    },
+    "bays": {
+      "head": "Behindertenparkplätze am Straßenrand (Sensor)",
+      "headStatic": "Behindertenparkplätze am Straßenrand",
+      "free": "frei (Sensor, {t})",
+      "occupied": "belegt (Sensor, {t})",
+      "stale": "keine aktuelle Sensormeldung (zuletzt {t})",
+      "none": "keine Sensormeldung",
+      "counts": "Im Umkreis von {d}: {n} Behindertenparkplätze mit Sensor, davon {free} frei und {occupied} belegt gemeldet; die übrigen ohne aktuelle Meldung.",
+      "permit": "Nur mit gültigem Parkausweis für Menschen mit Behinderung. „Keine aktuelle Sensormeldung“ heißt unbekannt, nicht frei.",
+      "site": "reservierte Plätze: {n}{when} (kein Sensor, keine Belegung veröffentlicht)",
+      "siteWhen": ", reserviert: {w}",
+      "siteCounts": "Ohne Sensor im Umkreis von {d}: {sites} Standort(e) mit zusammen {spaces} reservierten Plätzen — ob ein Platz frei ist, wird nicht veröffentlicht.",
+      "permitOnly": "Nur mit gültigem Parkausweis für Menschen mit Behinderung."
+    }
   },
   "board": {
     "colTime": "Zeit",

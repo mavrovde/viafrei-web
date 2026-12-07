@@ -1038,7 +1038,25 @@
       "ovest",
       "nord-ovest"
     ],
-    "prHead": "Parcheggi di interscambio da {db} ({lic}), tenuti a parte — non confrontati con le indicazioni qui sopra"
+    "prHead": "Parcheggi di interscambio da {db} ({lic}), tenuti a parte — non confrontati con le indicazioni qui sopra",
+    "sa": {
+      "adapter": "Le voci di {db} sono concesse dalla fonte con licenza {lic} (share-alike): chi le trasmette o ne ricava qualcosa di nuovo deve pubblicare il risultato con la stessa licenza e con questa attribuzione. Pubblichiamo la nostra elaborazione con licenza",
+      "notCarried": "occupazione non ripresa da noi"
+    },
+    "bays": {
+      "head": "Posti per disabili su strada (sensore)",
+      "headStatic": "Posti per disabili su strada",
+      "free": "libero (sensore, {t})",
+      "occupied": "occupato (sensore, {t})",
+      "stale": "nessuna rilevazione attuale del sensore (ultima {t})",
+      "none": "nessuna rilevazione del sensore",
+      "counts": "Entro {d}: posti per disabili con sensore: {n}, segnalati liberi: {free}, occupati: {occupied}; gli altri senza rilevazione attuale.",
+      "permit": "Solo per titolari di contrassegno di parcheggio per disabili. «Nessuna rilevazione attuale del sensore» significa sconosciuto, non libero.",
+      "site": "posti riservati: {n}{when} (nessun sensore, nessuna occupazione pubblicata)",
+      "siteWhen": ", riservati: «{w}»",
+      "siteCounts": "Senza sensore entro {d}: ubicazioni: {sites}, con in tutto {spaces} posti riservati — se un posto sia libero non viene pubblicato.",
+      "permitOnly": "Solo per titolari di contrassegno di parcheggio per disabili."
+    }
   },
   "board": {
     "colTime": "Ora",

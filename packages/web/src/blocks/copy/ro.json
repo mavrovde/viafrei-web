@@ -1061,7 +1061,25 @@
       "la vest",
       "la nord-vest"
     ],
-    "prHead": "Parcări P+R din {db} ({lic}), ținute separat — necomparate cu datele de mai sus"
+    "prHead": "Parcări P+R din {db} ({lic}), ținute separat — necomparate cu datele de mai sus",
+    "sa": {
+      "adapter": "Sursa licențiază datele {db} sub {lic} (share-alike): cine le transmite mai departe sau creează ceva nou pe baza lor trebuie să publice rezultatul sub aceeași licență și cu această mențiune a sursei. Prelucrarea noastră o publicăm sub licența",
+      "notCarried": "nu preluăm datele despre ocupare"
+    },
+    "bays": {
+      "head": "Locuri pentru persoane cu dizabilități pe stradă (senzor)",
+      "headStatic": "Locuri pentru persoane cu dizabilități pe stradă",
+      "free": "liber (senzor, {t})",
+      "occupied": "ocupat (senzor, {t})",
+      "stale": "nicio citire actuală a senzorului (ultima {t})",
+      "none": "nicio citire a senzorului",
+      "counts": "Pe o rază de {d}: {n} locuri pentru persoane cu dizabilități cu senzor, dintre care {free} libere și {occupied} ocupate; restul fără citire actuală.",
+      "permit": "Doar cu un card de parcare valabil pentru persoane cu dizabilități. „Nicio citire actuală a senzorului” înseamnă necunoscut, nu liber.",
+      "site": "locuri rezervate: {n}{when} (fără senzor, ocuparea nu este publicată)",
+      "siteWhen": ", rezervat: „{w}”",
+      "siteCounts": "Fără senzor pe o rază de {d}: amplasamente — {sites}, în total locuri rezervate — {spaces}; dacă un loc este liber nu se publică.",
+      "permitOnly": "Doar cu un card de parcare valabil pentru persoane cu dizabilități."
+    }
   },
   "board": {
     "colTime": "Ora",

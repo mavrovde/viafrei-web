@@ -1037,7 +1037,25 @@
       "nyugat",
       "északnyugat"
     ],
-    "prHead": "P+R parkolók innen: {db} ({lic}), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel"
+    "prHead": "P+R parkolók innen: {db} ({lic}), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel",
+    "sa": {
+      "adapter": "A(z) {db} bejegyzéseit forrásuk {lic} licenc (azonos feltételekkel történő terjesztés) alatt adja ki: aki továbbadja őket vagy valamit épít rájuk, az eredményt ugyanazon licenc alatt és ezzel a forrásmegjelöléssel kell közreadnia. A saját feldolgozásunkat ezen a licencen adjuk közre:",
+      "notCarried": "a foglaltságot nem vesszük át"
+    },
+    "bays": {
+      "head": "Mozgáskorlátozott parkolóhelyek az utcán (érzékelő)",
+      "headStatic": "Mozgáskorlátozott parkolóhelyek az utcán",
+      "free": "szabad (érzékelő, {t})",
+      "occupied": "foglalt (érzékelő, {t})",
+      "stale": "nincs aktuális érzékelőadat (utolsó: {t})",
+      "none": "nincs érzékelőadat",
+      "counts": "{d} körzetben: érzékelős mozgáskorlátozott parkolóhelyek: {n}, szabadnak jelentve: {free}, foglaltnak: {occupied}; a többinél nincs aktuális adat.",
+      "permit": "Csak mozgáskorlátozott parkolási igazolvány birtokosainak. A „nincs aktuális érzékelőadat” ismeretlent jelent, nem szabadot.",
+      "site": "fenntartott helyek: {n}{when} (érzékelő nélkül, foglaltságot nem tesznek közzé)",
+      "siteWhen": ", fenntartva: „{w}”",
+      "siteCounts": "Érzékelő nélkül {d} körzetben: helyszínek: {sites}, összesen fenntartott helyek: {spaces} — azt, hogy egy hely szabad-e, nem teszik közzé.",
+      "permitOnly": "Csak mozgáskorlátozott parkolási igazolvány birtokosainak."
+    }
   },
   "board": {
     "colTime": "Idő",

@@ -1037,7 +1037,25 @@
       "vest",
       "nordvest"
     ],
-    "prHead": "P+R-anlæg fra {db} ({lic}), holdt for sig — ikke afstemt med oplysningerne ovenfor"
+    "prHead": "P+R-anlæg fra {db} ({lic}), holdt for sig — ikke afstemt med oplysningerne ovenfor",
+    "sa": {
+      "adapter": "Posterne fra {db} er udgivet under {lic} (deling på samme vilkår), sådan licenserer kilden dem: den, der giver dem videre eller bygger noget nyt på dem, skal udgive resultatet under samme licens og med denne kildeangivelse. Vores bearbejdning udgiver vi under",
+      "notCarried": "belægningen overtager vi ikke"
+    },
+    "bays": {
+      "head": "Handicapparkeringspladser langs gaden (sensor)",
+      "headStatic": "Handicapparkeringspladser langs gaden",
+      "free": "ledig (sensor, {t})",
+      "occupied": "optaget (sensor, {t})",
+      "stale": "ingen aktuel sensormelding (senest {t})",
+      "none": "ingen sensormelding",
+      "counts": "Inden for {d}: handicapparkeringspladser med sensor: {n}, heraf meldt ledige: {free} og optaget: {occupied}; resten uden aktuel melding.",
+      "permit": "Kun for indehavere af et handicapparkeringskort. „Ingen aktuel sensormelding“ betyder ukendt, ikke ledig.",
+      "site": "reserverede pladser: {n}{when} (ingen sensor, ingen belægning offentliggjort)",
+      "siteWhen": ", reserveret: „{w}“",
+      "siteCounts": "Uden sensor inden for {d}: placeringer: {sites}, reserverede pladser i alt: {spaces} — om en plads er ledig, offentliggøres ikke.",
+      "permitOnly": "Kun for indehavere af et handicapparkeringskort."
+    }
   },
   "board": {
     "colTime": "Tid",

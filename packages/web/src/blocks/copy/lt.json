@@ -1085,7 +1085,25 @@
       "vakarus",
       "šiaurės vakarus"
     ],
-    "prHead": "P+R aikštelės iš {db} ({lic}), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais"
+    "prHead": "P+R aikštelės iš {db} ({lic}), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
+    "sa": {
+      "adapter": "{db} įrašai jų šaltinio licencijuoti pagal {lic} („share-alike“): kiekvienas, kuris juos perduoda ar ką nors jais remdamasis sukuria, turi rezultatą paskelbti pagal tą pačią licenciją ir su šia šaltinio nuoroda. Savo adaptaciją skelbiame pagal",
+      "notCarried": "užimtumo neperduodame"
+    },
+    "bays": {
+      "head": "Neįgaliųjų stovėjimo vietos gatvėje (jutiklis)",
+      "headStatic": "Neįgaliųjų stovėjimo vietos gatvėje",
+      "free": "laisva (jutiklis, {t})",
+      "occupied": "užimta (jutiklis, {t})",
+      "stale": "dabartinio jutiklio rodmens nėra (paskutinis {t})",
+      "none": "jutiklio rodmens nėra",
+      "counts": "{d} spinduliu: neįgaliųjų vietų su jutikliu {n}, iš jų pranešta laisvų {free} ir užimtų {occupied}; kitos dabartinio rodmens neturi.",
+      "permit": "Tik turintiems neįgaliojo automobilio statymo kortelę. „Dabartinio jutiklio rodmens nėra“ reiškia nežinoma, o ne laisva.",
+      "site": "rezervuotų vietų: {n}{when} (be jutiklio, užimtumas neskelbiamas)",
+      "siteWhen": ", rezervuota: „{w}“",
+      "siteCounts": "Be jutiklio {d} spinduliu: vietų {sites}, jose iš viso rezervuotų vietų {spaces} — ar vieta laisva, neskelbiama.",
+      "permitOnly": "Tik turintiems neįgaliojo automobilio statymo kortelę."
+    }
   },
   "board": {
     "colTime": "Laikas",

@@ -1085,7 +1085,25 @@
       "západne",
       "severozápadne"
     ],
-    "prHead": "Parkoviská P+R z {db} ({lic}), vedené samostatne – neporovnané s údajmi vyššie"
+    "prHead": "Parkoviská P+R z {db} ({lic}), vedené samostatne – neporovnané s údajmi vyššie",
+    "sa": {
+      "adapter": "Záznamy z {db} sú pod licenciou {lic} (share-alike), tak ich licencuje zdroj: kto ich odovzdáva ďalej alebo z nich odvodzuje niečo nové, musí výsledok zverejniť pod tou istou licenciou a s týmto uvedením zdroja. Naše spracovanie zverejňujeme pod licenciou",
+      "notCarried": "obsadenosť nepreberáme"
+    },
+    "bays": {
+      "head": "Parkovacie miesta pre ľudí so zdravotným postihnutím pri ceste (senzor)",
+      "headStatic": "Parkovacie miesta pre ľudí so zdravotným postihnutím pri ceste",
+      "free": "voľné (senzor, {t})",
+      "occupied": "obsadené (senzor, {t})",
+      "stale": "žiadny aktuálny údaj senzora (naposledy {t})",
+      "none": "žiadny údaj senzora",
+      "counts": "Do {d}: miesta pre ľudí so zdravotným postihnutím so senzorom: {n}, z toho hlásené voľné: {free}, obsadené: {occupied}; ostatné bez aktuálneho údaja.",
+      "permit": "Len pre držiteľov parkovacieho preukazu pre ľudí so zdravotným postihnutím. „Žiadny aktuálny údaj senzora“ znamená neznáme, nie voľné.",
+      "site": "vyhradené miesta: {n}{when} (bez senzora, obsadenosť sa nezverejňuje)",
+      "siteWhen": ", vyhradené: „{w}“",
+      "siteCounts": "Bez senzora do {d}: lokality: {sites}, spolu vyhradených miest: {spaces} – či je miesto voľné, sa nezverejňuje.",
+      "permitOnly": "Len pre držiteľov parkovacieho preukazu pre ľudí so zdravotným postihnutím."
+    }
   },
   "board": {
     "colTime": "Čas",

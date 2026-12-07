@@ -1037,7 +1037,25 @@
       "batısında",
       "kuzeybatısında"
     ],
-    "prHead": "{db}'den P+R otoparkları ({lic}), ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmamıştır"
+    "prHead": "{db}'den P+R otoparkları ({lic}), ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmamıştır",
+    "sa": {
+      "adapter": "Kaynak, {db} kayıtlarını {lic} (share-alike) lisansıyla verir: bunları başkasına aktaran ya da bunlardan yeni bir şey türeten, sonucu aynı lisansla ve bu kaynak belirtimiyle yayımlamak zorundadır. Kendi işlememizi şu lisansla yayımlıyoruz:",
+      "notCarried": "doluluk bilgisini almıyoruz"
+    },
+    "bays": {
+      "head": "Sokakta engelli park yerleri (sensör)",
+      "headStatic": "Sokakta engelli park yerleri",
+      "free": "boş (sensör, {t})",
+      "occupied": "dolu (sensör, {t})",
+      "stale": "güncel sensör verisi yok (son {t})",
+      "none": "sensör verisi yok",
+      "counts": "{d} içinde: sensörlü {n} engelli park yeri, bunlardan {free} boş ve {occupied} dolu bildirildi; diğerlerinin güncel verisi yok.",
+      "permit": "Yalnızca geçerli engelli park kartı sahipleri için. “Güncel sensör verisi yok” bilinmiyor demektir, boş değil.",
+      "site": "ayrılmış yer: {n}{when} (sensör yok, doluluk yayımlanmıyor)",
+      "siteWhen": ", ayrılma: “{w}”",
+      "siteCounts": "{d} içinde sensörsüz: {sites} konum, toplam {spaces} ayrılmış yer; bir yerin boş olup olmadığı yayımlanmıyor.",
+      "permitOnly": "Yalnızca geçerli engelli park kartı sahipleri için."
+    }
   },
   "board": {
     "colTime": "Saat",

@@ -1038,7 +1038,25 @@
       "oeste",
       "noroeste"
     ],
-    "prHead": "P+R de {db} ({lic}), mantenidos aparte, sin contrastar con las entradas de arriba"
+    "prHead": "P+R de {db} ({lic}), mantenidos aparte, sin contrastar con las entradas de arriba",
+    "sa": {
+      "adapter": "Su fuente publica las entradas de {db} con licencia {lic} (compartir igual): quien las transmita o construya algo a partir de ellas debe publicar el resultado con la misma licencia y con esta atribución. Publicamos nuestra adaptación bajo",
+      "notCarried": "ocupación no incorporada por nosotros"
+    },
+    "bays": {
+      "head": "Plazas para personas con discapacidad en la calle (sensor)",
+      "headStatic": "Plazas para personas con discapacidad en la calle",
+      "free": "libre (sensor, {t})",
+      "occupied": "ocupada (sensor, {t})",
+      "stale": "sin lectura actual del sensor (última: {t})",
+      "none": "sin lectura del sensor",
+      "counts": "En un radio de {d}: plazas para personas con discapacidad con sensor: {n}; libres: {free}, ocupadas: {occupied}; el resto no tiene lectura actual.",
+      "permit": "Solo para titulares de la tarjeta de estacionamiento para personas con discapacidad. «Sin lectura actual del sensor» significa desconocido, no libre.",
+      "site": "plazas reservadas: {n}{when} (sin sensor, no se publica la ocupación)",
+      "siteWhen": ", reservadas: «{w}»",
+      "siteCounts": "Sin sensor en un radio de {d}: ubicaciones: {sites}, con {spaces} plazas reservadas entre todas; no se publica si una plaza está libre.",
+      "permitOnly": "Solo para titulares de la tarjeta de estacionamiento para personas con discapacidad."
+    }
   },
   "board": {
     "colTime": "Hora",

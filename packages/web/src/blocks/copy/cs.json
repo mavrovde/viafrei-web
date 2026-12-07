@@ -1067,7 +1067,25 @@
       "západ",
       "severozápad"
     ],
-    "prHead": "Parkoviště P+R z {db} ({lic}), vedená zvlášť — neporovnávaná s údaji výše"
+    "prHead": "Parkoviště P+R z {db} ({lic}), vedená zvlášť — neporovnávaná s údaji výše",
+    "sa": {
+      "adapter": "Záznamy z {db} jsou pod licencí {lic} (share-alike), jak je licencuje zdroj: kdo je předává dál nebo z nich odvozuje něco nového, musí výsledek zveřejnit pod stejnou licencí a s tímto uvedením zdroje. Naše zpracování zveřejňujeme pod licencí",
+      "notCarried": "obsazenost nepřebíráme"
+    },
+    "bays": {
+      "head": "Vyhrazená místa pro ZTP u ulice (senzor)",
+      "headStatic": "Vyhrazená místa pro ZTP u ulice",
+      "free": "volno (senzor, {t})",
+      "occupied": "obsazeno (senzor, {t})",
+      "stale": "žádné aktuální hlášení senzoru (naposledy {t})",
+      "none": "žádné hlášení senzoru",
+      "counts": "V okruhu {d}: místa pro ZTP se senzorem: {n}, z toho hlášeno volných: {free} a obsazených: {occupied}; ostatní bez aktuálního hlášení.",
+      "permit": "Jen pro držitele parkovacího průkazu pro osoby se zdravotním postižením. „Žádné aktuální hlášení senzoru“ znamená neznámé, ne volné.",
+      "site": "vyhrazená místa: {n}{when} (bez senzoru, obsazenost se nezveřejňuje)",
+      "siteWhen": ", vyhrazeno: „{w}“",
+      "siteCounts": "Bez senzoru v okruhu {d}: lokality: {sites}, vyhrazených míst celkem: {spaces} — zda je místo volné, se nezveřejňuje.",
+      "permitOnly": "Jen pro držitele parkovacího průkazu pro osoby se zdravotním postižením."
+    }
   },
   "board": {
     "colTime": "Čas",

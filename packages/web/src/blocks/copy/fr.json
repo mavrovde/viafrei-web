@@ -1038,7 +1038,25 @@
       "ouest",
       "nord-ouest"
     ],
-    "prHead": "P+R de {db} ({lic}), tenus à part — non recoupés avec les entrées ci-dessus"
+    "prHead": "P+R de {db} ({lic}), tenus à part — non recoupés avec les entrées ci-dessus",
+    "sa": {
+      "adapter": "Les entrées de {db} sont placées par leur source sous licence {lic} (partage à l’identique) : quiconque les transmet ou construit quelque chose à partir d’elles doit publier le résultat sous la même licence et avec cette attribution. Nous publions notre adaptation sous",
+      "notCarried": "occupation non reprise par nous"
+    },
+    "bays": {
+      "head": "Places pour personnes handicapées dans la rue (capteur)",
+      "headStatic": "Places pour personnes handicapées dans la rue",
+      "free": "libre (capteur, {t})",
+      "occupied": "occupée (capteur, {t})",
+      "stale": "pas de relevé actuel du capteur (dernier : {t})",
+      "none": "pas de relevé du capteur",
+      "counts": "Dans un rayon de {d} : places pour personnes handicapées avec capteur : {n}, dont libres : {free}, occupées : {occupied} ; les autres n’ont pas de relevé actuel.",
+      "permit": "Réservé aux titulaires d’une carte de stationnement pour personnes handicapées. « Pas de relevé actuel du capteur » signifie inconnu, pas libre.",
+      "site": "places réservées : {n}{when} (sans capteur, aucune occupation publiée)",
+      "siteWhen": ", réservées : « {w} »",
+      "siteCounts": "Sans capteur dans un rayon de {d} : sites : {sites}, avec au total {spaces} places réservées — on ne publie pas si une place est libre.",
+      "permitOnly": "Réservé aux titulaires d’une carte de stationnement pour personnes handicapées."
+    }
   },
   "board": {
     "colTime": "Heure",

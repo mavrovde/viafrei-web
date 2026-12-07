@@ -432,7 +432,7 @@ describe("the exit page's place cards", () => {
 
   it("are the area's error when no card's read answered", async () => {
     const fail = () => problem(503, "unavailable");
-    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listNeighbouringPlaces", "getDrivingRules"].map((k) => [k, fail]));
+    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules"].map((k) => [k, fail]));
     const { cache } = cacheOf({ respond });
     expect((await placeCardsArea(cache, "de", AT, "A3 AS Passau-Nord")).kind).toBe("error");
   });

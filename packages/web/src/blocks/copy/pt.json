@@ -1038,7 +1038,25 @@
       "oeste",
       "noroeste"
     ],
-    "prHead": "Parques dissuasores de {db} ({lic}), mantidos à parte — não cruzados com as indicações acima"
+    "prHead": "Parques dissuasores de {db} ({lic}), mantidos à parte — não cruzados com as indicações acima",
+    "sa": {
+      "adapter": "Os registos de {db} são licenciados pela fonte sob {lic} (share-alike): quem os transmitir ou deles derivar algo novo tem de publicar o resultado sob a mesma licença e com esta atribuição. Publicamos a nossa adaptação sob",
+      "notCarried": "ocupação não utilizada por nós"
+    },
+    "bays": {
+      "head": "Lugares para pessoas com deficiência na via pública (sensor)",
+      "headStatic": "Lugares para pessoas com deficiência na via pública",
+      "free": "livre (sensor, {t})",
+      "occupied": "ocupado (sensor, {t})",
+      "stale": "sem leitura atual do sensor (última às {t})",
+      "none": "sem leitura do sensor",
+      "counts": "Num raio de {d}: lugares para pessoas com deficiência com sensor: {n}, comunicados livres: {free}, ocupados: {occupied}; os restantes sem leitura atual.",
+      "permit": "Apenas para titulares de cartão de estacionamento para pessoas com deficiência. «Sem leitura atual do sensor» quer dizer desconhecido, não livre.",
+      "site": "lugares reservados: {n}{when} (sem sensor, sem ocupação publicada)",
+      "siteWhen": ", reservados: «{w}»",
+      "siteCounts": "Sem sensor num raio de {d}: locais: {sites}, com um total de {spaces} lugares reservados — não é publicado se um lugar está livre.",
+      "permitOnly": "Apenas para titulares de cartão de estacionamento para pessoas com deficiência."
+    }
   },
   "board": {
     "colTime": "Hora",

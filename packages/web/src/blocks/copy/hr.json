@@ -1061,7 +1061,25 @@
       "zapadno",
       "sjeverozapadno"
     ],
-    "prHead": "P+R parkirališta iz izvora {db} ({lic}), vode se zasebno — nisu usklađena s gornjim podacima"
+    "prHead": "P+R parkirališta iz izvora {db} ({lic}), vode se zasebno — nisu usklađena s gornjim podacima",
+    "sa": {
+      "adapter": "Unosi iz izvora {db} licencirani su pod {lic} (dijeli pod istim uvjetima) od svog izvora: tko ih prosljeđuje ili na njima nešto gradi, mora rezultat objaviti pod istom licencom i s ovim navodom izvora. Našu obradu objavljujemo pod",
+      "notCarried": "popunjenost ne preuzimamo"
+    },
+    "bays": {
+      "head": "Mjesta za osobe s invaliditetom uz ulicu (senzor)",
+      "headStatic": "Mjesta za osobe s invaliditetom uz ulicu",
+      "free": "slobodno (senzor, {t})",
+      "occupied": "zauzeto (senzor, {t})",
+      "stale": "nema trenutačnog očitanja senzora (posljednje {t})",
+      "none": "nema očitanja senzora",
+      "counts": "U krugu od {d}: mjesta za osobe s invaliditetom sa senzorom: {n}, od toga javljeno slobodnih {free} i zauzetih {occupied}; ostala bez trenutačnog očitanja.",
+      "permit": "Samo za imatelje parkirne iskaznice za osobe s invaliditetom. „Nema trenutačnog očitanja senzora“ znači nepoznato, a ne slobodno.",
+      "site": "rezervirana mjesta: {n}{when} (bez senzora, popunjenost se ne objavljuje)",
+      "siteWhen": ", rezervirano: „{w}“",
+      "siteCounts": "Bez senzora u krugu od {d}: lokacije: {sites}, ukupno rezerviranih mjesta: {spaces} — je li mjesto slobodno, ne objavljuje se.",
+      "permitOnly": "Samo za imatelje parkirne iskaznice za osobe s invaliditetom."
+    }
   },
   "board": {
     "colTime": "Vrijeme",

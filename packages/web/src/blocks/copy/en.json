@@ -1037,7 +1037,25 @@
       "west",
       "north-west"
     ],
-    "prHead": "P+R sites from {db} ({lic}), held separately — not cross-checked with the entries above"
+    "prHead": "P+R sites from {db} ({lic}), held separately — not cross-checked with the entries above",
+    "sa": {
+      "adapter": "The {db} entries are licensed {lic} (share-alike) by their source: anyone who passes them on, or builds something on them, must release the result under the same licence and with this attribution. We release our adaptation under",
+      "notCarried": "occupancy not carried by us"
+    },
+    "bays": {
+      "head": "Disabled-badge bays on the street (sensor)",
+      "headStatic": "Disabled-badge bays on the street",
+      "free": "free (sensor, {t})",
+      "occupied": "occupied (sensor, {t})",
+      "stale": "no current sensor reading (last {t})",
+      "none": "no sensor reading",
+      "counts": "Within {d}: {n} disabled-badge bays with a sensor, {free} reported free and {occupied} occupied; the rest have no current reading.",
+      "permit": "For holders of a disabled parking permit only. “No current sensor reading” means unknown, not free.",
+      "site": "reserved spaces: {n}{when} (no sensor, no occupancy published)",
+      "siteWhen": ", reserved: “{w}”",
+      "siteCounts": "Without a sensor within {d}: {sites} site(s) with {spaces} reserved spaces between them — whether a space is free is not published.",
+      "permitOnly": "For holders of a disabled parking permit only."
+    }
   },
   "board": {
     "colTime": "Time",
