@@ -6,14 +6,21 @@
  * that run's logs) and the files go, longest first, each to the shard with the least time so far (ties: the lower
  * shard, then the path), so the plan is the same on every runner and every shard ends near the mean.
  *
- * A file the table does not know counts as the table's mean; test/shard-plan.test.ts fails until the table lists
- * every browser file and nothing else, so a new file is measured or estimated on purpose.
+ * A browser file the table does not know stops the run (`missingSeconds`, thrown by the sequencer with the file's
+ * path), and test/shard-plan.test.ts fails until the table lists every browser file and nothing else, so a new file
+ * is measured or estimated on purpose. The planner itself costs an unknown file at the table's mean; only its own
+ * tests reach that.
  */
 import { readFileSync } from "node:fs";
 
 /** The measured seconds of each browser file, by its path from the repository root. */
 export function shardSeconds(): Readonly<Record<string, number>> {
   return JSON.parse(readFileSync(new URL("./shard-seconds.json", import.meta.url), "utf8")) as Record<string, number>;
+}
+
+/** The files the table holds no seconds for, in the order given. */
+export function missingSeconds(files: readonly string[], seconds: Readonly<Record<string, number>>): readonly string[] {
+  return files.filter((f) => !Object.hasOwn(seconds, f));
 }
 
 /** The files of each of `count` shards (index 0 = shard 1), each list in the order given. */

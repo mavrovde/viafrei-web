@@ -258,7 +258,8 @@ jobs:
     needs: gate
     if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'
     runs-on: ubuntu-24.04
-    # measured 11.7 min (release run 47804545479)
+    # measured 11.7 min against the 15-minute cap (release run 47804545479); record this job's time
+    # from the next release run here, as its margin under the cap is the smallest of the release's jobs
     timeout-minutes: 15
     permissions:
       contents: read

@@ -7,7 +7,7 @@ import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { TestSpecification } from "vitest/node";
 import { AXE_PARTS, a11yPaths, axePaths } from "../e2e/a11y-axe.js";
-import { planShards, shardSeconds } from "../e2e/shard-plan.js";
+import { missingSeconds, planShards, shardSeconds } from "../e2e/shard-plan.js";
 import { TimedSequencer } from "../e2e/timed-sequencer.js";
 
 /** The release's browser matrix (release.yml, web-e2e): `--shard k/SHARDS`. */
@@ -50,6 +50,14 @@ describe("the browser suite's shards, by measured time", () => {
     for (let k = 1; k <= SHARDS; k++) expect((await seq({ index: k, count: SHARDS }).shard(specs)).map((s) => s.moduleId)).toEqual(plan[k - 1]!.map((f) => `/repo/${f}`));
     expect(await seq(undefined).shard(specs)).toBe(specs);
     expect(await seq({ index: SHARDS + 1, count: SHARDS }).shard(specs)).toEqual([]);
+  });
+
+  it("the sequencer refuses a browser file the table holds no seconds for, and names it", async () => {
+    const seq = new TimedSequencer({ config: { root: "/repo", shard: { index: 1, count: SHARDS } } } as never);
+    const specs = [...files, "packages/web/e2e/unmeasured-new.e2e.ts"].map((f) => ({ moduleId: `/repo/${f}` }) as unknown as TestSpecification);
+    await expect(seq.shard(specs)).rejects.toThrow(/shard-seconds\.json for: packages\/web\/e2e\/unmeasured-new\.e2e\.ts — /u);
+    expect(missingSeconds(["a", "b", "c"], { b: 1 })).toEqual(["a", "c"]);
+    expect(missingSeconds(["toString"], {})).toEqual(["toString"]);
   });
 
   it("the axe parts audit every page of the map once, each part a file of its own", () => {
