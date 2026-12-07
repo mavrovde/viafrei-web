@@ -39,11 +39,37 @@ import { areaError, type ObjectArea } from "../lib/object-area.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
 import { calendarDay } from "../lib/dates.js";
 import { mapPart } from "./map-app.js";
+import { creditsFor, offerHtml } from "./motorway-layers.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: 5_000, nearby: 15_000, speed: 5_000 } as const;
-/** How many rows each card asks for and shows (an answer that holds more is cut to it). */
-export const PLACE_LIMITS = { roads: 20, stations: 5, parking: 5, lorry: 3, charging: 5, speed: 20 } as const;
+/**
+ * How many rows each card asks for. The parking, lorry and charging cards show at most `PLACE_SHOWN` of them, the
+ * main app's rule (`withinRing`); speed asks the API's most (50), as the main app lists every site in its ring.
+ */
+export const PLACE_LIMITS = { roads: 20, stations: 5, parking: 20, lorry: 3, charging: 5, speed: 50 } as const;
+/** The rows a listing card shows (the main app's `CARD_ROWS`). */
+export const PLACE_SHOWN = 3;
+/** The main app's rings, metres: a card's rows are those inside the ring its nearest row falls in. */
+export const PLACE_RINGS = [5_000, 15_000, 50_000] as const;
+/** OpenStreetMap's car parks on the parking card, at most (the main app's `OSM_PARKING_CARD_MAX`). */
+export const OSM_PARKING_SHOWN = 5;
+/** An OpenStreetMap car park this near a listed site is that site (the main app's `OSM_TWIN_M`). */
+export const OSM_TWIN_M = 75;
+
+/**
+ * The rows a card shows, as the main app's `withinRing`: those inside the ring its nearest row falls in, nearest
+ * first, at most `max`; the ring with them. A row without a distance is never shown; nothing inside the last ring: null.
+ */
+export function withinRing<T extends Readonly<Record<string, unknown>>>(rows: readonly T[], max: number): { readonly ringM: number; readonly rows: readonly T[] } | null {
+  const placed = rows.flatMap((x) => {
+    const m = num(x["distanceM"]);
+    return m === null ? [] : [{ x, m }];
+  });
+  const sorted = placed.sort((a, b) => a.m - b.m);
+  const ringM = PLACE_RINGS.find((r) => (sorted[0]?.m ?? Infinity) <= r);
+  return ringM === undefined ? null : { ringM, rows: sorted.filter((r) => r.m <= ringM).slice(0, max).map((r) => r.x) };
+}
 /** The everyday needs, each its own card, in the main app's order. */
 export const NEEDS = ["groceries", "health", "money", "food", "lodging", "garage", "police", "toilets"] as const;
 type Need = (typeof NEEDS)[number];
@@ -361,18 +387,58 @@ export function parkingRow(lang: Lang, id: "parking" | "lorry", x: Readonly<Reco
 }
 
 /** Parking (or lorry parking): the nearest sites, each with its spaces and, where the operator publishes it, its occupancy. */
-function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date): string {
+function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, ringM: number, now: Date, nearby: BlockRead | null = null): string {
   const c = BLOCKS_COPY[lang].place;
   const p = c.parking;
   const title = c.title[id];
   if (r === null || !Array.isArray(r.data)) return errorCard(lang, id, title);
-  const rows = r.data.filter(isObj).slice(0, PLACE_LIMITS[id]);
-  if (rows.length === 0) return cardHtml(id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  // the main app's rows: inside the ring of the nearest, at most three
+  const shown = withinRing(r.data.filter(isObj), PLACE_SHOWN);
+  const rows = shown?.rows ?? [];
+  // OpenStreetMap's car parks in a block of their own (the city card only)
+  const osm = id === "parking" ? osmParkingHtml(lang, nearby, rows) : "";
+  if (rows.length === 0 && osm === "") return cardHtml(id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
   const withheld = rows.some((x) => x["termsRequired"] === true);
   const items = rows.map((x) => parkingRow(lang, id, x));
   // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where to ask
   const live = withheld || id === "lorry" ? note(p.noLive) : "";
-  return cardHtml(id, title, lead(fill(c.ring, { d: ring(lang, ringM) })) + list(items) + live + staleHtml(lang, r, now), footOf(lang, r, rows));
+  const main = shown === null ? "" : lead(fill(c.ring, { d: ring(lang, shown.ringM) })) + list(items) + live;
+  return cardHtml(id, title, main + osm + staleHtml(lang, r, now), footOf(lang, r, rows));
+}
+
+const pointAt = (x: Readonly<Record<string, unknown>>): { readonly lat: number; readonly lon: number } | null => {
+  const l = isObj(x["location"]) ? x["location"] : {};
+  const lat = num(l["lat"]);
+  const lon = num(l["lon"]);
+  return lat === null || lon === null ? null : { lat, lon };
+};
+
+/** Great-circle metres between two points: enough to say two car parks are one. */
+function metresBetween(a: { readonly lat: number; readonly lon: number }, b: { readonly lat: number; readonly lon: number }): number {
+  const rad = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * OpenStreetMap's car parks around the point (`listNearby`'s `osmParking`, read for the needs cards already), as the
+ * main app's parking card adds them: inside its first ring, none within `OSM_TWIN_M` of a site listed above, at most
+ * `OSM_PARKING_SHOWN`, nearest first, with the database's credit and the ODbL offer; "" when none.
+ */
+function osmParkingHtml(lang: Lang, nearby: BlockRead | null, listed: readonly Readonly<Record<string, unknown>>[]): string {
+  if (nearby === null || !isObj(nearby.data)) return "";
+  const points = listed.map(pointAt).filter((q): q is { readonly lat: number; readonly lon: number } => q !== null);
+  const rows = arr(nearby.data["osmParking"])
+    .filter(isObj)
+    .flatMap((o) => {
+      const m = num(o["distanceM"]);
+      const q = pointAt(o);
+      return m === null || m > PLACE_RINGS[0] || (q !== null && points.some((l) => metresBetween(l, q) <= OSM_TWIN_M)) ? [] : [{ name: str(o["name"]) ?? "", m, q }];
+    })
+    .slice(0, OSM_PARKING_SHOWN);
+  if (rows.length === 0) return "";
+  const items = rows.map((o) => `<li>${nameHtml(o.name)} · ${esc(distanceText(lang, o.m))}${mapPart(lang, o.q?.lat, o.q?.lon)}</li>`);
+  return `<div class="pcard__osm">${note(BLOCKS_COPY[lang].mw.parking.osm)}${list(items)}${creditsFor(lang, nearby, new Set(["osm"]))}${offerHtml(lang)}</div>`;
 }
 
 /** Roads: the messages around the point, each row the shared entry (the motorway pages' own). */
@@ -422,11 +488,14 @@ function chargingCard(lang: Lang, r: BlockRead | null, now: Date, own: OwnSite |
   const c = BLOCKS_COPY[lang].place;
   const k = c.charging;
   if (r === null || !Array.isArray(r.data)) return errorCard(lang, "charging", c.title.charging);
-  const rows = r.data.filter(isObj).slice(0, PLACE_LIMITS.charging);
-  const d = ring(lang, PLACE_RINGS_M.charging);
-  if (rows.length === 0) return cardHtml("charging", c.title.charging, lead(fill(c.none, { d, list: c.title.charging })) + staleHtml(lang, r, now), footOf(lang, r, rows));
-  // the main app credits the rows it shows: the page's own site, left out, is not credited either
-  const kept = withoutOwnSite(rows, own);
+  // the main app's rows: without the page's own site, inside the ring of the nearest, at most three; the main app
+  // credits the rows it shows, so the page's own site, left out, is not credited either
+  const sites = r.data.filter(isObj);
+  const others = withoutOwnSite(sites, own);
+  const shown = withinRing(others, PLACE_SHOWN);
+  const kept = shown?.rows ?? [];
+  const d = ring(lang, shown?.ringM ?? PLACE_RINGS_M.charging);
+  if (kept.length === 0) return cardHtml("charging", c.title.charging, lead(fill(c.none, { d, list: c.title.charging })) + staleHtml(lang, r, now), footOf(lang, r, kept, others.length === sites.length));
   const { items, unknown } = chargingItems(lang, kept, now);
   return cardHtml("charging", c.title.charging, lead(fill(c.ring, { d })) + list(items) + (unknown ? note(k.unknownNote) : "") + staleHtml(lang, r, now), footOf(lang, r, kept, false));
 }
@@ -801,7 +870,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     warnings: () => warningsCard(lang, reads.weather, o.now),
     stations: () => stationsCard(lang, reads.stops, o.now),
     fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml("fuel", c.title.fuel, o.fuel)),
-    parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now),
+    parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby),
     roads: () => roadsCard(lang, reads.roads, o.now),
     motorways: () => motorwaysCard(lang, reads.nearby, o.now),
     lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now),

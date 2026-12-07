@@ -9,7 +9,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { AREA_SHAPE } from "../src/lib/object-area.js";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
@@ -216,18 +216,25 @@ describe("the place cards from the API", () => {
       row("Beispielhaus D", { state: "open", free: 7, total: 0 }),
       row("Beispielhaus E", { state: "open", free: null, total: 40 }),
     ];
-    const reads: PlaceCardReads = { roads: null, weather: null, parking: blockOf({ ...r, data: rows }), lorry: null, charging: null, nearby: null, stops: null, speed: null };
-    const html = card(renderPlaceCards("en", reads, { label: "Köln", slug: "koeln", now: NOW }), "parking");
-    const states = all(html, ".pcard__list li").map((li) => { const st = first(li, ".pcard__state"); return st === null ? null : text(st); });
-    expect(states).toEqual([P.full, P.closed, `${fill(P.free, { n: 25 })}, ${fill(P.pct, { p: 75 })}`, fill(P.free, { n: 7 }), null]);
+    // the card shows three rows (the main app's CARD_ROWS): the five states in two cards
+    const states = (part: typeof rows) => {
+      const reads: PlaceCardReads = { roads: null, weather: null, parking: blockOf({ ...r, data: part }), lorry: null, charging: null, nearby: null, stops: null, speed: null };
+      const html = card(renderPlaceCards("en", reads, { label: "Köln", slug: "koeln", now: NOW }), "parking");
+      return all(html, ".pcard__list li").map((li) => { const st = first(li, ".pcard__state"); return st === null ? null : text(st); });
+    };
+    expect([...states(rows.slice(0, 3)), ...states(rows.slice(3))]).toEqual([P.full, P.closed, `${fill(P.free, { n: 25 })}, ${fill(P.pct, { p: 75 })}`, fill(P.free, { n: 7 }), null]);
   });
 
-  it("list lorry parks and rest areas together, nearest first, and say the card is unread when either read fails", async () => {
+  it("list lorry parks and rest areas together, nearest first, inside the nearest one's ring, and say the card is unread when either read fails", async () => {
     const s = snap("listParkingOptions");
     const row = (kind: string, name: string, distanceM: number) => ({ ...(s.data as Record<string, unknown>[])[0], kind, name, distanceM, occupancy: null });
     const byKind = (url: URL): MockReply => ok({ ...s, data: url.searchParams.get("kind") === "truck" ? [row("truck", "Autohof Nord", 9000)] : url.searchParams.get("kind") === "rest_area" ? [row("rest_area", "Rastplatz Süd", 4000)] : [] });
     const { html } = await cards("de", { respond: { listParkingOptions: byKind } });
-    expect(all(card(html, "lorry"), ".pcard__list li").map((li) => text(li).split(" · ")[1])).toEqual(["Rastplatz Süd", "Autohof Nord"]);
+    // the nearest (4 km) falls in the 5 km ring, so the lorry park 9 km away is not listed (the main app's `withinRing`)
+    expect(all(card(html, "lorry"), ".pcard__list li").map((li) => text(li).split(" · ")[1])).toEqual(["Rastplatz Süd"]);
+    const far = (url: URL): MockReply => ok({ ...s, data: url.searchParams.get("kind") === "truck" ? [row("truck", "Autohof Nord", 9000)] : url.searchParams.get("kind") === "rest_area" ? [row("rest_area", "Rastplatz Süd", 14000)] : [] });
+    const both = await cards("de", { respond: { listParkingOptions: far } });
+    expect(all(card(both.html, "lorry"), ".pcard__list li").map((li) => text(li).split(" · ")[1])).toEqual(["Autohof Nord", "Rastplatz Süd"]);
     const half = (url: URL): MockReply => (url.searchParams.get("kind") === "rest_area" ? problem(500, "internal") : byKind(url));
     const broken = await cards("de", { respond: { listParkingOptions: half } });
     expect(failed("de", card(broken.html, "lorry"))).toBe(true);
@@ -235,7 +242,9 @@ describe("the place cards from the API", () => {
 
   it("cut each card to the rows it asked for, nearest first, and link each motorway to its page", async () => {
     const { html } = await cards("de");
-    expect(all(card(html, "parking"), ".pcard__list li").length).toBe(PLACE_LIMITS.parking);
+    // the operators' sites: the main app's three; OpenStreetMap's car parks follow in a list of their own
+    const main = first(card(html, "parking"), ".pcard__list");
+    expect(main === null ? 0 : all(main, "li").length).toBe(PLACE_SHOWN);
     const shields = all(card(html, "motorways"), "a.shield");
     expect(shields.length).toBeGreaterThan(0);
     expect(shields.every((a) => /^\/de\/autobahn\/a\d+$/u.test(a.attrs["href"] ?? ""))).toBe(true);

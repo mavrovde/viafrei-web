@@ -84,7 +84,7 @@ export function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<strin
 }
 
 /** The ODbL offer under a block of OpenStreetMap rows (today's `odbl.offer`, the Impressum linked). */
-function offerHtml(lang: Lang): string {
+export function offerHtml(lang: Lang): string {
   const c = BLOCKS_COPY[lang].mw.parking;
   const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(c.offerLink)}</a>`;
   return `<p class="tile__licence">${esc(fill(c.offer, { link: "\u0000" })).replace("\u0000", link)}</p>`;
