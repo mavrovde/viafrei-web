@@ -29,7 +29,7 @@
  *   consent-gated occupancy), or reads a path in `NEVER_CACHED`.
  * - **An essential read** (`essential: true`: the one read a page cannot stand without, a charging site's own) that
  *   the API refuses with a 429 while no copy is held is asked again, `ESSENTIAL_RETRIES` times at most, after
- *   `ESSENTIAL_RETRY_PAUSE_MS` times the attempt: the API's admission refuses a burst, not the read, so the page is a
+ *   `ESSENTIAL_RETRY_PAUSE_MS` times the attempt, all attempts and pauses within the caller's one deadline: the API's admission refuses a burst, not the read, so the page is a
  *   moment slower rather than a 503. Every other outcome is answered at once, as for any read.
  * - **Concurrent reads of one key** share one API call, and with it the FIRST caller's deadline. A later caller
  *   with a shorter `timeoutMs` waits as long as the first one does, never longer than `API_MAX_TIMEOUT_MS` (a cache's own `maxTimeoutMs`).
@@ -51,12 +51,17 @@ export const DEFAULT_RULE: CacheRule = { freshMs: 30_000, maxStaleMs: 10 * 60_00
 /** How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this). */
 export const ESSENTIAL_RETRIES = 2;
 export const ESSENTIAL_RETRY_PAUSE_MS = 250;
+/** The least time an essential read's next attempt is given: with less left of the caller's deadline, none is made. */
+export const ESSENTIAL_MIN_ATTEMPT_MS = 250;
 
 /**
  * The site cache's own rules (`siteApiCache`): answers that change rarely are kept long, keyed as every read is.
  *  - `/v1/driving-rules`: the curated rules and the published zone boundaries, reviewed every few weeks;
  *  - `/v1/speed-cameras`: the planned enforcement of the day and OpenStreetMap's fixed sites, read per grid cell
- *    (`readSpeedCell`), so one answer serves every page of a cell for its life.
+ *    (`readSpeedCell`), so one answer serves every page of a cell for its life. The API answers for the Europe/Berlin
+ *    day of its answer and leaves out an announced mobile check whose last day is past, so a fresh read never lists
+ *    a past day's check; a copy read before midnight lists the evening's checks of the day before until it is read
+ *    again (an hour at most while the API answers, its stale life while it refuses).
  */
 export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
   "/v1/driving-rules": { freshMs: 6 * 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 },
@@ -246,11 +251,17 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       touch(key, held);
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt };
     }
+    const started = now();
     let r = await read(url, held?.etag ?? null, timeoutMs);
-    // an essential read the API's admission refused, with no copy to answer from: asked again after a pause
+    // an essential read the API's admission refused, with no copy to answer from: asked again after a pause, every
+    // attempt within the one deadline of the caller (`timeoutMs` in all); no attempt when what is left of it is less
+    // than the pause and `ESSENTIAL_MIN_ATTEMPT_MS`
     for (let n = 1; essential && held === undefined && r.kind === "fail" && r.refused === true && n <= ESSENTIAL_RETRIES; n++) {
-      await sleep(ESSENTIAL_RETRY_PAUSE_MS * n);
-      r = await read(url, null, timeoutMs);
+      const pause = ESSENTIAL_RETRY_PAUSE_MS * n;
+      const left = timeoutMs - (now() - started);
+      if (left < pause + ESSENTIAL_MIN_ATTEMPT_MS) break;
+      await sleep(pause);
+      r = await read(url, null, left - pause);
     }
     if (r.kind === "ok") {
       store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES });

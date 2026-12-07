@@ -5,7 +5,7 @@
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
-import { createApiCache, cacheClassOf, cacheKey, isDefinitive4xx, CONSENT_PARAM, DEFAULT_BUDGET_BYTES, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, NEVER_CACHED, type ApiCacheOptions } from "../src/api/cache.js";
+import { createApiCache, cacheClassOf, cacheKey, isDefinitive4xx, CONSENT_PARAM, ESSENTIAL_MIN_ATTEMPT_MS, ESSENTIAL_RETRY_PAUSE_MS, DEFAULT_BUDGET_BYTES, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, NEVER_CACHED, type ApiCacheOptions } from "../src/api/cache.js";
 import { API_GET_OPERATIONS, API_MAX_TIMEOUT_MS, type ApiFetch, type ApiGetPath } from "../src/api/client.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
@@ -235,6 +235,36 @@ describe("AC3: a failed or late API read serves the last good copy with its age,
     } finally {
       spy.mockRestore();
     }
+  });
+
+  it("an essential read's attempts share the caller's one deadline: a slow 429, then a slow attempt, stay within it", async () => {
+    // worst case: the 429 comes late (1.2 s of 2 s), the second attempt runs to its own deadline (the 550 ms left)
+    let clock = 0;
+    const spy = vi.spyOn(globalThis, "setTimeout");
+    try {
+      const api = fakeApi((_c, n) => {
+        clock += n === 1 ? 1_200 : 550;
+        return { status: 429, body: {} };
+      });
+      const pauses: number[] = [];
+      const cache = createApiCache(base({ fetchImpl: api.fetchImpl, now: () => clock, sleep: (ms) => ((clock += ms), pauses.push(ms), Promise.resolve()) }));
+      expect(await cache.get("/v1/germany", undefined, { essential: true, timeoutMs: 2_000 })).toMatchObject({ state: "error" });
+      // the second attempt is given what is left after the pause; no third: nothing is left for its pause and an attempt
+      expect(spy.mock.calls.map((c) => c[1])).toEqual([2_000, 2_000 - 1_200 - ESSENTIAL_RETRY_PAUSE_MS]);
+      expect(pauses).toEqual([ESSENTIAL_RETRY_PAUSE_MS]);
+      expect(api.calls).toHaveLength(2);
+      expect(clock).toBeLessThanOrEqual(2_000);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("an essential read refused with less left than a pause and a least attempt is not asked again", async () => {
+    let clock = 0;
+    const api = fakeApi(() => ((clock += 2_000 - ESSENTIAL_RETRY_PAUSE_MS - ESSENTIAL_MIN_ATTEMPT_MS + 1), { status: 429, body: {} }));
+    const cache = createApiCache(base({ fetchImpl: api.fetchImpl, now: () => clock, sleep: () => Promise.resolve() }));
+    expect(await cache.get("/v1/germany", undefined, { essential: true, timeoutMs: 2_000 })).toMatchObject({ state: "error" });
+    expect(api.calls).toHaveLength(1);
   });
 
   it("a hanging API asked with 60 s answers within the two-second cap", async () => {

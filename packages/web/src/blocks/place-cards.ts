@@ -28,7 +28,7 @@ import type { Lang } from "../site/pages.js";
 import { motorwayPath } from "../site/motorways.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
@@ -238,11 +238,7 @@ export function lorryRowsAt(r: BlockRead, point: Point, centre: Point): BlockRea
   const kept = near.slice(0, PLACE_LIMITS.lorry);
   const exact = kept.length === PLACE_LIMITS.lorry ? kept[kept.length - 1]!.m < bound : PLACE_RINGS_M.lorry < bound;
   if (!exact) return null;
-  // the credits of the rows kept, and every line that credits no row of the answer (as a point's answer carries them)
-  const rowFamilies = new Set(rows.map((x) => str(x["sourceFamily"])));
-  const keptFamilies = new Set(kept.map((p) => str(p.x["sourceFamily"])));
-  const attribution = r.meta.attribution.filter((a) => keptFamilies.has(a.family) || !rowFamilies.has(a.family));
-  return { ...r, data: kept.map((p) => ({ ...p.x, distanceM: Math.round(p.m) })), meta: { ...r.meta, attribution } };
+  return withRows(r, kept.map((p) => ({ ...p.x, distanceM: Math.round(p.m) })));
 }
 
 /** One lorry kind's read for the point `at`: off its cell's answer when that is exact (`lorryRowsAt`), else at the point. */
@@ -264,20 +260,24 @@ export async function readLorry(cache: ApiCache, lang: Lang, at: string, t: { re
   return mergedRows(a ?? null, b ?? null);
 }
 
-/** The speed read of the cell `at` lies in, with only the rows within the card's ring of `at`. */
+/**
+ * The speed read of the cell `at` lies in, with only the rows within the card's ring of `at`. The API orders a block
+ * by kind and street, not by distance, so a block the cell's answer filled to its limit may have left out a row within
+ * the point's ring; then, or when a row has no location, the point is read as before (its own ring and limit).
+ */
 export async function readSpeedCell(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number } = {}): Promise<BlockRead | null> {
+  const atPoint = (): Promise<BlockRead | null> => readBlock(cache, lang, "/v1/speed-cameras", { at, radius_m: PLACE_RINGS_M.speed, limit: PLACE_LIMITS.speed }, t);
   const [lat, lon] = at.split(",").map(Number);
-  if (lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if (lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon)) return atPoint();
   const point = { lat, lon };
   const r = await readBlock(cache, lang, "/v1/speed-cameras", { at: speedCellOf(point), radius_m: PLACE_RINGS_M.speed + SPEED_CELL_MARGIN_M, limit: PLACE_LIMITS.speed }, t);
   if (r === null || !isObj(r.data)) return r;
-  const within = (v: unknown): unknown =>
-    Array.isArray(v)
-      ? v.filter((x) => {
-          const p = isObj(x) ? pointAt(x) : null;
-          return p !== null && geodesicMetres(point, p) <= PLACE_RINGS_M.speed;
-        })
-      : v;
+  const blocks = [r.data["official"], r.data["osm"]];
+  if (!blocks.every(Array.isArray)) return r;
+  const full = blocks.some((b) => (b as unknown[]).length >= PLACE_LIMITS.speed);
+  const unplaced = blocks.some((b) => (b as unknown[]).some((x) => !isObj(x) || pointAt(x) === null));
+  if (full || unplaced) return atPoint();
+  const within = (v: unknown): unknown => (v as unknown[]).filter((x) => geodesicMetres(point, pointAt(x as Readonly<Record<string, unknown>>)!) <= PLACE_RINGS_M.speed);
   return { ...r, data: { ...r.data, official: within(r.data["official"]), osm: within(r.data["osm"]) } };
 }
 

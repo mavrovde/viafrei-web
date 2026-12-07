@@ -33,7 +33,7 @@ import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
-import { berlinWhen, contextOf, type BlockRead } from "./common.js";
+import { berlinWhen, contextOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
@@ -56,7 +56,11 @@ export const CHARGING_LIST_PATH = CHARGING_NEAR_PATH;
  */
 export const chargingCardQuery = (at: string) => ({ at, radius_m: CHARGING_CARD_RADIUS_M, limit: CHARGING_CARD_LIMIT });
 
-/** The sites nearby off the charging card's answer: its rows within `ENERGY_NEAR_M`, nearest first, as many as a read of them would give. */
+/**
+ * The sites nearby off the charging card's answer: its rows within `ENERGY_NEAR_M`, nearest first, as many as a read of
+ * them would give, with those rows' credits (`withRows`). The API's contract requires every row's `distanceM` (an
+ * integer, never null, in the published ChargingSite schema), so a row without one is malformed and not listed.
+ */
 export function nearOf(card: BlockRead | null): BlockRead | null {
   if (card === null || !Array.isArray(card.data)) return card;
   const rows = card.data
@@ -68,7 +72,7 @@ export function nearOf(card: BlockRead | null): BlockRead | null {
     .sort((a, b) => a.m - b.m)
     .slice(0, ENERGY_ALTERNATIVES_SHOWN + 1)
     .map((r) => r.x);
-  return { ...card, data: rows };
+  return withRows(card, rows);
 }
 /** The characters a page heading may hold and still stand in two lines at 375 px. */
 export const HEADING_MAX = 34;

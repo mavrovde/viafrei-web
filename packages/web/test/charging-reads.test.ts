@@ -203,6 +203,19 @@ describe("the shared reads' rules", () => {
     expect(nearOf(null)).toBeNull();
   });
 
+  it("the sites nearby carry the credits of the rows they list, and the answer's lines that credit no row", () => {
+    const meta = snap("listChargingOptions").meta as unknown as BlockRead["meta"];
+    const fams = [...new Set(meta.attribution.map((a) => a.family))];
+    expect(fams.length).toBeGreaterThanOrEqual(2);
+    const [shown, dropped] = fams as [string, string];
+    // SYNTHETIC: a near row of one family, a far row (beyond ENERGY_NEAR_M) of another
+    const card = { data: [{ id: "a", distanceM: 100, sourceFamily: shown }, { id: "b", distanceM: ENERGY_NEAR_M + 1, sourceFamily: dropped }], meta, heldMs: 0, stale: false } as BlockRead;
+    const got = new Set(nearOf(card)!.meta.attribution.map((a) => a.family));
+    expect(got.has(shown)).toBe(true);
+    expect(got.has(dropped)).toBe(false);
+    for (const f of fams.slice(2)) expect(got.has(f), f).toBe(true);
+  });
+
   it("the speed cell: one centre for the points of a cell; a row outside the point's ring is not listed", async () => {
     expect(speedCellOf({ lat: 50.93836, lon: 6.95513 })).toBe("50.93,6.95");
     expect(speedCellOf({ lat: 50.93999, lon: 6.95999 })).toBe("50.93,6.95");
@@ -220,6 +233,28 @@ describe("the shared reads' rules", () => {
     const r = await readSpeedCell(cache, "de", "50.93836,6.95513");
     expect(asked).toEqual([`?at=50.93%2C6.95&radius_m=${String(PLACE_RINGS_M.speed + SPEED_CELL_MARGIN_M)}&limit=50&lang=de`]);
     expect((r?.data as { osm: unknown[] }).osm).toHaveLength(osm.length - 1);
+  });
+
+  it("a speed block the cell's answer filled to its limit may miss a row of the point's ring: the point is read instead", async () => {
+    const s = snap("listSpeedCameras");
+    const row = (s.data["osm"] as Record<string, unknown>[])[0]!;
+    const point = { lat: 50.93836, lon: 6.95513 };
+    // SYNTHETIC: 60 cameras in the cell's wide ring, all outside the point's 5 km, listed first (the API orders by kind
+    // and street, not distance); one camera 1 km from the point, which a full cell answer leaves out
+    const far = Array.from({ length: 60 }, (_, i) => ({ ...row, id: `far${String(i)}`, location: { lat: point.lat - 5_800 / 111_195, lon: point.lon + (i - 30) * 0.0005 } }));
+    const near = { ...row, id: "near", location: { lat: point.lat + 1_000 / 111_195, lon: point.lon } };
+    const asked: string[] = [];
+    const m = mockOf({
+      listSpeedCameras: (u) => {
+        asked.push(u.searchParams.get("at") ?? "");
+        const rows = u.searchParams.get("at") === speedCellOf(point) ? far : [near];
+        return ok({ ...s, data: { ...s.data, osm: rows.slice(0, PLACE_LIMITS.speed), osmTotal: rows.length } });
+      },
+    });
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    const r = await readSpeedCell(cache, "de", "50.93836,6.95513");
+    expect(asked).toEqual([speedCellOf(point), "50.93836,6.95513"]);
+    expect((r?.data as { osm: { id: string }[] }).osm.map((x) => x.id)).toEqual(["near"]);
   });
 });
 

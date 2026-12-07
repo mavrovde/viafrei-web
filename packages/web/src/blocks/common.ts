@@ -24,6 +24,19 @@ export type BlockRead = { readonly data: unknown; readonly meta: NowMeta; readon
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+/**
+ * `r` with `kept`, some of its rows, as its data, and the credits a read giving only those rows carries: the lines of
+ * the kept rows' families, and every line that credits no row of the answer (the API's own credits of an answer).
+ */
+export function withRows(r: BlockRead, kept: readonly Readonly<Record<string, unknown>>[]): BlockRead {
+  const all = Array.isArray(r.data) ? r.data.filter(isObj) : [];
+  const family = (x: Readonly<Record<string, unknown>>): unknown => x["sourceFamily"];
+  const rowFamilies = new Set(all.map(family));
+  const keptFamilies = new Set(kept.map(family));
+  const attribution = r.meta.attribution.filter((a) => keptFamilies.has(a.family) || !rowFamilies.has(a.family));
+  return { ...r, data: kept, meta: { ...r.meta, attribution } };
+}
+
 /** GET `path` through the site cache; null when the API failed and nothing is kept, or the frame does not hold. */
 export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P> | undefined, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<BlockRead | null> {
   const answer = await cache.get<unknown>(path, params, { apiLang: lang === "de" ? "de" : "en", ...o });
