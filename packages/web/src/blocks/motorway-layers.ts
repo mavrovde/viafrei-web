@@ -20,7 +20,7 @@ import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
-import { atOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, sourcesFoot, speedRowsOn, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { chargingBlockHtml, type Point, type PointState, type Site } from "./charging-page.js";
 import { mapPart } from "./map-app.js";
@@ -320,12 +320,13 @@ function datesHtml(lang: Lang, rows: readonly Record<string, unknown>[]): string
 /** The speed-enforcement card, or "" when nothing is published along the road (never "free of checks"). */
 export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   if (r === null || r.stale || !isObj(r.data)) return "";
-  const official = arr(r.data["official"]).filter(isObj);
+  const listed = arr(r.data["official"]).filter(isObj);
+  const official = speedRowsOn(listed, now);
   const osmAll = arr(r.data["osm"]).filter(isObj);
   if (official.length === 0 && osmAll.length === 0) return "";
   const c = BLOCKS_COPY[lang];
   const osmTotal = Math.max(num(r.data["osmTotal"]) ?? 0, osmAll.length);
-  const more = Math.max(0, (num(r.data["officialTotal"]) ?? official.length) - official.length);
+  const more = Math.max(0, (num(r.data["officialTotal"]) ?? listed.length) - listed.length);
   const osmRows = osmAll.slice(0, SPEED_OSM_SHOWN);
   const fam = (rows: readonly Record<string, unknown>[]): Set<string> => new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
   const plus = (n: number): string => (n > 0 ? `<p class="pcard__note">+${String(n)}</p>` : "");

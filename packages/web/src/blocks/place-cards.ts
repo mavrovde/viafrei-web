@@ -28,7 +28,7 @@ import type { Lang } from "../site/pages.js";
 import { motorwayPath } from "../site/motorways.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, withRows, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
@@ -1034,7 +1034,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang].place;
   const s = c.speed;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return errorCard(lang, "speed", c.title.speed);
-  const rows = [...arr(r.data["official"]), ...arr(r.data["osm"])].filter(isObj).slice(0, PLACE_LIMITS.speed);
+  const rows = [...speedRowsOn(arr(r.data["official"]), now), ...arr(r.data["osm"])].filter(isObj).slice(0, PLACE_LIMITS.speed);
   const d = ring(lang, PLACE_RINGS_M.speed);
   if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + note(s.notice) + staleHtml(lang, r, now), footOf(lang, r, rows));
   const items = rows.map((x) => {

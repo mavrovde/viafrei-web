@@ -193,6 +193,40 @@ describe("a refused read", () => {
   });
 });
 
+describe("a speed copy held across midnight", () => {
+  it("read at 23:30 and rendered at 00:10 Berlin, the copy no longer lists the day before's announced check", async () => {
+    const s = snap("listSpeedCameras");
+    const tpl = (s.data["osm"] as Record<string, unknown>[])[0]!;
+    const point = { lat: 50.93836, lon: 6.95513 };
+    // SYNTHETIC: two announced checks near the point, one ending on 7 December, one on 8 December, and a fixed site
+    const official = [
+      { ...tpl, id: "m7", kind: "mobile_announced", firstDay: "2026-12-07", lastDay: null, locationLabel: "Ringstraße Sieben", location: point },
+      { ...tpl, id: "m8", kind: "mobile_announced", firstDay: "2026-12-07", lastDay: "2026-12-08", locationLabel: "Ringstraße Acht", location: point },
+      { ...tpl, id: "f", kind: "fixed", firstDay: null, lastDay: null, locationLabel: "Ringstraße Fest", location: point },
+    ];
+    const m = mockOf({ listSpeedCameras: () => ok({ ...s, data: { ...s.data, official, officialTotal: 3, osm: [], osmTotal: 0 } }) });
+    const evening = new Date("2026-12-07T22:30:00Z"); // 23:30 Berlin
+    const night = new Date("2026-12-07T23:10:00Z"); // 00:10 Berlin, 8 December
+    let clock = evening.getTime();
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => clock });
+    const speedText = async (now: Date): Promise<string> => {
+      const speed = await readSpeedCell(cache, "de", `${String(point.lat)},${String(point.lon)}`);
+      const html = renderPlaceCards("de", { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed }, { label: "X", slug: null, now });
+      const from = html.indexOf('id="pcard-speed"');
+      return html.slice(from, html.indexOf("</article>", from));
+    };
+    const before = await speedText(evening);
+    expect(before).toContain("Ringstraße Sieben");
+    clock = night.getTime();
+    const after = await speedText(night);
+    // the same copy (fresh for an hour), not a new read
+    expect(m.calls).toHaveLength(1);
+    expect(after).not.toContain("Ringstraße Sieben");
+    expect(after).toContain("Ringstraße Acht");
+    expect(after).toContain("Ringstraße Fest");
+  });
+});
+
 describe("the shared reads' rules", () => {
   it("the sites nearby off the charging card's answer are the rows a read within ENERGY_NEAR_M would give", () => {
     expect(CHARGING_CARD_RADIUS_M).toBeGreaterThanOrEqual(ENERGY_NEAR_M);

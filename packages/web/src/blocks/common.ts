@@ -19,6 +19,20 @@ export function berlinDayOf(at: Date): string {
   return dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 }
 
+/**
+ * The speed rows still true on `now`'s Europe/Berlin day: an announced mobile check whose last day (`lastDay`, else
+ * `firstDay`) is before that day is left out. The API leaves such a check out of a fresh answer; a copy held across
+ * midnight still lists it, so the card drops it when it renders.
+ */
+export function speedRowsOn<T>(rows: readonly T[], now: Date): T[] {
+  const today = berlinDayOf(now);
+  return rows.filter((x) => {
+    if (!isObj(x) || x["kind"] !== "mobile_announced") return true;
+    const last = typeof x["lastDay"] === "string" ? x["lastDay"] : typeof x["firstDay"] === "string" ? x["firstDay"] : null;
+    return last === null || last >= today;
+  });
+}
+
 /** One read of an API answer: its data, its meta, and how long the site's cache has held it (stale = kept past its life). */
 export type BlockRead = { readonly data: unknown; readonly meta: NowMeta; readonly heldMs: number; readonly stale: boolean };
 

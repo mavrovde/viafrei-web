@@ -60,8 +60,8 @@ export const ESSENTIAL_MIN_ATTEMPT_MS = 250;
  *  - `/v1/speed-cameras`: the planned enforcement of the day and OpenStreetMap's fixed sites, read per grid cell
  *    (`readSpeedCell`), so one answer serves every page of a cell for its life. The API answers for the Europe/Berlin
  *    day of its answer and leaves out an announced mobile check whose last day is past, so a fresh read never lists
- *    a past day's check; a copy read before midnight lists the evening's checks of the day before until it is read
- *    again (an hour at most while the API answers, its stale life while it refuses).
+ *    a past day's check; a copy held across midnight still does, and the cards drop it when they render
+ *    (`speedRowsOn`).
  */
 export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
   "/v1/driving-rules": { freshMs: 6 * 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 },
