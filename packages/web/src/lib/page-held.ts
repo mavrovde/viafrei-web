@@ -94,8 +94,10 @@ export function keepRendered(o: {
   readonly raw: string;
   readonly nonce: string;
   readonly flags: Omit<HeldFlags, "cacheControl">;
+  /** The render met an API refusal (`lib/api-problems.ts`): some card is its error, so it never replaces a fuller copy. */
+  readonly apiRefused?: boolean;
 }): boolean {
-  if (o.cls !== "search" || o.perVisitor || o.cookie) return false;
+  if (o.cls !== "search" || o.perVisitor || o.cookie || o.apiRefused === true) return false;
   if (o.method !== "GET" || o.status !== 200 || o.headers.get(DEGRADED_HEADER) !== null || !HELD_PAGE.test(o.url.pathname)) return false;
   if (answerIsPerClient(o.headers)) return false;
   return holdPage(heldKey(o.url, o.mapPlatform), o.raw, o.nonce, { ...o.flags, cacheControl: o.headers.get("cache-control") });

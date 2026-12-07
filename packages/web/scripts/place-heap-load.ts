@@ -5,7 +5,11 @@
  * The place pages are read through the site's own process-wide cache (`siteApiCache`), so every budget is the one
  * derived from this process's old space.
  *
- *   node --max-old-space-size=96 --max-semi-space-size=8 --expose-gc --import tsx packages/web/scripts/place-heap-load.ts [pages]
+ *   node packages/web/scripts/place-heap-load-run.mjs [pages]
+ *
+ * (bundled and run under the production heap flags; under `tsx` the heap also holds tsx's own transformed sources,
+ * which the built server never does: `place-heap-load-run.mjs`). `baselineMiB` is the heap after a full collection
+ * before any store is filled: the modules, the copy and the API mock.
  *
  * Exit 0 when every page rendered and the heap left after a full collection is at most `LIVE_MAX_FRACTION` of the old
  * space; 1 otherwise. `runPlaceHeapLoad` is the run itself (`test/place-heap-load-116.test.ts` runs a short one).
@@ -73,6 +77,7 @@ export type PlaceHeapReport = {
   readonly heapLimitMiB: number;
   readonly oldSpaceMiB: number;
   readonly peakHeapUsedMiB: number;
+  readonly baselineMiB: number;
   readonly liveAfterGcMiB: number;
   readonly liveMaxMiB: number;
   readonly stores: Readonly<Record<"api" | "search" | "sitemap" | "motorway" | "station", StoreFill>>;
@@ -98,6 +103,8 @@ export async function runPlaceHeapLoad(pages: number): Promise<PlaceHeapReport> 
       },
     },
   });
+  (globalThis as { gc?: () => void }).gc?.();
+  const baseline = process.memoryUsage().heapUsed;
   const platformFetch = globalThis.fetch;
   globalThis.fetch = ((url: string, init: { headers: Record<string, string>; signal: AbortSignal }) => mock.fetch(String(url), init)) as unknown as typeof fetch;
   try {
@@ -146,6 +153,7 @@ export async function runPlaceHeapLoad(pages: number): Promise<PlaceHeapReport> 
       heapLimitMiB: mib(getHeapStatistics().heap_size_limit),
       oldSpaceMiB: mib(OLD_SPACE_BYTES),
       peakHeapUsedMiB: mib(peak),
+      baselineMiB: mib(baseline),
       liveAfterGcMiB: mib(live),
       liveMaxMiB: mib(LIVE_MAX_FRACTION * OLD_SPACE_BYTES),
       stores: { api: store(cache.stats()), search: store(search.stats()), sitemap: store(sitemap.stats()), motorway: store(motorwayFragmentsKept(), MOTORWAY_FRAGMENT_CACHE_BYTES), station: store(stationFragmentsKept(), STATION_FRAGMENT_CACHE_BYTES) },

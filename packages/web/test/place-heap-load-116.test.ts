@@ -1,6 +1,7 @@
 /**
- * viafrei-web#116 AC4: the load test's run, short (the full one runs under the production heap flags:
- * `scripts/place-heap-load.ts`). Every store is filled and the place pages render through the site cache.
+ * viafrei-web#116 AC4: the load test's run, short (the full one runs bundled under the production heap flags:
+ * `scripts/place-heap-load-run.mjs`, `npm run web:heap-load`). Every store is filled and the place pages render
+ * through the site cache.
  */
 import { afterAll, describe, expect, it } from "vitest";
 import { lettersOf, LIVE_MAX_FRACTION, numberOf, runPlaceHeapLoad } from "../scripts/place-heap-load.js";

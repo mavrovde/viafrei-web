@@ -10,6 +10,7 @@
  * `err` reduced to its name, code, message and bounded stack.
  */
 import { boundKey, boundMessage, KEY_MAX_CHARS, KEY_SHAPE, serializeLogError } from "./log-mask.js";
+import { isApiProblemKey } from "./api-problems.js";
 
 /** pino's numbers; 30 (info) only for a COUNT line, the legacy redirects' (#892, `legacy-redirects.ts`), and an API cache's boot line (viafrei-web#116) — the collector keeps 40 and up. */
 export type LogLevel = 30 | 40 | 50 | 60;
@@ -25,6 +26,8 @@ export type LogFields = {
   readonly fragmentKey?: true;
   /** viafrei-web#116: an API cache's `stats()` beside the old space it was sized from, bytes. */
   readonly cache?: { readonly entries: number; readonly bytes: number; readonly budgetBytes: number; readonly oldSpaceBytes: number };
+  /** The API's refusals a page met, by status and problem type (`lib/api-problems.ts`): only the fixed keys are written. */
+  readonly problems?: Readonly<Record<string, number | undefined>>;
 };
 
 /** The bounded key of a line: a fragment key's own bound when it is one, null without a key. */
@@ -42,6 +45,10 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
   if (typeof fields.ms === "number") out["ms"] = fields.ms;
   if (typeof fields.count === "number") out["count"] = fields.count;
   if (fields.cache !== undefined) out["cache"] = { entries: fields.cache.entries, bytes: fields.cache.bytes, budgetBytes: fields.cache.budgetBytes, oldSpaceBytes: fields.cache.oldSpaceBytes };
+  if (fields.problems !== undefined) {
+    const kept = Object.entries(fields.problems).filter((e): e is [string, number] => isApiProblemKey(e[0]) && typeof e[1] === "number");
+    if (kept.length > 0) out["problems"] = Object.fromEntries(kept);
+  }
   if (fields.err !== undefined) out["err"] = serializeLogError(fields.err);
   out["msg"] = boundMessage(message);
   return `${JSON.stringify(out)}\n`;

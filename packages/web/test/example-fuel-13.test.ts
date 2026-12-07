@@ -10,7 +10,7 @@
  */
 import { all, text } from "@viafrei/design/testing";
 import { afterEach, describe, expect, it } from "vitest";
-import { createApiCache } from "../src/api/cache.js";
+import { createApiCache, LIMITER_MIN_START_MS } from "../src/api/cache.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import {
   EXAMPLE_FUEL,
@@ -211,7 +211,9 @@ describe("the live fuel example: one bounded read of listFuelOptions per person'
     };
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: hang, env: {} });
     const started = Date.now();
-    const res = await exampleFuelRoute(new Request(`http://site.test${EXAMPLE_FUEL_PATH}?ex=goerlitz&lang=de`, { headers: PERSON }), { cache, timeoutMs: 50, now: () => NOW });
+    // a deadline the read is started under (more than LIMITER_MIN_START_MS; the card's own is WEB_PLACE_TIMEOUT_MS,
+    // two seconds by default), so it is the API that misses it, not the limiter that refuses it
+    const res = await exampleFuelRoute(new Request(`http://site.test${EXAMPLE_FUEL_PATH}?ex=goerlitz&lang=de`, { headers: PERSON }), { cache, timeoutMs: LIMITER_MIN_START_MS + 100, now: () => NOW });
     const html = await res.text();
     expect(asked).toBe(1);
     expect(Date.now() - started).toBeLessThan(1_500);
