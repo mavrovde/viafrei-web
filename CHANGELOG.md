@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.9.0](https://github.com/mavrovde/viafrei-web/compare/v0.8.1...v0.9.0) (2026-12-07)
+
+
+### Added
+
+* the site reads viafrei-api 2.7.1 (motorway, exit) and the nearby block matches today's pages ([#132](https://github.com/mavrovde/viafrei-web/issues/132)) ([8671e9b](https://github.com/mavrovde/viafrei-web/commit/8671e9b28c8768e06a47a6dfcf8a105bf85ae643))
+
 ## [0.8.1](https://github.com/mavrovde/viafrei-web/compare/v0.8.0...v0.8.1) (2026-12-06)
 
 
