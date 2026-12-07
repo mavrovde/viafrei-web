@@ -300,7 +300,7 @@ describe("the workflows", () => {
       const w = job(r, id);
       expect(w, id).toMatch(/^ {4}name: [^\n]+\n {4}needs: gate\n/u);
       expect(w, id).toContain(when);
-      expect(w, id).toContain("    timeout-minutes: 30\n");
+      expect(w, id).toContain("    timeout-minutes: 15\n");
       expect(w, id).toMatch(/\n {4}permissions:\n {6}contents: read\n {4}steps:\n/u);
       expect(w, id).not.toMatch(/cache: npm/u);
       expect(w, id).toContain("ref: ${{ needs.gate.outputs.commit || github.sha }}");
@@ -311,11 +311,11 @@ describe("the workflows", () => {
         at = i;
       }
     }
-    // the suite in four disjoint file shards, every shard reported (no fail-fast)
+    // the suite in six disjoint file shards cut by measured time (packages/web/e2e/shard-plan.ts), every shard reported (no fail-fast)
     const e2e = job(r, "web-e2e");
     expect(e2e).toMatch(/^ {4}name: Web browser suite shard\n/u);
-    expect(e2e).toContain("    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4]\n");
-    expect(e2e).toContain("          SHARD: ${{ matrix.shard }}\n        run: npm run web:e2e -- --shard=\"$SHARD/4\"\n");
+    expect(e2e).toContain("    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2, 3, 4, 5, 6]\n");
+    expect(e2e).toContain("          SHARD: ${{ matrix.shard }}\n        run: npm run web:e2e -- --shard=\"$SHARD/6\"\n");
     for (const st of ["web:budget", "web:lighthouse", "web:latency", "web:visual"]) expect(e2e, `the shards run ${st}`).not.toContain(`npm run ${st}`);
     // the judgements, in order, none conditional but the bootstrap
     const judge = job(r, "web-judge");
@@ -366,7 +366,8 @@ describe("the workflows", () => {
         if (/^ {4}uses: \.\/\.github\/workflows\/[\w-]+\.yml$/mu.test(j)) continue;
         const m = /^ {4}timeout-minutes: (\d+)$/mu.exec(j);
         expect(m, `${f} ${id} has timeout-minutes`).not.toBeNull();
-        expect(Number(m?.[1]), `${f} ${id}`).toBeLessThanOrEqual(30);
+        // the release's jobs at the owner's 15 minutes per job (release run 47804545479: a 25-minute shard)
+        expect(Number(m?.[1]), `${f} ${id}`).toBeLessThanOrEqual(f.endsWith("release.yml") ? 15 : 30);
         n++;
       }
     }
