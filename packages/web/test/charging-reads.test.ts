@@ -13,6 +13,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, ESSENTIAL_RETRIES, SITE_CACHE_RULES } from "../src/api/cache.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, ENERGY_ALTERNATIVES_SHOWN, ENERGY_NEAR_M, nearOf } from "../src/blocks/charging-page.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { speedCard as motorwaySpeedCard } from "../src/blocks/motorway-layers.js";
 import { readBlock, type BlockRead } from "../src/blocks/common.js";
 import { cellCentreOf, geodesicMetres, LORRY_CELL_DEG, LORRY_CELL_LIMIT, lorryRowsAt, mergedRows, PLACE_LIMITS, PLACE_RINGS_M, readLorry, readSpeedCell, renderPlaceCards, SPEED_CELL_MARGIN_M, speedCellOf } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
@@ -224,6 +225,33 @@ describe("a speed copy held across midnight", () => {
     expect(after).not.toContain("Ringstraße Sieben");
     expect(after).toContain("Ringstraße Acht");
     expect(after).toContain("Ringstraße Fest");
+  });
+
+  describe("the motorway speed card, from a copy held to 00:10 Berlin", () => {
+    const night = new Date("2026-12-07T23:10:00Z"); // 00:10 Berlin, 8 December
+    const s = snap("listSpeedCameras");
+    const tpl = (s.data["osm"] as Record<string, unknown>[])[0]!;
+    // SYNTHETIC rows: an announced check that ended on 7 December, one running to 8 December, a fixed site
+    const past = { ...tpl, id: "m7", kind: "mobile_announced", firstDay: "2026-12-07", lastDay: null, locationLabel: "Ringstraße Sieben" };
+    const today = { ...tpl, id: "m8", kind: "mobile_announced", firstDay: "2026-12-07", lastDay: "2026-12-08", locationLabel: "Ringstraße Acht" };
+    const fixed = { ...tpl, id: "f", kind: "fixed", firstDay: null, lastDay: null, locationLabel: "Ringstraße Fest" };
+    const held = (data: Record<string, unknown>): BlockRead => ({ data, meta: { ...(s.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale: false });
+
+    it("yesterday's announced check is gone; the +n of rows the API left out is unchanged", () => {
+      // the API listed 3 of 7: 4 left out, whatever the card drops of the 3
+      const html = motorwaySpeedCard("de", held({ official: [past, today, fixed], officialTotal: 7, osm: [], osmTotal: 0 }), night);
+      expect(html).not.toContain("Ringstraße Sieben");
+      expect(html).toContain("Ringstraße Acht");
+      expect(html).toContain("Ringstraße Fest");
+      expect(all(html, ".pcard__note").map((n) => text(n))).toContain("+4");
+      expect(all(html, ".pcard__note").map((n) => text(n))).not.toContain("+5");
+    });
+
+    it("only past checks and no OpenStreetMap rows: no card", () => {
+      expect(motorwaySpeedCard("de", held({ official: [past], officialTotal: 1, osm: [], osmTotal: 0 }), night)).toBe("");
+      // a sanity check of the row: the evening before, the same copy is a card
+      expect(motorwaySpeedCard("de", held({ official: [past], officialTotal: 1, osm: [], osmTotal: 0 }), new Date("2026-12-07T22:30:00Z"))).not.toBe("");
+    });
   });
 });
 
