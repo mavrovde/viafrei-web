@@ -265,7 +265,11 @@ export type ApiCacheOptions = {
   readonly maxTimeoutMs?: number;
   /** The limiter of the key this cache reads with (default: one of its own, `maxInFlight` calls). */
   readonly limiter?: ApiLimiter;
-  /** A cache of held lists no visitor waits on (the sitemaps', the search's): its reads are the limiter's `background` lane. */
+  /**
+   * A cache of held lists no visitor waits on (the sitemaps', the search's): its stored reads are the limiter's
+   * `background` lane. A per-visitor read through it (the search's typed asks and suggestions) never is: a visitor
+   * waits on it, so it is a card read, or the page's own.
+   */
   readonly background?: boolean;
   /** The calls in flight of the cache's own limiter, when it is handed none (default `API_MAX_IN_FLIGHT`). */
   readonly maxInFlight?: number;
@@ -358,9 +362,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // one API call, within `timeoutMs` from now: the wait for a slot of the limiter and the call itself. A read that cannot
   // start with `LIMITER_MIN_START_MS` left fails at once (counted as the limiter's); a 429 or a 503 is counted by its
   // problem type, on the request's page line
-  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, first: boolean): Promise<Read> => {
+  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane): Promise<Read> => {
     const t0 = performance.now();
-    const release = await limiter.acquire(o.background === true ? "background" : first ? "first" : "card", timeoutMs - LIMITER_MIN_START_MS);
+    const release = await limiter.acquire(lane, timeoutMs - LIMITER_MIN_START_MS);
     if (release === null) {
       noteApiProblem(LIMITER_PROBLEM);
       return { kind: "fail" };
@@ -399,7 +403,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt };
     }
     const started = now();
-    let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first);
+    let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first ? "first" : o.background === true ? "background" : "card");
     // an essential read the API's admission refused, with no copy to answer from: asked again after a pause (at least
     // the refusal's Retry-After), every attempt within the one deadline of the caller (`timeoutMs` in all); no attempt
     // when what is left of it is less than the pause and `ESSENTIAL_MIN_ATTEMPT_MS`, and none when the Retry-After alone
@@ -410,7 +414,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const pause = Math.max(ESSENTIAL_RETRY_PAUSE_MS * n, r.retryAfterMs ?? 0);
       if (left < pause + ESSENTIAL_MIN_ATTEMPT_MS) break;
       await sleep(pause);
-      r = await read(url, path, null, left - pause, true);
+      r = await read(url, path, null, left - pause, "first");
     }
     if (r.kind === "ok") {
       store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES });
@@ -438,7 +442,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const policy = o.rules?.[path] ?? defaultRule;
       const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
       if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
-        const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true);
+        // a per-visitor read is never the background's: a visitor waits on it
+        const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card");
         if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
         return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
       }

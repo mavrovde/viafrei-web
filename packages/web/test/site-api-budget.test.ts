@@ -17,6 +17,7 @@ import { ROAD_FORECAST_READ, trimSiteAnswer } from "../src/api/trim.js";
 import { apiProblemsNow, problemTypeOf, withApiProblems } from "../src/lib/api-problems.js";
 import { readEnv } from "../src/lib/env.js";
 import { formatLogLine, setLogSink } from "../src/lib/log.js";
+import { createSearchApiCache, readHeldCatalogue } from "../src/blocks/site-search.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -180,6 +181,29 @@ describe("the limiter", () => {
     expect(m.calls.length).toBe(14);
     expect(await Promise.all(held)).toEqual(held.map(() => ({ state: "error" })));
   });
+
+  it("a visitor's typed search through the search cache is never the background's: with the held lists' permit taken and another list queued, it starts at once", async () => {
+    const limiter = createApiLimiter(4);
+    const asked: string[] = [];
+    const api: ApiFetch = (url, init) => {
+      const path = new URL(url).pathname;
+      asked.push(path);
+      if (path.startsWith("/v1/catalogue/")) return new Promise((_r, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted"))));
+      return Promise.resolve({ status: 200, headers: { get: (n: string) => (n === "content-type" ? "application/json" : null) }, json: () => Promise.resolve({ data: [], meta: {} }) });
+    };
+    const search = createSearchApiCache(API_BASE, { fetchImpl: api, limiter });
+    const held = [readHeldCatalogue(search, "stations"), readHeldCatalogue(search, "roads")];
+    await sleep(0);
+    expect(limiter.stats()).toMatchObject({ inFlight: 1, background: 1, queued: 1 });
+    // the page's other reads hold two more permits
+    const cards = [await limiter.acquire("card", 1_000), await limiter.acquire("card", 1_000)];
+    const t0 = Date.now();
+    expect(await search.get("/v1/places", { q: "Köln", kind: "municipality", limit: 5 }, { apiLang: "de", timeoutMs: 1_000, visitor: true })).toMatchObject({ state: "fresh" });
+    expect(Date.now() - t0).toBeLessThan(100);
+    expect(asked.filter((p) => p === "/v1/places")).toHaveLength(1);
+    for (const r of cards) r!();
+    expect(await Promise.all(held)).toEqual([null, null]);
+  }, 20_000);
 
   it("10 cold charging pages at once against an API that refuses past 4 in flight and answers in ~100 ms: no 429, no page 503, every site read answered", async () => {
     const m = mockOf();

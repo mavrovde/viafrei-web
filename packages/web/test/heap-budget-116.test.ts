@@ -1,7 +1,8 @@
 /**
  * viafrei-web#116: the API cache's budget is derived from the process's own old space, with the other heap stores,
  * and its stats are logged at its making and when it evicts at the budget. AC4 (a load test of distinct place pages
- * under the production heap flags, every store filled) is `scripts/place-heap-load.ts`.
+ * under the production heap flags, every store filled) is `scripts/place-heap-load-run.mjs` (`npm run web:heap-load`),
+ * which bundles and runs `scripts/place-heap-load.ts`.
  */
 import { getHeapStatistics, setFlagsFromString } from "node:v8";
 import { execFileSync } from "node:child_process";

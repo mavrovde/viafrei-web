@@ -177,6 +177,8 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   };
   // #939: a 304 (a card revalidated by its ETag) carries no body, and a Response of that status may not be given one
   // — re-wrapping it threw and the visitor got the 404 page; it passes through as it is.
+  // the three answers returned unread below (no body, not HTML, or a page the inner pass already secured and so read)
+  // had their body built before they returned: their count is complete when their line is written
   if (response.status === 304 || response.status === 204) return (logOutcome(), response);
   const type = response.headers.get("content-type") ?? "";
   if (!type.startsWith("text/html")) return (logOutcome(), response);

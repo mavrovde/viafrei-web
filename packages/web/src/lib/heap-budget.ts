@@ -9,8 +9,10 @@
  * Each store takes a share of the old space (`HEAP_SHARES`), at most the fixed budget it had before (its ceiling), so
  * a small heap gets small stores and a large heap never gets more than before. The shares together leave at least
  * `HEAP_HEADROOM_FRACTION` of the old space to everything else: the modules, the catalogues and copy the site loads
- * (about 35 MiB live), and the pages being rendered. On the production flags that is 36.48 MiB for the stores and
- * 59.52 MiB of headroom; `scripts/place-heap-load.ts` fills every store and holds the live heap to 0.8 of the old space.
+ * (35.4 MiB live in the built server once ten routes are loaded, 11.8 MiB at boot), and the pages being rendered. On
+ * the production flags that is 36.48 MiB for the stores (0.38 × 96) and 59.52 MiB of headroom (0.62 × 96), of which
+ * 40.32 MiB are under the live bound (0.8 × 96 − 36.48). The load test, `scripts/place-heap-load-run.mjs`
+ * (`npm run web:heap-load`), fills every store in a bundled run and holds the live heap to 0.8 of the old space.
  *
  * Off the V8 heap, and so not counted here: the held pages and sitemaps (`page-held.ts`, `sitemap-held.ts`), kept
  * as gzip in Buffers of their own.

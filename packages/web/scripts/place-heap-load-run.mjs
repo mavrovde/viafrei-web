@@ -4,6 +4,12 @@
  * 2026-12-07, more than the gap to the bound — which the built server never holds; that is the harness's heap, not the
  * site's, so the load is bundled first (esbuild, the bundler tsx itself runs on) and measured without it.
  *
+ * The bundle's heap before any store is filled (`baselineMiB`, the modules, copy and API mock) was 16.3 MiB on
+ * 2026-12-07. The built server (`astro build`, `dist/server/entry.mjs` under the same flags, full collection) held
+ * 11.8 MiB at boot with no request, and 35.4 MiB once one request each had loaded ten routes' chunks (home de/en,
+ * place, search, state, news, fuel, charging, motorway, station): with the stores' 36.48 MiB that is 71.9 MiB, within
+ * the 76.8 MiB bound.
+ *
  *   node packages/web/scripts/place-heap-load-run.mjs [pages]
  *
  * Each module's `import.meta.url` but the entry's is kept as its source file's own (the API mock reads its fixtures
