@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { all, classesIn } from "@viafrei/design/testing";
 import { EMBEDDED_TILES, errorTile, fetchTile, fetchTiles, isFragment, parseCredits, type FetchLike } from "../src/lib/tiles.js";
-import { readEnv } from "../src/lib/env.js";
+import { LIMITER_MIN_START_MS } from "../src/api/cache.js";
+import { MIN_READ_TIMEOUT_MS, readEnv } from "../src/lib/env.js";
 import { refreshTarget } from "../src/api/client.js";
 
 const fragment = (id: string, state = "ok"): string =>
@@ -143,10 +144,16 @@ describe("readEnv — the shell's whole configuration", () => {
     expect(readEnv({ WEB_PLACE_TIMEOUT_MS: "2000" })).toMatchObject({ tileTimeoutMs: 2000, placeTimeoutMs: 2000 });
     expect(readEnv({ WEB_PLACE_TIMEOUT_MS: "1500" })).toMatchObject({ tileTimeoutMs: 2000, placeTimeoutMs: 1500 });
     expect(readEnv({ WEB_TILE_TIMEOUT_MS: "900" })).toMatchObject({ tileTimeoutMs: 900, placeTimeoutMs: 2000 });
-    for (const bad of ["50", "2001", "8000", "9000", "12000", "2.5", "soon"]) expect(() => readEnv({ WEB_PLACE_TIMEOUT_MS: bad })).toThrow(/WEB_PLACE_TIMEOUT_MS must be an integer between 100 and 2000/);
+    for (const bad of ["50", "2001", "8000", "9000", "12000", "2.5", "soon"]) expect(() => readEnv({ WEB_PLACE_TIMEOUT_MS: bad })).toThrow(/WEB_PLACE_TIMEOUT_MS must be an integer between 201 and 2000/);
+    // a per-read deadline at or below LIMITER_MIN_START_MS would fail every API read the limiter is asked to start: refused at boot
+    expect(MIN_READ_TIMEOUT_MS).toBe(LIMITER_MIN_START_MS + 1);
+    for (const name of ["WEB_PLACE_TIMEOUT_MS", "WEB_TILE_TIMEOUT_MS"]) {
+      for (const bad of ["100", "199", String(LIMITER_MIN_START_MS)]) expect(() => readEnv({ [name]: bad }), `${name}=${bad}`).toThrow(new RegExp(`${name} must be an integer between ${String(LIMITER_MIN_START_MS + 1)} and 2000`, "u"));
+      expect(readEnv({ [name]: String(LIMITER_MIN_START_MS + 1) })).toMatchObject(name === "WEB_PLACE_TIMEOUT_MS" ? { placeTimeoutMs: LIMITER_MIN_START_MS + 1 } : { tileTimeoutMs: LIMITER_MIN_START_MS + 1 });
+    }
     // #1166: a tile's deadline under the same ceiling, refused at startup above it (it was 10 000)
     expect(readEnv({ WEB_TILE_TIMEOUT_MS: "2000" })).toMatchObject({ tileTimeoutMs: 2000 });
-    for (const bad of ["2001", "4000", "10000"]) expect(() => readEnv({ WEB_TILE_TIMEOUT_MS: bad })).toThrow(/WEB_TILE_TIMEOUT_MS must be an integer between 100 and 2000/);
+    for (const bad of ["2001", "4000", "10000"]) expect(() => readEnv({ WEB_TILE_TIMEOUT_MS: bad })).toThrow(/WEB_TILE_TIMEOUT_MS must be an integer between 201 and 2000/);
     // the main app's 2.6.60: the fuel refresh is viafrei-api's, with the site's key; the key is checked, never a WebEnv field and never
     // echoed, and the refresh is asked only when both are set (viafrei-web reads the API keyless without one)
     const KEY = "site-key-0123456789abcdef";

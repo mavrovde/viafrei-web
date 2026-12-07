@@ -1,6 +1,6 @@
 import { clarityConfigOf } from "../analytics/clarity.js";
 import { stagingOf } from "./staging.js";
-import { API_MAX_IN_FLIGHT, maxInFlightOf } from "../api/cache.js";
+import { API_MAX_IN_FLIGHT, LIMITER_MIN_START_MS, maxInFlightOf } from "../api/cache.js";
 
 /**
  * What this process is told, and nothing else (#375 A2): where the digest is,
@@ -96,6 +96,13 @@ export const MAX_TILE_TIMEOUT_MS = 2_000;
 export const DEFAULT_PLACE_TIMEOUT_MS = 2_000;
 export const MAX_PLACE_TIMEOUT_MS = 2_000;
 
+/**
+ * The least per-read deadline (`WEB_TILE_TIMEOUT_MS`, `WEB_PLACE_TIMEOUT_MS`): more than `LIMITER_MIN_START_MS`, as
+ * the site's API reads run under these deadlines and the limiter starts none with that little left; a smaller one
+ * would fail every API read of its pages, so it stops the start instead.
+ */
+export const MIN_READ_TIMEOUT_MS = LIMITER_MIN_START_MS + 1;
+
 export function readEnv(env: Readonly<Record<string, string | undefined>> = process.env): WebEnv {
   const digestUrl = (env["DIGEST_URL"] ?? "").trim() || "http://127.0.0.1:8791";
   if (!/^https?:\/\/[^/\s]+$/.test(digestUrl)) throw new Error(`DIGEST_URL must be an origin like http://digest:8791, got '${digestUrl}'`);
@@ -103,14 +110,14 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   if (frag !== "" && !/^https?:\/\/[^/\s]+$/.test(frag)) throw new Error(`DIGEST_FRAGMENT_URL must be an origin like http://fragcache:8793, got '${frag}'`);
   const raw = (env["WEB_TILE_TIMEOUT_MS"] ?? "").trim();
   const tileTimeoutMs = raw === "" ? DEFAULT_TILE_TIMEOUT_MS : Number(raw);
-  if (!Number.isInteger(tileTimeoutMs) || tileTimeoutMs < 100 || tileTimeoutMs > MAX_TILE_TIMEOUT_MS) {
-    throw new Error(`WEB_TILE_TIMEOUT_MS must be an integer between 100 and ${String(MAX_TILE_TIMEOUT_MS)}, got '${raw}'`);
+  if (!Number.isInteger(tileTimeoutMs) || tileTimeoutMs < MIN_READ_TIMEOUT_MS || tileTimeoutMs > MAX_TILE_TIMEOUT_MS) {
+    throw new Error(`WEB_TILE_TIMEOUT_MS must be an integer between ${String(MIN_READ_TIMEOUT_MS)} and ${String(MAX_TILE_TIMEOUT_MS)}, got '${raw}'`);
   }
   const rawPlace = (env["WEB_PLACE_TIMEOUT_MS"] ?? "").trim();
   const placeTimeoutMs = rawPlace === "" ? DEFAULT_PLACE_TIMEOUT_MS : Number(rawPlace);
-  if (!Number.isInteger(placeTimeoutMs) || placeTimeoutMs < 100 || placeTimeoutMs > MAX_PLACE_TIMEOUT_MS) {
+  if (!Number.isInteger(placeTimeoutMs) || placeTimeoutMs < MIN_READ_TIMEOUT_MS || placeTimeoutMs > MAX_PLACE_TIMEOUT_MS) {
     // #1166: the two-second ceiling; nginx's proxy_read_timeout (the edge shell proxy rules) outlasts it by far.
-    throw new Error(`WEB_PLACE_TIMEOUT_MS must be an integer between 100 and ${String(MAX_PLACE_TIMEOUT_MS)}, got '${rawPlace}'`);
+    throw new Error(`WEB_PLACE_TIMEOUT_MS must be an integer between ${String(MIN_READ_TIMEOUT_MS)} and ${String(MAX_PLACE_TIMEOUT_MS)}, got '${rawPlace}'`);
   }
   // #1235: the staging site configures no analytics, whatever the host's .env holds (`lib/staging.ts`).
   const staging = stagingOf(env);
