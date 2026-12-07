@@ -380,6 +380,8 @@ describe("AC6: the built-in classes", () => {
   const CLASSES: Readonly<Record<ApiGetPath, "shared" | "never">> = {
     "/v1/addresses": "shared",
     "/v1/affected-stations": "shared",
+    "/v1/fuel/board": "shared",
+    "/v1/place-cards": "shared",
     "/v1/charging-options": "shared",
     "/v1/catalogue/{kind}": "shared",
     "/v1/motorways/{road}/timeline": "shared",

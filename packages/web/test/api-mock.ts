@@ -166,6 +166,25 @@ const MATCHERS = OPS.map((o) => ({ op: o, re: matcher(o.path) }))
   // a literal segment before a parameter: /v1/places/coverage before /v1/places/{placeId}
   .sort((a, b) => (a.op.path.match(/\{/g)?.length ?? 0) - (b.op.path.match(/\{/g)?.length ?? 0));
 
+/**
+ * The query each card of `listPlaceCards` asks its own operation (the contract's `PlaceCardsData` descriptions), as
+ * `[path, params]` for the bundle's `at`, `place` and `city`.
+ */
+export const PLACE_CARD_QUERIES: Readonly<Record<string, (at: string, place: string, city: string | null) => readonly [string, Readonly<Record<string, string>>]>> = {
+  roads: (at) => ["/v1/road-conditions", { at, radius_m: "5000", limit: "20" }],
+  weather: (at) => ["/v1/weather-risk", { at }],
+  parking: (at) => ["/v1/parking-options", { at, radius_m: "5000", limit: "20" }],
+  lorryParks: (at) => ["/v1/parking-options", { at, radius_m: "15000", limit: "3", kind: "truck" }],
+  restAreas: (at) => ["/v1/parking-options", { at, radius_m: "15000", limit: "3", kind: "rest_area" }],
+  charging: (at) => ["/v1/charging-options", { at, radius_m: "5000", limit: "5" }],
+  nearby: (at) => ["/v1/nearby", { at, radius_m: "15000", categories: "junction,groceries,health,money,food,lodging,garage,police,toilets" }],
+  stops: (at) => ["/v1/stop-boards", { at, radius_m: "5000" }],
+  speed: (at) => ["/v1/speed-cameras", { at, radius_m: "5000", limit: "50" }],
+  bays: (at) => ["/v1/parking-bays", { at, kind: "disabled", radius_m: "1000", limit: "3" }],
+  rules: (at, _place, city) => ["/v1/driving-rules", { topic: "lez", at, ...(city === null ? {} : { city }) }],
+  neighbours: (_at, place) => [`/v1/places/${encodeURIComponent(place)}/neighbours`, {}],
+};
+
 export type MockReply = { readonly status: number; readonly body: unknown; readonly headers?: Readonly<Record<string, string>> };
 export type MockCall = { readonly operationId: string; readonly url: URL; readonly headers: Readonly<Record<string, string>> };
 
@@ -205,8 +224,32 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
       unhandled.push(raw);
       return Promise.reject(new Error(`api mock: no operation answers GET ${raw}`));
     }
-    const op = hit.op;
-    calls.push({ operationId: op.operationId, url, headers: init.headers });
+    calls.push({ operationId: hit.op.operationId, url, headers: init.headers });
+    return answerOf(hit.op, url).then(reply);
+  };
+  // `listPlaceCards`, as the API builds it: each card is what its own operation answers the card's query (the same
+  // fixture, the same `respond` override, the same parameter check), status and body; the bundle is a 200 whenever its
+  // own query holds, max-age while every card answered, no-store when one did not. Its cards are no calls of their own.
+  const bundleOf = async (url: URL): Promise<MockReply> => {
+    const q = url.searchParams;
+    const at = q.get("at") ?? "";
+    const place = q.get("place");
+    const city = q.get("city");
+    const cards: Record<string, { readonly status: number; readonly answer: unknown }> = {};
+    for (const [card, ask] of Object.entries(PLACE_CARD_QUERIES)) {
+      if (card === "neighbours" && place === null) continue;
+      const [path, params] = ask(at, place ?? "", city);
+      const single = new URL(`${API_BASE}${path}`);
+      for (const [k, v] of Object.entries(params)) single.searchParams.set(k, v);
+      const lang = q.get("lang");
+      if (lang !== null) single.searchParams.set("lang", lang);
+      const r = await answerOf(MATCHERS.find((m) => m.re.test(single.pathname))!.op, single);
+      cards[card] = { status: r.status, answer: r.body };
+    }
+    const all = Object.values(cards).every((c) => c.status === 200);
+    return { status: 200, body: { data: cards, meta: { generatedAt: new Date(0).toISOString(), attribution: [] }, links: {} }, headers: { "cache-control": all ? "public, max-age=60" : "no-store" } };
+  };
+  const answerOf = (op: MockOp, url: URL): Promise<MockReply> => {
     const keys = [...new Set(url.searchParams.keys())];
     // lesson §345, a fake refuses what it does not know: a value outside the contract's enum is answered 400, as the API's check answers it
     const outside = (k: string): boolean => {
@@ -216,17 +259,18 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
     const bad = [...keys.filter((k) => !op.query.includes(k)), ...keys.filter((k) => url.searchParams.getAll(k).some((v) => v === "")), ...keys.filter(outside)];
     if (bad.length > 0) {
       refused.push(`${op.operationId}: ${bad.join(", ")}`);
-      return Promise.resolve(reply({ status: 400, body: { type: "https://api.viafrei.de/problems/invalid-parameter", title: "Invalid parameter", status: 400, errors: bad.map((n) => ({ parameter: `query.${n}`, code: "invalid" })) } }));
+      return Promise.resolve({ status: 400, body: { type: "https://api.viafrei.de/problems/invalid-parameter", title: "Invalid parameter", status: 400, errors: bad.map((n) => ({ parameter: `query.${n}`, code: "invalid" })) } });
     }
     // a proposed parameter: today's API refuses it as undeclared, which the page reads as its error state; not a breach
     const notYet = keys.filter((k) => op.proposedQuery.includes(k) && !(o.offered ?? []).includes(`${op.operationId}.${k}`));
-    if (notYet.length > 0) return Promise.resolve(reply({ status: 400, body: { type: "https://api.viafrei.de/problems/invalid-parameter", title: "Invalid parameter", status: 400, errors: notYet.map((n) => ({ parameter: `query.${n}`, code: "invalid" })) } }));
+    if (notYet.length > 0) return Promise.resolve({ status: 400, body: { type: "https://api.viafrei.de/problems/invalid-parameter", title: "Invalid parameter", status: 400, errors: notYet.map((n) => ({ parameter: `query.${n}`, code: "invalid" })) } });
     const own = o.respond?.[op.operationId];
-    if (own !== undefined) return Promise.resolve(reply(own(url)));
-    if (op.proposed && !(o.offered ?? []).includes(op.operationId)) return Promise.resolve(reply({ status: 404, body: { type: "about:blank", status: 404, title: "Not Found", detail: `no operation at ${url.pathname}` } }));
+    if (own !== undefined) return Promise.resolve(own(url));
+    if (op.operationId === "listPlaceCards") return bundleOf(url);
+    if (op.proposed && !(o.offered ?? []).includes(op.operationId)) return Promise.resolve({ status: 404, body: { type: "about:blank", status: 404, title: "Not Found", detail: `no operation at ${url.pathname}` } });
     const recorded = snapshotOf<unknown>(op.operationId);
     const body = recorded === undefined ? Object.values(op.examples)[0] : o.fields === undefined ? recorded : withAddedFields(op.operationId, recorded, o.fields === "all" ? undefined : o.fields);
-    return Promise.resolve(body === undefined ? reply(problem(500, "no_example")) : reply({ status: 200, body }));
+    return Promise.resolve(body === undefined ? problem(500, "no_example") : { status: 200, body });
   };
   return {
     fetch: fetchImpl,

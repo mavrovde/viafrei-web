@@ -66,7 +66,7 @@ describe("the API reads of one charging page", () => {
   it("a cold page asks 14 reads, each operation pinned (one fewer than before: the sites nearby are the charging card's rows)", async () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
     expect(a.kind).toBe("page");
     expect(counts(m)).toEqual({
       getChargingSite: 1,
@@ -89,7 +89,7 @@ describe("the API reads of one charging page", () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
     expect(LIVE_LANGS).toHaveLength(22);
-    for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW })).kind, l).toBe("page");
+    for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW, cardsBundle: false })).kind, l).toBe("page");
     // German 14; English 14 shared by 21 languages, but for the whereabouts (`/v1/location`, NEVER_CACHED: a position
     // is the visitor's), asked by each of the 21: 14 + 13 + 21
     expect(m.calls).toHaveLength(48);
@@ -108,10 +108,10 @@ describe("the API reads of one charging page", () => {
     let clock = NOW.getTime();
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => clock });
-    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
     const before = m.calls.length;
     clock += 60_000;
-    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
     const again = m.calls.slice(before).map((c) => c.operationId);
     expect(again).not.toContain("getDrivingRules");
     expect(again).not.toContain("listSpeedCameras");
@@ -123,9 +123,9 @@ describe("the API reads of one charging page", () => {
   it("a neighbouring site of the same speed cell, its page read next, does not ask the speed cameras again", async () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
     const before = m.calls.length;
-    const b = await resolveChargingPageFromApi("de", NEIGHBOUR, { cache, now: () => NOW });
+    const b = await resolveChargingPageFromApi("de", NEIGHBOUR, { cache, now: () => NOW, cardsBundle: false });
     expect(b.kind).toBe("page");
     const second = m.calls.slice(before);
     expect(second.filter((c) => c.operationId === "listSpeedCameras")).toHaveLength(0);
@@ -138,7 +138,7 @@ describe("a refused read", () => {
   it("a refused card is that card's error line; the page stands with every other card", async () => {
     const m = mockOf({ listSpeedCameras: () => problem(429, "rate-limited"), listStopBoards: () => problem(429, "rate-limited") });
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
     if (a.kind !== "page" || a.area.kind !== "ok") throw new Error(`no page with cards: ${a.kind}`);
     const speed = first(a.area.html, "#pcard-speed");
     expect(speed).not.toBeNull();
@@ -154,7 +154,7 @@ describe("a refused read", () => {
     const ids = ["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules"];
     const m = mockOf(Object.fromEntries(ids.map((k) => [k, fail])));
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
     expect(a.kind).toBe("page");
   });
 
@@ -163,7 +163,7 @@ describe("a refused read", () => {
     const m = mockOf({ getChargingSite: () => (++n === 1 ? problem(429, "rate-limited") : ok(siteAt(SLUG))) });
     const pauses: number[] = [];
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, sleep: (ms) => (pauses.push(ms), Promise.resolve()) });
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
     expect(a.kind).toBe("page");
     expect(counts(m)["getChargingSite"]).toBe(2);
     expect(pauses).toEqual([250]);
@@ -172,7 +172,7 @@ describe("a refused read", () => {
   it("refused at every attempt: asked 1 + ESSENTIAL_RETRIES times, then unavailable; any other failure is not asked again", async () => {
     const m = mockOf({ getChargingSite: () => problem(429, "rate-limited") });
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, sleep: () => Promise.resolve() });
-    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).kind).toBe("unavailable");
+    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false })).kind).toBe("unavailable");
     expect(m.calls).toHaveLength(1 + ESSENTIAL_RETRIES);
     const m5 = mockOf({ getChargingSite: () => problem(503, "unavailable") });
     const c5 = createApiCache({ baseUrl: API_BASE, fetchImpl: m5.fetch, env: {}, sleep: () => Promise.resolve() });
@@ -185,11 +185,11 @@ describe("a refused read", () => {
     let refuse = false;
     const m = mockOf({ getChargingSite: () => (refuse ? problem(429, "rate-limited") : ok(siteAt(SLUG))) });
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, now: () => clock, sleep: () => Promise.resolve() });
-    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
     refuse = true;
     clock += 60_000;
     const before = counts(m)["getChargingSite"] ?? 0;
-    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW })).kind).toBe("page");
+    expect((await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false })).kind).toBe("page");
     expect((counts(m)["getChargingSite"] ?? 0) - before).toBe(1);
   });
 });

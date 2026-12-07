@@ -57,7 +57,25 @@ import { LIMITER_PROBLEM, noteApiProblem, problemTypeOf } from "../lib/api-probl
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
-export type CacheRule = { readonly freshMs: number; readonly maxStaleMs: number };
+export type CacheRule = {
+  readonly freshMs: number;
+  readonly maxStaleMs: number;
+  /**
+   * The answer's own Cache-Control is honoured (the bundled card read's, whose max-age is the shortest of its cards'
+   * and which is no-store while a card failed): a copy is fresh for its max-age when that is shorter than `freshMs`,
+   * and a no-store answer is handed on but not kept. The copy held before stays as it was, and its answer rides along
+   * (`held`) while it is no older than `maxStaleMs`, so a caller can serve a failed part of the new answer from it.
+   */
+  readonly honourCacheControl?: boolean;
+};
+
+/** An answer's Cache-Control as the cache honours it: no-store, else its max-age in ms when it names one. */
+export function cacheControlOf(v: string | null): { readonly noStore: boolean; readonly maxAgeMs?: number } {
+  const parts = (v ?? "").toLowerCase().split(",").map((x) => x.trim());
+  if (parts.includes("no-store")) return { noStore: true };
+  const m = parts.map((x) => /^max-age=(\d+)$/u.exec(x)).find((x) => x !== null);
+  return m === undefined || m === null ? { noStore: false } : { noStore: false, maxAgeMs: Number(m[1]) * 1000 };
+}
 /** A path whose answers are never kept: per visitor, or consent-gated. */
 export type CachePolicy = CacheRule | "never";
 
@@ -179,11 +197,14 @@ export function retryAfterMsOf(v: string | null, nowMs: number = Date.now()): nu
  *    (`readSpeedCell`), so one answer serves every page of a cell for its life. The API answers for the Europe/Berlin
  *    day of its answer and leaves out an announced mobile check whose last day is past, so a fresh read never lists
  *    a past day's check; a copy held across midnight still does, and the cards drop it when they render
- *    (`speedRowsOn`).
+ *    (`speedRowsOn`);
+ *  - `/v1/place-cards`: the bundled card read, kept by the default rule within its own Cache-Control (`honourCacheControl`):
+ *    fresh no longer than its max-age, the shortest of its cards' own, and never kept while a card failed (no-store).
  */
 export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
   "/v1/driving-rules": { freshMs: SETTINGS.drivingRulesFreshMs, maxStaleMs: SETTINGS.drivingRulesMaxStaleMs },
   "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
+  "/v1/place-cards": { ...DEFAULT_RULE, honourCacheControl: true },
 };
 /** The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. */
 export const DEFAULT_BUDGET_BYTES = SETTINGS.apiCacheCeilingBytes;
@@ -223,7 +244,13 @@ export function cacheClassOf(path: ApiGetPath): "shared" | "never" {
 }
 
 export type CachedAnswer<T> =
-  | { readonly state: "fresh"; readonly envelope: ApiEnvelope<T>; readonly ageMs: number }
+  | {
+      readonly state: "fresh";
+      readonly envelope: ApiEnvelope<T>;
+      readonly ageMs: number;
+      /** A no-store answer of a `honourCacheControl` path, not kept: the copy held before it, while no older than its rule's `maxStaleMs`. */
+      readonly held?: { readonly envelope: ApiEnvelope<T>; readonly ageMs: number };
+    }
   | { readonly state: "stale"; readonly envelope: ApiEnvelope<T>; readonly ageMs: number }
   | { readonly state: "not-found" }
   | { readonly state: "error" };
@@ -280,10 +307,10 @@ export type ApiCache = {
   readonly stats: () => { readonly entries: number; readonly bytes: number; readonly budgetBytes: number; readonly apiCalls: number };
 };
 
-type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number };
+type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number };
 type Read =
-  | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number }
-  | { readonly kind: "not-modified" }
+  | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null }
+  | { readonly kind: "not-modified"; readonly cacheControl: string | null }
   | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number }
   | { readonly kind: "gone"; readonly notFound: boolean };
 
@@ -374,7 +401,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     try {
       const res = await fetchImpl(url, { headers, signal: deadline.signal });
       if (res.status === 429 || res.status === 503) noteApiProblem(`${res.status} ${problemTypeOf(await res.json().catch(() => null))}`);
-      if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified" };
+      if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", cacheControl: res.headers.get("cache-control") };
       if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
       if (res.status === 429) {
         const retryAfterMs = retryAfterMsOf(res.headers.get("retry-after"));
@@ -385,7 +412,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const body: unknown = await res.json();
       if (body === null || typeof body !== "object" || !("data" in body)) return { kind: "fail" };
       const kept = trim(path, body);
-      return { kind: "ok", envelope: kept, etag: res.headers.get("etag"), bytes: Buffer.byteLength(JSON.stringify(kept)) };
+      return { kind: "ok", envelope: kept, etag: res.headers.get("etag"), bytes: Buffer.byteLength(JSON.stringify(kept)), cacheControl: res.headers.get("cache-control") };
     } catch {
       return { kind: "fail" };
     } finally {
@@ -396,7 +423,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
 
   const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, essential: boolean, first: boolean): Promise<CachedAnswer<unknown>> => {
     const held = entries.get(key);
-    if (held !== undefined && now() - held.storedAt <= rule.freshMs) {
+    if (held !== undefined && now() - held.storedAt <= held.freshMs) {
       touch(key, held);
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt };
     }
@@ -414,8 +441,18 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       await sleep(pause);
       r = await read(url, path, null, left - pause, "first");
     }
+    // the rule's fresh time, or the answer's own max-age when the rule honours it and it is shorter
+    const freshOf = (cc: string | null): number => {
+      const m = rule.honourCacheControl === true ? cacheControlOf(cc).maxAgeMs : undefined;
+      return m === undefined ? rule.freshMs : Math.min(rule.freshMs, m);
+    };
     if (r.kind === "ok") {
-      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES });
+      if (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore) {
+        const before = entries.get(key);
+        const age = before === undefined ? Infinity : now() - before.storedAt;
+        return age <= rule.maxStaleMs && before !== undefined ? { state: "fresh", envelope: r.envelope, ageMs: 0, held: { envelope: before.envelope, ageMs: age } } : { state: "fresh", envelope: r.envelope, ageMs: 0 };
+      }
+      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES, freshMs: freshOf(r.cacheControl) });
       return { state: "fresh", envelope: r.envelope, ageMs: 0 };
     }
     if (r.kind === "gone") {
@@ -426,6 +463,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (last === undefined) return { state: "error" };
     if (r.kind === "not-modified") {
       last.storedAt = now();
+      last.freshMs = freshOf(r.cacheControl);
       touch(key, last);
       return { state: "fresh", envelope: last.envelope, ageMs: 0 };
     }

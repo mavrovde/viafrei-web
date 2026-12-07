@@ -18,7 +18,7 @@ import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
-import { placeCardsNow, readPlaceCards, renderPlaceCards, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { readBlock } from "../blocks/common.js";
 import { SETTINGS } from "./settings.js";
 
@@ -93,6 +93,8 @@ export type PlaceApiPath = {
   readonly now?: () => Date;
   /** #110: the page's request; a person's view (`personAsks`, as the digest's path) gets the cards' live answers. */
   readonly request?: AskingRequest;
+  /** The cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
+  readonly cardsBundle?: boolean;
 };
 
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -132,12 +134,14 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   if (named === null) return { kind: "unavailable" };
   const { name, at } = named;
   const left = { timeoutMs: Math.max(1, endsAt - Date.now()) };
-  const cards = readPlaceCards(api.cache, lang, at, { ...left, placeId: slug });
+  // the cards, the neighbouring towns and the zone: one bundled read (`listPlaceCards`), or one read each
+  const bundled = (api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? readPlaceCardsBundle(api.cache, lang, at, { ...left, placeId: slug, town: name }) : null;
+  const cards = bundled ?? readPlaceCards(api.cache, lang, at, { ...left, placeId: slug });
   // #110: a person's view asks the cards' live answers beside the cards' reads, through the API (never the MCP); a
   // crawler, a prefetch or a HEAD gets the cards with their questions alone, as on the digest's path
   const asking = api.request !== undefined && personAsks(api.request, "document") ? readPlaceAsks(api.cache, lang, at, cards, left) : null;
   // today's low-emission-zone block: the published boundary at the place's point, the curated entry of the place
-  const zoneRead = readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), left);
+  const zoneRead = bundled === null ? readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), left) : bundled.then((r) => r.zone);
   const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { apiLang: lang === "de" ? "de" : "en", first: true, ...left }), zoneRead]);
   const reads = { ...cardReads, zone };
   const ags = agsOf(where.state === "fresh" || where.state === "stale" ? where.envelope.data : null);

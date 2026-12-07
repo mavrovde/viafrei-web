@@ -27,7 +27,7 @@ import { fetchArea, type ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS } from "../api/client.js";
 import { readChargingPage } from "../blocks/charging-page.js";
-import { placeCardsArea } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea } from "../blocks/place-cards.js";
 
 export const ENERGY_HEAD_TITLE_LIMIT = 140;
 export const ENERGY_HEAD_DESCRIPTION_LIMIT = 300;
@@ -137,7 +137,13 @@ export async function resolveEnergyPage(kind: EnergyKind, lang: Lang, raw: strin
   return { kind: "page", slug: raw, path: energyPath(kind, lang, raw), head: energyHeadOf(r.html, kind, raw), area };
 }
 
-export type ChargingApiPath = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
+export type ChargingApiPath = {
+  readonly cache: ApiCache;
+  readonly timeoutMs?: number;
+  readonly now?: () => Date;
+  /** The around block's cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
+  readonly cardsBundle?: boolean;
+};
 
 /**
  * viafrei-web#13: a charging site's page from the API (`WEB_API_SOURCES` `charging`), the same answers as the
@@ -155,6 +161,6 @@ export async function resolveChargingPageFromApi(lang: Lang, raw: string, api: C
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
   if (r.kind === "moved") return isEnergySlug(r.slug) ? { kind: "redirect", to: energyPath("charging", lang, r.slug) } : { kind: "unavailable" };
-  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
+  const area: ObjectArea = r.at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, r.at, r.label, { place: r.place, ownCharging: r.own, bundle: api.cardsBundle ?? PLACE_CARDS_BUNDLE, timeoutMs: Math.max(1, endsAt - Date.now()), ...(api.now === undefined ? {} : { now: api.now() }) });
   return { kind: "page", slug: raw, path: energyPath("charging", lang, raw), head: energyHeadOf(r.html, "charging", raw), area };
 }

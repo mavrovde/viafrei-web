@@ -9,9 +9,12 @@
  * - `/v1/road-conditions` and `/v1/states/{state}/road-conditions`: `data.sight`, the API's per-family coverage list (no
  *   card or page reads it; the motorway page's police coverage is another operation's `policeSight`);
  * - `/v1/weather-risk`: `data.roadForecast` to its first `ROAD_FORECAST_READ` stations, the ones the place card's
- *   slippery look-ahead reads (it reads no further).
+ *   slippery look-ahead reads (it reads no further);
+ * - `/v1/place-cards`: each card that answered (status 200) as its own operation's answer is trimmed (`PLACE_CARD_PATHS`),
+ *   a failed card's problem as it came.
  */
 import type { ApiEnvelope, ApiGetPath } from "./client.js";
+import { PLACE_CARD_PATHS, PLACE_CARDS_PATH, type PlaceCardKey } from "./place-cards.js";
 
 /** How many stations the slippery look-ahead reads (today's `ROAD_FORECAST_READ`): the place card's, and all that is kept. */
 export const ROAD_FORECAST_READ = 2;
@@ -35,6 +38,15 @@ export function trimSiteAnswer(path: ApiGetPath, e: ApiEnvelope<unknown>): ApiEn
   let data: unknown = e.data;
   const unread = UNREAD_DATA[path];
   if (unread !== undefined && isObj(data)) data = without(data, unread);
+  if (path === PLACE_CARDS_PATH && isObj(data)) {
+    const cards: Record<string, unknown> = {};
+    for (const [k, c] of Object.entries(data)) {
+      const own = Object.hasOwn(PLACE_CARD_PATHS, k) ? PLACE_CARD_PATHS[k as PlaceCardKey] : undefined;
+      const answer = isObj(c) ? c["answer"] : undefined;
+      cards[k] = own !== undefined && isObj(c) && c["status"] === 200 && isObj(answer) ? { ...c, answer: trimSiteAnswer(own, answer as ApiEnvelope<unknown>) } : c;
+    }
+    data = cards;
+  }
   if (path === "/v1/weather-risk" && isObj(data) && Array.isArray(data["roadForecast"])) {
     data = { ...data, roadForecast: data["roadForecast"].filter(isObj).slice(0, ROAD_FORECAST_READ) };
   }

@@ -68,10 +68,10 @@ const released = zoneWith({
   ],
   zoneVerdict: { kind: "transfer", zone: null, transfer: TRANSFER, exemptRoad: null, distanceM: null, plaque: { from: "curated_entry", entry: "Köln", plakette: "green", covered: true }, liftedOn: null, dataDate: null, boundaryReadAt: "2026-11-08T08:00:00Z" },
 });
-const pageOf = async (lang: Lang, respond: Readonly<Record<string, () => MockReply>> = {}) => {
+const pageOf = async (lang: Lang, respond: Readonly<Record<string, () => MockReply>> = {}, cardsBundle?: boolean) => {
   const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listNeighbouringPlaces: neighbours, getDrivingRules: zone, ...respond } });
   mocks.push(m);
-  const a = await resolvePlacePageFromApi(lang, "koeln", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
+  const a = await resolvePlacePageFromApi(lang, "koeln", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW, ...(cardsBundle === undefined ? {} : { cardsBundle }) });
   if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
   return { m, html: a.place.html };
 };
@@ -193,10 +193,17 @@ describe("the place page's cards against today's", () => {
     turnsRed(check, a.place.html, inCard((c) => c.replace(esc(n.stateUnread), esc(n.note))));
   });
 
-  it("asks the place's neighbours by its slug and the zone at its centre with its name", async () => {
-    const { m } = await pageOf("de");
+  it("asks the place's neighbours by its slug and the zone at its centre with its name (one read each, the rollback)", async () => {
+    const { m } = await pageOf("de", {}, false);
     expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
     expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => c.url.searchParams.get("city"))).toEqual(["Köln"]);
+  });
+
+  it("the bundled read asks them with the place's slug and name, and no read of their own", async () => {
+    const { m } = await pageOf("de");
+    const bundle = m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => [c.url.searchParams.get("place"), c.url.searchParams.get("city")]);
+    expect(bundle).toEqual([["koeln", "Köln"]]);
+    expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces" || c.operationId === "getDrivingRules")).toEqual([]);
   });
 
   it("a town's motorways are read within its size class's reach, as today's", () => {
