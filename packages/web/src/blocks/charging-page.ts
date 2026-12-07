@@ -13,8 +13,8 @@
  *   - `describeLocation` at the site's point: the town (its place page by `LocationData.gemeinde.slug`),
  *     the Land, the nearest junction (its exit page by `LocationData.junction.number`), each credited to
  *     the family the answer names for it.
- *   - `listChargingOptions` at the point within `ENERGY_NEAR_M`: the other sites nearby, each a link to its own page,
- *     each with its own feed's line.
+ *   - `listChargingOptions` at the point, the charging card's own read (`chargingCardQuery`): its rows within
+ *     `ENERGY_NEAR_M` are the other sites nearby, each a link to its own page, each with its own feed's line.
  *
  * The licence rules are the main app's (the data steward's ruling): a charging page names no fuel station and carries no
  * Tankerkönig datum; a point no feed reports a current state for is "keine Statusdaten", never free.
@@ -33,7 +33,7 @@ import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
-import { berlinWhen, contextOf, type BlockRead } from "./common.js";
+import { berlinWhen, contextOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
@@ -45,6 +45,35 @@ export const LOCATION_PATH = "/v1/location" as const;
 export const ENERGY_POINTS_SHOWN = 60;
 export const ENERGY_ALTERNATIVES_SHOWN = 3;
 export const ENERGY_NEAR_M = 1_500;
+/** The charging card of the cards around a point: its ring and its rows (the main app's 5 km and five). */
+export const CHARGING_CARD_RADIUS_M = 5_000;
+export const CHARGING_CARD_LIMIT = 5;
+export const CHARGING_LIST_PATH = CHARGING_NEAR_PATH;
+/**
+ * The charging card's query at `at`. A charging page reads its sites nearby off this same answer (`nearOf`), the one its
+ * cards read: the answer lists the nearest sites first, so its rows within `ENERGY_NEAR_M`, the first
+ * `ENERGY_ALTERNATIVES_SHOWN + 1` of them, are the rows a read of that radius and limit gives, and the page asks once.
+ */
+export const chargingCardQuery = (at: string) => ({ at, radius_m: CHARGING_CARD_RADIUS_M, limit: CHARGING_CARD_LIMIT });
+
+/**
+ * The sites nearby off the charging card's answer: its rows within `ENERGY_NEAR_M`, nearest first, as many as a read of
+ * them would give, with those rows' credits (`withRows`). The API's contract requires every row's `distanceM` (an
+ * integer, never null, in the published ChargingSite schema), so a row without one is malformed and not listed.
+ */
+export function nearOf(card: BlockRead | null): BlockRead | null {
+  if (card === null || !Array.isArray(card.data)) return card;
+  const rows = card.data
+    .filter(isObj)
+    .flatMap((x) => {
+      const m = num(x["distanceM"]);
+      return m === null || m > ENERGY_NEAR_M ? [] : [{ x, m }];
+    })
+    .sort((a, b) => a.m - b.m)
+    .slice(0, ENERGY_ALTERNATIVES_SHOWN + 1)
+    .map((r) => r.x);
+  return withRows(card, rows);
+}
 /** The characters a page heading may hold and still stand in two lines at 375 px. */
 export const HEADING_MAX = 34;
 /** The most live-status dots a block draws; more points are said as "+n". */
@@ -576,7 +605,9 @@ const blockOf = (answer: Awaited<ReturnType<ApiCache["get"]>>): BlockRead | null
 export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number; readonly now?: () => Date } = {}): Promise<ChargingResolved> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const apiLang = lang === "de" ? "de" : "en";
-  const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { siteLang: lang, apiLang, ...t });
+  // the one read the page cannot stand without: a refusal (429) with nothing held is asked again (`essential`), so a
+  // busy moment of the API's admission is a slower page, not a 503
+  const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { apiLang, essential: true, ...t });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (answer.state === "not-found") return keyNotFound("getChargingSite") === "missing" ? { kind: "missing" } : { kind: "failed" };
   const site = blockOf(answer);
@@ -588,8 +619,9 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
     at === null
       ? [null, null]
       : await Promise.all([
-          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
-          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, { at, radius_m: ENERGY_NEAR_M, limit: ENERGY_ALTERNATIVES_SHOWN + 1 }, { siteLang: lang, apiLang, ...t }).then((a) => blockOf(a)),
+          cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang, ...t }).then((a) => blockOf(a)),
+          // the charging card's own read (one cached answer for both): the sites nearby are its nearest rows
+          cache.get<unknown, typeof CHARGING_NEAR_PATH>(CHARGING_NEAR_PATH, chargingCardQuery(at), { apiLang, ...t }).then((a) => nearOf(blockOf(a))),
         ]);
   const html = renderChargingPage(lang, { site, slug, location, near }, o.now?.() ?? new Date());
   const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);

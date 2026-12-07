@@ -81,13 +81,13 @@ const tx = (n: string | El, sel: string): string | null => {
 };
 
 describe("a charging site's page from the API", () => {
-  it("asks the site by its slug, then its whereabouts and the sites around its point", async () => {
+  it("asks the site by its slug, then its whereabouts and the sites around its point (the charging card's read)", async () => {
     const { m, a } = await page("de");
     expect(a.kind).toBe("page");
     expect(m.calls.map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual([
       `/v1/charging-options/${SLUG}?lang=de`,
       "/v1/location?at=50.93836%2C6.95513&lang=de",
-      "/v1/charging-options?at=50.93836%2C6.95513&radius_m=1500&limit=4&lang=de",
+      "/v1/charging-options?at=50.93836%2C6.95513&radius_m=5000&limit=5&lang=de",
     ]);
   });
 

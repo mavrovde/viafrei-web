@@ -57,7 +57,7 @@ const ROOT = `<div class="${EXAMPLE_FUEL_ROOT}">`;
 export async function readExampleFuel(cache: ApiCache, lang: Lang, key: ExampleFuelKey, o: { readonly timeoutMs?: number } = {}): Promise<BlockRead | null> {
   const ex = EXAMPLE_FUEL[key];
   const params = { at: ex.at, radius_m: EXAMPLE_FUEL_RADIUS_M, fuel: ex.grade, limit: EXAMPLE_FUEL_LIMIT, sort: "distance" } as const;
-  const answer = await cache.get<unknown>("/v1/fuel-options", params, { siteLang: lang, apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>("/v1/fuel-options", params, { apiLang: lang === "de" ? "de" : "en", ...o });
   // owner 2026-12-02: no stale or invented values — only the API's own fresh answer is shown
   if (answer.state !== "fresh") return null;
   const meta = metaOf((answer.envelope as unknown as Record<string, unknown>)["meta"]);

@@ -228,7 +228,9 @@ describe("the place cards from the API", () => {
 
   it("list lorry parks and rest areas together, nearest first, inside the nearest one's ring, and say the card is unread when either read fails", async () => {
     const s = snap("listParkingOptions");
-    const row = (kind: string, name: string, distanceM: number) => ({ ...(s.data as Record<string, unknown>[])[0], kind, name, distanceM, occupancy: null });
+    // each row lies due north of the page's point by its distance (the card measures from a row's location: `readLorry`)
+    const [aLat, aLon] = AT.split(",").map(Number);
+    const row = (kind: string, name: string, distanceM: number) => ({ ...(s.data as Record<string, unknown>[])[0], kind, name, distanceM, location: { lat: aLat! + distanceM / 111_250, lon: aLon! }, occupancy: null });
     const byKind = (url: URL): MockReply => ok({ ...s, data: url.searchParams.get("kind") === "truck" ? [row("truck", "Autohof Nord", 9000)] : url.searchParams.get("kind") === "rest_area" ? [row("rest_area", "Rastplatz Süd", 4000)] : [] });
     const { html } = await cards("de", { respond: { listParkingOptions: byKind } });
     // the nearest (4 km) falls in the 5 km ring, so the lorry park 9 km away is not listed (the main app's `withinRing`)

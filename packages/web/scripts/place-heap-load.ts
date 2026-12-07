@@ -105,8 +105,8 @@ export async function runPlaceHeapLoad(pages: number): Promise<PlaceHeapReport> 
     const search = searchApiCache(API_BASE);
     await readHeldCatalogue(search, "stations");
     await readHeldCatalogue(search, "roads");
-    await search.get("/v1/motorways", { with_exits: true }, { siteLang: "de", apiLang: "de" });
-    await search.get("/v1/motorways", {}, { siteLang: "de", apiLang: "de" });
+    await search.get("/v1/motorways", { with_exits: true }, { apiLang: "de" });
+    await search.get("/v1/motorways", {}, { apiLang: "de" });
     const sitemap = sitemapApiCache(API_BASE);
     await readIndexDays(sitemap);
     await readCatalogue(sitemap, "places");
