@@ -1056,6 +1056,68 @@
       "siteWhen": ", riservati: «{w}»",
       "siteCounts": "Senza sensore entro {d}: ubicazioni: {sites}, con in tutto {spaces} posti riservati — se un posto sia libero non viene pubblicato.",
       "permitOnly": "Solo per titolari di contrassegno di parcheggio per disabili."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Per i pullman: posti messi a disposizione dalla città nelle vicinanze",
+        "street_parking": "Posti auto su strada nelle vicinanze (registro della città)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "per parcheggiare",
+          "stop_only": "solo per fermarsi (salita e discesa)"
+        },
+        "coaches": {
+          "one": "{n} pullman",
+          "other": "{n} pullman"
+        },
+        "onSite": "vale la segnaletica sul posto"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "con biglietto",
+          "disc": "con disco orario",
+          "unmanaged": "senza tariffa né limiti",
+          "disabled": "per titolari di contrassegno disabili",
+          "ev_charging": "solo per la ricarica di veicoli elettrici",
+          "loading": "zona di carico e scarico",
+          "sharing": "per il car sharing",
+          "disabled_personal": "posto disabili personalizzato",
+          "restricted_stopping": "divieto di sosta",
+          "no_stopping": "divieto di fermata",
+          "unresolved": "regola non chiarita",
+          "other": "regola non indicata"
+        },
+        "days": {
+          "mon": "lun",
+          "tue": "mar",
+          "wed": "mer",
+          "thu": "gio",
+          "fri": "ven",
+          "sat": "sab",
+          "sun": "dom",
+          "mon_fri": "lun–ven",
+          "mon_sat": "lun–sab",
+          "daily": "tutti i giorni"
+        },
+        "bays": {
+          "one": "{n} posto",
+          "other": "{n} posti"
+        },
+        "inRadius": {
+          "one": "{n} posto entro {m} m",
+          "other": "{n} posti entro {m} m"
+        },
+        "maxStay": "al massimo {min} min",
+        "vehicles": {
+          "cars": "auto",
+          "motorcycles": "moto",
+          "buses": "autobus"
+        },
+        "unreadable": "orari non leggibili",
+        "noOccupancy": "la città non pubblica l’occupazione — non si sa se un posto è libero",
+        "onSite": "vale la segnaletica sul posto"
+      }
     }
   },
   "board": {

@@ -1055,6 +1055,68 @@
       "siteWhen": ", reserved: “{w}”",
       "siteCounts": "Without a sensor within {d}: {sites} site(s) with {spaces} reserved spaces between them — whether a space is free is not published.",
       "permitOnly": "For holders of a disabled parking permit only."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "For coaches: places the city keeps nearby",
+        "street_parking": "On-street parking bays nearby (the city's register)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "for parking",
+          "stop_only": "for stopping only (setting down and picking up)"
+        },
+        "coaches": {
+          "one": "{n} coach",
+          "other": "{n} coaches"
+        },
+        "onSite": "the signs on site apply"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "pay and display",
+          "disc": "parking disc",
+          "unmanaged": "no charge or limit set",
+          "disabled": "for disabled badge holders",
+          "ev_charging": "electric vehicles charging only",
+          "loading": "loading bay",
+          "sharing": "for car sharing",
+          "disabled_personal": "personal disabled bay",
+          "restricted_stopping": "restricted stopping",
+          "no_stopping": "no stopping",
+          "unresolved": "rule unresolved",
+          "other": "rule not stated"
+        },
+        "days": {
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat",
+          "sun": "Sun",
+          "mon_fri": "Mon–Fri",
+          "mon_sat": "Mon–Sat",
+          "daily": "daily"
+        },
+        "bays": {
+          "one": "{n} bay",
+          "other": "{n} bays"
+        },
+        "inRadius": {
+          "one": "{n} bay within {m} m",
+          "other": "{n} bays within {m} m"
+        },
+        "maxStay": "at most {min} min",
+        "vehicles": {
+          "cars": "cars",
+          "motorcycles": "motorcycles",
+          "buses": "buses"
+        },
+        "unreadable": "times not readable",
+        "noOccupancy": "the city publishes no occupancy — whether a bay is free is not known",
+        "onSite": "the signs on site apply"
+      }
     }
   },
   "board": {

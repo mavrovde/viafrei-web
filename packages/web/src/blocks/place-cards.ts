@@ -29,7 +29,7 @@ import { motorwayPath } from "../site/motorways.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
+import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
@@ -42,6 +42,7 @@ import { mapPart } from "./map-app.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { creditsFor, offerHtml } from "./motorway-layers.js";
 import { ADAPTER_LICENCE } from "../home/tiles-render.js";
+import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
@@ -64,6 +65,8 @@ export const PR_FAMILY = "mobilithek_park_nrw_pr";
 /** The disabled-badge bays' radius and rows (today's `BAY_CARD_RADIUS_M`, `BAY_CARD_ROWS`). */
 export const BAY_RADIUS_M = 1_000;
 export const BAY_ROWS = 3;
+/** The radius the API counts a city's on-street bays in (today's `ROAD_CONTEXT_RULES.street_parking.radiusM`). */
+export const STREET_BAYS_RADIUS_M = 300;
 
 /**
  * The rows a card shows, as the main app's `withinRing`: those inside the ring its nearest row falls in, nearest
@@ -235,8 +238,9 @@ const NEVER_CREDITED = new Set(["tankerkoenig"]);
  */
 function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true): string {
   const families = new Set(rows.map((x) => (isObj(x) ? str(x["sourceFamily"]) : null)).filter((x): x is string => x !== null));
-  // P+R NRW is credited in its own block (`prBlock`), never in the card foot
-  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && a.family !== PR_FAMILY && ((emptyCreditsAll && families.size === 0) || families.has(a.family)));
+  // P+R NRW is credited in its own block (`prBlock`), never in the card foot; so are the city's coach places and bays
+  const aside = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
+  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && a.family !== PR_FAMILY && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
   return sourcesFoot(lang, creditsOf(contextOf(lang, r), list));
 }
 
@@ -486,13 +490,15 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   const osm = id === "parking" ? osmParkingHtml(lang, nearby, [...rows, ...pr.rows], from) : "";
   // the disabled-badge bays, a block of their own (the city card only)
   const bayBlock = id === "parking" ? baysHtml(lang, bays, now) : "";
-  if (rows.length === 0 && osm === "" && pr.html === "" && bayBlock === "") return cardHtml(id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  // the city's coach places and on-street bays, blocks of their own under their own credit (the city card only)
+  const context = id === "parking" ? parkingContextHtml(lang, r) : "";
+  if (rows.length === 0 && osm === "" && pr.html === "" && bayBlock === "" && context === "") return cardHtml(id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
   const withheld = rows.some((x) => x["termsRequired"] === true);
   const items = rows.map((x) => parkingRow(lang, id, x));
   // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where to ask
   const live = withheld || id === "lorry" ? note(p.noLive) : "";
   const main = shown === null ? "" : lead(fill(c.ring, { d: ring(lang, shown.ringM) })) + list(items) + live;
-  return cardHtml(id, title, main + pr.html + osm + bayBlock + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml(id, title, main + pr.html + osm + bayBlock + context + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
 type Point = { readonly lat: number; readonly lon: number };
@@ -590,6 +596,60 @@ function prRow(lang: Lang, x: Readonly<Record<string, unknown>>): string {
   const total = isObj(x["occupancy"]) ? num(x["occupancy"]["total"]) : null;
   const q = pointAt(x);
   return `<li><strong>${esc(kind)}</strong>${name === null ? "" : ` · ${nameHtml(name)}`}${total === null ? "" : ` · ${esc(fill(c.parking.spaces, { n: total }))}`} · <span class="pcard__live pcard__live--stale">${esc(c.sa.notCarried)}</span> · ${esc(distanceText(lang, num(x["distanceM"]) as number))}${mapPart(lang, q?.lat, q?.lon)}</li>`;
+}
+
+/**
+ * The city's coach places and on-street bays around the point (`meta.around.roadContext`), as today's city parking card
+ * writes them (`roadContextHtml`, the two parking kinds): one block per kind in the answer's order, its head, each entry
+ * with its name, the words of its facts and its distance, then the closing words (for the bays the count in the radius,
+ * that no occupancy is published, and the signs on site bind); then the entries' own credit. Never one of the car parks
+ * and never "free". The city's German remark is quoted on the German page only.
+ */
+function parkingContextHtml(lang: Lang, r: BlockRead): string {
+  const items = arr(r.meta.around?.["roadContext"]).filter(isObj);
+  const kinds = [...new Set(items.map((i) => i["kind"]))].filter((k): k is "coach_parking" | "street_parking" => k === "coach_parking" || k === "street_parking");
+  if (kinds.length === 0) return "";
+  const c = BLOCKS_COPY[lang].place.rc;
+  const fmt = (n: number): string => numberFormat(lang).format(n);
+  const cap = (t: string): string => t.charAt(0).toLocaleUpperCase(lang) + t.slice(1);
+  const words = (k: "coach_parking" | "street_parking", i: Readonly<Record<string, unknown>>): string => {
+    const facts = isObj(i["facts"]) ? i["facts"] : {};
+    const variant = str(i["variant"]);
+    if (k === "coach_parking") {
+      const f = coachParkingFactsOf(str(i["detail"]), facts);
+      return [
+        c.coach.variant[variant === "stop_only" ? "stop_only" : "parking"],
+        ...(f.coaches === null ? [] : [pluralWith(lang, c.coach.coaches, f.coaches, { n: fmt(f.coaches) })]),
+        ...(lang === "de" && f.remark !== null ? [`laut Stadt: „${f.remark}“`] : []),
+      ].join("; ");
+    }
+    const sp = c.streetParking;
+    const f = streetParkingFactsOf(variant, facts, num(i["partsInside"]));
+    return [
+      ...f.rules.map((x) => (x.times === null ? sp.rule[x.rule] : `${sp.rule[x.rule]} ${x.times === "unreadable" ? `(${sp.unreadable})` : parkingTimesText(x.times, sp.days)}`)),
+      ...(f.maxMinutes === null ? [] : [fill(sp.maxStay, { min: fmt(f.maxMinutes) })]),
+      ...(f.vehicles === null ? [] : [f.vehicles.map((v) => sp.vehicles[v]).join(", ")]),
+      pluralWith(lang, sp.bays, f.bays, { n: fmt(f.bays) }),
+    ].join("; ");
+  };
+  const blocks = kinds.map((k) => {
+    const mine = items.filter((i) => i["kind"] === k);
+    const rows = mine.map((i) => {
+      const name = str(i["name"]);
+      const m = num(i["distanceM"]);
+      const q = pointAt(i);
+      return `<li>${name === null ? "" : `${nameHtml(name)} `}(${esc(words(k, i))})${m === null ? "" : ` · ${esc(distanceText(lang, m))}`}${mapPart(lang, q?.lat, q?.lon)}</li>`;
+    });
+    const total = num(mine.map((i) => i["kindTotal"])[0]);
+    const sp = c.streetParking;
+    const note =
+      k === "coach_parking"
+        ? `${cap(c.coach.onSite)}.`
+        : `${total === null ? "" : `${cap(pluralWith(lang, sp.inRadius, total, { n: fmt(total), m: fmt(STREET_BAYS_RADIUS_M) }))}. `}${cap(sp.noOccupancy)}. ${cap(sp.onSite)}.`;
+    return `<div><p class="pcard__subhead">${esc(c.head[k])}</p>${list(rows)}<p class="tile__note">${esc(note)}</p></div>`;
+  });
+  const families = new Set(items.map((i) => str(i["sourceFamily"])).filter((f): f is string => f !== null));
+  return blocks.join("") + creditsFor(lang, r, families);
 }
 
 /** A bay's address, today's `bayAddress`: the street with its number (not twice), then postcode and town. */

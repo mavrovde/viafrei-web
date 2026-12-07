@@ -1056,6 +1056,68 @@
       "siteWhen": ", réservées : « {w} »",
       "siteCounts": "Sans capteur dans un rayon de {d} : sites : {sites}, avec au total {spaces} places réservées — on ne publie pas si une place est libre.",
       "permitOnly": "Réservé aux titulaires d’une carte de stationnement pour personnes handicapées."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Pour les autocars : emplacements prévus par la ville à proximité",
+        "street_parking": "Places de stationnement sur voirie à proximité (registre de la ville)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "pour stationner",
+          "stop_only": "pour un arrêt seulement (dépose et prise en charge)"
+        },
+        "coaches": {
+          "one": "{n} autocar",
+          "other": "{n} autocars"
+        },
+        "onSite": "la signalisation sur place fait foi"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "stationnement payant à l’horodateur",
+          "disc": "disque de stationnement",
+          "unmanaged": "ni tarif ni limite fixés",
+          "disabled": "pour titulaires d’une carte pour personnes handicapées",
+          "ev_charging": "réservé aux véhicules électriques en recharge",
+          "loading": "aire de livraison",
+          "sharing": "pour l’autopartage",
+          "disabled_personal": "place nominative pour personne handicapée",
+          "restricted_stopping": "arrêt réglementé",
+          "no_stopping": "arrêt interdit",
+          "unresolved": "règle non déterminée",
+          "other": "règle non indiquée"
+        },
+        "days": {
+          "mon": "lun.",
+          "tue": "mar.",
+          "wed": "mer.",
+          "thu": "jeu.",
+          "fri": "ven.",
+          "sat": "sam.",
+          "sun": "dim.",
+          "mon_fri": "lun.–ven.",
+          "mon_sat": "lun.–sam.",
+          "daily": "tous les jours"
+        },
+        "bays": {
+          "one": "{n} place",
+          "other": "{n} places"
+        },
+        "inRadius": {
+          "one": "{n} place dans un rayon de {m} m",
+          "other": "{n} places dans un rayon de {m} m"
+        },
+        "maxStay": "{min} min au plus",
+        "vehicles": {
+          "cars": "voitures",
+          "motorcycles": "motos",
+          "buses": "autocars"
+        },
+        "unreadable": "horaires illisibles",
+        "noOccupancy": "la ville ne publie aucune occupation — on ne sait pas si une place est libre",
+        "onSite": "la signalisation sur place fait foi"
+      }
     }
   },
   "board": {

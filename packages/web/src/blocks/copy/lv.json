@@ -1079,6 +1079,71 @@
       "siteWhen": ", rezervēts: „{w}“",
       "siteCounts": "Bez sensora {d} rādiusā: vietas {sites}, kurās kopā rezervētas vietas {spaces} — vai vieta ir brīva, netiek publicēts.",
       "permitOnly": "Tikai invalīda stāvvietas atļaujas turētājiem."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Tūristu autobusiem: pilsētas ierādītās vietas tuvumā",
+        "street_parking": "Stāvvietas uz ielas tuvumā (pilsētas reģistrs)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "stāvēšanai",
+          "stop_only": "tikai apstāšanās (pasažieru izkāpšanai un iekāpšanai)"
+        },
+        "coaches": {
+          "one": "{n} autobuss",
+          "other": "{n} autobusi",
+          "zero": "{n} autobusi"
+        },
+        "onSite": "spēkā ir zīmes uz vietas"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "ar stāvvietas biļeti",
+          "disc": "ar stāvēšanas disku",
+          "unmanaged": "maksa vai ierobežojums nav noteikts",
+          "disabled": "invalīda kartes turētājiem",
+          "ev_charging": "tikai uzlādējamiem elektroauto",
+          "loading": "iekraušanas vieta",
+          "sharing": "koplietošanas automašīnām",
+          "disabled_personal": "personiska invalīda stāvvieta",
+          "restricted_stopping": "ierobežota apstāšanās",
+          "no_stopping": "apstāties aizliegts",
+          "unresolved": "noteikums nav noskaidrots",
+          "other": "noteikums nav norādīts"
+        },
+        "days": {
+          "mon": "P",
+          "tue": "O",
+          "wed": "T",
+          "thu": "C",
+          "fri": "Pk",
+          "sat": "S",
+          "sun": "Sv",
+          "mon_fri": "P–Pk",
+          "mon_sat": "P–S",
+          "daily": "katru dienu"
+        },
+        "bays": {
+          "one": "{n} vieta",
+          "other": "{n} vietas",
+          "zero": "{n} vietas"
+        },
+        "inRadius": {
+          "one": "{m} m rādiusā {n} vieta",
+          "other": "{m} m rādiusā {n} vietas",
+          "zero": "{m} m rādiusā {n} vietas"
+        },
+        "maxStay": "ne ilgāk kā {min} min",
+        "vehicles": {
+          "cars": "vieglie auto",
+          "motorcycles": "motocikli",
+          "buses": "autobusi"
+        },
+        "unreadable": "laiki nav nolasāmi",
+        "noOccupancy": "pilsēta noslogojumu nepublicē — vai vieta ir brīva, nav zināms",
+        "onSite": "spēkā ir zīmes uz vietas"
+      }
     }
   },
   "board": {

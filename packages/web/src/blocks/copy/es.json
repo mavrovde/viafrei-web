@@ -1056,6 +1056,68 @@
       "siteWhen": ", reservadas: «{w}»",
       "siteCounts": "Sin sensor en un radio de {d}: ubicaciones: {sites}, con {spaces} plazas reservadas entre todas; no se publica si una plaza está libre.",
       "permitOnly": "Solo para titulares de la tarjeta de estacionamiento para personas con discapacidad."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Para autocares: plazas que la ciudad reserva cerca",
+        "street_parking": "Plazas de aparcamiento en la calle cercanas (registro de la ciudad)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "para estacionar",
+          "stop_only": "solo para parar (bajar y recoger pasajeros)"
+        },
+        "coaches": {
+          "one": "{n} autocar",
+          "other": "{n} autocares"
+        },
+        "onSite": "prevalece la señalización en el lugar"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "de pago con tique",
+          "disc": "disco de estacionamiento",
+          "unmanaged": "sin tarifa ni límite fijados",
+          "disabled": "para titulares de tarjeta de discapacidad",
+          "ev_charging": "solo vehículos eléctricos cargando",
+          "loading": "zona de carga",
+          "sharing": "para coche compartido",
+          "disabled_personal": "plaza personal para persona con discapacidad",
+          "restricted_stopping": "parada restringida",
+          "no_stopping": "prohibido parar",
+          "unresolved": "norma sin determinar",
+          "other": "norma sin indicar"
+        },
+        "days": {
+          "mon": "lun.",
+          "tue": "mar.",
+          "wed": "miér.",
+          "thu": "jue.",
+          "fri": "vie.",
+          "sat": "sáb.",
+          "sun": "dom.",
+          "mon_fri": "lun.–vie.",
+          "mon_sat": "lun.–sáb.",
+          "daily": "a diario"
+        },
+        "bays": {
+          "one": "{n} plaza",
+          "other": "{n} plazas"
+        },
+        "inRadius": {
+          "one": "{n} plaza en un radio de {m} m",
+          "other": "{n} plazas en un radio de {m} m"
+        },
+        "maxStay": "como máximo {min} min",
+        "vehicles": {
+          "cars": "turismos",
+          "motorcycles": "motocicletas",
+          "buses": "autobuses"
+        },
+        "unreadable": "horario ilegible",
+        "noOccupancy": "la ciudad no publica la ocupación: no se sabe si hay una plaza libre",
+        "onSite": "prevalece la señalización en el lugar"
+      }
     }
   },
   "board": {

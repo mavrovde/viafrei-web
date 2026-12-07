@@ -1055,6 +1055,68 @@
       "siteWhen": ", reserveret: „{w}“",
       "siteCounts": "Uden sensor inden for {d}: placeringer: {sites}, reserverede pladser i alt: {spaces} — om en plads er ledig, offentliggøres ikke.",
       "permitOnly": "Kun for indehavere af et handicapparkeringskort."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "For turistbusser: byens pladser i nærheden",
+        "street_parking": "Parkeringsbåse langs gaden i nærheden (byens register)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "til parkering",
+          "stop_only": "kun til standsning (af- og påstigning)"
+        },
+        "coaches": {
+          "one": "{n} bus",
+          "other": "{n} busser"
+        },
+        "onSite": "skiltningen på stedet gælder"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "med p-billet",
+          "disc": "med p-skive",
+          "unmanaged": "uden betaling eller tidsbegrænsning",
+          "disabled": "for indehavere af handicapparkeringskort",
+          "ev_charging": "kun til opladning af elbiler",
+          "loading": "læssezone",
+          "sharing": "for delebiler",
+          "disabled_personal": "personlig handicapparkeringsplads",
+          "restricted_stopping": "parkeringsforbud",
+          "no_stopping": "standsningsforbud",
+          "unresolved": "regel uafklaret",
+          "other": "regel ikke angivet"
+        },
+        "days": {
+          "mon": "man.",
+          "tue": "tirs.",
+          "wed": "ons.",
+          "thu": "tors.",
+          "fri": "fre.",
+          "sat": "lør.",
+          "sun": "søn.",
+          "mon_fri": "man.–fre.",
+          "mon_sat": "man.–lør.",
+          "daily": "dagligt"
+        },
+        "bays": {
+          "one": "{n} parkeringsbås",
+          "other": "{n} parkeringsbåse"
+        },
+        "inRadius": {
+          "one": "{n} parkeringsbås inden for {m} m",
+          "other": "{n} parkeringsbåse inden for {m} m"
+        },
+        "maxStay": "højst {min} min.",
+        "vehicles": {
+          "cars": "personbiler",
+          "motorcycles": "motorcykler",
+          "buses": "busser"
+        },
+        "unreadable": "tider ikke læsbare",
+        "noOccupancy": "byen offentliggør ingen belægning — om en plads er ledig, vides ikke",
+        "onSite": "skiltningen på stedet gælder"
+      }
     }
   },
   "board": {

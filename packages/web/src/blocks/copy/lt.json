@@ -1103,6 +1103,71 @@
       "siteWhen": ", rezervuota: „{w}“",
       "siteCounts": "Be jutiklio {d} spinduliu: vietų {sites}, jose iš viso rezervuotų vietų {spaces} — ar vieta laisva, neskelbiama.",
       "permitOnly": "Tik turintiems neįgaliojo automobilio statymo kortelę."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Turistiniams autobusams: miesto skirtos vietos netoliese",
+        "street_parking": "Stovėjimo vietos gatvėje netoliese (miesto registras)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "stovėjimui",
+          "stop_only": "tik sustojimui (išlaipinti ir paimti keleivius)"
+        },
+        "coaches": {
+          "few": "{n} autobusai",
+          "one": "{n} autobusas",
+          "other": "{n} autobusų"
+        },
+        "onSite": "galioja ženklai vietoje"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "su parkavimo bilietu",
+          "disc": "su stovėjimo laikrodžiu",
+          "unmanaged": "mokestis ar riba nenustatyti",
+          "disabled": "neįgaliųjų kortelės turėtojams",
+          "ev_charging": "tik įkraunamiems elektromobiliams",
+          "loading": "pakrovimo vieta",
+          "sharing": "dalijimosi automobiliams",
+          "disabled_personal": "asmeninė neįgaliojo vieta",
+          "restricted_stopping": "ribotas sustojimas",
+          "no_stopping": "sustoti draudžiama",
+          "unresolved": "taisyklė neaiški",
+          "other": "taisyklė nenurodyta"
+        },
+        "days": {
+          "mon": "Pr",
+          "tue": "An",
+          "wed": "Tr",
+          "thu": "Kt",
+          "fri": "Pn",
+          "sat": "Š",
+          "sun": "S",
+          "mon_fri": "Pr–Pn",
+          "mon_sat": "Pr–Š",
+          "daily": "kasdien"
+        },
+        "bays": {
+          "few": "{n} vietos",
+          "one": "{n} vieta",
+          "other": "{n} vietų"
+        },
+        "inRadius": {
+          "few": "{m} m spinduliu {n} vietos",
+          "one": "{m} m spinduliu {n} vieta",
+          "other": "{m} m spinduliu {n} vietų"
+        },
+        "maxStay": "ne ilgiau kaip {min} min.",
+        "vehicles": {
+          "cars": "lengvieji automobiliai",
+          "motorcycles": "motociklai",
+          "buses": "autobusai"
+        },
+        "unreadable": "laikas neįskaitomas",
+        "noOccupancy": "miestas užimtumo neskelbia — ar vieta laisva, nežinoma",
+        "onSite": "galioja ženklai vietoje"
+      }
     }
   },
   "board": {

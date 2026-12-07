@@ -1055,6 +1055,68 @@
       "siteWhen": ", fenntartva: „{w}”",
       "siteCounts": "Érzékelő nélkül {d} körzetben: helyszínek: {sites}, összesen fenntartott helyek: {spaces} — azt, hogy egy hely szabad-e, nem teszik közzé.",
       "permitOnly": "Csak mozgáskorlátozott parkolási igazolvány birtokosainak."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Autóbuszoknak: a város által fenntartott helyek a közelben",
+        "street_parking": "Utcai parkolóhelyek a közelben (a város nyilvántartása)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "parkolásra",
+          "stop_only": "csak megállásra (le- és felszállás)"
+        },
+        "coaches": {
+          "one": "{n} autóbusz",
+          "other": "{n} autóbusz"
+        },
+        "onSite": "a helyszíni táblák érvényesek"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "parkolójeggyel",
+          "disc": "parkolótárcsával",
+          "unmanaged": "díj és korlát nincs megadva",
+          "disabled": "mozgáskorlátozott igazolvány birtokosainak",
+          "ev_charging": "csak töltő elektromos járműveknek",
+          "loading": "rakodóhely",
+          "sharing": "közösségi autóknak",
+          "disabled_personal": "személyre szóló mozgáskorlátozott hely",
+          "restricted_stopping": "korlátozott megállás",
+          "no_stopping": "megállni tilos",
+          "unresolved": "szabály tisztázatlan",
+          "other": "szabály nincs megadva"
+        },
+        "days": {
+          "mon": "H",
+          "tue": "K",
+          "wed": "Sze",
+          "thu": "Cs",
+          "fri": "P",
+          "sat": "Szo",
+          "sun": "V",
+          "mon_fri": "H–P",
+          "mon_sat": "H–Szo",
+          "daily": "naponta"
+        },
+        "bays": {
+          "one": "{n} hely",
+          "other": "{n} hely"
+        },
+        "inRadius": {
+          "one": "{n} hely {m} m-en belül",
+          "other": "{n} hely {m} m-en belül"
+        },
+        "maxStay": "legfeljebb {min} perc",
+        "vehicles": {
+          "cars": "személyautók",
+          "motorcycles": "motorkerékpárok",
+          "buses": "autóbuszok"
+        },
+        "unreadable": "az időpontok nem olvashatók",
+        "noOccupancy": "a város nem tesz közzé foglaltságot — nem ismert, szabad-e egy hely",
+        "onSite": "a helyszíni táblák érvényesek"
+      }
     }
   },
   "board": {

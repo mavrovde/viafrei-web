@@ -1079,6 +1079,71 @@
       "siteWhen": ", rezervirano: „{w}“",
       "siteCounts": "Bez senzora u krugu od {d}: lokacije: {sites}, ukupno rezerviranih mjesta: {spaces} — je li mjesto slobodno, ne objavljuje se.",
       "permitOnly": "Samo za imatelje parkirne iskaznice za osobe s invaliditetom."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Za turističke autobuse: gradska mjesta u blizini",
+        "street_parking": "Parkirna mjesta uz rub ceste u blizini (popis grada)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "za parkiranje",
+          "stop_only": "samo za zaustavljanje (ulazak i izlazak)"
+        },
+        "coaches": {
+          "few": "{n} autobusa",
+          "one": "{n} autobus",
+          "other": "{n} autobusa"
+        },
+        "onSite": "vrijedi signalizacija na licu mjesta"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "s parkirnom kartom",
+          "disc": "s parkirnim satom",
+          "unmanaged": "bez naplate i ograničenja",
+          "disabled": "za osobe s invaliditetom (iskaznica)",
+          "ev_charging": "samo za punjenje električnih vozila",
+          "loading": "zona za utovar",
+          "sharing": "za carsharing",
+          "disabled_personal": "osobno mjesto za osobu s invaliditetom",
+          "restricted_stopping": "ograničena zabrana zaustavljanja",
+          "no_stopping": "potpuna zabrana zaustavljanja",
+          "unresolved": "pravilo nerazjašnjeno",
+          "other": "pravilo nije navedeno"
+        },
+        "days": {
+          "mon": "pon",
+          "tue": "uto",
+          "wed": "sri",
+          "thu": "čet",
+          "fri": "pet",
+          "sat": "sub",
+          "sun": "ned",
+          "mon_fri": "pon–pet",
+          "mon_sat": "pon–sub",
+          "daily": "svaki dan"
+        },
+        "bays": {
+          "few": "{n} parkirna mjesta",
+          "one": "{n} parkirno mjesto",
+          "other": "{n} parkirnih mjesta"
+        },
+        "inRadius": {
+          "few": "{n} parkirna mjesta u krugu od {m} m",
+          "one": "{n} parkirno mjesto u krugu od {m} m",
+          "other": "{n} parkirnih mjesta u krugu od {m} m"
+        },
+        "maxStay": "najviše {min} min",
+        "vehicles": {
+          "cars": "osobni automobili",
+          "motorcycles": "motocikli",
+          "buses": "autobusi"
+        },
+        "unreadable": "vremena nisu čitljiva",
+        "noOccupancy": "grad ne objavljuje zauzetost – nije poznato je li mjesto slobodno",
+        "onSite": "vrijedi signalizacija na licu mjesta"
+      }
     }
   },
   "board": {

@@ -1103,6 +1103,74 @@
       "siteWhen": ", zarezerwowane: „{w}”",
       "siteCounts": "Bez czujnika w promieniu {d}: lokalizacje: {sites}, razem zarezerwowanych miejsc: {spaces} — czy miejsce jest wolne, nie jest publikowane.",
       "permitOnly": "Tylko dla posiadaczy karty parkingowej osoby z niepełnosprawnością."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Dla autokarów: miejsca wyznaczone przez miasto w pobliżu",
+        "street_parking": "Miejsca parkingowe przy ulicy w pobliżu (rejestr miasta)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "do parkowania",
+          "stop_only": "tylko do zatrzymania (wysiadanie i wsiadanie)"
+        },
+        "coaches": {
+          "few": "{n} autokary",
+          "many": "{n} autokarów",
+          "one": "{n} autokar",
+          "other": "{n} autokaru"
+        },
+        "onSite": "obowiązują znaki na miejscu"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "z biletem parkingowym",
+          "disc": "z tarczą parkingową",
+          "unmanaged": "bez opłaty i limitu",
+          "disabled": "dla osób z kartą parkingową dla niepełnosprawnych",
+          "ev_charging": "tylko dla ładujących się pojazdów elektrycznych",
+          "loading": "miejsce załadunku",
+          "sharing": "dla carsharingu",
+          "disabled_personal": "imienne miejsce dla niepełnosprawnych",
+          "restricted_stopping": "zakaz postoju",
+          "no_stopping": "zakaz zatrzymywania się",
+          "unresolved": "zasada nieustalona",
+          "other": "zasada niepodana"
+        },
+        "days": {
+          "mon": "pon.",
+          "tue": "wt.",
+          "wed": "śr.",
+          "thu": "czw.",
+          "fri": "pt.",
+          "sat": "sob.",
+          "sun": "niedz.",
+          "mon_fri": "pon.–pt.",
+          "mon_sat": "pon.–sob.",
+          "daily": "codziennie"
+        },
+        "bays": {
+          "few": "{n} miejsca",
+          "many": "{n} miejsc",
+          "one": "{n} miejsce",
+          "other": "{n} miejsca"
+        },
+        "inRadius": {
+          "few": "{n} miejsca w promieniu {m} m",
+          "many": "{n} miejsc w promieniu {m} m",
+          "one": "{n} miejsce w promieniu {m} m",
+          "other": "{n} miejsca w promieniu {m} m"
+        },
+        "maxStay": "najwyżej {min} min",
+        "vehicles": {
+          "cars": "samochody osobowe",
+          "motorcycles": "motocykle",
+          "buses": "autobusy"
+        },
+        "unreadable": "godziny nieczytelne",
+        "noOccupancy": "miasto nie publikuje zajętości — nie wiadomo, czy miejsce jest wolne",
+        "onSite": "obowiązują znaki na miejscu"
+      }
     }
   },
   "board": {

@@ -11,6 +11,8 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { BAY_RADIUS_M, BAY_ROWS, PLACE_SHOWN, PR_FAMILY, ROAD_WEATHER_HOURS, readPlaceCards, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { sameParkingName } from "../src/lib/parking-names.js";
+import { coachParkingFactsOf, parkingTimesOf, streetParkingFactsOf } from "../src/lib/parking-context.js";
+import { metaOf } from "../src/home/germany-now.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
 
@@ -29,7 +31,7 @@ const cardIn = (html: string, id: string): string => {
 const at = (n: number, e = 0) => ({ lat: DOM.lat + n / 111_195, lon: DOM.lon + e / (111_195 * Math.cos((DOM.lat * Math.PI) / 180)) });
 const rw = BLOCKS_COPY.de.mw.roadWeather;
 /** A row's words without its map links. */
-const MAP_WORDS = new Set(["Karte", "Google Maps", "Apple Karten"]);
+const MAP_WORDS = new Set(["Karte", "Карта", "Google Maps", "Apple Karten"]);
 const core = (li: Parameters<typeof text>[0]): string => text(li).split(" · ").filter((x) => !MAP_WORDS.has(x.trim())).join(" · ");
 /** The road forecast's part of the weather card: from its head on. */
 const rwOf = (card: string): string => card.slice(card.indexOf('<p class="pcard__subhead">'));
@@ -280,5 +282,83 @@ describe("the cards' reads carry the point they were read at", () => {
     const q = m.calls.filter((c) => c.operationId === "listParkingBays").map((c) => Object.fromEntries(c.url.searchParams));
     expect(q[0]).toEqual({ at: "50.9413,6.9583", kind: "disabled", radius_m: String(BAY_RADIUS_M), limit: String(BAY_ROWS), lang: "de" });
     m.assertClean();
+  });
+});
+
+describe("the city's coach places and on-street bays: today's blocks of the city parking card (meta.around.roadContext)", () => {
+  const meta = envOf("listParkingOptions").meta;
+  const lines = ["koeln_coaches", "koeln_bays_register"].map((family) => ({ ...meta.attribution[0]!, family, text: `Stadt Köln: ${family}` }));
+  const item = (o: Record<string, unknown>) => ({ kind: "coach_parking", sourceFamily: "koeln_coaches", id: "c", variant: "parking", name: "Platz", ref: null, detail: null, facts: null, location: at(500), distanceM: 500, publishedSeenAt: "2026-12-01T06:00:00Z", kindTotal: 3, kindVariants: null, partsInside: 1, ...o });
+  const parking = (context: unknown, rows: unknown[] = []) => read("listParkingOptions", rows, { attribution: [...meta.attribution, ...lines], around: { osmCarParks: null, osmDataAsOf: null, roadContext: context } });
+  const blocks = (card: string) => all(card, "p.pcard__subhead").map(text);
+  const coaches = [
+    item({ name: "Breslauer Platz", facts: { coaches: 4 }, detail: " Nur werktags " }),
+    item({ name: null, variant: "stop_only", location: null, distanceM: null }),
+    item({ name: "Am Zoo", variant: null, facts: { coaches: 1 }, distanceM: 800 }),
+  ];
+  const bays = [
+    item({ kind: "street_parking", sourceFamily: "koeln_bays_register", name: "Komödienstraße", variant: "ticket", facts: { when_1: "16:8_18", rule_2: "disc", when_2: "27:9_17", rule_3: "bogus", max_minutes: 120, vehicles: "cars,trucks" }, partsInside: 3, distanceM: 150, kindTotal: 7 }),
+    item({ kind: "street_parking", sourceFamily: "koeln_bays_register", name: "Tunisstraße", variant: "nope", facts: { vehicles: "trucks", max_minutes: 0, rule_2: "disabled", when_2: "15:8_18;6:8.30_12", rule_3: "unmanaged" }, partsInside: null, distanceM: 200 }),
+  ];
+
+  it("one block per kind in the answer's order: each entry's name, its facts' words, its distance; the closing words; their own credit, never the card foot's", () => {
+    const card = cardIn(pageOf({ parking: parking([...coaches, ...bays, { kind: "loading_zone" }, 1]) }), "parking");
+    const c = BLOCKS_COPY.de.place.rc;
+    expect(blocks(card)).toEqual([c.head.coach_parking, c.head.street_parking]);
+    const [coachList, bayList] = all(card, "ul.pcard__list");
+    expect(all(coachList!, "li").map(core)).toEqual(["Breslauer Platz (zum Parken; 4 Busse; laut Stadt: „Nur werktags“) · 500 m", "(nur zum Halten (Ein- und Aussteigen))", "Am Zoo (zum Parken; 1 Bus) · 800 m"]);
+    expect(all(bayList!, "li").map(core)).toEqual([
+      "Komödienstraße (mit Parkschein Mo–Sa 08:00–18:00; mit Parkscheibe (Zeiten nicht lesbar); höchstens 120 min; Pkw; 3 Stellplätze) · 150 m",
+      "Tunisstraße (für Schwerbehinderte (Ausweis) Mo–Fr 08:00–18:00, Sa 08:30–12:00; ohne Bewirtschaftung; 1 Stellplatz) · 200 m",
+    ]);
+    expect(all(card, "p.tile__note").map(text)).toEqual([
+      "Es gilt die Beschilderung vor Ort.",
+      "7 Stellplätze im Umkreis von 300 m. Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.",
+    ]);
+    const credits = card.slice(card.indexOf(c.head.coach_parking));
+    expect(credits).toContain("Stadt Köln: koeln_coaches");
+    expect(credits).toContain("Stadt Köln: koeln_bays_register");
+    // the card foot (no car park listed) credits the answer's other families, not these twice
+    expect(card.split("Stadt Köln: koeln_coaches")).toHaveLength(2);
+    expect(card).not.toContain("frei ·");
+  });
+
+  it("a translated page quotes no German remark and agrees the count with its plural rules; a bay kind without its total says no count", () => {
+    const ru = cardIn(renderPlaceCards("ru", { ...none, parking: parking([item({ facts: { coaches: 2 }, detail: "Nur werktags" })]) }, { label: "Köln", slug: "koeln", now: NOW }), "parking");
+    expect(core(all(ru, "ul.pcard__list li")[0]!)).toBe(`Platz (${BLOCKS_COPY.ru.place.rc.coach.variant.parking}; 2 автобуса) · 500 m`);
+    expect(ru).not.toContain("Nur werktags");
+    const noTotal = cardIn(pageOf({ parking: parking([{ ...bays[1]!, kindTotal: null }]) }), "parking");
+    expect(text(all(noTotal, "p.tile__note")[0]!)).toBe("Die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt. Es gilt die Beschilderung vor Ort.");
+  });
+
+  it("none around, none read, or the lorry card: no block; the car parks keep their own list above", () => {
+    for (const ctx of [[], null, { roadContext: "x" }]) expect(blocks(cardIn(pageOf({ parking: parking(ctx) }), "parking"))).toEqual([]);
+    expect(cardIn(pageOf({ parking: read("listParkingOptions", []) }), "parking")).not.toContain(BLOCKS_COPY.de.place.rc.head.coach_parking);
+    expect(cardIn(pageOf({ lorry: parking(coaches) }), "lorry")).not.toContain(BLOCKS_COPY.de.place.rc.head.coach_parking);
+  });
+
+  it("the answer's meta keeps meta.around as the API sends it", () => {
+    const base = { generatedAt: "2026-12-01T18:00:00Z", attribution: [], notes: { condition: [], purpose: [] } };
+    expect(metaOf({ ...base, around: { roadContext: [] } })?.around).toEqual({ roadContext: [] });
+    expect(metaOf({ ...base, around: null })).not.toHaveProperty("around");
+  });
+});
+
+describe("the coach places' and bays' facts: today's reading of the publisher's codes", () => {
+  it("a rule's times: windows, none, or unreadable, never all day", () => {
+    expect(parkingTimesOf("15:8_18;6:12.30_19; 17:21_6 ;1:8:30_24")).toEqual([
+      { days: "mon_fri", from: "08:00", to: "18:00" },
+      { days: "sat", from: "12:30", to: "19:00" },
+      { days: "daily", from: "21:00", to: "06:00" },
+      { days: "mon", from: "08:30", to: "24:00" },
+    ]);
+    for (const x of [undefined, 5, "", " ", " ; "]) expect(parkingTimesOf(x)).toBeNull();
+    for (const x of ["27:9_17", "x", "1:25_3", "1:24.30_3", "1:8.75_9", "1:8_9x", "1:8.5_9"]) expect(parkingTimesOf(x)).toBe("unreadable");
+  });
+
+  it("a coach place's count and remark; a bay's vehicles and stay only when stated", () => {
+    for (const coaches of [2.5, 0, "3"]) expect(coachParkingFactsOf(null, { coaches }).coaches).toBeNull();
+    expect(coachParkingFactsOf("  ", {}).remark).toBeNull();
+    expect(streetParkingFactsOf(null, { vehicles: "", max_minutes: 1.5 }, 2)).toEqual({ rules: [], maxMinutes: null, vehicles: null, bays: 2 });
   });
 });

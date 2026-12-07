@@ -1055,6 +1055,68 @@
       "siteWhen": ", gereserveerd: “{w}”",
       "siteCounts": "Zonder sensor binnen {d}: locaties: {sites}, samen gereserveerde plaatsen: {spaces} — of een plaats vrij is, wordt niet gepubliceerd.",
       "permitOnly": "Alleen voor houders van een gehandicaptenparkeerkaart."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Voor touringcars: plaatsen van de stad in de buurt",
+        "street_parking": "Parkeervakken langs de straat in de buurt (register van de stad)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "om te parkeren",
+          "stop_only": "alleen om te stoppen (in- en uitstappen)"
+        },
+        "coaches": {
+          "one": "{n} touringcar",
+          "other": "{n} touringcars"
+        },
+        "onSite": "de bebording ter plaatse geldt"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "met parkeerkaartje",
+          "disc": "met parkeerschijf",
+          "unmanaged": "zonder tarief of limiet",
+          "disabled": "voor houders van een gehandicaptenparkeerkaart",
+          "ev_charging": "alleen voor het laden van elektrische voertuigen",
+          "loading": "laad- en loszone",
+          "sharing": "voor deelauto’s",
+          "disabled_personal": "persoonlijke gehandicaptenparkeerplaats",
+          "restricted_stopping": "parkeerverbod",
+          "no_stopping": "stopverbod",
+          "unresolved": "regel onduidelijk",
+          "other": "regel niet opgegeven"
+        },
+        "days": {
+          "mon": "ma",
+          "tue": "di",
+          "wed": "wo",
+          "thu": "do",
+          "fri": "vr",
+          "sat": "za",
+          "sun": "zo",
+          "mon_fri": "ma–vr",
+          "mon_sat": "ma–za",
+          "daily": "dagelijks"
+        },
+        "bays": {
+          "one": "{n} parkeervak",
+          "other": "{n} parkeervakken"
+        },
+        "inRadius": {
+          "one": "{n} parkeervak binnen {m} m",
+          "other": "{n} parkeervakken binnen {m} m"
+        },
+        "maxStay": "hoogstens {min} min",
+        "vehicles": {
+          "cars": "personenauto’s",
+          "motorcycles": "motoren",
+          "buses": "bussen"
+        },
+        "unreadable": "tijden niet leesbaar",
+        "noOccupancy": "de stad publiceert geen bezetting — of een plaats vrij is, is niet bekend",
+        "onSite": "de bebording ter plaatse geldt"
+      }
     }
   },
   "board": {

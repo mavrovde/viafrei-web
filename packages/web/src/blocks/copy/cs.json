@@ -1085,6 +1085,71 @@
       "siteWhen": ", vyhrazeno: „{w}“",
       "siteCounts": "Bez senzoru v okruhu {d}: lokality: {sites}, vyhrazených míst celkem: {spaces} — zda je místo volné, se nezveřejňuje.",
       "permitOnly": "Jen pro držitele parkovacího průkazu pro osoby se zdravotním postižením."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Pro autokary: místa, která město vyhrazuje, poblíž",
+        "street_parking": "Parkovací místa na ulici poblíž (registr města)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "k parkování",
+          "stop_only": "jen k zastavení (výstup a nástup)"
+        },
+        "coaches": {
+          "few": "{n} autokary",
+          "one": "{n} autokar",
+          "other": "{n} autokarů"
+        },
+        "onSite": "platí značky na místě"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "s parkovacím lístkem",
+          "disc": "s parkovacím kotoučem",
+          "unmanaged": "bez poplatku a limitu",
+          "disabled": "pro držitele průkazu ZTP",
+          "ev_charging": "jen pro nabíjející se elektromobily",
+          "loading": "místo pro nakládku",
+          "sharing": "pro carsharing",
+          "disabled_personal": "vyhrazené místo pro konkrétní osobu se zdravotním postižením",
+          "restricted_stopping": "zákaz stání",
+          "no_stopping": "zákaz zastavení",
+          "unresolved": "pravidlo nevyjasněno",
+          "other": "pravidlo neuvedeno"
+        },
+        "days": {
+          "mon": "po",
+          "tue": "út",
+          "wed": "st",
+          "thu": "čt",
+          "fri": "pá",
+          "sat": "so",
+          "sun": "ne",
+          "mon_fri": "po–pá",
+          "mon_sat": "po–so",
+          "daily": "denně"
+        },
+        "bays": {
+          "few": "{n} místa",
+          "one": "{n} místo",
+          "other": "{n} míst"
+        },
+        "inRadius": {
+          "few": "{n} místa do {m} m",
+          "one": "{n} místo do {m} m",
+          "other": "{n} míst do {m} m"
+        },
+        "maxStay": "nejvýše {min} min",
+        "vehicles": {
+          "cars": "osobní auta",
+          "motorcycles": "motocykly",
+          "buses": "autobusy"
+        },
+        "unreadable": "časy nečitelné",
+        "noOccupancy": "město nezveřejňuje obsazenost — není známo, zda je místo volné",
+        "onSite": "platí značky na místě"
+      }
     }
   },
   "board": {

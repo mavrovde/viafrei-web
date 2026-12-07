@@ -1056,6 +1056,68 @@
       "siteWhen": ", reservados: «{w}»",
       "siteCounts": "Sem sensor num raio de {d}: locais: {sites}, com um total de {spaces} lugares reservados — não é publicado se um lugar está livre.",
       "permitOnly": "Apenas para titulares de cartão de estacionamento para pessoas com deficiência."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Para autocarros de turismo: lugares da cidade nas proximidades",
+        "street_parking": "Lugares de estacionamento na via pública nas proximidades (registo da cidade)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "para estacionar",
+          "stop_only": "só para paragem (entrada e saída de passageiros)"
+        },
+        "coaches": {
+          "one": "{n} autocarro",
+          "other": "{n} autocarros"
+        },
+        "onSite": "aplica-se a sinalização no local"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "com talão de estacionamento",
+          "disc": "com disco de estacionamento",
+          "unmanaged": "sem tarifa nem limite",
+          "disabled": "para titulares de cartão de pessoa com deficiência",
+          "ev_charging": "só para carregamento de veículos elétricos",
+          "loading": "zona de cargas e descargas",
+          "sharing": "para partilha de automóveis",
+          "disabled_personal": "lugar personalizado para pessoa com deficiência",
+          "restricted_stopping": "estacionamento proibido",
+          "no_stopping": "paragem e estacionamento proibidos",
+          "unresolved": "regra por esclarecer",
+          "other": "regra não indicada"
+        },
+        "days": {
+          "mon": "seg",
+          "tue": "ter",
+          "wed": "qua",
+          "thu": "qui",
+          "fri": "sex",
+          "sat": "sáb",
+          "sun": "dom",
+          "mon_fri": "seg–sex",
+          "mon_sat": "seg–sáb",
+          "daily": "todos os dias"
+        },
+        "bays": {
+          "one": "{n} lugar",
+          "other": "{n} lugares"
+        },
+        "inRadius": {
+          "one": "{n} lugar num raio de {m} m",
+          "other": "{n} lugares num raio de {m} m"
+        },
+        "maxStay": "no máximo {min} min",
+        "vehicles": {
+          "cars": "ligeiros",
+          "motorcycles": "motociclos",
+          "buses": "autocarros"
+        },
+        "unreadable": "horários ilegíveis",
+        "noOccupancy": "a cidade não publica a ocupação — não se sabe se um lugar está livre",
+        "onSite": "aplica-se a sinalização no local"
+      }
     }
   },
   "board": {

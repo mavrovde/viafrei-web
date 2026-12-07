@@ -1055,6 +1055,68 @@
       "siteWhen": ", ayrılma: “{w}”",
       "siteCounts": "{d} içinde sensörsüz: {sites} konum, toplam {spaces} ayrılmış yer; bir yerin boş olup olmadığı yayımlanmıyor.",
       "permitOnly": "Yalnızca geçerli engelli park kartı sahipleri için."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Tur otobüsleri için: şehrin yakındaki yerleri",
+        "street_parking": "Yakındaki yol kenarı park yerleri (şehrin kaydı)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "park için",
+          "stop_only": "yalnızca duraklama için (yolcu indirme ve bindirme)"
+        },
+        "coaches": {
+          "one": "{n} otobüs",
+          "other": "{n} otobüs"
+        },
+        "onSite": "yerindeki işaretler geçerlidir"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "park fişiyle",
+          "disc": "park diskiyle",
+          "unmanaged": "ücretsiz ve sınırsız",
+          "disabled": "engelliler için (kartla)",
+          "ev_charging": "yalnızca elektrikli araç şarjı için",
+          "loading": "yükleme alanı",
+          "sharing": "araç paylaşımı için",
+          "disabled_personal": "kişiye özel engelli park yeri",
+          "restricted_stopping": "sınırlı durma yasağı",
+          "no_stopping": "kesin durma yasağı",
+          "unresolved": "kural belirsiz",
+          "other": "kural belirtilmemiş"
+        },
+        "days": {
+          "mon": "Pzt",
+          "tue": "Sal",
+          "wed": "Çar",
+          "thu": "Per",
+          "fri": "Cum",
+          "sat": "Cmt",
+          "sun": "Paz",
+          "mon_fri": "Pzt–Cum",
+          "mon_sat": "Pzt–Cmt",
+          "daily": "her gün"
+        },
+        "bays": {
+          "one": "{n} park yeri",
+          "other": "{n} park yeri"
+        },
+        "inRadius": {
+          "one": "{m} m içinde {n} park yeri",
+          "other": "{m} m içinde {n} park yeri"
+        },
+        "maxStay": "en fazla {min} dk",
+        "vehicles": {
+          "cars": "otomobiller",
+          "motorcycles": "motosikletler",
+          "buses": "otobüsler"
+        },
+        "unreadable": "saatler okunamıyor",
+        "noOccupancy": "şehir doluluk yayımlamıyor — bir yerin boş olup olmadığı bilinmiyor",
+        "onSite": "yerindeki levhalar geçerlidir"
+      }
     }
   },
   "board": {

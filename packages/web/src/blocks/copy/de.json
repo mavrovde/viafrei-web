@@ -1055,6 +1055,68 @@
       "siteWhen": ", reserviert: {w}",
       "siteCounts": "Ohne Sensor im Umkreis von {d}: {sites} Standort(e) mit zusammen {spaces} reservierten Plätzen — ob ein Platz frei ist, wird nicht veröffentlicht.",
       "permitOnly": "Nur mit gültigem Parkausweis für Menschen mit Behinderung."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Für Reisebusse: Plätze der Stadt in der Nähe",
+        "street_parking": "Parkstände am Straßenrand in der Nähe (Verzeichnis der Stadt)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "zum Parken",
+          "stop_only": "nur zum Halten (Ein- und Aussteigen)"
+        },
+        "coaches": {
+          "one": "{n} Bus",
+          "other": "{n} Busse"
+        },
+        "onSite": "es gilt die Beschilderung vor Ort"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "mit Parkschein",
+          "disc": "mit Parkscheibe",
+          "unmanaged": "ohne Bewirtschaftung",
+          "disabled": "für Schwerbehinderte (Ausweis)",
+          "ev_charging": "nur zum Laden von Elektrofahrzeugen",
+          "loading": "Ladezone",
+          "sharing": "für Carsharing",
+          "disabled_personal": "personalisierter Schwerbehindertenparkplatz",
+          "restricted_stopping": "eingeschränktes Haltverbot",
+          "no_stopping": "absolutes Haltverbot",
+          "unresolved": "Regel ungeklärt",
+          "other": "Regel nicht angegeben"
+        },
+        "days": {
+          "mon": "Mo",
+          "tue": "Di",
+          "wed": "Mi",
+          "thu": "Do",
+          "fri": "Fr",
+          "sat": "Sa",
+          "sun": "So",
+          "mon_fri": "Mo–Fr",
+          "mon_sat": "Mo–Sa",
+          "daily": "täglich"
+        },
+        "bays": {
+          "one": "{n} Stellplatz",
+          "other": "{n} Stellplätze"
+        },
+        "inRadius": {
+          "one": "{n} Stellplatz im Umkreis von {m} m",
+          "other": "{n} Stellplätze im Umkreis von {m} m"
+        },
+        "maxStay": "höchstens {min} min",
+        "vehicles": {
+          "cars": "Pkw",
+          "motorcycles": "Krafträder",
+          "buses": "Busse"
+        },
+        "unreadable": "Zeiten nicht lesbar",
+        "noOccupancy": "die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt",
+        "onSite": "es gilt die Beschilderung vor Ort"
+      }
     }
   },
   "board": {

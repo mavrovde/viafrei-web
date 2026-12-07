@@ -1079,6 +1079,71 @@
       "siteWhen": ", rezervat: „{w}”",
       "siteCounts": "Fără senzor pe o rază de {d}: amplasamente — {sites}, în total locuri rezervate — {spaces}; dacă un loc este liber nu se publică.",
       "permitOnly": "Doar cu un card de parcare valabil pentru persoane cu dizabilități."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Pentru autocare: locuri ale orașului în apropiere",
+        "street_parking": "Locuri de parcare pe stradă în apropiere (registrul orașului)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "pentru parcare",
+          "stop_only": "doar pentru oprire (urcare și coborâre)"
+        },
+        "coaches": {
+          "few": "{n} autocare",
+          "one": "{n} autocar",
+          "other": "{n} de autocare"
+        },
+        "onSite": "se aplică indicatoarele de la fața locului"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "cu tichet de parcare",
+          "disc": "cu disc de parcare",
+          "unmanaged": "fără taxă sau limită",
+          "disabled": "pentru persoane cu dizabilități (cu legitimație)",
+          "ev_charging": "doar pentru încărcarea vehiculelor electrice",
+          "loading": "zonă de încărcare",
+          "sharing": "pentru car sharing",
+          "disabled_personal": "loc personal pentru persoană cu dizabilități",
+          "restricted_stopping": "oprire interzisă parțial",
+          "no_stopping": "oprire interzisă complet",
+          "unresolved": "regulă neclarificată",
+          "other": "regulă nemenționată"
+        },
+        "days": {
+          "mon": "Lu",
+          "tue": "Ma",
+          "wed": "Mi",
+          "thu": "Jo",
+          "fri": "Vi",
+          "sat": "Sâ",
+          "sun": "Du",
+          "mon_fri": "Lu–Vi",
+          "mon_sat": "Lu–Sâ",
+          "daily": "zilnic"
+        },
+        "bays": {
+          "few": "{n} locuri",
+          "one": "{n} loc",
+          "other": "{n} de locuri"
+        },
+        "inRadius": {
+          "few": "{n} locuri pe o rază de {m} m",
+          "one": "{n} loc pe o rază de {m} m",
+          "other": "{n} de locuri pe o rază de {m} m"
+        },
+        "maxStay": "cel mult {min} min",
+        "vehicles": {
+          "cars": "autoturisme",
+          "motorcycles": "motociclete",
+          "buses": "autobuze"
+        },
+        "unreadable": "orele nu pot fi citite",
+        "noOccupancy": "orașul nu publică gradul de ocupare — nu se știe dacă un loc este liber",
+        "onSite": "se aplică indicatoarele de la fața locului"
+      }
     }
   },
   "board": {
