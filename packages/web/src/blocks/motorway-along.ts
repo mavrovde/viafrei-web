@@ -334,7 +334,7 @@ export function lorryWhatHtml(lang: Lang, x: Record<string, unknown>): string {
     what = esc(kind === "hgv_ban" ? `${fill(l.hgvOver, { kind: word, v })}${signNo}` : `${word} ${v}`);
   }
   const signs = (Array.isArray(x["additionalSigns"]) ? (x["additionalSigns"] as unknown[]) : []).filter((s): s is string => typeof s === "string" && s.trim() !== "");
-  return what + signs.map((s) => `, ${fillHtml(l.additionalSign, { text: l.quote.map(esc).join(nameHtml(s.trim())) })}`).join("");
+  return what + signs.map((s) => `, ${fillHtml(l.additionalSign, { text: l.quote.map((q) => esc(q)).join(nameHtml(s.trim())) })}`).join("");
 }
 
 /** One lorry row as today's entry writes it: where (its junctions), what (and its street), when (as published), who. */
