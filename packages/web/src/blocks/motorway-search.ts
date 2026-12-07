@@ -12,6 +12,7 @@ import { BLOCKS_COPY, fill, plural, type Plural } from "./copy.js";
 import { mapLink } from "./map-app.js";
 import { CARD_KINDS } from "./motorway-card.js";
 import { junctionAnchor, landAnchor, type RoadJunction } from "./motorway-first.js";
+import { distanceText } from "./place-fuel.js";
 
 /** The longest query read (the shell's `MOTORWAY_SEARCH_MAX`). */
 export const MOTORWAY_SEARCH_MAX = 60;
@@ -265,6 +266,8 @@ function hitHtml(lang: Lang, road: string, h: Hit, slug: (j: RoadJunction) => st
   const j = h.junction;
   const label = j === undefined ? esc(cut(h.text)) : junctionLabel(j);
   const parts = [`<a href="#${esc(h.anchor)}">${label}</a>`];
+  // today's hit: the junction's schematic kilometre from the start of the route (viafrei-api 2.7.1 `MotorwayExit.km`)
+  if (typeof j?.km === "number" && Number.isFinite(j.km)) parts.push(esc(fill(c.km, { km: distanceText(lang, j.km * 1000) })));
   if (h.stand !== null) parts.push(`<span class="mws__stand">${esc(fill(c.stand, { t: berlinWhen(lang, h.stand, now) }))}</span>`);
   if (j !== undefined) {
     const name = `<span translate="no">${esc(j.name)}</span>`;

@@ -164,7 +164,8 @@
       "listsHead": "Lezárások, dugók és útépítések – {road}",
       "noneHere": "nincs",
       "more": "és további: {n} – MI-asszisztense mindet megnevezi",
-      "landFrom": "innen {land}"
+      "landFrom": "innen {land}",
+      "length": "kb. {km} a Location Code List pontjai mentén (sematikus)"
     },
     "kind": {
       "closure": "Lezárás",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} helyszín",
         "other": "{n} helyszín"
-      }
+      },
+      "qBan": "Mikor lesz a következő teherforgalmi tilalom a(z) {road} autópályán?",
+      "aRouteKm": "A Location Code List pontjai mentén ez kb. {km} (sematikus)."
     },
     "amenity": {
       "head": "Szolgáltatások a kiadó szerint: {list}",
@@ -559,7 +562,141 @@
       "rules": "Szabályok",
       "stretch": "A(z) {junction} körüli szakasz megjelenítése",
       "stand": "állapot: {t}",
-      "moreInGroup": "és még {n} — keressen pontosabban"
+      "moreInGroup": "és még {n} — keressen pontosabban",
+      "km": "{km} az útvonal kezdetétől"
+    },
+    "messages": {
+      "wording": "A kiadó szövege ({source}):",
+      "wordingGerman": "A kiadó szövege a német oldalon olvasható.",
+      "alsoBy": "bejelentette még: {list}",
+      "none": "Az általunk olvasott forrásokban nincs rendőrségi vagy tartományi forgalmi bejelentés – {road}.",
+      "error": "A rendőrségi és tartományi forgalmi bejelentéseket most nem sikerült beolvasni.",
+      "more": "További bejelentések: {n} — a lámpába beleszámítanak.",
+      "truncated": "Ennek az autópályának több bejelentése van, mint amennyit az oldal egyszerre beolvas; a lista hiányos.",
+      "coverage": "Aktuális rendőrségi és tartományi forgalmi bejelentéseket itt olvasunk ezekre: {held}.",
+      "coverageMissing": "Ezekre nincs saját aktuális rendőrségi forrásunk: {missing} — ott a lámpa legfeljebb sárga.",
+      "coverageNone": "Az autópálya menti tartományok egyikére sincs saját aktuális rendőrségi forrásunk — a lámpa legfeljebb sárga.",
+      "toldByLand": "Továbbított bejelentések, amelyek a saját tartományuk forrása alatt szerepelnek, nem kétszer: {n}.",
+      "fold": {
+        "one": "{n} azonos bejelentés",
+        "other": "{n} azonos bejelentés"
+      },
+      "kinds": {
+        "closure": "Lezárás",
+        "accident": "Baleset",
+        "jam": "Torlódás",
+        "roadworks": "Útépítés",
+        "restriction": "Forgalomkorlátozás",
+        "warning": "Figyelmeztetés",
+        "other": "Bejelentés"
+      },
+      "delay": "+{m} perc",
+      "both": "mindkét irány"
+    },
+    "bridges": {
+      "state": "Állapot az útkezelő szerint: {state}",
+      "closed": "lezárva",
+      "restricted": "korlátozva",
+      "coverage": "Hidak állapotát csak Schleswig-Holsteinra ismerjük (három híd); máshol a lámpa nem mond semmit a hidakról."
+    },
+    "detours": {
+      "signage": "Utalás az út menti táblákra, nem útvonalajánlás.",
+      "via": "ezen át: {via}",
+      "vehicles": "csak bizonyos járműveknek",
+      "bw": "Állandó terelőút: {u}",
+      "between": "{a} – {b}",
+      "coverage": "Kitáblázott terelőutakat itt Észak-Rajna-Vesztfáliára, Baden-Württembergre és Hamburgra mutatunk. Schleswig-Holstein terelőútvonalait is ismerjük, de nincsenek autópályához kötve. A terelőutak nem adnak színt a lámpának.",
+      "moreBw": "További állandó terelőutak ezen az autópályán: {n}.",
+      "signed": "Kitáblázott terelőutak",
+      "hhHead": "Kitáblázott autópálya-terelőutak a közelben (460/455 tábla)",
+      "nearest": "legközelebbi szakasz: {street}"
+    },
+    "borders": {
+      "coverage": "Határátkelők: csak Brandenburg — arról, hogy egy átkelő nyitva van-e vagy mennyi a várakozás, nincs adat.",
+      "ferry": "komp"
+    },
+    "lorry": {
+      "lead": "Amit a tartományok tehergépjármű-adatbázisai ezen az autópályán vagy közvetlenül mellette rögzítenek, kiadónként külön.",
+      "restrictions": "{who}: tehergépjármű-korlátozások az autópályán vagy mellette: {n} ({kinds})",
+      "priority": "{who}: tehergépjármű-elsőbbségi hálózat ennek az autópályának ennyi szakaszán: {n} (útvonalak: {routes})",
+      "note": "Csak tájékoztatásul: csak a helyszíni táblák kötelezőek; az adatok nem útvonalvezetésre valók.",
+      "error": "A tehergépjármű-hálózatokat most nem sikerült beolvasni.",
+      "cut": "{who}: a lista az autópálya mentén az első bejegyzéseket mutatja; nem szerepel: {rest}.",
+      "cutItems": "további korlátozások: {n}",
+      "cutSections": "további szakaszok: {n}",
+      "kind": {
+        "hgv_ban": "teherforgalmi tilalom",
+        "max_weight": "tömegkorlátozás",
+        "max_axle_load": "tengelyterhelés-korlátozás",
+        "max_width": "szélességkorlátozás",
+        "max_height": "magasságkorlátozás",
+        "max_length": "hosszkorlátozás",
+        "hazmat_ban": "veszélyesáru-tilalom",
+        "water_hazard_ban": "vízszennyező rakomány tilalma",
+        "vehicle_ban": "járművel behajtani tilos",
+        "motor_vehicle_ban": "gépjárművel behajtani tilos",
+        "cycle_street": "kerékpárosutca",
+        "other": "közlekedési tábla"
+      },
+      "priorityPlain": "a kiadó által tehergépjárműveknek ajánlott útvonal – nem kötelezettség és nem engedély; a helyszíni jelzések az irányadók",
+      "notStated": "nincs megadott érték, a helyszíni táblák érvényesek",
+      "banScopeNotStated": "tömeg, járműkategória és időpontok nincsenek megadva, a helyszíni táblák érvényesek",
+      "hgvOver": "{kind}, {v} felett",
+      "signNo": "tábla: {sign}",
+      "additionalSign": "kiegészítő tábla: {text}",
+      "quote": [
+        "„",
+        "”"
+      ],
+      "odblOffer": "Ezek a tehergépjármű-bejegyzések a(z) „{db}” adatbázisból (ODbL 1.0; geometriája az OpenStreetMapből származik) származtatott adatbázisunkból származnak. Kérésre ingyenesen elküldjük teljes, géppel olvasható másolatát (CSV) az ODbL 1.0 alatt – elérhetőség: {link}.",
+      "odblOfferMany": "A kártyán szereplő, {dbs} forrásból származó bejegyzések a belőlük származtatott adatbázisainkból valók (mindegyik ODbL 1.0 alatt; a geometria az OpenStreetMapből származik). Kérésre díjmentesen elküldjük mindegyik adatbázis teljes, géppel olvasható másolatát (CSV) az ODbL 1.0 alatt – elérhetőség: {link}.",
+      "and": "és"
+    },
+    "cameras": {
+      "viewOn": "a képek megtekintése a Verkehrsportal Hamburg oldalon",
+      "caveat": "A kiadó közli, hogy az internetes átvitelt a Verkehrsleitzentrale adatvédelmi okokból időnként leállítja, így a kameraképek nem érhetők el megbízhatóan a nap 24 órájában."
+    },
+    "exitWays": {
+      "head": "Mindkét irány, a csomópont előtt és után {d}",
+      "towards": "{to} felé",
+      "before": "{d} előtte",
+      "after": "{d} utána",
+      "atJunction": "a csomópontnál",
+      "nothing": "{d} távolságon belül nincs bejelentés.",
+      "unread": "A forgalmi helyzet most nem olvasható.",
+      "nextStop": "Következő megálló",
+      "noStop": "{d} távolságon belül nincs pihenőhely vagy töltőállomás.",
+      "service": "Pihenőhely benzinkúttal",
+      "parking": "Parkolás",
+      "charging": "Töltés"
+    },
+    "ban": {
+      "head": "Teherforgalmi tilalom",
+      "scope": "Vasárnap és ünnepnapokon a 7,5 t feletti tehergépjárművek és a pótkocsis tehergépjárművek 00:00 és 22:00 között nem közlekedhetnek. (§ 30 Abs. 3 StVO)",
+      "now": "Ma ({why}) a tilalom eddig érvényes: {t}.",
+      "nowLands": "Ma ({why}) a tilalom eddig érvényes: {t} – ezen az autópályán csak itt: {lands}.",
+      "nextOne": "Következő tilalmi nap: {list}.",
+      "next": "Következő tilalmi napok: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), csak itt: {lands}",
+      "sunday": "vasárnap",
+      "summer": "Nyári szezonális tilalom ezeken a napokon: {days}, 07:00–20:00, a Ferienreiseverordnung által felsorolt szakaszokon – hogy ez az autópálya köztük van-e, azt a rendelet mondja meg.",
+      "reviewed": "Ünnepnapok a § 30 Abs. 4 StVO szerint, ellenőrizve: {d} · Tájékoztató jellegű, nem jogi tanács.",
+      "landsNote": "Az autópálya tartományai minden csomópont legközelebbi települése szerint.",
+      "holiday": {
+        "neujahr": "Újév",
+        "karfreitag": "Nagypéntek",
+        "ostermontag": "Húsvéthétfő",
+        "maifeiertag": "Május 1.",
+        "himmelfahrt": "Áldozócsütörtök",
+        "pfingstmontag": "Pünkösdhétfő",
+        "fronleichnam": "Úrnapja",
+        "einheit": "A német egység napja",
+        "reformationstag": "A reformáció napja",
+        "allerheiligen": "Mindenszentek",
+        "weihnacht1": "Karácsony első napja",
+        "weihnacht2": "Karácsony második napja"
+      }
     }
   },
   "fuel": {
@@ -815,7 +952,9 @@
       "zoneReleased": "{where} a környezetvédelmi övezet ({zone}) szélén lévő, felmentett területen fekszik.",
       "zoneGreenFact": "Gyakorlatilag minden kitáblázott övezet zöld matricát kér; a kiegészítő tábla dönt.",
       "zoneDate": "Övezeti adatok, állapot: {d} (a kiadó dátuma).",
-      "zoneRead": "Az övezethatár utolsó beolvasása: {d}."
+      "zoneRead": "Az övezethatár utolsó beolvasása: {d}.",
+      "doubt": "Nem minden részlet megerősített — ellenőrizze a forrást.",
+      "source": "Forrás: {s}"
     },
     "ask": {
       "label": "Kérdezze meg MI-asszisztensét",
@@ -887,6 +1026,97 @@
       "stale": "{n} elavult állapottal (utoljára {t})",
       "noStatus": "{n} állapotadat nélkül",
       "noLive": "Itt egyetlen üzemeltető sem tesz közzé valós idejű állapotot – nem tudjuk megmondani, szabad-e egy töltőpont."
+    },
+    "compass": [
+      "észak",
+      "északkelet",
+      "kelet",
+      "délkelet",
+      "dél",
+      "délnyugat",
+      "nyugat",
+      "északnyugat"
+    ],
+    "prHead": "P+R parkolók innen: {db} ({lic}), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel",
+    "sa": {
+      "adapter": "A(z) {db} bejegyzéseit forrásuk {lic} licenc (azonos feltételekkel történő terjesztés) alatt adja ki: aki továbbadja őket vagy valamit épít rájuk, az eredményt ugyanazon licenc alatt és ezzel a forrásmegjelöléssel kell közreadnia. A saját feldolgozásunkat ezen a licencen adjuk közre:",
+      "notCarried": "a foglaltságot nem vesszük át"
+    },
+    "bays": {
+      "head": "Mozgáskorlátozott parkolóhelyek az utcán (érzékelő)",
+      "headStatic": "Mozgáskorlátozott parkolóhelyek az utcán",
+      "free": "szabad (érzékelő, {t})",
+      "occupied": "foglalt (érzékelő, {t})",
+      "stale": "nincs aktuális érzékelőadat (utolsó: {t})",
+      "none": "nincs érzékelőadat",
+      "counts": "{d} körzetben: érzékelős mozgáskorlátozott parkolóhelyek: {n}, szabadnak jelentve: {free}, foglaltnak: {occupied}; a többinél nincs aktuális adat.",
+      "permit": "Csak mozgáskorlátozott parkolási igazolvány birtokosainak. A „nincs aktuális érzékelőadat” ismeretlent jelent, nem szabadot.",
+      "site": "fenntartott helyek: {n}{when} (érzékelő nélkül, foglaltságot nem tesznek közzé)",
+      "siteWhen": ", fenntartva: „{w}”",
+      "siteCounts": "Érzékelő nélkül {d} körzetben: helyszínek: {sites}, összesen fenntartott helyek: {spaces} — azt, hogy egy hely szabad-e, nem teszik közzé.",
+      "permitOnly": "Csak mozgáskorlátozott parkolási igazolvány birtokosainak."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Autóbuszoknak: a város által fenntartott helyek a közelben",
+        "street_parking": "Utcai parkolóhelyek a közelben (a város nyilvántartása)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "parkolásra",
+          "stop_only": "csak megállásra (le- és felszállás)"
+        },
+        "coaches": {
+          "one": "{n} autóbusz",
+          "other": "{n} autóbusz"
+        },
+        "onSite": "a helyszíni táblák érvényesek"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "parkolójeggyel",
+          "disc": "parkolótárcsával",
+          "unmanaged": "díj és korlát nincs megadva",
+          "disabled": "mozgáskorlátozott igazolvány birtokosainak",
+          "ev_charging": "csak töltő elektromos járműveknek",
+          "loading": "rakodóhely",
+          "sharing": "közösségi autóknak",
+          "disabled_personal": "személyre szóló mozgáskorlátozott hely",
+          "restricted_stopping": "korlátozott megállás",
+          "no_stopping": "megállni tilos",
+          "unresolved": "szabály tisztázatlan",
+          "other": "szabály nincs megadva"
+        },
+        "days": {
+          "mon": "H",
+          "tue": "K",
+          "wed": "Sze",
+          "thu": "Cs",
+          "fri": "P",
+          "sat": "Szo",
+          "sun": "V",
+          "mon_fri": "H–P",
+          "mon_sat": "H–Szo",
+          "daily": "naponta"
+        },
+        "bays": {
+          "one": "{n} hely",
+          "other": "{n} hely"
+        },
+        "inRadius": {
+          "one": "{n} hely {m} m-en belül",
+          "other": "{n} hely {m} m-en belül"
+        },
+        "maxStay": "legfeljebb {min} perc",
+        "vehicles": {
+          "cars": "személyautók",
+          "motorcycles": "motorkerékpárok",
+          "buses": "autóbuszok"
+        },
+        "unreadable": "az időpontok nem olvashatók",
+        "noOccupancy": "a város nem tesz közzé foglaltságot — nem ismert, szabad-e egy hely",
+        "onSite": "a helyszíni táblák érvényesek"
+      }
     }
   },
   "board": {

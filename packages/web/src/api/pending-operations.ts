@@ -10,10 +10,7 @@
  * (`test/fixtures/api-openapi.json`) carries one: the entry is then deleted here and the generated file answers for it.
  * Today's API answers a proposed path 404, which a page reads as its error state.
  */
-export const PENDING_GET_OPERATIONS = {
-  /** The towns a motorway passes near, each with its exit. */
-  "/v1/motorways/{road}/places": { operationId: "listMotorwayPlaces", path: ["road"], query: ["min_population", "limit", "cursor", "lang"] },
-} as const;
+export const PENDING_GET_OPERATIONS = {} as const;
 
 /**
  * Released operations with a query parameter the site proposes (`api-proposed.json`, `x-proposed-parameters`): each

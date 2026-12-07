@@ -24,8 +24,8 @@ import { distanceText } from "./place-fuel.js";
 import { metresBetween } from "./site-search.js";
 import type { PlacedReport } from "./motorway-sections.js";
 
-/** A junction of the road as viafrei-api lists it (`/v1/motorways`, `exits`). */
-export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number };
+/** A junction of the road as viafrei-api lists it (`/v1/motorways`, `exits`); since 2.7.1 with its schematic kilometre and its place in the road's order (null where the register holds none). */
+export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
 
 /** The anchor of a junction's row in the route (`routeHtml`). */
 export const junctionAnchor = (j: Pick<RoadJunction, "id">): string => `mw-j-${j.id.replace(/[^A-Za-z0-9_-]/g, "-")}`;
@@ -118,6 +118,8 @@ export type FirstInput = {
   readonly map: boolean;
   /** Autobahn GmbH was never read for this road: the situation is unknown (today's `error`), with no Stand. */
   readonly unread?: boolean;
+  /** An exit page's two directions (`#exit-ways`), which take the road's first items' place under the lamp, as today's exit page; absent or "": the items. */
+  readonly ways?: string;
 };
 
 /** The register lines the first block's statements come from: the Autobahn GmbH's sweep, and the junctions' register when the route is counted. */
@@ -154,7 +156,7 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
   ];
   return (
     String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(esc(sentence)), stand: stand === null ? null : raw(esc(stand)), id: "road-status" })) +
-    String(topItems(items, raw(esc(h.top)))) +
+    (i.ways === undefined || i.ways === "" ? String(topItems(items, raw(esc(h.top)))) : i.ways) +
     pageLinesHtml(texts.filter(alwaysShownText)) +
     pageSourcesHtml(lang, sourcesOfTexts(texts, "#mw-sources")) +
     String(jumpLinks(links, raw(esc(h.jumps))))

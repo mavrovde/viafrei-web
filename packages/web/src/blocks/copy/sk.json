@@ -182,7 +182,8 @@
       "listsHead": "Uzávierky, kolóny a práce na ceste na diaľnici {road}",
       "noneHere": "žiadne",
       "more": "a ďalšie: {n} – váš AI asistent uvedie všetky",
-      "landFrom": "odtiaľto {land}"
+      "landFrom": "odtiaľto {land}",
+      "length": "asi {km} pozdĺž bodov Location Code List (schematicky)"
     },
     "kind": {
       "closure": "Uzávierka",
@@ -521,7 +522,9 @@
         "few": "{n} lokality",
         "many": "{n} lokality",
         "other": "{n} lokalít"
-      }
+      },
+      "qBan": "Kedy platí na diaľnici {road} najbližší zákaz jazdy nákladných vozidiel?",
+      "aRouteKm": "Pozdĺž bodov Location Code List je to asi {km} (schematicky)."
     },
     "amenity": {
       "head": "Vybavenie podľa vydavateľa: {list}",
@@ -597,7 +600,143 @@
       "rules": "Pravidlá",
       "stretch": "Zobraziť úsek okolo {junction}",
       "stand": "stav {t}",
-      "moreInGroup": "a ďalších {n} — hľadajte presnejšie"
+      "moreInGroup": "a ďalších {n} — hľadajte presnejšie",
+      "km": "{km} od začiatku trasy"
+    },
+    "messages": {
+      "wording": "Znenie hlásenia ({source}):",
+      "wordingGerman": "Znenie vydavateľa je na nemeckej stránke.",
+      "alsoBy": "hlásia aj: {list}",
+      "none": "V zdrojoch, ktoré čítame, nie je žiadne hlásenie polície ani krajín na diaľnici {road}.",
+      "error": "Dopravné hlásenia polície a krajín sa teraz nepodarilo načítať.",
+      "more": "Ďalšie hlásenia: {n} – počítajú sa do semaforu.",
+      "truncated": "Na tejto diaľnici je viac hlásení, než stránka načíta naraz; zoznam je neúplný.",
+      "coverage": "Aktuálne hlásenia polície a krajín tu čítame pre: {held}.",
+      "coverageMissing": "Pre krajiny {missing} nemáme aktuálny vlastný zdroj polície – tam je semafor nanajvýš žltý.",
+      "coverageNone": "Pre žiadnu zo spolkových krajín pozdĺž tejto diaľnice nemáme aktuálny vlastný zdroj polície – semafor je nanajvýš žltý.",
+      "toldByLand": "Preposlané hlásenia uvedené pod zdrojom ich krajiny, nie dvakrát: {n}.",
+      "fold": {
+        "one": "{n} rovnaké hlásenie",
+        "few": "{n} rovnaké hlásenia",
+        "many": "{n} rovnakého hlásenia",
+        "other": "{n} rovnakých hlásení"
+      },
+      "kinds": {
+        "closure": "Uzávierka",
+        "accident": "Nehoda",
+        "jam": "Kolóna",
+        "roadworks": "Práce na ceste",
+        "restriction": "Obmedzenie",
+        "warning": "Varovanie",
+        "other": "Hlásenie"
+      },
+      "delay": "+{m} min",
+      "both": "v oboch smeroch"
+    },
+    "bridges": {
+      "state": "Stav podľa cestnej správy: {state}",
+      "closed": "uzavretý",
+      "restricted": "obmedzený",
+      "coverage": "Stav mostov máme len pre Šlezvicko-Holštajnsko (tri mosty); inde semafor o mostoch nič nehovorí."
+    },
+    "detours": {
+      "signage": "Upozornenie na značenie na ceste, nie odporúčanie trasy.",
+      "via": "cez {via}",
+      "vehicles": "len pre určité vozidlá",
+      "bw": "Stála obchádzka {u}",
+      "between": "{a} – {b}",
+      "coverage": "Značené obchádzky tu ukazujeme pre Severné Porýnie-Vestfálsko, Bádensko-Württembersko a Hamburg. Obchádzkové trasy Šlezvicka-Holštajnska máme tiež, nie sú však priradené k žiadnej diaľnici. Obchádzky semaforu nedávajú farbu.",
+      "moreBw": "Ďalšie stále obchádzky na tejto diaľnici: {n}.",
+      "signed": "Značené obchádzky",
+      "hhHead": "Značené diaľničné obchádzky v okolí (značky 460/455)",
+      "nearest": "najbližší úsek: {street}"
+    },
+    "borders": {
+      "coverage": "Hraničné priechody: len Brandenbursko – bez údajov, či je priechod otvorený alebo ako dlho sa čaká.",
+      "ferry": "prievoz"
+    },
+    "lorry": {
+      "lead": "Čo databázy spolkových krajín pre kamióny zaznamenávajú na tejto diaľnici alebo priamo pri nej, každý vydavateľ zvlášť.",
+      "restrictions": "{who}: obmedzenia pre kamióny na diaľnici alebo pri nej: {n} ({kinds})",
+      "priority": "{who}: prednostná sieť pre kamióny na úsekoch tejto diaľnice: {n} (trasy: {routes})",
+      "note": "Len na informáciu: záväzné je len značenie na mieste; dáta nie sú určené na navádzanie po trase.",
+      "error": "Siete pre kamióny sa teraz nepodarilo načítať.",
+      "cut": "{who}: zoznam ukazuje prvé záznamy pozdĺž diaľnice; neuvedené: {rest}.",
+      "cutItems": "ďalšie obmedzenia: {n}",
+      "cutSections": "ďalšie úseky: {n}",
+      "kind": {
+        "hgv_ban": "zákaz jazdy nákladných vozidiel",
+        "max_weight": "hmotnostné obmedzenie",
+        "max_axle_load": "obmedzenie zaťaženia nápravy",
+        "max_width": "obmedzenie šírky",
+        "max_height": "obmedzenie výšky",
+        "max_length": "obmedzenie dĺžky",
+        "hazmat_ban": "zákaz vjazdu s nebezpečným nákladom",
+        "water_hazard_ban": "zákaz vjazdu s nákladom ohrozujúcim vodu",
+        "vehicle_ban": "zákaz vjazdu všetkých vozidiel",
+        "motor_vehicle_ban": "zákaz vjazdu motorových vozidiel",
+        "cycle_street": "cyklistická ulica",
+        "other": "dopravná značka"
+      },
+      "priorityPlain": "trasa, ktorú vydavateľ odporúča pre nákladné vozidlá – nie je povinnosťou ani povolením; platí dopravné značenie na mieste",
+      "notStated": "hodnota neuvedená, platí značenie na mieste",
+      "banScopeNotStated": "hmotnosť, kategória vozidla a časy neuvedené, platí značenie na mieste",
+      "hgvOver": "{kind} nad {v}",
+      "signNo": "značka {sign}",
+      "additionalSign": "dodatková tabuľa {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Tieto záznamy pre kamióny pochádzajú z našej databázy odvodenej z „{db}“ (ODbL 1.0; geometria pochádza z OpenStreetMap). Úplnú strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 pošleme na požiadanie bezplatne – kontakt nájdete v {link}.",
+      "odblOfferMany": "Záznamy z {dbs} na tejto karte pochádzajú z našich databáz od nich odvodených (každá pod ODbL 1.0; geometria pochádza z OpenStreetMap). Na požiadanie bezplatne pošleme úplnú strojovo čitateľnú kópiu (CSV) každej z týchto databáz pod ODbL 1.0 – kontakt v {link}.",
+      "and": "a"
+    },
+    "cameras": {
+      "viewOn": "pozrieť zábery na Verkehrsportal Hamburg",
+      "caveat": "Vydavateľ uvádza, že prenos na internet občas z dôvodu ochrany údajov preruší Verkehrsleitzentrale, takže zábery kamier nie sú spoľahlivo dostupné 24 hodín denne."
+    },
+    "exitWays": {
+      "head": "Oba smery, {d} na obe strany od križovatky",
+      "towards": "Smer {to}",
+      "before": "{d} pred",
+      "after": "{d} za",
+      "atJunction": "na križovatke",
+      "nothing": "Do {d} nič nehlásené.",
+      "unread": "Dopravnú situáciu teraz nemožno prečítať.",
+      "nextStop": "Ďalšia zastávka",
+      "noStop": "Do {d} nie je žiadne odpočívadlo ani nabíjacia stanica.",
+      "service": "Odpočívadlo s čerpacou stanicou",
+      "parking": "Parkovanie",
+      "charging": "Nabíjanie"
+    },
+    "ban": {
+      "head": "Zákaz jazdy nákladných vozidiel",
+      "scope": "V nedeľu a vo sviatok nesmú nákladné vozidlá nad 7,5 t a nákladné vozidlá s prívesom jazdiť od 0:00 do 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Dnes ({why}) platí zákaz do {t}.",
+      "nowLands": "Dnes ({why}) platí zákaz do {t} – na tejto diaľnici len v týchto krajinách: {lands}.",
+      "nextOne": "Najbližší deň zákazu: {list}.",
+      "next": "Najbližšie dni zákazu: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), len v týchto krajinách: {lands}",
+      "sunday": "nedeľa",
+      "summer": "Prázdninový zákaz {days}, 7:00 – 20:00, na úsekoch uvedených vo Ferienreiseverordnung – či k nim patrí aj táto diaľnica, uvádza nariadenie.",
+      "reviewed": "Sviatky podľa § 30 Abs. 4 StVO, overené {d} · Informatívne, nie právne poradenstvo.",
+      "landsNote": "Krajiny tejto diaľnice podľa najbližšej obce každej križovatky.",
+      "holiday": {
+        "neujahr": "Nový rok",
+        "karfreitag": "Veľký piatok",
+        "ostermontag": "Veľkonočný pondelok",
+        "maifeiertag": "1. máj",
+        "himmelfahrt": "Nanebovstúpenie Pána",
+        "pfingstmontag": "Svätodušný pondelok",
+        "fronleichnam": "Božie telo",
+        "einheit": "Deň nemeckej jednoty",
+        "reformationstag": "Pamiatka reformácie",
+        "allerheiligen": "Sviatok všetkých svätých",
+        "weihnacht1": "1. sviatok vianočný",
+        "weihnacht2": "2. sviatok vianočný"
+      }
     }
   },
   "fuel": {
@@ -857,7 +996,9 @@
       "zoneReleased": "{where} leží vo vyňatej ploche na okraji nízkoemisnej zóny ({zone}).",
       "zoneGreenFact": "Prakticky každá označená zóna vyžaduje zelenú plaketu; rozhoduje dodatková tabuľa.",
       "zoneDate": "Stav dát o zóne: {d} (údaj vydavateľa).",
-      "zoneRead": "Hranica zóny naposledy načítaná {d}."
+      "zoneRead": "Hranica zóny naposledy načítaná {d}.",
+      "doubt": "Nie každý detail je potvrdený – overte si to v zdroji.",
+      "source": "Zdroj: {s}"
     },
     "ask": {
       "label": "Opýtajte sa svojho AI asistenta",
@@ -933,6 +1074,100 @@
       "stale": "{n} so zastaraným stavom (naposledy {t})",
       "noStatus": "{n} bez údajov o stave",
       "noLive": "Tu žiadny prevádzkovateľ nezverejňuje stav v reálnom čase – nevieme povedať, či je nabíjací bod voľný."
+    },
+    "compass": [
+      "severne",
+      "severovýchodne",
+      "východne",
+      "juhovýchodne",
+      "južne",
+      "juhozápadne",
+      "západne",
+      "severozápadne"
+    ],
+    "prHead": "Parkoviská P+R z {db} ({lic}), vedené samostatne – neporovnané s údajmi vyššie",
+    "sa": {
+      "adapter": "Záznamy z {db} sú pod licenciou {lic} (share-alike), tak ich licencuje zdroj: kto ich odovzdáva ďalej alebo z nich odvodzuje niečo nové, musí výsledok zverejniť pod tou istou licenciou a s týmto uvedením zdroja. Naše spracovanie zverejňujeme pod licenciou",
+      "notCarried": "obsadenosť nepreberáme"
+    },
+    "bays": {
+      "head": "Parkovacie miesta pre ľudí so zdravotným postihnutím pri ceste (senzor)",
+      "headStatic": "Parkovacie miesta pre ľudí so zdravotným postihnutím pri ceste",
+      "free": "voľné (senzor, {t})",
+      "occupied": "obsadené (senzor, {t})",
+      "stale": "žiadny aktuálny údaj senzora (naposledy {t})",
+      "none": "žiadny údaj senzora",
+      "counts": "Do {d}: miesta pre ľudí so zdravotným postihnutím so senzorom: {n}, z toho hlásené voľné: {free}, obsadené: {occupied}; ostatné bez aktuálneho údaja.",
+      "permit": "Len pre držiteľov parkovacieho preukazu pre ľudí so zdravotným postihnutím. „Žiadny aktuálny údaj senzora“ znamená neznáme, nie voľné.",
+      "site": "vyhradené miesta: {n}{when} (bez senzora, obsadenosť sa nezverejňuje)",
+      "siteWhen": ", vyhradené: „{w}“",
+      "siteCounts": "Bez senzora do {d}: lokality: {sites}, spolu vyhradených miest: {spaces} – či je miesto voľné, sa nezverejňuje.",
+      "permitOnly": "Len pre držiteľov parkovacieho preukazu pre ľudí so zdravotným postihnutím."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Pre autokary: miesta mesta v okolí",
+        "street_parking": "Parkovacie miesta pri ceste v okolí (register mesta)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "na parkovanie",
+          "stop_only": "len na zastavenie (vystupovanie a nastupovanie)"
+        },
+        "coaches": {
+          "few": "{n} autokary",
+          "one": "{n} autokar",
+          "other": "{n} autokarov"
+        },
+        "onSite": "platí značenie na mieste"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "s parkovacím lístkom",
+          "disc": "s parkovacím kotúčom",
+          "unmanaged": "bez poplatku a obmedzenia",
+          "disabled": "pre držiteľov preukazu ŤZP",
+          "ev_charging": "len na nabíjanie elektromobilov",
+          "loading": "zóna na nakládku",
+          "sharing": "pre zdieľané autá",
+          "disabled_personal": "vyhradené miesto pre konkrétneho držiteľa preukazu ŤZP",
+          "restricted_stopping": "zákaz státia",
+          "no_stopping": "zákaz zastavenia",
+          "unresolved": "pravidlo nevyjasnené",
+          "other": "pravidlo neuvedené"
+        },
+        "days": {
+          "mon": "po",
+          "tue": "ut",
+          "wed": "st",
+          "thu": "št",
+          "fri": "pi",
+          "sat": "so",
+          "sun": "ne",
+          "mon_fri": "po – pi",
+          "mon_sat": "po – so",
+          "daily": "denne"
+        },
+        "bays": {
+          "few": "{n} miesta",
+          "one": "{n} miesto",
+          "other": "{n} miest"
+        },
+        "inRadius": {
+          "few": "{n} miesta do {m} m",
+          "one": "{n} miesto do {m} m",
+          "other": "{n} miest do {m} m"
+        },
+        "maxStay": "najviac {min} min",
+        "vehicles": {
+          "cars": "osobné autá",
+          "motorcycles": "motocykle",
+          "buses": "autobusy"
+        },
+        "unreadable": "časy nečitateľné",
+        "noOccupancy": "mesto nezverejňuje obsadenosť – či je miesto voľné, nie je známe",
+        "onSite": "platí značenie na mieste"
+      }
     }
   },
   "board": {

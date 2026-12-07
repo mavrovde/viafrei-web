@@ -182,7 +182,8 @@
       "listsHead": "Uždarymai, spūstys ir kelio darbai greitkelyje {road}",
       "noneHere": "nėra",
       "more": "ir dar {n} – jūsų DI asistentas nurodys juos visus",
-      "landFrom": "nuo čia {land}"
+      "landFrom": "nuo čia {land}",
+      "length": "apie {km} pagal Vietų kodų sąrašo taškus (schemiškai)"
     },
     "kind": {
       "closure": "Uždarymas",
@@ -521,7 +522,9 @@
         "few": "{n} vietos",
         "many": "{n} vietos",
         "other": "{n} vietų"
-      }
+      },
+      "qBan": "Kada kitas sunkvežimių eismo draudimas greitkelyje {road}?",
+      "aRouteKm": "Pagal Vietų kodų sąrašo taškus tai apie {km} (schemiškai)."
     },
     "amenity": {
       "head": "Įranga pagal leidėją: {list}",
@@ -597,7 +600,143 @@
       "rules": "Taisyklės",
       "stretch": "Rodyti atkarpą prie {junction}",
       "stand": "{t} duomenimis",
-      "moreInGroup": "ir dar {n} — ieškokite tiksliau"
+      "moreInGroup": "ir dar {n} — ieškokite tiksliau",
+      "km": "{km} nuo maršruto pradžios"
+    },
+    "messages": {
+      "wording": "Leidėjo formuluotė ({source}):",
+      "wordingGerman": "Leidėjo formuluotė pateikta vokiškame puslapyje.",
+      "alsoBy": "taip pat pranešė: {list}",
+      "none": "Mūsų skaitomuose šaltiniuose greitkelyje {road} policijos ar žemės eismo pranešimų nėra.",
+      "error": "Policijos ir žemių eismo pranešimų šiuo metu nepavyko nuskaityti.",
+      "more": "Dar pranešimų: {n} — jie įskaičiuojami į šviesoforą.",
+      "truncated": "Šiame greitkelyje pranešimų daugiau, nei puslapis nuskaito iš karto; sąrašas neišsamus.",
+      "coverage": "Čia skaitome dabartinius policijos ir žemių eismo pranešimus: {held}.",
+      "coverageMissing": "{missing} – neturime dabartinio savo policijos šaltinio, todėl ten šviesoforas geriausiu atveju geltonas.",
+      "coverageNone": "Nė vienai žemei palei šį greitkelį neturime dabartinio savo policijos šaltinio — šviesoforas geriausiu atveju geltonas.",
+      "toldByLand": "Persiųstų pranešimų: {n} — jie pateikiami prie savo žemės šaltinio, o ne du kartus.",
+      "fold": {
+        "one": "{n} vienodas pranešimas",
+        "few": "{n} vienodi pranešimai",
+        "many": "{n} vienodo pranešimo",
+        "other": "{n} vienodų pranešimų"
+      },
+      "kinds": {
+        "closure": "Uždarymas",
+        "accident": "Eismo įvykis",
+        "jam": "Spūstis",
+        "roadworks": "Kelio darbai",
+        "restriction": "Eismo ribojimas",
+        "warning": "Įspėjimas",
+        "other": "Pranešimas"
+      },
+      "delay": "+{m} min.",
+      "both": "abiem kryptimis"
+    },
+    "bridges": {
+      "state": "Būklė pagal kelių instituciją: {state}",
+      "closed": "uždarytas",
+      "restricted": "ribojamas",
+      "coverage": "Tiltų būklę turime tik Šlėzvigui-Holšteinui (trys tiltai); kitur šviesoforas apie tiltus nieko nesako."
+    },
+    "detours": {
+      "signage": "Nuoroda į ženklus kelyje, o ne maršruto rekomendacija.",
+      "via": "per {via}",
+      "vehicles": "tik tam tikroms transporto priemonėms",
+      "bw": "Nuolatinis apvažiavimas {u}",
+      "between": "nuo {a} iki {b}",
+      "coverage": "Pažymėti apvažiavimai čia rodomi Šiaurės Reinui-Vestfalijai, Badenui-Viurtembergui ir Hamburgui. Taip pat turime Šlėzvigo-Holšteino apvažiavimų maršrutus, bet jie nesusieti su greitkeliu. Apvažiavimai šviesoforo spalvos nelemia.",
+      "moreBw": "Dar nuolatinių apvažiavimų šiame greitkelyje: {n}.",
+      "signed": "Pažymėti apvažiavimai",
+      "hhHead": "Pažymėti greitkelių apvažiavimai netoliese (ženklai 460/455)",
+      "nearest": "artimiausia atkarpa: {street}"
+    },
+    "borders": {
+      "coverage": "Pasienio perėjos: tik Brandenburgas — be informacijos, ar perėja atvira ir kiek ilgai laukti.",
+      "ferry": "keltas"
+    },
+    "lorry": {
+      "lead": "Ką žemių sunkvežimių duomenų bazės užfiksavo šiame greitkelyje ar tiesiai prie jo, kiekvienas leidėjas atskirai.",
+      "restrictions": "{who}: sunkvežimių ribojimų greitkelyje ar prie jo: {n} ({kinds})",
+      "priority": "{who}: sunkvežimių prioritetinis tinklas šiame greitkelyje – atkarpų: {n}, maršrutų: {routes}",
+      "note": "Tik informacijai: privalomi tik ženklai vietoje; duomenys neskirti maršrutui nurodyti.",
+      "error": "Sunkvežimių tinklų ką tik nepavyko nuskaityti.",
+      "cut": "{who}: sąraše rodomi pirmieji įrašai palei greitkelį; neišvardyta: {rest}.",
+      "cutItems": "kiti apribojimai: {n}",
+      "cutSections": "kiti ruožai: {n}",
+      "kind": {
+        "hgv_ban": "sunkvežimių eismo draudimas",
+        "max_weight": "masės apribojimas",
+        "max_axle_load": "ašies apkrovos apribojimas",
+        "max_width": "pločio apribojimas",
+        "max_height": "aukščio apribojimas",
+        "max_length": "ilgio apribojimas",
+        "hazmat_ban": "pavojingų krovinių draudimas",
+        "water_hazard_ban": "vandeniui pavojingų krovinių draudimas",
+        "vehicle_ban": "transporto priemonėms draudžiama",
+        "motor_vehicle_ban": "motorinėms transporto priemonėms draudžiama",
+        "cycle_street": "dviračių gatvė",
+        "other": "kelio ženklas"
+      },
+      "priorityPlain": "leidėjo sunkvežimiams rekomenduojamas maršrutas – ne prievolė ir ne leidimas; galioja vietoje esantys ženklai",
+      "notStated": "vertė nenurodyta, galioja ženklai vietoje",
+      "banScopeNotStated": "masė, transporto priemonių klasė ir laikas nenurodyti, galioja ženklai vietoje",
+      "hgvOver": "{kind} virš {v}",
+      "signNo": "ženklas {sign}",
+      "additionalSign": "papildomas ženklas {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Šie sunkvežimių įrašai gauti iš mūsų duomenų bazės, išvestos iš „{db}“ (ODbL 1.0; jos geometrija gauta iš OpenStreetMap). Paprašius nemokamai atsiunčiame visą mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
+      "odblOfferMany": "Šios kortelės įrašai iš {dbs} paimti iš mūsų iš jų išvestų duomenų bazių (kiekviena pagal ODbL 1.0; geometrija paimta iš OpenStreetMap). Paprašius nemokamai atsiunčiame išsamią, mašininiu būdu nuskaitomą kiekvienos iš šių duomenų bazių kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
+      "and": "ir"
+    },
+    "cameras": {
+      "viewOn": "žiūrėti vaizdus Verkehrsportal Hamburg",
+      "caveat": "Leidėjas nurodo, kad Verkehrsleitzentrale dėl duomenų apsaugos kartais sustabdo perdavimą internetu, todėl kamerų vaizdai ne visada pasiekiami visą parą."
+    },
+    "exitWays": {
+      "head": "Abi kryptys, {d} į abi puses nuo mazgo",
+      "towards": "Kryptimi {to}",
+      "before": "{d} prieš",
+      "after": "{d} po",
+      "atJunction": "mazge",
+      "nothing": "Per {d} nieko nepranešta.",
+      "unread": "Eismo padėties dabar nuskaityti negalima.",
+      "nextStop": "Kitas sustojimas",
+      "noStop": "Per {d} nėra nei poilsio aikštelės, nei įkrovimo stotelės.",
+      "service": "Poilsio aikštelė su degaline",
+      "parking": "Parkavimas",
+      "charging": "Įkrovimas"
+    },
+    "ban": {
+      "head": "Sunkvežimių eismo draudimas",
+      "scope": "Sekmadieniais ir šventinėmis dienomis sunkvežimiams virš 7,5 t ir sunkvežimiams su priekabomis važiuoti draudžiama nuo 00:00 iki 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Šiandien ({why}) draudimas galioja iki {t}.",
+      "nowLands": "Šiandien ({why}) draudimas galioja iki {t} – palei šį greitkelį tik: {lands}.",
+      "nextOne": "Kita draudimo diena: {list}.",
+      "next": "Kitos draudimo dienos: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), tik: {lands}",
+      "sunday": "Sekmadienis",
+      "summer": "Atostogų sezono draudimas {days}, 07:00–20:00, Ferienreiseverordnung išvardytose atkarpose – ar šis greitkelis yra tarp jų, nurodo pats reglamentas.",
+      "reviewed": "Šventės pagal § 30 Abs. 4 StVO, peržiūrėta {d} · Informacija, o ne teisinė konsultacija.",
+      "landsNote": "Greitkelio žemės pagal artimiausią kiekvienos sankryžos savivaldybę.",
+      "holiday": {
+        "neujahr": "Naujieji metai",
+        "karfreitag": "Didysis penktadienis",
+        "ostermontag": "Velykų pirmadienis",
+        "maifeiertag": "Gegužės 1-oji",
+        "himmelfahrt": "Kristaus Žengimas į dangų",
+        "pfingstmontag": "Sekminių pirmadienis",
+        "fronleichnam": "Devintinės",
+        "einheit": "Vokietijos vienybės diena",
+        "reformationstag": "Reformacijos diena",
+        "allerheiligen": "Visų šventųjų diena",
+        "weihnacht1": "Kalėdos",
+        "weihnacht2": "Antroji Kalėdų diena"
+      }
     }
   },
   "fuel": {
@@ -857,7 +996,9 @@
       "zoneReleased": "{where} yra išimties teritorijoje mažos taršos zonos pakraštyje ({zone}).",
       "zoneGreenFact": "Praktiškai kiekviena ženklais pažymėta zona reikalauja žalio ženklelio; lemia papildomas ženklas.",
       "zoneDate": "Zonos duomenys: {d} (leidėjo data).",
-      "zoneRead": "Zonos riba paskutinį kartą nuskaityta {d}."
+      "zoneRead": "Zonos riba paskutinį kartą nuskaityta {d}.",
+      "doubt": "Ne kiekviena detalė patvirtinta — pasitikrinkite šaltinyje.",
+      "source": "Šaltinis: {s}"
     },
     "ask": {
       "label": "Paklauskite savo DI asistento",
@@ -933,6 +1074,100 @@
       "stale": "{n} su pasenusia būsena (paskutinė {t})",
       "noStatus": "{n} be būsenos duomenų",
       "noLive": "Čia nė vienas operatorius neskelbia būsenos realiu laiku – negalime pasakyti, ar įkrovimo taškas laisvas."
+    },
+    "compass": [
+      "šiaurę",
+      "šiaurės rytus",
+      "rytus",
+      "pietryčius",
+      "pietus",
+      "pietvakarius",
+      "vakarus",
+      "šiaurės vakarus"
+    ],
+    "prHead": "P+R aikštelės iš {db} ({lic}), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
+    "sa": {
+      "adapter": "{db} įrašai jų šaltinio licencijuoti pagal {lic} („share-alike“): kiekvienas, kuris juos perduoda ar ką nors jais remdamasis sukuria, turi rezultatą paskelbti pagal tą pačią licenciją ir su šia šaltinio nuoroda. Savo adaptaciją skelbiame pagal",
+      "notCarried": "užimtumo neperduodame"
+    },
+    "bays": {
+      "head": "Neįgaliųjų stovėjimo vietos gatvėje (jutiklis)",
+      "headStatic": "Neįgaliųjų stovėjimo vietos gatvėje",
+      "free": "laisva (jutiklis, {t})",
+      "occupied": "užimta (jutiklis, {t})",
+      "stale": "dabartinio jutiklio rodmens nėra (paskutinis {t})",
+      "none": "jutiklio rodmens nėra",
+      "counts": "{d} spinduliu: neįgaliųjų vietų su jutikliu {n}, iš jų pranešta laisvų {free} ir užimtų {occupied}; kitos dabartinio rodmens neturi.",
+      "permit": "Tik turintiems neįgaliojo automobilio statymo kortelę. „Dabartinio jutiklio rodmens nėra“ reiškia nežinoma, o ne laisva.",
+      "site": "rezervuotų vietų: {n}{when} (be jutiklio, užimtumas neskelbiamas)",
+      "siteWhen": ", rezervuota: „{w}“",
+      "siteCounts": "Be jutiklio {d} spinduliu: vietų {sites}, jose iš viso rezervuotų vietų {spaces} — ar vieta laisva, neskelbiama.",
+      "permitOnly": "Tik turintiems neįgaliojo automobilio statymo kortelę."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Turistiniams autobusams: miesto skirtos vietos netoliese",
+        "street_parking": "Stovėjimo vietos gatvėje netoliese (miesto registras)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "stovėjimui",
+          "stop_only": "tik sustojimui (išlaipinti ir paimti keleivius)"
+        },
+        "coaches": {
+          "few": "{n} autobusai",
+          "one": "{n} autobusas",
+          "other": "{n} autobusų"
+        },
+        "onSite": "galioja ženklai vietoje"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "su parkavimo bilietu",
+          "disc": "su stovėjimo laikrodžiu",
+          "unmanaged": "mokestis ar riba nenustatyti",
+          "disabled": "neįgaliųjų kortelės turėtojams",
+          "ev_charging": "tik įkraunamiems elektromobiliams",
+          "loading": "pakrovimo vieta",
+          "sharing": "dalijimosi automobiliams",
+          "disabled_personal": "asmeninė neįgaliojo vieta",
+          "restricted_stopping": "ribotas sustojimas",
+          "no_stopping": "sustoti draudžiama",
+          "unresolved": "taisyklė neaiški",
+          "other": "taisyklė nenurodyta"
+        },
+        "days": {
+          "mon": "Pr",
+          "tue": "An",
+          "wed": "Tr",
+          "thu": "Kt",
+          "fri": "Pn",
+          "sat": "Š",
+          "sun": "S",
+          "mon_fri": "Pr–Pn",
+          "mon_sat": "Pr–Š",
+          "daily": "kasdien"
+        },
+        "bays": {
+          "few": "{n} vietos",
+          "one": "{n} vieta",
+          "other": "{n} vietų"
+        },
+        "inRadius": {
+          "few": "{m} m spinduliu {n} vietos",
+          "one": "{m} m spinduliu {n} vieta",
+          "other": "{m} m spinduliu {n} vietų"
+        },
+        "maxStay": "ne ilgiau kaip {min} min.",
+        "vehicles": {
+          "cars": "lengvieji automobiliai",
+          "motorcycles": "motociklai",
+          "buses": "autobusai"
+        },
+        "unreadable": "laikas neįskaitomas",
+        "noOccupancy": "miestas užimtumo neskelbia — ar vieta laisva, nežinoma",
+        "onSite": "galioja ženklai vietoje"
+      }
     }
   },
   "board": {

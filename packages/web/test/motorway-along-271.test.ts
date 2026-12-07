@@ -1,0 +1,323 @@
+/**
+ * The motorway page's cards from viafrei-api 2.7.1's `listMotorwayAlong` (messages, bridges, detours, border crossings,
+ * lorry networks, cameras), an exit page's two directions from `getMotorwayExit`, and the place page's zone entry texts
+ * from `getDrivingRules`' `ZoneCity`: each part in today's words, and each outcome (`unavailable`, `timeout`,
+ * `withheld`, `empty`) as today's card says it. Rows are the contract's examples or SYNTHETIC ones.
+ */
+import { describe, expect, it } from "vitest";
+import { all, classesIn, first, text } from "@viafrei/design/testing";
+import { createApiCache } from "../src/api/cache.js";
+import type { BlockRead } from "../src/blocks/common.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import { alongCards, bordersCard, bridgesCard, camerasCard, coverageHtml, detoursCard, exitWaysHtml, lorryCard, lorryKindOf, lorryWhatHtml, messagesCard, MESSAGES_SHOWN, STANDING_SHOWN } from "../src/blocks/motorway-along.js";
+import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { renderPlaceCards, LEZ_GREEN_PLAQUE, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import type { Lang } from "../src/site/pages.js";
+import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
+
+type Envelope = { data: Record<string, unknown>; meta: BlockRead["meta"] };
+const NOW = new Date("2026-03-30T08:00:00Z");
+const blockOf = (e: { data: unknown; meta: BlockRead["meta"] }, stale = false): BlockRead => ({ data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale });
+const along = (name: string, data: Record<string, unknown> = {}): BlockRead => {
+  const e = exampleOf<Envelope>("listMotorwayAlong", name);
+  return blockOf({ ...e, data: { ...e.data, ...data } });
+};
+const J1 = { id: "58:1:1001", number: "1", name: "Sausneskamp", kind: "junction", state: "05", lat: 50.84, lon: 12.27 };
+const J2 = { id: "58:1:1002", number: "2", name: "Scheirlauckingen", kind: "junction", state: "05", lat: 51.7, lon: 10.29 };
+const ORDER = new Map([
+  [J1.id, 0],
+  [J2.id, 1],
+]);
+
+describe("the messages card (listMotorwayAlong messages)", () => {
+  it("lists each message: what, where linked to its route row, when, the German wording on the German page only, the police sight", () => {
+    const r = along("messages");
+    const de = messagesCard("de", "A101", r, NOW);
+    expect(all(de, "li").map((e) => e.attrs["id"])).toEqual(["mw-m0", "mw-m1"]);
+    expect(text(first(de, "#mw-m0 .entry__what strong") ?? { text: "" })).toBe(BLOCKS_COPY.de.mw.messages.kinds.accident);
+    expect(all(de, "#mw-m0 .entry__where a").map((e) => e.attrs["href"])).toEqual(["#mw-j-58-1-1001"]);
+    expect(first(de, "#mw-m0 .entry__when")).not.toBeNull();
+    expect(text(first(de, "#mw-m1 q") ?? { text: "" })).toBe("A101 Richtung Süd — Gegenstände auf der Fahrbahn");
+    const lands = BLOCKS_COPY.de.entries.lands as Readonly<Record<string, string>>;
+    expect(de).toContain(fill(BLOCKS_COPY.de.mw.messages.coverage, { held: [lands["07"], lands["10"], lands["06"]].join(", ") }));
+    expect(de).toContain(fill(BLOCKS_COPY.de.mw.messages.coverageMissing, { missing: lands["08"] ?? "" }));
+    const en = messagesCard("en", "A101", r, NOW);
+    expect(first(en, "q")).toBeNull();
+    expect(en).toContain(BLOCKS_COPY.en.mw.messages.wordingGerman);
+  });
+
+  it("caps the rows, counts the rest, says the relayed, the truncated, the delay, both directions, the folded copies and who else told it", () => {
+    const base = (exampleOf<Envelope>("listMotorwayAlong", "messages").data["messages"] as { items: Record<string, unknown>[] }).items[0] ?? {};
+    const many = Array.from({ length: MESSAGES_SHOWN + 2 }, (_, k) => ({ ...base, ...(k === 0 ? { delaySeconds: 600, bothDirections: true, copies: 3, since: null, junction: null, location: null, creditedFamilies: ["traffic_sh", "police_x", "bast_lcl", "other_family"], authorFamily: "police_x", detail: null } : {}) }));
+    const r = along("messages", { messages: { outcome: "ok", items: many, detours: [], policeSight: [], toldByLand: 2, truncated: true } });
+    const html = messagesCard("en", "A101", r, NOW);
+    const c = BLOCKS_COPY.en.mw.messages;
+    expect(all(html, "li")).toHaveLength(MESSAGES_SHOWN);
+    expect(html).toContain(fill(c.more, { n: 2 }));
+    expect(html).toContain(fill(c.toldByLand, { n: 2 }));
+    expect(html).toContain(c.truncated);
+    expect(html).toContain(c.coverageNone);
+    const row = text(first(html, "#mw-m0") ?? { text: "" });
+    expect(row).toContain(fill(c.delay, { m: 10 }));
+    expect(row).toContain(c.both);
+    expect(row).toContain("3 identical");
+    expect(first(html, "#mw-m0 .entry__where")).toBeNull();
+    expect(first(html, "#mw-m0 .entry__when")).toBeNull();
+    // a family the answer credits no line to is named by its family, as today's `sourceTitle` falls back to the id
+    expect(row).toContain(fill(c.alsoBy, { list: "other_family" }));
+  });
+
+  it("an unknown kind is a message; none says so; a part that failed says it could not be read; a withheld or absent part has no card", () => {
+    const base = (exampleOf<Envelope>("listMotorwayAlong", "messages").data["messages"] as { items: Record<string, unknown>[] }).items[0] ?? {};
+    const odd = messagesCard("de", "A101", along("messages", { messages: { outcome: "ok", items: [{ ...base, kind: "spaceship" }], detours: [], policeSight: [], toldByLand: 0, truncated: false } }), NOW);
+    expect(text(first(odd, "#mw-m0 strong") ?? { text: "" })).toBe(BLOCKS_COPY.de.mw.messages.kinds.other);
+    const none = messagesCard("de", "A101", along("messages", { messages: { outcome: "empty", items: [], detours: [], policeSight: [], toldByLand: 0, truncated: false } }), NOW);
+    expect(none).toContain(fill(BLOCKS_COPY.de.mw.messages.none, { road: "A101" }));
+    for (const outcome of ["unavailable", "timeout"]) expect(messagesCard("de", "A101", along("messages", { messages: { outcome, items: [], detours: [], policeSight: [], toldByLand: 0, truncated: false } }), NOW)).toContain(BLOCKS_COPY.de.mw.messages.error);
+    expect(messagesCard("de", "A101", along("messages", { messages: { outcome: "withheld" } }), NOW)).toBe("");
+    expect(messagesCard("de", "A101", along("messages", { messages: null }), NOW)).toBe("");
+    expect(messagesCard("de", "A101", null, NOW)).toBe("");
+    expect(messagesCard("de", "A101", blockOf({ data: [], meta: along("messages").meta }), NOW)).toBe("");
+  });
+
+  it("the coverage line names only the Länder it knows", () => {
+    expect(coverageHtml("de", [{ land: "05", sight: "fresh" }, { land: "99", sight: "stale" }, { land: 5, sight: "missing" }])).toBe(`<p class="motorway__note">${fill(BLOCKS_COPY.de.mw.messages.coverage, { held: "Nordrhein-Westfalen" })}</p>`);
+  });
+});
+
+describe("the bridges, detours and border crossings cards", () => {
+  it("bridges: name, closed or restricted, the Landesbetrieb's words on the German page, the coverage note; none: the note alone", () => {
+    const r = along("messages");
+    const de = bridgesCard("de", r, NOW);
+    expect(text(first(de, "#mw-b0") ?? { text: "" })).toContain(`${BLOCKS_COPY.de.mw.bridges.closed}`);
+    expect(text(first(de, "#mw-b0 q") ?? { text: "" })).toBe("Sperrung für Fahrzeuge über 7,5 t");
+    expect(first(bridgesCard("en", r, NOW), "q")).toBeNull();
+    const restricted = bridgesCard("en", along("messages", { bridges: { outcome: "ok", items: [{ name: "Brücke", state: "restricted", text: null, location: null, junction: null, sourceFamily: "bridges_sh" }] } }), NOW);
+    expect(restricted).toContain(BLOCKS_COPY.en.mw.bridges.restricted);
+    const none = bridgesCard("en", along("messages", { bridges: { outcome: "empty", items: [] } }), NOW);
+    expect(none).toContain(BLOCKS_COPY.en.mw.bridges.coverage);
+    expect(first(none, "ul")).toBeNull();
+    expect(bridgesCard("en", along("messages", { bridges: { outcome: "timeout" } }), NOW)).toBe("");
+  });
+
+  it("detours: the Land's signed detours, the standing ones (the first eight, the rest counted, their ends linked), Hamburg's nearby, the notes", () => {
+    const signed = { sourceFamily: "nrw_detours", title: "Umleitung U 3", place: "Abschnitt Nord", via: "B 1", vehiclesOnly: true, location: { lat: 51, lon: 7 }, junction: null };
+    const standing = (k: number) => ({ sourceFamily: "bw_bedarfsumleitungen", uNumber: `U ${String(k)}`, direction: k === 0 ? "Süd" : null, extra: null, fromNumber: "1", from: "Sausneskamp", toNumber: "2", to: "Scheirlauckingen", route: null, versionDate: null, fromJunction: k === 0 ? J1 : null, toJunction: null, junction: null });
+    const ctx = exampleOf<Envelope>("listMotorwayAlong", "context").data["detours"] as Record<string, unknown>;
+    const r = along("context", {
+      messages: { outcome: "ok", items: [], detours: [signed, { ...signed, via: null, vehiclesOnly: false, title: null, place: null, location: null }], policeSight: [], toldByLand: 0, truncated: false },
+      detours: { ...ctx, standing: [...Array.from({ length: STANDING_SHOWN + 1 }, (_, k) => standing(k)), { ...standing(99), from: null, fromNumber: null }] },
+    });
+    const de = detoursCard("de", r, NOW);
+    const d = BLOCKS_COPY.de.mw.detours;
+    expect(de).toContain(d.signage);
+    expect(de).toContain(d.coverage);
+    const lis = all(de, "ul.motorway__list li").map((e) => text(e));
+    expect(lis[0]).toContain(fill(d.via, { via: "B 1" }));
+    expect(lis[0]).toContain(d.vehicles);
+    expect(lis[0]).toContain("„Umleitung U 3 — Abschnitt Nord“".slice(1, -1));
+    expect(lis[1]).toBe(d.signed);
+    expect(lis[2]).toContain(fill(d.between, { a: "1 Sausneskamp", b: "2 Scheirlauckingen" }));
+    expect(lis[2]).toContain("Süd");
+    expect(lis).toHaveLength(2 + STANDING_SHOWN);
+    expect(all(de, ".motorway__list a.mw-in").map((e) => e.attrs["href"])).toContain("#mw-j-58-1-1001");
+    expect(de).toContain(fill(d.moreBw, { n: 2 }));
+    expect(de).toContain(d.hhHead);
+    expect(text(first(de.slice(de.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain("U 7");
+    expect(first(detoursCard("en", r, NOW), ".motorway__list q")).toBeNull();
+    const withStreet = detoursCard("de", along("context", { detours: { ...ctx, items: [{ ...(ctx["items"] as Record<string, unknown>[])[0], detail: "Hafenstraße" }], standing: [] } }), NOW);
+    expect(text(first(withStreet.slice(withStreet.indexOf('<p class="pcard__subhead">')), "li") ?? { text: "" })).toContain(fill(d.nearest, { street: "Hafenstraße" }));
+    const none = detoursCard("de", along("context", { messages: null, detours: { outcome: "empty", items: [], standing: [] } }), NOW);
+    expect(none).toContain(d.coverage);
+    expect(none).not.toContain(d.signage);
+    expect(detoursCard("de", along("context", { detours: { outcome: "withheld" } }), NOW)).toBe("");
+  });
+
+  it("border crossings: listed with their distance, a ferry so named; a border Land with none keeps the note; elsewhere no card", () => {
+    const ctx = exampleOf<Envelope>("listMotorwayAlong", "context").data["borders"] as { items: Record<string, unknown>[] };
+    const html = bordersCard("en", along("context"), NOW);
+    expect(text(first(html, "li") ?? { text: "" })).toContain("Grenzübergang Nord · 100 m");
+    expect(html).toContain(BLOCKS_COPY.en.mw.borders.coverage);
+    const ferry = bordersCard("en", along("context", { borders: { outcome: "ok", borderLand: true, items: [{ ...ctx.items[0], variant: "ferry", location: null, distanceM: null }] } }), NOW);
+    expect(ferry).toContain(`(${BLOCKS_COPY.en.mw.borders.ferry})`);
+    const land = bordersCard("en", along("context", { borders: { outcome: "empty", borderLand: true, items: [] } }), NOW);
+    expect(land).toContain(BLOCKS_COPY.en.mw.borders.coverage);
+    expect(bordersCard("en", along("context", { borders: { outcome: "empty", borderLand: false, items: [] } }), NOW)).toBe("");
+  });
+});
+
+describe("the lorry networks card", () => {
+  it("per publisher its counts, then the rows in the road's order with where, what, when and who; the note, credits and ODbL offer", () => {
+    const html = lorryCard("de", along("lorry"), ORDER, NOW);
+    const l = BLOCKS_COPY.de.mw.lorry;
+    expect(html).toContain(l.lead);
+    expect(text(first(html, ".motorway__list li") ?? { text: "" })).toBe(fill(l.restrictions, { who: "NRW.Mobidrom (SEVAS)", n: "1", kinds: `${l.kind.max_height} 1` }));
+    expect(all(html, ".motorway__list li").map((e) => text(e))).toContain(fill(l.priority, { who: "ivm Frankfurt RheinMain", n: "1", routes: "1" }));
+    const rows = all(html, ".entry");
+    expect(rows).toHaveLength(3);
+    expect(text(rows[0] ?? { text: "" })).toContain("Durchfahrtshöhe 3,8 m");
+    expect(text(rows[0] ?? { text: "" })).toContain("Brückenweg, Sausneskamp");
+    expect(text(rows[0] ?? { text: "" })).toContain("Mo-Fr 6-22 h");
+    expect(text(rows[0] ?? { text: "" })).toContain("„Anlieger frei“");
+    expect(text(rows[1] ?? { text: "" })).toContain(l.priorityPlain);
+    expect(html).toContain(l.note);
+    expect(html).toContain("SEVAS (NRW.Mobidrom)");
+    expect(all(html, ".tile__licence a").map((e) => e.attrs["href"])).toEqual(["/impressum"]);
+    expect(text(first(lorryCard("en", along("lorry"), ORDER, NOW), ".entry") ?? { text: "" })).not.toContain("Mo-Fr");
+  });
+
+  it("counts what it leaves out and what it cannot place, one database's offer alone; a failed read says so; none or withheld: no card", () => {
+    const lorry = exampleOf<Envelope>("listMotorwayAlong", "lorry").data["lorryNetwork"] as { blocks: Record<string, unknown>[] };
+    const one = { ...lorry.blocks[0], itemsLeftOut: 4, sectionsLeftOut: 2, unplaced: 1, restrictions: 0, prioritySegments: 0, odblDatabases: ["SEVAS (NRW.Mobidrom)"] };
+    const html = lorryCard("en", along("lorry", { lorryNetwork: { outcome: "ok", blocks: [one], note: "", odblOffer: null } }), new Map(), NOW);
+    const l = BLOCKS_COPY.en.mw.lorry;
+    expect(all(html, ".motorway__list li").map((e) => text(e))).toEqual([fill(l.cut, { who: "NRW.Mobidrom (SEVAS)", rest: `${fill(l.cutItems, { n: "4" })}, ${fill(l.cutSections, { n: "2" })}` })]);
+    expect(all(html, ".entry")).toHaveLength(0);
+    expect(all(html, "p.pcard__note.entry__footnote")).toHaveLength(1);
+    expect(html).toContain(fill(l.odblOffer, { db: "SEVAS (NRW.Mobidrom)", link: "" }).slice(0, 30));
+    for (const outcome of ["unavailable", "timeout"]) expect(lorryCard("en", along("lorry", { lorryNetwork: { outcome } }), ORDER, NOW)).toContain(l.error);
+    expect(lorryCard("en", along("lorry", { lorryNetwork: { outcome: "empty", blocks: [], note: "", odblOffer: null } }), ORDER, NOW)).toBe("");
+    expect(lorryCard("en", along("lorry", { lorryNetwork: { outcome: "withheld" } }), ORDER, NOW)).toBe("");
+  });
+
+  it("the restriction's words: each kind, a ban over a weight with its sign, a limit without a figure, an unknown kind and its sign", () => {
+    const l = BLOCKS_COPY.en.mw.lorry;
+    const row = (o: Record<string, unknown>) => lorryWhatHtml("en", { kind: "height", value: null, unit: null, sign: null, additionalSigns: [], ...o });
+    expect(["height", "weight", "width", "length", "axle_load", "ban", "hazmat", "max_height", "cycle_street", "spaceship"].map(lorryKindOf)).toEqual(["max_height", "max_weight", "max_width", "max_length", "max_axle_load", "hgv_ban", "hazmat_ban", "max_height", "cycle_street", "other"]);
+    expect(row({ kind: "ban", value: 7.5, unit: "t", sign: "253" })).toBe(`${fill(l.hgvOver, { kind: l.kind.hgv_ban, v: "7.5 t" })} (${fill(l.signNo, { sign: "253" })})`);
+    expect(row({ kind: "ban", value: 7.5, unit: "t", sign: "x" })).toBe(fill(l.hgvOver, { kind: l.kind.hgv_ban, v: "7.5 t" }));
+    expect(row({ kind: "ban" })).toBe(`${l.kind.hgv_ban} (${l.banScopeNotStated})`);
+    expect(row({})).toBe(`${l.kind.max_height} (${l.notStated})`);
+    expect(row({ kind: "cycle_street" })).toBe(l.kind.cycle_street);
+    expect(row({ kind: "spaceship", sign: "1010" })).toBe(`${l.kind.other} 1010`);
+    expect(row({ kind: "spaceship" })).toBe(l.kind.other);
+  });
+});
+
+describe("the cameras card", () => {
+  it("each camera at its junction, linked to its route row; the portal and the caveat; none: no card", () => {
+    const html = camerasCard("de", along("example"), NOW);
+    expect(all(html, "li").map((e) => e.attrs["id"])).toEqual(["mw-cam0", "mw-cam1"]);
+    expect(all(html, "#mw-cam0 a.mw-in").map((e) => e.attrs["href"])).toEqual(["#mw-j-58-1-1001"]);
+    expect(html).toContain(BLOCKS_COPY.de.mw.cameras.viewOn);
+    expect(html).toContain('href="https://geoportal-hamburg.de/verkehrsportal/"');
+    const plain = camerasCard("de", along("example", { webcams: { outcome: "ok", viewOn: null, items: [{ id: "c", label: "Kamera", junction: null, location: null }] } }), NOW);
+    expect(plain).toContain(BLOCKS_COPY.de.mw.parking.along);
+    expect(all(plain, "li a")).toEqual([]);
+    expect(plain).not.toContain("verkehrsportal");
+    expect(camerasCard("de", along("example", { webcams: { outcome: "empty", items: [] } }), NOW)).toBe("");
+    expect(camerasCard("de", along("context"), NOW)).toBe("");
+  });
+
+  it("alongCards gives every card of the answer at once", () => {
+    const msg = exampleOf<Envelope>("listMotorwayAlong", "messages").data;
+    const ctx = exampleOf<Envelope>("listMotorwayAlong", "context").data;
+    const lorry = exampleOf<Envelope>("listMotorwayAlong", "lorry").data;
+    const c = alongCards("de", "A101", along("example", { messages: msg["messages"], bridges: msg["bridges"], detours: ctx["detours"], borders: ctx["borders"], lorryNetwork: lorry["lorryNetwork"] }), ORDER, NOW);
+    expect(c.messages.map((x) => /id="mwk-([a-z]+)"/u.exec(x)?.[1] ?? "")).toEqual(["messages", "bridges", "detours", "borders"]);
+    expect(c.lorry).toContain('id="mwk-lorry"');
+    expect(c.cameras).toContain('id="mwk-cameras"');
+  });
+});
+
+describe("an exit page's two directions (getMotorwayExit)", () => {
+  const exit = (data: Record<string, unknown> = {}): BlockRead => {
+    const e = exampleOf<Envelope>("getMotorwayExit");
+    return blockOf({ ...e, data: { ...e.data, ...data } });
+  };
+  it("both carriageways, headed by where they run, each event where it lies, nothing within reach, no stop ahead", () => {
+    const html = exitWaysHtml("de", exit());
+    const c = BLOCKS_COPY.de.mw.exitWays;
+    expect(first(html, "h2")?.attrs["id"]).toBe("exit-ways-h");
+    expect(text(first(html, "h2") ?? { text: "" })).toBe(fill(c.head, { d: "10 km" }));
+    expect(all(html, "h3").map((e) => text(e))).toEqual([fill(c.towards, { to: "Berlin-Spandau" }), fill(c.towards, { to: "Dreieck Havelland" })]);
+    expect(text(first(html, ".exitways__way--pos .exitways__none") ?? { text: "" })).toBe(fill(c.nothing, { d: "10 km" }));
+    expect(all(html, ".exitways__way--neg .exitways__pos").map((e) => text(e))).toEqual([fill(c.before, { d: "1,6 km" }), fill(c.before, { d: "2,3 km" })]);
+    expect(text(first(html, ".exitways__way--neg .exitways__item--jam strong") ?? { text: "" })).toBe(BLOCKS_COPY.de.mw.messages.kinds.jam);
+    expect(all(html, ".exitways__next").map((e) => text(e))).toEqual([fill(c.noStop, { d: "100 km" }), fill(c.noStop, { d: "100 km" })]);
+  });
+
+  it("the rest behind a link, at and after the junction, the next stop of each kind, unnamed ends; unread says so; nothing without an answer", () => {
+    const s = (k: number, aheadM: number) => ({ id: `s${String(k)}`, copies: [], kind: k === 0 ? "roadworks" : "warning", title: k === 0 ? null : "Gefahr", blocked: false, aheadM, distanceM: Math.abs(aheadM), at: { lat: 52, lon: 13 }, nearExitId: null });
+    const stop = (kind: string, aheadM: number, name: string | null) => ({ kind, name, aheadM, distanceM: aheadM, at: { lat: 52, lon: 13 }, id: "x", maxPowerKw: null, sourceFamily: "f" });
+    const ways = [
+      { direction: "pos", towards: null, situations: [s(0, 0), s(1, 1200), s(2, -300), s(3, 5000)], next: stop("service", 0, "Rasthof Nord") },
+      { direction: "neg", towards: null, situations: [], next: stop("charging", 4200, null) },
+    ];
+    const html = exitWaysHtml("en", exit({ ways }));
+    const c = BLOCKS_COPY.en.mw.exitWays;
+    expect(all(html, "h3").map((e) => text(e))).toEqual(["→", "←"]);
+    expect(all(html, ".exitways__pos").map((e) => text(e))).toEqual([c.atJunction, fill(c.after, { d: "1.2 km" }), fill(c.before, { d: "300 m" })]);
+    expect(all(html, ".exitways__more a").map((e) => [e.attrs["href"], text(e)])).toEqual([["#motorway-now-t", "+1"]]);
+    expect(all(html, ".exitways__next").map((e) => text(e))).toEqual([`${c.nextStop}: ${c.service} · Rasthof Nord · ${c.atJunction} · Map`, `${c.nextStop}: ${c.charging} · 4.2 km · Map`]);
+    expect(exitWaysHtml("en", exit({ ways: [{ ...ways[1], next: stop("parking", 10, "P") }] }))).toContain(c.parking);
+    const unread = exitWaysHtml("en", exit({ live: "unread", ways }));
+    expect(unread).toContain(c.unread);
+    expect(first(unread, ".exitways__list")).toBeNull();
+    expect(exitWaysHtml("en", exit({ ways: [] }))).toBe("");
+    expect(exitWaysHtml("en", null)).toBe("");
+    expect(exitWaysHtml("en", blockOf({ data: [], meta: exit().meta }))).toBe("");
+  });
+});
+
+describe("the page asks the along and exit reads once each, within today's budget", () => {
+  const conditions = (): Envelope => structuredClone(snapshotOf<Envelope>("getMotorwayConditions") as Envelope);
+  const motorways = () => ({ data: [{ road: "A3", name: "A3", exits: [J1, J2] }], meta: conditions().meta });
+  const ok = (body: unknown) => ({ status: 200, body });
+  it("a road page: one along read, no exit read; an exit page: one exit read for the junction the segment names; an unknown segment none", async () => {
+    for (const [segment, exits] of [
+      [undefined, 0],
+      ["exit-1-sausneskamp", 1],
+      ["exit-9-nirgendwo", 0],
+    ] as const) {
+      const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
+      const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+      const r = await fetchMotorwayPageFromApi("de", "A3", cache, segment === undefined ? {} : { segment, indexed: true }, () => NOW);
+      expect(m.calls.filter((c) => c.operationId === "listMotorwayAlong"), String(segment)).toHaveLength(1);
+      expect(m.calls.filter((c) => c.operationId === "getMotorwayExit").map((c) => decodeURIComponent(c.url.pathname)), String(segment)).toEqual(exits === 1 ? ["/v1/motorways/A3/exits/58:1:1001"] : []);
+      // 11 before 2.7.1 (the towns were not asked), 14 now: the towns, the along read and the lorry ban outlook; an exit page one more
+      expect(m.calls.length, String(segment)).toBe(14 + exits);
+      if (exits === 1 && r.kind === "page") {
+        expect(r.html).toContain('id="exit-ways"');
+        expect([...classesIn(r.html)].filter((c) => c.startsWith("topitems"))).toEqual([]);
+      }
+    }
+  });
+});
+
+describe("the place page's zone entry from 2.7.1's ZoneCity texts", () => {
+  const blockOfRules = (zoneCity: Record<string, unknown>): BlockRead => {
+    const e = exampleOf<Envelope>("getDrivingRules", "lez-ags");
+    return blockOf({ ...e, data: { ...e.data, topic: "lez", zones: [], zoneVerdict: { kind: "unknown", zone: null, transfer: null, exemptRoad: null, distanceM: null, plaque: null, liftedOn: null, dataDate: null, boundaryReadAt: null }, zoneCity } });
+  };
+  const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
+  const zoneOf = (lang: Lang, zone: BlockRead): string => /<aside class="place__rules"[\s\S]*?<\/aside>/u.exec(renderPlaceCards(lang, { ...none, zone }, { label: "Köln", slug: null, now: NOW, pageSlug: "koeln" }))?.[0] ?? "";
+  const notes = (h: string): string[] => all(h, "p.pcard__note").map((p) => text(p));
+  const CITY = { name: "Köln", zone: "Umweltzone Köln: das Stadtgebiet innerhalb der Ringe.", plakette: "green", covered: true, excluded: false, excludedText: null, liftedOn: null, reviewedOn: "2026-10-22", source: "Umweltbundesamt, Liste der Umweltzonen", sourceUrl: "https://example.test", unconfirmed: null, unconfirmedNote: null };
+
+  it("German and English print the tool's sentence: name, zone, the green plaque or the excluded text, the source and its open doubt", () => {
+    expect(notes(zoneOf("de", blockOfRules(CITY)))[0]).toBe(`Köln: ${CITY.zone} ${LEZ_GREEN_PLAQUE.de} (${CITY.source})`);
+    const doubt = { ...CITY, unconfirmed: "the exact edge", unconfirmedNote: "not confirmed: the exact edge — check the source" };
+    expect(notes(zoneOf("en", blockOfRules(doubt)))[0]).toBe(`Köln: ${CITY.zone} ${LEZ_GREEN_PLAQUE.en} (${CITY.source}; ${doubt.unconfirmedNote})`);
+    const excluded = { ...CITY, plakette: null, covered: false, excluded: true, zone: "Umweltzone.", excludedText: "Its data is under a closed licence." };
+    expect(notes(zoneOf("en", blockOfRules(excluded)))[0]).toBe(`Köln: Umweltzone. Its data is under a closed licence. (${CITY.source})`);
+    const lifted = { ...CITY, plakette: null, zone: "Lifted on 22.02.2024." };
+    expect(notes(zoneOf("en", blockOfRules(lifted)))[0]).toBe(`Köln: Lifted on 22.02.2024. (${CITY.source})`);
+    // no description carried: the plain sentence speaks
+    expect(notes(zoneOf("de", blockOfRules({ ...CITY, zone: null })))[0]).toBe(`${fill(BLOCKS_COPY.de.place.zone.green, { name: "Köln" })} ${fill(BLOCKS_COPY.de.place.zone.source, { s: CITY.source })}`);
+  });
+
+  it("the other languages state the fact in their words, that a detail is open, and the source by name", () => {
+    const z = BLOCKS_COPY.fr.place.zone;
+    const doubt = { ...CITY, unconfirmed: "x", unconfirmedNote: "y" };
+    const fr = notes(zoneOf("fr", blockOfRules(doubt)))[0] ?? "";
+    expect(fr.startsWith(fill(z.green, { name: "Köln" }))).toBe(true);
+    expect(fr).toContain(z.doubt);
+    expect(fr.endsWith(fill(z.source, { s: CITY.source }))).toBe(true);
+    const ex = notes(zoneOf("fr", blockOfRules({ ...CITY, covered: false, excluded: true })))[0] ?? "";
+    expect(ex).toBe(`${fill(z.excluded, { name: "Köln" })} ${fill(z.source, { s: CITY.source })}`);
+    const noSource = notes(zoneOf("fr", blockOfRules({ ...CITY, source: null })))[0] ?? "";
+    expect(noSource.startsWith(fill(z.green, { name: "Köln" }))).toBe(true);
+    expect(noSource).not.toContain(fill(z.source, { s: "" }).trim());
+  });
+});

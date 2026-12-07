@@ -164,7 +164,8 @@
       "listsHead": "Closures, jams and roadworks on the {road}",
       "noneHere": "none",
       "more": "and {n} more – your AI assistant names them all",
-      "landFrom": "from here {land}"
+      "landFrom": "from here {land}",
+      "length": "about {km} along the points of the Location Code List (schematic)"
     },
     "kind": {
       "closure": "Closure",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} site",
         "other": "{n} sites"
-      }
+      },
+      "qBan": "When is the next lorry driving ban on the {road}?",
+      "aRouteKm": "Along the points of the Location Code List that is about {km} (schematic)."
     },
     "amenity": {
       "head": "Facilities per the publisher: {list}",
@@ -559,7 +562,141 @@
       "rules": "Rules",
       "stretch": "Show the stretch around {junction}",
       "stand": "as of {t}",
-      "moreInGroup": "and {n} more – search more precisely"
+      "moreInGroup": "and {n} more – search more precisely",
+      "km": "{km} from the start of the route"
+    },
+    "messages": {
+      "wording": "The publisher's wording ({source}):",
+      "wordingGerman": "The publisher's wording is on the German page.",
+      "alsoBy": "also reported by: {list}",
+      "none": "No police or state traffic message on the {road} in the sources we read.",
+      "error": "The police and state traffic messages could not be read right now.",
+      "more": "{n} more messages — they count in the traffic light.",
+      "truncated": "This motorway has more messages than the page reads at once; the list is incomplete.",
+      "coverage": "We read current police and state traffic messages here for: {held}.",
+      "coverageMissing": "For {missing} we hold no current police source of its own — there the traffic light is yellow at best.",
+      "coverageNone": "For none of the states along this motorway do we hold a current police source of its own — the traffic light is yellow at best.",
+      "toldByLand": "{n} relayed messages are listed under their own state's source, not twice.",
+      "fold": {
+        "one": "{n} identical report",
+        "other": "{n} identical reports"
+      },
+      "kinds": {
+        "closure": "Closure",
+        "accident": "Accident",
+        "jam": "Jam",
+        "roadworks": "Roadworks",
+        "restriction": "Restriction",
+        "warning": "Warning",
+        "other": "Report"
+      },
+      "delay": "+{m} min",
+      "both": "both directions"
+    },
+    "bridges": {
+      "state": "State according to the road authority: {state}",
+      "closed": "closed",
+      "restricted": "restricted",
+      "coverage": "We hold bridge states for Schleswig-Holstein only (three bridges); elsewhere the traffic light says nothing about bridges."
+    },
+    "detours": {
+      "signage": "A pointer to the signs on the road, not a route recommendation.",
+      "via": "via {via}",
+      "vehicles": "for certain vehicles only",
+      "bw": "Standing detour {u}",
+      "between": "from {a} to {b}",
+      "coverage": "Signed detours are shown here for North Rhine-Westphalia, Baden-Württemberg and Hamburg. We also hold Schleswig-Holstein's detour routes, but they are not tied to a motorway. Detours give the traffic light no colour.",
+      "moreBw": "{n} more standing detours on this motorway.",
+      "signed": "Signed detours",
+      "hhHead": "Signed motorway detours nearby (signs 460/455)",
+      "nearest": "nearest section: {street}"
+    },
+    "borders": {
+      "coverage": "Border crossings: Brandenburg only — with no word on whether a crossing is open or how long the wait is.",
+      "ferry": "ferry"
+    },
+    "lorry": {
+      "lead": "What the Länder's lorry databases record on or right at this motorway, each publisher on its own.",
+      "restrictions": "{who}: {n} lorry restrictions on or at the motorway ({kinds})",
+      "priority": "{who}: lorry priority network on {n} sections of this motorway ({routes} routes)",
+      "note": "For information only: only the signs on site are binding; the data is not meant for route guidance.",
+      "error": "The lorry networks could not be read just now.",
+      "cut": "{who}: the list shows the first entries along the motorway; not listed: {rest}.",
+      "cutItems": "more restrictions: {n}",
+      "cutSections": "more sections: {n}",
+      "kind": {
+        "hgv_ban": "lorry ban",
+        "max_weight": "weight limit",
+        "max_axle_load": "axle-load limit",
+        "max_width": "width limit",
+        "max_height": "height limit",
+        "max_length": "length limit",
+        "hazmat_ban": "hazardous-goods ban",
+        "water_hazard_ban": "water-polluting-load ban",
+        "vehicle_ban": "no vehicles",
+        "motor_vehicle_ban": "no motor vehicles",
+        "cycle_street": "cycle street",
+        "other": "traffic sign"
+      },
+      "priorityPlain": "a route the publisher recommends for lorries – not an obligation and not a permission; the signs on site apply",
+      "notStated": "no value stated, the signs on site apply",
+      "banScopeNotStated": "weight, vehicle class and times not stated, the signs on site apply",
+      "hgvOver": "{kind} over {v}",
+      "signNo": "sign {sign}",
+      "additionalSign": "additional sign {text}",
+      "quote": [
+        "“",
+        "”"
+      ],
+      "odblOffer": "These lorry entries come from our database derived from “{db}” (ODbL 1.0; its geometry comes from OpenStreetMap). We send a complete machine-readable copy (CSV) under the ODbL 1.0 free of charge on request – contact details in the {link}.",
+      "odblOfferMany": "The entries from {dbs} on this card come from our databases derived from them (each ODbL 1.0; the geometry comes from OpenStreetMap). We send a complete machine-readable copy (CSV) of each of these databases under the ODbL 1.0 free of charge on request – contact details in the {link}.",
+      "and": "and"
+    },
+    "cameras": {
+      "viewOn": "view the images on the Verkehrsportal Hamburg",
+      "caveat": "The publisher states that the internet transmission is occasionally stopped by the Verkehrsleitzentrale for data-protection reasons, so the camera images are not reliably available 24 hours a day."
+    },
+    "exitWays": {
+      "head": "Both directions, {d} either side of the junction",
+      "towards": "Towards {to}",
+      "before": "{d} before",
+      "after": "{d} after",
+      "atJunction": "at the junction",
+      "nothing": "Nothing reported within {d}.",
+      "unread": "The traffic situation cannot be read right now.",
+      "nextStop": "Next stop",
+      "noStop": "No rest area or charging station held within {d}.",
+      "service": "Service area with fuel",
+      "parking": "Parking",
+      "charging": "Charging"
+    },
+    "ban": {
+      "head": "Lorry driving ban",
+      "scope": "On Sundays and public holidays, lorries over 7.5 t and lorries with trailers may not drive between 00:00 and 22:00. (§ 30 Abs. 3 StVO)",
+      "now": "Today ({why}) the ban applies until {t}.",
+      "nowLands": "Today ({why}) the ban applies until {t} – along this motorway only in {lands}.",
+      "nextOne": "Next ban day: {list}.",
+      "next": "Next ban days: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), only in {lands}",
+      "sunday": "Sunday",
+      "summer": "Holiday-season ban on {days}, 07:00–20:00, on the sections listed in the Ferienreiseverordnung – whether this motorway is one of them, the regulation says.",
+      "reviewed": "Holidays per § 30 Abs. 4 StVO, reviewed {d} · Informational, not legal advice.",
+      "landsNote": "The motorway's states by the nearest municipality of each junction.",
+      "holiday": {
+        "neujahr": "New Year's Day",
+        "karfreitag": "Good Friday",
+        "ostermontag": "Easter Monday",
+        "maifeiertag": "1 May",
+        "himmelfahrt": "Ascension Day",
+        "pfingstmontag": "Whit Monday",
+        "fronleichnam": "Corpus Christi",
+        "einheit": "German Unity Day",
+        "reformationstag": "Reformation Day",
+        "allerheiligen": "All Saints' Day",
+        "weihnacht1": "Christmas Day",
+        "weihnacht2": "Boxing Day"
+      }
     }
   },
   "fuel": {
@@ -815,7 +952,9 @@
       "zoneReleased": "{where} lies in the released area “{zone}” at the edge of the low-emission zone.",
       "zoneGreenFact": "In practice every signposted Umweltzone today requires the green plaque (emission group 4). The supplementary sign under the zone sign is what actually decides which plaque applies. (Umweltbundesamt, Umweltzonen in Deutschland; not confirmed: whether any single zone still admits yellow or red plaques — if in doubt, the supplementary sign decides — check the source)",
       "zoneDate": "Zone data as of {d} (the publisher's date).",
-      "zoneRead": "Zone boundary last read on {d}."
+      "zoneRead": "Zone boundary last read on {d}.",
+      "doubt": "Not every detail is confirmed — check the source.",
+      "source": "Source: {s}"
     },
     "ask": {
       "label": "Ask your AI assistant",
@@ -887,6 +1026,97 @@
       "stale": "{n} with an out-of-date status (last {t})",
       "noStatus": "{n} without status data",
       "noLive": "No operator here publishes a live status – we cannot say whether a charging point is free."
+    },
+    "compass": [
+      "north",
+      "north-east",
+      "east",
+      "south-east",
+      "south",
+      "south-west",
+      "west",
+      "north-west"
+    ],
+    "prHead": "P+R sites from {db} ({lic}), held separately — not cross-checked with the entries above",
+    "sa": {
+      "adapter": "The {db} entries are licensed {lic} (share-alike) by their source: anyone who passes them on, or builds something on them, must release the result under the same licence and with this attribution. We release our adaptation under",
+      "notCarried": "occupancy not carried by us"
+    },
+    "bays": {
+      "head": "Disabled-badge bays on the street (sensor)",
+      "headStatic": "Disabled-badge bays on the street",
+      "free": "free (sensor, {t})",
+      "occupied": "occupied (sensor, {t})",
+      "stale": "no current sensor reading (last {t})",
+      "none": "no sensor reading",
+      "counts": "Within {d}: {n} disabled-badge bays with a sensor, {free} reported free and {occupied} occupied; the rest have no current reading.",
+      "permit": "For holders of a disabled parking permit only. “No current sensor reading” means unknown, not free.",
+      "site": "reserved spaces: {n}{when} (no sensor, no occupancy published)",
+      "siteWhen": ", reserved: “{w}”",
+      "siteCounts": "Without a sensor within {d}: {sites} site(s) with {spaces} reserved spaces between them — whether a space is free is not published.",
+      "permitOnly": "For holders of a disabled parking permit only."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "For coaches: places the city keeps nearby",
+        "street_parking": "On-street parking bays nearby (the city's register)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "for parking",
+          "stop_only": "for stopping only (setting down and picking up)"
+        },
+        "coaches": {
+          "one": "{n} coach",
+          "other": "{n} coaches"
+        },
+        "onSite": "the signs on site apply"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "pay and display",
+          "disc": "parking disc",
+          "unmanaged": "no charge or limit set",
+          "disabled": "for disabled badge holders",
+          "ev_charging": "electric vehicles charging only",
+          "loading": "loading bay",
+          "sharing": "for car sharing",
+          "disabled_personal": "personal disabled bay",
+          "restricted_stopping": "restricted stopping",
+          "no_stopping": "no stopping",
+          "unresolved": "rule unresolved",
+          "other": "rule not stated"
+        },
+        "days": {
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat",
+          "sun": "Sun",
+          "mon_fri": "Mon–Fri",
+          "mon_sat": "Mon–Sat",
+          "daily": "daily"
+        },
+        "bays": {
+          "one": "{n} bay",
+          "other": "{n} bays"
+        },
+        "inRadius": {
+          "one": "{n} bay within {m} m",
+          "other": "{n} bays within {m} m"
+        },
+        "maxStay": "at most {min} min",
+        "vehicles": {
+          "cars": "cars",
+          "motorcycles": "motorcycles",
+          "buses": "buses"
+        },
+        "unreadable": "times not readable",
+        "noOccupancy": "the city publishes no occupancy — whether a bay is free is not known",
+        "onSite": "the signs on site apply"
+      }
     }
   },
   "board": {

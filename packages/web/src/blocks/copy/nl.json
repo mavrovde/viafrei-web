@@ -164,7 +164,8 @@
       "listsHead": "Afsluitingen, files en wegwerkzaamheden op de {road}",
       "noneHere": "geen",
       "more": "en nog {n} – je AI-assistent noemt ze allemaal",
-      "landFrom": "vanaf hier {land}"
+      "landFrom": "vanaf hier {land}",
+      "length": "ongeveer {km} langs de punten van de Location Code List (schematisch)"
     },
     "kind": {
       "closure": "Afsluiting",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} locatie",
         "other": "{n} locaties"
-      }
+      },
+      "qBan": "Wanneer geldt op de {road} het volgende rijverbod voor vrachtwagens?",
+      "aRouteKm": "Langs de punten van de Location Code List is dat ongeveer {km} (schematisch)."
     },
     "amenity": {
       "head": "Voorzieningen volgens de uitgever: {list}",
@@ -559,7 +562,141 @@
       "rules": "Regels",
       "stretch": "Het traject rond {junction} tonen",
       "stand": "stand {t}",
-      "moreInGroup": "en nog {n} – zoek preciezer"
+      "moreInGroup": "en nog {n} – zoek preciezer",
+      "km": "{km} vanaf het begin van de route"
+    },
+    "messages": {
+      "wording": "Tekst van de uitgever ({source}):",
+      "wordingGerman": "De tekst van de uitgever staat op de Duitse pagina.",
+      "alsoBy": "ook gemeld door: {list}",
+      "none": "Geen verkeersmelding van politie of deelstaten op de {road} in de bronnen die we lezen.",
+      "error": "De verkeersmeldingen van politie en deelstaten konden nu niet worden gelezen.",
+      "more": "Meer meldingen: {n} — ze tellen mee in het verkeerslicht.",
+      "truncated": "Op deze snelweg zijn meer meldingen dan de pagina in één keer leest; de lijst is onvolledig.",
+      "coverage": "Actuele verkeersmeldingen van politie en deelstaten lezen we hier voor: {held}.",
+      "coverageMissing": "Voor {missing} hebben we geen actuele eigen bron van de politie — daar is het verkeerslicht hoogstens geel.",
+      "coverageNone": "Voor geen van de deelstaten langs deze snelweg hebben we een actuele eigen bron van de politie — het verkeerslicht is hoogstens geel.",
+      "toldByLand": "Doorgegeven meldingen ({n}) staan onder de bron van hun eigen deelstaat, niet dubbel.",
+      "fold": {
+        "one": "{n} gelijkluidende melding",
+        "other": "{n} gelijkluidende meldingen"
+      },
+      "kinds": {
+        "closure": "Afsluiting",
+        "accident": "Ongeval",
+        "jam": "File",
+        "roadworks": "Wegwerkzaamheden",
+        "restriction": "Hinder",
+        "warning": "Waarschuwing",
+        "other": "Melding"
+      },
+      "delay": "+{m} min",
+      "both": "in beide richtingen"
+    },
+    "bridges": {
+      "state": "Toestand volgens de wegbeheerder: {state}",
+      "closed": "afgesloten",
+      "restricted": "beperkt",
+      "coverage": "De toestand van bruggen hebben we alleen voor Sleeswijk-Holstein (drie bruggen); elders zegt het verkeerslicht niets over bruggen."
+    },
+    "detours": {
+      "signage": "Een verwijzing naar de borden langs de weg, geen routeadvies.",
+      "via": "via {via}",
+      "vehicles": "alleen voor bepaalde voertuigen",
+      "bw": "Vaste omleiding {u}",
+      "between": "van {a} naar {b}",
+      "coverage": "Bewegwijzerde omleidingen tonen we hier voor Noordrijn-Westfalen, Baden-Württemberg en Hamburg. De omleidingsroutes van Sleeswijk-Holstein hebben we ook, maar ze zijn aan geen enkele snelweg gekoppeld. Omleidingen geven het verkeerslicht geen kleur.",
+      "moreBw": "Meer vaste omleidingen op deze snelweg: {n}.",
+      "signed": "Bewegwijzerde omleidingen",
+      "hhHead": "Bewegwijzerde omleidingen voor snelwegverkeer in de buurt (borden 460/455)",
+      "nearest": "dichtstbijzijnde traject: {street}"
+    },
+    "borders": {
+      "coverage": "Grensovergangen: alleen Brandenburg — zonder gegevens over of een overgang open is of hoe lang je moet wachten.",
+      "ferry": "veerboot"
+    },
+    "lorry": {
+      "lead": "Wat de vrachtwagendatabases van de deelstaten op of direct aan deze snelweg vermelden, per uitgever apart.",
+      "restrictions": "{who}: beperkingen voor vrachtwagens op of aan de snelweg: {n} ({kinds})",
+      "priority": "{who}: voorrangsnet voor vrachtwagens, trajecten van deze snelweg: {n} (routes: {routes})",
+      "note": "Alleen ter informatie: alleen de bebording ter plaatse is bindend; de gegevens zijn niet bedoeld voor routebegeleiding.",
+      "error": "De vrachtwagennetten konden nu niet worden gelezen.",
+      "cut": "{who}: de lijst toont de eerste vermeldingen langs de snelweg; niet vermeld: {rest}.",
+      "cutItems": "overige beperkingen: {n}",
+      "cutSections": "overige trajecten: {n}",
+      "kind": {
+        "hgv_ban": "rijverbod voor vrachtwagens",
+        "max_weight": "gewichtsbeperking",
+        "max_axle_load": "asdrukbeperking",
+        "max_width": "breedtebeperking",
+        "max_height": "hoogtebeperking",
+        "max_length": "lengtebeperking",
+        "hazmat_ban": "verbod voor gevaarlijke stoffen",
+        "water_hazard_ban": "verbod voor watervervuilende lading",
+        "vehicle_ban": "verbod voor alle voertuigen",
+        "motor_vehicle_ban": "verbod voor motorvoertuigen",
+        "cycle_street": "fietsstraat",
+        "other": "verkeersbord"
+      },
+      "priorityPlain": "een route die de uitgever voor vrachtwagens aanbeveelt – geen verplichting en geen toestemming; de bebording ter plaatse geldt",
+      "notStated": "geen waarde opgegeven, de bebording ter plaatse geldt",
+      "banScopeNotStated": "gewicht, voertuigcategorie en tijden niet opgegeven, de bebording ter plaatse geldt",
+      "hgvOver": "{kind} boven {v}",
+      "signNo": "bord {sign}",
+      "additionalSign": "onderbord {text}",
+      "quote": [
+        "“",
+        "”"
+      ],
+      "odblOffer": "Deze vrachtwagengegevens komen uit onze database die is afgeleid van “{db}” (ODbL 1.0; de geometrie komt uit OpenStreetMap). Een volledige, machineleesbare kopie (CSV) onder de ODbL 1.0 sturen we op verzoek gratis – contactgegevens in het {link}.",
+      "odblOfferMany": "De vermeldingen uit {dbs} op deze kaart komen uit onze daarvan afgeleide databases (elk onder ODbL 1.0; de geometrie komt van OpenStreetMap). Op verzoek sturen we kosteloos een volledige, machineleesbare kopie (CSV) van elk van deze databases onder de ODbL 1.0 – contactgegevens in het {link}.",
+      "and": "en"
+    },
+    "cameras": {
+      "viewOn": "bekijk de beelden op het Verkehrsportal Hamburg",
+      "caveat": "De uitgever meldt dat de verkeerscentrale de overdracht naar internet af en toe om privacyredenen onderbreekt, zodat de camerabeelden niet betrouwbaar 24 uur per dag beschikbaar zijn."
+    },
+    "exitWays": {
+      "head": "Beide richtingen, {d} rond de afrit",
+      "towards": "Richting {to}",
+      "before": "{d} ervoor",
+      "after": "{d} erna",
+      "atJunction": "bij de afrit",
+      "nothing": "Binnen {d} niets gemeld.",
+      "unread": "De verkeerssituatie is nu niet leesbaar.",
+      "nextStop": "Volgende stop",
+      "noStop": "Geen verzorgingsplaats of laadpaal binnen {d}.",
+      "service": "Verzorgingsplaats met tankstation",
+      "parking": "Parkeren",
+      "charging": "Laden"
+    },
+    "ban": {
+      "head": "Rijverbod voor vrachtwagens",
+      "scope": "Op zon- en feestdagen mogen vrachtwagens boven 7,5 t en vrachtwagens met aanhanger tussen 0.00 en 22.00 uur niet rijden. (§ 30 Abs. 3 StVO)",
+      "now": "Vandaag ({why}) geldt het verbod tot {t}.",
+      "nowLands": "Vandaag ({why}) geldt het verbod tot {t} – langs deze snelweg alleen in {lands}.",
+      "nextOne": "Volgende verboden dag: {list}.",
+      "next": "Volgende verboden dagen: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), alleen in {lands}",
+      "sunday": "zondag",
+      "summer": "Vakantierijverbod op {days}, 7.00–20.00 uur, op de trajecten die in de Ferienreiseverordnung staan – of deze snelweg daarbij hoort, staat in de verordening.",
+      "reviewed": "Feestdagen volgens § 30 Abs. 4 StVO, gecontroleerd op {d} · Ter informatie, geen juridisch advies.",
+      "landsNote": "De deelstaten van de snelweg volgens de dichtstbijzijnde gemeente van elke aansluiting.",
+      "holiday": {
+        "neujahr": "Nieuwjaarsdag",
+        "karfreitag": "Goede Vrijdag",
+        "ostermontag": "Tweede Paasdag",
+        "maifeiertag": "1 mei",
+        "himmelfahrt": "Hemelvaartsdag",
+        "pfingstmontag": "Tweede Pinksterdag",
+        "fronleichnam": "Sacramentsdag",
+        "einheit": "Dag van de Duitse Eenheid",
+        "reformationstag": "Hervormingsdag",
+        "allerheiligen": "Allerheiligen",
+        "weihnacht1": "Eerste Kerstdag",
+        "weihnacht2": "Tweede Kerstdag"
+      }
     }
   },
   "fuel": {
@@ -815,7 +952,9 @@
       "zoneReleased": "{where} ligt in een vrijgesteld gebied aan de rand van de milieuzone ({zone}).",
       "zoneGreenFact": "Vrijwel elke bewegwijzerde zone vraagt de groene sticker; het onderbord is beslissend.",
       "zoneDate": "Zonegegevens per {d} (datum van de uitgever).",
-      "zoneRead": "Zonegrens laatst opgehaald op {d}."
+      "zoneRead": "Zonegrens laatst opgehaald op {d}.",
+      "doubt": "Niet elk detail is bevestigd — controleer de bron.",
+      "source": "Bron: {s}"
     },
     "ask": {
       "label": "Vraag het je AI-assistent",
@@ -887,6 +1026,97 @@
       "stale": "{n} met een verouderde status (laatst {t})",
       "noStatus": "{n} zonder statusgegevens",
       "noLive": "Hier publiceert geen exploitant een live status – we kunnen niet zeggen of een laadpunt vrij is."
+    },
+    "compass": [
+      "ten noorden",
+      "ten noordoosten",
+      "ten oosten",
+      "ten zuidoosten",
+      "ten zuiden",
+      "ten zuidwesten",
+      "ten westen",
+      "ten noordwesten"
+    ],
+    "prHead": "P+R-terreinen uit {db} ({lic}), apart bijgehouden — niet vergeleken met de gegevens hierboven",
+    "sa": {
+      "adapter": "De gegevens uit {db} vallen onder {lic} (gelijk delen), zo licentieert de bron ze: wie ze doorgeeft of er iets nieuws op bouwt, moet het resultaat onder dezelfde licentie en met deze bronvermelding doorgeven. Onze bewerking geven we door onder",
+      "notCarried": "bezetting nemen we niet over"
+    },
+    "bays": {
+      "head": "Gehandicaptenparkeerplaatsen langs de straat (sensor)",
+      "headStatic": "Gehandicaptenparkeerplaatsen langs de straat",
+      "free": "vrij (sensor, {t})",
+      "occupied": "bezet (sensor, {t})",
+      "stale": "geen actuele sensormelding (laatst {t})",
+      "none": "geen sensormelding",
+      "counts": "Binnen {d}: gehandicaptenparkeerplaatsen met sensor: {n}, waarvan {free} vrij en {occupied} bezet gemeld; de rest zonder actuele melding.",
+      "permit": "Alleen voor houders van een gehandicaptenparkeerkaart. “Geen actuele sensormelding” betekent onbekend, niet vrij.",
+      "site": "gereserveerde plaatsen: {n}{when} (geen sensor, geen bezetting gepubliceerd)",
+      "siteWhen": ", gereserveerd: “{w}”",
+      "siteCounts": "Zonder sensor binnen {d}: locaties: {sites}, samen gereserveerde plaatsen: {spaces} — of een plaats vrij is, wordt niet gepubliceerd.",
+      "permitOnly": "Alleen voor houders van een gehandicaptenparkeerkaart."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Voor touringcars: plaatsen van de stad in de buurt",
+        "street_parking": "Parkeervakken langs de straat in de buurt (register van de stad)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "om te parkeren",
+          "stop_only": "alleen om te stoppen (in- en uitstappen)"
+        },
+        "coaches": {
+          "one": "{n} touringcar",
+          "other": "{n} touringcars"
+        },
+        "onSite": "de bebording ter plaatse geldt"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "met parkeerkaartje",
+          "disc": "met parkeerschijf",
+          "unmanaged": "zonder tarief of limiet",
+          "disabled": "voor houders van een gehandicaptenparkeerkaart",
+          "ev_charging": "alleen voor het laden van elektrische voertuigen",
+          "loading": "laad- en loszone",
+          "sharing": "voor deelauto’s",
+          "disabled_personal": "persoonlijke gehandicaptenparkeerplaats",
+          "restricted_stopping": "parkeerverbod",
+          "no_stopping": "stopverbod",
+          "unresolved": "regel onduidelijk",
+          "other": "regel niet opgegeven"
+        },
+        "days": {
+          "mon": "ma",
+          "tue": "di",
+          "wed": "wo",
+          "thu": "do",
+          "fri": "vr",
+          "sat": "za",
+          "sun": "zo",
+          "mon_fri": "ma–vr",
+          "mon_sat": "ma–za",
+          "daily": "dagelijks"
+        },
+        "bays": {
+          "one": "{n} parkeervak",
+          "other": "{n} parkeervakken"
+        },
+        "inRadius": {
+          "one": "{n} parkeervak binnen {m} m",
+          "other": "{n} parkeervakken binnen {m} m"
+        },
+        "maxStay": "hoogstens {min} min",
+        "vehicles": {
+          "cars": "personenauto’s",
+          "motorcycles": "motoren",
+          "buses": "bussen"
+        },
+        "unreadable": "tijden niet leesbaar",
+        "noOccupancy": "de stad publiceert geen bezetting — of een plaats vrij is, is niet bekend",
+        "onSite": "de bebording ter plaatse geldt"
+      }
     }
   },
   "board": {

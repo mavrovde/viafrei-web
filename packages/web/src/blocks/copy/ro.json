@@ -173,7 +173,8 @@
       "listsHead": "Închideri, ambuteiaje și lucrări pe {road}",
       "noneHere": "niciuna",
       "more": "și încă {n} – asistentul tău AI le numește pe toate",
-      "landFrom": "de aici {land}"
+      "landFrom": "de aici {land}",
+      "length": "aproximativ {km} de-a lungul punctelor din Location Code List (schematic)"
     },
     "kind": {
       "closure": "Închidere",
@@ -505,7 +506,9 @@
         "one": "{n} locație",
         "few": "{n} locații",
         "other": "{n} de locații"
-      }
+      },
+      "qBan": "Când este următoarea interdicție pentru camioane pe {road}?",
+      "aRouteKm": "De-a lungul punctelor din Location Code List sunt aproximativ {km} (schematic)."
     },
     "amenity": {
       "head": "Dotări potrivit editorului: {list}",
@@ -578,7 +581,142 @@
       "rules": "Reguli",
       "stretch": "Afișați porțiunea din jurul {junction}",
       "stand": "la {t}",
-      "moreInGroup": "și încă {n} — căutați mai precis"
+      "moreInGroup": "și încă {n} — căutați mai precis",
+      "km": "{km} de la începutul traseului"
+    },
+    "messages": {
+      "wording": "Textul mesajului ({source}):",
+      "wordingGerman": "Textul editorului se află pe pagina în germană.",
+      "alsoBy": "semnalat și de: {list}",
+      "none": "Niciun mesaj al poliției sau al landurilor pe {road} în sursele citite.",
+      "error": "Mesajele poliției și ale landurilor nu au putut fi citite acum.",
+      "more": "Încă {n} mesaje — ele contează în semafor.",
+      "truncated": "Pe această autostradă există mai multe mesaje decât citește pagina deodată; lista este incompletă.",
+      "coverage": "Citim aici mesaje actuale ale poliției și ale landurilor pentru: {held}.",
+      "coverageMissing": "Pentru {missing} nu avem o sursă proprie actuală a poliției — acolo semaforul este cel mult galben.",
+      "coverageNone": "Pentru niciun land de-a lungul acestei autostrăzi nu avem o sursă proprie actuală a poliției — semaforul este cel mult galben.",
+      "toldByLand": "{n} mesaje retransmise apar la sursa landului lor, nu de două ori.",
+      "fold": {
+        "one": "{n} anunț identic",
+        "few": "{n} anunțuri identice",
+        "other": "{n} de anunțuri identice"
+      },
+      "kinds": {
+        "closure": "Închidere",
+        "accident": "Accident",
+        "jam": "Ambuteiaj",
+        "roadworks": "Lucrări",
+        "restriction": "Restricție",
+        "warning": "Avertizare",
+        "other": "Mesaj"
+      },
+      "delay": "+{m} min",
+      "both": "în ambele sensuri"
+    },
+    "bridges": {
+      "state": "Starea conform administrației drumurilor: {state}",
+      "closed": "închis",
+      "restricted": "cu restricții",
+      "coverage": "Avem starea podurilor doar pentru Schleswig-Holstein (trei poduri); în rest semaforul nu spune nimic despre poduri."
+    },
+    "detours": {
+      "signage": "O indicație despre indicatoarele de pe drum, nu o recomandare de traseu.",
+      "via": "prin {via}",
+      "vehicles": "doar pentru anumite vehicule",
+      "bw": "Ocolire permanentă {u}",
+      "between": "de la {a} la {b}",
+      "coverage": "Ocolirile semnalizate le arătăm aici pentru Renania de Nord-Westfalia, Baden-Württemberg și Hamburg. Avem și traseele de ocolire din Schleswig-Holstein, dar ele nu sunt legate de o autostradă. Ocolirile nu dau culoare semaforului.",
+      "moreBw": "Încă {n} ocoliri permanente pe această autostradă.",
+      "signed": "Ocoliri semnalizate",
+      "hhHead": "Rute ocolitoare semnalizate pentru autostradă în apropiere (indicatoarele 460/455)",
+      "nearest": "cel mai apropiat tronson: {street}"
+    },
+    "borders": {
+      "coverage": "Puncte de trecere a frontierei: doar Brandenburg — fără informații dacă un punct este deschis sau cât se așteaptă.",
+      "ferry": "feribot"
+    },
+    "lorry": {
+      "lead": "Ce consemnează bazele de date ale landurilor pentru camioane pe această autostradă sau imediat lângă ea — pentru fiecare editor separat.",
+      "restrictions": "{who}: {n} restricții pentru camioane pe autostradă sau lângă ea ({kinds})",
+      "priority": "{who}: rețeaua prioritară pentru camioane pe {n} tronsoane ale acestei autostrăzi ({routes} rute)",
+      "note": "Doar cu titlu informativ: obligatorii sunt numai indicatoarele de la fața locului; datele nu sunt destinate ghidării pe traseu.",
+      "error": "Rețelele pentru camioane nu au putut fi citite acum.",
+      "cut": "{who}: lista arată primele intrări de-a lungul autostrăzii; nelistate: {rest}.",
+      "cutItems": "alte restricții: {n}",
+      "cutSections": "alte tronsoane: {n}",
+      "kind": {
+        "hgv_ban": "interdicție pentru camioane",
+        "max_weight": "limită de masă",
+        "max_axle_load": "limită de sarcină pe osie",
+        "max_width": "limită de lățime",
+        "max_height": "limită de înălțime",
+        "max_length": "limită de lungime",
+        "hazmat_ban": "interdicție pentru mărfuri periculoase",
+        "water_hazard_ban": "interdicție pentru încărcături periculoase pentru apă",
+        "vehicle_ban": "interdicție pentru toate vehiculele",
+        "motor_vehicle_ban": "interdicție pentru autovehicule",
+        "cycle_street": "stradă pentru biciclete",
+        "other": "indicator rutier"
+      },
+      "priorityPlain": "traseu recomandat de editor pentru camioane – nu este o obligație și nici o permisiune; se aplică semnalizarea de pe teren",
+      "notStated": "valoare nespecificată, se aplică indicatoarele de pe teren",
+      "banScopeNotStated": "masa, categoria vehiculului și orele nu sunt specificate, se aplică indicatoarele de pe teren",
+      "hgvOver": "{kind} peste {v}",
+      "signNo": "indicatorul {sign}",
+      "additionalSign": "panou adițional {text}",
+      "quote": [
+        "„",
+        "”"
+      ],
+      "odblOffer": "Aceste informații pentru camioane provin din baza noastră de date derivată din „{db}” (ODbL 1.0; geometria provine din OpenStreetMap). Trimitem gratuit, la cerere, o copie completă în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
+      "odblOfferMany": "Intrările din {dbs} de pe acest card provin din bazele noastre de date derivate din acestea (fiecare sub ODbL 1.0; geometria provine din OpenStreetMap). La cerere, trimitem gratuit o copie completă, care poate fi citită automat (CSV), a fiecăreia dintre aceste baze de date sub ODbL 1.0 – date de contact în {link}.",
+      "and": "și"
+    },
+    "cameras": {
+      "viewOn": "imaginile — pe Verkehrsportal Hamburg",
+      "caveat": "Potrivit editorului, Verkehrsleitzentrale oprește uneori transmisia pe internet din motive de protecție a datelor, astfel că imaginile camerelor nu sunt disponibile în mod sigur 24 de ore din 24."
+    },
+    "exitWays": {
+      "head": "Ambele sensuri, {d} de o parte și de alta a nodului",
+      "towards": "Spre {to}",
+      "before": "{d} înainte",
+      "after": "{d} după",
+      "atJunction": "la nod",
+      "nothing": "Nimic raportat pe {d}.",
+      "unread": "Situația traficului nu poate fi citită acum.",
+      "nextStop": "Următoarea oprire",
+      "noStop": "Nicio zonă de servicii și nicio stație de încărcare pe {d}.",
+      "service": "Benzinărie și zonă de odihnă",
+      "parking": "Parcare",
+      "charging": "Încărcare"
+    },
+    "ban": {
+      "head": "Interdicția de circulație pentru camioane",
+      "scope": "Duminica și în zilele de sărbătoare, între orele 0 și 22, camioanele de peste 7,5 t și camioanele cu remorcă nu au voie să circule. (§ 30 Abs. 3 StVO)",
+      "now": "Astăzi ({why}) interdicția se aplică până la {t}.",
+      "nowLands": "Astăzi ({why}) interdicția se aplică până la {t} – pe această autostradă doar în: {lands}.",
+      "nextOne": "Următoarea zi cu interdicție: {list}.",
+      "next": "Următoarele zile cu interdicție: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), doar în: {lands}",
+      "sunday": "duminică",
+      "summer": "Interdicția din sezonul de vacanță pe {days}, între orele 7 și 20, pe porțiunile enumerate în Ferienreiseverordnung – dacă această autostradă se numără printre ele, o spune regulamentul.",
+      "reviewed": "Sărbători conform § 30 Abs. 4 StVO, verificat la {d} · Cu titlu informativ, nu consultanță juridică.",
+      "landsNote": "Landurile acestei autostrăzi – după cea mai apropiată comună a fiecărui nod.",
+      "holiday": {
+        "neujahr": "Anul Nou",
+        "karfreitag": "Vinerea Mare",
+        "ostermontag": "a doua zi de Paște",
+        "maifeiertag": "1 Mai",
+        "himmelfahrt": "Înălțarea Domnului",
+        "pfingstmontag": "a doua zi de Rusalii",
+        "fronleichnam": "Sărbătoarea Trupului Domnului",
+        "einheit": "Ziua Unității Germane",
+        "reformationstag": "Ziua Reformei",
+        "allerheiligen": "Ziua Tuturor Sfinților",
+        "weihnacht1": "Crăciunul",
+        "weihnacht2": "a doua zi de Crăciun"
+      }
     }
   },
   "fuel": {
@@ -836,7 +974,9 @@
       "zoneReleased": "{where} se află într-o suprafață exceptată la marginea zonei cu emisii reduse ({zone}).",
       "zoneGreenFact": "Practic toate zonele semnalizate cer vigneta verde; decisiv este panoul suplimentar.",
       "zoneDate": "Datele zonei la {d} (data editorului).",
-      "zoneRead": "Limita zonei citită ultima dată la {d}."
+      "zoneRead": "Limita zonei citită ultima dată la {d}.",
+      "doubt": "Nu toate detaliile sunt confirmate — verificați la sursă.",
+      "source": "Sursa: {s}"
     },
     "ask": {
       "label": "Întrebați asistentul AI",
@@ -910,6 +1050,100 @@
       "stale": "{n} cu stare depășită (ultima la {t})",
       "noStatus": "{n} fără date de stare",
       "noLive": "Aici niciun operator nu publică starea în timp real – nu putem spune dacă un punct de încărcare este liber."
+    },
+    "compass": [
+      "la nord",
+      "la nord-est",
+      "la est",
+      "la sud-est",
+      "la sud",
+      "la sud-vest",
+      "la vest",
+      "la nord-vest"
+    ],
+    "prHead": "Parcări P+R din {db} ({lic}), ținute separat — necomparate cu datele de mai sus",
+    "sa": {
+      "adapter": "Sursa licențiază datele {db} sub {lic} (share-alike): cine le transmite mai departe sau creează ceva nou pe baza lor trebuie să publice rezultatul sub aceeași licență și cu această mențiune a sursei. Prelucrarea noastră o publicăm sub licența",
+      "notCarried": "nu preluăm datele despre ocupare"
+    },
+    "bays": {
+      "head": "Locuri pentru persoane cu dizabilități pe stradă (senzor)",
+      "headStatic": "Locuri pentru persoane cu dizabilități pe stradă",
+      "free": "liber (senzor, {t})",
+      "occupied": "ocupat (senzor, {t})",
+      "stale": "nicio citire actuală a senzorului (ultima {t})",
+      "none": "nicio citire a senzorului",
+      "counts": "Pe o rază de {d}: {n} locuri pentru persoane cu dizabilități cu senzor, dintre care {free} libere și {occupied} ocupate; restul fără citire actuală.",
+      "permit": "Doar cu un card de parcare valabil pentru persoane cu dizabilități. „Nicio citire actuală a senzorului” înseamnă necunoscut, nu liber.",
+      "site": "locuri rezervate: {n}{when} (fără senzor, ocuparea nu este publicată)",
+      "siteWhen": ", rezervat: „{w}”",
+      "siteCounts": "Fără senzor pe o rază de {d}: amplasamente — {sites}, în total locuri rezervate — {spaces}; dacă un loc este liber nu se publică.",
+      "permitOnly": "Doar cu un card de parcare valabil pentru persoane cu dizabilități."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Pentru autocare: locuri ale orașului în apropiere",
+        "street_parking": "Locuri de parcare pe stradă în apropiere (registrul orașului)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "pentru parcare",
+          "stop_only": "doar pentru oprire (urcare și coborâre)"
+        },
+        "coaches": {
+          "few": "{n} autocare",
+          "one": "{n} autocar",
+          "other": "{n} de autocare"
+        },
+        "onSite": "se aplică indicatoarele de la fața locului"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "cu tichet de parcare",
+          "disc": "cu disc de parcare",
+          "unmanaged": "fără taxă sau limită",
+          "disabled": "pentru persoane cu dizabilități (cu legitimație)",
+          "ev_charging": "doar pentru încărcarea vehiculelor electrice",
+          "loading": "zonă de încărcare",
+          "sharing": "pentru car sharing",
+          "disabled_personal": "loc personal pentru persoană cu dizabilități",
+          "restricted_stopping": "oprire interzisă parțial",
+          "no_stopping": "oprire interzisă complet",
+          "unresolved": "regulă neclarificată",
+          "other": "regulă nemenționată"
+        },
+        "days": {
+          "mon": "Lu",
+          "tue": "Ma",
+          "wed": "Mi",
+          "thu": "Jo",
+          "fri": "Vi",
+          "sat": "Sâ",
+          "sun": "Du",
+          "mon_fri": "Lu–Vi",
+          "mon_sat": "Lu–Sâ",
+          "daily": "zilnic"
+        },
+        "bays": {
+          "few": "{n} locuri",
+          "one": "{n} loc",
+          "other": "{n} de locuri"
+        },
+        "inRadius": {
+          "few": "{n} locuri pe o rază de {m} m",
+          "one": "{n} loc pe o rază de {m} m",
+          "other": "{n} de locuri pe o rază de {m} m"
+        },
+        "maxStay": "cel mult {min} min",
+        "vehicles": {
+          "cars": "autoturisme",
+          "motorcycles": "motociclete",
+          "buses": "autobuze"
+        },
+        "unreadable": "orele nu pot fi citite",
+        "noOccupancy": "orașul nu publică gradul de ocupare — nu se știe dacă un loc este liber",
+        "onSite": "se aplică indicatoarele de la fața locului"
+      }
     }
   },
   "board": {

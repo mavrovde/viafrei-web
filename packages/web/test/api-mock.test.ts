@@ -38,9 +38,8 @@ describe("the mock answers the contract and nothing else", () => {
     expect(await r.json()).toEqual(snapshotOf("getNationalSummary"));
     expect(await (await get("/v1/germany/now?needs=jams")).json()).toEqual(UNRECORDED.answers["getGermanyNow"]?.["example"]?.value);
     expect(await (await get("/v1/driving-rules?topic=winter_tyres")).json()).toEqual(exampleOf("getDrivingRules"));
-    expect((await get("/v1/motorways/A3/places")).status).toBe(404);
-    const offered = mock({ offered: ["listMotorwayPlaces"] });
-    expect((await offered.fetch(`${API_BASE}/v1/motorways/A3/places`, { headers: {}, signal: AbortSignal.timeout(1000) })).status).toBe(200);
+    // released in 2.7.1: the towns below a road answer the contract's example, no longer a proposal's 404
+    expect((await get("/v1/motorways/A3/places")).status).toBe(200);
     expect(m.calls.map((c) => c.operationId)).toEqual(["getNationalSummary", "getGermanyNow", "getDrivingRules", "listMotorwayPlaces"]);
   });
 
@@ -83,12 +82,13 @@ describe("the site's client against the API's document", () => {
 
   it("lists exactly the proposed paths as pending, and none the released document already holds", () => {
     expect(Object.keys(PENDING_GET_OPERATIONS).sort()).toEqual(Object.keys(PROPOSED.paths).sort());
-    for (const path of Object.keys(PENDING_GET_OPERATIONS)) {
+    const pending: Readonly<Record<string, { readonly operationId: string; readonly query: readonly string[] }>> = PENDING_GET_OPERATIONS;
+    for (const [path, entry] of Object.entries(pending)) {
       expect(RELEASED.paths[path], `${path} is released: delete it from pending-operations.ts`).toBeUndefined();
       expect(RELEASED_GET_OPERATIONS).not.toHaveProperty(path);
-      const op = opById(PENDING_GET_OPERATIONS[path as keyof typeof PENDING_GET_OPERATIONS].operationId);
+      const op = opById(entry.operationId);
       expect(op.proposed).toBe(true);
-      expect([...op.query].sort()).toEqual([...PENDING_GET_OPERATIONS[path as keyof typeof PENDING_GET_OPERATIONS].query].sort());
+      expect([...op.query].sort()).toEqual([...entry.query].sort());
     }
     expect(apiUrlOf(API_BASE, "/v1/germany/now", { needs: "jams,station" }, "en")).toBe(`${API_BASE}/v1/germany/now?needs=jams%2Cstation&lang=en`);
   });

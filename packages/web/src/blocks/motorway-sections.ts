@@ -6,8 +6,8 @@
  *  - the map: the road's line of `/v1/map/layers/motorways` (the BASt LCL chains the live map draws), its junctions of
  *    `listMotorways` and the reports of `getMotorwayConditions` that carry a point, each mark linked to its row;
  *  - the rules: today's page's own curated lines (the speed, the rescue lane, the emergency numbers), their review
- *    date and their credit line from the site's register (`viafrei_rules`). Today's page also states the lorry ban's
- *    next day per Land; viafrei-api serves no such outlook, so that part is left out, never guessed;
+ *    date and their credit line from the site's register (`viafrei_rules`); above them the lorry ban's outlook over the
+ *    road's Länder (an exit page: its junction's Land), from viafrei-api's `getLorryBanOutlook`, as today's page says it;
  *  - the questions: the road-wide counts of the conditions, and the junctions the reports are placed on;
  *  - the assistant block: the connect button, the endpoint chip and up to three example questions answered from this
  *    page's rows (`ASK_EXAMPLES`), each with its source and the connect note.
@@ -25,15 +25,16 @@ import { TAGS } from "../lib/dates.js";
 import { motorwayExitPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { exitSlug } from "../site/slug.js";
-import { atOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
 import { pathsOf } from "./live-map.js";
 import { FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
+import { distanceText } from "./place-fuel.js";
 
 /** A junction of the road, as `listMotorways` states it. */
-export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number };
+export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
 /** A report of the conditions, with the card it is listed in (`closures`, `jams`, `roadworks`, `warnings`) and its row's anchor. */
 export type PlacedReport = { readonly s: Situation & { readonly kind: string }; readonly card: "closures" | "jams" | "roadworks" | "warnings"; readonly anchor: string };
 /** A planned full closure of the coming days (`roadStatus`, status planned). */
@@ -313,7 +314,7 @@ function creditsOf(lang: Lang, r: BlockRead, keep: (a: Attribution) => boolean):
 /** The day today's page's curated motorway rules were last read against their sources (its `RULES_LAST_REVIEWED`). */
 export const RULES_REVIEWED = "2026-09-19";
 /** The statutes the rule lines cite: proper names, printed as the law writes them in every language. */
-const CITATIONS: readonly string[] = ["Autobahn-Richtgeschwindigkeits-V", "Notrufverordnung (NotrufV)", "§ 11 Abs. 2 StVO"];
+const CITATIONS: readonly string[] = ["Autobahn-Richtgeschwindigkeits-V", "Notrufverordnung (NotrufV)", "§ 11 Abs. 2 StVO", "§ 30 Abs. 3 StVO", "§ 30 Abs. 4 StVO"];
 
 /** A rule line, its citation marked as a name. */
 export function citedHtml(text: string): string {
@@ -331,12 +332,107 @@ function rulesAttribution(): Attribution {
 
 const calendarDay = (lang: Lang, iso: string): string => dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${iso}T12:00:00Z`));
 
+// ---------------------------------------------------------------------------
+// The lorry ban's outlook (getLorryBanOutlook)
+// ---------------------------------------------------------------------------
+
+/** A ban day as viafrei-api's `LorryBanDay` states it (the fields this page says). */
+type BanDay = { readonly date: string; readonly holiday: string | null; readonly states: readonly string[]; readonly wholeRoute: boolean; readonly untilLocal: string };
+/** viafrei-api's `LorryOutlookData` (the fields this page says). */
+export type BanOutlook = { readonly now: BanDay | null; readonly next: readonly BanDay[]; readonly summerSaturdays: readonly string[]; readonly reviewedOn: string };
+
+const LAND_KEY = /^(?:0[1-9]|1[0-6])$/u;
+
+/**
+ * The Länder the outlook is asked for (today's `sectionLands`): an exit page's junction's Land, else every Land of the
+ * road's junctions in route order; null when the page knows none ("where" would be a guess).
+ */
+export function banStatesOf(junctions: readonly Pick<RoadJunction, "state">[], exit: Pick<RoadJunction, "state"> | null): string | null {
+  const own = exit?.state ?? null;
+  const states = own !== null && LAND_KEY.test(own) ? [own] : [...new Set(junctions.map((j) => j.state ?? "").filter((s) => LAND_KEY.test(s)))];
+  return states.length === 0 ? null : states.join(",");
+}
+
+const banOf = (r: BlockRead | null | undefined): BanOutlook | null => (r === null || r === undefined || typeof r.data !== "object" || r.data === null || Array.isArray(r.data) ? null : (r.data as BanOutlook));
+
+/** A calendar day as a weekday and a date in the page's language, with its year when not `now`'s (today's `banDayText`). */
+function banDayText(lang: Lang, day: string, now: Date): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  const year = day.slice(0, 4) === berlinDayOf(now).slice(0, 4) ? {} : { year: "numeric" as const };
+  return dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", weekday: "long", day: "numeric", month: "long", ...year }).format(d);
+}
+
+function banLandsText(lang: Lang, states: readonly string[]): string {
+  const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
+  return states.flatMap((s) => (names[s] === undefined ? [] : [names[s]])).join(", ");
+}
+
+/** A holiday's name; a key this copy does not hold is said by its key, never left blank. */
+function holidayName(lang: Lang, key: string): string {
+  return (BLOCKS_COPY[lang].mw.ban.holiday as Readonly<Record<string, string>>)[key] ?? key;
+}
+
+function banDayPhrase(lang: Lang, d: BanDay, now: Date): string {
+  const c = BLOCKS_COPY[lang].mw.ban;
+  const day = banDayText(lang, d.date, now);
+  if (d.holiday === null) return day;
+  const why = holidayName(lang, d.holiday);
+  return d.wholeRoute ? fill(c.dayWhy, { day, why }) : fill(c.dayLands, { day, why, lands: banLandsText(lang, d.states) });
+}
+
+/** The outlook in sentences (today's `lorryOutlookText`): today's ban while it holds, the next ban days, the holiday-season Saturdays. */
+export function banSentences(lang: Lang, o: BanOutlook, now: Date): string[] {
+  const c = BLOCKS_COPY[lang].mw.ban;
+  const out: string[] = [];
+  if (o.now !== null) {
+    const why = o.now.holiday === null ? c.sunday : holidayName(lang, o.now.holiday);
+    const t = berlinWhen(lang, new Date(o.now.untilLocal), now);
+    out.push(o.now.wholeRoute ? fill(c.now, { why, t }) : fill(c.nowLands, { why, t, lands: banLandsText(lang, o.now.states) }));
+  }
+  if (o.next.length > 0) out.push(fill(o.next.length === 1 ? c.nextOne : c.next, { list: o.next.map((d) => banDayPhrase(lang, d, now)).join("; ") }));
+  if (o.summerSaturdays.length > 0) out.push(fill(c.summer, { days: o.summerSaturdays.map((d) => banDayText(lang, d, now)).join(", ") }));
+  return out;
+}
+
+/** The rules block's lorry part (today's `rulesBlockHtml`): the head, the rule, the outlook, the Länder note and the holidays' review day; "" without an answer. */
+export function lorryBanHtml(lang: Lang, r: BlockRead | null | undefined, now: Date): string {
+  const o = banOf(r);
+  if (o === null) return "";
+  const c = BLOCKS_COPY[lang].mw.ban;
+  return (
+    `<h3 class="motorway__h">${esc(c.head)}</h3><p>${citedHtml(c.scope)}</p>` +
+    banSentences(lang, o, now)
+      .map((x) => `<p>${esc(x)}</p>`)
+      .join("") +
+    `<p class="motorway__note">${esc(c.landsNote)} ${citedHtml(fill(c.reviewed, { d: calendarDay(lang, o.reviewedOn) }))}</p>`
+  );
+}
+
+/** "When is the next lorry ban on the A7?", answered from the outlook (today's `lorryBan` example); none without an answer or a sentence. */
+function banExample(lang: Lang, i: AskInput, now: Date): QA[] {
+  const o = banOf(i.ban);
+  const said = o === null ? [] : banSentences(lang, o, now);
+  return said.length === 0 ? [] : [{ q: fillHtml(BLOCKS_COPY[lang].mw.ask.qBan, { road: nameHtml(i.road) }), a: esc(said.join(" ")), source: rulesAttribution().text }];
+}
+
+/**
+ * The road's schematic length (today's `lengthHtml`): the kilometre viafrei-api states for its last junction, walked
+ * along the Location Code List's chains from the start of the first (`MotorwayExit.km`); null when fewer than two
+ * junctions carry one or it is no length.
+ */
+export function roadLengthKm(junctions: readonly Pick<RoadJunction, "km">[]): number | null {
+  const kms = junctions.flatMap((j) => (typeof j.km === "number" && Number.isFinite(j.km) ? [j.km] : []));
+  const whole = kms.length < 2 ? 0 : Math.max(...kms);
+  return whole > 0 ? whole : null;
+}
+
 /** "On every motorway": the speed, the rescue lane and the emergency numbers, the review date and the credit line. */
-export function rulesHtml(lang: Lang, cond: BlockRead): string {
+export function rulesHtml(lang: Lang, cond: BlockRead, ban = ""): string {
   const c = BLOCKS_COPY[lang].mw.rules;
   const credit = sourcesFoot(lang, creditLine(contextOf(lang, cond), rulesAttribution()));
   return (
     `<section class="motorway__layer motorway__rules" id="mw-rules" aria-labelledby="mw-rules-t"><h2 class="motorway__h2" id="mw-rules-t">${esc(c.head)}</h2>` +
+    ban +
     `<ul class="motorway__list"><li>${citedHtml(c.speed)}</li><li>${citedHtml(c.rescue)}</li><li>${citedHtml(c.numbers)}</li></ul>` +
     `<p class="motorway__note">${citedHtml(fill(c.reviewed, { d: calendarDay(lang, RULES_REVIEWED) }))}</p>` +
     `<footer class="motorway__foot">${credit}</footer></section>`
@@ -413,17 +509,19 @@ export type AskInput = {
   /** The fast chargers to name (`fastChargingOf`), their read; null when there is none. */
   readonly fast?: ReturnType<typeof fastChargingOf>;
   readonly charging?: BlockRead | null;
+  /** The lorry ban's outlook (`getLorryBanOutlook`); absent or null: no ban example. */
+  readonly ban?: BlockRead | null;
 };
 
 /**
  * The examples in today's page's order (`askExamplesOf`): the jams and the closures over a fresh read, the planned
- * closures, a free lorry space (an operator's fresh reading), a fast charger (`FAST_KW`), the route, the rescue lane,
- * the first `ASK_EXAMPLES`. Today's page also offers the lorry ban's next day; viafrei-api serves no such outlook.
+ * closures, a free lorry space (an operator's fresh reading), a fast charger (`FAST_KW`), the lorry ban's outlook, the
+ * route, the rescue lane, the first `ASK_EXAMPLES`.
  */
 export function askExamples(lang: Lang, i: AskInput, now: Date): readonly QA[] {
   const c = BLOCKS_COPY[lang].mw.ask;
   const road = nameHtml(i.road);
-  const out: QA[] = [...liveExamples(lang, i, now), ...plannedExample(lang, i, now), ...siteExamples(lang, i, now), ...routeExample(lang, i)];
+  const out: QA[] = [...liveExamples(lang, i, now), ...plannedExample(lang, i, now), ...siteExamples(lang, i, now), ...banExample(lang, i, now), ...routeExample(lang, i)];
   out.push({ q: fillHtml(c.qRescue, { road }), a: citedHtml(BLOCKS_COPY[lang].mw.rules.rescue), source: rulesAttribution().text });
   return out.slice(0, ASK_EXAMPLES);
 }
@@ -494,7 +592,9 @@ function routeExample(lang: Lang, i: AskInput): QA[] {
   if (a === undefined || b === undefined || js.length <= 1) return [];
   const c = BLOCKS_COPY[lang].mw.ask;
   const road = nameHtml(i.road);
-  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: nameHtml(a.name), b: nameHtml(b.name) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }), source: sourceOf(i.list, "bast_lcl") }];
+  const km = roadLengthKm(js);
+  const along = km === null ? "" : ` ${esc(fill(c.aRouteKm, { km: distanceText(lang, km * 1000) }))}`;
+  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: nameHtml(a.name), b: nameHtml(b.name) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, source: sourceOf(i.list, "bast_lcl") }];
 }
 
 /** One example: the question, the answer, its source line, and the connect note. */

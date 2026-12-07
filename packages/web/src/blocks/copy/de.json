@@ -164,7 +164,8 @@
       "listsHead": "Sperrungen, Staus und Baustellen auf der {road}",
       "noneHere": "keine",
       "more": "und {n} weitere – Ihr KI-Assistent nennt alle",
-      "landFrom": "ab hier {land}"
+      "landFrom": "ab hier {land}",
+      "length": "etwa {km} entlang der Punkte der Location Code List (schematisch)"
     },
     "kind": {
       "closure": "Sperrung",
@@ -489,7 +490,9 @@
       "sites": {
         "one": "{n} Standort",
         "other": "{n} Standorten"
-      }
+      },
+      "qBan": "Wann gilt auf der {road} das nächste Lkw-Fahrverbot?",
+      "aRouteKm": "Entlang der Punkte der Location Code List sind das etwa {km} (schematisch)."
     },
     "amenity": {
       "head": "Ausstattung laut Herausgeber: {list}",
@@ -559,7 +562,141 @@
       "rules": "Regeln",
       "stretch": "Abschnitt um {junction} zeigen",
       "stand": "Stand {t}",
-      "moreInGroup": "und {n} weitere – genauer suchen"
+      "moreInGroup": "und {n} weitere – genauer suchen",
+      "km": "{km} ab Anfang der Strecke"
+    },
+    "messages": {
+      "wording": "Wortlaut der Meldung ({source}):",
+      "wordingGerman": "Der Wortlaut des Herausgebers steht auf der deutschen Seite.",
+      "alsoBy": "auch gemeldet von: {list}",
+      "none": "Keine Meldung von Polizei und Ländern auf der {road} in den gelesenen Quellen.",
+      "error": "Die Meldungen von Polizei und Ländern konnten gerade nicht gelesen werden.",
+      "more": "{n} weitere Meldungen — sie zählen in der Ampel mit.",
+      "truncated": "Auf dieser Autobahn liegen mehr Meldungen vor, als die Seite auf einmal liest; die Liste ist unvollständig.",
+      "coverage": "Aktuelle Polizei- und Landesmeldungen lesen wir hier für: {held}.",
+      "coverageMissing": "Für {missing} halten wir keine aktuelle eigene Quelle der Polizei — dort ist die Ampel höchstens gelb.",
+      "coverageNone": "Für keines der Länder an dieser Autobahn halten wir eine aktuelle eigene Quelle der Polizei — die Ampel ist höchstens gelb.",
+      "toldByLand": "{n} weitergeleitete Meldungen sind unter der Quelle ihres Landes aufgeführt, nicht doppelt.",
+      "fold": {
+        "one": "{n} gleichlautende Meldung",
+        "other": "{n} gleichlautende Meldungen"
+      },
+      "kinds": {
+        "closure": "Sperrung",
+        "accident": "Unfall",
+        "jam": "Stau",
+        "roadworks": "Baustelle",
+        "restriction": "Einschränkung",
+        "warning": "Warnung",
+        "other": "Meldung"
+      },
+      "delay": "+{m} min",
+      "both": "in beiden Richtungen"
+    },
+    "bridges": {
+      "state": "Zustand laut Landesbetrieb: {state}",
+      "closed": "gesperrt",
+      "restricted": "eingeschränkt",
+      "coverage": "Brückenzustände halten wir nur für Schleswig-Holstein (drei Brücken); anderswo sagt die Ampel nichts über Brücken."
+    },
+    "detours": {
+      "signage": "Hinweis auf die Beschilderung, keine Routenempfehlung.",
+      "via": "über {via}",
+      "vehicles": "nur für bestimmte Fahrzeuge",
+      "bw": "Bedarfsumleitung {u}",
+      "between": "von {a} nach {b}",
+      "coverage": "Ausgeschilderte Umleitungen zeigen wir hier für Nordrhein-Westfalen, Baden-Württemberg und Hamburg. Die Umleitungsstrecken Schleswig-Holsteins halten wir auch, sie sind aber keiner Autobahn zugeordnet. Umleitungen geben der Ampel keine Farbe.",
+      "moreBw": "{n} weitere Bedarfsumleitungen auf dieser Autobahn.",
+      "signed": "Ausgeschilderte Umleitungen",
+      "hhHead": "Bedarfsumleitungen für den Autobahnverkehr in der Nähe (Zeichen 460/455)",
+      "nearest": "nächster Abschnitt: {street}"
+    },
+    "borders": {
+      "coverage": "Grenzübergänge: nur Brandenburg — ohne Angaben, ob ein Übergang offen ist oder wie lange man wartet.",
+      "ferry": "Fähre"
+    },
+    "lorry": {
+      "lead": "Was die Lkw-Datenbanken der Länder auf oder direkt an dieser Autobahn verzeichnen, je Herausgeber für sich.",
+      "restrictions": "{who}: {n} Lkw-Beschränkungen auf oder an der Autobahn ({kinds})",
+      "priority": "{who}: Lkw-Vorrangnetz auf {n} Abschnitten dieser Autobahn ({routes} Routen)",
+      "note": "Nur zur Information: Verbindlich ist allein die Beschilderung vor Ort; die Daten sind nicht für die Routenführung bestimmt.",
+      "error": "Die Lkw-Netze konnten gerade nicht gelesen werden.",
+      "cut": "{who}: Die Liste zeigt die ersten Einträge entlang der Autobahn; nicht aufgeführt: {rest}.",
+      "cutItems": "weitere Beschränkungen: {n}",
+      "cutSections": "weitere Abschnitte: {n}",
+      "kind": {
+        "hgv_ban": "Lkw-Verbot",
+        "max_weight": "Gewichtsgrenze",
+        "max_axle_load": "Achslastgrenze",
+        "max_width": "Breitengrenze",
+        "max_height": "Durchfahrtshöhe",
+        "max_length": "Längengrenze",
+        "hazmat_ban": "Gefahrgutverbot",
+        "water_hazard_ban": "Verbot wassergefährdender Ladung",
+        "vehicle_ban": "Verbot für Fahrzeuge aller Art",
+        "motor_vehicle_ban": "Verbot für Kraftfahrzeuge",
+        "cycle_street": "Fahrradstraße",
+        "other": "Verkehrszeichen"
+      },
+      "priorityPlain": "vom Herausgeber empfohlene Strecke für Lkw – keine Pflicht und keine Freigabe; es gilt die Beschilderung vor Ort",
+      "notStated": "Wert nicht angegeben, es gilt die Beschilderung vor Ort",
+      "banScopeNotStated": "Gewicht, Fahrzeugklasse und Zeiten nicht angegeben, es gilt die Beschilderung vor Ort",
+      "hgvOver": "{kind} über {v}",
+      "signNo": "Zeichen {sign}",
+      "additionalSign": "Zusatzzeichen {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Diese Lkw-Einträge stammen aus unserer aus „{db}“ abgeleiteten Datenbank (ODbL 1.0; die Geometrie stammt aus OpenStreetMap). Eine vollständige, maschinenlesbare Kopie (CSV) unter der ODbL 1.0 senden wir auf Anfrage kostenlos – Kontakt im {link}.",
+      "odblOfferMany": "Die Einträge aus {dbs} auf dieser Karte stammen aus unseren davon abgeleiteten Datenbanken (je ODbL 1.0; die Geometrie stammt aus OpenStreetMap). Eine vollständige, maschinenlesbare Kopie (CSV) jeder dieser Datenbanken unter der ODbL 1.0 senden wir auf Anfrage kostenlos – Kontakt im {link}.",
+      "and": "und"
+    },
+    "cameras": {
+      "viewOn": "Bilder im Verkehrsportal Hamburg",
+      "caveat": "„… wird die Übertragung ins Internet gelegentlich aus Datenschutzgründen von der Verkehrsleitzentrale unterbunden, sodass die Kamerabilder für Außenstehende nicht zuverlässig 24h am Tag verfügbar sind.“ (Freie und Hansestadt Hamburg)"
+    },
+    "exitWays": {
+      "head": "Beide Richtungen, {d} um die Anschlussstelle",
+      "towards": "Richtung {to}",
+      "before": "{d} davor",
+      "after": "{d} danach",
+      "atJunction": "an der Anschlussstelle",
+      "nothing": "Bis {d} nichts gemeldet.",
+      "unread": "Die Verkehrslage ist gerade nicht lesbar.",
+      "nextStop": "Nächster Halt",
+      "noStop": "Keine Rastanlage und keine Ladesäule auf {d} verzeichnet.",
+      "service": "Tank- und Rastanlage",
+      "parking": "Parken",
+      "charging": "Laden"
+    },
+    "ban": {
+      "head": "Lkw-Fahrverbot",
+      "scope": "Sonntags und an Feiertagen dürfen Lkw über 7,5 t sowie Lkw mit Anhänger von 0 bis 22 Uhr nicht fahren. (§ 30 Abs. 3 StVO)",
+      "now": "Heute ({why}) gilt das Verbot bis {t}.",
+      "nowLands": "Heute ({why}) gilt das Verbot bis {t} – an dieser Autobahn nur in {lands}.",
+      "nextOne": "Nächster Verbotstag: {list}.",
+      "next": "Nächste Verbotstage: {list}.",
+      "dayWhy": "{day} ({why})",
+      "dayLands": "{day} ({why}), nur in {lands}",
+      "sunday": "Sonntag",
+      "summer": "Ferienreiseverbot am {days} von 7 bis 20 Uhr auf den in der Ferienreiseverordnung genannten Abschnitten – ob diese Autobahn dazugehört, steht in der Verordnung.",
+      "reviewed": "Feiertage nach § 30 Abs. 4 StVO, geprüft am {d} · Informativ, keine Rechtsberatung.",
+      "landsNote": "Länder dieser Autobahn nach der nächstgelegenen Gemeinde jeder Anschlussstelle.",
+      "holiday": {
+        "neujahr": "Neujahr",
+        "karfreitag": "Karfreitag",
+        "ostermontag": "Ostermontag",
+        "maifeiertag": "1. Mai",
+        "himmelfahrt": "Christi Himmelfahrt",
+        "pfingstmontag": "Pfingstmontag",
+        "fronleichnam": "Fronleichnam",
+        "einheit": "Tag der Deutschen Einheit",
+        "reformationstag": "Reformationstag",
+        "allerheiligen": "Allerheiligen",
+        "weihnacht1": "1. Weihnachtstag",
+        "weihnacht2": "2. Weihnachtstag"
+      }
     }
   },
   "fuel": {
@@ -815,7 +952,9 @@
       "zoneReleased": "{where} liegt in der freigegebenen Fläche „{zone}“ am Rand der Umweltzone.",
       "zoneGreenFact": "Praktisch alle ausgeschilderten Umweltzonen verlangen heute die grüne Plakette (Schadstoffgruppe 4). Das Zusatzzeichen unter dem Schild sagt verbindlich, welche Plakette gilt. (Umweltbundesamt, Umweltzonen in Deutschland; nicht bestätigt: ob irgendwo noch eine einzelne Zone gelbe oder rote Plaketten zulässt — im Zweifel gilt das Zusatzzeichen — bitte an der Quelle nachlesen)",
       "zoneDate": "Stand der Zonendaten: {d} (Angabe des Herausgebers).",
-      "zoneRead": "Zonengrenze zuletzt abgerufen am {d}."
+      "zoneRead": "Zonengrenze zuletzt abgerufen am {d}.",
+      "doubt": "Nicht jede Einzelheit ist bestätigt — bitte an der Quelle nachlesen.",
+      "source": "Quelle: {s}"
     },
     "ask": {
       "label": "Fragen Sie Ihren KI-Assistenten",
@@ -887,6 +1026,97 @@
       "stale": "{n} mit veraltetem Status (zuletzt {t})",
       "noStatus": "{n} ohne Statusdaten",
       "noLive": "Hier veröffentlicht kein Betreiber einen Live-Status – ob ein Ladepunkt frei ist, können wir nicht sagen."
+    },
+    "compass": [
+      "nördlich",
+      "nordöstlich",
+      "östlich",
+      "südöstlich",
+      "südlich",
+      "südwestlich",
+      "westlich",
+      "nordwestlich"
+    ],
+    "prHead": "P+R-Anlagen aus {db} ({lic}), separat geführt — nicht mit den Angaben oben abgeglichen",
+    "sa": {
+      "adapter": "Die Einträge aus {db} stehen unter {lic} (Share-alike), so lizenziert sie die Quelle: wer sie weitergibt oder daraus etwas Neues ableitet, muss das Ergebnis unter derselben Lizenz und mit dieser Quellenangabe weitergeben. Unsere Bearbeitung geben wir weiter unter",
+      "notCarried": "Belegung übernehmen wir nicht"
+    },
+    "bays": {
+      "head": "Behindertenparkplätze am Straßenrand (Sensor)",
+      "headStatic": "Behindertenparkplätze am Straßenrand",
+      "free": "frei (Sensor, {t})",
+      "occupied": "belegt (Sensor, {t})",
+      "stale": "keine aktuelle Sensormeldung (zuletzt {t})",
+      "none": "keine Sensormeldung",
+      "counts": "Im Umkreis von {d}: {n} Behindertenparkplätze mit Sensor, davon {free} frei und {occupied} belegt gemeldet; die übrigen ohne aktuelle Meldung.",
+      "permit": "Nur mit gültigem Parkausweis für Menschen mit Behinderung. „Keine aktuelle Sensormeldung“ heißt unbekannt, nicht frei.",
+      "site": "reservierte Plätze: {n}{when} (kein Sensor, keine Belegung veröffentlicht)",
+      "siteWhen": ", reserviert: {w}",
+      "siteCounts": "Ohne Sensor im Umkreis von {d}: {sites} Standort(e) mit zusammen {spaces} reservierten Plätzen — ob ein Platz frei ist, wird nicht veröffentlicht.",
+      "permitOnly": "Nur mit gültigem Parkausweis für Menschen mit Behinderung."
+    },
+    "rc": {
+      "head": {
+        "coach_parking": "Für Reisebusse: Plätze der Stadt in der Nähe",
+        "street_parking": "Parkstände am Straßenrand in der Nähe (Verzeichnis der Stadt)"
+      },
+      "coach": {
+        "variant": {
+          "parking": "zum Parken",
+          "stop_only": "nur zum Halten (Ein- und Aussteigen)"
+        },
+        "coaches": {
+          "one": "{n} Bus",
+          "other": "{n} Busse"
+        },
+        "onSite": "es gilt die Beschilderung vor Ort"
+      },
+      "streetParking": {
+        "rule": {
+          "ticket": "mit Parkschein",
+          "disc": "mit Parkscheibe",
+          "unmanaged": "ohne Bewirtschaftung",
+          "disabled": "für Schwerbehinderte (Ausweis)",
+          "ev_charging": "nur zum Laden von Elektrofahrzeugen",
+          "loading": "Ladezone",
+          "sharing": "für Carsharing",
+          "disabled_personal": "personalisierter Schwerbehindertenparkplatz",
+          "restricted_stopping": "eingeschränktes Haltverbot",
+          "no_stopping": "absolutes Haltverbot",
+          "unresolved": "Regel ungeklärt",
+          "other": "Regel nicht angegeben"
+        },
+        "days": {
+          "mon": "Mo",
+          "tue": "Di",
+          "wed": "Mi",
+          "thu": "Do",
+          "fri": "Fr",
+          "sat": "Sa",
+          "sun": "So",
+          "mon_fri": "Mo–Fr",
+          "mon_sat": "Mo–Sa",
+          "daily": "täglich"
+        },
+        "bays": {
+          "one": "{n} Stellplatz",
+          "other": "{n} Stellplätze"
+        },
+        "inRadius": {
+          "one": "{n} Stellplatz im Umkreis von {m} m",
+          "other": "{n} Stellplätze im Umkreis von {m} m"
+        },
+        "maxStay": "höchstens {min} min",
+        "vehicles": {
+          "cars": "Pkw",
+          "motorcycles": "Krafträder",
+          "buses": "Busse"
+        },
+        "unreadable": "Zeiten nicht lesbar",
+        "noOccupancy": "die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt",
+        "onSite": "es gilt die Beschilderung vor Ort"
+      }
     }
   },
   "board": {
