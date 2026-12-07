@@ -20,11 +20,12 @@
  * `src/generated/inline-scripts.json` as `reload` (`scripts/inline-min.ts`) and runs alone in the page.
  */
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
+import { SETTINGS } from "./settings.js";
 
 /** A key, pointer, wheel, touch, focus move or scroll within this long means the person is still on the page. */
-export const AUTO_RELOAD_IDLE_MS = 60_000;
+export const AUTO_RELOAD_IDLE_MS = SETTINGS.autoReloadIdleMs;
 /** How often a reload that waits for the person looks again. */
-export const AUTO_RELOAD_RETRY_MS = 15_000;
+export const AUTO_RELOAD_RETRY_MS = SETTINGS.autoReloadRetryMs;
 
 export type AutoReloadConfig = {
   /** Milliseconds after the page was opened. */

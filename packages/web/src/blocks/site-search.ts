@@ -44,6 +44,7 @@ import { junctionSlug } from "./motorway-page.js";
 import { junctionWordAsks, matchScore, matchScoreOfKey, parseSearchQuery, ROAD_PAGE_KEY, roadRefKey, searchKey, type MatchScore, type SearchQuery } from "../lib/search-query.js";
 import type { BlockRead } from "./common.js";
 import { heapShareBytes } from "../lib/heap-budget.js";
+import { SETTINGS } from "../lib/settings.js";
 
 /** The digest's kinds, in the order a tie is broken by (`lib/site-search.ts` `DIGEST_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -52,14 +53,14 @@ export type ApiSearchKind = (typeof API_SEARCH_KINDS)[number];
 export const MOTORWAYS_PATH = "/v1/motorways" as const;
 export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 /** The held lists: asked at most hourly (the digest's junction index and register), the last good list kept a day. */
-export const SEARCH_HELD_RULE: CacheRule = { freshMs: 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
+export const SEARCH_HELD_RULE: CacheRule = { freshMs: SETTINGS.searchHeldFreshMs, maxStaleMs: SETTINGS.searchHeldMaxStaleMs };
 /** A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). */
-export const SEARCH_HELD_TIMEOUT_MS = 8_000;
+export const SEARCH_HELD_TIMEOUT_MS = SETTINGS.searchHeldTimeoutMs;
 /** The held lists' heap: the station and junction lists of one language with room, at most; a share of the old space (viafrei-web#116). */
-export const SEARCH_API_BUDGET_BYTES = heapShareBytes("search", 24 * 1024 * 1024);
+export const SEARCH_API_BUDGET_BYTES = heapShareBytes("search", SETTINGS.searchStoreCeilingBytes);
 /** The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. */
-export const SEARCH_SUGGEST_DEADLINE_MS = 250;
-export const SEARCH_RESULTS_DEADLINE_MS = 1_200;
+export const SEARCH_SUGGEST_DEADLINE_MS = SETTINGS.searchSuggestDeadlineMs;
+export const SEARCH_RESULTS_DEADLINE_MS = SETTINGS.searchResultsDeadlineMs;
 /** The LCL's interchanges: an Autobahnkreuz or an Autobahndreieck; two of one name this close are one (the digest's `SAME_INTERCHANGE_M`). */
 const INTERCHANGE_KINDS: ReadonlySet<string> = new Set(["interchange", "triangle"]);
 export const SAME_INTERCHANGE_M = 3_000;

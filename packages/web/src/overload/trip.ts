@@ -28,21 +28,22 @@ import type { AgentClass } from "../lib/agent-class.js";
 import { logLine } from "../lib/log.js";
 import { ROBOTS_CRAWLERS } from "../site/crawlers.js";
 import { claimedFamily } from "./crawler-verify.js";
+import { SETTINGS } from "../lib/settings.js";
 
 /** How long one client's count runs. */
-export const TRIP_WINDOW_MS = 10_000;
+export const TRIP_WINDOW_MS = SETTINGS.tripWindowMs;
 /**
  * The database pages one client is served in a window while the pool is saturated; the next one is challenged. A
  * person reading a page every few seconds stays under it; the crawlers nginx paces (20 detail pages a minute) too.
  * Per web process: N replicas serve a client about N times this.
  */
-export const TRIP_LIMIT = 4;
+export const TRIP_LIMIT = SETTINGS.tripLimit;
 /** The most clients counted at once; past it the oldest count is dropped. */
-export const TRIP_MAX_CLIENTS = 20_000;
+export const TRIP_MAX_CLIENTS = SETTINGS.tripMaxClients;
 /** The one key of every request without a readable address. */
 export const NO_ADDRESS = "-";
 /** How often the counts are written: hourly aggregates only (#1184 P9). */
-export const TRIP_FLUSH_MS = 3_600_000;
+export const TRIP_FLUSH_MS = SETTINGS.tripFlushMs;
 
 /** What the gate did with a database page while the pool was saturated. */
 export type TripOutcome = "exempt_verified" | "pass" | "served" | "refused";

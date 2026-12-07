@@ -16,9 +16,10 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { getFragment } from "./place.js";
 import type { TileFetchOptions } from "./tiles.js";
 import { declareHomeSlots, keepHome, keptHome } from "./home-kept.js";
+import { SETTINGS } from "./settings.js";
 
 /** The block's kept age, s: the digest's `STATION_TOP_STALE_S` (the shell imports no digest module; the test holds them equal). */
-export const STATION_TOP_KEPT_SECONDS = 600;
+export const STATION_TOP_KEPT_SECONDS = SETTINGS.stationTopKeptSeconds;
 /** The block's root, as the digest writes it (`STATION_TOP_OPEN`). */
 export const STATION_TOP_SHAPE = /^<section class="station-top" id="station-top" aria-labelledby="station-top-t">/;
 

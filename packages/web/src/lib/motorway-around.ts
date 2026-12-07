@@ -22,6 +22,7 @@ import { mapQuery, type TileFetchOptions } from "./tiles.js";
 import { MOTORWAY_LAYERS } from "./motorway.js";
 import { budgetLeft } from "./page-budget.js";
 import { motorwayHeadOf } from "./motorway-head.js";
+import { SETTINGS } from "./settings.js";
 
 /** The radius chips (km) and the default — the digest's `RADIUS_CHIPS_KM`/`RADIUS_DEFAULT_KM`, pinned by test/motorway-around.test.ts. */
 export const AROUND_CHIPS_KM = [5, 10, 25, 50, 100] as const;
@@ -135,7 +136,7 @@ export async function motorwayAroundRoute(req: Request, o: TileFetchOptions, on:
  * #1166: the least of the request's budget worth spending on the block — below it the block is not asked, the bar
  * is offered without it (the island asks once it runs).
  */
-export const AROUND_MIN_MS = 250;
+export const AROUND_MIN_MS = SETTINGS.aroundMinMs;
 
 /**
  * What the motorway page's first HTML holds for the position bar: null when the feature is off (G5); otherwise the

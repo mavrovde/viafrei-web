@@ -6,8 +6,9 @@
  */
 import type { APIRoute } from "astro";
 import { XML_HEADERS, placeIndexFiles, sitemapIndexXml } from "../site/sitemaps.js";
+import { SETTINGS } from "../lib/settings.js";
 
 /** The digest's index can take longer than one tile: it lists every town. */
-export const INDEX_TIMEOUT_MS = 8_000;
+export const INDEX_TIMEOUT_MS = SETTINGS.sitemapPlacesIndexTimeoutMs;
 
 export const GET: APIRoute = () => new Response(sitemapIndexXml(placeIndexFiles()), { headers: XML_HEADERS });

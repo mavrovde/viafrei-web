@@ -45,6 +45,12 @@ export const KEEP_ALIVE_TIMEOUT_MS = 120_000;
 /** How long a server waits for a request's headers: above {@link KEEP_ALIVE_TIMEOUT_MS}. */
 export const HEADERS_TIMEOUT_MS = 125_000;
 
+/** The two timeouts a caller may set (a server's own settings); unset, the table's. */
+export interface IdleTimeouts {
+  readonly keepAliveTimeoutMs: number;
+  readonly headersTimeoutMs: number;
+}
+
 /** The two fields of `node:http`'s `Server` this sets; structural, so the leaf imports nothing. */
 export interface IdleTunable {
   keepAliveTimeout: number;
@@ -57,8 +63,9 @@ export interface IdleTunable {
  * enough. Node reads `keepAliveTimeout` when a response ends, and no connection is accepted before
  * the event loop turns.
  */
-export function withIdleTimeouts<S extends IdleTunable>(server: S): S {
-  server.keepAliveTimeout = KEEP_ALIVE_TIMEOUT_MS;
-  server.headersTimeout = HEADERS_TIMEOUT_MS;
+export function withIdleTimeouts<S extends IdleTunable>(server: S, t: IdleTimeouts = { keepAliveTimeoutMs: KEEP_ALIVE_TIMEOUT_MS, headersTimeoutMs: HEADERS_TIMEOUT_MS }): S {
+  if (!(t.headersTimeoutMs > t.keepAliveTimeoutMs)) throw new Error("withIdleTimeouts: the headers timeout must be above the keep-alive");
+  server.keepAliveTimeout = t.keepAliveTimeoutMs;
+  server.headersTimeout = t.headersTimeoutMs;
   return server;
 }

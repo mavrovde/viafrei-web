@@ -21,6 +21,7 @@ import { API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-
 import { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
 import type { RefreshTarget } from "../lib/fuel-refresh.js";
 import { readDeadline } from "../lib/read-deadline.js";
+import { SETTINGS } from "../lib/settings.js";
 
 export { readDeadline };
 
@@ -33,7 +34,7 @@ export type ApiGetPath = keyof typeof API_GET_OPERATIONS;
 
 export const API_KEY_ENV = "VIAFREI_API_KEY";
 /** The site's two-second ceiling (#1166), the API's own hard deadline as well. */
-export const API_MAX_TIMEOUT_MS = 2_000;
+export const API_MAX_TIMEOUT_MS = SETTINGS.apiMaxTimeoutMs;
 
 /** The API's success envelope: `data`, plus `meta` (attribution, freshness, notes) and `links`. */
 export type ApiEnvelope<T> = {

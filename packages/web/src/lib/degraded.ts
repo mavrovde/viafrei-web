@@ -24,13 +24,14 @@ import { currentAgentClass } from "./agent-class.js";
 import { declaresAgent } from "../overload/crawler-verify.js";
 import { edgeVerified } from "../overload/verified-class.js";
 import type { Lang } from "../site/pages.js";
+import { SETTINGS } from "./settings.js";
 
 export const DEGRADED_HEADER = "x-vf-degraded";
 /** The query the person's degraded page counts its reloads in. */
 export const DEGRADED_WAIT_PARAM = "vf_wait";
 /** The first wait, and the ceiling the doubling stops at. */
-export const DEGRADED_REFRESH_S = 5;
-export const DEGRADED_REFRESH_MAX_S = 60;
+export const DEGRADED_REFRESH_S = SETTINGS.degradedRefreshS;
+export const DEGRADED_REFRESH_MAX_S = SETTINGS.degradedRefreshMaxS;
 
 /**
  * #1205 review N5: the reload SUCCEEDED once the real page renders at `?vf_wait=N`, so that page takes the counter out

@@ -37,6 +37,7 @@ import { stationPath } from "./stations.js";
 import { statePath } from "./states.js";
 import { roadPath } from "./roads.js";
 import { GLAMA_CANONICAL } from "./structured-data.js";
+import { SETTINGS } from "../lib/settings.js";
 
 export const WIKI = `${BRIDGE_REPO}/wiki`;
 export const NPM_BRIDGE = "viafrei";
@@ -78,7 +79,7 @@ export const CORPUS_DISALLOW: readonly string[] = LIVE_LANGS.map((l) => pathFor(
 export const FRAGMENT_DISALLOW = "/fragment/";
 
 /** Seconds between two requests asked of an SEO crawler: 6 a minute, the nginx `seo` zone's rate. */
-export const SEO_CRAWL_DELAY_S = 10;
+export const SEO_CRAWL_DELAY_S = SETTINGS.seoCrawlDelayS;
 
 /** Every token nginx's `seo` class names: the SEO tools and the paced crawlers. */
 export const SEO_CLASS_TOKENS: readonly string[] = [...SEO_CRAWLERS, ...PACED_CRAWLERS];

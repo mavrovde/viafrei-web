@@ -35,13 +35,14 @@ import { digestFetch } from "./agent-class.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
 import type { FetchLike, TileFetchOptions } from "./tiles.js";
 import { readDeadline } from "./read-deadline.js";
+import { SETTINGS } from "./settings.js";
 
 /** The public route the script asks. */
 export const LIVE_MAP_ROUTE = "/fragment/motorway-overlay";
 /** Where a toggle's state is kept once a person has clicked one. */
 export const LIVE_MAP_KEY = "viafrei.lmap";
 /** The overlay is asked again this often while the slider is at "now" and the tab is visible. */
-export const LIVE_MAP_REFRESH_MS = 120_000;
+export const LIVE_MAP_REFRESH_MS = SETTINGS.liveMapRefreshMs;
 /** The most zoom: a twelfth of Germany's width (about 50 km). */
 export const LIVE_MAP_MAX_ZOOM = 12;
 /** #1183: the public route of the layers' geometry and of the CC BY-SA layer. */

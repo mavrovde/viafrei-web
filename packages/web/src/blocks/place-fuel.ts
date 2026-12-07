@@ -34,6 +34,7 @@ import { metaOf, type Attribution } from "../home/germany-now.js";
 import type { RenderContext } from "../home/tiles-render.js";
 import { atOf, berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { SETTINGS } from "../lib/settings.js";
 
 /** The ruling's credit line, verbatim: the answer must carry exactly this text, linked to `TANKERKOENIG_URL`. */
 export const TANKERKOENIG_CREDIT = "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet";
@@ -57,7 +58,7 @@ export const FUEL_CARD_NEAREST = 3;
  * above 10 only to a key with the scope `site`, within a radius of at most 10 km (both rings here are), so the site's
  * key must hold that scope; a key without it is answered 400 and the card shows no price.
  */
-export const FUEL_STATIONS_READ = 25;
+export const FUEL_STATIONS_READ = SETTINGS.fuelStationsRead;
 /** The pump's column order (the main app's `FUEL_GRADE_ORDER`). */
 const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
 type Grade = (typeof GRADE_ORDER)[number];

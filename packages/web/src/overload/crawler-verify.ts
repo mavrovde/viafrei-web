@@ -26,17 +26,18 @@ import { BlockList, isIP } from "node:net";
 import { lookup as dnsLookup, reverse as dnsReverse } from "node:dns/promises";
 import { AI_ASSISTANTS } from "../site/crawlers.js";
 import { readDeadline } from "../lib/read-deadline.js";
+import { SETTINGS } from "../lib/settings.js";
 
-export const VERIFIED_TTL_MS = 24 * 3_600_000;
-export const UNVERIFIED_TTL_MS = 3_600_000;
+export const VERIFIED_TTL_MS = SETTINGS.verifiedTtlMs;
+export const UNVERIFIED_TTL_MS = SETTINGS.unverifiedTtlMs;
 /** #1205 review: a lookup that could not answer (a timeout, no range file read) is held as unverified this long, so a
  *  claimed crawler on a slow resolver costs one lookup a minute, not one per request. */
-export const UNKNOWN_TTL_MS = 60_000;
-export const VERDICT_MAX = 50_000;
-export const LOOKUP_TIMEOUT_MS = 500;
+export const UNKNOWN_TTL_MS = SETTINGS.unknownTtlMs;
+export const VERDICT_MAX = SETTINGS.verdictMax;
+export const LOOKUP_TIMEOUT_MS = SETTINGS.lookupTimeoutMs;
 /** A range file is fetched at most once a day; a failed fetch is tried again after an hour. */
-export const RANGES_REFRESH_MS = 24 * 3_600_000;
-export const RANGES_RETRY_MS = 3_600_000;
+export const RANGES_REFRESH_MS = SETTINGS.rangesRefreshMs;
+export const RANGES_RETRY_MS = SETTINGS.rangesRetryMs;
 
 export type CrawlerFamily = {
   readonly name: string;

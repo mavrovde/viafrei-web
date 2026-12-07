@@ -35,14 +35,15 @@ import { requestAgentClass } from "./verified-class.js";
 import { refusalLabel, type ClientTrip, type TripOutcome } from "./trip.js";
 import { passOf, POW_BITS, type PassBook } from "./pass.js";
 import type { Pressure } from "./pressure.js";
+import { SETTINGS } from "../lib/settings.js";
 
 /** Where the script posts its answer. */
 export const PASS_ROUTE = "/_vf/pass";
 /** The pages a walk costs the database for: a place, a station, a motorway, a road, a Land, a charging site, a fuel page. */
 export const DB_PAGE = /^\/([a-z]{2})\/(?:place|station|autobahn|road|state|charging|fuel)\/[^/]/;
-export const RETRY_AFTER_S = 60;
+export const RETRY_AFTER_S = SETTINGS.challengeRetryAfterS;
 /** How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. */
-export const GUARD_S = 30;
+export const GUARD_S = SETTINGS.challengeGuardS;
 
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return -- runs in a browser, serialised with toString; `any` is the honest type */
 /**

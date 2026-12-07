@@ -11,12 +11,13 @@
 import type { FetchLike } from "./tiles.js";
 import { digestFetch } from "./agent-class.js";
 import { readDeadline } from "./read-deadline.js";
+import { SETTINGS } from "./settings.js";
 
 export const TRY_IT_PATH = "/internal/examples/call?key=charging";
 /** The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. */
-export const TRY_IT_MAX_AGE_MS = 24 * 3_600_000;
+export const TRY_IT_MAX_AGE_MS = SETTINGS.tryItMaxAgeMs;
 /** The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). */
-export const TRY_IT_MAX_BYTES = 64_000;
+export const TRY_IT_MAX_BYTES = SETTINGS.tryItMaxBytes;
 
 export type TryItCall = { readonly tool: string; readonly args: Readonly<Record<string, unknown>>; readonly askedAt: string; readonly result: Readonly<Record<string, unknown>> };
 

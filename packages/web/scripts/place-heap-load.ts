@@ -25,9 +25,10 @@ import { fetchStationPage, stationFragmentsKept, STATION_FRAGMENT_CACHE_BYTES, t
 import { readCatalogue, readIndexDays, readMotorwayRoads, sitemapApiCache } from "../src/lib/sitemap-api.js";
 import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { SETTINGS } from "../src/lib/settings.js";
 
 /** The most of the old space the heap may hold after a full collection, every store full. */
-export const LIVE_MAX_FRACTION = 0.8;
+export const LIVE_MAX_FRACTION = SETTINGS.liveMaxFraction;
 const MiB = 1024 * 1024;
 const mib = (n: number): number => +(n / MiB).toFixed(1);
 

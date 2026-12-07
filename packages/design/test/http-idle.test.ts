@@ -153,3 +153,12 @@ describe("#1332: no HTTP server in a package starts without the shared idle keep
     expect(ownHttpServers("x.ts", 'import { createServer } from "./server.js";')).toEqual([]);
   });
 });
+
+describe("withIdleTimeouts with a server's own settings", () => {
+  it("applies the timeouts it is given, the table's without, and refuses headers not above the keep-alive", () => {
+    const s = { keepAliveTimeout: 0, headersTimeout: 0 };
+    expect(withIdleTimeouts(s, { keepAliveTimeoutMs: 100_000, headersTimeoutMs: 110_000 })).toEqual({ keepAliveTimeout: 100_000, headersTimeout: 110_000 });
+    expect(withIdleTimeouts(s)).toEqual({ keepAliveTimeout: KEEP_ALIVE_TIMEOUT_MS, headersTimeout: HEADERS_TIMEOUT_MS });
+    expect(() => withIdleTimeouts(s, { keepAliveTimeoutMs: 100_000, headersTimeoutMs: 100_000 })).toThrow(/headers timeout must be above the keep-alive/u);
+  });
+});

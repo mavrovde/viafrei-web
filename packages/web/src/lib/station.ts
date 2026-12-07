@@ -21,17 +21,18 @@ import { chargingFilterForward } from "./charging-filter.js";
 import { digestFetch } from "./agent-class.js";
 import { viaFragmentCache } from "./fragment-cache.js";
 import { heapShareBytes } from "./heap-budget.js";
+import { SETTINGS } from "./settings.js";
 
 /** At most this many fragments are kept, and this many bytes of them (the shell runs in 128 MB; a station page is ~10–25 KB). The bytes: at most 8 MiB, a share of the old space (viafrei-web#116, `lib/heap-budget.ts`; 2.88 MiB on the production flags). */
-export const STATION_FRAGMENT_CACHE_MAX = 1_000;
-export const STATION_FRAGMENT_CACHE_BYTES = heapShareBytes("station", 8 * 1024 * 1024);
+export const STATION_FRAGMENT_CACHE_MAX = SETTINGS.stationFragmentCacheMax;
+export const STATION_FRAGMENT_CACHE_BYTES = heapShareBytes("station", SETTINGS.stationStoreCeilingBytes);
 
 /**
  * 2.4.6 review: how long a kept copy may answer for a digest that does not (`stale`): the digest's own bound on a
  * station's page data (`STATION_PAGE_MAX_AGE_S`, the test holds them equal), counted from when the digest last vouched
  * for the copy (a 200 or a 304) — never a copy of unbounded age.
  */
-export const STATION_KEPT_SERVE_SECONDS = 24 * 3600;
+export const STATION_KEPT_SERVE_SECONDS = SETTINGS.stationKeptServeSeconds;
 
 type Kept = { readonly etag: string; readonly html: string; readonly facts: StationFacts | null; readonly bytes: number; readonly at: number };
 const kept = new Map<string, Kept>();
@@ -301,7 +302,7 @@ export function fetchStationIndex(lang: Lang, o: StationFetchOptions, choice = "
 }
 
 /** The station list's deadline: the digest answers it from its warm index (the two-second ceiling, owner 2026-10-26). */
-export const STATION_LIST_TIMEOUT_MS = 2_000;
+export const STATION_LIST_TIMEOUT_MS = SETTINGS.stationListTimeoutMs;
 
 /** One station page of the sitemap: its slug, the day its record last changed and (2.4.6) its name when the digest sent one. */
 export type StationListEntry = { readonly slug: string; readonly day: string; readonly name?: string };

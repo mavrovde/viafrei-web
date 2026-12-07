@@ -18,6 +18,7 @@
  * as gzip in Buffers of their own.
  */
 import { getHeapStatistics } from "node:v8";
+import { SETTINGS } from "./settings.js";
 
 const MiB = 1024 * 1024;
 /** V8's young generation is three semi-spaces; without the flag, the default this Node's V8 sizes (measured: 32 MiB). */
@@ -69,11 +70,11 @@ export const OLD_SPACE_BYTES: number = oldSpaceOf(HEAP_LIMIT_BYTES, process.exec
  * - `motorway` (6.72 MiB), `station` (2.88 MiB): the digest fragments kept for revalidation (`lib/motorway.ts`,
  *   `lib/station.ts`).
  */
-export const HEAP_SHARES = { api: 0.16, search: 0.06, sitemap: 0.06, motorway: 0.07, station: 0.03 } as const;
+export const HEAP_SHARES = { api: SETTINGS.heapShareApi, search: SETTINGS.heapShareSearch, sitemap: SETTINGS.heapShareSitemap, motorway: SETTINGS.heapShareMotorway, station: SETTINGS.heapShareStation } as const;
 export type HeapStore = keyof typeof HEAP_SHARES;
 
 /** The least part of the old space the stores together leave to everything else. */
-export const HEAP_HEADROOM_FRACTION = 0.6;
+export const HEAP_HEADROOM_FRACTION = SETTINGS.heapHeadroomFraction;
 
 /** Refuses shares that are not each above zero, or that together leave less than `HEAP_HEADROOM_FRACTION`. */
 export function checkHeapShares(shares: Readonly<Record<string, number>>): void {

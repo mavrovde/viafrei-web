@@ -15,9 +15,10 @@
  * "Stand {t}, offline") with the time it was kept, on the Berlin clock. No other request is answered.
  */
 import { SW_PATH } from "./star.js";
+import { SETTINGS } from "./settings.js";
 
 export const SW_CACHE = "vf-pages-1";
-export const SW_MAX_PAGES = 20;
+export const SW_MAX_PAGES = SETTINGS.swMaxPages;
 export const MANIFEST_PATH = "/manifest.webmanifest";
 /** The paths a navigation is never kept for, whatever its headers say. */
 export const SW_NEVER = /^\/(?:fragment|internal|_a)\//u;

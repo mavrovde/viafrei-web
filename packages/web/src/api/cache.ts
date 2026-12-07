@@ -54,34 +54,35 @@ import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelop
 import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
 import { LIMITER_PROBLEM, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
+import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
 export type CacheRule = { readonly freshMs: number; readonly maxStaleMs: number };
 /** A path whose answers are never kept: per visitor, or consent-gated. */
 export type CachePolicy = CacheRule | "never";
 
-export const DEFAULT_RULE: CacheRule = { freshMs: 30_000, maxStaleMs: 10 * 60_000 };
+export const DEFAULT_RULE: CacheRule = { freshMs: SETTINGS.apiDefaultFreshMs, maxStaleMs: SETTINGS.apiDefaultMaxStaleMs };
 /** How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this). */
-export const ESSENTIAL_RETRIES = 2;
-export const ESSENTIAL_RETRY_PAUSE_MS = 250;
+export const ESSENTIAL_RETRIES = SETTINGS.essentialRetries;
+export const ESSENTIAL_RETRY_PAUSE_MS = SETTINGS.essentialRetryPauseMs;
 /** The least time an essential read's next attempt is given: with less left of the caller's deadline, none is made. */
-export const ESSENTIAL_MIN_ATTEMPT_MS = 250;
+export const ESSENTIAL_MIN_ATTEMPT_MS = SETTINGS.essentialMinAttemptMs;
 /** The most API calls in flight at once by default: the site key's share of the API's admission (its tier cap). */
-export const API_MAX_IN_FLIGHT = 4;
+export const API_MAX_IN_FLIGHT = SETTING_SPECS.apiMaxInFlight.def;
 /** The variable that sets another number of calls in flight (a positive integer); unset is `API_MAX_IN_FLIGHT`. */
-export const API_MAX_IN_FLIGHT_ENV = "VIAFREI_API_MAX_IN_FLIGHT";
+export const API_MAX_IN_FLIGHT_ENV = SETTING_SPECS.apiMaxInFlight.env;
 /**
  * A read with less than this left of its deadline is not started: it fails at once. 200 ms is the site key's measured
  * answer time once admission is out of the way: storage took 89 ms at the median and 184 ms at p90 on the API's
  * request log of the 2026-12-07 charging switch (29 109 answers of 200; `durationMs` less `admissionWaitMs`), so a
  * read started with this left answers in time about nine times in ten, and a permit is not spent on one that cannot.
  */
-export const LIMITER_MIN_START_MS = 200;
+export const LIMITER_MIN_START_MS = SETTINGS.limiterMinStartMs;
 /**
  * The permits background reads may hold at once: the sitemaps' and the search's held lists, read with deadlines of
  * seconds. With all the permits theirs, a page's reads would wait behind them; with one, three stay for the pages.
  */
-export const BACKGROUND_MAX_IN_FLIGHT = 1;
+export const BACKGROUND_MAX_IN_FLIGHT = SETTINGS.backgroundMaxInFlight;
 
 /** Who a read is for: the page's own (`first`), a card of a page (`card`), or a held list no visitor waits on (`background`). */
 export type ApiLane = "first" | "card" | "background";
@@ -150,12 +151,9 @@ export function createApiLimiter(max: number): ApiLimiter {
   };
 }
 
-/** The calls in flight `env` sets (`API_MAX_IN_FLIGHT_ENV`), else the default; a value that is no positive integer is refused. */
+/** The calls in flight `env` sets (`API_MAX_IN_FLIGHT_ENV`, a setting), else the default; a value out of its range is refused. */
 export function maxInFlightOf(env: Readonly<Record<string, string | undefined>>): number {
-  const v = (env[API_MAX_IN_FLIGHT_ENV] ?? "").trim();
-  if (v === "") return API_MAX_IN_FLIGHT;
-  if (!/^[1-9]\d*$/u.test(v)) throw new Error(`api limiter: ${API_MAX_IN_FLIGHT_ENV} must be a positive integer`);
-  return Number(v);
+  return readSetting("apiMaxInFlight", env);
 }
 
 let siteLimiter: ApiLimiter | null = null;
@@ -184,13 +182,13 @@ export function retryAfterMsOf(v: string | null, nowMs: number = Date.now()): nu
  *    (`speedRowsOn`).
  */
 export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
-  "/v1/driving-rules": { freshMs: 6 * 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 },
-  "/v1/speed-cameras": { freshMs: 60 * 60_000, maxStaleMs: 6 * 60 * 60_000 },
+  "/v1/driving-rules": { freshMs: SETTINGS.drivingRulesFreshMs, maxStaleMs: SETTINGS.drivingRulesMaxStaleMs },
+  "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
 };
 /** The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. */
-export const DEFAULT_BUDGET_BYTES = 64 * 1024 * 1024;
+export const DEFAULT_BUDGET_BYTES = SETTINGS.apiCacheCeilingBytes;
 /** At most one eviction line a minute per cache; each counts the evictions since the last. */
-export const EVICTION_LOG_INTERVAL_MS = 60_000;
+export const EVICTION_LOG_INTERVAL_MS = SETTINGS.evictionLogIntervalMs;
 
 /**
  * A cache's heap budget, bytes: `HEAP_SHARES.api` of the old space `oldSpaceBytes`, at most `DEFAULT_BUDGET_BYTES`,

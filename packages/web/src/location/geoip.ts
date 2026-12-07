@@ -19,6 +19,7 @@
  */
 import { closeSync, fstatSync, openSync, readSync, statSync } from "node:fs";
 import { isIPv4, isIPv6 } from "node:net";
+import { SETTINGS } from "../lib/settings.js";
 
 const MAGIC = "VFGEO1\n\0";
 const HEADER = 32;
@@ -154,7 +155,7 @@ export function openGeoIp(path: string | undefined): GeoIp | null {
 }
 
 /** How often the shared reader looks whether the monthly refresh replaced the file (a rename keeps the old inode open). */
-export const GEOIP_RECHECK_MS = 3_600_000;
+export const GEOIP_RECHECK_MS = SETTINGS.geoipRecheckMs;
 
 let shared: { readonly path: string; readonly geo: GeoIp | null; readonly ino: number; readonly at: number } | undefined;
 

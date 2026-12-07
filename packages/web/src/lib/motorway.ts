@@ -22,6 +22,7 @@ import { viaFragmentCache } from "./fragment-cache.js";
 import { MOTORWAY_TOP_KEPT_SECONDS, keepHome, keptHome } from "./home-kept.js";
 import { digestFetch } from "./agent-class.js";
 import { heapShareBytes } from "./heap-budget.js";
+import { SETTINGS } from "./settings.js";
 
 /**
  * At most this many fragments are kept. Sized at 2.1.13 for 122 motorways × the seven languages of then plus the
@@ -29,7 +30,7 @@ import { heapShareBytes } from "./heap-budget.js";
  * bound below is the one that holds (16 MiB is ~110 Latin or ~55 Cyrillic or Greek fragments of the A7's size),
  * so the count only caps the many small entries.
  */
-export const MOTORWAY_FRAGMENT_CACHE_MAX = 1_000;
+export const MOTORWAY_FRAGMENT_CACHE_MAX = SETTINGS.motorwayFragmentCacheMax;
 /**
  * …and at most this many BYTES of them (2.1.15 review S1): the shell runs in
  * 128 MB with a 96 MB old space, and an A7 fragment is 131–150 KB of text
@@ -37,7 +38,7 @@ export const MOTORWAY_FRAGMENT_CACHE_MAX = 1_000;
  * V8 holds the text (`heapBytesOf`); the least recently used goes first.
  * viafrei-web#116: at most 16 MiB, a share of the old space (`lib/heap-budget.ts`; 6.72 MiB, about 46 A7-sized fragments, on the production flags).
  */
-export const MOTORWAY_FRAGMENT_CACHE_BYTES = heapShareBytes("motorway", 16 * 1024 * 1024);
+export const MOTORWAY_FRAGMENT_CACHE_BYTES = heapShareBytes("motorway", SETTINGS.motorwayStoreCeilingBytes);
 
 /** What a string costs on V8's heap: one byte a character while all are Latin-1, two once one is not (the digest's `heapBytesOf`; the shell imports no digest module). */
 export function heapBytesOf(s: string): number {
@@ -50,7 +51,7 @@ export function heapBytesOf(s: string): number {
  * kept here for revalidation, for at most this long after it was last confirmed (a 200 or a 304). The fragment states
  * its own instants, so the page says how old it is; past this age a miss is a miss.
  */
-export const MOTORWAY_KEPT_SERVE_SECONDS = 1_800;
+export const MOTORWAY_KEPT_SERVE_SECONDS = SETTINGS.motorwayKeptServeSeconds;
 
 type Kept = { readonly etag: string; readonly html: string; readonly bytes: number; readonly at: number };
 const kept = new Map<string, Kept>();
