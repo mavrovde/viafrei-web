@@ -246,17 +246,17 @@ describe("the mock's bundle answers as the API's (listPlaceCards' contract)", ()
 
   it("every card answered: max-age=60 and an ETag", async () => {
     const a = await ask({});
-    expect([a.status, a.cc]).toEqual([200, "public, max-age=60"]);
+    expect([a.status, a.cc]).toEqual([200, "private, max-age=60"]);
     expect(a.etag).toMatch(/^"[0-9a-f]{32}"$/u);
     a.m.assertClean();
   });
 
   it.each([503, 500, 429, 408])("a card failed for a passing cause (%d): at most 15 s", async (status) => {
-    expect((await ask({ listSpeedCameras: () => problem(status, "passing") })).cc).toBe("public, max-age=15");
+    expect((await ask({ listSpeedCameras: () => problem(status, "passing") })).cc).toBe("private, max-age=15");
   });
 
   it.each([404, 403])("a card refused for good (%d): the normal max-age", async (status) => {
-    expect((await ask({ listSpeedCameras: () => problem(status, "refused") })).cc).toBe("public, max-age=60");
+    expect((await ask({ listSpeedCameras: () => problem(status, "refused") })).cc).toBe("private, max-age=60");
   });
 
   it("every card failed, or an answered card with no validator: no-store", async () => {
@@ -339,6 +339,8 @@ describe("the bundle in the site cache", () => {
 
   it("reads Cache-Control: no-store, else max-age", () => {
     expect(cacheControlOf("public, max-age=20")).toEqual({ noStore: false, maxAgeMs: 20_000 });
+    // the API answers the site key private (for the key holder, not a shared cache between): the site keeps it as its own
+    expect(cacheControlOf("private, max-age=15")).toEqual({ noStore: false, maxAgeMs: 15_000 });
     expect(cacheControlOf("no-store")).toEqual({ noStore: true });
     expect(cacheControlOf(null)).toEqual({ noStore: false });
   });

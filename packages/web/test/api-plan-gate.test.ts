@@ -110,6 +110,9 @@ describe("AC3: exec ms per call within the statement's budget", () => {
     expect(Object.keys(real).length).toBeGreaterThan(0);
     expect(() => parseBudgets({ "/v1/nothing": { statements: {} } })).toThrow(/not a GET operation/u);
     expect(() => parseBudgets({ "/v1/germany": { statements: { a: { execMsPerCall: 0 } } } })).toThrow(/positive execMsPerCall/u);
+    // null is a budget not set yet; a missing one is no budget at all
+    expect(parseBudgets({ "/v1/germany": { statements: { a: { execMsPerCall: null } } } })).toEqual({ "/v1/germany": { statements: { a: { execMsPerCall: null } } } });
+    expect(() => parseBudgets({ "/v1/germany": { statements: { a: {} } } })).toThrow(/positive execMsPerCall/u);
     expect(() => parseBudgets({ "/v1/germany": {} })).toThrow(/no statements object/u);
     expect(() => parseBudgets([])).toThrow(/not an object/u);
   });
@@ -206,6 +209,15 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
     await unjudged(answer({ api_lorry_rules: { seqScans: [{ relation: "public.lorry_rules", bytes: 106_496, rows: null }] } }), "rows null", "? /v1/fuel-options api_lorry_rules: sequential scan on public.lorry_rules of unknown size (rows: null), not judged");
   });
 
+  it("a statement named with a null budget (not measured yet): its plan judged, its exec time not, the gate 2", async () => {
+    const pending = JSON.stringify({ ...budgets, "/v1/germany": { statements: { api_lookup_eva: { execMsPerCall: null } } } });
+    const v = await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: { execMs: 1e6 } })), budgetsJson: pending, called });
+    expect(v.code).toBe(2);
+    expect(v.lines).toContain("? /v1/germany api_lookup_eva: no exec budget set in api-statements.json yet, exec ms per call not judged");
+    // the rules that need no budget still judge it: a re-plan is red
+    expect((await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: { plans: 2 } })), budgetsJson: pending, called })).code).toBe(1);
+  });
+
   it("an unjudged plan does not hide a red figure: the gate is 1", async () => {
     const v = await runGate({ env, fetchImpl: stub(200, answer({ api_lookup_eva: { plan: [], plans: 2 } })), budgetsJson, called });
     expect(v.code).toBe(1);
@@ -223,10 +235,17 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
     expect(READ_TIMEOUT_MS).toBe(30_000);
   });
 
-  it("the real budgets file is red today: it names no statements yet", async () => {
+  it("the real budgets file is red today: it names the place cards' statements only, none measured yet", async () => {
+    const file = parseBudgets(JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as unknown);
     const v = await runGate({ env, fetchImpl: stub(200, answer()), budgetsJson: readFileSync(BUDGETS_FILE, "utf8"), called: calledEndpoints(SRC_DIR) });
     expect(v.code).toBe(1);
-    for (const p of calledEndpoints(SRC_DIR)) expect(v.lines).toContain(`✗ ${p}: no statements listed`);
+    for (const p of calledEndpoints(SRC_DIR).filter((x) => x !== "/v1/place-cards")) expect(v.lines).toContain(`✗ ${p}: no statements listed`);
+    // the bundle's: the 45 statements the API's PlacePageStatements() names, each without a budget yet
+    const cards = Object.entries(file["/v1/place-cards"]!.statements);
+    expect(cards).toHaveLength(45);
+    expect(cards.every(([n, b]) => n.startsWith("api_") && b.execMsPerCall === null)).toBe(true);
+    expect(v.lines).not.toContain("✗ /v1/place-cards: no statements listed");
+    expect(v.lines).toContain("✗ /v1/place-cards api_zones_at: the API reports no such statement");
   });
 });
 

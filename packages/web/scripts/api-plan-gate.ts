@@ -63,8 +63,11 @@ export type StatementStats = {
 };
 export type OpsWindow = { readonly seconds: number; readonly from: string; readonly to: string };
 export type OpsAnswer = { readonly window: OpsWindow; readonly statements: ReadonlyMap<string, StatementStats> };
-/** `api-statements.json`: per endpoint the site calls, its statements and each one's exec budget. */
-export type StatementBudgets = Readonly<Record<string, { readonly statements: Readonly<Record<string, { readonly execMsPerCall: number }>> }>>;
+/**
+ * `api-statements.json`: per endpoint the site calls, its statements and each one's exec budget. A budget of `null`
+ * is a statement named and not yet measured: rules 1, 2 and 4 judge it, rule 3 cannot (the gate could not check).
+ */
+export type StatementBudgets = Readonly<Record<string, { readonly statements: Readonly<Record<string, { readonly execMsPerCall: number | null }>> }>>;
 export type Verdict = { readonly code: 0 | 1 | 2; readonly lines: readonly string[] };
 
 export class Unjudgeable extends Error {}
@@ -142,7 +145,7 @@ export function parseStatements(body: unknown): OpsAnswer {
   return { window, statements };
 }
 
-/** The budgets file, read strictly: every endpoint a contract path, every budget a positive number. */
+/** The budgets file, read strictly: every endpoint a contract path, every budget a positive number or `null` (not set yet). */
 export function parseBudgets(raw: unknown): StatementBudgets {
   if (!isObj(raw)) throw new Unjudgeable("api-statements.json is not an object");
   for (const [path, e] of Object.entries(raw)) if (!path.startsWith("$")) checkBudgetEntry(path, e);
@@ -156,7 +159,8 @@ function checkBudgetEntry(path: string, e: unknown): void {
   if (!isObj(st)) throw new Unjudgeable(`api-statements.json: ${path} has no statements object`);
   for (const [n, b] of Object.entries(st)) {
     const ms = isObj(b) ? b["execMsPerCall"] : undefined;
-    // NaN is refused too, as the old `!(ms > 0)` did
+    // NaN is refused too, as the old `!(ms > 0)` did; `null` is a budget not set yet, a missing key is refused
+    if (ms === null) continue;
     if (typeof ms !== "number" || Number.isNaN(ms) || ms <= 0) throw new Unjudgeable(`api-statements.json: ${path} ${n} has no positive execMsPerCall`);
   }
 }
@@ -219,7 +223,7 @@ interface Findings {
 }
 
 /** Rules 1-3 for one listed statement of one endpoint. */
-function judgeStatement(path: string, name: string, budget: number, s: StatementStats | undefined, to: number, f: Findings): void {
+function judgeStatement(path: string, name: string, budget: number | null, s: StatementStats | undefined, to: number, f: Findings): void {
   if (s === undefined) {
     f.red.push(`✗ ${path} ${name}: the API reports no such statement`);
     return;
@@ -243,7 +247,8 @@ function judgeStatement(path: string, name: string, budget: number, s: Statement
   f.lines.push(`  ${name.padEnd(40)} ${String(s.calls).padStart(7)} ${String(s.plans).padStart(8)} ${pct(replanned).padStart(11)} ${f1(s.planMs / spanS).padStart(10)} ${f1(s.execMs / spanS).padStart(10)} ${f1(perCall).padStart(13)}`);
   if (s.plans > 0) f.red.push(`✗ ${path} ${name}: re-planned ${pct(replanned)} (${String(s.plans)} plans in ${String(s.calls)} calls)`);
   if (temp > 0) f.red.push(`✗ ${path} ${name}: ${String(temp)} temp blocks (${String(s.tempBlocksRead)} read, ${String(s.tempBlocksWritten)} written)`);
-  if (perCall > budget) f.red.push(`✗ ${path} ${name}: exec ${f1(perCall)} ms per call, over its budget of ${String(budget)} ms`);
+  if (budget === null) f.unjudged.push(`? ${path} ${name}: no exec budget set in api-statements.json yet, exec ms per call not judged`);
+  else if (perCall > budget) f.red.push(`✗ ${path} ${name}: exec ${f1(perCall)} ms per call, over its budget of ${String(budget)} ms`);
 }
 
 /** The verdict: rules 1-4 over one ops answer, the budgets and the endpoints the site calls. */

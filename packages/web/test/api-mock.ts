@@ -274,7 +274,7 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
     }
     const statuses = Object.values(cards).map((c) => c.status);
     const passing = statuses.some((s) => s >= 500 || s === 429 || s === 408);
-    const cacheControl = unversioned || statuses.every((s) => s !== 200) ? "no-store" : passing ? "public, max-age=15" : "public, max-age=60";
+    const cacheControl = unversioned || statuses.every((s) => s !== 200) ? "no-store" : passing ? "private, max-age=15" : "private, max-age=60";
     const etag = `"${createHash("sha256").update(tags.join(";")).digest("hex").slice(0, 32)}"`;
     return { status: 200, body: { data: cards, meta: { generatedAt: new Date(0).toISOString(), attribution: [] }, links: {} }, headers: { "cache-control": cacheControl, etag } };
   };
