@@ -196,21 +196,26 @@ jobs:
   # GITHUB_TOKEN, and need nothing but contents: read. No npm cache: like the gate, they restore
   # nothing another run wrote.
   #
-  # Every job here is capped at 30 minutes (viafrei-web#51, the owner's decision 18 in #55). The
-  # suite took 40 minutes in one job (release runs 43794891967 and 44390295238: 40.6 and 40.1 min,
-  # a11y.e2e.ts alone ~13), so it runs as four file shards side by side (`--shard k/4`: disjoint,
-  # together every file), and the judgements (page weight, Lighthouse, latency, visual: ~9 min)
-  # in a fifth job beside them. `web` is the fan-in publish needs, under the name it always had.
+  # Every job here is capped at 15 minutes, the owner's cap per job (it was 30: viafrei-web#51,
+  # the owner's decision 18 in #55). The suite took 40 minutes in one job (release runs 43794891967
+  # and 44390295238), so it runs as file shards side by side (`--shard k/6`: disjoint, together every
+  # file), and the judgements (page weight, Lighthouse, latency, visual: ~12 min) in a job beside
+  # them. A shard's files are chosen by their measured seconds (packages/web/e2e/shard-plan.ts,
+  # shard-seconds.json), not by vitest's hash of their path: in release run 47804545479 the hash gave
+  # shard 1 of 4 a11y.e2e.ts (1014 s), tiles.e2e.ts and site.e2e.ts, 1448 s against 231–383 s for the
+  # others. The axe audit is now four files of its own (a11y-axe-<k>.e2e.ts, ~244 s each), and the
+  # six shards plan ~395 s of tests each, ~8 min of job with the ~80 s of setup.
+  # `web` is the fan-in publish needs, under the name it always had.
   web-e2e:
     name: Web browser suite shard
     needs: gate
     if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     permissions:
       contents: read
     steps:
@@ -246,14 +251,15 @@ jobs:
       - name: Browser suite (CSP, consent, tiles, legal, routes, links, hreflang, axe in both schemes), one shard
         env:
           SHARD: ${{ matrix.shard }}
-        run: npm run web:e2e -- --shard="$SHARD/4"
+        run: npm run web:e2e -- --shard="$SHARD/6"
 
   web-judge:
     name: Web judged (page weight, Lighthouse, latency, visual)
     needs: gate
     if: needs.gate.outputs.publish == 'true' || needs.gate.outputs.browser == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # measured 11.7 min (release run 47804545479)
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -361,8 +367,8 @@ jobs:
     needs: [gate, web, snyk]
     if: needs.gate.outputs.publish == 'true'
     runs-on: ubuntu-24.04
-    # measured 2.3 min (release run 43794891967); capped at 30 with every job here (viafrei-web#51)
-    timeout-minutes: 30
+    # measured 2.3 min (release run 43794891967); capped at 15 with every job here
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
@@ -479,7 +485,7 @@ jobs:
     name: Verify the published image
     needs: [gate, publish]
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: read

@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import { TimedSequencer } from "./e2e/timed-sequencer.js";
 
 /**
  * The browser-level spikes (#376 S2, S3) run against the BUILT server, so they
@@ -16,5 +17,7 @@ export default defineConfig({
     testTimeout: 60_000,
     hookTimeout: 60_000,
     fileParallelism: false,
+    // `--shard k/n` cut by each file's measured seconds (e2e/shard-plan.ts), not by the hash of its path
+    sequence: { sequencer: TimedSequencer },
   },
 });
