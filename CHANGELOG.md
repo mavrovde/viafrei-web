@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.9.1](https://github.com/mavrovde/viafrei-web/compare/v0.9.0...v0.9.1) (2026-12-07)
+
+
+### Fixed
+
+* **charging:** fewer API reads per page; a refused read never refuses the page ([#136](https://github.com/mavrovde/viafrei-web/issues/136)) ([bc97211](https://github.com/mavrovde/viafrei-web/commit/bc972110923b296423aa4d90ebc3f7e8be0856f7))
+
+
+### Build and CI
+
+* release browser shards by measured time, every job within 15 minutes ([#134](https://github.com/mavrovde/viafrei-web/issues/134)) ([4ff8d3c](https://github.com/mavrovde/viafrei-web/commit/4ff8d3ceb998823e1e1044696f02f45ead0e1b2e))
+
 ## [0.9.0](https://github.com/mavrovde/viafrei-web/compare/v0.8.1...v0.9.0) (2026-12-07)
 
 
