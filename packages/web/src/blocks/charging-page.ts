@@ -22,7 +22,7 @@
 import { esc, landNameOf, PAGE_HEAD_COPY, raw, statusLine, type StatusLamp } from "@viafrei/design";
 import { mapLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
-import { API_MAX_TIMEOUT_MS } from "../api/client.js";
+import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { creditLine, momentText } from "../home/tiles-render.js";
@@ -632,7 +632,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   // the page's one deadline: the reads after the site's are given what is left of it, so a queued read waits within
   // the page's time, never a deadline of its own after it
   const endsAt = Date.now() + (o.timeoutMs ?? API_MAX_TIMEOUT_MS);
-  const apiLang = lang === "de" ? "de" : "en";
+  const apiLang = apiLangOf(lang);
   // the one read the page cannot stand without: a refusal (429) with nothing held is asked again (`essential`), so a
   // busy moment of the API's admission is a slower page, not a 503
   const answer = await cache.get<unknown, typeof CHARGING_SITE_PATH>(CHARGING_SITE_PATH, { chargingId: slug }, { apiLang, essential: true, ...t });

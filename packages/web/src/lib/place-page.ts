@@ -16,7 +16,7 @@ import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js
 import { esc } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
-import { API_MAX_TIMEOUT_MS } from "../api/client.js";
+import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { PLACE_CARDS_BUNDLE, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { readBlock } from "../blocks/common.js";
@@ -126,7 +126,7 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   // one deadline for the page: the reads after the place's own lookup are given what is left of it, so a card read
   // queued at the limiter waits within the page's time, as on the charging page
   const endsAt = Date.now() + (api.timeoutMs ?? API_MAX_TIMEOUT_MS);
-  const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: lang === "de" ? "de" : "en", first: true, ...t0 });
+  const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), first: true, ...t0 });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (o.state === "not-found") return { kind: keyNotFound("getPlaceOverview") };
   if (o.state !== "fresh" && o.state !== "stale") return { kind: "unavailable" };
@@ -142,7 +142,7 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   const asking = api.request !== undefined && personAsks(api.request, "document") ? readPlaceAsks(api.cache, lang, at, cards, left) : null;
   // today's low-emission-zone block: the published boundary at the place's point, the curated entry of the place
   const zoneRead = bundled === null ? readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), left) : bundled.then((r) => r.zone);
-  const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { apiLang: lang === "de" ? "de" : "en", first: true, ...left }), zoneRead]);
+  const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { apiLang: apiLangOf(lang), first: true, ...left }), zoneRead]);
   const reads = { ...cardReads, zone };
   const ags = agsOf(where.state === "fresh" || where.state === "stale" ? where.envelope.data : null);
   const now = api.now?.() ?? new Date();

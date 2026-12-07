@@ -39,6 +39,7 @@ import type { BlockRead } from "../blocks/common.js";
 import { metaOf } from "../home/germany-now.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
+import { apiLangOf } from "../api/client.js";
 
 export type StationPageAnswer =
   | { readonly kind: "unavailable" }
@@ -105,7 +106,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   if (a.kind === "none") return { kind: "missing" };
   if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
   const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
-  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: lang === "de" ? "de" : "en", ...t });
+  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangOf(lang), ...t });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
   if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };

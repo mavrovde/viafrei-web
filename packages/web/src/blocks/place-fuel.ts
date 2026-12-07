@@ -35,6 +35,7 @@ import type { RenderContext } from "../home/tiles-render.js";
 import { atOf, berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { SETTINGS } from "../lib/settings.js";
+import { apiLangOf } from "../api/client.js";
 
 /** The ruling's credit line, verbatim: the answer must carry exactly this text, linked to `TANKERKOENIG_URL`. */
 export const TANKERKOENIG_CREDIT = "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet";
@@ -291,7 +292,7 @@ export async function readPlaceFuel(cache: ApiCache, lang: Lang, at: string, o: 
 /** One read through the site cache, with the envelope's `osmWithoutPrice` kept beside the data; null when it did not hold. */
 async function readFuelEnvelope(cache: ApiCache, lang: Lang, at: string, radiusM: number, o: { readonly timeoutMs?: number }): Promise<FuelBlock | null> {
   const params = { at, radius_m: radiusM, limit: FUEL_STATIONS_READ, sort: "distance" } as const;
-  const answer = await cache.get<unknown>("/v1/fuel-options", params, { apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>("/v1/fuel-options", params, { apiLang: apiLangOf(lang), ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope as unknown as Record<string, unknown>;
   const meta = metaOf(e["meta"]);
@@ -304,7 +305,7 @@ async function readFuelEnvelope(cache: ApiCache, lang: Lang, at: string, radiusM
  */
 export async function placePointOf(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<string | null | undefined> {
   if (!isPlaceSlug(slug)) return null;
-  const answer = await cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), ...o });
   // the API takes the slug, so its 404 is no place (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (answer.state === "not-found") return keyNotFound("getPlaceOverview") === "missing" ? null : undefined;
   if (answer.state !== "fresh" && answer.state !== "stale") return undefined;
@@ -359,7 +360,7 @@ export async function fuelHereFromApi(
  * (`inside` false), see `gemeindeOf`.
  */
 export async function gemeindeOfPoint(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly visitor?: boolean; readonly nearest?: boolean } = {}): Promise<{ readonly label: string; readonly slug: string } | null> {
-  const answer = await cache.get<unknown>("/v1/location", { at }, { apiLang: lang === "de" ? "de" : "en", ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.visitor === true ? { visitor: true } : {}) });
+  const answer = await cache.get<unknown>("/v1/location", { at }, { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.visitor === true ? { visitor: true } : {}) });
   return answer.state !== "fresh" && answer.state !== "stale" ? null : gemeindeOf(answer.envelope.data, o.nearest === true ? { nearest: true } : {});
 }
 

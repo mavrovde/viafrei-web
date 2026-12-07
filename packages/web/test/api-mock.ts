@@ -229,7 +229,7 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
   };
   // `listPlaceCards`, as the API builds it: each card is what its own operation answers the card's query (the same
   // fixture, the same `respond` override, the same parameter check), status and body; the bundle is a 200 whenever its
-  // own query holds, max-age while every card answered, no-store when one did not. Its cards are no calls of their own.
+  // own query holds, max-age=60 while every card answered, a short one (5 s) when one did not. Its cards are no calls of their own.
   const bundleOf = async (url: URL): Promise<MockReply> => {
     const q = url.searchParams;
     const at = q.get("at") ?? "";
@@ -247,7 +247,7 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
       cards[card] = { status: r.status, answer: r.body };
     }
     const all = Object.values(cards).every((c) => c.status === 200);
-    return { status: 200, body: { data: cards, meta: { generatedAt: new Date(0).toISOString(), attribution: [] }, links: {} }, headers: { "cache-control": all ? "public, max-age=60" : "no-store" } };
+    return { status: 200, body: { data: cards, meta: { generatedAt: new Date(0).toISOString(), attribution: [] }, links: {} }, headers: { "cache-control": all ? "public, max-age=60" : "public, max-age=5" } };
   };
   const answerOf = (op: MockOp, url: URL): Promise<MockReply> => {
     const keys = [...new Set(url.searchParams.keys())];

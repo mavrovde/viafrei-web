@@ -7,7 +7,7 @@
  * `PLACE_CARD_PATHS` names each card's own operation, so the site cache keeps of a card what it keeps of that
  * operation's answer (`trimSiteAnswer`), and the cards render from it as from their single reads.
  */
-import type { ApiGetPath } from "./client.js";
+import type { ApiEnvelope, ApiGetPath } from "./client.js";
 
 /** The bundled card read's path. */
 export const PLACE_CARDS_PATH = "/v1/place-cards" as const satisfies ApiGetPath;
@@ -28,3 +28,12 @@ export const PLACE_CARD_PATHS = {
   neighbours: "/v1/places/{placeId}/neighbours",
 } as const satisfies Readonly<Record<string, ApiGetPath>>;
 export type PlaceCardKey = keyof typeof PLACE_CARD_PATHS;
+
+const isObj = (v: unknown): v is Readonly<Record<string, unknown>> => typeof v === "object" && v !== null && !Array.isArray(v);
+/** The cards of a bundle that answered (status 200, an envelope), by name: what the site cache keeps as each card's last good answer. */
+export function answeredCards(envelope: ApiEnvelope<unknown>): Readonly<Record<string, unknown>> {
+  const out: Record<string, unknown> = {};
+  if (!isObj(envelope.data)) return out;
+  for (const [k, c] of Object.entries(envelope.data)) if (isObj(c) && c["status"] === 200 && isObj(c["answer"])) out[k] = c;
+  return out;
+}

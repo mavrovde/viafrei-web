@@ -28,6 +28,7 @@ import { LIVE_LANGS, type Lang } from "../site/pages.js";
 import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { addressText, distanceText, priceText, rulingLinesOf, stationOf, type FuelStation } from "./place-fuel.js";
+import { apiLangOf } from "../api/client.js";
 
 /** The ruling's area: one point, 10 km at most, nearest first. */
 export const EXAMPLE_FUEL_RADIUS_M = 10_000;
@@ -57,7 +58,7 @@ const ROOT = `<div class="${EXAMPLE_FUEL_ROOT}">`;
 export async function readExampleFuel(cache: ApiCache, lang: Lang, key: ExampleFuelKey, o: { readonly timeoutMs?: number } = {}): Promise<BlockRead | null> {
   const ex = EXAMPLE_FUEL[key];
   const params = { at: ex.at, radius_m: EXAMPLE_FUEL_RADIUS_M, fuel: ex.grade, limit: EXAMPLE_FUEL_LIMIT, sort: "distance" } as const;
-  const answer = await cache.get<unknown>("/v1/fuel-options", params, { apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>("/v1/fuel-options", params, { apiLang: apiLangOf(lang), ...o });
   // owner 2026-12-02: no stale or invented values — only the API's own fresh answer is shown
   if (answer.state !== "fresh") return null;
   const meta = metaOf((answer.envelope as unknown as Record<string, unknown>)["meta"]);

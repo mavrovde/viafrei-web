@@ -48,6 +48,7 @@ import { creditsFor, offerHtml } from "./motorway-layers.js";
 import { ADAPTER_LICENCE } from "../home/tiles-render.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
+import { apiLangOf } from "../api/client.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -324,8 +325,9 @@ const cityOf = (town: string | null | undefined): string | null => (town !== nul
  * with the neighbouring towns of `placeId` when it is given: each card is its own operation's answer at the query
  * the single read asks, so it renders as that read's. The read is the limiter's card lane, under the caller's deadline;
  * its freshness is the bundle's own (its age, stale or not), the shortest of its cards' (`honourCacheControl`).
- * A card whose status is no 200 is that card's failure alone: the copy held before, while the site may still serve
- * it, else the card's error, as a failed single read is; the bundle not read at all is every card's error.
+ * A card whose status is no 200 is that card's failure alone: its last good answer kept beside the bundle
+ * (`partsOf`), stale, while the site may still serve it, else the card's error, as a failed single read is; the
+ * bundle not read at all is every card's error.
  * The lorry card is its two kinds merged (`mergedRows`) and the speed card the point's own answer: the bundle asks
  * at the point, as the single reads do when their cell's answer is not exact (`readLorryKind`, `readSpeedCell`).
  */
@@ -339,7 +341,7 @@ export async function readPlaceCardsBundle(
   const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
     PLACE_CARDS_PATH,
     { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
-    { apiLang: lang === "de" ? "de" : "en", ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
+    { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
   );
   const read = answer.state === "fresh" || answer.state === "stale";
   const cardOf = (data: unknown, k: PlaceCardKey, heldMs: number, stale: boolean): BlockRead | null => {
@@ -352,8 +354,9 @@ export async function readPlaceCardsBundle(
   const card = (k: PlaceCardKey): BlockRead | null => {
     if (!read) return null;
     const now = cardOf(answer.envelope.data, k, answer.ageMs, answer.state === "stale");
-    if (now !== null || answer.state !== "fresh" || answer.held === undefined) return now;
-    return cardOf(answer.held.envelope.data, k, answer.held.ageMs, true);
+    const held = answer.parts?.[k];
+    // a card this answer failed: its last good answer, stale, while the site may serve it (`partsOf`)
+    return now !== null || held === undefined ? now : cardOf({ [k]: held.value }, k, held.ageMs, true);
   };
   const lorryParks = card("lorryParks");
   const restAreas = card("restAreas");

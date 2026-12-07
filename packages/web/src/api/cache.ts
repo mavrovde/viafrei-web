@@ -55,19 +55,28 @@ import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
 import { LIMITER_PROBLEM, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
+import { answeredCards } from "./place-cards.js";
 
 /** How long a copy is served without asking (`freshMs`), and how old the last good copy may be when the API fails. */
 export type CacheRule = {
   readonly freshMs: number;
   readonly maxStaleMs: number;
   /**
-   * The answer's own Cache-Control is honoured (the bundled card read's, whose max-age is the shortest of its cards'
-   * and which is no-store while a card failed): a copy is fresh for its max-age when that is shorter than `freshMs`,
-   * and a no-store answer is handed on but not kept. The copy held before stays as it was, and its answer rides along
-   * (`held`) while it is no older than `maxStaleMs`, so a caller can serve a failed part of the new answer from it.
+   * The answer's own Cache-Control is honoured (the bundled card read's, whose max-age is the shortest of its cards',
+   * a short one while a card failed): a copy is fresh for its max-age when that is shorter than `freshMs`, and a
+   * no-store answer is handed on but not kept.
    */
   readonly honourCacheControl?: boolean;
+  /**
+   * The parts of an answer that answered (the bundled read's cards with status 200), by name. With it, the cache keeps
+   * each part's last good answer beside the copy (`parts`): a part the newest answer failed is answered by the one an
+   * earlier answer gave, with that answer's age. A held part never refreshes: it keeps the time of the answer it came
+   * from, a revalidation (304) or a newer copy does not restart it, so it ages out at `maxStaleMs` and is dropped.
+   */
+  readonly partsOf?: (envelope: ApiEnvelope<unknown>) => Readonly<Record<string, unknown>>;
 };
+/** A part's last good answer (`CacheRule.partsOf`) and its age. */
+export type HeldPart = { readonly value: unknown; readonly ageMs: number };
 
 /** An answer's Cache-Control as the cache honours it: no-store, else its max-age in ms when it names one. */
 export function cacheControlOf(v: string | null): { readonly noStore: boolean; readonly maxAgeMs?: number } {
@@ -199,12 +208,13 @@ export function retryAfterMsOf(v: string | null, nowMs: number = Date.now()): nu
  *    a past day's check; a copy held across midnight still does, and the cards drop it when they render
  *    (`speedRowsOn`);
  *  - `/v1/place-cards`: the bundled card read, kept by the default rule within its own Cache-Control (`honourCacheControl`):
- *    fresh no longer than its max-age, the shortest of its cards' own, and never kept while a card failed (no-store).
+ *    fresh no longer than its max-age, the shortest of its cards' own (a short one while a card failed); each card's
+ *    last good answer kept beside it (`partsOf`), so a card that fails is answered by an earlier one while it may.
  */
 export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
   "/v1/driving-rules": { freshMs: SETTINGS.drivingRulesFreshMs, maxStaleMs: SETTINGS.drivingRulesMaxStaleMs },
   "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
-  "/v1/place-cards": { ...DEFAULT_RULE, honourCacheControl: true },
+  "/v1/place-cards": { ...DEFAULT_RULE, honourCacheControl: true, partsOf: answeredCards },
 };
 /** The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116. */
 export const DEFAULT_BUDGET_BYTES = SETTINGS.apiCacheCeilingBytes;
@@ -248,10 +258,10 @@ export type CachedAnswer<T> =
       readonly state: "fresh";
       readonly envelope: ApiEnvelope<T>;
       readonly ageMs: number;
-      /** A no-store answer of a `honourCacheControl` path, not kept: the copy held before it, while no older than its rule's `maxStaleMs`. */
-      readonly held?: { readonly envelope: ApiEnvelope<T>; readonly ageMs: number };
+      /** A `partsOf` path: each part's last good answer, no older than the rule's `maxStaleMs`. */
+      readonly parts?: Readonly<Record<string, HeldPart>>;
     }
-  | { readonly state: "stale"; readonly envelope: ApiEnvelope<T>; readonly ageMs: number }
+  | { readonly state: "stale"; readonly envelope: ApiEnvelope<T>; readonly ageMs: number; readonly parts?: Readonly<Record<string, HeldPart>> }
   | { readonly state: "not-found" }
   | { readonly state: "error" };
 
@@ -307,7 +317,9 @@ export type ApiCache = {
   readonly stats: () => { readonly entries: number; readonly bytes: number; readonly budgetBytes: number; readonly apiCalls: number };
 };
 
-type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number };
+/** A part's last good answer and when it was read (`CacheRule.partsOf`). */
+type Part = { readonly value: unknown; readonly at: number };
+type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number; readonly parts?: ReadonlyMap<string, Part> };
 type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null }
   | { readonly kind: "not-modified"; readonly cacheControl: string | null }
@@ -421,11 +433,32 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     }
   };
 
+  // `partsOf`: each part's last good answer after `envelope` (read at `at`): its own parts, else the ones held before
+  // that are no older than `maxStaleMs`; and the heap the held ones cost beyond the envelope's
+  const partsAfter = (rule: CacheRule, envelope: ApiEnvelope<unknown>, at: number, before: ReadonlyMap<string, Part> | undefined): { parts: Map<string, Part>; bytes: number } | undefined => {
+    if (rule.partsOf === undefined) return undefined;
+    const parts = new Map<string, Part>();
+    let bytes = 0;
+    for (const [k, v] of before ?? []) {
+      if (now() - v.at > rule.maxStaleMs) continue;
+      parts.set(k, v);
+    }
+    for (const [k, v] of Object.entries(rule.partsOf(envelope))) parts.set(k, { value: v, at });
+    for (const v of parts.values()) if (v.at !== at) bytes += Math.ceil(Buffer.byteLength(JSON.stringify(v.value) ?? "") * HEAP_FACTOR);
+    return { parts, bytes };
+  };
+  const partsNow = (rule: CacheRule, parts: ReadonlyMap<string, Part> | undefined): { parts?: Readonly<Record<string, HeldPart>> } => {
+    if (parts === undefined) return {};
+    const out: Record<string, HeldPart> = {};
+    for (const [k, v] of parts) if (now() - v.at <= rule.maxStaleMs) out[k] = { value: v.value, ageMs: now() - v.at };
+    return { parts: out };
+  };
+
   const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, essential: boolean, first: boolean): Promise<CachedAnswer<unknown>> => {
     const held = entries.get(key);
     if (held !== undefined && now() - held.storedAt <= held.freshMs) {
       touch(key, held);
-      return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt };
+      return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt, ...partsNow(rule, held.parts) };
     }
     const started = now();
     let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first ? "first" : o.background === true ? "background" : "card");
@@ -447,13 +480,12 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return m === undefined ? rule.freshMs : Math.min(rule.freshMs, m);
     };
     if (r.kind === "ok") {
-      if (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore) {
-        const before = entries.get(key);
-        const age = before === undefined ? Infinity : now() - before.storedAt;
-        return age <= rule.maxStaleMs && before !== undefined ? { state: "fresh", envelope: r.envelope, ageMs: 0, held: { envelope: before.envelope, ageMs: age } } : { state: "fresh", envelope: r.envelope, ageMs: 0 };
-      }
-      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES, freshMs: freshOf(r.cacheControl) });
-      return { state: "fresh", envelope: r.envelope, ageMs: 0 };
+      const before = entries.get(key);
+      const after = partsAfter(rule, r.envelope, now(), before?.parts);
+      if (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore) return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
+      const bytes = Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES + (after?.bytes ?? 0);
+      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes, freshMs: freshOf(r.cacheControl), ...(after === undefined ? {} : { parts: after.parts }) });
+      return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
     }
     if (r.kind === "gone") {
       drop(key);
@@ -465,10 +497,11 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       last.storedAt = now();
       last.freshMs = freshOf(r.cacheControl);
       touch(key, last);
-      return { state: "fresh", envelope: last.envelope, ageMs: 0 };
+      // the copy is the same answer, so its own parts keep their time: the revalidation does not restart them
+      return { state: "fresh", envelope: last.envelope, ageMs: 0, ...partsNow(rule, last.parts) };
     }
     const age = now() - last.storedAt;
-    return age <= rule.maxStaleMs ? { state: "stale", envelope: last.envelope, ageMs: age } : { state: "error" };
+    return age <= rule.maxStaleMs ? { state: "stale", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) } : { state: "error" };
   };
 
   return {
