@@ -598,16 +598,43 @@ export function zoneNameOf(row: Readonly<Record<string, unknown>>): string {
   return /umweltzone/iu.test(name) ? name : `Umweltzone ${name}`;
 }
 
-type ZoneEntry = { readonly name: string; readonly plakette: string | null; readonly covered: boolean };
+/**
+ * The curated entry: its name, plaque and whether it states its zone; and, since viafrei-api 2.7.1, its own texts in the
+ * answer's language (`zone`: what it covers or when it was lifted; `excludedText`: why its data is not passed on;
+ * `unconfirmed` / `unconfirmedNote`: its open doubt, bare and as the platform tells it; `source`: its source's name),
+ * null where the answer carries none (an entry named only by the verdict's plaque).
+ */
+type ZoneEntry = { readonly name: string; readonly plakette: string | null; readonly covered: boolean; readonly zone: string | null; readonly excludedText: string | null; readonly unconfirmed: string | null; readonly unconfirmedNote: string | null; readonly source: string | null };
+
+const NO_TEXTS = { zone: null, excludedText: null, unconfirmed: null, unconfirmedNote: null, source: null } as const;
 
 /** The curated list's entry that speaks for the point: its Gemeinde's (`zoneCity`, one the list holds), else the one the verdict's plaque names. */
 function zoneEntryOf(data: Readonly<Record<string, unknown>>, plaque: Readonly<Record<string, unknown>> | null): ZoneEntry | null {
   const c = isObj(data["zoneCity"]) ? data["zoneCity"] : null;
   const name = c === null ? null : str(c["name"]);
-  if (c !== null && name !== null && c["covered"] === true) return { name, plakette: str(c["plakette"]), covered: true };
+  if (c !== null && name !== null && (c["covered"] === true || c["excluded"] === true))
+    return { name, plakette: str(c["plakette"]), covered: c["excluded"] !== true, zone: str(c["zone"]), excludedText: str(c["excludedText"]), unconfirmed: str(c["unconfirmed"]), unconfirmedNote: str(c["unconfirmedNote"]), source: str(c["source"]) };
   const entry = plaque === null ? null : str(plaque["entry"]);
   if (plaque === null || entry === null || plaque["from"] !== "curated_entry") return null;
-  return { name: entry, plakette: str(plaque["plakette"]), covered: plaque["covered"] === true };
+  return { name: entry, plakette: str(plaque["plakette"]), covered: plaque["covered"] === true, ...NO_TEXTS };
+}
+
+/** The plaque sentence the tool's own zone line carries after a green zone's description (German and English). */
+export const LEZ_GREEN_PLAQUE = {
+  de: "Erforderlich: die grüne Plakette (Schadstoffgruppe 4). Sie gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten gegen Vorlage der Zulassungsbescheinigung Teil I.",
+  en: "Required: the green plaque (emission group 4). You can buy it at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages on presentation of the vehicle registration document (part I).",
+} as const;
+
+/**
+ * The German and English pages print the tool's own zone sentence (today's `lezZoneSentence`): "<name>: <zone>
+ * <excluded text, or the green plaque> (<source>; <not confirmed: … — check the source>)", from the entry's texts the
+ * answer carries; null when it carries no description or no source (the plain sentences then speak).
+ */
+function toolZoneSentence(lang: "de" | "en", e: ZoneEntry): string | null {
+  if (e.zone === null || e.source === null) return null;
+  const parts = [e.zone, ...(e.excludedText !== null ? [e.excludedText] : e.plakette === "green" ? [LEZ_GREEN_PLAQUE[lang]] : [])];
+  const source = e.unconfirmedNote === null ? e.source : `${e.source}; ${e.unconfirmedNote}`;
+  return `${nameHtml(e.name)}${esc(`: ${parts.join(" ")} (${source})`)}`;
 }
 
 /** `copy` filled with the entry's name (as a name) and `d`, escaped. */
@@ -621,12 +648,16 @@ const withName = (copy: string, name: string, d = ""): string => esc(fill(copy, 
  */
 function zoneEntryHtml(lang: Lang, e: ZoneEntry, liftedOn: string | null, pageSlug: string | null): string {
   const z = BLOCKS_COPY[lang].place.zone;
-  if (liftedOn !== null) return withName(z.lifted, e.name, zoneDay(lang, liftedOn));
-  if (!e.covered) return withName(z.excluded, e.name);
+  const tool = lang === "de" || lang === "en" ? toolZoneSentence(lang, e) : null;
+  if (tool !== null) return tool;
+  // beyond German and English: the operative fact in the page's words, that a detail is open, and the source by name
+  const tail = (e.unconfirmed === null ? "" : ` ${esc(z.doubt)}`) + (e.source === null ? "" : ` ${esc(fill(z.source, { s: "\u0000" })).replace("\u0000", nameHtml(e.source))}`);
+  if (liftedOn !== null) return withName(z.lifted, e.name, zoneDay(lang, liftedOn)) + tail;
+  if (!e.covered) return withName(z.excluded, e.name) + tail;
   if (e.plakette !== "green") return "";
   const link = pageSlug === null ? "" : `<a href="${esc(placePath("de", pageSlug))}" hreflang="de">${esc(z.extentLink)}</a>`;
   const extent = lang === "de" || lang === "en" || link === "" ? "" : ` ${esc(fill(z.extent, { link: "\u0000" })).replace("\u0000", link)}`;
-  return withName(z.green, e.name) + extent;
+  return withName(z.green, e.name) + extent + tail;
 }
 
 /** A zone data's day as today's sentences print it: German and English the tool's (`lezDay`: 24.06.2025, 2025-06-24), the others a calendar day. */

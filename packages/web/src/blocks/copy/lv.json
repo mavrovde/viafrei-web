@@ -579,6 +579,112 @@
       "stretch": "Rādīt posmu ap {junction}",
       "stand": "uz {t}",
       "moreInGroup": "un vēl {n} — meklējiet precīzāk"
+    },
+    "messages": {
+      "wording": "Izdevēja formulējums ({source}):",
+      "wordingGerman": "Izdevēja formulējums ir vāciskajā lapā.",
+      "alsoBy": "ziņoja arī: {list}",
+      "none": "Mūsu nolasītajos avotos uz {road} nav neviena policijas vai federālās zemes satiksmes ziņojuma.",
+      "error": "Policijas un federālo zemju satiksmes ziņojumus pašlaik neizdevās nolasīt.",
+      "more": "Vēl ziņojumi: {n} — tie tiek ņemti vērā luksoforā.",
+      "truncated": "Šim autobānam ir vairāk ziņojumu, nekā lapa nolasa vienlaikus; saraksts nav pilnīgs.",
+      "coverage": "Šeit nolasām pašreizējos policijas un federālo zemju satiksmes ziņojumus: {held}.",
+      "coverageMissing": "{missing} – mums nav pašreizēja sava policijas avota, tāpēc tur luksofors labākajā gadījumā ir dzeltens.",
+      "coverageNone": "Nevienai federālajai zemei gar šo autobānu mums nav pašreizēja sava policijas avota — luksofors labākajā gadījumā ir dzeltens.",
+      "toldByLand": "Pārsūtīti ziņojumi: {n} — tie ir uzskaitīti pie savas federālās zemes avota, nevis divreiz.",
+      "fold": {
+        "zero": "{n} vienādi ziņojumi",
+        "one": "{n} vienāds ziņojums",
+        "other": "{n} vienādi ziņojumi"
+      },
+      "kinds": {
+        "closure": "Slēgšana",
+        "accident": "Satiksmes negadījums",
+        "jam": "Sastrēgums",
+        "roadworks": "Ceļa darbi",
+        "restriction": "Ierobežojums",
+        "warning": "Brīdinājums",
+        "other": "Ziņojums"
+      },
+      "delay": "+{m} min",
+      "both": "abos virzienos"
+    },
+    "bridges": {
+      "state": "Stāvoklis pēc ceļu iestādes datiem: {state}",
+      "closed": "slēgts",
+      "restricted": "ierobežots",
+      "coverage": "Tiltu stāvoklis mums ir tikai Šlēsvigai-Holšteinai (trīs tilti); citur luksofors par tiltiem neko nesaka."
+    },
+    "detours": {
+      "signage": "Norāde uz zīmēm uz ceļa, nevis maršruta ieteikums.",
+      "via": "caur {via}",
+      "vehicles": "tikai noteiktiem transportlīdzekļiem",
+      "bw": "Pastāvīgs apbraucamais ceļš {u}",
+      "between": "no {a} līdz {b}",
+      "coverage": "Norādītie apbraucamie ceļi šeit tiek rādīti Ziemeļreinai-Vestfālenei, Bādenei-Virtembergai un Hamburgai. Mums ir arī Šlēsvigas-Holšteinas apbraucamo ceļu maršruti, bet tie nav piesaistīti autobānam. Apbraucamie ceļi luksofora krāsu nenosaka.",
+      "moreBw": "Vēl pastāvīgi apbraucamie ceļi uz šī autobāna: {n}.",
+      "signed": "Norādīti apbraucamie ceļi",
+      "hhHead": "Norādītie autobānu apbraucamie ceļi tuvumā (zīmes 460/455)",
+      "nearest": "tuvākais posms: {street}"
+    },
+    "borders": {
+      "coverage": "Robežšķērsošanas vietas: tikai Brandenburga — bez ziņām, vai šķērsošanas vieta ir atvērta un cik ilgi jāgaida.",
+      "ferry": "prāmis"
+    },
+    "lorry": {
+      "lead": "Ko federālo zemju kravas automašīnu datubāzes reģistrē uz šī autobāna vai tieši pie tā, katrs izdevējs atsevišķi.",
+      "restrictions": "{who}: kravas automašīnu ierobežojumi uz autobāna vai pie tā: {n} ({kinds})",
+      "priority": "{who}: kravas automašīnu prioritārais tīkls uz šī autobāna – posmi: {n}, maršruti: {routes}",
+      "note": "Tikai informācijai: saistošas ir tikai zīmes uz vietas; dati nav paredzēti maršruta vadībai.",
+      "error": "Kravas automašīnu tīklus tikko neizdevās nolasīt.",
+      "cut": "{who}: sarakstā redzami pirmie ieraksti gar autoceļu; nav uzskaitīti: {rest}.",
+      "cutItems": "citi ierobežojumi: {n}",
+      "cutSections": "citi posmi: {n}",
+      "kind": {
+        "hgv_ban": "kravas automašīnu satiksmes aizliegums",
+        "max_weight": "masas ierobežojums",
+        "max_axle_load": "ass slodzes ierobežojums",
+        "max_width": "platuma ierobežojums",
+        "max_height": "augstuma ierobežojums",
+        "max_length": "garuma ierobežojums",
+        "hazmat_ban": "bīstamo kravu aizliegums",
+        "water_hazard_ban": "ūdeņiem bīstamu kravu aizliegums",
+        "vehicle_ban": "transportlīdzekļiem aizliegts",
+        "motor_vehicle_ban": "mehāniskajiem transportlīdzekļiem aizliegts",
+        "cycle_street": "velosipēdu iela",
+        "other": "ceļa zīme"
+      },
+      "priorityPlain": "izdevēja kravas automobiļiem ieteikts maršruts – ne pienākums un ne atļauja; spēkā ir ceļa zīmes uz vietas",
+      "notStated": "vērtība nav norādīta, spēkā ir zīmes uz vietas",
+      "banScopeNotStated": "masa, transportlīdzekļu kategorija un laiki nav norādīti, spēkā ir zīmes uz vietas",
+      "hgvOver": "{kind} virs {v}",
+      "signNo": "zīme {sign}",
+      "additionalSign": "papildzīme {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Šie kravas automašīnu ieraksti nāk no mūsu datubāzes, kas atvasināta no „{db}“ (ODbL 1.0; tās ģeometrija nāk no OpenStreetMap). Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
+      "odblOfferMany": "Šīs kartītes ieraksti no {dbs} ir ņemti no mūsu no tiem atvasinātajām datubāzēm (katra saskaņā ar ODbL 1.0; ģeometrija ņemta no OpenStreetMap). Pēc pieprasījuma bez maksas nosūtām pilnīgu, mašīnlasāmu katras šīs datubāzes kopiju (CSV) saskaņā ar ODbL 1.0 – kontakti {link}.",
+      "and": "un"
+    },
+    "cameras": {
+      "viewOn": "skatīt attēlus Verkehrsportal Hamburg",
+      "caveat": "Izdevējs norāda, ka Verkehrsleitzentrale datu aizsardzības dēļ laiku pa laikam aptur pārraidi internetā, tāpēc kameru attēli nav droši pieejami visu diennakti."
+    },
+    "exitWays": {
+      "head": "Abi virzieni, {d} abpus mezglam",
+      "towards": "Virzienā uz {to}",
+      "before": "{d} pirms",
+      "after": "{d} pēc",
+      "atJunction": "mezglā",
+      "nothing": "{d} robežās nekas nav ziņots.",
+      "unread": "Satiksmes situāciju pašlaik nevar nolasīt.",
+      "nextStop": "Nākamā pietura",
+      "noStop": "{d} robežās nav ne atpūtas vietas, ne uzlādes stacijas.",
+      "service": "Atpūtas vieta ar degvielas staciju",
+      "parking": "Stāvvieta",
+      "charging": "Uzlāde"
     }
   },
   "fuel": {
@@ -836,7 +942,9 @@
       "zoneReleased": "{where} atrodas izņēmuma teritorijā zemu emisiju zonas malā ({zone}).",
       "zoneGreenFact": "Praktiski katra ar zīmēm apzīmēta zona prasa zaļo uzlīmi; izšķir papildzīme.",
       "zoneDate": "Zonas dati uz: {d} (izdevēja datums).",
-      "zoneRead": "Zonas robeža pēdējoreiz nolasīta {d}."
+      "zoneRead": "Zonas robeža pēdējoreiz nolasīta {d}.",
+      "doubt": "Ne katra detaļa ir apstiprināta — pārbaudiet avotā.",
+      "source": "Avots: {s}"
     },
     "ask": {
       "label": "Pajautājiet savam MI asistentam",

@@ -118,6 +118,8 @@ export type FirstInput = {
   readonly map: boolean;
   /** Autobahn GmbH was never read for this road: the situation is unknown (today's `error`), with no Stand. */
   readonly unread?: boolean;
+  /** An exit page's two directions (`#exit-ways`), which take the road's first items' place under the lamp, as today's exit page; absent or "": the items. */
+  readonly ways?: string;
 };
 
 /** The register lines the first block's statements come from: the Autobahn GmbH's sweep, and the junctions' register when the route is counted. */
@@ -154,7 +156,7 @@ export function motorwayFirstHtml(lang: Lang, i: FirstInput, now: Date): string 
   ];
   return (
     String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(esc(sentence)), stand: stand === null ? null : raw(esc(stand)), id: "road-status" })) +
-    String(topItems(items, raw(esc(h.top)))) +
+    (i.ways === undefined || i.ways === "" ? String(topItems(items, raw(esc(h.top)))) : i.ways) +
     pageLinesHtml(texts.filter(alwaysShownText)) +
     pageSourcesHtml(lang, sourcesOfTexts(texts, "#mw-sources")) +
     String(jumpLinks(links, raw(esc(h.jumps))))

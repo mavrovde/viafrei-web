@@ -1,0 +1,526 @@
+/**
+ * The motorway page's cards from what lies along the road (`listMotorwayAlong`, one read for all six parts): the police
+ * and Land messages (`mwk-messages`), the bridge states (`mwk-bridges`), the signed detours (`mwk-detours`), the border
+ * crossings (`mwk-borders`), the lorry networks (`mwk-lorry`) and the traffic cameras (`mwk-cameras`), in today's
+ * page's words and order; and an exit page's two directions (`#exit-ways`, `getMotorwayExit`), which take the road's
+ * first items' place in the first block, as today's exit page writes them.
+ *
+ * A part the answer could not give (`unavailable`, `timeout`) says so in its card where today's page does (messages,
+ * lorry); a part withheld from the key, or absent, has no card; nothing is guessed. A publisher's German words stay on
+ * the German page; a translated page says what kind of row it is and where the wording is.
+ */
+import { esc } from "@viafrei/design";
+import type { Lang } from "../site/pages.js";
+import { pathFor } from "../site/pages.js";
+import type { BlockRead } from "./common.js";
+import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { footnoteHtml, sourceNames, weekdayWhen, whereHtml, type Situation } from "./entry.js";
+import { mapPart } from "./map-app.js";
+import { cardHtml, freshHtml, listHtml } from "./motorway-card.js";
+import { junctionAnchor } from "./motorway-first.js";
+import { creditsFor, listMore } from "./motorway-layers.js";
+import { distanceText } from "./place-fuel.js";
+import { numberFormat } from "../lib/intl-formats.js";
+import { TAGS } from "../lib/dates.js";
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
+
+/** A template with HTML slots: the template escaped, the slots put in as given. */
+function fillHtml(template: string, slots: Readonly<Record<string, string>>, vars: Readonly<Record<string, string | number>> = {}): string {
+  const keys = Object.keys(slots);
+  let out: string = esc(fill(template, { ...vars, ...Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`])) }));
+  keys.forEach((k, i) => {
+    out = out.replace(`\u0000${String(i)}\u0000`, () => slots[k] ?? "");
+  });
+  return out;
+}
+
+/** The messages a whole road's card lists (today's `MESSAGES_SHOWN`); the rest are counted. */
+export const MESSAGES_SHOWN = 40;
+/** The standing detours of Baden-Württemberg a whole road's card lists (today's `BW_SHOWN`). */
+export const STANDING_SHOWN = 8;
+/** The events each direction of an exit lists (today's `EXIT_WAYS_LIST_MAX`); the rest link to "reported now". */
+export const EXIT_WAYS_LIST_MAX = 3;
+/** The camera list's family: the one register of traffic cameras the answer holds (Hamburg's). */
+const CAMERA_FAMILY = "hh_verkehrskameras";
+
+/** A junction as the along answer places a row at it. */
+type AlongJunction = { readonly id: string; readonly name: string; readonly number: string | null; readonly state: string | null };
+const junctionOf = (v: unknown): AlongJunction | null => {
+  if (!isObj(v)) return null;
+  const id = str(v["id"]);
+  const name = str(v["name"]);
+  return id === null || name === null ? null : { id, name, number: str(v["number"]), state: str(v["state"]) };
+};
+const pointOf = (v: unknown): { readonly lat: number; readonly lon: number } | null => {
+  if (!isObj(v)) return null;
+  const lat = num(v["lat"]);
+  const lon = num(v["lon"]);
+  return lat === null || lon === null ? null : { lat, lon };
+};
+const mapOf = (lang: Lang, v: unknown): string => {
+  const p = pointOf(v);
+  return p === null ? "" : mapPart(lang, p.lat, p.lon);
+};
+
+/** A junction named as today's rows name it, linked to its row in the route ("Sausneskamp (1)"). */
+function junctionLinkHtml(j: AlongJunction): string {
+  const no = j.number === null ? "" : ` (${nameHtml(j.number)})`;
+  return `<a class="mw-in" href="#${esc(junctionAnchor(j))}">${nameHtml(j.name)}${no}</a>`;
+}
+
+/** The where line of a row placed between two junctions (or at one), with its Land, as the page's entries write it. */
+function placedWhere(lang: Lang, a: AlongJunction | null, b: AlongJunction | null): string {
+  const s: Situation = {
+    id: "",
+    kind: "other",
+    direction: "unknown",
+    directionText: null,
+    location: null,
+    validity: { from: "", until: null },
+    lanes: null,
+    delayMin: null,
+    headline: "",
+    description: null,
+    textLanguage: "de",
+    blocked: false,
+    closureScope: null,
+    position: { junctionFrom: a?.name ?? null, junctionTo: b?.name ?? null, junctionFromNumber: a?.number ?? null, junctionToNumber: b?.number ?? null },
+    sourceFamily: "",
+    state: a?.state ?? b?.state ?? null,
+  };
+  const byName = new Map([a, b].filter((x): x is AlongJunction => x !== null).map((x) => [x.name, x]));
+  return whereHtml(lang, s, (n) => {
+    const j = byName.get(n);
+    return j === undefined ? null : `#${junctionAnchor(j)}`;
+  });
+}
+
+/** The part of the answer, or null when the answer has none (not asked, or no answer at all). */
+function partOf(r: BlockRead | null, key: string): Record<string, unknown> | null {
+  if (r === null || !isObj(r.data)) return null;
+  const p = r.data[key];
+  return isObj(p) ? p : null;
+}
+const failed = (p: Record<string, unknown>): boolean => p["outcome"] === "unavailable" || p["outcome"] === "timeout";
+const withheld = (p: Record<string, unknown>): boolean => p["outcome"] === "withheld";
+
+const familiesOf = (rows: readonly Record<string, unknown>[], keys: readonly string[] = ["sourceFamily"]): Set<string> =>
+  new Set(rows.flatMap((x) => keys.flatMap((k) => (Array.isArray(x[k]) ? (x[k] as unknown[]) : [x[k]]))).filter((f): f is string => typeof f === "string"));
+
+// ---------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------
+
+/** "Aktuelle Polizei- und Landesmeldungen lesen wir hier für: …": the Länder whose police the page reads fresh, and those it does not. */
+export function coverageHtml(lang: Lang, sight: readonly Record<string, unknown>[]): string {
+  const c = BLOCKS_COPY[lang].mw.messages;
+  const lands = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
+  const name = (l: unknown): string | null => (typeof l === "string" ? (lands[l] ?? null) : null);
+  const held = sight.filter((x) => x["sight"] === "fresh").map((x) => name(x["land"])).filter((x): x is string => x !== null);
+  const missing = sight.filter((x) => x["sight"] !== "fresh").map((x) => name(x["land"])).filter((x): x is string => x !== null);
+  if (held.length === 0) return `<p class="motorway__note motorway__coverage">${esc(c.coverageNone)}</p>`;
+  return `<p class="motorway__note motorway__coverage">${esc(fill(c.coverage, { held: held.join(", ") }))}${missing.length === 0 ? "" : ` ${esc(fill(c.coverageMissing, { missing: missing.join(", ") }))}`}</p>`;
+}
+
+/** One message: what, where (its junction linked to the route), when, the delay and the folded copies, the German wording on the German page, and who else told it. */
+function messageRow(lang: Lang, r: BlockRead, m: Record<string, unknown>, k: number, now: Date): string {
+  const c = BLOCKS_COPY[lang].mw.messages;
+  const kinds = c.kinds as Readonly<Record<string, string>>;
+  const kind = `<strong>${esc(kinds[str(m["kind"]) ?? "other"] ?? c.kinds.other)}</strong>`;
+  const j = junctionOf(m["junction"]);
+  const where = j === null ? "" : placedWhere(lang, j, j);
+  const delayS = num(m["delaySeconds"]);
+  const delay = delayS !== null && delayS >= 60 ? esc(fill(c.delay, { m: Math.round(delayS / 60) })) : "";
+  const both = m["bothDirections"] === true ? esc(c.both) : "";
+  const copies = num(m["copies"]) ?? 1;
+  const fold = copies > 1 ? `<span class="motorway__fold">${esc(plural(lang, c.fold, copies))}</span>` : "";
+  const facts = [kind, delay, both, fold].filter((x) => x !== "").join(" · ");
+  const words = [...new Set([m["title"], m["place"], m["detail"]].map(str).filter((x): x is string => x !== null).map((x) => x.trim()))].join(" — ");
+  const author = str(m["authorFamily"]) ?? str(m["sourceFamily"]) ?? "";
+  const authorName = sourceNames(r.meta.attribution, author)[0] ?? author;
+  const wording = lang === "de" && words !== "" ? `<span class="pcard__sub motorway__wording">${fillHtml(c.wording, { source: nameHtml(authorName) })} <q lang="de">${esc(words)}</q></span>` : "";
+  const credited = Array.isArray(m["creditedFamilies"]) ? (m["creditedFamilies"] as unknown[]).filter((x): x is string => typeof x === "string") : [];
+  // a family the answer credits no line to is named by its family, as today's `sourceTitle` falls back to the id
+  const others = [...new Set(credited.filter((f) => f !== author && f !== m["sourceFamily"] && f !== "bast_lcl").flatMap((f) => { const t = sourceNames(r.meta.attribution, f); return t.length === 0 ? [f] : t; }))];
+  const also = others.length === 0 ? "" : `<span class="pcard__sub">${fillHtml(c.alsoBy, { list: others.map(nameHtml).join(", ") })}</span>`;
+  const since = str(m["since"]);
+  const when = since === null ? "" : `<span class="entry__l entry__when">${esc(weekdayWhen(lang, new Date(since), now))}</span>`;
+  return (
+    `<li id="mw-m${String(k)}"><div class="entry">` +
+    (where === "" ? "" : `<span class="entry__l entry__where">${where}</span>`) +
+    when +
+    `<span class="entry__l entry__what">${facts}${mapOf(lang, m["location"])}</span>` +
+    wording +
+    also +
+    `</div></li>`
+  );
+}
+
+/** The police and Land messages' card: its rows (the first `MESSAGES_SHOWN`), the notes and the Länder read, or why there is none. */
+export function messagesCard(lang: Lang, road: string, r: BlockRead | null, now: Date): string {
+  const p = partOf(r, "messages");
+  if (r === null || p === null || withheld(p)) return "";
+  const c = BLOCKS_COPY[lang].mw;
+  const m = c.messages;
+  const title = c.cards.kind.messages;
+  const sight = arr(p["policeSight"]);
+  if (failed(p)) return cardHtml(lang, "messages", title, null, freshHtml(lang, r, now), `<p class="motorway__error">${esc(m.error)}</p>${coverageHtml(lang, sight)}`);
+  const items = arr(p["items"]);
+  const listed = items.slice(0, MESSAGES_SHOWN);
+  const more = items.length > listed.length ? `<p class="motorway__more">${esc(fill(m.more, { n: items.length - listed.length }))}</p>` : "";
+  const german = lang !== "de" && listed.length > 0 ? `<p class="motorway__note">${esc(m.wordingGerman)}</p>` : "";
+  const toldN = num(p["toldByLand"]) ?? 0;
+  const told = toldN > 0 ? `<p class="motorway__note">${esc(fill(m.toldByLand, { n: toldN }))}</p>` : "";
+  const cut = p["truncated"] === true ? `<p class="motorway__note">${esc(m.truncated)}</p>` : "";
+  const body = listed.length === 0 ? `<p class="pcard__note">${esc(fill(m.none, { road }))}</p>` : `<ul class="pcard__list motorway__list motorway__msgs">${listed.map((x, k) => messageRow(lang, r, x, k, now)).join("")}</ul>`;
+  const credits = creditsFor(lang, r, familiesOf(listed, ["sourceFamily", "creditedFamilies"]));
+  return cardHtml(lang, "messages", title, items.length, freshHtml(lang, r, now), body + more + german + told + cut + coverageHtml(lang, sight) + credits);
+}
+
+// ---------------------------------------------------------------------------
+// Bridges
+// ---------------------------------------------------------------------------
+
+/** The bridge states: each bridge, closed or restricted, the Landesbetrieb's words on the German page; the coverage note always. */
+export function bridgesCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const p = partOf(r, "bridges");
+  if (r === null || p === null || withheld(p) || failed(p)) return "";
+  const c = BLOCKS_COPY[lang].mw;
+  const b = c.bridges;
+  const items = arr(p["items"]);
+  const rows = items.map((x, k) => {
+    const name = str(x["name"]) ?? "";
+    const state = `<strong>${esc(x["state"] === "closed" ? b.closed : b.restricted)}</strong>`;
+    const text = str(x["text"]);
+    const words = lang === "de" && text !== null ? ` · ${fillHtml(b.state, { state: `<q lang="de">${esc(text)}</q>` })}` : "";
+    return `<li id="mw-b${String(k)}">${nameHtml(name)} · ${state}${words}${mapOf(lang, x["location"])}</li>`;
+  });
+  const note = `<p class="motorway__note">${esc(b.coverage)}</p>`;
+  return cardHtml(lang, "bridges", c.cards.kind.bridges, rows.length, freshHtml(lang, r, now), (rows.length === 0 ? "" : listHtml(rows)) + note + (rows.length === 0 ? "" : creditsFor(lang, r, familiesOf(items))));
+}
+
+// ---------------------------------------------------------------------------
+// Detours
+// ---------------------------------------------------------------------------
+
+/** One standing detour's end, linked to its junction's route row when the answer places it there. */
+function standingEnd(no: unknown, name: unknown, j: AlongJunction | null): string {
+  const label = [str(no), str(name)].filter((x): x is string => x !== null).join(" ");
+  if (label === "") return "";
+  return j === null ? nameHtml(label) : `<a class="mw-in" href="#${esc(junctionAnchor(j))}">${nameHtml(label)}</a>`;
+}
+
+/**
+ * The signed detours: the Land messages' detours (North Rhine-Westphalia's), the standing ones of Baden-Württemberg (the
+ * first `STANDING_SHOWN`, the rest counted) and Hamburg's motorway detours nearby; the signage note before, the coverage
+ * note after. The card stands whenever the part answers, as today's does.
+ */
+export function detoursCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const p = partOf(r, "detours");
+  if (r === null || p === null || withheld(p) || failed(p)) return "";
+  const c = BLOCKS_COPY[lang].mw;
+  const d = c.detours;
+  const messages = partOf(r, "messages");
+  const signed = messages === null ? [] : arr(messages["detours"]);
+  const standingAll = arr(p["standing"]);
+  const standing = standingAll.slice(0, STANDING_SHOWN);
+  const near = arr(p["items"]);
+  const rows: string[] = [];
+  for (const x of signed) {
+    const via = str(x["via"]);
+    const said = [str(x["title"]), str(x["place"])].filter((s): s is string => s !== null).join(" — ");
+    rows.push(
+      `<li><strong>${esc(d.signed)}</strong>` +
+        (via === null ? "" : ` · ${fillHtml(d.via, { via: nameHtml(via) })}`) +
+        (x["vehiclesOnly"] === true ? ` · ${esc(d.vehicles)}` : "") +
+        (lang === "de" && said !== "" ? ` · <q lang="de">${esc(said)}</q>` : "") +
+        `${mapOf(lang, x["location"])}</li>`,
+    );
+  }
+  for (const x of standing) {
+    const a = standingEnd(x["fromNumber"], x["from"], junctionOf(x["fromJunction"]));
+    const b = standingEnd(x["toNumber"], x["to"], junctionOf(x["toJunction"]));
+    const between = a !== "" && b !== "" ? ` · ${fillHtml(d.between, { a, b })}` : "";
+    const dir = str(x["direction"]);
+    rows.push(`<li><strong>${fillHtml(d.bw, { u: nameHtml(str(x["uNumber"]) ?? "") })}</strong>${between}${dir === null ? "" : ` · ${nameHtml(dir)}`}</li>`);
+  }
+  const more = standingAll.length > standing.length ? `<p class="motorway__more">${esc(fill(d.moreBw, { n: standingAll.length - standing.length }))}</p>` : "";
+  const hh =
+    near.length === 0
+      ? ""
+      : `<div class="pcard__context"><p class="pcard__subhead">${esc(d.hhHead)}</p><ul class="pcard__list">${near
+          .map((x) => {
+            const street = str(x["detail"]);
+            const nearest = street === null ? "" : `${fillHtml(d.nearest, { street: nameHtml(street) })}; `;
+            return `<li>${nameHtml(str(x["name"]) ?? "")} (${nearest}${esc(distanceText(lang, num(x["distanceM"]) ?? 0))})${mapOf(lang, x["location"])}</li>`;
+          })
+          .join("")}</ul></div>`;
+  const n = rows.length + near.length;
+  const credits = n === 0 ? "" : creditsFor(lang, r, familiesOf([...signed, ...standing, ...near]));
+  return cardHtml(
+    lang,
+    "detours",
+    c.cards.kind.detours,
+    n,
+    freshHtml(lang, r, now),
+    (n === 0 ? "" : `<p class="motorway__note">${esc(d.signage)}</p>`) + (rows.length === 0 ? "" : listHtml(rows)) + more + hh + `<p class="motorway__note">${esc(d.coverage)}</p>` + credits,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Border crossings
+// ---------------------------------------------------------------------------
+
+/** The border crossings near the road; the card stands when one is listed or the road runs through a border Land, as today's. */
+export function bordersCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const p = partOf(r, "borders");
+  if (r === null || p === null || withheld(p) || failed(p)) return "";
+  const items = arr(p["items"]);
+  if (items.length === 0 && p["borderLand"] !== true) return "";
+  const c = BLOCKS_COPY[lang].mw;
+  const rows = items.map((x) => {
+    const ferry = x["variant"] === "ferry" ? ` (${esc(c.borders.ferry)})` : "";
+    return `<li>${nameHtml(str(x["name"]) ?? "")}${ferry} · ${esc(distanceText(lang, num(x["distanceM"]) ?? 0))}${mapOf(lang, x["location"])}</li>`;
+  });
+  const note = `<p class="motorway__note motorway__border">${esc(c.borders.coverage)}</p>`;
+  return cardHtml(lang, "borders", c.cards.kind.borders, rows.length, freshHtml(lang, r, now), (rows.length === 0 ? "" : listHtml(rows)) + note + (rows.length === 0 ? "" : creditsFor(lang, r, familiesOf(items))));
+}
+
+// ---------------------------------------------------------------------------
+// Lorry networks
+// ---------------------------------------------------------------------------
+
+type LorryKindWord = keyof (typeof BLOCKS_COPY)["de"]["mw"]["lorry"]["kind"];
+/** The networks' own kind names, put to the words today's page has for them; a kind it has no word for is "other". */
+const LORRY_KIND_ALIAS: Readonly<Record<string, LorryKindWord>> = {
+  height: "max_height",
+  weight: "max_weight",
+  width: "max_width",
+  length: "max_length",
+  axle_load: "max_axle_load",
+  ban: "hgv_ban",
+  hazmat: "hazmat_ban",
+};
+/** The kinds with a measured limit: one published without a figure is "value not stated", never zero. */
+const MEASURED: ReadonlySet<LorryKindWord> = new Set(["max_weight", "max_axle_load", "max_width", "max_height", "max_length", "hgv_ban"]);
+
+export function lorryKindOf(kind: string): LorryKindWord {
+  const words = BLOCKS_COPY.de.mw.lorry.kind;
+  if (Object.hasOwn(words, kind)) return kind as LorryKindWord;
+  return LORRY_KIND_ALIAS[kind] ?? "other";
+}
+
+/** A restriction's kind and value as today's card prints it ("Durchfahrtshöhe 3,8 m"), with its additional signs. */
+export function lorryWhatHtml(lang: Lang, x: Record<string, unknown>): string {
+  const l = BLOCKS_COPY[lang].mw.lorry;
+  const kind = lorryKindOf(str(x["kind"]) ?? "other");
+  const word = l.kind[kind];
+  const value = num(x["value"]);
+  const unit = str(x["unit"]);
+  const sign = str(x["sign"]);
+  let what: string;
+  if (kind === "other") what = esc(sign === null ? word : `${word} ${sign}`);
+  else if (value === null || unit === null) {
+    const scopeUnstated = kind === "hgv_ban" && sign === null;
+    what = scopeUnstated ? `${esc(word)} (${esc(l.banScopeNotStated)})` : MEASURED.has(kind) ? `${esc(word)} (${esc(l.notStated)})` : esc(word);
+  } else {
+    const v = `${numberFormat(TAGS[lang], { maximumFractionDigits: 2 }).format(value)} ${unit}`;
+    const signNo = sign !== null && /^\d{3,4}(-\d+)?$/u.test(sign.trim()) ? ` (${fill(l.signNo, { sign: sign.trim() })})` : "";
+    what = esc(kind === "hgv_ban" ? `${fill(l.hgvOver, { kind: word, v })}${signNo}` : `${word} ${v}`);
+  }
+  const signs = (Array.isArray(x["additionalSigns"]) ? (x["additionalSigns"] as unknown[]) : []).filter((s): s is string => typeof s === "string" && s.trim() !== "");
+  return what + signs.map((s) => `, ${fillHtml(l.additionalSign, { text: `${esc(l.quote[0] ?? "")}${nameHtml(s.trim())}${esc(l.quote[1] ?? "")}` })}`).join("");
+}
+
+/** One lorry row as today's entry writes it: where (its junctions), what (and its street), when (as published), who. */
+function lorryRowHtml(lang: Lang, where: string, what: string, hours: string, publisher: string, at: unknown): string {
+  const line = (cls: string, html: string): string => (html === "" ? "" : `<span class="entry__l ${cls}">${html}</span>`);
+  const src = esc(fill(BLOCKS_COPY[lang].entries.sources, { list: publisher }));
+  return `<li><div class="entry">${line("entry__where", where)}${line("entry__when", esc(hours))}${line("entry__what", what)}${line("entry__src", `${src}${mapOf(lang, at)}`)}</div></li>`;
+}
+
+/** The ODbL offer of the networks' derived databases (today's `lorryOfferHtml`), the Impressum linked. */
+function lorryOfferHtml(lang: Lang, dbs: readonly string[]): string {
+  if (dbs.length === 0) return "";
+  const l = BLOCKS_COPY[lang].mw.lorry;
+  const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(BLOCKS_COPY[lang].mw.parking.offerLink)}</a>`;
+  const q = (d: string): string => `${l.quote[0] ?? ""}${d}${l.quote[1] ?? ""}`;
+  const text =
+    dbs.length === 1
+      ? fill(l.odblOffer, { db: dbs[0] ?? "", link: "\u0000" })
+      : fill(l.odblOfferMany, { dbs: `${dbs.slice(0, -1).map(q).join(", ")} ${l.and} ${q(dbs[dbs.length - 1] ?? "")}`, link: "\u0000" });
+  return `<p class="tile__licence">${esc(text).replace("\u0000", link)}</p>`;
+}
+
+/**
+ * The lorry networks' card: per publisher its restrictions by kind, its priority sections and what the list leaves
+ * out; then the restrictions and priority stretches in the road's order (by their first junction's place in the route),
+ * the unplaced ones counted; the note, the credits and the ODbL offer. No card when no network holds a row here.
+ */
+export function lorryCard(lang: Lang, r: BlockRead | null, order: ReadonlyMap<string, number>, now: Date): string {
+  const p = partOf(r, "lorryNetwork");
+  if (r === null || p === null || withheld(p)) return "";
+  const c = BLOCKS_COPY[lang].mw;
+  const l = c.lorry;
+  if (failed(p)) return cardHtml(lang, "lorry", c.cards.kind.lorry, null, freshHtml(lang, r, now), `<p class="motorway__error">${esc(l.error)}</p>`);
+  const blocks = arr(p["blocks"]);
+  if (blocks.length === 0) return "";
+  const n = (x: number): string => numberFormat(TAGS[lang]).format(x);
+  const counts = blocks.map((b) => {
+    const who = nameHtml(str(b["publisher"]) ?? "");
+    const out: string[] = [];
+    const restrictions = num(b["restrictions"]) ?? 0;
+    const kinds = arr(b["kinds"]).map((k) => `${esc(l.kind[lorryKindOf(str(k["kind"]) ?? "other")])} ${esc(n(num(k["count"]) ?? 0))}`).join(", ");
+    if (restrictions > 0) out.push(`<li>${fillHtml(l.restrictions, { who, n: esc(n(restrictions)), kinds })}</li>`);
+    const segments = num(b["prioritySegments"]) ?? 0;
+    if (segments > 0) out.push(`<li>${fillHtml(l.priority, { who, n: esc(n(segments)), routes: esc(n(num(b["priorityRoutes"]) ?? 0)) })}</li>`);
+    const items = num(b["itemsLeftOut"]) ?? 0;
+    const sections = num(b["sectionsLeftOut"]) ?? 0;
+    const rest = [...(items > 0 ? [fill(l.cutItems, { n: n(items) })] : []), ...(sections > 0 ? [fill(l.cutSections, { n: n(sections) })] : [])];
+    if (rest.length > 0) out.push(`<li>${fillHtml(l.cut, { who, rest: esc(rest.join(", ")) })}</li>`);
+    return out.join("");
+  });
+  const rows: { readonly html: string; readonly at: number }[] = [];
+  let unplaced = 0;
+  for (const b of blocks) {
+    const publisher = str(b["publisher"]) ?? "";
+    unplaced += num(b["unplaced"]) ?? 0;
+    const place = (a: AlongJunction | null): number | null => (a === null ? null : (order.get(a.id) ?? null));
+    for (const x of arr(b["items"])) {
+      const a = junctionOf(x["junctionFrom"]);
+      const at = place(a);
+      if (at === null) {
+        unplaced += 1;
+        continue;
+      }
+      const street = [str(x["street"]), str(x["municipality"])].filter((s): s is string => s !== null).join(", ");
+      const what = street === "" ? lorryWhatHtml(lang, x) : `${lorryWhatHtml(lang, x)} — ${nameHtml(street)}`;
+      const hours = [lang === "de" ? str(x["days"]) : null, str(x["times"])].filter((s): s is string => s !== null).join(" ");
+      rows.push({ at, html: lorryRowHtml(lang, placedWhere(lang, a, junctionOf(x["junctionTo"])), what, hours, publisher, x["location"]) });
+    }
+    for (const x of arr(b["stretches"])) {
+      const a = junctionOf(x["junctionFrom"]);
+      const at = place(a);
+      if (at === null) {
+        unplaced += 1;
+        continue;
+      }
+      rows.push({ at, html: lorryRowHtml(lang, placedWhere(lang, a, junctionOf(x["junctionTo"])), esc(l.priorityPlain), "", publisher, x["location"]) });
+    }
+  }
+  const sorted = [...rows].sort((a, b) => a.at - b.at).map((x) => x.html);
+  const dbs = [...new Set(blocks.flatMap((b) => (Array.isArray(b["odblDatabases"]) ? (b["odblDatabases"] as unknown[]) : [])).filter((s): s is string => typeof s === "string"))];
+  const credits = creditsFor(lang, r, familiesOf(blocks, ["creditedFamilies"]));
+  return cardHtml(
+    lang,
+    "lorry",
+    c.cards.kind.lorry,
+    null,
+    freshHtml(lang, r, now),
+    `<p>${esc(l.lead)}</p><ul class="motorway__list">${counts.join("")}</ul>` + (sorted.length === 0 ? "" : listMore(lang, sorted)),
+    { foot: `${footnoteHtml(lang, unplaced)}<footer class="motorway__foot"><p class="motorway__note">${esc(l.note)}</p>${credits}${lorryOfferHtml(lang, dbs)}</footer>` },
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Traffic cameras
+// ---------------------------------------------------------------------------
+
+/** Hamburg's traffic cameras near the road: the location at its junction and its map link, the portal to view them on and the publisher's caveat — never an image. */
+export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string {
+  const p = partOf(r, "webcams");
+  if (r === null || p === null || withheld(p) || failed(p)) return "";
+  const items = arr(p["items"]);
+  if (items.length === 0) return "";
+  const c = BLOCKS_COPY[lang].mw;
+  const rows = items.map((x, k) => {
+    const j = junctionOf(x["junction"]);
+    const at = j === null ? esc(c.parking.along) : fillHtml(c.parking.at, { junction: junctionLinkHtml(j) });
+    return `<li id="mw-cam${String(k)}">${nameHtml(str(x["label"]) ?? "")} · ${at}${mapOf(lang, x["location"])}</li>`;
+  });
+  const viewOn = str(p["viewOn"]);
+  const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${esc(c.cameras.viewOn)}</a>. `;
+  return cardHtml(lang, "cameras", c.cards.kind.cameras, rows.length, freshHtml(lang, r, now), listHtml(rows) + `<p class="motorway__note">${link}${esc(c.cameras.caveat)}</p>` + creditsFor(lang, r, new Set([CAMERA_FAMILY])));
+}
+
+/** Every card the along answer gives, in today's order: messages, bridges, detours, borders, then the lorry networks; the cameras stand with the layers. */
+export function alongCards(lang: Lang, road: string, r: BlockRead | null, order: ReadonlyMap<string, number>, now: Date): { readonly messages: readonly string[]; readonly lorry: string; readonly cameras: string } {
+  return {
+    messages: [messagesCard(lang, road, r, now), bridgesCard(lang, r, now), detoursCard(lang, r, now), bordersCard(lang, r, now)],
+    lorry: lorryCard(lang, r, order, now),
+    cameras: camerasCard(lang, r, now),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// An exit's two directions
+// ---------------------------------------------------------------------------
+
+/** Where a situation lies from the junction: "2 km after", "500 m before", or at it. */
+function aheadText(lang: Lang, aheadM: number, distanceM: number): string {
+  const c = BLOCKS_COPY[lang].mw.exitWays;
+  if (Math.abs(aheadM) < 1) return c.atJunction;
+  return fill(aheadM > 0 ? c.after : c.before, { d: distanceText(lang, distanceM) });
+}
+
+function stopHtml(lang: Lang, next: Record<string, unknown> | null, withinM: number): string {
+  const c = BLOCKS_COPY[lang].mw.exitWays;
+  if (next === null) return `<p class="exitways__next">${esc(fill(c.noStop, { d: distanceText(lang, withinM) }))}</p>`;
+  const kind = next["kind"] === "charging" ? c.charging : next["kind"] === "parking" ? c.parking : c.service;
+  const name = str(next["name"]);
+  const ahead = num(next["aheadM"]) ?? 0;
+  const where = ahead < 1 ? esc(c.atJunction) : esc(distanceText(lang, ahead));
+  return `<p class="exitways__next"><strong>${esc(c.nextStop)}</strong>: ${esc(kind)}${name === null ? "" : ` · ${nameHtml(name)}`} · ${where}${mapOf(lang, next["at"])}</p>`;
+}
+
+function wayHtml(lang: Lang, w: Record<string, unknown>, live: string, aroundM: number, withinM: number): string {
+  const c = BLOCKS_COPY[lang].mw.exitWays;
+  const kinds = BLOCKS_COPY[lang].mw.messages.kinds as Readonly<Record<string, string>>;
+  const sense = w["direction"] === "neg" ? "neg" : "pos";
+  const to = isObj(w["towards"]) ? str(w["towards"]["name"]) : null;
+  const head = to === null ? esc(sense === "pos" ? "→" : "←") : fillHtml(c.towards, { to: nameHtml(to) });
+  const id = `exit-ways-${sense}`;
+  const all = arr(w["situations"]);
+  const listed = all.slice(0, EXIT_WAYS_LIST_MAX);
+  const rest = all.length - listed.length;
+  const events =
+    live === "unread"
+      ? ""
+      : listed.length === 0
+        ? `<p class="exitways__none">${esc(fill(c.nothing, { d: distanceText(lang, aroundM) }))}</p>`
+        : `<ul class="exitways__list">${listed
+            .map((s) => {
+              const kind = str(s["kind"]) ?? "warning";
+              const title = str(s["title"]);
+              const line = `<strong>${esc(kinds[kind] ?? kinds["other"] ?? "")}</strong>${title === null ? "" : ` · ${esc(title)}`}`;
+              return `<li class="exitways__item exitways__item--${esc(kind)}">${line}<br><span class="exitways__pos">${esc(aheadText(lang, num(s["aheadM"]) ?? 0, num(s["distanceM"]) ?? 0))}</span></li>`;
+            })
+            .join("")}${rest > 0 ? `<li class="exitways__more"><a class="mw-in" href="#motorway-now-t">+${String(rest)}</a></li>` : ""}</ul>`;
+  return `<div class="exitways__way exitways__way--${sense}" role="group" aria-labelledby="${id}"><h3 class="exitways__to" id="${id}">${head}</h3>${events}${stopHtml(lang, isObj(w["next"]) ? w["next"] : null, withinM)}</div>`;
+}
+
+/**
+ * An exit page's two directions (today's `#exit-ways`): per carriageway, headed by where it runs, up to three events
+ * within the answer's reach of the junction with where each lies, a link to the rest, and the next stop ahead; "the
+ * traffic cannot be read" when the operator's lists were not read. Nothing when the read failed.
+ */
+export function exitWaysHtml(lang: Lang, r: BlockRead | null): string {
+  if (r === null || !isObj(r.data)) return "";
+  const d = r.data;
+  const c = BLOCKS_COPY[lang].mw.exitWays;
+  const ways = arr(d["ways"]);
+  if (ways.length === 0) return "";
+  const live = str(d["live"]) ?? "unread";
+  const aroundM = num(d["aroundM"]) ?? 0;
+  const withinM = num(d["nextWithinM"]) ?? 0;
+  const unread = live === "unread" ? `<p class="exitways__unread">${esc(c.unread)}</p>` : "";
+  return (
+    `<section class="exitways" id="exit-ways" aria-labelledby="exit-ways-h"><h2 class="exitways__h" id="exit-ways-h">${esc(fill(c.head, { d: distanceText(lang, aroundM) }))}</h2>${unread}` +
+    `<div class="exitways__cols">${ways.map((w) => wayHtml(lang, w, live, aroundM, withinM)).join("")}</div></section>`
+  );
+}

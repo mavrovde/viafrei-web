@@ -598,6 +598,113 @@
       "stretch": "Pokaż odcinek wokół {junction}",
       "stand": "stan na {t}",
       "moreInGroup": "i jeszcze {n} — szukaj dokładniej"
+    },
+    "messages": {
+      "wording": "Treść wydawcy ({source}):",
+      "wordingGerman": "Treść wydawcy jest na stronie niemieckiej.",
+      "alsoBy": "zgłaszają też: {list}",
+      "none": "W odczytywanych przez nas źródłach nie ma komunikatu policji ani kraju związkowego na {road}.",
+      "error": "Komunikatów drogowych policji i krajów związkowych nie da się teraz odczytać.",
+      "more": "Kolejne komunikaty: {n} — liczą się w sygnalizacji świetlnej.",
+      "truncated": "Ta autostrada ma więcej komunikatów, niż strona odczytuje naraz; lista jest niepełna.",
+      "coverage": "Aktualne komunikaty drogowe policji i krajów związkowych odczytujemy tu dla: {held}.",
+      "coverageMissing": "Dla: {missing} nie mamy aktualnego własnego źródła policji — tam sygnalizacja jest co najwyżej żółta.",
+      "coverageNone": "Dla żadnego kraju związkowego przy tej autostradzie nie mamy aktualnego własnego źródła policji — sygnalizacja jest co najwyżej żółta.",
+      "toldByLand": "Komunikaty przekazane dalej: {n} — są podane przy źródle własnego kraju związkowego, nie dwa razy.",
+      "fold": {
+        "one": "{n} identyczny komunikat",
+        "few": "{n} identyczne komunikaty",
+        "many": "{n} identycznych komunikatów",
+        "other": "{n} identycznego komunikatu"
+      },
+      "kinds": {
+        "closure": "Zamknięcie",
+        "accident": "Wypadek",
+        "jam": "Korek",
+        "roadworks": "Roboty drogowe",
+        "restriction": "Utrudnienie",
+        "warning": "Ostrzeżenie",
+        "other": "Komunikat"
+      },
+      "delay": "+{m} min",
+      "both": "w obu kierunkach"
+    },
+    "bridges": {
+      "state": "Stan według zarządcy drogi: {state}",
+      "closed": "zamknięty",
+      "restricted": "z utrudnieniami",
+      "coverage": "Stan mostów mamy tylko dla Szlezwiku-Holsztynu (trzy mosty); gdzie indziej sygnalizacja nic nie mówi o mostach."
+    },
+    "detours": {
+      "signage": "Wskazówka co do oznakowania na drodze, nie zalecana trasa.",
+      "via": "przez: {via}",
+      "vehicles": "tylko dla niektórych pojazdów",
+      "bw": "Stały objazd {u}",
+      "between": "na odcinku {a} – {b}",
+      "coverage": "Oznakowane objazdy pokazujemy tu dla Nadrenii Północnej-Westfalii, Badenii-Wirtembergii i Hamburga. Mamy też trasy objazdów w Szlezwiku-Holsztynie, ale nie są przypisane do żadnej autostrady. Objazdy nie nadają sygnalizacji koloru.",
+      "moreBw": "Kolejne stałe objazdy na tej autostradzie: {n}.",
+      "signed": "Oznakowane objazdy",
+      "hhHead": "Oznakowane objazdy autostradowe w pobliżu (znaki 460/455)",
+      "nearest": "najbliższy odcinek: {street}"
+    },
+    "borders": {
+      "coverage": "Przejścia graniczne: tylko Brandenburgia — bez informacji, czy przejście jest otwarte i jak długo się czeka.",
+      "ferry": "prom"
+    },
+    "lorry": {
+      "lead": "Co bazy danych krajów związkowych dla ciężarówek odnotowują na tej autostradzie lub tuż przy niej – każdy wydawca osobno.",
+      "restrictions": "{who}: ograniczenia dla ciężarówek na autostradzie lub przy niej: {n} ({kinds})",
+      "priority": "{who}: sieć priorytetowa dla ciężarówek na odcinkach tej autostrady: {n} (trasy: {routes})",
+      "note": "Wyłącznie informacyjnie: wiążące są tylko znaki na miejscu; dane nie służą do prowadzenia trasy.",
+      "error": "Sieci dla ciężarówek nie dało się teraz odczytać.",
+      "cut": "{who}: lista pokazuje pierwsze wpisy wzdłuż autostrady; nie wymieniono: {rest}.",
+      "cutItems": "pozostałe ograniczenia: {n}",
+      "cutSections": "pozostałe odcinki: {n}",
+      "kind": {
+        "hgv_ban": "zakaz ruchu ciężarówek",
+        "max_weight": "ograniczenie masy",
+        "max_axle_load": "ograniczenie nacisku osi",
+        "max_width": "ograniczenie szerokości",
+        "max_height": "ograniczenie wysokości",
+        "max_length": "ograniczenie długości",
+        "hazmat_ban": "zakaz wjazdu z towarami niebezpiecznymi",
+        "water_hazard_ban": "zakaz wjazdu z ładunkiem zagrażającym wodom",
+        "vehicle_ban": "zakaz ruchu wszelkich pojazdów",
+        "motor_vehicle_ban": "zakaz ruchu pojazdów silnikowych",
+        "cycle_street": "ulica rowerowa",
+        "other": "znak drogowy"
+      },
+      "priorityPlain": "trasa zalecana przez wydawcę dla ciężarówek – ani obowiązek, ani zezwolenie; obowiązuje oznakowanie na miejscu",
+      "notStated": "wartość nie podana, obowiązują znaki na miejscu",
+      "banScopeNotStated": "masa, kategoria pojazdu i godziny nie podane, obowiązują znaki na miejscu",
+      "hgvOver": "{kind} powyżej {v}",
+      "signNo": "znak {sign}",
+      "additionalSign": "tabliczka {text}",
+      "quote": [
+        "„",
+        "”"
+      ],
+      "odblOffer": "Te wpisy dla ciężarówek pochodzą z naszej bazy danych utworzonej na podstawie „{db}” (ODbL 1.0; geometria pochodzi z OpenStreetMap). Pełną kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0 wyślemy bezpłatnie na życzenie – kontakt: {link}.",
+      "odblOfferMany": "Wpisy z {dbs} na tej karcie pochodzą z naszych pochodnych od nich baz danych (każda na licencji ODbL 1.0; geometria pochodzi z OpenStreetMap). Na żądanie bezpłatnie wysyłamy pełną, nadającą się do odczytu maszynowego kopię (CSV) każdej z tych baz danych na licencji ODbL 1.0 – dane kontaktowe w {link}.",
+      "and": "i"
+    },
+    "cameras": {
+      "viewOn": "zobacz obrazy w serwisie Verkehrsportal Hamburg",
+      "caveat": "Wydawca zaznacza, że Verkehrsleitzentrale czasami wstrzymuje transmisję do internetu ze względu na ochronę danych, więc obrazy z kamer nie są niezawodnie dostępne przez całą dobę."
+    },
+    "exitWays": {
+      "head": "Oba kierunki, {d} po obu stronach węzła",
+      "towards": "W kierunku {to}",
+      "before": "{d} przed",
+      "after": "{d} za",
+      "atJunction": "na węźle",
+      "nothing": "W promieniu {d} nic nie zgłoszono.",
+      "unread": "Sytuacji na drodze nie można teraz odczytać.",
+      "nextStop": "Następny postój",
+      "noStop": "Brak miejsca obsługi podróżnych i stacji ładowania w promieniu {d}.",
+      "service": "MOP ze stacją paliw",
+      "parking": "Parkowanie",
+      "charging": "Ładowanie"
     }
   },
   "fuel": {
@@ -857,7 +964,9 @@
       "zoneReleased": "{where} leży na wyłączonym obszarze na skraju strefy ekologicznej ({zone}).",
       "zoneGreenFact": "Praktycznie każda oznakowana strefa wymaga zielonej plakietki; rozstrzyga tabliczka pod znakiem.",
       "zoneDate": "Stan danych strefy: {d} (data wydawcy).",
-      "zoneRead": "Granicę strefy ostatnio pobrano {d}."
+      "zoneRead": "Granicę strefy ostatnio pobrano {d}.",
+      "doubt": "Nie każdy szczegół jest potwierdzony — sprawdź u źródła.",
+      "source": "Źródło: {s}"
     },
     "ask": {
       "label": "Zapytaj swojego asystenta AI",

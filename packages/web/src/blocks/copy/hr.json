@@ -579,6 +579,112 @@
       "stretch": "Prikaži dionicu oko {junction}",
       "stand": "stanje {t}",
       "moreInGroup": "i još {n} — tražite preciznije"
+    },
+    "messages": {
+      "wording": "Izvorni tekst izdavača ({source}):",
+      "wordingGerman": "Izvorni tekst izdavača nalazi se na njemačkoj stranici.",
+      "alsoBy": "također prijavio: {list}",
+      "none": "U izvorima koje čitamo nema obavijesti policije ni saveznih zemalja na autocesti {road}.",
+      "error": "Obavijesti policije i saveznih zemalja trenutačno se nisu mogle pročitati.",
+      "more": "Još obavijesti: {n} – računaju se u semaforu.",
+      "truncated": "Ova autocesta ima više obavijesti nego što stranica čita odjednom; popis je nepotpun.",
+      "coverage": "Aktualne obavijesti policije i saveznih zemalja ovdje čitamo za: {held}.",
+      "coverageMissing": "Za {missing} nemamo ažuran vlastiti izvor policije – ondje je semafor najviše žut.",
+      "coverageNone": "Ni za jednu saveznu zemlju uz ovu autocestu nemamo ažuran vlastiti izvor policije – semafor je najviše žut.",
+      "toldByLand": "Proslijeđene obavijesti navedene su pod izvorom svoje savezne zemlje, ne dvaput: {n}.",
+      "fold": {
+        "one": "{n} istovjetna obavijest",
+        "few": "{n} istovjetne obavijesti",
+        "other": "{n} istovjetnih obavijesti"
+      },
+      "kinds": {
+        "closure": "Zatvaranje",
+        "accident": "Prometna nesreća",
+        "jam": "Zastoj",
+        "roadworks": "Radovi na cesti",
+        "restriction": "Ograničenje",
+        "warning": "Upozorenje",
+        "other": "Obavijest"
+      },
+      "delay": "+{m} min",
+      "both": "u oba smjera"
+    },
+    "bridges": {
+      "state": "Stanje prema cestovnoj upravi savezne zemlje: {state}",
+      "closed": "zatvoren",
+      "restricted": "s ograničenjem",
+      "coverage": "Stanje mostova imamo samo za saveznu zemlju Schleswig-Holstein (tri mosta); drugdje semafor ne govori ništa o mostovima."
+    },
+    "detours": {
+      "signage": "Uputa na signalizaciju, a ne preporuka rute.",
+      "via": "preko: {via}",
+      "vehicles": "samo za određena vozila",
+      "bw": "Stalna obilaznica {u}",
+      "between": "{a} – {b}",
+      "coverage": "Označene obilaznice ovdje prikazujemo za Sjevernu Rajnu-Vestfaliju, Baden-Württemberg i Hamburg. Obilaznice savezne zemlje Schleswig-Holstein također imamo, ali nisu vezane ni uz jednu autocestu. Obilaznice ne daju semaforu boju.",
+      "moreBw": "Još stalnih obilaznica na ovoj autocesti: {n}.",
+      "signed": "Označene obilaznice",
+      "hhHead": "Obilaznice za promet s autoceste u blizini (znakovi 460/455)",
+      "nearest": "najbliža dionica: {street}"
+    },
+    "borders": {
+      "coverage": "Granični prijelazi: samo Brandenburg – bez podataka je li prijelaz otvoren i koliko se čeka.",
+      "ferry": "trajekt"
+    },
+    "lorry": {
+      "lead": "Što baze podataka saveznih zemalja za kamione bilježe na ovoj autocesti ili neposredno uz nju, svaki izdavač zasebno.",
+      "restrictions": "{who}: ograničenja za kamione na autocesti ili uz nju: {n} ({kinds})",
+      "priority": "{who}: prioritetna mreža za kamione na dionicama ove autoceste: {n} (rute: {routes})",
+      "note": "Samo informativno: obvezujuća je isključivo signalizacija na licu mjesta; podaci nisu namijenjeni navođenju rute.",
+      "error": "Mreže za kamione trenutačno se nisu mogle pročitati.",
+      "cut": "{who}: popis prikazuje prve unose duž autoceste; nije navedeno: {rest}.",
+      "cutItems": "ostala ograničenja: {n}",
+      "cutSections": "ostale dionice: {n}",
+      "kind": {
+        "hgv_ban": "zabrana prometa za teretna vozila",
+        "max_weight": "ograničenje mase",
+        "max_axle_load": "ograničenje osovinskog opterećenja",
+        "max_width": "ograničenje širine",
+        "max_height": "ograničenje visine",
+        "max_length": "ograničenje duljine",
+        "hazmat_ban": "zabrana za opasne tvari",
+        "water_hazard_ban": "zabrana za teret opasan za vode",
+        "vehicle_ban": "zabrana za sva vozila",
+        "motor_vehicle_ban": "zabrana za motorna vozila",
+        "cycle_street": "biciklistička ulica",
+        "other": "prometni znak"
+      },
+      "priorityPlain": "ruta koju izdavač preporučuje za kamione – nije obveza ni dozvola; vrijedi signalizacija na mjestu",
+      "notStated": "vrijednost nije navedena, vrijedi signalizacija na licu mjesta",
+      "banScopeNotStated": "masa, kategorija vozila i vremena nisu navedeni, vrijedi signalizacija na licu mjesta",
+      "hgvOver": "{kind} iznad {v}",
+      "signNo": "znak {sign}",
+      "additionalSign": "dopunska ploča {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Ovi unosi za kamione dolaze iz naše baze podataka izvedene iz „{db}“ (ODbL 1.0; geometrija dolazi iz OpenStreetMapa). Cjelovitu strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0 šaljemo besplatno na zahtjev – kontakt je u {link}.",
+      "odblOfferMany": "Unosi iz {dbs} na ovoj kartici potječu iz naših iz njih izvedenih baza podataka (svaka pod ODbL 1.0; geometrija potječe iz OpenStreetMapa). Na zahtjev besplatno šaljemo potpunu strojno čitljivu kopiju (CSV) svake od tih baza podataka pod ODbL 1.0 – kontakt u {link}.",
+      "and": "i"
+    },
+    "cameras": {
+      "viewOn": "pogledajte snimke na portalu Verkehrsportal Hamburg",
+      "caveat": "Izdavač navodi da prometni centar (Verkehrsleitzentrale) povremeno zaustavlja prijenos na internet zbog zaštite podataka, pa snimke kamera nisu pouzdano dostupne 24 sata dnevno."
+    },
+    "exitWays": {
+      "head": "Oba smjera, {d} s obje strane čvora",
+      "towards": "Prema {to}",
+      "before": "{d} prije",
+      "after": "{d} poslije",
+      "atJunction": "na čvoru",
+      "nothing": "Unutar {d} ništa nije prijavljeno.",
+      "unread": "Stanje prometa trenutačno se ne može pročitati.",
+      "nextStop": "Sljedeće zaustavljanje",
+      "noStop": "Unutar {d} nema odmorišta ni punionice.",
+      "service": "Odmorište s benzinskom postajom",
+      "parking": "Parkiranje",
+      "charging": "Punjenje"
     }
   },
   "fuel": {
@@ -836,7 +942,9 @@
       "zoneReleased": "{where} nalazi se na izuzetom području na rubu ekološke zone ({zone}).",
       "zoneGreenFact": "Gotovo svaka označena zona traži zelenu naljepnicu; odlučuje dopunska ploča.",
       "zoneDate": "Podaci o zoni od {d} (datum izdavača).",
-      "zoneRead": "Granica zone posljednji put dohvaćena {d}."
+      "zoneRead": "Granica zone posljednji put dohvaćena {d}.",
+      "doubt": "Nije potvrđena svaka pojedinost — provjerite kod izvora.",
+      "source": "Izvor: {s}"
     },
     "ask": {
       "label": "Pitajte svog AI asistenta",

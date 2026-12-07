@@ -560,6 +560,111 @@
       "stretch": "Abschnitt um {junction} zeigen",
       "stand": "Stand {t}",
       "moreInGroup": "und {n} weitere – genauer suchen"
+    },
+    "messages": {
+      "wording": "Wortlaut der Meldung ({source}):",
+      "wordingGerman": "Der Wortlaut des Herausgebers steht auf der deutschen Seite.",
+      "alsoBy": "auch gemeldet von: {list}",
+      "none": "Keine Meldung von Polizei und Ländern auf der {road} in den gelesenen Quellen.",
+      "error": "Die Meldungen von Polizei und Ländern konnten gerade nicht gelesen werden.",
+      "more": "{n} weitere Meldungen — sie zählen in der Ampel mit.",
+      "truncated": "Auf dieser Autobahn liegen mehr Meldungen vor, als die Seite auf einmal liest; die Liste ist unvollständig.",
+      "coverage": "Aktuelle Polizei- und Landesmeldungen lesen wir hier für: {held}.",
+      "coverageMissing": "Für {missing} halten wir keine aktuelle eigene Quelle der Polizei — dort ist die Ampel höchstens gelb.",
+      "coverageNone": "Für keines der Länder an dieser Autobahn halten wir eine aktuelle eigene Quelle der Polizei — die Ampel ist höchstens gelb.",
+      "toldByLand": "{n} weitergeleitete Meldungen sind unter der Quelle ihres Landes aufgeführt, nicht doppelt.",
+      "fold": {
+        "one": "{n} gleichlautende Meldung",
+        "other": "{n} gleichlautende Meldungen"
+      },
+      "kinds": {
+        "closure": "Sperrung",
+        "accident": "Unfall",
+        "jam": "Stau",
+        "roadworks": "Baustelle",
+        "restriction": "Einschränkung",
+        "warning": "Warnung",
+        "other": "Meldung"
+      },
+      "delay": "+{m} min",
+      "both": "in beiden Richtungen"
+    },
+    "bridges": {
+      "state": "Zustand laut Landesbetrieb: {state}",
+      "closed": "gesperrt",
+      "restricted": "eingeschränkt",
+      "coverage": "Brückenzustände halten wir nur für Schleswig-Holstein (drei Brücken); anderswo sagt die Ampel nichts über Brücken."
+    },
+    "detours": {
+      "signage": "Hinweis auf die Beschilderung, keine Routenempfehlung.",
+      "via": "über {via}",
+      "vehicles": "nur für bestimmte Fahrzeuge",
+      "bw": "Bedarfsumleitung {u}",
+      "between": "von {a} nach {b}",
+      "coverage": "Ausgeschilderte Umleitungen zeigen wir hier für Nordrhein-Westfalen, Baden-Württemberg und Hamburg. Die Umleitungsstrecken Schleswig-Holsteins halten wir auch, sie sind aber keiner Autobahn zugeordnet. Umleitungen geben der Ampel keine Farbe.",
+      "moreBw": "{n} weitere Bedarfsumleitungen auf dieser Autobahn.",
+      "signed": "Ausgeschilderte Umleitungen",
+      "hhHead": "Bedarfsumleitungen für den Autobahnverkehr in der Nähe (Zeichen 460/455)",
+      "nearest": "nächster Abschnitt: {street}"
+    },
+    "borders": {
+      "coverage": "Grenzübergänge: nur Brandenburg — ohne Angaben, ob ein Übergang offen ist oder wie lange man wartet.",
+      "ferry": "Fähre"
+    },
+    "lorry": {
+      "lead": "Was die Lkw-Datenbanken der Länder auf oder direkt an dieser Autobahn verzeichnen, je Herausgeber für sich.",
+      "restrictions": "{who}: {n} Lkw-Beschränkungen auf oder an der Autobahn ({kinds})",
+      "priority": "{who}: Lkw-Vorrangnetz auf {n} Abschnitten dieser Autobahn ({routes} Routen)",
+      "note": "Nur zur Information: Verbindlich ist allein die Beschilderung vor Ort; die Daten sind nicht für die Routenführung bestimmt.",
+      "error": "Die Lkw-Netze konnten gerade nicht gelesen werden.",
+      "cut": "{who}: Die Liste zeigt die ersten Einträge entlang der Autobahn; nicht aufgeführt: {rest}.",
+      "cutItems": "weitere Beschränkungen: {n}",
+      "cutSections": "weitere Abschnitte: {n}",
+      "kind": {
+        "hgv_ban": "Lkw-Verbot",
+        "max_weight": "Gewichtsgrenze",
+        "max_axle_load": "Achslastgrenze",
+        "max_width": "Breitengrenze",
+        "max_height": "Durchfahrtshöhe",
+        "max_length": "Längengrenze",
+        "hazmat_ban": "Gefahrgutverbot",
+        "water_hazard_ban": "Verbot wassergefährdender Ladung",
+        "vehicle_ban": "Verbot für Fahrzeuge aller Art",
+        "motor_vehicle_ban": "Verbot für Kraftfahrzeuge",
+        "cycle_street": "Fahrradstraße",
+        "other": "Verkehrszeichen"
+      },
+      "priorityPlain": "vom Herausgeber empfohlene Strecke für Lkw – keine Pflicht und keine Freigabe; es gilt die Beschilderung vor Ort",
+      "notStated": "Wert nicht angegeben, es gilt die Beschilderung vor Ort",
+      "banScopeNotStated": "Gewicht, Fahrzeugklasse und Zeiten nicht angegeben, es gilt die Beschilderung vor Ort",
+      "hgvOver": "{kind} über {v}",
+      "signNo": "Zeichen {sign}",
+      "additionalSign": "Zusatzzeichen {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Diese Lkw-Einträge stammen aus unserer aus „{db}“ abgeleiteten Datenbank (ODbL 1.0; die Geometrie stammt aus OpenStreetMap). Eine vollständige, maschinenlesbare Kopie (CSV) unter der ODbL 1.0 senden wir auf Anfrage kostenlos – Kontakt im {link}.",
+      "odblOfferMany": "Die Einträge aus {dbs} auf dieser Karte stammen aus unseren davon abgeleiteten Datenbanken (je ODbL 1.0; die Geometrie stammt aus OpenStreetMap). Eine vollständige, maschinenlesbare Kopie (CSV) jeder dieser Datenbanken unter der ODbL 1.0 senden wir auf Anfrage kostenlos – Kontakt im {link}.",
+      "and": "und"
+    },
+    "cameras": {
+      "viewOn": "Bilder im Verkehrsportal Hamburg",
+      "caveat": "„… wird die Übertragung ins Internet gelegentlich aus Datenschutzgründen von der Verkehrsleitzentrale unterbunden, sodass die Kamerabilder für Außenstehende nicht zuverlässig 24h am Tag verfügbar sind.“ (Freie und Hansestadt Hamburg)"
+    },
+    "exitWays": {
+      "head": "Beide Richtungen, {d} um die Anschlussstelle",
+      "towards": "Richtung {to}",
+      "before": "{d} davor",
+      "after": "{d} danach",
+      "atJunction": "an der Anschlussstelle",
+      "nothing": "Bis {d} nichts gemeldet.",
+      "unread": "Die Verkehrslage ist gerade nicht lesbar.",
+      "nextStop": "Nächster Halt",
+      "noStop": "Keine Rastanlage und keine Ladesäule auf {d} verzeichnet.",
+      "service": "Tank- und Rastanlage",
+      "parking": "Parken",
+      "charging": "Laden"
     }
   },
   "fuel": {
@@ -815,7 +920,9 @@
       "zoneReleased": "{where} liegt in der freigegebenen Fläche „{zone}“ am Rand der Umweltzone.",
       "zoneGreenFact": "Praktisch alle ausgeschilderten Umweltzonen verlangen heute die grüne Plakette (Schadstoffgruppe 4). Das Zusatzzeichen unter dem Schild sagt verbindlich, welche Plakette gilt. (Umweltbundesamt, Umweltzonen in Deutschland; nicht bestätigt: ob irgendwo noch eine einzelne Zone gelbe oder rote Plaketten zulässt — im Zweifel gilt das Zusatzzeichen — bitte an der Quelle nachlesen)",
       "zoneDate": "Stand der Zonendaten: {d} (Angabe des Herausgebers).",
-      "zoneRead": "Zonengrenze zuletzt abgerufen am {d}."
+      "zoneRead": "Zonengrenze zuletzt abgerufen am {d}.",
+      "doubt": "Nicht jede Einzelheit ist bestätigt — bitte an der Quelle nachlesen.",
+      "source": "Quelle: {s}"
     },
     "ask": {
       "label": "Fragen Sie Ihren KI-Assistenten",

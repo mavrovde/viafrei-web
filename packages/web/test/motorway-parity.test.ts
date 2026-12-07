@@ -16,7 +16,7 @@ import { createApiCache } from "../src/api/cache.js";
 import { RELEASED_GET_OPERATIONS } from "../src/api/client.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { fetchMotorwayPageFromApi, placesReleased } from "../src/blocks/motorway-page.js";
+import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
 import { MAP_LABELS_MAX, roadMapHtml, scaleKm } from "../src/blocks/motorway-sections.js";
 import { foldSearch, queryOf, scoreOf, suggestions } from "../src/blocks/motorway-search.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
@@ -153,16 +153,14 @@ describe("the API path's road page has today's sections, in today's order", () =
     for (const lang of LIVE_LANGS) expect(RECORDED.outline[lang]?.map((h) => h.id), lang).toEqual(["ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "mw-faq-h", "motorway-ask-t"]);
   });
 
-  for (const places of [false, true] as const) {
-    it(`the h2 outline equals today's page's, ids and words, in every live language (towns ${places ? "offered" : "answered 404"})`, async () => {
-      for (const lang of LIVE_LANGS) {
-        const { cache } = cacheOf(places ? { offered: ["listMotorwayPlaces"] } : {});
-        const html = htmlOf(await fetchMotorwayPageFromApi(lang, ROAD, cache, { places }, () => NOW));
-        expect(outlineOf(html), lang).toEqual(RECORDED.outline[lang]);
-        expect(html.includes('id="mwk-cities"'), lang).toBe(places);
-      }
-    });
-  }
+  it("the h2 outline equals today's page's, ids and words, in every live language", async () => {
+    for (const lang of LIVE_LANGS) {
+      const { cache } = cacheOf();
+      const html = htmlOf(await fetchMotorwayPageFromApi(lang, ROAD, cache, {}, () => NOW));
+      expect(outlineOf(html), lang).toEqual(RECORDED.outline[lang]);
+      expect(html, lang).toContain('id="mwk-cities"');
+    }
+  });
 
   it("the sections' contents: the map marks and links its rows, the lists stand in the grid, the rules, the questions and the examples", async () => {
     const { cache } = cacheOf();
@@ -188,7 +186,8 @@ describe("the API path's road page has today's sections, in today's order", () =
   it("an exit page has today's sections but the road's questions, as today's exit page", async () => {
     const { cache } = cacheOf();
     const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-21-probeort-20", indexed: true }, () => NOW));
-    expect(outlineOf(html).map((h) => h.id)).toEqual(["ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "motorway-ask-t"]);
+    // today's exit page: the exit's two directions (#exit-ways) stand in the first block, before the Ampel
+    expect(outlineOf(html).map((h) => h.id)).toEqual(["exit-ways-h", "ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "motorway-ask-t"]);
   });
 
   it("no line of the road in the lines answer: no map and no map heading, as today's page for a road whose course it does not hold", async () => {
@@ -240,22 +239,12 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
   });
 });
 
-describe("the towns below the road, a proposed operation", () => {
-  it("the released contract does not offer them today, so the page does not ask them (no 404 round trip on every render)", async () => {
-    expect(Object.hasOwn(RELEASED_GET_OPERATIONS, "/v1/motorways/{road}/places")).toBe(false);
-    expect(placesReleased()).toBe(false);
-    for (const lang of ["de", "en"] as Lang[]) {
-      const { m, cache } = cacheOf();
-      const html = htmlOf(await fetchMotorwayPageFromApi(lang, ROAD, cache, {}, () => NOW));
-      expect(m.calls.some((c) => c.url.pathname.endsWith("/places")), lang).toBe(false);
-      expect(html, lang).not.toContain('id="mwk-cities"');
-    }
-  });
-
-  it("once offered, they are asked and listed in their card", async () => {
-    const { m, cache } = cacheOf({ offered: ["listMotorwayPlaces"] });
-    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { places: true }, () => NOW));
-    expect(m.calls.some((c) => c.url.pathname === `/v1/motorways/${ROAD}/places`)).toBe(true);
+describe("the towns below the road, released in 2.7.1", () => {
+  it("the released contract offers them, so the page asks them once and lists them in their card", async () => {
+    expect(Object.hasOwn(RELEASED_GET_OPERATIONS, "/v1/motorways/{road}/places")).toBe(true);
+    const { m, cache } = cacheOf();
+    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW));
+    expect(m.calls.filter((c) => c.url.pathname === `/v1/motorways/${ROAD}/places`)).toHaveLength(1);
     expect(html).toContain('id="mwk-cities"');
   });
 });
@@ -358,7 +347,7 @@ describe("the service cards from the released motorway operations, with today's 
 
   it("the cards in today's tier order, every empty one a chip of the quiet line with its 'none' and one checked time", async () => {
     const html = await servicesPage();
-    expect(filterCardsOf(html).map((c) => c.kind)).toEqual(["closures", "weather", "roadweather", "planned", "crossings", "parking", "charging", "fuel", "speed", "jams", "roadworks"]);
+    expect(filterCardsOf(html).map((c) => c.kind)).toEqual(["closures", "weather", "roadweather", "planned", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "jams", "roadworks"]);
     expect(all(html, "#mw-quiet details").map((e) => e.attrs["id"])).toEqual(["mwk-jams", "mwk-roadworks"]);
     expect(text(first(html, "#mw-quiet .mwk-quiet__lead") ?? { text: "" })).toBe(BLOCKS_COPY.de.mw.panels.quiet);
     expect(all(html, "#mw-quiet .mwk-quiet__checked")).toHaveLength(1);

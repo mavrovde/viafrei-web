@@ -560,6 +560,111 @@
       "stretch": "Mostra il tratto intorno a {junction}",
       "stand": "aggiornato alle {t}",
       "moreInGroup": "e altri {n} – cerca in modo più preciso"
+    },
+    "messages": {
+      "wording": "Testo dell’editore ({source}):",
+      "wordingGerman": "Il testo dell’editore si trova nella pagina in tedesco.",
+      "alsoBy": "segnalato anche da: {list}",
+      "none": "Nessuna segnalazione della polizia o dei Länder sulla {road} nelle fonti che leggiamo.",
+      "error": "Al momento non è stato possibile leggere le segnalazioni della polizia e dei Länder.",
+      "more": "Altre segnalazioni: {n} — contano nel semaforo.",
+      "truncated": "Su questa autostrada ci sono più segnalazioni di quante la pagina ne legga in una volta; l’elenco è incompleto.",
+      "coverage": "Qui leggiamo le segnalazioni attuali della polizia e dei Länder per: {held}.",
+      "coverageMissing": "Per {missing} non abbiamo alcuna fonte attuale propria della polizia — lì il semaforo è al massimo giallo.",
+      "coverageNone": "Per nessuno dei Länder lungo questa autostrada abbiamo una fonte attuale propria della polizia — il semaforo è al massimo giallo.",
+      "toldByLand": "Segnalazioni inoltrate elencate sotto la fonte del loro Land, non due volte: {n}.",
+      "fold": {
+        "one": "{n} segnalazione identica",
+        "other": "{n} segnalazioni identiche"
+      },
+      "kinds": {
+        "closure": "Chiusura",
+        "accident": "Incidente",
+        "jam": "Coda",
+        "roadworks": "Lavori",
+        "restriction": "Limitazione",
+        "warning": "Avviso",
+        "other": "Segnalazione"
+      },
+      "delay": "+{m} min",
+      "both": "in entrambe le direzioni"
+    },
+    "bridges": {
+      "state": "Stato secondo l’ente stradale: {state}",
+      "closed": "chiuso",
+      "restricted": "con limitazioni",
+      "coverage": "Abbiamo lo stato dei ponti solo per lo Schleswig-Holstein (tre ponti); altrove il semaforo non dice nulla sui ponti."
+    },
+    "detours": {
+      "signage": "Un rimando alla segnaletica stradale, non una raccomandazione di percorso.",
+      "via": "passando per {via}",
+      "vehicles": "solo per determinati veicoli",
+      "bw": "Deviazione permanente {u}",
+      "between": "da {a} a {b}",
+      "coverage": "Le deviazioni segnalate sono mostrate qui per la Renania Settentrionale-Vestfalia, il Baden-Württemberg e Amburgo. Abbiamo anche i percorsi di deviazione dello Schleswig-Holstein, ma non sono associati a un’autostrada. Le deviazioni non danno colore al semaforo.",
+      "moreBw": "Altre deviazioni permanenti su questa autostrada: {n}.",
+      "signed": "Deviazioni segnalate",
+      "hhHead": "Deviazioni segnalate per il traffico autostradale nelle vicinanze (segnali 460/455)",
+      "nearest": "tratto più vicino: {street}"
+    },
+    "borders": {
+      "coverage": "Valichi di frontiera: solo Brandeburgo — senza indicazioni se un valico è aperto o quanto si attende.",
+      "ferry": "traghetto"
+    },
+    "lorry": {
+      "lead": "Ciò che le banche dati dei Länder sui mezzi pesanti registrano su questa autostrada o subito accanto, ciascun editore per conto proprio.",
+      "restrictions": "{who}: limitazioni per mezzi pesanti sull’autostrada o accanto: {n} ({kinds})",
+      "priority": "{who}: rete prioritaria per mezzi pesanti su tratti di questa autostrada: {n} (percorsi: {routes})",
+      "note": "Solo a titolo informativo: è vincolante soltanto la segnaletica sul posto; i dati non sono destinati alla guida di percorso.",
+      "error": "Al momento non è stato possibile leggere le reti per mezzi pesanti.",
+      "cut": "{who}: l’elenco mostra le prime voci lungo l’autostrada; non elencati: {rest}.",
+      "cutItems": "altre restrizioni: {n}",
+      "cutSections": "altri tratti: {n}",
+      "kind": {
+        "hgv_ban": "divieto di circolazione per i mezzi pesanti",
+        "max_weight": "limite di peso",
+        "max_axle_load": "limite di carico per asse",
+        "max_width": "limite di larghezza",
+        "max_height": "limite di altezza",
+        "max_length": "limite di lunghezza",
+        "hazmat_ban": "divieto per merci pericolose",
+        "water_hazard_ban": "divieto per carichi inquinanti per le acque",
+        "vehicle_ban": "divieto di transito per tutti i veicoli",
+        "motor_vehicle_ban": "divieto di transito per i veicoli a motore",
+        "cycle_street": "strada ciclabile",
+        "other": "segnale stradale"
+      },
+      "priorityPlain": "percorso che l’editore raccomanda per i mezzi pesanti – né un obbligo né un’autorizzazione; vale la segnaletica sul posto",
+      "notStated": "valore non indicato, vale la segnaletica sul posto",
+      "banScopeNotStated": "peso, categoria di veicolo e orari non indicati, vale la segnaletica sul posto",
+      "hgvOver": "{kind} oltre {v}",
+      "signNo": "segnale {sign}",
+      "additionalSign": "pannello integrativo {text}",
+      "quote": [
+        "«",
+        "»"
+      ],
+      "odblOffer": "Queste voci sui mezzi pesanti provengono dal nostro database derivato da «{db}» (ODbL 1.0; la geometria proviene da OpenStreetMap). Su richiesta inviamo gratuitamente una copia completa leggibile da una macchina (CSV) con licenza ODbL 1.0 – i contatti sono nelle {link}.",
+      "odblOfferMany": "Le voci di {dbs} in questa scheda provengono dalle nostre banche dati da esse derivate (ciascuna sotto ODbL 1.0; la geometria proviene da OpenStreetMap). Su richiesta inviamo gratuitamente una copia completa leggibile da macchina (CSV) di ciascuna di queste banche dati sotto la ODbL 1.0 – recapiti nelle {link}.",
+      "and": "e"
+    },
+    "cameras": {
+      "viewOn": "vedere le immagini sul Verkehrsportal Hamburg",
+      "caveat": "L’editore dichiara che la trasmissione su internet viene talvolta interrotta dalla Verkehrsleitzentrale per motivi di protezione dei dati, quindi le immagini delle telecamere non sono disponibili in modo affidabile 24 ore su 24."
+    },
+    "exitWays": {
+      "head": "Entrambe le direzioni, {d} prima e dopo lo svincolo",
+      "towards": "Direzione {to}",
+      "before": "{d} prima",
+      "after": "{d} dopo",
+      "atJunction": "allo svincolo",
+      "nothing": "Nulla segnalato entro {d}.",
+      "unread": "La situazione del traffico non è leggibile al momento.",
+      "nextStop": "Prossima sosta",
+      "noStop": "Nessuna area di servizio né colonnina di ricarica entro {d}.",
+      "service": "Area di servizio con distributore",
+      "parking": "Parcheggio",
+      "charging": "Ricarica"
     }
   },
   "fuel": {
@@ -816,7 +921,9 @@
       "zoneReleased": "{where} si trova in un’area esclusa al margine della zona a basse emissioni ({zone}).",
       "zoneGreenFact": "In pratica ogni zona segnalata richiede il bollino verde; fa fede il pannello integrativo.",
       "zoneDate": "Dati della zona aggiornati al {d} (data dell’editore).",
-      "zoneRead": "Confine della zona letto l’ultima volta il {d}."
+      "zoneRead": "Confine della zona letto l’ultima volta il {d}.",
+      "doubt": "Non tutti i dettagli sono confermati — verifichi presso la fonte.",
+      "source": "Fonte: {s}"
     },
     "ask": {
       "label": "Chieda al suo assistente IA",

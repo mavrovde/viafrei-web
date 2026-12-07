@@ -28,8 +28,8 @@ const conditions = (): Envelope => {
   return structuredClone(s);
 };
 const NOW = new Date(conditions().meta.generatedAt);
-/** The one proposed read below the road (the towns); the others are released and served without asking. */
-const PROPOSED = ["listMotorwayPlaces"];
+/** No read of the page is proposed since 2.7.1 (the towns below the road are released). */
+const PROPOSED: string[] = [];
 
 /** SYNTHETIC junctions of the A3, in route order (the released `MotorwayRow.exits`). */
 const EXITS = [
@@ -155,9 +155,7 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
 /** An exit page as the exit catalogue lists it (`indexed`); `exit-robots-13.test.ts` holds the one it does not. */
 const page = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, segment?: string) => {
   const { m, cache } = cacheOf(o);
-  // the towns are asked exactly when the mock offers their proposed operation, as the released contract will (`placesReleased`)
-  const places = (o.offered ?? []).includes("listMotorwayPlaces");
-  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, { places, ...(segment === undefined ? {} : { segment, indexed: true }) }, () => NOW);
+  const r = await fetchMotorwayPageFromApi(lang, "A3", cache, { ...(segment === undefined ? {} : { segment, indexed: true }) }, () => NOW);
   return { m, r };
 };
 const htmlOf = (r: Awaited<ReturnType<typeof fetchMotorwayPageFromApi>>): string => {
@@ -187,12 +185,13 @@ describe("the motorway page from the API", () => {
     const lifted = liftAmpel(head.html);
     expect(lifted.ampel).toMatch(/^<section class="pcard pcard--attention ampel ampel--red" id="motorway-ampel" /u);
     expect(lifted.ampel).toContain("Ampel für die A3");
-    expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "parking", "charging", "fuel", "cities", "speed", "planned"]);
+    // the along answer (its contract example) holds Hamburg's detours and a border crossing: their cards stand in their tiers
+    expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "planned"]);
     expect(html).toContain('id="mw-tl"');
     expect(html).toContain('href="/de/autobahn/a3/exit-115-passau-nord"');
     expect(html).toContain("Durch Bayern, Hessen, Nordrhein-Westfalen");
     expect(html).toContain("Autobahn GmbH");
-    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/map/layers/motorways", "/v1/motorways", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
+    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/map/layers/motorways", "/v1/motorways", "/v1/motorways/A3/along", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
   });
 
   it("asks no fuel operation and writes no fuel datum; the fuel card stays the person-gated fragment", async () => {
@@ -203,13 +202,12 @@ describe("the motorway page from the API", () => {
     }
   });
 
-  it("renders on today's API: the proposed read it does not answer (the towns) leaves its card out, the released ones stand", async () => {
-    const { r } = await page("en");
+  it("renders on the 2.7.1 API: a released read that fails says so in its card (the towns), the others stand", async () => {
+    const { r } = await page("en", { respond: { listMotorwayPlaces: () => ({ status: 503, body: {} }) } });
     const html = htmlOf(r);
-    // the contract at ecee25e5 serves the timeline, crossings, weather and road weather; listMotorwayPlaces stays proposed
-    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "parking", "charging", "fuel", "speed", "planned"]);
+    expect(filterCardsOf(liftAmpel(motorwayHeadOf("A3", html).html).html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "planned"]);
     expect(html).toContain('id="mw-tl"');
-    expect(html).not.toContain('id="mwk-cities"');
+    expect(html).toContain(BLOCKS_COPY.en.mw.cities.unread);
     expect(html).toContain('id="mw-route"');
   });
 
@@ -380,16 +378,22 @@ describe("the motorway page from the API", () => {
     expect(text(first(quiet, ".timeline__quiet") ?? { text: "" })).toBe(BLOCKS_COPY.en.mw.timeline.timelineQuiet);
   });
 
-  it("the towns: a big, a middle and a small town by population; no page, no link; no exit, no exit words", () => {
-    const town = (id: string, population: number | null, o: Record<string, unknown> = {}) => ({ id, name: `Beispielstadt ${id}`, population, distanceM: 1200, junction: { number: "7", name: "Beispielkreuz" }, website: null, lamp: null, slug: null, ...o });
-    const r = blockOf({ data: [town("1", 150_000, { slug: "beispielstadt" }), town("2", 30_000), town("3", 5_000, { junction: null }), town("4", null)], meta: conditions().meta });
-    const html = citiesCard("en", "A3", r, NOW);
+  it("the towns (2.7.1's AlongPlace): big and middle first, each with its class, page, exit linked to its route row, website, map and lamp", () => {
+    const exit = { id: "lcl:7", kind: "junction", km: 12.3, lat: 50.1, lon: 8.1, name: "Beispielkreuz", number: "7", order: 3, state: "06" };
+    const town = (id: string, cls: "big" | "mid" | "small", o: Record<string, unknown> = {}) => ({ id, ags: `0641200${id}`, name: `Beispielstadt ${id}`, kind: "municipality", class: cls, exit, exitM: 1200, lamp: null, location: { lat: 50.12, lon: 8.12 }, motorways: [], website: null, sourceFamily: "gazetteer", districtCode: null, ...o });
+    const rows = [town("4", "small"), town("1", "big", { slug: "beispielstadt", website: "https://beispielstadt.example", lamp: "red", motorways: [{ road: "A3", lamp: "red" }, { road: "A5", lamp: "green" }] }), town("2", "mid"), town("3", "small", { exit: null })];
+    const html = citiesCard("en", "A3", blockOf({ data: rows, meta: conditions().meta }), NOW);
     const c = BLOCKS_COPY.en.mw.cities;
-    expect(["1", "2", "3", "4"].map((id) => text(first(html, `#mw-city-${id} .mwcity__cls`) ?? { text: "" }))).toEqual([c.big, c.mid, "", ""]);
-    expect(all(html, "#mw-city-1 a").map((e) => e.attrs["href"])).toEqual(["/en/place/beispielstadt"]);
-    expect(all(html, "#mw-city-2 a")).toEqual([]);
-    expect(text(first(html, "#mw-city-2") ?? { text: "" })).toContain("Beispielkreuz (7)");
-    expect(text(first(html, "#mw-city-3") ?? { text: "" })).not.toContain("Beispielkreuz");
+    expect(all(html, "li").map((e) => e.attrs["id"])).toEqual(["mw-city-06412001", "mw-city-06412002", "mw-city-06412004", "mw-city-06412003"]);
+    expect(["1", "2", "4"].map((id) => text(first(html, `#mw-city-0641200${id} .mwcity__cls`) ?? { text: "" }))).toEqual([c.big, c.mid, ""]);
+    expect(first(html, "#mw-city-06412001 .mwcity__cls--big")).not.toBeNull();
+    expect(all(html, "#mw-city-06412001 a").map((e) => e.attrs["href"])).toEqual(["/en/place/beispielstadt", "#mw-j-lcl-7", "https://beispielstadt.example", "https://www.openstreetmap.org/?mlat=50.12000&mlon=8.12000#map=15/50.12000/8.12000"]);
+    expect(text(first(html, "#mw-city-06412001") ?? { text: "" })).toContain("A3, A5");
+    expect(first(html, "#mw-city-06412001 .mw-lamp--red")).not.toBeNull();
+    expect(text(first(html, "#mw-city-06412002") ?? { text: "" })).toContain("Beispielkreuz (7)");
+    expect(text(first(html, "#mw-city-06412003") ?? { text: "" })).not.toContain("Beispielkreuz");
+    expect(first(html, "#mw-city-06412002 .mwp-state")).toBeNull();
+    expect(html).toContain(fill(c.rule, { big: "15 km", mid: "8.0 km", small: "3.0 km" }));
   });
 
   it("the hours of the day: an hour said twice (the clock turned back) is marked so", () => {
@@ -474,7 +478,9 @@ describe("the motorway page from the API", () => {
     expect(citiesCard("de", "A3", empty, NOW)).toContain(fill(BLOCKS_COPY.de.mw.cities.none, { road: "A3" }));
     expect(roadWeatherCard("de", blockOf({ data: { road: "A3", runAt: null, stale: false, available: true, stations: [] }, meta: conditions().meta }), NOW)).toBe("");
     expect(timelineHtml("de", { hours: [{ hour: 0, observed: false, reached: true, jams: 0, items: [] }] })).toBe("");
-    for (const card of [crossingsCard, citiesCard]) expect(card("de", "A3", null, NOW)).toBe("");
+    expect(crossingsCard("de", "A3", null, NOW)).toBe("");
+    // a released read that failed says so in its card, as today's towns card does
+    expect(citiesCard("de", "A3", null, NOW)).toContain(BLOCKS_COPY.de.mw.cities.unread);
   });
 });
 

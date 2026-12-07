@@ -560,6 +560,111 @@
       "stretch": "{junction} çevresindeki kesimi göster",
       "stand": "{t} itibarıyla",
       "moreInGroup": "ve {n} tane daha — daha kesin arayın"
+    },
+    "messages": {
+      "wording": "Bildirim metni ({source}):",
+      "wordingGerman": "Yayıncının metni Almanca sayfadadır.",
+      "alsoBy": "ayrıca bildiren: {list}",
+      "none": "Okunan kaynaklarda {road} üzerinde polis veya eyalet bildirimi yok.",
+      "error": "Polis ve eyalet bildirimleri şu anda okunamadı.",
+      "more": "{n} bildirim daha — trafik ışığında sayılırlar.",
+      "truncated": "Bu otoyolda sayfanın bir kerede okuduğundan daha fazla bildirim var; liste eksik.",
+      "coverage": "Güncel polis ve eyalet bildirimlerini burada şu eyaletler için okuyoruz: {held}.",
+      "coverageMissing": "{missing} için kendi güncel polis kaynağımız yok — orada trafik ışığı en fazla sarıdır.",
+      "coverageNone": "Bu otoyol boyunca hiçbir eyalet için kendi güncel polis kaynağımız yok — trafik ışığı en fazla sarıdır.",
+      "toldByLand": "Aktarılan {n} bildirim kendi eyaletinin kaynağında listelenir, iki kez değil.",
+      "fold": {
+        "one": "{n} aynı bildirim",
+        "other": "{n} aynı bildirim"
+      },
+      "kinds": {
+        "closure": "Kapanış",
+        "accident": "Kaza",
+        "jam": "Sıkışıklık",
+        "roadworks": "Yol çalışması",
+        "restriction": "Kısıtlama",
+        "warning": "Uyarı",
+        "other": "Bildirim"
+      },
+      "delay": "+{m} dk",
+      "both": "her iki yönde"
+    },
+    "bridges": {
+      "state": "Yol idaresine göre durum: {state}",
+      "closed": "kapalı",
+      "restricted": "kısıtlı",
+      "coverage": "Köprü durumlarını yalnızca Schleswig-Holstein için tutuyoruz (üç köprü); başka yerlerde trafik ışığı köprüler hakkında bir şey söylemez."
+    },
+    "detours": {
+      "signage": "Yoldaki işaretlere bir yönlendirme, güzergâh önerisi değil.",
+      "via": "{via} üzerinden",
+      "vehicles": "yalnızca belirli araçlar için",
+      "bw": "Sürekli sapma güzergâhı {u}",
+      "between": "{a} ile {b} arası",
+      "coverage": "İşaretli sapma güzergâhlarını burada Kuzey Ren-Vestfalya, Baden-Württemberg ve Hamburg için gösteriyoruz. Schleswig-Holstein'ın sapma güzergâhlarını da tutuyoruz, ancak bunlar bir otoyola bağlı değil. Sapmalar trafik ışığına renk vermez.",
+      "moreBw": "Bu otoyolda {n} sürekli sapma güzergâhı daha.",
+      "signed": "İşaretli sapma güzergâhları",
+      "hhHead": "Yakındaki işaretli otoyol alternatif güzergâhları (460/455 levhaları)",
+      "nearest": "en yakın kesim: {street}"
+    },
+    "borders": {
+      "coverage": "Sınır geçişleri: yalnızca Brandenburg — bir geçişin açık olup olmadığı veya bekleme süresi hakkında bilgi olmadan.",
+      "ferry": "feribot"
+    },
+    "lorry": {
+      "lead": "Eyaletlerin kamyon veritabanlarının bu otoyol üzerinde veya hemen yanında kaydettikleri — her yayıncı için ayrı ayrı.",
+      "restrictions": "{who}: otoyol üzerinde veya yanında {n} kamyon kısıtlaması ({kinds})",
+      "priority": "{who}: bu otoyolun {n} kesiminde kamyon öncelik ağı ({routes} güzergâh)",
+      "note": "Yalnızca bilgi amaçlıdır: bağlayıcı olan yalnızca yerindeki trafik işaretleridir; veriler rota yönlendirmesi için tasarlanmamıştır.",
+      "error": "Kamyon ağları şu anda okunamadı.",
+      "cut": "{who}: liste, otoyol boyunca ilk kayıtları gösterir; listelenmeyen: {rest}.",
+      "cutItems": "diğer kısıtlamalar: {n}",
+      "cutSections": "diğer kesimler: {n}",
+      "kind": {
+        "hgv_ban": "kamyon yasağı",
+        "max_weight": "ağırlık sınırı",
+        "max_axle_load": "dingil yükü sınırı",
+        "max_width": "genişlik sınırı",
+        "max_height": "yükseklik sınırı",
+        "max_length": "uzunluk sınırı",
+        "hazmat_ban": "tehlikeli madde yasağı",
+        "water_hazard_ban": "suya zararlı yük yasağı",
+        "vehicle_ban": "tüm araçlara yasak",
+        "motor_vehicle_ban": "motorlu araçlara yasak",
+        "cycle_street": "bisiklet yolu",
+        "other": "trafik işareti"
+      },
+      "priorityPlain": "yayıncının kamyonlar için önerdiği güzergâh – zorunluluk da izin de değildir; yerindeki işaretler geçerlidir",
+      "notStated": "değer belirtilmemiş, yerindeki işaretler geçerlidir",
+      "banScopeNotStated": "ağırlık, araç sınıfı ve saatler belirtilmemiş, yerindeki işaretler geçerlidir",
+      "hgvOver": "{v} üzeri {kind}",
+      "signNo": "{sign} numaralı işaret",
+      "additionalSign": "ek levha {text}",
+      "quote": [
+        "“",
+        "”"
+      ],
+      "odblOffer": "Bu kamyon bilgileri, “{db}” kaynağından türetilmiş veritabanımızdan gelir (ODbL 1.0; geometri OpenStreetMap'ten gelir). Eksiksiz, makinece okunabilir bir kopyayı (CSV) ODbL 1.0 lisansıyla istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
+      "odblOfferMany": "Bu karttaki {dbs} kaynaklı girişler, bunlardan türetilmiş veritabanlarımızdan gelir (her biri ODbL 1.0 kapsamında; geometri OpenStreetMap’ten gelir). İstek üzerine bu veritabanlarının her birinin eksiksiz, makine tarafından okunabilir bir kopyasını (CSV) ODbL 1.0 kapsamında ücretsiz göndeririz – iletişim bilgileri {link} sayfasında.",
+      "and": "ve"
+    },
+    "cameras": {
+      "viewOn": "görüntüler Verkehrsportal Hamburg'da",
+      "caveat": "Yayıncıya göre Verkehrsleitzentrale, veri koruma nedeniyle internet aktarımını zaman zaman durdurur; bu nedenle kamera görüntüleri günün 24 saati güvenilir biçimde erişilebilir değildir."
+    },
+    "exitWays": {
+      "head": "Her iki yön, kavşağın {d} öncesi ve sonrası",
+      "towards": "{to} yönü",
+      "before": "{d} önce",
+      "after": "{d} sonra",
+      "atJunction": "kavşakta",
+      "nothing": "{d} içinde bildirilen bir şey yok.",
+      "unread": "Trafik durumu şu anda okunamıyor.",
+      "nextStop": "Sonraki mola",
+      "noStop": "{d} içinde dinlenme tesisi veya şarj istasyonu yok.",
+      "service": "Akaryakıt ve dinlenme tesisi",
+      "parking": "Otopark",
+      "charging": "Şarj"
     }
   },
   "fuel": {
@@ -815,7 +920,9 @@
       "zoneReleased": "{where} düşük emisyon bölgesinin ({zone}) kenarında serbest bırakılmış bir alanda.",
       "zoneGreenFact": "İşaretli neredeyse tüm bölgeler yeşil etiket ister; bağlayıcı olan ek levhadır.",
       "zoneDate": "Bölge verileri {d} tarihli (yayıncının tarihi).",
-      "zoneRead": "Bölge sınırı en son {d} tarihinde okundu."
+      "zoneRead": "Bölge sınırı en son {d} tarihinde okundu.",
+      "doubt": "Her ayrıntı doğrulanmış değil — kaynağa bakın.",
+      "source": "Kaynak: {s}"
     },
     "ask": {
       "label": "Yapay zekâ asistanınıza sorun",

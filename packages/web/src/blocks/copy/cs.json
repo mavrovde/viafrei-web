@@ -584,6 +584,112 @@
       "stretch": "Zobrazit úsek kolem {junction}",
       "stand": "stav {t}",
       "moreInGroup": "a dalších {n} — hledejte přesněji"
+    },
+    "messages": {
+      "wording": "Znění vydavatele ({source}):",
+      "wordingGerman": "Znění vydavatele je na německé stránce.",
+      "alsoBy": "hlásí také: {list}",
+      "none": "Ve zdrojích, které čteme, není na {road} žádné hlášení policie ani spolkové země.",
+      "error": "Dopravní hlášení policie a spolkových zemí teď nelze načíst.",
+      "more": "Další hlášení: {n} — počítají se do semaforu.",
+      "truncated": "Tato dálnice má víc hlášení, než stránka načte najednou; seznam je neúplný.",
+      "coverage": "Aktuální dopravní hlášení policie a spolkových zemí tu čteme pro: {held}.",
+      "coverageMissing": "Pro: {missing} nemáme aktuální vlastní zdroj policie — tam je semafor nanejvýš žlutý.",
+      "coverageNone": "Pro žádnou spolkovou zemi u této dálnice nemáme aktuální vlastní zdroj policie — semafor je nanejvýš žlutý.",
+      "toldByLand": "Předaná hlášení: {n} — jsou uvedena u zdroje vlastní spolkové země, ne dvakrát.",
+      "fold": {
+        "one": "{n} stejné hlášení",
+        "few": "{n} stejná hlášení",
+        "other": "{n} stejných hlášení"
+      },
+      "kinds": {
+        "closure": "Uzavírka",
+        "accident": "Nehoda",
+        "jam": "Kolona",
+        "roadworks": "Práce na silnici",
+        "restriction": "Omezení",
+        "warning": "Varování",
+        "other": "Hlášení"
+      },
+      "delay": "+{m} min",
+      "both": "v obou směrech"
+    },
+    "bridges": {
+      "state": "Stav podle správce silnice: {state}",
+      "closed": "uzavřen",
+      "restricted": "s omezením",
+      "coverage": "Stav mostů máme jen pro Šlesvicko-Holštýnsko (tři mosty); jinde semafor o mostech nic neříká."
+    },
+    "detours": {
+      "signage": "Odkaz na značení na silnici, ne doporučená trasa.",
+      "via": "přes: {via}",
+      "vehicles": "jen pro některá vozidla",
+      "bw": "Stálá objížďka {u}",
+      "between": "v úseku {a} – {b}",
+      "coverage": "Značené objížďky tu ukazujeme pro Severní Porýní-Vestfálsko, Bádensko-Württembersko a Hamburk. Trasy objížděk Šlesvicka-Holštýnska máme také, nejsou ale přiřazeny k žádné dálnici. Objížďky semaforu nedávají barvu.",
+      "moreBw": "Další stálé objížďky na této dálnici: {n}.",
+      "signed": "Značené objížďky",
+      "hhHead": "Značené dálniční objížďky poblíž (značky 460/455)",
+      "nearest": "nejbližší úsek: {street}"
+    },
+    "borders": {
+      "coverage": "Hraniční přechody: jen Braniborsko — bez údaje, zda je přechod otevřený a jak dlouho se čeká.",
+      "ferry": "trajekt"
+    },
+    "lorry": {
+      "lead": "Co databáze spolkových zemí pro nákladní vozidla evidují na této dálnici nebo těsně u ní – každý vydavatel zvlášť.",
+      "restrictions": "{who}: omezení pro nákladní vozidla na dálnici nebo u ní: {n} ({kinds})",
+      "priority": "{who}: přednostní síť pro nákladní vozidla na úsecích této dálnice: {n} (trasy: {routes})",
+      "note": "Pouze pro informaci: závazné jsou jen značky na místě; data nejsou určena k navigaci.",
+      "error": "Sítě pro nákladní vozidla teď nebylo možné načíst.",
+      "cut": "{who}: seznam ukazuje první záznamy podél dálnice; neuvedeno: {rest}.",
+      "cutItems": "další omezení: {n}",
+      "cutSections": "další úseky: {n}",
+      "kind": {
+        "hgv_ban": "zákaz jízdy nákladních vozidel",
+        "max_weight": "omezení hmotnosti",
+        "max_axle_load": "omezení zatížení nápravy",
+        "max_width": "omezení šířky",
+        "max_height": "omezení výšky",
+        "max_length": "omezení délky",
+        "hazmat_ban": "zákaz vjezdu s nebezpečným nákladem",
+        "water_hazard_ban": "zákaz vjezdu s nákladem ohrožujícím vodu",
+        "vehicle_ban": "zákaz vjezdu všech vozidel",
+        "motor_vehicle_ban": "zákaz vjezdu motorových vozidel",
+        "cycle_street": "cyklistická ulice",
+        "other": "dopravní značka"
+      },
+      "priorityPlain": "trasa, kterou vydavatel doporučuje pro nákladní vozidla – není povinností ani povolením; platí dopravní značení na místě",
+      "notStated": "hodnota neuvedena, platí značení na místě",
+      "banScopeNotStated": "hmotnost, kategorie vozidla a časy neuvedeny, platí značení na místě",
+      "hgvOver": "{kind} nad {v}",
+      "signNo": "značka {sign}",
+      "additionalSign": "dodatková tabulka {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Tyto záznamy pro kamiony pocházejí z naší databáze odvozené z „{db}“ (ODbL 1.0; geometrie pochází z OpenStreetMap). Úplnou strojově čitelnou kopii (CSV) pod licencí ODbL 1.0 vám na požádání zdarma pošleme – kontakt: {link}.",
+      "odblOfferMany": "Záznamy z {dbs} na této kartě pocházejí z našich databází od nich odvozených (každá pod ODbL 1.0; geometrie pochází z OpenStreetMap). Na požádání zdarma zašleme úplnou strojově čitelnou kopii (CSV) každé z těchto databází pod ODbL 1.0 – kontakt v {link}.",
+      "and": "a"
+    },
+    "cameras": {
+      "viewOn": "zobrazit snímky na Verkehrsportal Hamburg",
+      "caveat": "Vydavatel uvádí, že Verkehrsleitzentrale přenos do internetu občas z důvodu ochrany údajů přeruší, takže snímky z kamer nejsou spolehlivě dostupné 24 hodin denně."
+    },
+    "exitWays": {
+      "head": "Oba směry, {d} na obě strany od křižovatky",
+      "towards": "Směr {to}",
+      "before": "{d} před",
+      "after": "{d} za",
+      "atJunction": "na křižovatce",
+      "nothing": "Do {d} nic hlášeno.",
+      "unread": "Dopravní situaci teď nelze přečíst.",
+      "nextStop": "Další zastávka",
+      "noStop": "Do {d} není žádné odpočívadlo ani nabíjecí stanice.",
+      "service": "Odpočívadlo s čerpací stanicí",
+      "parking": "Parkování",
+      "charging": "Nabíjení"
     }
   },
   "fuel": {
@@ -842,7 +948,9 @@
       "zoneReleased": "{where} leží ve vyňaté oblasti na okraji nízkoemisní zóny ({zone}).",
       "zoneGreenFact": "Prakticky každá označená zóna vyžaduje zelenou plaketu; rozhoduje dodatková tabulka.",
       "zoneDate": "Stav dat zóny: {d} (údaj vydavatele).",
-      "zoneRead": "Hranice zóny naposledy načtena {d}."
+      "zoneRead": "Hranice zóny naposledy načtena {d}.",
+      "doubt": "Ne každý detail je potvrzen — ověřte si to u zdroje.",
+      "source": "Zdroj: {s}"
     },
     "ask": {
       "label": "Zeptejte se svého AI asistenta",

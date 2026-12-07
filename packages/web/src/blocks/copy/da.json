@@ -560,6 +560,111 @@
       "stretch": "Vis strækningen omkring {junction}",
       "stand": "pr. {t}",
       "moreInGroup": "og {n} mere – søg mere præcist"
+    },
+    "messages": {
+      "wording": "Udgiverens ordlyd ({source}):",
+      "wordingGerman": "Udgiverens ordlyd står på den tyske side.",
+      "alsoBy": "også meldt af: {list}",
+      "none": "Ingen trafikmelding fra politi eller delstater på {road} i de kilder, vi læser.",
+      "error": "Trafikmeldingerne fra politi og delstater kunne ikke læses lige nu.",
+      "more": "Flere meldinger: {n} — de tæller med i trafiklyset.",
+      "truncated": "På denne motorvej er der flere meldinger, end siden læser på én gang; listen er ufuldstændig.",
+      "coverage": "Aktuelle trafikmeldinger fra politi og delstater læser vi her for: {held}.",
+      "coverageMissing": "For {missing} har vi ingen aktuel egen kilde fra politiet — dér er trafiklyset højst gult.",
+      "coverageNone": "For ingen af delstaterne langs denne motorvej har vi en aktuel egen kilde fra politiet — trafiklyset er højst gult.",
+      "toldByLand": "Videresendte meldinger ({n}) står under deres egen delstats kilde, ikke to gange.",
+      "fold": {
+        "one": "{n} enslydende melding",
+        "other": "{n} enslydende meldinger"
+      },
+      "kinds": {
+        "closure": "Spærring",
+        "accident": "Ulykke",
+        "jam": "Kø",
+        "roadworks": "Vejarbejde",
+        "restriction": "Gener",
+        "warning": "Advarsel",
+        "other": "Melding"
+      },
+      "delay": "+{m} min.",
+      "both": "i begge retninger"
+    },
+    "bridges": {
+      "state": "Tilstand ifølge vejmyndigheden: {state}",
+      "closed": "spærret",
+      "restricted": "begrænset",
+      "coverage": "Broers tilstand har vi kun for Slesvig-Holsten (tre broer); andre steder siger trafiklyset intet om broer."
+    },
+    "detours": {
+      "signage": "En henvisning til skiltene ved vejen, ingen ruteanbefaling.",
+      "via": "via {via}",
+      "vehicles": "kun for bestemte køretøjer",
+      "bw": "Fast omkørsel {u}",
+      "between": "fra {a} til {b}",
+      "coverage": "Skiltede omkørsler viser vi her for Nordrhein-Westfalen, Baden-Württemberg og Hamborg. Slesvig-Holstens omkørselsruter har vi også, men de er ikke knyttet til nogen motorvej. Omkørsler giver ikke trafiklyset nogen farve.",
+      "moreBw": "Flere faste omkørsler på denne motorvej: {n}.",
+      "signed": "Skiltede omkørsler",
+      "hhHead": "Skiltede omkørsler for motorvejstrafik i nærheden (tavle 460/455)",
+      "nearest": "nærmeste strækning: {street}"
+    },
+    "borders": {
+      "coverage": "Grænseovergange: kun Brandenburg — uden oplysning om, hvorvidt en overgang er åben, eller hvor længe man venter.",
+      "ferry": "færge"
+    },
+    "lorry": {
+      "lead": "Hvad delstaternes lastbildatabaser registrerer på eller lige ved denne motorvej, hver udgiver for sig.",
+      "restrictions": "{who}: begrænsninger for lastbiler på eller ved motorvejen: {n} ({kinds})",
+      "priority": "{who}: prioriteret net for lastbiler, strækninger på denne motorvej: {n} (ruter: {routes})",
+      "note": "Kun til information: kun skiltningen på stedet er bindende; dataene er ikke beregnet til rutevejledning.",
+      "error": "Lastbilnettene kunne ikke læses lige nu.",
+      "cut": "{who}: listen viser de første poster langs motorvejen; ikke vist: {rest}.",
+      "cutItems": "flere begrænsninger: {n}",
+      "cutSections": "flere strækninger: {n}",
+      "kind": {
+        "hgv_ban": "kørselsforbud for lastbiler",
+        "max_weight": "vægtgrænse",
+        "max_axle_load": "akseltryksgrænse",
+        "max_width": "breddegrænse",
+        "max_height": "højdegrænse",
+        "max_length": "længdegrænse",
+        "hazmat_ban": "forbud mod farligt gods",
+        "water_hazard_ban": "forbud mod vandforurenende last",
+        "vehicle_ban": "forbud for alle køretøjer",
+        "motor_vehicle_ban": "forbud for motorkøretøjer",
+        "cycle_street": "cykelgade",
+        "other": "færdselstavle"
+      },
+      "priorityPlain": "en rute, som udgiveren anbefaler til lastbiler – ingen pligt og ingen tilladelse; skiltningen på stedet gælder",
+      "notStated": "ingen værdi angivet, skiltningen på stedet gælder",
+      "banScopeNotStated": "vægt, køretøjsklasse og tider ikke angivet, skiltningen på stedet gælder",
+      "hgvOver": "{kind} over {v}",
+      "signNo": "tavle {sign}",
+      "additionalSign": "undertavle {text}",
+      "quote": [
+        "„",
+        "“"
+      ],
+      "odblOffer": "Disse lastbilposter stammer fra vores database, der er afledt af „{db}“ (ODbL 1.0; geometrien stammer fra OpenStreetMap). En fuldstændig, maskinlæsbar kopi (CSV) under ODbL 1.0 sender vi gratis på forespørgsel – kontaktoplysninger i {link}.",
+      "odblOfferMany": "Posterne fra {dbs} på dette kort stammer fra vores databaser afledt af dem (hver under ODbL 1.0; geometrien stammer fra OpenStreetMap). På anmodning sender vi gratis en komplet, maskinlæsbar kopi (CSV) af hver af disse databaser under ODbL 1.0 – kontaktoplysninger i {link}.",
+      "and": "og"
+    },
+    "cameras": {
+      "viewOn": "se billederne på Verkehrsportal Hamburg",
+      "caveat": "Udgiveren oplyser, at trafikcentralen af og til afbryder overførslen til internettet af hensyn til databeskyttelse, så kamerabillederne ikke er pålideligt tilgængelige døgnet rundt."
+    },
+    "exitWays": {
+      "head": "Begge retninger, {d} på hver side af frakørslen",
+      "towards": "Mod {to}",
+      "before": "{d} før",
+      "after": "{d} efter",
+      "atJunction": "ved frakørslen",
+      "nothing": "Intet meldt inden for {d}.",
+      "unread": "Trafiksituationen kan ikke læses lige nu.",
+      "nextStop": "Næste stop",
+      "noStop": "Ingen rasteplads eller ladestation inden for {d}.",
+      "service": "Rasteplads med tankstation",
+      "parking": "Parkering",
+      "charging": "Opladning"
     }
   },
   "fuel": {
@@ -815,7 +920,9 @@
       "zoneReleased": "{where} ligger i et undtaget område i udkanten af miljøzonen ({zone}).",
       "zoneGreenFact": "Praktisk talt alle skiltede zoner kræver det grønne mærkat; undertavlen er afgørende.",
       "zoneDate": "Zonedata pr. {d} (udgiverens dato).",
-      "zoneRead": "Zonegrænsen sidst hentet den {d}."
+      "zoneRead": "Zonegrænsen sidst hentet den {d}.",
+      "doubt": "Ikke alle detaljer er bekræftet — tjek kilden.",
+      "source": "Kilde: {s}"
     },
     "ask": {
       "label": "Spørg din AI-assistent",

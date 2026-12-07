@@ -49,7 +49,7 @@ export const OSM_PARKING_SHOWN = 24;
 export const SPEED_OSM_SHOWN = 20;
 
 /** Today's `listWithMore`: the first rows, the rest behind a `<details>` that opens with no script. */
-function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST): string {
+export function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST): string {
   if (lis.length <= first + 1) return listHtml(lis);
   return `${listHtml(lis.slice(0, first))}<details class="pcard__more mwk__more"><summary class="pcard__moresum">${esc(fill(BLOCKS_COPY[lang].mw.cards.showAll, { n: lis.length }))}</summary><div class="pcard__morebody">${listHtml(lis.slice(first))}</div></details>`;
 }
@@ -77,7 +77,7 @@ function atJunctionHtml(lang: Lang, j: LayerJunction | null): string {
 }
 
 /** The answer's credit lines for the families of the rows shown, each family once. */
-function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
+export function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
   const ctx = contextOf(lang, r);
   const lines = r.meta.attribution.filter((a, i, all) => families.has(a.family) && all.findIndex((b) => b.family === a.family) === i).map((a: Attribution) => creditLine(ctx, a));
   return lines.length === 0 ? "" : sourcesFoot(lang, lines.join(""));
