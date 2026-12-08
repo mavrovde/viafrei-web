@@ -4,7 +4,7 @@
  * is linked only by the page the answer names, and the board is read on every view and never kept by the site.
  * FIXTURE: `fixtures/fuel-board.json` (its `_about`), each case with its one SYNTHETIC change named.
  */
-import { all, first, text } from "@viafrei/design/testing";
+import { all, first, text, type El } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { cacheClassOf, createApiCache, NEVER_CACHED } from "../src/api/cache.js";
 import { FUEL_BOARD_PATH, FUEL_STALE_AFTER_S, fuelBoardFromApi, fuelBoardOf, priceText, renderFuelBoardTile } from "../src/blocks/fuel-board.js";
@@ -12,6 +12,22 @@ import { MTSK_NOTE, TANKERKOENIG_CREDIT } from "../src/blocks/place-fuel.js";
 import { SETTINGS } from "../src/lib/settings.js";
 import { API_BASE, createApiMock, type MockReply } from "./api-mock.js";
 import { board, FIXTURE } from "./fuel-board-report.js";
+
+/** The element at `sel`, or a failure naming it. */
+const one = (h: string | El, sel: string): El => {
+  const e = first(h, sel);
+  if (e === null) throw new Error(`no ${sel}`);
+  return e;
+};
+/** The link whose text is `t`: its href and rel. */
+const linkOf = (h: string, t: string): { href: string | undefined; rel: string | undefined } => {
+  const a = all(h, "a").find((x) => text(x) === t);
+  if (a === undefined) throw new Error(`no link "${t}"`);
+  return { href: a.attrs["href"], rel: a.attrs["rel"] };
+};
+/** An element's children that are elements, and whether text stands before the first of them. */
+const kids = (e: El): El[] => e.children.filter((c): c is El => "tag" in c);
+const leadsWithElement = (e: El): boolean => "tag" in (e.children[0] ?? { text: "" });
 
 /** A price seen a minute before the answer was made. */
 const FIXTURE_AT = new Date(Date.parse(board().meta.generatedAt) - 60_000).toISOString();
@@ -119,11 +135,12 @@ describe("no price without its line and note", () => {
     expect(credits).toHaveLength(2);
     const [prices, bkg] = credits as [string, string];
     expect(prices).toMatch(/^<p class="credit credit--fuel" lang="de">/u);
-    expect(prices).toContain(`<a href="https://creativecommons.tankerkoenig.de" rel="license noopener noreferrer">${TANKERKOENIG_CREDIT}</a>`);
-    expect(prices).toContain(`<span class="credit__note">${MTSK_NOTE}</span>`);
+    expect(linkOf(prices, TANKERKOENIG_CREDIT)).toEqual({ href: "https://creativecommons.tankerkoenig.de", rel: "license noopener noreferrer" });
+    // the note in the same element as the line
+    expect(text(one(prices, ".credit__note"))).toBe(MTSK_NOTE);
     expect(prices).toContain('href="https://creativecommons.org/licenses/by/4.0/"');
-    expect(bkg).toContain('<a href="https://www.bkg.bund.de" rel="license noopener noreferrer">BKG</a>');
-    expect(bkg).toContain('<a href="https://www.govdata.de/dl-de/by-2-0" rel="license noopener noreferrer">dl-de/by-2-0</a>');
+    expect(linkOf(bkg, "BKG")).toEqual({ href: "https://www.bkg.bund.de", rel: "license noopener noreferrer" });
+    expect(linkOf(bkg, "dl-de/by-2-0")).toEqual({ href: "https://www.govdata.de/dl-de/by-2-0", rel: "license noopener noreferrer" });
     expect(bkg).not.toContain("credit__licence");
   });
 
@@ -144,15 +161,15 @@ describe("no price without its line and note", () => {
 
   it("the credits come from meta.credits, the plain lines are not printed twice; a split of notes the board does not send is not read", () => {
     const html = tile(changed((e) => (e["meta"].notesByFamily = { tankerkoenig: { condition: [], purpose: [] } })));
-    expect(creditsOf(html)[0]).toContain(`<span class="credit__note">${MTSK_NOTE}</span>`);
+    expect(text(one(creditsOf(html)[0] ?? "", ".credit__note"))).toBe(MTSK_NOTE);
     expect(html.split(TANKERKOENIG_CREDIT)).toHaveLength(2);
   });
 
   it("a BKG line whose text is not the register's is linked as any line, with its licence text", () => {
     const html = tile(changed((e) => (e["meta"].credits[1].text = "Verwaltungseinheiten: © BKG, dl-de/by-2-0")));
     const bkg = creditsOf(html)[1] ?? "";
-    expect(bkg).toContain('<a href="https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html" rel="license noopener noreferrer">Verwaltungseinheiten: © BKG, dl-de/by-2-0</a>');
-    expect(bkg).toContain('class="credit__licence" href="https://www.govdata.de/dl-de/by-2-0"');
+    expect(linkOf(bkg, "Verwaltungseinheiten: © BKG, dl-de/by-2-0")).toEqual({ href: "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html", rel: "license noopener noreferrer" });
+    expect(one(bkg, ".credit__licence").attrs["href"]).toBe("https://www.govdata.de/dl-de/by-2-0");
   });
 
   it("a line without an https link is text; a licence without one has no licence link", () => {
@@ -162,9 +179,9 @@ describe("no price without its line and note", () => {
 
   it("no BKG line: no board and no BKG credit, the summary stays", () => {
     const html = tile(changed((e) => (e["meta"].credits = e["meta"].credits.filter((a: Json) => a["family"] !== "bkg_gvisys"))));
-    expect(html).not.toContain('class="fuel-board"');
+    expect(first(html, ".fuel-board")).toBeNull();
     expect(creditsOf(html)).toHaveLength(1);
-    expect(html).toContain('class="fuel__row"');
+    expect(all(html, ".fuel__row").length).toBeGreaterThan(0);
   });
 });
 
@@ -179,10 +196,12 @@ describe("the tile", () => {
 
   it("a station's name links its town's page at the fuel card, the town its page; without the page both are text", () => {
     const html = tile();
-    expect(html).toContain('<span class="fuel-board__where-name"><a href="/de/place/beispielstadt-1#pcard-fuel">Beispiel-Tankstelle 1</a></span>');
+    const name = one(html, ".fuel-board__where-name");
+    expect(kids(name).map((a) => [a.tag, a.attrs["href"], text(a)])).toEqual([["a", "/de/place/beispielstadt-1#pcard-fuel", "Beispiel-Tankstelle 1"]]);
     expect(html).toContain('50000 <a href="/de/place/beispielstadt-1">Beispielstadt 1</a>');
     const plain = tile(changed((e) => (e["data"].lands[0].stations[0].town.slug = null)));
-    expect(plain).toContain('<span class="fuel-board__where-name">Beispiel-Tankstelle 1</span>');
+    const bare = one(plain, ".fuel-board__where-name");
+    expect([kids(bare), text(bare)]).toEqual([[], "Beispiel-Tankstelle 1"]);
     expect(plain).toContain("Beispielweg 1 1, 50000 Beispielstadt 1</span>");
   });
 
@@ -190,9 +209,11 @@ describe("the tile", () => {
     const html = tile(changed((e) => Object.assign(e["data"].lands[0].stations[0], { city: "Anderswo" })));
     expect(html).toContain('Beispielweg 1 1, 50000 <a href="/de/place/beispielstadt-1">Anderswo</a></span>');
     const noCity = tile(changed((e) => Object.assign(e["data"].lands[0].stations[0], { city: null })));
-    expect(noCity).toContain('<span class="fuel-board__where-address">Beispielweg 1 1, 50000</span>');
+    const address = one(noCity, ".fuel-board__where-address");
+    expect([kids(address), text(address)]).toEqual([[], "Beispielweg 1 1, 50000"]);
     const empty = tile(changed((e) => Object.assign(e["data"].lands[0].stations[0], { brand: null, name: null, street: null, houseNo: null, postcode: null, city: null })));
-    expect(empty).toContain('<li class="fuel-board__station"><p class="fuel-board__prices">');
+    // the station's first element is its prices: no name or address before them
+    expect(kids(one(empty, "li.fuel-board__station")).map((x) => x.attrs["class"])[0]).toBe("fuel-board__prices");
   });
 
   it("a brand the name does not start with stands before it", () => {
@@ -202,12 +223,17 @@ describe("the tile", () => {
 
   it("a station with an address and no name: the address alone, no separator before it", () => {
     const html = tile(changed((e) => Object.assign(e["data"].lands[0].stations[0], { brand: null, name: null })));
-    expect(html).toContain('<span class="fuel-board__where" translate="no"><span class="fuel-board__where-address">Beispielweg 1 1');
+    const where = one(html, ".fuel-board__where");
+    expect(where.attrs["translate"]).toBe("no");
+    expect(leadsWithElement(where)).toBe(true);
+    expect(kids(where).map((x) => x.attrs["class"])).toEqual(["fuel-board__where-address"]);
+    expect(text(where)).toMatch(/^Beispielweg 1 1/u);
   });
 
   it("a cheapest price without its station's words: the time alone, no separator before it", () => {
     const html = tile(changed((e) => Object.assign(e["data"].summary.grades[1].cheapest, { stationName: null, brand: null, street: null, houseNo: null, postcode: null, city: null, town: null })));
-    expect(html).toContain('<p class="fuel__where"><span class="fuel__seen">');
+    const where = all(html, "p.fuel__where")[1];
+    expect(where !== undefined && leadsWithElement(where) && kids(where)[0]?.attrs["class"] === "fuel__seen").toBe(true);
   });
 
   it("the cheapest price's station with its address, as the tile names it: name · street, postcode town", () => {
