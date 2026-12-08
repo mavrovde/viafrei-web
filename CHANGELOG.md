@@ -2,6 +2,15 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.10.1](https://github.com/mavrovde/viafrei-web/compare/v0.10.0...v0.10.1) (2026-12-08)
+
+The first published release of 0.10.0's changes: the place page and the charging page read their cards in one bundled read ([#141](https://github.com/mavrovde/viafrei-web/issues/141)) and every operational limit, timeout and cap is a validated setting ([#139](https://github.com/mavrovde/viafrei-web/issues/139)), plus the browser-suite fix that stopped v0.10.0's release ([#142](https://github.com/mavrovde/viafrei-web/issues/142)); v0.10.0 was never published.
+
+
+### Chores
+
+* **release:** ship [#141](https://github.com/mavrovde/viafrei-web/issues/141) and the e2e fix as 0.10.1 ([#143](https://github.com/mavrovde/viafrei-web/issues/143)) ([62518ea](https://github.com/mavrovde/viafrei-web/commit/62518ea8cb921759f3a7d4c334323032d0886fdc))
+
 ## [0.10.0](https://github.com/mavrovde/viafrei-web/compare/v0.9.2...v0.10.0) (2026-12-08)
 
 
