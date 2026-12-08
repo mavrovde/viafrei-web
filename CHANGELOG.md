@@ -2,6 +2,14 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.0](https://github.com/mavrovde/viafrei-web/compare/v0.10.2...v0.11.0) (2026-12-08)
+
+
+### Added
+
+* **fuel-board:** the fuel page's national board reads the API, rendered as today's tile ([#147](https://github.com/mavrovde/viafrei-web/issues/147)) ([5a3b820](https://github.com/mavrovde/viafrei-web/commit/5a3b82071989b2cbdd4df083a57f8d2a02cc3da4))
+* **station:** station pages from the API at today's parity, and the OSM station notice wherever a matched station is linked ([#149](https://github.com/mavrovde/viafrei-web/issues/149)) ([889686d](https://github.com/mavrovde/viafrei-web/commit/889686d0175cdbc31f7889a144320ebf48765673))
+
 ## [0.10.2](https://github.com/mavrovde/viafrei-web/compare/v0.10.1...v0.10.2) (2026-12-08)
 
 
