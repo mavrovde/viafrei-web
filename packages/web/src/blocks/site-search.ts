@@ -45,6 +45,7 @@ import { junctionWordAsks, matchScore, matchScoreOfKey, parseSearchQuery, ROAD_P
 import type { BlockRead } from "./common.js";
 import { heapShareBytes } from "../lib/heap-budget.js";
 import { SETTINGS } from "../lib/settings.js";
+import { apiLangOf } from "../api/client.js";
 
 /** The digest's kinds, in the order a tie is broken by (`lib/site-search.ts` `DIGEST_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -136,7 +137,7 @@ async function readHeld<P extends ApiGetPath>(cache: ApiCache, path: P, params: 
 
 /** A per-query read: what was typed is the visitor's, so the answer is never stored. */
 async function readTyped<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P>, timeoutMs: number): Promise<BlockRead | null> {
-  const a = await cache.get<unknown>(path, params, { apiLang: lang === "de" ? "de" : "en", timeoutMs, visitor: true });
+  const a = await cache.get<unknown>(path, params, { apiLang: apiLangOf(lang), timeoutMs, visitor: true });
   return frameOf(a);
 }
 

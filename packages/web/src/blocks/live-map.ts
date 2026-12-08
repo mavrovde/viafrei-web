@@ -31,6 +31,7 @@ import { contextOf, readBlock, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { frameOf } from "./state-map.js";
 import { SETTINGS } from "../lib/settings.js";
+import { apiLangOf } from "../api/client.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -486,7 +487,7 @@ export async function readOverlay(cache: ApiCache, lang: Lang, hour: number | nu
   const hp = hour === null ? undefined : { hour };
   const [lines, statesAnswer, stations, warn] = await Promise.all([
     readBlock(cache, lang, "/v1/map/layers/motorways", undefined, o),
-    cache.get<unknown>("/v1/map/motorway-states", hp, { apiLang: lang === "de" ? "de" : "en", ...o }),
+    cache.get<unknown>("/v1/map/motorway-states", hp, { apiLang: apiLangOf(lang), ...o }),
     readBlock(cache, lang, "/v1/map/layers/rail-stations", undefined, o),
     hour === null ? readBlock(cache, lang, "/v1/map/layers/weather-districts", undefined, o) : Promise.resolve(null),
   ]);

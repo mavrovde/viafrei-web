@@ -1,5 +1,5 @@
 {
-  "$comment": "viafrei-web#63: per endpoint the site calls, the API's named statements behind it and each one's exec budget in ms per call (scripts/api-plan-gate.ts). The statement names come from the API's ops endpoint (viafrei-api#340) once it ships; until then an endpoint lists none, and the gate is red on it, by design.",
+  "$comment": "viafrei-web#63: per endpoint the site calls, the API's named statements behind it and each one's exec budget in ms per call (scripts/api-plan-gate.ts). The statement names come from the API's ops endpoint (viafrei-api#340) once it ships; until then an endpoint lists none, and the gate is red on it, by design. /v1/place-cards lists the statements viafrei-api's PlacePageStatements() names (internal/adapters/store/warm_statements.go, v2.9.0), each with a null budget: not measured yet, so the gate names them and cannot judge their exec time (exit 2) until each gets a budget from the ops endpoint's prod figures.",
   "/v1/addresses": {
     "statements": {}
   },
@@ -95,6 +95,145 @@
   },
   "/v1/parking-options": {
     "statements": {}
+  },
+  "/v1/place-cards": {
+    "statements": {
+      "api_area_messages": {
+        "execMsPerCall": null
+      },
+      "api_area_situations": {
+        "execMsPerCall": null
+      },
+      "api_bays_near": {
+        "execMsPerCall": null
+      },
+      "api_charging_bays": {
+        "execMsPerCall": null
+      },
+      "api_charging_feed_register": {
+        "execMsPerCall": null
+      },
+      "api_charging_in_radius": {
+        "execMsPerCall": null
+      },
+      "api_charging_near_pages": {
+        "execMsPerCall": null
+      },
+      "api_feeding_holdings": {
+        "execMsPerCall": null
+      },
+      "api_lamp_warnings_near": {
+        "execMsPerCall": null
+      },
+      "api_location_place": {
+        "execMsPerCall": null
+      },
+      "api_nearby_junctions_gazetteer": {
+        "execMsPerCall": null
+      },
+      "api_nearby_junctions_osm": {
+        "execMsPerCall": null
+      },
+      "api_nearby_need_food": {
+        "execMsPerCall": null
+      },
+      "api_nearby_need_garage": {
+        "execMsPerCall": null
+      },
+      "api_nearby_need_groceries": {
+        "execMsPerCall": null
+      },
+      "api_nearby_need_health": {
+        "execMsPerCall": null
+      },
+      "api_nearby_need_lodging": {
+        "execMsPerCall": null
+      },
+      "api_nearby_need_money": {
+        "execMsPerCall": null
+      },
+      "api_nearby_need_police": {
+        "execMsPerCall": null
+      },
+      "api_nearby_need_toilets": {
+        "execMsPerCall": null
+      },
+      "api_parking_near": {
+        "execMsPerCall": null
+      },
+      "api_parking_nearby_osm": {
+        "execMsPerCall": null
+      },
+      "api_parking_next_near": {
+        "execMsPerCall": null
+      },
+      "api_parking_osm_near": {
+        "execMsPerCall": null
+      },
+      "api_parking_road_context": {
+        "execMsPerCall": null
+      },
+      "api_place_by_id": {
+        "execMsPerCall": null
+      },
+      "api_place_neighbours": {
+        "execMsPerCall": null
+      },
+      "api_provenance": {
+        "execMsPerCall": null
+      },
+      "api_provenance_all": {
+        "execMsPerCall": null
+      },
+      "api_register_probe": {
+        "execMsPerCall": null
+      },
+      "api_road_coverage": {
+        "execMsPerCall": null
+      },
+      "api_road_forecast_near": {
+        "execMsPerCall": null
+      },
+      "api_road_sources": {
+        "execMsPerCall": null
+      },
+      "api_road_stations_loaded": {
+        "execMsPerCall": null
+      },
+      "api_rule_topic": {
+        "execMsPerCall": null
+      },
+      "api_schema_facts": {
+        "execMsPerCall": null
+      },
+      "api_speed_official": {
+        "execMsPerCall": null
+      },
+      "api_speed_official_cells": {
+        "execMsPerCall": null
+      },
+      "api_speed_osm": {
+        "execMsPerCall": null
+      },
+      "api_states_near": {
+        "execMsPerCall": null
+      },
+      "api_stops_near": {
+        "execMsPerCall": null
+      },
+      "api_weather_warnings_here": {
+        "execMsPerCall": null
+      },
+      "api_weather_warnings_page": {
+        "execMsPerCall": null
+      },
+      "api_zone_entries": {
+        "execMsPerCall": null
+      },
+      "api_zones_at": {
+        "execMsPerCall": null
+      }
+    }
   },
   "/v1/places": {
     "statements": {}

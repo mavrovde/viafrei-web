@@ -23,6 +23,9 @@
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
 import { ROAD_FORECAST_READ } from "../api/trim.js";
+import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
+import { metaOf } from "../home/germany-now.js";
+import { SETTINGS } from "../lib/settings.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
@@ -45,6 +48,7 @@ import { creditsFor, offerHtml } from "./motorway-layers.js";
 import { ADAPTER_LICENCE } from "../home/tiles-render.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
+import { apiLangOf } from "../api/client.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -127,7 +131,10 @@ export const NEIGHBOURS_PATH = "/v1/places/{placeId}/neighbours";
 /** The driving rules' operation, asked with topic lez: the low-emission zone at a point. */
 export const ZONE_PATH = "/v1/driving-rules";
 /** The zone read's query at `at`; `town` (the point's Gemeinde) also asks the curated list's entry, as today's card reads it by the Gemeinde. */
-export const zoneQuery = (at: string, town: string | null) => ({ topic: "lez", at, ...(town !== null && town.length >= 2 && town.length <= 60 ? { city: town } : {}) });
+export const zoneQuery = (at: string, town: string | null) => {
+  const city = cityOf(town);
+  return { topic: "lez", at, ...(city === null ? {} : { city }) };
+};
 
 /**
  * The disabled-badge bays' own read. It is an extra read the API's parking answer is to carry in a later release; the
@@ -301,6 +308,81 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
   const [lat, lon] = at.split(",").map(Number);
   const point = lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? {} : { at: { lat, lon } };
   return { ...point, roads, weather, parking, lorry, charging, nearby, stops, speed, bays, ...(neighbours === undefined ? {} : { neighbours }) };
+}
+
+/**
+ * Whether the place and charging pages read their cards in one bundled read (`readPlaceCardsBundle`) or one read per
+ * card (`readPlaceCards`, the zone and the neighbouring towns beside it): `WEB_PLACE_CARDS_BUNDLE`, on by default; 0
+ * is the rollback to the single reads, a setting, no release.
+ */
+export const PLACE_CARDS_BUNDLE = SETTINGS.placeCardsBundle === 1;
+
+/**
+ * The town name the zone is asked with (`city`), as `zoneQuery` and the bundle pass it: 2 to 60 characters (code
+ * points, as the API counts them), else none. The bundle refuses a city outside them with 400 for the whole request,
+ * so such a name is never sent: the zone is then asked by the point alone.
+ */
+const cityOf = (town: string | null | undefined): string | null => {
+  const n = town === null || town === undefined ? 0 : [...town].length;
+  return n >= 2 && n <= 60 ? (town ?? null) : null;
+};
+
+/**
+ * Every card of `at` in one read (`listPlaceCards`), as `readPlaceCards` and the zone read (`zoneQuery`) answer them,
+ * with the neighbouring towns of `placeId` when it is given: each card is its own operation's answer at the query
+ * the single read asks, so it renders as that read's. The read is the limiter's card lane, under the caller's deadline;
+ * its freshness is the bundle's own (its age, stale or not), the shortest of its cards' (`honourCacheControl`).
+ * A card whose status is no 200 is that card's failure alone: its last good answer kept beside the bundle
+ * (`partsOf`), stale, while the site may still serve it, else the card's error, as a failed single read is; the
+ * bundle not read at all is every card's error.
+ * The lorry card is its two kinds merged (`mergedRows`) and the speed card the point's own answer: the bundle asks
+ * at the point, as the single reads do when their cell's answer is not exact (`readLorryKind`, `readSpeedCell`).
+ */
+export async function readPlaceCardsBundle(
+  cache: ApiCache,
+  lang: Lang,
+  at: string,
+  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null } = {},
+): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
+  const city = cityOf(o.town);
+  const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
+    PLACE_CARDS_PATH,
+    { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
+    { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
+  );
+  const read = answer.state === "fresh" || answer.state === "stale";
+  const cardOf = (data: unknown, k: PlaceCardKey, heldMs: number, stale: boolean): BlockRead | null => {
+    const c = isObj(data) ? data[k] : undefined;
+    const e = isObj(c) && c["status"] === 200 ? c["answer"] : undefined;
+    if (!isObj(e) || !isObj(e["meta"])) return null;
+    const meta = metaOf(e["meta"]);
+    return meta === null ? null : { data: e["data"], meta, heldMs, stale };
+  };
+  const card = (k: PlaceCardKey): BlockRead | null => {
+    if (!read) return null;
+    const now = cardOf(answer.envelope.data, k, answer.ageMs, answer.state === "stale");
+    const held = answer.parts?.[k];
+    // a card this answer failed: its last good answer, stale, while the site may serve it (`partsOf`)
+    return now !== null || held === undefined ? now : cardOf({ [k]: held.value }, k, held.ageMs, true);
+  };
+  const lorryParks = card("lorryParks");
+  const restAreas = card("restAreas");
+  const [lat, lon] = at.split(",").map(Number);
+  const point = lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? {} : { at: { lat, lon } };
+  return {
+    ...point,
+    roads: card("roads"),
+    weather: card("weather"),
+    parking: card("parking"),
+    lorry: mergedRows(lorryParks, restAreas),
+    charging: card("charging"),
+    nearby: card("nearby"),
+    stops: card("stops"),
+    speed: card("speed"),
+    bays: card("bays"),
+    ...(o.placeId === undefined ? {} : { neighbours: card("neighbours") }),
+    zone: card("rules"),
+  };
 }
 
 /**
@@ -1341,7 +1423,15 @@ export async function placeCardsArea(
   lang: Lang,
   at: string,
   label: string,
-  o: { readonly timeoutMs?: number; readonly now?: Date; readonly fuel?: string | Promise<string>; readonly place?: Promise<PointGemeinde | null> | PointGemeinde | null; readonly ownCharging?: OwnSite } = {},
+  o: {
+    readonly timeoutMs?: number;
+    readonly now?: Date;
+    readonly fuel?: string | Promise<string>;
+    readonly place?: Promise<PointGemeinde | null> | PointGemeinde | null;
+    readonly ownCharging?: OwnSite;
+    /** The cards already read by the caller (the charging page's bundled read, `readPlaceCardsBundle`): nothing is read here. */
+    readonly reads?: PlaceCardReads;
+  } = {},
 ): Promise<ObjectArea> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   // the point's Gemeinde beside the cards' reads: the link by which the page's script reads the fuel card's prices, the
@@ -1349,11 +1439,18 @@ export async function placeCardsArea(
   // read of the same point (a station's, a charging site's), so the point is described once per page (`/v1/location`
   // is never kept), or null for none; else read here.
   const place = Promise.resolve(o.place === undefined ? gemeindeOfPoint(cache, lang, at, { ...t, nearest: true }) : o.place);
-  const aroundPoint = place.then((g) =>
-    Promise.all([g === null ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: g.slug }, t), readBlock(cache, lang, ZONE_PATH, zoneQuery(at, g?.label ?? null), t)]),
-  );
-  const [cardReads, fuel, g, [neighbours, zone]] = await Promise.all([readPlaceCards(cache, lang, at, t), o.fuel, place, aroundPoint]);
-  const reads: PlaceCardReads = { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone };
+  const singleReads = async (): Promise<PlaceCardReads> => {
+    const aroundPoint = place.then((g) =>
+      Promise.all([g === null ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: g.slug }, t), readBlock(cache, lang, ZONE_PATH, zoneQuery(at, g?.label ?? null), t)]),
+    );
+    const [cardReads, [neighbours, zone]] = await Promise.all([readPlaceCards(cache, lang, at, t), aroundPoint]);
+    return { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone };
+  };
+  const [reads, fuel, g] = await Promise.all([
+    o.reads ?? singleReads(),
+    o.fuel,
+    place,
+  ]);
   if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
   return {
     kind: "ok",

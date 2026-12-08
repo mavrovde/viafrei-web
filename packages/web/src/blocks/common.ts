@@ -13,6 +13,7 @@ import { dateTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import { apiLangOf } from "../api/client.js";
 
 /** An instant's Europe/Berlin calendar day, `YYYY-MM-DD`. */
 export function berlinDayOf(at: Date): string {
@@ -53,7 +54,7 @@ export function withRows(r: BlockRead, kept: readonly Readonly<Record<string, un
 
 /** GET `path` through the site cache; null when the API failed and nothing is kept, or the frame does not hold. */
 export async function readBlock<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P> | undefined, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<BlockRead | null> {
-  const answer = await cache.get<unknown>(path, params, { apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>(path, params, { apiLang: apiLangOf(lang), ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope;
   if (!isObj(e) || !isObj(e["meta"])) return null;
