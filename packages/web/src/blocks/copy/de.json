@@ -1319,7 +1319,8 @@
       "roadsOuter": "{a} bis {b}",
       "roadsNone": "Keine Verkehrsmeldung im Umkreis von {d}.",
       "roadsError": "Die Verkehrsmeldungen sind gerade nicht lesbar.",
-      "map": "Karte: der Bahnhof in der Mitte, die Haltestellen mit ihren Buchstaben"
+      "map": "Karte: der Bahnhof in der Mitte, die Haltestellen mit ihren Buchstaben",
+      "alerts": "Meldungen an dieser Haltestelle"
     },
     "parkingCharging": {
       "title": "Parken und Laden",
@@ -1330,6 +1331,20 @@
     "sources": {
       "title": "Quellen",
       "lead": "Diese Seite nutzt offene Daten; jede Quelle mit Lizenz und Stand:"
+    },
+    "osm": {
+      "line": "Als U-Bahn- oder Stadtbahnstation erkannt mit Daten von OpenStreetMap: © OpenStreetMap-Mitwirkende, ODbL 1.0",
+      "offer": "Die Zuordnung der Haltestellen zu unterirdischen Stationen aus OpenStreetMap bieten wir als vollständige, maschinenlesbare Kopie (CSV) unter der ODbL 1.0 kostenlos auf Anfrage an; Kontakt im {link}.",
+      "link": "Impressum"
+    },
+    "index": {
+      "lead": "Bahnhöfe in Deutschland: {n} – mit Abfahrten, Bahnsteigen und Umgebung.",
+      "largest": "Die großen Bahnhöfe",
+      "search": "Bahnhof suchen",
+      "found": "{n} Treffer für „{q}“",
+      "none": "Kein Bahnhof passt zu „{q}“.",
+      "allIn": "Alle Bahnhöfe in {land}",
+      "count": "{n} Bahnhöfe"
     }
   },
   "state": {

@@ -1319,7 +1319,8 @@
       "roadsOuter": "{a} to {b}",
       "roadsNone": "No traffic report within {d}.",
       "roadsError": "The traffic reports cannot be read right now.",
-      "map": "Map: the station in the centre, the stops with their letters"
+      "map": "Map: the station in the centre, the stops with their letters",
+      "alerts": "Alerts at this stop"
     },
     "parkingCharging": {
       "title": "Parking and charging",
@@ -1330,6 +1331,20 @@
     "sources": {
       "title": "Sources",
       "lead": "This page uses open data; each source with its licence and date:"
+    },
+    "osm": {
+      "line": "Identified as an underground or light-rail station with data from OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "We offer the matching of stops to underground stations from OpenStreetMap as a complete machine-readable copy (CSV) under ODbL 1.0, free of charge on request; contact in the {link}.",
+      "link": "Impressum"
+    },
+    "index": {
+      "lead": "Railway stations in Germany: {n} – with departures, platforms and surroundings.",
+      "largest": "The major stations",
+      "search": "Find a station",
+      "found": "{n} results for “{q}”",
+      "none": "No station matches “{q}”.",
+      "allIn": "All stations in {land}",
+      "count": "{n} stations"
     }
   },
   "state": {

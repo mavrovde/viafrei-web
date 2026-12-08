@@ -1346,7 +1346,8 @@
       "roadsOuter": "No {a} līdz {b}",
       "roadsNone": "Satiksmes ziņu {d} rādiusā nav.",
       "roadsError": "Satiksmes ziņas pašlaik nevar nolasīt.",
-      "map": "Karte: stacija centrā, pieturas ar saviem burtiem"
+      "map": "Karte: stacija centrā, pieturas ar saviem burtiem",
+      "alerts": "Paziņojumi šajā pieturā"
     },
     "parkingCharging": {
       "title": "Stāvvietas un uzlāde",
@@ -1357,6 +1358,20 @@
     "sources": {
       "title": "Avoti",
       "lead": "Šajā lapā izmantoti atvērtie dati; katrs avots ar licenci un datumu:"
+    },
+    "osm": {
+      "line": "Atpazīta kā metro vai vieglā metro stacija ar OpenStreetMap datiem: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Pieturu piesaisti pazemes stacijām no OpenStreetMap pēc pieprasījuma bez maksas piedāvājam kā pilnu mašīnlasāmu kopiju (CSV) ar ODbL 1.0 licenci; kontakti {link}.",
+      "link": "rekvizītos"
+    },
+    "index": {
+      "lead": "Dzelzceļa stacijas Vācijā: {n} – ar atiešanām, peroniem un apkārtni.",
+      "largest": "Lielās stacijas",
+      "search": "Meklēt staciju",
+      "found": "Rezultāti vaicājumam “{q}”: {n}",
+      "none": "Neviena stacija neatbilst “{q}”.",
+      "allIn": "Visas stacijas: {land}",
+      "count": "Staciju skaits: {n}"
     }
   },
   "state": {

@@ -27,6 +27,66 @@
       ],
       "x-breaksConsumers": false,
       "x-final": false
+    },
+    "StationPageEnvelope.data.odblDatabases": {
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "The ODbL databases the page shows data of: OpenStreetMap for a station whose page exists only because a stop was matched to an underground OpenStreetMap station (osm_underground_stations credited in meta.attribution); empty otherwise. The site prints the match's ODbL notice in the sources card.",
+      "x-source": "the main app's digest, presentation/osm-station-notice",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
+    "StationPageEnvelope.data.odblOffer": {
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "The offer of a machine-readable copy of odblDatabases under the ODbL 1.0, in the answer's language; null when odblDatabases is empty. The site prints its own words of it in every language, the Impressum linked.",
+      "x-source": "the main app's digest, presentation/osm-station-notice",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
+    "CatalogueEntry.odblDatabases": {
+      "schema": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": "The ODbL databases the entry is shown by: OpenStreetMap for a station whose page exists only because of the OpenStreetMap match; empty otherwise and for every other kind. The station index carries the notice once when it lists such a station.",
+      "x-source": "the main app's digest, presentation/osm-station-notice",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
+    },
+    "CatalogueData.odblOffer": {
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "The offer of a machine-readable copy of the ODbL databases the page's entries name, in the answer's language; null when no entry names one.",
+      "x-source": "the main app's digest, presentation/osm-station-notice",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": true
     }
   },
   "x-proposed-operations": {},

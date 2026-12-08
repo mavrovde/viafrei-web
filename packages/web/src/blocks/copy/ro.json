@@ -1346,7 +1346,8 @@
       "roadsOuter": "De la {a} la {b}",
       "roadsNone": "Niciun anunț de trafic pe o rază de {d}.",
       "roadsError": "Anunțurile de trafic nu pot fi citite acum.",
-      "map": "Hartă: gara în centru, stațiile cu literele lor"
+      "map": "Hartă: gara în centru, stațiile cu literele lor",
+      "alerts": "Anunțuri la această stație"
     },
     "parkingCharging": {
       "title": "Parcare și încărcare",
@@ -1357,6 +1358,20 @@
     "sources": {
       "title": "Surse",
       "lead": "Această pagină folosește date deschise; fiecare sursă cu licența și data ei:"
+    },
+    "osm": {
+      "line": "Identificată ca stație de metrou sau de metrou ușor cu date din OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Oferim gratuit, la cerere, asocierea stațiilor cu stațiile subterane din OpenStreetMap ca o copie completă, citibilă automat (CSV), sub ODbL 1.0; contact în {link}.",
+      "link": "„Date legale”"
+    },
+    "index": {
+      "lead": "Gări feroviare în Germania: {n} – cu plecări, peroane și împrejurimi.",
+      "largest": "Gările mari",
+      "search": "Caută o gară",
+      "found": "{n} rezultate pentru „{q}”",
+      "none": "Nicio gară nu corespunde cu „{q}”.",
+      "allIn": "Toate gările din {land}",
+      "count": "{n} gări"
     }
   },
   "state": {

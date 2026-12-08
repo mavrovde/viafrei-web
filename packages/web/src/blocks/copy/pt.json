@@ -1320,7 +1320,8 @@
       "roadsOuter": "De {a} a {b}",
       "roadsNone": "Nenhum aviso de trânsito a menos de {d}.",
       "roadsError": "Os avisos de trânsito não podem ser lidos agora.",
-      "map": "Mapa: a estação ao centro, as paragens com as suas letras"
+      "map": "Mapa: a estação ao centro, as paragens com as suas letras",
+      "alerts": "Avisos nesta paragem"
     },
     "parkingCharging": {
       "title": "Estacionamento e carregamento",
@@ -1331,6 +1332,20 @@
     "sources": {
       "title": "Fontes",
       "lead": "Esta página usa dados abertos; cada fonte com a sua licença e data:"
+    },
+    "osm": {
+      "line": "Identificada como estação de metro ou de metro ligeiro com dados do OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Disponibilizamos gratuitamente, mediante pedido, a correspondência das paragens com estações subterrâneas do OpenStreetMap como cópia completa legível por máquina (CSV) sob ODbL 1.0; contacto na {link}.",
+      "link": "ficha técnica"
+    },
+    "index": {
+      "lead": "Estações ferroviárias na Alemanha: {n} – com partidas, plataformas e arredores.",
+      "largest": "As grandes estações",
+      "search": "Procurar uma estação",
+      "found": "{n} resultados para «{q}»",
+      "none": "Nenhuma estação corresponde a «{q}».",
+      "allIn": "Todas as estações em {land}",
+      "count": "{n} estações"
     }
   },
   "state": {

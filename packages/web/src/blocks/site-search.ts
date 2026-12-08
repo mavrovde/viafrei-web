@@ -493,6 +493,7 @@ async function exitHitsOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: n
  */
 export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roads"): Promise<BlockRead | null> {
   const items: unknown[] = [];
+  const credits: Attribution[] = [];
   let first: BlockRead | null = null;
   let total: number | null = null;
   let cursor: string | undefined;
@@ -509,7 +510,9 @@ export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roa
     items.push(...page);
     const e = a.envelope;
     const next = nextCursorOf(isObj(e) && isObj(e["meta"]) ? e["meta"]["page"] : undefined);
-    if (next === null) return items.length === total ? { ...first, data: { ...(first.data as Record<string, unknown>), items } } : null;
+    // each page credits the families of its own entries: the list credits every page's, once each
+    for (const x of r.meta.attribution) if (!credits.some((y) => y.family === x.family)) credits.push(x);
+    if (next === null) return items.length === total ? { ...first, meta: { ...first.meta, attribution: credits }, data: { ...(first.data as Record<string, unknown>), items } } : null;
     cursor = next;
   }
   return null;

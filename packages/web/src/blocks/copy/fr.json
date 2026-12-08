@@ -1320,7 +1320,8 @@
       "roadsOuter": "De {a} à {b}",
       "roadsNone": "Aucun message de circulation à moins de {d}.",
       "roadsError": "Les messages de circulation ne sont pas lisibles pour le moment.",
-      "map": "Carte : la gare au centre, les arrêts avec leurs lettres"
+      "map": "Carte : la gare au centre, les arrêts avec leurs lettres",
+      "alerts": "Messages à cet arrêt"
     },
     "parkingCharging": {
       "title": "Stationnement et recharge",
@@ -1331,6 +1332,20 @@
     "sources": {
       "title": "Sources",
       "lead": "Cette page utilise des données ouvertes ; chaque source avec sa licence et sa date :"
+    },
+    "osm": {
+      "line": "Identifiée comme station de métro ou de métro léger avec des données d’OpenStreetMap : © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Nous proposons gratuitement, sur demande, l’association des arrêts aux stations souterraines issue d’OpenStreetMap sous forme de copie complète lisible par machine (CSV) sous ODbL 1.0 ; contact dans les {link}.",
+      "link": "mentions légales"
+    },
+    "index": {
+      "lead": "Gares ferroviaires en Allemagne : {n} – avec départs, quais et environs.",
+      "largest": "Les grandes gares",
+      "search": "Rechercher une gare",
+      "found": "{n} résultats pour « {q} »",
+      "none": "Aucune gare ne correspond à « {q} ».",
+      "allIn": "Toutes les gares en {land}",
+      "count": "{n} gares"
     }
   },
   "state": {

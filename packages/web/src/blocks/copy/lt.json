@@ -1370,7 +1370,8 @@
       "roadsOuter": "Nuo {a} iki {b}",
       "roadsNone": "Eismo pranešimų {d} spinduliu nėra.",
       "roadsError": "Eismo pranešimų dabar nepavyksta perskaityti.",
-      "map": "Žemėlapis: stotis centre, stotelės su raidėmis"
+      "map": "Žemėlapis: stotis centre, stotelės su raidėmis",
+      "alerts": "Pranešimai šioje stotelėje"
     },
     "parkingCharging": {
       "title": "Stovėjimas ir įkrovimas",
@@ -1381,6 +1382,20 @@
     "sources": {
       "title": "Šaltiniai",
       "lead": "Šiame puslapyje naudojami atvirieji duomenys; kiekvienas šaltinis su licencija ir data:"
+    },
+    "osm": {
+      "line": "Atpažinta kaip metro arba lengvojo metro stotis pagal OpenStreetMap duomenis: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Stotelių priskyrimą požeminėms stotims iš OpenStreetMap paprašius nemokamai siūlome kaip visą mašininio skaitymo kopiją (CSV) pagal ODbL 1.0; kontaktai {link}.",
+      "link": "rekvizituose"
+    },
+    "index": {
+      "lead": "Geležinkelio stotys Vokietijoje: {n} – su išvykimais, peronais ir apylinkėmis.",
+      "largest": "Didžiosios stotys",
+      "search": "Ieškoti stoties",
+      "found": "Rezultatų pagal „{q}“: {n}",
+      "none": "Nėra stoties, atitinkančios „{q}“.",
+      "allIn": "Visos stotys: {land}",
+      "count": "Stočių: {n}"
     }
   },
   "state": {

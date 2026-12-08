@@ -352,7 +352,7 @@ describe("the sources: today's card", () => {
     turnsRed(check, html, sourcesCard("de", [{ ...late, meta: { ...late.meta, freshness: late.meta.freshness.map((f) => ({ ...f, dataAsOf: "2026-11-30T22:30:00Z" })) } }]));
   });
 
-  it("no ODbL notice for a station known only through the OpenStreetMap match: no answer marks it (a switch blocker)", () => {
+  it("a station the register knows carries no ODbL notice (a matched one: station-api-gaps.test.ts)", () => {
     expect(outer(render("de"), "station-sources")).not.toMatch(/OpenStreetMap|ODbL/u);
   });
 

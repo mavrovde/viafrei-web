@@ -1319,7 +1319,8 @@
       "roadsOuter": "{a} ile {b} arası",
       "roadsNone": "{d} içinde trafik duyurusu yok.",
       "roadsError": "Trafik duyuruları şu anda okunamıyor.",
-      "map": "Harita: ortada istasyon, harfleriyle duraklar"
+      "map": "Harita: ortada istasyon, harfleriyle duraklar",
+      "alerts": "Bu duraktaki duyurular"
     },
     "parkingCharging": {
       "title": "Park ve şarj",
@@ -1330,6 +1331,20 @@
     "sources": {
       "title": "Kaynaklar",
       "lead": "Bu sayfa açık veri kullanır; her kaynak lisansı ve tarihiyle:"
+    },
+    "osm": {
+      "line": "OpenStreetMap verileriyle metro veya hafif raylı istasyon olarak tanımlandı: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Durakların OpenStreetMap’teki yeraltı istasyonlarıyla eşleştirmesini talep üzerine ücretsiz olarak, ODbL 1.0 altında eksiksiz, makinece okunabilir bir kopya (CSV) olarak sunuyoruz; iletişim bilgileri {link} sayfasında.",
+      "link": "Künye"
+    },
+    "index": {
+      "lead": "Almanya'daki tren istasyonları: {n} – kalkışlar, peronlar ve çevresiyle.",
+      "largest": "Büyük istasyonlar",
+      "search": "İstasyon ara",
+      "found": "“{q}” için {n} sonuç",
+      "none": "“{q}” ile eşleşen istasyon yok.",
+      "allIn": "{land} içindeki tüm istasyonlar",
+      "count": "{n} istasyon"
     }
   },
   "state": {
