@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.10.0](https://github.com/mavrovde/viafrei-web/compare/v0.9.2...v0.10.0) (2026-12-08)
+
+
+### Added
+
+* **api:** the place page and the charging page read their cards in one bundled read (viafrei-api 2.9.0) ([#141](https://github.com/mavrovde/viafrei-web/issues/141)) ([9d341cc](https://github.com/mavrovde/viafrei-web/commit/9d341cce892f08691d4cc28d1d5dde804602f668))
+
+
+### Fixed
+
+* **settings:** every operational limit, timeout and cap is a validated setting ([#139](https://github.com/mavrovde/viafrei-web/issues/139)) ([fd0cffd](https://github.com/mavrovde/viafrei-web/commit/fd0cffd9cfdb5b9fc8428aa24d19eaeb03bb49c9))
+
 ## [0.9.2](https://github.com/mavrovde/viafrei-web/compare/v0.9.1...v0.9.2) (2026-12-07)
 
 
