@@ -1,8 +1,9 @@
 /**
- * The fuel page's board when its group reads viafrei-api (viafrei-web#13): national fuel is withheld for good
- * (data-steward's Tankerkoenig ruling, viafrei-api#345), so the page asks the API nothing for it and the board's
- * section says the list is not available, as the live page does, in every language, naming no fuel source; and the
- * page-group switch `WEB_API_SOURCES`.
+ * The fuel page's board when its group reads viafrei-api (viafrei-web#13): the API's site-only board
+ * (`GET /v1/fuel/board`), read on every view and rendered by `blocks/fuel-board.ts` (`fuel-board.test.ts`,
+ * `fuel-board-parity.test.ts`); when it does not answer, or its answer does not hold, the board's section says the list
+ * is not available, as the live page does, in every language, naming no fuel source; and the page-group switch
+ * `WEB_API_SOURCES`.
  */
 import { readFileSync } from "node:fs";
 import { all, classesOf, text } from "@viafrei/design/testing";
@@ -14,9 +15,9 @@ import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
 
 const PAGE = readFileSync(new URL("../src/layouts/FuelPage.astro", import.meta.url), "utf8");
 
-describe("the fuel page's board from the API group: not available, as live", () => {
-  it("asks the API nothing for the board: behind the switch the board is null", () => {
-    expect(PAGE).toMatch(/fromApi\(env, "fuel"\)[^?]*\?\s*Promise\.resolve\(null\)/u);
+describe("the fuel page's board from the API group: the site's board, else not available", () => {
+  it("behind the switch the board is the API's site board, nothing else; a board it cannot show is null", () => {
+    expect(PAGE).toMatch(/fromApi\(env, "fuel"\)[^?]*\?\s*fuelBoardFromApi\(siteApiCache\(env\.apiUrl\), lang, \{ timeoutMs: env\.tileTimeoutMs \}\)\.then\(\(html\) => \(html === null \? null : \{ html \}\)\)/u);
     expect(PAGE).not.toMatch(/fuel-options|germany\/now/u);
   });
 

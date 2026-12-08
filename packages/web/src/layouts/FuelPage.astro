@@ -30,12 +30,17 @@
  * section, under a visible heading stating the bound, directly above the board (`fuelBoardSectionHtml`); the head keeps
  * the C1 title alone. A declared automation client, corpus crawler or SEO-tool crawler (`boardWithheld`) gets the
  * not-available line and the board's fragment is never asked for.
+ *
+ * Behind `WEB_API_SOURCES=fuel` the tile is the site's own render of viafrei-api's `GET /v1/fuel/board`
+ * (`blocks/fuel-board.ts`, the digest's shape and words), read on every view and never kept; everything above holds for
+ * it, and an answer without the prices' line and note shows the not-available line.
  */
 import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
 import { t } from "../i18n/index.js";
 import { fromApi, readEnv } from "../lib/env.js";
 import { fuelHereFromApi } from "../blocks/place-fuel.js";
+import { fuelBoardFromApi } from "../blocks/fuel-board.js";
 import { siteApiCache } from "../home/from-api.js";
 import { fetchFuelBoard } from "../lib/tiles.js";
 import { PANEL_DEADLINE_MS } from "../lib/fill.js";
@@ -54,8 +59,8 @@ Astro.locals.perVisitor = true;
 const [board, here] = await Promise.all([
   withheld
     ? Promise.resolve(null)
-    : fromApi(env, "fuel") // viafrei-web#13: behind WEB_API_SOURCES=fuel (off by default): national fuel withheld for good (viafrei-api#345), the not-available line as live
-      ? Promise.resolve(null)
+    : fromApi(env, "fuel") // viafrei-web#13: behind WEB_API_SOURCES=fuel (off by default): the API's site-only board, read per view
+      ? fuelBoardFromApi(siteApiCache(env.apiUrl), lang, { timeoutMs: env.tileTimeoutMs }).then((html) => (html === null ? null : { html }))
       : fetchFuelBoard(lang, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }),
   fromApi(env, "fuel")
     ? fuelHereFromApi(Astro.request.headers, lang, { cache: siteApiCache(env.apiUrl), timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS), geoipFile: env.geoipFile })
