@@ -27,6 +27,7 @@ import { placeCardsArea } from "../blocks/place-cards.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, stationOsmOf } from "../blocks/station-page.js";
 import { BOARD_KEYS, boardFilterOf } from "../blocks/station-board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
+import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
 
@@ -131,7 +132,16 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
     p === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : placeCardsArea(api.cache, lang, `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, h.name, { ...t, place, ...(api.now === undefined ? {} : { now: api.now() }) }),
   ]);
   const out = renderStationSections(lang, s, { page, ...parts }, now, filter, chargingFilterOf(params));
-  return { kind: "page", slug: a.slug, html: out.html, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area, loading: { any: false, static: false } };
+  // a neighbour linked whose page only the OpenStreetMap match decided brings the notice: which one is, and the
+  // match's credit, the held catalogue says; unread, the page cannot tell it owes none, so it is not shown
+  let html = out.html;
+  if (!html.includes(OSM_STATION_MARKER) && linkedStationSlugs(lang, html).some((x) => x !== a.slug)) {
+    const catalogue = await readStationIndex(api.cache, api.timeoutMs);
+    const linked = catalogue === null ? null : withLinkedOsmNotice(lang, html, meta, catalogue);
+    if (linked === null) return { kind: "unavailable" };
+    html = linked;
+  }
+  return { kind: "page", slug: a.slug, html, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area, loading: { any: false, static: false } };
 }
 
 /**
@@ -159,7 +169,7 @@ export async function resolveStationIndex(lang: Lang, o: StationFetchOptions, pa
  */
 export async function resolveStationIndexFromApi(lang: Lang, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationIndexAnswer> {
   const choice = new URLSearchParams(stationIndexChoice(params));
-  const r = await readStationIndex(api.cache);
+  const r = await readStationIndex(api.cache, api.timeoutMs);
   const html = r === null ? null : renderStationIndex(lang, r, { q: choice.get("q") ?? "", land: choice.get("land") });
   return html === null ? { kind: "unavailable" } : { kind: "page", html, variant: [...params.keys()].length > 0 };
 }

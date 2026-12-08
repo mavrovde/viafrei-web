@@ -15,6 +15,7 @@ import { esc } from "@viafrei/design";
 import type { Attribution, NowMeta } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
 import { pathFor, type Lang } from "../site/pages.js";
+import { stationPath } from "../site/stations.js";
 import { BLOCKS_COPY } from "./copy.js";
 
 /** The match's family, as the API credits it. */
@@ -40,4 +41,44 @@ export function osmStationNoticeHtml(lang: Lang, meta: NowMeta, a: Attribution):
   const [before = "", after = ""] = c.offer.split("{link}");
   const offer = `${esc(before)}<a href="${esc(pathFor("impressum", lang))}">${esc(c.link)}</a>${esc(after)}`;
   return `<div class="credit-osmst" ${OSM_STATION_MARKER}="1">${line}<p class="tile__licence">${offer}</p></div>`;
+}
+
+/** The station slugs a fragment links (`/<lang>/station/<slug>…`), each once, in order (today's `linksOsmDecided` reading). */
+export function linkedStationSlugs(lang: Lang, html: string): readonly string[] {
+  const prefix = `href="${stationPath(lang, "")}`;
+  const out: string[] = [];
+  for (let at = html.indexOf(prefix); at !== -1; at = html.indexOf(prefix, at + prefix.length)) {
+    const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*/u.exec(html.slice(at + prefix.length, at + prefix.length + 90))?.[0];
+    if (slug !== undefined && !out.includes(slug)) out.push(slug);
+  }
+  return out;
+}
+
+const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** The slugs of the catalogue's entries the OpenStreetMap match alone decided (their `odblDatabases` name it). */
+export function osmDecidedSlugsOf(data: unknown): ReadonlySet<string> {
+  const items = isRec(data) && Array.isArray(data["items"]) ? (data["items"] as unknown[]) : [];
+  return new Set(items.flatMap((x) => (isRec(x) && typeof x["slug"] === "string" && namesOsm(x["odblDatabases"]) ? [x["slug"]] : [])));
+}
+
+/**
+ * A fragment linking the page of a station the match alone decided carries the notice once, at its end, before its
+ * closing tag (today's `withOsmStationNotice`): unchanged when it carries the notice already or links no such station;
+ * null (unshowable) when it links one and the catalogue does not credit the match. `catalogue` is the held station
+ * catalogue (`readHeldCatalogue("stations")`): which station is matched, and the match's credit; `meta` the fragment's
+ * own answer, its credit line's context.
+ */
+export function withLinkedOsmNotice(lang: Lang, html: string, meta: NowMeta, catalogue: { readonly data: unknown; readonly meta: NowMeta }): string | null {
+  if (html.includes(OSM_STATION_MARKER)) return html;
+  const decided = osmDecidedSlugsOf(catalogue.data);
+  const a = osmNoticeOf(
+    linkedStationSlugs(lang, html).some((s) => decided.has(s)),
+    catalogue.meta,
+  );
+  if (a === null) return html;
+  if (a === "unshowable") return null;
+  const notice = osmStationNoticeHtml(lang, meta, a);
+  const close = /<\/(?:section|article|div)>\s*$/u.exec(html);
+  return close === null ? html + notice : html.slice(0, close.index) + notice + html.slice(close.index);
 }

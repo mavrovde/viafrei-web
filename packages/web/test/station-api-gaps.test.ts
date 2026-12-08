@@ -12,11 +12,12 @@ import { renderStationIndex as todaysIndex } from "../../../.pinned/app/packages
 import { osmStationAttribution, osmStationNoticeHtml as todaysNotice } from "../../../.pinned/app/packages/digest/dist/src/presentation/osm-station-notice.js";
 import { stopAlertsHtml as todaysStopAlerts } from "../../../.pinned/app/packages/digest/dist/src/presentation/station-nearby-html.js";
 import { setStationSlugs } from "../../../.pinned/app/packages/digest/dist/src/analysis/station-slugs.js";
+import { registerLine } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/judge.js";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "../src/blocks/osm-station-notice.js";
+import { linkedStationSlugs, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml, withLinkedOsmNotice } from "../src/blocks/osm-station-notice.js";
 import { readHeldCatalogue } from "../src/blocks/site-search.js";
-import { indexStationsOf, renderStationIndex, searchIndex } from "../src/blocks/station-index.js";
+import { indexStationsOf, readStationIndex, renderStationIndex, searchIndex } from "../src/blocks/station-index.js";
 import { codesOf, renderStationPage, stationOsmOf, type StationReads } from "../src/blocks/station-page.js";
 import type { Attribution } from "../src/home/germany-now.js";
 import { resolveStationIndexFromApi, resolveStationPageFromApi } from "../src/lib/station-page.js";
@@ -181,11 +182,16 @@ const ROWS: Row[] = [
   row("irgendwo", "Irgendwo", null, 6),
 ];
 const OSM_ROW = row("koeln-neumarkt", "Köln Neumarkt", "05315000", null, "delfi_static", true);
-const STADA = snap("getStationPage").meta.attribution.find((a) => a.family === "delfi_static") as Attribution;
+/** A recorded credit, the shape the catalogue's lines are given in. */
+const RECORDED_CREDIT = snap("getStationPage").meta.attribution.find((a) => a.family === "delfi_static") as Attribution;
+/** The zHV's line as the register words it (today's `registerLine("delfi_zhv")`): the API credits it for the stations the zHV keys. */
+const ZHV: Attribution = { ...RECORDED_CREDIT, family: "delfi_zhv", publisher: "DELFI e.V. (zentrales Haltestellenverzeichnis)", text: (registerLine("delfi_zhv") as { text: string }).text };
 const catalogue = (rows: Row[], osm = true): Env => {
   const e = snap("getStationPage");
-  const db: Attribution = { ...STADA, family: "db_stada", publisher: "DB InfraGO AG", text: "Stationsdaten: DB InfraGO AG, CC BY 4.0" };
-  return { data: { kind: "stations", total: rows.length, items: rows }, meta: { ...e.meta, attribution: [db, STADA, ...(osm ? [OSM] : [])] } };
+  const db: Attribution = { ...RECORDED_CREDIT, family: "db_stada", publisher: "DB InfraGO AG", text: "Stationsdaten: DB InfraGO AG, CC BY 4.0" };
+  // as the API credits: StaDa, the zHV when a station it keys is listed, the match when a matched one is
+  const zhv = rows.some((r) => r.sourceFamily === "delfi_static") ? [ZHV] : [];
+  return { data: { kind: "stations", total: rows.length, items: rows }, meta: { ...e.meta, attribution: [db, ...zhv, ...(osm ? [OSM] : [])] } };
 };
 /** Today's rows for the same stations (`station_index`'s columns). */
 const todaysRows = (rows: Row[]) => rows.map((r) => ({ slug: r.slug, name: r.name, city: r.town, category: r.category, federal_state: r.land, municipality_code: r.municipalityCode, source_id: r.sourceFamily, osm_decided: r.odblDatabases.length > 0, ifopt: null, lat: null, lon: null }));
@@ -216,10 +222,11 @@ describe("the catalogue at /<lang>/station is today's", () => {
   it("credits the families its stations are read from, once each; never the match's line outside its notice", () => {
     const foot = /<footer class="pcard__foot">[\s\S]*?<\/footer>/u.exec(renderStationIndex("de", read(catalogue(ROWS)), { q: "", land: null }) ?? "")?.[0] ?? "";
     expect(foot).toContain("Stationsdaten: DB InfraGO AG");
-    expect(foot).toContain(STADA.text);
+    expect(ZHV.text).toMatch(/^Haltestellendaten: DELFI e\.V\. \(zentrales Haltestellenverzeichnis\)/u);
+    expect(foot).toContain(ZHV.text);
     expect(foot).not.toContain(OSM.text);
     const onlyDb = /<footer[\s\S]*?<\/footer>/u.exec(renderStationIndex("de", read(catalogue(ROWS.filter((r) => r.sourceFamily === "db_stada"))), { q: "", land: null }) ?? "")?.[0] ?? "";
-    expect(onlyDb).not.toContain(STADA.text);
+    expect(onlyDb).not.toContain(ZHV.text);
   });
 
   it.each(LIVE_LANGS)("%s: a list showing a station the match decided ends with today's notice, once", (lang) => {
@@ -267,9 +274,79 @@ describe("the held catalogue credits every page's families, once each", () => {
     const m = createApiMock({ respond: { listCatalogue: (url) => ok(url.searchParams.get("cursor") === "c2" ? pageOf2(two, null) : pageOf2(one, "c2")) } });
     mocks.push(m);
     const r = await readHeldCatalogue(createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), "stations");
-    expect(r?.meta.attribution.map((a) => a.family)).toEqual(["db_stada", "delfi_static", OSM_STATION_FAMILY]);
+    expect(r?.meta.attribution.map((a) => a.family)).toEqual(["db_stada", "delfi_zhv", OSM_STATION_FAMILY]);
     expect(indexStationsOf(r?.data)).toHaveLength(rows.length);
     // the matched station shown on the merged list carries its notice: its credit came with the second page
     expect(renderStationIndex("de", r as BlockRead, { q: "", land: "05" })).toContain("data-osm-stations");
+  });
+});
+
+describe("the held catalogue is read within the caller's time", () => {
+  it("the caller's timeout when given, the held search's otherwise", async () => {
+    const m = createApiMock({ respond: { listCatalogue: () => ok(catalogue(ROWS)) } });
+    mocks.push(m);
+    const base = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    const asked: (number | undefined)[] = [];
+    const cache = new Proxy(base, { get: (c, k) => (k === "get" ? (path: string, q: unknown, o: { timeoutMs?: number }) => (asked.push(o.timeoutMs), c.get(path as never, q as never, o as never)) : Reflect.get(c, k)) });
+    await readHeldCatalogue(cache, "stations", { timeoutMs: 1_234 });
+    await readHeldCatalogue(cache, "stations");
+    await readStationIndex(cache, 2_345);
+    expect(asked[0]).toBe(1_234);
+    expect(asked.at(-1)).toBe(2_345);
+    expect(asked[1]).not.toBe(1_234);
+    expect(typeof asked[1]).toBe("number");
+  });
+});
+
+// ---------------------------------------------------------------- a neighbour the match decided
+
+describe("a station page linking a neighbour the match alone decided carries today's notice", () => {
+  /** The recorded stations around Köln, the first two with their pages (SYNTHETIC slugs). */
+  const STATIONS = (() => {
+    const s = snap("listStations");
+    const rows = s.data as Record<string, unknown>[];
+    rows[0] = { ...rows[0], slug: "koeln-dom-hbf" };
+    rows[1] = { ...rows[1], slug: "koeln-neumarkt" };
+    return s;
+  })();
+  const neighbours = [row("koeln-dom-hbf", "Köln Dom/Hbf", "05315000", null, "delfi_static"), OSM_ROW, ...ROWS];
+  const resolve = async (cat: Env | null, p: Env = pageOf("none")) => {
+    const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: () => ok(p), listStations: () => ok(STATIONS), listCatalogue: () => (cat === null ? { status: 503, body: { type: "about:blank", title: "unavailable", status: 503 } } : ok(cat)) } });
+    mocks.push(m);
+    return resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
+  };
+
+  it("the neighbour linked and credited: the notice once, at the page's end, today's words", async () => {
+    const a = await resolve(catalogue(neighbours));
+    expect(a.kind).toBe("page");
+    if (a.kind !== "page") return;
+    expect(linkedStationSlugs("de", a.html)).toContain("koeln-neumarkt");
+    expect(a.html.match(/data-osm-stations/gu)).toHaveLength(1);
+    const notice = /<div class="credit-osmst"[\s\S]*?<\/p><\/div>/u.exec(a.html)?.[0] ?? "";
+    expect(plain(notice)).toBe(plain(todaysNotice("de") as string));
+    expect(a.html.endsWith(`${notice}</section>`) || a.html.endsWith(`${notice}</article>`) || a.html.endsWith(`${notice}</div>`)).toBe(true);
+  });
+
+  it("the neighbour decided but the match not credited, or the catalogue unread: no page", async () => {
+    expect((await resolve(catalogue(neighbours, false))).kind).toBe("unavailable");
+    expect((await resolve(null)).kind).toBe("unavailable");
+  });
+
+  it("no linked neighbour decided by the match: no notice", async () => {
+    const a = await resolve(catalogue([row("koeln-dom-hbf", "Köln Dom/Hbf", "05315000", null, "delfi_static"), { ...OSM_ROW, odblDatabases: [] }, ...ROWS]));
+    expect(a.kind === "page" ? a.html : "x").not.toContain("data-osm-stations");
+  });
+
+  it("a fragment carrying the notice already gets no second, whatever it links", () => {
+    const cat = catalogue(neighbours);
+    const html = `<section><a href="/de/station/koeln-neumarkt">Köln Neumarkt</a>${osmStationNoticeHtml("de", metaOf(cat), OSM)}</section>`;
+    expect(withLinkedOsmNotice("de", html, metaOf(cat), { data: cat.data, meta: metaOf(cat) })).toBe(html);
+    const bare = "<section><a href=\"/de/station/koeln-neumarkt\">Köln Neumarkt</a></section>";
+    expect(withLinkedOsmNotice("de", bare, metaOf(cat), { data: cat.data, meta: metaOf(cat) })?.match(/data-osm-stations/gu)).toHaveLength(1);
+  });
+
+  it("the station itself matched and a matched neighbour: one notice, never two", async () => {
+    const a = await resolve(catalogue(neighbours), pageOf("credited"));
+    expect(a.kind === "page" ? a.html.match(/data-osm-stations/gu)?.length : 0).toBe(1);
   });
 });

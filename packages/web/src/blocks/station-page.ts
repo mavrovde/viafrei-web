@@ -403,7 +403,7 @@ function lineBadgesHtml(x: NearbyStop): string {
   const byLine = new Map<string, TravelMode>();
   for (const d of departuresOf(x.raw)) if (d.line !== null && !byLine.has(d.line.trim())) byLine.set(d.line.trim(), d.travel);
   const known = (m: string): m is TravelMode => (TRAVEL_MODES as readonly string[]).includes(m);
-  return x.lines.map((l) => lineBadge(l.line, byLine.get(l.line) ?? (known(l.mode) ? l.mode : "bus"))).join(" ");
+  return x.lines.map((l) => lineBadge(l.line, byLine.get(l.line.trim()) ?? (known(l.mode) ? l.mode : "bus"))).join(" ");
 }
 
 /** The alerts naming one stop (today's `stopAlertsHtml`): the publisher's headline on the German page, the word "Störung" elsewhere, and until when. */

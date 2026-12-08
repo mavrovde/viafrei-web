@@ -122,9 +122,8 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
       });
     body = `<h2>${esc(c.largest)}</h2>${sections.join("")}`;
   }
-  // the register's lines of the families the catalogue names, by family (today's order); the match's rides in its notice
-  const families = new Set(rows.flatMap((x) => (x.family === null ? [] : [x.family])));
-  const lines = r.meta.attribution.filter((a) => families.has(a.family) && a.family !== OSM_STATION_FAMILY).sort((a, b) => a.family.localeCompare(b.family, "en"));
+  // the lines the answer credits, as it credits them, by family (today's order); the match's rides in its notice
+  const lines = r.meta.attribution.filter((a) => a.family !== OSM_STATION_FAMILY).sort((a, b) => a.family.localeCompare(b.family, "en"));
   const credit = lines.length === 0 ? "" : `<footer class="pcard__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r), lines))}</footer>`;
   const osm = osmNoticeOf(shown.some((x) => x.osm), r.meta);
   if (osm === "unshowable") return null;
@@ -132,5 +131,5 @@ export function renderStationIndex(lang: Lang, r: BlockRead, query: IndexQuery):
   return `<section class="stpage-index" id="station-index"><p class="lead">${esc(fill(c.lead, { n: rows.length }))}</p>${form}${body}${credit}${notice}</section>`;
 }
 
-/** The catalogue read, every page; null when it was not given whole (then there is no page). */
-export const readStationIndex = (cache: ApiCache): Promise<BlockRead | null> => readHeldCatalogue(cache, "stations");
+/** The catalogue read, every page, within the caller's time (else the held search's); null when it was not given whole (then there is no page). */
+export const readStationIndex = (cache: ApiCache, timeoutMs?: number): Promise<BlockRead | null> => readHeldCatalogue(cache, "stations", timeoutMs === undefined ? {} : { timeoutMs });

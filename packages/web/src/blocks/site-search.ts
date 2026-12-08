@@ -491,7 +491,7 @@ async function exitHitsOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: n
  * Null (the kind missing, never a cut list) when a page is not given or not a catalogue page, when the pages state
  * different totals, or when they do not add up to the stated total. The frame (meta, age) is the first page's.
  */
-export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roads"): Promise<BlockRead | null> {
+export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roads", o: { readonly timeoutMs?: number } = {}): Promise<BlockRead | null> {
   const items: unknown[] = [];
   const credits: Attribution[] = [];
   let first: BlockRead | null = null;
@@ -499,7 +499,7 @@ export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roa
   let cursor: string | undefined;
   for (let page = 0; page < CATALOGUE_MAX_PAGES; page++) {
     const params = { kind, limit: CATALOGUE_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }) };
-    const a = await cache.get<unknown>(CATALOGUE_PATH, params, { apiLang: "de", timeoutMs: SEARCH_HELD_TIMEOUT_MS });
+    const a = await cache.get<unknown>(CATALOGUE_PATH, params, { apiLang: "de", timeoutMs: o.timeoutMs ?? SEARCH_HELD_TIMEOUT_MS });
     const r = frameOf(a);
     if (r === null || (a.state !== "fresh" && a.state !== "stale")) return null;
     const d = r.data;
