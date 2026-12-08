@@ -1,5 +1,5 @@
 {
-  "_about": "GET /v1/fuel/board as the site reads it from release 4 of viafrei-api on: the board of the released contract plus data.summary, town.slug and meta.credits, in the final shape of that release (2026-12-08): meta.attribution the two plain lines and meta.notes.purpose the MTS-K note as in 2.9.0, meta.credits the structured lines (tankerkoenig, bkg_gvisys). The frame is RECORDED: meta (requestId, generatedAt, freshness, the Tankerkoenig credit, the note) is the recorded listFuelOptions answer of 2026-12-01 (api-snapshots, RECORDED.json), the BKG credit and freshness the recorded describeLocation answer's. Every MTS-K row is SYNTHETIC, as in the snapshots (data-steward ruling of 2026-12-02): names Beispiel-Tankstelle N, towns Beispielstadt N, made-up prices; the Laender are the contract example's. town.slug (null when none) links a town, as the digest's stored slug did. Written by a script, never by hand.",
+  "_about": "GET /v1/fuel/board as the site reads it from release 4 of viafrei-api on: the board of the released contract plus data.summary, town.slug and meta.credits, in the final shape of that release (2026-12-08): meta.attribution the two plain lines and meta.notes.purpose the MTS-K note as in 2.9.0, meta.credits the structured lines (tankerkoenig, bkg_gvisys). The frame is RECORDED: meta (requestId, generatedAt, freshness, the Tankerkoenig credit, the note) is the recorded listFuelOptions answer of 2026-12-01 (api-snapshots, RECORDED.json), the BKG credit and freshness the recorded describeLocation answer's. Every MTS-K row is SYNTHETIC, as in the snapshots (data-steward ruling of 2026-12-02): names Beispiel-Tankstelle N, towns Beispielstadt N, made-up prices; the Laender are the contract example's. town.slug (null when none) links a town, as the digest's stored slug did. Written by a script, never by hand. The summary carries the API's additive fields: per grade label, unit and newestPriceAt, the cheapest station's brand and address, the sample's sampleFrom and sampleTo.",
   "data": {
     "lands": [
       {
@@ -245,9 +245,16 @@
       "grades": [
         {
           "grade": "e5",
+          "label": "Super E5",
+          "unit": "EUR/l",
           "cheapest": {
             "price": "1.789",
             "stationName": "Beispiel-Tankstelle 4",
+            "brand": "Beispiel",
+            "street": "Beispielweg 4",
+            "houseNo": "4",
+            "postcode": "50000",
+            "city": "Beispielstadt 4",
             "town": {
               "ags": "05000004",
               "name": "Beispielstadt 4",
@@ -256,13 +263,21 @@
             "land": "05",
             "observedAt": "2026-12-01T18:20:00Z"
           },
-          "median": null
+          "median": null,
+          "newestPriceAt": "2026-12-01T18:20:00Z"
         },
         {
           "grade": "e10",
+          "label": "Super E10",
+          "unit": "EUR/l",
           "cheapest": {
             "price": "1.729",
             "stationName": "Beispiel-Tankstelle 4",
+            "brand": "Beispiel",
+            "street": "Beispielweg 4",
+            "houseNo": "4",
+            "postcode": "50000",
+            "city": "Beispielstadt 4",
             "town": {
               "ags": "05000004",
               "name": "Beispielstadt 4",
@@ -271,13 +286,21 @@
             "land": "05",
             "observedAt": "2026-12-01T18:20:00Z"
           },
-          "median": "1.749"
+          "median": "1.749",
+          "newestPriceAt": "2026-12-01T18:20:00Z"
         },
         {
           "grade": "diesel",
+          "label": "Diesel",
+          "unit": "EUR/l",
           "cheapest": {
             "price": "1.649",
             "stationName": "Beispiel-Tankstelle 4",
+            "brand": "Beispiel",
+            "street": "Beispielweg 4",
+            "houseNo": "4",
+            "postcode": "50000",
+            "city": "Beispielstadt 4",
             "town": {
               "ags": "05000004",
               "name": "Beispielstadt 4",
@@ -286,10 +309,13 @@
             "land": "05",
             "observedAt": "2026-12-01T18:20:00Z"
           },
-          "median": "1.669"
+          "median": "1.669",
+          "newestPriceAt": "2026-12-01T18:20:00Z"
         }
       ],
       "sampleStations": 44,
+      "sampleFrom": "2026-12-01T18:14:46Z",
+      "sampleTo": "2026-12-01T18:20:00Z",
       "windowSeconds": 1800,
       "qualifier": "Diese Zahlen beschreiben die von ViaFrei beobachteten Tankstellen — eine Stichprobe, nicht jede Tankstelle in Deutschland. Jeder Preis ist unsere letzte Beobachtung, mit dem Zeitpunkt der Beobachtung."
     }

@@ -13,6 +13,9 @@ import { SETTINGS } from "../src/lib/settings.js";
 import { API_BASE, createApiMock, type MockReply } from "./api-mock.js";
 import { board, FIXTURE } from "./fuel-board-report.js";
 
+/** A price seen a minute before the answer was made. */
+const FIXTURE_AT = new Date(Date.parse(board().meta.generatedAt) - 60_000).toISOString();
+
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- a fixture changed in place
 const changed = (change: (e: Json) => void): Json => {
   const e = structuredClone(FIXTURE) as Json;
@@ -53,6 +56,12 @@ describe("the answer's shape", () => {
     ["the note as a list", (e) => (e["meta"].notes.purpose = [MTSK_NOTE])],
     ["no notes", (e) => delete e["meta"].notes],
     ["no instant the answer was made", (e) => delete e["meta"].generatedAt],
+    ["a grade without its label", (e) => delete e["data"].summary.grades[0].label],
+    ["a grade without its unit", (e) => delete e["data"].summary.grades[0].unit],
+    ["a newest price that is no instant", (e) => (e["data"].summary.grades[0].newestPriceAt = "gestern")],
+    ["a cheapest station's street as a number", (e) => (e["data"].summary.grades[0].cheapest.street = 7)],
+    ["no sample count", (e) => (e["data"].summary.sampleStations = null)],
+    ["a sample's start without its end", (e) => (e["data"].summary.sampleTo = null)],
     ["no lands", (e) => delete e["data"].lands],
     ["a negative unplaced count", (e) => (e["data"].unplacedCount = -1)],
     ["a fractional window", (e) => (e["data"].windowSeconds = 1.5)],
@@ -196,9 +205,45 @@ describe("the tile", () => {
     expect(html).toContain('<span class="fuel-board__where" translate="no"><span class="fuel-board__where-address">Beispielweg 1 1');
   });
 
-  it("a cheapest price without its station's name or town: the time alone, no separator before it", () => {
-    const html = tile(changed((e) => Object.assign(e["data"].summary.grades[1].cheapest, { stationName: null, town: null })));
+  it("a cheapest price without its station's words: the time alone, no separator before it", () => {
+    const html = tile(changed((e) => Object.assign(e["data"].summary.grades[1].cheapest, { stationName: null, brand: null, street: null, houseNo: null, postcode: null, city: null, town: null })));
     expect(html).toContain('<p class="fuel__where"><span class="fuel__seen">');
+  });
+
+  it("the cheapest price's station with its address, as the tile names it: name · street, postcode town", () => {
+    const where = all(tile(), "p.fuel__where").map(text);
+    expect(where[0]).toMatch(/^Beispiel-Tankstelle 4 · \S.*, \d{5} \S/u);
+    const moved = tile(changed((e) => Object.assign(e["data"].summary.grades[1].cheapest, { street: "Anderweg", houseNo: "9" })));
+    expect(all(moved, "p.fuel__where").map(text)[1]).toContain("Anderweg 9");
+    const town = tile(changed((e) => (e["data"].summary.grades[1].cheapest.city = "Anderstadt")));
+    expect(all(town, "p.fuel__where").map(text)[1]).toContain("Anderstadt");
+  });
+
+  it("each grade by the register's label on the German page and its unit, the page's own words elsewhere", () => {
+    const de = tile(changed((e) => (e["data"].summary.grades[1].label = "Super E10 (Testname)")));
+    expect(all(de, ".fuel__grade").map(text)).toContain("Super E10 (Testname)");
+    const kg = tile(changed((e) => (e["data"].summary.grades[1].unit = "EUR/kg")));
+    expect(all(kg, ".fuel__price").map(text)[1]).toMatch(/€\/kg$/u);
+    // the median of the grade in its unit too
+    expect(kg.match(/€\/kg/gu)).toHaveLength(2);
+    expect(all(tile(changed((e) => (e["data"].summary.grades[1].label = "Super E10 (Testname)")), "en"), ".fuel__grade").map(text)).not.toContain("Super E10 (Testname)");
+  });
+
+  it("a grade with no cheapest price is stale by its newest price held; none held is stale", () => {
+    const only = (newestPriceAt: string | null) =>
+      tile(changed((e) => {
+        e["data"].summary.grades = [{ ...e["data"].summary.grades[1], cheapest: null, newestPriceAt }];
+      }));
+    expect(only(FIXTURE_AT)).toMatch(/class="tile is-ok/u);
+    expect(only("2026-11-30T10:00:00Z")).toMatch(/class="tile is-stale/u);
+    expect(only(null)).toMatch(/class="tile is-stale/u);
+  });
+
+  it("a sample without its instants: its count alone, no window; both instants or neither, else the answer does not hold", () => {
+    const none = tile(changed((e) => Object.assign(e["data"].summary, { sampleFrom: null, sampleTo: null })));
+    expect(all(none, "p.tile__sub").map(text)[0]).toBe("44 Tankstellen");
+    for (const k of ["sampleFrom", "sampleTo"]) expect(fuelBoardOf(changed((e) => (e["data"].summary[k] = null)))).toBeNull();
+    expect(fuelBoardOf(changed((e) => (e["data"].summary.sampleFrom = "gestern")))).toBeNull();
   });
 
   it("the brand is left out when the name starts with it; a brand alone names the station", () => {
@@ -226,10 +271,13 @@ describe("the tile", () => {
     expect(textAt(at45, ".age__time")).toBe("· vor 45 s");
   });
 
-  it("the sample with its window: the window back from the answer's instant to the newest cheapest price", () => {
+  it("the sample with its window: from the sample's first instant to the newest price the summary shows", () => {
     const sub = all(tile(), "p.tile__sub").map(text);
     expect(sub[0]).toBe("44 Tankstellen · Stand 19:20 · beobachtet seit 19:14");
-    const days = tile(changed((e) => (e["data"].summary.windowSeconds = 172_800)));
+    // a sample ending before the newest price shown: the Stand is that price's
+    const early = tile(changed((e) => (e["data"].summary.sampleTo = "2026-12-01T18:00:00Z")));
+    expect(all(early, "p.tile__sub").map(text)[0]).toBe("44 Tankstellen · Stand 19:20 · beobachtet seit 19:14");
+    const days = tile(changed((e) => (e["data"].summary.sampleFrom = "2026-11-29T18:44:00Z")));
     expect(all(days, "p.tile__sub").map(text)[0]).toMatch(/^44 Tankstellen · Stand 1\. Dez\., 19:20 · beobachtet seit 29\. Nov\., 19:44$/u);
   });
 

@@ -76,9 +76,22 @@ export type BoardStation = {
   readonly current: boolean;
 };
 export type BoardLand = { readonly ags: string; readonly name: string; readonly nameEn: string; readonly heldCount: number; readonly stations: readonly BoardStation[] };
-export type SummaryCheapest = { readonly price: string; readonly stationName: string | null; readonly town: BoardTown | null; readonly land: string | null; readonly observedAt: string };
-export type SummaryGrade = { readonly grade: Grade; readonly cheapest: SummaryCheapest | null; readonly median: string | null };
-export type BoardSummary = { readonly grades: readonly SummaryGrade[]; readonly sampleStations: number; readonly windowSeconds: number; readonly qualifier: string };
+export type SummaryCheapest = {
+  readonly price: string;
+  readonly stationName: string | null;
+  readonly brand: string | null;
+  readonly street: string | null;
+  readonly houseNo: string | null;
+  readonly postcode: string | null;
+  readonly city: string | null;
+  readonly town: BoardTown | null;
+  readonly land: string | null;
+  readonly observedAt: string;
+};
+/** One grade of the summary: its register label and unit, the cheapest price, the median, and the newest price of it held (null: none). */
+export type SummaryGrade = { readonly grade: Grade; readonly label: string; readonly unit: string; readonly cheapest: SummaryCheapest | null; readonly median: string | null; readonly newestPriceAt: string | null };
+/** The sample the medians are of: its station count and the instants it spans (both null: no observation in it). */
+export type BoardSummary = { readonly grades: readonly SummaryGrade[]; readonly sampleStations: number; readonly sampleFrom: string | null; readonly sampleTo: string | null; readonly windowSeconds: number; readonly qualifier: string };
 export type FuelBoard = {
   readonly lands: readonly BoardLand[];
   readonly unplacedCount: number;
@@ -134,24 +147,38 @@ function landOf(x: unknown): BoardLand | null {
   return { ags: x["ags"], name: x["name"], nameEn: x["nameEn"], heldCount: x["heldCount"], stations: stations as BoardStation[] };
 }
 
+const CHEAPEST_WORDS = ["stationName", "brand", "street", "houseNo", "postcode", "city", "land"] as const;
 function cheapestOf(x: unknown): SummaryCheapest | null | undefined {
   if (x === null) return null;
-  if (!isObj(x) || typeof x["price"] !== "string" || !PRICE.test(x["price"]) || !strOrNull(x["stationName"]) || !strOrNull(x["land"]) || !instant(x["observedAt"])) return undefined;
+  if (!isObj(x) || typeof x["price"] !== "string" || !PRICE.test(x["price"]) || !CHEAPEST_WORDS.every((k) => strOrNull(x[k])) || !instant(x["observedAt"])) return undefined;
   const town = townOf(x["town"]);
-  return town === undefined ? undefined : { price: x["price"], stationName: x["stationName"], town, land: x["land"], observedAt: x["observedAt"] };
+  const w = (k: (typeof CHEAPEST_WORDS)[number]): string | null => x[k] as string | null;
+  return town === undefined
+    ? undefined
+    : { price: x["price"], stationName: w("stationName"), brand: w("brand"), street: w("street"), houseNo: w("houseNo"), postcode: w("postcode"), city: w("city"), town, land: w("land"), observedAt: x["observedAt"] };
+}
+
+/** The sample's instants: both, or neither (a sample with no observation in it); undefined when they do not hold together. */
+function sampleSpanOf(x: Record<string, unknown>): { readonly from: string | null; readonly to: string | null } | undefined {
+  const from = x["sampleFrom"];
+  const to = x["sampleTo"];
+  if (from === null && to === null) return { from: null, to: null };
+  return instant(from) && instant(to) ? { from, to } : undefined;
 }
 
 function summaryOf(x: unknown): BoardSummary | null | undefined {
   if (x === null || x === undefined) return null;
   if (!isObj(x) || !Array.isArray(x["grades"]) || !count(x["sampleStations"]) || !count(x["windowSeconds"]) || typeof x["qualifier"] !== "string") return undefined;
+  const sample = sampleSpanOf(x);
+  if (sample === undefined) return undefined;
   const grades: SummaryGrade[] = [];
   for (const g of x["grades"]) {
-    if (!isObj(g) || !isGrade(g["grade"]) || !priceOrNull(g["median"])) return undefined;
+    if (!isObj(g) || !isGrade(g["grade"]) || !priceOrNull(g["median"]) || typeof g["label"] !== "string" || typeof g["unit"] !== "string" || !(g["newestPriceAt"] === null || instant(g["newestPriceAt"]))) return undefined;
     const cheapest = cheapestOf(g["cheapest"]);
     if (cheapest === undefined) return undefined;
-    grades.push({ grade: g["grade"], cheapest, median: g["median"] });
+    grades.push({ grade: g["grade"], label: g["label"], unit: g["unit"], cheapest, median: g["median"], newestPriceAt: g["newestPriceAt"] });
   }
-  return { grades, sampleStations: x["sampleStations"], windowSeconds: x["windowSeconds"], qualifier: x["qualifier"] };
+  return { grades, sampleStations: x["sampleStations"], sampleFrom: sample.from, sampleTo: sample.to, windowSeconds: x["windowSeconds"], qualifier: x["qualifier"] };
 }
 
 /**
@@ -198,7 +225,6 @@ const unitOf = (lang: Lang, unit: string): string => {
   const words = HOME_COPY[lang].fuelWords;
   return words === null ? (FUEL_UNIT_DE[unit] ?? unit) : (words.units[unit] ?? unit);
 };
-const UNIT = "EUR/l";
 
 /** A Land as the page's language names it: the answer's German or English name, else the site's own. */
 const landName = (lang: Lang, l: BoardLand): string => (lang === "de" ? l.name : lang === "en" ? l.nameEn : (landNameOf(lang, l.ags) ?? l.nameEn));
@@ -359,31 +385,37 @@ function boardHtml(lang: Lang, b: FuelBoard, now: Date): string {
 function summaryPart(lang: Lang, summary: BoardSummary | null, now: Date): { readonly html: string; readonly state: RenderedState; readonly seen: Seen | null } {
   const order = (g: SummaryGrade): number => GRADES.indexOf(g.grade);
   const withFigure = (summary?.grades ?? []).filter((g) => g.cheapest !== null || g.median !== null).sort((x, y) => order(x) - order(y));
-  const seens = withFigure.flatMap((g) => (g.cheapest === null ? [] : [seenOf(g.cheapest.observedAt, now)]));
-  // a grade without a timed cheapest price claims no freshness
-  const allStale = withFigure.every((g) => (g.cheapest === null ? true : seenOf(g.cheapest.observedAt, now).stale));
+  // the pill dates the newest price the summary holds: a grade's newest held one or its cheapest one (today's tile)
+  const seens = withFigure.flatMap((g) => [...(g.newestPriceAt === null ? [] : [seenOf(g.newestPriceAt, now)]), ...(g.cheapest === null ? [] : [seenOf(g.cheapest.observedAt, now)])]);
+  // a grade is stale by its cheapest price, else by its newest held one; none seen claims no freshness
+  const allStale = withFigure.every((g) => (g.cheapest !== null ? seenOf(g.cheapest.observedAt, now).stale : g.newestPriceAt === null || seenOf(g.newestPriceAt, now).stale));
   const state: RenderedState = withFigure.length === 0 ? "empty" : allStale ? "stale" : "ok";
   const seen = newestOf(seens);
   if (summary === null || quiet(state)) return { html: "", state, seen };
   // the figure and its unit held together on one line (a no-break space)
-  const priced = (price: string | null): string => (price === null ? "—" : `${s(priceText(lang, price))}\u00a0${s(unitOf(lang, UNIT))}`);
+  const priced = (price: string | null, unit: string): string => (price === null ? "—" : `${s(priceText(lang, price))}\u00a0${s(unitOf(lang, unit))}`);
+  // a translated page names the grade in its words, German the register's label (today's `gradeOf`)
+  const label = (g: SummaryGrade): string => HOME_COPY[lang].fuelWords?.grades[g.grade] ?? g.label;
   const HOLE = "\u0000";
   const rows = withFigure
     .map((g) => {
-      const median = g.median === null ? "" : ` <span class="fuel__median">${s(tt(lang, "fuel.medianOf", { p: HOLE })).replace(HOLE, priced(g.median))}</span>`;
+      const median = g.median === null ? "" : ` <span class="fuel__median">${s(tt(lang, "fuel.medianOf", { p: HOLE })).replace(HOLE, priced(g.median, g.unit))}</span>`;
       const c = g.cheapest;
-      const station = c === null ? "" : stationHtml(lang, { brand: null, name: c.stationName, street: null, houseNo: null, postcode: null, city: c.town?.name ?? null, town: c.town }, "fuel__station");
+      const station = c === null ? "" : stationHtml(lang, { brand: c.brand, name: c.stationName, street: c.street, houseNo: c.houseNo, postcode: c.postcode, city: c.city, town: c.town }, "fuel__station");
       const when = c === null ? "" : `<span class="fuel__seen">${s(tt(lang, "fuel.board.seen", { t: berlinClock(lang, new Date(Date.parse(c.observedAt)), now) }))}</span>`;
       return (
         `<li class="fuel__row">` +
-        `<p class="fuel__line"><span class="fuel__grade">${s(gradeOf(lang, g.grade))}</span> <span class="fuel__price num">${priced(c?.price ?? null)}</span>${median}</p>` +
+        `<p class="fuel__line"><span class="fuel__grade">${s(label(g))}</span> <span class="fuel__price num">${priced(c?.price ?? null, g.unit)}</span>${median}</p>` +
         (station === "" && when === "" ? "" : `<p class="fuel__where">${station}${station === "" || when === "" ? "" : " · "}${when}</p>`) +
         `</li>`
       );
     })
     .join("");
+  // the medians' sample: its count, then the window it was observed over, its "Stand" end the newest price the summary shows (today's tile)
   const withMedian = withFigure.some((g) => g.median !== null);
-  const window = seen === null ? "" : tt(lang, "fuel.window", windowEnds(lang, new Date(now.getTime() - summary.windowSeconds * 1000), seen.at, now));
+  const to = summary.sampleTo === null ? null : new Date(Date.parse(summary.sampleTo));
+  const newest = to === null ? null : seen !== null && seen.at > to ? seen.at : to;
+  const window = summary.sampleFrom === null || newest === null ? "" : tt(lang, "fuel.window", windowEnds(lang, new Date(Date.parse(summary.sampleFrom)), newest, now));
   const sample = withMedian ? `<p class="tile__sub">${s(tt(lang, "fuel.sample", { n: summary.sampleStations }))}${window === "" ? "" : ` · ${s(window)}`}</p>` : "";
   const html =
     `<p class="fuel__legend">${s(tt(lang, "fuel.cheapest"))} · ${s(tt(lang, "fuel.median"))}</p>` +
