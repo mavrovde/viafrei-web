@@ -313,7 +313,7 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
 }
 
 /**
- * Whether the place and charging pages read their cards in one bundled read (`readPlaceCardsBundle`) or one read per
+ * Whether the place, charging and station pages read their cards in one bundled read (`readPlaceCardsBundle`) or one read per
  * card (`readPlaceCards`, the zone and the neighbouring towns beside it): `WEB_PLACE_CARDS_BUNDLE`, on by default; 0
  * is the rollback to the single reads, a setting, no release.
  */
