@@ -155,6 +155,7 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_NEWS_PAGE_LIMIT` | 100 | 10–1000 | blocks/news-traffic.ts `NEWS_PAGE_LIMIT` | Closures asked per page of the news read. |
 | `WEB_NEWS_MAX_PAGES` | 3 | 1–30 | blocks/news-traffic.ts `NEWS_MAX_PAGES` | Pages of the news read at most. |
 | `WEB_FUEL_STATIONS_READ` | 25 | 3–25 | blocks/place-fuel.ts `FUEL_STATIONS_READ` | Stations the fuel card reads, nearest first; at most 25, the data ruling's bound, at least the 3 it shows. |
+| `WEB_FUEL_STALE_AFTER_S` | 3600 | 360–36000 | blocks/fuel-board.ts `FUEL_STALE_AFTER_S` | A fuel price older than this is no longer fresh: the fuel board dates its row as older and its pill as stale (the digest's fuel stale-after). |
 | `WEB_STAR_MAX_PAGES` | 12 | 2–120 | lib/star.ts `STAR_MAX_PAGES` | Starred pages a browser keeps, the oldest dropped (rendered into the script). |
 | `WEB_INTL_FORMATS_MAX` | 512 | 52–5120 | lib/intl-formats.ts `INTL_FORMATS_MAX` | Intl formatters kept at once. |
 | `WEB_FUEL_FILL_POLLS_SEEN` | 1000 | 100–10000 | lib/fuel-refresh.ts `FUEL_FILL_POLLS_SEEN` | The highest poll count a fill's counter carries. |

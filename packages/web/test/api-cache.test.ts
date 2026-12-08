@@ -380,7 +380,7 @@ describe("AC6: the built-in classes", () => {
   const CLASSES: Readonly<Record<ApiGetPath, "shared" | "never">> = {
     "/v1/addresses": "shared",
     "/v1/affected-stations": "shared",
-    "/v1/fuel/board": "shared",
+    "/v1/fuel/board": "never",
     "/v1/place-cards": "shared",
     "/v1/charging-options": "shared",
     "/v1/catalogue/{kind}": "shared",
@@ -453,7 +453,7 @@ describe("AC6: the built-in classes", () => {
   it("places every GET operation of the contract in a class", () => {
     expect(Object.keys(CLASSES).sort()).toEqual(Object.keys(API_GET_OPERATIONS).sort());
     for (const [p, c] of Object.entries(CLASSES) as [ApiGetPath, "shared" | "never"][]) expect(cacheClassOf(p), p).toBe(c);
-    expect([...NEVER_CACHED].sort()).toEqual(["/v1/key", "/v1/location", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
+    expect([...NEVER_CACHED].sort()).toEqual(["/v1/fuel/board", "/v1/key", "/v1/location", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
   });
 
   it("never keeps a never path, even when the caller's rules say otherwise", async () => {

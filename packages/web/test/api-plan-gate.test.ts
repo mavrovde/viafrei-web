@@ -239,7 +239,11 @@ describe("AC6: a red or unchecked gate is a non-zero exit", () => {
     const file = parseBudgets(JSON.parse(readFileSync(BUDGETS_FILE, "utf8")) as unknown);
     const v = await runGate({ env, fetchImpl: stub(200, answer()), budgetsJson: readFileSync(BUDGETS_FILE, "utf8"), called: calledEndpoints(SRC_DIR) });
     expect(v.code).toBe(1);
-    for (const p of calledEndpoints(SRC_DIR).filter((x) => x !== "/v1/place-cards")) expect(v.lines).toContain(`✗ ${p}: no statements listed`);
+    const listed = ["/v1/place-cards", "/v1/fuel/board"];
+    for (const p of calledEndpoints(SRC_DIR).filter((x) => !listed.includes(x))) expect(v.lines).toContain(`✗ ${p}: no statements listed`);
+    // the fuel board's two statements (viafrei-api's fuel.go), not measured yet
+    expect(Object.entries(file["/v1/fuel/board"]!.statements)).toEqual([["api_fuel_board", { execMsPerCall: null }], ["api_fuel_summary", { execMsPerCall: null }]]);
+    expect(v.lines).not.toContain("✗ /v1/fuel/board: no statements listed");
     // the bundle's: the 45 statements the API's PlacePageStatements() names, each without a budget yet
     const cards = Object.entries(file["/v1/place-cards"]!.statements);
     expect(cards).toHaveLength(45);

@@ -93,9 +93,8 @@ describe("B2: the disclosure sits directly before the board", () => {
     expect(src).not.toContain("visually-hidden");
     expect(src.indexOf("fuelBoardSectionHtml(lang,")).toBeGreaterThan(src.indexOf("fuelCitiesHtml(lang)"));
     expect(src).toContain('const withheld = boardWithheld(Astro.request.headers.get("user-agent") ?? "");');
-    // the digest's fragment is asked only when not withheld; behind WEB_API_SOURCES=fuel nothing is asked (national fuel
-    // withheld for good, viafrei-api#345)
-    expect(src).toMatch(/withheld\s*\?\s*Promise\.resolve\(null\)\s*:\s*fromApi\(env, "fuel"\)[^?]*\?\s*Promise\.resolve\(null\)\s*:\s*fetchFuelBoard\(lang,/u);
+    // the board is asked only when not withheld: behind WEB_API_SOURCES=fuel the API's site-only board, else the digest's fragment
+    expect(src).toMatch(/withheld\s*\?\s*Promise\.resolve\(null\)\s*:\s*fromApi\(env, "fuel"\)[^?]*\?\s*fuelBoardFromApi\(siteApiCache\(env\.apiUrl\), lang,[^\n]*\n\s*:\s*fetchFuelBoard\(lang,/u);
   });
 
   it("no board (the digest's error tile, a quiet answer, withheld): the not-available line in the lead's place (N5)", () => {

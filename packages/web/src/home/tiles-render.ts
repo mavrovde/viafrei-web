@@ -83,13 +83,13 @@ const berlinDay = (d: Date): string => dateTimeFormat("en-CA", { timeZone: "Euro
 const dayDelta = (at: Date, ref: Date): number => Math.round((Date.parse(berlinDay(at)) - Date.parse(berlinDay(ref))) / 86_400_000);
 
 /** A Berlin moment with the year only when it is not this year's. */
-function berlinMoment(lang: Lang, d: Date, ref: Date): string {
+export function berlinMoment(lang: Lang, d: Date, ref: Date): string {
   const year = berlinDay(d).slice(0, 4) !== berlinDay(ref).slice(0, 4) ? { year: "numeric" as const } : {};
   return dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", day: "numeric", month: "short", ...year, hour: "2-digit", minute: "2-digit" }).format(d);
 }
 
 /** The Berlin clock time on the same day, else the moment. */
-function berlinClock(lang: Lang, d: Date, ref: Date): string {
+export function berlinClock(lang: Lang, d: Date, ref: Date): string {
   if (berlinDay(d) !== berlinDay(ref)) return berlinMoment(lang, d, ref);
   return dateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
 }
