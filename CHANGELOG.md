@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.1](https://github.com/mavrovde/viafrei-web/compare/v0.11.0...v0.11.1) (2026-12-08)
+
+
+### Fixed
+
+* **station:** the station page reads its place cards in one bundled read, its own page read first ([#150](https://github.com/mavrovde/viafrei-web/issues/150)) ([c53790c](https://github.com/mavrovde/viafrei-web/commit/c53790c20695db6be17337b7ea7ec4876a4f5a79))
+
 ## [0.11.0](https://github.com/mavrovde/viafrei-web/compare/v0.10.2...v0.11.0) (2026-12-08)
 
 
