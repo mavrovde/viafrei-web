@@ -107,7 +107,8 @@ describe("parity: a page renders the same bundled and read card by card", () => 
     const bundled = await placePage(lang, true);
     const single = await placePage(lang, false);
     // one API language per page: the bundle asks in the language every single read of the page asks in (`apiLangOf`)
-    const asked = (m: ApiMock): string[] => [...new Set(m.calls.map((c) => c.url.searchParams.get("lang") ?? "none"))];
+    // (the held station catalogue the stations card links against is one read for every language, outside this)
+    const asked = (m: ApiMock): string[] => [...new Set(m.calls.filter((c) => c.operationId !== "listCatalogue").map((c) => c.url.searchParams.get("lang") ?? "none"))];
     expect(asked(bundled.m)).toEqual([apiLangOf(lang)]);
     expect(asked(single.m).filter((l) => l !== "none")).toEqual([apiLangOf(lang)]);
     expect(bundled.html).toBe(single.html);
@@ -122,23 +123,27 @@ describe("parity: a page renders the same bundled and read card by card", () => 
   });
 });
 
+/** The held station catalogue's reads on a cold page: the mock's unrecorded catalogue, its first page and the second its cursor asks. */
+const CATALOGUE_READS = 2;
+
 describe("the read count of a cold page", () => {
   it("the place page: its overview, its whereabouts and ONE card read, where the single reads are eleven and more", async () => {
     const bundled = await placePage("de", true);
-    expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, describeLocation: 1, listPlaceCards: 1 });
+    // and the held station catalogue the stations card links its stops' pages against (its pages, held after)
+    expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, describeLocation: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS });
     const single = await placePage("de", false);
-    const cardReads = single.m.calls.filter((c) => c.operationId !== "getPlaceOverview" && c.operationId !== "describeLocation");
+    const cardReads = single.m.calls.filter((c) => c.operationId !== "getPlaceOverview" && c.operationId !== "describeLocation" && c.operationId !== "listCatalogue");
     expect(cardReads.length).toBeGreaterThanOrEqual(11);
     expect(cardReads.map((c) => c.operationId)).not.toContain("listPlaceCards");
   });
 
   it("the charging page: the site, its whereabouts and ONE card read, whose charging card is also its sites nearby, where the single reads are 14 in all", async () => {
     const bundled = await chargingPage("de", true);
-    expect(counts(bundled.m)).toEqual({ getChargingSite: 1, describeLocation: 1, listPlaceCards: 1 });
-    expect(bundled.m.calls.map((c) => c.operationId)).toEqual(["getChargingSite", "describeLocation", "listPlaceCards"]);
+    expect(counts(bundled.m)).toEqual({ getChargingSite: 1, describeLocation: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS });
+    expect(bundled.m.calls.map((c) => c.operationId).filter((x) => x !== "listCatalogue")).toEqual(["getChargingSite", "describeLocation", "listPlaceCards"]);
     expect(bundled.html).toBe((await chargingPage("de", false)).html);
     const single = await chargingPage("de", false);
-    expect(single.m.calls).toHaveLength(14);
+    expect(single.m.calls.filter((c) => c.operationId !== "listCatalogue")).toHaveLength(14);
   });
 });
 

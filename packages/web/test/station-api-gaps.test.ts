@@ -21,6 +21,8 @@ import { indexStationsOf, readStationIndex, renderStationIndex, searchIndex } fr
 import { codesOf, renderStationPage, stationOsmOf, type StationReads } from "../src/blocks/station-page.js";
 import type { Attribution } from "../src/home/germany-now.js";
 import { resolveStationIndexFromApi, resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
+import { placeCardsArea, stationLinksOf } from "../src/blocks/place-cards.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -120,7 +122,9 @@ describe("the station page of a station the match alone decided carries today's 
     const h = { eva: "8000207", ds100: "KK", ifopt: "de:05315:11201" } as unknown as Parameters<typeof codesOf>[0];
     expect(codesOf(h)).toEqual(["EVA 8000207", "DS100 KK", "IFOPT de:05315:11201"]);
     expect(codesOf({ ...h, ds100: null } as typeof h)).toEqual(["EVA 8000207", "IFOPT de:05315:11201"]);
-    expect(page("de", pageOf("none"))).toContain('<span translate="no">EVA 8000207 · DS100 KK · IFOPT de:05315:11201</span>');
+    // one untranslated span holding the three codes, nothing else inside it
+    const codes = all(page("de", pageOf("none")) ?? "", 'span[translate="no"]').find((x) => text(x).startsWith("EVA "));
+    expect(codes === undefined ? null : [text(codes), codes.children.every((c) => !("tag" in c))]).toEqual(["EVA 8000207 · DS100 KK · IFOPT de:05315:11201", true]);
   });
 });
 
@@ -154,8 +158,8 @@ describe("each stop nearby carries its lines and its alerts as today's", () => {
   });
 
   it("a page in another language says the alert's words are German only", () => {
-    expect(nearbyCard("en")).toContain('class="pcard__note"');
-    expect(nearbyCard("de")).not.toContain('class="pcard__note"');
+    expect(all(nearbyCard("en"), ".pcard__note").length).toBeGreaterThan(0);
+    expect(all(nearbyCard("de"), ".pcard__note")).toEqual([]);
   });
 });
 
@@ -348,5 +352,113 @@ describe("a station page linking a neighbour the match alone decided carries tod
   it("the station itself matched and a matched neighbour: one notice, never two", async () => {
     const a = await resolve(catalogue(neighbours), pageOf("credited"));
     expect(a.kind === "page" ? a.html.match(/data-osm-stations/gu)?.length : 0).toBe(1);
+  });
+});
+
+// ---------------------------------------------------------------- the place cards' stations card
+
+describe("the stations card links a stop's page against the held catalogue, a matched one with today's notice", () => {
+  /** The stop boards' stops with their pages (the proposed `StopBoard.slug`, SYNTHETIC), Köln Rathaus the one the match decided. */
+  const SLUG = ["StopBoard.slug"];
+  const MATCHED = row("koeln-rathaus", "Köln Rathaus", "05315000", null, "delfi_static", true);
+  const UNREAD: MockReply = { status: 503, body: { type: "about:blank", title: "unavailable", status: 503 } };
+  const mock = (cat: Env | null) => {
+    const m = createApiMock({ fields: SLUG, respond: { listCatalogue: () => (cat === null ? UNREAD : ok(cat)) } });
+    mocks.push(m);
+    return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
+  };
+  const placePage = async (cat: Env | null, cardsBundle = false): Promise<string> => {
+    const a = await resolvePlacePageFromApi("de", "koeln", { cache: mock(cat).cache, now: () => NOW, cardsBundle });
+    if (a?.kind !== "page") throw new Error(`no place page: ${String(a?.kind)}`);
+    return a.place.html;
+  };
+  const card = (html: string): string => /<article class="pcard[^"]*" id="pcard-stations"[\s\S]*?<\/article>/u.exec(html)?.[0] ?? "";
+  const links = (html: string): string[] => all(card(html), ".pcard__stop a").map((x) => x.attrs["href"] ?? "");
+  const notices = (html: string): number => html.match(/data-osm-stations/gu)?.length ?? 0;
+
+  it.each([false, true])("the place page (bundled: %s): the matched stop linked, the notice once, in the card's foot, today's words", async (bundled) => {
+    const html = await placePage(catalogue([MATCHED, ...ROWS]), bundled);
+    expect(links(html)).toContain("/de/station/koeln-rathaus");
+    expect(notices(html)).toBe(1);
+    const foot = first(card(html), "footer.pcard__foot");
+    expect(foot === null ? 0 : all(foot, "[data-osm-stations]").length).toBe(1);
+    const notice = /<div class="credit-osmst"[\s\S]*?<\/p><\/div>/u.exec(card(html))?.[0] ?? "";
+    expect(plain(notice)).toBe(plain(todaysNotice("de") as string));
+  });
+
+  it("no stop's page the match decided: each linked, no notice", async () => {
+    const html = await placePage(catalogue([{ ...MATCHED, odblDatabases: [] }, ...ROWS]));
+    expect(links(html)).toContain("/de/station/koeln-rathaus");
+    expect(links(html).length).toBeGreaterThan(1);
+    expect(notices(html)).toBe(0);
+  });
+
+  it("the matched stop's credit missing from the catalogue: that stop named, not linked, the others linked; no notice, the page served", async () => {
+    const credited = links(await placePage(catalogue([MATCHED, ...ROWS])));
+    const html = await placePage(catalogue([MATCHED, ...ROWS], false));
+    expect(links(html)).toEqual(credited.filter((h) => h !== "/de/station/koeln-rathaus"));
+    expect(all(card(html), ".pcard__stop").map((x) => text(x))).toContain("Köln Rathaus");
+    expect(notices(html)).toBe(0);
+  });
+
+  it("the catalogue unread: every stop named, none linked, no notice; the page served, never a 503", async () => {
+    const html = await placePage(null);
+    expect(all(card(html), ".pcard__stop").length).toBeGreaterThan(0);
+    expect(links(html)).toEqual([]);
+    expect(notices(html)).toBe(0);
+  });
+
+  it("an object page's around block (a station's): the same card, the same notice; unread, the stops named", async () => {
+    const area = async (cat: Env | null): Promise<string> => {
+      const a = await placeCardsArea(mock(cat).cache, "de", "50.94130,6.95810", "Köln Hbf", { now: NOW, place: null });
+      if (a.kind !== "ok") throw new Error(`no area: ${a.kind}`);
+      return a.html;
+    };
+    const credited = await area(catalogue([MATCHED, ...ROWS]));
+    expect(links(credited)).toContain("/de/station/koeln-rathaus");
+    expect(all(first(card(credited), "footer.pcard__foot") ?? "", "[data-osm-stations]").length).toBe(1);
+    const unread = await area(null);
+    expect(links(unread)).toEqual([]);
+    expect(notices(unread)).toBe(0);
+  });
+
+  it("a station page's around block carries it too", async () => {
+    const m = createApiMock({ fields: SLUG, respond: { getStationPage: () => ok(pageOf("none")), listCatalogue: () => ok(catalogue([MATCHED, ...ROWS])) } });
+    mocks.push(m);
+    const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
+    expect(a.kind).toBe("page");
+    const area = a.kind === "page" && a.area?.kind === "ok" ? a.area.html : "";
+    expect(links(area)).toContain("/de/station/koeln-rathaus");
+    expect(notices(card(area))).toBe(1);
+  });
+
+  it("the catalogue is read only when a stop names a page, within the caller's time", async () => {
+    const { m, cache } = mock(catalogue(ROWS));
+    const stops = (slug: string | null): BlockRead => read({ data: { stops: [{ name: "Halt", slug, distanceM: 10, departures: [] }] }, meta: snap("getStationPage").meta });
+    expect(await stationLinksOf(cache, null)).toBeUndefined();
+    expect(await stationLinksOf(cache, stops(null))).toBeUndefined();
+    expect(await stationLinksOf(cache, stops("Not A Slug"))).toBeUndefined();
+    expect(m.calls.some((c) => c.operationId === "listCatalogue")).toBe(false);
+    expect((await stationLinksOf(cache, stops("koeln-hbf"), 1_000))?.data).toEqual(catalogue(ROWS).data);
+  });
+
+  it("the catalogue is read within the time its caller has: the page's what is left of it, the area's its own", async () => {
+    const asked: (number | undefined)[] = [];
+    const timed = (cat: Env) => {
+      const base = mock(cat).cache;
+      return new Proxy(base, { get: (c, k) => (k === "get" ? (path: string, q: unknown, o: { timeoutMs?: number }) => (path.startsWith("/v1/catalogue") && asked.push(o.timeoutMs), c.get(path as never, q as never, o as never)) : Reflect.get(c, k)) });
+    };
+    const stops = read({ data: { stops: [{ name: "Halt", slug: "koeln-hbf", distanceM: 10, departures: [] }] }, meta: snap("getStationPage").meta });
+    await stationLinksOf(timed(catalogue(ROWS)), stops, 1_234);
+    expect(asked).toEqual([1_234]);
+    asked.length = 0;
+    const a = await resolvePlacePageFromApi("de", "koeln", { cache: timed(catalogue([MATCHED, ...ROWS])), now: () => NOW, cardsBundle: false, timeoutMs: 4_321 });
+    expect(a?.kind).toBe("page");
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toBeGreaterThan(0);
+    expect(asked[0]).toBeLessThanOrEqual(4_321);
+    asked.length = 0;
+    await placeCardsArea(timed(catalogue([MATCHED, ...ROWS])), "de", "50.94130,6.95810", "Köln Hbf", { now: NOW, place: null, timeoutMs: 2_345 });
+    expect(asked).toEqual([2_345]);
   });
 });

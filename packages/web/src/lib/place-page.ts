@@ -18,7 +18,7 @@ import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
-import { PLACE_CARDS_BUNDLE, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { readBlock } from "../blocks/common.js";
 import { SETTINGS } from "./settings.js";
 
@@ -144,11 +144,13 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   const zoneRead = bundled === null ? readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), left) : bundled.then((r) => r.zone);
   const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { apiLang: apiLangOf(lang), first: true, ...left }), zoneRead]);
   const reads = { ...cardReads, zone };
+  // the stations card links a stop's page against the held station catalogue (the OpenStreetMap match's notice), within the page's time
+  const stations = await stationLinksOf(api.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const ags = agsOf(where.state === "fresh" || where.state === "stale" ? where.envelope.data : null);
   const now = api.now?.() ?? new Date();
   // answers still out once the cards are in wait the digest path's first-render deadline, no longer
   const asks = asking === null ? EMPTY_ASKS : await withDeadline(asking, PLACE_ASKS_SSR_MS, EMPTY_ASKS);
-  const html = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now) }), lang, asks, now);
+  const html = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now), ...(stations === undefined ? {} : { stations }) }), lang, asks, now);
   return { kind: "page", place: { html, at: ags === null ? "" : `ags:${ags}`, label: name, point: false, slug }, slug };
 }
 

@@ -92,7 +92,7 @@ describe("viafrei-web#103: a picked key from the API", () => {
       expect(res.status).toBe(200);
       const counts: Record<string, number> = {};
       for (const c of m.calls) counts[c.operationId] = (counts[c.operationId] ?? 0) + 1;
-      expect(counts).toEqual({ listPlaces: 1, describeLocation: 1, listRoadConditions: 1, getWeatherRisk: 1, listParkingOptions: 3, listChargingOptions: 1, listNearby: 1, listStopBoards: 1, listSpeedCameras: 1, listParkingBays: 1, listNeighbouringPlaces: 1, getDrivingRules: 1 });
+      expect(counts).toEqual({ listPlaces: 1, describeLocation: 1, listRoadConditions: 1, getWeatherRisk: 1, listParkingOptions: 3, listChargingOptions: 1, listNearby: 1, listStopBoards: 1, listSpeedCameras: 1, listParkingBays: 1, listNeighbouringPlaces: 1, getDrivingRules: 1, listCatalogue: 2 });
       expect(all(await res.text(), "a.place__page").map((a) => a.attrs["href"])).toEqual(["/en/place/berlin"]);
     }
     // no Gemeinde (the point may lie outside Germany, or none near): no link, as the digest's point without an ags

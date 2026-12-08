@@ -49,6 +49,8 @@ import { ADAPTER_LICENCE } from "../home/tiles-render.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
 import { apiLangOf } from "../api/client.js";
+import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./osm-station-notice.js";
+import { readStationIndex } from "./station-index.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -650,7 +652,7 @@ function windowMinutes(data: Record<string, unknown>): number {
  * chips over them when more than one mode leaves. A stop the API names a station page for (its `slug`) links
  * it. The credits are the families of the departures shown: the timetable's and each live feed that spoke for one.
  */
-function stationsCard(lang: Lang, r: BlockRead | null, now: Date): string {
+function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: BlockRead | null | undefined): string {
   const c = BLOCKS_COPY[lang].place;
   const s = c.stations;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return errorCard(lang, "stations", c.title.stations, s.error);
@@ -658,10 +660,16 @@ function stationsCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const d = ring(lang, PLACE_RINGS_M.stops);
   if (stops.length === 0) return cardHtml("stations", c.title.stations, lead(fill(s.none, { d })) + staleHtml(lang, r, now), footOf(lang, r));
   const shown = stops.map((st) => ({ st, deps: departuresOf(st["departures"]), raw: arr(st["departures"]).filter(isObj) }));
+  // a stop's station page is linked only against the held catalogue — a page the OpenStreetMap match alone
+  // decided brings the match's ODbL notice into the card's foot, once (the digest's place-tiles `card()`); with no
+  // catalogue, or a decided page whose match the catalogue does not credit, the stop is named, not linked
+  const decided = catalogue === null || catalogue === undefined ? null : osmDecidedSlugsOf(catalogue.data);
+  const credit = catalogue?.meta.attribution.find((a) => a.family === OSM_STATION_FAMILY) ?? null;
+  const links = (slug: string | null): slug is string => slug !== null && isStationSlug(slug) && decided !== null && (credit !== null || !decided.has(slug));
   const items = shown.map(({ st, deps, raw }, k) => {
     const name = str(st["name"]) ?? "";
     const slug = str(st["slug"]);
-    const head = slug !== null && isStationSlug(slug) ? `<a href="${esc(stationPath(lang, slug))}">${nameHtml(name)}</a>` : nameHtml(name);
+    const head = links(slug) ? `<a href="${esc(stationPath(lang, slug))}">${nameHtml(name)}</a>` : nameHtml(name);
     const modes = STOP_MODES.filter((m) => raw.some((x) => x["mode"] === m));
     const dist = num(st["distanceM"]);
     const walk = dist === null ? "" : esc(`${distanceText(lang, dist)} · ${fill(s.walk, { w: Math.max(1, Math.ceil(dist / 80)) })}`);
@@ -670,7 +678,18 @@ function stationsCard(lang: Lang, r: BlockRead | null, now: Date): string {
   });
   const families = shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])).map((f) => ({ sourceFamily: f }));
   const body = lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + list(items) + staleHtml(lang, r, now);
-  return cardHtml("stations", c.title.stations, body, footOf(lang, r, families));
+  const linksDecided = credit !== null && shown.some(({ st }) => { const s = str(st["slug"]); return links(s) && decided?.has(s) === true; });
+  return cardHtml("stations", c.title.stations, body, footOf(lang, r, families) + (linksDecided ? osmStationNoticeHtml(lang, r.meta, credit) : ""));
+}
+
+/**
+ * The held station catalogue the stations card links its stops' pages against (`stationsCard`): read only when a stop
+ * of `stops` names a station page; undefined when none does, null when it could not be read (the stops are then named,
+ * not linked, so the cards never wait on or fail for it).
+ */
+export async function stationLinksOf(cache: ApiCache, stops: BlockRead | null, timeoutMs?: number): Promise<BlockRead | null | undefined> {
+  const named = stops !== null && isObj(stops.data) && arr(stops.data["stops"]).some((x) => isObj(x) && isStationSlug(str(x["slug"]) ?? ""));
+  return named ? readStationIndex(cache, timeoutMs) : undefined;
 }
 
 /**
@@ -1355,6 +1374,11 @@ export type PlaceCardsOptions = {
   readonly ownCharging?: OwnSite;
   /** A point's cards: the name of the Gemeinde they resolved to, which the zone block asks about (today's `cards.place.name`). */
   readonly town?: string;
+  /**
+   * The held station catalogue (`stationLinksOf`): the stations card links a stop's station page only against it, and
+   * credits the OpenStreetMap match of a page it decided. Absent or null: the stops are named, not linked.
+   */
+  readonly stations?: BlockRead | null;
 };
 
 /**
@@ -1369,7 +1393,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const share = page === null ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, page))}">${esc(c.pageLink)}</a></p>`;
   const cards: Record<PlaceCardId, () => string> = {
     warnings: () => warningsCard(lang, reads.weather, o.now),
-    stations: () => stationsCard(lang, reads.stops, o.now),
+    stations: () => stationsCard(lang, reads.stops, o.now, o.stations),
     fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml("fuel", c.title.fuel, o.fuel)),
     parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null),
     roads: () => roadsCard(lang, reads.roads, o.now),
@@ -1458,8 +1482,9 @@ export async function placeCardsArea(
     place,
   ]);
   if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
+  const stations = await stationLinksOf(cache, reads.stops, o.timeoutMs);
   return {
     kind: "ok",
-    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }),
+    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }),
   };
 }
