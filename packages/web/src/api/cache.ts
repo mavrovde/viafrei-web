@@ -144,7 +144,9 @@ const LANES: readonly ApiLane[] = ["first", "card", "background"];
  * lane with a queue starts when its permits are free; until then no read behind it, in its lane or a later one,
  * starts, even one that would fit in the permits free: a read of several permits waits only for the permits the
  * reads ahead of it hold, never for a stream of one-permit reads filling around it. A read of an earlier lane still
- * goes ahead of it (lane order), as it always did; every wait ends at the read's deadline.
+ * goes ahead of it (lane order), as it always did; every wait ends at the read's deadline. Permits equal to `max` are
+ * valid but slow: such a read starts only on an idle limiter and holds back the card and background lanes behind it,
+ * so `max` should be at least twice the bundle's permits (`WEB_PLACE_CARDS_BUNDLE_PERMITS`; the deploy's pairing rule).
  */
 export function createApiLimiter(max: number): ApiLimiter {
   if (!(Number.isInteger(max) && max > 0)) throw new Error("api limiter: the calls in flight must be a positive integer");
