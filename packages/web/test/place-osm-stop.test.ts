@@ -1,8 +1,9 @@
 /**
  * The place page's stations card linking a stop whose station page the OpenStreetMap match alone decided, shaped
- * like the live case of /de/place/hannover (its stop Steintor, a matched underground station): the stop's page is
- * linked and the card's foot carries the match's ODbL notice, exactly once. Before the card read the held station
- * catalogue it linked such a page with no notice.
+ * like the live case of /de/place/hannover (its stop Steintor, a matched underground station). The place itself is
+ * the recorded Cologne frame of the API mock; only the stop (Steintor, its slug and its catalogue entry) is the live
+ * case. The stop's page is linked and the card's foot carries the match's ODbL notice, exactly
+ * once. Before the card read the held station catalogue it linked such a page with no notice.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { all, first } from "@viafrei/design/testing";
@@ -55,7 +56,7 @@ const catalogue = (): Env => {
   return { data: { kind: "stations", total: 1, items: [item] }, meta: { ...e.meta, attribution: [...e.meta.attribution, OSM] } };
 };
 
-describe("/de/place/hannover's case: a matched stop linked from the stations card", () => {
+describe("the live Steintor stop (/de/place/hannover), on the recorded Cologne place frame: a matched stop linked from the stations card", () => {
   it("the stop's page linked, the match's notice exactly once, in the card's foot", async () => {
     const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listStopBoards: () => ok(stopBoards()), listCatalogue: () => ok(catalogue()) } });
     mocks.push(m);
