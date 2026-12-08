@@ -26,7 +26,7 @@ import { apiLangOf, type ApiFetch } from "../src/api/client.js";
 import { PLACE_CARD_PATHS, PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { trimSiteAnswer, ROAD_FORECAST_READ } from "../src/api/trim.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
-import { geodesicMetres, PLACE_CARDS_BUNDLE, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
+import { geodesicMetres, PLACE_CARDS_BUNDLE, PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
 import { readSettings, SETTING_SPECS } from "../src/lib/settings.js";
@@ -502,13 +502,15 @@ describe("the bundle in the site cache", () => {
     expect(calls).toHaveLength(1);
   });
 
-  it("is a card read: the limiter's card lane, under the caller's deadline", async () => {
-    const lanes: [ApiLane, number][] = [];
-    const limiter: ApiLimiter = { acquire: (lane, waitMs) => (lanes.push([lane, waitMs]), Promise.resolve(() => undefined)), stats: () => ({ max: 4, inFlight: 0, background: 0, queued: 0 }) };
+  it("is a card read: the limiter's card lane, under the caller's deadline, holding the bundle's permits", async () => {
+    const lanes: [ApiLane, number, number | undefined][] = [];
+    const limiter: ApiLimiter = { acquire: (lane, waitMs, permits) => (lanes.push([lane, waitMs, permits]), Promise.resolve(() => undefined)), stats: () => ({ max: 4, inFlight: 0, background: 0, queued: 0 }) };
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: fakeFetch("max-age=10", []), env: {}, rules: SITE_CACHE_RULES, limiter });
     await readPlaceCardsBundle(cache, "de", "1,2", { timeoutMs: 1_200 });
     expect(lanes.map((l) => l[0])).toEqual(["card"]);
     expect(lanes[0]![1]).toBeLessThanOrEqual(1_200);
+    expect(PLACE_CARDS_BUNDLE_PERMITS).toBe(4);
+    expect(lanes[0]![2]).toBe(PLACE_CARDS_BUNDLE_PERMITS);
   });
 
   it("keeps of each card what the site keeps of its own operation's answer; a failed card as it came", () => {

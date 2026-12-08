@@ -15,6 +15,7 @@ its range or the values do not fit together:
 - the five heap shares sum to at most 1, leave `WEB_HEAP_HEADROOM_FRACTION` of the old space, and fit under
   `WEB_LIVE_MAX_FRACTION`;
 - `WEB_BACKGROUND_MAX_IN_FLIGHT` is below `VIAFREI_API_MAX_IN_FLIGHT` (the pages keep a permit; 1 when that is 1);
+- `WEB_PLACE_CARDS_BUNDLE_PERMITS` is at most `VIAFREI_API_MAX_IN_FLIGHT` (a bundled read could never start);
 - each fresh time is at most its stale limit, each held entry at most its store, the place page's cards and name
   index fit its budget, and the fuel fill's least and head waits are at most its most.
 
@@ -138,7 +139,8 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_PASS_MEMORY_MAX` | 50000 | 5000–500000 | overload/pass.ts `PASS_MEMORY_MAX` | Bounds of the two in-memory maps (P5, P9's bound). |
 | `WEB_CHALLENGE_RETRY_AFTER_S` | 60 | 6–600 | overload/challenge.ts `RETRY_AFTER_S` | The challenge page's Retry-After. |
 | `WEB_CHALLENGE_GUARD_S` | 30 | 3–300 | overload/challenge.ts `GUARD_S` | How long after the challenge's server second its reload guard still stops the page (#1205): the reload right after the answer, never a later visit. Handed to the script as `data-guard`. |
-| `VIAFREI_API_MAX_IN_FLIGHT` | 4 | 1–40 | api/cache.ts `API_MAX_IN_FLIGHT` (default), `maxInFlightOf` | API calls at once across the site's caches: the site key's share of the API's admission. |
+| `VIAFREI_API_MAX_IN_FLIGHT` | 4 | 1–40 | api/cache.ts `API_MAX_IN_FLIGHT` (default), `maxInFlightOf` | API permits in flight across the site's caches (a bundled card read holds WEB_PLACE_CARDS_BUNDLE_PERMITS, any other read 1): the site key's share of the API's admission. |
+| `WEB_PLACE_CARDS_BUNDLE_PERMITS` | 4 | 1–40 | blocks/place-cards.ts `PLACE_CARDS_BUNDLE_PERMITS` | The API permits one bundled card read (`listPlaceCards`) holds of the site key's VIAFREI_API_MAX_IN_FLIGHT: the API's `admission.cards_inflight` share (half the key's per-key in-flight cap, 4, when that is 0), so it must mirror the API's setting; at most VIAFREI_API_MAX_IN_FLIGHT. |
 | `WEB_TILE_TIMEOUT_MS` | 2000 | 200–20000 | lib/env.ts `readEnv` (`tileTimeoutMs`) | A tile's read deadline; at most WEB_READ_TIMEOUT_CEILING_MS (#1166). |
 | `WEB_PLACE_TIMEOUT_MS` | 2000 | 200–20000 | lib/env.ts `readEnv` (`placeTimeoutMs`) | A place read's deadline; at most WEB_READ_TIMEOUT_CEILING_MS (#1166). |
 | `WEB_UPSTREAM_IDLE_MS` | 90000 | 9000–280000 | server/entry.ts (checked against the keep-alive) | What the proxy in front keeps an idle upstream connection for; the keep-alive must outlast it (`@viafrei/design/http-idle`). |
