@@ -1320,7 +1320,8 @@
       "roadsOuter": "Da {a} a {b}",
       "roadsNone": "Nessuna notizia sul traffico entro {d}.",
       "roadsError": "Le notizie sul traffico non sono leggibili al momento.",
-      "map": "Mappa: la stazione al centro, le fermate con le loro lettere"
+      "map": "Mappa: la stazione al centro, le fermate con le loro lettere",
+      "alerts": "Avvisi a questa fermata"
     },
     "parkingCharging": {
       "title": "Parcheggi e ricarica",
@@ -1331,6 +1332,20 @@
     "sources": {
       "title": "Fonti",
       "lead": "Questa pagina usa dati aperti; ogni fonte con licenza e data:"
+    },
+    "osm": {
+      "line": "Identificata come stazione della metropolitana o della metropolitana leggera con dati di OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Offriamo gratuitamente su richiesta l’associazione delle fermate alle stazioni sotterranee da OpenStreetMap come copia completa leggibile da macchina (CSV) con licenza ODbL 1.0; contatto nelle {link}.",
+      "link": "note legali"
+    },
+    "index": {
+      "lead": "Stazioni ferroviarie in Germania: {n} – con partenze, binari e dintorni.",
+      "largest": "Le grandi stazioni",
+      "search": "Cerca una stazione",
+      "found": "{n} risultati per «{q}»",
+      "none": "Nessuna stazione corrisponde a «{q}».",
+      "allIn": "Tutte le stazioni in {land}",
+      "count": "{n} stazioni"
     }
   },
   "state": {

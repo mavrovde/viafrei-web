@@ -1319,7 +1319,8 @@
       "roadsOuter": "{a} – {b}",
       "roadsNone": "Nincs forgalmi hír {d} távolságon belül.",
       "roadsError": "A forgalmi hírek most nem olvashatók.",
-      "map": "Térkép: középen az állomás, a megállók a betűjükkel"
+      "map": "Térkép: középen az állomás, a megállók a betűjükkel",
+      "alerts": "Közlemények ennél a megállónál"
     },
     "parkingCharging": {
       "title": "Parkolás és töltés",
@@ -1330,6 +1331,20 @@
     "sources": {
       "title": "Források",
       "lead": "Ez az oldal nyílt adatokat használ; minden forrás a licencével és dátumával:"
+    },
+    "osm": {
+      "line": "Metró- vagy gyorsvillamos-állomásként azonosítva az OpenStreetMap adatai alapján: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "A megállók földalatti állomásokhoz rendelését az OpenStreetMapből kérésre ingyenesen, teljes, géppel olvasható másolatként (CSV) kínáljuk az ODbL 1.0 alatt; kapcsolat az {link}.",
+      "link": "impresszumban"
+    },
+    "index": {
+      "lead": "Vasútállomások Németországban: {n} – indulásokkal, peronokkal és környékkel.",
+      "largest": "A nagy pályaudvarok",
+      "search": "Pályaudvar keresése",
+      "found": "{n} találat erre: „{q}”",
+      "none": "Egy pályaudvar sem felel meg ennek: „{q}”.",
+      "allIn": "Összes pályaudvar: {land}",
+      "count": "{n} pályaudvar"
     }
   },
   "state": {

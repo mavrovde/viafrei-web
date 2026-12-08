@@ -24,8 +24,10 @@ import { heldStationName, primeStationNames } from "./station-names.js";
 import { fetchArea, type ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { placeCardsArea } from "../blocks/place-cards.js";
-import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf } from "../blocks/station-page.js";
+import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, stationOsmOf } from "../blocks/station-page.js";
 import { BOARD_KEYS, boardFilterOf } from "../blocks/station-board-filter.js";
+import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
+import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
 
@@ -117,6 +119,8 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const h = headerOf(s);
   if (h.slug !== null && h.slug !== a.slug) return { kind: "redirect", to: stationPath(lang, h.slug) };
   const page: BlockRead = { data: e.data, meta, heldMs: r.ageMs, stale: r.state === "stale" };
+  // a station the OpenStreetMap match alone decided is shown only with its ODbL notice, so only with its credit
+  if (stationOsmOf(page) === "unshowable") return { kind: "unavailable" };
   const p = pointOf(s);
   const filter = boardFilterOf(params);
   const now = api.now?.() ?? new Date();
@@ -128,7 +132,16 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
     p === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : placeCardsArea(api.cache, lang, `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`, h.name, { ...t, place, ...(api.now === undefined ? {} : { now: api.now() }) }),
   ]);
   const out = renderStationSections(lang, s, { page, ...parts }, now, filter, chargingFilterOf(params));
-  return { kind: "page", slug: a.slug, html: out.html, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area, loading: { any: false, static: false } };
+  // a neighbour linked whose page only the OpenStreetMap match decided brings the notice: which one is, and the
+  // match's credit, the held catalogue says; unread, the page cannot tell it owes none, so it is not shown
+  let html = out.html;
+  if (!html.includes(OSM_STATION_MARKER) && linkedStationSlugs(lang, html).some((x) => x !== a.slug)) {
+    const catalogue = await readStationIndex(api.cache, api.timeoutMs);
+    const linked = catalogue === null ? null : withLinkedOsmNotice(lang, html, meta, catalogue);
+    if (linked === null) return { kind: "unavailable" };
+    html = linked;
+  }
+  return { kind: "page", slug: a.slug, html, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area, loading: { any: false, static: false } };
 }
 
 /**
@@ -146,6 +159,19 @@ export async function resolveStationIndex(lang: Lang, o: StationFetchOptions, pa
   const choice = stationIndexChoice(params);
   const r = await fetchStationIndex(lang, o, choice);
   return r.kind === "ok" ? { kind: "page", html: r.html, variant: choice !== "" || [...params.keys()].length > 0 } : { kind: "unavailable" };
+}
+
+/**
+ * viafrei-web#13: the station catalogue from the API (`WEB_API_SOURCES` `station`): the person's choice read as the
+ * digest's catalogue reads it (`stationIndexChoice`: the cleaned search, a Land's key), the list from
+ * GET /v1/catalogue/stations (`blocks/station-index.ts`). A choice is a variant, as the digest's is; no catalogue, or
+ * one listing a matched station it does not credit, is the 503.
+ */
+export async function resolveStationIndexFromApi(lang: Lang, api: StationApiPath, params: URLSearchParams = new URLSearchParams()): Promise<StationIndexAnswer> {
+  const choice = new URLSearchParams(stationIndexChoice(params));
+  const r = await readStationIndex(api.cache, api.timeoutMs);
+  const html = r === null ? null : renderStationIndex(lang, r, { q: choice.get("q") ?? "", land: choice.get("land") });
+  return html === null ? { kind: "unavailable" } : { kind: "page", html, variant: [...params.keys()].length > 0 };
 }
 
 /** #1043 (c): a stop around a station on its own address — its view, its names and its addresses; never indexed. */

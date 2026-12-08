@@ -22,7 +22,9 @@ import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { departuresOf, departuresTable, modeChipsHtml, type Departure } from "./departures.js";
+import { departuresOf, departuresTable, lineBadge, modeChipsHtml, TRAVEL_MODES, type Departure, type TravelMode } from "./departures.js";
+import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
+import type { Attribution } from "../home/germany-now.js";
 import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
@@ -173,7 +175,7 @@ export function sectionsOf(data: unknown): StationSections | null {
 }
 
 /** The register's record (`PageHeader`), read strictly. */
-export type StationHeader = { readonly name: string; readonly slug: string | null; readonly eva: string | null; readonly stationNo: string | null; readonly street: string | null; readonly zipcode: string | null; readonly city: string | null; readonly land: string | null; readonly category: number | null };
+export type StationHeader = { readonly name: string; readonly slug: string | null; readonly eva: string | null; readonly ds100: string | null; readonly ifopt: string | null; readonly stationNo: string | null; readonly street: string | null; readonly zipcode: string | null; readonly city: string | null; readonly land: string | null; readonly category: number | null };
 
 export function headerOf(s: StationSections): StationHeader {
   const h = (s["header"]?.["header"] ?? {}) as Record<string, unknown>;
@@ -182,6 +184,8 @@ export function headerOf(s: StationSections): StationHeader {
     name: str(h["name"]) ?? "",
     slug: str(h["slug"]),
     eva: eva !== null && /^\d{7}$/u.test(eva) ? eva : null,
+    ds100: str(h["ds100"]),
+    ifopt: str(h["ifopt"]),
     stationNo: str(h["stationNo"]),
     street: str(h["street"]),
     zipcode: str(h["zipcode"]),
@@ -357,7 +361,62 @@ export const stopViewPath = (lang: Lang, slug: string, family: string): string =
 /** "350 m · 5 Min. zu Fuß": the distance, then the walk (the main app's `walkText`). */
 const walkText = (lang: Lang, m: number): string => `${distanceText(lang, m)} · ${fill(BLOCKS_COPY[lang].place.stations.walk, { w: Math.max(1, Math.ceil(m / 80)) })}`;
 
-type NearbyStop = { readonly letter: string; readonly name: string; readonly family: string | null; readonly metres: number; readonly point: { readonly lat: number; readonly lon: number } | null; readonly raw: readonly Readonly<Record<string, unknown>>[] };
+/** A line calling at a stop (`StopBoard.lines`) and one alert naming it (`StopBoard.alerts`, the publisher's German headline). */
+type StopLine = { readonly line: string; readonly mode: string };
+type StopAlert = { readonly header: string; readonly until: Date | null };
+type NearbyStop = {
+  readonly letter: string;
+  readonly name: string;
+  readonly family: string | null;
+  readonly metres: number;
+  readonly point: { readonly lat: number; readonly lon: number } | null;
+  readonly raw: readonly Readonly<Record<string, unknown>>[];
+  readonly lines: readonly StopLine[];
+  readonly alerts: readonly StopAlert[];
+};
+
+/** The stop's lines, in the API's order; a row without its line or mode is left out. */
+const stopLinesOf = (v: unknown): readonly StopLine[] =>
+  arr(v)
+    .filter(isObj)
+    .flatMap((x) => {
+      const line = str(x["line"]);
+      const mode = str(x["mode"]);
+      return line === null || mode === null ? [] : [{ line, mode }];
+    });
+/** The alerts naming the stop; one without its headline is left out, an end that is no instant is open-ended. */
+const stopAlertsOf = (v: unknown): readonly StopAlert[] =>
+  arr(v)
+    .filter(isObj)
+    .flatMap((x) => {
+      const header = str(x["header"]);
+      const until = Date.parse(str(x["until"]) ?? "");
+      return header === null ? [] : [{ header, until: Number.isNaN(until) ? null : new Date(until) }];
+    });
+
+/** A headline cut at a word boundary before `ALERT_FULL` characters, with "…" (today's `cutHeadline`). */
+export const ALERT_FULL = 280;
+export const cutHeadline = (h: string, max = ALERT_FULL): string => (h.length > max ? `${h.slice(0, max).replace(/\s+\S*$/u, "")} …` : h);
+
+/** A stop's lines as badges (today's `lineBadges`): each line's mode from a departure of it, else the mode the API gives when the board knows it, else a bus. */
+function lineBadgesHtml(x: NearbyStop): string {
+  const byLine = new Map<string, TravelMode>();
+  for (const d of departuresOf(x.raw)) if (d.line !== null && !byLine.has(d.line.trim())) byLine.set(d.line.trim(), d.travel);
+  const known = (m: string): m is TravelMode => (TRAVEL_MODES as readonly string[]).includes(m);
+  return x.lines.map((l) => lineBadge(l.line, byLine.get(l.line.trim()) ?? (known(l.mode) ? l.mode : "bus"))).join(" ");
+}
+
+/** The alerts naming one stop (today's `stopAlertsHtml`): the publisher's headline on the German page, the word "Störung" elsewhere, and until when. */
+function stopAlertsHtml(lang: Lang, x: NearbyStop, now: Date): string {
+  if (x.alerts.length === 0) return "";
+  const p = BLOCKS_COPY[lang].state.alert;
+  const item = (a: StopAlert): string => {
+    const head = lang === "de" ? `<span class="pcard__official" lang="de">${esc(cutHeadline(a.header))}</span>` : `<strong>${esc(p.alert)}</strong>`;
+    const until = a.until === null ? "" : ` · ${esc(fill(p.alertUntil, { t: berlinWhen(lang, a.until, now) }))}`;
+    return `<li><span class="stpage__sym" aria-hidden="true">⚠️</span>${head}${until}</li>`;
+  };
+  return `<ul class="stpage__list stlive__alerts stlive__stopalerts" aria-label="${esc(BLOCKS_COPY[lang].station.nearby.alerts)}">${x.alerts.map(item).join("")}</ul>`;
+}
 /** A stop's view on the station's address; null without a slug or a family. */
 const stopHref = (lang: Lang, slug: string | null, x: NearbyStop): string | null => (slug === null || x.family === null ? null : stopViewPath(lang, slug, x.family));
 /** A row's point (`location`); null when it states none. */
@@ -382,7 +441,7 @@ function nearbyStopOf(x: Row, own: OwnStop, seen: Set<string>): Omit<NearbyStop,
     if (seen.has(family)) return [];
     seen.add(family);
   }
-  return [{ name, family, metres, point: rowPoint(x["location"]), raw: arr(x["departures"]).filter(isObj) }];
+  return [{ name, family, metres, point: rowPoint(x["location"]), raw: arr(x["departures"]).filter(isObj), lines: stopLinesOf(x["lines"]), alerts: stopAlertsOf(x["alerts"]) }];
 }
 
 /** The stops of the stop boards within the walk, the station's own left out (its family, or its page), nearest first, one per family, lettered. */
@@ -397,7 +456,7 @@ export function nearbyStopsOf(data: unknown, own: OwnStop): readonly NearbyStop[
     .map((x, i) => ({ ...x, letter: STOP_LETTERS[i] ?? "" }));
 }
 
-/** One stop of the list: its letter, its name (linking its view), the walk, its next departures, the link to all of them. */
+/** One stop of the list: its letter, its name (linking its view), the walk and its lines, its own alerts, its next departures, the link to all of them. */
 function nearbyStopHtml(lang: Lang, slug: string | null, x: NearbyStop, now: Date): string {
   const k = BLOCKS_COPY[lang].station.nearby;
   const deps = departuresOf(x.raw);
@@ -408,7 +467,8 @@ function nearbyStopHtml(lang: Lang, slug: string | null, x: NearbyStop, now: Dat
   return (
     `<li class="stlive__stop"${stopId}>` +
     `<h3 class="stlive__subhead"><span class="stlive__letter" aria-hidden="true">${esc(x.letter)}</span> ${name}</h3>` +
-    `<p class="stlive__stopmeta">${esc(walkText(lang, x.metres))}</p>` +
+    `<p class="stlive__stopmeta">${esc(walkText(lang, x.metres))}${x.lines.length === 0 ? "" : ` · ${lineBadgesHtml(x)}`}</p>` +
+    stopAlertsHtml(lang, x, now) +
     (shown.length === 0 ? noteP(k.noDepartures) : departuresTable(lang, shown, now)) +
     (deps.length > shown.length && href !== null ? `<p class="stlive__all"><a href="${esc(href)}">${esc(k.all)}</a></p>` : "") +
     `</li>`
@@ -447,17 +507,22 @@ export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null
   const d = distanceText(lang, STATION_NEARBY.stopsM);
   const list = stops === null ? null : nearbyStopsOf(stops.data, { slug: h.slug, family: ownFamily });
   const feet: string[] = [];
+  let alerted = false;
   let stopsHtml: string;
   if (stops === null || list === null) stopsHtml = noteP(k.error);
   else if (list.length === 0) stopsHtml = leadP(fill(k.lead, { d })) + noteP(fill(k.none, { d })) + staleHtml(lang, stops, now);
   else {
     const map = at === null ? "" : nearbyMapSvg(lang, at, list.map((x) => ({ letter: x.letter, name: x.name, href: stopHref(lang, h.slug, x), point: x.point })), STATION_NEARBY.stopsM);
-    stopsHtml = leadP(fill(k.lead, { d })) + `<div class="stlive__nearby">${map}<ol class="stlive__stops">${list.map((x) => nearbyStopHtml(lang, h.slug, x, now)).join("")}</ol></div>` + staleHtml(lang, stops, now);
-    feet.push(footOf(lang, stops, list.flatMap((x) => x.raw.slice(0, STATION_NEARBY.shown).flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]))));
+    alerted = list.some((x) => x.alerts.length > 0);
+    // the publishers' own words are German: elsewhere the alerts name only the word, and the note says where the words are
+    const german = lang !== "de" && alerted ? `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.alert.germanOnly)}</p>` : "";
+    stopsHtml = leadP(fill(k.lead, { d })) + `<div class="stlive__nearby">${map}<ol class="stlive__stops">${list.map((x) => nearbyStopHtml(lang, h.slug, x, now)).join("")}</ol></div>` + german + staleHtml(lang, stops, now);
+    // an alert names no family of its own: shown, every source of the answer is credited
+    feet.push(footOf(lang, stops, alerted ? [] : list.flatMap((x) => x.raw.slice(0, STATION_NEARBY.shown).flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]))));
   }
   const roads2 = nearbyRoadsHtml(lang, roads, now);
   if (roads2.foot !== "") feet.push(roads2.foot);
-  return card("nearby", k.title, stopsHtml + roads2.html, [...new Set(feet)].join(""), roads2.count > 0);
+  return card("nearby", k.title, stopsHtml + roads2.html, [...new Set(feet)].join(""), alerted || roads2.count > 0);
 }
 
 type Row = Readonly<Record<string, unknown>>;
@@ -523,9 +588,10 @@ function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null,
  * The sources (today's `sourcesCard`): every source the page's answers credit, each with its licence line and, where
  * the answer states its data instant, its Stand (the calendar day). Only the families of the reads that answered.
  */
-export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | undefined)[]): string {
+export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | undefined)[], osm: Attribution | null = null): string {
   const c = BLOCKS_COPY[lang].station;
-  const seen = new Set<string>();
+  // the match's family is credited once, as its notice with the offer, last (today's order)
+  const seen = new Set<string>(osm === null ? [] : [OSM_STATION_FAMILY]);
   const li = reads.flatMap((r) => {
     if (r === null || r === undefined) return [];
     return r.meta.attribution.flatMap((a) => {
@@ -536,7 +602,9 @@ export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | unde
       return [`<li>${creditsOf(contextOf(lang, r), [a])}${t}</li>`];
     });
   });
-  return staticCard("sources", c.sources.title, `<p class="stpage__lead">${esc(c.sources.lead)}</p><ul class="stpage__sources">${li.join("")}</ul>`);
+  const page = reads[0];
+  const notice = osm === null || page === null || page === undefined ? "" : `<li>${osmStationNoticeHtml(lang, page.meta, osm)}</li>`;
+  return staticCard("sources", c.sources.title, `<p class="stpage__lead">${esc(c.sources.lead)}</p><ul class="stpage__sources">${li.join("")}${notice}</ul>`);
 }
 
 const LIFT_SYM: Readonly<Record<string, string>> = { elevator: "🛗", escalator: "↗", travelator: "→" };
@@ -722,13 +790,17 @@ function liveHeadHtml(lang: Lang, s: StationSections, h: StationHeader, reads: S
   return chipsHtml(lang, chipsOf(s, reads.lifts, reads.board)) + servedHtml(lang, served) + linesHereHtml(lang, h.slug, groups);
 }
 
+/** The station's identifiers as today's head names them: "EVA 8000207 · DS100 KK · IFOPT de:05315:11201", each it holds. */
+export const codesOf = (h: StationHeader): readonly string[] => [...(h.eva === null ? [] : [`EVA ${h.eva}`]), ...(h.ds100 === null ? [] : [`DS100 ${h.ds100}`]), ...(h.ifopt === null ? [] : [`IFOPT ${h.ifopt}`])];
+
 /** The register's kicker (Bahnhof · category), its address and its identifiers, as the main app's page head writes them. */
 function headHtml(lang: Lang, h: StationHeader, facts: StationFacts, cards: Readonly<Record<string, string>>): string {
   const c = BLOCKS_COPY[lang].station.page;
   const kicker = [c.kicker, ...(h.category === null ? [] : [fill(c.category, { c: h.category })])].join(" · ");
   const addr = [h.street, [h.zipcode, h.city].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(", ");
   const where = [addr, ...(facts.land === null || facts.land === undefined ? [] : [facts.land])].filter((x) => x !== "");
-  const codes = h.eva === null ? "" : `<p class="stpage__block"><span class="stpage__label">${esc(c.codes)}:</span> <span translate="no">EVA ${esc(h.eva)}</span></p>`;
+  const ids = codesOf(h);
+  const codes = ids.length === 0 ? "" : `<p class="stpage__block"><span class="stpage__label">${esc(c.codes)}:</span> <span translate="no">${esc(ids.join(" · "))}</span></p>`;
   return (
     `<p class="stpage__kicker">${esc(kicker)}</p>` +
     (where.length === 0 ? "" : `<p class="stpage__block"><span class="stpage__label">${esc(c.address)}:</span> <span translate="no">${esc(where.join(" · "))}</span></p>`) +
@@ -777,23 +849,32 @@ export type StationReads = {
 /** The station's fragment from its reads, in the main app's contract; null when the page's own answer does not hold. */
 export function renderStationPage(lang: Lang, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender | null {
   const s = sectionsOf(reads.page.data);
-  return s === null ? null : renderStationSections(lang, s, reads, now, filter, ev);
+  return s === null || stationOsmOf(reads.page) === "unshowable" ? null : renderStationSections(lang, s, reads, now, filter, ev);
 }
 
 export type StationRender = { readonly html: string; readonly facts: StationFacts; readonly name: string };
+
+/**
+ * The OpenStreetMap match of the page answer: its credit when `data.odblDatabases` names it, null when it names none,
+ * "unshowable" when it names it without crediting it (then the page may not be shown: its notice could not be).
+ */
+export const stationOsmOf = (page: BlockRead): Attribution | null | "unshowable" => osmNoticeOf(namesOsm(isObj(page.data) ? page.data["odblDatabases"] : undefined), page.meta);
 
 /** The station's fragment from the page answer's sections, already read (`sectionsOf(reads.page.data)`). */
 export function renderStationSections(lang: Lang, s: StationSections, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender {
   const h = headerOf(s);
   const facts = factsOf(lang, s);
   const point = pointOf(s) !== null;
+  const osm = stationOsmOf(reads.page);
+  // the callers leave such a page out (`renderStationPage`, the resolver): never a page without its notice
+  if (osm === "unshowable") throw new Error("the page names the OpenStreetMap match without its credit");
   // today's order: the live cards (the stops nearby and the parking and charging only for a station with a point), then the static ones
   const cards = {
     platforms: platformsCard(lang, reads.page, s),
     facilities: facilitiesHtml(lang, reads.page, s),
     around: aroundCard(lang, reads.nearby ?? null, now),
     connections: connectionsCard(lang, h, reads.location ?? null, reads.nearby ?? null, reads.stations ?? null),
-    sources: sourcesCard(lang, [reads.page, reads.nearby, reads.location, reads.stations]),
+    sources: sourcesCard(lang, [reads.page, reads.nearby, reads.location, reads.stations], osm),
   };
   const live = {
     board: boardCard(lang, reads.board, now, reads.arrivals ?? null, h.slug === null ? null : { slug: h.slug, filter }),

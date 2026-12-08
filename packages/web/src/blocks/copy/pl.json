@@ -1373,7 +1373,8 @@
       "roadsOuter": "Od {a} do {b}",
       "roadsNone": "Brak komunikatu drogowego w promieniu {d}.",
       "roadsError": "Nie można teraz odczytać komunikatów drogowych.",
-      "map": "Mapa: dworzec pośrodku, przystanki z ich literami"
+      "map": "Mapa: dworzec pośrodku, przystanki z ich literami",
+      "alerts": "Komunikaty na tym przystanku"
     },
     "parkingCharging": {
       "title": "Parkowanie i ładowanie",
@@ -1384,6 +1385,20 @@
     "sources": {
       "title": "Źródła",
       "lead": "Ta strona korzysta z otwartych danych; każde źródło z licencją i datą:"
+    },
+    "osm": {
+      "line": "Rozpoznana jako stacja metra lub szybkiego tramwaju na podstawie danych z OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Przyporządkowanie przystanków do stacji podziemnych z OpenStreetMap udostępniamy bezpłatnie na żądanie jako pełną kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0; kontakt w {link}.",
+      "link": "nocie prawnej"
+    },
+    "index": {
+      "lead": "Stacje kolejowe w Niemczech: {n} – z odjazdami, peronami i okolicą.",
+      "largest": "Duże dworce",
+      "search": "Szukaj dworca",
+      "found": "Wyniki dla „{q}”: {n}",
+      "none": "Żaden dworzec nie pasuje do „{q}”.",
+      "allIn": "Wszystkie dworce: {land}",
+      "count": "Dworce: {n}"
     }
   },
   "state": {

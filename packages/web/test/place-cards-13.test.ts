@@ -68,8 +68,10 @@ const SLUG = ["StopBoard.slug"];
 const cards = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, placeId: string | null = "koeln") => {
   const { m, cache } = cacheOf(o);
   const reads = await readPlaceCards(cache, lang, AT, placeId === null ? {} : { placeId });
-  return { m, reads, html: renderPlaceCards(lang, reads, { label: "Köln", slug: "koeln", now: NOW }) };
+  return { m, reads, html: renderPlaceCards(lang, reads, { label: "Köln", slug: "koeln", now: NOW, stations: HELD_STATIONS }) };
 };
+/** A held station catalogue that decides none of the stops' pages: each stop's page is linked, no notice. */
+const HELD_STATIONS: BlockRead = { data: { items: [] }, meta: { ...(snap("listStopBoards") as unknown as { meta: BlockRead["meta"] }).meta, attribution: [], notesByFamily: {} }, heldMs: 0, stale: false };
 const blockOf = (body: unknown, stale = false): BlockRead => {
   const e = body as { data: unknown; meta: BlockRead["meta"] };
   return { data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale };

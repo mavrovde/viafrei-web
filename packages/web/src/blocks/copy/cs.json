@@ -1352,7 +1352,8 @@
       "roadsOuter": "{a} až {b}",
       "roadsNone": "Žádné dopravní hlášení do {d}.",
       "roadsError": "Dopravní hlášení teď nelze načíst.",
-      "map": "Mapa: nádraží uprostřed, zastávky s jejich písmeny"
+      "map": "Mapa: nádraží uprostřed, zastávky s jejich písmeny",
+      "alerts": "Hlášení na této zastávce"
     },
     "parkingCharging": {
       "title": "Parkování a nabíjení",
@@ -1363,6 +1364,20 @@
     "sources": {
       "title": "Zdroje",
       "lead": "Tato stránka používá otevřená data; každý zdroj s licencí a datem:"
+    },
+    "osm": {
+      "line": "Rozpoznáno jako stanice metra nebo podpovrchové tramvaje s daty z OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Přiřazení zastávek k podzemním stanicím z OpenStreetMap nabízíme na vyžádání zdarma jako úplnou strojově čitelnou kopii (CSV) pod licencí ODbL 1.0; kontakt v {link}.",
+      "link": "tiráži"
+    },
+    "index": {
+      "lead": "Železniční stanice v Německu: {n} – s odjezdy, nástupišti a okolím.",
+      "largest": "Velká nádraží",
+      "search": "Hledat nádraží",
+      "found": "Výsledky pro „{q}“: {n}",
+      "none": "Žádné nádraží neodpovídá „{q}“.",
+      "allIn": "Všechna nádraží: {land}",
+      "count": "Nádraží: {n}"
     }
   },
   "state": {
