@@ -64,7 +64,11 @@ export type CacheRule = {
   /**
    * The answer's own Cache-Control is honoured (the bundled card read's, whose max-age is the shortest of its cards',
    * a short one while a card failed): a copy is fresh for its max-age when that is shorter than `freshMs`, and a
-   * no-store answer is handed on but not kept.
+   * no-store answer is handed on but not kept. With `partsOf`, a no-store answer that has a part (a card that
+   * answered 200) is kept all the same, for `freshMs`: the API says no-store for the whole bundle when one card is
+   * unversioned (an empty answer credits no source, so it carries no ETag), and each card's single read is kept for
+   * `freshMs` whatever it says, so the bundle never asks more often than its cards' single reads did. A no-store answer
+   * with no part (every card failed) is not kept.
    */
   readonly honourCacheControl?: boolean;
   /**
@@ -209,7 +213,9 @@ export function retryAfterMsOf(v: string | null, nowMs: number = Date.now()): nu
  *    (`speedRowsOn`);
  *  - `/v1/place-cards`: the bundled card read, kept by the default rule within its own Cache-Control (`honourCacheControl`):
  *    fresh no longer than its max-age, the shortest of its cards' own (a short one while a card failed); each card's
- *    last good answer kept beside it (`partsOf`), so a card that fails is answered by an earlier one while it may.
+ *    last good answer kept beside it (`partsOf`), so a card that fails is answered by an earlier one while it may. A
+ *    no-store bundle with a card that answered (one unversioned card, such as an empty bays answer, makes the API say
+ *    no-store) is kept for the default fresh time, as each card's single read is; one where every card failed is not.
  */
 export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
   "/v1/driving-rules": { freshMs: SETTINGS.drivingRulesFreshMs, maxStaleMs: SETTINGS.drivingRulesMaxStaleMs },
@@ -482,7 +488,10 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (r.kind === "ok") {
       const before = entries.get(key);
       const after = partsAfter(rule, r.envelope, now(), before?.parts);
-      if (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore) return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
+      // no-store is handed on, not kept, unless the answer has a part of its own (`honourCacheControl` above): then it
+      // is kept for the rule's fresh time (`freshOf` reads no max-age from a no-store answer)
+      const ownParts = rule.partsOf === undefined ? 0 : Object.keys(rule.partsOf(r.envelope)).length;
+      if (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore && ownParts === 0) return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
       const bytes = Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES + (after?.bytes ?? 0);
       store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes, freshMs: freshOf(r.cacheControl), ...(after === undefined ? {} : { parts: after.parts }) });
       return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };

@@ -208,7 +208,7 @@ describe("a failed card is that card's error alone", () => {
     expect(b.roads).not.toBeNull();
   });
 
-  it("a no-store bundle is handed on, not kept, its failed card still answered by its last good answer", async () => {
+  it("a no-store bundle with answered cards is kept for the default fresh time, its failed card answered by its last good answer", async () => {
     let fail = false;
     let clock = NOW.getTime();
     const noStore = (u: URL): MockReply => ({ status: 200, body: { data: Object.fromEntries(Object.keys(PLACE_CARD_QUERIES).filter((k) => k !== "neighbours" || u.searchParams.has("place")).map((k) => [k, k === "speed" && fail ? { status: 503, answer: problem(503, "overloaded").body } : { status: 200, answer: snap(k === "speed" ? "listSpeedCameras" : "listRoadConditions") }])), meta: { generatedAt: NOW.toISOString(), attribution: [] } }, headers: { "cache-control": fail ? "no-store" : "max-age=60" } });
@@ -219,8 +219,9 @@ describe("a failed card is that card's error alone", () => {
     clock += 61_000;
     const b = await readPlaceCardsBundle(cache, "de", "1,2", {});
     expect([b.speed?.stale, b.speed?.heldMs]).toEqual([true, 61_000]);
+    // the no-store bundle has answered cards, so it is kept for the default fresh time: the next view reads nothing
     await readPlaceCardsBundle(cache, "de", "1,2", {});
-    expect(m.calls.filter((c) => c.operationId === "listPlaceCards")).toHaveLength(3);
+    expect(m.calls.filter((c) => c.operationId === "listPlaceCards")).toHaveLength(2);
   });
 
   it("the bundle not read at all: every card's error, the page stands", async () => {
@@ -232,6 +233,106 @@ describe("a failed card is that card's error alone", () => {
     const m = mockOf(r);
     const a = await resolveChargingPageFromApi("de", SLUG, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES }), now: () => NOW, cardsBundle: true });
     expect([a.kind, a.kind === "page" ? a.area.kind : null]).toEqual(["page", "error"]);
+  });
+});
+
+describe("a no-store bundle costs no more reads than its cards' single reads (WEB_API_DEFAULT_FRESH_MS)", () => {
+  const FRESH = SITE_CACHE_RULES[PLACE_CARDS_PATH]!.freshMs;
+  const AT = "50.93836,6.95513";
+  // an empty disabled-bays answer credits no source, so the API's answer has no ETag and the bundle is no-store
+  const emptyBays = (): MockReply => {
+    const s = snap("listParkingBays");
+    return { status: 200, body: { ...s, data: [] }, headers: { etag: "" } };
+  };
+  const bundles = (m: ApiMock): number => m.calls.filter((c) => c.operationId === "listPlaceCards").length;
+
+  it("the fresh time is the default rule's, WEB_API_DEFAULT_FRESH_MS", () => {
+    expect(FRESH).toBe(SETTING_SPECS.apiDefaultFreshMs.def);
+  });
+
+  it("no-store from the first read (an empty bays card, eleven good ones): read once, kept for the fresh time, then read again", async () => {
+    let clock = NOW.getTime();
+    const m = mockOf({ listParkingBays: emptyBays });
+    const raw = await m.fetch(`${API_BASE}${PLACE_CARDS_PATH}?at=${AT}`, { headers: {}, signal: new AbortController().signal });
+    expect(raw.headers.get("cache-control")).toBe("no-store");
+    m.calls.length = 0;
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => clock });
+    const t0 = clock;
+    const a = await readPlaceCardsBundle(cache, "de", AT, {});
+    expect(a.roads?.stale).toBe(false);
+    for (const dt of [0, 1_000, FRESH / 2, FRESH]) {
+      clock = t0 + dt;
+      await readPlaceCardsBundle(cache, "de", AT, {});
+      expect(bundles(m), `+${String(dt)} ms`).toBe(1);
+    }
+    clock = t0 + FRESH + 1;
+    await readPlaceCardsBundle(cache, "de", AT, {});
+    expect(bundles(m)).toBe(2);
+  });
+
+  it("every card failed: the no-store bundle is not kept, each view reads", async () => {
+    const all = Object.fromEntries(Object.values(PLACE_CARD_PATHS).flatMap((p) => OPS.filter((o) => o.path === p).map((o) => [o.operationId, () => problem(503, "overloaded")])));
+    const m = mockOf(all);
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => NOW.getTime() });
+    for (let i = 0; i < 3; i++) await readPlaceCardsBundle(cache, "de", AT, {});
+    expect(bundles(m)).toBe(3);
+  });
+
+  it("one card answered of its own is enough to keep it; the cards held from an earlier bundle are not", async () => {
+    const cardOps = Object.values(PLACE_CARD_PATHS).flatMap((p) => OPS.filter((o) => o.path === p).map((o) => o.operationId));
+    const failing = (keep: string | null) => Object.fromEntries(cardOps.filter((id) => id !== keep).map((id) => [id, () => problem(404, "not-found")]));
+    // only the roads card answers, unversioned: the bundle is no-store, and kept for its one card
+    const one = mockOf({ ...failing("listRoadConditions"), listRoadConditions: () => ({ ...ok(snap("listRoadConditions")), headers: { etag: "" } }) });
+    const c1 = createApiCache({ baseUrl: API_BASE, fetchImpl: one.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => NOW.getTime() });
+    for (let i = 0; i < 3; i++) await readPlaceCardsBundle(c1, "de", AT, {});
+    expect(bundles(one)).toBe(1);
+    // a good bundle, then every card failed: the held cards answer, but the failed bundle is not kept for them
+    let fail = false;
+    let clock = NOW.getTime();
+    const all = mockOf(Object.fromEntries(cardOps.map((id) => [id, (u: URL) => (fail ? problem(503, "overloaded") : id === "listParkingOptions" ? parkingAt(u) : ok(snapshotOf(id) ?? Object.values(OPS.find((o) => o.operationId === id)!.examples)[0]))])));
+    const c2 = createApiCache({ baseUrl: API_BASE, fetchImpl: all.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => clock });
+    expect((await readPlaceCardsBundle(c2, "de", AT, {})).roads?.stale).toBe(false);
+    fail = true;
+    clock += 61_000;
+    expect((await readPlaceCardsBundle(c2, "de", AT, {})).roads?.stale).toBe(true);
+    await readPlaceCardsBundle(c2, "de", AT, {});
+    expect(bundles(all)).toBe(3);
+  });
+
+  it("a card held from a first bundle that was no-store answers when it fails later", async () => {
+    let fail = false;
+    let clock = NOW.getTime();
+    const m = mockOf({ listParkingBays: emptyBays, listSpeedCameras: () => (fail ? problem(503, "overloaded") : ok(snap("listSpeedCameras"))) });
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => clock });
+    expect((await readPlaceCardsBundle(cache, "de", AT, {})).speed?.stale).toBe(false);
+    fail = true;
+    clock += FRESH + 1;
+    const b = await readPlaceCardsBundle(cache, "de", AT, {});
+    expect(bundles(m)).toBe(2);
+    expect([b.speed?.stale, b.speed?.heldMs]).toEqual([true, FRESH + 1]);
+    expect(b.roads?.stale).toBe(false);
+  });
+
+  it.each(["place", "charging"] as const)("the %s page viewed again within the fresh time: one card read with the bundle, no more API calls than with single reads", async (page) => {
+    const views = async (cardsBundle: boolean) => {
+      const m = mockOf({ listParkingBays: emptyBays });
+      const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => NOW.getTime() });
+      for (let i = 0; i < 3; i++) {
+        if (page === "place") await placePage("de", cardsBundle, {}, m, cache);
+        else await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle });
+      }
+      return m;
+    };
+    const bundled = await views(true);
+    const single = await views(false);
+    expect(bundles(bundled)).toBe(1);
+    expect(bundled.calls.length).toBeLessThanOrEqual(single.calls.length);
+    // repeat views cost no card read in either mode: every cached read is one the first view made; the whereabouts
+    // (`/v1/location`) are never cached and are read once per view in both modes alike
+    const cached = (m: ApiMock) => m.calls.filter((c) => c.operationId !== "describeLocation");
+    expect(cached(bundled).length).toBe(new Set(cached(bundled).map((c) => c.url.toString())).size);
+    expect(cached(single).length).toBe(new Set(cached(single).map((c) => c.url.toString())).size);
+    expect(counts(bundled)["describeLocation"]).toBe(counts(single)["describeLocation"]);
   });
 });
 
