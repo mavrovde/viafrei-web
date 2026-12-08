@@ -136,8 +136,9 @@ describe("the station page from the API", () => {
     const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
     expect(q("getStationPage")).toEqual(["/v1/stations/koeln-hbf/page?departures=1&lang=de"]);
     expect(q("listStationDepartures")).toEqual([`/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&lang=de`, `/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&direction=arrivals&lang=de`]);
-    // around and connections: the place cards' own nearby read (one answer), the town at the point, the stations near it
-    expect(q("listNearby")).toHaveLength(1);
+    // around and connections: the place cards' bundled read carries the nearby answer (no read of its own), the town at the point, the stations near it
+    expect(q("listNearby")).toEqual([]);
+    expect(q("listPlaceCards")).toEqual(["/v1/place-cards?at=50.94181%2C6.95761&lang=de"]);
     expect(q("describeLocation")).toEqual(["/v1/location?at=50.94181%2C6.95761&lang=de"]);
     expect(q("listStations")).toEqual(["/v1/stations?at=50.94181%2C6.95761&radius_m=25000&limit=6&railway=true&lang=de"]);
     expect(q("listStationFacilities")).toEqual([`/v1/stations/koeln-hbf/facilities?limit=${String(STATION_LIMITS.lifts)}&lang=de`]);

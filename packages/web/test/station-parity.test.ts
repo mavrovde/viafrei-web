@@ -63,10 +63,10 @@ afterEach(() => {
   for (const m of mocks) m.assertClean();
   mocks = [];
 });
-const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
+const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => MockReply>> = {}, cardsBundle?: boolean) => {
   const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: () => ok(pageOf()), listNearby: () => ok(nearby()), ...respond } });
   mocks.push(m);
-  const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
+  const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW, ...(cardsBundle === undefined ? {} : { cardsBundle }) });
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
   return { m, a };
 };
@@ -661,6 +661,21 @@ describe("the station's around block carries today's neighbouring towns and low-
     const h3 = all(a.area.html, "h3").map((h) => text(h));
     expect(h3).toContain(`🏙 ${BLOCKS_COPY[lang].place.title.neighbours}`);
     expect(h3.at(-1)).toBe(BLOCKS_COPY[lang].place.zone.head);
+    // the cards' bundled read asks for the station's Gemeinde: its neighbouring towns and its zone entry ride on it
+    const bundle = m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => [c.url.searchParams.get("place"), c.url.searchParams.get("city")]);
+    expect(bundle).toEqual([["koeln", "Köln"]]);
+    expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces" || c.operationId === "getDrivingRules")).toEqual([]);
+  });
+
+  it("one read per card (the rollback): the neighbouring towns of the station's Gemeinde and its zone entry, each its own read", async () => {
+    const location = (): MockReply => {
+      const s = snap("describeLocation");
+      const d = s.data as Record<string, unknown>;
+      return ok({ ...s, data: { ...d, gemeinde: { ...(d["gemeinde"] as object), slug: "koeln" } } });
+    };
+    const { m, a } = await page("de", { getDrivingRules: zone, describeLocation: location }, false);
+    if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
+    expect(all(a.area.html, "h3").map((h) => text(h)).at(-1)).toBe(BLOCKS_COPY.de.place.zone.head);
     expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
     expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => c.url.searchParams.get("city"))).toEqual(["Köln"]);
   });

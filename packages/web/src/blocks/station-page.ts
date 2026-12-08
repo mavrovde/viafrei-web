@@ -904,8 +904,25 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
   return { html, facts, name: h.name };
 }
 
-/** The page's further reads, beside each other, once the page's own answer named the station (`at` its point, "lat,lon"). */
-export async function readStationParts(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number; readonly at?: string | null; readonly eva?: string | null; readonly filter?: BoardFilter; readonly now?: Date } = {}): Promise<Omit<StationReads, "page">> {
+/**
+ * The page's further reads, beside each other, once the page's own answer named the station (`at` its point, "lat,lon").
+ * `location` and `nearby`: the caller's own reads of the point's description and of its `listNearby` (the place cards'
+ * bundled read carries that same query), so the page asks neither twice; absent, each is read here.
+ */
+export async function readStationParts(
+  cache: ApiCache,
+  lang: Lang,
+  slug: string,
+  o: {
+    readonly timeoutMs?: number;
+    readonly at?: string | null;
+    readonly eva?: string | null;
+    readonly filter?: BoardFilter;
+    readonly now?: Date;
+    readonly location?: Promise<BlockRead | null>;
+    readonly nearby?: Promise<BlockRead | null>;
+  } = {},
+): Promise<Omit<StationReads, "page">> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const at = o.at ?? null;
   // the person's choices are the API's to keep and count (the board filters); the bare board asks none
@@ -918,8 +935,8 @@ export async function readStationParts(cache: ApiCache, lang: Lang, slug: string
     readBlock(cache, lang, "/v1/stations/{stationId}/departures", boardQuery("dep"), t),
     readBlock(cache, lang, "/v1/stations/{stationId}/departures", boardQuery("arr"), t),
     readBlock(cache, lang, "/v1/stations/{stationId}/facilities", { stationId: slug, limit: STATION_LIMITS.lifts }, t),
-    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t),
-    at === null ? Promise.resolve(null) : readBlock(cache, lang, LOCATION_PATH, { at }, t),
+    at === null ? Promise.resolve(null) : (o.nearby ?? readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t)),
+    at === null ? Promise.resolve(null) : (o.location ?? readBlock(cache, lang, LOCATION_PATH, { at }, t)),
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stations", { at, radius_m: STATION_NEAR_M, limit: STATION_NEIGHBOURS + 1, railway: true }, t),
     // one more stop than shown, and one more departure than shown: the station's own stop may be among the nearest, and the fourth says "more leave"
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: n.shown + 1, modes: n.modes.join(",") }, t),
