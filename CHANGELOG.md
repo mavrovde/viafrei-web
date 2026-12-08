@@ -4,6 +4,8 @@ History note: on 2026-12-02 this repository's history was rewritten to remove th
 
 ## [0.10.1](https://github.com/mavrovde/viafrei-web/compare/v0.10.0...v0.10.1) (2026-12-08)
 
+The first published release of 0.10.0's changes: the place page and the charging page read their cards in one bundled read ([#141](https://github.com/mavrovde/viafrei-web/issues/141)) and every operational limit, timeout and cap is a validated setting ([#139](https://github.com/mavrovde/viafrei-web/issues/139)), plus the browser-suite fix that stopped v0.10.0's release ([#142](https://github.com/mavrovde/viafrei-web/issues/142)); v0.10.0 was never published.
+
 
 ### Chores
 
