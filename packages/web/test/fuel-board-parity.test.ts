@@ -6,7 +6,7 @@
  * digest's escaper writes `&#39;`, the site's the character, the same text in HTML.
  *
  * FIXTURE: `fixtures/fuel-board.json` (its `_about`): the recorded frame, every MTS-K row SYNTHETIC, the summary and
- * the attribution in the shape agreed for the API's release 4. Each state below is the fixture with one SYNTHETIC
+ * the credits in the final shape of the API's release 4 (`meta.credits`, `meta.notes.purpose`). Each state below is the fixture with one SYNTHETIC
  * change, named in its title.
  */
 import { FUEL_BOARD_PER_LAND as DIGEST_PER_LAND, renderFuelBoard } from "@viafrei/digest";
@@ -15,7 +15,7 @@ import { FUEL_BOARD_PER_LAND, renderFuelBoardTile } from "../src/blocks/fuel-boa
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { board, FIXTURE, reportOf } from "./fuel-board-report.js";
 
-type Envelope = { data: Record<string, unknown> & { lands: { heldCount: number; stations: { observedAt: string; current: boolean }[] }[]; summary: unknown }; meta: { attribution: { family: string }[] } };
+type Envelope = { data: Record<string, unknown> & { lands: { heldCount: number; stations: { observedAt: string; current: boolean }[] }[]; summary: unknown }; meta: { credits: { family: string }[] } };
 const variant = (change: (e: Envelope) => void): Envelope => {
   const e = structuredClone(FIXTURE) as unknown as Envelope;
   change(e);
@@ -31,7 +31,7 @@ const same = (e: unknown, lang: Lang): void => {
 
 const OLD = "2026-11-29T08:00:00Z";
 const noBkg = (e: Envelope): void => {
-  e.meta.attribution = e.meta.attribution.filter((a) => a.family !== "bkg_gvisys");
+  e.meta.credits = e.meta.credits.filter((a) => a.family !== "bkg_gvisys");
 };
 const noSummary = (e: Envelope): void => {
   e.data.summary = null;

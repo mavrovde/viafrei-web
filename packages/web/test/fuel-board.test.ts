@@ -45,7 +45,14 @@ describe("the answer's shape", () => {
   const BROKEN: readonly (readonly [string, (e: Json) => void])[] = [
     ["not an object", (e) => Object.assign(e, { data: [] })],
     ["no meta", (e) => delete e["meta"]],
-    ["meta.attribution as strings (today's released board)", (e) => (e["meta"].attribution = [TANKERKOENIG_CREDIT, "BKG"])],
+    ["no structured credits (the board before them)", (e) => delete e["meta"].credits],
+    ["credits as plain lines", (e) => (e["meta"].credits = [TANKERKOENIG_CREDIT, "BKG"])],
+    ["a credit without its family", (e) => delete e["meta"].credits[0].family],
+    ["structured lines in meta.attribution", (e) => (e["meta"].attribution = e["meta"].credits)],
+    ["meta.attribution missing", (e) => delete e["meta"].attribution],
+    ["the note as a list", (e) => (e["meta"].notes.purpose = [MTSK_NOTE])],
+    ["no notes", (e) => delete e["meta"].notes],
+    ["no instant the answer was made", (e) => delete e["meta"].generatedAt],
     ["no lands", (e) => delete e["data"].lands],
     ["a negative unplaced count", (e) => (e["data"].unplacedCount = -1)],
     ["a fractional window", (e) => (e["data"].windowSeconds = 1.5)],
@@ -112,10 +119,11 @@ describe("no price without its line and note", () => {
   });
 
   const WITHOUT: readonly (readonly [string, (e: Json) => void])[] = [
-    ["no Tankerkönig line", (e) => (e["meta"].attribution = e["meta"].attribution.filter((a: Json) => a["family"] !== "tankerkoenig"))],
-    ["another Tankerkönig text", (e) => (e["meta"].attribution[0].text = "Tankerkönig")],
-    ["another Tankerkönig link", (e) => (e["meta"].attribution[0].sourceUrl = "https://example.org")],
-    ["no MTS-K note", (e) => (e["meta"].notes.purpose = [])],
+    ["no Tankerkönig line", (e) => (e["meta"].credits = e["meta"].credits.filter((a: Json) => a["family"] !== "tankerkoenig"))],
+    ["another Tankerkönig text", (e) => (e["meta"].credits[0].text = "Tankerkönig")],
+    ["another Tankerkönig link", (e) => (e["meta"].credits[0].sourceUrl = "https://example.org")],
+    ["no MTS-K note", (e) => (e["meta"].notes.purpose = "")],
+    ["another note", (e) => (e["meta"].notes.purpose = "Nur zur Information.")],
   ];
   for (const [what, change] of WITHOUT) {
     it(`${what}: no tile`, () => {
@@ -125,33 +133,26 @@ describe("no price without its line and note", () => {
     });
   }
 
-  it("the note by its family when the answer splits them; no note at all is no fuel modifier", () => {
-    const split = tile(changed((e) => (e["meta"].notesByFamily = { tankerkoenig: { condition: [], purpose: [MTSK_NOTE] }, bkg_gvisys: { condition: [], purpose: [] } })));
-    expect(creditsOf(split)[0]).toContain(`<span class="credit__note">${MTSK_NOTE}</span>`);
-    // another family's note stays off the prices' line when the answer splits them
-    const other = "Nur für die Verwaltungsgrenzen.";
-    const own = tile(changed((e) => {
-      e["meta"].notes.condition = [other];
-      e["meta"].notesByFamily = { tankerkoenig: { condition: [], purpose: [MTSK_NOTE] }, bkg_gvisys: { condition: [other], purpose: [] } };
-    }));
-    expect(creditsOf(own)[0]).toContain(MTSK_NOTE);
-    expect(creditsOf(own)[0]).not.toContain(other);
+  it("the credits come from meta.credits, the plain lines are not printed twice; a split of notes the board does not send is not read", () => {
+    const html = tile(changed((e) => (e["meta"].notesByFamily = { tankerkoenig: { condition: [], purpose: [] } })));
+    expect(creditsOf(html)[0]).toContain(`<span class="credit__note">${MTSK_NOTE}</span>`);
+    expect(html.split(TANKERKOENIG_CREDIT)).toHaveLength(2);
   });
 
   it("a BKG line whose text is not the register's is linked as any line, with its licence text", () => {
-    const html = tile(changed((e) => (e["meta"].attribution[1].text = "Verwaltungseinheiten: © BKG, dl-de/by-2-0")));
+    const html = tile(changed((e) => (e["meta"].credits[1].text = "Verwaltungseinheiten: © BKG, dl-de/by-2-0")));
     const bkg = creditsOf(html)[1] ?? "";
     expect(bkg).toContain('<a href="https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html" rel="license noopener noreferrer">Verwaltungseinheiten: © BKG, dl-de/by-2-0</a>');
     expect(bkg).toContain('class="credit__licence" href="https://www.govdata.de/dl-de/by-2-0"');
   });
 
   it("a line without an https link is text; a licence without one has no licence link", () => {
-    const html = tile(changed((e) => Object.assign(e["meta"].attribution[1], { text: "BKG", sourceUrl: "http://x", licenceUrl: "" })));
+    const html = tile(changed((e) => Object.assign(e["meta"].credits[1], { text: "BKG", sourceUrl: "http://x", licenceUrl: "" })));
     expect(creditsOf(html)[1]).toBe('<p class="credit" lang="de">BKG</p>');
   });
 
   it("no BKG line: no board and no BKG credit, the summary stays", () => {
-    const html = tile(changed((e) => (e["meta"].attribution = e["meta"].attribution.filter((a: Json) => a["family"] !== "bkg_gvisys"))));
+    const html = tile(changed((e) => (e["meta"].credits = e["meta"].credits.filter((a: Json) => a["family"] !== "bkg_gvisys"))));
     expect(html).not.toContain('class="fuel-board"');
     expect(creditsOf(html)).toHaveLength(1);
     expect(html).toContain('class="fuel__row"');

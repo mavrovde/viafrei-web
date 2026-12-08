@@ -8,7 +8,8 @@
  * The board is read on every view and never kept by the site (`NEVER_CACHED`, owner 2026-12-08): the API says no-store
  * and a copy would show a price past its time.
  *
- * What the data steward's rulings attach to the board arrives in the answer, and no price stands without it:
+ * What the data steward's rulings attach to the board arrives in the answer (its structured lines in `meta.credits`,
+ * the MTS-K note in `meta.notes.purpose`), and no price stands without it:
  *  - the Tankerkönig line, linked, with the MTS-K purpose note in the SAME element (R6): an answer without the ruling's
  *    line and note verbatim (`rulingLinesOf`) renders nothing, and the page says the board is not available;
  *  - the BKG line the Länder are derived from, with exactly the links its licensor prescribes ("BKG",
@@ -153,11 +154,24 @@ function summaryOf(x: unknown): BoardSummary | null | undefined {
   return { grades, sampleStations: x["sampleStations"], windowSeconds: x["windowSeconds"], qualifier: x["qualifier"] };
 }
 
+/**
+ * The board's meta as every other answer's: its structured lines are `meta.credits` (`meta.attribution` stays the two
+ * plain lines, as in 2.9.0), its one note `meta.notes.purpose`, the MTS-K's, verbatim. Null when any of them does not hold.
+ */
+function boardMetaOf(m: unknown): NowMeta | null {
+  if (!isObj(m) || !Array.isArray(m["attribution"]) || !m["attribution"].every((x) => typeof x === "string")) return null;
+  const notes = m["notes"];
+  if (!isObj(notes)) return null;
+  // metaOf holds the rest: the credits a list of lines, the note a string
+  // the board sends no split of notes by family: its one note is the prices'
+  return metaOf({ ...m, attribution: m["credits"], notes: { condition: [], purpose: [notes["purpose"]] }, notesByFamily: undefined });
+}
+
 /** The answer as the board renders it, or null when its shape does not hold (then nothing of it is shown). */
 export function fuelBoardOf(envelope: unknown): FuelBoard | null {
   if (!isObj(envelope) || !isObj(envelope["data"])) return null;
   const d = envelope["data"];
-  const meta = metaOf(envelope["meta"]);
+  const meta = boardMetaOf(envelope["meta"]);
   if (meta === null || !Array.isArray(d["lands"]) || !count(d["unplacedCount"]) || !count(d["windowSeconds"]) || !count(d["heldSeconds"])) return null;
   const lands = d["lands"].map(landOf);
   if (lands.some((l) => l === null)) return null;
@@ -279,16 +293,13 @@ const https = (u: string | null | undefined): u is string => typeof u === "strin
 const licenceLink = (lang: Lang, a: Attribution): string =>
   https(a.licenceUrl) ? ` · <a class="credit__licence" href="${s(a.licenceUrl)}" rel="license noopener noreferrer" lang="${lang}">${s(tt(lang, "tile.licenceText"))}</a>` : "";
 
-/** The family's notes, verbatim: the answer's own split, else every note of the answer. */
-function notesOf(meta: NowMeta, family: string): readonly string[] {
-  const own = meta.notesByFamily[family];
-  return own === undefined ? [...meta.notes.condition, ...meta.notes.purpose] : [...own.condition, ...own.purpose];
-}
+/** The prices' notes, verbatim: the board's answer carries one, the MTS-K's (`meta.notes.purpose`). */
+const notesOf = (meta: NowMeta): readonly string[] => [...meta.notes.condition, ...meta.notes.purpose];
 
 /** The prices' line, linked, with the MTS-K note in the same element (R6). */
 function pricesCredit(lang: Lang, meta: NowMeta, a: Attribution): string {
   const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(a.text)}</a>` : s(a.text);
-  const notes = notesOf(meta, a.family).map((n) => ` <span class="credit__note">${s(n)}</span>`).join("");
+  const notes = notesOf(meta).map((n) => ` <span class="credit__note">${s(n)}</span>`).join("");
   return creditFrame({ body: raw(body), after: raw(licenceLink(lang, a) + notes), ...(notes === "" ? {} : { modifier: "credit--fuel" }) });
 }
 
