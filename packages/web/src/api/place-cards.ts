@@ -1,5 +1,5 @@
 /**
- * viafrei-api's bundled card read (`listPlaceCards`, `GET /v1/place-cards?at=&place=&city=&lang=`): every card of the
+ * viafrei-api's bundled card read (`listPlaceCards`, `GET /v1/place-cards?at=&place=&city=&lang=`, since its 2.9.0): every card of the
  * place page in one request, each card `{ status, answer }` where `answer` is the body its own operation answers
  * the card's query with, the same JSON, compacted (its envelope on a 200, its problem otherwise). A failed card is a card
  * with a non-200 status inside a 200; the request fails only as a whole (its input, the key, admission).

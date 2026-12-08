@@ -1,5 +1,5 @@
 {
-  "$comment": "viafrei-web#63: per endpoint the site calls, the API's named statements behind it and each one's exec budget in ms per call (scripts/api-plan-gate.ts). The statement names come from the API's ops endpoint (viafrei-api#340) once it ships; until then an endpoint lists none, and the gate is red on it, by design. /v1/place-cards lists the statements viafrei-api's PlacePageStatements() names (internal/adapters/store/warm_statements.go, v2.8.0-5-g57fc246e), each with a null budget: not measured yet, so the gate names them and cannot judge their exec time (exit 2) until each gets a budget from the ops endpoint's prod figures.",
+  "$comment": "viafrei-web#63: per endpoint the site calls, the API's named statements behind it and each one's exec budget in ms per call (scripts/api-plan-gate.ts). The statement names come from the API's ops endpoint (viafrei-api#340) once it ships; until then an endpoint lists none, and the gate is red on it, by design. /v1/place-cards lists the statements viafrei-api's PlacePageStatements() names (internal/adapters/store/warm_statements.go, v2.9.0), each with a null budget: not measured yet, so the gate names them and cannot judge their exec time (exit 2) until each gets a budget from the ops endpoint's prod figures.",
   "/v1/addresses": {
     "statements": {}
   },
