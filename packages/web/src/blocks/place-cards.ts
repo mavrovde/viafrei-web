@@ -316,6 +316,12 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
  * is the rollback to the single reads, a setting, no release.
  */
 export const PLACE_CARDS_BUNDLE = SETTINGS.placeCardsBundle === 1;
+/**
+ * The API permits a bundled read holds at the site key's admission (`WEB_PLACE_CARDS_BUNDLE_PERMITS`, the API's
+ * `cards_inflight` share): the site's limiter counts them, so its calls in flight never ask the key for more than its
+ * share (`VIAFREI_API_MAX_IN_FLIGHT`).
+ */
+export const PLACE_CARDS_BUNDLE_PERMITS = SETTINGS.placeCardsBundlePermits;
 
 /**
  * The town name the zone is asked with (`city`), as `zoneQuery` and the bundle pass it: 2 to 60 characters (code
@@ -348,7 +354,7 @@ export async function readPlaceCardsBundle(
   const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
     PLACE_CARDS_PATH,
     { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
-    { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
+    { apiLang: apiLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
   );
   const read = answer.state === "fresh" || answer.state === "stale";
   const cardOf = (data: unknown, k: PlaceCardKey, heldMs: number, stale: boolean): BlockRead | null => {

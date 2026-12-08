@@ -10,14 +10,16 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
-import { API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, BACKGROUND_MAX_IN_FLIGHT, createApiCache, createApiLimiter, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, LIMITER_MIN_START_MS, maxInFlightOf, NEVER_CACHED, retryAfterMsOf, SITE_CACHE_RULES, type ApiCacheOptions } from "../src/api/cache.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, BACKGROUND_MAX_IN_FLIGHT, createApiCache, createApiLimiter, type ApiLane, type ApiLimiter, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, LIMITER_MIN_START_MS, maxInFlightOf, NEVER_CACHED, retryAfterMsOf, SITE_CACHE_RULES, type ApiCacheOptions } from "../src/api/cache.js";
 import { API_GET_OPERATIONS, type ApiFetch, type ApiGetPath, type ApiResponse } from "../src/api/client.js";
 import { ROAD_FORECAST_READ, trimSiteAnswer } from "../src/api/trim.js";
 import { apiProblemsNow, problemTypeOf, withApiProblems } from "../src/lib/api-problems.js";
 import { readEnv } from "../src/lib/env.js";
 import { formatLogLine, setLogSink } from "../src/lib/log.js";
 import { createSearchApiCache, readHeldCatalogue } from "../src/blocks/site-search.js";
+import { PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
+import { PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { resolveStateIndexFromApi, resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -241,6 +243,203 @@ describe("the limiter", () => {
     expect(ms).toBeLessThan(2_000 + 300);
     // each card read either reached the API or was failed by the limiter at its deadline
     expect(m.calls.length + late).toBeGreaterThan(10 * 10);
+  }, 10_000);
+});
+
+describe("the limiter counts API permits: a bundled read holds the API's cards share", () => {
+  type Grant = (() => void) | null;
+  /** Whether `p` has settled, after the microtasks run. */
+  const settled = async (p: Promise<Grant>): Promise<boolean> => {
+    let done = false;
+    void p.then(() => (done = true));
+    await sleep(0);
+    return done;
+  };
+
+  it("the permits held add up to the most, never more: a read that does not fit waits", async () => {
+    const l = createApiLimiter(8);
+    const a = await l.acquire("card", 1_000, 4);
+    const b = await l.acquire("card", 1_000, 4);
+    expect(l.stats()).toEqual({ max: 8, inFlight: 8, background: 0, queued: 0 });
+    const one = l.acquire("first", 1_000);
+    expect(await settled(one)).toBe(false);
+    a!();
+    (await one)!();
+    b!();
+    expect(l.stats()).toEqual({ max: 8, inFlight: 0, background: 0, queued: 0 });
+    // a random mix of weights, lanes and holds on 8 permits: the permits in flight never pass 8, every read starts
+    let seed = 7;
+    const rnd = (n: number): number => ((seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648), seed % n);
+    let peak = 0;
+    const reads = Array.from({ length: 60 }, async (_, i) => {
+      const lane = (["first", "card", "background"] as const)[rnd(3)]!;
+      const permits = lane === "card" && rnd(2) === 0 ? 4 : 1;
+      await sleep(rnd(20));
+      const r = await l.acquire(lane, 10_000, permits);
+      peak = Math.max(peak, l.stats().inFlight);
+      expect(l.stats().inFlight, `read ${String(i)}`).toBeLessThanOrEqual(8);
+      await sleep(1 + rnd(10));
+      r!();
+      return r !== null;
+    });
+    expect(await Promise.all(reads)).toEqual(reads.map(() => true));
+    expect(peak).toBeLessThanOrEqual(8);
+    expect(l.stats()).toEqual({ max: 8, inFlight: 0, background: 0, queued: 0 });
+  });
+
+  it("a bundle of 4 permits waits until 4 are free, then starts alone on a limiter of 4", async () => {
+    const l = createApiLimiter(4);
+    const held = await Promise.all([l.acquire("first", 1_000), l.acquire("first", 1_000), l.acquire("card", 1_000)]);
+    const bundle = l.acquire("card", 1_000, 4);
+    expect(l.stats()).toMatchObject({ inFlight: 3, queued: 1 });
+    held[0]!();
+    expect(await settled(bundle)).toBe(false);
+    held[1]!();
+    expect(await settled(bundle)).toBe(false);
+    expect(l.stats()).toMatchObject({ inFlight: 1, queued: 1 });
+    held[2]!();
+    const r = await bundle;
+    expect(r).not.toBeNull();
+    expect(l.stats()).toMatchObject({ inFlight: 4, queued: 0 });
+    r!();
+    r!(); // released once
+    expect(l.stats()).toMatchObject({ inFlight: 0, queued: 0 });
+  });
+
+  it("fairness: no card or background read fills around a waiting bundle; the page's own reads still go first; then FIFO", async () => {
+    const l = createApiLimiter(4);
+    const order: string[] = [];
+    const held = await l.acquire("card", 1_000);
+    const bundle = l.acquire("card", 1_000, 4).then((r) => (order.push("bundle"), r));
+    // three permits are free, but each of these is behind the bundle: none starts
+    const cards = [1, 2, 3].map((n) => l.acquire("card", 1_000).then((r) => (order.push(`card${String(n)}`), r)));
+    const list = l.acquire("background", 1_000).then((r) => (order.push("background"), r));
+    await sleep(0);
+    expect(order).toEqual([]);
+    expect(l.stats()).toMatchObject({ inFlight: 1, queued: 5 });
+    // the page's own read is of an earlier lane: it starts at once in a free permit (lane order)
+    const own = await l.acquire("first", 1_000);
+    expect(own).not.toBeNull();
+    expect(l.stats()).toMatchObject({ inFlight: 2, queued: 5 });
+    held!();
+    await sleep(0);
+    expect(order).toEqual([]);
+    own!();
+    const b = await bundle;
+    await sleep(0);
+    expect(order).toEqual(["bundle"]);
+    expect(l.stats()).toMatchObject({ inFlight: 4, queued: 4 });
+    b!();
+    const rest = await Promise.all([...cards, list]);
+    expect(order).toEqual(["bundle", "card1", "card2", "card3", "background"]);
+    for (const r of rest) r!();
+    expect(l.stats()).toMatchObject({ inFlight: 0, background: 0, queued: 0 });
+  });
+
+  it("a bundle that cannot start before its deadline fails at once, and the reads it held back start", async () => {
+    const l = createApiLimiter(4);
+    const held = await l.acquire("card", 1_000);
+    const bundle = l.acquire("card", 50, 4);
+    const card = l.acquire("card", 1_000);
+    expect(await settled(card)).toBe(false);
+    expect(await bundle).toBeNull();
+    const r = await card;
+    expect(r).not.toBeNull();
+    expect(l.stats()).toMatchObject({ inFlight: 2, queued: 0 });
+    r!();
+    held!();
+  });
+
+  it("through the site cache: a bundled read that cannot start in time is failed by the limiter, no API call, the page's cards their errors", async () => {
+    const limiter = createApiLimiter(4);
+    let calls = 0;
+    const cache = site(() => (calls++, Promise.resolve(refusal(200, "never"))), { limiter });
+    const held = await limiter.acquire("first", 5_000);
+    const t0 = Date.now();
+    await withApiProblems(async () => {
+      const cards = await readPlaceCardsBundle(cache, "de", "50.9,6.9", { timeoutMs: 400 });
+      expect(Date.now() - t0).toBeGreaterThanOrEqual(400 - LIMITER_MIN_START_MS - 20);
+      expect(Date.now() - t0).toBeLessThan(400);
+      expect(cards.weather).toBeNull();
+      expect(apiProblemsNow()).toEqual({ limiter: 1 });
+    });
+    held!();
+    expect(calls).toBe(0);
+    expect(limiter.stats()).toMatchObject({ inFlight: 0, queued: 0 });
+  });
+
+  it("a read of more permits than its lane may hold is refused, never queued: more than the most, a background read past its cap, no whole number", async () => {
+    const l = createApiLimiter(4);
+    await expect(l.acquire("card", 1_000, 5)).rejects.toThrow(/^api limiter: a card read of 5 permits, the lane holds at most 4$/u);
+    await expect(l.acquire("first", 1_000, 5)).rejects.toThrow(RangeError);
+    await expect(l.acquire("background", 1_000, 2)).rejects.toThrow(/^api limiter: a background read of 2 permits, the lane holds at most 1$/u);
+    for (const bad of [0, -1, 1.5, Number.NaN]) await expect(l.acquire("card", 1_000, bad), String(bad)).rejects.toThrow(RangeError);
+    // even with no wait left, the weight is checked first
+    await expect(l.acquire("card", 0, 5)).rejects.toThrow(RangeError);
+    expect(await l.acquire("card", 0, 4)).toBeNull();
+    const all = await l.acquire("card", 1_000, 4);
+    expect(l.stats()).toEqual({ max: 4, inFlight: 4, background: 0, queued: 0 });
+    all!();
+  });
+
+  it("with a background cap of 2 (WEB_BACKGROUND_MAX_IN_FLIGHT), a background read of 2 permits waits until the cap holds both", async () => {
+    const before = process.env["WEB_BACKGROUND_MAX_IN_FLIGHT"];
+    process.env["WEB_BACKGROUND_MAX_IN_FLIGHT"] = "2";
+    vi.resetModules();
+    try {
+      const fresh = await import("../src/api/cache.js");
+      expect(fresh.BACKGROUND_MAX_IN_FLIGHT).toBe(2);
+      const l = fresh.createApiLimiter(4);
+      const one = await l.acquire("background", 1_000);
+      const two = l.acquire("background", 1_000, 2);
+      expect(await settled(two)).toBe(false);
+      expect(l.stats()).toMatchObject({ inFlight: 1, background: 1, queued: 1 });
+      one!();
+      (await two)!();
+      expect(l.stats()).toMatchObject({ inFlight: 0, background: 0, queued: 0 });
+    } finally {
+      if (before === undefined) delete process.env["WEB_BACKGROUND_MAX_IN_FLIGHT"];
+      else process.env["WEB_BACKGROUND_MAX_IN_FLIGHT"] = before;
+      vi.resetModules();
+    }
+  });
+
+  it("a read's permits reach the limiter on every path: a stored read, a visitor's, an essential read asked again", async () => {
+    const asked: [ApiLane, number | undefined][] = [];
+    const limiter: ApiLimiter = { acquire: (lane, _w, permits) => (asked.push([lane, permits]), Promise.resolve(() => undefined)), stats: () => ({ max: 4, inFlight: 0, background: 0, queued: 0 }) };
+    let n = 0;
+    const api: ApiFetch = () => Promise.resolve(n++ === 2 ? refusal(429, "overloaded") : refusal(200, "never"));
+    const cache = site(api, { limiter, sleep: () => Promise.resolve() });
+    await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 2_000, permits: 3 });
+    await cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: 2_000, permits: 2, visitor: true });
+    await cache.get("/v1/weather-risk", { at: "3,3" }, { timeoutMs: 2_000, permits: 3, essential: true });
+    await cache.get("/v1/weather-risk", { at: "4,4" }, { timeoutMs: 2_000 });
+    expect(asked).toEqual([["card", 3], ["card", 2], ["first", 3], ["first", 3], ["card", 1]]);
+  });
+
+  it.each([4, 8])("parity: 10 cold charging pages at once, bundled cards, %i permits: the API permits in flight never pass the setting, every page answers", async (max) => {
+    const m = mockOf();
+    let held = 0;
+    let peak = 0;
+    const api: ApiFetch = async (url, init) => {
+      const permits = new URL(url).pathname === PLACE_CARDS_PATH ? PLACE_CARDS_BUNDLE_PERMITS : 1;
+      held += permits;
+      peak = Math.max(peak, held);
+      try {
+        await sleep(20);
+        return await m.fetch(url, init);
+      } finally {
+        held -= permits;
+      }
+    };
+    const limiter = createApiLimiter(max);
+    const cache = site(api, { limiter });
+    const pages = await withApiProblems(() => Promise.all(SLUGS.map((s) => resolveChargingPageFromApi("de", s, { cache, now: () => NOW, cardsBundle: true }))));
+    expect(pages.map((p) => p.kind)).toEqual(SLUGS.map(() => "page"));
+    expect(m.calls.filter((c) => c.operationId === "listPlaceCards").length).toBeGreaterThan(0);
+    expect(peak).toBeGreaterThanOrEqual(PLACE_CARDS_BUNDLE_PERMITS);
+    expect(peak).toBeLessThanOrEqual(max);
+    expect(limiter.stats()).toMatchObject({ inFlight: 0, queued: 0 });
   }, 10_000);
 });
 

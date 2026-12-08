@@ -22,6 +22,8 @@ const otherOf = (k: SettingKey): string => {
   if (s.kind === "frac") return String(Math.round((s.def + 0.01) * 100) / 100);
   // the tile and place deadlines sit at the ceiling: one lower keeps them under it
   if (k === "tileTimeoutMs" || k === "placeTimeoutMs") return String(s.def - 1);
+  // the bundle's permits sit at the calls in flight: one fewer keeps them within it
+  if (k === "placeCardsBundlePermits") return String(s.def - 1);
   return String(s.def + 1 <= s.max ? s.def + 1 : s.def - 1);
 };
 const env = (k: SettingKey, v: string): Record<string, string> => ({ [SETTING_SPECS[k].env]: v });
@@ -119,8 +121,19 @@ describe("the cross-checks", () => {
     expect(readSettings({ ...env("backgroundMaxInFlight", "5"), VIAFREI_API_MAX_IN_FLIGHT: "8" }).backgroundMaxInFlight).toBe(5);
     // the calls in flight are a setting too: a value out of range is refused, never taken as the default
     expect(() => readSettings({ VIAFREI_API_MAX_IN_FLIGHT: "four" })).toThrow(/^VIAFREI_API_MAX_IN_FLIGHT must be an integer between 1 and 40/u);
-    expect(readSettings({ VIAFREI_API_MAX_IN_FLIGHT: "1" }).backgroundMaxInFlight).toBe(1);
-    expect(() => readSettings({ ...env("backgroundMaxInFlight", "2"), VIAFREI_API_MAX_IN_FLIGHT: "1" })).toThrow(/must be 1 when VIAFREI_API_MAX_IN_FLIGHT is 1/u);
+    expect(readSettings({ VIAFREI_API_MAX_IN_FLIGHT: "1", ...env("placeCardsBundlePermits", "1") }).backgroundMaxInFlight).toBe(1);
+    expect(() => readSettings({ ...env("backgroundMaxInFlight", "2"), ...env("placeCardsBundlePermits", "1"), VIAFREI_API_MAX_IN_FLIGHT: "1" })).toThrow(/must be 1 when VIAFREI_API_MAX_IN_FLIGHT is 1/u);
+  });
+
+  it("the bundle's permits at most the calls in flight: a weight above them is refused at boot, never left to wait for ever", () => {
+    expect(SETTING_DEFAULTS.placeCardsBundlePermits).toBe(4);
+    expect(SETTING_DEFAULTS.placeCardsBundlePermits).toBeLessThanOrEqual(SETTING_DEFAULTS.apiMaxInFlight);
+    expect(() => readSettings(env("placeCardsBundlePermits", "5"))).toThrow(/^WEB_PLACE_CARDS_BUNDLE_PERMITS \(5\) must be at most VIAFREI_API_MAX_IN_FLIGHT \(4\)/u);
+    expect(readSettings(env("placeCardsBundlePermits", "4")).placeCardsBundlePermits).toBe(4);
+    expect(readSettings({ ...env("placeCardsBundlePermits", "8"), VIAFREI_API_MAX_IN_FLIGHT: "8" }).placeCardsBundlePermits).toBe(8);
+    expect(() => readSettings({ VIAFREI_API_MAX_IN_FLIGHT: "3" })).toThrow(/^WEB_PLACE_CARDS_BUNDLE_PERMITS \(4\) must be at most VIAFREI_API_MAX_IN_FLIGHT \(3\)/u);
+    // at boot: the server's own read of the variables
+    expect(() => readEnv(env("placeCardsBundlePermits", "9"))).toThrow(/WEB_PLACE_CARDS_BUNDLE_PERMITS \(9\) must be at most VIAFREI_API_MAX_IN_FLIGHT/u);
   });
 
   it("fresh within stale, held entries within their stores, the place page's parts within its budget, the fuel fill's waits within its most", () => {

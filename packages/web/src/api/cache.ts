@@ -31,7 +31,7 @@
  *   the API refuses with a 429 while no copy is held is asked again, `ESSENTIAL_RETRIES` times at most, after
  *   `ESSENTIAL_RETRY_PAUSE_MS` times the attempt, all attempts and pauses within the caller's one deadline: the API's admission refuses a burst, not the read, so the page is a
  *   moment slower rather than a 503. Every other outcome is answered at once, as for any read.
- * - **At most `maxInFlight` API calls at once** (default `API_MAX_IN_FLIGHT`, 4: the site key's share of the API's
+ * - **At most `maxInFlight` API permits at once** (a read holds 1, a bundled card read `PLACE_CARDS_BUNDLE_PERMITS`; default `API_MAX_IN_FLIGHT`, 4: the site key's share of the API's
  *   admission), across every cache that is handed the same `limiter` (`siteApiLimiter`: the site's, the search's and
  *   the sitemaps' caches, one key). The rest wait in three lanes, each read under its own deadline: a read marked
  *   `first` or `essential` (the page's own: a charging site's, a place's lookup and whereabouts) starts before any card
@@ -119,61 +119,85 @@ export const BACKGROUND_MAX_IN_FLIGHT = SETTINGS.backgroundMaxInFlight;
 export type ApiLane = "first" | "card" | "background";
 
 /**
- * The calls one key may have in flight, shared by the caches that read with that key. `acquire` resolves with the
- * release of a permit, or null when the read could not start within `waitMs` (it is then failed, never started late);
- * a read with no wait left (`waitMs <= 0`, less than `LIMITER_MIN_START_MS` of its deadline) is refused at once, even
- * with a permit free.
+ * The API permits one key may have in flight, shared by the caches that read with that key. A read takes the permits
+ * the API's admission charges it (`permits`, default 1: the bundled cards take `PLACE_CARDS_BUNDLE_PERMITS`, the
+ * API's `cards_inflight` share), so the site never asks more of the key than its share. `acquire` resolves with the
+ * release of its permits, or null when the read could not start within `waitMs` (it is then failed, never started
+ * late); a read with no wait left (`waitMs <= 0`, less than `LIMITER_MIN_START_MS` of its deadline) is refused at once,
+ * even with permits free. A read asking more permits than its lane may ever hold is refused with a RangeError, never
+ * queued to wait for ever (the site's setting is refused at boot first: `WEB_PLACE_CARDS_BUNDLE_PERMITS`).
  */
 export type ApiLimiter = {
-  readonly acquire: (lane: ApiLane, waitMs: number) => Promise<(() => void) | null>;
+  readonly acquire: (lane: ApiLane, waitMs: number, permits?: number) => Promise<(() => void) | null>;
+  /** `inFlight` and `background` count permits, `queued` reads. */
   readonly stats: () => { readonly max: number; readonly inFlight: number; readonly background: number; readonly queued: number };
 };
 
+/** The lanes in the order their queued reads start. */
+const LANES: readonly ApiLane[] = ["first", "card", "background"];
+
 /**
- * A limiter of `max` calls in flight. Queued reads start in lane order: the page's own first, then the cards, then
- * the background lists, of which at most `BACKGROUND_MAX_IN_FLIGHT` (and never all `max`) are in flight at once.
+ * A limiter of `max` permits in flight. Queued reads start in lane order: the page's own first, then the cards, then
+ * the background lists, which hold at most `BACKGROUND_MAX_IN_FLIGHT` permits (and never all `max`) at once.
+ *
+ * Fairness: first in, first out within a lane, and no read passes a queued one. The read at the head of the first
+ * lane with a queue starts when its permits are free; until then no read behind it, in its lane or a later one,
+ * starts, even one that would fit in the permits free: a read of several permits waits only for the permits the
+ * reads ahead of it hold, never for a stream of one-permit reads filling around it. A read of an earlier lane still
+ * goes ahead of it (lane order), as it always did; every wait ends at the read's deadline. Permits equal to `max` are
+ * valid but slow: such a read starts only on an idle limiter and holds back the card and background lanes behind it,
+ * so `max` should be at least twice the bundle's permits (`WEB_PLACE_CARDS_BUNDLE_PERMITS`; the deploy's pairing rule).
  */
 export function createApiLimiter(max: number): ApiLimiter {
   if (!(Number.isInteger(max) && max > 0)) throw new Error("api limiter: the calls in flight must be a positive integer");
   const backgroundMax = Math.max(1, Math.min(BACKGROUND_MAX_IN_FLIGHT, max - 1));
-  type Waiter = { readonly grant: (release: (() => void) | null) => void; timer: ReturnType<typeof setTimeout> | null };
+  type Waiter = { readonly permits: number; readonly grant: (release: (() => void) | null) => void; timer: ReturnType<typeof setTimeout> | null };
   const queues: Readonly<Record<ApiLane, Waiter[]>> = { first: [], card: [], background: [] };
   let inFlight = 0;
   let background = 0;
-  const may = (lane: ApiLane): boolean => inFlight < max && (lane !== "background" || background < backgroundMax);
-  const take = (lane: ApiLane): (() => void) => {
-    inFlight++;
-    if (lane === "background") background++;
+  const fits = (lane: ApiLane, permits: number): boolean => inFlight + permits <= max && (lane !== "background" || background + permits <= backgroundMax);
+  const take = (lane: ApiLane, permits: number): (() => void) => {
+    inFlight += permits;
+    if (lane === "background") background += permits;
     let done = false;
     return () => {
       if (done) return;
       done = true;
-      inFlight--;
-      if (lane === "background") background--;
+      inFlight -= permits;
+      if (lane === "background") background -= permits;
       pump();
     };
   };
+  // the head of the first lane with a queue starts when it fits; nothing behind it starts before it does
   const pump = (): void => {
     for (;;) {
-      const lane = (["first", "card", "background"] as const).find((l) => queues[l].length > 0 && may(l));
+      const lane = LANES.find((l) => queues[l].length > 0);
       if (lane === undefined) return;
-      const w = queues[lane].shift()!;
+      const w = queues[lane][0]!;
+      if (!fits(lane, w.permits)) return;
+      queues[lane].shift();
       if (w.timer !== null) clearTimeout(w.timer);
-      w.grant(take(lane));
+      w.grant(take(lane, w.permits));
     }
   };
   const ahead = (lane: ApiLane): boolean => queues.first.length > 0 || (lane !== "first" && queues.card.length > 0) || (lane === "background" && queues.background.length > 0);
   return {
-    acquire: (lane, waitMs) => {
+    acquire: (lane, waitMs, permits = 1) => {
+      const most = lane === "background" ? backgroundMax : max;
+      if (!(Number.isInteger(permits) && permits >= 1 && permits <= most)) {
+        return Promise.reject(new RangeError(`api limiter: a ${lane} read of ${String(permits)} permits, the lane holds at most ${String(most)}`));
+      }
       if (!(waitMs > 0)) return Promise.resolve(null);
-      if (may(lane) && !ahead(lane)) return Promise.resolve(take(lane));
+      if (fits(lane, permits) && !ahead(lane)) return Promise.resolve(take(lane, permits));
       return new Promise((resolve) => {
         const q = queues[lane];
-        const w: Waiter = { grant: resolve, timer: null };
+        const w: Waiter = { permits, grant: resolve, timer: null };
         w.timer = setTimeout(() => {
           const i = q.indexOf(w);
           if (i >= 0) q.splice(i, 1);
           resolve(null);
+          // the reads it held back may fit now
+          pump();
         }, waitMs);
         q.push(w);
       });
@@ -281,6 +305,8 @@ export type CachedReadOptions = {
   readonly essential?: boolean;
   /** A read of the page's own (a place's lookup, its whereabouts): started before any card read when calls queue. */
   readonly first?: boolean;
+  /** The API permits the read costs at the key's admission (`ApiLimiter`; default 1): the bundled cards' share. */
+  readonly permits?: number;
 };
 
 export type ApiCacheOptions = {
@@ -405,9 +431,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // one API call, within `timeoutMs` from now: the wait for a slot of the limiter and the call itself. A read that cannot
   // start with `LIMITER_MIN_START_MS` left fails at once (counted as the limiter's); a 429 or a 503 is counted by its
   // problem type, on the request's page line
-  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane): Promise<Read> => {
+  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number): Promise<Read> => {
     const t0 = performance.now();
-    const release = await limiter.acquire(lane, timeoutMs - LIMITER_MIN_START_MS);
+    const release = await limiter.acquire(lane, timeoutMs - LIMITER_MIN_START_MS, permits);
     if (release === null) {
       noteApiProblem(LIMITER_PROBLEM);
       return { kind: "fail" };
@@ -460,14 +486,14 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     return { parts: out };
   };
 
-  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, essential: boolean, first: boolean): Promise<CachedAnswer<unknown>> => {
+  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, essential: boolean, first: boolean, permits: number): Promise<CachedAnswer<unknown>> => {
     const held = entries.get(key);
     if (held !== undefined && now() - held.storedAt <= held.freshMs) {
       touch(key, held);
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt, ...partsNow(rule, held.parts) };
     }
     const started = now();
-    let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first ? "first" : o.background === true ? "background" : "card");
+    let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first ? "first" : o.background === true ? "background" : "card", permits);
     // an essential read the API's admission refused, with no copy to answer from: asked again after a pause (at least
     // the refusal's Retry-After), every attempt within the one deadline of the caller (`timeoutMs` in all); no attempt
     // when what is left of it is less than the pause and `ESSENTIAL_MIN_ATTEMPT_MS`, and none when the Retry-After alone
@@ -478,7 +504,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const pause = Math.max(ESSENTIAL_RETRY_PAUSE_MS * n, r.retryAfterMs ?? 0);
       if (left < pause + ESSENTIAL_MIN_ATTEMPT_MS) break;
       await sleep(pause);
-      r = await read(url, path, null, left - pause, "first");
+      r = await read(url, path, null, left - pause, "first", permits);
     }
     // the rule's fresh time, or the answer's own max-age when the rule honours it and it is shorter
     const freshOf = (cc: string | null): number => {
@@ -521,14 +547,14 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
       if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
         // a per-visitor read is never the background's: a visitor waits on it
-        const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card");
+        const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card", opt.permits ?? 1);
         if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
         return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
       }
       const key = cacheKey(url);
       const running = inflight.get(key);
       if (running !== undefined) return (await running) as CachedAnswer<T>;
-      const p = answer(key, url, path, policy, timeoutMs, opt.essential === true, opt.first === true).finally(() => inflight.delete(key));
+      const p = answer(key, url, path, policy, timeoutMs, opt.essential === true, opt.first === true, opt.permits ?? 1).finally(() => inflight.delete(key));
       inflight.set(key, p);
       return (await p) as CachedAnswer<T>;
     },
