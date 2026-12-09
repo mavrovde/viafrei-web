@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
-import { createApiCache } from "../src/api/cache.js";
+import { createApiCache, createApiLimiter } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { citiesCard, crossingsCard, fetchMotorwayPageFromApi, junctionSlug, renderMotorwayPage, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
 import type { BlockRead } from "../src/blocks/common.js";
@@ -616,5 +616,73 @@ describe("the motorway page's words", () => {
     }
     expect(exampleOf("listMotorwayCrossings")).toBeDefined();
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("./__golden__/motorway-page-13.tsv");
+  });
+});
+
+/**
+ * The reads one exit page asks the API (a crawler's spread over thousands of exits misses the cache on nearly every
+ * one, and each read waits for a permit of the site key's limiter): no hours (the road page's alone), the area's
+ * cards in one bundled read at the junction's point, and the two reads that decide the page in the first lane.
+ */
+describe("an exit page's API reads", () => {
+  const digest = { baseUrl: "http://digest.invalid", timeoutMs: 50 };
+  const SEG = "exit-115-passau-nord";
+  const exitPage = async (cardsBundle: boolean, o: { readonly limiter?: ReturnType<typeof createApiLimiter>; readonly asked?: string[] } = {}) => {
+    const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
+    mocks.push(m);
+    const fetchImpl: typeof m.fetch = (u, init) => (o.asked?.push(new URL(u).pathname), m.fetch(u, init));
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, ...(o.limiter === undefined ? {} : { limiter: o.limiter }) });
+    const { cache: catalogue } = cacheOf();
+    const r = await resolveMotorwayPage("de", "a3", SEG, digest, new URLSearchParams(), { cache, catalogue, motorway: false, exit: true, cardsBundle });
+    if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
+    return { m, r, paths: m.calls.map((c) => c.url.pathname) };
+  };
+
+  it("asks no timeline: an exit page neither shows today's hours nor credits them; the road page keeps them", async () => {
+    for (const bundle of [true, false]) {
+      const { r, paths } = await exitPage(bundle);
+      expect(paths).not.toContain("/v1/motorways/A3/timeline");
+      expect(r.html).not.toContain('id="mw-tl"');
+    }
+    const { m } = await page("de", {});
+    expect(m.calls.map((c) => c.url.pathname)).toContain("/v1/motorways/A3/timeline");
+  });
+
+  /** The page's own reads (the road's), each once; the area's after them. */
+  const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115", "/v1/lorry-rules/outlook"];
+
+  it("bundled (the default), the area is two reads, the point then its cards: 16 reads, where the page asked 27 with its hours and one read per card", async () => {
+    const { r, paths } = await exitPage(true);
+    expect(r.area?.kind).toBe("ok");
+    expect(paths.slice(0, PAGE.length).sort()).toEqual([...PAGE].sort());
+    expect(paths.slice(PAGE.length)).toEqual(["/v1/location", "/v1/place-cards"]);
+    expect(paths).toHaveLength(16);
+  });
+
+  it("one read per card (WEB_PLACE_CARDS_BUNDLE=0, the rollback) keeps the area's single reads: 26 reads", async () => {
+    const { r, paths } = await exitPage(false);
+    expect(r.area?.kind).toBe("ok");
+    expect(paths).not.toContain("/v1/place-cards");
+    expect(paths.filter((p) => p === "/v1/location")).toHaveLength(1);
+    expect(paths).toHaveLength(26);
+  });
+
+  it("the conditions and the junctions, which decide the page, start before a card read queued ahead of them (the first lane)", async () => {
+    const limiter = createApiLimiter(4);
+    const held = await Promise.all([1, 2, 3, 4].map(() => limiter.acquire("first", 5_000)));
+    const asked: string[] = [];
+    const other = createApiMock();
+    mocks.push(other);
+    const cards = createApiCache({ baseUrl: API_BASE, fetchImpl: (u, init) => (asked.push(new URL(u).pathname), other.fetch(u, init)), env: {}, limiter });
+    const card = cards.get("/v1/weather-risk", { at: "50.00000,8.00000" }, { timeoutMs: 1_500 });
+    const exit = exitPage(true, { limiter, asked });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(asked).toEqual([]);
+    for (const release of held) release!();
+    const { r } = await exit;
+    await card;
+    expect(r.kind).toBe("page");
+    expect(asked.slice(0, 2).sort()).toEqual(["/v1/motorways", "/v1/motorways/A3/conditions"]);
+    expect(asked[2]).toBe("/v1/weather-risk");
   });
 });

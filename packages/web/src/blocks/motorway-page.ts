@@ -478,12 +478,17 @@ function landsOf(lang: Lang, junctions: readonly Junction[]): string[] {
  * The page's reads, all at once: the conditions, the junctions, today's hours, the crossings, the weather, the road
  * weather, the towns below the road, what lies along it (`listMotorwayAlong`: the messages, bridges, detours, border
  * crossings, lorry networks and cameras in one read), the map's lines and the layers; on an exit page the exit's two
- * directions (`getMotorwayExit`), asked as soon as the junctions name the exit's id.
+ * directions (`getMotorwayExit`), asked as soon as the junctions name the exit's id, and no hours (the road page's
+ * alone). The conditions and the junctions, which decide whether there is a page at all, are the page's own reads
+ * (`first`).
  */
 export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: ApiCache, o: { readonly timeoutMs?: number; readonly segment?: string; readonly indexed?: boolean | Promise<boolean>; readonly find?: string } = {}, nowOf: () => Date = () => new Date()): Promise<MotorwayApiAnswer> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const at = { road };
-  const listP = readBlock(cache, lang, "/v1/motorways", { road }, t);
+  // the two reads the page cannot stand without (the conditions and the junctions) are the page's own: they start before
+  // any card read queued at the site's limiter, as a station's or a place's own read does (`first`)
+  const own = { ...t, first: true };
+  const listP = readBlock(cache, lang, "/v1/motorways", { road }, own);
   const segment = o.segment;
   const exitP =
     segment === undefined
@@ -500,9 +505,10 @@ export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: 
   });
   const [indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
     o.indexed ?? false,
-    readBlock(cache, lang, "/v1/motorways/{road}/conditions", at, t),
+    readBlock(cache, lang, "/v1/motorways/{road}/conditions", at, own),
     listP,
-    readBlock(cache, lang, "/v1/motorways/{road}/timeline", at, t),
+    // today's hours are the road page's alone: an exit page neither shows them nor credits them (`liveHead`, `usedAttributions`)
+    segment === undefined ? readBlock(cache, lang, "/v1/motorways/{road}/timeline", at, t) : Promise.resolve(null),
     readBlock(cache, lang, "/v1/motorways/{road}/crossings", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/weather", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/road-weather", at, t),
