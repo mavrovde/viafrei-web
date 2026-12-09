@@ -105,6 +105,23 @@ export function incompleteReason(scores: Readonly<Record<Category, number>>, run
   return `no score for ${missing.join(", ")}${err}`;
 }
 
+/** What one attempt's result carries that the judge reads. */
+export type AttemptResult = { readonly lhr: { readonly categories?: Partial<Record<Category, { readonly score: number | null } | undefined>>; readonly runtimeError?: { code?: string; message?: string } } } | undefined;
+
+/** One attempt's scores, or null when it is incomplete — then one line says which page, which attempt, and why. */
+export function attemptScores(page: string, attempt: number, r: AttemptResult, log: (line: string) => void): Scores | null {
+  if (r === undefined) {
+    log(`  (${page}: attempt ${String(attempt)} incomplete — Lighthouse returned no result)`);
+    return null;
+  }
+  const cats = r.lhr.categories;
+  const s = Object.fromEntries((Object.keys(FLOORS) as Category[]).map((c) => [c, Math.round((cats?.[c]?.score ?? Number.NaN) * 100)])) as Record<Category, number>;
+  const why = incompleteReason(s, r.lhr.runtimeError);
+  if (why === null) return s;
+  log(`  (${page}: attempt ${String(attempt)} incomplete — ${why})`);
+  return null;
+}
+
 export function median(xs: readonly number[]): number {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)]!;
@@ -153,14 +170,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         attempts++;
         const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, chromeLaunch(chromeLauncher.launch, chromium.executablePath()), runWith(lighthouse));
         if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
-        const cats = r?.lhr.categories;
-        const s = Object.fromEntries((Object.keys(FLOORS) as Category[]).map((c) => [c, Math.round((cats?.[c]?.score ?? Number.NaN) * 100)])) as Record<Category, number>;
-        const why = incompleteReason(s, r?.lhr.runtimeError);
-        if (why !== null) {
-          console.log(`  (${page}: attempt ${String(attempts)} incomplete — ${why})`);
-          continue;
-        }
-        rs.push(s);
+        const s = attemptScores(page, attempts, r, console.log);
+        if (s !== null) rs.push(s);
       }
       if (attempts > RUNS) console.log(`  (${page}: ${attempts} attempts for ${rs.length} complete runs)`);
       runs.set(page, rs);
