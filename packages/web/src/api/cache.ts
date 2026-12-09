@@ -53,7 +53,7 @@
 import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
 import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
-import { LIMITER_PROBLEM, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
+import { apiRequestNow, LIMITER_PROBLEM, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
 
@@ -114,6 +114,8 @@ export const LIMITER_MIN_START_MS = SETTINGS.limiterMinStartMs;
  * seconds. With all the permits theirs, a page's reads would wait behind them; with one, three stay for the pages.
  */
 export const BACKGROUND_MAX_IN_FLIGHT = SETTINGS.backgroundMaxInFlight;
+/** Whether the card lane is shared fairly between pages (`createApiLimiter`); off, first in, first out (the rollback). */
+export const API_CARD_FAIR_SHARE = SETTINGS.apiCardFairShare === 1;
 
 /** Who a read is for: the page's own (`first`), a card of a page (`card`), or a held list no visitor waits on (`background`). */
 export type ApiLane = "first" | "card" | "background";
@@ -147,37 +149,74 @@ const LANES: readonly ApiLane[] = ["first", "card", "background"];
  * goes ahead of it (lane order), as it always did; every wait ends at the read's deadline. Permits equal to `max` are
  * valid but slow: such a read starts only on an idle limiter and holds back the card and background lanes behind it,
  * so `max` should be at least twice the bundle's permits (`WEB_PLACE_CARDS_BUNDLE_PERMITS`; the deploy's pairing rule).
+ *
+ * The card lane's fair share (`fairShare`, `WEB_API_CARD_FAIR_SHARE`, on by default): the lane's head is chosen again
+ * at every start and every queued card read, as the queued card read of the page holding the fewest card permits in
+ * flight, the earliest of those (the page is `ownerOf`, the request the read runs for; every read outside a request is
+ * charged to one shared page of its own, so such reads compete as one page and are counted for what they hold). So:
+ *  - a read whose page holds no card permits is never passed by a later read;
+ *  - one page's reads keep their order;
+ *  - a read may be passed while it waits, even at the head (a station page's bundle waiting for its 4 permits is passed
+ *    by a later read of a page holding fewer, which starts in a permit free); its wait is still bounded by its deadline,
+ *    and once its page's other reads have answered it holds none and is passed no more.
+ * A page that queues all its card reads at once (a station page: its own ten and the bundle) thus no longer stands its
+ * whole burst ahead of a page with one card read (a charging or a place page: the bundle), which before waited out the
+ * burst and failed at its deadline (prod 2026-12-09: a charging page's one lost read, the bundle, the page answered at
+ * its budget). The lane order is unchanged. Off, the card lane is first in, first out.
  */
-export function createApiLimiter(max: number): ApiLimiter {
+export function createApiLimiter(max: number, o: { readonly fairShare?: boolean; readonly ownerOf?: () => object | undefined } = {}): ApiLimiter {
   if (!(Number.isInteger(max) && max > 0)) throw new Error("api limiter: the calls in flight must be a positive integer");
   const backgroundMax = Math.max(1, Math.min(BACKGROUND_MAX_IN_FLIGHT, max - 1));
-  type Waiter = { readonly permits: number; readonly grant: (release: (() => void) | null) => void; timer: ReturnType<typeof setTimeout> | null };
+  const fairShare = o.fairShare ?? API_CARD_FAIR_SHARE;
+  const ownerOf = o.ownerOf ?? apiRequestNow;
+  // the one page every read outside a request is charged to
+  const unscoped = {};
+  type Waiter = { readonly permits: number; readonly owner: object; readonly grant: (release: (() => void) | null) => void; timer: ReturnType<typeof setTimeout> | null };
+  // the card permits each page holds in flight
+  const held = new Map<object, number>();
+  const heldBy = (owner: object): number => held.get(owner) ?? 0;
   const queues: Readonly<Record<ApiLane, Waiter[]>> = { first: [], card: [], background: [] };
   let inFlight = 0;
   let background = 0;
   const fits = (lane: ApiLane, permits: number): boolean => inFlight + permits <= max && (lane !== "background" || background + permits <= backgroundMax);
-  const take = (lane: ApiLane, permits: number): (() => void) => {
+  const take = (lane: ApiLane, permits: number, owner: object): (() => void) => {
     inFlight += permits;
     if (lane === "background") background += permits;
+    const mine = lane === "card" ? owner : undefined;
+    if (mine !== undefined) held.set(mine, heldBy(mine) + permits);
     let done = false;
     return () => {
       if (done) return;
       done = true;
       inFlight -= permits;
       if (lane === "background") background -= permits;
+      if (mine !== undefined) {
+        const n = heldBy(mine) - permits;
+        if (n > 0) held.set(mine, n);
+        else held.delete(mine);
+      }
       pump();
     };
+  };
+  // a lane's head: its earliest read, or on the card lane under the fair share the earliest of the page holding fewest
+  const headOf = (lane: ApiLane): number => {
+    const q = queues[lane];
+    if (lane !== "card" || !fairShare) return 0;
+    let best = 0;
+    for (let i = 1; i < q.length; i++) if (heldBy(q[i]!.owner) < heldBy(q[best]!.owner)) best = i;
+    return best;
   };
   // the head of the first lane with a queue starts when it fits; nothing behind it starts before it does
   const pump = (): void => {
     for (;;) {
       const lane = LANES.find((l) => queues[l].length > 0);
       if (lane === undefined) return;
-      const w = queues[lane][0]!;
+      const i = headOf(lane);
+      const w = queues[lane][i]!;
       if (!fits(lane, w.permits)) return;
-      queues[lane].shift();
+      queues[lane].splice(i, 1);
       if (w.timer !== null) clearTimeout(w.timer);
-      w.grant(take(lane, w.permits));
+      w.grant(take(lane, w.permits, w.owner));
     }
   };
   const ahead = (lane: ApiLane): boolean => queues.first.length > 0 || (lane !== "first" && queues.card.length > 0) || (lane === "background" && queues.background.length > 0);
@@ -188,10 +227,11 @@ export function createApiLimiter(max: number): ApiLimiter {
         return Promise.reject(new RangeError(`api limiter: a ${lane} read of ${String(permits)} permits, the lane holds at most ${String(most)}`));
       }
       if (!(waitMs > 0)) return Promise.resolve(null);
-      if (fits(lane, permits) && !ahead(lane)) return Promise.resolve(take(lane, permits));
+      const owner = ownerOf() ?? unscoped;
+      if (fits(lane, permits) && !ahead(lane)) return Promise.resolve(take(lane, permits, owner));
       return new Promise((resolve) => {
         const q = queues[lane];
-        const w: Waiter = { permits, grant: resolve, timer: null };
+        const w: Waiter = { permits, owner, grant: resolve, timer: null };
         w.timer = setTimeout(() => {
           const i = q.indexOf(w);
           if (i >= 0) q.splice(i, 1);
@@ -200,6 +240,8 @@ export function createApiLimiter(max: number): ApiLimiter {
           pump();
         }, waitMs);
         q.push(w);
+        // under the fair share a read just queued may be the lane's head (its page holds fewer card permits)
+        if (lane === "card" && fairShare) pump();
       });
     },
     stats: () => ({ max, inFlight, background, queued: queues.first.length + queues.card.length + queues.background.length }),

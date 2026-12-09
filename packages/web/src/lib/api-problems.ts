@@ -62,6 +62,9 @@ export function noteApiProblem(key: ApiProblemKey): void {
   if (m !== undefined) m.set(key, (m.get(key) ?? 0) + 1);
 }
 
+/** The request this code runs for (its count, one object per request), or undefined outside one: the limiter's page (`createApiLimiter`). */
+export const apiRequestNow = (): object | undefined => scope.getStore();
+
 /** A count's refusals, or undefined for none. */
 export function apiProblemsOf(count: ApiProblemCount | undefined): Readonly<Partial<Record<ApiProblemKey, number>>> | undefined {
   return count === undefined || count.size === 0 ? undefined : Object.fromEntries(count);

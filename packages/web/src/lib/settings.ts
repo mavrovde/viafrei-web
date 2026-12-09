@@ -25,6 +25,7 @@ export type SettingSpec = {
 };
 
 export const SETTING_SPECS = {
+  apiCardFairShare: { env: "WEB_API_CARD_FAIR_SHARE", def: 1, kind: "int", min: 0, max: 1, usedIn: "api/cache.ts `API_CARD_FAIR_SHARE` (on at 1)", doc: "1: the limiter's card lane starts first the queued card read of the page holding the fewest card permits, so a page of one card read (charging, place) does not wait out another page's burst (a station page's); 0: first in, first out, as before (the rollback)." },
   limiterMinStartMs: { env: "WEB_LIMITER_MIN_START_MS", def: 200, kind: "int", min: 20, max: 2000, usedIn: "api/cache.ts `LIMITER_MIN_START_MS`", doc: "A read with this or less left of its deadline is not started (the site key's measured storage time: p50 89 ms, p90 184 ms)." },
   backgroundMaxInFlight: { env: "WEB_BACKGROUND_MAX_IN_FLIGHT", def: 1, kind: "int", min: 1, max: 10, usedIn: "api/cache.ts `BACKGROUND_MAX_IN_FLIGHT`", doc: "Permits the held lists (sitemaps', search's) may hold at once; below VIAFREI_API_MAX_IN_FLIGHT." },
   essentialRetries: { env: "WEB_ESSENTIAL_RETRIES", def: 2, kind: "int", min: 0, max: 10, usedIn: "api/cache.ts `ESSENTIAL_RETRIES`", doc: "How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this)." },

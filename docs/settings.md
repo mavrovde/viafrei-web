@@ -40,6 +40,7 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 
 | Variable | Default | Range | Read in (`packages/web/src/`) | What it bounds |
 |-|-|-|-|-|
+| `WEB_API_CARD_FAIR_SHARE` | 1 | 0–1 | api/cache.ts `API_CARD_FAIR_SHARE` (on at 1) | 1: the limiter's card lane starts first the queued card read of the page holding the fewest card permits, so a page of one card read (charging, place) does not wait out another page's burst (a station page's); 0: first in, first out, as before (the rollback). |
 | `WEB_LIMITER_MIN_START_MS` | 200 | 20–2000 | api/cache.ts `LIMITER_MIN_START_MS` | A read with this or less left of its deadline is not started (the site key's measured storage time: p50 89 ms, p90 184 ms). |
 | `WEB_BACKGROUND_MAX_IN_FLIGHT` | 1 | 1–10 | api/cache.ts `BACKGROUND_MAX_IN_FLIGHT` | Permits the held lists (sitemaps', search's) may hold at once; below VIAFREI_API_MAX_IN_FLIGHT. |
 | `WEB_ESSENTIAL_RETRIES` | 2 | 0–10 | api/cache.ts `ESSENTIAL_RETRIES` | How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this). |
