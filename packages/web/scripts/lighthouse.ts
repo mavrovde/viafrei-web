@@ -97,6 +97,14 @@ export function assertJudgedPage(page: string, finalDisplayedUrl: string): void 
   if (new URL(finalDisplayedUrl).pathname !== page) throw new Error(`${page}: Lighthouse ended on ${finalDisplayedUrl}`);
 }
 
+/** Why a run is not complete (a category without a score), naming Lighthouse's runtime error with it; null when every category scored. */
+export function incompleteReason(scores: Readonly<Record<Category, number>>, runtimeError?: { code?: string; message?: string }): string | null {
+  const missing = (Object.keys(scores) as Category[]).filter((c) => Number.isNaN(scores[c]));
+  if (missing.length === 0) return null;
+  const err = runtimeError === undefined ? "" : `; runtime error ${runtimeError.code ?? "?"}: ${runtimeError.message ?? ""}`;
+  return `no score for ${missing.join(", ")}${err}`;
+}
+
 export function median(xs: readonly number[]): number {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.floor(s.length / 2)]!;
@@ -146,9 +154,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         const r = await measureOnce(`http://127.0.0.1:${port}${page}`, page, chromeLaunch(chromeLauncher.launch, chromium.executablePath()), runWith(lighthouse));
         if (r) assertJudgedPage(page, r.lhr.finalDisplayedUrl);
         const cats = r?.lhr.categories;
-        if (!cats) continue;
-        const s = Object.fromEntries((Object.keys(FLOORS) as Category[]).map((c) => [c, Math.round((cats[c]?.score ?? Number.NaN) * 100)])) as Record<Category, number>;
-        if (Object.values(s).some((v) => Number.isNaN(v))) continue;
+        const s = Object.fromEntries((Object.keys(FLOORS) as Category[]).map((c) => [c, Math.round((cats?.[c]?.score ?? Number.NaN) * 100)])) as Record<Category, number>;
+        const why = incompleteReason(s, r?.lhr.runtimeError);
+        if (why !== null) {
+          console.log(`  (${page}: attempt ${String(attempts)} incomplete — ${why})`);
+          continue;
+        }
         rs.push(s);
       }
       if (attempts > RUNS) console.log(`  (${page}: ${attempts} attempts for ${rs.length} complete runs)`);

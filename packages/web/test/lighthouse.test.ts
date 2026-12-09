@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
 import { autoReloadScript, homeReload } from "../src/lib/auto-reload.js";
-import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
+import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, incompleteReason, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
 
 const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };
 const runsOf = (s: Scores): Scores[] => Array.from({ length: RUNS }, () => s);
@@ -143,5 +143,19 @@ describe("the adapters the gate runs with", () => {
     expect(await run("http://127.0.0.1:1/en", 9101, "/en")).toBe("lhr");
     expect(calls).toEqual([["http://127.0.0.1:1/en", { port: 9101, output: "json", logLevel: "error" }, lighthouseConfig("/en")]]);
     expect(lighthouseConfig("/en").settings.extraHeaders["Accept-Language"]).toBe("en");
+  });
+});
+
+describe("an incomplete Lighthouse run says why it is retried", () => {
+  const full = { performance: 99, accessibility: 100, seo: 100, "best-practices": 100 } as const;
+  it("a run with every category scored and no runtime error is complete", () => {
+    expect(incompleteReason(full)).toBeNull();
+  });
+  it("names each category without a score", () => {
+    expect(incompleteReason({ ...full, performance: Number.NaN, seo: Number.NaN })).toBe("no score for performance, seo");
+  });
+  it("names Lighthouse's runtime error beside the missing categories; a scored run stays complete", () => {
+    expect(incompleteReason({ ...full, performance: Number.NaN }, { code: "NO_FCP", message: "no paint" })).toBe("no score for performance; runtime error NO_FCP: no paint");
+    expect(incompleteReason(full, { code: "PROTOCOL_TIMEOUT" })).toBeNull();
   });
 });
