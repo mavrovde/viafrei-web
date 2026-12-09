@@ -225,8 +225,12 @@ describe("the workflows", () => {
     expect(sn).toContain("./snyk test --all-projects --severity-threshold=high");
     for (const f of files) if (f !== "snyk.yml") expect(text(f), `${f} runs the Snyk CLI`).not.toMatch(/snyk test/u);
     const r = text("release.yml");
-    expect(r).toMatch(/\n {2}snyk:\n {4}name: Snyk \(dependencies\)\n {4}needs: gate\n {4}if: needs\.gate\.outputs\.publish == 'true'\n[\s\S]*? {4}uses: \.\/\.github\/workflows\/snyk\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.gate\.outputs\.commit \}\}/u);
+    expect(r).toMatch(/\n {2}snyk:\n {4}name: Snyk \(dependencies\)\n {4}needs: gate\n {4}if: needs\.gate\.outputs\.publish == 'true' && inputs\.skip_snyk != true\n[\s\S]*? {4}uses: \.\/\.github\/workflows\/snyk\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.gate\.outputs\.commit \}\}/u);
     expect(r).toMatch(/\n {2}publish:\n {4}name: [^\n]+\n {4}needs: \[gate, web, snyk\]\n/u);
+    // Snyk may be left out only by the skip_snyk dispatch input, off by default; publish still needs the web job.
+    expect(r).toMatch(/\n {6}skip_snyk:\n {8}description: [^\n]+\n {8}type: boolean\n {8}default: false\n/u);
+    expect(r).toContain("${{ !cancelled() && needs.gate.result == 'success' && needs.gate.outputs.publish == 'true' && needs.web.result == 'success' &&");
+    expect(r).toContain("(needs.snyk.result == 'success' || (inputs.skip_snyk == true && needs.snyk.result == 'skipped')) }}");
   });
 
   // The guard step's own shell text, run in both directions with the shell GitHub runs a step with.
@@ -341,8 +345,12 @@ describe("the workflows", () => {
     expect(web).toContain("SHARDS: ${{ needs.web-e2e.result }}");
     expect(web).toContain("JUDGED: ${{ needs.web-judge.result }}");
     // publish needs it, so a failure blocks the signed image; verify, tag and the page need publish
-    expect(job(r, "publish")).toMatch(/^ {4}name: [^\n]+\n {4}needs: \[gate, web, snyk\]\n {4}if: needs\.gate\.outputs\.publish == 'true'\n/u);
+    expect(job(r, "publish")).toMatch(/^ {4}name: [^\n]+\n {4}needs: \[gate, web, snyk\]\n(?: {4}#[^\n]*\n)* {4}if: >-\n {6}\$\{\{ !cancelled\(\) && needs\.gate\.result == 'success' && needs\.gate\.outputs\.publish == 'true' && needs\.web\.result == 'success' &&\n/u);
     for (const j of ["verify", "tag", "release-page"]) expect(job(r, j), j).toMatch(/^ {4}name: [^\n]+\n {4}needs: \[gate, publish[\],]/u);
+    // explicit conditions: with Snyk skipped by skip_snyk, a default success() would skip the whole chain after publish
+    expect(job(r, "verify")).toContain("    if: ${{ !cancelled() && needs.publish.result == 'success' }}\n");
+    expect(job(r, "tag")).toContain("    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.verify.result == 'success' }}\n");
+    expect(job(r, "release-page")).toContain("    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.tag.result == 'success' }}\n");
     // a dispatch on a branch is the browser job alone: the gate checks nothing out and sets no publish
     const gate = job(r, "gate");
     expect(gate).toContain("      browser: ${{ steps.on.outputs.browser }}\n");

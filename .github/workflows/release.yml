@@ -83,7 +83,15 @@ on:
   # Started ON the tag (gh workflow run release.yml --ref vX.Y.Z): by
   # release-please.yml once it has created the tag, or by a maintainer to retry.
   # On a branch (--ref <branch>): the browser job alone, nothing published.
+  # skip_snyk: only by a maintainer's dispatch on a tag, on the owner's word for that one release, when Snyk
+  # itself cannot run (an expired token, an outage); off by default, and a push or Release Please's dispatch
+  # never sets it. The run then says so in a warning, and every other gate still holds.
   workflow_dispatch:
+    inputs:
+      skip_snyk:
+        description: "Publish without the Snyk job (owner's one-time decision; Snyk itself unavailable)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -353,7 +361,7 @@ jobs:
   snyk:
     name: Snyk (dependencies)
     needs: gate
-    if: needs.gate.outputs.publish == 'true'
+    if: needs.gate.outputs.publish == 'true' && inputs.skip_snyk != true
     permissions:
       contents: read
       security-events: write
@@ -366,7 +374,11 @@ jobs:
   publish:
     name: Build, check, sign, attest, publish
     needs: [gate, web, snyk]
-    if: needs.gate.outputs.publish == 'true'
+    # !cancelled(): a skipped Snyk job would otherwise skip this one (a skipped ancestor skips every default-if descendant). Snyk must have passed, or have been skipped by the
+    # skip_snyk dispatch input alone; the web job must have passed either way.
+    if: >-
+      ${{ !cancelled() && needs.gate.result == 'success' && needs.gate.outputs.publish == 'true' && needs.web.result == 'success' &&
+      (needs.snyk.result == 'success' || (inputs.skip_snyk == true && needs.snyk.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     # measured 2.3 min (release run 43794891967); capped at 15 with every job here
     timeout-minutes: 15
@@ -485,6 +497,7 @@ jobs:
   verify:
     name: Verify the published image
     needs: [gate, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -531,6 +544,7 @@ jobs:
   tag:
     name: Tag the verified digest
     needs: [gate, publish, verify]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.verify.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -576,6 +590,7 @@ jobs:
   release-page:
     name: Publish the release page
     needs: [gate, publish, tag]
+    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.tag.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
