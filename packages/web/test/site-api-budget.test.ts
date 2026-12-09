@@ -149,7 +149,11 @@ describe("the limiter", () => {
       expect(await cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: 300 })).toEqual({ state: "error" });
       expect(Date.now() - s0).toBeGreaterThanOrEqual(300 - LIMITER_MIN_START_MS - 20);
       expect(Date.now() - s0).toBeLessThan(300);
-      expect(apiProblemsNow()).toEqual({ limiter: 1 });
+      // the refusal's diagnostics: one permit in flight, held since the first read started; nothing else queued
+      const p = apiProblemsNow() ?? {};
+      expect(Object.keys(p).sort()).toEqual(["limiter", "limiter_in_flight", "limiter_late_ms", "limiter_oldest_ms", "limiter_queued"]);
+      expect(p).toMatchObject({ limiter: 1, limiter_in_flight: 1, limiter_queued: 0 });
+      expect(p.limiter_oldest_ms).toBeGreaterThanOrEqual(300 - LIMITER_MIN_START_MS - 20);
       release();
       expect(await first).toEqual({ state: "error" });
     });
@@ -162,7 +166,8 @@ describe("the limiter", () => {
     const cache = site(() => (calls++, Promise.resolve(refusal(200, "never"))));
     await withApiProblems(async () => {
       expect(await cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 50 })).toEqual({ state: "error" });
-      expect(apiProblemsNow()).toEqual({ limiter: 1 });
+      // refused at once with no wait left: told apart from a queued read's refusal, with the limiter idle
+      expect(apiProblemsNow()).toEqual({ limiter: 1, limiter_no_time: 1, limiter_in_flight: 0, limiter_queued: 0, limiter_oldest_ms: 0 });
     });
     expect(calls).toBe(0);
     expect(cache.stats().apiCalls).toBe(0);
@@ -237,7 +242,7 @@ describe("the limiter", () => {
     const sites = m.calls.filter((c) => c.operationId === "getChargingSite");
     expect(sites).toHaveLength(10);
     // what did not fit the deadline is the limiter's, never the API's
-    expect(Object.keys(problems ?? {}).filter((k) => k !== "limiter")).toEqual([]);
+    expect(Object.keys(problems ?? {}).filter((k) => !k.startsWith("limiter"))).toEqual([]);
     const late = problems?.limiter ?? 0;
     // within the pages' one deadline (2 s) and the cards' last answer
     expect(ms).toBeLessThan(2_000 + 300);
@@ -361,7 +366,7 @@ describe("the limiter counts API permits: a bundled read holds the API's cards s
       expect(Date.now() - t0).toBeGreaterThanOrEqual(400 - LIMITER_MIN_START_MS - 20);
       expect(Date.now() - t0).toBeLessThan(400);
       expect(cards.weather).toBeNull();
-      expect(apiProblemsNow()).toEqual({ limiter: 1 });
+      expect(apiProblemsNow()).toMatchObject({ limiter: 1, limiter_in_flight: 1, limiter_queued: 0 });
     });
     held!();
     expect(calls).toBe(0);

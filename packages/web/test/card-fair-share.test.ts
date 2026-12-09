@@ -154,6 +154,6 @@ describe("the card lane's fair share", () => {
       return charging;
     };
     expect(await run(true)).toEqual({ state: "fresh", problems: undefined });
-    expect(await run(false)).toEqual({ state: "error", problems: { limiter: 1 } });
+    expect(await run(false)).toMatchObject({ state: "error", problems: { limiter: 1, limiter_in_flight: 8 } });
   }, 10_000);
 });
