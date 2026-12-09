@@ -331,6 +331,10 @@ describe("the fuel fragment from the API: never for a crawler", () => {
     const person = setup({ describeLocation: loc("koeln") });
     expect(await fuelHereFromApi(h(PERSON["user-agent"]), "de", { cache: person.cache, timeoutMs: 2_000, geoipFile: undefined, geo })).toEqual({ label: "Köln", slug: "koeln" });
     expect(person.m.calls.map((c) => c.operationId)).toEqual(["describeLocation"]);
+    // the IP cell is the visitor's own point: read again on the next view and never kept, though a page's own point is
+    expect(await fuelHereFromApi(h(PERSON["user-agent"]), "de", { cache: person.cache, timeoutMs: 2_000, geoipFile: undefined, geo })).toEqual({ label: "Köln", slug: "koeln" });
+    expect(person.m.calls.map((c) => c.operationId)).toEqual(["describeLocation", "describeLocation"]);
+    expect(person.cache.stats().entries).toBe(0);
     const none = setup({ describeLocation: loc(null) });
     expect(await fuelHereFromApi(h(PERSON["user-agent"]), "de", { cache: none.cache, timeoutMs: 2_000, geoipFile: undefined, geo })).toBeNull();
   });

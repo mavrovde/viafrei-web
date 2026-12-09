@@ -91,7 +91,7 @@ describe("the API reads of one charging page", () => {
     expect(LIVE_LANGS).toHaveLength(22);
     for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW, cardsBundle: false })).kind, l).toBe("page");
     // German 14; English 14 shared by 21 languages, the whereabouts (`/v1/location` at the site's own point) too:
-    // 14 + 14 (before 0.11.3 the whereabouts were never kept, 48 reads)
+    // 14 + 14 (before this change the whereabouts were never kept: 48 reads)
     expect(m.calls).toHaveLength(28);
     expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(2);
     // every other URL is asked at most twice, once with lang=de and once with lang=en
