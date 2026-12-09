@@ -398,7 +398,17 @@ describe("the exit page's place cards", () => {
     expect(all(r.area.html, "a.place__page")).toEqual([]);
     expect(`${r.html}${r.area.html}`).not.toMatch(FUEL);
     expect(m.calls.some((c) => /fuel/u.test(c.url.pathname))).toBe(false);
-    expect(m.calls.find((c) => c.operationId === "listRoadConditions")?.url.searchParams.get("at")).toBe("48.60000,13.40000");
+    // bundled (the default): the point described once, then its cards in one read at the junction's point
+    expect(m.calls.filter((c) => c.operationId === "describeLocation").map((c) => c.url.searchParams.get("at"))).toEqual(["48.60000,13.40000"]);
+    expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => c.url.searchParams.get("at"))).toEqual(["48.60000,13.40000"]);
+    expect(m.calls.some((c) => c.operationId === "listRoadConditions")).toBe(false);
+    // one read per card (WEB_PLACE_CARDS_BUNDLE=0): each card's own read at the same point
+    const single = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }) } });
+    const r0 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: single.cache, catalogue: single.cache, motorway: false, exit: true, cardsBundle: false });
+    if (r0.kind !== "page" || r0.area?.kind !== "ok") throw new Error(`no area: ${r0.kind}`);
+    expect(r0.area.html).toMatch(AREA_SHAPE);
+    expect(single.m.calls.some((c) => c.operationId === "listPlaceCards")).toBe(false);
+    expect(single.m.calls.find((c) => c.operationId === "listRoadConditions")?.url.searchParams.get("at")).toBe("48.60000,13.40000");
   });
 
   // The fuel card is a slot the page's one script fills (lib/place-fuel.ts placeFuelScript): it reads the prices for
@@ -422,6 +432,8 @@ describe("the exit page's place cards", () => {
     expect(hrefs).toEqual(["/de/place/passau"]);
     expect(pattern.exec(hrefs[0] ?? "")?.[2]).toBe("passau");
     expect(m.calls.find((c) => c.operationId === "describeLocation")?.url.searchParams.get("at")).toBe("48.60000,13.40000");
+    // the bundle is asked for the Gemeinde the one description named: its neighbouring towns and its zone in it
+    expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => [c.url.searchParams.get("place"), c.url.searchParams.get("city")])).toEqual([["passau", "Passau"]]);
     // only the nearest Gemeinde (inside false): still linked, as the digest links a point's NEAREST Gemeinde
     const near = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: { ...gemeinde, inside: false } } }) } });
     const r1 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: near.cache, catalogue: near.cache, motorway: false, exit: true });
