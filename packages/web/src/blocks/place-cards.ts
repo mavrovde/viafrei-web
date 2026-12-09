@@ -1466,8 +1466,8 @@ export async function placeCardsArea(
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   // the point's Gemeinde beside the cards' reads: the link by which the page's script reads the fuel card's prices, the
   // place whose neighbouring towns are listed and whose zone entry is read. `place`: the caller's own `describeLocation`
-  // read of the same point (a station's, a charging site's), so the point is described once per page (`/v1/location`
-  // is never kept), or null for none; else read here.
+  // read of the same point (a station's, a charging site's), so the point is described once per page, or null for none;
+  // else read here (a page's own point is kept, `SITE_CACHE_RULES`).
   const place = Promise.resolve(o.place === undefined ? gemeindeOfPoint(cache, lang, at, { ...t, nearest: true }) : o.place);
   const singleReads = async (): Promise<PlaceCardReads> => {
     const aroundPoint = place.then((g) =>

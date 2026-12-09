@@ -374,9 +374,9 @@ describe("a no-store bundle costs no more reads than its cards' single reads (WE
     const single = await views(false);
     expect(bundles(bundled)).toBe(1);
     expect(bundled.calls.length).toBeLessThanOrEqual(single.calls.length);
-    // repeat views cost no card read in either mode: every cached read is one the first view made; the whereabouts
-    // (`/v1/location`) are never cached and are read once per view in both modes alike
-    const cached = (m: ApiMock) => m.calls.filter((c) => c.operationId !== "describeLocation");
+    // repeat views cost no read in either mode: every read is one the first view made, the whereabouts
+    // (`/v1/location` at the page's own point) included
+    const cached = (m: ApiMock) => m.calls;
     expect(cached(bundled).length).toBe(new Set(cached(bundled).map((c) => c.url.toString())).size);
     expect(cached(single).length).toBe(new Set(cached(single).map((c) => c.url.toString())).size);
     expect(counts(bundled)["describeLocation"]).toBe(counts(single)["describeLocation"]);

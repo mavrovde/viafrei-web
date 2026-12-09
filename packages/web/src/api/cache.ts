@@ -243,6 +243,9 @@ export function retryAfterMsOf(v: string | null, nowMs: number = Date.now()): nu
  */
 export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
   "/v1/driving-rules": { freshMs: SETTINGS.drivingRulesFreshMs, maxStaleMs: SETTINGS.drivingRulesMaxStaleMs },
+  // a page's own point (a station, a charging site, an exit, a place, a picked postcode) described by reference data;
+  // a visitor's own point is read with `visitor: true` and never kept
+  "/v1/location": { freshMs: SETTINGS.locationFreshMs, maxStaleMs: SETTINGS.locationMaxStaleMs },
   "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
   "/v1/place-cards": { ...DEFAULT_RULE, honourCacheControl: true, partsOf: answeredCards },
 };
@@ -272,11 +275,10 @@ export const ENTRY_OVERHEAD_BYTES = 256;
  * - the key's own account (`/v1/key`);
  * - a visitor's watch (`/v1/watch`) and a visitor's refresh (`/v1/refreshes/{id}`);
  * - the API's live pressure word (`/v1/pressure`), which a copy would hide;
- * - a description of a position (`/v1/location`), which is the visitor's;
  * - the national fuel board (`/v1/fuel/board`), read on every view of the fuel page (owner 2026-12-08): the API says
  *   private, no-store, and a kept copy would show a price past its time.
  */
-export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/location", "/v1/fuel/board"]);
+export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/board"]);
 /** The query parameter that carries a visitor's acceptance of the terms: a read with it is the visitor's own. */
 export const CONSENT_PARAM = "accept_terms";
 

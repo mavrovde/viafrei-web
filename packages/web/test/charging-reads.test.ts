@@ -85,15 +85,15 @@ describe("the API reads of one charging page", () => {
     expect(m.calls).toHaveLength(14);
   });
 
-  it("a crawler's sweep of one page in the 22 site languages asks 48 reads, not 22 x 14: the 21 that ask lang=en share theirs, all but the whereabouts", async () => {
+  it("a crawler's sweep of one page in the 22 site languages asks 28 reads, not 22 x 14: the 21 that ask lang=en share theirs, the whereabouts too", async () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
     expect(LIVE_LANGS).toHaveLength(22);
     for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW, cardsBundle: false })).kind, l).toBe("page");
-    // German 14; English 14 shared by 21 languages, but for the whereabouts (`/v1/location`, NEVER_CACHED: a position
-    // is the visitor's), asked by each of the 21: 14 + 13 + 21
-    expect(m.calls).toHaveLength(48);
-    expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(22);
+    // German 14; English 14 shared by 21 languages, the whereabouts (`/v1/location` at the site's own point) too:
+    // 14 + 14 (before this change the whereabouts were never kept: 48 reads)
+    expect(m.calls).toHaveLength(28);
+    expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(2);
     // every other URL is asked at most twice, once with lang=de and once with lang=en
     const byUrl = new Map<string, number>();
     for (const c of m.calls.filter((x) => x.operationId !== "describeLocation")) {
@@ -104,7 +104,7 @@ describe("the API reads of one charging page", () => {
     expect(Math.max(...byUrl.values())).toBeLessThanOrEqual(2);
   });
 
-  it("the same page a minute later asks only what changes by the minute: the zone and the speed cell are kept", async () => {
+  it("the same page a minute later asks only what changes by the minute: the zone, the speed cell and the whereabouts are kept", async () => {
     let clock = NOW.getTime();
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES, now: () => clock });
@@ -115,9 +115,10 @@ describe("the API reads of one charging page", () => {
     const again = m.calls.slice(before).map((c) => c.operationId);
     expect(again).not.toContain("getDrivingRules");
     expect(again).not.toContain("listSpeedCameras");
+    expect(again).not.toContain("describeLocation");
     // the default rule's life (30 s) is past: the live reads are asked again
     expect(again).toContain("getChargingSite");
-    expect(again).toHaveLength(14 - 2);
+    expect(again).toHaveLength(14 - 3);
   });
 
   it("a neighbouring site of the same speed cell, its page read next, does not ask the speed cameras again", async () => {
