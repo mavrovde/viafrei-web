@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.2](https://github.com/mavrovde/viafrei-web/compare/v0.11.1...v0.11.2) (2026-12-09)
+
+
+### Fixed
+
+* **motorway:** an exit page reads its area in one bundle and its deciding reads first ([#152](https://github.com/mavrovde/viafrei-web/issues/152)) ([fa6746e](https://github.com/mavrovde/viafrei-web/commit/fa6746e4cf03ef8ec70c9c14b5c410e9a823bfc5))
+
 ## [0.11.1](https://github.com/mavrovde/viafrei-web/compare/v0.11.0...v0.11.1) (2026-12-08)
 
 
