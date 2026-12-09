@@ -520,11 +520,14 @@ describe("release-please.yml creates the annotated tag and reads it back", () =>
     }
     return body.join("\n");
   };
-  const runCreate = (lag: number): { status: number | null; out: string } => {
+  const runCreate = (lag: number, opts: { exists?: boolean; noise?: boolean } = {}): { status: number | null; out: string; calls: string } => {
     const dir = mkdtempSync(join(tmpdir(), "rp-create-"));
     writeFileSync(join(dir, "gh"), [
       "#!/usr/bin/env bash",
       `d="${dir}"`,
+      'echo "$*" >> "$d/calls"',
+      ...(opts.exists === true ? ['touch "$d/made"'] : []),
+      ...(opts.noise === true ? ['echo "A new release of gh is available" >&2'] : []),
       'case "$*" in',
       '  *"-X POST"*git/tags*) echo obj1;;',
       '  *"-X POST"*git/refs*) touch "$d/made";;',
@@ -543,7 +546,8 @@ describe("release-please.yml creates the annotated tag and reads it back", () =>
         env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, GH_REPO: "o/r", TAG: "v9.9.9", SHA, GITHUB_STEP_SUMMARY: join(dir, "summary"), READBACK_ATTEMPTS: "3", READBACK_PAUSE_S: "0" },
         encoding: "utf8",
       });
-      return { status: r.status, out: r.stdout + r.stderr };
+      const calls = existsSync(join(dir, "calls")) ? readFileSync(join(dir, "calls"), "utf8") : "";
+      return { status: r.status, out: r.stdout + r.stderr, calls };
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -556,10 +560,23 @@ describe("release-please.yml creates the annotated tag and reads it back", () =>
     expect(late.out).toContain("read-back 1 of 3");
   });
 
-  it("a ref still unread after every attempt fails the step, naming the last answer", () => {
+  it("a ref still unread after every attempt fails the step, logging each answer and naming the last", () => {
     const r = runCreate(3);
     expect(r.status).not.toBe(0);
-    expect(r.out).toContain("is not an annotated tag (read back: no answer)");
+    expect(r.out).toContain("read-back 3 of 3: gh: Not Found (HTTP 404)");
+    expect(r.out).toContain("is not an annotated tag (read back: gh: Not Found (HTTP 404))");
+  });
+
+  it("a notice gh writes to stderr beside a good answer does not refuse the tag", () => {
+    const r = runCreate(0, { noise: true });
+    expect(r.status, r.out).toBe(0);
+  });
+
+  it("a tag that exists already is refused and never moved: nothing is created", () => {
+    const r = runCreate(0, { exists: true });
+    expect(r.status).not.toBe(0);
+    expect(r.out).toContain("exists already");
+    expect(r.calls).not.toContain("-X POST");
   });
 
   it("the attempts and the pause are the step's named settings", () => {

@@ -232,13 +232,13 @@ jobs:
             -f "tagger[date]=$(date -u +%Y-%m-%dT%H:%M:%SZ)" --jq .sha)
           # Creating the ref fails when the tag appeared meanwhile: refused, not moved.
           gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$obj" > /dev/null
-          type=""
+          type="" last="no answer" err=$(mktemp)
           for ((i = 1; i <= READBACK_ATTEMPTS; i++)); do
-            type=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.type 2>&1) && break
-            echo "read-back $i of $READBACK_ATTEMPTS: $type"; type=""
+            type=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.type 2>"$err") && break
+            last=$(<"$err"); echo "read-back $i of $READBACK_ATTEMPTS: $last"; type=""
             if (( i < READBACK_ATTEMPTS )); then sleep "$READBACK_PAUSE_S"; fi
           done
-          [[ $type == tag ]] || { echo "::error::$TAG is not an annotated tag (read back: ${type:-no answer})"; exit 1; }
+          [[ $type == tag ]] || { echo "::error::$TAG is not an annotated tag (read back: ${type:-$last})"; exit 1; }
           [[ $(gh api "repos/$GH_REPO/git/tags/$obj" --jq .object.sha) == "$SHA" ]] || { echo "::error::$TAG does not name $SHA"; exit 1; }
           echo "created the annotated tag $TAG on $SHA" >> "$GITHUB_STEP_SUMMARY"
       - name: Start release.yml on the tag, and see its run start
