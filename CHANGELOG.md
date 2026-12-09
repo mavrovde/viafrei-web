@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.5](https://github.com/mavrovde/viafrei-web/compare/v0.11.4...v0.11.5) (2026-12-09)
+
+
+### Fixed
+
+* **release:** a maintainer's dispatch may publish without the Snyk job when Snyk itself cannot run ([#161](https://github.com/mavrovde/viafrei-web/issues/161)) ([b6c47f4](https://github.com/mavrovde/viafrei-web/commit/b6c47f4ec4e591a6f7b1ac1a918448d1d2a419d2))
+
 ## [0.11.4](https://github.com/mavrovde/viafrei-web/compare/v0.11.3...v0.11.4) (2026-12-09)
 
 
