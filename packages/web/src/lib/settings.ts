@@ -40,6 +40,8 @@ export const SETTING_SPECS = {
   drivingRulesMaxStaleMs: { env: "WEB_DRIVING_RULES_MAX_STALE_MS", def: 86_400_000, kind: "int", min: 8_640_000, max: 864_000_000, usedIn: "api/cache.ts `SITE_CACHE_RULES`", doc: "/v1/driving-rules: last good copy kept this long." },
   locationFreshMs: { env: "WEB_LOCATION_FRESH_MS", def: 21_600_000, kind: "int", min: 2_160_000, max: 216_000_000, usedIn: "api/cache.ts `SITE_CACHE_RULES`", doc: "/v1/location at a page's own point (reference data: town, Land, junction, zone): served without asking for this long; a visitor's own point is never kept." },
   locationMaxStaleMs: { env: "WEB_LOCATION_MAX_STALE_MS", def: 86_400_000, kind: "int", min: 8_640_000, max: 864_000_000, usedIn: "api/cache.ts `SITE_CACHE_RULES`", doc: "/v1/location at a page's own point: last good copy kept this long." },
+  stationsNearFreshMs: { env: "WEB_STATIONS_NEAR_FRESH_MS", def: 3_600_000, kind: "int", min: 360_000, max: 36_000_000, usedIn: "api/cache.ts `SITE_CACHE_RULES`", doc: "/v1/stations (the station page's stations near its point: the station register's names, points, modes and slugs, nothing live) served without asking for this long; the default rule's 30 s re-asked it on every view of a page in each language past that." },
+  stationsNearMaxStaleMs: { env: "WEB_STATIONS_NEAR_MAX_STALE_MS", def: 21_600_000, kind: "int", min: 2_160_000, max: 216_000_000, usedIn: "api/cache.ts `SITE_CACHE_RULES`", doc: "/v1/stations: last good copy kept this long." },
   speedCamerasFreshMs: { env: "WEB_SPEED_CAMERAS_FRESH_MS", def: 3_600_000, kind: "int", min: 360_000, max: 36_000_000, usedIn: "api/cache.ts `SITE_CACHE_RULES`", doc: "/v1/speed-cameras: served without asking for this long." },
   speedCamerasMaxStaleMs: { env: "WEB_SPEED_CAMERAS_MAX_STALE_MS", def: 21_600_000, kind: "int", min: 2_160_000, max: 216_000_000, usedIn: "api/cache.ts `SITE_CACHE_RULES`", doc: "/v1/speed-cameras: last good copy kept this long." },
   readTimeoutCeilingMs: { env: "WEB_READ_TIMEOUT_CEILING_MS", def: 2_000, kind: "int", min: 200, max: 20_000, usedIn: "lib/env.ts `MAX_TILE_TIMEOUT_MS`, `MAX_PLACE_TIMEOUT_MS`", doc: "The most WEB_TILE_TIMEOUT_MS and WEB_PLACE_TIMEOUT_MS may say (#1166: the edge proxy outlasts it by far); their default when unset, if lower than 2 s." },
@@ -194,7 +196,7 @@ export const READ_DEADLINES: readonly SettingKey[] = [
 ];
 /** Pairs of a fresh time and the stale limit it may not pass. */
 const RULE_PAIRS: readonly (readonly [SettingKey, SettingKey])[] = [
-  ["apiDefaultFreshMs", "apiDefaultMaxStaleMs"], ["drivingRulesFreshMs", "drivingRulesMaxStaleMs"], ["locationFreshMs", "locationMaxStaleMs"],
+  ["apiDefaultFreshMs", "apiDefaultMaxStaleMs"], ["drivingRulesFreshMs", "drivingRulesMaxStaleMs"], ["locationFreshMs", "locationMaxStaleMs"], ["stationsNearFreshMs", "stationsNearMaxStaleMs"],
   ["speedCamerasFreshMs", "speedCamerasMaxStaleMs"], ["searchHeldFreshMs", "searchHeldMaxStaleMs"], ["catalogueFreshMs", "catalogueMaxStaleMs"],
 ];
 export const HEAP_SHARE_KEYS = ["heapShareApi", "heapShareSearch", "heapShareSitemap", "heapShareMotorway", "heapShareStation"] as const;

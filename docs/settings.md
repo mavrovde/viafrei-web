@@ -55,6 +55,8 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_DRIVING_RULES_MAX_STALE_MS` | 86400000 | 8640000–864000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/driving-rules: last good copy kept this long. |
 | `WEB_LOCATION_FRESH_MS` | 21600000 | 2160000–216000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/location at a page's own point (reference data: town, Land, junction, zone): served without asking for this long; a visitor's own point is never kept. |
 | `WEB_LOCATION_MAX_STALE_MS` | 86400000 | 8640000–864000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/location at a page's own point: last good copy kept this long. |
+| `WEB_STATIONS_NEAR_FRESH_MS` | 3600000 | 360000–36000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/stations (the station page's stations near its point: the station register's names, points, modes and slugs, nothing live) served without asking for this long; the default rule's 30 s re-asked it on every view of a page in each language past that. |
+| `WEB_STATIONS_NEAR_MAX_STALE_MS` | 21600000 | 2160000–216000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/stations: last good copy kept this long. |
 | `WEB_SPEED_CAMERAS_FRESH_MS` | 3600000 | 360000–36000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/speed-cameras: served without asking for this long. |
 | `WEB_SPEED_CAMERAS_MAX_STALE_MS` | 21600000 | 2160000–216000000 | api/cache.ts `SITE_CACHE_RULES` | /v1/speed-cameras: last good copy kept this long. |
 | `WEB_READ_TIMEOUT_CEILING_MS` | 2000 | 200–20000 | lib/env.ts `MAX_TILE_TIMEOUT_MS`, `MAX_PLACE_TIMEOUT_MS` | The most WEB_TILE_TIMEOUT_MS and WEB_PLACE_TIMEOUT_MS may say (#1166: the edge proxy outlasts it by far); their default when unset, if lower than 2 s. |
