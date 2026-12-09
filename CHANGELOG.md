@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.6](https://github.com/mavrovde/viafrei-web/compare/v0.11.5...v0.11.6) (2026-12-09)
+
+
+### Fixed
+
+* **limiter:** refuse a queued read only after the turn's I/O; state what the limiter held at each refusal ([#163](https://github.com/mavrovde/viafrei-web/issues/163)) ([887f942](https://github.com/mavrovde/viafrei-web/commit/887f942bd3dea59dc96458216b0348b5ab9b8922))
+
 ## [0.11.5](https://github.com/mavrovde/viafrei-web/compare/v0.11.4...v0.11.5) (2026-12-09)
 
 
