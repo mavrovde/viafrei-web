@@ -2,6 +2,15 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.4](https://github.com/mavrovde/viafrei-web/compare/v0.11.3...v0.11.4) (2026-12-09)
+
+
+### Fixed
+
+* **lighthouse:** an incomplete run says why it is retried ([#159](https://github.com/mavrovde/viafrei-web/issues/159)) ([abb8c4f](https://github.com/mavrovde/viafrei-web/commit/abb8c4f674b3bfa687135f51d1f091fc5197c63d))
+* **limiter:** share the card lane fairly between pages ([#160](https://github.com/mavrovde/viafrei-web/issues/160)) ([e19b806](https://github.com/mavrovde/viafrei-web/commit/e19b8067a0828818a0a8caccc3e396167a6ae998))
+* **release:** read a new tag back with bounded retries ([#157](https://github.com/mavrovde/viafrei-web/issues/157)) ([876d492](https://github.com/mavrovde/viafrei-web/commit/876d4924d8b5e63ab2d694757c029997176a9cfe))
+
 ## [0.11.3](https://github.com/mavrovde/viafrei-web/compare/v0.11.2...v0.11.3) (2026-12-09)
 
 
