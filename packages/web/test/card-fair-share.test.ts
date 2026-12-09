@@ -43,6 +43,8 @@ async function burstThenBundle(fairShare: boolean): Promise<readonly string[]> {
   expect(grants.every((g) => g !== null)).toBe(true);
   for (let i = 0; i < 20 && l.stats().inFlight > 0; i++) await sleep(0);
   expect(l.stats()).toEqual({ max: 8, inFlight: 0, background: 0, queued: 0 });
+  // every queued read started once: the station page's eight and its bundle, and the charging bundle
+  expect(order).toHaveLength(10);
   return order;
 }
 
@@ -64,7 +66,7 @@ describe("the card lane's fair share", () => {
     expect(await burstThenBundle(false)).toEqual([...Array.from({ length: 8 }, (_, i) => `station${String(i)}`), "stationBundle", "chargingBundle"]);
   });
 
-  it("reads of one page, or outside any request, keep first in, first out", async () => {
+  it("reads outside any request share one page: among themselves first in, first out", async () => {
     const l = createApiLimiter(1, { fairShare: true, ownerOf: () => undefined });
     const order: number[] = [];
     const held = await l.acquire("card", 1_000);
@@ -72,6 +74,61 @@ describe("the card lane's fair share", () => {
     held!();
     await Promise.all(reads);
     expect(order).toEqual([1, 2, 3]);
+  });
+
+  it("reads outside any request are charged what they hold: a queued one does not pass a page holding fewer", async () => {
+    const page = {};
+    let now: object | undefined;
+    const l = createApiLimiter(5, { fairShare: true, ownerOf: () => now });
+    // three permits held outside any request, two by the page: the limiter is full
+    now = undefined;
+    const outside = await Promise.all([l.acquire("card", 1_000), l.acquire("card", 1_000), l.acquire("card", 1_000)]);
+    now = page;
+    const pages = await Promise.all([l.acquire("card", 1_000), l.acquire("card", 1_000)]);
+    const order: string[] = [];
+    // the read outside a request queues first, the page's after it
+    now = undefined;
+    const late = l.acquire("card", 1_000).then((r) => (order.push("outside"), r));
+    now = page;
+    const mine = l.acquire("card", 1_000).then((r) => (order.push("page"), r));
+    await sleep(0);
+    expect(order).toEqual([]);
+    // one permit free: the page holds one, the reads outside a request three: the page's read starts
+    pages[0]!();
+    await sleep(0);
+    expect(order).toEqual(["page"]);
+    // another free: now the page holds two (its queued read started), the reads outside three, and theirs is the only one queued
+    pages[1]!();
+    await sleep(0);
+    expect(order).toEqual(["page", "outside"]);
+    for (const r of [...outside, await mine, await late]) r!();
+    expect(l.stats()).toEqual({ max: 5, inFlight: 0, background: 0, queued: 0 });
+  });
+
+  it("a later read of a page holding none passes a blocked head: a station bundle waiting for 4 permits while 1 is free", async () => {
+    const station = {};
+    const charging = {};
+    let now: object = station;
+    const l = createApiLimiter(8, { fairShare: true, ownerOf: () => now });
+    const order: string[] = [];
+    // the station page holds 7 card permits, one is free; its bundle queues at the head and waits for 4
+    const running = await Promise.all(Array.from({ length: 7 }, () => l.acquire("card", 1_000)));
+    const bundle = l.acquire("card", 1_000, PLACE_CARDS_BUNDLE_PERMITS).then((r) => (order.push("stationBundle"), r));
+    await sleep(0);
+    expect(l.stats()).toMatchObject({ inFlight: 7, queued: 1 });
+    // a one-permit read of a page holding none starts at once in the free permit (it is queued, then started on its push)
+    now = charging;
+    const one = l.acquire("card", 1_000).then((r) => (order.push("charging"), r));
+    await sleep(0);
+    expect(order).toEqual(["charging"]);
+    expect(l.stats()).toMatchObject({ inFlight: 8, queued: 1 });
+    // the bundle's wait ends once its permits are free
+    (await one)!();
+    for (const r of running.slice(0, 3)) r!();
+    const b = await bundle;
+    expect(order).toEqual(["charging", "stationBundle"]);
+    for (const r of [b, ...running.slice(3)]) r!();
+    expect(l.stats()).toEqual({ max: 8, inFlight: 0, background: 0, queued: 0 });
   });
 
   it("the page is the request (`apiRequestNow`): through a cache, a charging page's bundle is not failed behind a station page's burst", async () => {
