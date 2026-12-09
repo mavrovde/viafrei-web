@@ -166,6 +166,7 @@ describe("at boot", () => {
     expect([LIMITER_MIN_START_MS, BACKGROUND_MAX_IN_FLIGHT, ESSENTIAL_RETRIES, ESSENTIAL_RETRY_PAUSE_MS, ESSENTIAL_MIN_ATTEMPT_MS]).toEqual([SETTINGS.limiterMinStartMs, SETTINGS.backgroundMaxInFlight, SETTINGS.essentialRetries, SETTINGS.essentialRetryPauseMs, SETTINGS.essentialMinAttemptMs]);
     expect(DEFAULT_RULE).toEqual({ freshMs: SETTINGS.apiDefaultFreshMs, maxStaleMs: SETTINGS.apiDefaultMaxStaleMs });
     expect(SITE_CACHE_RULES["/v1/driving-rules"]).toEqual({ freshMs: SETTINGS.drivingRulesFreshMs, maxStaleMs: SETTINGS.drivingRulesMaxStaleMs });
+    expect(SITE_CACHE_RULES["/v1/location"]).toEqual({ freshMs: SETTINGS.locationFreshMs, maxStaleMs: SETTINGS.locationMaxStaleMs });
     expect(SEARCH_HELD_RULE).toEqual({ freshMs: SETTINGS.searchHeldFreshMs, maxStaleMs: SETTINGS.searchHeldMaxStaleMs });
     expect(CATALOGUE_RULE).toEqual({ freshMs: SETTINGS.catalogueFreshMs, maxStaleMs: SETTINGS.catalogueMaxStaleMs });
     expect([SEARCH_HELD_TIMEOUT_MS, SITEMAP_API_TIMEOUT_MS]).toEqual([8_000, 8_000]);

@@ -582,10 +582,9 @@ describe("the trimmed answers", () => {
       const warm = m.calls.length;
       const { entries, bytes, budgetBytes } = cache.stats();
       await sweep();
-      // the second sweep asks only the whereabouts, never kept (a position is the visitor's): 2 pages x 22 languages
+      // the second sweep asks nothing: every read is kept, the whereabouts at the sites' own points too
       const again = m.calls.slice(warm);
-      expect(again.every((c) => c.operationId === "describeLocation")).toBe(true);
-      expect(again).toHaveLength(2 * 22);
+      expect(again).toEqual([]);
       expect(cache.stats().entries).toBe(entries);
       expect(bytes).toBeLessThanOrEqual(budgetBytes);
       expect(lines.filter((l) => l.includes('"api_cache_evict"'))).toEqual([]);
