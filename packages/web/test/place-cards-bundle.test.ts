@@ -28,6 +28,7 @@ import { trimSiteAnswer, ROAD_FORECAST_READ } from "../src/api/trim.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { geodesicMetres, PLACE_CARDS_BUNDLE, PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
+import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
 import { readSettings, SETTING_SPECS } from "../src/lib/settings.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -65,6 +66,22 @@ const parkingAt = (u: URL): MockReply => {
     .sort((a, b) => a.distanceM - b.distanceM || String(a["id"]).localeCompare(String(b["id"])))
     .slice(0, limit);
   return ok({ ...s, data: rows });
+};
+
+/** The recorded speed cameras as the API answers them at the asked point: each block's rows within `radius_m` of `at`, nearest first, at most `limit`. */
+const speedAt = (u: URL): MockReply => {
+  const s = snap("listSpeedCameras");
+  const [lat, lon] = (u.searchParams.get("at") ?? "").split(",").map(Number) as [number, number];
+  const radius = Number(u.searchParams.get("radius_m") ?? "5000");
+  const limit = Number(u.searchParams.get("limit") ?? "20");
+  const dist = (r: Record<string, unknown>): number => geodesicMetres({ lat, lon }, r["location"] as { lat: number; lon: number });
+  const near = (v: unknown): Record<string, unknown>[] =>
+    (v as Record<string, unknown>[])
+      .filter((r) => dist(r) <= radius)
+      .sort((a, b) => dist(a) - dist(b) || String(a["id"]).localeCompare(String(b["id"])))
+      .slice(0, limit);
+  const official = near(s.data["official"]);
+  return ok({ ...s, data: { ...s.data, official, officialTotal: official.length, osm: near(s.data["osm"]) } });
 };
 
 let mocks: ApiMock[] = [];
@@ -120,6 +137,31 @@ describe("parity: a page renders the same bundled and read card by card", () => 
     const single = await chargingPage(lang, false);
     expect(JSON.stringify(bundled.page)).toBe(JSON.stringify(single.page));
     expect(bundled.html).toContain('id="pcard-roads"');
+  });
+
+  it.each(["de", "en"] as const)("the exit page (%s): its page, its area and its ODbL notices", async (lang) => {
+    const motorways = (): unknown => {
+      const l = snap("listMotorways") as unknown as { data: Record<string, unknown>[] };
+      return { ...l, data: [{ ...l.data[0], road: "A3", name: "A3", exits: [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }] }] };
+    };
+    const conditions = (): unknown => snap("getMotorwayConditions");
+    const exitPage = async (cardsBundle: boolean) => {
+      const m = mockOf({ listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()), listSpeedCameras: speedAt });
+      const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
+      const a = await resolveMotorwayPage(lang, "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true, cardsBundle });
+      if (a.kind !== "page" || a.area?.kind !== "ok") throw new Error(`no exit page with cards: ${a.kind}`);
+      return { m, html: a.html, area: a.area.html };
+    };
+    const bundled = await exitPage(true);
+    const single = await exitPage(false);
+    expect(counts(bundled.m)["listPlaceCards"]).toBe(1);
+    expect(counts(single.m)["listPlaceCards"]).toBeUndefined();
+    expect(bundled.html).toBe(single.html);
+    expect(bundled.area).toBe(single.area);
+    const odbl = (h: string): number => h.match(/ODbL/gu)?.length ?? 0;
+    expect(odbl(bundled.html + bundled.area)).toBe(odbl(single.html + single.area));
+    expect(odbl(bundled.area)).toBeGreaterThan(0);
+    expect(bundled.area).toContain('id="pcard-speed"');
   });
 });
 
