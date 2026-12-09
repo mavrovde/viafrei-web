@@ -503,3 +503,85 @@ describe("release-please", () => {
     expect(() => runTagStep("0.1.0", "error")).toThrow();
   });
 });
+
+describe("release-please.yml creates the annotated tag and reads it back", () => {
+  const SHA = "f".repeat(40);
+  // The step's own shell text (its `run:` block), run behind a stub gh; `lag` read-backs of the new ref answer 404 first.
+  const createStep = (): string => {
+    const lines = read(".github/workflows/release-please.yml").split("\n");
+    const at = lines.findIndex((l) => l.includes("- name: Create the annotated tag"));
+    const run = lines.findIndex((l, i) => i > at && l.trim() === "run: |");
+    expect(at).toBeGreaterThanOrEqual(0);
+    const indent = (lines[run + 1] ?? "").search(/\S/u);
+    const body: string[] = [];
+    for (const l of lines.slice(run + 1)) {
+      if (l.trim() !== "" && l.search(/\S/u) < indent) break;
+      body.push(l.slice(indent));
+    }
+    return body.join("\n");
+  };
+  const runCreate = (lag: number, opts: { exists?: boolean; noise?: boolean } = {}): { status: number | null; out: string; calls: string } => {
+    const dir = mkdtempSync(join(tmpdir(), "rp-create-"));
+    writeFileSync(join(dir, "gh"), [
+      "#!/usr/bin/env bash",
+      `d="${dir}"`,
+      'echo "$*" >> "$d/calls"',
+      ...(opts.exists === true ? ['touch "$d/made"'] : []),
+      ...(opts.noise === true ? ['echo "A new release of gh is available" >&2'] : []),
+      'case "$*" in',
+      '  *"-X POST"*git/tags*) echo obj1;;',
+      '  *"-X POST"*git/refs*) touch "$d/made";;',
+      '  *git/ref/tags*)',
+      '    [ -e "$d/made" ] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }',
+      '    n=$(cat "$d/n" 2>/dev/null || echo 0); echo $((n + 1)) > "$d/n"',
+      `    [ "$n" -ge ${String(lag)} ] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }`,
+      "    echo tag;;",
+      `  *git/tags/obj1*) echo ${SHA};;`,
+      "esac",
+    ].join("\n"));
+    try {
+      chmodSync(join(dir, "gh"), 0o755);
+      writeFileSync(join(dir, "step.sh"), createStep());
+      const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", join(dir, "step.sh")], {
+        env: { ...process.env, PATH: `${dir}:${process.env.PATH ?? ""}`, GH_REPO: "o/r", TAG: "v9.9.9", SHA, GITHUB_STEP_SUMMARY: join(dir, "summary"), READBACK_ATTEMPTS: "3", READBACK_PAUSE_S: "0" },
+        encoding: "utf8",
+      });
+      const calls = existsSync(join(dir, "calls")) ? readFileSync(join(dir, "calls"), "utf8") : "";
+      return { status: r.status, out: r.stdout + r.stderr, calls };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it("a new ref that answers 404 for a moment is read again, and the step passes (v0.11.3: one 404 failed it)", () => {
+    expect(runCreate(0).status).toBe(0);
+    const late = runCreate(2);
+    expect(late.status, late.out).toBe(0);
+    expect(late.out).toContain("read-back 1 of 3");
+  });
+
+  it("a ref still unread after every attempt fails the step, logging each answer and naming the last", () => {
+    const r = runCreate(3);
+    expect(r.status).not.toBe(0);
+    expect(r.out).toContain("read-back 3 of 3: gh: Not Found (HTTP 404)");
+    expect(r.out).toContain("is not an annotated tag (read back: gh: Not Found (HTTP 404))");
+  });
+
+  it("a notice gh writes to stderr beside a good answer does not refuse the tag", () => {
+    const r = runCreate(0, { noise: true });
+    expect(r.status, r.out).toBe(0);
+  });
+
+  it("a tag that exists already is refused and never moved: nothing is created", () => {
+    const r = runCreate(0, { exists: true });
+    expect(r.status).not.toBe(0);
+    expect(r.out).toContain("exists already");
+    expect(r.calls).not.toContain("-X POST");
+  });
+
+  it("the attempts and the pause are the step's named settings", () => {
+    const step = read(".github/workflows/release-please.yml");
+    expect(step).toMatch(/READBACK_ATTEMPTS: "\d+"/u);
+    expect(step).toMatch(/READBACK_PAUSE_S: "\d+"/u);
+  });
+});
