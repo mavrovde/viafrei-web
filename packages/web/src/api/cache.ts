@@ -310,6 +310,8 @@ export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> 
   // a page's own point (a station, a charging site, an exit, a place, a picked postcode) described by reference data;
   // a visitor's own point is read with `visitor: true` and never kept
   "/v1/location": { freshMs: SETTINGS.locationFreshMs, maxStaleMs: SETTINGS.locationMaxStaleMs },
+  // the stations near a station page's point (`listStations`): register data, no live field, so kept like the point's description
+  "/v1/stations": { freshMs: SETTINGS.stationsNearFreshMs, maxStaleMs: SETTINGS.stationsNearMaxStaleMs },
   "/v1/speed-cameras": { freshMs: SETTINGS.speedCamerasFreshMs, maxStaleMs: SETTINGS.speedCamerasMaxStaleMs },
   "/v1/place-cards": { ...DEFAULT_RULE, honourCacheControl: true, partsOf: answeredCards },
 };
