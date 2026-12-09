@@ -8,8 +8,8 @@ its range or the values do not fit together:
 
 - every API read deadline and attempt floor (`WEB_API_MAX_TIMEOUT_MS`, the list, page, search, live map, header
   suggest and place-question deadlines, `WEB_ESSENTIAL_MIN_ATTEMPT_MS`, `WEB_TILE_TIMEOUT_MS`, `WEB_PLACE_TIMEOUT_MS`
-  and `WEB_READ_TIMEOUT_CEILING_MS`) is above `WEB_LIMITER_MIN_START_MS`: the limiter starts no read with that little
-  left; the tile and place deadlines are at most `WEB_READ_TIMEOUT_CEILING_MS`;
+  and `WEB_READ_TIMEOUT_CEILING_MS`) is above `WEB_LIMITER_MIN_START_MS`: a queued read waits at most its deadline less that, so a
+  read granted in time has that long to run; `WEB_LIMITER_LATE_START_MS` is below `WEB_LIMITER_MIN_START_MS`; the tile and place deadlines are at most `WEB_READ_TIMEOUT_CEILING_MS`;
 - `WEB_HEADERS_TIMEOUT_MS` is above `WEB_KEEP_ALIVE_TIMEOUT_MS`, which is above `WEB_UPSTREAM_IDLE_MS`;
 - `WEB_DEGRADED_REFRESH_S` is at most `WEB_DEGRADED_REFRESH_MAX_S`;
 - the five heap shares sum to at most 1, leave `WEB_HEAP_HEADROOM_FRACTION` of the old space, and fit under
@@ -41,7 +41,8 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | Variable | Default | Range | Read in (`packages/web/src/`) | What it bounds |
 |-|-|-|-|-|
 | `WEB_API_CARD_FAIR_SHARE` | 1 | 0–1 | api/cache.ts `API_CARD_FAIR_SHARE` (on at 1) | 1: the limiter's card lane starts first the queued card read of the page holding the fewest card permits, so a page of one card read (charging, place) does not wait out another page's burst (a station page's); 0: first in, first out, as before (the rollback). |
-| `WEB_LIMITER_MIN_START_MS` | 200 | 20–2000 | api/cache.ts `LIMITER_MIN_START_MS` | A read with this or less left of its deadline is not started (the site key's measured storage time: p50 89 ms, p90 184 ms). |
+| `WEB_LIMITER_MIN_START_MS` | 200 | 20–2000 | api/cache.ts `LIMITER_MIN_START_MS` | A queued read waits for a permit at most its deadline less this, so a read granted in time still has this long to run (the site key's measured storage time: p50 89 ms, p90 184 ms). |
+| `WEB_LIMITER_LATE_START_MS` | 50 | 5–500 | api/cache.ts `LIMITER_LATE_START_MS` | A read granted late (its grant delayed past the queued wait by a stalled event loop) with this or less left of its deadline is refused unstarted and counted as `limiter`; below `WEB_LIMITER_MIN_START_MS`, so a read granted a little late still runs. |
 | `WEB_BACKGROUND_MAX_IN_FLIGHT` | 1 | 1–10 | api/cache.ts `BACKGROUND_MAX_IN_FLIGHT` | Permits the held lists (sitemaps', search's) may hold at once; below VIAFREI_API_MAX_IN_FLIGHT. |
 | `WEB_ESSENTIAL_RETRIES` | 2 | 0–10 | api/cache.ts `ESSENTIAL_RETRIES` | How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this). |
 | `WEB_ESSENTIAL_RETRY_PAUSE_MS` | 250 | 25–2500 | api/cache.ts `ESSENTIAL_RETRY_PAUSE_MS` | Pause before essential attempt n is n times this, or the refusal's Retry-After when longer. |

@@ -30,6 +30,7 @@ const env = (k: SettingKey, v: string): Record<string, string> => ({ [SETTING_SP
 /** The start floor at `floor`, every API read deadline above it (its default, or one more than the floor). */
 const floorAt = (floor: number): Record<string, string> => ({
   ...env("limiterMinStartMs", String(floor)),
+  ...env("limiterLateStartMs", String(Math.min(SETTING_DEFAULTS.limiterLateStartMs, floor - 1))),
   ...Object.fromEntries(READ_DEADLINES.map((d) => [SETTING_SPECS[d].env, String(Math.max(SETTING_DEFAULTS[d], floor + 1))])),
 });
 
@@ -99,6 +100,11 @@ describe("the cross-checks", () => {
     const v = Math.max(SETTING_SPECS[k].min, SETTING_SPECS.limiterMinStartMs.min);
     expect(() => readSettings({ ...floorAt(v), ...env(k, String(v)) })).toThrow(new RegExp(`^${SETTING_SPECS[k].env} \\(${String(v)}\\) must be above WEB_LIMITER_MIN_START_MS \\(${String(v)}\\)`, "u"));
     expect(readSettings({ ...floorAt(v), ...env(k, String(v + 1)) })[k]).toBe(v + 1);
+  });
+
+  it("the late-start floor is below the start floor: at it refused, below it taken", () => {
+    expect(() => readSettings(env("limiterLateStartMs", "200"))).toThrow(/^WEB_LIMITER_LATE_START_MS \(200\) must be below WEB_LIMITER_MIN_START_MS \(200\)/u);
+    expect(readSettings(env("limiterLateStartMs", "199")).limiterLateStartMs).toBe(199);
   });
 
   it("the tile and place deadlines at most the ceiling; the idle timeouts in order; the degraded refresh within its most", () => {

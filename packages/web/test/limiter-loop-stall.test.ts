@@ -10,7 +10,7 @@
  */
 import { createServer, type Server } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
-import { createApiCache, createApiLimiter, LIMITER_MIN_START_MS } from "../src/api/cache.js";
+import { createApiCache, createApiLimiter, LIMITER_LATE_START_MS, LIMITER_MIN_START_MS } from "../src/api/cache.js";
 import { apiProblemsNow, withApiProblems } from "../src/lib/api-problems.js";
 import type { ApiFetch } from "../src/api/client.js";
 
@@ -78,6 +78,30 @@ describe("a stalled event loop does not fail a queued read whose permit an answe
       expect(p.limiter_late_ms).toBeGreaterThanOrEqual(80);
       expect(p.limiter_oldest_ms).toBeGreaterThanOrEqual(wait + 80);
       expect(await first).toEqual({ state: "error" });
+    });
+  });
+  it("a grant delayed so late that LIMITER_LATE_START_MS or less is left is refused unstarted and counted, with no call", async () => {
+    const api = await loopbackApi();
+    let calls = 0;
+    const fetchImpl: ApiFetch = (url, init) => {
+      calls++;
+      return fetch(url, init);
+    };
+    const cache = createApiCache({ baseUrl: api.base, fetchImpl, env: {}, limiter: createApiLimiter(1) });
+    await withApiProblems(async () => {
+      const served = api.served();
+      const first = cache.get("/v1/weather-risk", { at: "1,1" }, { timeoutMs: 2_000 });
+      await served;
+      // the stall runs past the wait and on until less than LIMITER_LATE_START_MS of the 600 ms deadline is left
+      const wait = 600 - LIMITER_MIN_START_MS;
+      const second = cache.get("/v1/weather-risk", { at: "2,2" }, { timeoutMs: 600 });
+      stall(600 - LIMITER_LATE_START_MS + 20);
+      expect(await first).toMatchObject({ state: "fresh" });
+      expect(await second).toEqual({ state: "error" });
+      expect(calls).toBe(1);
+      const p = apiProblemsNow() ?? {};
+      expect(p).toMatchObject({ limiter: 1, limiter_in_flight: 0, limiter_queued: 0 });
+      expect(p.limiter_late_ms).toBeGreaterThanOrEqual(600 - LIMITER_LATE_START_MS + 20 - wait);
     });
   });
 });

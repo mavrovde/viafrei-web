@@ -26,7 +26,8 @@ export type SettingSpec = {
 
 export const SETTING_SPECS = {
   apiCardFairShare: { env: "WEB_API_CARD_FAIR_SHARE", def: 1, kind: "int", min: 0, max: 1, usedIn: "api/cache.ts `API_CARD_FAIR_SHARE` (on at 1)", doc: "1: the limiter's card lane starts first the queued card read of the page holding the fewest card permits, so a page of one card read (charging, place) does not wait out another page's burst (a station page's); 0: first in, first out, as before (the rollback)." },
-  limiterMinStartMs: { env: "WEB_LIMITER_MIN_START_MS", def: 200, kind: "int", min: 20, max: 2000, usedIn: "api/cache.ts `LIMITER_MIN_START_MS`", doc: "A read with this or less left of its deadline is not started (the site key's measured storage time: p50 89 ms, p90 184 ms)." },
+  limiterMinStartMs: { env: "WEB_LIMITER_MIN_START_MS", def: 200, kind: "int", min: 20, max: 2000, usedIn: "api/cache.ts `LIMITER_MIN_START_MS`", doc: "A queued read waits for a permit at most its deadline less this, so a read granted in time still has this long to run (the site key's measured storage time: p50 89 ms, p90 184 ms)." },
+  limiterLateStartMs: { env: "WEB_LIMITER_LATE_START_MS", def: 50, kind: "int", min: 5, max: 500, usedIn: "api/cache.ts `LIMITER_LATE_START_MS`", doc: "A read granted late (its grant delayed past the queued wait by a stalled event loop) with this or less left of its deadline is refused unstarted and counted as `limiter`; below `WEB_LIMITER_MIN_START_MS`, so a read granted a little late still runs." },
   backgroundMaxInFlight: { env: "WEB_BACKGROUND_MAX_IN_FLIGHT", def: 1, kind: "int", min: 1, max: 10, usedIn: "api/cache.ts `BACKGROUND_MAX_IN_FLIGHT`", doc: "Permits the held lists (sitemaps', search's) may hold at once; below VIAFREI_API_MAX_IN_FLIGHT." },
   essentialRetries: { env: "WEB_ESSENTIAL_RETRIES", def: 2, kind: "int", min: 0, max: 10, usedIn: "api/cache.ts `ESSENTIAL_RETRIES`", doc: "How often an essential read refused with a 429 is asked again, and the pause before attempt n (n times this)." },
   essentialRetryPauseMs: { env: "WEB_ESSENTIAL_RETRY_PAUSE_MS", def: 250, kind: "int", min: 25, max: 2500, usedIn: "api/cache.ts `ESSENTIAL_RETRY_PAUSE_MS`", doc: "Pause before essential attempt n is n times this, or the refusal's Retry-After when longer." },
@@ -204,6 +205,7 @@ function crossChecks(s: Settings): void {
   for (const k of READ_DEADLINES) {
     if (s[k] <= s.limiterMinStartMs) throw new Error(`${name(k)} (${String(s[k])}) must be above ${name("limiterMinStartMs")} (${String(s.limiterMinStartMs)}): the limiter starts no read with that little left`);
   }
+  if (s.limiterLateStartMs >= s.limiterMinStartMs) throw new Error(`${name("limiterLateStartMs")} (${String(s.limiterLateStartMs)}) must be below ${name("limiterMinStartMs")} (${String(s.limiterMinStartMs)}): a read granted on time would be refused`);
   const shares = HEAP_SHARE_KEYS.reduce((a, k) => a + s[k], 0);
   if (shares > 1 + 1e-9) throw new Error(`the heap shares (${HEAP_SHARE_KEYS.map(name).join(", ")}) must sum to at most 1, got ${String(shares)}`);
   if (shares > 1 - s.heapHeadroomFraction + 1e-9) throw new Error(`the heap shares (sum ${String(shares)}) must leave ${name("heapHeadroomFraction")} (${String(s.heapHeadroomFraction)}) of the old space`);

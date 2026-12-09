@@ -109,6 +109,8 @@ export const API_MAX_IN_FLIGHT_ENV = SETTING_SPECS.apiMaxInFlight.env;
  * read started with this left answers in time about nine times in ten, and a permit is not spent on one that cannot.
  */
 export const LIMITER_MIN_START_MS = SETTINGS.limiterMinStartMs;
+/** A grant delayed past the queued wait (a stalled event loop) with this or less left is refused unstarted. */
+export const LIMITER_LATE_START_MS = SETTINGS.limiterLateStartMs;
 /**
  * The permits background reads may hold at once: the sitemaps' and the search's held lists, read with deadlines of
  * seconds. With all the permits theirs, a page's reads would wait behind them; with one, three stay for the pages.
@@ -501,9 +503,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const t0 = performance.now();
     const waitMs = timeoutMs - LIMITER_MIN_START_MS;
     const release = await limiter.acquire(lane, waitMs, permits);
-    if (release === null) {
+    // what the limiter held at a refusal, on the page's own line (`LIMITER_DIAGNOSTICS`)
+    const refuse = (): Read => {
       noteApiProblem(LIMITER_PROBLEM);
-      // what the limiter held at the refusal, on the page's own line (`LIMITER_DIAGNOSTICS`)
       if (!(waitMs > 0)) noteApiProblem("limiter_no_time");
       else noteApiMost("limiter_late_ms", Math.max(0, performance.now() - t0 - waitMs));
       const st = limiter.stats();
@@ -511,6 +513,12 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       noteApiMost("limiter_queued", st.queued);
       noteApiMost("limiter_oldest_ms", limiter.oldestHeldMs?.() ?? 0);
       return { kind: "fail" };
+    };
+    if (release === null) return refuse();
+    // a grant delayed past the wait by a stalled loop may leave too little to answer: not started
+    if (timeoutMs - (performance.now() - t0) <= LIMITER_LATE_START_MS) {
+      release();
+      return refuse();
     }
     apiCalls++;
     const headers = apiHeaders(env);
