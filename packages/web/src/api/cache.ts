@@ -53,7 +53,7 @@
 import { API_MAX_TIMEOUT_MS, apiHeaders, readDeadline, apiUrlOf, type ApiEnvelope, type ApiFetch, type ApiGetPath, type ApiLang, type ApiParams } from "./client.js";
 import { OLD_SPACE_BYTES, heapShareBytes } from "../lib/heap-budget.js";
 import { logLine } from "../lib/log.js";
-import { apiRequestNow, LIMITER_PROBLEM, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
+import { apiRequestNow, LIMITER_PROBLEM, noteApiMost, noteApiProblem, problemTypeOf } from "../lib/api-problems.js";
 import { readSetting, SETTING_SPECS, SETTINGS } from "../lib/settings.js";
 import { answeredCards } from "./place-cards.js";
 
@@ -109,6 +109,8 @@ export const API_MAX_IN_FLIGHT_ENV = SETTING_SPECS.apiMaxInFlight.env;
  * read started with this left answers in time about nine times in ten, and a permit is not spent on one that cannot.
  */
 export const LIMITER_MIN_START_MS = SETTINGS.limiterMinStartMs;
+/** A grant delayed past the queued wait (a stalled event loop) with this or less left is refused unstarted. */
+export const LIMITER_LATE_START_MS = SETTINGS.limiterLateStartMs;
 /**
  * The permits background reads may hold at once: the sitemaps' and the search's held lists, read with deadlines of
  * seconds. With all the permits theirs, a page's reads would wait behind them; with one, three stay for the pages.
@@ -133,6 +135,8 @@ export type ApiLimiter = {
   readonly acquire: (lane: ApiLane, waitMs: number, permits?: number) => Promise<(() => void) | null>;
   /** `inFlight` and `background` count permits, `queued` reads. */
   readonly stats: () => { readonly max: number; readonly inFlight: number; readonly background: number; readonly queued: number };
+  /** How long the oldest permit in flight has been held, ms; 0 with none (the refusal's diagnostic, `LIMITER_DIAGNOSTICS`). */
+  readonly oldestHeldMs?: () => number;
 };
 
 /** The lanes in the order their queued reads start. */
@@ -179,7 +183,11 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
   let inFlight = 0;
   let background = 0;
   const fits = (lane: ApiLane, permits: number): boolean => inFlight + permits <= max && (lane !== "background" || background + permits <= backgroundMax);
+  // when each grant in flight started (its release removes it)
+  const started = new Set<{ readonly at: number }>();
   const take = (lane: ApiLane, permits: number, owner: object): (() => void) => {
+    const grant = { at: performance.now() };
+    started.add(grant);
     inFlight += permits;
     if (lane === "background") background += permits;
     const mine = lane === "card" ? owner : undefined;
@@ -188,6 +196,7 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
     return () => {
       if (done) return;
       done = true;
+      started.delete(grant);
       inFlight -= permits;
       if (lane === "background") background -= permits;
       if (mine !== undefined) {
@@ -232,12 +241,20 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
       return new Promise((resolve) => {
         const q = queues[lane];
         const w: Waiter = { permits, owner, grant: resolve, timer: null };
+        // at the deadline the read is failed only after the answers that arrived meanwhile are read: after a stall of the
+        // event loop the timers run before the I/O, so without this turn a read is failed while the permits it waits for
+        // are held by calls whose answers already sit in their sockets (`setImmediate` runs after the I/O of the turn)
         w.timer = setTimeout(() => {
-          const i = q.indexOf(w);
-          if (i >= 0) q.splice(i, 1);
-          resolve(null);
-          // the reads it held back may fit now
-          pump();
+          w.timer = null;
+          setImmediate(() => {
+            const i = q.indexOf(w);
+            // started meanwhile (`pump`): a permit was released by an answer read in this turn
+            if (i < 0) return;
+            q.splice(i, 1);
+            resolve(null);
+            // the reads it held back may fit now
+            pump();
+          });
         }, waitMs);
         q.push(w);
         // under the fair share a read just queued may be the lane's head (its page holds fewer card permits)
@@ -245,6 +262,11 @@ export function createApiLimiter(max: number, o: { readonly fairShare?: boolean;
       });
     },
     stats: () => ({ max, inFlight, background, queued: queues.first.length + queues.card.length + queues.background.length }),
+    oldestHeldMs: () => {
+      let oldest = Number.POSITIVE_INFINITY;
+      for (const g of started) oldest = Math.min(oldest, g.at);
+      return oldest === Number.POSITIVE_INFINITY ? 0 : performance.now() - oldest;
+    },
   };
 }
 
@@ -479,10 +501,24 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // problem type, on the request's page line
   const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number): Promise<Read> => {
     const t0 = performance.now();
-    const release = await limiter.acquire(lane, timeoutMs - LIMITER_MIN_START_MS, permits);
-    if (release === null) {
+    const waitMs = timeoutMs - LIMITER_MIN_START_MS;
+    const release = await limiter.acquire(lane, waitMs, permits);
+    // what the limiter held at a refusal, on the page's own line (`LIMITER_DIAGNOSTICS`)
+    const refuse = (): Read => {
       noteApiProblem(LIMITER_PROBLEM);
+      if (!(waitMs > 0)) noteApiProblem("limiter_no_time");
+      else noteApiMost("limiter_late_ms", Math.max(0, performance.now() - t0 - waitMs));
+      const st = limiter.stats();
+      noteApiMost("limiter_in_flight", st.inFlight);
+      noteApiMost("limiter_queued", st.queued);
+      noteApiMost("limiter_oldest_ms", limiter.oldestHeldMs?.() ?? 0);
       return { kind: "fail" };
+    };
+    if (release === null) return refuse();
+    // a grant delayed past the wait by a stalled loop may leave too little to answer: not started
+    if (timeoutMs - (performance.now() - t0) <= LIMITER_LATE_START_MS) {
+      release();
+      return refuse();
     }
     apiCalls++;
     const headers = apiHeaders(env);
