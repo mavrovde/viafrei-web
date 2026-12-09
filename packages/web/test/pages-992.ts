@@ -34,7 +34,7 @@ export type Pages = {
    * `emptyFacts` answer 200 `is-empty` (no figure) with their credits kept, as a fact with nothing to say does.
    */
   digestCrediting(credits: Readonly<Record<string, string | null>>, emptyFacts?: readonly string[]): Promise<string>;
-  /** An origin nothing listens on: every read from it fails at once. */
+  /** An origin that answers nothing: it holds its port for the run and resets every connection, so every read fails at once. */
   readonly deadUrl: string;
   /** The fixture digest's own origin (the pinned digest's renderer). */
   readonly digestUrl: string;
@@ -47,10 +47,13 @@ export async function startPages(): Promise<Pages> {
   const digest = await startRealDigest();
   const asks = await startAsksStub();
   const extra: { close(): Promise<void> }[] = [];
+  // The dead origin keeps its port for the whole run and resets every connection: a port closed at once could be taken
+  // by another listener of the parallel run (main CI 2026-12-09: the "dead" digest answered, two tests red).
   const probe = createHttp();
+  probe.on("connection", (socket) => socket.destroy());
   await new Promise<void>((r) => probe.listen(0, "127.0.0.1", () => r()));
   const deadUrl = `http://127.0.0.1:${String((probe.address() as AddressInfo).port)}`;
-  await new Promise<void>((r) => probe.close(() => r()));
+  extra.push({ close: () => new Promise<void>((r) => probe.close(() => r())) });
   const saved = { DIGEST_URL: process.env["DIGEST_URL"] };
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   const vite: ViteDevServer = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
