@@ -11,11 +11,12 @@ import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
 import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+import { nearby, parkingOptions, PLACE_REQUESTS } from "./api-world-place.js";
 import { attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stopBoards } from "./api-world-station.js";
 
 
 /** A keyed answer: the body's `data`, and its `meta.page` when the operation pages; `status` 404: the API knows no such key. */
-export type WorldAnswer = { readonly status?: 404; readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore: boolean; readonly nextCursor: string | null; readonly total?: number }; readonly meta?: Readonly<Record<string, unknown>> };
+export type WorldAnswer = { readonly status?: 404; /** `data`'s fields go over the mock's answer instead of replacing it. */ readonly merge?: true; readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore: boolean; readonly nextCursor: string | null; readonly total?: number }; readonly meta?: Readonly<Record<string, unknown>> };
 
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 
@@ -96,6 +97,20 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const data = st[2] === "page" ? stationPage(id) : st[2] === "facilities" ? stationFacilities(id, q) : stationDepartures(id, q);
     return data === null ? { status: 404, data: null } : { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
   }
+  if (path === "/v1/parking-options") {
+    const rows = parkingOptions(q);
+    if (rows === undefined) return undefined;
+    const fams = new Set(rows.flatMap((r) => [r["sourceFamily"], ...((r["nearbyAmenities"] as readonly unknown[]).length > 0 ? ["osm"] : [])]));
+    // OpenStreetMap's car parks and the share-alike blocks are not the fixture's car-park read: none around
+    const around = { osmCarParks: [], osmDataAsOf: null, roadContext: [], shareAlike: null };
+    return { data: rows, page: { limit: Number(q.get("limit") ?? "20"), hasMore: false }, meta: { ...NO_NOTES, around, attribution: attributionOf({ sources: [...fams] }) } };
+  }
+  if (path === "/v1/nearby") {
+    const n = nearby(q);
+    const own = new Set((n.meta["attribution"] as readonly Record<string, unknown>[]).map((a) => a["family"]));
+    const extra = attributionOf({ needs: n.data["needs"] }).filter((a) => !own.has((a as Record<string, unknown>)["family"]));
+    return { merge: true, data: n.data, meta: { ...n.meta, attribution: [...(n.meta["attribution"] as readonly unknown[]), ...extra] } };
+  }
   if (path === "/v1/stop-boards") {
     const data = stopBoards(q);
     return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
@@ -120,4 +135,5 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
     { template: "/v1/motorways/{road}/crossings", url: `/v1/motorways/${r}/crossings` },
   ]),
   ...STATION_REQUESTS,
+  ...PLACE_REQUESTS,
 ];

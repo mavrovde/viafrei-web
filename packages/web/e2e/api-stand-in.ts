@@ -9,19 +9,55 @@
  * `hits` lists every request line it was asked (path and query), in order, so a suite can say what the shell read.
  * `spots` (#1171) plants the objects `POST /v1/spot` finds at their point (within ~50 m): a hit answers
  * `{ data: { kind, slug, label } }`, anything else 204; `spotBodies` keeps each body that endpoint was sent.
+ * `refreshAuth` (#1065) answers `POST /v1/refreshes` as viafrei-api does: 201 for a request carrying exactly that
+ * `authorization`, 401 for any other (the site key is required); `refreshes` keeps each accepted body.
  */
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
-import { API_BASE, RELEASE_A, createApiMock } from "../test/api-mock.js";
+import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
 export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
 
-export type ApiStandIn = { readonly url: string; readonly hits: string[]; readonly spotBodies: string[]; close(): Promise<void> };
+export type ApiStandIn = { readonly url: string; readonly hits: string[]; readonly spotBodies: string[]; readonly refreshes: string[]; close(): Promise<void> };
 
 /** How near a position must be to a planted spot to find it, in degrees (~50 m). */
 const SPOT_NEAR_DEG = 0.0005;
+
+type Envelope = { data?: unknown; meta?: Record<string, unknown> };
+
+/** The world's answer over the mock's body of a 200 to `path?q`: replaced, or merged where the world says so; null for its 404. */
+function withWorld(body: Envelope, path: string, q: URLSearchParams): Envelope | null {
+  const keyed = worldAnswer(path, q);
+  if (keyed?.status === 404) return null;
+  if (keyed === undefined) return body;
+  const out: Envelope = { ...body };
+  out.data = keyed.merge === true && typeof body.data === "object" && body.data !== null ? { ...(body.data as object), ...(keyed.data as object) } : keyed.data;
+  if (keyed.page !== undefined && out.meta !== undefined) out.meta = { ...out.meta, page: keyed.page };
+  if (keyed.meta !== undefined) out.meta = { ...out.meta, ...keyed.meta };
+  return out;
+}
+
+/**
+ * `listPlaceCards`: each answered card is the world's answer to the card's own query (`PLACE_CARD_QUERIES`, the
+ * mock's), as the API builds the bundle from its own operations; the bundle credits every family its answered cards do.
+ */
+function bundleWithWorld(body: Envelope, q: URLSearchParams): Envelope {
+  if (typeof body.data !== "object" || body.data === null) return body;
+  const cards: Record<string, unknown> = { ...(body.data as Record<string, unknown>) };
+  const credits = new Map<string, unknown>();
+  for (const [name, c] of Object.entries(cards)) {
+    const ask = PLACE_CARD_QUERIES[name];
+    const card = c as { readonly status: number; readonly answer: Envelope };
+    if (ask === undefined || card.status !== 200) continue;
+    const [path, params] = ask(q.get("at") ?? "", q.get("place") ?? "", q.get("city"));
+    const own = withWorld(card.answer, path, new URLSearchParams(params));
+    cards[name] = own === null ? { status: 404, answer: { type: "about:blank", title: "not found", status: 404 } } : { status: 200, answer: own };
+    for (const a of (own?.meta?.["attribution"] ?? []) as readonly Record<string, unknown>[]) if (!credits.has(String(a["family"]))) credits.set(String(a["family"]), a);
+  }
+  return { ...body, data: cards, meta: { ...body.meta, attribution: [...credits.values()] } };
+}
 
 const bodyOf = (req: IncomingMessage): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -31,10 +67,11 @@ const bodyOf = (req: IncomingMessage): Promise<string> =>
     req.on("error", reject);
   });
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[] } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string } = {}): Promise<ApiStandIn> {
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
   const hits: string[] = [];
   const spotBodies: string[] = [];
+  const refreshes: string[] = [];
   const server = createServer((req, res) => {
     hits.push(req.url ?? "/");
     if (o.hang === true) {
@@ -55,22 +92,29 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
       });
       return;
     }
+    if (req.method === "POST" && (req.url ?? "").split("?")[0] === "/v1/refreshes" && o.refreshAuth !== undefined) {
+      if (req.headers.authorization !== o.refreshAuth) {
+        res.writeHead(401, { "content-type": "application/problem+json" }).end(JSON.stringify({ title: "Unauthorized", status: 401 }));
+        return;
+      }
+      void bodyOf(req).then((text) => {
+        refreshes.push(text);
+        const at = new Date().toISOString();
+        res.writeHead(201, { "content-type": "application/json" }).end(JSON.stringify({ data: { id: String(refreshes.length), source: "fuel-prices-de", state: "refreshed", createdAt: at, settledAt: at, reason: null, reused: false, queue: null } }));
+      });
+      return;
+    }
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers[k] = v;
     const answer = (): void => {
       m.fetch(`${API_BASE}${req.url ?? "/"}`, { headers, signal: AbortSignal.timeout(10_000) }).then(
         async (r) => {
-          const body = (await r.json()) as { data?: unknown; meta?: Record<string, unknown> };
+          const mocked = (await r.json()) as Envelope;
           const url = new URL(req.url ?? "/", API_BASE);
-          const keyed = r.status === 200 ? worldAnswer(url.pathname, url.searchParams) : undefined;
-          if (keyed?.status === 404) {
+          const body = r.status !== 200 ? mocked : url.pathname === "/v1/place-cards" ? bundleWithWorld(mocked, url.searchParams) : withWorld(mocked, url.pathname, url.searchParams);
+          if (body === null) {
             res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 }));
             return;
-          }
-          if (keyed !== undefined) {
-            body.data = keyed.data;
-            if (keyed.page !== undefined && body.meta !== undefined) body.meta["page"] = keyed.page;
-            if (keyed.meta !== undefined) body.meta = { ...body.meta, ...keyed.meta };
           }
           res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" });
           res.end(JSON.stringify(body));
@@ -87,6 +131,7 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
     url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`,
     hits,
     spotBodies,
+    refreshes,
     close: () =>
       new Promise<void>((r) => {
         server.closeAllConnections();

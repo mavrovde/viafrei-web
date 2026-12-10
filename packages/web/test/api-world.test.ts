@@ -75,12 +75,18 @@ describe("the browser suites' world answers in the contract's shape", () => {
   it("keys at least one request (never passes on nothing)", () => {
     expect(WORLD_REQUESTS.length).toBeGreaterThan(0);
   });
-  it.each(WORLD_REQUESTS.map((r) => [r.url, r.template] as const))("%s validates against %s's 200 schema", async (url, template) => {
+  it.each(WORLD_REQUESTS.map((r) => [r.url, r.template, ((r as { readonly only?: string }).only ?? null)] as const))("%s validates against %s's 200 schema", async (url, template, only) => {
     const schema = spec.paths[template]?.get?.responses["200"]?.content?.["application/json"]?.schema;
     expect(schema, `${template} has a 200 schema`).toBeDefined();
     const r = await fetch(api.url + url);
     expect(r.status).toBe(200);
-    const found = violations(await r.json(), schema!);
+    const body = (await r.json()) as { readonly data: Readonly<Record<string, unknown>> };
+    // a merged answer: the world's own field of `data` (the rest is the mock's recording)
+    const deref = (s: Schema | undefined): Schema | undefined => (typeof s?.["$ref"] === "string" ? spec.components.schemas[s["$ref"].replace("#/components/schemas/", "")] : s);
+    const sub = only === null ? undefined : deref((deref(deref(schema)?.["properties"] as Schema | undefined)?.["data"] as Schema | undefined) as Schema | undefined);
+    const field = sub === undefined ? undefined : (sub["properties"] as Readonly<Record<string, Schema>> | undefined)?.[only ?? ""];
+    if (only !== null) expect(field, `${template}'s data has ${only}`).toBeDefined();
+    const found = only === null ? violations(body, schema!) : violations(body.data[only], field!, `$.data.${only}`);
     expect(found, found.join("\n")).toEqual([]);
   });
   it("the validator refuses what breaks a schema (it is no pass-through)", () => {

@@ -74,6 +74,8 @@ const cards = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, pl
 };
 /** A held station catalogue that decides none of the stops' pages: each stop's page is linked, no notice. */
 const HELD_STATIONS: BlockRead = { data: { items: [] }, meta: { ...(snap("listStopBoards") as unknown as { meta: BlockRead["meta"] }).meta, attribution: [], notesByFamily: {} }, heldMs: 0, stale: false };
+/** A recorded parking answer listing no OpenStreetMap car park: a test of its own rows (the recording lists five around the Dom). */
+const noOsm = (e: Env): Env => ({ ...e, meta: { ...e.meta, around: { ...e.meta.around, osmCarParks: [] } } });
 const blockOf = (body: unknown, stale = false): BlockRead => {
   const e = body as { data: unknown; meta: BlockRead["meta"] };
   return { data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale };
@@ -153,7 +155,7 @@ describe("the place cards from the API", () => {
   });
 
   it("say each card's none sentence for an empty answer, with its ring", () => {
-    const empty = (id: string, data: unknown): BlockRead => blockOf({ ...snap(id), data });
+    const empty = (id: string, data: unknown): BlockRead => blockOf({ ...(id === "listParkingOptions" ? noOsm(snap(id)) : snap(id)), data });
     const reads: PlaceCardReads = {
       roads: empty("listRoadConditions", { ...(snap("listRoadConditions").data as object), situations: [] }),
       weather: empty("getWeatherRisk", { lamp: "green", warnings: [] }),
@@ -189,7 +191,7 @@ describe("the place cards from the API", () => {
   });
 
   it("withhold the occupancy the terms gate and say where to ask, the row standing without it", () => {
-    const r = snap("listParkingOptions");
+    const r = noOsm(snap("listParkingOptions"));
     const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x) => ({ ...x, termsRequired: true, occupancy: null }));
     const reads: PlaceCardReads = { roads: null, weather: null, parking: blockOf({ ...r, data: rows }), lorry: null, charging: null, nearby: null, stops: null, speed: null };
     const html = card(renderPlaceCards("en", reads, { label: "Köln", slug: "koeln", now: NOW }), "parking");
@@ -221,7 +223,7 @@ describe("the place cards from the API", () => {
   });
 
   it("say each occupancy as itself: full, closed, the free count with its share, the free count of an unknown total, no count", () => {
-    const r = snap("listParkingOptions");
+    const r = noOsm(snap("listParkingOptions"));
     const base = (r.data as Record<string, unknown>[])[0] ?? {};
     const P = BLOCKS_COPY.en.place.parking;
     const row = (name: string, occupancy: Record<string, unknown> | null) => ({ ...base, name, termsRequired: false, occupancy });

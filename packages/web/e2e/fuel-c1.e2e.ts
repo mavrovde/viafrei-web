@@ -9,11 +9,11 @@
  * MCP listener are loopback stand-ins; nothing here reaches a provider.
  */
 import type { ChildProcess } from "node:child_process";
-import { createServer, request as httpRequest } from "node:http";
-import type { AddressInfo } from "node:net";
+import { request as httpRequest } from "node:http";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POPULAR_PLACES, popularSlug } from "../src/site/places.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { API, BEARER } from "../test/refresh-api.js";
 
@@ -27,27 +27,10 @@ let shell: ChildProcess;
 let mcp: { url: string; refreshes: string[]; close(): Promise<void> };
 
 /** viafrei-api's refresh door (the main app's 2.6.60): records every fuel refresh it is asked and answers it `refreshed`; no local answers. */
+/** viafrei-api's stand-in: the contract mock's answers, and `POST /v1/refreshes` recorded behind the site key (401 without it). */
 async function startMcp(): Promise<typeof mcp> {
-  const refreshes: string[] = [];
-  const server = createServer((req, res) => {
-    if (req.method === "POST" && req.url === "/v1/refreshes") {
-      // viafrei-api refuses a refresh without the site's key (401), so a site that stopped sending it is refused here too.
-      if (req.headers.authorization !== BEARER) {
-        res.writeHead(401, { "content-type": "application/problem+json" }).end(JSON.stringify({ title: "Unauthorized", status: 401 }));
-        return;
-      }
-      let body = "";
-      req.on("data", (c: Buffer) => (body += c.toString("utf8")));
-      req.on("end", () => {
-        refreshes.push(body);
-        res.writeHead(201, { "content-type": "application/json" }).end(JSON.stringify({ data: { id: "1", source: "fuel-prices-de", state: "refreshed", createdAt: new Date().toISOString(), settledAt: new Date().toISOString(), reason: null, reused: false, queue: null } }));
-      });
-      return;
-    }
-    res.writeHead(404, { "content-type": "application/json" }).end("{}");
-  });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
-  return { url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, refreshes, close: () => new Promise<void>((r) => server.close(() => r())) };
+  const s = await startApiStandIn({ refreshAuth: BEARER });
+  return { url: s.url, refreshes: s.refreshes, close: () => s.close() };
 }
 
 /** A raw GET with EXACTLY these headers — `fetch` (undici) rewrites the Fetch Metadata the walk forges. */

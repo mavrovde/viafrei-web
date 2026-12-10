@@ -13,7 +13,14 @@ import { exampleOf, snapshotOf } from "./api-mock.js";
 
 const NOW = new Date("2026-12-01T18:45:00Z");
 type Env = { data: unknown; meta: BlockRead["meta"] };
-const read = (id: string, data: unknown): BlockRead => ({ data, meta: { ...(snapshotOf<Env>(id) ?? exampleOf<Env>(id)).meta, notesByFamily: {} }, heldMs: 0, stale: false });
+const metaOf = (id: string): BlockRead["meta"] => (snapshotOf<Env>(id) ?? exampleOf<Env>(id)).meta;
+/** A read of `id` with the recorded meta; a parking read lists the OpenStreetMap car parks `osm` (none unless given). */
+const read = (id: string, data: unknown, osm: unknown[] = []): BlockRead => ({
+  data,
+  meta: { ...metaOf(id), notesByFamily: {}, ...(id === "listParkingOptions" ? { around: { ...metaOf(id).around, osmCarParks: osm } } : {}) },
+  heldMs: 0,
+  stale: false,
+});
 const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
 const cardOf = (reads: Partial<PlaceCardReads>, own?: OwnSite) =>
   (id: string) => {
@@ -32,8 +39,8 @@ describe("today's row counts, in today's order", () => {
     const osm: Record<string, unknown>[] = [340, 700, 1500, 2000, 2600, 3300, 3900, 5600].map((m) => ({ id: `way/${String(m)}`, name: `OSM ${String(m)}`, location: at(m), distanceM: m }));
     // a car park without a name or a point keeps its place by its distance; one without a distance is not placed
     osm.splice(2, 0, { id: "way/800", distanceM: 800 }, { id: "way/900", name: "OSM ohne Abstand", location: at(900) });
-    const nearby = read("listNearby", { ...(snapshotOf<Env>("listNearby")?.data as object), osmParking: osm });
-    const card = cardOf({ parking: read("listParkingOptions", sites), nearby })("parking");
+    // the parking card's own read lists them (`meta.around.osmCarParks`): the place page asks no other read for them
+    const card = cardOf({ parking: read("listParkingOptions", sites, osm) })("parking");
     const lists = all(card, "ul.pcard__list");
     expect(lists).toHaveLength(2);
     expect(all(lists[0]!, "li").map((li) => text(li).split(" · ")[1])).toEqual(["Parkhaus 300", "Parkhaus 600", "Parkhaus 900"]);
@@ -42,7 +49,7 @@ describe("today's row counts, in today's order", () => {
     expect(card).toContain("ODbL");
     expect(PLACE_LIMITS.parking).toBeGreaterThan(PLACE_SHOWN);
     // no operator's site around: OpenStreetMap's car parks alone
-    const alone = cardOf({ parking: read("listParkingOptions", []), nearby })("parking");
+    const alone = cardOf({ parking: read("listParkingOptions", [], osm) })("parking");
     expect(all(alone, "ul.pcard__list")).toHaveLength(1);
     expect(all(alone, ".pcard__list li").map((li) => text(li).split(" · ")[0])[0]).toBe("OSM 340");
   });

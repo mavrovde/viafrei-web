@@ -763,14 +763,15 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   const title = c.title[id];
   if (r === null || !Array.isArray(r.data)) return errorCard(lang, id, title);
   // today's rule: where OpenStreetMap maps a car park inside the first ring, no site beyond it is listed (nor P+R NRW's)
-  const osmHere = id === "parking" && isObj(nearby?.data) && arr(nearby.data["osmParking"]).some((o) => isObj(o) && (num(o["distanceM"]) ?? Infinity) <= PLACE_RINGS[0]);
+  const carParks = id === "parking" ? osmCarParksOf(r, nearby) : null;
+  const osmHere = carParks !== null && carParks.rows.some((o) => (num(o["distanceM"]) ?? Infinity) <= PLACE_RINGS[0]);
   const all = r.data.filter(isObj).filter((x) => !osmHere || (num(x["distanceM"]) ?? Infinity) <= PLACE_RINGS[0]);
   // the main app's rows: inside the ring of the nearest, at most three; P+R NRW's share-alike rows never among them
   const shown = withinRing(all.filter((x) => x["sourceFamily"] !== PR_FAMILY), PLACE_SHOWN);
   const rows = shown?.rows ?? [];
   const pr = prBlock(lang, r, all.filter((x) => x["sourceFamily"] === PR_FAMILY), rows, shown?.ringM ?? null);
   // OpenStreetMap's car parks in a block of their own (the city card only)
-  const osm = id === "parking" ? osmParkingHtml(lang, nearby, [...rows, ...pr.rows], from) : "";
+  const osm = carParks === null ? "" : osmParkingHtml(lang, carParks, [...rows, ...pr.rows], from);
   // the disabled-badge bays, a block of their own (the city card only)
   const bayBlock = id === "parking" ? baysHtml(lang, bays, now) : "";
   // the city's coach places and on-street bays, blocks of their own under their own credit (the city card only)
@@ -803,15 +804,27 @@ function metresBetween(a: Point, b: Point): number {
 }
 
 /**
- * OpenStreetMap's car parks around the point (`listNearby`'s `osmParking`, read for the needs cards already), as the
- * main app's parking card adds them: inside its first ring, none within `OSM_TWIN_M` of a site listed above, at most
- * `OSM_PARKING_SHOWN`, nearest first, with the database's credit and the ODbL offer; "" when none.
+ * OpenStreetMap's car parks around the point and the answer that credits them: the parking card's own read
+ * (`listParkingOptions`' `meta.around.osmCarParks`, in the card's 5 km ring, null only for a lorry or rest-area read or a
+ * key that may not read OpenStreetMap), else `listNearby`'s `osmParking`, which the API states only when `parking` is
+ * asked (the place page asks the junctions and the needs: no extra read is made for it); null when neither holds a list.
  */
-function osmParkingHtml(lang: Lang, nearby: BlockRead | null, listed: readonly Readonly<Record<string, unknown>>[], from: Point | null): string {
-  if (nearby === null || !isObj(nearby.data)) return "";
+function osmCarParksOf(parking: BlockRead | null, nearby: BlockRead | null): { readonly rows: readonly Readonly<Record<string, unknown>>[]; readonly from: BlockRead } | null {
+  const around = parking === null ? undefined : parking.meta.around?.["osmCarParks"];
+  if (parking !== null && Array.isArray(around)) return { rows: around.filter(isObj), from: parking };
+  if (nearby !== null && isObj(nearby.data) && Array.isArray(nearby.data["osmParking"])) return { rows: nearby.data["osmParking"].filter(isObj), from: nearby };
+  return null;
+}
+
+/**
+ * OpenStreetMap's car parks (`osmCarParksOf`), as the main app's parking card adds them: inside its first ring, none
+ * within `OSM_TWIN_M` of a site listed above, at most `OSM_PARKING_SHOWN`, nearest first, with the database's credit
+ * and the ODbL offer; "" when none.
+ */
+function osmParkingHtml(lang: Lang, carParks: { readonly rows: readonly Readonly<Record<string, unknown>>[]; readonly from: BlockRead }, listed: readonly Readonly<Record<string, unknown>>[], from: Point | null): string {
   const sites = listed.flatMap(named);
   const kept: Named[] = [];
-  for (const o of arr(nearby.data["osmParking"]).filter(isObj)) {
+  for (const o of carParks.rows) {
     const m = num(o["distanceM"]);
     const q = pointAt(o);
     if (m === null || m > PLACE_RINGS[0]) continue;
@@ -823,7 +836,7 @@ function osmParkingHtml(lang: Lang, nearby: BlockRead | null, listed: readonly R
   const rows = kept.slice(0, OSM_PARKING_SHOWN);
   if (rows.length === 0) return "";
   const items = rows.map((o) => `<li>${nameHtml(o.name ?? "")} · ${esc(distanceText(lang, o.m) + compassOf(lang, from, o.q))}${mapPart(lang, o.q?.lat, o.q?.lon)}</li>`);
-  return `<div class="pcard__osm">${note(BLOCKS_COPY[lang].mw.parking.osm)}${list(items)}${creditsFor(lang, nearby, new Set(["osm"]))}${offerHtml(lang)}</div>`;
+  return `<div class="pcard__osm">${note(BLOCKS_COPY[lang].mw.parking.osm)}${list(items)}${creditsFor(lang, carParks.from, new Set(["osm"]))}${offerHtml(lang)}</div>`;
 }
 
 type Named = { readonly name: string | null; readonly q: Point | null; readonly m: number };

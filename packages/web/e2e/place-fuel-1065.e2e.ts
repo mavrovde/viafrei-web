@@ -10,8 +10,6 @@
  */
 import { execFileSync, type ChildProcess } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,6 +19,7 @@ import { PLACE_FUEL_PATH } from "../src/lib/place-fuel.js";
 import { all } from "@viafrei/design/testing";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { API, BEARER } from "../test/refresh-api.js";
 
@@ -37,27 +36,10 @@ let shell: ChildProcess;
 let mcp: { url: string; refreshes: string[]; close(): Promise<void> };
 let geoDir: string;
 
+/** viafrei-api's stand-in: the contract mock's answers, and `POST /v1/refreshes` recorded behind the site key (401 without it). */
 async function startMcp(): Promise<typeof mcp> {
-  const refreshes: string[] = [];
-  const server = createServer((req, res) => {
-    if (req.method === "POST" && req.url === "/v1/refreshes") {
-      // viafrei-api refuses a refresh without the site's key (401), so a site that stopped sending it is refused here too.
-      if (req.headers.authorization !== BEARER) {
-        res.writeHead(401, { "content-type": "application/problem+json" }).end(JSON.stringify({ title: "Unauthorized", status: 401 }));
-        return;
-      }
-      let body = "";
-      req.on("data", (c: Buffer) => (body += c.toString("utf8")));
-      req.on("end", () => {
-        refreshes.push(body);
-        res.writeHead(201, { "content-type": "application/json" }).end(JSON.stringify({ data: { id: "1", source: "fuel-prices-de", state: "refreshed", createdAt: new Date().toISOString(), settledAt: new Date().toISOString(), reason: null, reused: false, queue: null } }));
-      });
-      return;
-    }
-    res.writeHead(404, { "content-type": "application/json" }).end("{}");
-  });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
-  return { url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, refreshes, close: () => new Promise<void>((r) => server.close(() => r())) };
+  const s = await startApiStandIn({ refreshAuth: BEARER });
+  return { url: s.url, refreshes: s.refreshes, close: () => s.close() };
 }
 
 /** The fuel card's article out of a page. */
@@ -267,9 +249,10 @@ describe("#1065 steward C3: no place page, in any live language, carries a fuel 
         const html = await res.text();
         const card = fuelCard(html);
         expect(all(card, ".pcard__fuelslot").length, `${lang}: the fuel card is framed`).toBe(1);
-        // #1088: the card's place chip ("Köln · 5,0 km") names the place and the radius — a distance, not a fuel figure.
+        // #1088: the card's place chip names the place. The API-written frame reads no fuel row (M14), so it names no ring
+        // (38df48a: only the cards that read a ring of their own carry one); the digest's chip gave the nearest station's.
         const chip = /<a class="pcard__at"[\s\S]*?<\/a>/.exec(card)?.[0] ?? "";
-        expect(chip.replace(/<[^>]+>/g, ""), `${lang}: the place chip`).toMatch(/^Köln · \d+[.,]\d km$/u);
+        expect(chip.replace(/<[^>]+>/g, ""), `${lang}: the place chip`).toBe("Köln");
         expect(card.replace(chip, "").replace(/<[^>]+>/g, ""), `${lang}: the fuel card holds no figure`).not.toMatch(/\d/);
         expect(html, lang).not.toMatch(PRICE);
         expect(html, lang).not.toMatch(FIGURE);

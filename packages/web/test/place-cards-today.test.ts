@@ -20,7 +20,15 @@ const NOW = new Date("2026-12-01T18:45:00Z");
 const DOM = { lat: 50.9413, lon: 6.9583 };
 type Env = { data: unknown; meta: BlockRead["meta"] };
 const envOf = (id: string): Env => snapshotOf<Env>(id) ?? exampleOf<Env>(id);
-const read = (id: string, data: unknown, meta: Partial<BlockRead["meta"]> = {}): BlockRead => ({ data, meta: { ...envOf(id).meta, notesByFamily: {}, ...meta }, heldMs: 0, stale: false });
+/** A read of `id` with the recorded meta and `meta` over it; a parking read lists no OpenStreetMap car park unless `meta` plants some. */
+const read = (id: string, data: unknown, meta: Partial<BlockRead["meta"]> = {}): BlockRead => ({
+  data,
+  meta: { ...envOf(id).meta, notesByFamily: {}, ...(id === "listParkingOptions" ? { around: { ...envOf(id).meta.around, osmCarParks: [] } } : {}), ...meta },
+  heldMs: 0,
+  stale: false,
+});
+/** The recorded parking meta's `around` with the OpenStreetMap car parks `osm`. */
+const osmAround = (osm: unknown[]): Partial<BlockRead["meta"]> => ({ around: { ...envOf("listParkingOptions").meta.around, osmCarParks: osm } });
 const none: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null };
 const pageOf = (reads: Partial<PlaceCardReads>) => renderPlaceCards("de", { ...none, ...reads }, { label: "Köln", slug: "koeln", now: NOW });
 const cardIn = (html: string, id: string): string => {
@@ -101,8 +109,7 @@ describe("OpenStreetMap's car parks: today's compass word and twin rules", () =>
   const site = (name: string, n: number, e = 0) => ({ ...base, name, distanceM: Math.round(Math.hypot(n, e)), location: at(n, e) });
   const osmRow = (name: string | null, n: number, e = 0, located = true) => ({ id: `way/${String(n)}`, ...(name === null ? {} : { name }), distanceM: Math.round(Math.hypot(n, e)), ...(located ? { location: at(n, e) } : {}) });
   const card = (sites: unknown[], osm: unknown[], from: PlaceCardReads["at"] | null = DOM) => {
-    const nearby = read("listNearby", { ...(snapshotOf<Env>("listNearby")?.data as object), osmParking: osm });
-    return cardIn(pageOf({ parking: read("listParkingOptions", sites), nearby, ...(from === null || from === undefined ? {} : { at: from }) }), "parking");
+    return cardIn(pageOf({ parking: read("listParkingOptions", sites, osmAround(osm)), ...(from === null || from === undefined ? {} : { at: from }) }), "parking");
   };
   const osmLines = (html: string) => all(html.slice(html.indexOf("pcard__osm")), "li").map(text);
 
@@ -203,15 +210,15 @@ describe("P+R NRW's share-alike rows: a block of their own, never counted or com
   });
 
   it("where OpenStreetMap maps a car park inside 5 km, no site beyond 5 km is listed, nor P+R NRW's (the Alsdorf shape)", () => {
-    const nearby = (osm: unknown[]) => read("listNearby", { ...(snapshotOf<Env>("listNearby")?.data as object), osmParking: osm });
+    const withOsm = (rows: unknown[], osm: unknown[]) => read("listParkingOptions", rows, { attribution: [...meta.attribution, prLine], ...osmAround(osm) });
     const far = [row("Parkhaus Weit", 33_000, "park_nrw_parken"), row("P+R Ferne", 33_500, PR_FAMILY), { ...row("Ohne Abstand", 0, "park_nrw_parken"), distanceM: null }];
-    const card = cardIn(pageOf({ parking: parking(far), nearby: nearby([null, { id: "way/0", name: "Ohne Abstand" }, { id: "way/1", name: "Am Markt", distanceM: 300, location: at(300) }]) }), "parking");
+    const card = cardIn(pageOf({ parking: withOsm(far, [null, { id: "way/0", name: "Ohne Abstand" }, { id: "way/1", name: "Am Markt", distanceM: 300, location: at(300) }]) }), "parking");
     expect(card).not.toContain("Parkhaus Weit");
     expect(blockOf(card)).toBe("");
     expect(all(card, ".pcard__lead")).toHaveLength(0);
     expect(all(card, "ul.pcard__list li").map((li) => text(li).split(" · ")[0])).toEqual(["Am Markt"]);
     // OpenStreetMap only beyond 5 km: today's rings as before
-    const wide = cardIn(pageOf({ parking: parking(far), nearby: nearby([{ id: "way/2", name: "Weit weg", distanceM: 6000, location: at(6000) }]) }), "parking");
+    const wide = cardIn(pageOf({ parking: withOsm(far, [{ id: "way/2", name: "Weit weg", distanceM: 6000, location: at(6000) }]) }), "parking");
     expect(wide).toContain("Parkhaus Weit");
     expect(blockOf(wide)).not.toBe("");
   });
