@@ -56,3 +56,11 @@ export async function slugOfAgs(cache: ApiCache, ags: string, timeoutMs?: number
   if (index === null) return undefined;
   return index.find((e) => e.ags === code)?.slug ?? null;
 }
+
+/** The Gemeinde key of a place page's slug (`ags:05315000`); undefined when the list did not arrive, null for no such page or no key. */
+export async function agsOfSlug(cache: ApiCache, slug: string, timeoutMs?: number): Promise<string | null | undefined> {
+  const index = await readPlaceIndex(cache, timeoutMs);
+  if (index === null) return undefined;
+  const code = index.find((e) => e.slug === slug)?.ags ?? null;
+  return code === null ? null : `ags:${code}`;
+}

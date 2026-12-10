@@ -12,6 +12,7 @@ import type { ApiFetch } from "../src/api/client.js";
 import { AROUND_CHIPS_KM, AROUND_DEFAULT_KM, AROUND_MIN_MS, AROUND_MAX_KM, AROUND_MIN_KM, aroundFirstRender, aroundRadius, motorwayAroundOn, motorwayAroundRoute, type AroundReadOptions } from "../src/lib/motorway-around.js";
 import { motorwayViewQuery } from "../src/lib/motorway.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { catalogueOf } from "./place-api-fake.js";
 
 const DIGEST = readFileSync(join(import.meta.dirname, "../../../.pinned/app/packages/digest/dist/src/analysis/motorway-around.js"), "utf8");
 
@@ -120,12 +121,17 @@ describe("POST /fragment/motorway-around", () => {
     expect(await res.text()).toBe("");
   });
 
-  it("a place slug is its Gemeinde, from getPlaceOverview (never a digest read)", async () => {
-    const { m, o } = api();
+  it("a place slug is its Gemeinde, by the place catalogue's key (the overview names none); a slug it lists not is a 404", async () => {
+    const { m, o } = api(undefined, { respond: { listCatalogue: catalogueOf([["kassel", "Kassel", "06611000"]]) } });
     const res = await motorwayAroundRoute(post({ at: "slug:kassel", road: "A7", lang: "de" }), o, true);
-    const asked = m.calls.map((c) => c.operationId);
-    expect(asked).toContain("getPlaceOverview");
-    if (res.status === 200) expect(aroundCalls(m)[0]?.searchParams.get("at")).toMatch(/^ags:\d{8}$/);
+    expect(res.status).toBe(200);
+    expect(m.calls.map((c) => c.operationId)).not.toContain("getPlaceOverview");
+    expect(aroundCalls(m)[0]?.searchParams.get("at")).toBe("ags:06611000");
+    // answered under the asked key: the island keeps the pick's own name (#1198)
+    expect(res.headers.get("place-key")).toBe("slug:kassel");
+    const none = api(undefined, { respond: { listCatalogue: catalogueOf([["kassel", "Kassel", "06611000"]]) } });
+    expect((await motorwayAroundRoute(post({ at: "slug:nirgendwo", road: "A7", lang: "de" }), none.o, true)).status).toBe(404);
+    expect(aroundCalls(none.m)).toEqual([]);
   });
 });
 

@@ -29,6 +29,7 @@ import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
 import { chargingAskOf } from "../blocks/motorway-pager.js";
 import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
 import { isPlaceSlug } from "../site/places.js";
+import { agsOfSlug } from "./place-catalogue.js";
 import { MOTORWAY_LAYERS } from "./motorway.js";
 import { budgetLeft } from "./page-budget.js";
 import { motorwayHeadOf } from "./motorway-head.js";
@@ -164,16 +165,10 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
 
 const empty = (status: number): Response => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
-/** A place slug's Gemeinde key (`ags:` and its eight digits), from `getPlaceOverview`: null when the slug names none, undefined when the API did not answer. */
-async function agsOfSlug(slug: string, o: AroundReadOptions): Promise<string | null | undefined> {
-  if (!isPlaceSlug(slug)) return null;
-  const r = await o.api.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { timeoutMs: o.timeoutMs });
-  if (r.state === "not-found") return null;
-  if (r.state !== "fresh" && r.state !== "stale") return undefined;
-  const d = r.envelope.data;
-  const g = isObj(d) ? d["gemeinde"] : null;
-  const ags = isObj(g) ? g["code"] : null;
-  return typeof ags === "string" && /^\d{8}$/u.test(ags) ? `ags:${ags}` : null;
+/** A place slug's Gemeinde key (`ags:` and its eight digits), from the place catalogue: null when the slug names none, undefined when the API did not answer. */
+async function agsOfPlace(slug: string, o: AroundReadOptions): Promise<string | null | undefined> {
+  // the catalogue's place pages carry the Gemeinde key (`municipalityCode`); the overview names no Gemeinde
+  return isPlaceSlug(slug) ? agsOfSlug(o.api, slug, o.timeoutMs) : null;
 }
 
 /** POST `/fragment/motorway-around`: `{ at, road, r, how, lang }`. */
@@ -185,8 +180,10 @@ export async function motorwayAroundRoute(req: Request, o: AroundReadOptions, on
   const road = canonicalMotorway(b["road"]);
   if (road === null || motorwaySlug(road) !== b["road"].toLowerCase()) return empty(400);
   let at = b["at"];
+  // the answer is the asked key's: a place picked by its page (`slug:`) stays that pick, so the island keeps its name (#1198)
+  const asked = at;
   if (at.startsWith("slug:")) {
-    const key = await agsOfSlug(at.slice("slug:".length), o);
+    const key = await agsOfPlace(at.slice("slug:".length), o);
     if (key === undefined) return empty(503);
     if (key === null) return empty(404);
     at = key;
@@ -198,7 +195,7 @@ export async function motorwayAroundRoute(req: Request, o: AroundReadOptions, on
   const f = await fetchMotorwayAround(road, at, r, typeof b["how"] === "string" ? b["how"] : "manual", b["lang"], o, isStretch(b["s"]) ? b["s"] : null, layersOf(b["l"]), b["main"] !== false, ev);
   if (f === null) return empty(404);
   // The main block rides in an inert <template> after the around block; the island moves it into the page (2.3.8).
-  return new Response(f.main === null ? f.html : `${f.html}<template id="${MAIN_NEXT_ID}">${f.main}</template>`, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "place-key": f.key, "place-label": encodeURIComponent(f.label) } });
+  return new Response(f.main === null ? f.html : `${f.html}<template id="${MAIN_NEXT_ID}">${f.main}</template>`, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "place-key": asked, "place-label": encodeURIComponent(f.label) } });
 }
 
 /**
