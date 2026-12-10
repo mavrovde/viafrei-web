@@ -140,6 +140,13 @@ export const RELEASE_A: readonly string[] = [
   ...Object.keys(PROPOSED_CHANGES),
 ];
 
+/**
+ * The language parameter's widening (Release A: every message read takes the site's 22 languages). The site passes
+ * its page's language to every read since the move off the digest, so every mock serves it — a test of the narrower
+ * contract offers nothing else of Release A, and keeps its own `offered` list for the rest.
+ */
+export const RELEASE_A_LANGS: readonly string[] = Object.keys(PROPOSED_CHANGES).filter((k) => k.endsWith(".lang"));
+
 const resolve = (p: Param): Param => (p.$ref === undefined ? p : (SPEC.components?.parameters?.[p.$ref.split("/").pop() ?? ""] ?? p));
 
 /** Every GET operation of the contract, with its declared query parameters and its 200 examples by name (its unrecorded synthetic answers where it has some). */
@@ -239,7 +246,8 @@ export const problem = (status: number, code: string, detail = code): MockReply 
  * released operations it carries, proposed or served after the recording (`withAddedFields`; none, as recorded, or `"all"`). `respond`: a test's own answer
  * for one operation, by id; it runs after the parameter check, as the API's own handler would.
  */
-export function createApiMock(o: { readonly offered?: readonly string[]; readonly fields?: readonly string[] | "all"; readonly respond?: Readonly<Record<string, (url: URL) => MockReply>> } = {}): ApiMock {
+export function createApiMock(given: { readonly offered?: readonly string[]; readonly fields?: readonly string[] | "all"; readonly respond?: Readonly<Record<string, (url: URL) => MockReply>> } = {}): ApiMock {
+  const o = { ...given, offered: [...(given.offered ?? []), ...RELEASE_A_LANGS] };
   const calls: MockCall[] = [];
   const unhandled: string[] = [];
   const refused: string[] = [];
@@ -280,10 +288,12 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
       const [path, params] = ask(at, place ?? "", city);
       const single = new URL(`${API_BASE}${path}`);
       for (const [k, v] of Object.entries(params)) single.searchParams.set(k, v);
-      const lang = q.get("lang");
-      if (lang !== null) single.searchParams.set("lang", lang);
       const op = MATCHERS.find((m) => m.re.test(single.pathname))?.op;
       if (op === undefined) throw new Error(`api mock: card ${card} asks ${path}, which no operation answers`);
+      // a card reads in the bundle's language where its operation takes it (Release A's 22 for message reads), else in
+      // the API's own two (German for German, English otherwise), as the site's own card-by-card read asks it
+      const lang = q.get("lang");
+      if (lang !== null) single.searchParams.set("lang", PROPOSED_CHANGES[`${op.operationId}.lang`] !== undefined || lang === "de" || lang === "en" ? lang : "en");
       const unknown = [...single.searchParams.keys()].filter((k) => !op.query.includes(k));
       if (unknown.length > 0) throw new Error(`api mock: card ${card} asks ${op.operationId} with ${unknown.join(", ")}, which it does not declare`);
       const r = await answerOf(op, single);

@@ -65,7 +65,8 @@ describe("the mock answers the contract and nothing else", () => {
   it("widens a released parameter's bounds (x-proposed-changes) only when offered, and offers all of Release A together", async () => {
     const today = createApiMock();
     const get = (m: ReturnType<typeof createApiMock>, p: string) => m.fetch(`${API_BASE}${p}`, { headers: {}, signal: AbortSignal.timeout(1000) }).then((r) => r.status);
-    expect(await get(today, "/v1/place-cards?at=50.9,6.9&lang=ru")).toBe(400);
+    // every mock serves the 22-language widening (RELEASE_A_LANGS): the site passes the page's language to every read
+    expect(await get(today, "/v1/place-cards?at=50.9,6.9&lang=ru")).toBe(200);
     expect(await get(today, "/v1/pois/4711")).toBe(404);
     expect(await get(today, "/v1/fuel/national")).toBe(404);
     const a = createApiMock({ offered: RELEASE_A });
