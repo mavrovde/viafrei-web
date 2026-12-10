@@ -10,7 +10,7 @@ import { createApiCache, type ApiCache } from "../src/api/cache.js";
 import { placeRoute, suggestRoute } from "../src/lib/fragment-route.js";
 import { withAgentClass } from "../src/lib/agent-class.js";
 import { CRAWLER_PAGE_BUDGET_MS } from "../src/lib/page-budget.js";
-import { PLACE_PAGE_BUDGET_MS, PLACE_PAGE_CARDS_MS, resolvePlacePage, type PlacePageAnswer } from "../src/lib/place-page.js";
+import { PLACE_PAGE_BUDGET_MS, PLACE_PAGE_CARDS_MS, cachedPlaceIndex, clearHeldPlaceIndex, resolvePlacePage, type PlacePageAnswer } from "../src/lib/place-page.js";
 import { CARDS_MIN_MS, placeFirstRender } from "../src/lib/place-first.js";
 import { PLACE_NAME_CHOICES, placesByName } from "../src/site/places.js";
 import { placesLangXml } from "../src/site/sitemaps.js";
@@ -43,6 +43,8 @@ type Behaviour = {
   readonly cards?: number | "hang" | { readonly ms: number };
   /** the catalogue: answered, or an HTTP status */
   readonly index?: number;
+  /** the catalogue answering only after this many ms (a cold read of every Gemeinde) */
+  readonly indexMs?: number;
   readonly gemeinde?: FakeGemeinde;
 };
 /** The API mock behind the place reads, with the overview and the catalogue behaving as `b` says. */
@@ -62,6 +64,10 @@ function mockApi(b: Behaviour = {}): { readonly mock: ApiMock; readonly cache: A
     // a slug the catalogue does not hold: the API's own 404 for its overview
     const slug = /\/v1\/places\/([^/]+)\/overview/u.exec(new URL(String(url)).pathname)?.[1];
     if (slug !== undefined && !PLACES.some(([s]) => s === decodeURIComponent(slug))) return Promise.resolve(new Response(JSON.stringify({ type: "about:blank", title: "Not Found", status: 404 }), { status: 404, headers: { "content-type": "application/problem+json" } }));
+    if (b.indexMs !== undefined && String(url).includes("/v1/catalogue/")) {
+      const late = b.indexMs;
+      return new Promise((resolve) => setTimeout(() => resolve(mock.fetch(url, init)), late));
+    }
     if (!String(url).includes("/overview") || b.cards === undefined || typeof b.cards === "number") return mock.fetch(url, init);
     if (b.cards === "hang") return hang(signal);
     const ms = b.cards.ms;
@@ -85,6 +91,9 @@ const route = (req: Request, b: Behaviour = {}) => {
   const m = mockApi(b);
   return { mock: m.mock, res: placeRoute(req, NO_REFRESH, { cache: m.cache, timeoutMs: 500 }) };
 };
+
+// the place index is held per process (`cachedPlaceIndex`): each test starts from a cold one
+beforeEach(() => clearHeldPlaceIndex());
 
 describe("POST /fragment/place", () => {
   it("answers a point's cards with the pill's headers; the point snapped to its Gemeinde names the page's slug", async () => {
@@ -358,6 +367,37 @@ describe("#1166: a place page answers inside two seconds — late cards are fill
 
   it("an unknown slug (the API's own 404) is still the 404", async () => {
     expect(await within(resolvePlacePage("de", "atlantis", prod({ cards: 404 })), 20)).toEqual({ kind: "missing" });
+  });
+
+  it("a cold process never waits for the whole place index: late cards answer inside the reserve, and once the index arrives it names the next page at once", async () => {
+    const o = prod({ cards: "hang", indexMs: 3_000 });
+    const t0 = Date.now();
+    let first: PlacePageAnswer | null = null;
+    let tookMs = -1;
+    void resolvePlacePage("de", "koeln", o).then((a) => {
+      first = a;
+      tookMs = Date.now() - t0;
+    });
+    await vi.advanceTimersByTimeAsync(PLACE_PAGE_BUDGET_MS + 10);
+    // no overview, no index yet: the 503 inside the budget, never a wait for the 3 s read
+    expect(first).toEqual({ kind: "unavailable" });
+    expect(tookMs).toBeGreaterThanOrEqual(0);
+    expect(tookMs).toBeLessThanOrEqual(PLACE_PAGE_BUDGET_MS);
+    // the read went on in the background; the process holds the index once it arrived
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect((await cachedPlaceIndex(o.index, 1))?.some((e) => e.slug === "koeln")).toBe(true);
+    const next = await within(resolvePlacePage("de", "koeln", o), PLACE_PAGE_CARDS_MS + 50);
+    expect(next).toMatchObject({ kind: "page", place: { label: "Köln" } });
+  });
+
+  it("a held index answers at once while its next read is still out", async () => {
+    const o = prod({ indexMs: 1_000 });
+    void cachedPlaceIndex(o.index);
+    await vi.advanceTimersByTimeAsync(1_100);
+    let held: unknown = null;
+    void cachedPlaceIndex(o.index, 1).then((x) => (held = x));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(Array.isArray(held) && held.length > 0).toBe(true);
   });
 
   it("late cards and no name to title the page with: a 503 inside the budget, never a page named by a guess", async () => {

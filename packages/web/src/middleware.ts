@@ -16,6 +16,7 @@ import { varyWith } from "./lib/vary.js";
 import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
 import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
 import { warmExitCatalogue } from "./lib/sitemap-api.js";
+import { warmPlaceIndex } from "./lib/place-page.js";
 import { requestAgentClass } from "./overload/verified-class.js";
 import { REDIRECT_VARY, decideLanguage, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
 import { overloadGate, PASS_ROUTE, passRoute } from "./overload/challenge.js";
@@ -92,6 +93,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const env = readEnv();
   // viafrei-web#13: the exit catalogue the exit pages' robots read, asked from the first request too (`warmExitCatalogue`)
   warmExitCatalogue(env.apiUrl);
+  // the place index a late place page names its place from, held from the first request too (`warmPlaceIndex`)
+  warmPlaceIndex(env.apiUrl);
   // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one
   // gets a verified crawler's budget, an unverified claim of it does not
   const cls = await requestAgentClass(context.request.headers, overloadDeps());

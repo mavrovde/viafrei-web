@@ -7,6 +7,9 @@ import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath, placesByName } from "../site/places.js";
 import type { PlaceFragment } from "./place.js";
 import { readPlaceIndex, type PlaceIndexEntry } from "./place-catalogue.js";
+import { apiLangOf } from "../api/client.js";
+import { sitemapApiCache } from "./sitemap-api.js";
+import { withDeadline } from "./fill.js";
 import { CARDS_MIN_MS, placeCardsPlaceholder, placeFirstRender, type FirstRenderOptions } from "./place-first.js";
 import { budgetLeft, pageBudgetMs } from "./page-budget.js";
 import type { AskingRequest } from "./fuel-refresh.js";
@@ -39,6 +42,8 @@ export const PLACE_PAGE_BUDGET_MS = SETTINGS.placePageBudgetMs;
 export const PLACE_PAGE_CARDS_MS = SETTINGS.placePageCardsMs;
 /** The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool). */
 const PLACE_INDEX_RESERVE_MS = SETTINGS.placeIndexReserveMs;
+/** The whole index's own read deadline (the places sitemap's: it lists every Gemeinde). */
+const PLACE_INDEX_READ_MS = SETTINGS.sitemapPlacesIndexTimeoutMs;
 
 export async function resolvePlacePage(
   lang: Lang,
@@ -51,6 +56,8 @@ export async function resolvePlacePage(
   const endsAt = Math.min(Date.now() + Math.max(PLACE_PAGE_BUDGET_MS, pageBudgetMs()), o.endsAt ?? Number.POSITIVE_INFINITY);
   const left = (): number => budgetLeft(endsAt);
   const within = (): number => Math.max(1, Math.min(o.timeoutMs, left()));
+  // the late cards' page waits for its name no longer than the reserve kept for it
+  const nameWait = (): number => Math.max(1, Math.min(PLACE_INDEX_RESERVE_MS, left()));
   // #892: the address is the place's stored slug (`/de/place/koeln`); anything that is not one — a typed name
   // ("Köln", "frankfurt") — is the name lookup of #739.
   if (!isPlaceSlug(slug)) return byName(lang, slug, o.index, within());
@@ -60,21 +67,22 @@ export async function resolvePlacePage(
   // Its fuel prices are asked by the page's own script (#564, #1065), as on every page with cards.
   const ask = { how: "page" as const, request: o.request ?? { method: "HEAD", headers: { get: () => null } }, ...(o.ev === undefined ? {} : { ev: o.ev }) };
   // Too little left for the cards' least wait AND the name index: no cards read at all, the placeholder at once.
-  if (left() < CARDS_MIN_MS + PLACE_INDEX_RESERVE_MS) return deferredPage(lang, slug, placeCardsPlaceholder(at, lang, ask), o.index, within());
+  if (left() < CARDS_MIN_MS + PLACE_INDEX_RESERVE_MS) return deferredPage(lang, slug, placeCardsPlaceholder(at, lang, ask), o, nameWait());
   const cardsMs = Math.min(o.deadlineMs ?? PLACE_PAGE_CARDS_MS, left() - PLACE_INDEX_RESERVE_MS);
   const r = await placeFirstRender(at, lang, { ...o, timeoutMs: within(), ...ask, deadlineMs: cardsMs, endsAt, deferFailed: true });
-  if (r.kind === "deferred") return deferredPage(lang, slug, r.html, o.index, within());
+  if (r.kind === "deferred") return deferredPage(lang, slug, r.html, o, nameWait());
   // Only the API's own 404 is a 404 (#1224): anything else that is no place is not known to be none.
   if (r.kind === "missing") return byName(lang, slug, o.index, within());
   if (r.kind !== "place") return { kind: "unavailable" };
   return { kind: "page", place: r.place, slug };
 }
 
-async function deferredPage(lang: Lang, slug: string, placeholder: string, index: ApiCache, timeoutMs: number): Promise<PlacePageAnswer> {
-  // #1279: the name the place index gives (every Gemeinde, Release A `min_population=0`), so a small town's late cards
-  // are its page with the placeholder, never a 503.
-  const name = (await cachedPlaceIndex(index, timeoutMs))?.find((e) => e.slug === slug)?.name;
-  if (name === undefined || name === "") return { kind: "unavailable" };
+async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { readonly api: ApiCache; readonly index: ApiCache }, waitMs: number): Promise<PlacePageAnswer> {
+  // #1279: the place's name, so a small town's late cards are its page with the placeholder, never a 503: its overview's
+  // (the cards' own first read, joined in the cache — no second request) or the place index's (held from the process's
+  // first request, `warmPlaceIndex`). A cold process never waits for the whole index: both get the reserve alone.
+  const name = await firstName([overviewName(o.api, lang, slug, waitMs), cachedPlaceIndex(o.index, waitMs).then((ix) => ix?.find((e) => e.slug === slug)?.name)]);
+  if (name === null) return { kind: "unavailable" };
   const path = placePath(lang, slug);
   // Inside the placeholder's frame, so the filler's swap takes it away with the frame.
   const retry = `<noscript><p class="place-fill__note"><a href="${path}">${esc(t(lang, "place.reloadCards"))}</a></p></noscript>`;
@@ -88,9 +96,84 @@ async function deferredPage(lang: Lang, slug: string, placeholder: string, index
  * year; ten minutes bounds a burst of guessed addresses to one digest read and
  * puts a reload on the site within ten minutes.
  */
-/** Every place page with its name and key (`lib/place-catalogue.ts`), kept by the catalogue's cache rule. */
+/** The place's name from its overview (`GET /v1/places/{slug}/overview`, the cards' own lookup); null when not in time. */
+async function overviewName(api: ApiCache, lang: Lang, slug: string, timeoutMs: number): Promise<string | null> {
+  const ov = await api.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), timeoutMs });
+  if (ov.state !== "fresh" && ov.state !== "stale") return null;
+  const d = ov.envelope.data;
+  const place = typeof d === "object" && d !== null ? (d as { readonly place?: unknown }).place : undefined;
+  const name = typeof place === "object" && place !== null ? (place as { readonly name?: unknown }).name : undefined;
+  return typeof name === "string" && name.trim() !== "" ? name.trim() : null;
+}
+
+/** Per cache (one per API origin): the last whole place index read, and the read under way (one at a time). */
+type HeldIndex = { entries: readonly PlaceIndexEntry[] | null; read: Promise<readonly PlaceIndexEntry[] | null> | null };
+let held = new WeakMap<ApiCache, HeldIndex>();
+/** The API origin whose index `warmPlaceIndex` has asked. */
+let indexWarmed: string | null = null;
+
+/** One read of the whole index at a time, with the index's own long deadline; a whole answer replaces the held one. */
+function refreshPlaceIndex(index: ApiCache): { readonly h: HeldIndex; readonly read: Promise<readonly PlaceIndexEntry[] | null> } {
+  let h = held.get(index);
+  if (h === undefined) {
+    h = { entries: null, read: null };
+    held.set(index, h);
+  }
+  const box = h;
+  box.read ??= readPlaceIndex(index, PLACE_INDEX_READ_MS)
+    .then((entries) => {
+      if (entries !== null) box.entries = entries;
+      return box.entries;
+    })
+    .finally(() => {
+      box.read = null;
+    });
+  return { h: box, read: box.read };
+}
+
+/**
+ * Every place page with its name and key (`lib/place-catalogue.ts`). Each call asks the catalogue again in the
+ * background (its cache rule decides whether that reaches the API), so the index stays fresh; a process that holds
+ * one answers with it at once, a cold one waits for the read under way, `timeoutMs` at most when given.
+ */
 export async function cachedPlaceIndex(index: ApiCache, timeoutMs?: number): Promise<readonly PlaceIndexEntry[] | null> {
-  return readPlaceIndex(index, timeoutMs);
+  const { h, read } = refreshPlaceIndex(index);
+  if (h.entries !== null) return h.entries;
+  return timeoutMs === undefined ? read : withDeadline(read, timeoutMs, null);
+}
+
+/**
+ * Asks the place index once per process, from its first request (as `warmExitCatalogue` the exit list): a cold
+ * replica's first late place page then finds the index held, never a 50 000-place read inside a page's budget.
+ */
+export function warmPlaceIndex(apiUrl: string): void {
+  if (indexWarmed === apiUrl) return;
+  indexWarmed = apiUrl;
+  void refreshPlaceIndex(sitemapApiCache(apiUrl)).read;
+}
+
+/** Forget the held indexes and the warm-up (tests: each starts from an empty process). */
+export function clearHeldPlaceIndex(): void {
+  held = new WeakMap();
+  indexWarmed = null;
+}
+
+/** The first of the names that is one; null when none is. */
+function firstName(names: readonly Promise<string | null | undefined>[]): Promise<string | null> {
+  return new Promise((resolve) => {
+    let left = names.length;
+    for (const n of names) {
+      void n.then(
+        (x) => {
+          if (typeof x === "string" && x !== "") resolve(x);
+          else if (--left === 0) resolve(null);
+        },
+        () => {
+          if (--left === 0) resolve(null);
+        },
+      );
+    }
+  });
 }
 
 async function byName(lang: Lang, asked: string, cache: ApiCache, timeoutMs: number): Promise<PlacePageAnswer> {

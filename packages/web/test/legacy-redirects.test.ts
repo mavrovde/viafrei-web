@@ -10,6 +10,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { clearHeldPlaceIndex } from "../src/lib/place-page.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LEGACY_FIXED, LEGACY_RULES, legacyDecision, legacyRedirect } from "../src/lib/legacy-redirects.js";
 import { setLogSink } from "../src/lib/log.js";
@@ -53,6 +54,8 @@ const apiOf = (status: number): ApiCache => index(status === 200 ? undefined : s
 let lines: string[] = [];
 let restore: () => void = () => undefined;
 beforeEach(() => {
+  // the place index is held per process: each test starts from a cold one
+  clearHeldPlaceIndex();
   lines = [];
   restore = setLogSink((l) => void lines.push(l));
 });
