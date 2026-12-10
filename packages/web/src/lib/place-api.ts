@@ -80,10 +80,10 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const { name, at } = named;
   const left = { timeoutMs: Math.max(1, endsAt - Date.now()) };
   const bundled = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? readPlaceCardsBundle(o.cache, lang, at, { ...left, placeId: slug, town: name }) : null;
-  const cards = bundled ?? readPlaceCards(o.cache, lang, at, { ...left, placeId: slug });
+  const cards = bundled ?? readPlaceCards(o.cache, lang, at, { ...left, placeId: slug, placeName: name });
   // a person's view asks the cards' live answers beside the cards' reads; a crawler, a prefetch or a HEAD gets the
   // cards with their questions alone
-  const answers = asking(o) ? readPlaceAsks(o.cache, lang, at, cards, left) : null;
+  const answers = asking(o) ? readPlaceAsks(o.cache, lang, at, cards, { ...left, placeName: name }) : null;
   const zoneRead = bundled === null ? readBlock(o.cache, lang, ZONE_PATH, zoneQuery(at, name), left) : bundled.then((r) => r.zone);
   const [cardReads, zone] = await Promise.all([cards, zoneRead]);
   const reads = { ...cardReads, zone };

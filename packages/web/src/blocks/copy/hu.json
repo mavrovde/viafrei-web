@@ -117,7 +117,11 @@
       "android": "Megnyitás térképalkalmazásban"
     },
     "germanOnlyText": "A szöveg csak németül",
-    "translationPending": "fordítás folyamatban"
+    "translationPending": "fordítás folyamatban",
+    "fullText": "Teljes szöveg",
+    "autoTranslation": "Gépi fordítás",
+    "originalGerman": "Eredeti (német)",
+    "translatedNote": "A ViaFrei automatikus fordítása; a német eredeti a mérvadó."
   },
   "mw": {
     "page": {

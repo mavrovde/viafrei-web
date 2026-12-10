@@ -125,7 +125,11 @@
       "android": "Открыть в приложении карт"
     },
     "germanOnlyText": "Текст только на немецком",
-    "translationPending": "перевод готовится"
+    "translationPending": "перевод готовится",
+    "fullText": "Полный текст",
+    "autoTranslation": "Автоматический перевод",
+    "originalGerman": "Оригинал (на немецком)",
+    "translatedNote": "Автоматический перевод ViaFrei; имеет силу немецкий оригинал."
   },
   "mw": {
     "page": {

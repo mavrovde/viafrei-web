@@ -121,7 +121,11 @@
       "android": "Deschide în aplicația de hărți"
     },
     "germanOnlyText": "Text doar în germană",
-    "translationPending": "traducere în curs"
+    "translationPending": "traducere în curs",
+    "fullText": "Textul complet",
+    "autoTranslation": "Traducere automată",
+    "originalGerman": "Original (germană)",
+    "translatedNote": "Tradus automat de ViaFrei; originalul german este cel valabil."
   },
   "mw": {
     "page": {

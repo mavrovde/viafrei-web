@@ -38,6 +38,11 @@ export type Situation = {
    * still German while the API's translation is being made (`pending`), or German for good (`none`). Absent: as `done`.
    */
   readonly translation?: "done" | "pending" | "none";
+  /**
+   * The API's translation of `description` into the page's language (`MessageTranslation`): present only on a page in
+   * another language than German when the licence permits; `pending` while it is made, `none` when it never will be.
+   */
+  readonly descriptionTranslation?: MessageTranslation | null;
   readonly blocked: boolean;
   readonly closureScope: "ramp" | "carriageway" | null;
   readonly position: {
@@ -54,6 +59,9 @@ export type Situation = {
   readonly town?: { readonly name: string; readonly slug: string | null } | null;
 };
 
+/** viafrei-api's `MessageTranslation`: a publisher's text in the page's language, `machine` when the engine made it. */
+export type MessageTranslation = { readonly language: string; readonly machine: boolean; readonly state: "done" | "pending" | "none"; readonly text: string | null };
+
 export type EntryInput = {
   readonly situation: Situation;
   /** The publishers' names of every source that carries it (the attribution titles). */
@@ -62,6 +70,8 @@ export type EntryInput = {
   readonly id?: string;
   /** The what line in a card's own words (a roadworks row's published title), instead of the kind. */
   readonly what?: string;
+  /** The wording line already written (a road card's message text, `messageTextHtml`), instead of `wordingHtml`. */
+  readonly wordingHtml?: string;
   /** Leave the publisher's wording out (a card that says it in its own detail line). */
   readonly wordingHidden?: boolean;
   /** Extra HTML after the lines (a card's detail, as the main app's motorway jam rows carry). */
@@ -195,6 +205,72 @@ export function translationNoteHtml(lang: Lang, s: Pick<Situation, "translation"
   return ` <small class="entry__lang">${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}</small>`;
 }
 
+/** A message text longer than this is folded after its first sentence (three lines on a phone; the digest's rule). */
+export const MESSAGE_FOLD_CHARS = 180;
+
+/** A message text on one line: its runs of white space one space. */
+const noteText = (t: string): string => t.replace(/\s+/gu, " ").trim();
+
+/** The first sentence of a text, or its first `MESSAGE_FOLD_CHARS` characters cut at a word when no sentence ends there. */
+export function firstSentence(text: string): string {
+  const m = /^.{20,}?[.!?](?=\s+\p{Lu})/u.exec(text);
+  if (m !== null && m[0].length <= MESSAGE_FOLD_CHARS) return m[0];
+  return text.slice(0, MESSAGE_FOLD_CHARS).replace(/\s+\S*$/u, "");
+}
+
+/** A disclosure inside a card: the summary a full-size target, the body what it hides. */
+const more = (summary: string, body: string): string =>
+  `<details class="pcard__more"><summary class="pcard__moresum">${summary}</summary><div class="pcard__morebody">${body}</div></details>`;
+
+/**
+ * A traffic message's own text as the road card's wording line (prod web 0.11.7's digest road card, #1031), its line
+ * and the fold below the entry:
+ *
+ *  - German page: the publisher's text whole; a long one shows its first sentence and folds the whole behind "Ganzer Text".
+ *  - Any other page: never the German words. With the API's translation (`done`) the line says "Automatic translation",
+ *    quotes it (a long one folded like the German) and links "Original (German) →", the same row on the German page;
+ *    without one it says the text is German only, linked the same way, and "translation pending" while it is made.
+ *
+ * Null when the situation carries no description (its entry then keeps the shared wording line).
+ */
+export function messageTextHtml(lang: Lang, s: Pick<Situation, "headline" | "description" | "descriptionTranslation">, germanHref: string | null): { readonly line: string; readonly fold: string } | null {
+  if (noteText(s.description ?? "") === "") return null;
+  const text = [...new Set([s.headline, s.description ?? ""].map((x) => noteText(x)).filter((x) => x !== ""))].join(" — ");
+  const c = BLOCKS_COPY[lang].entries;
+  if (lang === "de") {
+    if (text.length <= MESSAGE_FOLD_CHARS) return { line: `${esc(c.wording)}: <q>${esc(text)}</q>`, fold: "" };
+    return { line: `${esc(c.wording)}: <q>${esc(firstSentence(text))} …</q>`, fold: more(esc(c.fullText), `<q>${esc(text)}</q>`) };
+  }
+  const linked = (label: string): string => (germanHref === null ? label : `<a href="${esc(germanHref)}" hreflang="de">${label}</a>`);
+  const tr = s.descriptionTranslation ?? null;
+  const t = tr?.state === "done" ? noteText(tr.text ?? "") : "";
+  if (t !== "") {
+    const original = `<span class="entry__original">${linked(`${esc(c.originalGerman)} →`)}</span>`;
+    const label = `<span class="entry__machine">${esc(c.autoTranslation)}</span>`;
+    if (t.length <= MESSAGE_FOLD_CHARS) return { line: `${label}: <q lang="${lang}">${esc(t)}</q> · ${original}`, fold: "" };
+    return { line: `${label}: <q lang="${lang}">${esc(firstSentence(t))} …</q> · ${original}`, fold: more(esc(c.fullText), `<q lang="${lang}">${esc(t)}</q>`) };
+  }
+  const pending = tr?.state === "pending" ? ` · <span class="entry__pending">${esc(c.translationPending)}</span>` : "";
+  return { line: `${esc(c.wording)}: ${linked(`${esc(c.germanOnlyText)} →`)}${pending}`, fold: "" };
+}
+
+/** The credit of the translation engine's models (CC BY 4.0), said under a list that shows one of its texts. */
+export const OPUS_MT_CREDIT = "Opus-MT, Helsinki-NLP (Tiedemann, Thottingal)";
+
+/**
+ * The note under a road card that shows a translated message (#1031 part 2): ours, automatic, the German binding, and,
+ * when the engine made a text, the models' credit (CC BY 4.0). Null on the German page or with no translated row.
+ */
+export function translatedNoteHtml(lang: Lang, rows: readonly Pick<Situation, "descriptionTranslation">[]): string | null {
+  if (lang === "de") return null;
+  const done = rows.map((s) => s.descriptionTranslation ?? null).filter((t): t is MessageTranslation => t?.state === "done" && (t.text ?? "").trim() !== "");
+  if (done.length === 0) return null;
+  const credit = done.some((t) => t.machine)
+    ? ` <span translate="no" lang="en">${esc(OPUS_MT_CREDIT)}</span> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>)`
+    : "";
+  return `${esc(BLOCKS_COPY[lang].entries.translatedNote)}${credit}`;
+}
+
 /** The map link of the situation's point, or nothing when it has none (or one outside Germany's box). */
 export function mapHtml(lang: Lang, s: Situation): string {
   return s.location === null ? "" : mapLink(lang, s.location.lat, s.location.lon);
@@ -216,7 +292,7 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
     line('<span class="entry__l entry__what">', esc(input.what ?? whatText(lang, s))) +
     line('<span class="entry__l entry__src">', src) +
     line('<span class="entry__l">', delayText(lang, s)) +
-    line('<span class="entry__l entry__wording">', input.wordingHidden === true ? "" : wordingHtml(lang, s)) +
+    line('<span class="entry__l entry__wording">', input.wordingHidden === true ? "" : (input.wordingHtml ?? wordingHtml(lang, s))) +
     (input.tail ?? "") +
     `</div>`
   );

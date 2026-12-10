@@ -117,7 +117,11 @@
       "android": "Open in maps app"
     },
     "germanOnlyText": "Text only in German",
-    "translationPending": "translation pending"
+    "translationPending": "translation pending",
+    "fullText": "Full text",
+    "autoTranslation": "Automatic translation",
+    "originalGerman": "Original (German)",
+    "translatedNote": "Translated automatically by ViaFrei; the German original is binding."
   },
   "mw": {
     "page": {

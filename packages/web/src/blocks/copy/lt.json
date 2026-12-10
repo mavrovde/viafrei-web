@@ -125,7 +125,11 @@
       "android": "Atidaryti žemėlapių programėlėje"
     },
     "germanOnlyText": "Tekstas tik vokiečių kalba",
-    "translationPending": "vertimas ruošiamas"
+    "translationPending": "vertimas ruošiamas",
+    "fullText": "Visas tekstas",
+    "autoTranslation": "Automatinis vertimas",
+    "originalGerman": "Originalas (vokiečių k.)",
+    "translatedNote": "Automatiškai išvertė ViaFrei; galioja originalas vokiečių kalba."
   },
   "mw": {
     "page": {

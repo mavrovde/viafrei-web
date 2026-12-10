@@ -930,6 +930,9 @@ exitways__item
 exitways__more
 # viafrei-web#13: the classes of the blocks that read viafrei-api once the site left the digest (motorway around, index, fuel, charging, road, search, place cards).
 entry__lang
+entry__machine
+entry__original
+entry__pending
 energypage__pricesjs
 energypage__pricesloading
 energypage__pricesfailed

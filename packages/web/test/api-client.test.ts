@@ -59,7 +59,7 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
   it("is generated from the viafrei-api release images.pin pins, once the pin moves (the known skew named)", () => {
     const pin = /^api ghcr\.io\/mavrovde\/viafrei-api:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(fileURLToPath(new URL("../../../images.pin", import.meta.url)), "utf8"));
     expect(pin?.[1]).toBe("0.3.2");
-    expect(API_CONTRACT.version).toBe("2.10.2-37-g867362e2");
+    expect(API_CONTRACT.version).toBe("2.10.2-51-gf28668fd");
   });
 
   it("answers the envelope on a 2xx JSON answer and null on anything else, capping the deadline", async () => {

@@ -121,7 +121,11 @@
       "android": "Atvērt karšu lietotnē"
     },
     "germanOnlyText": "Teksts tikai vācu valodā",
-    "translationPending": "tulkojums tiek gatavots"
+    "translationPending": "tulkojums tiek gatavots",
+    "fullText": "Viss teksts",
+    "autoTranslation": "Automātisks tulkojums",
+    "originalGerman": "Oriģināls (vāciski)",
+    "translatedNote": "Automātiski tulkojis ViaFrei; saistošs ir oriģināls vācu valodā."
   },
   "mw": {
     "page": {

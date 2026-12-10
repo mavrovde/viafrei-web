@@ -121,7 +121,11 @@
       "android": "Otevřít v aplikaci map"
     },
     "germanOnlyText": "Text pouze v němčině",
-    "translationPending": "překlad se připravuje"
+    "translationPending": "překlad se připravuje",
+    "fullText": "Celý text",
+    "autoTranslation": "Automatický překlad",
+    "originalGerman": "Originál (německy)",
+    "translatedNote": "Automaticky přeloženo službou ViaFrei; závazný je německý originál."
   },
   "mw": {
     "page": {

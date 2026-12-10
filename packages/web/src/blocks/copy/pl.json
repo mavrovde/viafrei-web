@@ -125,7 +125,11 @@
       "android": "Otwórz w aplikacji map"
     },
     "germanOnlyText": "Tekst tylko po niemiecku",
-    "translationPending": "tłumaczenie w przygotowaniu"
+    "translationPending": "tłumaczenie w przygotowaniu",
+    "fullText": "Pełny tekst",
+    "autoTranslation": "Tłumaczenie automatyczne",
+    "originalGerman": "Oryginał (po niemiecku)",
+    "translatedNote": "Przetłumaczone automatycznie przez ViaFrei; wiążący jest niemiecki oryginał."
   },
   "mw": {
     "page": {

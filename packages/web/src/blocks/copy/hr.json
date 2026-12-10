@@ -121,7 +121,11 @@
       "android": "Otvori u aplikaciji karata"
     },
     "germanOnlyText": "Tekst samo na njemačkom",
-    "translationPending": "prijevod u pripremi"
+    "translationPending": "prijevod u pripremi",
+    "fullText": "Cijeli tekst",
+    "autoTranslation": "Automatski prijevod",
+    "originalGerman": "Izvornik (na njemačkom)",
+    "translatedNote": "Automatski prijevod ViaFreija; mjerodavan je njemački izvornik."
   },
   "mw": {
     "page": {

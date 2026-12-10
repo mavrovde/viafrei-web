@@ -121,7 +121,11 @@
       "android": "Отвори у апликацији за мапе"
     },
     "germanOnlyText": "Текст само на немачком",
-    "translationPending": "превод се припрема"
+    "translationPending": "превод се припрема",
+    "fullText": "Цео текст",
+    "autoTranslation": "Аутоматски превод",
+    "originalGerman": "Оригинал (на немачком)",
+    "translatedNote": "Аутоматски превео ViaFrei; меродаван је немачки оригинал."
   },
   "mw": {
     "page": {

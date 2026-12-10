@@ -25,7 +25,7 @@
  */
 import type { ApiCache } from "../api/cache.js";
 import { atOf, readBlock, type BlockRead } from "../blocks/common.js";
-import type { PlaceCardReads } from "../blocks/place-cards.js";
+import { placeParam, type PlaceCardReads } from "../blocks/place-cards.js";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
 import { answerHtml } from "./answer-html.js";
@@ -230,10 +230,10 @@ export function parkingAsk(free: BlockRead | null, around: BlockRead | null): As
  * closures and restrictions counted by kind, the nearest car park with free spaces, the nearest pharmacy. An answer
  * whose read failed, or that cannot be said, is left out: its card keeps its question alone.
  */
-export async function readPlaceAsks(cache: ApiCache, lang: Lang, at: string, cards: Promise<PlaceCardReads>, o: { readonly timeoutMs?: number } = {}): Promise<AskSet> {
+export async function readPlaceAsks(cache: ApiCache, lang: Lang, at: string, cards: Promise<PlaceCardReads>, o: { readonly timeoutMs?: number; readonly placeName?: string } = {}): Promise<AskSet> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const ring = PLACE_ASKS_RING_M;
-  const road = (kinds: string) => readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: ring, limit: 1, kinds }, t);
+  const road = (kinds: string) => readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: ring, limit: 1, kinds, ...placeParam(o.placeName) }, t);
   const [reads, jams, closures, restrictions, free, pharmacy] = await Promise.all([
     cards,
     road("jam"),

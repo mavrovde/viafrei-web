@@ -117,7 +117,11 @@
       "android": "Åbn i kortappen"
     },
     "germanOnlyText": "Teksten findes kun på tysk",
-    "translationPending": "oversættelse på vej"
+    "translationPending": "oversættelse på vej",
+    "fullText": "Hele teksten",
+    "autoTranslation": "Automatisk oversættelse",
+    "originalGerman": "Original (tysk)",
+    "translatedNote": "Automatisk oversat af ViaFrei; den tyske original er gældende."
   },
   "mw": {
     "page": {

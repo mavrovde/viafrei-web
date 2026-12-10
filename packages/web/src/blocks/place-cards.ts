@@ -35,7 +35,7 @@ import { isStationSlug, stationPath } from "../site/stations.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
-import { entryHtml, sourceNames, type Situation } from "./entry.js";
+import { entryHtml, messageTextHtml, sourceNames, translatedNoteHtml, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
@@ -294,11 +294,23 @@ export async function readSpeedCell(cache: ApiCache, lang: Lang, at: string, t: 
 }
 
 /** Every card's read, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks its neighbouring towns. */
-export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string } = {}): Promise<PlaceCardReads> {
+/** The most characters of `listRoadConditions`' `place` (its schema's maxLength). */
+export const ROAD_PLACE_MAX = 80;
+
+/**
+ * `listRoadConditions`' `place`: the name of the place whose page asks, so a translation names it as that page's card
+ * note does; it changes no situation, count or lamp. Nothing off a place page, cut at a whole character to its maximum.
+ */
+export function placeParam(name: string | null | undefined): { readonly place?: string } {
+  const n = (name ?? "").trim();
+  return n === "" ? {} : { place: [...n].slice(0, ROAD_PLACE_MAX).join("").trim() };
+}
+
+export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string; readonly placeName?: string } = {}): Promise<PlaceCardReads> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const r = PLACE_RINGS_M;
   const [roads, weather, parking, lorry, charging, nearby, stops, speed, bays, neighbours] = await Promise.all([
-    readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: r.roads, limit: PLACE_LIMITS.roads }, t),
+    readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: r.roads, limit: PLACE_LIMITS.roads, ...placeParam(o.placeName) }, t),
     readBlock(cache, lang, "/v1/weather-risk", { at }, t),
     readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.parking, limit: PLACE_LIMITS.parking }, t),
     readLorry(cache, lang, at, t),
@@ -972,8 +984,12 @@ function baysHtml(lang: Lang, r: BlockRead | null, now: Date): string {
   );
 }
 
-/** Roads: the messages around the point, each row the shared entry (the motorway pages' own). */
-function roadsCard(lang: Lang, r: BlockRead | null, now: Date): string {
+/**
+ * Roads: the messages around the point, each row the shared entry (the motorway pages' own), a message's own text as
+ * prod web 0.11.7 printed it (`messageTextHtml`): on another language's page linked to its row on the German page of
+ * `page` (the same rows in the same order in every language), and the translation's note under the list.
+ */
+function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | null): string {
   const c = BLOCKS_COPY[lang].place;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["situations"])) return errorCard(lang, "roads", c.title.roads);
   const rows = (r.data["situations"].filter(isObj) as unknown as readonly Situation[]).slice(0, PLACE_LIMITS.roads);
@@ -982,8 +998,14 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
   const counts = fill(c.roads.counts, { c: n((s) => s.kind === "closure"), j: n((s) => s.kind === "jam" || s.kind === "accident"), w: n((s) => s.kind === "roadworks"), d: fill(c.ring, { d }) });
   const at = atOf(r);
-  const items = rows.map((s, i) => `<li id="pr-${String(i)}">${entryHtml(lang, { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily) }, at)}</li>`);
-  return cardHtml("roads", c.title.roads, lead(counts) + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows), rows.some((s) => s.kind === "closure" || s.blocked));
+  const items = rows.map((s, i) => {
+    const id = `pr-${String(i)}`;
+    const text = messageTextHtml(lang, s, page === null ? null : `${placePath("de", page)}#${id}`);
+    const entry = { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
+    return `<li id="${id}">${entryHtml(lang, entry, at)}</li>`;
+  });
+  const note = translatedNoteHtml(lang, rows);
+  return cardHtml("roads", c.title.roads, lead(counts) + list(items) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + staleHtml(lang, r, now), footOf(lang, r, rows), rows.some((s) => s.kind === "closure" || s.blocked));
 }
 
 /** The motorways near the point, nearest first, each at its nearest junction (`listNearby`'s junctions). */
@@ -1410,7 +1432,8 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     stations: () => stationsCard(lang, reads.stops, o.now, o.stations),
     fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml("fuel", c.title.fuel, o.fuel)),
     parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null),
-    roads: () => roadsCard(lang, reads.roads, o.now),
+    // a point's rows are not its Gemeinde's: only a place's own cards link their rows to its German page
+    roads: () => roadsCard(lang, reads.roads, o.now, o.slug),
     motorways: () => motorwaysCard(lang, reads.nearby, o.now),
     lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now, null, reads.at ?? null),
     charging: () => chargingCard(lang, reads.charging, o.now, o.ownCharging ?? null),

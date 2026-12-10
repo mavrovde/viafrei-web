@@ -117,7 +117,11 @@
       "android": "Abrir na app de mapas"
     },
     "germanOnlyText": "Texto apenas em alemão",
-    "translationPending": "tradução pendente"
+    "translationPending": "tradução pendente",
+    "fullText": "Texto completo",
+    "autoTranslation": "Tradução automática",
+    "originalGerman": "Original (alemão)",
+    "translatedNote": "Traduzido automaticamente pela ViaFrei; o original alemão é o vinculativo."
   },
   "mw": {
     "page": {
