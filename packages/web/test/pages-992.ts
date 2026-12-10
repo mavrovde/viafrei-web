@@ -14,6 +14,7 @@ import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text, type El } from "@viafrei/design/testing";
+import { ATTRIBUTION } from "@viafrei/ingest";
 import { startRealDigest } from "../e2e/real-digest.js";
 import type { Lang } from "../src/site/pages.js";
 import { RELEASE_A, exampleOf, snapshotOf, withAddedFields, type MockReply } from "./api-mock.js";
@@ -55,7 +56,7 @@ function motorwaysAnswer(): Envelope {
 
 /**
  * The answer's credit lines for `families`: each one it lacks added, SYNTHETIC (the shape of its first line, the
- * family's id as its text), each one fresh; `null` removes the lines of `drop` instead (an answer that names a source
+ * family's id as its text, the register's page for that id as its `sourceUrl`), each one fresh; `null` removes the lines of `drop` instead (an answer that names a source
  * it carries no credit line for).
  */
 function credited(env: Envelope, families: readonly string[] | null, drop: readonly string[]): Envelope {
@@ -65,7 +66,9 @@ function credited(env: Envelope, families: readonly string[] | null, drop: reado
   }
   const at = new Date(Date.now() - FRESH_AGE_S * 1000).toISOString();
   for (const f of families) {
-    if (!env.meta.attribution.some((a) => a.family === f)) env.meta.attribution.push({ ...structuredClone(env.meta.attribution[0]!), family: f, text: `SYNTHETIC credit line of ${f}` });
+    // the page the register names for it, as the API states it for a family it credits (none for an id it does not hold)
+    const sourceUrl = Object.hasOwn(ATTRIBUTION, f) ? (ATTRIBUTION[f as keyof typeof ATTRIBUTION] as { url?: string }).url ?? null : null;
+    if (!env.meta.attribution.some((a) => a.family === f)) env.meta.attribution.push({ ...structuredClone(env.meta.attribution[0]!), family: f, text: `SYNTHETIC credit line of ${f}`, sourceUrl });
     if (env.meta.freshness !== undefined && !env.meta.freshness.some((x) => x.family === f)) env.meta.freshness.push({ family: f, dataAsOf: at, lastCheckedAt: at, ageS: FRESH_AGE_S, staleAfterS: 259_200, stale: false });
   }
   return env;

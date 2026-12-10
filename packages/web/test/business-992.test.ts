@@ -175,11 +175,11 @@ describe("the business page in every language (#992)", () => {
     it("over the API mock: no tile or fact credits a refused source, jams is not on the page, and what is held stands", async () => {
       const html = await pages.render(BUSINESS, "de");
       expect(html).not.toContain('id="tile-jams"');
-      // the fixture's lorry tile credits `autobahn` (B8: its answer stays), the reports tile any road source
-      expect(html).not.toContain('id="tile-lorry"');
+      // the reports tile credits road sources; the recorded GET /v1/germany's lorry tile credits truck-parking families
+      // whose register pages are all in an attribution or share-alike class, so it stands
       expect(html).not.toContain('id="tile-reports"');
       expect(all(caseOf(html, 1), ".qa-answer")).toHaveLength(1);
-      for (const id of ["charging", "carparks", "punctuality", "station"]) expect(html, id).toContain(`id="tile-${id}"`);
+      for (const id of ["charging", "carparks", "punctuality", "station", "lorry"]) expect(html, id).toContain(`id="tile-${id}"`);
     });
 
     for (const [name, credits] of [

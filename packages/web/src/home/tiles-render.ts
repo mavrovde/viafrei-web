@@ -202,8 +202,20 @@ function attributionsOf(c: RenderContext, families: readonly string[]): readonly
 
 const creditsHtml = (c: RenderContext, list: readonly Attribution[]): string => list.map((a) => creditLine(c, a) + adapterLine(c, a)).join("");
 
-/** One rendered tile, with the families its credit lines name. */
-export type Rendered = { readonly html: string; readonly credits: readonly string[]; readonly state: RenderedState; readonly outcome: Outcome };
+/**
+ * One rendered tile, with the families its credit lines name, and for each the page the source register names for it
+ * (the line's `sourceUrl`, null when the API states none): the business page classes an API credit by it (#1190).
+ */
+export type Rendered = {
+  readonly html: string;
+  readonly credits: readonly string[];
+  readonly sourceUrls?: Readonly<Record<string, string | null>>;
+  readonly state: RenderedState;
+  readonly outcome: Outcome;
+};
+
+/** Each credited family's register page (`Rendered.sourceUrls`). */
+const sourceUrlsOf = (list: readonly Attribution[]): Readonly<Record<string, string | null>> => Object.fromEntries(list.map((a) => [a.family, a.sourceUrl]));
 
 type Piece = {
   readonly title: string;
@@ -230,7 +242,7 @@ function section(id: string, c: RenderContext, p: Piece): Rendered {
     credits: (p.creditHtml ?? creditsHtml(c, p.credits)) === "" ? [] : [raw((p.creditHtml ?? creditsHtml(c, p.credits)) + looseNotes(c))],
     ...(p.outcome === "ok" ? {} : { attrs: { "data-outcome": p.outcome } }),
   });
-  return { html, credits: p.credits.map((a) => a.family), state: p.state, outcome: p.outcome };
+  return { html, credits: p.credits.map((a) => a.family), sourceUrls: sourceUrlsOf(p.credits), state: p.state, outcome: p.outcome };
 }
 
 /** A part that shows nothing: its state, its word and its sentence; no figure, no body, no credit. */
@@ -656,7 +668,7 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
     delfi,
   );
   const html = `<section class="tile is-${state}" id="tile-punctuality" aria-labelledby="${titleId}"><div class="tile__panels">${headline}${cities}${lands}</div></section>`;
-  return { html, credits: f.credits.map((a) => a.family), state, outcome: "ok" };
+  return { html, credits: f.credits.map((a) => a.family), sourceUrls: sourceUrlsOf(f.credits), state, outcome: "ok" };
 }
 
 function stationTile(c: RenderContext, part: NowTiles["station"]): Rendered {
@@ -835,5 +847,6 @@ export function renderFact(id: HomeFactId, facts: NowFacts, c: RenderContext): R
     (shown === "ok" || shown === "empty" ? "" : stateNote(c.lang, shown, state)) +
     (lines === "" ? "" : `<footer class="tile__foot">${lines}</footer>`) +
     `</section>`;
-  return { html, credits: lines === "" ? [] : (credits ?? []).map((a) => a.family), state, outcome: shown };
+  const shownCredits = lines === "" ? [] : (credits ?? []);
+  return { html, credits: shownCredits.map((a) => a.family), sourceUrls: sourceUrlsOf(shownCredits), state, outcome: shown };
 }
