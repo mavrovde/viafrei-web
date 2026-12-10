@@ -73,7 +73,8 @@ async function poiFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<Pi
   const at = pointOf(p);
   const name = nameOf(p["name"]);
   if (at === null || name === null) return { kind: "failed" };
-  const part = isObj(p["partOf"]) ? nameOf(p["partOf"]["name"]) : null;
+  // the town it lies in (`PoiPicked.town`, the Gemeinde its point is inside)
+  const part = nameOf(p["town"]);
   return { kind: "point", at, label: part === null || part === name ? name : `${name}, ${part}`, read };
 }
 

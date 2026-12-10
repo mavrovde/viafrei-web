@@ -137,6 +137,12 @@ describe("viafrei-web#103: a picked key from the API", () => {
     expect(res.status).toBe(200);
     expect(m.calls[0]?.url.pathname).toBe("/v1/pois/4711");
     expect(decodeURIComponent(res.headers.get("place-label") ?? "")).toMatch(/^Pharmacy Pößfül/u);
+    // the label names the town it lies in, the contract's `town`
+    const base = (await (await m.fetch(`${API_BASE}/v1/pois/4711`, {})).json()) as { data: Record<string, unknown> };
+    const town = createApiMock({ offered: ["getPoi"], fields: ["StopBoard.slug"], respond: { getPoi: () => ({ status: 200, body: { ...base, data: { ...base.data, name: "Allianz Arena", town: "München" } } }) } });
+    mocks.push(town);
+    const named = await placeRoute(post("poi:4711"), { timeoutMs: 500 }, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: town.fetch, env: {} }), timeoutMs: 2000 });
+    expect(decodeURIComponent(named.headers.get("place-label") ?? "")).toBe("Allianz Arena, München");
     expect(first(await res.text(), "#place-cards")).not.toBeNull();
   });
 
