@@ -1403,6 +1403,8 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const heading = esc(fill(o.slug === null ? c.headingNear : c.heading, { place: "\u0000" })).replace("\u0000", nameHtml(o.label));
   const page = o.slug ?? o.pageSlug ?? null;
   const share = page === null ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, page))}">${esc(c.pageLink)}</a></p>`;
+  // #1088 AC 3: each card's head names the place it was read for (on a point's cards, the Gemeinde's page links it)
+  const chipHref = o.slug !== null ? "#place" : o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
   const cards: Record<PlaceCardId, () => string> = {
     warnings: () => warningsCard(lang, reads.weather, o.now),
     stations: () => stationsCard(lang, reads.stops, o.now, o.stations),
@@ -1426,11 +1428,32 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   return (
     `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${heading}</h2>${share}` +
     placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now) +
-    PLACE_CARD_ORDER.map((id) => cards[id]().replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label))).join("") +
+    PLACE_CARD_ORDER.map((id) => withPlaceChip(lang, id, cards[id](), o.label, chipHref).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label))).join("") +
     placeZoneHtml(lang, reads, o, page) +
     quietHtml(lang, reads.weather, o.now) +
     `</section>`
   );
+}
+
+/** The radius a card answers from, for its chip (a card read in a ring of its own); null: no ring is named. */
+const CHIP_RING_M: Partial<Record<PlaceCardId, number>> = { roads: PLACE_RINGS_M.roads, stations: PLACE_RINGS_M.stops, parking: PLACE_RINGS_M.parking, lorry: PLACE_RINGS_M.lorry, charging: PLACE_RINGS_M.charging, speed: PLACE_RINGS_M.speed };
+
+/**
+ * #1088 AC 3 (the main app's `placeChip`): the chip in a card's head, the place the card was computed for and, where the
+ * card answers from a ring, its radius ("Köln · 5 km"), so a card seen alone still says what it is for. It links the
+ * place headline on a place's cards, the Gemeinde's page on a point's, and is plain text with no page to name.
+ */
+export function placeChipHtml(lang: Lang, id: PlaceCardId, at: string, href: string | null): string {
+  const ring = CHIP_RING_M[id];
+  const inner = `<span class="pcard__atname" translate="no">${esc(at)}</span>${ring === undefined ? "" : ` · ${esc(distanceText(lang, ring))}`}`;
+  return href === null ? `<span class="pcard__at">${inner}</span>` : `<a class="pcard__at" href="${esc(href)}">${inner}</a>`;
+}
+
+/** A card with its chip at the end of its head; "" stays "". */
+function withPlaceChip(lang: Lang, id: PlaceCardId, html: string, at: string, href: string | null): string {
+  const end = html.indexOf("</header>");
+  if (!html.startsWith("<article") || end < 0) return html;
+  return html.slice(0, end) + placeChipHtml(lang, id, at, href) + html.slice(end);
 }
 
 /**
