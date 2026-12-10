@@ -1547,5 +1547,16 @@
     "label": "Bu kartı yenile",
     "updated": "Kart güncellendi",
     "failed": "{t} itibarıyla – yenileme başarısız oldu"
+  },
+  "sid": {
+    "head": "Tır park yerlerinin doluluğu (Toll Collect, SID)",
+    "button": "Doluluğu göster",
+    "accept": "Tıklayarak {terms} kabul etmiş olursunuz (bölüm 2, tır parkı).",
+    "terms": "kullanım koşullarını",
+    "noScript": "Doluluk yalnızca tıklamadan sonra yüklenir; bunun için JavaScript gerekir.",
+    "loading": "Doluluk yükleniyor …",
+    "error": "Doluluk şu anda kullanılamıyor.",
+    "none": "Bu tır park yerleri için şu anda bildirilen doluluk yok.",
+    "notice": "Veriler hatalı, eksik veya güncel olmayabilir; garanti verilmez. ViaFrei'nin {terms}, bölüm 2, geçerlidir."
   }
 }

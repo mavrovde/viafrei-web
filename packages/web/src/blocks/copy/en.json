@@ -1547,5 +1547,16 @@
     "label": "Refresh this card",
     "updated": "Card updated",
     "failed": "As of {t} – refresh failed"
+  },
+  "sid": {
+    "head": "Truck-parking occupancy (Toll Collect, SID)",
+    "button": "Show occupancy",
+    "accept": "By clicking you accept the {terms} (section 2, truck parking).",
+    "terms": "terms of use",
+    "noScript": "Occupancy is loaded only after the click, which needs JavaScript.",
+    "loading": "Loading occupancy …",
+    "error": "Occupancy is not available right now.",
+    "none": "No occupancy is reported for these lorry parks right now.",
+    "notice": "The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's {terms}, section 2, apply."
   }
 }

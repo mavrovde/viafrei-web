@@ -1574,5 +1574,16 @@
     "label": "Atjaunināt šo karti",
     "updated": "Karte atjaunināta",
     "failed": "Stāvoklis {t} – atjaunināšana neizdevās"
+  },
+  "sid": {
+    "head": "Kravas automašīnu stāvvietu noslodze (Toll Collect, SID)",
+    "button": "Rādīt noslodzi",
+    "accept": "Noklikšķinot jūs piekrītat {terms} (2. sadaļa, kravas automašīnu stāvēšana).",
+    "terms": "lietošanas noteikumiem",
+    "noScript": "Noslodze tiek ielādēta tikai pēc klikšķa, kam nepieciešams JavaScript.",
+    "loading": "Ielādē noslodzi …",
+    "error": "Noslodze pašlaik nav pieejama.",
+    "none": "Šīm kravas automašīnu stāvvietām pašlaik nav ziņots par noslodzi.",
+    "notice": "Dati var būt neprecīzi, nepilnīgi vai novecojuši; bez garantijas. Ir spēkā ViaFrei {terms}, 2. sadaļa."
   }
 }

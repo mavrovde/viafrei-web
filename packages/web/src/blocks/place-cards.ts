@@ -51,6 +51,7 @@ import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "
 import { apiTextLangOf } from "../api/client.js";
 import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { readStationIndex } from "./station-index.js";
+import { sidGateHtml } from "../lib/sid.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -756,7 +757,10 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   const items = rows.map((x) => parkingRow(lang, id, x));
   // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where to ask
   const live = withheld || id === "lorry" ? note(p.noLive) : "";
-  const main = shown === null ? "" : lead(fill(c.ring, { d: ring(lang, shown.ringM) })) + list(items) + live;
+  // row #32: the SID figures withheld here are the click's (#707): the gate names the point and the sites
+  const gateAt = from === null ? "" : `${from.lat.toFixed(6)},${from.lon.toFixed(6)}`;
+  const gate = id === "lorry" && withheld ? sidGateHtml(lang, gateAt, rows.filter((x) => x["termsRequired"] === true).flatMap((x) => (typeof x["id"] === "string" ? [x["id"]] : []))) : "";
+  const main = shown === null ? "" : lead(fill(c.ring, { d: ring(lang, shown.ringM) })) + list(items) + (gate === "" ? live : gate);
   return cardHtml(id, title, main + pr.html + osm + bayBlock + context + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
@@ -1398,7 +1402,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null),
     roads: () => roadsCard(lang, reads.roads, o.now),
     motorways: () => motorwaysCard(lang, reads.nearby, o.now),
-    lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now),
+    lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now, null, reads.at ?? null),
     charging: () => chargingCard(lang, reads.charging, o.now, o.ownCharging ?? null),
     groceries: () => needCard(lang, "groceries", reads.nearby, o.now),
     health: () => needCard(lang, "health", reads.nearby, o.now),

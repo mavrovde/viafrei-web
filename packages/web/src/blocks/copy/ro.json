@@ -1574,5 +1574,16 @@
     "label": "Actualizează acest card",
     "updated": "Card actualizat",
     "failed": "Stare {t} – actualizarea a eșuat"
+  },
+  "sid": {
+    "head": "Gradul de ocupare al parcărilor pentru camioane (Toll Collect, SID)",
+    "button": "Afișează gradul de ocupare",
+    "accept": "Prin clic acceptați {terms} (secțiunea 2, parcarea camioanelor).",
+    "terms": "condițiile de utilizare",
+    "noScript": "Gradul de ocupare se încarcă doar după clic, pentru care este nevoie de JavaScript.",
+    "loading": "Se încarcă gradul de ocupare …",
+    "error": "Gradul de ocupare nu este disponibil acum.",
+    "none": "Pentru aceste parcări de camioane nu este raportat acum niciun grad de ocupare.",
+    "notice": "Datele pot fi inexacte, incomplete sau depășite; fără garanție. Se aplică {terms} ViaFrei, secțiunea 2."
   }
 }

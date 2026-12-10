@@ -1,36 +1,42 @@
 /**
- * #707: the SID clickwrap on the site (data-steward draft 707 § B.2, owner-approved 2026-10-26).
+ * #707: the SID clickwrap on the site (data-steward draft 707 § B.2, owner-approved 2026-10-26), on viafrei-api
+ * (row #32 of the move off the digest).
  *
- * Every place where a Toll Collect SID truck-parking figure would appear — the lorry card of a place, the motorway
- * page's parking card — is rendered by the digest with the static site data and a gate (`.sid-gate`): the button,
- * the acceptance sentence with the link to `/terms#sid`, the sites' ids. No figure is in the HTML. The figures are
- * fetched only by the click:
+ * Where a Toll Collect SID truck-parking figure would appear (the lorry card of a place), viafrei-api withholds it
+ * (`termsRequired` on the row, the terms' text in `meta.terms`) and the card carries a gate (`.sid-gate`, `sidGateHtml`):
+ * the button, the acceptance sentence with the link to `/terms#sid`, the point the card was read at and the withheld
+ * sites' ids. No figure is in the HTML. The figures are fetched only by the click:
  *
- *  - the script below shows the button (it is `hidden` without script — nothing can be clicked, so nothing is
- *    loaded), and on a click POSTs `{ ids, lang, accept }` to `/fragment/sid`, with a 2 s deadline (the owner's
- *    two-second ceiling: a slow answer is that card's error line, and the button can be clicked again);
- *  - `/fragment/sid` asks the digest's internal `/internal/sid/occupancy` with the same three, and passes on only
- *    an answer shaped like the figures block. Without the token it refuses with a 403 before the digest is asked.
+ *  - the script below shows the button (it is `hidden` without script: nothing can be clicked, so nothing is loaded),
+ *    and on a click POSTs `{ at, ids, lang, accept }` to `/fragment/sid`, with a 2 s deadline (the owner's two-second
+ *    ceiling: a slow answer is that card's error line, and the button can be clicked again);
+ *  - `/fragment/sid` reads `/v1/parking-options` at that point with `accept_terms` (the click's token, as `meta.terms`
+ *    names it) and answers the figures of the asked sites, the notice and their source lines. Without the token it
+ *    refuses with a 403 before the API is asked. A read with `accept_terms` is the visitor's own: the API cache never
+ *    keeps it (`CONSENT_PARAM`).
  *
  * Nothing is stored (no cookie, no storage: the click reveals the figures for this page view) and nothing about the
- * request is logged by this process. The token is versioned with section 2 of the terms (`SID_ACCEPT_TOKEN` in
- * @viafrei/ingest, which this package may not import — `test/sid.test.ts` holds the two equal).
+ * request is logged by this process. The token is versioned with section 2 of the terms (viafrei-api's `meta.terms`
+ * `accept`; `test/sid.test.ts` holds the two equal).
  */
+import { esc } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import { digestFetch } from "./agent-class.js";
-import type { FetchLike, TileFetchOptions } from "./tiles.js";
-import { readDeadline } from "./read-deadline.js";
 import { SETTINGS } from "./settings.js";
+import type { ApiCache } from "../api/cache.js";
+import type { Lang } from "../site/pages.js";
+import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
+import { BLOCKS_COPY } from "../blocks/copy.js";
+import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
-/** The digest's internal route (`packages/digest/src/server/app.ts` `SID_ROUTE`). */
-export const SID_DIGEST_PATH = "/internal/sid/occupancy";
-/** The click's token: section 2 of the terms, version 1. */
+/** The click's token: section 2 of the terms, version 1 (`meta.terms[].accept` of viafrei-api). */
 export const SID_ACCEPT = "sid-terms-1";
 /** The visitor waits at most this long (owner 2026-10-26, the two-second ceiling). */
 export const SID_DEADLINE_MS = SETTINGS.sidDeadlineMs;
+/** At most this many sites behind one gate (the digest's `SID_MAX_IDS`). */
+export const SID_MAX_IDS = 40;
 
 /** Every answer: one person's click, never cached, never indexed. */
 export const SID_HEADERS: Readonly<Record<string, string>> = {
@@ -39,15 +45,44 @@ export const SID_HEADERS: Readonly<Record<string, string>> = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-const IDS = /^[1-9][0-9]{0,18}(?:,[1-9][0-9]{0,18}){0,39}$/;
-/** What the digest's answer begins with. */
-const SHAPE = /^<div class="sid-figures">/;
+const ID_SOURCE = "[A-Za-z0-9][A-Za-z0-9:_.-]{0,63}";
+const ID = new RegExp(`^${ID_SOURCE}$`, "u");
+const IDS = new RegExp(`^${ID_SOURCE}(?:,${ID_SOURCE}){0,${String(SID_MAX_IDS - 1)}}$`, "u");
+/** A point as the card writes it: `lat,lon`, at most six decimals. */
+const AT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
 const MAX_BODY = SETTINGS.sidMaxBodyBytes;
 
-const refuse = (status: number, extra: Record<string, string> = {}): Response => new Response("", { status, headers: { ...SID_HEADERS, ...extra } });
+/** The terms page at section 2, in the page's language (German binding at the root, #707). */
+export const sidTermsPath = (lang: Lang): string => (lang === "de" ? "/terms#sid" : `/${lang}/terms#sid`);
 
-/** The request's three fields, or null when one is missing or malformed. The token is checked apart (403, not 400). */
-async function fieldsOf(req: Request): Promise<{ ids: string; lang: string; accept: unknown } | null> {
+/** `{terms}` filled with the link, everything else escaped. */
+function withTerms(lang: Lang, template: string): string {
+  const [a, b] = template.split("{terms}");
+  return `${esc(a ?? "")}<a href="${esc(sidTermsPath(lang))}">${esc(BLOCKS_COPY[lang].sid.terms)}</a>${esc(b ?? "")}`;
+}
+
+/**
+ * The block before the click (the digest's `sidGateHtml`), for the withheld sites read at `at` ("" when none): the
+ * heading, the hidden button, the acceptance sentence, the no-script line and the output the click fills.
+ */
+export function sidGateHtml(lang: Lang, at: string, ids: readonly string[]): string {
+  const list = [...new Set(ids)].filter((x) => ID.test(x)).slice(0, SID_MAX_IDS);
+  if (list.length === 0 || !AT.test(at)) return "";
+  const c = BLOCKS_COPY[lang].sid;
+  return (
+    `<div class="sid-gate" data-sid-at="${esc(at)}" data-sid-ids="${esc(list.join(","))}" data-sid-lang="${esc(lang)}" data-sid-accept="${esc(SID_ACCEPT)}">` +
+    `<p class="pcard__note"><strong>${esc(c.head)}</strong></p>` +
+    `<p class="sid-gate__accept"><button type="button" class="sid-gate__btn" hidden>${esc(c.button)}</button> ${withTerms(lang, c.accept)}</p>` +
+    `<noscript><p class="pcard__note">${esc(c.noScript)}</p></noscript>` +
+    `<div class="sid-gate__out" aria-live="polite" data-sid-loading="${esc(c.loading)}" data-sid-error="${esc(c.error)}"></div>` +
+    `</div>`
+  );
+}
+
+type Fields = { readonly at: string; readonly ids: readonly string[]; readonly lang: Lang; readonly accept: unknown };
+
+/** The request's fields, or null when one is missing or malformed. The token is checked apart (403, not 400). */
+async function fieldsOf(req: Request): Promise<Fields | null> {
   if (!(req.headers.get("content-type") ?? "").startsWith("application/json")) return null;
   const text = await req.text();
   if (text.length > MAX_BODY) return null;
@@ -55,37 +90,42 @@ async function fieldsOf(req: Request): Promise<{ ids: string; lang: string; acce
     const v: unknown = JSON.parse(text);
     if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
     const b = v as Record<string, unknown>;
-    const ids = b["ids"];
-    const lang = b["lang"];
-    if (typeof ids !== "string" || !IDS.test(ids) || typeof lang !== "string" || !isLang(lang)) return null;
-    return { ids, lang, accept: b["accept"] };
+    const { at, ids, lang } = b;
+    if (typeof at !== "string" || !AT.test(at) || typeof ids !== "string" || !IDS.test(ids) || typeof lang !== "string" || !isLang(lang)) return null;
+    return { at, ids: ids.split(","), lang, accept: b["accept"] };
   } catch {
     return null;
   }
 }
 
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** The fragment after the click: the asked sites' figures, the notice, their source lines. */
+export function sidFiguresHtml(lang: Lang, rows: readonly Readonly<Record<string, unknown>>[], credits: string): string {
+  const c = BLOCKS_COPY[lang].sid;
+  const lines = rows.filter((x) => isObj(x["occupancy"])).map((x) => parkingRow(lang, "lorry", x));
+  return `<div class="sid-figures">${lines.length === 0 ? `<p class="pcard__note">${esc(c.none)}</p>` : `<ul class="pcard__list">${lines.join("")}</ul>`}<p class="tile__licence">${withTerms(lang, c.notice)}</p>${credits}</div>`;
+}
+
+export type SidOptions = { readonly cache: ApiCache; readonly timeoutMs: number };
+
 /**
- * POST `/fragment/sid`: 403 without the click's token (the digest is not asked), 400 for a malformed request, the
- * figures block on 200, 504 past the deadline, 502 for anything else the digest answers.
+ * POST `/fragment/sid`: 403 without the click's token (the API is not asked), 400 for a malformed request, the
+ * figures block on 200, 502 when the read fails or is refused (past the deadline too).
  */
-export async function sidRoute(req: Request, o: Pick<TileFetchOptions, "baseUrl" | "timeoutMs" | "fetchImpl">): Promise<Response> {
+export async function sidRoute(req: Request, o: SidOptions): Promise<Response> {
+  const refuse = (status: number, extra: Record<string, string> = {}): Response => new Response("", { status, headers: { ...SID_HEADERS, ...extra } });
   if (req.method !== "POST") return refuse(405, { allow: "POST" });
   const f = await fieldsOf(req);
   if (f === null) return refuse(400);
   if (f.accept !== SID_ACCEPT) return refuse(403);
-  const target = `${o.baseUrl}${SID_DIGEST_PATH}?ids=${f.ids}&lang=${f.lang}&accept=${SID_ACCEPT}`;
-  const deadline = readDeadline(Math.min(o.timeoutMs, SID_DEADLINE_MS));
-  try {
-    const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const r = await get(target, { signal: deadline.signal, headers: { accept: "text/html" } });
-    const body = r.status === 200 ? await r.text() : "";
-    if (r.status !== 200 || !SHAPE.test(body)) return refuse(502);
-    return new Response(body, { status: 200, headers: { ...SID_HEADERS } });
-  } catch {
-    return refuse(504);
-  } finally {
-    deadline.clear();
-  }
+  const r = await readBlock(o.cache, f.lang, "/v1/parking-options", { at: f.at, radius_m: PLACE_RINGS_M.lorry, limit: SID_MAX_IDS, kind: "truck", accept_terms: SID_ACCEPT }, { timeoutMs: Math.min(o.timeoutMs, SID_DEADLINE_MS) });
+  if (r === null || !Array.isArray(r.data)) return refuse(502);
+  const asked = new Set(f.ids);
+  const rows = r.data.filter(isObj).filter((x) => asked.has(String(x["id"])) && x["termsRequired"] !== true);
+  const families = new Set(rows.map((x) => x["sourceFamily"]));
+  const credits = creditsOf(contextOf(f.lang, r), r.meta.attribution.filter((a) => families.has(a.family)));
+  return new Response(sidFiguresHtml(f.lang, rows, credits), { status: 200, headers: { ...SID_HEADERS } });
 }
 
 /**
@@ -106,7 +146,7 @@ document.addEventListener("click", function (e) {
   out.textContent = out.getAttribute("data-sid-loading") || "";
   var ctl = typeof AbortController === "function" ? new AbortController() : null;
   var timer = ctl ? setTimeout(function () { ctl.abort(); }, ${String(SID_DEADLINE_MS)}) : 0;
-  var body = JSON.stringify({ ids: g.getAttribute("data-sid-ids"), lang: g.getAttribute("data-sid-lang"), accept: g.getAttribute("data-sid-accept") });
+  var body = JSON.stringify({ at: g.getAttribute("data-sid-at"), ids: g.getAttribute("data-sid-ids"), lang: g.getAttribute("data-sid-lang"), accept: g.getAttribute("data-sid-accept") });
   fetch("${SID_ROUTE}", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body, signal: ctl ? ctl.signal : undefined }).then(function (r) {
     if (r.status !== 200) throw new Error(String(r.status));
     return r.text();

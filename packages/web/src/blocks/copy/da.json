@@ -1547,5 +1547,16 @@
     "label": "Opdater dette kort",
     "updated": "Kortet er opdateret",
     "failed": "Status {t} – opdatering mislykkedes"
+  },
+  "sid": {
+    "head": "Belægning på lastbilparkeringer (Toll Collect, SID)",
+    "button": "Vis belægning",
+    "accept": "Ved at klikke accepterer du {terms} (afsnit 2, lastbilparkering).",
+    "terms": "brugsbetingelserne",
+    "noScript": "Belægningen indlæses først efter klikket, hvilket kræver JavaScript.",
+    "loading": "Indlæser belægning …",
+    "error": "Belægningen er ikke tilgængelig lige nu.",
+    "none": "Der er ingen belægning for disse lastbilparkeringer lige nu.",
+    "notice": "Oplysningerne kan være unøjagtige, ufuldstændige eller forældede; ingen garanti. ViaFreis {terms}, afsnit 2, gælder."
   }
 }

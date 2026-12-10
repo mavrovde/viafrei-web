@@ -1548,5 +1548,16 @@
     "label": "Aggiorna questa scheda",
     "updated": "Scheda aggiornata",
     "failed": "Stato {t} – aggiornamento non riuscito"
+  },
+  "sid": {
+    "head": "Occupazione dei parcheggi per camion (Toll Collect, SID)",
+    "button": "Mostra occupazione",
+    "accept": "Facendo clic accetti le {terms} (sezione 2, parcheggio camion).",
+    "terms": "condizioni d'uso",
+    "noScript": "L'occupazione viene caricata solo dopo il clic, per cui serve JavaScript.",
+    "loading": "Caricamento dell'occupazione …",
+    "error": "L'occupazione non è disponibile al momento.",
+    "none": "Al momento non è segnalata alcuna occupazione per questi parcheggi per camion.",
+    "notice": "I dati possono essere imprecisi, incompleti o non aggiornati; nessuna garanzia. Si applicano le {terms} di ViaFrei, sezione 2."
   }
 }

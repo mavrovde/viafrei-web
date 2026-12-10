@@ -1548,5 +1548,16 @@
     "label": "Actualiser cette carte",
     "updated": "Carte actualisée",
     "failed": "État à {t} – échec de l’actualisation"
+  },
+  "sid": {
+    "head": "Occupation des parkings poids lourds (Toll Collect, SID)",
+    "button": "Afficher l'occupation",
+    "accept": "En cliquant, vous acceptez les {terms} (section 2, stationnement des poids lourds).",
+    "terms": "conditions d'utilisation",
+    "noScript": "L'occupation n'est chargée qu'après le clic, ce qui nécessite JavaScript.",
+    "loading": "Chargement de l'occupation …",
+    "error": "L'occupation n'est pas disponible pour le moment.",
+    "none": "Aucune occupation n'est signalée pour ces parkings poids lourds pour le moment.",
+    "notice": "Les données peuvent être inexactes, incomplètes ou obsolètes ; sans garantie. Les {terms} de ViaFrei, section 2, s'appliquent."
   }
 }

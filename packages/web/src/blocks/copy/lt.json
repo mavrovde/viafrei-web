@@ -1598,5 +1598,16 @@
     "label": "Atnaujinti šią kortelę",
     "updated": "Kortelė atnaujinta",
     "failed": "Būsena {t} – atnaujinti nepavyko"
+  },
+  "sid": {
+    "head": "Sunkvežimių stovėjimo aikštelių užimtumas (Toll Collect, SID)",
+    "button": "Rodyti užimtumą",
+    "accept": "Spustelėdami sutinkate su {terms} (2 skirsnis, sunkvežimių stovėjimas).",
+    "terms": "naudojimo sąlygomis",
+    "noScript": "Užimtumas įkeliamas tik po spustelėjimo, tam reikia JavaScript.",
+    "loading": "Įkeliamas užimtumas …",
+    "error": "Užimtumas šiuo metu nepasiekiamas.",
+    "none": "Šiuo metu šioms sunkvežimių aikštelėms užimtumas nepranešamas.",
+    "notice": "Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei {terms}, 2 skirsnis."
   }
 }

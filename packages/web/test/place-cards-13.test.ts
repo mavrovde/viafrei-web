@@ -196,6 +196,17 @@ describe("the place cards from the API", () => {
     expect(all(html, ".pcard__note").map(text)).toContain(BLOCKS_COPY.en.place.parking.noLive);
   });
 
+  it("row #32: the lorry card's withheld SID figures stand behind the click's gate (#707), with the point and the sites, no figure", () => {
+    const r = snap("listParkingOptions");
+    const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x, i) => ({ ...x, id: `sid:${String(4711 + i)}`, kind: "truck", termsRequired: true, occupancy: null }));
+    const reads: PlaceCardReads = { roads: null, weather: null, parking: null, lorry: blockOf({ ...r, data: rows }), charging: null, nearby: null, stops: null, speed: null, at: { lat: 50.94, lon: 6.9575 } };
+    const page = renderPlaceCards("de", reads, { label: "Köln", slug: "koeln", now: NOW });
+    const html = card(page, "lorry");
+    expect(page).toContain('<div class="sid-gate" data-sid-at="50.940000,6.957500" data-sid-ids="sid:4711,sid:4712" data-sid-lang="de" data-sid-accept="sid-terms-1">');
+    expect(all(html, ".pcard__state")).toEqual([]);
+    expect(all(html, ".pcard__note").map(text)).not.toContain(BLOCKS_COPY.de.place.parking.noLive);
+  });
+
   it("charging: a site key's rows link by their slug; a row whose slug is null stands without a link", () => {
     const r = snap("listChargingOptions");
     const rows = (r.data as Record<string, unknown>[]).slice(0, 2).map((x, i) => ({ ...x, slug: i === 0 ? "beispiel-koeln-beispielweg-1-abcdefghij" : null }));

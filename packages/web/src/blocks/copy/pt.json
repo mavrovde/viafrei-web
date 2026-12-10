@@ -1548,5 +1548,16 @@
     "label": "Atualizar este cartão",
     "updated": "Cartão atualizado",
     "failed": "Estado {t} – a atualização falhou"
+  },
+  "sid": {
+    "head": "Ocupação de estacionamentos para camiões (Toll Collect, SID)",
+    "button": "Mostrar ocupação",
+    "accept": "Ao clicar, aceita as {terms} (secção 2, estacionamento de camiões).",
+    "terms": "condições de utilização",
+    "noScript": "A ocupação só é carregada após o clique, o que requer JavaScript.",
+    "loading": "A carregar a ocupação …",
+    "error": "A ocupação não está disponível neste momento.",
+    "none": "Não há ocupação comunicada para estes estacionamentos de camiões neste momento.",
+    "notice": "Os dados podem ser imprecisos, incompletos ou desatualizados; sem garantia. Aplicam-se as {terms} da ViaFrei, secção 2."
   }
 }

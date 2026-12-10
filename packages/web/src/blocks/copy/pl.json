@@ -1601,5 +1601,16 @@
     "label": "Odśwież tę kartę",
     "updated": "Karta odświeżona",
     "failed": "Stan {t} – odświeżanie nie powiodło się"
+  },
+  "sid": {
+    "head": "Zajętość parkingów dla ciężarówek (Toll Collect, SID)",
+    "button": "Pokaż zajętość",
+    "accept": "Klikając, akceptujesz {terms} (sekcja 2, parkowanie ciężarówek).",
+    "terms": "warunki korzystania",
+    "noScript": "Zajętość jest wczytywana dopiero po kliknięciu, do czego potrzebny jest JavaScript.",
+    "loading": "Wczytywanie zajętości …",
+    "error": "Zajętość jest teraz niedostępna.",
+    "none": "Dla tych parkingów dla ciężarówek nie zgłoszono teraz zajętości.",
+    "notice": "Dane mogą być niedokładne, niepełne lub nieaktualne; bez gwarancji. Obowiązują {terms} ViaFrei, sekcja 2."
   }
 }

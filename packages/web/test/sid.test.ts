@@ -1,102 +1,122 @@
 /**
- * #707 — the web third of the key test: the public route `/fragment/sid` passes a SID figure on only for the
- * visitor's click, and the click script stores nothing.
+ * #707 — the web third of the key test, on viafrei-api (row #32): the public route `/fragment/sid` passes a SID figure
+ * on only for the visitor's click, and the click script stores nothing.
  *
- *  - GET (and every other method) is a 405; a request without the click's token, or with a stale version, is a
- *    403 and the digest is NOT asked; a malformed request is a 400, not asked either;
- *  - with the token, the digest is asked once with exactly the three fields and its figures block is passed on,
- *    `private, no-store`, `noindex`; anything not shaped like the block is a 502; a digest past the deadline a 504;
- *  - the token and the digest path are the ones the ingest and digest packages define (this package may not import
- *    them at run time); the script holds no storage call and asks only `/fragment/sid`.
+ *  - GET (and every other method) is a 405; a request without the click's token, or with a stale version, is a 403 and
+ *    the API is NOT asked; a malformed request is a 400, not asked either;
+ *  - with the token, `/v1/parking-options` is read once at the card's point with `accept_terms` (the token as the API's
+ *    `meta.terms` names it), and the asked sites' figures, the notice and their source lines are answered,
+ *    `private, no-store`, `noindex`; a failed or refused read is a 502;
+ *  - the lorry card of a place carries the gate (no figure) where the API withholds one; the script holds no storage
+ *    call and asks only `/fragment/sid`.
  */
-import { SID_ACCEPT_TOKEN } from "@viafrei/ingest";
 import { describe, expect, it } from "vitest";
-import { SID_ROUTE as DIGEST_SID_ROUTE } from "../../../.pinned/app/packages/digest/dist/src/server/app.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { carriesSid, SID_ACCEPT, SID_DEADLINE_MS, SID_DIGEST_PATH, SID_JS, SID_ROUTE, sidRoute } from "../src/lib/sid.js";
-import type { FetchLike } from "../src/lib/tiles.js";
+import { carriesSid, SID_ACCEPT, SID_DEADLINE_MS, SID_JS, SID_ROUTE, sidGateHtml, sidRoute } from "../src/lib/sid.js";
+import { createApiCache } from "../src/api/cache.js";
+import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
 
-const BASE = "http://digest:8791";
-const FIGURES = '<div class="sid-figures"><ul class="pcard__list"><li>Rastplatz Sidfeld · 987 frei</li></ul></div>';
-
-function digest(answer: () => Promise<Response>): { fetchImpl: FetchLike; asked: string[] } {
-  const asked: string[] = [];
-  const fetchImpl: FetchLike = (url) => {
-    asked.push(url);
-    return answer();
-  };
-  return { fetchImpl, asked };
+const AT = "50.940000,6.957500";
+type Row = Record<string, unknown>;
+const recorded = snapshotOf<{ data: Row[]; meta: Record<string, unknown> }>("listParkingOptions")!;
+const SID_FAMILY = "toll_collect_sid";
+const site = (id: string, name: string, occupancy: Row | null, termsRequired: boolean): Row => ({ ...recorded.data[0], id, name, kind: "truck", sourceFamily: SID_FAMILY, termsRequired, occupancy, distanceM: 900 });
+const SID_CREDIT = { family: SID_FAMILY, domain: "parking", publisher: "Toll Collect GmbH", text: "Lkw-Stellplatzbelegung: Toll Collect GmbH, Stellplatz-Informationsdienst (SID) via Mobilithek", licence: "Nutzungsbedingungen", licenceUrl: "https://viafrei.de/terms#sid", shareAlike: false, termsUrl: "https://viafrei.de/terms#sid", sourceUrl: null };
+/** The API's answer: with `accept_terms` the figures, without it the rows withheld. */
+const answer = (url: URL): MockReply => {
+  const accepted = url.searchParams.get("accept_terms") === SID_ACCEPT;
+  const data = [site("sid:4711", "Rastplatz Sidfeld", accepted ? { state: "open", free: 987, total: 1000 } : null, !accepted), site("sid:4712", "Rastplatz Nord", accepted ? { state: "open", free: 3, total: 40 } : null, !accepted)];
+  return { status: 200, body: { data, meta: { ...recorded.meta, attribution: [...(recorded.meta["attribution"] as Row[]), SID_CREDIT] } } };
+};
+function api(reply: (url: URL) => MockReply = answer) {
+  const m = createApiMock({ fields: "all", respond: { listParkingOptions: reply } });
+  return { m, o: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2000 } };
 }
 const post = (body: unknown, type = "application/json"): Request =>
   new Request(`https://viafrei.de${SID_ROUTE}`, { method: "POST", headers: { "content-type": type }, body: typeof body === "string" ? body : JSON.stringify(body) });
-const ok = (): Promise<Response> => Promise.resolve(new Response(FIGURES, { status: 200 }));
 
 describe("#707: POST /fragment/sid", () => {
-  it("the token and the digest path are the other packages' own", () => {
-    expect(SID_ACCEPT).toBe(SID_ACCEPT_TOKEN);
-    expect(SID_DIGEST_PATH).toBe(DIGEST_SID_ROUTE);
+  it("the token is the API's own (meta.terms), the deadline the owner's two seconds", () => {
+    expect((recorded.meta["terms"] as Row[]).map((t) => t["accept"])).toContain(SID_ACCEPT);
     expect(SID_DEADLINE_MS).toBeLessThanOrEqual(2_000);
   });
 
   it("GET is a 405; nothing is asked", async () => {
-    const d = digest(ok);
-    const r = await sidRoute(new Request(`https://viafrei.de${SID_ROUTE}?ids=1&lang=de&accept=${SID_ACCEPT}`), { baseUrl: BASE, timeoutMs: 2000, fetchImpl: d.fetchImpl });
+    const { m, o } = api();
+    const r = await sidRoute(new Request(`https://viafrei.de${SID_ROUTE}?ids=1&lang=de&accept=${SID_ACCEPT}`), o);
     expect(r.status).toBe(405);
-    expect(d.asked).toEqual([]);
+    expect(m.calls).toEqual([]);
   });
 
-  it("without the click's token: 403, the digest not asked, no figure", async () => {
-    const d = digest(ok);
+  it("without the click's token: 403, the API not asked, no figure", async () => {
+    const { m, o } = api();
     for (const accept of [undefined, "", "sid-terms-0", `${SID_ACCEPT} `, true]) {
-      const r = await sidRoute(post({ ids: "4711", lang: "de", accept }), { baseUrl: BASE, timeoutMs: 2000, fetchImpl: d.fetchImpl });
+      const r = await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept }), o);
       expect(r.status, String(accept)).toBe(403);
       expect(await r.text()).not.toContain("987");
     }
-    expect(d.asked).toEqual([]);
+    expect(m.calls).toEqual([]);
   });
 
-  it("a malformed request: 400, the digest not asked", async () => {
-    const d = digest(ok);
+  it("a malformed request: 400, the API not asked", async () => {
+    const { m, o } = api();
     const many = Array.from({ length: 41 }, (_, i) => String(i + 1)).join(",");
     const bad = [
-      post({ ids: "abc", lang: "de", accept: SID_ACCEPT }),
-      post({ ids: "1", lang: "xx", accept: SID_ACCEPT }),
-      post({ ids: many, lang: "de", accept: SID_ACCEPT }),
+      post({ at: AT, ids: "a b", lang: "de", accept: SID_ACCEPT }),
+      post({ at: AT, ids: "1", lang: "xx", accept: SID_ACCEPT }),
+      post({ at: AT, ids: many, lang: "de", accept: SID_ACCEPT }),
+      post({ at: "Köln", ids: "1", lang: "de", accept: SID_ACCEPT }),
+      post({ ids: "1", lang: "de", accept: SID_ACCEPT }),
       post("ids=1&lang=de", "application/x-www-form-urlencoded"),
       post("{not json"),
     ];
-    for (const req of bad) expect((await sidRoute(req, { baseUrl: BASE, timeoutMs: 2000, fetchImpl: d.fetchImpl })).status).toBe(400);
-    expect(d.asked).toEqual([]);
+    for (const req of bad) expect((await sidRoute(req, o)).status).toBe(400);
+    expect(m.calls).toEqual([]);
   });
 
-  it("with the token: the digest asked once with the three fields, its block passed on, never cached or indexed", async () => {
-    const d = digest(ok);
-    const r = await sidRoute(post({ ids: "4711,4712", lang: "pl", accept: SID_ACCEPT }), { baseUrl: BASE, timeoutMs: 5000, fetchImpl: d.fetchImpl });
+  it("with the token: one read with accept_terms at the card's point, the asked sites' figures, the notice and the source line, never cached or indexed", async () => {
+    const { m, o } = api();
+    const r = await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o);
     expect(r.status).toBe(200);
-    expect(await r.text()).toBe(FIGURES);
+    const body = await r.text();
+    expect(body).toMatch(/^<div class="sid-figures"><ul class="pcard__list"><li>[^<]*<span translate="no">Rastplatz Sidfeld<\/span>[^]*987[^]*<\/li><\/ul><p class="tile__licence">[^]*<a href="\/terms#sid">Nutzungsbedingungen<\/a>/u);
+    expect(body).not.toContain("Rastplatz Nord");
+    expect(body).toContain("Stellplatz-Informationsdienst (SID)");
+    expect(body).not.toContain("OpenStreetMap");
     expect(r.headers.get("cache-control")).toBe("private, no-store");
     expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow");
-    expect(d.asked).toEqual([`${BASE}/internal/sid/occupancy?ids=4711,4712&lang=pl&accept=${SID_ACCEPT}`]);
+    expect(m.calls.map((c) => [c.operationId, c.url.searchParams.get("at"), c.url.searchParams.get("kind"), c.url.searchParams.get("accept_terms")])).toEqual([["listParkingOptions", AT, "truck", SID_ACCEPT]]);
+    // the visitor's own read: never kept, a second click reads again
+    await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o);
+    expect(m.calls.length).toBe(2);
   });
 
-  it("a digest answer not shaped like the block, or a refusal: 502", async () => {
-    const answers = [
-      () => Promise.resolve(new Response("<p>x</p>", { status: 200 })),
-      () => Promise.resolve(new Response("", { status: 403 })),
-      () => Promise.resolve(new Response("", { status: 503 })),
-    ];
-    for (const a of answers) expect((await sidRoute(post({ ids: "1", lang: "de", accept: SID_ACCEPT }), { baseUrl: BASE, timeoutMs: 2000, fetchImpl: digest(a).fetchImpl })).status).toBe(502);
+  it("a site the API still withholds, or none asked of it, is the 'none' line, never a figure", async () => {
+    const { o } = api((url) => {
+      const a = answer(url) as { status: number; body: { data: Row[]; meta: Row } };
+      return { status: 200, body: { ...a.body, data: a.body.data.map((x) => ({ ...x, termsRequired: true, occupancy: null })) } };
+    });
+    const body = await (await sidRoute(post({ at: AT, ids: "sid:4711", lang: "en", accept: SID_ACCEPT }), o)).text();
+    expect(body).toMatch(/^<div class="sid-figures"><p class="pcard__note">[^<]+<\/p><p class="tile__licence">/u);
+    expect(body).toContain('<a href="/en/terms#sid">');
   });
 
-  it("a digest past the deadline: 504 (the card's error line), well inside the two seconds", async () => {
-    const slow: FetchLike = (_url, init) =>
-      new Promise((_resolve, reject) => {
-        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
-      });
-    const t0 = Date.now();
-    const r = await sidRoute(post({ ids: "1", lang: "de", accept: SID_ACCEPT }), { baseUrl: BASE, timeoutMs: 50, fetchImpl: slow });
-    expect(r.status).toBe(504);
-    expect(Date.now() - t0).toBeLessThan(1_000);
+  it("a refused or failed read: 502 (the card's error line)", async () => {
+    for (const s of [403, 503]) {
+      const { o } = api(() => problem(s, "x"));
+      expect((await sidRoute(post({ at: AT, ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o)).status, String(s)).toBe(502);
+    }
+  });
+});
+
+describe("#707: the gate on the lorry card", () => {
+  it("names the point and the withheld sites, holds the hidden button, the terms link and no figure", () => {
+    const g = sidGateHtml("de", AT, ["sid:4711", "sid:4712", "sid:4711"]);
+    expect(g).toMatch(/^<div class="sid-gate" data-sid-at="50.940000,6.957500" data-sid-ids="sid:4711,sid:4712" data-sid-lang="de" data-sid-accept="sid-terms-1">/u);
+    expect(g).toContain('<button type="button" class="sid-gate__btn" hidden>');
+    expect(g).toContain('<a href="/terms#sid">');
+    expect(sidGateHtml("de", AT, [])).toBe("");
+    expect(sidGateHtml("de", "x", ["sid:1"])).toBe("");
   });
 });
 

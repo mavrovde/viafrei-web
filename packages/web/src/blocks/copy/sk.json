@@ -1598,5 +1598,16 @@
     "label": "Obnoviť túto kartu",
     "updated": "Karta aktualizovaná",
     "failed": "Stav {t} – aktualizácia zlyhala"
+  },
+  "sid": {
+    "head": "Obsadenosť parkovísk pre nákladné vozidlá (Toll Collect, SID)",
+    "button": "Zobraziť obsadenosť",
+    "accept": "Kliknutím súhlasíte s {terms} (oddiel 2, parkovanie nákladných vozidiel).",
+    "terms": "podmienkami používania",
+    "noScript": "Obsadenosť sa načíta až po kliknutí, na čo je potrebný JavaScript.",
+    "loading": "Načítava sa obsadenosť …",
+    "error": "Obsadenosť teraz nie je k dispozícii.",
+    "none": "Pre tieto parkoviská pre nákladné vozidlá teraz nie je hlásená obsadenosť.",
+    "notice": "Údaje môžu byť nepresné, neúplné alebo zastarané; bez záruky. Platia {terms} ViaFrei, oddiel 2."
   }
 }

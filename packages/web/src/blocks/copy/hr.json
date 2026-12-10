@@ -1574,5 +1574,16 @@
     "label": "Osvježi ovu karticu",
     "updated": "Kartica je osvježena",
     "failed": "Stanje {t} – osvježavanje nije uspjelo"
+  },
+  "sid": {
+    "head": "Popunjenost parkirališta za kamione (Toll Collect, SID)",
+    "button": "Prikaži popunjenost",
+    "accept": "Klikom prihvaćate {terms} (odjeljak 2, parkiranje kamiona).",
+    "terms": "uvjete korištenja",
+    "noScript": "Popunjenost se učitava tek nakon klika, za što je potreban JavaScript.",
+    "loading": "Učitavanje popunjenosti …",
+    "error": "Popunjenost trenutačno nije dostupna.",
+    "none": "Za ova parkirališta za kamione trenutačno nema podataka o popunjenosti.",
+    "notice": "Podaci mogu biti netočni, nepotpuni ili zastarjeli; bez jamstva. Vrijede {terms} ViaFreija, odjeljak 2."
   }
 }

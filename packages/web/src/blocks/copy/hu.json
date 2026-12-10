@@ -1547,5 +1547,16 @@
     "label": "A kártya frissítése",
     "updated": "A kártya frissült",
     "failed": "Állapot: {t} – a frissítés nem sikerült"
+  },
+  "sid": {
+    "head": "Kamionparkolók foglaltsága (Toll Collect, SID)",
+    "button": "Foglaltság megjelenítése",
+    "accept": "A kattintással elfogadja a {terms} (2. szakasz, kamionparkolás).",
+    "terms": "felhasználási feltételeket",
+    "noScript": "A foglaltság csak a kattintás után töltődik be, ehhez JavaScript szükséges.",
+    "loading": "Foglaltság betöltése …",
+    "error": "A foglaltság jelenleg nem érhető el.",
+    "none": "Ezekhez a kamionparkolókhoz jelenleg nincs foglaltsági adat.",
+    "notice": "Az adatok pontatlanok, hiányosak vagy elavultak lehetnek; szavatosság nélkül. A ViaFrei {terms}, 2. szakasz, érvényesek."
   }
 }

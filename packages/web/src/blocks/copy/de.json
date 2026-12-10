@@ -1547,5 +1547,16 @@
     "label": "Diese Karte aktualisieren",
     "updated": "Karte aktualisiert",
     "failed": "Stand {t} – Aktualisierung fehlgeschlagen"
+  },
+  "sid": {
+    "head": "Lkw-Stellplatzbelegung (Toll Collect, SID)",
+    "button": "Belegung anzeigen",
+    "accept": "Mit dem Klick stimmen Sie den {terms} (Abschnitt 2, Lkw-Stellplätze) zu.",
+    "terms": "Nutzungsbedingungen",
+    "noScript": "Die Belegung wird erst nach dem Klick geladen; dafür ist JavaScript nötig.",
+    "loading": "Belegung wird geladen …",
+    "error": "Die Belegung ist gerade nicht verfügbar.",
+    "none": "Für diese Lkw-Parkplätze liegt gerade keine Belegung vor.",
+    "notice": "Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die {terms}, Abschnitt 2."
   }
 }
