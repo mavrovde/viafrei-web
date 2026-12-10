@@ -9,6 +9,7 @@
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
+import { PENDING_GET_OPERATIONS } from "../api/pending-operations.js";
 import { HOME_COPY } from "../home/copy.js";
 import { cellKey } from "../location/ladder.js";
 import { isPlaceSlug } from "../site/places.js";
@@ -59,8 +60,8 @@ const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? 
 /**
  * The place a key names, read from the API: a `pt:` key snapped to its cell and named by the Gemeinde it lies in
  * (`getLocation`; none, or a position that may lie outside Germany, is no German place), a `slug:` by its place page
- * (`getPlaceOverview`, around its Gemeinde's key). An `ags:` key is not read here: no API operation names a Gemeinde
- * by its key alone (undefined: the caller keeps the digest's path for it).
+ * (`getPlaceOverview`, around its Gemeinde's key), an `ags:` key by its Gemeinde (`getPlaceByAgs`, proposed: while the
+ * API does not offer it, its 404 is no answer, never "no such place"). Any other key: undefined.
  */
 export async function nearWhereOf(cache: ApiCache, lang: Lang, key: string, o: { readonly timeoutMs?: number } = {}): Promise<WhereAnswer | undefined> {
   const opts = { apiLang: apiLangOf(lang), visitor: true, ...o };
@@ -87,10 +88,19 @@ export async function nearWhereOf(cache: ApiCache, lang: Lang, key: string, o: {
     const ags = isObj(g) && typeof g["code"] === "string" && /^\d{8}$/u.test(g["code"]) ? g["code"] : null;
     return name === null || ags === null ? { kind: "none" } : { kind: "ok", where: { at: `ags:${ags}`, name } };
   }
+  const ags = /^ags:(\d{8})$/u.exec(key)?.[1];
+  if (ags !== undefined) {
+    const r = await cache.get<unknown>("/v1/places/by-ags/{ags}", { ags }, opts);
+    if (r.state === "not-found") return Object.hasOwn(PENDING_GET_OPERATIONS, "/v1/places/by-ags/{ags}") ? { kind: "failed" } : { kind: "none" };
+    if (r.state !== "fresh" && r.state !== "stale") return { kind: "failed" };
+    const d = r.envelope.data;
+    const name = isObj(d) ? str(d["name"]) : null;
+    return name === null ? { kind: "none" } : { kind: "ok", where: { at: `ags:${ags}`, name } };
+  }
   return undefined;
 }
 
-/** The block around a place: 200 with the block, 404 for no German place, 502 for no answer in time; undefined: an `ags:` key (the digest's). */
+/** The block around a place: 200 with the block, 404 for no German place, 502 for no answer in time; undefined: a key of no known kind. */
 export async function motorwayNearFromApi(cache: ApiCache, lang: Lang, key: string, radiusKm: number, o: { readonly timeoutMs?: number } = {}): Promise<{ readonly status: 200; readonly html: string } | { readonly status: 404 | 502 } | undefined> {
   const w = await nearWhereOf(cache, lang, key, o);
   if (w === undefined) return undefined;
