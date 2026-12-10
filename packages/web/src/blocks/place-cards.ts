@@ -22,6 +22,7 @@
  * (`pcard__ask`, the digest's `card()` words), the cards an assistant can also watch a second line, then the "only with
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
+import { amenitiesHtml, amenityChipsHtml } from "./parking-amenities.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
@@ -783,13 +784,15 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   const context = id === "parking" ? parkingContextHtml(lang, r) : "";
   if (rows.length === 0 && osm === "" && pr.html === "" && bayBlock === "" && context === "") return cardHtml(id, title, lead(fill(c.none, { d: ring(lang, ringM), list: title })) + staleHtml(lang, r, now), footOf(lang, r, rows));
   const withheld = rows.some((x) => x["termsRequired"] === true);
-  const items = rows.map((x) => parkingRow(lang, id, x));
+  // #891: each site with the amenities its publisher states, and the chips over the list (0.11.7 `parkingPiece`)
+  const items = rows.map((x) => parkingRow(lang, id, x).replace(/<\/li>$/u, `${amenitiesHtml(lang, x["amenities"])}</li>`));
+  const chips = amenityChipsHtml(lang, rows.map((x) => x["amenities"]));
   // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where to ask
   const live = withheld || id === "lorry" ? note(p.noLive) : "";
   // row #32: the SID figures withheld here are the click's (#707): the gate names the point and the sites
   const gateAt = from === null ? "" : `${from.lat.toFixed(6)},${from.lon.toFixed(6)}`;
   const gate = id === "lorry" && withheld ? sidGateHtml(lang, gateAt, rows.filter((x) => x["termsRequired"] === true).flatMap((x) => (typeof x["id"] === "string" ? [x["id"]] : []))) : "";
-  const main = shown === null ? "" : lead(fill(c.ring, { d: ring(lang, shown.ringM) })) + list(items) + (gate === "" ? live : gate);
+  const main = shown === null ? "" : lead(fill(c.ring, { d: ring(lang, shown.ringM) })) + chips + list(items) + (gate === "" ? live : gate);
   return cardHtml(id, title, main + pr.html + osm + bayBlock + context + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
