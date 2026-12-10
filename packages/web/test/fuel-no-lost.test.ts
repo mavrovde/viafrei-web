@@ -12,8 +12,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fillScript } from "../src/lib/fill.js";
 import { placeRoute } from "../src/lib/fragment-route.js";
 import { FUEL_FILL_MAX_MS, FUEL_FILL_MIN_MS, FUEL_FILL_RETRY_MS, type PostLike } from "../src/lib/fuel-refresh.js";
-import { motorwayFuelRoute, motorwayFuelScript, MOTORWAY_FUEL_PATH } from "../src/lib/motorway-fuel.js";
-import type { FetchLike } from "../src/lib/tiles.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 import { API, apiAnswer } from "./refresh-api.js";
 import { placeApi } from "./place-api-fake.js";
@@ -151,7 +149,7 @@ function placePage(mcp: ReturnType<typeof queue>, log: ReturnType<typeof seen>) 
       const first = await res.text();
       log.bodies.push(first);
       panels.push(el(first));
-      // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
+      // eslint-disable-next-line @typescript-eslint/no-implied-eval -- running the shipped script is the point
       new Function("window", fillScript())(win);
     },
   };
@@ -180,13 +178,6 @@ describe("info as soon as possible (owner 2026-10-15): a head entry is on the ca
     expect(pg.reads).toEqual([FUEL_FILL_MIN_MS]);
   });
 
-  it("the motorway layer: settled 1 s after the view, filled within 3 s", async () => {
-    const pg = motorwayPage(head(1_000), seen());
-    await pg.view();
-    await vi.advanceTimersByTimeAsync(3_000);
-    expect(pg.out.html).toContain("ARAL 1,689");
-    expect(pg.reads).toEqual([0, FUEL_FILL_MIN_MS]);
-  });
 
   it("a head still pending backs off 2 → 4 → 8 → 16 s", async () => {
     const log = seen();
@@ -326,123 +317,3 @@ describe("the place card keeps reading until the entry settles — no count, no 
 // The motorway layer: the shipped view script over the shipped route
 // ---------------------------------------------------------------------------
 
-function motorwayPage(mcp: ReturnType<typeof queue>, log: ReturnType<typeof seen>) {
-  const listeners: Record<string, (() => void)[]> = {};
-  const node = (): { hidden: boolean; style: { visibility: string }; disabled: boolean; handlers: Record<string, () => Promise<void>>; addEventListener(t: string, f: () => Promise<void>): void } => {
-    const n = { hidden: true, style: { visibility: "" }, disabled: false, handlers: {} as Record<string, () => Promise<void>>, addEventListener: (t: string, f: () => Promise<void>) => void (n.handlers[t] = f) };
-    return n;
-  };
-  const l = node();
-  const f = node();
-  const n = node();
-  const out = {
-    isConnected: true,
-    html: "",
-    /** #1061 review B7: whether a pager fold inside the output is open (a person reading page 2). */
-    foldOpen: false,
-    querySelector: (sel: string): unknown => (sel === ".pager[open]" && out.foldOpen ? {} : null),
-    firstElementChild: null as null | { getAttribute(a: string): string | null },
-    set innerHTML(v: string) {
-      out.html = v;
-      const a = attrsOf(v);
-      out.firstElementChild = { getAttribute: (k: string) => a[k] ?? null };
-    },
-  };
-  const section = { querySelector: (sel: string) => ({ ".motorway__fuelout": out, ".motorway__fuelloading": l, ".motorway__fuelfailed": f, ".motorway__nojs": n })[sel] ?? null };
-  const doc = {
-    hidden: false as boolean,
-    querySelector: (sel: string) => (sel === ".motorway__fuel" ? section : null),
-    addEventListener: (t: string, g: () => void) => void (listeners[t] ??= []).push(g),
-    removeEventListener: (t: string, g: () => void) => void (listeners[t] = (listeners[t] ?? []).filter((x) => x !== g)),
-  };
-  // the digest: an empty stretch naming its one point, until the entry settled; then the stations
-  const digest: FetchLike = (url) => {
-    const note = /[?&]fuel=([a-z]+)/.exec(url)?.[1] ?? null;
-    const priced = note === "refreshed";
-    return Promise.resolve({
-      status: 200,
-      headers: { get: (h: string) => (h === "fuel-ask" && !priced ? "pt:51.5123,7.4567" : null) },
-      text: () => Promise.resolve(priced ? '<div class="motorway-fuel"><ul><li>ARAL 1,689</li></ul></div>' : `<div class="motorway-fuel">${note === null ? "" : `<p class="pcard__fresh pcard__fresh--${note}">${note}</p>`}</div>`),
-    });
-  };
-  const reads: number[] = [];
-  const fetchImpl = async (url: string) => {
-    reads.push(Date.now() - T0);
-    const res = await motorwayFuelRoute(new Request(`https://viafrei.de${url}`, { headers: FETCH }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest, refreshUrl: API, refreshFetch: mcp.f });
-    const body = await res.text();
-    log.bodies.push(body);
-    return { ok: res.status === 200, text: () => Promise.resolve(body) };
-  };
-  // The card coming into view (owner 2026-10-26, PF2 on the motorway layer): the script runs, and with no
-  // IntersectionObserver in this harness it reads at once — so "nothing before the view" is nothing before `view`.
-  const view = async (): Promise<void> => {
-    // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
-    new Function("document", "location", "fetch", "setTimeout", motorwayFuelScript())(doc, { pathname: "/de/autobahn/a4", search: "" }, fetchImpl, setTimeout);
-    await vi.advanceTimersByTimeAsync(0);
-  };
-  return { doc, reads, out, failed: f, listeners, view };
-}
-
-describe("the motorway layer keeps reading until the entry settles (#712, owner 2026-10-15)", () => {
-  it("an empty stretch in view, position 60: re-read at the ETA (30 s … 5 min), filled when it settles, never 'unavailable'", async () => {
-    const mcp = queue({ start: 60 });
-    const log = seen();
-    const pg = motorwayPage(mcp, log);
-    expect(pg.reads).toEqual([]); // nothing before the view
-    await pg.view();
-    expect(pg.out.html).toMatch(/^<div class="motorway-fuel" data-vf-refill="300000" data-vf-polls="1" data-vf-head="0"><p class="pcard__fresh pcard__fresh--pending">/);
-    await vi.advanceTimersByTimeAsync(2 * 3_600_000);
-    expect(log.unavailable()).toEqual([]);
-    expect(pg.out.html).toContain("ARAL 1,689");
-    expect(pg.failed.hidden).toBe(true);
-    const gaps = pg.reads.slice(1).map((t, i) => t - pg.reads[i]!);
-    expect(gaps.length).toBeGreaterThan(10);
-    for (const g of gaps) {
-      expect(g).toBeGreaterThanOrEqual(FUEL_FILL_MIN_MS);
-      expect(g).toBeLessThanOrEqual(FUEL_FILL_MAX_MS + 100);
-    }
-    expect(mcp.asked.length).toBe(pg.reads.length);
-    expect(MOTORWAY_FUEL_PATH).toBe("/fragment/motorway-fuel");
-  });
-
-  it("past thirty re-reads (no place for 40 min, an MCP restart first): still pending, then filled", async () => {
-    const mcp = queue({ start: 45, noPlaceUntil: 40 * SPACING, restartUntil: 5 * SPACING });
-    const log = seen();
-    const pg = motorwayPage(mcp, log);
-    await pg.view();
-    await vi.advanceTimersByTimeAsync(2 * 3_600_000);
-    expect(pg.reads.length).toBeGreaterThan(30);
-    expect(log.unavailable()).toEqual([]);
-    expect(pg.out.html).toContain("ARAL 1,689");
-  });
-
-  it("review B7: an open pager fold is never closed by a re-read — the re-read waits until the fold is closed", async () => {
-    const mcp = queue({ start: 60 });
-    const pg = motorwayPage(mcp, seen());
-    await pg.view();
-    expect(pg.reads).toHaveLength(1);
-    const shown = pg.out.html;
-    pg.out.foldOpen = true;
-    await vi.advanceTimersByTimeAsync(40 * 60_000);
-    expect(pg.reads).toHaveLength(1);
-    expect(pg.out.html).toBe(shown);
-    pg.out.foldOpen = false;
-    await vi.advanceTimersByTimeAsync(FUEL_FILL_MAX_MS + 100);
-    expect(pg.reads.length).toBeGreaterThan(1);
-  });
-
-  it("hidden, the layer asks nothing; shown again, it reads at once", async () => {
-    const mcp = queue({ start: 60 });
-    const pg = motorwayPage(mcp, seen());
-    await pg.view();
-    pg.doc.hidden = true;
-    await vi.advanceTimersByTimeAsync(40 * 60_000);
-    expect(pg.reads).toHaveLength(1);
-    pg.doc.hidden = false;
-    for (const g of [...(pg.listeners["visibilitychange"] ?? [])]) g();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(pg.reads).toHaveLength(2);
-    expect(pg.reads[1]).toBe(40 * 60_000);
-    expect(pg.listeners["visibilitychange"] ?? []).toEqual([]);
-  });
-});

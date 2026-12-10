@@ -14,7 +14,7 @@
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGENT_CLASS_HEADER, currentAgentClass, digestFetch, SEARCH_RETRY_WAITS_MS, withAgentClass } from "../src/lib/agent-class.js";
+import { currentAgentClass, withAgentClass } from "../src/lib/agent-class.js";
 import { budgetFrom, CRAWLER_PAGE_BUDGET_MS, PAGE_BUDGET_MS, pageBudgetMs, withinBudget } from "../src/lib/page-budget.js";
 import { VERIFIED_BOT_HEADER } from "../src/overload/verified-class.js";
 
@@ -50,97 +50,7 @@ describe("the crawler's budget (page-budget.ts)", () => {
   });
 });
 
-type Step = Response | Error;
-/** A fetch stub answering `steps` in order (the last one for good), recording each call's class header. */
-function stub(steps: readonly Step[]): { readonly calls: (string | null)[] } {
-  const calls: (string | null)[] = [];
-  vi.stubGlobal("fetch", (_url: string, init: RequestInit = {}) => {
-    calls.push(new Headers(init.headers).get(AGENT_CLASS_HEADER));
-    const s = steps[Math.min(calls.length - 1, steps.length - 1)]!;
-    return s instanceof Error ? Promise.reject(s) : Promise.resolve(s.clone());
-  });
-  return { calls };
-}
-const reset = (): Error => Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } });
-const ok = (): Response => new Response("<section>x</section>", { status: 200 });
 
-describe("a verified crawler's read that failed to arrive is asked again (agent-class.ts, #1310 A3)", () => {
-  it("rides a reset and a refused connect to the next pod's answer", async () => {
-    const s = stub([reset(), reset(), ok()]);
-    const res = await withAgentClass("search", () => digestFetch("http://digest/internal/motorway/a1", { signal: AbortSignal.timeout(5_000) }));
-    expect(res.status).toBe(200);
-    expect(s.calls).toEqual(["search", "search", "search"]);
-  });
-  it("asks again after a 502 or a 504 (the cache or the Service while a pod rolls)", async () => {
-    for (const status of [502, 504]) {
-      const s = stub([new Response(null, { status }), ok()]);
-      const res = await withAgentClass("search", () => digestFetch("http://digest/x", {}));
-      expect(res.status).toBe(200);
-      expect(s.calls.length).toBe(2);
-    }
-  });
-  it("never asks again after an answer the digest gave: a 503 refusal, a 404, a 200", async () => {
-    for (const status of [503, 404, 200]) {
-      const s = stub([new Response(null, { status }), ok()]);
-      const res = await withAgentClass("search", () => digestFetch("http://digest/x", {}));
-      expect(res.status).toBe(status);
-      expect(s.calls.length).toBe(1);
-    }
-  });
-  it("gives up after its waits, with the last failure", async () => {
-    const s = stub([new Response(null, { status: 502 })]);
-    vi.useFakeTimers();
-    const p = withAgentClass("search", () => digestFetch("http://digest/x", {}));
-    await vi.advanceTimersByTimeAsync(SEARCH_RETRY_WAITS_MS.reduce((a, b) => a + b, 0) + 10);
-    expect((await p).status).toBe(502);
-    expect(s.calls.length).toBe(SEARCH_RETRY_WAITS_MS.length + 1);
-    const t = stub([reset()]);
-    const q = withAgentClass("search", () => digestFetch("http://digest/x", {})).catch((e: unknown) => e);
-    await vi.advanceTimersByTimeAsync(SEARCH_RETRY_WAITS_MS.reduce((a, b) => a + b, 0) + 10);
-    expect(await q).toBeInstanceOf(TypeError);
-    expect(t.calls.length).toBe(SEARCH_RETRY_WAITS_MS.length + 1);
-  });
-  it("stops at the caller's deadline: no attempt after the abort, and the abort is what it throws", async () => {
-    const s = stub([reset()]);
-    vi.useFakeTimers();
-    const c = new AbortController();
-    const p = withAgentClass("search", () => digestFetch("http://digest/x", { signal: c.signal })).catch((e: unknown) => e);
-    await vi.advanceTimersByTimeAsync(50);
-    c.abort();
-    await vi.advanceTimersByTimeAsync(5_000);
-    expect(s.calls.length).toBe(1);
-    expect((await p as Error).name).toBe("AbortError");
-    const aborted = Object.assign(new Error("aborted"), { name: "AbortError" });
-    const t = stub([aborted, ok()]);
-    const q = withAgentClass("search", () => digestFetch("http://digest/x", {})).catch((e: unknown) => e);
-    expect(await q).toBe(aborted);
-    expect(t.calls.length).toBe(1);
-  });
-  it("a deadline that passed while the failed read was out is not waited on, and a reason that is no Error is an AbortError", async () => {
-    const c = new AbortController();
-    const calls: number[] = [];
-    vi.stubGlobal("fetch", () => {
-      calls.push(1);
-      c.abort("budget spent");
-      return Promise.resolve(new Response(null, { status: 502 }));
-    });
-    const e = await withAgentClass("search", () => digestFetch("http://digest/x", { signal: c.signal })).catch((x: unknown) => x);
-    expect((e as Error).name).toBe("AbortError");
-    expect(calls.length).toBe(1);
-  });
-  it("a person's read, an unverified crawler's and a POST are asked once, as before", async () => {
-    const calls: (string | null)[] = [];
-    const run = async (cls: "crawler" | "search" | null, init: RequestInit): Promise<void> => {
-      const s = stub([reset(), ok()]);
-      await expect(withAgentClass(cls, () => digestFetch("http://digest/x", init))).rejects.toThrow("fetch failed");
-      calls.push(...s.calls);
-    };
-    await run(null, {});
-    await run("crawler", {});
-    await run("search", { method: "POST", body: "a" });
-    expect(calls).toEqual([null, "crawler", "search"]);
-  });
-});
 
 describe("every database page resolves inside the request's budget (the routes, #1310)", () => {
   const route = (p: string): string => readFileSync(new URL(`../src/pages/${p}`, import.meta.url), "utf8");

@@ -1,6 +1,6 @@
 /**
- * The News page's long closures from viafrei-api (`WEB_API_SOURCES` `news`, viafrei-web#13), written in the main app's
- * `/internal/news/traffic` fragment contract (`renderAnnouncements`), so `NewsPage.astro` embeds it unchanged.
+ * The News page's long closures from viafrei-api (viafrei-web#13), written in the main app's traffic-news markup
+ * (`renderAnnouncements`), so `NewsPage.astro` embeds it unchanged.
  *
  * The read: `listStateRoadConditions` for all of Germany (`state=de`), closures only, with `min_duration_h=24`
  * ("News long closures"): the closures whose publisher states an end at least a

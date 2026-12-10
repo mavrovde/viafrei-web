@@ -72,7 +72,7 @@ export function setLogSink(next: (line: string) => void): () => void {
 
 /**
  * A digest fragment that did not arrive (#741): the 2026-10-14 incident was
- * seven of these on `/internal/place/suggest` that nobody could see. Keyed by
+ * seven of these on the place suggestions that nobody could see. Keyed by
  * the internal PATH alone — the query is where a visitor's typing travels.
  * A 404 is not logged: it is the digest's "no such place / no permitted line",
  * an answer and not a fault.
@@ -80,10 +80,10 @@ export function setLogSink(next: (line: string) => void): () => void {
 /**
  * 2.6.19 (#1312, review B1): a long SLUG of our own is kept, but only here. The general rule (`maskLogText`, the
  * host collector's `token_run`) masks any path segment of 32 or more characters, so after 2.6.18 a timeout on
- * `/internal/exit/A40/<slug>/area` or `/internal/charging/<slug>/area` still named no fragment. Widening the general
+ * `…/exit/A40/<slug>/area` or `…/charging/<slug>/area` still named no fragment. Widening the general
  * rule would have kept long letter-only values everywhere (a `ghp-…`, `whsec-…` or `xoxb-…` value, a diceware reset
- * path), so the exception is narrow: a fragment pathname of our own (`/internal/<kind>/…`), at its slug position
- * alone (`/internal/exit|motorway/<road>/<slug>`, else `/internal/<kind>/<slug>`), and only a segment of slug shape —
+ * path), so the exception is narrow: a fragment pathname of our own (`…/<kind>/…`), at its slug position
+ * alone (`…/exit|motorway/<road>/<slug>`, else `…/<kind>/<slug>`), and only a segment of slug shape —
  * lower-case words joined by `-`, at least one of four or more letters, each word letters only, digits with at most one
  * trailing letter (`100a`), or a road reference (`a40`). Every other segment, and every other key, goes through
  * `boundKey`, the 2.6.18 rule.

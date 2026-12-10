@@ -1,27 +1,16 @@
 /**
- * What a station address resolves to (#1041), decided before anything renders
- * — Astro lets only a PAGE answer with a redirect, so the route files call this.
+ * What a station address resolves to (#1041), decided before anything renders — Astro lets only a PAGE answer with a
+ * redirect, so the route files call this. Every part is read from viafrei-api (viafrei-web#13):
  *
  *   - the stored slug (`/de/station/koeln-hbf`) → the page;
  *   - another spelling of a slug (`Köln Hbf`, capitals) → 301 to the folded one;
- *   - a renamed station's old slug (the digest's `moved`) → 301 to its new page;
- *   - a slug the digest does not hold → the 404 page (a station is not a place
- *     an address can be guessed into);
- *   - the digest not answering → 503, never a redirect that would tell an
- *     index the page has moved — 2.4.6: ONLY when this shell cannot vouch for
- *     the slug. A station page is never a 503 because a part of it is slow
- *     (prod 2026-10-28: Frankfurt and Hamburg Hbf, cold): the static part
- *     falls back to the last copy this shell was sent, else to its loading
- *     frame named from the held station list (`station-names.ts`); the live
- *     part and the place cards to their loading blocks. The page's script
- *     asks for the page again and puts each part in its place.
+ *   - a slug the API does not hold → the 404 page (a station is not a place an address can be guessed into);
+ *   - the API not answering → 503, never a redirect that would tell an index the page has moved.
  */
 import type { Lang } from "../site/pages.js";
 import { stationAddress, stationPath } from "../site/stations.js";
-import { fetchStationIndex, fetchStationLive, fetchStationPage, stationIndexChoice, stationLiveChoice, type StationFacts, type StationFetchOptions } from "./station.js";
-import { stationPageLoading, withStationLive } from "./station-live.js";
-import { heldStationName, primeStationNames } from "./station-names.js";
-import { fetchArea, type ObjectArea } from "./object-area.js";
+import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./station.js";
+import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, type PlaceCardReads } from "../blocks/place-cards.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationOsmOf, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
@@ -57,30 +46,6 @@ export type StationPageAnswer =
       /** 2.4.6: a part is in its loading state (the page's script fills it in place); `static`: the static part is its frame. */
       readonly loading: { readonly any: boolean; readonly static: boolean };
     };
-
-export async function resolveStationPage(lang: Lang, raw: string, o: StationFetchOptions, params: URLSearchParams = new URLSearchParams()): Promise<StationPageAnswer> {
-  const a = stationAddress(raw);
-  if (a.kind === "none") return { kind: "missing" };
-  if (a.kind === "respell") return { kind: "redirect", to: stationPath(lang, a.slug) };
-  const choice = stationLiveChoice(params);
-  // the static page, the live part and the place cards of its position (#1084) are asked together, each under the same
-  // deadline (the two-second ceiling)
-  void primeStationNames(o);
-  const [r, live, area] = await Promise.all([fetchStationPage(a.slug, lang, o), fetchStationLive(a.slug, lang, o, choice), fetchArea({ kind: "station", slug: a.slug }, lang, o, params)]);
-  if (r.kind === "moved") return { kind: "redirect", to: stationPath(lang, r.to) };
-  if (r.kind === "missing") return { kind: "missing" };
-  const variant = choice !== "" || [...params.keys()].length > 0;
-  const liveHtml = live.kind === "ok" ? live.html : null;
-  const liveMissing = live.kind === "failed" && isTransient(live.reason) ? "loading" : "error";
-  if (r.kind === "failed") {
-    // only a part that may be ready on the next ask is a loading frame; an answer that is not the page stays a 503
-    const name = isTransient(r.reason) ? heldStationName(a.slug) : null;
-    if (name === undefined || name === null) return { kind: "unavailable" };
-    return { kind: "page", slug: a.slug, html: withStationLive(stationPageLoading(lang, name), liveHtml, lang, liveMissing), path: stationPath(lang, a.slug), facts: null, variant, area, loading: { any: true, static: true } };
-  }
-  const any = (liveHtml === null && liveMissing === "loading") || area.kind === "loading";
-  return { kind: "page", slug: a.slug, html: withStationLive(r.html, liveHtml, lang, liveMissing), path: stationPath(lang, a.slug), facts: r.facts ?? null, variant, area, loading: { any, static: false } };
-}
 
 export type StationApiPath = {
   readonly cache: ApiCache;
@@ -160,22 +125,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   return { kind: "page", slug: a.slug, html: hooked, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area: hookedArea, loading: { any: false, static: false } };
 }
 
-/**
- * 2.4.6: whether a failed fragment may be ready on the next ask — a deadline, a refused connection or a 5xx (the
- * digest's pool was busy) — rather than an answer that is not the fragment (another shape, a script, a 4xx).
- */
-export function isTransient(reason: string): boolean {
-  return /^timeout after /.test(reason) || /^HTTP 5\d\d$/.test(reason) || !/^(?:HTTP \d{3}|not |a 301)/.test(reason);
-}
-
 export type StationIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };
-
-/** `params`: a search or one Land's list renders that choice, is never kept, and is `noindex` with the bare catalogue as its canonical. */
-export async function resolveStationIndex(lang: Lang, o: StationFetchOptions, params: URLSearchParams = new URLSearchParams()): Promise<StationIndexAnswer> {
-  const choice = stationIndexChoice(params);
-  const r = await fetchStationIndex(lang, o, choice);
-  return r.kind === "ok" ? { kind: "page", html: r.html, variant: choice !== "" || [...params.keys()].length > 0 } : { kind: "unavailable" };
-}
 
 /**
  * viafrei-web#13: the station catalogue from the API (`WEB_API_SOURCES` `station`): the person's choice read as the

@@ -15,7 +15,6 @@ import { resolveMapApps } from "./blocks/map-app.js";
 import { varyWith } from "./lib/vary.js";
 import { currentAgentClass, withAgentClass } from "./lib/agent-class.js";
 import { countVerifiedRefused, keepRendered, verifiedReplay } from "./lib/page-held.js";
-import { keepStationNames } from "./lib/station-names.js";
 import { warmExitCatalogue } from "./lib/sitemap-api.js";
 import { requestAgentClass } from "./overload/verified-class.js";
 import { REDIRECT_VARY, decideLanguage, languageResponse, mayRedirect } from "./i18n/lang-redirect.js";
@@ -84,19 +83,17 @@ const CLARITY = STAGING ? undefined : CLARITY_ID;
 
 /**
  * #1141: the whole request runs with nginx's user-agent class (`X-VF-Agent-Class`, the edge configuration
- * `$vf_ua_class`), so every fragment it asks of the digest carries it (`lib/agent-class.ts` `digestFetch`) and the
- * digest reads a crawler's page on its own pool. The scope covers the render AND the body read below, so a fragment
+ * `$vf_ua_class`), so every read it makes knows the class (`lib/agent-class.ts` `currentAgentClass`, the request's
+ * budget, `lib/page-budget.ts`). The scope covers the render AND the body read below, so a fragment
  * fetched late in a streamed render is still inside it. #1205: a claimed crawler's class is first checked against its
- * address (`overload/verified-class.ts`) — a verified one reads on the digest's search lane, an unproven claim never does.
+ * address (`overload/verified-class.ts`) — a verified one gets a crawler's longer budget, an unproven claim never does.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
-  // #1205: the station list is held from this process's first request, not from its first station page's
   const env = readEnv();
-  keepStationNames({ baseUrl: env.digestUrl });
   // viafrei-web#13: the exit catalogue the exit pages' robots read, asked from the first request too (`warmExitCatalogue`)
   warmExitCatalogue(env.apiUrl);
   // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one
-  // reads on the digest's search lane, an unverified claim of it does not
+  // gets a verified crawler's budget, an unverified claim of it does not
   const cls = await requestAgentClass(context.request.headers, overloadDeps());
   return withAgentClass(cls, async (): Promise<Response> => {
     const response = await handle(context, next);
@@ -108,10 +105,10 @@ type Handler = Parameters<typeof defineMiddleware>[0];
 // Typed to answer a Response on every path, so the staging wrapper above can always set its header (#1235).
 const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>[1]): Promise<Response> => {
   // #944 (data steward 2026-10-23, condition 9): the User-Agent is reduced to android | ios | other before
-  // anything else, and only that value goes on — to the digest's `map=` and so to every cache key. It is not
+  // anything else, and only that value goes on — to the map links the pages write. It is not
   // logged, and no client hint is asked for (no Accept-CH).
   context.locals.mapPlatform = mapPlatformOfUserAgent(context.request.headers.get("user-agent"));
-  // #1166: one two-second budget for every digest read of this request (#1310: a verified crawler's is eight, `pageBudgetMs`) — the legacy lookup below and the page's own.
+  // #1166: one two-second budget for every API read of this request (#1310: a verified crawler's is eight, `pageBudgetMs`) — the legacy lookup below and the page's own.
   context.locals.budgetEndsAt = budgetFrom(Date.now(), currentAgentClass());
   const nonce = newNonce((n) => randomBytes(n));
   const googleTag = STAGING || process.env["GOOGLE_TAG"] === "" ? undefined : process.env["GOOGLE_TAG"];
@@ -119,7 +116,7 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   context.locals.googleTag = googleTag;
   context.locals.clarityId = CLARITY;
 
-  // #1184 phase 2: while the digest's person pool is saturated, a database page is refused only to a client past its
+  // #1184 phase 2: while viafrei-api says it is saturated, a database page is refused only to a client past its
   // share (#1205, `overload/trip.ts`) that holds no pass; a verified search engine or AI assistant never is, and
   // nothing of it runs otherwise (`overload/challenge.ts`).
   if (context.url.pathname === PASS_ROUTE) return passRoute(context.request, overloadDeps());
@@ -129,7 +126,7 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // TEMPORARY (#892, removed by #898): a pre-#892 address answers its one-hop 301 here and nowhere else.
   if ((context.request.method === "GET" || context.request.method === "HEAD") && legacyDecision(context.url) !== null) {
     const env = readEnv();
-    const legacy = await legacyRedirect(context.url, { baseUrl: env.digestUrl, timeoutMs: env.placeTimeoutMs }, context.locals.budgetEndsAt, env.apiUrl === undefined ? undefined : sitemapApiCache(env.apiUrl));
+    const legacy = await legacyRedirect(context.url, { timeoutMs: env.placeTimeoutMs }, context.locals.budgetEndsAt, sitemapApiCache(env.apiUrl));
     // 2.4.4 review N1: a redirect carries the security headers too (CSP, nosniff …), not only a page
     if (legacy !== null) return securedRedirect(legacy);
   }

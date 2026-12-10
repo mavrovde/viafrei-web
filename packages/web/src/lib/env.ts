@@ -4,30 +4,21 @@ import { API_MAX_IN_FLIGHT } from "../api/cache.js";
 import { readSettings, SETTING_SPECS, SETTINGS } from "./settings.js";
 
 /**
- * What this process is told, and nothing else (#375 A2): where the digest is,
- * how long a tile may take, and the one analytics tag. No database URL, no
+ * What this process is told, and nothing else (#375 A2): where viafrei-api is,
+ * how long a read may take, and the one analytics tag. No database URL, no
  * provider key — `scripts/check_web_boundary.sh` asserts the compose service
  * carries none, and this file has no key for one, so a value the process is
  * never handed is a value no template can print.
  */
 export type WebEnv = {
-  /** The digest's base URL on the compose network (`http://digest:8791`); loopback for a laptop. */
-  readonly digestUrl: string;
-  /**
-   * #936 D: the fragment cache in front of the digest (`DIGEST_FRAGMENT_URL`,
-   * `http://fragcache:8793`), for the place cards and the motorway pages
-   * (`lib/fragment-cache.ts`). Undefined — the default, and when it names the
-   * digest itself — means every fragment is asked of `digestUrl`, as before.
-   */
-  readonly fragmentUrl?: string | undefined;
   /** The per-tile fetch deadline. 2 000 ms (#378), and at most that (#1166): a slow tile is an error tile, never a slow page. */
   readonly tileTimeoutMs: number;
   /**
-   * The longest a page-sized digest read may take (#709, #1166): a place
+   * The longest a page-sized read may take (#709, #1166): a place
    * page's slug key and name index, the energy and motorway pages, the
    * motorway fragments, the island's place fragment and the legacy redirects.
    * 2 000 ms by default and at most (owner 2026-10-26: no visitor waits above
-   * two seconds). It was 8 000 ms, and a saturated digest made a place page a
+   * two seconds). It was 8 000 ms, and a saturated source made a place page a
    * 503 after eight seconds; a place page now renders its cards as loading
    * when they are late (`lib/place-page.ts`), and the pages that cannot
    * (a fuel, charging or motorway page IS its fragment) answer a 503 with
@@ -61,33 +52,7 @@ export type WebEnv = {
    * inside its own request headers, so no template, island or log line can be handed it.
    */
   readonly apiUrl: string;
-  /**
-   * viafrei-web#13: `api` when `WEB_API_SOURCES` holds `home` (or, as before, `WEB_HOME_SOURCE=api`): the site writes
-   * the home's tiles, facts and blocks from viafrei-api's answers (`home/from-api.ts`), which needs `VIAFREI_API_URL`.
-   * Absent: the digest's, as today.
-   */
-  readonly homeSource?: "api";
-  /**
-   * viafrei-web#13: the page groups the site writes from viafrei-api's answers instead of the digest's fragments, from
-   * `WEB_API_SOURCES` (a comma list of `API_SOURCE_GROUPS`; empty by default, so every group stays the digest's).
-   * Each needs `VIAFREI_API_URL`; each group switches its own pages alone.
-   */
-  readonly apiSources?: ReadonlySet<ApiSourceGroup>;
 };
-
-/**
- * The page groups that can be written from viafrei-api's answers (`WEB_API_SOURCES`), each switching only its own pages:
- * `home` the home's tiles, facts and blocks; `news` the News page's long closures; `state` the Land pages and their
- * index; `motorway` the road pages; `exit` the exit pages; `station` the station pages; `charging` the charging pages;
- * `fuel` the fuel page and the place fuel card; `place` the place pages; `sitemaps` the sitemaps; `search` the search;
- * `map` the live map's routes (the home's figure, the overlay, the rail and Kreis layers; the CC BY-SA delay layer stays the digest's).
- * `exit` and `sitemaps` are refused one without the other (`readEnv`): the exit pages' robots and the exit sitemap read
- * one list, the API's exit catalogue or the digest's exit register.
- */
-export const API_SOURCE_GROUPS = ["home", "fuel", "motorway", "exit", "station", "place", "state", "charging", "sitemaps", "news", "search", "map", "road"] as const;
-export type ApiSourceGroup = (typeof API_SOURCE_GROUPS)[number];
-/** Whether `group` is written from the API on this instance (its URL known and the group switched on). */
-export const fromApi = (env: Pick<WebEnv, "apiSources">, group: ApiSourceGroup): boolean => env.apiSources?.has(group) === true;
 
 /** #1166: the ceiling (`WEB_READ_TIMEOUT_CEILING_MS`, two seconds) — the most `WEB_TILE_TIMEOUT_MS` may say, refused at startup above it. */
 export const MAX_TILE_TIMEOUT_MS = SETTINGS.readTimeoutCeilingMs;
@@ -112,10 +77,6 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   // every operational setting (`lib/settings.ts`), validated here at boot with its cross-checks; the deadlines below
   // take their floor and ceiling from the same reading
   const settings = readSettings(env);
-  const digestUrl = (env["DIGEST_URL"] ?? "").trim() || "http://127.0.0.1:8791";
-  if (!/^https?:\/\/[^/\s]+$/.test(digestUrl)) throw new Error(`DIGEST_URL must be an origin like http://digest:8791, got '${digestUrl}'`);
-  const frag = (env["DIGEST_FRAGMENT_URL"] ?? "").trim();
-  if (frag !== "" && !/^https?:\/\/[^/\s]+$/.test(frag)) throw new Error(`DIGEST_FRAGMENT_URL must be an origin like http://fragcache:8793, got '${frag}'`);
   // #1166: the tile's and the place's deadlines, above the start floor and at most the ceiling (`readSettings`)
   const { tileTimeoutMs, placeTimeoutMs } = settings;
   // #1235: the staging site configures no analytics, whatever the host's .env holds (`lib/staging.ts`).
@@ -130,23 +91,10 @@ export function readEnv(env: Readonly<Record<string, string | undefined>> = proc
   // the main app's 2.6.60: the site key is checked here and kept nowhere (`api/client.ts` reads it per call); a message names its length only
   const apiKey = (env["VIAFREI_API_KEY"] ?? "").trim();
   if (apiKey !== "" && !/^[\x21-\x7e]{16,512}$/u.test(apiKey)) throw new Error(`VIAFREI_API_KEY must be 16 to 512 visible ASCII characters (got ${String(apiKey.length)})`);
-  const homeOwn = (env["WEB_HOME_SOURCE"] ?? "").trim() || "digest";
-  if (homeOwn !== "digest" && homeOwn !== "api") throw new Error(`WEB_HOME_SOURCE must be digest or api, got '${homeOwn}'`);
-  const sources = (env["WEB_API_SOURCES"] ?? "").split(",").map((x) => x.trim()).filter((x) => x !== "");
-  for (const g of sources) if (!(API_SOURCE_GROUPS as readonly string[]).includes(g)) throw new Error(`WEB_API_SOURCES: unknown group '${g}' (one of ${API_SOURCE_GROUPS.join(", ")})`);
-  // `exit` and `sitemaps` switch together: an exit page's robots follow the API's exit catalogue under `exit`
-  // (`exitListed`) and the digest's exit rule without it, and the exit file lists the API's catalogue under `sitemaps`
-  // and the digest's register without it. The two lists differ (viafrei-api #357: 22 exits only the API lists), so one
-  // without the other would serve noindex pages the sitemap lists, or indexable ones it leaves out.
-  if (sources.includes("exit") !== sources.includes("sitemaps")) throw new Error("WEB_API_SOURCES: exit and sitemaps switch together (an exit page's robots and the exit sitemap read one list)");
-  const homeSource = homeOwn === "api" || sources.includes("home") ? "api" : "digest";
   const apiMaxInFlight = settings.apiMaxInFlight;
   return {
-    digestUrl, tileTimeoutMs, placeTimeoutMs, googleTag: tag === "" ? undefined : tag, geoipFile: geo === "" ? undefined : geo,
-    ...(frag === "" || frag === digestUrl ? {} : { fragmentUrl: frag }),
+    tileTimeoutMs, placeTimeoutMs, googleTag: tag === "" ? undefined : tag, geoipFile: geo === "" ? undefined : geo,
     apiUrl: api,
-    ...(homeSource === "api" ? { homeSource } : {}),
-    ...(sources.length === 0 ? {} : { apiSources: new Set(sources as ApiSourceGroup[]) }),
     ...(clarity === undefined ? {} : { clarityProjectId: clarity }),
     ...(apiMaxInFlight === API_MAX_IN_FLIGHT ? {} : { apiMaxInFlight }),
   };

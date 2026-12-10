@@ -99,17 +99,6 @@ describe("#1205 review B1: a render that read the visitor is never held, even a 
     expect(replayed(`${station}?q=koeln`)).toBe(200);
   });
 
-  it("the motorway page with its around block placed by the address: perVisitor, not held, not replayed; 'Ganz Deutschland' is held", async () => {
-    const r = await renderAndKeep({ name: "motorway", file: MOTORWAY, params: { lang: "de", road: "a7" }, path: a7, around: true });
-    expect(r.html.length).toBeGreaterThan(1000);
-    expect(r.perVisitor, "the IP rung ran").toBe(true);
-    expect(r.kept).toBe(false);
-    expect(replayed(a7)).toBe(503);
-    const de = await renderAndKeep({ name: "motorway, whole road", file: MOTORWAY, params: { lang: "de", road: "a7" }, path: `${a7}?scope=de`, around: true });
-    expect(de.perVisitor, "the whole road looks nothing up").toBe(false);
-    expect(de.kept).toBe(true);
-  });
-
   it("the fuel board: perVisitor, and fuel is never held or replayed in any case", async () => {
     const path = pathFor("fuel", "de");
     const r = await renderAndKeep({ name: "fuel board", file: FUEL, params: { lang: "de" }, path });

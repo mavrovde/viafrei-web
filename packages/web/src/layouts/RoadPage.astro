@@ -2,8 +2,8 @@
 /**
  * A road page (#1027): `/<lang>/road/b51` (a Bundesstraße) or `/<lang>/road/nw/l249` (a Landes- or Staatsstraße under
  * its Land) — the closures and roadworks on one road now, announced and ended within seven days, each with where,
- * when, a map link and its register line: the digest's fragment (`/internal/road/<id>`). The title, description and
- * robots are the fragment's (`lib/road-page.ts` `roadHeadOf`); the robots follow the digest's rule (index while
+ * when, a map link and its register line, written from viafrei-api (`blocks/road-page.ts`). The title, description and
+ * robots are the rendered page's (`lib/road-page.ts` `roadHeadOf`); the robots follow the road page's rule (index while
  * something is in force or ended within seven days). Unmeasured, like a station page. `no-store`: the page carries a
  * per-request CSP nonce. The language switcher points at the SAME road in every language (the id is the same in all).
  */

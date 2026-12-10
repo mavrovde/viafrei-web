@@ -236,7 +236,7 @@ describe("a place page waits on a slow API inside its own two-second deadline, n
       expect(src(p), p).not.toContain("env.tileTimeoutMs");
     }
     // the header's suggestions wait the search's own deadline (`HEADER_SUGGEST_TIMEOUT_MS`), not a tile's
-    for (const p of ["layouts/Home.astro", "pages/fragment/tile.ts"]) expect(src(p), p).toContain("timeoutMs: env.tileTimeoutMs");
+    for (const p of ["layouts/Home.astro"]) expect(src(p), p).toContain("timeoutMs: env.tileTimeoutMs");
   });
   it("one card refreshed in place waits a tile's 2 s — a station's area card too, since its round was made fast (2.5.2, undoing the hotfix of 2026-10-30)", () => {
     const card = readFileSync(new URL("../src/pages/fragment/card.ts", import.meta.url), "utf8");
@@ -419,7 +419,7 @@ describe("#1166: a place page answers inside two seconds — late cards are fill
     }
     // the legacy redirects and the motorway fragments are bounded by the same 2 s
     expect(src("middleware.ts")).toContain("timeoutMs: env.placeTimeoutMs");
-    for (const p of ["pages/fragment/motorway-near.ts", "pages/fragment/motorway-around.ts", "pages/fragment/motorway-fuel.ts"]) expect(src(p), p).toContain("timeoutMs: env.placeTimeoutMs");
+    for (const p of ["pages/fragment/motorway-near.ts", "pages/fragment/motorway-fuel.ts"]) expect(src(p), p).toContain("timeoutMs: env.placeTimeoutMs");
   });
 
   it("the page loads the filler under the nonce and is never kept (a loading page is not a finished one)", () => {

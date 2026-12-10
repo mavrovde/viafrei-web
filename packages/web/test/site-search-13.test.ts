@@ -12,10 +12,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { API_SEARCH_KINDS, apiSiteSearch, createSearchApiCache, namesStations, SEARCH_RESULTS_DEADLINE_MS, type ApiSearchAsk } from "../src/blocks/site-search.js";
 import { t } from "../src/i18n/index.js";
-import { API_SOURCE_GROUPS } from "../src/lib/env.js";
 import { resolveSearchPage } from "../src/lib/search-page.js";
 import { siteSearch } from "../src/lib/site-search.js";
-import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
+import { type Lang, LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Body = { data: unknown; meta: { generatedAt: string; attribution: { family: string }[] } & Record<string, unknown>; links?: unknown };
@@ -91,9 +90,6 @@ const names = (html: string, kind: string) => all(first(html, `.ss-group--${kind
 const KINDS_DOWN = (r: (u: URL) => MockReply): Respond => Object.fromEntries(["listMotorways", "listCatalogue", "listPlaces", "listPois", "listAddresses"].map((k) => [k, r]));
 
 describe("the site search from the API", () => {
-  it("search is a group of its own", () => {
-    expect(API_SOURCE_GROUPS).toContain("search");
-  });
 
   it("finds a motorway by its number, the whole one first, and links its page; reads each held list once", async () => {
     const { m, html } = await page("de", "A3");

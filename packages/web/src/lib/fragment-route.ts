@@ -19,7 +19,6 @@ import { placeAnswerFromApi } from "./place-api.js";
 import { isPickKey } from "../location/ladder.js";
 import { placePointOfPickFromApi, type PickApiOptions } from "../blocks/place-pick.js";
 import { PLACE_ASKS_FILL_MS, PLACE_ASKS_SSR_MS } from "./place-asks.js";
-import { fetchTile, isEmbeddedTile, type TileFetchOptions } from "./tiles.js";
 import { fetchStationSuggest } from "./suggest.js";
 import { renderResults, siteSearch } from "./site-search.js";
 import { headerSuggest } from "./header-suggest.js";
@@ -170,18 +169,6 @@ export async function placeRoute(req: Request, o: RefreshOptions & { readonly ti
  */
 export function fuelFailText(lang: Lang): string {
   return t(lang, "place.fuelUnavailable");
-}
-
-/** GET `/fragment/tile?id=…&lang=…` — one live tile, for a placeholder the first render could not fill in time (#564). */
-export async function tileRoute(req: Request, o: TileFetchOptions): Promise<Response> {
-  if (req.method !== "GET") return empty(405);
-  const u = new URL(req.url);
-  const id = u.searchParams.get("id");
-  const lang = u.searchParams.get("lang");
-  if (!isEmbeddedTile(id) || lang === null || !isLang(lang)) return empty(400);
-  const r = await fetchTile(id, lang, o);
-  // The shell's error tile is not an answer here: the placeholder turns itself into it.
-  return r.fetched === "ok" ? html(r.html) : empty(502);
 }
 
 /** POST `/fragment/station-suggest` (2.4.6) — the station search's suggestions for what was typed, `{ q, lang }`. */

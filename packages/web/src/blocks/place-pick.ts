@@ -1,9 +1,8 @@
 /**
- * A picked place key from viafrei-api (viafrei-web#103, `WEB_API_SOURCES` `place`): the point a postcode picked in the
+ * A picked place key from viafrei-api (viafrei-web#103): the point a postcode picked in the
  * site search or the sheet (`plz:<five digits>`) stands for, read from the API's postcode read (`listPlaces` kind
  * postcode, at most one row, `PlaceItem.postcode`), its town as the label ("code town", the code alone when no town
- * names it). The digest resolved it at `/internal/place/key?pick=` (`lib/place.ts` `placePointOfPick`), which stays the
- * old source's path.
+ * names it).
  *
  * A district (`dst:<geonameid>`, picked in the site search by `PlaceItem.geonameId`) resolves through the district
  * read by GeoNames id (`listPlaces` `geoname_id`, at most one row), its municipality beside its name as the label

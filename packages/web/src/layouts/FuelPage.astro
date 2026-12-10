@@ -1,10 +1,9 @@
 ---
 /**
  * The fuel page (owner 2026-10-06, "Board to its own page"): the fuel tile
- * WITH the per-Land station board, embedded server-side from the digest's
- * `/internal/tiles/fuel?view=board` exactly as the home embeds its tiles — one
- * GET per render with the same deadline, and the shell's error tile when the
- * digest does not answer. The board was ~43 KB folded into every home page;
+ * WITH the per-Land station board, written server-side from viafrei-api's
+ * `GET /v1/fuel/board` (`blocks/fuel-board.ts`) — one read per render with the
+ * tiles' deadline, and the shell's error tile when the API does not answer. The board was ~43 KB folded into every home page;
  * the home keeps the summary and links here.
  *
  * Everything the data steward's ruling of 2026-10-05 (cdc75d3b) attaches to
@@ -31,9 +30,8 @@
  * the C1 title alone. A declared automation client, corpus crawler or SEO-tool crawler (`boardWithheld`) gets the
  * not-available line and the board's fragment is never asked for.
  *
- * Behind `WEB_API_SOURCES=fuel` the tile is the site's own render of viafrei-api's `GET /v1/fuel/board`
- * (`blocks/fuel-board.ts`, the digest's shape and words), read on every view and never kept; everything above holds for
- * it, and an answer without the prices' line and note shows the not-available line.
+ * The board is read on every view and never kept; an answer without the prices' line and note shows the
+ * not-available line.
  */
 import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";

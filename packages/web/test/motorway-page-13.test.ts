@@ -14,7 +14,6 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
-import { readEnv } from "../src/lib/env.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { exitEntriesOf } from "../src/lib/sitemap-api.js";
 import { exitsLangXml } from "../src/site/sitemaps.js";
@@ -577,14 +576,6 @@ describe("the exit page's robots from the API's exit catalogue", () => {
     expect(m.calls.some((c) => c.operationId === "listCatalogue")).toBe(false);
   });
 
-  it("the switch: exit and sitemaps on together, never one without the other", () => {
-    const api = { VIAFREI_API_URL: "http://api:8080" };
-    expect(() => readEnv({ ...api, WEB_API_SOURCES: "exit" })).toThrow(/exit and sitemaps switch together/u);
-    expect(() => readEnv({ ...api, WEB_API_SOURCES: "sitemaps" })).toThrow(/exit and sitemaps switch together/u);
-    expect(() => readEnv({ ...api, WEB_API_SOURCES: "motorway,sitemaps" })).toThrow(/exit and sitemaps switch together/u);
-    expect([...(readEnv({ ...api, WEB_API_SOURCES: "sitemaps,exit" }).apiSources ?? [])].sort()).toEqual(["exit", "sitemaps"]);
-    expect(readEnv({ ...api, WEB_API_SOURCES: "motorway" }).apiSources?.has("motorway")).toBe(true);
-  });
 });
 
 describe("the motorway page's words", () => {

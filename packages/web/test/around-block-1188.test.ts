@@ -15,102 +15,16 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { renderPlace } from "../../../.pinned/app/packages/digest/dist/src/presentation/place-tiles.js";
-import type { PlaceCards } from "../../../.pinned/app/packages/digest/dist/src/analysis/place-cards.js";
-import type { NeighboursCard } from "../../../.pinned/app/packages/digest/dist/src/cards/neighbours/judge.js";
-import { AREA_KINDS, AREA_SHAPE, areaLoading, fetchArea } from "../src/lib/object-area.js";
-import { resolveEnergyPage } from "../src/lib/energy-page.js";
-import type { StationFetchLike } from "../src/lib/station.js";
-import type { FetchLike } from "../src/lib/tiles.js";
-import { PLACE_SLOT, topicsScript } from "../src/lib/topic-filter.js";
 import { PLACE_FUEL_PATH, placeFuelQuery, placeFuelScript } from "../src/lib/place-fuel.js";
 import { placeFuelApiRoute, placeFuelRefused } from "../src/blocks/place-fuel.js";
 import { placeApi } from "./place-api-fake.js";
 import { exampleOf, snapshotOf } from "./api-mock.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
-const NOW = new Date("2026-11-08T08:00:00.000Z");
 const SLUG = "aral-kitzingen-autohof";
-const EXIT = "exit-8-koeln-loevenich";
-const neighbours = { id: "neighbours", verdict: "info", reachM: 30_000, rows: [{ ags: "09675001", name: "Ortx", metres: 1000, lat: 49.7, lon: 10.1, state: null }], stateRead: true, attributions: [] } as unknown as NeighboursCard;
-const CARDS: PlaceCards = { place: { at: "pt:49.74,10.145", name: "Kitzingen", ags: "09675139", lat: 49.74, lon: 10.145, point: true }, at: NOW, cards: [neighbours] };
-const AREA = renderPlace({ cards: CARDS, report: null, lang: "de", label: { kind: "at", name: "Aral, Autohof 1", town: "Kitzingen", source: null }, here: `/de/fuel/${SLUG}` });
-const PAGE = `<section class="energypage energypage--fuel" id="energypage" data-kind="fuel" data-slug="${SLUG}" data-name="Aral"><p>Aral</p></section>`;
 
-type Answer = { status: number; body?: string; delayMs?: number; headers?: Record<string, string> };
-function stub(answers: Record<string, Answer>): FetchLike & { calls: string[] } {
-  const calls: string[] = [];
-  const f = ((url: string, init: { signal: AbortSignal }) => {
-    calls.push(url);
-    const a = answers[new URL(url).pathname] ?? { status: 404 };
-    const res = { status: a.status, headers: { get: (n: string) => (n.toLowerCase() === "content-type" ? "text/html; charset=utf-8" : (a.headers?.[n.toLowerCase()] ?? null)) }, text: () => Promise.resolve(a.body ?? "") };
-    if (a.delayMs === undefined) return Promise.resolve(res);
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => resolve(res), a.delayMs);
-      init.signal.addEventListener("abort", () => {
-        clearTimeout(timer);
-        const e = new Error("aborted");
-        e.name = "AbortError";
-        reject(e);
-      });
-    });
-  }) as unknown as FetchLike & { calls: string[] };
-  f.calls = calls;
-  return f;
-}
-const o = (fetchImpl: FetchLike, timeoutMs = 1_000) => ({ baseUrl: "http://digest:8791", timeoutMs, fetchImpl });
 
-describe("#1188: one fetch for every object's block", () => {
-  it("asks /internal/<kind>/<slug>/area with the fuel card as its frame; a station's charging filter only on a station", async () => {
-    expect(AREA_KINDS).toEqual(["station", "fuel", "charging", "exit"]);
-    for (const kind of ["station", "fuel", "charging"] as const) {
-      const f = stub({ [`/internal/${kind}/${SLUG}/area`]: { status: 200, body: AREA } });
-      const r = await fetchArea({ kind, slug: SLUG }, "en", o(f), new URLSearchParams("ev_kw=ac"));
-      expect(r).toEqual({ kind: "ok", html: AREA });
-      expect(AREA_SHAPE.test(AREA)).toBe(true);
-      const u = new URL(f.calls[0]!);
-      expect(u.pathname).toBe(`/internal/${kind}/${SLUG}/area`);
-      expect(u.searchParams.get("lang")).toBe("en");
-      expect(u.searchParams.get("fuelRows")).toBe("0");
-      expect(u.searchParams.has("ev_kw"), kind).toBe(kind === "station");
-    }
-    // an exit's block: its motorway and its segment, the same query
-    const f = stub({ [`/internal/exit/A4/${EXIT}/area`]: { status: 200, body: AREA } });
-    expect(await fetchArea({ kind: "exit", road: "A4", segment: EXIT }, "de", o(f), new URLSearchParams("ev_kw=ac"))).toEqual({ kind: "ok", html: AREA });
-    const u = new URL(f.calls[0]!);
-    expect([u.pathname, u.searchParams.get("lang"), u.searchParams.get("fuelRows"), u.searchParams.has("ev_kw")]).toEqual([`/internal/exit/A4/${EXIT}/area`, "de", "0", false]);
-  });
 
-  it("a busy (#1184) or slow block is its loading state; a page with no cards is no block", async () => {
-    const at = `/internal/fuel/${SLUG}/area`;
-    expect(await fetchArea({ kind: "fuel", slug: SLUG }, "de", o(stub({ [at]: { status: 503 } })) as never)).toEqual({ kind: "loading", html: areaLoading("de") });
-    const t0 = Date.now();
-    expect(await fetchArea({ kind: "fuel", slug: SLUG }, "de", o(stub({ [at]: { status: 200, body: AREA, delayMs: 1_500 } }), 200) as never)).toEqual({ kind: "loading", html: areaLoading("de") });
-    expect(Date.now() - t0).toBeLessThan(1_000);
-    expect(await fetchArea({ kind: "charging", slug: SLUG }, "de", o(stub({})) as never)).toEqual({ kind: "none" });
-  });
-});
-
-describe("#1188: a fuel and a charging page carry the block, asked beside the page", () => {
-  it("the page and its block in parallel: a slow block never holds the page past the deadline", async () => {
-    const f = stub({ [`/internal/fuel/${SLUG}`]: { status: 200, body: PAGE }, [`/internal/fuel/${SLUG}/area`]: { status: 200, body: AREA, delayMs: 1_500 } });
-    const t0 = Date.now();
-    const a = await resolveEnergyPage("fuel", "de", SLUG, o(f, 300));
-    expect(Date.now() - t0).toBeLessThan(1_000);
-    expect(a.kind).toBe("page");
-    expect(a.kind === "page" ? a.area : null).toEqual({ kind: "loading", html: areaLoading("de") });
-    expect(f.calls.map((u) => new URL(u).pathname).sort()).toEqual([`/internal/fuel/${SLUG}`, `/internal/fuel/${SLUG}/area`]);
-  });
-
-  it("a ready block is the page's; a slug that cannot be a page asks nothing", async () => {
-    const f = stub({ [`/internal/charging/${SLUG}`]: { status: 200, body: PAGE.replaceAll("fuel", "charging") }, [`/internal/charging/${SLUG}/area`]: { status: 200, body: AREA } });
-    const a = await resolveEnergyPage("charging", "en", SLUG, o(f));
-    expect(a.kind === "page" ? a.area : null).toEqual({ kind: "ok", html: AREA });
-    const none = stub({});
-    expect(await resolveEnergyPage("fuel", "de", "Not_A_Slug", o(none))).toEqual({ kind: "missing" });
-    expect(none.calls).toEqual([]);
-  });
-});
 
 /** The layouts of the object pages, and the one block they all render. */
 const LAYOUTS = join(SRC, "layouts");
@@ -151,16 +65,6 @@ describe("#1188 AC 3: one shared component", () => {
     expect(block).toMatch(/data-vf-around/);
   });
 
-  it("an exit page holds the visitor's block too: the junction's takes its own slot and the page's one SID click", () => {
-    const mw = readFileSync(join(LAYOUTS, "MotorwayPage.astro"), "utf8");
-    expect(mw).toMatch(/<AroundBlock [^>]*slot="exit-around-slot" sid=\{false\} \/>/);
-    // the visitor's around block (#890) is rendered on every motorway page, the exit's included
-    expect(mw).toMatch(/const around = await aroundFirstRender\(/);
-    expect(PLACE_SLOT).toBe("place-slot");
-    // the topic script filters the slot it is handed, the page's one by default
-    expect(topicsScript("de")).toContain('"slot":"place-slot"');
-    expect(topicsScript("en", "exit-around-slot")).toContain('"slot":"exit-around-slot"');
-  });
 
   it("a planted object page with its own copy of the block is refused, and so is one rendering it before the object", () => {
     const own = readFileSync(join(LAYOUTS, "EnergyPage.astro"), "utf8")
@@ -216,6 +120,3 @@ describe("#1188 AC 2/4: the fuel rows under a fuel page leave its station out, a
     expect(own("/de/fuel")).toBe("");
   });
 });
-
-// a station page keeps its own fetch type, the station's (redirect: manual) — the shared fetch takes both
-export type _StationFetchStillFits = Parameters<typeof fetchArea>[2]["fetchImpl"] extends StationFetchLike | undefined ? true : never;

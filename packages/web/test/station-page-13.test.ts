@@ -13,12 +13,14 @@ import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { aroundItemsOf, renderStationPage, STATION_LIMITS, type StationReads } from "../src/blocks/station-page.js";
-import { AREA_SHAPE } from "../src/lib/object-area.js";
 import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
 import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+
+/** An around block's shape: the place cards' section. */
+const AREA_SHAPE = /^<section class="place" id="place-cards"/;
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {

@@ -1,10 +1,8 @@
 ---
 /**
  * A motorway page (#715, 2.1.13): `/<lang>/autobahn/<road>` (#892), and its
- * stretches as paths below it (`/<lang>/autobahn/a7/nesselwang-to-kempten`). The header line and the lists are the digest's
- * fragment (`/internal/motorway/<road>`), which reads the per-motorway summary
- * for the header and `check_road_status {road}`'s pinned statement for the
- * lists, and puts the "ask your assistant" block AFTER the information.
+ * stretches as paths below it (`/<lang>/autobahn/a7/nesselwang-to-kempten`). The header line and the lists are
+ * written from viafrei-api (`lib/motorway-page.ts`), with the "ask your assistant" block AFTER the information.
  *
  * Reads no database (A2). Measured since #716 (G1): with consent, by the
  * explicit `measure` flag, a page view of the canonical path only (G3). A
@@ -35,8 +33,7 @@ import { EXIT_SEGMENT, carriesMotorwayForm } from "../lib/motorway.js";
 import { motorwayHeadOf } from "../lib/motorway-head.js";
 import MotorwayPlace from "../components/MotorwayPlace.astro";
 import PageHead from "../components/PageHead.astro";
-import { aroundFirstRender, aroundReadVisitor, rebindOnMainSwap } from "../lib/motorway-around.js";
-import { readEnv } from "../lib/env.js";
+import { rebindOnMainSwap, type AroundFirst } from "../lib/motorway-around.js";
 import { motorwayHeaderPlace } from "../lib/header-place.js";
 import { ampelSwapScript, liftAmpel, liftAroundAmpel } from "../lib/motorway-ampel.js";
 import { iconSprite } from "../lib/motorway-icons.js";
@@ -113,19 +110,10 @@ const canonicalRoad = canonical === path ? road : (canonicalMotorway(canonical.s
 const jsonLd = exitRef !== null ? exitJsonLd(lang, canonicalRoad, meta, { ...exitRef, path: canonical }) : motorwayJsonLd(lang, road, path);
 const alternates = Object.fromEntries(LIVE_LANGS.map((l) => [l, canonical !== path ? (canonical.replace(/^\/[a-z]{2}\//, `/${l}/`) as `/${string}`) : `${motorwayPath(l, road)}${tail}`])) as Record<Lang, `/${string}`>;
 Astro.response.headers.set("Cache-Control", "no-store");
-// #890: "around you" — while the switch is on (G5, `motorwayAroundOn`): the IP rung's approximate cell is answered in
-// the first HTML (never stored); the browser's rounded cell and a remembered choice are asked by the island after load.
-const env = readEnv();
-// The view tail of the path, without its leading slash: a stretch segment (it wins over the radius for the lists, and the
-// block says so, #890 § 4), a direction (`towards-…`, which orders the block and makes "Ihre Fahrt", #894), or both.
+// #890: "around you" was the digest's block (its first render and its island's reads); the API's road page has none,
+// so the page carries no around block and no position bar. The view tail of the path, without its leading slash.
 const chosenStretch = tail.replace(/^\//, "") === "" ? null : tail.replace(/^\//, "");
-// The block is an extra on a page that must not wait for it (review 2.3.6): each of its reads waits at most the tile
-// deadline AND only what is left of the request's two seconds after the page's own read (#1166, `endsAt`) — too little
-// left and it is not asked at all. A slow or dead digest renders the page without it; the island still offers the position.
-// #1188: an exit page's "around" is its junction's (the block below the junction), never the visitor's position as well
-const around = await aroundFirstRender(Astro.request.headers, road, lang, Astro.url.searchParams, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs, geoipFile: env.geoipFile, mapPlatform: Astro.locals.mapPlatform, endsAt: Astro.locals.budgetEndsAt }, undefined, chosenStretch);
-// #1205 review B1: a block placed by the visitor's address is about one client — the page is then never held for a crawler
-if (aroundReadVisitor(around)) Astro.locals.perVisitor = true;
+const around: AroundFirst | null = null;
 // #895: with a position the top shows ITS Ampel (radius, direction); the page's waits in a template for when the position goes.
 const aroundLift = around?.block == null ? null : liftAroundAmpel(around.block.html);
 const aroundHtml = aroundLift?.html ?? around?.block?.html ?? null;

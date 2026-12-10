@@ -12,9 +12,8 @@ import { NOW_NEEDS, fetchTilesFromApi, fuelNationalOf, pageFromApi, siteApiCache
 import { clearHomeKept } from "../src/lib/home-kept.js";
 import { asMotorwayReports, asNational, readNational, type MotorwaysRead, type National } from "../src/home/national.js";
 import { esc } from "@viafrei/design";
-import { API_SOURCE_GROUPS, fromApi, readEnv } from "../src/lib/env.js";
 import { EMBEDDED_TILES } from "../src/lib/tiles.js";
-import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
+import { type Lang } from "../src/site/pages.js";
 import { stationPath } from "../src/site/stations.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
 
@@ -264,16 +263,6 @@ describe("the jams tile", () => {
   });
 });
 
-describe("all 22 languages", () => {
-  const now = base();
-  const nat = natNow();
-  it.each([...LANGS])("%s renders every home tile without a hole left unfilled", (lang) => {
-    for (const id of [...HOME_TILES, "transit" as const]) {
-      const r = (NATIONAL_IDS as readonly string[]).includes(id) ? tile(nat, id, lang) : renderTile(id, { ...now.data.tiles, transit: TRANSIT_ARRIVING }, ctx(now, lang));
-      if (r !== null) expect(r.html, `${lang} ${id}`).not.toMatch(/\{[a-z]+\}/u);
-    }
-  });
-});
 
 describe("the read through the site cache", () => {
   const mocks: ReturnType<typeof createApiMock>[] = [];
@@ -536,34 +525,6 @@ describe("an answer whose frame does not hold is no answer: the page shows its e
   });
 });
 
-describe("the switch", () => {
-  it("reads the home from the digest unless WEB_HOME_SOURCE=api (the API URL defaults to the local origin)", () => {
-    expect(readEnv({}).homeSource).toBeUndefined();
-    expect(readEnv({ WEB_HOME_SOURCE: "digest", VIAFREI_API_URL: "http://api:8080" }).homeSource).toBeUndefined();
-    expect(readEnv({ WEB_HOME_SOURCE: "api", VIAFREI_API_URL: "http://api:8080" }).homeSource).toBe("api");
-    expect(() => readEnv({ WEB_HOME_SOURCE: "maybe" })).toThrow(/digest or api/u);
-  });
-
-  it("switches every group alone with WEB_API_SOURCES, the home with `home` too, exit and sitemaps only together; nothing by default", () => {
-    const api = { VIAFREI_API_URL: "http://api:8080" };
-    const none = readEnv(api);
-    expect(none.homeSource).toBeUndefined();
-    for (const g of API_SOURCE_GROUPS) expect(fromApi(none, g), g).toBe(false);
-    // exit and sitemaps read one list (the exit pages' robots, the exit file), so they are one switch (`readEnv`)
-    const pair: readonly string[] = ["exit", "sitemaps"];
-    for (const g of API_SOURCE_GROUPS) {
-      if (pair.includes(g)) {
-        expect(() => readEnv({ ...api, WEB_API_SOURCES: g }), g).toThrow(/exit and sitemaps switch together/u);
-        continue;
-      }
-      const env = readEnv({ ...api, WEB_API_SOURCES: g });
-      expect(API_SOURCE_GROUPS.filter((x) => fromApi(env, x)), g).toEqual([g]);
-      expect(env.homeSource, g).toBe(g === "home" ? "api" : undefined);
-    }
-    const both = readEnv({ ...api, WEB_API_SOURCES: "exit,sitemaps" });
-    expect(API_SOURCE_GROUPS.filter((x) => fromApi(both, x))).toEqual(["exit", "sitemaps"]);
-  });
-});
 
 describe("the golden: every home tile and fact, in German and English", () => {
   it("matches the recorded rendering", async () => {

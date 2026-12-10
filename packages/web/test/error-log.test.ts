@@ -10,9 +10,6 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatLogLine, logFragmentFailure, logLine, setLogSink } from "../src/lib/log.js";
 import { routeTemplate } from "../src/lib/log-mask.js";
-import { getFragment } from "../src/lib/place.js";
-import { getMotorwayFragment } from "../src/lib/motorway.js";
-import { fetchTile, type FetchLike } from "../src/lib/tiles.js";
 
 const FIXTURES = new URL("../../../scripts/fixtures/log-collect/", import.meta.url);
 type Needle = { readonly name: string; readonly plant: string; readonly forbidden: readonly string[] };
@@ -37,9 +34,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const answer = (status: number, body = "<p>x</p>"): ReturnType<FetchLike> =>
-  Promise.resolve({ status, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve(body) });
-const opts = (f: FetchLike) => ({ baseUrl: "http://digest:8791", timeoutMs: 2000, fetchImpl: f });
 
 describe("the mask copy (#741)", () => {
   // cross-repo(viafrei): a byte-for-byte copy of an ingest SOURCE file; the released image ships it compiled, so the one-source check belongs to viafrei, which holds both until the copy is retired (viafrei-web#2, docs/moved-from-viafrei.md)
@@ -68,43 +62,6 @@ describe("formatLogLine (#741)", () => {
 });
 
 describe("a digest fragment that did not arrive (#741)", () => {
-  it("is a warn line keyed by the internal PATH — the visitor's query is never in it", async () => {
-    const q = encodeURIComponent(`Zollstockgürtel 12 50969 Köln ${ALL}`);
-    const r = await getFragment(`http://digest:8791/internal/place/suggest?lang=de&q=${q}`, opts(() => answer(502)), /^<ul/, "</ul>");
-    expect(r.ok).toBe(false);
-    expect(lines).toHaveLength(1);
-    const first = JSON.parse(lines[0] ?? "") as Record<string, unknown>;
-    expect(first).toMatchObject({ level: 40, kind: "fragment_upstream", key: "/internal/place/suggest", status: 502 });
-    expect(typeof first["ms"]).toBe("number");
-    expect(leaks(lines)).toEqual([]);
-    for (const word of ["Zollstockgürtel", "50969", "Köln", "lang=de"]) expect(lines[0]).not.toContain(word);
-  });
-  it("a deadline missed is fragment_timeout; a thrown connection error is fragment_upstream with no status", async () => {
-    const hang: FetchLike = (_u, init) => new Promise((_r, reject) => { init.signal.addEventListener("abort", () => { const e = new Error("aborted"); e.name = "AbortError"; reject(e); }); });
-    await getMotorwayFragment("http://digest:8791/internal/motorway/A3?lang=de&from=1", { baseUrl: "http://digest:8791", timeoutMs: 20, fetchImpl: hang }, /^<section/, "</section>", false);
-    await fetchTile("reports", "de", opts(() => Promise.reject(new Error(`connect ECONNREFUSED ${ALL}`))));
-    expect(lines.map((l) => JSON.parse(l) as Record<string, unknown>)).toEqual([
-      expect.objectContaining({ kind: "fragment_timeout", key: "/internal/motorway/A3" }),
-      expect.objectContaining({ kind: "fragment_upstream", key: "/internal/tiles/reports" }),
-    ]);
-    expect(JSON.parse(lines[1] ?? "")).not.toHaveProperty("status");
-    expect(leaks(lines)).toEqual([]);
-  });
-  it("a #1184 refusal (503 marked x-vf-busy) writes nothing; an unmarked 503 is still a line (2.5.14 review)", async () => {
-    const busy: FetchLike = () => Promise.resolve({ status: 503, headers: { get: (n: string) => (n === "x-vf-busy" ? "1" : n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve("<p>place cards are busy</p>") });
-    const r = await getFragment("http://digest:8791/internal/place/cards?at=ags:05315000", opts(busy), /^<section/, "</section>");
-    expect(r).toMatchObject({ ok: false, status: 503, busy: true });
-    expect(lines).toEqual([]);
-    await getFragment("http://digest:8791/internal/place/cards?at=ags:05315000", opts(() => answer(503)), /^<section/, "</section>");
-    expect(lines.map((l) => JSON.parse(l) as Record<string, unknown>)).toEqual([expect.objectContaining({ kind: "fragment_upstream", status: 503 })]);
-  });
-  it("a 404 is an answer and writes nothing; a 200 writes nothing", async () => {
-    await fetchTile("reports", "de", opts(() => answer(404)));
-    await getFragment("http://digest:8791/internal/place/cards?at=ags:05315000", opts(() => answer(404)), /^<section/, "</section>");
-    await getMotorwayFragment("http://digest:8791/internal/motorway/A999", opts(() => answer(404)), /^<section/, "</section>", false);
-    await getFragment("http://digest:8791/internal/place/index", opts(() => answer(200, "<ul></ul>")), /^<ul/, "</ul>");
-    expect(lines).toEqual([]);
-  });
   it("#1310 H: a fragment path of 32 characters and more is the key, unmasked; a token in a segment is still masked", () => {
     logFragmentFailure("http://digest:8791/internal/motorway/a1/exit-84-dortmund-unna?lang=nl&map=other", null, "timeout after 2000 ms", 2001);
     logFragmentFailure("http://digest:8791/internal/station/a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8s9T0/area", 504, "HTTP 504", 12);

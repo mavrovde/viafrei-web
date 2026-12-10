@@ -13,8 +13,7 @@ import { createApiCache } from "../src/api/cache.js";
 import { connectorsOf, ENERGY_ALTERNATIVES_SHOWN, ENERGY_POINTS_SHOWN, fitHeading, placeHeading, readChargingPage, renderChargingPage, siteOf, streetLine } from "../src/blocks/charging-page.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { energyHeadOf, resolveChargingPageFromApi } from "../src/lib/energy-page.js";
-import { API_SOURCE_GROUPS } from "../src/lib/env.js";
-import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
+import { type Lang, LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: Record<string, unknown> & { chargePoints?: Record<string, unknown>[] }; meta: Record<string, unknown> & { generatedAt: string; attribution: { family: string }[] } };
@@ -210,9 +209,6 @@ describe("a charging site's page from the API", () => {
 });
 
 describe("the switch, the words, the fuel rule", () => {
-  it("charging is a group of its own", () => {
-    expect(API_SOURCE_GROUPS).toContain("charging");
-  });
 
   it.each([...LANGS])("%s holds every German key of the energy section, with its placeholders, none empty", (lang: Lang) => {
     const de = BLOCKS_COPY.de.energy;

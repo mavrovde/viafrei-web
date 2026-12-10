@@ -54,7 +54,6 @@ import { logLine } from "./log.js";
 import { readBlock } from "../blocks/common.js";
 import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
 import { motorwayViewQuery } from "./motorway.js";
-import type { TileFetchOptions } from "./tiles.js";
 import { withDeadline } from "./fill.js";
 import { budgetFrom, budgetLeft, withinBudget } from "./page-budget.js";
 
@@ -143,6 +142,9 @@ export function countLegacyHit(rule: LegacyRule): void {
   logLine(30, { kind: "legacy_redirect", key: rule, status: 301 }, "a pre-#892 address was redirected (temporary, #898)");
 }
 
+/** A lookup's options: its deadline (the request's own, `withinBudget`). */
+type LookupOptions = { readonly timeoutMs: number };
+
 const moved = (to: string): Response => new Response(null, { status: 301, headers: { location: to, "cache-control": "public, max-age=86400" } });
 
 /**
@@ -153,7 +155,7 @@ const moved = (to: string): Response => new Response(null, { status: 301, header
  * left of it, and the page a null passes the request on to reads under the same budget, so the lookup and the page's
  * own reads share the two seconds instead of adding up. The lookup is decided when the budget ends, whatever it does.
  */
-export async function legacyRedirect(url: URL, o: TileFetchOptions, endsAt: number = budgetFrom(), index?: ApiCache): Promise<Response | null> {
+export async function legacyRedirect(url: URL, o: LookupOptions, endsAt: number = budgetFrom(), index?: ApiCache): Promise<Response | null> {
   const d = legacyDecision(url);
   if (d === null) return null;
   if ("to" in d) {
@@ -176,7 +178,7 @@ async function stretchPathOf(api: ApiCache, lang: Lang, road: string, params: UR
   return `${motorwayPath(lang, road)}${c.path}` as `/${string}`;
 }
 
-async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>, o: TileFetchOptions, index: ApiCache | undefined): Promise<Response | null> {
+async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>, o: LookupOptions, index: ApiCache | undefined): Promise<Response | null> {
   try {
     if (d.rule === "place-ags") {
       // the Gemeinde key's page from the place catalogue (Release A, every Gemeinde with its key)

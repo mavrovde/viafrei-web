@@ -2,11 +2,9 @@
 /**
  * A station page (#1041): `/<lang>/station/<slug>` — the static cards of one
  * DB station (platforms, facilities, around the station, connections, the
- * sources), the digest's fragment (`/internal/station/<slug>`), each card with
- * its licence line. The `<h1>` is the station's name, read off the fragment
- * (`lib/station-head.ts`). Unmeasured, like a place page. `no-store`: the page
- * carries a per-request CSP nonce; the fragment is cached by its ETag one level
- * down (`lib/station.ts`). The language switcher points at the SAME station in
+ * sources), written from viafrei-api (`lib/station-page.ts`), each card with
+ * its licence line. The `<h1>` is the station's name. Unmeasured, like a place
+ * page. `no-store`: the page carries a per-request CSP nonce. The language switcher points at the SAME station in
  * every language (the slug is the same in all of them).
  */
 import { carriesChargingFilterForm, chargingSubmitScript, keepChoicesInChargingForm, needsChargingSubmit } from "../lib/charging-filter.js";

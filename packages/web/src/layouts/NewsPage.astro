@@ -10,11 +10,10 @@
  *     entries — "planned", no date, a question the tool will answer once it
  *     ships, no source lines (the section and its chip are left out while it is
  *     empty);
- *   - traffic: long closures in force with a stated end, embedded server-side
- *     from the digest's `/internal/news/traffic` fragment (or, behind
- *     `WEB_API_SOURCES=news`, written from viafrei-api: `blocks/news-traffic.ts`) — our own rows under
- *     their own source's line, gone once their end has passed (the digest
- *     judges that with its clock at every render). The shell reads no database.
+ *   - traffic: long closures in force with a stated end, written from
+ *     viafrei-api (`blocks/news-traffic.ts`) — our own rows under their own
+ *     source's line, gone once their end has passed (judged with the site's
+ *     clock at every render). The shell reads no database.
  *
  * The filter chips are in-page anchors (no script). One language per page
  * (#449): an entry without text in this language is not shown here.

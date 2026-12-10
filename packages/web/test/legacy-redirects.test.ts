@@ -231,7 +231,7 @@ describe("wired at ONE place (#892 owner ruling): no legacy handling outside the
 describe("#1166: the lookup and the page after it share the request's two seconds", () => {
   afterEach(() => vi.useRealTimers());
   /** A source that never answers, and honours the abort as fetch does. */
-  const hang: FetchLike = (_url, init) =>
+  const hang = (_url: string, init: { readonly signal: AbortSignal }): Promise<never> =>
     new Promise<never>((_, reject) =>
       init.signal.addEventListener("abort", () => {
         const e = new Error("aborted");
@@ -243,7 +243,7 @@ describe("#1166: the lookup and the page after it share the request's two second
     it(`${rule}: a lookup gets only what is left of the request's budget, not a fresh 2 s`, async () => {
       vi.useFakeTimers();
       let done = false;
-      void legacyRedirect(u(path), { baseUrl: "http://digest", timeoutMs: 2_000, fetchImpl: hang }, Date.now() + 300, createApiCache({ baseUrl: API_BASE, fetchImpl: hang as never, env: {} })).then(() => (done = true));
+      void legacyRedirect(u(path), { timeoutMs: 2_000 }, Date.now() + 300, createApiCache({ baseUrl: API_BASE, fetchImpl: hang as never, env: {} })).then(() => (done = true));
       await vi.advanceTimersByTimeAsync(300);
       expect(done).toBe(true);
     });

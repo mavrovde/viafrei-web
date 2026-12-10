@@ -6,34 +6,20 @@
  */
 import { describe, expect, it } from "vitest";
 import { canonicalPageSlugs, fuelPageKeyedSlug, chargingPageKeyedSlug, energyPagePath, pageKeyOf, ROUTE_WORDS as INGEST_WORDS } from "@viafrei/ingest";
+import { ALL_SITEMAPS, indexFiles } from "../src/site/sitemaps.js";
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ENERGY_KEY_LEN, energyPath, isEnergySlug } from "../src/site/energy.js";
-import { ENERGY_PAGE_SHAPE, energyHeadOf, resolveEnergyPage } from "../src/lib/energy-page.js";
-import { FUEL_STATION_PATH, FUEL_STATION_ROOT, fuelStationRoute, fuelStationScript, stationPersonAsks } from "../src/lib/fuel-station.js";
-import { ALL_SITEMAPS, indexFiles } from "../src/site/sitemaps.js";
+import { energyHeadOf } from "../src/lib/energy-page.js";
+import { FUEL_STATION_PATH, fuelStationScript } from "../src/lib/fuel-station.js";
 import { CORPUS_CRAWLERS, CORPUS_DISALLOW, FRAGMENT_DISALLOW, robotsTxt } from "../src/site/discovery.js";
 import { energyJsonLd } from "../src/site/structured-data.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
-import type { FetchLike } from "../src/lib/tiles.js";
-import type { PostLike } from "../src/lib/fuel-refresh.js";
-import { API, apiAnswer, askBody } from "./refresh-api.js";
 
 const SLUG = "beispiel-beispielstadt-beispielweg-abcdefghij";
-const BASE = "http://digest.test";
 
-type Answer = { status?: number; type?: string; body?: string; headers?: Record<string, string> };
-function digest(route: (url: string) => Answer): FetchLike & { asked: string[] } {
-  const asked: string[] = [];
-  const f = Object.assign((url: string) => {
-    asked.push(url);
-    const a = route(url);
-    return Promise.resolve(new Response(a.body ?? "", { status: a.status ?? 200, headers: { "content-type": a.type ?? "text/html; charset=utf-8", ...(a.headers ?? {}) } }));
-  }, { asked });
-  return f;
-}
 
 const PAGE = `<section class="energypage energypage--fuel" id="energypage" data-kind="fuel" data-slug="${SLUG}" data-title="Beispiel in Beispielstadt – ViaFrei" data-description="Beispiel, Beispielweg 125, 50000 Beispielstadt" data-name="Beispiel" data-robots="index, follow, noarchive" data-lastmod="2026-11-02" data-street="Beispielweg 125" data-postcode="50000" data-city="Beispielstadt"><p>x</p><div class="energypage__prices" data-station="${SLUG}"></div></section>`;
 
@@ -77,51 +63,6 @@ describe("#1076 the address rule", () => {
 });
 
 describe("#1076 the page: resolved before anything renders", () => {
-  const o = (f: FetchLike) => ({ baseUrl: BASE, timeoutMs: 500, fetchImpl: f });
-  it("the digest's page is the page, with its head read and stripped", async () => {
-    const f = digest(() => ({ body: PAGE }));
-    const a = await resolveEnergyPage("fuel", "en", SLUG, o(f));
-    // #1188: beside the page, its around block (`around-block-1188.test.ts`)
-    expect(f.asked.filter((u) => !u.includes("/area?"))).toEqual([`${BASE}/internal/fuel/${SLUG}?lang=en`]);
-    expect(a.kind).toBe("page");
-    if (a.kind !== "page") return;
-    expect(a.path).toBe(`/en/fuel/${SLUG}`);
-    expect(a.head).toMatchObject({ title: "Beispiel in Beispielstadt – ViaFrei", name: "Beispiel", lastmod: "2026-11-02", street: "Beispielweg 125", postcode: "50000", city: "Beispielstadt" });
-    expect(a.head.html).toMatch(ENERGY_PAGE_SHAPE);
-    expect(a.head.html).not.toMatch(/data-(?:title|description|name|robots|lastmod|street|postcode|city|kind|slug)=/);
-    expect(a.head.html).toContain(`data-station="${SLUG}"`);
-  });
-  it("a moved key is a 301 to the current slug; 404 is missing; anything else is unavailable, never a redirect", async () => {
-    const cur = "aral-nuernberg-neue-str-abcdefghij";
-    const moved = await resolveEnergyPage("fuel", "de", SLUG, o(digest(() => ({ body: `<section class="energypage energypage--fuel" id="energypage" data-moved="${cur}"></section>` }))));
-    expect(moved).toEqual({ kind: "redirect", to: `/de/fuel/${cur}` });
-    // a move to itself, or to something that is no slug, is no answer
-    expect((await resolveEnergyPage("fuel", "de", SLUG, o(digest(() => ({ body: `<section class="energypage energypage--fuel" id="energypage" data-moved="${SLUG}"></section>` }))))).kind).toBe("unavailable");
-    expect((await resolveEnergyPage("fuel", "de", SLUG, o(digest(() => ({ status: 404 }))))).kind).toBe("missing");
-    for (const a of [{ status: 500 }, { type: "text/plain", body: PAGE }, { body: PAGE.replace("<p>x</p>", "<script>x</script>") }, { body: PAGE.replace("energypage--fuel", "energypage--charging") }, { body: "<p>hi</p>" }])
-      expect((await resolveEnergyPage("fuel", "de", SLUG, o(digest(() => a)))).kind, JSON.stringify(a).slice(0, 60)).toBe("unavailable");
-    const slow: FetchLike = (_u, init) => new Promise((_r, reject) => init?.signal?.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }))));
-    expect((await resolveEnergyPage("fuel", "de", SLUG, { baseUrl: BASE, timeoutMs: 50, fetchImpl: slow })).kind).toBe("unavailable");
-  });
-  it("a slug that cannot be one asks nothing and is the 404 page", async () => {
-    const f = digest(() => ({ body: PAGE }));
-    for (const bad of ["../x-abcdefghij", "Aral-abcdefghij", "aral-52062-aachen"]) expect((await resolveEnergyPage("charging", "de", bad, o(f))).kind).toBe("missing");
-    expect(f.asked).toEqual([]);
-  });
-  it("#1200: a bare canonical slug is asked of the digest and is the page; the old keyed address is a 301 to it", async () => {
-    const bare = "ladenetz-alsdorf-hubertusstrasse-17";
-    const old = `${bare}-gzgieqgteo`;
-    const page = PAGE.replace("energypage--fuel", "energypage--charging").replace('data-kind="fuel"', 'data-kind="charging"').replaceAll(SLUG, bare);
-    const f = digest((u) => (u.includes(`/${old}?`) ? { body: `<section class="energypage energypage--charging" id="energypage" data-moved="${bare}"></section>` } : { body: page }));
-    const a = await resolveEnergyPage("charging", "de", bare, o(f));
-    expect(a.kind).toBe("page");
-    expect(a.kind === "page" && a.path).toBe(`/de/charging/${bare}`);
-    expect(await resolveEnergyPage("charging", "de", old, o(f))).toEqual({ kind: "redirect", to: `/de/charging/${bare}` });
-    // a rename: the previous canonical slug (bare, no key) is a 301 to the current one
-    const renamed = digest(() => ({ body: `<section class="energypage energypage--charging" id="energypage" data-moved="${bare}-abcd"></section>` }));
-    expect(await resolveEnergyPage("charging", "de", bare, o(renamed))).toEqual({ kind: "redirect", to: `/de/charging/${bare}-abcd` });
-    expect(f.asked.filter((u) => !u.includes("/area?")).map((u) => u.replace(BASE, ""))).toEqual([`/internal/charging/${bare}?lang=de`, `/internal/charging/${old}?lang=de`]);
-  });
   it("a fragment about another station gives no head (the layout's own words)", () => {
     const h = energyHeadOf(PAGE, "fuel", "other-abcdefghij");
     expect(h.title).toBeNull();
@@ -138,70 +79,9 @@ describe("#1076 the page: resolved before anything renders", () => {
   });
 });
 
-const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
-const req = (h: Record<string, string>, q = `station=${SLUG}&lang=de`, method = "GET") => new Request(`https://viafrei.de${FUEL_STATION_PATH}?${q}`, { method, headers: h });
-const PRICES = `<div class="${FUEL_STATION_ROOT}"><p>Super E5 1,69<sup>9</sup></p></div>`;
-const SENTENCE = `<div class="${FUEL_STATION_ROOT}"><p class="pcard__note">nur beim Ansehen</p></div>`;
 
-function refresh(): PostLike & { asked: string[] } {
-  const asked: string[] = [];
-  const f = ((_u: string, init: { body: string; headers: Record<string, string> }) => {
-    asked.push(init.body);
-    return Promise.resolve(apiAnswer(init, { state: "pending", queue: { position: 1, etaMs: 2000 } }));
-  }) as unknown as PostLike & { asked: string[] };
-  f.asked = asked;
-  return f;
-}
 
 describe("#1076 the prices of one station: a person's view only (PF2/PF3), and a crawler never asks a refresh", () => {
-  const stale = (url: string): Answer => (url.includes("refused=1") ? { body: SENTENCE } : { body: PRICES, headers: url.includes("fuel=") ? {} : { "fuel-ask": "pt:49.4500,11.0600" } });
-  it("a person's view with nothing current asks the site door about the station's point, then shows the answer to be re-read", async () => {
-    const d = digest(stale);
-    const r = refresh();
-    const res = await fuelStationRoute(req(PERSON), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d, refreshUrl: API, refreshFetch: r });
-    expect(res.status).toBe(200);
-    expect(res.headers.get("cache-control")).toBe("private, no-store");
-    expect(res.headers.get("x-robots-tag")).toContain("noindex");
-    expect(r.asked).toEqual([askBody({ at: "pt:49.4500,11.0600" })]);
-    expect(d.asked).toEqual([`${BASE}/internal/fuel/${SLUG}/prices?lang=de`, `${BASE}/internal/fuel/${SLUG}/prices?lang=de&fuel=pending&fuelPos=1&fuelEta=2`]);
-    expect(await res.text()).toMatch(/^<div class="fuel-station" data-vf-refill="\d+"/);
-  });
-  it("prices inside the window: shown, nothing asked", async () => {
-    const r = refresh();
-    const res = await fuelStationRoute(req(PERSON), { baseUrl: BASE, timeoutMs: 500, fetchImpl: digest(() => ({ body: PRICES })), refreshUrl: API, refreshFetch: r });
-    expect(await res.text()).toBe(PRICES);
-    expect(r.asked).toEqual([]);
-  });
-  const crawlers: [string, Record<string, string>][] = [
-    ["a crawler class from nginx (search)", { ...PERSON, "x-vf-agent-class": "search" }],
-    ["a crawler class from nginx (seo)", { ...PERSON, "x-vf-agent-class": "seo" }],
-    ["any class at all", { ...PERSON, "x-vf-agent-class": "unknown-bot" }],
-    ["a crawler user agent", { ...PERSON, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }],
-    ["a navigation to the fragment", { ...PERSON, "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" }],
-    ["a cross-site fetch", { ...PERSON, "sec-fetch-site": "cross-site" }],
-    ["a prefetch", { ...PERSON, "sec-purpose": "prefetch" }],
-  ];
-  for (const [what, h] of crawlers)
-    it(`${what}: the sentence alone, the digest asked with refused=1 only, and no refresh`, async () => {
-      expect(stationPersonAsks(req(h))).toBe(false);
-      const d = digest(stale);
-      const r = refresh();
-      const res = await fuelStationRoute(req(h), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d, refreshUrl: API, refreshFetch: r });
-      expect(await res.text()).toBe(SENTENCE);
-      expect(res.headers.get("cache-control")).toBe("private, no-store");
-      expect(d.asked).toEqual([`${BASE}/internal/fuel/${SLUG}/prices?lang=de&refused=1`]);
-      expect(r.asked).toEqual([]);
-    });
-  it("a HEAD asks nothing either; a malformed query is a 404 that asks nothing; a foreign answer is a 502", async () => {
-    const r = refresh();
-    const d = digest(stale);
-    await fuelStationRoute(req(PERSON, undefined, "HEAD"), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d, refreshUrl: API, refreshFetch: r });
-    expect(r.asked).toEqual([]);
-    const d2 = digest(stale);
-    for (const q of ["station=Aral&lang=de", "station=aral-52062&lang=de", `station=${SLUG}&lang=xx`, `lang=de`]) expect((await fuelStationRoute(req(PERSON, q), { baseUrl: BASE, timeoutMs: 500, fetchImpl: d2 })).status).toBe(404);
-    expect(d2.asked).toEqual([]);
-    expect((await fuelStationRoute(req(PERSON), { baseUrl: BASE, timeoutMs: 500, fetchImpl: digest(() => ({ body: "<div class=\"place-fuel\">x</div>" })) })).status).toBe(502);
-  });
   it("the script asks the fragment path for the slot's own station, only when shown, and is the page's one fetch", () => {
     const js = fuelStationScript();
     expect(js).toContain(JSON.stringify(FUEL_STATION_PATH));

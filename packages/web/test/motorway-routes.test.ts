@@ -6,12 +6,10 @@
  * anything else a 301 to the index (the API pages' answers: `motorway-page-13.test.ts`, `motorway-choice-api.test.ts`).
  */
 import { canonicalMotorway as ingestCanonical, compareMotorways as ingestCompare, motorwaySlug as ingestSlug } from "@viafrei/ingest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { MCP_ENDPOINT_URL, connectPath } from "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-tiles.js";
 import { motorwayIndexPath as digestIndexPath, motorwayPath as digestPath } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/paths.js";
-import { MOTORWAY_FRAGMENT_CACHE_BYTES, clearMotorwayFragments, getMotorwayFragment, heapBytesOf, motorwayFragmentsKept } from "../src/lib/motorway.js";
 import { motorwayAddress } from "../src/lib/motorway-page.js";
-import type { FetchLike } from "../src/lib/tiles.js";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
 import { MOTORWAY_SEGMENT, canonicalMotorway, compareMotorways, motorwayPath, motorwaySlug } from "../src/site/motorways.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
@@ -49,57 +47,6 @@ describe("a motorway address never answers 404", () => {
     expect(MOTORWAY_SEGMENT).toBe("autobahn");
   });
 
-  beforeEach(() => clearMotorwayFragments());
 
-  it("S1 (review of 2.1.15): the kept fragments are bounded by their BYTES; the least recently used goes first, a revalidated one counts as used", async () => {
-    expect(MOTORWAY_FRAGMENT_CACHE_BYTES).toBe(16 * 1024 * 1024);
-    // an A7-sized Cyrillic fragment: 150 000 characters, a two-byte string
-    const big = `<section class="motorway" id="motorway">${"Ж".repeat(150_000)}</section>`;
-    const full: string[] = [];
-    const etagOf = (url: string): string => `"mw-1-${url.replace(/\W/g, "").slice(-16).padStart(16, "x")}"`;
-    const fetchImpl: FetchLike = (url, init) => {
-      const st = init.headers["if-none-match"] === etagOf(url) ? 304 : 200;
-      if (st === 200) full.push(url);
-      return Promise.resolve({ status: st, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : n === "etag" ? etagOf(url) : null) }, text: () => Promise.resolve(st === 200 ? big : "") });
-    };
-    const opts = { baseUrl: "http://digest:8791", timeoutMs: 500, fetchImpl };
-    const url = (k: number): string => `http://digest:8791/internal/motorway/A${String(k)}?lang=uk`;
-    const get = (k: number) => getMotorwayFragment(url(k), opts, /id="motorway"/, "</section>");
-    for (let k = 1; k <= 80; k++) {
-      await get(k);
-      if (k > 1) await get(1); // A1 is viewed after every other one: it stays the most recently used
-    }
-    const kept = motorwayFragmentsKept();
-    expect(kept.bytes).toBeLessThanOrEqual(MOTORWAY_FRAGMENT_CACHE_BYTES);
-    expect(kept.bytes).toBeGreaterThan(MOTORWAY_FRAGMENT_CACHE_BYTES - 2 * heapBytesOf(big));
-    // ~300 KB each: 55 kept of 80 (the URL and the ETag are under 100 bytes), never the 1 000 the count bound allows
-    expect(kept.entries).toBe(Math.floor(MOTORWAY_FRAGMENT_CACHE_BYTES / heapBytesOf(big)));
-    // A1, revalidated after every other view, was never dropped: one full answer in 80 views of it
-    expect(full.filter((u) => u === url(1))).toHaveLength(1);
-    // the least recently used (A2) went; A1 is still revalidated by its ETag
-    const r2 = await get(2);
-    expect(r2.kind === "ok" && r2.revalidated).toBe(false);
-    const r1 = await get(1);
-    expect(r1.kind === "ok" && r1.revalidated).toBe(true);
-  });
 
-  it("S1 (re-review of 2.1.15): a fragment evicted while its 304 is in flight is not re-inserted, so the byte count cannot drift", async () => {
-    const body = `<section class="motorway" id="motorway">${"Ж".repeat(1_000)}</section>`;
-    const etag = '"mw-1-abcdefghijklmnop"';
-    const flight: { during?: () => void } = {};
-    const fetchImpl: FetchLike = (_url, init) => {
-      const st = init.headers["if-none-match"] === etag ? 304 : 200;
-      flight.during?.();
-      return Promise.resolve({ status: st, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : n === "etag" ? etag : null) }, text: () => Promise.resolve(st === 200 ? body : "") });
-    };
-    const opts = { baseUrl: "http://digest:8791", timeoutMs: 500, fetchImpl };
-    const url = "http://digest:8791/internal/motorway/A7?lang=uk";
-    await getMotorwayFragment(url, opts, /id="motorway"/, "</section>");
-    expect(motorwayFragmentsKept().entries).toBe(1);
-    // during the revalidation, everything kept is dropped (what an eviction by another request does)
-    flight.during = () => clearMotorwayFragments();
-    const r = await getMotorwayFragment(url, opts, /id="motorway"/, "</section>");
-    expect(r.kind === "ok" && r.revalidated).toBe(true);
-    expect(motorwayFragmentsKept()).toEqual({ entries: 0, bytes: 0 });
-  });
 });

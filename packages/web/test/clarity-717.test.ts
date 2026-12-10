@@ -241,7 +241,6 @@ describe("C-4: no click in a marked region reaches the tag", () => {
     expect(fuelTile).toContain("stationHtml(lang, p.cheapest");
     expect(fuelTile).toContain("marker: CLARITY_STOP_MARKER,");
     expect(readRoot("packages/design/src/html.ts")).toContain('${t.marker === undefined ? "" : ` ${esc(t.marker)}`}" id="tile-${id}"');
-    expect(read("src/lib/tiles.ts")).toContain("is-(ok|stale|empty|error)(?: vf-noclarity)?\" id=\"tile-${id}\"");
     expect(read("src/lib/fill.ts")).toContain("is-(?:ok|stale|empty|error)(?: vf-noclarity)?\"/");
     // and the kept-copy rule reads a marked fuel tile as live, so the home keeps its last good copy as before
     expect(read("src/lib/tiles.ts")).toContain('is-(ok|stale)(?: vf-noclarity)?"/.test(html)');

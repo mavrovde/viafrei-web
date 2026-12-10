@@ -14,8 +14,7 @@ import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { ANNOUNCE_LIMIT, announcementId, announcementsOf, closuresOf, newsTrafficFromApi, readNewsTraffic, renderNewsTraffic, whatOf } from "../src/blocks/news-traffic.js";
-import { API_SOURCE_GROUPS, readEnv } from "../src/lib/env.js";
-import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
+import { type Lang, LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
 type Env = { data: Record<string, unknown>; meta: Record<string, unknown> & { generatedAt: string; attribution: { family: string }[] } };
@@ -232,11 +231,6 @@ describe("the main app's rule", () => {
 });
 
 describe("the switch, the words, the fuel rule", () => {
-  it("news is a group of its own, off by default", () => {
-    expect(API_SOURCE_GROUPS).toContain("news");
-    expect(readEnv({}).apiSources).toBeUndefined();
-    expect(readEnv({ VIAFREI_API_URL: "http://api:8080", WEB_API_SOURCES: "news" }).apiSources?.has("news")).toBe(true);
-  });
 
   it.each([...LANGS])("%s holds every German key of the news section, with its placeholders, none empty where the German is not", (lang: Lang) => {
     const de = BLOCKS_COPY.de.news;

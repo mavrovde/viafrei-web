@@ -1,7 +1,7 @@
 ---
 /**
- * #1076: one fuel station's page `/<lang>/fuel/<slug>` and one charging site's `/<lang>/charging/<slug>` — the digest's
- * fragment (`/internal/<kind>/<slug>`), its title, description and name off the fragment's root (`lib/energy-page.ts`
+ * #1076: one fuel station's page `/<lang>/fuel/<slug>` and one charging site's `/<lang>/charging/<slug>` — written
+ * from viafrei-api, its title, description and name off the rendered page's root (`lib/energy-page.ts`
  * `energyHeadOf`). Unmeasured, like a station page. `no-store`: the page carries a per-request CSP nonce. The language
  * switcher points at the SAME station in every language (the slug is the same in all).
  *
@@ -9,7 +9,7 @@
  * `noarchive`, off the corpus crawlers in robots.txt (`/<lang>/fuel` covers it, `site/discovery.ts` `CORPUS_DISALLOW`),
  * in no sitemap, no price in the HTML and NO JSON-LD at all (S2: the WebPage and breadcrumb nodes would carry the name
  * too); the prices are the person-gated `/fragment/fuel-station`, asked by the page's one script when the slot is in
- * view (`lib/fuel-station.ts`). A charging site's page carries no fuel data (S3: the digest's charging page names no
+ * view (`lib/fuel-station.ts`). A charging site's page carries no fuel data (S3: the charging page names no
  * fuel station — no brand, street, slug or Tankerkönig credit) and no script of its own.
  *
  * #1188: under the object, "In der Nähe" — THE around block of every object page (`components/AroundBlock.astro`, the

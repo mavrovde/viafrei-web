@@ -107,7 +107,7 @@ describe("the stretch page's pager, search and filters from the API", () => {
 describe("an old location-code stretch address (stretch-lcl)", () => {
   it("is a 301 to the stretch's path read against the API's junctions, the layers kept", async () => {
     const { cache } = setup();
-    const r = await legacyRedirect(new URL("http://site.test/de/autobahn/a3?from=2&to=4&dir=pos&f=1&layer=parking"), { baseUrl: "http://digest.invalid", timeoutMs: 2_000 }, Date.now() + 2_000, cache);
+    const r = await legacyRedirect(new URL("http://site.test/de/autobahn/a3?from=2&to=4&dir=pos&f=1&layer=parking"), { timeoutMs: 2_000 }, Date.now() + 2_000, cache);
     expect(r?.status).toBe(301);
     expect(r?.headers.get("location")).toBe("/de/autobahn/a3/mittelort-to-nordheim/towards-nordheim?f=1&layer=parking");
   });

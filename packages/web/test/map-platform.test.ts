@@ -19,9 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MAP_PLATFORMS, mapPlatformOfUserAgent, type MapPlatform } from "@viafrei/design";
 import { startRealDigest } from "../e2e/real-digest.js";
 import { clickEvent, factsOf } from "../src/analytics/listener.js";
-import { fetchPlaceAnswer } from "../src/lib/place.js";
-import { fetchMotorwayAround } from "../src/lib/motorway-around.js";
-import { mapQuery, type FetchLike } from "../src/lib/tiles.js";
+import { mapQuery } from "../src/lib/tiles.js";
 import { varyWith } from "../src/lib/vary.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
@@ -40,7 +38,7 @@ describe("condition 9: the platform, reduced first and alone", () => {
     // the middleware reads the header once, by that line; the fragment fetchers and the log line never read it (no new User-Agent logging)
     const reads = (f: string): number => (read(`packages/web/${f}`).match(/headers\.get\(["']user-agent["']\)/gi) ?? []).length;
     expect(reads("src/middleware.ts")).toBe(1);
-    for (const f of ["src/lib/tiles.ts", "src/lib/place.ts", "src/lib/motorway.ts", "src/lib/motorway-around.ts", "src/lib/motorway-fuel.ts", "src/lib/fragment-route.ts", "src/lib/log.ts", "src/lib/fragment-cache.ts"]) expect(reads(f), f).toBe(0);
+    for (const f of ["src/lib/tiles.ts", "src/lib/place.ts", "src/lib/motorway.ts", "src/lib/motorway-around.ts", "src/lib/motorway-fuel.ts", "src/lib/fragment-route.ts", "src/lib/log.ts"]) expect(reads(f), f).toBe(0);
   });
 
   it("no Accept-CH anywhere in the shell or its security headers", () => {
@@ -155,42 +153,3 @@ describe("AC 1, AC 3, conditions 1 and 5: every fragment the shell embeds, in th
   }, 120_000);
 });
 
-describe("AC 5: a fragment kept for one platform never reaches another", () => {
-  /** A shared cache in front of the digest keyed exactly as fragcache keys (`$uri|$args`): the URL. */
-  function urlKeyedCache(): FetchLike {
-    const held = new Map<string, { status: number; headers: Map<string, string>; body: string }>();
-    return async (url, init) => {
-      let e = held.get(url);
-      if (e === undefined) {
-        const r = await fetch(url, { headers: init.headers, signal: init.signal });
-        e = { status: r.status, headers: new Map([...r.headers]), body: await r.text() };
-        if (r.status === 200) held.set(url, e);
-      }
-      const h = e;
-      return { status: h.status, headers: { get: (n: string) => h.headers.get(n.toLowerCase()) ?? null }, text: () => Promise.resolve(h.body) };
-    };
-  }
-  const kinds = (html: string): string => [/google\.com\/maps/.test(html) ? "google" : "", /href="geo:/.test(html) ? "geo" : "", /maps\.apple\.com/.test(html) ? "apple" : ""].filter((x) => x !== "").join(",");
-  const want: Record<MapPlatform, string> = { other: "google", android: "geo", ios: "apple" };
-
-  it("the place cards through a URL-keyed cache, in any order", async () => {
-    const cache = urlKeyedCache();
-    let seen = 0;
-    for (const p of ["ios", "other", "android", "other", "ios"] as const) {
-      const r = await fetchPlaceAnswer("ags:05315000", "de", { baseUrl: digest.url, timeoutMs: 10_000, fetchImpl: cache, mapPlatform: p });
-      expect(r.kind).toBe("place");
-      if (r.kind === "place" && kinds(r.place.html) !== "") {
-        expect(kinds(r.place.html), p).toBe(want[p]);
-        seen++;
-      }
-    }
-    expect(seen, "the fixture's Köln cards carry map links").toBe(5);
-  }, 60_000);
-
-  it("the around block asks with the platform too", async () => {
-    for (const p of MAP_PLATFORMS) {
-      const a = await fetchMotorwayAround("A1", "ags:05315000", "25", "manual", "de", { baseUrl: digest.url, timeoutMs: 10_000, mapPlatform: p });
-      if (a !== null && kinds(a.html) !== "") expect(kinds(a.html), p).toBe(want[p]);
-    }
-  }, 60_000);
-});
