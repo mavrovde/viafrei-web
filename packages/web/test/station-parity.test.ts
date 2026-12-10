@@ -290,6 +290,21 @@ describe("the stops nearby: today's card", () => {
   });
 });
 
+// ---------------------------------------------------------------- the page section's class
+
+describe("the station section is styled only as the station page", () => {
+  // Prod 2026-12-10: the section carried the class `station`, which site.css's global `.station`
+  // (the #519 main-stations row, a two-column grid) also styles. Below 1024 px nothing switched it
+  // off, so the page split into a 0 px and a 350 px column and the live cards wrapped one letter a line.
+  it("names no class another component styles", () => {
+    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+    const cls = (first(render("de"), "section#station")?.attrs.class ?? "").split(/\s+/).filter(Boolean);
+    expect(cls).toContain("stpage");
+    for (const c of cls.filter((x) => x !== "stpage")) expect(css).not.toMatch(new RegExp(`(^|[\\s,}])\\.${c}\\s*\\{`, "m"));
+    expect(cls).not.toContain("station");
+  });
+});
+
 // ---------------------------------------------------------------- parking and charging
 
 describe("parking and charging: today's card", () => {

@@ -883,7 +883,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
   };
   const ownFamily = reads.board !== null && isObj(reads.board.data) && isObj(reads.board.data["station"]) ? str(reads.board.data["station"]["stopCode"]) : null;
   const html =
-    `<section class="station stpage" id="station">` +
+    `<section class="stpage" id="station">` +
     `<p class="stpage__name" translate="no">${esc(h.name)}</p>` +
     firstHtml(lang, reads.page, s, reads.lifts, now, reads.board, live) +
     headHtml(lang, h, facts, cards) +
