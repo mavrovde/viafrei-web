@@ -99,6 +99,12 @@ A version tag is never reused, moved or deleted:
   Snyk's service): `gh run rerun <run-id> --failed`. A high or critical advisory: fix it on `main`
   and release a new patch. Snyk's free plan has a monthly test quota and `--all-projects` spends
   one test per project; an exhausted quota fails this job like an advisory.
+- **Snyk itself cannot run for a while (an expired `SNYK_TOKEN`):** the repository variable
+  `SNYK_DISABLED` set to `true` switches Snyk off for every run, weekly and per release, until it
+  is unset (owner 2026-12-10). The Snyk job is skipped, the release publishes on that skip alone,
+  and the run's warning and the release page say Snyk was skipped by the switch; a Snyk job that
+  runs and fails still stops the release. For one release only, the `skip_snyk` dispatch input
+  does the same.
 - **The fault is in the tagged commit:** fix it on `main` and release a new patch.
 
 Rollback is infra's: it deploys the previous digest (viafrei-infra). This repository never

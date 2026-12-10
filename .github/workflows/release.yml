@@ -53,6 +53,7 @@
 #      (as viafrei-database's publish needs its mutation check);
 #      snyk: Snyk over the dependencies of the same commit (snyk.yml, called);
 #      a high or critical advisory stops the release before anything is built;
+#      skipped only by the skip_snyk input or the SNYK_DISABLED switch (below);
 #   1. publish: linux/amd64 + linux/arm64 pushed BY DIGEST only (no tag),
 #      signed keyless with cosign, SLSA build provenance and an SPDX SBOM
 #      attested;
@@ -86,6 +87,9 @@ on:
   # skip_snyk: only by a maintainer's dispatch on a tag, on the owner's word for that one release, when Snyk
   # itself cannot run (an expired token, an outage); off by default, and a push or Release Please's dispatch
   # never sets it. The run then says so in a warning, and every other gate still holds.
+  # SNYK_DISABLED: the repository variable that switches Snyk off for every run while it is 'true'
+  # (owner 2026-12-10, SNYK_TOKEN expired): the snyk job is skipped, publish proceeds on that skip
+  # alone, and the run's warning and the release page name the switch. A FAILED Snyk still blocks.
   workflow_dispatch:
     inputs:
       skip_snyk:
@@ -361,7 +365,7 @@ jobs:
   snyk:
     name: Snyk (dependencies)
     needs: gate
-    if: needs.gate.outputs.publish == 'true' && inputs.skip_snyk != true
+    if: needs.gate.outputs.publish == 'true' && inputs.skip_snyk != true && vars.SNYK_DISABLED != 'true'
     permissions:
       contents: read
       security-events: write
@@ -375,10 +379,10 @@ jobs:
     name: Build, check, sign, attest, publish
     needs: [gate, web, snyk]
     # !cancelled(): a skipped Snyk job would otherwise skip this one (a skipped ancestor skips every default-if descendant). Snyk must have passed, or have been skipped by the
-    # skip_snyk dispatch input alone; the web job must have passed either way.
+    # skip_snyk dispatch input or the SNYK_DISABLED switch alone; the web job must have passed either way.
     if: >-
       ${{ !cancelled() && needs.gate.result == 'success' && needs.gate.outputs.publish == 'true' && needs.web.result == 'success' &&
-      (needs.snyk.result == 'success' || (inputs.skip_snyk == true && needs.snyk.result == 'skipped')) }}
+      (needs.snyk.result == 'success' || ((inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     # measured 2.3 min (release run 43794891967); capped at 15 with every job here
     timeout-minutes: 15
@@ -390,6 +394,13 @@ jobs:
     outputs:
       digest: ${{ steps.build.outputs.digest }}
     steps:
+      - name: Snyk was skipped, by the input or the switch
+        if: needs.snyk.result == 'skipped'
+        env:
+          SKIPPED_BY: ${{ inputs.skip_snyk == true && 'the skip_snyk dispatch input' || vars.SNYK_DISABLED == 'true' && 'the repository variable SNYK_DISABLED' || '' }}
+        run: |
+          echo "::warning::Snyk was skipped by $SKIPPED_BY; this release is published without a dependency scan"
+          echo "Snyk was skipped by $SKIPPED_BY; this release is published without a dependency scan." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.gate.outputs.commit }}
@@ -610,6 +621,7 @@ jobs:
           COMMIT: ${{ needs.gate.outputs.commit }}
           HIGHEST: ${{ needs.gate.outputs.highest }}
           HIGHEST_IN_MINOR: ${{ needs.gate.outputs.highest_in_minor }}
+          SNYK_SKIPPED_BY: ${{ inputs.skip_snyk == true && 'the skip_snyk dispatch input' || vars.SNYK_DISABLED == 'true' && 'the repository variable SNYK_DISABLED' || '' }}
         run: |
           find_releases() { gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq ".[] | select(.tag_name == \"$TAG\") | \"\(.id) \(.draft)\""; }
           found=$(find_releases)
@@ -633,6 +645,9 @@ jobs:
             printf '\x60%s@%s\x60\n\n' "$IMAGE" "$DIGEST" # \x60 is a backquote
             printf 'Tags %s, for linux/amd64 and linux/arm64, built from %s.\n\n' "$tags" "$COMMIT"
             printf 'The route map is attached as site-pages.txt and is in the image at /srv/site-static/site-pages.txt.\n\n'
+            if [[ -n $SNYK_SKIPPED_BY ]]; then
+              printf '## Snyk\n\nSnyk was skipped by %s: this release was published without a dependency scan. Every other gate held.\n\n' "$SNYK_SKIPPED_BY"
+            fi
             printf '## Verify\n\n```sh\n'
             printf "cosign verify %s@%s \\\\\n  --certificate-identity-regexp '%s' \\\\\n  --certificate-oidc-issuer %s \\\\\n  --certificate-github-workflow-sha %s\n" "$IMAGE" "$DIGEST" "$IDENTITY" "$ISSUER" "$COMMIT"
             printf "gh attestation verify oci://%s@%s --repo %s \\\\\n  --signer-workflow %s/.github/workflows/release.yml \\\\\n  --source-ref %s --source-digest %s\n" "$IMAGE" "$DIGEST" "$GH_REPO" "$GH_REPO" "$GITHUB_REF" "$COMMIT"

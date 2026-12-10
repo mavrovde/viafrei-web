@@ -45,6 +45,170 @@ const SIBLING_PINS: Record<string, string> = {
   "SonarSource/sonarqube-scan-action": "70bad232163b09d998ea0707ee80c0ec80798c16",
 };
 
+/** A GitHub Actions expression value, as far as the job conditions here use them. */
+type ExprValue = string | boolean | null;
+
+/**
+ * Evaluates a job's `if:` the way the runner does, for the operators and functions the workflows
+ * here use (`!`, `&&`, `||`, `==`, `!=`, parentheses, quoted strings, `cancelled()`,
+ * `startsWith()`). `==` compares like GitHub: strings ignoring case, other equal types exactly, mixed types as numbers. A context
+ * path missing from `ctx` throws, so a renamed input or variable cannot pass unnoticed.
+ */
+const evalExpr = (src: string, ctx: Record<string, ExprValue>): ExprValue => {
+  const toks = src.trim().replace(/^\$\{\{([\s\S]*)\}\}$/u, "$1").match(/'[^']*'|&&|\|\||==|!=|!|\(|\)|,|[\w.-]+/gu) ?? [];
+  let i = 0;
+  const truthy = (v: ExprValue): boolean => v !== null && v !== false && v !== "";
+  const num = (v: ExprValue): number => (v === null ? 0 : typeof v === "boolean" ? Number(v) : v.trim() === "" ? 0 : Number(v));
+  // GitHub ignores case when it compares two strings
+  const eq = (a: ExprValue, b: ExprValue): boolean => {
+    if (typeof a === "string" && typeof b === "string") return a.toLowerCase() === b.toLowerCase();
+    return typeof a === typeof b ? a === b : num(a) === num(b);
+  };
+  const next = (): string => {
+    const t = toks[i++];
+    if (t === undefined) throw new Error(`the expression ends early: ${src}`);
+    return t;
+  };
+  function primary(): ExprValue {
+    const t = next();
+    if (t === "(") {
+      const v = or();
+      if (next() !== ")") throw new Error(`no closing parenthesis: ${src}`);
+      return v;
+    }
+    if (t === "!") return !truthy(primary());
+    if (t.startsWith("'")) return t.slice(1, -1);
+    if (t === "true" || t === "false") return t === "true";
+    if (t === "null") return null;
+    if (toks[i] === "(") {
+      i++;
+      const args: ExprValue[] = [];
+      while (toks[i] !== ")") {
+        args.push(or());
+        if (toks[i] === ",") i++;
+      }
+      i++;
+      if (t === "cancelled") return false;
+      if (t === "always") return true;
+      if (t === "startsWith") return String(args[0] ?? "").toLowerCase().startsWith(String(args[1] ?? "").toLowerCase());
+      throw new Error(`unknown function ${t}`);
+    }
+    if (!(t in ctx)) throw new Error(`unknown context ${t} in ${src}`);
+    return ctx[t] ?? null;
+  }
+  function cmp(): ExprValue {
+    let v = primary();
+    while (toks[i] === "==" || toks[i] === "!=") {
+      const op = next();
+      const w = primary();
+      v = op === "==" ? eq(v, w) : !eq(v, w);
+    }
+    return v;
+  }
+  function and(): ExprValue {
+    let v = cmp();
+    while (toks[i] === "&&") {
+      i++;
+      const w = cmp();
+      v = truthy(v) ? w : v;
+    }
+    return v;
+  }
+  function or(): ExprValue {
+    let v = and();
+    while (toks[i] === "||") {
+      i++;
+      const w = and();
+      v = truthy(v) ? v : w;
+    }
+    return v;
+  }
+  const v = or();
+  if (i !== toks.length) throw new Error(`unread tokens after ${toks.slice(0, i).join(" ")}: ${src}`);
+  return v;
+};
+
+/** A job's `if:`, one line or folded (`if: >-`), or "" when it has none (a default success()). */
+const jobIf = (jobText: string): string => {
+  const folded = /^ {4}if: >-\n((?: {6}.*\n)+)/mu.exec(jobText);
+  if (folded) return (folded[1] ?? "").split("\n").map((l) => l.trim()).join(" ").trim();
+  return /^ {4}if: (.*)$/mu.exec(jobText)?.[1]?.trim() ?? "";
+};
+
+/** One `NAME: value` env line of a job's text. */
+const envOf = (jobText: string, name: string): string => new RegExp(`^ +${name}: (.*)$`, "mu").exec(jobText)?.[1] ?? "";
+
+/**
+ * Every promise of the SNYK_DISABLED switch, against the two files' texts; [] when all hold.
+ * The switch takes 'true' only (in any case, as GitHub compares strings): unset ('' in GitHub's
+ * vars context), 'false' or anything else leaves Snyk on, exactly as before the switch.
+ */
+const snykSwitchFaults = (sn: string, r: string): string[] => {
+  const out: string[] = [];
+  const on = (v: string): boolean => v.toLowerCase() === "true";
+  const runs = (label: string, cond: string, ctx: Record<string, ExprValue>, want: boolean, about: string): void => {
+    try {
+      const got = cond === "" ? true : Boolean(evalExpr(cond, ctx));
+      if (got !== want) out.push(`${label} runs=${String(got)} with ${about}`);
+    } catch (e) {
+      out.push(`${label}: ${(e as Error).message}`);
+    }
+  };
+  const switches = ["", "true", "false", "TRUE", "1"];
+  for (const v of switches) {
+    const ctx = { "vars.SNYK_DISABLED": v, "inputs.ref": "", "github.ref": "refs/heads/main" };
+    runs("snyk.yml's snyk job", jobIf(job(sn, "snyk")), ctx, !on(v), `SNYK_DISABLED='${v}'`);
+    runs("snyk.yml's switched-off job", jobIf(job(sn, "switched-off")), ctx, on(v), `SNYK_DISABLED='${v}'`);
+  }
+  const off = job(sn, "switched-off");
+  if (!off.includes('echo "::warning::Snyk was skipped by the switch') || !off.includes('>> "$GITHUB_STEP_SUMMARY"')) {
+    out.push("snyk.yml's switched-off job does not say in the run log and the summary that Snyk was skipped by the switch");
+  }
+  const snykIf = jobIf(job(r, "snyk"));
+  const publishIf = jobIf(job(r, "publish"));
+  const page = job(r, "release-page");
+  const pub = job(r, "publish");
+  for (const v of switches) {
+    for (const skip of [null, false, true]) {
+      const about = `SNYK_DISABLED='${v}', skip_snyk=${String(skip)}`;
+      const base: Record<string, ExprValue> = {
+        "vars.SNYK_DISABLED": v, "inputs.skip_snyk": skip, "needs.gate.outputs.publish": "true", "needs.gate.result": "success", "needs.web.result": "success",
+      };
+      const off2 = on(v) || skip === true;
+      runs("release.yml's snyk job", snykIf, base, !off2, about);
+      for (const result of ["success", "failure", "cancelled", "skipped"]) {
+        const ctx = { ...base, "needs.snyk.result": result };
+        const want = result === "success" || (result === "skipped" && off2);
+        try {
+          const got = Boolean(evalExpr(publishIf, ctx));
+          if (got !== want) out.push(`publish runs=${String(got)} with ${about}, snyk ${result}`);
+        } catch (e) {
+          out.push(`publish: ${(e as Error).message}`);
+        }
+      }
+      const by = (cond: string): string => {
+        try {
+          return String(evalExpr(cond, base) ?? "");
+        } catch (e) {
+          return `(${(e as Error).message})`;
+        }
+      };
+      const wantBy = skip === true ? "the skip_snyk dispatch input" : on(v) ? "the repository variable SNYK_DISABLED" : "";
+      const gotPage = by(envOf(page, "SNYK_SKIPPED_BY"));
+      if (gotPage !== wantBy) out.push(`the release page's SNYK_SKIPPED_BY is '${gotPage}' with ${about}`);
+      if (off2) {
+        const gotRun = by(envOf(pub, "SKIPPED_BY"));
+        if (gotRun !== wantBy) out.push(`publish's warning names '${gotRun}' with ${about}`);
+      }
+    }
+  }
+  if (!page.includes("            if [[ -n $SNYK_SKIPPED_BY ]]; then\n              printf '## Snyk\\n\\nSnyk was skipped by %s:")) out.push("the release page does not print SNYK_SKIPPED_BY");
+  if (!pub.includes("      - name: Snyk was skipped, by the input or the switch\n        if: needs.snyk.result == 'skipped'\n") || !pub.includes('echo "::warning::Snyk was skipped by $SKIPPED_BY;')) {
+    out.push("publish does not warn in the run log that Snyk was skipped");
+  }
+  return out;
+};
+
 describe("the workflows", () => {
   it("are the six this repository runs", () => {
     expect(files).toEqual(["ci.yml", "release-please.yml", "release.yml", "scorecard.yml", "security.yml", "snyk.yml"]);
@@ -225,12 +389,55 @@ describe("the workflows", () => {
     expect(sn).toContain("./snyk test --all-projects --severity-threshold=high");
     for (const f of files) if (f !== "snyk.yml") expect(text(f), `${f} runs the Snyk CLI`).not.toMatch(/snyk test/u);
     const r = text("release.yml");
-    expect(r).toMatch(/\n {2}snyk:\n {4}name: Snyk \(dependencies\)\n {4}needs: gate\n {4}if: needs\.gate\.outputs\.publish == 'true' && inputs\.skip_snyk != true\n[\s\S]*? {4}uses: \.\/\.github\/workflows\/snyk\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.gate\.outputs\.commit \}\}/u);
+    expect(r).toMatch(/\n {2}snyk:\n {4}name: Snyk \(dependencies\)\n {4}needs: gate\n {4}if: needs\.gate\.outputs\.publish == 'true' && inputs\.skip_snyk != true && vars\.SNYK_DISABLED != 'true'\n[\s\S]*? {4}uses: \.\/\.github\/workflows\/snyk\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.gate\.outputs\.commit \}\}/u);
     expect(r).toMatch(/\n {2}publish:\n {4}name: [^\n]+\n {4}needs: \[gate, web, snyk\]\n/u);
-    // Snyk may be left out only by the skip_snyk dispatch input, off by default; publish still needs the web job.
+    // Snyk may be left out only by the skip_snyk dispatch input, off by default, or the SNYK_DISABLED switch; publish still needs the web job.
     expect(r).toMatch(/\n {6}skip_snyk:\n {8}description: [^\n]+\n {8}type: boolean\n {8}default: false\n/u);
     expect(r).toContain("${{ !cancelled() && needs.gate.result == 'success' && needs.gate.outputs.publish == 'true' && needs.web.result == 'success' &&");
-    expect(r).toContain("(needs.snyk.result == 'success' || (inputs.skip_snyk == true && needs.snyk.result == 'skipped')) }}");
+    expect(r).toContain("(needs.snyk.result == 'success' || ((inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped')) }}");
+  });
+
+  // Owner 2026-12-10, SNYK_TOKEN expired: the repository variable SNYK_DISABLED = 'true' switches Snyk off.
+  // The job conditions are EVALUATED for every state of the switch and the skip_snyk input, then each
+  // planted fault must be reported, so the checks can say no.
+  it("switch Snyk off by SNYK_DISABLED alone: skipped, publish proceeds on that skip, a failed Snyk still blocks, the run and page say so", () => {
+    expect(snykSwitchFaults(text("snyk.yml"), text("release.yml"))).toEqual([]);
+  });
+
+  it("report each planted fault of the Snyk switch", () => {
+    const sn = text("snyk.yml");
+    const r = text("release.yml");
+    const plant = (t: string, from: string, to: string): string => {
+      expect(t, `the planted text ${from}`).toContain(from);
+      return t.replace(from, to);
+    };
+    const cases: [string, string, string, string][] = [
+      ["the release's snyk job ignores the switch", "release.yml's snyk job runs=true with SNYK_DISABLED='true'", sn,
+        plant(r, " && inputs.skip_snyk != true && vars.SNYK_DISABLED != 'true'\n", " && inputs.skip_snyk != true\n")],
+      ["publish refuses the switch's skip", "publish runs=false with SNYK_DISABLED='true', skip_snyk=null, snyk skipped", sn,
+        plant(r, "(inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped'", "inputs.skip_snyk == true && needs.snyk.result == 'skipped'")],
+      ["publish passes any skip", "publish runs=true with SNYK_DISABLED='', skip_snyk=null, snyk skipped", sn,
+        plant(r, "(inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped'", "needs.snyk.result == 'skipped'")],
+      ["publish passes a failed Snyk under the switch", "publish runs=true with SNYK_DISABLED='true', skip_snyk=null, snyk failure", sn,
+        plant(r, "(needs.snyk.result == 'success' || ((inputs.skip_snyk", "(needs.snyk.result != 'skipped' || vars.SNYK_DISABLED == 'true' || ((inputs.skip_snyk")],
+      ["the switch read as any value", "publish runs=true with SNYK_DISABLED='false', skip_snyk=null, snyk skipped", sn,
+        plant(r, "|| vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped'", "|| vars.SNYK_DISABLED != '') && needs.snyk.result == 'skipped'")],
+      ["the skip_snyk input lost", "publish runs=false with SNYK_DISABLED='', skip_snyk=true, snyk skipped", sn,
+        plant(r, "((inputs.skip_snyk == true || vars.SNYK_DISABLED == 'true') && needs.snyk.result == 'skipped')", "(vars.SNYK_DISABLED == 'true' && needs.snyk.result == 'skipped')")],
+      ["the weekly scan ignores the switch", "snyk.yml's snyk job runs=true with SNYK_DISABLED='true'", plant(sn, "    if: vars.SNYK_DISABLED != 'true'\n", ""), r],
+      ["the weekly scan off for good", "snyk.yml's snyk job runs=false with SNYK_DISABLED=''", plant(sn, "    if: vars.SNYK_DISABLED != 'true'\n", "    if: vars.SNYK_DISABLED == 'never'\n"), r],
+      ["the switched-off job silent", "snyk.yml's switched-off job runs=false with SNYK_DISABLED='true'", plant(sn, "    if: vars.SNYK_DISABLED == 'true'\n", "    if: vars.SNYK_DISABLED == 'yes'\n"), r],
+      ["the switched-off job on every run", "snyk.yml's switched-off job runs=true with SNYK_DISABLED=''", plant(sn, "    if: vars.SNYK_DISABLED == 'true'\n", ""), r],
+      ["no warning in the run log", "snyk.yml's switched-off job does not say", plant(sn, "echo \"::warning::Snyk was skipped by the switch", "echo \"Snyk was skipped by the switch"), r],
+      ["the page does not name the switch", "the release page's SNYK_SKIPPED_BY is '' with SNYK_DISABLED='true'", sn,
+        plant(r, "          SNYK_SKIPPED_BY: ${{ inputs.skip_snyk == true && 'the skip_snyk dispatch input' || vars.SNYK_DISABLED == 'true' && 'the repository variable SNYK_DISABLED' || '' }}",
+          "          SNYK_SKIPPED_BY: ${{ inputs.skip_snyk == true && 'the skip_snyk dispatch input' || '' }}")],
+      ["the page drops the note", "the release page does not print SNYK_SKIPPED_BY", sn,
+        plant(r, "            if [[ -n $SNYK_SKIPPED_BY ]]; then\n", "            if false; then\n")],
+      ["publish's warning dropped", "publish does not warn", sn,
+        plant(r, "          echo \"::warning::Snyk was skipped by $SKIPPED_BY;", "          echo \"Snyk was skipped by $SKIPPED_BY;")],
+    ];
+    for (const [label, want, s1, r1] of cases) expect(snykSwitchFaults(s1, r1).join("; "), label).toContain(want);
   });
 
   // The guard step's own shell text, run in both directions with the shell GitHub runs a step with.
