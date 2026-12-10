@@ -10,7 +10,437 @@
     "fuel": "data-steward's Tankerkoenig ruling (api#345): fuel reaches only the site key, only area-bounded (listFuelOptions, radius at most 25 km, nearest first, the fuel card's limit). No national fuel is proposed; the home's fuel tile and the fuel page's board show the withheld state, as production does.",
     "final": "x-final true: the group that reads it renders from the mock and its shape will not change; the API may build it now. false: still open to change while its pages are ported."
   },
-  "paths": {},
+  "paths": {
+    "/v1/roads/{road}/situations": {
+      "get": {
+        "operationId": "listRoadSituations",
+        "x-proposed": true,
+        "x-meaning": "Which closures and roadworks are on federal road X (or Land road Y in Land Z) now, announced, or ended in the last 7 days? Every published road event on the road of the road-event feeds the road's Land may print (all for a Bundesstrasse, the Land's own for an L or S road), one row per feed reading, newest first, at most limit (more: true when the read held more). Each row: feedKey, sourceId, publicationId (one publication read by two feeds is two rows, the client folds them), eventType (the publisher's DATEX II type), kind (closure, accident, jam, roadworks, restriction, warning, other: the platform's road-now kind of the event type), closes (the event closes the road, by type or text), start, end (its overall window), closedAt (when the feed stopped publishing it), endedAt (when it ended: closedAt or the end, whichever came first; null while in force), firstSeen, lastSeen, inForce (in its window now), fresh (its feed was read within its cadence), lat, lon (null when the publisher gave no point), placeText, detailText, detourVia (the publisher's own German words, null when none), gemeinde ({ags, name, slug}: the Gemeinde nearest its point within 15 km; null without one) and sourceFamily (its credit in meta.attribution). Parameters: road (B51, L249, S84; a K road or an A road is a 400), state (the Land key, 01 to 16; required for an L or S road, refused for a B road), limit (1 to 200, default 200), lang. 404: a road the register does not know. Not derivable today: listRoadConditions has no road filter and listCatalogue kind=roads only lists the roads. Source: the main app's ROAD_PAGE_SQL (queries/road-pages.sql.ts).",
+        "x-source": "the main app's digest, the road page /<lang>/road/<id> (presentation/road-page-html.ts)",
+        "summary": "Which closures and roadworks are on federal road X (or Land road Y in Land Z) no",
+        "tags": [
+          "roads"
+        ],
+        "parameters": [
+          {
+            "name": "road",
+            "in": "path",
+            "required": true,
+            "description": "The road reference: a Bundesstrasse (B51, B96n), a Landesstrasse (L249) or a Staatsstrasse (S84).",
+            "schema": {
+              "type": "string",
+              "pattern": "^[BLS][1-9][0-9]{0,3}[a-z]?$"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "The Land of an L or S road (its key, 01 to 16).",
+            "schema": {
+              "type": "string",
+              "pattern": "^(0[1-9]|1[0-6])$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 200
+            }
+          },
+          {
+            "description": "The language of the answer's words (de, en). The answer carries codes and numbers, which the client words in its own language; the publishers' own words stay as published. Default: the instance's language.",
+            "example": "en",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "enum": [
+                "de",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoadSituationsEnvelope"
+                },
+                "examples": {
+                  "b51": {
+                    "summary": "SYNTHETIC, a proposed operation has no real response yet: two events on the B 51, one in force, one ended",
+                    "value": {
+                      "data": {
+                        "road": "B51",
+                        "state": null,
+                        "more": false,
+                        "items": [
+                          {
+                            "feedKey": "nrw_strassen",
+                            "sourceId": "nrw-1",
+                            "publicationId": "pub-1",
+                            "eventType": "roadworks",
+                            "kind": "roadworks",
+                            "closes": true,
+                            "start": "2026-11-20T06:00:00Z",
+                            "end": "2026-12-20T16:00:00Z",
+                            "closedAt": null,
+                            "endedAt": null,
+                            "firstSeen": "2026-11-19T10:00:00Z",
+                            "lastSeen": "2026-12-01T18:40:00Z",
+                            "inForce": true,
+                            "fresh": true,
+                            "lat": 51.9607,
+                            "lon": 7.6261,
+                            "placeText": "zwischen Münster-Nord und Greven",
+                            "detailText": "Fahrbahnerneuerung",
+                            "detourVia": "L 587",
+                            "gemeinde": {
+                              "ags": "05515000",
+                              "name": "Münster",
+                              "slug": "muenster"
+                            },
+                            "sourceFamily": "nrw_strassen"
+                          },
+                          {
+                            "feedKey": "nrw_strassen",
+                            "sourceId": "nrw-2",
+                            "publicationId": "pub-2",
+                            "eventType": "accident",
+                            "kind": "accident",
+                            "closes": false,
+                            "start": "2026-11-28T07:10:00Z",
+                            "end": null,
+                            "closedAt": "2026-11-28T09:00:00Z",
+                            "endedAt": "2026-11-28T09:00:00Z",
+                            "firstSeen": "2026-11-28T07:12:00Z",
+                            "lastSeen": "2026-11-28T08:58:00Z",
+                            "inForce": false,
+                            "fresh": true,
+                            "lat": null,
+                            "lon": null,
+                            "placeText": null,
+                            "detailText": null,
+                            "detourVia": null,
+                            "gemeinde": null,
+                            "sourceFamily": "nrw_strassen"
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "requestId": "mock-request",
+                        "generatedAt": "2026-12-01T18:45:25Z",
+                        "language": "de",
+                        "asOf": "2026-12-01T18:44:41Z",
+                        "freshness": [],
+                        "notes": {
+                          "condition": [],
+                          "purpose": []
+                        },
+                        "warnings": [],
+                        "attribution": [
+                          {
+                            "family": "nrw_strassen",
+                            "domain": "roads",
+                            "publisher": "Straßen.NRW",
+                            "text": "Straßen.NRW, Datenlizenz Deutschland – Namensnennung – Version 2.0",
+                            "licence": "dl-de/by-2-0",
+                            "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+                            "shareAlike": false,
+                            "shareAlikeOffer": null,
+                            "termsUrl": null,
+                            "sourceUrl": null
+                          }
+                        ]
+                      },
+                      "links": {
+                        "self": "https://api.viafrei.de/v1/roads/B51/situations"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-consumers": [
+          "web",
+          "mcp"
+        ],
+        "x-breaksConsumers": false,
+        "x-final": false
+      }
+    },
+    "/v1/motorways/{road}/fuel-options": {
+      "get": {
+        "operationId": "listMotorwayFuelOptions",
+        "x-proposed": true,
+        "x-meaning": "What does fuel cost along motorway X? The filling stations at the road's service areas and within reach of its junctions, in the road's order, each with its prices held in the platform's window (windowSeconds): id, slug (its page; site scope), brand, name, address (PostalAddress), junction (id, number, name, order: the junction it is reached from, as listMotorways names it), serviceArea (true for a station at a service area), distanceM (from that junction), openingState, and prices (fuel, priceEur, reportedAt, current) as getFuelStation states them. Site key only (the Tankerkoenig ruling api#345: fuel reaches only the site key; a person's view only, asked behind the site's person gate), answered private, no-store. Parameters: road, from_exit, to_exit and direction (as getMotorwayConditions takes them, for the stretch a page shows), lang. Source: the main app's MOTORWAY_FUEL_SQL (queries/motorway-layers.sql.ts).",
+        "x-source": "the main app's digest, the motorway page's fuel layer (/fragment/motorway-fuel)",
+        "summary": "What does fuel cost along motorway X? The filling stations at the road's service",
+        "tags": [
+          "roads"
+        ],
+        "parameters": [
+          {
+            "name": "road",
+            "in": "path",
+            "required": true,
+            "description": "The motorway (A1 ... A999), as getMotorwayConditions takes it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^A[1-9][0-9]{0,2}$"
+            }
+          },
+          {
+            "name": "from_exit",
+            "in": "query",
+            "description": "An end of the stretch, as getMotorwayConditions takes it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^58:1:[0-9]{1,6}$"
+            }
+          },
+          {
+            "name": "to_exit",
+            "in": "query",
+            "description": "The other end of the stretch, as getMotorwayConditions takes it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^58:1:[0-9]{1,6}$"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "The carriageway, as getMotorwayConditions takes it.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "north",
+                "east",
+                "south",
+                "west",
+                "both"
+              ]
+            }
+          },
+          {
+            "description": "The language of the answer's words (de, en). The answer carries codes and numbers, which the client words in its own language; the publishers' own words stay as published. Default: the instance's language.",
+            "example": "en",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "enum": [
+                "de",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotorwayFuelEnvelope"
+                },
+                "examples": {
+                  "a3": {
+                    "summary": "SYNTHETIC, a proposed operation has no real response yet: one service area's station on the A3",
+                    "value": {
+                      "data": {
+                        "road": "A3",
+                        "windowSeconds": 259200,
+                        "stations": [
+                          {
+                            "id": "00000000-0000-4000-8000-000000000003",
+                            "slug": "aral-rasthof-pentling-a3-0000000003",
+                            "brand": "Aral",
+                            "name": "Rasthof Pentling",
+                            "address": {
+                              "street": "A3",
+                              "number": null,
+                              "postcode": "93080",
+                              "place": "Pentling"
+                            },
+                            "junction": {
+                              "id": "58:1:10520",
+                              "number": "100",
+                              "name": "AS Regensburg-Universität",
+                              "order": 40
+                            },
+                            "serviceArea": true,
+                            "distanceM": 1200,
+                            "openingState": "open",
+                            "prices": [
+                              {
+                                "fuel": "diesel",
+                                "priceEur": 1.899,
+                                "reportedAt": "2026-12-01T17:50:00Z",
+                                "current": true
+                              },
+                              {
+                                "fuel": "e5",
+                                "priceEur": 1.999,
+                                "reportedAt": "2026-12-01T17:50:00Z",
+                                "current": true
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "requestId": "mock-request",
+                        "generatedAt": "2026-12-01T18:45:25Z",
+                        "language": "de",
+                        "asOf": "2026-12-01T18:44:41Z",
+                        "freshness": [],
+                        "notes": {
+                          "condition": [],
+                          "purpose": [
+                            "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt."
+                          ]
+                        },
+                        "warnings": [],
+                        "attribution": [
+                          {
+                            "family": "tankerkoenig",
+                            "domain": "energy",
+                            "publisher": "Tankerkönig fuel prices (MTS-K) — fetched on a person's request",
+                            "text": "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet",
+                            "licence": "CC BY 4.0 plus the MTS-K purpose limitation",
+                            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                            "shareAlike": false,
+                            "shareAlikeOffer": null,
+                            "termsUrl": "https://creativecommons.tankerkoenig.de",
+                            "sourceUrl": "https://creativecommons.tankerkoenig.de"
+                          }
+                        ]
+                      },
+                      "links": {
+                        "self": "https://api.viafrei.de/v1/motorways/A3/fuel-options"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-consumers": [
+          "web"
+        ],
+        "x-breaksConsumers": false,
+        "x-final": false
+      }
+    },
+    "/v1/map/layers/rail-delays": {
+      "get": {
+        "operationId": "getMapRailDelays",
+        "x-proposed": true,
+        "x-meaning": "Which railway stations have late or cancelled trains now, for the live map's delay layer? items: one per station page with a delay (slug, the station page's; state: late or bad; label, its name), lines: the credit text of the data (meta.attribution carries the same families as structured lines), and licence: the share-alike licence it stands under (CC BY-SA 4.0). The answer is the share-alike part alone, kept apart from every other layer as listParkingOptions keeps share_alike=apart, so a client can show it under its own licence. Parameters: lang. Source: the main app's rail-sa layer (server/motorway-overlay.ts saPayload).",
+        "x-source": "the main app's digest, the live map's CC BY-SA delay layer (/internal/map/rail-sa)",
+        "summary": "Which railway stations have late or cancelled trains now, for the live map's del",
+        "tags": [
+          "roads"
+        ],
+        "parameters": [
+          {
+            "description": "The language of the answer's words (de, en). The answer carries codes and numbers, which the client words in its own language; the publishers' own words stay as published. Default: the instance's language.",
+            "example": "en",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "enum": [
+                "de",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapRailDelaysEnvelope"
+                },
+                "examples": {
+                  "now": {
+                    "summary": "SYNTHETIC, a proposed operation has no real response yet: two stations with delays",
+                    "value": {
+                      "data": {
+                        "licence": "CC BY-SA 4.0",
+                        "lines": "Echtzeitdaten: DELFI e.V. via Mobilithek, CC BY-SA, bearbeitet",
+                        "items": [
+                          {
+                            "slug": "koeln-hbf",
+                            "state": "late",
+                            "label": "Köln Hbf"
+                          },
+                          {
+                            "slug": "hamburg-hbf",
+                            "state": "bad",
+                            "label": "Hamburg Hbf"
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "requestId": "mock-request",
+                        "generatedAt": "2026-12-01T18:45:25Z",
+                        "language": "de",
+                        "asOf": "2026-12-01T18:44:41Z",
+                        "freshness": [],
+                        "notes": {
+                          "condition": [],
+                          "purpose": []
+                        },
+                        "warnings": [],
+                        "attribution": [
+                          {
+                            "family": "tripupdates",
+                            "domain": "transit",
+                            "publisher": "DELFI GTFS-RT Trip Updates",
+                            "text": "Echtzeitdaten: DELFI e.V. via Mobilithek, CC BY-SA, bearbeitet",
+                            "licence": "CC BY-SA",
+                            "licenceUrl": "https://www.dcat-ap.de/def/licenses/cc-by-sa",
+                            "shareAlike": true,
+                            "shareAlikeOffer": "https://viafrei.de/impressum",
+                            "termsUrl": "https://mobilithek.info/offers/858688352316981248",
+                            "sourceUrl": "https://mobilithek.info/offers/858688352316981248"
+                          }
+                        ]
+                      },
+                      "links": {
+                        "self": "https://api.viafrei.de/v1/map/layers/rail-delays"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-consumers": [
+          "web"
+        ],
+        "x-breaksConsumers": false,
+        "x-final": false
+      }
+    }
+  },
   "x-proposed-fields": {
     "RoadSituation.jamEndM": {
       "schema": {
@@ -87,10 +517,46 @@
       ],
       "x-breaksConsumers": false,
       "x-final": true
+    },
+    "FuelStationData.slug": {
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "The slug of the station's page (energy_page_slugs), as ChargingSitePage.slug: filled for a key with the scope site only, null for every other key and when none is assigned. The page's town, Land and nearest junction are read as the charging page reads them, by describeLocation at the station's point, so the answer needs no more; aroundTheClock already says whether it is open around the clock.",
+      "x-source": "the main app's digest, the fuel station page /<lang>/fuel/<slug> (FUEL_PAGE_SQL, ENERGY_EXIT_SQL)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
     }
   },
-  "x-proposed-operations": {},
-  "x-proposed-parameters": {},
+  "x-proposed-operations": {
+    "POST /v1/spot": {
+      "operationId": "locateSpot",
+      "description": "Is this precise position at one of the platform's objects with a page (a railway station, a filling station, a charging site, a motorway service area)? The position travels in the request BODY, application/json {lat, lon, acc (metres, 0 to 200), lang (de, en)}, never in the address, and is read without logging its values (no statement parameters in any log). 200 with data {kind (station, fuel, charging, motorway), slug, road (the motorway of a service area, else null), label} and the usual meta and links; 204 when no object stands there; 400 for a body that does not hold (a position outside Germany, acc above 200). Site key only; Cache-Control: private, no-store. SYNTHETIC example: {\"data\": {\"kind\": \"station\", \"slug\": \"koeln-hbf\", \"road\": null, \"label\": \"Köln Hbf\"}}. Source: the main app's SPOT_SQL.",
+      "x-source": "the main app's digest, the location island's 'you are at' line (its spot route)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    }
+  },
+  "x-proposed-parameters": {
+    "getFuelStation.fuelId": {
+      "description": "fuelId also takes the station page's slug (the slug FuelStationData.slug states), as getChargingSite takes the charging page's: the answer is that station; an older wording of the same station's key answers the station with its current slug, which the site redirects to.",
+      "x-source": "the main app's digest, the fuel station page /<lang>/fuel/<slug> (FUEL_PAGE_SQL)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    }
+  },
   "x-api-fixes": {
     "getChargingSite.retiredSlug": {
       "description": "A charging site's retired slug, asked without its key, answers 404 (reported by the API lane 2026-12-02) until a viafrei-database grant lets the API read the slug history. Until then, once getChargingSite takes a slug, a retired slug gives the site's 404 page on the API path. The fix is the grant and the API answering the current slug (data.slug), which the site already follows with a 301.",
@@ -120,6 +586,73 @@
     }
   },
   "components": {
-    "schemas": {}
+    "schemas": {
+      "RoadSituationsEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "x-proposed": true,
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "The road, its Land (null for a Bundesstrasse), more (the read held more rows than limit) and items: the rows described in listRoadSituations."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "MotorwayFuelEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "x-proposed": true,
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "The road, windowSeconds (the window the prices are held in) and stations: the rows described in listMotorwayFuelOptions."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "MapRailDelaysEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "x-proposed": true,
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "licence (the share-alike licence), lines (the credit text) and items ({slug, state, label})."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      }
+    }
   }
 }
