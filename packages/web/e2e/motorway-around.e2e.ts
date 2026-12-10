@@ -268,24 +268,34 @@ describe("off the motorway, and in English", () => {
 
   // #901 review 2: a radius smaller than the way to the road holds nothing of it — the page shows the WHOLE road and
   // says so once; no radius count line, and the filter summary names no radius over the whole road's cards.
+  // Prod 0.11.7 also drew the position on that whole-road main, from the digest's held data; here that main needs about
+  // 16 more API reads per answer, which the site's saturated permits do not allow now, so the lists below are the bare
+  // page's own and draw no position. Release B gap "the whole-road main with the position for a radius holding no
+  // junction" brings the drawn position back.
   it("#901 review 2: about 17 km off at r = 10 — nothing within 10 km, the lists show the whole A7, no radius count, the summary names no radius", async () => {
     const { ctx, page } = await open(OFF, `${motorwayPath("de", "A7")}?r=10`);
     await page.waitForFunction(() => document.querySelector("#motorway-around .mwa__inforce")?.textContent?.includes("10 km") === true);
     expect(await page.textContent("#motorway-around .motorway__none")).toBe("Im Umkreis von 10 km ist nichts verzeichnet.");
     expect(await page.textContent("#motorway-around .mwa__inforce")).toBe("Im Umkreis von 10 km liegt keine Anschlussstelle; die Listen unten zeigen die ganze A7.");
     expect(await page.$("#motorway-around .mwa__count")).toBeNull();
-    // the main block is the whole road's, drawn with the position, and it names no radius
-    await page.waitForSelector("#motorway-main .mwa-you");
-    expect((await page.textContent("#motorway-main .motorway__shown")) ?? "").not.toContain("Umkreis");
+    // the main block is the whole road's and names no radius; the position is drawn only in the block (Release B above)
+    expect(await page.$("#motorway-around .mwa-you")).not.toBeNull();
+    expect(await page.$("#motorway-main .mwa-you")).toBeNull();
+    expect(await page.$$eval("#motorway-main .motorway__shown", (es) => es.map((e) => e.textContent ?? "").join(""))).not.toContain("Umkreis");
     await page.waitForSelector("#mwf:not([hidden])");
     expect(await page.textContent("#mwf-sum")).toMatch(/^Alle Daten: \d+ Einträge?$/u);
     const offered = await page.$$eval("#mwf input[name=show]", (bs) => bs.map((b) => (b as HTMLInputElement).value));
     for (const k of offered) if (k !== "parking" && k !== "charging") await page.uncheck(`#mwf input[name=show][value="${k}"]`);
     expect(await page.textContent("#mwf-sum")).toMatch(/^Parken und Laden: \d+ Einträge?$/u);
-    // a radius that reaches the road again brings the radius's count line back
+    // a radius that reaches the road again brings the radius's main and its count back
     await page.click('.mwr__chip[value="25"]');
-    await page.waitForSelector("#motorway-around .mwa__count");
+    await page.waitForFunction(() => document.querySelector("#motorway-around .mwa__count")?.textContent?.includes("25 km") === true);
     expect(await page.textContent("#mwf-sum")).toMatch(/^Parken und Laden im Umkreis von 25 km: \d+ Einträge?$/u);
+    // and back to 10 km: the radius's main gives way to the whole road's own again, so nothing names the radius
+    await page.click('.mwr__chip[value="10"]');
+    await page.waitForFunction(() => document.querySelector("#motorway-around .mwa__inforce")?.textContent?.includes("keine Anschlussstelle") === true);
+    expect(await page.$("#motorway-main .mwa-you")).toBeNull();
+    expect(await page.textContent("#mwf-sum")).toMatch(/^Parken und Laden: \d+ Einträge?$/u);
     await ctx.close();
   });
 });

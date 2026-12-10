@@ -108,6 +108,11 @@ export type AroundView = {
   readonly dir?: Sense | null;
   readonly chosen?: { readonly lo: number; readonly hi: number } | null;
   readonly mainFollows?: boolean;
+  /**
+   * #901 review 2: the radius holds no junction, so the lists below are the whole road's — the page's own, which the
+   * island puts back (no main read: the whole-road main drawn with the position is Release B).
+   */
+  readonly wholeShown?: boolean;
   readonly chosenInside?: boolean;
   readonly reset?: boolean;
   /** The live reports could not be read now (the answer is stale or partial). */
@@ -722,7 +727,8 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
     return `<p class="mwa__trip">${fillHtml(t.jams === 0 ? c.tripNone : c.trip, { to: toJ.name, n: t.jams, m: Math.round(t.delayS / 60) }, { end: junctionHtml(lang, e) })}</p>`;
   })();
   // the main block following the radius: its kinds' counts, the API's (every item within the radius); else the list's own
-  const count = v.mainFollows === true && a.stretch === null ? "" : aroundCountHtml(lang, v.mainFollows === true && a.counts.size > 0 ? a.counts : a.items.map((i) => REF_KIND[i.kind]), a.radiusKm);
+  const whole = v.wholeShown === true && a.stretch === null;
+  const count = (v.mainFollows === true || whole) && a.stretch === null ? "" : aroundCountHtml(lang, v.mainFollows === true && a.counts.size > 0 ? a.counts : a.items.map((i) => REF_KIND[i.kind]), a.radiusKm);
   const list = a.items.length === 0 ? `<p class="motorway__none">${safe(fillCopy(c.none, { r: a.radiusKm }))}</p>` : `<ol class="mwa__list">${listed.map((i, n) => itemHtml(lang, a, i, n)).join("")}</ol>`;
   const more = a.items.length > listed.length ? `<p class="motorway__note mwa__more">${safe(fillCopy(c.more, { n: a.items.length - listed.length }))}</p>` : "";
   const chosen = v.chosen ?? null;
@@ -732,6 +738,8 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
     reset +
     (named && v.mainFollows === true && v.chosenInside === true
       ? `<p class="motorway__note mwa__inforce">${fillHtml(c.inForceStretchRadius, { r: a.radiusKm }, { a: jl(chosen.lo), b: jl(chosen.hi) })}</p>`
+      : whole
+        ? `<p class="motorway__note mwa__inforce">${safe(fillCopy(c.inForceRadiusNone, { road, r: a.radiusKm }))}</p>`
       : named && v.mainFollows !== true
         ? `<p class="motorway__note mwa__inforce">${fillHtml(c.inForceStretch, {}, { a: jl(chosen.lo), b: jl(chosen.hi) })}</p>`
         : v.mainFollows !== true
@@ -743,7 +751,7 @@ export function renderMotorwayAround(lang: Lang, a: Around, v: AroundView, read:
               : `<p class="motorway__note mwa__inforce">${fillHtml(c.inForceRadius, { r: a.radiusKm }, { a: jl(a.stretch.lo), b: jl(a.stretch.hi) })}</p>`);
   const live = v.liveUnavailable === true ? `<p class="motorway__note">${safe(c.liveUnavailable)}</p>` : "";
   const ampel = aroundAmpelHtml(lang, a, v.dir ?? null, now, atOf(read));
-  return `<section class="mwa" id="motorway-around" aria-labelledby="mwa-h">${ampel}<h2 class="motorway__h2" id="mwa-h">${head}</h2>${fallback}${abroad}${where}${nextLine}${piece}${way}${other}${trip}${map}${count}${inForce}${live}${order}${list}${more}</section>`;
+  return `<section class="mwa" id="motorway-around" aria-labelledby="mwa-h"${whole ? " data-mw-whole" : ""}>${ampel}<h2 class="motorway__h2" id="mwa-h">${head}</h2>${fallback}${abroad}${where}${nextLine}${piece}${way}${other}${trip}${map}${count}${inForce}${live}${order}${list}${more}</section>`;
 }
 
 /** The exit page of junction `j` of the road (its slug), for a row that links one. */

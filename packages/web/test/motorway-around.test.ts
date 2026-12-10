@@ -156,6 +156,21 @@ describe("2.3.8: the page's main block follows the radius (owner 2026-10-21)", (
     const body = await (await motorwayAroundRoute(post({ at: "pt:51.31,9.4875", road: "A7", lang: "de" }), o, true)).text();
     expect(body).not.toContain("mw-main-next");
     expect(m.calls.map((c) => c.operationId).filter((x) => x !== "listMotorways" && x !== "getMotorwayAround")).toEqual([]);
+    // #901 review 2: the lists are the whole road's (the island puts the page's own back): said once, no radius count
+    expect(body).toContain("data-mw-whole");
+    expect(body).toContain("liegt keine Anschlussstelle; die Listen unten zeigen die ganze A7.");
+    expect(body).not.toContain('class="mwa__count"');
+  });
+
+  it("the first render (no main asked) keeps its count line and claims no whole road", async () => {
+    const { o } = api(() => {
+      const a = AROUND();
+      return ok({ ...a, data: { ...a.data, stretch: null } });
+    });
+    const { fetchMotorwayAround } = await import("../src/lib/motorway-around.js");
+    const r = await fetchMotorwayAround("A7", "pt:51.31,9.4875", "25", "ip", "de", o, null, null, false);
+    expect(r?.html).not.toContain("data-mw-whole");
+    expect(r?.html).toContain('class="mwa__count"');
   });
 
   it("the address's layers are validated, never a free string; the first render asks for no main block", async () => {
