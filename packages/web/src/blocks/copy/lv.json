@@ -1569,5 +1569,10 @@
     "nearNone": "Autobānu {d} rādiusā no {place} nav.",
     "hint": "Pēc numura, nobrauktuves vai pilsētas, piemēram, 7.",
     "noMatch": "Autobānis, nobrauktuve vai pilsēta “{q}” netika atrasta."
+  },
+  "refresh": {
+    "label": "Atjaunināt šo karti",
+    "updated": "Karte atjaunināta",
+    "failed": "Stāvoklis {t} – atjaunināšana neizdevās"
   }
 }

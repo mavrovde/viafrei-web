@@ -29,6 +29,7 @@ import { boardFilterOf } from "../blocks/station-board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
 import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
+import { withRefreshHooks } from "./card-hooks.js";
 
 import { readBlock, type BlockRead } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
@@ -151,7 +152,12 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
     if (linked === null) return { kind: "unavailable" };
     html = linked;
   }
-  return { kind: "page", slug: a.slug, html, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area: placeArea, loading: { any: false, static: false } };
+  // rows #26: the live cards and the cards of the station's position refresh in place from the API (`/fragment/card`),
+  // a live card with the board's choices of the address
+  const choice = stationLiveChoice(params);
+  const hooked = withRefreshHooks(lang, html, { station: a.slug, ...(choice === "" ? {} : { choice }) });
+  const hookedArea = placeArea.kind === "ok" ? { kind: "ok" as const, html: withRefreshHooks(lang, placeArea.html, { station: a.slug, area: true }) } : placeArea;
+  return { kind: "page", slug: a.slug, html: hooked, path: stationPath(lang, a.slug), facts: out.facts, variant: [...params.keys()].length > 0, area: hookedArea, loading: { any: false, static: false } };
 }
 
 /**

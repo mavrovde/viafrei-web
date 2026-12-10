@@ -1575,5 +1575,10 @@
     "nearNone": "Žádná dálnice do {d} od místa {place}.",
     "hint": "Podle čísla, sjezdu nebo města, například 7.",
     "noMatch": "Dálnice, sjezd ani město „{q}“ nebyly nalezeny."
+  },
+  "refresh": {
+    "label": "Obnovit tuto kartu",
+    "updated": "Karta aktualizována",
+    "failed": "Stav {t} – aktualizace se nezdařila"
   }
 }

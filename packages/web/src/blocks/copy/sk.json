@@ -1593,5 +1593,10 @@
     "nearNone": "Žiadna diaľnica do {d} od miesta {place}.",
     "hint": "Podľa čísla, výjazdu alebo mesta, napríklad 7.",
     "noMatch": "Diaľnica, výjazd ani mesto „{q}“ sa nenašli."
+  },
+  "refresh": {
+    "label": "Obnoviť túto kartu",
+    "updated": "Karta aktualizovaná",
+    "failed": "Stav {t} – aktualizácia zlyhala"
   }
 }

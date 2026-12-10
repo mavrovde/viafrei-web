@@ -14,7 +14,7 @@ import { all, first } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { EVENTS } from "../src/analytics/events.js";
 import { cardMoreTarget } from "../src/lib/card-more.js";
-import { REFRESH_JS, cardRefreshTarget } from "../src/lib/card-refresh.js";
+import { REFRESH_JS, cardRefreshAsk } from "../src/lib/card-refresh.js";
 import { CHARGING_FILTER_KEYS, CHARGING_FILTER_PAIR_SOURCE, carriesChargingFilterForm, chargingFilterForTopics, chargingFilterForward, hasChargingFilter, keepChoicesInChargingForm } from "../src/lib/charging-filter.js";
 import { motorwayChoice, motorwayViewQuery, carriesMotorwayForm } from "../src/lib/motorway.js";
 import { stationLiveChoice } from "../src/lib/station.js";
@@ -67,9 +67,9 @@ describe("every surface forwards them (#1081 C7, D9)", () => {
   });
 
   it("the charging card's refresh keeps its filter", () => {
-    expect(cardRefreshTarget(q("place=koeln&card=charging&lang=de&ev_free=1"), o)).toBe("http://digest:8791/internal/place/koeln/card/charging?lang=de&ev_free=1");
-    expect(cardRefreshTarget(q("place=koeln&card=roads&lang=de&ev_free=1"), o)).toBe("http://digest:8791/internal/place/koeln/card/roads?lang=de");
-    expect(cardRefreshTarget(q("station=koeln-hbf&card=around&lang=de&ev_kw=ac"), o)).toBe("http://digest:8791/internal/station/koeln-hbf/card/around?lang=de&ev_kw=ac");
+    expect(cardRefreshAsk(q("place=koeln&card=charging&lang=de&ev_free=1"))?.params.toString()).toBe("ev_free=1");
+    expect(cardRefreshAsk(q("place=koeln&card=roads&lang=de&ev_free=1"))?.params.toString()).toBe("");
+    expect(cardRefreshAsk(q("station=koeln-hbf&card=around&lang=de&ev_kw=ac"))?.params.toString()).toBe("ev_kw=ac");
   });
 
   it("a station page's live part and a motorway page (kept across its redirect)", () => {

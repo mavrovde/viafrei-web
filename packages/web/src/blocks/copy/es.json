@@ -1543,5 +1543,10 @@
     "nearNone": "Ninguna autopista en un radio de {d} de {place}.",
     "hint": "Por número, salida o ciudad, por ejemplo 7.",
     "noMatch": "No se encontró ninguna autopista, salida o ciudad «{q}»."
+  },
+  "refresh": {
+    "label": "Actualizar esta tarjeta",
+    "updated": "Tarjeta actualizada",
+    "failed": "Estado {t} – la actualización falló"
   }
 }

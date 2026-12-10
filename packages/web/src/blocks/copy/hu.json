@@ -1542,5 +1542,10 @@
     "nearNone": "Nincs autópálya {place} {d} körzetében.",
     "hint": "Szám, kijárat vagy város szerint, például 7.",
     "noMatch": "Nem található „{q}” nevű autópálya, kijárat vagy város."
+  },
+  "refresh": {
+    "label": "A kártya frissítése",
+    "updated": "A kártya frissült",
+    "failed": "Állapot: {t} – a frissítés nem sikerült"
   }
 }

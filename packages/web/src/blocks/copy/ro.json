@@ -1569,5 +1569,10 @@
     "nearNone": "Nicio autostradă pe o rază de {d} în jurul {place}.",
     "hint": "După număr, ieșire sau oraș, de exemplu 7.",
     "noMatch": "Nu s-a găsit nicio autostradă, ieșire sau oraș „{q}”."
+  },
+  "refresh": {
+    "label": "Actualizează acest card",
+    "updated": "Card actualizat",
+    "failed": "Stare {t} – actualizarea a eșuat"
   }
 }

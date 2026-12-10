@@ -1,28 +1,29 @@
 /**
  * #939: a place card (and, since #1042, a station page's live card) refreshed in place — the ↻ in every card's head and, for a live card, a quiet refresh at its
- * own cadence, without reloading the page. Only the card's own fragment is asked again: `/fragment/card` proxies the
- * digest's `/internal/place/<slug>/card/<card>`, which renders the card exactly as the place page does from the same
- * 60 s cache (no provider call), with its DATA version as the validator: `If-None-Match` on unchanged data is a 304
- * with no body. The answer is never indexed (`noindex`), `/fragment/` is disallowed in every robots.txt, and the
+ * own cadence, without reloading the page. Only the card's own fragment is asked again: `/fragment/card` re-reads
+ * viafrei-api (rows #13 and #26 of the move off the digest) and renders the card exactly as its page does, from the
+ * same API cache (no provider call), with the card's hash as the validator: `If-None-Match` on an unchanged card is a
+ * 304 with no body. The answer is never indexed (`noindex`), `/fragment/` is disallowed in every robots.txt, and the
  * page rate limit covers it (nginx, every non-asset path).
  *
- * The cadence of each card is the digest's table (`cards/refresh.ts`), carried on the card as `data-refresh` — this
- * script holds no cadence of its own.
+ * The cadence of each card is the table of `lib/card-hooks.ts`, carried on the card as `data-refresh` — this script
+ * holds no cadence of its own.
  */
+import { createHash } from "node:crypto";
 import { isLang } from "../i18n/index.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import { mapQuery, type FetchLike, type TileFetchOptions } from "./tiles.js";
 import { isPlaceSlug } from "../site/places.js";
-import { PLACE_PAGER_CARDS } from "./card-more.js";
 import { isStationSlug } from "../site/stations.js";
+import type { Lang } from "../site/pages.js";
+import type { ApiCache } from "../api/cache.js";
 import { stationLiveChoice } from "./station.js";
 import { CHARGING_FILTER_PAIR_SOURCE, EVF_SUBMIT_JS, chargingFilterTail } from "./charging-filter.js";
-import { digestFetch } from "./agent-class.js";
+import { articleOf, cardAnchorOf, PLACE_REFRESH_SECONDS, STATION_REFRESH_SECONDS, type CardOrigin } from "./card-hooks.js";
+import { slugCardsFromApi } from "./place-api.js";
+import { resolveStationPageFromApi } from "./station-page.js";
 import { askAgain, RETRY_WAITS_MS } from "./fragment-retry.js";
-import { readDeadline } from "./read-deadline.js";
 
-/** The public route (the digest's `CARD_FRAGMENT_PATH`). */
-export const CARD_REFRESH_ROUTE = "/fragment/card";
+export { CARD_REFRESH_ROUTE } from "./card-hooks.js";
 
 /** Headers of every answer: one person's card, revalidated on every ask, never indexed. */
 export const CARD_REFRESH_HEADERS: Readonly<Record<string, string>> = {
@@ -31,29 +32,19 @@ export const CARD_REFRESH_HEADERS: Readonly<Record<string, string>> = {
   "X-Robots-Tag": "noindex, nofollow",
 };
 
-/** What the digest's answer begins with: the card's article. */
-// a card is an article; the Ampel (#1114) a region of the same class
-const SHAPE = /^<(?:article|div role="region") class="pcard[ "]/;
-/** The validator the digest sends (`cardEtag`, with the platform before the closing quote for android and ios). */
-const ETAG = /^"cd-[0-9a-f]{24}(?:-(?:android|ios))?"$/;
 /**
- * #1042 caching criterion: the header a station's live card may pass on — the digest's own, counted from the card's
- * read (`stationLiveCacheControl`: `public, max-age=60, stale-while-revalidate=600` for a value read this instant).
- * Only a station card with none of the person's choices is ever public (a choice is one person's board, and the
- * digest answers it `no-store`); a place card stays `private, no-cache`.
+ * #1042 caching criterion: a station's live card with none of the person's choices is a minute's public data, kept by a
+ * cache (the digest's `stationLiveCacheControl` for a value read this instant); a choice is one person's board, and a
+ * place card, or a place card of a station page, stays `private, no-cache`.
  */
-const STATION_PUBLIC_CACHE = /^public, max-age=(\d{1,3}), stale-while-revalidate=(\d{1,3}), stale-if-error=\2$/;
-/** Whether the card's answer may be kept by a cache: a bare station live card whose digest header is the public shape, within its bounds. */
-export function stationCardCacheControl(params: URLSearchParams, digestHeader: string | null): string | null {
-  const station = params.get("station");
-  if (station === null || params.get("area") === "1" || stationLiveChoice(params) !== "" || digestHeader === null) return null;
-  const m = STATION_PUBLIC_CACHE.exec(digestHeader);
-  if (m === null || Number(m[1]) > 60 || Number(m[2]) > 600) return null;
-  return digestHeader;
-}
+export const STATION_CARD_PUBLIC = "public, max-age=60, stale-while-revalidate=600, stale-if-error=600";
+const isPublicCard = (origin: CardOrigin): boolean => "station" in origin && origin.area !== true && (origin.choice ?? "") === "";
+
+/** The validator the route sends: the card's HTML hashed (`"cd-<24 hex>"`). */
+const ETAG = /^"cd-[0-9a-f]{24}"$/;
 
 /**
- * The validator a browser sends back, as the digest sent it: an edge that compresses the answer (nginx's gzip) weakens
+ * The validator a browser sends back, as the route sent it: an edge that compresses the answer (nginx's gzip) weakens
  * a strong ETag to `W/"…"` (seen on production 2.4.6, 2026-10-28), and `If-None-Match` compares weakly (RFC 9110
  * § 13.1.2), so the `W/` is dropped before the shape is checked — else every refresh was a full 200.
  */
@@ -63,89 +54,81 @@ export function validatorOf(asked: string | null): string | null {
   return ETAG.test(v) ? v : null;
 }
 
-/** The instant the card's data was read, as the digest sends it. */
-const AS_OF = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/;
+/** #1042: the station page's live cards, refreshed in place like a place card. */
+export const STATION_LIVE_CARDS = Object.keys(STATION_REFRESH_SECONDS);
 
-/** #1042: the station page's live cards, refreshed in place like a place card (`/internal/station/<slug>/card/<card>`). */
-export const STATION_LIVE_CARDS = ["board", "arrivals", "lifts", "platforms", "alerts", "nearby", "around"] as const;
+/** The place cards a refresh may ask for (every one of the cadence table, the Ampel's too: the fuel card never, #1065). */
+const isPlaceCard = (card: string): boolean => card in PLACE_REFRESH_SECONDS;
 
-/** #1114 (§9.4): the place cards a refresh may ask for, and the Ampel (with its map), which has no pages. */
-const isRefreshCard = (card: string): boolean => card === "ampel" || (PLACE_PAGER_CARDS as readonly string[]).includes(card);
+/** What a refresh asks: the card's origin, the card, the language, the page's own choices (a station board's filters, a charging filter). */
+export type CardRefreshAsk = { readonly origin: CardOrigin; readonly card: string; readonly lang: Lang; readonly params: URLSearchParams };
 
 /**
- * The digest address of a public request, or null when the request is malformed (the fuel card is never one, #1065).
- * A station card (`station=<slug>`) carries the person's choices of the page it is on (`platform`, `to`, `access`),
- * each by its own shape (`stationLiveChoice`), so a refresh keeps the filtered board; a place card of a station page
- * (`station=<slug>&area=1`, #1084) is the digest's `/internal/station/<slug>/area/<card>`.
+ * A public request read, or null when it is malformed. A station card (`station=<slug>`) carries the person's choices of
+ * the page it is on (`stationLiveChoice`: the board's filters, the step-free view), so a refresh keeps the filtered
+ * board; a place card of a station page is `station=<slug>&area=1` (#1084); a charging card keeps its filter (#1081).
  */
-export function cardRefreshTarget(params: URLSearchParams, o: Pick<TileFetchOptions, "baseUrl" | "mapPlatform">): string | null {
+export function cardRefreshAsk(params: URLSearchParams): CardRefreshAsk | null {
   const station = params.get("station");
-  if (station !== null && params.get("area") === "1") {
-    // #1084: a place card of a station page (the cards of its position) — `pages` as on a place card, no other choice
-    const card = params.get("card") ?? "";
-    const lang = params.get("lang") ?? "";
-    const pages = params.get("pages");
-    if (!isStationSlug(station) || card === "fuel" || !isRefreshCard(card) || !isLang(lang) || params.has("place")) return null;
-    if (pages !== null && (card === "ampel" || !/^(?:[1-9]|[1-9][0-9])$/.test(pages))) return null;
-    // #1109: the station's full charging card keeps the filter it was shown under, as a place page's does
-    const ev = card === "charging" ? chargingFilterTail(params) : "";
-    return `${o.baseUrl}/internal/station/${station}/area/${card}?lang=${lang}${pages === null || pages === "1" ? "" : `&pages=${pages}`}${ev}${mapQuery(o)}`;
-  }
-  if (station !== null) {
-    const card = params.get("card") ?? "";
-    const lang = params.get("lang") ?? "";
-    if (!isStationSlug(station) || params.has("area") || !(STATION_LIVE_CARDS as readonly string[]).includes(card) || !isLang(lang) || params.has("place") || params.has("pages")) return null;
-    const choice = stationLiveChoice(params);
-    return `${o.baseUrl}/internal/station/${station}/card/${card}?lang=${lang}${choice === "" ? "" : `&${choice}`}${mapQuery(o)}`;
-  }
-  const place = params.get("place") ?? "";
   const card = params.get("card") ?? "";
   const lang = params.get("lang") ?? "";
   const pages = params.get("pages");
-  if (!isPlaceSlug(place) || card === "fuel" || !isRefreshCard(card) || !isLang(lang)) return null;
-  if (pages !== null && (card === "ampel" || !/^(?:[1-9]|[1-9][0-9])$/.test(pages))) return null;
-  // #1081: a refreshed charging card keeps the filter it was shown under
-  const ev = card === "charging" ? chargingFilterTail(params) : "";
-  return `${o.baseUrl}/internal/place/${place}/card/${card}?lang=${lang}${pages === null || pages === "1" ? "" : `&pages=${pages}`}${ev}${mapQuery(o)}`;
+  if (!isLang(lang) || (pages !== null && (card === "ampel" || !/^(?:[1-9]|[1-9][0-9])$/u.test(pages)))) return null;
+  const ev = new URLSearchParams(card === "charging" ? chargingFilterTail(params).replace(/^&/u, "") : "");
+  if (station !== null && params.get("area") === "1") {
+    if (!isStationSlug(station) || !isPlaceCard(card) || params.has("place")) return null;
+    return { origin: { station, area: true }, card, lang, params: ev };
+  }
+  if (station !== null) {
+    if (!isStationSlug(station) || params.has("area") || !STATION_LIVE_CARDS.includes(card) || params.has("place") || pages !== null) return null;
+    const choice = stationLiveChoice(params);
+    const own = new URLSearchParams(choice);
+    if (own.get("access") === "1" && !own.has("stepfree")) own.set("stepfree", "1");
+    return { origin: { station, ...(choice === "" ? {} : { choice }) }, card, lang, params: own };
+  }
+  const place = params.get("place") ?? "";
+  if (!isPlaceSlug(place) || !isPlaceCard(card)) return null;
+  return { origin: { place }, card, lang, params: ev };
 }
 
-/** The public route's answer: 200 with the article, 304 and 404 passed on, anything else a 502/504 the script keeps the card through. */
-export async function cardRefreshRoute(request: Request, o: TileFetchOptions): Promise<Response> {
-  const params = new URL(request.url).searchParams;
-  const target = cardRefreshTarget(params, o);
-  const refuse = (status: number): Response => new Response("", { status, headers: { ...CARD_REFRESH_HEADERS, "Cache-Control": "no-store" } });
-  if (target === null) return refuse(400);
-  const asked = validatorOf(request.headers.get("if-none-match"));
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const get: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-    const r = await get(target, { signal: deadline.signal, headers: { accept: "text/html", ...(asked !== null ? { "if-none-match": asked } : {}) } });
-    const etag = r.headers.get("etag");
-    const asOf = r.headers.get("x-fragment-as-of");
-    const own: Record<string, string> = { ...CARD_REFRESH_HEADERS };
-    // #1042: a bare station live card is a minute's public data, kept by a cache as long as the digest says
-    const kept = stationCardCacheControl(params, r.headers.get("cache-control"));
-    // (a card's map links follow the visitor's platform, #944: a shared cache keys it by the User-Agent)
-    if (kept !== null) {
-      own["Cache-Control"] = kept;
-      own["Vary"] = "User-Agent";
-    }
-    if (etag !== null && ETAG.test(etag)) own["ETag"] = etag;
-    if (asOf !== null && AS_OF.test(asOf)) own["X-Fragment-As-Of"] = asOf;
-    if (r.status === 304) {
-      // no body, so no type: the middleware must not take it for a page
-      delete own["Content-Type"];
-      return new Response(null, { status: 304, headers: own });
-    }
-    if (r.status === 404) return refuse(404);
-    const body = r.status === 200 ? await r.text() : "";
-    if (r.status !== 200 || !SHAPE.test(body)) return refuse(502);
-    return new Response(body, { status: 200, headers: own });
-  } catch {
-    return refuse(504);
-  } finally {
-    deadline.clear();
+export type CardRefreshOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
+
+/** The card's article re-read from viafrei-api with its hooks: null for a page that no longer shows it, undefined when a read failed. */
+export async function refreshedCard(ask: CardRefreshAsk, o: CardRefreshOptions): Promise<string | null | undefined> {
+  const { origin, card, lang } = ask;
+  if ("place" in origin) {
+    const r = await slugCardsFromApi(lang, origin.place, { cache: o.cache, timeoutMs: o.timeoutMs, ...(o.now === undefined ? {} : { now: o.now }) });
+    if (r.kind === "missing") return null;
+    if (r.kind !== "place") return undefined;
+    return articleOf(r.place.html, cardAnchorOf("pcard-", card));
   }
+  const a = await resolveStationPageFromApi(lang, origin.station, { cache: o.cache, timeoutMs: o.timeoutMs, ...(o.now === undefined ? {} : { now: o.now }) }, ask.params);
+  if (a.kind === "missing" || a.kind === "redirect") return null;
+  if (a.kind !== "page") return undefined;
+  if (origin.area === true) return a.area.kind === "ok" ? articleOf(a.area.html, cardAnchorOf("pcard-", card)) : a.area.kind === "none" ? null : undefined;
+  return articleOf(a.html, `pcard-station-${card}`);
+}
+
+/** The card's validator: its HTML hashed, so an unchanged card is a 304. */
+export const cardEtagOf = (html: string): string => `"cd-${createHash("sha256").update(html).digest("hex").slice(0, 24)}"`;
+
+/** The public route's answer: 200 with the article, 304 for an unchanged card, 404 for one no longer shown, 502 for a failed read. */
+export async function cardRefreshRoute(request: Request, o: CardRefreshOptions): Promise<Response> {
+  const refuse = (status: number): Response => new Response("", { status, headers: { ...CARD_REFRESH_HEADERS, "Cache-Control": "no-store" } });
+  const ask = cardRefreshAsk(new URL(request.url).searchParams);
+  if (ask === null) return refuse(400);
+  const html = await refreshedCard(ask, o);
+  if (html === null) return refuse(404);
+  if (html === undefined) return refuse(502);
+  const etag = cardEtagOf(html);
+  const own: Record<string, string> = { ...CARD_REFRESH_HEADERS, ETag: etag, "X-Fragment-As-Of": (o.now?.() ?? new Date()).toISOString() };
+  if (isPublicCard(ask.origin)) own["Cache-Control"] = STATION_CARD_PUBLIC;
+  if (validatorOf(request.headers.get("if-none-match")) === etag) {
+    // no body, so no type: the middleware must not take it for a page
+    delete own["Content-Type"];
+    return new Response(null, { status: 304, headers: own });
+  }
+  return new Response(html, { status: 200, headers: own });
 }
 
 /**

@@ -41,6 +41,8 @@ export type BlocksCopy = {
   readonly motorwayTop: Readonly<Record<keyof typeof de.motorwayTop, string>>;
   readonly counts: Readonly<Record<keyof typeof de.counts, Plural>>;
   readonly stationTop: Readonly<Record<keyof typeof de.stationTop, string>>;
+  /** A card refreshed in place (the main app's `ENTRIES_COPY.refresh`): its ↻ label and its two sentences. */
+  readonly refresh: Readonly<Record<keyof typeof de.refresh, string>>;
   readonly sources: Readonly<Record<keyof typeof de.sources, string>>;
   readonly entries: typeof de.entries;
   /** The motorway page's words: the main app's motorway, card, panel, Ampel, timeline, crossing, town, layer and plan words. */

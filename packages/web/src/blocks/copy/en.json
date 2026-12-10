@@ -1542,5 +1542,10 @@
     "nearNone": "No motorway within {d} of {place}.",
     "hint": "By number, junction or town, for example 7.",
     "noMatch": "No motorway, junction or town “{q}” found."
+  },
+  "refresh": {
+    "label": "Refresh this card",
+    "updated": "Card updated",
+    "failed": "As of {t} – refresh failed"
   }
 }

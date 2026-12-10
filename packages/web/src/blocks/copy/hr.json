@@ -1569,5 +1569,10 @@
     "nearNone": "Nema autoceste u krugu od {d} oko mjesta {place}.",
     "hint": "Po broju, izlazu ili gradu, na primjer 7.",
     "noMatch": "Autocesta, izlaz ili grad „{q}” nije pronađen."
+  },
+  "refresh": {
+    "label": "Osvježi ovu karticu",
+    "updated": "Kartica je osvježena",
+    "failed": "Stanje {t} – osvježavanje nije uspjelo"
   }
 }

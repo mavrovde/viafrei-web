@@ -1543,5 +1543,10 @@
     "nearNone": "Nessuna autostrada entro {d} da {place}.",
     "hint": "Per numero, uscita o città, per esempio 7.",
     "noMatch": "Nessuna autostrada, uscita o città «{q}» trovata."
+  },
+  "refresh": {
+    "label": "Aggiorna questa scheda",
+    "updated": "Scheda aggiornata",
+    "failed": "Stato {t} – aggiornamento non riuscito"
   }
 }

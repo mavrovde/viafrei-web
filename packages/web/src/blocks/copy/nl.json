@@ -1542,5 +1542,10 @@
     "nearNone": "Geen snelweg binnen {d} van {place}.",
     "hint": "Op nummer, afrit of stad, bijvoorbeeld 7.",
     "noMatch": "Geen autosnelweg, afrit of stad ‘{q}’ gevonden."
+  },
+  "refresh": {
+    "label": "Deze kaart vernieuwen",
+    "updated": "Kaart bijgewerkt",
+    "failed": "Bijgewerkt {t} – bijwerken mislukt"
   }
 }

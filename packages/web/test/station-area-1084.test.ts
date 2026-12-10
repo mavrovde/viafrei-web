@@ -5,7 +5,7 @@
  * block, and a slow, failed or malformed answer is the block's error state in the page's language — never a slow page,
  * never a missing station. One card refreshes in place through `/fragment/card?station=<slug>&area=1&card=<id>`.
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import { renderPlace } from "../../../.pinned/app/packages/digest/dist/src/presentation/place-tiles.js";
 import type { PlaceCards } from "../../../.pinned/app/packages/digest/dist/src/analysis/place-cards.js";
@@ -17,10 +17,10 @@ import { AREA_SHAPE, areaError, areaLoading, fetchArea } from "../src/lib/object
 import { resolveStationPage } from "../src/lib/station-page.js";
 import { clearStationNames } from "../src/lib/station-names.js";
 import { clearStationFragments, type StationFetchLike } from "../src/lib/station.js";
-import { cardRefreshTarget } from "../src/lib/card-refresh.js";
+import { cardRefreshAsk } from "../src/lib/card-refresh.js";
+import { readFileSync } from "node:fs";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { GET as cardFragment } from "../src/pages/fragment/card.js";
 
 const NOW = new Date("2026-10-27T08:00:00.000Z");
 const neighbours = { id: "neighbours", verdict: "info", reachM: 30_000, rows: [{ ags: "05315001", name: "Ortx", metres: 1000, lat: 50.9, lon: 6.9, state: null }], stateRead: true, attributions: [] } as unknown as NeighboursCard;
@@ -145,18 +145,17 @@ describe("#1084: the place cards of a station's position, in the shell", () => {
   });
 });
 
-describe("#1084: one place card of a station page refreshed in place", () => {
-  const O = { baseUrl: "http://digest:8791", mapPlatform: "other" as const };
+describe("#1084: one place card of a station page refreshed in place, from viafrei-api (row #26)", () => {
   const q = (s: string): URLSearchParams => new URLSearchParams(s);
 
-  it("is the digest's station area card, keeping an expanded card's pages", () => {
-    expect(cardRefreshTarget(q("station=koeln-hbf&area=1&card=neighbours&lang=de"), O)).toBe("http://digest:8791/internal/station/koeln-hbf/area/neighbours?lang=de");
-    expect(cardRefreshTarget(q("station=koeln-hbf&area=1&card=stations&lang=bg&pages=3"), O)).toBe("http://digest:8791/internal/station/koeln-hbf/area/stations?lang=bg&pages=3");
+  it("is the station's area card; an expanded card's pages are taken", () => {
+    expect(cardRefreshAsk(q("station=koeln-hbf&area=1&card=neighbours&lang=de"))).toEqual({ origin: { station: "koeln-hbf", area: true }, card: "neighbours", lang: "de", params: new URLSearchParams() });
+    expect(cardRefreshAsk(q("station=koeln-hbf&area=1&card=stations&lang=bg&pages=3"))?.card).toBe("stations");
   });
 
   it("#1109: the station's full charging card keeps its filter on a refresh; no other card carries it", () => {
-    expect(cardRefreshTarget(q("station=koeln-hbf&area=1&card=charging&lang=de&ev_op=ladenetz"), O)).toBe("http://digest:8791/internal/station/koeln-hbf/area/charging?lang=de&ev_op=ladenetz");
-    expect(cardRefreshTarget(q("station=koeln-hbf&area=1&card=roads&lang=de&ev_op=ladenetz"), O)).toBe("http://digest:8791/internal/station/koeln-hbf/area/roads?lang=de");
+    expect(cardRefreshAsk(q("station=koeln-hbf&area=1&card=charging&lang=de&ev_op=ladenetz"))?.params.toString()).toBe("ev_op=ladenetz");
+    expect(cardRefreshAsk(q("station=koeln-hbf&area=1&card=roads&lang=de&ev_op=ladenetz"))?.params.toString()).toBe("");
   });
 
   it("refuses the fuel card, an unknown card, a bad language or pages, a place beside the station, and any other area word", () => {
@@ -169,38 +168,17 @@ describe("#1084: one place card of a station page refreshed in place", () => {
       "station=Koeln-Hbf&area=1&card=roads&lang=de",
       "station=koeln-hbf&area=2&card=board&lang=de",
     ])
-      expect(cardRefreshTarget(q(s), O), s).toBeNull();
-    // a live card of the station is its own route, as before
-    expect(cardRefreshTarget(q("station=koeln-hbf&card=board&lang=de"), O)).toBe("http://digest:8791/internal/station/koeln-hbf/card/board?lang=de");
+      expect(cardRefreshAsk(q(s)), s).toBeNull();
+    // a live card of the station is its own ask, as before
+    expect(cardRefreshAsk(q("station=koeln-hbf&card=board&lang=de"))?.origin).toEqual({ station: "koeln-hbf" });
   });
 });
 
-describe("2.5.2 review: a station's area card waits a tile's 2 s, never the place page's deadline", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
-
-  // Prod, read-only, 2026-11-01 (schema 236, before 0238): the digest's cold `/internal/station/<slug>/area/<card>`
-  // round took 0.25-0.76 s over ten stations from Filsen to Berlin Zoologischer Garten (the full area 0.41 s), so a
-  // tile's deadline holds it with room; the hotfix of 2026-10-30 had waited the place page's 8 s.
-  it("/fragment/card?station=…&area=1 asks the digest under the tile deadline (2 000 ms), not WEB_PLACE_TIMEOUT_MS", async () => {
-    vi.stubEnv("WEB_TILE_TIMEOUT_MS", "");
-    vi.stubEnv("WEB_PLACE_TIMEOUT_MS", "");
-    vi.stubEnv("DIGEST_URL", "http://digest:8791");
-    vi.stubEnv("DIGEST_FRAGMENT_URL", "");
-    // the read's deadline is its own timer (`lib/read-deadline.ts`, viafrei-web#116)
-    const timer = vi.spyOn(globalThis, "setTimeout");
-    const asked: string[] = [];
-    vi.stubGlobal("fetch", (url: string) => {
-      asked.push(url);
-      return Promise.resolve(new Response('<article class="pcard" data-card="roads"></article>', { status: 200, headers: { "content-type": "text/html; charset=utf-8" } }));
-    });
-    const request = new Request("https://viafrei.de/fragment/card?station=koeln-hbf&area=1&card=roads&lang=de");
-    const r = await cardFragment({ request, locals: { mapPlatform: "other" } } as unknown as Parameters<typeof cardFragment>[0]);
-    expect(r.status).toBe(200);
-    expect(asked).toEqual(["http://digest:8791/internal/station/koeln-hbf/area/roads?lang=de"]);
-    expect(timer.mock.calls.map((c) => c[1])).toEqual([2_000]);
+describe("2.5.2 review: a station's area card waits a tile's deadline, never the place page's", () => {
+  it("/fragment/card reads the API under WEB_TILE_TIMEOUT_MS, not WEB_PLACE_TIMEOUT_MS", () => {
+    const route = readFileSync(new URL("../src/pages/fragment/card.ts", import.meta.url), "utf8");
+    expect(route).toContain("cardRefreshRoute(request, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs })");
+    expect(route).not.toMatch(/placeTimeoutMs|digestUrl/u);
   });
 });
+

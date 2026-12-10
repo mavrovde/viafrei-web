@@ -29,7 +29,6 @@ const STILL: readonly string[] = [
   "layouts/StationPage.astro",
   "layouts/StationsPage.astro",
   "lib/card-more.ts",
-  "lib/card-refresh.ts",
   "lib/energy-page.ts",
   "lib/env.ts",
   "lib/fragment-cache.ts",
@@ -75,7 +74,7 @@ describe("no source names the digest (the move to viafrei-api)", () => {
   it("every listed file still names it (a file moved to the API is struck from the list)", () => {
     expect(STILL.filter((f) => !naming.includes(f))).toEqual([]);
   });
-  it("the list is what is left of the move: 40 files, never more", () => {
-    expect(STILL.length).toBeLessThanOrEqual(40);
+  it("the list is what is left of the move: 39 files, never more", () => {
+    expect(STILL.length).toBeLessThanOrEqual(39);
   });
 });

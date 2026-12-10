@@ -25,6 +25,7 @@ import { personAsks, type AskingRequest } from "./fuel-refresh.js";
 import type { PlaceFragment } from "./place.js";
 import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js";
 import { slugOfAgs } from "./place-catalogue.js";
+import { withRefreshHooks } from "./card-hooks.js";
 
 export type PlaceApiOptions = {
   readonly cache: ApiCache;
@@ -89,7 +90,9 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const now = o.now?.() ?? new Date();
   const asks = answers === null ? EMPTY_ASKS : await withDeadline(answers, o.asksMs ?? PLACE_ASKS_SSR_MS, EMPTY_ASKS);
-  const html = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now), ...(stations === undefined ? {} : { stations }) }), lang, asks, now);
+  const cardsHtml = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now), ...(stations === undefined ? {} : { stations }) }), lang, asks, now);
+  // rows #13: each card refreshes in place from the API (`/fragment/card`, its ↻ and its cadence)
+  const html = withRefreshHooks(lang, cardsHtml, { place: slug });
   return { kind: "place", place: { html, at: `slug:${slug}`, label: name, point: false, slug } };
 }
 

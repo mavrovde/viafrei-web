@@ -1542,5 +1542,10 @@
     "nearNone": "{place} çevresinde {d} içinde otoban yok.",
     "hint": "Numara, çıkış veya şehre göre; örneğin 7.",
     "noMatch": "“{q}” adında otoban, çıkış veya şehir bulunamadı."
+  },
+  "refresh": {
+    "label": "Bu kartı yenile",
+    "updated": "Kart güncellendi",
+    "failed": "{t} itibarıyla – yenileme başarısız oldu"
   }
 }

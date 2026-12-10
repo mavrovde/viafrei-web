@@ -14,7 +14,9 @@ import { clearStationNames } from "../src/lib/station-names.js";
 import { clearStationFragments, stationFactsOf, stationLiveChoice, type StationFetchLike } from "../src/lib/station.js";
 import { resolveStationPage } from "../src/lib/station-page.js";
 import { stationLiveError, stationLiveLoading, withStationLive } from "../src/lib/station-live.js";
-import { cardRefreshRoute, cardRefreshTarget, stationCardCacheControl, validatorOf } from "../src/lib/card-refresh.js";
+import { cardEtagOf, cardRefreshAsk, cardRefreshRoute, STATION_CARD_PUBLIC, validatorOf } from "../src/lib/card-refresh.js";
+import { createApiCache } from "../src/api/cache.js";
+import { API_BASE, createApiMock } from "./api-mock.js";
 import { stationLabel, stationMeta } from "../src/site/meta.js";
 import { stationJsonLd } from "../src/site/structured-data.js";
 import { STADA_CREDIT } from "../src/site/stada-credit.js";
@@ -141,73 +143,47 @@ describe("#1042 the live part on the station page", () => {
   });
 });
 
-describe("#1042 the live cards refresh in place", () => {
-  const base = { baseUrl: "http://digest:8791" };
-  it("a station card's digest address carries the page's choices", () => {
-    expect(cardRefreshTarget(new URLSearchParams("station=koeln-hbf&card=board&lang=de&platform=4&to=Aachen"), base)).toBe("http://digest:8791/internal/station/koeln-hbf/card/board?lang=de&platform=4&to=Aachen");
-    expect(cardRefreshTarget(new URLSearchParams("station=koeln-hbf&card=lifts&lang=en"), base)).toBe("http://digest:8791/internal/station/koeln-hbf/card/lifts?lang=en");
+describe("#1042 the live cards refresh in place, from viafrei-api (row #26)", () => {
+  const api = () => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all" }).fetch, env: {} }), timeoutMs: 2_000 });
+  const ask = (q: string, inm?: string): Promise<Response> => cardRefreshRoute(new Request(`https://viafrei.de/fragment/card?${q}`, inm === undefined ? {} : { headers: { "if-none-match": inm } }), api());
+
+  it("a station card's ask carries the page's choices", () => {
+    expect(cardRefreshAsk(new URLSearchParams("station=koeln-hbf&card=board&lang=de&platform=4&to=Aachen"))?.origin).toEqual({ station: "koeln-hbf", choice: "platform=4&to=Aachen" });
+    expect(cardRefreshAsk(new URLSearchParams("station=koeln-hbf&card=lifts&lang=en"))?.origin).toEqual({ station: "koeln-hbf" });
   });
-  it.each(["station=koeln-hbf&card=fuel&lang=de", "station=Koeln&card=board&lang=de", "station=koeln-hbf&card=board&lang=xx", "station=koeln-hbf&card=board&lang=de&place=koeln", "station=koeln-hbf&card=board&lang=de&pages=2", "station=index&card=board&lang=de"])("refused: %s", (q) => {
-    expect(cardRefreshTarget(new URLSearchParams(q), base)).toBeNull();
+  it.each(["station=koeln-hbf&card=fuel&lang=de", "station=Koeln&card=board&lang=de", "station=koeln-hbf&card=board&lang=xx", "station=koeln-hbf&card=board&lang=de&place=koeln", "station=koeln-hbf&card=board&lang=de&pages=2", "station=index&card=board&lang=de"])("refuses %s", (q) => {
+    expect(cardRefreshAsk(new URLSearchParams(q))).toBeNull();
   });
-  it("the route answers the card's article with its validator; anything else is a 502 the card is kept through", async () => {
-    const article = LIVE_HTML.slice(LIVE_HTML.indexOf("<article"), LIVE_HTML.indexOf("</section>"));
-    const ok = await cardRefreshRoute(new Request("https://viafrei.de/fragment/card?station=koeln-hbf&card=platforms&lang=de"), {
-      baseUrl: "http://digest:8791",
-      timeoutMs: 2_000,
-      fetchImpl: () => Promise.resolve(new Response(article, { status: 200, headers: { etag: '"cd-0123456789abcdef01234567"', "x-fragment-as-of": "2026-10-26T08:00:00.000Z" } })),
-    });
+  it("the route answers the card's article with its validator, never indexed", async () => {
+    const ok = await ask("station=koeln-hbf&card=platforms&lang=de");
     expect(ok.status).toBe(200);
-    expect(ok.headers.get("etag")).toBe('"cd-0123456789abcdef01234567"');
+    const body = await ok.text();
+    expect(body).toMatch(/^<article [^>]*id="pcard-station-platforms"/u);
+    expect(ok.headers.get("etag")).toBe(cardEtagOf(body));
     expect(ok.headers.get("x-robots-tag")).toBe("noindex, nofollow");
-    const bad = await cardRefreshRoute(new Request("https://viafrei.de/fragment/card?station=koeln-hbf&card=platforms&lang=de"), { baseUrl: "http://digest:8791", timeoutMs: 2_000, fetchImpl: () => Promise.resolve(new Response("<p>x</p>", { status: 200 })) });
-    expect(bad.status).toBe(502);
   });
 });
 
 describe("#1042 caching: a bare station live card is a minute's public data", () => {
-  const PUBLIC = "public, max-age=60, stale-while-revalidate=600, stale-if-error=600";
-  const article = LIVE_HTML.slice(LIVE_HTML.indexOf("<article"), LIVE_HTML.indexOf("</section>"));
-  const ask = (q: string, cacheControl: string, inm?: string, seen: string[] = []): Promise<Response> =>
-    cardRefreshRoute(new Request(`https://viafrei.de/fragment/card?${q}`, inm === undefined ? {} : { headers: { "if-none-match": inm } }), {
-      baseUrl: "http://digest:8791",
-      timeoutMs: 2_000,
-      fetchImpl: (_url, init) => {
-        seen.push(init.headers["if-none-match"] ?? "");
-        return Promise.resolve(new Response(article, { status: 200, headers: { etag: '"cd-0123456789abcdef01234567"', "cache-control": cacheControl } }));
-      },
-    });
+  const api = () => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all" }).fetch, env: {} }), timeoutMs: 2_000 });
+  const ask = (q: string, inm?: string): Promise<Response> => cardRefreshRoute(new Request(`https://viafrei.de/fragment/card?${q}`, inm === undefined ? {} : { headers: { "if-none-match": inm } }), api());
 
-  it("the digest's header is passed on for a card with no choice: max-age=60, stale-while-revalidate=600, keyed by the platform", async () => {
-    const r = await ask("station=koeln-hbf&card=board&lang=de", PUBLIC);
-    expect(r.headers.get("cache-control")).toBe(PUBLIC);
-    expect(r.headers.get("vary")).toBe("User-Agent");
-    expect(r.headers.get("etag")).toBe('"cd-0123456789abcdef01234567"');
-    // a held value's shorter header is passed on as it is
-    expect(stationCardCacheControl(new URLSearchParams("station=koeln-hbf&card=lifts&lang=en"), "public, max-age=15, stale-while-revalidate=600, stale-if-error=600")).toBe("public, max-age=15, stale-while-revalidate=600, stale-if-error=600");
+  it("a card with no choice: max-age=60, stale-while-revalidate=600", async () => {
+    expect((await ask("station=koeln-hbf&card=board&lang=de")).headers.get("cache-control")).toBe(STATION_CARD_PUBLIC);
+    expect(STATION_CARD_PUBLIC).toBe("public, max-age=60, stale-while-revalidate=600, stale-if-error=600");
   });
 
-  it("a person's choice, a place card, a station's place card, a no-store answer or a header past the bounds stay private", async () => {
-    for (const q of ["station=koeln-hbf&card=board&lang=de&platform=4", "station=koeln-hbf&card=board&lang=de&to=M%C3%BCnchen", "station=koeln-hbf&card=platforms&lang=de&access=1", "station=koeln-hbf&card=board&lang=de&side=arr"]) {
-      expect((await ask(q, PUBLIC)).headers.get("cache-control"), q).toBe("private, no-cache");
+  it("a person's choice, a place card or a station's place card stay private", async () => {
+    for (const q of ["station=koeln-hbf&card=board&lang=de&platform=4", "station=koeln-hbf&card=board&lang=de&to=M%C3%BCnchen", "station=koeln-hbf&card=platforms&lang=de&access=1", "station=koeln-hbf&card=board&lang=de&side=arr", "place=koeln&card=roads&lang=de", "station=koeln-hbf&area=1&card=roads&lang=de"]) {
+      expect((await ask(q)).headers.get("cache-control"), q).toBe("private, no-cache");
     }
-    const params = new URLSearchParams("station=koeln-hbf&card=board&lang=de");
-    for (const h of ["no-store", "public, max-age=61, stale-while-revalidate=600, stale-if-error=600", "public, max-age=60, stale-while-revalidate=601, stale-if-error=601", "public, max-age=60, stale-while-revalidate=600", "private, max-age=60, stale-while-revalidate=600, stale-if-error=600"]) {
-      expect(stationCardCacheControl(params, h), h).toBeNull();
-    }
-    expect(stationCardCacheControl(new URLSearchParams("place=koeln&card=roads&lang=de"), PUBLIC)).toBeNull();
-    expect(stationCardCacheControl(new URLSearchParams("station=koeln-hbf&area=1&card=roads&lang=de"), PUBLIC)).toBeNull();
-    expect((await ask("station=koeln-hbf&card=board&lang=de", "no-store")).headers.get("cache-control")).toBe("private, no-cache");
   });
 
-  it("a validator an edge weakened (W/) is still sent on, so an unchanged card is a 304 and not a full answer (prod 2026-10-28)", async () => {
-    const seen: string[] = [];
-    await ask("station=koeln-hbf&card=board&lang=de", PUBLIC, 'W/"cd-0123456789abcdef01234567"', seen);
-    await ask("station=koeln-hbf&card=board&lang=de", PUBLIC, '"cd-0123456789abcdef01234567"', seen);
-    await ask("station=koeln-hbf&card=board&lang=de", PUBLIC, 'W/"x"', seen);
-    expect(seen).toEqual(['"cd-0123456789abcdef01234567"', '"cd-0123456789abcdef01234567"', ""]);
+  it("a validator an edge weakened (W/) still matches, so an unchanged card is a 304 and not a full answer (prod 2026-10-28)", async () => {
+    const etag = (await ask("station=koeln-hbf&card=board&lang=de")).headers.get("etag") ?? "";
+    expect((await ask("station=koeln-hbf&card=board&lang=de", `W/${etag}`)).status).toBe(304);
+    expect((await ask("station=koeln-hbf&card=board&lang=de", 'W/"x"')).status).toBe(200);
     expect(validatorOf(null)).toBeNull();
-    expect(validatorOf('W/"cd-0123456789abcdef01234567-ios"')).toBe('"cd-0123456789abcdef01234567-ios"');
   });
 });
 

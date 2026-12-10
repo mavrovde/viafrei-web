@@ -1593,5 +1593,10 @@
     "nearNone": "Greitkelių {d} spinduliu nuo {place} nėra.",
     "hint": "Pagal numerį, nuvažiavimą ar miestą, pavyzdžiui, 7.",
     "noMatch": "Greitkelis, nuvažiavimas ar miestas „{q}“ nerastas."
+  },
+  "refresh": {
+    "label": "Atnaujinti šią kortelę",
+    "updated": "Kortelė atnaujinta",
+    "failed": "Būsena {t} – atnaujinti nepavyko"
   }
 }

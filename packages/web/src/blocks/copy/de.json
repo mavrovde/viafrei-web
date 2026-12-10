@@ -1542,5 +1542,10 @@
     "nearNone": "Keine Autobahn im Umkreis von {d} um {place}.",
     "hint": "Nach Nummer, Anschlussstelle oder Ort, zum Beispiel 7.",
     "noMatch": "Keine Autobahn, Anschlussstelle oder Ort „{q}“ gefunden."
+  },
+  "refresh": {
+    "label": "Diese Karte aktualisieren",
+    "updated": "Karte aktualisiert",
+    "failed": "Stand {t} – Aktualisierung fehlgeschlagen"
   }
 }

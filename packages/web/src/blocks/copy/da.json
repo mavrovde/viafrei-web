@@ -1542,5 +1542,10 @@
     "nearNone": "Ingen motorvej inden for {d} fra {place}.",
     "hint": "Efter nummer, afkørsel eller by, for eksempel 7.",
     "noMatch": "Ingen motorvej, afkørsel eller by “{q}” fundet."
+  },
+  "refresh": {
+    "label": "Opdater dette kort",
+    "updated": "Kortet er opdateret",
+    "failed": "Status {t} – opdatering mislykkedes"
   }
 }

@@ -1596,5 +1596,10 @@
     "nearNone": "Brak autostrady w promieniu {d} od {place}.",
     "hint": "Według numeru, zjazdu lub miasta, na przykład 7.",
     "noMatch": "Nie znaleziono autostrady, zjazdu ani miasta „{q}”."
+  },
+  "refresh": {
+    "label": "Odśwież tę kartę",
+    "updated": "Karta odświeżona",
+    "failed": "Stan {t} – odświeżanie nie powiodło się"
   }
 }
