@@ -19,7 +19,9 @@ const KEYS = Object.keys(SETTING_SPECS) as SettingKey[];
 /** A valid value other than the default, within the range and the cross-checks. */
 const otherOf = (k: SettingKey): string => {
   const s = SETTING_SPECS[k];
-  if (s.kind === "frac") return String(Math.round((s.def + 0.01) * 100) / 100);
+  // the heap shares together sit at the headroom the old space keeps: one hundredth less keeps them within it
+  const atHeadroom = (HEAP_SHARE_KEYS as readonly SettingKey[]).includes(k) || k === "heapHeadroomFraction";
+  if (s.kind === "frac") return String(Math.round((s.def + (atHeadroom ? -0.01 : 0.01)) * 100) / 100);
   // the tile and place deadlines sit at the ceiling: one lower keeps them under it
   if (k === "tileTimeoutMs" || k === "placeTimeoutMs") return String(s.def - 1);
   // the bundle's permits sit at the calls in flight: one fewer keeps them within it
@@ -119,7 +121,7 @@ describe("the cross-checks", () => {
     expect(() => readSettings({ ...env("heapShareApi", "0.9"), ...env("heapShareSearch", "0.2") })).toThrow(/heap shares .* must sum to at most 1/u);
     expect(() => readSettings(env("heapShareApi", "0.3"))).toThrow(/must leave WEB_HEAP_HEADROOM_FRACTION/u);
     expect(() => readSettings(env("liveMaxFraction", "0.3"))).toThrow(/WEB_LIVE_MAX_FRACTION .* must hold the heap shares/u);
-    expect(HEAP_SHARE_KEYS.reduce((a, k) => a + SETTING_DEFAULTS[k], 0)).toBeCloseTo(0.38, 9);
+    expect(HEAP_SHARE_KEYS.reduce((a, k) => a + SETTING_DEFAULTS[k], 0)).toBeCloseTo(0.4, 9);
   });
 
   it("the background cap below the calls in flight", () => {
@@ -176,7 +178,7 @@ describe("at boot", () => {
     expect(SEARCH_HELD_RULE).toEqual({ freshMs: SETTINGS.searchHeldFreshMs, maxStaleMs: SETTINGS.searchHeldMaxStaleMs });
     expect(CATALOGUE_RULE).toEqual({ freshMs: SETTINGS.catalogueFreshMs, maxStaleMs: SETTINGS.catalogueMaxStaleMs });
     expect([SEARCH_HELD_TIMEOUT_MS, SITEMAP_API_TIMEOUT_MS]).toEqual([8_000, 8_000]);
-    expect(HEAP_SHARES).toEqual({ api: 0.16, search: 0.06, sitemap: 0.06, motorway: 0.07, station: 0.03 });
+    expect(HEAP_SHARES).toEqual({ api: 0.16, search: 0.06, sitemap: 0.06, motorway: 0.07, station: 0.03, place: 0.02 });
     expect([HEAP_HEADROOM_FRACTION, LIVE_MAX_FRACTION]).toEqual([0.6, 0.8]);
     expect([API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, DEFAULT_TILE_TIMEOUT_MS, DEFAULT_PLACE_TIMEOUT_MS]).toEqual([4, "VIAFREI_API_MAX_IN_FLIGHT", 2_000, 2_000]);
     expect([SETTINGS.upstreamIdleMs, SETTINGS.keepAliveTimeoutMs, SETTINGS.headersTimeoutMs]).toEqual([UPSTREAM_IDLE_MS, KEEP_ALIVE_TIMEOUT_MS, HEADERS_TIMEOUT_MS]);

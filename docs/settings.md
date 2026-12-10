@@ -12,7 +12,7 @@ its range or the values do not fit together:
   read granted in time has that long to run; `WEB_LIMITER_LATE_START_MS` is below `WEB_LIMITER_MIN_START_MS`; the tile and place deadlines are at most `WEB_READ_TIMEOUT_CEILING_MS`;
 - `WEB_HEADERS_TIMEOUT_MS` is above `WEB_KEEP_ALIVE_TIMEOUT_MS`, which is above `WEB_UPSTREAM_IDLE_MS`;
 - `WEB_DEGRADED_REFRESH_S` is at most `WEB_DEGRADED_REFRESH_MAX_S`;
-- the five heap shares sum to at most 1, leave `WEB_HEAP_HEADROOM_FRACTION` of the old space, and fit under
+- the six heap shares sum to at most 1, leave `WEB_HEAP_HEADROOM_FRACTION` of the old space, and fit under
   `WEB_LIVE_MAX_FRACTION`;
 - `WEB_BACKGROUND_MAX_IN_FLIGHT` is below `VIAFREI_API_MAX_IN_FLIGHT` (the pages keep a permit; 1 when that is 1);
 - `WEB_PLACE_CARDS_BUNDLE_PERMITS` is at most `VIAFREI_API_MAX_IN_FLIGHT` (a bundled read could never start); equal is
@@ -66,6 +66,7 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_HEAP_SHARE_SITEMAP` | 0.06 | 0.006–1 | lib/heap-budget.ts `HEAP_SHARES.sitemap` | The sitemaps' held lists' share of the old space. |
 | `WEB_HEAP_SHARE_MOTORWAY` | 0.07 | 0.007–1 | lib/heap-budget.ts `HEAP_SHARES.motorway` | The motorway fragment cache's share of the old space. |
 | `WEB_HEAP_SHARE_STATION` | 0.03 | 0.003–1 | lib/heap-budget.ts `HEAP_SHARES.station` | The station fragment cache's share of the old space. |
+| `WEB_HEAP_SHARE_PLACE` | 0.02 | 0.002–1 | lib/heap-budget.ts `HEAP_SHARES.place` | The kept place keys' share of the old space: the slug → key and name answers and the picked points. |
 | `WEB_HEAP_HEADROOM_FRACTION` | 0.6 | 0.06–0.9 | lib/heap-budget.ts `HEAP_HEADROOM_FRACTION` | The least part of the old space the stores together leave to everything else. |
 | `WEB_LIVE_MAX_FRACTION` | 0.8 | 0.08–1 | scripts/place-heap-load.ts `LIVE_MAX_FRACTION` | The most of the old space the heap may hold after a full collection, every store full. |
 | `WEB_SEARCH_HELD_TIMEOUT_MS` | 8000 | 800–80000 | blocks/site-search.ts `SEARCH_HELD_TIMEOUT_MS` | A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). |
@@ -123,7 +124,6 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_STATION_NAMES_TTL_MS` | 600000 | 60000–6000000 | lib/station-names.ts `STATION_NAMES_TTL_MS` | Station names are read again after this. |
 | `WEB_STATION_NAMES_RETRY_MS` | 60000 | 6000–600000 | lib/station-names.ts `STATION_NAMES_RETRY_MS` | A failed ask is repeated after this long, not on every page. |
 | `WEB_SLUG_NAME_RETRY_MS` | 60000 | 6000–600000 | lib/place.ts `SLUG_NAME_RETRY_MS` | #1279 review: how soon a slug whose key came without a name asks the digest for it again. |
-| `WEB_SLUG_KEYS_MAX` | 12000 | 1200–120000 | lib/place.ts `SLUG_KEYS_MAX` | How many slug → key answers the shell keeps (every Gemeinde, ~11 000, fits; the bound stops a walk over invented slugs). |
 | `WEB_GEOIP_RECHECK_MS` | 3600000 | 360000–36000000 | location/geoip.ts `GEOIP_RECHECK_MS` | How often the shared reader looks whether the monthly refresh replaced the file (a rename keeps the old inode open). |
 | `WEB_TRY_IT_MAX_AGE_MS` | 86400000 | 8640000–864000000 | lib/try-it.ts `TRY_IT_MAX_AGE_MS` | The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. |
 | `WEB_TRY_IT_MAX_BYTES` | 64000 | 6400–640000 | lib/try-it.ts `TRY_IT_MAX_BYTES` | The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). |
@@ -158,6 +158,7 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_SITEMAP_STORE_CEILING_BYTES` | 25165824 | 2516583–251658240 | lib/sitemap-api.ts `SITEMAP_API_BUDGET_BYTES` (ceiling) | The most held heap the sitemaps' store may have, whatever its share. |
 | `WEB_MOTORWAY_STORE_CEILING_BYTES` | 16777216 | 1677722–167772160 | lib/motorway.ts `MOTORWAY_FRAGMENT_CACHE_BYTES` (ceiling) | The most held heap the motorway fragments may have, whatever their share. |
 | `WEB_STATION_STORE_CEILING_BYTES` | 8388608 | 838861–83886080 | lib/station.ts `STATION_FRAGMENT_CACHE_BYTES` (ceiling) | The most held heap the station fragments may have, whatever their share. |
+| `WEB_PLACE_STORE_CEILING_BYTES` | 8388608 | 838861–83886080 | lib/place.ts `PLACE_KEYS_BYTES` (ceiling) | The most held heap the kept place keys may have, whatever their share (12 000 slugs with key and name measured 2.75 MiB, as many picks 1.95 MiB). |
 | `WEB_NEWS_PAGE_LIMIT` | 100 | 10–1000 | blocks/news-traffic.ts `NEWS_PAGE_LIMIT` | Closures asked per page of the news read. |
 | `WEB_NEWS_MAX_PAGES` | 3 | 1–30 | blocks/news-traffic.ts `NEWS_MAX_PAGES` | Pages of the news read at most. |
 | `WEB_FUEL_STATIONS_READ` | 25 | 3–25 | blocks/place-fuel.ts `FUEL_STATIONS_READ` | Stations the fuel card reads, nearest first; at most 25, the data ruling's bound, at least the 3 it shows. |

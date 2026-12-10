@@ -51,6 +51,7 @@ export const SETTING_SPECS = {
   heapShareSitemap: { env: "WEB_HEAP_SHARE_SITEMAP", def: 0.06, kind: "frac", min: 0.006, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.sitemap`", doc: "The sitemaps' held lists' share of the old space." },
   heapShareMotorway: { env: "WEB_HEAP_SHARE_MOTORWAY", def: 0.07, kind: "frac", min: 0.007, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.motorway`", doc: "The motorway fragment cache's share of the old space." },
   heapShareStation: { env: "WEB_HEAP_SHARE_STATION", def: 0.03, kind: "frac", min: 0.003, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.station`", doc: "The station fragment cache's share of the old space." },
+  heapSharePlace: { env: "WEB_HEAP_SHARE_PLACE", def: 0.02, kind: "frac", min: 0.002, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.place`", doc: "The kept place keys' share of the old space: the slug → key and name answers and the picked points." },
   heapHeadroomFraction: { env: "WEB_HEAP_HEADROOM_FRACTION", def: 0.6, kind: "frac", min: 0.06, max: 0.9, usedIn: "lib/heap-budget.ts `HEAP_HEADROOM_FRACTION`", doc: "The least part of the old space the stores together leave to everything else." },
   liveMaxFraction: { env: "WEB_LIVE_MAX_FRACTION", def: 0.8, kind: "frac", min: 0.08, max: 1.0, usedIn: "scripts/place-heap-load.ts `LIVE_MAX_FRACTION`", doc: "The most of the old space the heap may hold after a full collection, every store full." },
   searchHeldTimeoutMs: { env: "WEB_SEARCH_HELD_TIMEOUT_MS", def: 8000, kind: "int", min: 800, max: 80_000, usedIn: "blocks/site-search.ts `SEARCH_HELD_TIMEOUT_MS`", doc: "A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`)." },
@@ -109,7 +110,6 @@ export const SETTING_SPECS = {
   stationNamesTtlMs: { env: "WEB_STATION_NAMES_TTL_MS", def: 600_000, kind: "int", min: 60_000, max: 6_000_000, usedIn: "lib/station-names.ts `STATION_NAMES_TTL_MS`", doc: "Station names are read again after this." },
   stationNamesRetryMs: { env: "WEB_STATION_NAMES_RETRY_MS", def: 60_000, kind: "int", min: 6000, max: 600_000, usedIn: "lib/station-names.ts `STATION_NAMES_RETRY_MS`", doc: "A failed ask is repeated after this long, not on every page." },
   slugNameRetryMs: { env: "WEB_SLUG_NAME_RETRY_MS", def: 60_000, kind: "int", min: 6000, max: 600_000, usedIn: "lib/place.ts `SLUG_NAME_RETRY_MS`", doc: "#1279 review: how soon a slug whose key came without a name asks the digest for it again." },
-  slugKeysMax: { env: "WEB_SLUG_KEYS_MAX", def: 12_000, kind: "int", min: 1200, max: 120_000, usedIn: "lib/place.ts `SLUG_KEYS_MAX`", doc: "How many slug \u2192 key answers the shell keeps (every Gemeinde, ~11 000, fits; the bound stops a walk over invented slugs)." },
   geoipRecheckMs: { env: "WEB_GEOIP_RECHECK_MS", def: 3_600_000, kind: "int", min: 360_000, max: 36_000_000, usedIn: "location/geoip.ts `GEOIP_RECHECK_MS`", doc: "How often the shared reader looks whether the monthly refresh replaced the file (a rename keeps the old inode open)." },
   tryItMaxAgeMs: { env: "WEB_TRY_IT_MAX_AGE_MS", def: 86_400_000, kind: "int", min: 8_640_000, max: 864_000_000, usedIn: "lib/try-it.ts `TRY_IT_MAX_AGE_MS`", doc: "The page's own ceiling (#992 \"no example answer older than 24 h\"); the MCP side's is far shorter." },
   tryItMaxBytes: { env: "WEB_TRY_IT_MAX_BYTES", def: 64_000, kind: "int", min: 6400, max: 640_000, usedIn: "lib/try-it.ts `TRY_IT_MAX_BYTES`", doc: "The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response)." },
@@ -143,6 +143,7 @@ export const SETTING_SPECS = {
   sitemapStoreCeilingBytes: { env: "WEB_SITEMAP_STORE_CEILING_BYTES", def: 25_165_824, kind: "int", min: 2_516_583, max: 251_658_240, usedIn: "lib/sitemap-api.ts `SITEMAP_API_BUDGET_BYTES` (ceiling)", doc: "The most held heap the sitemaps' store may have, whatever its share." },
   motorwayStoreCeilingBytes: { env: "WEB_MOTORWAY_STORE_CEILING_BYTES", def: 16_777_216, kind: "int", min: 1_677_722, max: 167_772_160, usedIn: "lib/motorway.ts `MOTORWAY_FRAGMENT_CACHE_BYTES` (ceiling)", doc: "The most held heap the motorway fragments may have, whatever their share." },
   stationStoreCeilingBytes: { env: "WEB_STATION_STORE_CEILING_BYTES", def: 8_388_608, kind: "int", min: 838_861, max: 83_886_080, usedIn: "lib/station.ts `STATION_FRAGMENT_CACHE_BYTES` (ceiling)", doc: "The most held heap the station fragments may have, whatever their share." },
+  placeStoreCeilingBytes: { env: "WEB_PLACE_STORE_CEILING_BYTES", def: 8_388_608, kind: "int", min: 838_861, max: 83_886_080, usedIn: "lib/place.ts `PLACE_KEYS_BYTES` (ceiling)", doc: "The most held heap the kept place keys may have, whatever their share (12 000 slugs with key and name measured 2.75 MiB, as many picks 1.95 MiB)." },
   newsPageLimit: { env: "WEB_NEWS_PAGE_LIMIT", def: 100, kind: "int", min: 10, max: 1000, usedIn: "blocks/news-traffic.ts `NEWS_PAGE_LIMIT`", doc: "Closures asked per page of the news read." },
   newsMaxPages: { env: "WEB_NEWS_MAX_PAGES", def: 3, kind: "int", min: 1, max: 30, usedIn: "blocks/news-traffic.ts `NEWS_MAX_PAGES`", doc: "Pages of the news read at most." },
   fuelStationsRead: { env: "WEB_FUEL_STATIONS_READ", def: 25, kind: "int", min: 3, max: 25, usedIn: "blocks/place-fuel.ts `FUEL_STATIONS_READ`", doc: "Stations the fuel card reads, nearest first; at most 25, the data ruling's bound, at least the 3 it shows." },
@@ -199,7 +200,7 @@ const RULE_PAIRS: readonly (readonly [SettingKey, SettingKey])[] = [
   ["apiDefaultFreshMs", "apiDefaultMaxStaleMs"], ["drivingRulesFreshMs", "drivingRulesMaxStaleMs"], ["locationFreshMs", "locationMaxStaleMs"], ["stationsNearFreshMs", "stationsNearMaxStaleMs"],
   ["speedCamerasFreshMs", "speedCamerasMaxStaleMs"], ["searchHeldFreshMs", "searchHeldMaxStaleMs"], ["catalogueFreshMs", "catalogueMaxStaleMs"],
 ];
-export const HEAP_SHARE_KEYS = ["heapShareApi", "heapShareSearch", "heapShareSitemap", "heapShareMotorway", "heapShareStation"] as const;
+export const HEAP_SHARE_KEYS = ["heapShareApi", "heapShareSearch", "heapShareSitemap", "heapShareMotorway", "heapShareStation", "heapSharePlace"] as const;
 
 /** The settings that must fit together; each failure names the variables. */
 function crossChecks(s: Settings): void {
