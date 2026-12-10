@@ -9,7 +9,7 @@ import { nowTitle, PAGE_HEAD_COPY, pageDescription } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, createApiLimiter } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { citiesCard, crossingsCard, fetchMotorwayPageFromApi, junctionSlug, renderMotorwayPage, roadNowKind, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
+import { citiesCard, crossingsCard, exitNowKind, fetchMotorwayPageFromApi, junctionSlug, renderMotorwayPage, roadNowKind, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
@@ -184,6 +184,13 @@ describe("the road's now-title (#1173; prod 0.11.7's digest `roadNowKind`)", () 
   it("the page's title is the now-title while the read is fresh, the evergreen one when it is stale", async () => {
     const fresh = motorwayHeadOf("A3", htmlOf((await page("en", { offered: PROPOSED })).r), "en");
     expect(fresh.title).toBe(nowTitle("en", "A3", "closure"));
+  });
+  it("an exit's (the digest's `exitNowTitle`): a closure, a jam, roadworks or nothing at the junction, never a warning", () => {
+    expect(exitNowKind(cond({ closures: 1, jams: 4, warnings: 2, roadworks: 9 }), false)).toBe("closure");
+    expect(exitNowKind(cond({ closures: 0, jams: 1, warnings: 2, roadworks: 9 }), false)).toBe("jam");
+    expect(exitNowKind(cond({ closures: 0, jams: 0, warnings: 2, roadworks: 9 }), false)).toBe("roadworks");
+    expect(exitNowKind(cond({ closures: 0, jams: 0, warnings: 2, roadworks: 0 }), false)).toBe("nothing");
+    expect(exitNowKind(cond({ closures: 1, jams: 0, warnings: 0, roadworks: 0 }), true)).toBeNull();
   });
 });
 
@@ -514,7 +521,8 @@ describe("the exit page from the API", () => {
     const head = motorwayHeadOf("A3", htmlOf(r), "de");
     expect(head.exit).toEqual({ name: "AS Passau-Nord", lat: 48.6, lon: 13.4 });
     expect(head.canonical).toBe("/de/autobahn/a3/exit-115-passau-nord");
-    expect(head.title).toBe(fill(BLOCKS_COPY.de.mw.exitSeo.title, { road: "A3", exit: "AS Passau-Nord" }));
+    // #1173: a fresh reading leads the exit's title with what is reported at the junction ("A3 AS Passau-Nord")
+    expect((["closure", "jam", "roadworks", "nothing"] as const).map((k) => nowTitle("de", "A3 AS Passau-Nord", k))).toContain(head.title);
     // #1310 B2, prod 0.11.7's exit description: the evergreen builder with the junction, its motorway and its Land
     expect(head.description).toBe(pageDescription("de", { kind: "exit", name: "AS Passau-Nord", road: "A3", land: (BLOCKS_COPY.de.entries.lands as Readonly<Record<string, string>>)["09"] ?? null }));
     expect(head.intro).toMatch(/^Bei AS Passau-Nord auf der A3 jetzt gemeldet: /u);

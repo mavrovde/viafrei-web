@@ -775,7 +775,9 @@
         "AS": "križovatka {n}",
         "AK": "diaľničný uzol {n}",
         "AD": "diaľničné rozvetvenie {n}"
-      }
+      },
+      "radiusStart": "Začiatok okruhu ({a})",
+      "radiusEnd": "Koniec okruhu ({b})"
     }
   },
   "fuel": {

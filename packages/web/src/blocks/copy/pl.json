@@ -775,7 +775,9 @@
         "AS": "węzeł {n}",
         "AK": "skrzyżowanie autostrad {n}",
         "AD": "rozwidlenie autostrad {n}"
-      }
+      },
+      "radiusStart": "Początek promienia ({a})",
+      "radiusEnd": "Koniec promienia ({b})"
     }
   },
   "fuel": {

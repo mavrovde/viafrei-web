@@ -735,7 +735,9 @@
         "AS": "nó {n}",
         "AK": "nó de autoestradas {n}",
         "AD": "bifurcação de autoestradas {n}"
-      }
+      },
+      "radiusStart": "Início do seu raio ({a})",
+      "radiusEnd": "Fim do seu raio ({b})"
     }
   },
   "fuel": {

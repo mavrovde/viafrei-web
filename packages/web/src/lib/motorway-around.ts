@@ -134,6 +134,11 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
   const chosenInside = chosen !== null && a.stretch !== null && chosen.lo >= a.stretch.lo && chosen.hi <= a.stretch.hi;
   const reset = chosen !== null && !chosenInside && withMain;
   const span = chosenInside ? chosen : a.stretch;
+  const idsOf = (sp: { readonly lo: number; readonly hi: number }): { readonly lo: string; readonly hi: string } | null => {
+    const lo = junctions[sp.lo]?.id;
+    const hi = junctions[sp.hi]?.id;
+    return lo === undefined || hi === undefined ? null : { lo, hi };
+  };
   const code = (j: number | undefined): string | null => (j === undefined ? null : (junctions[j]?.id.split(":").pop() ?? null));
   const main =
     !withMain || span === null
@@ -143,6 +148,14 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
           choice: { from: code(span.lo), to: code(span.hi), ...(dir === null ? {} : { dir }) },
           layers: layers === null ? null : new Set(layers),
           charging: chargingAskOf(new URLSearchParams(ev)),
+          // the form's radius variant (prod 0.11.7's digest `filterHtml` with `radiusKm`): the radius's junctions, the
+          // address's own stretch preselected only inside it, its path kept by the layer links
+          radius: {
+            km: radius.km,
+            within: a.stretch === null ? null : idsOf(a.stretch),
+            chosen: chosenInside && chosen !== null && cj !== null ? { lo: cj[chosen.lo]?.id ?? "", hi: cj[chosen.hi]?.id ?? "" } : null,
+            keptPath: choice?.path ?? "",
+          },
         }).catch(() => null);
   const mainHtml = main !== null && main.kind === "page" ? motorwayHeadOf(road, main.html).html : null;
   const html = renderMotorwayAround(lang, a, { ...v, chosen, mainFollows: mainHtml !== null, chosenInside: mainHtml !== null && chosenInside, reset: mainHtml !== null && reset, liveUnavailable: res.state === "stale" }, read, now);

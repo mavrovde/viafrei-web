@@ -735,7 +735,9 @@
         "AS": "{n} junction",
         "AK": "{n} interchange",
         "AD": "{n} three-way interchange"
-      }
+      },
+      "radiusStart": "Start of your radius ({a})",
+      "radiusEnd": "End of your radius ({b})"
     }
   },
   "fuel": {

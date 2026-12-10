@@ -735,7 +735,9 @@
         "AS": "tilslutningsanlæg {n}",
         "AK": "motorvejskryds {n}",
         "AD": "motorvejsforgrening {n}"
-      }
+      },
+      "radiusStart": "Start på din radius ({a})",
+      "radiusEnd": "Slut på din radius ({b})"
     }
   },
   "fuel": {

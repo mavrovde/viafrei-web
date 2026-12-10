@@ -775,7 +775,9 @@
         "AS": "sankryža {n}",
         "AK": "greitkelių sankryža {n}",
         "AD": "greitkelių atšaka {n}"
-      }
+      },
+      "radiusStart": "Spindulio pradžia ({a})",
+      "radiusEnd": "Spindulio pabaiga ({b})"
     }
   },
   "fuel": {

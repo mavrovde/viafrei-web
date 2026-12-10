@@ -755,7 +755,9 @@
         "AS": "ieșirea {n}",
         "AK": "nodul de autostrăzi {n}",
         "AD": "bifurcația de autostrăzi {n}"
-      }
+      },
+      "radiusStart": "Începutul razei ({a})",
+      "radiusEnd": "Sfârșitul razei ({b})"
     }
   },
   "fuel": {

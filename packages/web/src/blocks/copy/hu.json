@@ -735,7 +735,9 @@
         "AS": "{n} csomópont",
         "AK": "{n} autópálya-csomópont",
         "AD": "{n} autópálya-elágazás"
-      }
+      },
+      "radiusStart": "A sugár eleje ({a})",
+      "radiusEnd": "A sugár vége ({b})"
     }
   },
   "fuel": {

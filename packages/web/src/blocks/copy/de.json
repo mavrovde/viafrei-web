@@ -735,7 +735,9 @@
         "AS": "AS {n}",
         "AK": "AK {n}",
         "AD": "AD {n}"
-      }
+      },
+      "radiusStart": "Anfang des Umkreises ({a})",
+      "radiusEnd": "Ende des Umkreises ({b})"
     }
   },
   "fuel": {

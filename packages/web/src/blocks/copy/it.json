@@ -735,7 +735,9 @@
         "AS": "svincolo {n}",
         "AK": "interconnessione autostradale {n}",
         "AD": "diramazione autostradale {n}"
-      }
+      },
+      "radiusStart": "Inizio del raggio ({a})",
+      "radiusEnd": "Fine del raggio ({b})"
     }
   },
   "fuel": {

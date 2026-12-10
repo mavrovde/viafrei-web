@@ -82,3 +82,29 @@ describe("the stretch-and-direction form from the API's junctions", () => {
     }
   });
 });
+
+describe("the radius variant (#890, #901 D12, G5.3; the digest's filterHtml with radiusKm)", () => {
+  const radius = (chosen: { lo: string; hi: string } | null, keptPath = "") => ({ km: 25, within: { lo: "lcl:101", hi: "lcl:103" }, chosen, keptPath });
+
+  it("lists the radius's junctions only, its blank options naming where the radius begins and ends, nothing preselected", () => {
+    const html = motorwayFilterHtml("de", "A7", JS, choice({ stretch: "rendsburg-to-hamburg-nordwest" }), null, true, radius(null));
+    const c = BLOCKS_COPY.de.mw.filter;
+    for (const name of ["from", "to"]) {
+      const opts = all(html, `select[name="${name}"] option`);
+      expect(opts.map((o) => val(o))).toEqual(["", "rendsburg", "neumuenster", "hamburg-nordwest"]);
+      expect(opts.some((o) => has(o, "selected"))).toBe(false);
+    }
+    expect(text(all(html, 'select[name="from"] option')[0]!)).toBe(fill(c.radiusStart, { a: "2 Rendsburg" }));
+    expect(text(all(html, 'select[name="to"] option')[0]!)).toBe(fill(c.radiusEnd, { b: "4 Hamburg-Nordwest" }));
+    // the line under the form names the radius and the stretch it shows
+    expect(text(first(html, "p.motorway__shown")!)).toBe("Gezeigt: Ihr Umkreis von 25 km, AK Rendsburg – AD Hamburg-Nordwest");
+  });
+
+  it("preselects the address's own stretch inside the radius, and the layer links keep the address's path", () => {
+    const html = motorwayFilterHtml("de", "A7", JS, { stretch: { lo: 2, hi: 2 }, dir: null, path: "", query: {} }, null, true, radius({ lo: "lcl:102", hi: "lcl:102" }, "/neumuenster-to-neumuenster"));
+    expect(val(first(html, 'select[name="from"] option[selected]'))).toBe("neumuenster");
+    expect(val(first(html, 'select[name="to"] option[selected]'))).toBe("neumuenster");
+    expect(text(first(html, "p.motorway__shown")!)).toBe("Gezeigt: Ihr Umkreis von 25 km, AS Neumünster");
+    expect(all(html, "a.motorway__layerall").map((a) => a.attrs["href"])).toContain("/de/autobahn/a7/neumuenster-to-neumuenster");
+  });
+});

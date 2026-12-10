@@ -755,7 +755,9 @@
         "AS": "mezgls {n}",
         "AK": "autobānu krustojums {n}",
         "AD": "autobānu atzarojums {n}"
-      }
+      },
+      "radiusStart": "Rādiusa sākums ({a})",
+      "radiusEnd": "Rādiusa beigas ({b})"
     }
   },
   "fuel": {

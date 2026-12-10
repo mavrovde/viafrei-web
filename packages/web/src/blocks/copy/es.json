@@ -735,7 +735,9 @@
         "AS": "salida {n}",
         "AK": "enlace {n}",
         "AD": "bifurcación {n}"
-      }
+      },
+      "radiusStart": "Inicio de su radio ({a})",
+      "radiusEnd": "Fin de su radio ({b})"
     }
   },
   "fuel": {

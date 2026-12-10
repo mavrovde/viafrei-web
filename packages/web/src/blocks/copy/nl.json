@@ -735,7 +735,9 @@
         "AS": "aansluiting {n}",
         "AK": "knooppunt {n}",
         "AD": "splitsing {n}"
-      }
+      },
+      "radiusStart": "Begin van je straal ({a})",
+      "radiusEnd": "Einde van je straal ({b})"
     }
   },
   "fuel": {

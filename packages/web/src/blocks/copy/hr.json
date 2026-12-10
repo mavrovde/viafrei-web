@@ -755,7 +755,9 @@
         "AS": "čvor {n}",
         "AK": "križanje autocesta {n}",
         "AD": "račvanje autocesta {n}"
-      }
+      },
+      "radiusStart": "Početak kruga ({a})",
+      "radiusEnd": "Kraj kruga ({b})"
     }
   },
   "fuel": {

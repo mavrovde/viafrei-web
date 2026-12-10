@@ -735,7 +735,9 @@
         "AS": "sortie {n}",
         "AK": "échangeur {n}",
         "AD": "bifurcation {n}"
-      }
+      },
+      "radiusStart": "Début de votre rayon ({a})",
+      "radiusEnd": "Fin de votre rayon ({b})"
     }
   },
   "fuel": {

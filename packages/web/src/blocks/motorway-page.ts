@@ -37,7 +37,7 @@ import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
 import { choiceJunctionsOf, choiceOf, type ChoiceAsk, type MotorwayChoice } from "../lib/motorway-choice.js";
 import { MOTORWAY_LAYERS } from "../lib/motorway.js";
-import { formJunctionsOf, motorwayFilterHtml } from "./motorway-filter-form.js";
+import { formJunctionsOf, motorwayFilterHtml, type FormRadius } from "./motorway-filter-form.js";
 import { askHtml, banStatesOf, faqHtml, lorryBanHtml, roadLengthKm, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
 
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
@@ -136,6 +136,16 @@ export function roadNowKind(d: Conditions, stale: boolean): NowKind | null {
   if (stale) return null;
   const n = countsOf(d);
   return n.closures > 0 ? "closure" : n.jams > 0 ? "jam" : n.warnings > 0 ? "disruption" : n.roadworks > 0 ? "roadworks" : "nothing";
+}
+
+/**
+ * What is reported AT an exit now, its title's lead (#1173; the digest's `exitNowTitle`, which prod 0.11.7's exit pages
+ * carry): a closure, a jam, roadworks or `nothing` at the junction, never a warning; null without a fresh reading.
+ */
+export function exitNowKind(d: Conditions, stale: boolean): NowKind | null {
+  if (stale) return null;
+  const n = countsOf(d);
+  return n.closures > 0 ? "closure" : n.jams > 0 ? "jam" : n.roadworks > 0 ? "roadworks" : "nothing";
 }
 
 /** The road-wide counts; none without the road's reading. */
@@ -525,6 +535,8 @@ export async function fetchMotorwayPageFromApi(
     readonly pages?: number;
     /** The charging filter's parameters (`chargingAskOf`); none by default. */
     readonly charging?: ChargingAsk;
+    /** A render for the visitor's radius (the around block's main): the form's radius variant (`FormRadius`). */
+    readonly radius?: FormRadius | null;
   } = {},
   nowOf: () => Date = () => new Date(),
 ): Promise<MotorwayApiAnswer> {
@@ -578,7 +590,7 @@ export async function fetchMotorwayPageFromApi(
     exitP,
     banP,
   ]);
-  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen);
+  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null);
   return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
 }
 
@@ -719,7 +731,7 @@ export function unlinkAbsentJunctions(html: string): string {
   return html.replace(/<a(?: class="mw-in")? href="#(mw-j-[^"]+)">(.*?)<\/a>/gsu, (all, id: string, inner: string) => (ids.has(id) ? all : inner));
 }
 
-export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null): MotorwayApiAnswer {
+export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null, radius: FormRadius | null = null): MotorwayApiAnswer {
   const { cond: cond0, list, timeline, crossings, weather, roadWeather, places, along = null, exitWays = null, lines = null, parking = null, carParks = null, charging = null, speed = null } = reads;
   const d = cond0 === null ? null : conditionsOf(cond0.data);
   if (cond0 === null || d === null) return { kind: "unavailable" };
@@ -731,8 +743,10 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const c = BLOCKS_COPY[lang].mw.page;
   const words = BLOCKS_COPY[lang].mw;
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
-  const nowKind = exit === null ? roadNowKind(d, cond.stale) : null;
-  const title = exit !== null ? fill(words.exitSeo.title, { road, exit: exit.name }) : nowKind === null ? fill(words.seo.title, { road }) : nowTitle(lang, road, nowKind);
+  const nowKind = exit === null ? roadNowKind(d, cond.stale) : exitNowKind(d, cond.stale);
+  // the title leads with what is reported now (the road's, or at the exit "A3 AS Passau-Nord"), else the evergreen one
+  const title =
+    nowKind !== null ? nowTitle(lang, exit === null ? road : `${road} ${exit.name}`, nowKind) : exit !== null ? fill(words.exitSeo.title, { road, exit: exit.name }) : fill(words.seo.title, { road });
   const description = motorwayDescription(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;
@@ -771,7 +785,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const formJs = formJunctionsOf(list, road);
   const formChoice = chosen ?? (segment === undefined || formJs === null ? null : choiceOf(formJs, { stretch: segment }));
   const fewerLayers = layers !== null && layers.size < MOTORWAY_LAYERS.length;
-  const form = motorwayFilterHtml(lang, road, formJs, formChoice, layers, fewerLayers || (formChoice !== null && (formChoice.stretch !== null || formChoice.dir !== null)));
+  const form = motorwayFilterHtml(lang, road, formJs, formChoice, layers, fewerLayers || (formChoice !== null && (formChoice.stretch !== null || formChoice.dir !== null)), radius);
   const SEARCH = "\u0000mws\u0000";
   const body =
     liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale }, now) +

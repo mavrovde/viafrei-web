@@ -760,7 +760,9 @@
         "AS": "křižovatka {n}",
         "AK": "dálniční křižovatka {n}",
         "AD": "dálniční rozvětvení {n}"
-      }
+      },
+      "radiusStart": "Začátek okruhu ({a})",
+      "radiusEnd": "Konec okruhu ({b})"
     }
   },
   "fuel": {

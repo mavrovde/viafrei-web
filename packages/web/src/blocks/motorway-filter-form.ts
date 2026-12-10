@@ -13,6 +13,10 @@ import { motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import type { BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
+import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
+
+/** The around block's words (the radius's shown line). */
+const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, (typeof AROUND_COPY.langs)["de"]>>;
 
 type Typed = "AS" | "AK" | "AD";
 type FormJunction = ChoiceJunction & { readonly type: Typed | null };
@@ -85,39 +89,73 @@ function layerLinksOf(lang: Lang, road: string, kept: string): string {
 }
 
 /**
+ * A render for the visitor's position (#890, #901 D12, #983; the digest's `filterHtml` with `radiusKm`): the main block
+ * shows the radius's stretch, so the form lists the radius's junctions only (`within`, by junction id), its blank options
+ * name where the radius begins and ends, it preselects only the address's own stretch inside the radius (`chosen`; never
+ * one derived from the position, G5.3), the layer links keep the address's own path (`keptPath`), and the line under it
+ * names the radius.
+ */
+export type FormRadius = {
+  readonly km: number;
+  readonly within: { readonly lo: string; readonly hi: string } | null;
+  readonly chosen: { readonly lo: string; readonly hi: string } | null;
+  readonly keptPath: string;
+};
+
+/**
  * The form: nothing for a road of fewer than two junctions. `chosen`: the address's choice (null on the bare page),
  * whose stretch is preselected and whose path the layer links keep; `layers`: the address's layer choice (null: every
  * layer); `variant`: a stretch, direction or layer page, which says under the form what it shows.
  */
-export function motorwayFilterHtml(lang: Lang, road: string, js: readonly FormJunction[] | null, chosen: MotorwayChoice | null, layers: ReadonlySet<string> | null, variant: boolean): string {
+export function motorwayFilterHtml(lang: Lang, road: string, js: readonly FormJunction[] | null, chosen: MotorwayChoice | null, layers: ReadonlySet<string> | null, variant: boolean, radius: FormRadius | null = null): string {
   if (js === null || js.length < 2) return "";
   const c = BLOCKS_COPY[lang].mw.filter;
   const { slugs } = routeSlugs(js);
-  const lo = chosen?.stretch?.lo ?? null;
-  const hi = chosen?.stretch?.hi ?? null;
+  const at = (id: string): number | null => {
+    const i = js.findIndex((j) => j.id === id);
+    return i < 0 ? null : i;
+  };
+  const spanOf = (s: { readonly lo: string; readonly hi: string } | null): { readonly lo: number; readonly hi: number } | null => {
+    const a = s === null ? null : at(s.lo);
+    const b = s === null ? null : at(s.hi);
+    return a === null || b === null ? null : { lo: Math.min(a, b), hi: Math.max(a, b) };
+  };
+  const within = radius === null ? null : spanOf(radius.within);
+  const own = radius === null ? (chosen?.stretch ?? null) : spanOf(radius.chosen);
+  const lo = own?.lo ?? null;
+  const hi = own?.hi ?? null;
   const dir = chosen?.dir ?? null;
   const labels = junctionLabels(lang, js);
   // the junctions' names are names (`translate="no"` once on the select); the blank option is the page's own words
-  const opts = (sel: number | null, blank: string): string =>
-    `<option value="" translate="yes">${esc(blank)}</option>` + js.map((_j, i) => `<option value="${esc(slugs[i] ?? "")}"${sel === i ? " selected" : ""}>${esc(labels[i] ?? "")}</option>`).join("");
+  const span = within ?? { lo: 0, hi: js.length - 1 };
+  const blankOf = (blank: string, end: "a" | "b"): string => (within === null ? blank : fill(end === "a" ? c.radiusStart : c.radiusEnd, { [end]: labels[end === "a" ? within.lo : within.hi] ?? "" }));
+  const opts = (sel: number | null, blank: string, end: "a" | "b"): string =>
+    `<option value="" translate="yes">${esc(blankOf(blank, end))}</option>` +
+    js.map((_j, i) => (i < span.lo || i > span.hi ? "" : `<option value="${esc(slugs[i] ?? "")}"${sel === i ? " selected" : ""}>${esc(labels[i] ?? "")}</option>`)).join("");
   const first = js[0]!;
   const last = js[js.length - 1]!;
   const radio = (v: string, label: string, on: boolean): string => `<label><input type="radio" name="dir" value="${v}"${on ? " checked" : ""}> ${label}</label>`;
   const boxes = MOTORWAY_LAYERS.map((l) => `<label class="chip"><input type="checkbox" name="layer" value="${l}"${layers === null || layers.has(l) ? " checked" : ""}> ${esc(c.layer[l])}</label>`).join("");
-  const kept = chosen?.path ?? "";
+  const kept = radius === null ? (chosen?.path ?? "") : radius.keptPath;
   const stretch = chosen?.stretch ?? null;
   const a = stretch === null ? undefined : js[stretch.lo];
   const b = stretch === null ? undefined : js[stretch.hi];
   const shownParts = [
-    a === undefined || b === undefined ? null : fillHtml(c.shown, { a: signedHtml(lang, a), b: signedHtml(lang, b) }),
+    a === undefined || b === undefined
+      ? null
+      : radius === null
+        ? fillHtml(c.shown, { a: signedHtml(lang, a), b: signedHtml(lang, b) })
+        : a === b
+          ? fillHtml(AROUND_WORDS[lang].around.shownRadiusOne, { r: String(radius.km), a: signedHtml(lang, a) })
+          : fillHtml(AROUND_WORDS[lang].around.shownRadius, { r: String(radius.km), a: signedHtml(lang, a), b: signedHtml(lang, b) }),
     dir === null ? null : fillHtml(c.shownDir, { name: nameHtml((dir === "pos" ? last : first).name) }),
   ].filter((x): x is string => x !== null);
   const shown = !variant ? "" : `<p class="motorway__shown">${shownParts.join(" · ")}${dir === null ? "" : ` <span class="motorway__note">${esc(c.noDirection)}</span>`}</p>`;
   return (
     `<form class="motorway__filter" method="get" action="${esc(motorwayPath(lang, road))}">` +
     `<fieldset><legend>${esc(c.head)}</legend>` +
-    `<label>${esc(c.from)} <select name="from" translate="no">${opts(lo, c.start)}</select></label> ` +
-    `<label>${esc(c.to)} <select name="to" translate="no">${opts(hi, c.end)}</select></label>` +
+    `<label>${esc(c.from)} <select name="from" translate="no">${opts(lo, c.start, "a")}</select></label> ` +
+    `<label>${esc(c.to)} <select name="to" translate="no">${opts(hi, c.end, "b")}</select></label>` +
     `<p class="motorway__radios"><span>${esc(c.dir)}:</span> ${radio("", esc(c.both), dir === null)} ${radio("pos", fillHtml(c.towards, { name: nameHtml(last.name) }), dir === "pos")} ${radio("neg", fillHtml(c.towards, { name: nameHtml(first.name) }), dir === "neg")}</p>` +
     `<fieldset class="motorway__layers"><legend>${esc(c.layers)}</legend>${boxes}<input type="hidden" name="f" value="1"> ${layerLinksOf(lang, road, kept)}</fieldset>` +
     `<p><noscript><button type="submit">${esc(c.apply)}</button></noscript> <a href="${esc(motorwayPath(lang, road))}">${esc(c.whole)}</a></p>` +

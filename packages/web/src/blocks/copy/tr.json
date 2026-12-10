@@ -735,7 +735,9 @@
         "AS": "{n} kavşağı",
         "AK": "{n} otoyol kavşağı",
         "AD": "{n} otoyol ayrımı"
-      }
+      },
+      "radiusStart": "Yarıçapın başlangıcı ({a})",
+      "radiusEnd": "Yarıçapın sonu ({b})"
     }
   },
   "fuel": {
