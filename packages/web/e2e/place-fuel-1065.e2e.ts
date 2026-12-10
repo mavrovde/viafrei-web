@@ -21,7 +21,6 @@ import { PLACE_FUEL_PATH } from "../src/lib/place-fuel.js";
 import { all } from "@viafrei/design/testing";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
-import { startRealDigest } from "./real-digest.js";
 import { startShell } from "./server.js";
 import { API, BEARER } from "../test/refresh-api.js";
 
@@ -35,7 +34,6 @@ const FUEL_DATA = /€\/l|EUR\/l|MTS-K|Markttransparenzstelle|Beispiel-Tankstell
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
 let mcp: { url: string; refreshes: string[]; close(): Promise<void> };
 let geoDir: string;
 
@@ -66,18 +64,16 @@ async function startMcp(): Promise<typeof mcp> {
 const fuelCard = (html: string): string => /<article class="pcard[^"]*" id="pcard-fuel"[\s\S]*?<\/article>/.exec(html)?.[0] ?? "";
 
 beforeAll(async () => {
-  digest = await startRealDigest();
   mcp = await startMcp();
   geoDir = mkdtempSync(join(tmpdir(), "vf-1065-geo-"));
   const here = fileURLToPath(new URL(".", import.meta.url));
   execFileSync("node", [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: API.key, GEOIP_FILE: join(geoDir, "geoip.vfgeo"), WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: API.key, GEOIP_FILE: join(geoDir, "geoip.vfgeo"), WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
   await mcp?.close();
   if (geoDir) rmSync(geoDir, { recursive: true, force: true });
 });

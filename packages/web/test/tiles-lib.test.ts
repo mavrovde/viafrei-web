@@ -34,8 +34,6 @@ describe("readEnv — the shell's whole configuration", () => {
   it("defaults to loopback, 2 s and no tag; refuses a bad origin or deadline; knows no database variable", () => {
     expect(readEnv({})).toEqual({ tileTimeoutMs: 2000, placeTimeoutMs: 2000, apiUrl: LOCAL_API_URL, googleTag: undefined, geoipFile: undefined });
     expect(readEnv({ WEB_TILE_TIMEOUT_MS: "500", GOOGLE_TAG: "G-0" })).toEqual({ tileTimeoutMs: 500, placeTimeoutMs: 2000, apiUrl: LOCAL_API_URL, googleTag: "G-0", geoipFile: undefined });
-    // the digest's address is no setting any more: a DIGEST_URL left in an environment is not read
-    expect(readEnv({ DIGEST_URL: "digest:8791" })).toEqual(readEnv({}));
     expect(() => readEnv({ WEB_TILE_TIMEOUT_MS: "50" })).toThrow(/WEB_TILE_TIMEOUT_MS/);
     // #709: a page's deadline is its own and moves alone; #1166: never above the two-second ceiling.
     expect(readEnv({ WEB_PLACE_TIMEOUT_MS: "2000" })).toMatchObject({ tileTimeoutMs: 2000, placeTimeoutMs: 2000 });

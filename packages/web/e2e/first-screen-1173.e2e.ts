@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -33,13 +33,13 @@ const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 const CONSENT = ".consent[role=dialog]";
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 const shells: ChildProcess[] = [];
 const base = (port: number): string => `http://127.0.0.1:${String(port)}`;
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
-  const env = { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" };
+  digest = await startApiStandIn();
+  const env = { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1" };
   shells.push(await startShell(PORT, env));
   const csv = PROBE_ROW + readFileSync(join(HERE, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8");
   execFileSync(process.execPath, [join(HERE, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", GEO_FILE, "--min-de-ranges", "1"], { input: csv, encoding: "utf8" });

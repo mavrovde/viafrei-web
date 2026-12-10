@@ -21,7 +21,6 @@ import { all, text } from "@viafrei/design/testing";
 import { mustShow } from "@viafrei/digest";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "./real-digest.js";
 import { startShell } from "./server.js";
 import { snapshotOf } from "../test/api-mock.js";
 
@@ -34,22 +33,19 @@ const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 const FOLDS = "details.pcard__fold, details.now__fold, details.ampel__mapfold";
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
 let shell: ChildProcess;
 let api: Server;
 const base = `http://127.0.0.1:${String(PORT)}`;
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
   api = await startFuelApi();
   const apiUrl = `http://127.0.0.1:${String((api.address() as AddressInfo).port)}`;
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url, VIAFREI_API_URL: apiUrl, VIAFREI_API_KEY: "test-site-key-0123456789" });
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: apiUrl, VIAFREI_API_KEY: "test-site-key-0123456789" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
   await new Promise<void>((r) => (api === undefined ? r() : api.close(() => r())));
 });
 

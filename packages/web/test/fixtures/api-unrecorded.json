@@ -1898,6 +1898,454 @@
           }
         }
       }
+    },
+    "getPoi": {
+      "example": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: one pharmacy",
+        "value": {
+          "data": {
+            "id": 4711,
+            "name": "Pharmacy Pößfül",
+            "category": "amenity",
+            "kind": "pharmacy",
+            "brand": null,
+            "operator": null,
+            "street": "Marktweg",
+            "number": "1",
+            "postcode": "10001",
+            "place": "Kansilkamp",
+            "location": {
+              "lat": 47.609833,
+              "lon": 7.897242
+            },
+            "dataAsOf": "2026-02-26",
+            "sourceFamily": "osm",
+            "partOf": {
+              "kind": "place",
+              "slug": "kansilkamp",
+              "name": "Kansilkamp"
+            }
+          },
+          "meta": {
+            "requestId": "example-request-0001",
+            "generatedAt": "2026-03-30T00:00:00Z",
+            "language": "en",
+            "asOf": null,
+            "freshness": [
+              {
+                "family": "osm",
+                "dataAsOf": null,
+                "ageS": null,
+                "staleAfterS": 9007199254740991,
+                "stale": false,
+                "lastCheckedAt": null
+              }
+            ],
+            "attribution": [
+              {
+                "family": "osm",
+                "domain": "places",
+                "publisher": "OSM-Standortdaten: © OpenStreetMap-Mitwirkende, ODbL 1.0",
+                "text": "OSM-Standortdaten: © OpenStreetMap-Mitwirkende, ODbL 1.0",
+                "licence": "ODbL 1.0",
+                "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+                "shareAlike": true,
+                "shareAlikeOffer": "https://viafrei.de/impressum",
+                "termsUrl": "https://www.openstreetmap.org/copyright",
+                "sourceUrl": "https://www.openstreetmap.org/copyright"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "notesByFamily": {},
+            "warnings": [
+              {
+                "code": "partial",
+                "detail": "A source family that could answer was withheld under the key's licence terms."
+              }
+            ]
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/pois/4711"
+          }
+        }
+      }
+    },
+    "getFuelNational": {
+      "example": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: illustrative national figures",
+        "value": {
+          "data": {
+            "windowSeconds": 3600,
+            "grades": [
+              {
+                "grade": "e5",
+                "sample": 12873,
+                "medianEur": "1.769",
+                "cheapestEur": "1.589",
+                "cheapest": {
+                  "brand": "Belnan",
+                  "name": "Belnan Namüningen",
+                  "street": "Hauptstraße",
+                  "houseNo": "12",
+                  "postcode": "24103",
+                  "city": "Kiel",
+                  "town": "Kiel",
+                  "observedAt": "2026-03-29T23:52:00Z"
+                },
+                "observedFrom": "2026-03-29T23:00:00Z",
+                "observedTo": "2026-03-29T23:59:00Z"
+              },
+              {
+                "grade": "e10",
+                "sample": 12544,
+                "medianEur": "1.709",
+                "cheapestEur": "1.529",
+                "cheapest": {
+                  "brand": "Dumnie",
+                  "name": "Dumnie Schömpingbach",
+                  "street": null,
+                  "houseNo": null,
+                  "postcode": "20095",
+                  "city": "Hamburg",
+                  "town": "Hamburg",
+                  "observedAt": "2026-03-29T23:48:00Z"
+                },
+                "observedFrom": "2026-03-29T23:00:00Z",
+                "observedTo": "2026-03-29T23:59:00Z"
+              },
+              {
+                "grade": "diesel",
+                "sample": 13010,
+                "medianEur": "1.659",
+                "cheapestEur": "1.479",
+                "cheapest": {
+                  "brand": "Sockri",
+                  "name": "Sockri Nombörbrück",
+                  "street": "Ringstraße",
+                  "houseNo": "3",
+                  "postcode": "80331",
+                  "city": "München",
+                  "town": "München",
+                  "observedAt": "2026-03-29T23:55:00Z"
+                },
+                "observedFrom": "2026-03-29T23:00:00Z",
+                "observedTo": "2026-03-29T23:59:00Z"
+              }
+            ]
+          },
+          "meta": {
+            "requestId": "example-request-0001",
+            "generatedAt": "2026-03-30T00:00:00Z",
+            "language": "de",
+            "attribution": [
+              "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet"
+            ],
+            "attributionUrl": "https://creativecommons.tankerkoenig.de",
+            "notes": {
+              "purpose": "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt."
+            }
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/fuel/national"
+          }
+        }
+      }
+    },
+    "listRoadSituations": {
+      "b51": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: two events on the B 51, one in force, one ended",
+        "value": {
+          "data": {
+            "road": "B51",
+            "state": null,
+            "more": false,
+            "items": [
+              {
+                "closedAt": null,
+                "closes": true,
+                "detail": "Fahrbahnerneuerung",
+                "detourVia": "L 587",
+                "end": "2026-12-20T16:00:00Z",
+                "endedAt": null,
+                "eventType": "roadworks",
+                "firstSeen": "2026-11-19T10:00:00Z",
+                "fresh": true,
+                "gemeinde": {
+                  "ags": "05515000",
+                  "name": "Münster",
+                  "slug": "muenster"
+                },
+                "group": "now",
+                "inForce": true,
+                "kind": "roadworks",
+                "lastSeen": "2026-12-01T18:40:00Z",
+                "lat": 51.9607,
+                "lon": 7.6261,
+                "place": "zwischen Münster-Nord und Greven",
+                "publicationId": "pub-1",
+                "sourceFamily": "nrw_strassen",
+                "sourceId": "nrw-1",
+                "start": "2026-11-20T06:00:00Z"
+              },
+              {
+                "closedAt": "2026-11-28T09:00:00Z",
+                "closes": false,
+                "detail": null,
+                "detourVia": null,
+                "end": null,
+                "endedAt": "2026-11-28T09:00:00Z",
+                "eventType": "accident",
+                "firstSeen": "2026-11-28T07:12:00Z",
+                "fresh": true,
+                "gemeinde": null,
+                "group": "ended",
+                "inForce": false,
+                "kind": "accident",
+                "lastSeen": "2026-11-28T08:58:00Z",
+                "lat": null,
+                "lon": null,
+                "place": null,
+                "publicationId": "pub-2",
+                "sourceFamily": "nrw_strassen",
+                "sourceId": "nrw-2",
+                "start": "2026-11-28T07:10:00Z"
+              }
+            ]
+          },
+          "meta": {
+            "requestId": "mock-request",
+            "generatedAt": "2026-12-01T18:45:25Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:44:41Z",
+            "freshness": [],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "attribution": [
+              {
+                "family": "nrw_strassen",
+                "domain": "roads",
+                "publisher": "Straßen.NRW",
+                "text": "Straßen.NRW, Datenlizenz Deutschland – Namensnennung – Version 2.0",
+                "licence": "dl-de/by-2-0",
+                "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": null,
+                "sourceUrl": null
+              }
+            ]
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/roads/B51/situations"
+          }
+        }
+      }
+    },
+    "listMotorwayFuelOptions": {
+      "a3": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet: one service area's station on the A3",
+        "value": {
+          "data": {
+            "road": "A3",
+            "windowSeconds": 259200,
+            "stations": [
+              {
+                "id": "00000000-0000-4000-8000-000000000003",
+                "slug": "aral-rasthof-pentling-a3-0000000003",
+                "brand": "Aral",
+                "name": "Rasthof Pentling",
+                "address": {
+                  "street": "A3",
+                  "number": null,
+                  "postcode": "93080",
+                  "place": "Pentling"
+                },
+                "junction": null,
+                "serviceArea": "Rasthof Pentling",
+                "distanceM": 1200,
+                "openingState": "open",
+                "prices": [
+                  {
+                    "fuel": "diesel",
+                    "priceEur": 1.899,
+                    "reportedAt": "2026-12-01T17:50:00Z",
+                    "current": true
+                  },
+                  {
+                    "fuel": "e5",
+                    "priceEur": 1.999,
+                    "reportedAt": "2026-12-01T17:50:00Z",
+                    "current": true
+                  }
+                ],
+                "location": {
+                  "lat": 49.0,
+                  "lon": 12.05
+                },
+                "reportedClosed": false,
+                "current": true,
+                "sourceFamily": "tankerkoenig"
+              }
+            ]
+          },
+          "meta": {
+            "requestId": "mock-request",
+            "generatedAt": "2026-12-01T18:45:25Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:44:41Z",
+            "freshness": [],
+            "notes": {
+              "condition": [],
+              "purpose": [
+                "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt."
+              ]
+            },
+            "warnings": [],
+            "attribution": [
+              {
+                "family": "tankerkoenig",
+                "domain": "energy",
+                "publisher": "Tankerkönig fuel prices (MTS-K) — fetched on a person's request",
+                "text": "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet",
+                "licence": "CC BY 4.0 plus the MTS-K purpose limitation",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://creativecommons.tankerkoenig.de",
+                "sourceUrl": "https://creativecommons.tankerkoenig.de"
+              }
+            ]
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/motorways/A3/fuel-options"
+          }
+        }
+      }
+    },
+    "getMapRailDelays": {
+      "now": {
+        "summary": "SYNTHETIC, in the shape of viafrei-api's feat/release-a-search: two stations with delays",
+        "value": {
+          "data": {
+            "licence": "CC BY-SA 4.0",
+            "lines": "Die Bahn-Ebene mit Verspätungsfarben und markierten Linien beruht auf Daten aus DELFI-Realtime SIRI ET, die unter CC BY-SA (Share-alike) stehen: wer sie weitergibt oder daraus etwas Neues ableitet, muss das Ergebnis unter derselben Lizenz und mit diesen Quellenangaben weitergeben. Diese Ebene geben wir weiter unter CC BY-SA 4.0.\nBahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet\nEchtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet",
+            "items": [
+              {
+                "slug": "koeln-hbf",
+                "state": "late",
+                "label": "Köln Hbf"
+              },
+              {
+                "slug": "hamburg-hbf",
+                "state": "bad",
+                "label": "Hamburg Hbf"
+              }
+            ]
+          },
+          "meta": {
+            "requestId": "mock-request",
+            "generatedAt": "2026-12-01T18:45:25Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:44:41Z",
+            "freshness": [],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "attribution": [
+              {
+                "family": "db_stada",
+                "domain": "transit",
+                "publisher": "Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet",
+                "text": "Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://developers.deutschebahn.com",
+                "sourceUrl": "https://developers.deutschebahn.com"
+              },
+              {
+                "family": "delfi_siri_et_zz",
+                "domain": "transit",
+                "publisher": "DELFI e.V. via Mobilithek",
+                "text": "Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet",
+                "licence": "CC BY-SA",
+                "licenceUrl": "https://www.dcat-ap.de/def/licenses/cc-by-sa",
+                "shareAlike": true,
+                "shareAlikeOffer": "https://viafrei.de/impressum",
+                "termsUrl": "https://mobilithek.info/offers/832259263033151488",
+                "sourceUrl": "https://mobilithek.info/offers/832259263033151488"
+              }
+            ]
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/map/layers/rail-delays"
+          }
+        }
+      },
+      "none": {
+        "summary": "SYNTHETIC: no station drawn, nothing credited, lines empty",
+        "value": {
+          "data": {
+            "licence": "CC BY-SA 4.0",
+            "lines": "",
+            "items": []
+          },
+          "meta": {
+            "requestId": "mock-request",
+            "generatedAt": "2026-12-01T18:45:25Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:44:41Z",
+            "freshness": [],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": [],
+            "attribution": []
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/map/layers/rail-delays"
+          }
+        }
+      }
+    },
+    "getPlaceByAgs": {
+      "regensburg": {
+        "summary": "SYNTHETIC, a proposed operation has no real response yet",
+        "value": {
+          "data": {
+            "ags": "09362000",
+            "name": "Regensburg",
+            "slug": "regensburg",
+            "state": "09",
+            "stateName": "Bayern",
+            "location": {
+              "lat": 49.0134,
+              "lon": 12.1016
+            }
+          },
+          "meta": {
+            "requestId": "mock-request",
+            "generatedAt": "2026-12-01T18:45:25Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:44:00Z",
+            "freshness": [],
+            "attribution": []
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/places/by-ags/09362000"
+          }
+        }
+      }
     }
   },
   "fields": {
@@ -2476,6 +2924,65 @@
           "truckpark_static": 51100
         },
         "otherwise": null
+      }
+    },
+    "ChargingSite.terms": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "schema": {
+        "type": "object",
+        "required": [
+          "open247",
+          "card",
+          "free",
+          "public"
+        ],
+        "properties": {
+          "open247": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "card": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "free": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "public": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "description": "The terms of use the site's charge points state, per term (open247 open around the clock, card ad-hoc card payment, free free of charge, public public access): true when stated, false when stated otherwise, null when the publisher states nothing. The site's charging filter (ev_term) keeps a site whose asked terms are all true, and says where the terms come from.",
+      "x-source": "the main app's digest, cards/charging (CHARGING_TERMS, the ev_term filter, #1081 phase 2)",
+      "x-example": {
+        "summary": "SYNTHETIC: open around the clock and public, card and free not stated",
+        "operationId": "listChargingOptions",
+        "rows": "data",
+        "by": "id",
+        "values": {},
+        "otherwise": {
+          "open247": true,
+          "card": null,
+          "free": null,
+          "public": true
+        }
       }
     }
   },

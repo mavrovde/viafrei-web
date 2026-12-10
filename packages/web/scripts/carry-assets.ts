@@ -133,7 +133,7 @@ export function planCarry(sources: readonly CarrySource[], currentFiles: readonl
   return { carried, dropped };
 }
 
-const DIGEST_REF = /^[^\s@]+@sha256:([0-9a-f]{64})$/;
+const IMAGE_REF = /^[^\s@]+@sha256:([0-9a-f]{64})$/;
 
 /** Which earlier images the build names: none, the first build, or digest references. */
 type Named = { readonly refs: readonly string[]; readonly firstBuild: boolean; readonly namesImages: boolean };
@@ -157,7 +157,7 @@ function checkStage(previousDir: string, n: Named): void {
 /** The 64-hex digest of each reference, refused unless every one is pinned by digest and the supplied directories are exactly those. */
 function suppliedHexes(previousDir: string, refs: readonly string[]): string[] {
   const hexes = refs.map((r) => {
-    const m = DIGEST_REF.exec(r);
+    const m = IMAGE_REF.exec(r);
     if (m === null) throw new Error(`carry-assets: ${r} is not pinned by digest (<image>@sha256:<64 hex>)`);
     return m[1] as string;
   });

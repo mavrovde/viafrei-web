@@ -26,6 +26,7 @@ import { chargingBlockHtml, type Point, type PointState, type Site } from "./cha
 import { mapPart } from "./map-app.js";
 import { distanceText } from "./place-fuel.js";
 import { cardHtml, freshHtml, listHtml } from "./motorway-card.js";
+import { sidRoadGateHtml } from "../lib/sid.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 export type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
@@ -173,8 +174,12 @@ function osmParkingHtml(lang: Lang, carParks: BlockRead, rows: readonly Record<s
   return `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(c.parking.osm)}</strong></p><ul class="pcard__list">${list}</ul>${cap}${credits}${offerHtml(lang)}</div>`;
 }
 
-/** The parking card: the operators' sites in today's groups, then OpenStreetMap's car parks in a block of their own. */
-export function parkingCard(lang: Lang, parking: BlockRead | null, carParks: BlockRead | null, js: readonly LayerJunction[], now: Date): string {
+/**
+ * The parking card: the operators' sites in today's groups, then OpenStreetMap's car parks in a block of their own.
+ * A listed site whose reading viafrei-api withholds behind the SID terms (`termsRequired`) stands without its figure, and
+ * the card carries today's gate under the source lines (#707): the button, the terms, the road and those sites' ids.
+ */
+export function parkingCard(lang: Lang, road: string, parking: BlockRead | null, carParks: BlockRead | null, js: readonly LayerJunction[], now: Date): string {
   const c = BLOCKS_COPY[lang].mw;
   const title = c.cards.kind.parking;
   if (parking === null || !Array.isArray(parking.data)) return cardHtml(lang, "parking", title, null, parking === null ? "" : freshHtml(lang, parking, now), `<p class="motorway__error">${esc(c.parking.error)}</p>`);
@@ -185,13 +190,14 @@ export function parkingCard(lang: Lang, parking: BlockRead | null, carParks: Blo
   const autohof = ordered.some((x) => groupOf(str(x["kind"]), str(x["name"])) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "";
   const cap = listed.length < all.length ? `<p class="motorway__more">${esc(fill(c.parking.cap, { n: listed.length, m: all.length }))}</p>` : "";
   const credits = ordered.length === 0 ? "" : creditsFor(lang, parking, new Set(ordered.map((x) => str(x["sourceFamily"]) ?? "")));
+  const gate = sidRoadGateHtml(lang, road, ordered.filter((x) => x["termsRequired"] === true).flatMap((x) => str(x["id"]) ?? []));
   // OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its line and the ODbL offer
   const osmAll = carParks !== null && isObj(carParks.data) ? arr(carParks.data["carParks"]).filter(isObj) : [];
   const osmRows = osmAll.slice(0, OSM_PARKING_SHOWN);
   const osm = carParks === null || osmRows.length === 0 ? "" : osmParkingHtml(lang, carParks, osmRows, osmAll.length);
   const n = rows.length + (osm === "" ? 0 : osmRows.length);
   const body = rows.length === 0 && osm === "" ? `<p class="motorway__none">${esc(c.parking.none)}</p>` : listMore(lang, rows);
-  return cardHtml(lang, "parking", title, n, freshHtml(lang, parking, now), (rows.length === 0 && osm !== "" ? "" : body) + autohof + cap + credits + osm);
+  return cardHtml(lang, "parking", title, n, freshHtml(lang, parking, now), (rows.length === 0 && osm !== "" ? "" : body) + autohof + cap + credits + gate + osm);
 }
 
 /** The free lorry space today's assistant example names: a lorry park or rest area with the most free spaces, fresh. */

@@ -11,17 +11,17 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const PORT = 8933;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  stub = await startStubDigest({}, 5000, { fullCards: true });
-  shell = await startShell(PORT, { DIGEST_URL: stub.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  stub = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

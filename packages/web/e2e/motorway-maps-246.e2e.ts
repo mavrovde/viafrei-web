@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8955;
@@ -35,13 +35,13 @@ const ON = { latitude: 52.5512, longitude: 9.4513, accuracy: 20 };
 
 let browser: Browser;
 let shell: ChildProcess | undefined;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
+  digest = await startApiStandIn();
   const csv = A7_ROW + readFileSync(join(HERE, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8");
   execFileSync(process.execPath, [join(HERE, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", GEO_FILE, "--min-de-ranges", "1"], { input: csv, encoding: "utf8" });
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1", GEOIP_FILE: GEO_FILE });
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1", GEOIP_FILE: GEO_FILE });
   browser = await chromium.launch();
 });
 afterAll(async () => {

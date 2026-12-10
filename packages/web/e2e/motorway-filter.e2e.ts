@@ -24,7 +24,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { junctionSlugs, stretchSlug, towardsSlug } from "@viafrei/ingest";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8873;
@@ -41,11 +41,11 @@ const ON = { latitude: 52.5512, longitude: 9.4513, accuracy: 20 };
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shells.push(await startShell(PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" }));
+  digest = await startApiStandIn();
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1" }));
   browser = await chromium.launch();
 });
 afterAll(async () => {

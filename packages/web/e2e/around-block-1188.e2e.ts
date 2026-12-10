@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
 import { energyPath } from "../src/site/energy.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG } from "./energy-autohof.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8941;
@@ -22,11 +22,11 @@ const BASE = `http://127.0.0.1:${String(PORT)}`;
 const BOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest({ energy: "autohof" });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

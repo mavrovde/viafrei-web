@@ -32,7 +32,7 @@ import { placePath } from "../src/site/places.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { HOME_REFRESH_CONTENT, pathFor } from "../src/site/pages.js";
 import { homeReload } from "../src/lib/auto-reload.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
 
@@ -52,13 +52,13 @@ const HOME_AT = (lang: "de" | "en"): string => `${pathFor("start", lang)}?at=ags
 const NEVER_FOLDED = ["#pcard-roads", "#pcard-warnings", "#pcard-fuel"] as const;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const url = (path: string): string => `http://127.0.0.1:${String(PORT)}${path}`;
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {

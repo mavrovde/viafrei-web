@@ -26,7 +26,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { junctionSlugs, towardsSlug } from "@viafrei/ingest";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const ON_PORT = 8846;
@@ -46,12 +46,12 @@ const SHOTS = process.env["TMPDIR"] ?? "/tmp";
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shells.push(await startShell(ON_PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" }));
-  shells.push(await startShell(OFF_PORT, { ...ID, DIGEST_URL: digest.url }));
+  digest = await startApiStandIn();
+  shells.push(await startShell(ON_PORT, { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1" }));
+  shells.push(await startShell(OFF_PORT, { ...ID, VIAFREI_API_URL: digest.url }));
   browser = await chromium.launch();
 });
 afterAll(async () => {

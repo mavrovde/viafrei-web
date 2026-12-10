@@ -17,7 +17,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 /** #1176: on a phone a place's cards after the first (a station's area: every card) are folded; a person opens a card's fold first. */
@@ -40,14 +40,14 @@ const NOT_FAST = "Parkhaus Cäcilienstraße";
 let browser: Browser;
 let shell: ChildProcess | undefined;
 let paged: ChildProcess | undefined;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
-let pagedDigest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let pagedDigest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  [digest, pagedDigest] = await Promise.all([startRealDigest(), startRealDigest({ pageSize: 1 })]);
+  [digest, pagedDigest] = await Promise.all([startApiStandIn(), startApiStandIn()]);
   [shell, paged] = await Promise.all([
-    startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" }),
-    startShell(PAGED_PORT, { DIGEST_URL: pagedDigest.url, WEB_TILE_TIMEOUT_MS: "2000" }),
+    startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" }),
+    startShell(PAGED_PORT, { VIAFREI_API_URL: pagedDigest.url, WEB_TILE_TIMEOUT_MS: "2000" }),
   ]);
   browser = await chromium.launch();
   // a first render warms the shell and the digest's caches, so no test meets a card still loading (and swapped in place)

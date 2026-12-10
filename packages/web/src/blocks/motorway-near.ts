@@ -9,7 +9,6 @@
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
-import { PENDING_GET_OPERATIONS } from "../api/pending-operations.js";
 import { HOME_COPY } from "../home/copy.js";
 import { cellKey } from "../location/ladder.js";
 import { isPlaceSlug } from "../site/places.js";
@@ -91,7 +90,8 @@ export async function nearWhereOf(cache: ApiCache, lang: Lang, key: string, o: {
   const ags = /^ags:(\d{8})$/u.exec(key)?.[1];
   if (ags !== undefined) {
     const r = await cache.get<unknown>("/v1/places/by-ags/{ags}", { ags }, opts);
-    if (r.state === "not-found") return Object.hasOwn(PENDING_GET_OPERATIONS, "/v1/places/by-ags/{ags}") ? { kind: "failed" } : { kind: "none" };
+    // the API's 404 is no Gemeinde of that key
+    if (r.state === "not-found") return { kind: "none" };
     if (r.state !== "fresh" && r.state !== "stale") return { kind: "failed" };
     const d = r.envelope.data;
     const name = isObj(d) ? str(d["name"]) : null;

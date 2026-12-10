@@ -16,7 +16,7 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8976;
@@ -28,13 +28,13 @@ const PAGES = [pathFor("start", "de"), placePath("en", "koeln"), "/en/motorway/a
 const MIN_BETA = 18 * 16;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const base = `http://127.0.0.1:${String(PORT)}`;
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

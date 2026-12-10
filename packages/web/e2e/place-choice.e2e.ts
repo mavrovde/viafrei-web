@@ -9,17 +9,17 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const PORT = 8834;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

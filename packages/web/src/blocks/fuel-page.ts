@@ -7,9 +7,8 @@
  * clock, town, Land, nearest junction), the link to the national prices and the sources.
  *
  * The reads:
- *   - `getFuelStation` by the page's slug (`getFuelStation.fuelId` takes it: proposed, `PENDING_KEY_PARAMETERS`), with
- *     `FuelStationData.slug` (proposed). Until the API takes the slug its 404 is unavailable (`keyNotFound`), never
- *     the 404 page; another slug in the answer is a 301.
+ *   - `getFuelStation` by the page's slug (`getFuelStation.fuelId` takes it since the release-A contract), with
+ *     `FuelStationData.slug`. Its 404 is the 404 page (`keyNotFound`); another slug in the answer is a 301.
  *   - `describeLocation` at the station's point: the town (its place page), the Land, the nearest junction, each
  *     credited to the family the answer names for it, as the charging page reads them.
  * The page itself shows no price: the prices are a person's request (`fuelStationApiRoute`), behind the same gate.
@@ -175,7 +174,7 @@ const blockOf = (answer: Answer): BlockRead | null => {
 
 export type FuelStationRead = { readonly kind: "ok"; readonly read: BlockRead; readonly station: FuelPageStation } | { readonly kind: "moved"; readonly slug: string } | { readonly kind: "missing" } | { readonly kind: "failed" };
 
-/** The station by its page's slug: its 404 is no page once the API takes slugs (unavailable until then), another slug a move. */
+/** The station by its page's slug: its 404 is no page, another slug a move. */
 export async function readFuelStation(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<FuelStationRead> {
   if (!isEnergySlug(slug)) return { kind: "missing" };
   const answer = await cache.get<unknown>(FUEL_STATION_API_PATH, { fuelId: slug }, { apiLang: apiLangOf(lang), first: true, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });

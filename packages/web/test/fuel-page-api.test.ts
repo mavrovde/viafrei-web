@@ -54,9 +54,9 @@ describe("the fuel station page from the API", () => {
     expect(a.head.html).not.toMatch(/1[.,]799|undefined|\{[a-z]+\}/u);
   });
 
-  it("another slug in the answer is a 301; today's API (no slug taken: 404) a 503, never the 404 page; a malformed slug asks nothing", async () => {
+  it("another slug in the answer is a 301; the API's 404 the 404 page; a malformed slug asks nothing", async () => {
     expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => station({ slug: "belnan-neu-beispielweg-2" }) }).cache })).toEqual({ kind: "redirect", to: "/de/fuel/belnan-neu-beispielweg-2" });
-    expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => problem(404, "not-found") }).cache })).toEqual({ kind: "unavailable" });
+    expect(await resolveFuelPageFromApi("de", SLUG, { cache: api({ getFuelStation: () => problem(404, "not-found") }).cache })).toEqual({ kind: "missing" });
     const none = api();
     expect(await resolveFuelPageFromApi("de", "Not A Slug", { cache: none.cache })).toEqual({ kind: "missing" });
     expect(none.m.calls).toEqual([]);

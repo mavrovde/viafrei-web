@@ -28,7 +28,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GTAG_ORIGIN, contentSecurityPolicy } from "../src/security/csp.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { LIMITS } from "../scripts/budget.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ENTRY = process.env["WEB_E2E_ENTRY"] ?? join(PKG, "dist", "server", "entry.mjs"); // the override of server.ts
@@ -38,11 +38,11 @@ const FAKE_TAG = "G-0"; // a placeholder; never a real measurement id (GA rule 3
 
 const servers: ChildProcess[] = [];
 let browser: Browser;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 
 async function boot(port: number, tag: string): Promise<void> {
   const child = spawn("node", [ENTRY], {
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: tag, CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", DIGEST_URL: stub.url },
+    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: tag, CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", VIAFREI_API_URL: stub.url },
     stdio: "ignore",
   });
   servers.push(child);
@@ -85,7 +85,7 @@ beforeAll(async () => {
   if (!existsSync(ENTRY)) {
     throw new Error(`${ENTRY} is missing — run \`npm run web:build\` first; this suite refuses to pass on nothing`);
   }
-  stub = await startStubDigest({});
+  stub = await startApiStandIn();
   await Promise.all([boot(NO_TAG_PORT, ""), boot(TAG_PORT, FAKE_TAG)]);
   browser = await chromium.launch();
 });

@@ -62,21 +62,17 @@ describe("the mock answers the contract and nothing else", () => {
     expect(m.refused).toEqual(["listPlaces: kind", "listNearby: categories"]);
   });
 
-  it("widens a released parameter's bounds (x-proposed-changes) only when offered, and offers all of Release A together", async () => {
+  it("serves what Release A took into the contract with nothing offered: the 22 languages, the POI and the national fuel", async () => {
     const today = createApiMock();
     const get = (m: ReturnType<typeof createApiMock>, p: string) => m.fetch(`${API_BASE}${p}`, { headers: {}, signal: AbortSignal.timeout(1000) }).then((r) => r.status);
-    // every mock serves the 22-language widening (RELEASE_A_LANGS): the site passes the page's language to every read
     expect(await get(today, "/v1/place-cards?at=50.9,6.9&lang=ru")).toBe(200);
-    expect(await get(today, "/v1/pois/4711")).toBe(404);
-    expect(await get(today, "/v1/fuel/national")).toBe(404);
-    const a = createApiMock({ offered: RELEASE_A });
-    expect(await get(a, "/v1/place-cards?at=50.9,6.9&lang=ru")).toBe(200);
-    expect(await get(a, "/v1/road-conditions?at=50.9,6.9&lang=lv")).toBe(200);
-    expect(await get(a, "/v1/road-conditions?at=50.9,6.9&lang=xx")).toBe(400);
-    expect(await get(a, "/v1/pois/4711")).toBe(200);
-    expect(await get(a, "/v1/fuel/national")).toBe(200);
-    for (const k of Object.keys(PROPOSED_CHANGES)) expect(RELEASE_A).toContain(k);
-    expect(RELEASE_A).toEqual(expect.arrayContaining(["getPoi", "getFuelNational", "listPlaceCards.lang", "listCatalogue.min_population"]));
+    expect(await get(today, "/v1/road-conditions?at=50.9,6.9&lang=lv")).toBe(200);
+    expect(await get(today, "/v1/road-conditions?at=50.9,6.9&lang=xx")).toBe(400);
+    expect(await get(today, "/v1/pois/4711")).toBe(200);
+    expect(await get(today, "/v1/fuel/national")).toBe(200);
+    // the contract holds every widening the proposals asked for: none is left to offer
+    expect(Object.keys(PROPOSED_CHANGES)).toEqual([]);
+    for (const k of RELEASE_A) expect(PROPOSED_CHANGES[k] ?? OPS.find((o) => o.operationId === k)?.proposed, k).toBeTruthy();
   });
 
   it("matches a literal segment before a parameter", async () => {
@@ -177,7 +173,7 @@ describe("the site's client against the API's document", () => {
     const released = new Set(Object.values(RELEASED.paths).flatMap((p) => Object.values(p ?? {}).map((o) => (o as { operationId?: string }).operationId)));
     for (const [k, v] of Object.entries(doc["x-proposed-operations"] ?? {})) {
       expect(k, k).toMatch(/^(?:GET|POST) \/v1\//u);
-      expect(Object.keys(RELEASED.paths), `${k} is released`).not.toContain(k.slice(4));
+      expect(Object.keys(RELEASED.paths), `${k} is released`).not.toContain(k.split(" ")[1]);
       expect((v as { description?: string }).description, k).toMatch(/\w/u);
       expect((v as { "x-source"?: string })["x-source"], k).toMatch(/main app's digest/u);
     }
@@ -218,7 +214,7 @@ describe("the site's client against the API's document", () => {
 
   it("keeps the examples' frame: every proposed example names itself synthetic", () => {
     expect(Object.keys(opById("getGermanyNow").examples).sort()).toEqual(["example"]);
-    expect(Object.keys(UNRECORDED.answers).sort()).toEqual(["getGermanyNow", "getMotorwayTimeline", "getStateFacts", "getStateTimeline", "listCatalogue", "listMotorwayCrossings", "listMotorwayRoadWeather", "listMotorwayWeatherWarnings", "listNeighbouringPlaces"]);
+    expect(Object.keys(UNRECORDED.answers).sort()).toEqual(["getFuelNational", "getGermanyNow", "getMapRailDelays", "getMotorwayTimeline", "getPlaceByAgs", "getPoi", "getStateFacts", "getStateTimeline", "listCatalogue", "listMotorwayCrossings", "listMotorwayFuelOptions", "listMotorwayRoadWeather", "listMotorwayWeatherWarnings", "listNeighbouringPlaces", "listRoadSituations"]);
     for (const [id, exs] of Object.entries(UNRECORDED.answers)) {
       expect(OPS.find((o) => o.operationId === id)?.proposed, `${id} is served`).toBe(false);
       expect(snapshotOf(id), `${id} is recorded: its unrecorded answer leaves`).toBeUndefined();
@@ -233,7 +229,8 @@ describe("the site's client against the API's document", () => {
 
   it("gives a proposed field's example rows the API recorded, and adds only that field to them", () => {
     const withExample = Object.entries(PROPOSED_FIELDS).filter(([, f]) => f["x-example"] !== undefined);
-    expect(withExample.map(([k]) => k).sort()).toEqual(["ChargingSite.terms"]);
+    // ChargingSite.terms, the one proposed field with an example, is the contract's now (an UNRECORDED field)
+    expect(withExample.map(([k]) => k).sort()).toEqual([]);
     for (const [k, f] of [...withExample, ...Object.entries(UNRECORDED.fields)]) {
       const ex = f["x-example"];
       if (ex === undefined) continue;
@@ -255,7 +252,7 @@ describe("the site's client against the API's document", () => {
   });
 
   it("adds a field the contract serves and the recording predates: declared by the contract, never proposed", () => {
-    expect(Object.keys(UNRECORDED.fields).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "BoardWindow.choices", "ChargingSite.bay", "ChargingSite.sourceEnded", "Departure.origin", "FuelStation.address", "FuelStation.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "StateConditionsData.roads", "Station.slug", "StopBoard.alerts", "StopBoard.lines", "StopBoard.slug", "SummaryCount.spaces"]);
+    expect(Object.keys(UNRECORDED.fields).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "BoardWindow.choices", "ChargingSite.bay", "ChargingSite.sourceEnded", "ChargingSite.terms", "Departure.origin", "FuelStation.address", "FuelStation.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "StateConditionsData.roads", "Station.slug", "StopBoard.alerts", "StopBoard.lines", "StopBoard.slug", "SummaryCount.spaces"]);
     const schemas = (RELEASED.components?.schemas ?? {}) as Readonly<Record<string, Schema>>;
     for (const k of Object.keys(UNRECORDED.fields)) {
       const [schema, field] = k.split(".");

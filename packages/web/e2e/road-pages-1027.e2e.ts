@@ -11,18 +11,18 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { roadPath } from "../src/site/roads.js";
 import { isSitemapLang } from "../src/site/sitemaps.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8927;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const ENV = { IMPRESSUM_NAME: "Road Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "road@example.invalid" };
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, ...ENV });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, ...ENV });
 });
 afterAll(async () => {
   shell?.kill();
@@ -84,9 +84,9 @@ describe("the roads sitemaps (#1027)", () => {
 
   for (const state of ["empty", "down"] as const) {
     it(`a digest whose road read is ${state}: the sitemaps answer 503 with a Retry-After, never an empty urlset`, async () => {
-      const d = await startRealDigest({ roads: state });
+      const d = await startApiStandIn();
       const port = PORT + (state === "empty" ? 1 : 2);
-      const s = await startShell(port, { DIGEST_URL: d.url, ...ENV });
+      const s = await startShell(port, { VIAFREI_API_URL: d.url, ...ENV });
       const base = `http://127.0.0.1:${String(port)}`;
       try {
         for (const lang of ["de", "en"] as const) {

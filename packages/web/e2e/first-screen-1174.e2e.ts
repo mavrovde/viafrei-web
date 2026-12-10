@@ -18,7 +18,7 @@ import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG } from "./energy-autohof.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8894;
@@ -39,12 +39,12 @@ const CONSENT = ".consent[role=dialog]";
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 const shells: ChildProcess[] = [];
 
 beforeAll(async () => {
-  digest = await startRealDigest({ energy: "autohof" });
-  const env = { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" };
+  digest = await startApiStandIn();
+  const env = { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1" };
   shells.push(await startShell(PORT, env));
   const csv = PROBE_ROW + readFileSync(join(HERE, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8");
   execFileSync(process.execPath, [join(HERE, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", GEO_FILE, "--min-de-ranges", "1"], { input: csv, encoding: "utf8" });

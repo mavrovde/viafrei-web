@@ -9,7 +9,7 @@
 #      file names `DATABASE_URL`. Tests, scripts and e2e are NOT runtime and
 #      may read the register (`legal-strings.test.ts` must).
 #   2. The `web` service in this repository's compose file carries no
-#      `DATABASE_URL`, no `POSTGRES_*`, no `DIGEST_DATABASE_URL` and no `*pg`
+#      `DATABASE_URL`, no `POSTGRES_*`, no other `*_DATABASE_URL` and no `*pg`
 #      merge — and exists.
 #
 # The production side of the boundary (the production compose file, the edge
@@ -50,7 +50,7 @@ c="$ROOT/docker-compose.yml"
 [ -f "$c" ] || refuse "no $c"
 blk="$(svc_block "$c" web)"
 [ -n "$blk" ] || refuse "$c has no 'web' service — nothing to judge"
-bad="$(printf '%s\n' "$blk" | grep -nE '^\s*(DATABASE_URL|DIGEST_DATABASE_URL|STATUS_DATABASE_URL|POSTGRES_[A-Z_]+)\s*:' || true)"
+bad="$(printf '%s\n' "$blk" | grep -nE '^\s*([A-Z_]*DATABASE_URL|POSTGRES_[A-Z_]+)\s*:' || true)"
 [ -z "$bad" ] || { fail "$c: the web service carries a database variable:"; printf '%s\n' "$bad" | sed 's/^/      /'; }
 printf '%s\n' "$blk" | grep -qE '^\s*<<:.*\*pg\b' && fail "$c: the web service merges the *pg anchor (pool tunables for a process with no pool)"
 printf '%s\n' "$blk" | grep -qE 'postgresql://' && fail "$c: the web service carries a postgresql:// URL"

@@ -83,9 +83,6 @@ browser  host:c.bing.com
 # goes here, as `browser host:<host>`, when one is added.
 
 # --- pending: reached today, removed by the named issue ---------------------------------------------
-# The main app's digest and its fragment cache: every page group moves to the API (#13).
-pending  env:DIGEST_URL           until=#13
-pending  host:digest              until=#13
 # Crawler verification (the operators' published ranges, reverse DNS): moves to the edge (#55, decision 5).
 pending  module:node:dns/promises until=#55
 pending  host:developers.google.com    until=#55

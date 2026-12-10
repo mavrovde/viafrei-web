@@ -74,11 +74,6 @@ describe("the motorway index from the API", () => {
     expect(none.kind === "page" ? none.html : "").toContain("Keine Autobahn, Anschlussstelle oder Ort „nirgendwo“ gefunden.");
   });
 
-  it("a town search while the API does not offer q: the index is unavailable (503), never the whole list as a match", async () => {
-    const { api } = setup();
-    expect(await resolveMotorwayIndex("de", new URLSearchParams("q=kassel"), api)).toEqual({ kind: "unavailable" });
-  });
-
   it("a number search lists its hits, the exact one first", async () => {
     expect(searchByNumber(["A1", "A3", "A30", "A33"], "a 3")).toEqual(["A3", "A30", "A33"]);
     const { api } = setup();

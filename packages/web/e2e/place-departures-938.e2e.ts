@@ -14,7 +14,7 @@ import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, conditionAsRegistered, datedAttr
 import { ATTRIBUTION } from "@viafrei/ingest";
 import { placePath } from "../src/site/places.js";
 import { COLLECT_JS, judge, type PageText } from "./language-purity.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8859;
@@ -24,11 +24,11 @@ const HBF = encodeURIComponent("de:05315:11201");
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {

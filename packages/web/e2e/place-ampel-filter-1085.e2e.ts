@@ -1,5 +1,5 @@
 /**
- * #1085 AC 1 and 2 (2.4.8) against the REAL built shell and a stand-in digest whose place fragment carries the place
+ * #1085 AC 1 and 2 (2.4.8) against the REAL built shell and an API stand-in whose place fragment carries the place
  * Ampel (`STUB_AMPEL`): the topic filter hides a hidden card's marks on the place map, and the bar says when the Ampel
  * took a reason from a hidden card — the motorway page's D8 rule. With JavaScript on (a tick) and off (the GET form's
  * address), because the stylesheet alone does it.
@@ -8,17 +8,17 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const PORT = 8913;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  stub = await startStubDigest({}, 5000, { fullCards: true, ampel: true });
-  shell = await startShell(PORT, { DIGEST_URL: stub.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  stub = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

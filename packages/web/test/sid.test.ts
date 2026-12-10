@@ -10,9 +10,10 @@
  *  - the lorry card of a place carries the gate (no figure) where the API withholds one; the script holds no storage
  *    call and asks only `/fragment/sid`.
  */
+import { first } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { carriesSid, SID_ACCEPT, SID_DEADLINE_MS, SID_JS, SID_ROUTE, sidGateHtml, sidRoute } from "../src/lib/sid.js";
+import { carriesSid, SID_ACCEPT, SID_DEADLINE_MS, SID_JS, SID_ROUTE, sidGateHtml, sidRoadGateHtml, sidRoute } from "../src/lib/sid.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
 
@@ -29,7 +30,7 @@ const answer = (url: URL): MockReply => {
   return { status: 200, body: { data, meta: { ...recorded.meta, attribution: [...(recorded.meta["attribution"] as Row[]), SID_CREDIT] } } };
 };
 function api(reply: (url: URL) => MockReply = answer) {
-  const m = createApiMock({ fields: "all", respond: { listParkingOptions: reply } });
+  const m = createApiMock({ fields: "all", respond: { listParkingOptions: reply, listMotorwayParking: reply } });
   return { m, o: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2000 } };
 }
 const post = (body: unknown, type = "application/json"): Request =>
@@ -67,6 +68,10 @@ describe("#707: POST /fragment/sid", () => {
       post({ at: AT, ids: many, lang: "de", accept: SID_ACCEPT }),
       post({ at: "Köln", ids: "1", lang: "de", accept: SID_ACCEPT }),
       post({ ids: "1", lang: "de", accept: SID_ACCEPT }),
+      post({ at: AT, road: "A1", ids: "1", lang: "de", accept: SID_ACCEPT }),
+      post({ at: null, road: "a1", ids: "1", lang: "de", accept: SID_ACCEPT }),
+      post({ road: "A1/x", ids: "1", lang: "de", accept: SID_ACCEPT }),
+      post({ road: 1, ids: "1", lang: "de", accept: SID_ACCEPT }),
       post("ids=1&lang=de", "application/x-www-form-urlencoded"),
       post("{not json"),
     ];
@@ -91,6 +96,18 @@ describe("#707: POST /fragment/sid", () => {
     expect(m.calls.length).toBe(2);
   });
 
+  it("a motorway's gate (road, no point): one read of listMotorwayParking with accept_terms, the asked sites' figures", async () => {
+    const { m, o } = api();
+    // the click script sends both attributes, the absent one as null
+    const r = await sidRoute(post({ at: null, road: "A7", ids: "sid:4711", lang: "de", accept: SID_ACCEPT }), o);
+    expect(r.status).toBe(200);
+    const body = await r.text();
+    expect(body).toMatch(/^<div class="sid-figures"><ul class="pcard__list"><li>[^]*Rastplatz Sidfeld[^]*987[^]*<\/li><\/ul>/u);
+    expect(body).not.toContain("Rastplatz Nord");
+    expect(body).toContain("Stellplatz-Informationsdienst (SID)");
+    expect(m.calls.map((c) => [c.operationId, c.url.pathname.endsWith("/v1/motorways/A7/parking-options"), c.url.searchParams.get("accept_terms")])).toEqual([["listMotorwayParking", true, SID_ACCEPT]]);
+  });
+
   it("a site the API still withholds, or none asked of it, is the 'none' line, never a figure", async () => {
     const { o } = api((url) => {
       const a = answer(url) as { status: number; body: { data: Row[]; meta: Row } };
@@ -98,7 +115,7 @@ describe("#707: POST /fragment/sid", () => {
     });
     const body = await (await sidRoute(post({ at: AT, ids: "sid:4711", lang: "en", accept: SID_ACCEPT }), o)).text();
     expect(body).toMatch(/^<div class="sid-figures"><p class="pcard__note">[^<]+<\/p><p class="tile__licence">/u);
-    expect(body).toContain('<a href="/en/terms#sid">');
+    expect(first(body, 'a[href="/en/terms#sid"]')).not.toBeNull();
   });
 
   it("a refused or failed read: 502 (the card's error line)", async () => {
@@ -117,6 +134,17 @@ describe("#707: the gate on the lorry card", () => {
     expect(g).toContain('<a href="/terms#sid">');
     expect(sidGateHtml("de", AT, [])).toBe("");
     expect(sidGateHtml("de", "x", ["sid:1"])).toBe("");
+  });
+});
+
+describe("#707: the gate on a motorway's parking card (today's digest gate under the listed ITP lorry parks)", () => {
+  it("names the road and the withheld sites, no point and no figure", () => {
+    const g = sidRoadGateHtml("en", "A7", ["sid:4711", "sid:4711"]);
+    expect(g).toMatch(/^<div class="sid-gate" data-sid-road="A7" data-sid-ids="sid:4711" data-sid-lang="en" data-sid-accept="sid-terms-1">/u);
+    expect(g).not.toContain("data-sid-at");
+    expect(first(g, 'a[href="/en/terms#sid"]')).not.toBeNull();
+    expect(sidRoadGateHtml("de", "A7", [])).toBe("");
+    expect(sidRoadGateHtml("de", "B7", ["sid:1"])).toBe("");
   });
 });
 

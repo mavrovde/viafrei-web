@@ -13,19 +13,19 @@ import { request } from "node:http";
 import { chromium, type Browser, type BrowserContext } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const PORT = 8911;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 /** A person's browser: the headless default announces itself as HeadlessChrome, which the shell treats as a robot. */
 const CHROME = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 let browser: Browser;
 
 beforeAll(async () => {
-  stub = await startStubDigest({});
-  shell = await startShell(PORT, { DIGEST_URL: stub.url, IMPRESSUM_NAME: "Lang Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "lang@example.invalid" });
+  stub = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, IMPRESSUM_NAME: "Lang Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "lang@example.invalid" });
   browser = await chromium.launch();
 });
 

@@ -16,8 +16,8 @@ afterEach(() => {
   mocks = [];
 });
 const NOW = new Date("2026-12-01T18:45:25Z");
-const api = (o: { offered?: boolean; respond?: (url: URL) => MockReply } = {}) => {
-  const m = createApiMock({ offered: o.offered === false ? [] : ["listRoadSituations"], ...(o.respond === undefined ? {} : { respond: { listRoadSituations: o.respond } }) });
+const api = (o: { respond?: (url: URL) => MockReply } = {}) => {
+  const m = createApiMock(o.respond === undefined ? {} : { respond: { listRoadSituations: o.respond } });
   mocks.push(m);
   return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
 };
@@ -87,12 +87,10 @@ describe("the road page from listRoadSituations", () => {
     expect(en.kind === "page" && en.head.html.includes("Fahrbahnerneuerung")).toBe(false);
   });
 
-  it("another spelling is a 301, no road the 404 page, today's API (no such operation) and a failure 503", async () => {
+  it("another spelling is a 301, no road the 404 page, a failure 503", async () => {
     const { cache } = api();
     expect(await resolveRoadPageFromApi("de", "B51", cache)).toEqual({ kind: "redirect", to: "/de/road/b51" });
     expect(await resolveRoadPageFromApi("de", "k12", cache)).toEqual({ kind: "missing" });
-    const off = api({ offered: false });
-    expect(await resolveRoadPageFromApi("de", "b51", off.cache)).toEqual({ kind: "unavailable" });
     const down = api({ respond: () => ({ status: 503, body: { status: 503, code: "unavailable" } }) });
     expect((await resolveRoadPageFromApi("de", "b51", down.cache)).kind).toBe("unavailable");
   });

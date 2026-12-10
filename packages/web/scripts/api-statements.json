@@ -34,6 +34,9 @@
       }
     }
   },
+  "/v1/fuel/national": {
+    "statements": {}
+  },
   "/v1/germany": {
     "statements": {}
   },
@@ -50,6 +53,9 @@
     "statements": {}
   },
   "/v1/map/layers/motorways": {
+    "statements": {}
+  },
+  "/v1/map/layers/rail-delays": {
     "statements": {}
   },
   "/v1/map/layers/rail-stations": {
@@ -80,6 +86,9 @@
     "statements": {}
   },
   "/v1/motorways/{road}/exits/{exitId}": {
+    "statements": {}
+  },
+  "/v1/motorways/{road}/fuel-options": {
     "statements": {}
   },
   "/v1/motorways/{road}/parking-options": {
@@ -251,6 +260,9 @@
   "/v1/places": {
     "statements": {}
   },
+  "/v1/places/by-ags/{ags}": {
+    "statements": {}
+  },
   "/v1/places/{placeId}/neighbours": {
     "statements": {}
   },
@@ -260,6 +272,9 @@
   "/v1/pois": {
     "statements": {}
   },
+  "/v1/pois/{poiId}": {
+    "statements": {}
+  },
   "/v1/pressure": {
     "statements": {}
   },
@@ -267,6 +282,9 @@
     "statements": {}
   },
   "/v1/road-conditions": {
+    "statements": {}
+  },
+  "/v1/roads/{road}/situations": {
     "statements": {}
   },
   "/v1/speed-cameras": {

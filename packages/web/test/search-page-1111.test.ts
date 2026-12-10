@@ -1,5 +1,5 @@
 /**
- * #1111: the search page and the header's box as rendered — Astro's container over the e2e fixture digest (loopback,
+ * #1111: the search page and the header's box as rendered — Astro's container over the API mock (`api-mock-server.ts`, loopback,
  * no database, no network), every live language: `noindex, follow`, one canonical to itself, what was typed in the
  * header's one field (#1153), the groups as plain links (the empty state is `site-search-1111.test.ts`'s: the fixture digest's place reader answers
  * every query); and the header's box (`role="search"`, a combobox) on a
@@ -11,7 +11,7 @@ import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startApiMockServer } from "./api-mock-server.js";
 import { t } from "../src/i18n/index.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
@@ -19,14 +19,14 @@ import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SEARCH = "/src/pages/[lang]/search.astro";
 const CONNECT = "/src/pages/[lang]/connect.astro";
-let digest: Awaited<ReturnType<typeof startRealDigest>> | undefined;
+let api: Awaited<ReturnType<typeof startApiMockServer>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
-const saved = process.env["DIGEST_URL"];
+const saved = process.env["VIAFREI_API_URL"];
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  process.env["DIGEST_URL"] = digest.url;
+  api = await startApiMockServer();
+  process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   container = await AstroContainer.create();
@@ -35,9 +35,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await vite?.close();
-  await digest?.close();
-  if (saved === undefined) delete process.env["DIGEST_URL"];
-  else process.env["DIGEST_URL"] = saved;
+  await api?.close();
+  if (saved === undefined) delete process.env["VIAFREI_API_URL"];
+  else process.env["VIAFREI_API_URL"] = saved;
 });
 
 async function render(file: string, lang: Lang, url: string): Promise<string> {

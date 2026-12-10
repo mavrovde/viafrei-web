@@ -15,7 +15,7 @@ import type { AddressInfo } from "node:net";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8946;
@@ -28,14 +28,14 @@ const WAIT = { timeout: 2000 } as const;
 let browser: Browser;
 let shell: ChildProcess;
 let slowShell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 let proxy: Server;
 /** How many station live parts / area answers the proxy still holds past the shell's deadline. */
 let holdLive = 0;
 let holdArea = 0;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
+  digest = await startApiStandIn();
   // a proxy in front of the digest that holds the next live part (or area) past the shell's deadline, then passes on
   proxy = createServer((req, res) => {
     const path = req.url ?? "";
@@ -53,8 +53,8 @@ beforeAll(async () => {
   });
   await new Promise<void>((r) => proxy.listen(0, "127.0.0.1", r));
   const proxyUrl = `http://127.0.0.1:${String((proxy.address() as AddressInfo).port)}`;
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
-  slowShell = await startShell(SLOW_PORT, { DIGEST_URL: proxyUrl, WEB_TILE_TIMEOUT_MS: "800" });
+  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  slowShell = await startShell(SLOW_PORT, { VIAFREI_API_URL: proxyUrl, WEB_TILE_TIMEOUT_MS: "800" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

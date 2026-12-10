@@ -1,6 +1,6 @@
 /**
- * #1112 (the rest, 2.5.5): the position bar's chips in a real browser against the REAL built shell and a stand-in
- * digest (`stub-digest.ts`).
+ * #1112 (the rest, 2.5.5): the position bar's chips in a real browser against the REAL built shell and an API
+ * stand-in (`api-stand-in.ts`).
  *  - every chip is an ordinary link: without JavaScript the popular chips navigate, and a recent chip's link (the
  *    pill's rule, #1143: `?at=` for an addressable key, the page itself for a position) opens that place;
  *  - with JavaScript a chip changes the cards in place (the document is not replaced) and `place-live` announces the
@@ -13,7 +13,7 @@ import { type ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { POPULAR_PLACES, placePath, popularSlug } from "../src/site/places.js";
 
@@ -21,11 +21,11 @@ const PORT = 8972;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
@@ -133,7 +133,7 @@ describe("#1112 chips are links: they work without JavaScript", () => {
     const before = digest.hits.length;
     await plain.goto(`${BASE}/de?at=dst:2891122`, { waitUntil: "networkidle" });
     expect(await pillLabel(plain)).toBe("Kassel-Wehlheiden");
-    expect(digest.hits.slice(before).some((h) => h.startsWith("/internal/place/cards") && h.includes("at=dst%3A2891122"))).toBe(true);
+    expect(digest.hits.slice(before).some((h) => h.startsWith("/v1/place-cards") && h.includes("at=dst%3A2891122"))).toBe(true);
     // the position's link: the page itself — it answers, and no point stands in its address
     const res = await plain.goto(`${BASE}/de`, { waitUntil: "networkidle" });
     expect(res?.status()).toBe(200);

@@ -1,8 +1,8 @@
 /**
  * #1205 review N5: the degraded page's reload counter (`?vf_wait=N`) leaves the address once the reload succeeded —
  * the real page, rendered at that address, carries a script that takes it out with `history.replaceState` — and the
- * canonical never carries it. The real page components are compiled by Astro's Vite plugin over the e2e fixture's real
- * digest (loopback, no database, no network), as in `consent-settings-1185.test.ts`.
+ * canonical never carries it. The real page components are compiled by Astro's Vite plugin over the API mock
+ * (`api-mock-server.ts`: loopback, no database, no network), as in `consent-settings-1185.test.ts`.
  */
 import { runInNewContext } from "node:vm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -10,17 +10,17 @@ import { fileURLToPath } from "node:url";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startApiMockServer } from "./api-mock-server.js";
 import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { DEGRADED_WAIT_PARAM, DROP_WAIT_SCRIPT } from "../src/lib/degraded.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ORIGIN = "https://viafrei.de";
-let digest: Awaited<ReturnType<typeof startRealDigest>> | undefined;
+let api: Awaited<ReturnType<typeof startApiMockServer>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
-const saved = process.env["DIGEST_URL"];
+const saved = process.env["VIAFREI_API_URL"];
 
 type Page = { readonly name: string; readonly file: string; readonly params: Record<string, string>; readonly path: string };
 const PAGES: readonly Page[] = [
@@ -29,8 +29,8 @@ const PAGES: readonly Page[] = [
 ];
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  process.env["DIGEST_URL"] = digest.url;
+  api = await startApiMockServer();
+  process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   container = await AstroContainer.create();
@@ -42,9 +42,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await vite?.close();
-  await digest?.close();
-  if (saved === undefined) delete process.env["DIGEST_URL"];
-  else process.env["DIGEST_URL"] = saved;
+  await api?.close();
+  if (saved === undefined) delete process.env["VIAFREI_API_URL"];
+  else process.env["VIAFREI_API_URL"] = saved;
 });
 
 async function render(p: Page, query: string): Promise<string> {

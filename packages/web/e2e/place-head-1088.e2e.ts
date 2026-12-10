@@ -1,5 +1,5 @@
 /**
- * #1088: the place choice, in a real browser against the REAL built shell and a stand-in digest (`stub-digest.ts`):
+ * #1088: the place choice, in a real browser against the REAL built shell and a stand-in API stand-in (`api-stand-in.ts`):
  * the headline "Live für [📍 X ▾] [🇩🇪 Ganz Deutschland]" in the first screen, the two-way switch (radio group
  * "Bereich") with and without JavaScript, and the search for an address, a postcode and a district in the headline —
  * with no address, postcode or typed text in any URL the page requests or shows (since #1112 the page's own address
@@ -16,18 +16,18 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { motorwayPath } from "../src/site/motorways.js";
 
 const PORT = 8941;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
@@ -189,7 +189,7 @@ describe("the two-way switch (#1088 AC 6)", () => {
     expect(await page.locator("#place-head").isVisible()).toBe(true);
     expect(await page.getAttribute("#place-head", "method")).toBe("get");
     // no place's cards were asked for this render: "Ganz Deutschland" looks nothing up
-    expect(digest.hits.slice(before).filter((h) => h.startsWith("/internal/place/cards"))).toEqual([]);
+    expect(digest.hits.slice(before).filter((h) => h.startsWith("/v1/place-cards"))).toEqual([]);
     await ctx.close();
   });
   it("on a motorway page too", async () => {
@@ -261,7 +261,7 @@ describe("search in the headline: address, postcode, district, point of interest
     expect(await opt.locator(".place-sug__map a").textContent()).toBe("Karte");
     await opt.locator("a.place-opt").click();
     await page.waitForFunction(() => document.getElementById("place-pill-label")?.textContent?.trim() === "Allianz Arena, München");
-    // the POI is the place: the digest was asked about its key, and what was typed is in no URL
+    // the POI is the place: the API was asked about its key, and what was typed is in no URL
     expect(digest.hits.some((h) => h.includes("poi%3A418230") || h.includes("poi:418230"))).toBe(true);
     for (const u of urls) expect(u).not.toMatch(/Allianz/iu);
     await ctx.close();
@@ -297,7 +297,7 @@ describe("#1098: the header echo on the first load", () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const csv = readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8");
     execFileSync(process.execPath, [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", GEO_FILE, "--min-de-ranges", "1"], { input: csv, encoding: "utf8" });
-    ipShell = await startShell(IP_PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", GEOIP_FILE: GEO_FILE });
+    ipShell = await startShell(IP_PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", GEOIP_FILE: GEO_FILE });
   });
   afterAll(() => {
     ipShell?.kill();

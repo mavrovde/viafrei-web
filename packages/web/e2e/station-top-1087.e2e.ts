@@ -13,7 +13,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { STATION_COPY } from "../../../.pinned/app/packages/digest/dist/src/presentation/i18n-station.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { stationPath } from "../src/site/stations.js";
 import { startApiStandIn, type ApiStandIn } from "./api-stand-in.js";
@@ -57,7 +57,7 @@ describe("#1087 part 2: the home's station block", () => {
       expect(rows.length, lang).toBeGreaterThanOrEqual(1);
       expect(rows, lang).toEqual([stationPath(lang, "koeln-hbf"), stationPath(lang, "aachen-hbf")]);
       // #1199: the heading is the one for departures and alerts, never the lifts' and never "most affected"
-      expect(text(first(r.body, "#station-top h2.station-top__h")!), lang).toBe(STATION_COPY[lang].top.head);
+      expect(text(first(r.body, "#station-top h2.station-top__h")!), lang).toBe(BLOCKS_COPY[lang].stationTop.head);
       const kinds = all(r.body, "#station-top a.sttop").map((a) => all(a, ".sttop__chip").map((c) => c.attrs["data-kind"]));
       expect(kinds, lang).toEqual([["cancelled", "late", "lifts"], ["late", "alerts"]]);
       expect(first(r.body, "#station-top form.station-top__search")!.attrs.action, lang).toBe(pathFor("stations", lang));

@@ -3,11 +3,11 @@
 #
 #   bash scripts/stack.sh up | down | status
 #
-# stack.sh reads images.pin and exports VF_DIGEST_IMAGE and VF_DATABASE_IMAGE before compose runs,
+# stack.sh reads images.pin and exports VF_API_IMAGE and VF_DATABASE_IMAGE before compose runs,
 # so the pins have one home. The database is a throwaway (tmpfs) migrated by the pinned
-# viafrei-database release; the digest is the pinned viafrei-app's digest service; the shell is
-# this repository's image. Only the shell and the digest are published, on loopback, on ports that
-# do not collide with viafrei's own local stack (8791/8792).
+# viafrei-database release; the API is the pinned viafrei-api release; the shell is this
+# repository's image and reads the API alone. Only the shell and the API are published, on loopback,
+# on ports that do not collide with viafrei's own local stack (8080/8792).
 name: viafrei-web
 
 services:
@@ -35,22 +35,20 @@ services:
       db: { condition: service_healthy }
     restart: "no"
 
-  digest:
-    image: ${VF_DIGEST_IMAGE:?run through scripts/stack.sh, which reads images.pin}
-    platform: linux/amd64
-    command: ["node", "--conditions=viafrei-dist", "packages/digest/dist/src/server/http.js"]
+  api:
+    image: ${VF_API_IMAGE:?run through scripts/stack.sh, which reads images.pin}
+    read_only: true
     environment:
-      # the name the digest's env.ts reads (viafrei-app 2.6.17); the stack's superuser, a throwaway
-      DIGEST_DATABASE_URL: postgres://viafrei:${VF_STACK_DB_PASSWORD:-viafrei-web-local}@db:5432/viafrei
-      DIGEST_BIND: 0.0.0.0
-      DIGEST_ALLOW_PUBLIC_BIND: "1"
-      DIGEST_PORT: "8791"
+      # viafrei-api's docs/container.md; the stack's superuser on a throwaway database
+      VFAPI_DB_URL: postgres://viafrei:${VF_STACK_DB_PASSWORD:-viafrei-web-local}@db:5432/viafrei
+      # the stack's own network only: the shell is its one caller
+      VFAPI_CALLERS_ALLOW_CIDR: 0.0.0.0/0,::/0
     depends_on:
       migrate: { condition: service_completed_successfully }
     ports:
-      - "127.0.0.1:${VF_STACK_DIGEST_PORT:-18791}:8791"
+      - "127.0.0.1:${VF_STACK_API_PORT:-18080}:8080"
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8791/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      test: ["CMD", "/app", "healthcheck"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -61,7 +59,7 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: "8792"
-      DIGEST_URL: http://digest:8791
+      VIAFREI_API_URL: http://api:8080
       WEB_TILE_TIMEOUT_MS: ${WEB_TILE_TIMEOUT_MS:-2000}
       WEB_PLACE_TIMEOUT_MS: ${WEB_PLACE_TIMEOUT_MS:-2000}
       GOOGLE_TAG: ${GOOGLE_TAG:-}
@@ -83,7 +81,7 @@ services:
       APP_VERSION: ${APP_VERSION:-}
       ASTRO_TELEMETRY_DISABLED: "1"
     depends_on:
-      digest: { condition: service_healthy }
+      api: { condition: service_healthy }
     ports:
       - "127.0.0.1:${VF_STACK_WEB_PORT:-18792}:8792"
     healthcheck:

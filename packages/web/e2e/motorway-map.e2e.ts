@@ -15,7 +15,7 @@ import { FRAGMENT_DISALLOW } from "../src/site/discovery.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8816;
@@ -33,12 +33,12 @@ const LCL = "TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shells.push(await startShell(PORT, { ...ID, DIGEST_URL: digest.url }));
-  shells.push(await startShell(TAG_PORT, { ...ID, DIGEST_URL: digest.url, GOOGLE_TAG: "G-0" }));
+  digest = await startApiStandIn();
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url }));
+  shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: digest.url, GOOGLE_TAG: "G-0" }));
   browser = await chromium.launch();
 });
 afterAll(async () => {

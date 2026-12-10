@@ -1,9 +1,8 @@
 /**
  * `POST /fragment/spot` (#1171): the location island's one request that carries a PRECISE position — after a click
  * on "use my location", to ask whether the person stands at one of our objects with a page (a station, a fuel
- * station, a charging site, a motorway service area). It is forwarded to viafrei-api's `POST /v1/spot` (proposed,
- * `test/fixtures/api-proposed.json` `x-proposed-operations`) with the site key, and answered with that object's
- * page, or 204.
+ * station, a charging site, a motorway service area). It is forwarded to viafrei-api's `POST /v1/spot` (`locateSpot`)
+ * with the site key, and answered with that object's page, or 204.
  *
  * The position is in the BODY both ways, never in an address (the edge's access log records the request line), and
  * nothing here keeps it: not stored, not cached (`no-store`), not logged — a failure is logged as

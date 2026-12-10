@@ -14,7 +14,6 @@
  */
 import { esc, jumpLinks, landNameOf, PAGE_HEAD_COPY, pageDescription, raw, statusLine, topItems, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import { PENDING_GET_OPERATIONS } from "../api/pending-operations.js";
 import type { Attribution } from "../home/germany-now.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
@@ -340,8 +339,8 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: {
   if (q === null) return { kind: "missing" };
   const params = { road: q.road, limit: ROAD_SITUATIONS_READ, ...(q.state === null ? {} : { state: q.state }) };
   const answer = await cache.get<unknown>(ROAD_SITUATIONS_PATH, params, { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
-  // while the operation is only proposed, today's API answers every road 404: unavailable, never the 404 page
-  if (answer.state === "not-found") return Object.hasOwn(PENDING_GET_OPERATIONS, ROAD_SITUATIONS_PATH) ? { kind: "failed" } : { kind: "missing" };
+  // the API's 404 is no such road (the 404 page); a road no reading names is a 200 with an empty list, its page
+  if (answer.state === "not-found") return { kind: "missing" };
   if (answer.state !== "fresh" && answer.state !== "stale") return { kind: "failed" };
   const meta = metaOf(answer.envelope.meta);
   if (meta === null) return { kind: "failed" };

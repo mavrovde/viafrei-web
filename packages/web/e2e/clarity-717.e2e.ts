@@ -35,7 +35,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pathFor } from "../src/site/pages.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const FIXTURE = "vfprobe717";
 const ON = 8851;
@@ -48,16 +48,16 @@ const THIRD = /^https:\/\/([a-z0-9-]+\.)*(clarity\.ms|bing\.com|googletagmanager
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
-let cardStub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
+let cardStub: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  stub = await startStubDigest({});
-  shells.push(await startShell(ON, { ...ID, DIGEST_URL: stub.url, GOOGLE_TAG: "G-0", CLARITY_PROJECT_ID: FIXTURE }));
-  shells.push(await startShell(NO_ID, { ...ID, DIGEST_URL: stub.url, GOOGLE_TAG: "G-0" }));
-  shells.push(await startShell(OFF, { ...ID, DIGEST_URL: stub.url, GOOGLE_TAG: "G-0", CLARITY_PROJECT_ID: FIXTURE, CLARITY_ENABLED: "false" }));
-  cardStub = await startStubDigest({}, 5000, { fullCards: true, refreshLinks: true });
-  shells.push(await startShell(CARDS, { ...ID, DIGEST_URL: cardStub.url, GOOGLE_TAG: "G-0", CLARITY_PROJECT_ID: FIXTURE }));
+  stub = await startApiStandIn();
+  shells.push(await startShell(ON, { ...ID, VIAFREI_API_URL: stub.url, GOOGLE_TAG: "G-0", CLARITY_PROJECT_ID: FIXTURE }));
+  shells.push(await startShell(NO_ID, { ...ID, VIAFREI_API_URL: stub.url, GOOGLE_TAG: "G-0" }));
+  shells.push(await startShell(OFF, { ...ID, VIAFREI_API_URL: stub.url, GOOGLE_TAG: "G-0", CLARITY_PROJECT_ID: FIXTURE, CLARITY_ENABLED: "false" }));
+  cardStub = await startApiStandIn();
+  shells.push(await startShell(CARDS, { ...ID, VIAFREI_API_URL: cardStub.url, GOOGLE_TAG: "G-0", CLARITY_PROJECT_ID: FIXTURE }));
   browser = await chromium.launch();
 });
 afterAll(async () => {

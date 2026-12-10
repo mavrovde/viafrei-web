@@ -31,7 +31,7 @@ import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 import { MCP_REGISTRY_AUTH, llmsFullTxt, llmsTxt, robotsTxt, securityTxt, serverCard } from "../src/site/discovery.js";
 import { FAQ_PAGES, NO_JSON_LD, deployedVersion, structuredData } from "../src/site/structured-data.js";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 /**
  * One credit line as the connect page prints it: the register's line, verbatim,
@@ -55,7 +55,7 @@ const creditLi = (l: (typeof LIVE_LANGS)[number], r: { readonly text: string; re
 
 const PORT = 8800;
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 const html = new Map<string, string>();
 const fetches = new Map<string, number>();
 
@@ -66,9 +66,9 @@ async function get(path: string): Promise<{ status: number; body: string }> {
 }
 
 beforeAll(async () => {
-  stub = await startStubDigest({});
+  stub = await startApiStandIn();
   shell = await startShell(PORT, {
-    DIGEST_URL: stub.url,
+    VIAFREI_API_URL: stub.url,
     IMPRESSUM_NAME: "Site Probe",
     IMPRESSUM_STREET: "Probeweg 3",
     IMPRESSUM_CITY: "00000 Probe",

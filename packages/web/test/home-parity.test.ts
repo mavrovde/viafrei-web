@@ -85,15 +85,15 @@ async function apiAt(respond: Readonly<Record<string, (url: URL) => MockReply>> 
 }
 
 const SWITCHES = ["WEB_API_SOURCES", "WEB_HOME_SOURCE", "VIAFREI_API_URL", "VIAFREI_API_KEY"] as const;
-/** The home in `lang`: from the API at `api` (null: today's digest path), the digest at `digest` (default: the fixture's). */
-async function home(lang: Lang, api: string | null, digest?: string): Promise<string> {
+/** The home in `lang`: from the API at `api` (null: no `WEB_API_SOURCES` switch, the harness's own API). */
+async function home(lang: Lang, api: string | null): Promise<string> {
   // each render starts from nothing kept, so a render shows its own reads only
   const kept = await pages.load("/src/lib/home-kept.ts");
   (kept["clearHomeKept"] as () => void)();
   for (const k of SWITCHES) delete process.env[k];
   if (api !== null) Object.assign(process.env, { VIAFREI_API_URL: api, WEB_API_SOURCES: "home" });
   try {
-    return await pages.render(HOME, lang, digest === undefined ? {} : { digest });
+    return await pages.render(HOME, lang);
   } finally {
     for (const k of SWITCHES) delete process.env[k];
   }
@@ -167,13 +167,11 @@ describe("the transit slot: shown only when live, as today", () => {
 });
 
 describe("when an answer is missing: what today's page says", () => {
-  it("no API and no digest: today's outline with every source dead — the error tiles, no motorway block, the station block's error state", async () => {
+  it("no API: every source dead — the error tiles, no motorway block, the station block's error state", async () => {
     const dead = pages.deadUrl;
     for (const lang of ["de", "en"] as const) {
-      const today = await home(lang, null, dead);
-      const ours = await home(lang, dead, dead);
-      expect(homeOutline(ours), lang).toEqual(homeOutline(today));
-      for (const html of [today, ours]) {
+      const ours = await home(lang, dead);
+      for (const html of [ours]) {
         expect(html).not.toContain('id="motorway-top"');
         expect(html).not.toContain('id="lmap-home-slot"');
         expect(first(html, "section#station-top.station-top.is-error")).not.toBeNull();

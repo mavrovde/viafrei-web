@@ -54,5 +54,4 @@ sequence	packages/web/test/sid.test.ts	<button type="button" class="sid-gate__bt
 sequence	packages/web/test/card-more-departures-938.test.ts	<details
 sequence	packages/web/test/motorway-near-api.test.ts	<span translate="no">Musterstadt</span>
 sequence	packages/web/test/motorway-near-api.test.ts	<span translate="no">Regensburg</span>
-sequence	packages/web/test/sid.test.ts	<a href="/en/terms#sid">
 sequence	packages/web/test/sid.test.ts	<a href="/terms#sid">

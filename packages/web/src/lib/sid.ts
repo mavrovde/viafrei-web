@@ -2,21 +2,23 @@
  * #707: the SID clickwrap on the site (data-steward draft 707 § B.2, owner-approved 2026-10-26), on viafrei-api
  * (row #32 of the move off the digest).
  *
- * Where a Toll Collect SID truck-parking figure would appear (the lorry card of a place), viafrei-api withholds it
- * (`termsRequired` on the row, the terms' text in `meta.terms`) and the card carries a gate (`.sid-gate`, `sidGateHtml`):
- * the button, the acceptance sentence with the link to `/terms#sid`, the point the card was read at and the withheld
- * sites' ids. No figure is in the HTML. The figures are fetched only by the click:
+ * Where a Toll Collect SID truck-parking figure would appear (the lorry card of a place, the parking card of a
+ * motorway), viafrei-api withholds it (`termsRequired` on the row, the terms' text in the answer's meta, `terms`) and the
+ * card carries a gate (`.sid-gate`, `sidGateHtml`, `sidRoadGateHtml`): the button, the acceptance sentence with the link
+ * to `/terms#sid`, where the card was read (a place card's point, a motorway card's road) and the withheld sites' ids.
+ * No figure is in the HTML. The figures are fetched only by the click:
  *
  *  - the script below shows the button (it is `hidden` without script: nothing can be clicked, so nothing is loaded),
- *    and on a click POSTs `{ at, ids, lang, accept }` to `/fragment/sid`, with a 2 s deadline (the owner's two-second
+ *    and on a click POSTs `{ at | road, ids, lang, accept }` to `/fragment/sid`, with a 2 s deadline (the owner's two-second
  *    ceiling: a slow answer is that card's error line, and the button can be clicked again);
- *  - `/fragment/sid` reads `/v1/parking-options` at that point with `accept_terms` (the click's token, as `meta.terms`
+ *  - `/fragment/sid` reads `/v1/parking-options` at that point, or `/v1/motorways/{road}/parking-options` (the read the
+ *    motorway card was written from, `listMotorwayParking`), with `accept_terms` (the click's token, as the meta's `terms`
  *    names it) and answers the figures of the asked sites, the notice and their source lines. Without the token it
  *    refuses with a 403 before the API is asked. A read with `accept_terms` is the visitor's own: the API cache never
  *    keeps it (`CONSENT_PARAM`).
  *
  * Nothing is stored (no cookie, no storage: the click reveals the figures for this page view) and nothing about the
- * request is logged by this process. The token is versioned with section 2 of the terms (viafrei-api's `meta.terms`
+ * request is logged by this process. The token is versioned with section 2 of the terms (viafrei-api's meta `terms`
  * `accept`; `test/sid.test.ts` holds the two equal).
  */
 import { esc } from "@viafrei/design";
@@ -31,7 +33,7 @@ import { parkingRow, PLACE_RINGS_M } from "../blocks/place-cards.js";
 
 /** The public route. */
 export const SID_ROUTE = "/fragment/sid";
-/** The click's token: section 2 of the terms, version 1 (`meta.terms[].accept` of viafrei-api). */
+/** The click's token: section 2 of the terms, version 1 (the `accept` of each of viafrei-api's meta `terms`). */
 export const SID_ACCEPT = "sid-terms-1";
 /** The visitor waits at most this long (owner 2026-10-26, the two-second ceiling). */
 export const SID_DEADLINE_MS = SETTINGS.sidDeadlineMs;
@@ -50,6 +52,8 @@ const ID = new RegExp(`^${ID_SOURCE}$`, "u");
 const IDS = new RegExp(`^${ID_SOURCE}(?:,${ID_SOURCE}){0,${String(SID_MAX_IDS - 1)}}$`, "u");
 /** A point as the card writes it: `lat,lon`, at most six decimals. */
 const AT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
+/** A motorway as the page names it (`A7`, `A100`): the API's `road`, canonical. */
+const ROAD = /^A[1-9][0-9]{0,2}$/u;
 const MAX_BODY = SETTINGS.sidMaxBodyBytes;
 
 /** The terms page at section 2, in the page's language (German binding at the root, #707). */
@@ -61,16 +65,29 @@ function withTerms(lang: Lang, template: string): string {
   return `${esc(a ?? "")}<a href="${esc(sidTermsPath(lang))}">${esc(BLOCKS_COPY[lang].sid.terms)}</a>${esc(b ?? "")}`;
 }
 
+/** Where the withheld sites were read: a place card's point (`lat,lon`) or a motorway card's road. */
+type Where = { readonly at: string } | { readonly road: string };
+
 /**
  * The block before the click (the digest's `sidGateHtml`), for the withheld sites read at `at` ("" when none): the
  * heading, the hidden button, the acceptance sentence, the no-script line and the output the click fills.
  */
 export function sidGateHtml(lang: Lang, at: string, ids: readonly string[]): string {
+  return gateHtml(lang, { at }, ids);
+}
+
+/** The same block under a motorway's parking card (today's digest gate under the listed ITP lorry parks), read by road. */
+export function sidRoadGateHtml(lang: Lang, road: string, ids: readonly string[]): string {
+  return gateHtml(lang, { road }, ids);
+}
+
+function gateHtml(lang: Lang, where: Where, ids: readonly string[]): string {
   const list = [...new Set(ids)].filter((x) => ID.test(x)).slice(0, SID_MAX_IDS);
-  if (list.length === 0 || !AT.test(at)) return "";
+  const attr = "at" in where ? (AT.test(where.at) ? `data-sid-at="${esc(where.at)}"` : null) : ROAD.test(where.road) ? `data-sid-road="${esc(where.road)}"` : null;
+  if (list.length === 0 || attr === null) return "";
   const c = BLOCKS_COPY[lang].sid;
   return (
-    `<div class="sid-gate" data-sid-at="${esc(at)}" data-sid-ids="${esc(list.join(","))}" data-sid-lang="${esc(lang)}" data-sid-accept="${esc(SID_ACCEPT)}">` +
+    `<div class="sid-gate" ${attr} data-sid-ids="${esc(list.join(","))}" data-sid-lang="${esc(lang)}" data-sid-accept="${esc(SID_ACCEPT)}">` +
     `<p class="pcard__note"><strong>${esc(c.head)}</strong></p>` +
     `<p class="sid-gate__accept"><button type="button" class="sid-gate__btn" hidden>${esc(c.button)}</button> ${withTerms(lang, c.accept)}</p>` +
     `<noscript><p class="pcard__note">${esc(c.noScript)}</p></noscript>` +
@@ -79,7 +96,7 @@ export function sidGateHtml(lang: Lang, at: string, ids: readonly string[]): str
   );
 }
 
-type Fields = { readonly at: string; readonly ids: readonly string[]; readonly lang: Lang; readonly accept: unknown };
+type Fields = { readonly where: Where; readonly ids: readonly string[]; readonly lang: Lang; readonly accept: unknown };
 
 /** The request's fields, or null when one is missing or malformed. The token is checked apart (403, not 400). */
 async function fieldsOf(req: Request): Promise<Fields | null> {
@@ -90,9 +107,13 @@ async function fieldsOf(req: Request): Promise<Fields | null> {
     const v: unknown = JSON.parse(text);
     if (typeof v !== "object" || v === null || Array.isArray(v)) return null;
     const b = v as Record<string, unknown>;
-    const { at, ids, lang } = b;
-    if (typeof at !== "string" || !AT.test(at) || typeof ids !== "string" || !IDS.test(ids) || typeof lang !== "string" || !isLang(lang)) return null;
-    return { at, ids: ids.split(","), lang, accept: b["accept"] };
+    const { at, road, ids, lang } = b;
+    if (typeof ids !== "string" || !IDS.test(ids) || typeof lang !== "string" || !isLang(lang)) return null;
+    // exactly one of the two: the point a place card was read at, or the road a motorway card was read for
+    const atGiven = at !== undefined && at !== null;
+    if (atGiven === (road !== undefined && road !== null)) return null;
+    if (atGiven) return typeof at === "string" && AT.test(at) ? { where: { at }, ids: ids.split(","), lang, accept: b["accept"] } : null;
+    return typeof road === "string" && ROAD.test(road) ? { where: { road }, ids: ids.split(","), lang, accept: b["accept"] } : null;
   } catch {
     return null;
   }
@@ -119,7 +140,11 @@ export async function sidRoute(req: Request, o: SidOptions): Promise<Response> {
   const f = await fieldsOf(req);
   if (f === null) return refuse(400);
   if (f.accept !== SID_ACCEPT) return refuse(403);
-  const r = await readBlock(o.cache, f.lang, "/v1/parking-options", { at: f.at, radius_m: PLACE_RINGS_M.lorry, limit: SID_MAX_IDS, kind: "truck", accept_terms: SID_ACCEPT }, { timeoutMs: Math.min(o.timeoutMs, SID_DEADLINE_MS) });
+  const t = { timeoutMs: Math.min(o.timeoutMs, SID_DEADLINE_MS) };
+  const r =
+    "at" in f.where
+      ? await readBlock(o.cache, f.lang, "/v1/parking-options", { at: f.where.at, radius_m: PLACE_RINGS_M.lorry, limit: SID_MAX_IDS, kind: "truck", accept_terms: SID_ACCEPT }, t)
+      : await readBlock(o.cache, f.lang, "/v1/motorways/{road}/parking-options", { road: f.where.road, accept_terms: SID_ACCEPT }, t);
   if (r === null || !Array.isArray(r.data)) return refuse(502);
   const asked = new Set(f.ids);
   const rows = r.data.filter(isObj).filter((x) => asked.has(String(x["id"])) && x["termsRequired"] !== true);
@@ -146,7 +171,7 @@ document.addEventListener("click", function (e) {
   out.textContent = out.getAttribute("data-sid-loading") || "";
   var ctl = typeof AbortController === "function" ? new AbortController() : null;
   var timer = ctl ? setTimeout(function () { ctl.abort(); }, ${String(SID_DEADLINE_MS)}) : 0;
-  var body = JSON.stringify({ at: g.getAttribute("data-sid-at"), ids: g.getAttribute("data-sid-ids"), lang: g.getAttribute("data-sid-lang"), accept: g.getAttribute("data-sid-accept") });
+  var body = JSON.stringify({ at: g.getAttribute("data-sid-at"), road: g.getAttribute("data-sid-road"), ids: g.getAttribute("data-sid-ids"), lang: g.getAttribute("data-sid-lang"), accept: g.getAttribute("data-sid-accept") });
   fetch("${SID_ROUTE}", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: body, signal: ctl ? ctl.signal : undefined }).then(function (r) {
     if (r.status !== 200) throw new Error(String(r.status));
     return r.text();

@@ -18,7 +18,7 @@ import { LCL_CREDIT } from "../src/site/lcl-credit.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { isSitemapLang, SITEMAP_LANGS } from "../src/site/sitemaps.js";
 import { firstScreen } from "./first-screen.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8862;
@@ -26,11 +26,11 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const ORIGIN = "https://viafrei.de";
 let shell: ChildProcess;
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
@@ -175,8 +175,8 @@ describe("the exit sitemaps (#1025)", () => {
     expect((await get("/sitemap-exits-xx.xml")).status).toBe(404);
   });
   it("answer 503 with a Retry-After while the digest's register has not completed a lap — never an empty urlset", async () => {
-    const early = await startRealDigest({ exits: "none" });
-    const s = await startShell(PORT + 1, { DIGEST_URL: early.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
+    const early = await startApiStandIn();
+    const s = await startShell(PORT + 1, { VIAFREI_API_URL: early.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
     try {
       for (const l of ["de", "en"]) {
         const r = await fetch(`http://127.0.0.1:${String(PORT + 1)}/sitemap-exits-${l}.xml`);

@@ -75,7 +75,7 @@ describe("the motorway fuel layer from the API", () => {
     expect(html).not.toMatch(/undefined|null|\{[a-z]+\}/u);
   });
 
-  it("the bare road asks no junctions; not a person's view: the sentence, no read; today's API (not served) or no ruling line: 502", async () => {
+  it("the bare road asks no junctions; not a person's view: the sentence, no read; no ruling line: 502", async () => {
     const bare = api();
     expect((await motorwayFuelApiRoute(frag("road=A3&lang=en"), { cache: bare.cache, timeoutMs: 2_000, now: () => NOW })).status).toBe(200);
     expect(bare.m.calls.map((c) => c.operationId)).toEqual(["listMotorwayFuelOptions"]);
@@ -84,7 +84,6 @@ describe("the motorway fuel layer from the API", () => {
     expect(b.status).toBe(200);
     expect(await b.text()).not.toMatch(/\d,\d{3}/u);
     expect(bot.m.calls).toEqual([]);
-    expect((await motorwayFuelApiRoute(frag("road=A3&lang=de"), { cache: api({}, false).cache, timeoutMs: 2_000 })).status).toBe(502);
     const noLine = api({
       listMotorwayFuelOptions: () => {
         const ex = exampleOf<{ data: unknown; meta: Record<string, unknown> }>("listMotorwayFuelOptions");

@@ -15,7 +15,6 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { exitSlug } from "@viafrei/ingest";
 import { readFileSync } from "node:fs";
-import { startRealDigest } from "../e2e/real-digest.js";
 import { startApiMockServer, type ApiMockServer } from "./api-mock-server.js";
 import { RELEASE_A, snapshotOf, withAddedFields, type MockReply } from "./api-mock.js";
 import { MAIN_PAGES, mainUrls, type MainUrl, type MainUrlFamily } from "../scripts/main-urls.js";
@@ -83,11 +82,9 @@ describe("#1110: the main URLs", () => {
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 let api: ApiMockServer | undefined;
-let digest: Awaited<ReturnType<typeof startRealDigest>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
 const saved = process.env["VIAFREI_API_URL"];
-const savedDigest = process.env["DIGEST_URL"];
 
 /** A road's junctions and each junction's own answer (SYNTHETIC), by road and by `<road>/<exit id>`. */
 const JUNCTIONS = JSON.parse(readFileSync(new URL("./fixtures/motorway-junctions.json", import.meta.url), "utf8")) as {
@@ -147,9 +144,6 @@ const SAMPLE: readonly MainUrl[] = (["de", "en"] as const satisfies readonly Lan
 beforeAll(async () => {
   api = await startApiMockServer({ offered: RELEASE_A, fields: "all", respond: { listMotorways: motorways, getMotorwayExit: exitAnswer } });
   process.env["VIAFREI_API_URL"] = api.url;
-  // the motorway index (`/<lang>/autobahn`) still reads the digest's `/internal/motorway/index`: the fixture digest serves it
-  digest = await startRealDigest();
-  process.env["DIGEST_URL"] = digest.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   container = await AstroContainer.create();
@@ -159,11 +153,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await vite?.close();
   await api?.close();
-  await digest?.close();
   if (saved === undefined) delete process.env["VIAFREI_API_URL"];
   else process.env["VIAFREI_API_URL"] = saved;
-  if (savedDigest === undefined) delete process.env["DIGEST_URL"];
-  else process.env["DIGEST_URL"] = savedDigest;
 });
 
 describe("#1110: each family's main URL carries a canonical equal to itself", () => {

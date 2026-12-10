@@ -295,6 +295,26 @@ describe("the service cards from the released motorway operations, with today's 
     expect(first(card, "data.mwk__n")?.attrs["value"]).toBe("4");
   });
 
+  it("parking: a listed site whose reading the API withholds behind the SID terms stands without a figure, and the card carries today's gate (#707): the road and that site's id, the hidden button, no point", async () => {
+    const withheld = (): unknown => {
+      const p = parkingA7() as { data: Record<string, unknown>[] };
+      return { ...p, data: [...p.data, { ...p.data[2], id: "p:sid9", name: "Rastplatz Sidfeld", kind: "truck", sourceFamily: "toll_collect_sid", occupancy: null, termsRequired: true }] };
+    };
+    const card = cardOf(await servicesPage("de", { listMotorwayParking: () => ok(withheld()) }), "parking");
+    const gate = first(card, ".sid-gate");
+    expect(gate?.attrs["data-sid-road"]).toBe(ROAD);
+    expect(gate?.attrs["data-sid-ids"]).toBe("p:sid9");
+    expect(gate?.attrs["data-sid-at"]).toBeUndefined();
+    const btn = first(card, "button.sid-gate__btn");
+    expect(btn?.attrs["type"]).toBe("button");
+    expect(btn?.attrs["hidden"]).toBeDefined();
+    expect(lisOf(card, "ul.motorway__list").find((x) => x.includes("Rastplatz Sidfeld"))).not.toMatch(/\d+ frei|free/u);
+    // the gate comes after the source lines, before OpenStreetMap's block (today's order)
+    expect(card.indexOf('class="sid-gate"')).toBeLessThan(card.indexOf('class="pcard__osm"'));
+    // no withheld site, no gate
+    expect(cardOf(await servicesPage(), "parking")).not.toContain("sid-gate");
+  });
+
   it("parking: a reading behind the terms is never named in an example, and an empty answer is a quiet chip", async () => {
     const html = await servicesPage("de", { listMotorwayParking: () => ok({ ...(parkingA7() as object), data: [] }), listMotorwayCarParks: () => ok({ ...(carParksA7() as object), data: { road: ROAD, carParks: [] } }) });
     expect(first(html, "#mw-quiet #mwk-parking")?.tag).toBe("details");

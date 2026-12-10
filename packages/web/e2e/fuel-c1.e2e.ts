@@ -15,7 +15,6 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POPULAR_PLACES, popularSlug } from "../src/site/places.js";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
 import { API, BEARER } from "../test/refresh-api.js";
 
 const PORT = 8834;
@@ -25,7 +24,6 @@ const PATH = `/de/place/${popularSlug(PLACE)}`;
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
 let mcp: { url: string; refreshes: string[]; close(): Promise<void> };
 
 /** viafrei-api's refresh door (the main app's 2.6.60): records every fuel refresh it is asked and answers it `refreshed`; no local answers. */
@@ -79,15 +77,13 @@ function rawPost(path: string, headers: Record<string, string>, body: string): P
 }
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true });
   mcp = await startMcp();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: API.key, WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: API.key, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
   await mcp?.close();
 });
 beforeEach(() => {

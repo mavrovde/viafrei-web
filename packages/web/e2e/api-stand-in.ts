@@ -2,18 +2,53 @@
  * viafrei-api over HTTP for a harness that boots the BUILT shell (`VIAFREI_API_URL`): the unit suites' contract mock
  * (`test/api-mock.ts`: the recorded answers, the contract's examples, every proposed operation and field offered),
  * each answer `delayMs` late, or never (`hang`: the request is held until the client gives up). Loopback only.
+ *
+ * `hits` lists every request line it was asked (path and query), in order, so a suite can say what the shell read.
+ * `spots` (#1171) plants the objects `POST /v1/spot` finds at their point (within ~50 m): a hit answers
+ * `{ data: { kind, slug, label } }`, anything else 204; `spotBodies` keeps each body that endpoint was sent.
  */
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { API_BASE, RELEASE_A, createApiMock } from "../test/api-mock.js";
 
-export type ApiStandIn = { readonly url: string; close(): Promise<void> };
+/** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
+export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean } = {}): Promise<ApiStandIn> {
+export type ApiStandIn = { readonly url: string; readonly hits: string[]; readonly spotBodies: string[]; close(): Promise<void> };
+
+/** How near a position must be to a planted spot to find it, in degrees (~50 m). */
+const SPOT_NEAR_DEG = 0.0005;
+
+const bodyOf = (req: IncomingMessage): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const parts: Buffer[] = [];
+    req.on("data", (c: Buffer) => parts.push(c));
+    req.on("end", () => resolve(Buffer.concat(parts).toString("utf8")));
+    req.on("error", reject);
+  });
+
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[] } = {}): Promise<ApiStandIn> {
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
+  const hits: string[] = [];
+  const spotBodies: string[] = [];
   const server = createServer((req, res) => {
+    hits.push(req.url ?? "/");
     if (o.hang === true) {
       req.on("close", () => res.destroy());
+      return;
+    }
+    if (req.method === "POST" && (req.url ?? "").split("?")[0] === "/v1/spot") {
+      void bodyOf(req).then((text) => {
+        spotBodies.push(text);
+        const b = JSON.parse(text) as { lat: number; lon: number };
+        const hit = (o.spots ?? []).find((s) => Math.abs(s.lat - b.lat) < SPOT_NEAR_DEG && Math.abs(s.lon - b.lon) < SPOT_NEAR_DEG);
+        if (hit === undefined) {
+          res.writeHead(204).end();
+          return;
+        }
+        const [kind, slug] = hit.path.split("/");
+        res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ data: { kind, slug, label: hit.label } }));
+      });
       return;
     }
     const headers: Record<string, string> = {};
@@ -34,6 +69,8 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
   server.unref();
   return {
     url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`,
+    hits,
+    spotBodies,
     close: () =>
       new Promise<void>((r) => {
         server.closeAllConnections();

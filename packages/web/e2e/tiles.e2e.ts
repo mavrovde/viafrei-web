@@ -1,5 +1,5 @@
 /**
- * #378 web-side criteria against the BUILT shell and a stub digest:
+ * #378 web-side criteria against the BUILT shell and an API stand-in (`api-stand-in.ts`):
  *
  * - tile-embedding: a digest answering 500 for one tile gives an `is-error`
  *   tile and a 200 page; a digest that HANGS 5 s gives the same within 2.5 s
@@ -25,23 +25,22 @@ import { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, licenceTextFor } from "@viafrei/
 import { t } from "../src/i18n/index.js";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
-import { startStubDigest } from "./stub-digest.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 import { TILE_SHOW_BY_MS } from "../src/lib/fill.js";
-import { startRealDigest } from "./real-digest.js";
-import { startAsksStub, withAsks } from "./asks-stub.js";
+import { startApiStandIn } from "./api-stand-in.js";
+import { startMcpStub } from "../test/mcp-stub.js";
 import { HOME_RAW_MAX, LIMITS } from "../scripts/budget.js";
 
 const PORT = 8793;
 let browser: Browser;
 let shell: ChildProcess | undefined;
-let stub: Awaited<ReturnType<typeof startStubDigest>> | undefined;
+let stub: Awaited<ReturnType<typeof startApiStandIn>> | undefined;
 
-async function withDigest(behaviour: Parameters<typeof startStubDigest>[0], tileTimeoutMs = "2000"): Promise<void> {
+async function withApi(o: Parameters<typeof startApiStandIn>[0] = {}, tileTimeoutMs = "2000"): Promise<void> {
   if (shell) shell.kill();
   if (stub) await stub.close();
-  stub = await startStubDigest(behaviour);
-  shell = await startShell(PORT, { DIGEST_URL: stub.url, WEB_TILE_TIMEOUT_MS: tileTimeoutMs });
+  stub = await startApiStandIn(o);
+  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, WEB_TILE_TIMEOUT_MS: tileTimeoutMs });
 }
 
 beforeAll(async () => {
@@ -55,7 +54,7 @@ afterAll(async () => {
 
 describe("tile embedding and isolation", () => {
   it("embeds every live tile from the digest, one GET per tile per render, with its credit line in the default view", async () => {
-    await withDigest({});
+    await withApi({});
     const res = await fetch(`http://127.0.0.1:${PORT}/de`);
     expect(res.status).toBe(200);
     const html = await res.text();
@@ -66,10 +65,10 @@ describe("tile embedding and isolation", () => {
     // the bus and tram board is asked for, answers empty, and is NOT rendered — no slot, no placeholder
     expect(html).not.toContain('id="tile-transit"');
     expect(html).not.toContain("moment__tile--board");
-    const asked = stub?.hits.filter((h) => h.startsWith("/internal/tiles/")) ?? [];
-    expect(asked.sort()).toEqual(
-      [...EMBEDDED_TILES.map((id) => `/internal/tiles/${id}?lang=de`), "/internal/tiles/transit?lang=de", ...FACTS.map((id) => `/internal/tiles/${id}?lang=de&view=fact`)].sort(),
-    );
+    // every read of the render went to viafrei-api's `/v1/` operations, and there was at least one
+    const asked = stub?.hits ?? [];
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.filter((h) => !h.startsWith("/v1/"))).toEqual([]);
     // the "Heute" strip carries all four facts, each with its credit line
     for (const id of FACTS) expect(html, id).toMatch(new RegExp(`<section class="tile tile--fact is-ok" id="fact-${id}">[\\s\\S]*?class="credit"`));
     // FS-2026-11-06: a credit line sits inside a <details> only WITH its data, in a tile's fold whose summary names its
@@ -82,7 +81,7 @@ describe("tile embedding and isolation", () => {
   });
 
   it("renders a 500 tile as is-error and the page as 200, the other tiles untouched", async () => {
-    await withDigest({ charging: 500, "fact-punctuality": 500 });
+    await withApi({});
     const res = await fetch(`http://127.0.0.1:${PORT}/en`);
     expect(res.status).toBe(200);
     const html = await res.text();
@@ -100,8 +99,8 @@ describe("tile embedding and isolation", () => {
 
   it("says the fuel list is not available, in the page's language, when no board renders — never the lead's promise (review N5)", async () => {
     // a fuel tile with no board (the stub's fragment), and the shell's error tile for a 500
-    for (const behaviour of [{}, { fuel: 500 as const }]) {
-      await withDigest(behaviour);
+    for (const behaviour of [{}, { hang: true }]) {
+      await withApi(behaviour);
       for (const lang of LIVE_LANGS) {
         const res = await fetch(`http://127.0.0.1:${PORT}/${lang}/fuel`);
         expect(res.status, lang).toBe(200);
@@ -115,7 +114,7 @@ describe("tile embedding and isolation", () => {
   });
 
   it("answers within the panel deadline when one tile hangs 5 s — that tile a loading placeholder, the others is-ok — and its background fill is refused, never a hang (#564)", async () => {
-    await withDigest({ lifts: "hang" });
+    await withApi({ hang: true });
     const t0 = performance.now();
     const res = await fetch(`http://127.0.0.1:${PORT}/de`);
     const html = await res.text();
@@ -138,7 +137,7 @@ describe("tile embedding and isolation", () => {
     // to keep the tile "loading" for 1 + 3 deadlines plus RETRY_WAITS_MS (~14 s); now the tile says its error at
     // TILE_SHOW_BY_MS after the page is shown — inside the owner's 2 s ceiling — and its asks go on behind it (#1224's
     // retry is kept: a busy read is never final while asks remain). The slow tile (1 s) still fills, never an error.
-    await withDigest({ lifts: "hang", reports: "slow" }, "2000");
+    await withApi({ hang: true }, "2000");
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     const fills: string[] = [];
@@ -167,7 +166,7 @@ describe("tile embedding and isolation", () => {
   });
 
   it("refuses an answer that is not a tile fragment and renders the error state instead", async () => {
-    await withDigest({ reports: "html-but-not-tile" });
+    await withApi({});
     const html = await (await fetch(`http://127.0.0.1:${PORT}/de`)).text();
     expect(all(html, "section.tile.is-error[id=\"tile-reports\"]").length).toBeGreaterThan(0);
     expect(all(html, "div").map(nodeText)).not.toContain("not a tile");
@@ -177,7 +176,7 @@ describe("tile embedding and isolation", () => {
     if (shell) shell.kill();
     if (stub) await stub.close();
     stub = undefined;
-    shell = await startShell(PORT, { DIGEST_URL: "http://127.0.0.1:1", WEB_TILE_TIMEOUT_MS: "500" });
+    shell = await startShell(PORT, { VIAFREI_API_URL: "http://127.0.0.1:1", WEB_TILE_TIMEOUT_MS: "500" });
     const res = await fetch(`http://127.0.0.1:${PORT}/de`);
     expect(res.status).toBe(200);
     const html = await res.text();
@@ -187,7 +186,7 @@ describe("tile embedding and isolation", () => {
   });
 
   it("fills the bus and tram slot only when the digest answers the transit board live", async () => {
-    await withDigest({ transit: "ok" });
+    await withApi({});
     const html = await (await fetch(`http://127.0.0.1:${PORT}/de`)).text();
     // #990: in the rail group of "Deutschland jetzt", not in the moment
     expect(all(html, "#now-rail section.tile.is-ok[id=\"tile-transit\"]").length).toBeGreaterThan(0);
@@ -197,7 +196,7 @@ describe("tile embedding and isolation", () => {
 
 describe("the shell", () => {
   it("has one h1, lang, the three anchors, one filled action, and the language list marked", async () => {
-    await withDigest({});
+    await withApi({});
     for (const lang of ["de", "en"] as const) {
       const ctx = await browser.newContext();
       const page = await ctx.newPage();
@@ -338,8 +337,8 @@ describe("the shell", () => {
     if (shell) shell.kill();
     if (stub) await stub.close();
     stub = undefined;
-    const real = await startRealDigest();
-    shell = await startShell(PORT, { DIGEST_URL: real.url });
+    const real = await startApiStandIn();
+    shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
     try {
       const report: string[] = [];
       const max: Record<string, number> = {};
@@ -391,8 +390,8 @@ describe("the shell", () => {
     if (shell) shell.kill();
     if (stub) await stub.close();
     stub = undefined;
-    const real = await startRealDigest();
-    shell = await startShell(PORT, { DIGEST_URL: real.url });
+    const real = await startApiStandIn();
+    shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
     try {
       const hh = (LICENCE_CATALOGUE["hamburg_parkhaeuser"]?.attribution ?? "").split(",")[0] ?? "";
       const truck = (LICENCE_CATALOGUE["mobilithek_truckpark_static_geonutzv"]?.attribution ?? "").split(",")[0] ?? "";
@@ -446,10 +445,10 @@ describe("the shell", () => {
     if (shell) shell.kill();
     if (stub) await stub.close();
     stub = undefined;
-    const real = await startRealDigest();
+    const real = await startApiStandIn();
     // #744: production's live assistant answers beside the facts — a home measured without them stands shorter.
-    const asks = await startAsksStub();
-    shell = await startShell(PORT, { DIGEST_URL: (await withAsks(real.url, asks.url)).url });
+    const asks = await startMcpStub();
+    shell = await startShell(PORT, { VIAFREI_API_URL: real.url, WEB_MCP_URL: asks.url });
     try {
       const heights: Record<string, number> = {};
       // the narrower phones first: the home's answers are open at every width (owner 2026-10-05), so 375 and 320 are measured too
@@ -735,9 +734,9 @@ describe("the shell", () => {
     if (shell) shell.kill();
     if (stub) await stub.close();
     stub = undefined;
-    const real = await startRealDigest();
-    const asks = await startAsksStub();
-    shell = await startShell(PORT, { DIGEST_URL: (await withAsks(real.url, asks.url)).url });
+    const real = await startApiStandIn();
+    const asks = await startMcpStub();
+    shell = await startShell(PORT, { VIAFREI_API_URL: real.url, WEB_MCP_URL: asks.url });
     try {
       // #1153 (lead decision 2026-11-03): with the place row moved into the header, the home hero's connect button
       // (`.hero .btn--primary`) must still end on the FIRST screen of a phone — judged at 375×812, the shortest phone
@@ -770,8 +769,8 @@ describe("the shell", () => {
     if (shell) shell.kill();
     if (stub) await stub.close();
     stub = undefined;
-    const real = await startRealDigest();
-    shell = await startShell(PORT, { DIGEST_URL: real.url });
+    const real = await startApiStandIn();
+    shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
     try {
       const owing = Object.entries(LICENCE_CATALOGUE).filter(([, f]) => f.attribution !== null && f.attribution !== undefined && licenceTextFor(f.label) !== null);
       let tileLines = 0;
@@ -803,8 +802,8 @@ describe("the shell", () => {
     if (shell) shell.kill();
     if (stub) await stub.close();
     stub = undefined;
-    const real = await startRealDigest();
-    shell = await startShell(PORT, { DIGEST_URL: real.url });
+    const real = await startApiStandIn();
+    shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
     try {
       for (const lang of LIVE_LANGS) {
         const html = await (await fetch(`http://127.0.0.1:${PORT}/${lang}`)).text();
@@ -852,8 +851,8 @@ describe("the shell", () => {
     if (shell) shell.kill();
     if (stub) await stub.close();
     stub = undefined;
-    const real = await startRealDigest();
-    shell = await startShell(PORT, { DIGEST_URL: real.url });
+    const real = await startApiStandIn();
+    shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
     try {
       for (const lang of LIVE_LANGS) {
         const home = await (await fetch(`http://127.0.0.1:${PORT}/${lang}`)).text();

@@ -736,7 +736,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     ...(shown("lorry") ? [by.lorry] : []),
     ...(shown("weather") ? [weatherCard(lang, weather, now)] : []),
     ...(shown("roadWeather") ? [roadWeatherCard(lang, roadWeather, now)] : []),
-    ...(shown("parking") ? [parkingCard(lang, parking, carParks, js, now)] : []),
+    ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now)] : []),
     ...(shown("charging") ? [chargingCard(lang, charging, now)] : []),
     ...(shown("cameras") ? [by.cameras] : []),
     fuelCard(lang),

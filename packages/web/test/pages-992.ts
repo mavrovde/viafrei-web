@@ -4,7 +4,7 @@
  * owner 2026-12-10), and the live examples are what the site's own example store holds after one pass over the MCP
  * stub (`mcp-stub.ts`: viafrei-mcp's Streamable HTTP, answering `fixtures/site-examples-mcp.json`). Each render fills
  * the store of the pages' own module instance afresh, so one harness renders the held, the dead and the stale states;
- * `VIAFREI_API_URL` (and the old `DIGEST_URL`, which no page reads any more) are read at render time (`readEnv()`), so
+ * `VIAFREI_API_URL` is read at render time (`readEnv()`), so
  * a render may point the API elsewhere. Not a test file: the helper the `*-992.test.ts` files share.
  */
 import { createServer as createHttp } from "node:http";
@@ -15,7 +15,6 @@ import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text, type El } from "@viafrei/design/testing";
 import { ATTRIBUTION } from "@viafrei/ingest";
-import { startRealDigest } from "../e2e/real-digest.js";
 import type { Lang } from "../src/site/pages.js";
 import { RELEASE_A, exampleOf, snapshotOf, withAddedFields, type MockReply } from "./api-mock.js";
 import { startApiMockServer } from "./api-mock-server.js";
@@ -120,9 +119,9 @@ export type Pages = {
   /**
    * The page in `lang`. `env.mcp`: the MCP origin the example store's pass asks before this render (default: the
    * fixture stub, four minutes old; null: no pass, nothing held). `env.api`: the API origin this render reads
-   * (default: the API mock of the run). `env.digest`: the old digest origin, which no page reads any more.
+   * (default: the API mock of the run).
    */
-  render(file: string, lang: Lang, env?: { readonly mcp?: string | null; readonly api?: string; readonly digest?: string }): Promise<string>;
+  render(file: string, lang: Lang, env?: { readonly mcp?: string | null; readonly api?: string }): Promise<string>;
   /** The default MCP stub's endpoint. */
   readonly asksUrl: string;
   /** An MCP stub whose answers (and so the held call and answers) are `minutes` old. */
@@ -133,8 +132,6 @@ export type Pages = {
   apiWith(respond: Readonly<Record<string, (url: URL) => MockReply>>): Promise<string>;
   /** An origin that answers nothing: it holds its port for the run and resets every connection, so every read fails at once. */
   readonly deadUrl: string;
-  /** The fixture digest's own origin (the pinned digest's renderer). */
-  readonly digestUrl: string;
   /** The API mock's origin every render reads unless it names another. */
   readonly apiUrl: string;
   /** A module as the rendered pages hold it (their own instance, e.g. to clear a process store between renders). */
@@ -145,7 +142,6 @@ export type Pages = {
 type Store = { askAll(deps: ReturnType<typeof stubDeps>): Promise<void>; ensureStarted(deps: () => ReturnType<typeof stubDeps>): void; resetSiteExamples(): void };
 
 export async function startPages(): Promise<Pages> {
-  const digest = await startRealDigest();
   const mcp = await startMcpStub();
   // the API mock, its national and motorway answers fresh (`nationalAnswer`); every other operation as `api-mock.ts` answers it
   const api = await startApiMockServer({ offered: RELEASE_A, fields: "all", respond: creditingAnswers({}) });
@@ -158,12 +154,12 @@ export async function startPages(): Promise<Pages> {
   await new Promise<void>((r) => probe.listen(0, "127.0.0.1", () => r()));
   const deadUrl = `http://127.0.0.1:${String((probe.address() as AddressInfo).port)}`;
   extra.push({ close: () => new Promise<void>((r) => probe.close(() => r())) });
-  const saved = { DIGEST_URL: process.env["DIGEST_URL"], VIAFREI_API_URL: process.env["VIAFREI_API_URL"] };
+  const saved = { VIAFREI_API_URL: process.env["VIAFREI_API_URL"] };
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   const vite: ViteDevServer = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   const container = await AstroContainer.create();
   for (const f of [DEVELOPERS, BUSINESS, HOME]) await vite.ssrLoadModule(f);
-  const set = (k: "DIGEST_URL" | "VIAFREI_API_URL", v: string | undefined): void => {
+  const set = (k: "VIAFREI_API_URL", v: string | undefined): void => {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;
   };
@@ -171,7 +167,6 @@ export async function startPages(): Promise<Pages> {
   return {
     asksUrl: mcp.url,
     deadUrl,
-    digestUrl: digest.url,
     apiUrl: api.url,
     load: (file) => vite.ssrLoadModule(file),
     async render(file, lang, env = {}) {
@@ -183,7 +178,6 @@ export async function startPages(): Promise<Pages> {
       const deps = stubDeps(origin, ages.get(origin) ?? 0);
       if (env.mcp !== null) await s.askAll(deps);
       s.ensureStarted(() => deps);
-      set("DIGEST_URL", env.digest ?? digest.url);
       // the API this render reads: `env.api`, else the harness's own, unless the caller set its own (home-parity.test.ts)
       const before = process.env["VIAFREI_API_URL"];
       const chosen = env.api ?? (before === saved.VIAFREI_API_URL ? api.url : before);
@@ -220,11 +214,9 @@ export async function startPages(): Promise<Pages> {
     async close() {
       (await store()).resetSiteExamples();
       await vite.close();
-      await digest.close();
       await mcp.close();
       await api.close();
       for (const s of extra) await s.close();
-      set("DIGEST_URL", saved.DIGEST_URL);
       set("VIAFREI_API_URL", saved.VIAFREI_API_URL);
     },
   };

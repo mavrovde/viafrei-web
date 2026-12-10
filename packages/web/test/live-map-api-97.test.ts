@@ -304,12 +304,7 @@ describe("the routes behind WEB_API_SOURCES=map", () => {
     expect((await mapLayerFromApi(get("/fragment/map-layer?l=sa&lang=de", { "if-none-match": r.headers.get("etag") ?? "" }), api)).status).toBe(304);
   });
 
-  it("the delay layer: today's API (no such operation) is a 503 the script asks again; stations without a share-alike line, another licence or no lines text is a 502; no station is an empty layer", async () => {
-    const off = createApiMock();
-    mocks.push(off);
-    const r = await mapLayerFromApi(get("/fragment/map-layer?l=sa&lang=de"), { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: off.fetch, env: {} }), timeoutMs: 2_000 });
-    expect(r.status).toBe(503);
-    expect(r.headers.get("retry-after")).toBe("1");
+  it("the delay layer: stations without a share-alike line, another licence or no lines text is a 502; no station is an empty layer", async () => {
     const read = (data: unknown, attribution: unknown[]): BlockRead => ({ data, meta: { ...metaOf(exampleOf("getMapRailDelays").meta)!, attribution: attribution as BlockRead["meta"]["attribution"] }, heldMs: 0, stale: false });
     const ex = exampleOf<{ data: { items: unknown[] }; meta: { attribution: unknown[] } }>("getMapRailDelays");
     expect(saLayerOf("de", read(ex.data, ex.meta.attribution))).not.toBeNull();

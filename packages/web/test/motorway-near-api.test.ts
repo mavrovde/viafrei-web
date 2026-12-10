@@ -58,7 +58,7 @@ describe("the near block from the API", () => {
     expect(m.calls.some((c) => c.operationId === "listMotorways")).toBe(false);
   });
 
-  it("an ags: key: named by its Gemeinde (getPlaceByAgs) and asked as the ags: key; not offered yet: 502, never a 404", async () => {
+  it("an ags: key: named by its Gemeinde (getPlaceByAgs) and asked as the ags: key", async () => {
     const { m, api } = setup({ listMotorways: motorways }, ["getPlaceByAgs"]);
     const r = await motorwayNearRoute(post("ags:09362000"), api, true);
     expect(r.status).toBe(200);
@@ -66,9 +66,6 @@ describe("the near block from the API", () => {
     expect(m.calls.find((c) => c.operationId === "getPlaceByAgs")?.url.pathname).toBe("/v1/places/by-ags/09362000");
     const asked = m.calls.filter((c) => c.operationId === "listMotorways").map((c) => Object.fromEntries(c.url.searchParams));
     expect(asked).toEqual([{ at: "ags:09362000", radius_m: "25000", lang: "de" }]);
-    const today = setup({});
-    expect((await motorwayNearRoute(post("ags:09362000"), today.api, true)).status).toBe(502);
-    expect(today.m.calls.map((c) => c.operationId)).toEqual(["getPlaceByAgs"]);
   });
 
   it("none within the radius is said, never an empty block; another shape is no answer", () => {

@@ -1,5 +1,5 @@
 /**
- * #1050 against the REAL built shell and a stand-in digest that answers every place with every card in the digest's
+ * #1050 against the REAL built shell and an API stand-in that answers every place with every card in the digest's
  * shape: the topic filter on a place page and on the home — with JavaScript OFF the GET form filters ("Keine" says
  * so and leads back, "Alle" shows all), with it ON a tick applies at once, the address follows without a reload, the
  * back button restores the choice before and a shared address opens filtered. A hidden warning stays named. Nothing
@@ -9,17 +9,20 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { STUB_CARD_IDS, startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
+
+/** Every place card, in the order the place page arranges them (the warning in force first, then the everyday order). */
+const STUB_CARD_IDS = ["warnings", "stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "lifts"] as const;
 
 const PORT = 8902;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  stub = await startStubDigest({}, 5000, { fullCards: true });
-  shell = await startShell(PORT, { DIGEST_URL: stub.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  stub = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {

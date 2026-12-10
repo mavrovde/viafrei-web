@@ -8,7 +8,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8931;
@@ -18,11 +18,11 @@ const ID = { IMPRESSUM_NAME: "EV Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESS
 
 let browser: Browser;
 let shell: ChildProcess | undefined;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  digest = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {

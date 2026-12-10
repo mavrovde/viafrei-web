@@ -1,7 +1,7 @@
 /**
  * 2.4.5 review S1 (and the class 9c94e2472 fixed for the header): every in-page link a page renders — `href="#x"` — has
  * its `id="x"` on the SAME page. Below the browser suites: the real page components are compiled by Astro's own Vite
- * plugin and rendered with Astro's container, over the real digest of the e2e fixture (`e2e/real-digest.ts`, loopback,
+ * plugin and rendered with Astro's container, over the API mock (`api-mock-server.ts`, loopback,
  * no database, no network), so the shell's own anchors (the header's place echo, the home's block anchors) and every
  * fragment it embeds (the place cards' chips, the station page's area cards) are judged together, as a visitor gets them.
  *
@@ -14,7 +14,7 @@ import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all } from "@viafrei/design/testing";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startApiMockServer } from "./api-mock-server.js";
 import { pathFor, type Lang } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
@@ -22,14 +22,14 @@ import { motorwayPath } from "../src/site/motorways.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ORIGIN = "https://viafrei.de";
-let digest: Awaited<ReturnType<typeof startRealDigest>> | undefined;
+let api: Awaited<ReturnType<typeof startApiMockServer>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
-const saved = { DIGEST_URL: process.env["DIGEST_URL"], VF_MOTORWAY_AROUND: process.env["VF_MOTORWAY_AROUND"] };
+const saved = { VIAFREI_API_URL: process.env["VIAFREI_API_URL"], VF_MOTORWAY_AROUND: process.env["VF_MOTORWAY_AROUND"] };
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  process.env["DIGEST_URL"] = digest.url;
+  api = await startApiMockServer();
+  process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   container = await AstroContainer.create();
@@ -39,7 +39,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await vite?.close();
-  await digest?.close();
+  await api?.close();
   for (const [k, v] of Object.entries(saved)) {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;

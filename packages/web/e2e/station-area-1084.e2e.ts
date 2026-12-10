@@ -21,7 +21,8 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POI_NEEDS } from "@viafrei/ingest";
 import { stationPath } from "../src/site/stations.js";
-import { NOW, startRealDigest } from "./real-digest.js";
+import { NOW } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8937;
@@ -32,13 +33,13 @@ const KOELN = stationPath("de", "koeln-hbf");
 let browser: Browser;
 let shell: ChildProcess;
 let proxiedShell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let digest: Awaited<ReturnType<typeof startApiStandIn>>;
 let proxy: Server;
 /** How the proxy answers the station area: as the digest does, a 503, or later than the shell waits. */
 let areaMode: "pass" | "dead" | "slow" = "pass";
 
 beforeAll(async () => {
-  digest = await startRealDigest();
+  digest = await startApiStandIn();
   proxy = createServer((req, res) => {
     const url = req.url ?? "/";
     if (url.includes("/area") && areaMode === "dead") {
@@ -58,8 +59,8 @@ beforeAll(async () => {
   });
   await new Promise<void>((r) => proxy.listen(0, "127.0.0.1", () => r()));
   const proxyUrl = `http://127.0.0.1:${String((proxy.address() as AddressInfo).port)}`;
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
-  proxiedShell = await startShell(PROXY_PORT, { DIGEST_URL: proxyUrl, WEB_TILE_TIMEOUT_MS: "500" });
+  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  proxiedShell = await startShell(PROXY_PORT, { VIAFREI_API_URL: proxyUrl, WEB_TILE_TIMEOUT_MS: "500" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
