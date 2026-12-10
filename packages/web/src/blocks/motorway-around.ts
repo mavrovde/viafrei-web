@@ -132,6 +132,8 @@ const pt = (v: unknown): Pt | null => {
 const pts = (v: unknown): Pt[] => arr(v).flatMap((p) => pt(p) ?? []);
 const TYPE: Readonly<Record<string, AroundJunction["type"]>> = { junction: "AS", interchange: "AK", triangle: "AD" };
 const KINDS: ReadonlySet<string> = new Set(["closure", "roadworks", "jam", "warning", "parking", "charging", "service", "camera", "weather", "dwd", "message", "bridge"]);
+/** The API's kind names where the block's own differ: a road-weather station is `roadWeather` there, `weather` here. */
+const KIND_OF_API: Readonly<Record<string, AroundItemKind>> = { roadWeather: "weather" };
 const LAMP3: Readonly<Record<string, Lamp3>> = { red: "red", amber: "yellow", green: "green" };
 
 /** The road's junctions of `listMotorways road=…` (its `exits`), in road order; [] when the answer holds none. */
@@ -189,7 +191,8 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
   const lampOf = (v: unknown): "red" | "amber" | "green" => (v === "red" || v === "amber" ? v : "green");
   const items: AroundItem[] = arr(data["items"]).flatMap((x) => {
     if (!isObj(x)) return [];
-    const kind = str(x["kind"]) ?? "";
+    const named = str(x["kind"]) ?? "";
+    const kind = KIND_OF_API[named] ?? (named === "weather" ? "" : named);
     const loc = ll(x["location"]);
     const metres = num(x["distanceM"]);
     if (!KINDS.has(kind) || loc === null || metres === null) return [];

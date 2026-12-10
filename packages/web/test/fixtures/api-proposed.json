@@ -808,6 +808,23 @@
             }
           },
           {
+            "description": "How the position was found: browser (the device's location), ip (an IP lookup: an area of roads.around_ip_area_m around the point, 5 km by default, on the road only when all of it lies within roads.around_on_road_m of the line), manual (chosen on the map) or saved. Only ip changes the answer, as the platform's motorway page reads it.",
+            "explode": false,
+            "in": "query",
+            "name": "how",
+            "schema": {
+              "default": "manual",
+              "description": "How the position was found: browser (the device's location), ip (an IP lookup: an area of roads.around_ip_area_m around the point, 5 km by default, on the road only when all of it lies within roads.around_on_road_m of the line), manual (chosen on the map) or saved. Only ip changes the answer, as the platform's motorway page reads it.",
+              "enum": [
+                "browser",
+                "ip",
+                "manual",
+                "saved"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "description": "The language of the answer's words (de, en). The answer carries codes and numbers, which the client words in its own language; the publishers' own words stay as published. Default: the instance's language.",
             "example": "en",
             "in": "query",
@@ -898,6 +915,21 @@
                             "kind": "service",
                             "id": null,
                             "name": "Rasthof Pentling",
+                            "along": -3100,
+                            "distanceM": 3400,
+                            "side": "neg",
+                            "exitId": "58:1:10519",
+                            "location": {
+                              "lat": 48.97,
+                              "lon": 12.03
+                            },
+                            "jam": null,
+                            "situation": null
+                          },
+                          {
+                            "kind": "roadWeather",
+                            "id": "rw-a3-1",
+                            "name": "Regensburg-Ost",
                             "along": -3100,
                             "distanceM": 3400,
                             "side": "neg",

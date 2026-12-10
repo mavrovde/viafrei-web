@@ -112,7 +112,9 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
   const cj = choiceJunctionsOf(list.data, road);
   const view = viewSegments(stretch);
   const choice = cj === null ? null : choiceOf(cj, { stretch: view.stretch, towards: view.towards });
-  const params = { road, at: at.startsWith("pt:") ? at.slice("pt:".length) : at, radius_m: radius.km * 1000, ...(choice?.query ?? {}) };
+  // how the position was found, as the visitor's page found it (only `ip` changes the answer: an area, not a point)
+  const found = (HOWS.has(how) ? how : "manual") as AroundHow;
+  const params = { road, at: at.startsWith("pt:") ? at.slice("pt:".length) : at, radius_m: radius.km * 1000, how: found, ...(choice?.query ?? {}) };
   const res = await o.api.get<unknown>("/v1/motorways/{road}/around", params, { apiLang: apiLangOf(lang), timeoutMs: o.timeoutMs, visitor: true });
   if (res.state !== "fresh" && res.state !== "stale") return null;
   const data = res.envelope.data;
@@ -125,7 +127,7 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
   const now = (o.now ?? (() => new Date()))();
   const dir = choice?.dir ?? null;
   const a = aroundOf(road, data, junctions, dir);
-  const v = { how: (HOWS.has(how) ? how : "manual") as AroundHow, radius, dir };
+  const v = { how: found, radius, dir };
   if (a === null) return { html: aroundNoCourseHtml(lang, road, v), main: null, key: at, label };
   // the lists below follow the radius (its stretch, narrowed to the address's own stretch inside it), unless asked not to
   const chosen = choice?.stretch ?? null;

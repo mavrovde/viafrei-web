@@ -160,6 +160,21 @@ describe("2.3.8: the page's main block follows the radius (owner 2026-10-21)", (
     const r = await fetchMotorwayAround("A7", "pt:51.31,9.4875", "25", "ip", "de", o, null, null, false);
     expect(r?.main).toBeNull();
     expect(new Set(m.calls.map((c) => c.operationId))).toEqual(new Set(["listMotorways", "getMotorwayAround"]));
+    // the position's source goes with the read (`how`; only ip changes the answer)
+    expect(m.calls.find((c) => c.operationId === "getMotorwayAround")?.url.searchParams.get("how")).toBe("ip");
+  });
+
+  it("the API's road-weather rows (`roadWeather`) are the block's weather rows; a bare `weather` is no API kind", async () => {
+    const { aroundOf, aroundJunctionsOf } = await import("../src/blocks/motorway-around.js");
+    const a = exampleOf("getMotorwayAround", "a3");
+    const list = exampleOf("listMotorways");
+    const data = a.data as Record<string, unknown> & { items: Record<string, unknown>[] };
+    const js = aroundJunctionsOf(list.data, "A3");
+    const rw = data.items.filter((i) => i["kind"] === "roadWeather").length;
+    expect(rw).toBeGreaterThan(0);
+    expect(aroundOf("A3", data, js)?.items.filter((i) => i.kind === "weather")).toHaveLength(rw);
+    const bare = { ...data, items: data.items.map((i) => (i["kind"] === "roadWeather" ? { ...i, kind: "weather" } : i)) };
+    expect(aroundOf("A3", bare, js)?.items.filter((i) => i.kind === "weather")).toHaveLength(0);
   });
 
   it("the page's scripts are run again when the main block is swapped (vf:main), so its buttons work", async () => {

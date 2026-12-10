@@ -20,7 +20,7 @@ export const PENDING_GET_OPERATIONS = {
   /** The live map's CC BY-SA delay layer, kept apart from every other layer. */
   "/v1/map/layers/rail-delays": { operationId: "getMapRailDelays", path: [], query: ["lang"] },
   /** Where a position is against a motorway and what lies around it: the motorway page's "around you" block (a person's view only). */
-  "/v1/motorways/{road}/around": { operationId: "getMotorwayAround", path: ["road"], query: ["at", "radius_m", "from_exit", "to_exit", "direction", "lang"] },
+  "/v1/motorways/{road}/around": { operationId: "getMotorwayAround", path: ["road"], query: ["at", "radius_m", "from_exit", "to_exit", "direction", "how", "lang"] },
   /** The Gemeinde of an official key (AGS): a remembered `ags:` place named (the motorway index's near block). */
   "/v1/places/by-ags/{ags}": { operationId: "getPlaceByAgs", path: ["ags"], query: ["lang"] },
 } as const;
