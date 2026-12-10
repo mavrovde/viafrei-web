@@ -1480,7 +1480,19 @@
     "outOfOrder": "defect",
     "staleOnly": "stare de la {t} — posibil depășită",
     "type2": "Tip 2",
-    "stand": "la {t}"
+    "stand": "la {t}",
+    "fuelTitle": "{name} în {town}: benzinărie",
+    "fuelTitleNoTown": "{name}: benzinărie",
+    "fuelDescription": "Benzinăria {name}, {address}: adresa, ultimele prețuri raportate la carburanți cu ora, stații de încărcare și ieșirea de pe autostradă din apropiere.",
+    "fuelLead": "Benzinăria cu adresa, ultimele prețuri raportate și ce se află în apropiere.",
+    "prices": "Prețuri carburanți",
+    "loading": "Se încarcă prețurile …",
+    "failed": "Prețurile nu pot fi obținute acum.",
+    "noScript": "Pentru a încărca prețurile, această pagină are nevoie de JavaScript.",
+    "wholeDay": "Deschis non-stop",
+    "around": "În apropiere",
+    "nearFuel": "Benzinării în apropiere",
+    "allFuel": "Prețuri carburanți în Germania"
   },
   "lmap": {
     "layers": "Straturi",
@@ -1517,5 +1529,30 @@
     "mapHot": "cu închidere sau ambuteiaj acum",
     "mapHead": "Privire de ansamblu",
     "nothing": "nimic raportat"
+  },
+  "road": {
+    "lead": "Închideri și lucrări pe drumul {road}, din anunțurile administrațiilor rutiere și ale poliției.",
+    "leadLand": "Închideri și lucrări pe drumul {road} din landul {land}, din anunțurile administrațiilor rutiere și ale poliției.",
+    "closures": "Închideri: {n}",
+    "works": "Lucrări: {n}",
+    "now": "În vigoare acum",
+    "soon": "Anunțate",
+    "ended": "Încheiate în ultimele 7 zile",
+    "none": "Pe drumul {road} nu este anunțată momentan nicio închidere și nicio lucrare.",
+    "since": "din {t}",
+    "until": "până la {t}",
+    "endedAt": "încheiat {t}",
+    "near": "lângă {place}",
+    "noPoint": "Editorul nu a indicat locul.",
+    "germanOnly": "Textul anunțului se află pe pagina în germană.",
+    "detour": "Ocolire prin {via}",
+    "more": "Alte anunțuri: {n}",
+    "stand": "La {t}",
+    "places": "Localități pe drumul {road}",
+    "sources": "Surse",
+    "title": "{road} {place}: închideri și lucrări acum",
+    "titleNoPlace": "{road}: închideri și lucrări acum",
+    "descNow": "{road} acum: {counts}. Locuri, intervale și ocoliri, la {stand}.",
+    "descQuiet": "{road}: momentan nu este anunțată nicio închidere și nicio lucrare, la {stand}."
   }
 }

@@ -85,7 +85,7 @@ export type WebEnv = {
  * `exit` and `sitemaps` are refused one without the other (`readEnv`): the exit pages' robots and the exit sitemap read
  * one list, the API's exit catalogue or the digest's exit register.
  */
-export const API_SOURCE_GROUPS = ["home", "fuel", "motorway", "exit", "station", "place", "state", "charging", "sitemaps", "news", "search", "map"] as const;
+export const API_SOURCE_GROUPS = ["home", "fuel", "motorway", "exit", "station", "place", "state", "charging", "sitemaps", "news", "search", "map", "road"] as const;
 export type ApiSourceGroup = (typeof API_SOURCE_GROUPS)[number];
 /** Whether `group` is written from the API on this instance (its URL known and the group switched on). */
 export const fromApi = (env: Pick<WebEnv, "apiUrl" | "apiSources">, group: ApiSourceGroup): env is WebEnv & { readonly apiUrl: string } => env.apiUrl !== undefined && env.apiSources?.has(group) === true;

@@ -1453,7 +1453,19 @@
     "outOfOrder": "außer Betrieb",
     "staleOnly": "Status von {t} — möglicherweise veraltet",
     "type2": "Typ 2",
-    "stand": "Stand {t}"
+    "stand": "Stand {t}",
+    "fuelTitle": "{name} in {town}: Tankstelle",
+    "fuelTitleNoTown": "{name}: Tankstelle",
+    "fuelDescription": "Tankstelle {name}, {address}: Adresse, die zuletzt gemeldeten Kraftstoffpreise mit Uhrzeit, Ladestationen und Autobahnanschluss in der Nähe.",
+    "fuelLead": "Die Tankstelle mit Adresse, ihren zuletzt gemeldeten Preisen und dem, was in der Nähe ist.",
+    "prices": "Kraftstoffpreise",
+    "loading": "Preise werden geladen …",
+    "failed": "Die Preise sind gerade nicht abrufbar.",
+    "noScript": "Zum Laden der Preise braucht diese Seite JavaScript.",
+    "wholeDay": "Rund um die Uhr geöffnet",
+    "around": "In der Nähe",
+    "nearFuel": "Tankstellen in der Nähe",
+    "allFuel": "Kraftstoffpreise in Deutschland"
   },
   "lmap": {
     "layers": "Ebenen",
@@ -1490,5 +1502,30 @@
     "mapHot": "mit Sperrung oder Stau jetzt",
     "mapHead": "Übersicht",
     "nothing": "nichts gemeldet"
+  },
+  "road": {
+    "lead": "Sperrungen und Baustellen auf der {road}, aus den Meldungen der Straßenbauverwaltungen und der Polizei.",
+    "leadLand": "Sperrungen und Baustellen auf der {road} in {land}, aus den Meldungen der Straßenbauverwaltungen und der Polizei.",
+    "closures": "Sperrungen: {n}",
+    "works": "Baustellen: {n}",
+    "now": "Jetzt in Kraft",
+    "soon": "Angekündigt",
+    "ended": "In den letzten 7 Tagen beendet",
+    "none": "Auf der {road} ist zurzeit keine Sperrung und keine Baustelle gemeldet.",
+    "since": "seit {t}",
+    "until": "bis {t}",
+    "endedAt": "beendet {t}",
+    "near": "bei {place}",
+    "noPoint": "Ohne Ortsangabe des Herausgebers.",
+    "germanOnly": "",
+    "detour": "Umleitung über {via}",
+    "more": "Weitere Meldungen: {n}",
+    "stand": "Stand {t}",
+    "places": "Orte an der {road}",
+    "sources": "Quellen",
+    "title": "{road} {place}: Sperrung, Baustelle aktuell",
+    "titleNoPlace": "{road}: Sperrung, Baustelle aktuell",
+    "descNow": "{road} jetzt: {counts}. Orte, Zeiten und Umleitungen, Stand {stand}.",
+    "descQuiet": "{road}: derzeit keine Sperrung und keine Baustelle gemeldet, Stand {stand}."
   }
 }

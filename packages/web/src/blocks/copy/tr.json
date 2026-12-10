@@ -1453,7 +1453,19 @@
     "outOfOrder": "arızalı",
     "staleOnly": "{t} tarihli durum — güncel olmayabilir",
     "type2": "Tip 2",
-    "stand": "{t} itibarıyla"
+    "stand": "{t} itibarıyla",
+    "fuelTitle": "{name}, {town}: akaryakıt istasyonu",
+    "fuelTitleNoTown": "{name}: akaryakıt istasyonu",
+    "fuelDescription": "Akaryakıt istasyonu {name}, {address}: adres, saatiyle son bildirilen akaryakıt fiyatları, yakındaki şarj istasyonları ve otoyol kavşağı.",
+    "fuelLead": "Adresi, son bildirilen fiyatları ve yakınındakilerle akaryakıt istasyonu.",
+    "prices": "Akaryakıt fiyatları",
+    "loading": "Fiyatlar yükleniyor …",
+    "failed": "Fiyatlar şu anda alınamıyor.",
+    "noScript": "Fiyatları yüklemek için bu sayfanın JavaScript'e ihtiyacı var.",
+    "wholeDay": "24 saat açık",
+    "around": "Yakında",
+    "nearFuel": "Yakındaki akaryakıt istasyonları",
+    "allFuel": "Almanya'da akaryakıt fiyatları"
   },
   "lmap": {
     "layers": "Katmanlar",
@@ -1490,5 +1502,30 @@
     "mapHot": "şu anda kapanma veya sıkışıklık olan",
     "mapHead": "Genel bakış",
     "nothing": "bildirim yok"
+  },
+  "road": {
+    "lead": "{road} yolundaki kapanmalar ve yol çalışmaları, karayolu idarelerinin ve polisin bildirimlerinden.",
+    "leadLand": "{road} yolundaki ({land}) kapanmalar ve yol çalışmaları, karayolu idarelerinin ve polisin bildirimlerinden.",
+    "closures": "Kapanmalar: {n}",
+    "works": "Yol çalışmaları: {n}",
+    "now": "Şu anda geçerli",
+    "soon": "Duyurulan",
+    "ended": "Son 7 günde sona eren",
+    "none": "{road} yolunda şu anda bildirilen kapanma veya yol çalışması yok.",
+    "since": "{t} tarihinden beri",
+    "until": "{t} tarihine kadar",
+    "endedAt": "sona erdi: {t}",
+    "near": "{place} yakınında",
+    "noPoint": "Yayıncı yer belirtmedi.",
+    "germanOnly": "Bildirimin metni Almanca sayfadadır.",
+    "detour": "Sapak: {via}",
+    "more": "Diğer bildirimler: {n}",
+    "stand": "{t} itibarıyla",
+    "places": "{road} üzerindeki yerler",
+    "sources": "Kaynaklar",
+    "title": "{road} {place}: güncel kapanmalar ve yol çalışmaları",
+    "titleNoPlace": "{road}: güncel kapanmalar ve yol çalışmaları",
+    "descNow": "{road} şu anda: {counts}. Yerler, süreler ve sapaklar, {stand} itibarıyla.",
+    "descQuiet": "{road}: şu anda bildirilen kapanma veya yol çalışması yok, {stand} itibarıyla."
   }
 }

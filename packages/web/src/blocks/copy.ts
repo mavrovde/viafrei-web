@@ -63,6 +63,8 @@ export type BlocksCopy = {
   readonly energy: Readonly<Record<keyof typeof de.energy, string>>;
   /** The live map's words (the main app's `LIVE_MAP_COPY`, `MOTORWAY_EXTRAS_COPY.index`'s map words and `MOTORWAY_COPY.index.nothing`): its controls, legend and line names. */
   readonly lmap: Readonly<Record<keyof typeof de.lmap, string>>;
+  /** A Bundes- or Landesstraße's page (the main app's `ROAD_PAGES_COPY`): its title, lead, groups, times and sources. */
+  readonly road: Readonly<Record<keyof typeof de.road, string>>;
 };
 
 export const BLOCKS_COPY: Readonly<Record<Lang, BlocksCopy>> = Object.freeze({ de, en, ru, bg, uk, ro, tr, fr, es, it, pt, nl, da, pl, cs, sk, hu, hr, sr, lt, lv, el });

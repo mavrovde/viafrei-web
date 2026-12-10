@@ -1454,7 +1454,19 @@
     "outOfOrder": "hors service",
     "staleOnly": "état de {t} — peut-être plus à jour",
     "type2": "Type 2",
-    "stand": "état : {t}"
+    "stand": "état : {t}",
+    "fuelTitle": "{name} à {town} : station-service",
+    "fuelTitleNoTown": "{name} : station-service",
+    "fuelDescription": "Station-service {name}, {address} : adresse, derniers prix des carburants signalés avec leur heure, bornes de recharge et échangeur d’autoroute à proximité.",
+    "fuelLead": "La station-service avec son adresse, ses derniers prix signalés et ce qui se trouve à proximité.",
+    "prices": "Prix des carburants",
+    "loading": "Chargement des prix …",
+    "failed": "Les prix ne peuvent pas être obtenus pour le moment.",
+    "noScript": "Cette page a besoin de JavaScript pour charger les prix.",
+    "wholeDay": "Ouvert 24 h/24",
+    "around": "À proximité",
+    "nearFuel": "Stations-service à proximité",
+    "allFuel": "Prix des carburants en Allemagne"
   },
   "lmap": {
     "layers": "Couches",
@@ -1491,5 +1503,30 @@
     "mapHot": "avec une fermeture ou un bouchon en ce moment",
     "mapHead": "Vue d’ensemble",
     "nothing": "rien de signalé"
+  },
+  "road": {
+    "lead": "Fermetures et travaux sur la {road}, d'après les avis des services routiers et de la police.",
+    "leadLand": "Fermetures et travaux sur la {road} en {land}, d'après les avis des services routiers et de la police.",
+    "closures": "Fermetures : {n}",
+    "works": "Chantiers : {n}",
+    "now": "En vigueur",
+    "soon": "Annoncés",
+    "ended": "Terminés ces 7 derniers jours",
+    "none": "Aucune fermeture ni aucun chantier n'est signalé sur la {road} pour le moment.",
+    "since": "depuis {t}",
+    "until": "jusqu'à {t}",
+    "endedAt": "terminé {t}",
+    "near": "près de {place}",
+    "noPoint": "L'éditeur n'a indiqué aucun lieu.",
+    "germanOnly": "Le texte de l'avis figure sur la page allemande.",
+    "detour": "Déviation par {via}",
+    "more": "Autres avis : {n}",
+    "stand": "État {t}",
+    "places": "Localités sur la {road}",
+    "sources": "Sources",
+    "title": "{road} {place} : fermetures et travaux en cours",
+    "titleNoPlace": "{road} : fermetures et travaux en cours",
+    "descNow": "{road} maintenant : {counts}. Lieux, horaires et déviations, état {stand}.",
+    "descQuiet": "{road} : aucune fermeture ni aucun chantier signalé pour le moment, état {stand}."
   }
 }
