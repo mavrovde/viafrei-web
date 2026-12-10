@@ -27,6 +27,7 @@ import { mapPart } from "./map-app.js";
 import { distanceText } from "./place-fuel.js";
 import { cardHtml, freshHtml, listHtml } from "./motorway-card.js";
 import { sidRoadGateHtml } from "../lib/sid.js";
+import { keptOf, youListHtml, type PageYou } from "./motorway-you.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 export type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
@@ -179,25 +180,50 @@ function osmParkingHtml(lang: Lang, carParks: BlockRead, rows: readonly Record<s
  * A listed site whose reading viafrei-api withholds behind the SID terms (`termsRequired`) stands without its figure, and
  * the card carries today's gate under the source lines (#707): the button, the terms, the road and those sites' ids.
  */
-export function parkingCard(lang: Lang, road: string, parking: BlockRead | null, carParks: BlockRead | null, js: readonly LayerJunction[], now: Date): string {
+export function parkingCard(lang: Lang, road: string, parking: BlockRead | null, carParks: BlockRead | null, js: readonly LayerJunction[], now: Date, you: PageYou | null = null): string {
   const c = BLOCKS_COPY[lang].mw;
   const title = c.cards.kind.parking;
   if (parking === null || !Array.isArray(parking.data)) return cardHtml(lang, "parking", title, null, parking === null ? "" : freshHtml(lang, parking, now), `<p class="motorway__error">${esc(c.parking.error)}</p>`);
   const all = parking.data.filter(isObj);
-  const listed = all.slice(0, PARKING_SHOWN);
+  // a radius's rows (`youReadsOf`) are all listed, in road order around the person; the cap is a whole road's
+  const listed = you === null ? all.slice(0, PARKING_SHOWN) : all;
   const ordered = ([0, 1, 2] as const).flatMap((g) => listed.filter((x) => groupOf(str(x["kind"]), str(x["name"])) === g));
   const rows = ordered.map((x) => parkingRow(lang, x, all.indexOf(x), js, now));
+  const alongOf = you === null ? null : new Map(keptOf(you, "parking", ordered.map(rowRef("id"))).map((k) => [k.i, k.d] as const));
   const autohof = ordered.some((x) => groupOf(str(x["kind"]), str(x["name"])) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "";
   const cap = listed.length < all.length ? `<p class="motorway__more">${esc(fill(c.parking.cap, { n: listed.length, m: all.length }))}</p>` : "";
   const credits = ordered.length === 0 ? "" : creditsFor(lang, parking, new Set(ordered.map((x) => str(x["sourceFamily"]) ?? "")));
   const gate = sidRoadGateHtml(lang, road, ordered.filter((x) => x["termsRequired"] === true).flatMap((x) => str(x["id"]) ?? []));
   // OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its line and the ODbL offer
   const osmAll = carParks !== null && isObj(carParks.data) ? arr(carParks.data["carParks"]).filter(isObj) : [];
-  const osmRows = osmAll.slice(0, OSM_PARKING_SHOWN);
+  const osmRows = you === null ? osmAll.slice(0, OSM_PARKING_SHOWN) : osmAll;
   const osm = carParks === null || osmRows.length === 0 ? "" : osmParkingHtml(lang, carParks, osmRows, osmAll.length);
   const n = rows.length + (osm === "" ? 0 : osmRows.length);
-  const body = rows.length === 0 && osm === "" ? `<p class="motorway__none">${esc(c.parking.none)}</p>` : listMore(lang, rows);
+  const list = you === null || alongOf === null ? listMore(lang, rows) : youListHtml(lang, you, rows.map((li, k) => ({ li, d: alongOf.get(k) ?? null })));
+  const body = rows.length === 0 && osm === "" ? `<p class="motorway__none">${esc(c.parking.none)}</p>` : list;
   return cardHtml(lang, "parking", title, n, freshHtml(lang, parking, now), (rows.length === 0 && osm !== "" ? "" : body) + autohof + cap + credits + gate + osm);
+}
+
+/** A row's id (by the read's own key) and point, as `keptOf` reads them. */
+const rowRef =
+  (key: string) =>
+  (x: Record<string, unknown>): { readonly id: string | null; readonly at: { readonly lat: number; readonly lon: number } | null } => ({ id: str(x[key]), at: pointOf(x["location"]) ?? null });
+
+/**
+ * A render for a radius (`PageYou`): the parking and charging reads keep exactly the rows the around answer lists, by
+ * their ids (#901: the cards then count what the around block counts); OpenStreetMap's car parks, which the answer does
+ * not name, by the answer's own rule. With no position the reads are as read.
+ */
+export function youReadsOf(you: PageYou | null, parking: BlockRead | null, carParks: BlockRead | null, charging: BlockRead | null): { readonly parking: BlockRead | null; readonly carParks: BlockRead | null; readonly charging: BlockRead | null } {
+  if (you === null) return { parking, carParks, charging };
+  const keep = (rows: readonly Record<string, unknown>[], kind: "parking" | "charging" | null, key: string): Record<string, unknown>[] => {
+    const kept = new Set(keptOf(you, kind, rows.map(rowRef(key))).map((k) => k.i));
+    return rows.filter((_, i) => kept.has(i));
+  };
+  const p = parking === null || !Array.isArray(parking.data) ? parking : { ...parking, data: keep(parking.data.filter(isObj), "parking", "id") };
+  const cp = carParks === null || !isObj(carParks.data) || !Array.isArray(carParks.data["carParks"]) ? carParks : { ...carParks, data: { ...carParks.data, carParks: keep(carParks.data["carParks"].filter(isObj), null, "id") } };
+  const ch = charging === null || !isObj(charging.data) || !Array.isArray(charging.data["sites"]) ? charging : { ...charging, data: { ...charging.data, sites: keep(charging.data["sites"].filter(isObj), "charging", "siteId") } };
+  return { parking: p, carParks: cp, charging: ch };
 }
 
 /** The free lorry space today's assistant example names: a lorry park or rest area with the most free spaces, fresh. */
@@ -252,7 +278,7 @@ export function chargingSiteOf(v: Record<string, unknown>): Site | null {
 }
 
 /** The charging card: the read's time, each site the shared block with its junction, the free ones first over the cap. */
-export function chargingCard(lang: Lang, r: BlockRead | null, now: Date): string {
+export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: PageYou | null = null): string {
   const c = BLOCKS_COPY[lang].mw;
   const title = c.cards.kind.charging;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["sites"])) return cardHtml(lang, "charging", title, null, r === null ? "" : freshHtml(lang, r, now), `<p class="motorway__error">${esc(c.charging.error)}</p>`);
@@ -261,7 +287,7 @@ export function chargingCard(lang: Lang, r: BlockRead | null, now: Date): string
     return s === null ? [] : [{ s, x, i }];
   });
   const free = (s: Site): number => Number(s.points.some((p) => p.state === "available"));
-  const kept = new Set(all.length > CHARGING_SHOWN ? [...all].sort((a, b) => free(b.s) - free(a.s)).slice(0, CHARGING_SHOWN) : all);
+  const kept = new Set(you === null && all.length > CHARGING_SHOWN ? [...all].sort((a, b) => free(b.s) - free(a.s)).slice(0, CHARGING_SHOWN) : all);
   const shown = all.filter((x) => kept.has(x));
   const lead = `<p class="motorway__note">${esc(fill(c.charging.read, { t: berlinWhen(lang, atOf(r), now) }))}</p>`;
   if (shown.length === 0) return cardHtml(lang, "charging", title, 0, freshHtml(lang, r, now), `${lead}<p class="motorway__none">${esc(c.charging.none)}</p>`);
@@ -272,7 +298,9 @@ export function chargingCard(lang: Lang, r: BlockRead | null, now: Date): string
   const unknown = shown.some(({ s }) => s.ended === null && s.points.some((p) => p.state === "unknown")) ? `<p class="motorway__note">${esc(BLOCKS_COPY[lang].place.charging.unknownNote)}</p>` : "";
   const cap = shown.length < all.length ? `<p class="motorway__more">${esc(fill(c.charging.cap, { n: shown.length, m: all.length }))}</p>` : "";
   const families = new Set(shown.flatMap(({ s, x }) => [s.family, ...arr(x["alsoFamilies"]).filter((f): f is string => typeof f === "string")]));
-  return cardHtml(lang, "charging", title, rows.length, freshHtml(lang, r, now), lead + listMore(lang, rows), { foot: cap + unknown + creditsFor(lang, r, families) });
+  const alongOf = you === null ? null : new Map(keptOf(you, "charging", shown.map(({ x }) => x).map(rowRef("siteId"))).map((k) => [k.i, k.d] as const));
+  const list = you === null || alongOf === null ? listMore(lang, rows) : youListHtml(lang, you, rows.map((li, k) => ({ li, d: alongOf.get(k) ?? null })));
+  return cardHtml(lang, "charging", title, rows.length, freshHtml(lang, r, now), lead + list, { foot: cap + unknown + creditsFor(lang, r, families) });
 }
 
 /** Today's fast charger: at least this power, kW (its `FAST_KW`). */

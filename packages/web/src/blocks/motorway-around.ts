@@ -58,6 +58,10 @@ export type AroundJam = {
 };
 export type AroundItem = {
   readonly kind: AroundItemKind;
+  /** The row's key as the page's own reads name it (a parking or charging site id, a situation id); null when the API names none. */
+  readonly id: string | null;
+  /** Signed metres along the road from the anchor, positive towards the road's last junction (`along`). */
+  readonly along: number | null;
   readonly name: string | null;
   readonly metres: number;
   readonly side: Sense | null;
@@ -84,6 +88,7 @@ export type Around = {
   readonly trip: { readonly dir: Sense; readonly end: number; readonly jams: number; readonly delayS: number } | null;
   readonly lamp: { readonly lamp: "red" | "amber" | "green"; readonly reasons: readonly { readonly reason: string; readonly lamp: "red" | "amber" | "green"; readonly count: number }[] };
   readonly items: readonly AroundItem[];
+  /** The answer's counts by the filter's kinds (`REF_KIND`; a kind the filter has none of, `_`). */
   readonly counts: ReadonlyMap<string, number>;
   readonly picked: boolean;
   readonly outside: boolean;
@@ -210,10 +215,17 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
         }
       : null;
     const side = x["side"] === "pos" || x["side"] === "neg" ? x["side"] : null;
-    return [{ kind: kind as AroundItemKind, name: str(x["name"]), metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam }];
+    return [{ kind: kind as AroundItemKind, id: str(x["id"]), along: num(x["along"]), name: str(x["name"]), metres, side, j: jOf(x["exitId"]), ...loc, situation: isObj(x["situation"]) ? (x["situation"] as unknown as Situation) : null, jam }];
   });
   const counts = new Map<string, number>();
-  if (isObj(data["counts"])) for (const [k, n] of Object.entries(data["counts"])) if (typeof n === "number" && n > 0) counts.set(k, n);
+  // by the filter's kinds, as the count line's `<data>` names them (the API's `closure` is the filter's `closures`)
+  if (isObj(data["counts"]))
+    for (const [k, n] of Object.entries(data["counts"])) {
+      if (typeof n !== "number" || n <= 0) continue;
+      const kind = KIND_OF_API[k] ?? (k === "weather" ? "" : k);
+      const ref = KINDS.has(kind) ? (REF_KIND[kind as AroundItemKind] ?? "_") : "_";
+      counts.set(ref, (counts.get(ref) ?? 0) + n);
+    }
   const place = isObj(data["place"]) ? data["place"] : {};
   const shields = [...arr(data["crossings"]), ...arr(data["related"])].flatMap((x) => {
     if (!isObj(x)) return [];
@@ -288,7 +300,7 @@ function fillCopy(template: string, vars: Readonly<Record<string, string | numbe
   });
 }
 /** A template with HTML slots: the words escaped, the slots put in as given. */
-const fillHtml = (t: string, vars: Record<string, string | number>, html: Record<string, string>): string => {
+export const fillHtml = (t: string, vars: Record<string, string | number>, html: Record<string, string>): string => {
   let s = safe(fillCopy(t, { ...vars, ...Object.fromEntries(Object.keys(html).map((k, n) => [k, `\u0000${String(n)}`])) }));
   Object.values(html).forEach((h, n) => (s = s.replace(`\u0000${String(n)}`, h)));
   return s;
@@ -308,7 +320,7 @@ const circle = (c: Pt, r: number): string => {
   return `M${r2(c.x - R)} ${r2(c.y)}a${r2(R)} ${r2(R)} 0 1 0 ${r2(2 * R)} 0a${r2(R)} ${r2(R)} 0 1 0 ${r2(-2 * R)} 0Z`;
 };
 const dotsAt = (r1: (v: number) => string, ps: readonly Pt[]): string => ps.map((p) => `M${r1(p.x)} ${r1(p.y)}h0`).join("");
-const metresBetween = (aLat: number, aLon: number, bLat: number, bLon: number): number => {
+export const metresBetween = (aLat: number, aLon: number, bLat: number, bLon: number): number => {
   const R = 6_371_000;
   const rad = Math.PI / 180;
   const dLat = (bLat - aLat) * rad;
@@ -344,12 +356,12 @@ const REF_KIND: Readonly<Record<AroundItemKind, string | null>> = {
 };
 
 /** The "you are here" mark: a pin with its ring and halo; the IP approximation an area. */
-function youMarkSvg(you: Pt, u: number, how: AroundHow, areaKm: number): string {
+export function youMarkSvg(you: Pt, u: number, how: AroundHow, areaKm: number): string {
   if (how === "ip") return `<g class="mwa-you mwa-you--area"><path class="mwa-area" d="${circle(you, Math.max(areaKm, u * 2.5))}"/></g>`;
   return `<g class="mwa-you"><path class="mwa-halo" d="${circle(you, u * 4.5)}"/><path class="mwa-pin" d="${circle(you, u * 2.5)}" stroke-width="${frameNum(u)(u * 0.9)}"/></g>`;
 }
 /** The legend line of the position: chosen by the key it was asked with, never by `how`. */
-function youLegendHtml(lang: Lang, how: AroundHow, picked: boolean): string {
+export function youLegendHtml(lang: Lang, how: AroundHow, picked: boolean): string {
   const c = COPY[lang].around;
   const text = picked ? c.chosenLabel : how === "browser" ? `${c.youLabel} (${c.howExact})` : how === "ip" ? `${c.youLabel} (${c.howIp})` : c.youLabel;
   return `<p class="mwa__legend"><span class="mw-key mw-key--you${how === "ip" ? " mw-key--youarea" : ""}" aria-hidden="true"></span>${safe(text)}</p>`;

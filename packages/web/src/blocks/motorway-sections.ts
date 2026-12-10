@@ -32,6 +32,7 @@ import { frameOf } from "./state-map.js";
 import { pathsOf } from "./live-map.js";
 import { FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
+import { youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
 
 /** A junction of the road, as `listMotorways` states it. */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -74,6 +75,10 @@ const MARK_OF: Readonly<Record<PlacedReport["card"], MarkKind | null>> = { closu
 
 export type RoadMapInput = {
   readonly lines: BlockRead | null;
+  /** A render for a radius: the position, drawn on top with its legend line (and off the road the entry and the way to it). */
+  readonly you?: PageYou | null;
+  /** Whether the page renders the row of an anchor (`mw-pk3`): a mark links only to a row the page holds (#1085 AC 2). */
+  readonly linkable?: (anchor: string) => boolean;
   readonly junctions: readonly RoadJunction[] | null;
   readonly reports: readonly PlacedReport[];
   readonly cond: BlockRead;
@@ -282,7 +287,9 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const word: Readonly<Record<MarkKind, string>> = { closure: c.closure, roadworks: c.roadworks, jam: c.jam };
   const linkOf = (anchor: string, label: string, p: { readonly x: number; readonly y: number }): string => `<a class="map-link" href="#${esc(anchor)}"><title>${label}</title><path class="map-hit" d="${dot(p)}"/></a>`;
   // the reports' links last: an SVG has no z-index, and a report's target must lie above a site's at the same spot
-  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.map((m) => linkOf(m.r.anchor, `${esc(word[m.k])} · ${svgName(m.r.s.headline)}`, m.p))];
+  // 2.4.8 (#1085 AC 2): every mark whose row this render holds links to it; a row the page does not render, no link
+  const linkable = i.linkable ?? ((): boolean => true);
+  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].filter((m) => linkable(m.anchor)).map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.map((m) => linkOf(m.r.anchor, `${esc(word[m.k])} · ${svgName(m.r.s.headline)}`, m.p))];
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
   const counted = (t: string, n: number): string => `${t} (${String(n)})`;
   const kinds = (["closure", "roadworks", "jam"] as const).filter((k) => of(k).length > 0);
@@ -297,6 +304,8 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     (desc === "" ? "" : `<desc id="mw-map-d">${desc}</desc>`) +
     `<g id="mw-map-g">${parts.join("")}</g>` +
     (links.length === 0 ? "" : `<g class="map-links">${links.join("")}</g>`) +
+    // the position last, above every mark and every mark's link (#1085 AC 2), outside the drawn group (the thumbnail's)
+    (i.you == null ? "" : youMapSvg(i.you, u, frameOf, r1)) +
     `<text class="mw-stand" x="${r1(vb.x + u)}" y="${r1(vb.y + vb.h - u)}" font-size="${r1(u * 1.9)}">${esc(stand)}</text>` +
     `</svg>`;
   // the keys in today's tier order: the line, the reports, then the parking, the chargers and the stations
@@ -326,7 +335,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     `<figure class="motorway__map" aria-labelledby="mw-map-h">` +
     `<h2 class="motorway__h2" id="mw-map-h">${esc(c.head)}</h2>` +
     svg +
-    `<figcaption><ul class="motorway__legend" aria-label="${esc(c.legend)}">${keys.join("")}</ul><p class="motorway__note">${esc(stand)}</p><p class="motorway__note">${esc(c.schematic)}</p>` +
+    `<figcaption><ul class="motorway__legend" aria-label="${esc(c.legend)}">${keys.join("")}</ul>${i.you == null ? "" : youMapLegendHtml(lang, i.you)}<p class="motorway__note">${esc(stand)}</p><p class="motorway__note">${esc(c.schematic)}</p>` +
     (notDrawn === 0 ? "" : `<p class="motorway__note">${esc(fill(c.notDrawn, { n: notDrawn }))}</p>`) +
     `<div class="motorway__mapsrc"><p class="motorway__subhead">${esc(c.sources)}</p>${VG2500_CREDIT_DE}${credits}</div></figcaption>` +
     `</figure>`

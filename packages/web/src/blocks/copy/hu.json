@@ -738,6 +738,21 @@
       },
       "radiusStart": "A sugár eleje ({a})",
       "radiusEnd": "A sugár vége ({b})"
+    },
+    "you": {
+      "youLabel": "Ön itt van",
+      "youBetween": "{a} és {b} között",
+      "youAt": "{a} közelében",
+      "youEntry": "Ha a legközelebbi felhajtónál, a(z) {junction} csomópontnál hajt fel az autópályára (a tartózkodási helyétől {km}), itt lesz",
+      "youEntryPlace": "Ha a legközelebbi felhajtónál, a(z) {junction} csomópontnál hajt fel az autópályára ({km} innen: {place}), itt lesz",
+      "towards": "{km}, {to} felé",
+      "towardsEntry": "{km} a felhajtótól, {to} felé",
+      "here": "itt, ahol Ön van",
+      "hereEntry": "a felhajtónál",
+      "crow": "légvonalban",
+      "mapEntry": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve az Ön helyzetével",
+      "mapEntryIp": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve az Ön hozzávetőleges helyzetével",
+      "mapEntryChosen": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve a kiválasztott hellyel"
     }
   },
   "fuel": {

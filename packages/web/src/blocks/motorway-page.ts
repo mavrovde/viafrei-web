@@ -32,7 +32,8 @@ import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
 import { readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
-import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, truckSpaceOf } from "./motorway-layers.js";
+import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
+import type { PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
 import { choiceJunctionsOf, choiceOf, type ChoiceAsk, type MotorwayChoice } from "../lib/motorway-choice.js";
@@ -537,6 +538,8 @@ export async function fetchMotorwayPageFromApi(
     readonly charging?: ChargingAsk;
     /** A render for the visitor's radius (the around block's main): the form's radius variant (`FormRadius`). */
     readonly radius?: FormRadius | null;
+    /** The position of that render (the around answer's, `PageYou`): the cards keep its rows, the map draws it. */
+    readonly you?: PageYou | null;
   } = {},
   nowOf: () => Date = () => new Date(),
 ): Promise<MotorwayApiAnswer> {
@@ -590,7 +593,7 @@ export async function fetchMotorwayPageFromApi(
     exitP,
     banP,
   ]);
-  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null);
+  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null);
   return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
 }
 
@@ -731,8 +734,11 @@ export function unlinkAbsentJunctions(html: string): string {
   return html.replace(/<a(?: class="mw-in")? href="#(mw-j-[^"]+)">(.*?)<\/a>/gsu, (all, id: string, inner: string) => (ids.has(id) ? all : inner));
 }
 
-export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null, radius: FormRadius | null = null): MotorwayApiAnswer {
-  const { cond: cond0, list, timeline, crossings, weather, roadWeather, places, along = null, exitWays = null, lines = null, parking = null, carParks = null, charging = null, speed = null } = reads;
+export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null, radius: FormRadius | null = null, you: PageYou | null = null): MotorwayApiAnswer {
+  const { cond: cond0, list, timeline, crossings, weather, roadWeather, places, along = null, exitWays = null, lines = null, speed = null } = reads;
+  // a render for a radius: the parking and charging reads hold only the rows the around answer counts (#901)
+  const listYou = you !== null && you.keep ? you : null;
+  const { parking, carParks, charging } = youReadsOf(listYou, reads.parking ?? null, reads.carParks ?? null, reads.charging ?? null);
   const d = cond0 === null ? null : conditionsOf(cond0.data);
   if (cond0 === null || d === null) return { kind: "unavailable" };
   const { cond, unread } = roadReadOf(cond0, d);
@@ -769,8 +775,8 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     ...(shown("lorry") ? [by.lorry] : []),
     ...(shown("weather") ? [weatherCard(lang, weather, now)] : []),
     ...(shown("roadWeather") ? [roadWeatherCard(lang, roadWeather, now)] : []),
-    ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now)] : []),
-    ...(shown("charging") ? [chargingCard(lang, charging, now)] : []),
+    ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now, listYou)] : []),
+    ...(shown("charging") ? [chargingCard(lang, charging, now, listYou)] : []),
     ...(shown("cameras") ? [by.cameras] : []),
     fuelCard(lang),
     citiesCard(lang, road, places, now),
@@ -780,7 +786,9 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const used = usedAttributions({ cond, placed, list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed] });
   const credits = sourcesFoot(lang, creditsOf(contextOf(lang, cond), used));
   const planned = d.roadStatus === null ? null : d.roadStatus.items.filter((x) => x.status === "planned");
-  const map = roadMapHtml(lang, road, { lines, junctions, reports: cond.stale ? [] : placed, cond, parking, charging, roadWeather }, now);
+  // the rows the cards render, by their anchors: the map links a mark only to one of them (a capped card's rest has no row)
+  const rendered = new Set([...cards.join("").matchAll(/ id="(mw-(?:pk|ch|rw)\d+)"/gu)].map((m) => m[1]!));
+  const map = roadMapHtml(lang, road, { lines, junctions, reports: cond.stale ? [] : placed, cond, parking, charging, roadWeather, you, linkable: (anchor) => rendered.has(anchor) }, now);
   // the stretch-and-direction form (#892): an exit page's choice is its own junction, a choice page's the address's
   const formJs = formJunctionsOf(list, road);
   const formChoice = chosen ?? (segment === undefined || formJs === null ? null : choiceOf(formJs, { stretch: segment }));

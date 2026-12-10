@@ -148,14 +148,22 @@ describe("2.3.8: the page's main block follows the radius (owner 2026-10-21)", (
     expect(body.endsWith("</template>")).toBe(true);
   });
 
-  it("no stretch in the answer: the block alone, no main read", async () => {
+  // #901 review 2 (prod 0.11.7): a radius holding no junction leaves the lists the whole road's, the position drawn on its
+  // map — the road page's own reads, asked for no stretch, so the cache that served the page serves them again
+  it("no stretch in the answer: the main block is the whole road's, its lists unfiltered and no radius", async () => {
     const { m, o } = api(() => {
       const a = AROUND();
       return ok({ ...a, data: { ...a.data, stretch: null } });
     });
     const body = await (await motorwayAroundRoute(post({ at: "pt:51.31,9.4875", road: "A7", lang: "de" }), o, true)).text();
-    expect(body).not.toContain("mw-main-next");
-    expect(m.calls.map((c) => c.operationId).filter((x) => x !== "listMotorways" && x !== "getMotorwayAround")).toEqual([]);
+    expect(body).toContain("mw-main-next");
+    const main = body.slice(body.indexOf("<template"));
+    // (the mock's lines hold no A7, so this main block draws no map: the browser suite sees the position drawn)
+    expect(main).not.toContain("motorway__shown");
+    expect(main).not.toContain("mwk__you");
+    const conditions = m.calls.filter((c) => c.operationId === "getMotorwayConditions");
+    expect(conditions.length).toBeGreaterThan(0);
+    for (const c of conditions) expect([c.url.searchParams.get("from_exit"), c.url.searchParams.get("to_exit")]).toEqual([null, null]);
   });
 
   it("the address's layers are validated, never a free string; the first render asks for no main block", async () => {
@@ -181,6 +189,25 @@ describe("2.3.8: the page's main block follows the radius (owner 2026-10-21)", (
     expect(aroundOf("A3", data, js)?.items.filter((i) => i.kind === "weather")).toHaveLength(rw);
     const bare = { ...data, items: data.items.map((i) => (i["kind"] === "roadWeather" ? { ...i, kind: "weather" } : i)) };
     expect(aroundOf("A3", bare, js)?.items.filter((i) => i.kind === "weather")).toHaveLength(0);
+  });
+
+  it("#901: the answer's counts are keyed by the filter's kinds, so the type filter's count line drops a closure it hides", async () => {
+    const { aroundOf, aroundJunctionsOf } = await import("../src/blocks/motorway-around.js");
+    const a = exampleOf("getMotorwayAround", "a3");
+    const list = exampleOf("listMotorways");
+    const data = { ...(a.data as Record<string, unknown>), counts: { closure: 2, jam: 1, roadWeather: 3, parking: 4, service: 1, weather: 5 } };
+    const got = aroundOf("A3", data, aroundJunctionsOf(list.data, "A3"))?.counts;
+    expect(Object.fromEntries(got ?? new Map())).toEqual({ closures: 2, jams: 1, roadweather: 3, parking: 4, _: 6 });
+  });
+
+  it("each item keeps its id and its signed metres along the road", async () => {
+    const { aroundOf, aroundJunctionsOf } = await import("../src/blocks/motorway-around.js");
+    const a = exampleOf("getMotorwayAround", "a3");
+    const data = a.data as Record<string, unknown> & { items: Record<string, unknown>[] };
+    const items = aroundOf("A3", data, aroundJunctionsOf(exampleOf("listMotorways").data, "A3"))?.items ?? [];
+    expect(items.length).toBeGreaterThan(0);
+    const first = data.items.find((i) => i["kind"] !== "roadWeather" && i["kind"] !== "weather")!;
+    expect(items.some((i) => i.id === (first["id"] ?? null) && i.along === first["along"])).toBe(true);
   });
 
   it("the page's scripts are run again when the main block is swapped (vf:main), so its buttons work", async () => {

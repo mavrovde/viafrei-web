@@ -738,6 +738,21 @@
       },
       "radiusStart": "Yarıçapın başlangıcı ({a})",
       "radiusEnd": "Yarıçapın sonu ({b})"
+    },
+    "you": {
+      "youLabel": "Buradasınız",
+      "youBetween": "{a} ile {b} arasında",
+      "youAt": "{a} yakınında",
+      "youEntry": "Otoyola en yakın giriş olan {junction} kavşağından girerseniz (konumunuzdan {km}), burada olursunuz",
+      "youEntryPlace": "Otoyola en yakın giriş olan {junction} kavşağından girerseniz ({place} konumundan {km}), burada olursunuz",
+      "towards": "{to} yönünde {km}",
+      "towardsEntry": "Girişten {km}, {to} yönünde",
+      "here": "burada, bulunduğunuz yerde",
+      "hereEntry": "girişte",
+      "crow": "kuş uçuşu",
+      "mapEntry": "En yakın giriş {junction} – konumunuza kesikli çizgiyle bağlı",
+      "mapEntryIp": "En yakın giriş {junction} – yaklaşık konumunuza kesikli çizgiyle bağlı",
+      "mapEntryChosen": "En yakın giriş {junction} – seçilen yere kesikli çizgiyle bağlı"
     }
   },
   "fuel": {

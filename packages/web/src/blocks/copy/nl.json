@@ -738,6 +738,21 @@
       },
       "radiusStart": "Begin van je straal ({a})",
       "radiusEnd": "Einde van je straal ({b})"
+    },
+    "you": {
+      "youLabel": "Je bent hier",
+      "youBetween": "tussen {a} en {b}",
+      "youAt": "bij {a}",
+      "youEntry": "Als je bij de dichtstbijzijnde oprit, {junction} ({km} van je locatie), de snelweg op rijdt, ben je hier",
+      "youEntryPlace": "Als je bij de dichtstbijzijnde oprit, {junction} ({km} van {place}), de snelweg op rijdt, ben je hier",
+      "towards": "{km} richting {to}",
+      "towardsEntry": "{km} vanaf de oprit richting {to}",
+      "here": "hier, waar je bent",
+      "hereEntry": "bij de oprit",
+      "crow": "hemelsbreed",
+      "mapEntry": "Dichtstbijzijnde oprit {junction} – met een stippellijn verbonden met je positie",
+      "mapEntryIp": "Dichtstbijzijnde oprit {junction} – met een stippellijn verbonden met je geschatte locatie",
+      "mapEntryChosen": "Dichtstbijzijnde oprit {junction} – met een stippellijn verbonden met de gekozen plaats"
     }
   },
   "fuel": {

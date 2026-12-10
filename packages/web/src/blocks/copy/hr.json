@@ -758,6 +758,21 @@
       },
       "radiusStart": "Početak kruga ({a})",
       "radiusEnd": "Kraj kruga ({b})"
+    },
+    "you": {
+      "youLabel": "Ovdje ste",
+      "youBetween": "između čvorova {a} i {b}",
+      "youAt": "kod čvora {a}",
+      "youEntry": "Ako se uključite na autocestu na najbližem ulazu {junction} ({km} od vaše lokacije), bit ćete ovdje",
+      "youEntryPlace": "Ako se uključite na autocestu na najbližem ulazu {junction} ({km} od mjesta {place}), bit ćete ovdje",
+      "towards": "{km} u smjeru: {to}",
+      "towardsEntry": "{km} od ulaza u smjeru {to}",
+      "here": "ovdje, gdje ste vi",
+      "hereEntry": "kod ulaza",
+      "crow": "zračnom linijom",
+      "mapEntry": "Najbliži ulaz {junction} – isprekidanom crtom povezan s vašim položajem",
+      "mapEntryIp": "Najbliži ulaz {junction} – isprekidanom crtom povezan s vašom približnom lokacijom",
+      "mapEntryChosen": "Najbliži ulaz {junction} – isprekidanom crtom povezan s odabranim mjestom"
     }
   },
   "fuel": {

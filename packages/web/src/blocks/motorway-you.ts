@@ -1,0 +1,225 @@
+/**
+ * The position on a motorway page rendered for a radius (the around block's main block, prod 0.11.7's digest
+ * `motorway-you.ts`, `motorway-map.ts` and `motorway-cards-html.ts` `aroundList`), rebuilt from the around answer the
+ * page already read — no read of its own:
+ *
+ * - the cards whose rows the around answer names (parking, charging) keep exactly the rows it lists, by their ids, so
+ *   a card counts what the around block counts (#901); a row it cannot name (an OpenStreetMap car park: the answer
+ *   carries no such kind) is held by the answer's own rule instead: along the road from the answer's anchor at most
+ *   the radius, and as the crow flies from the position at most the radius;
+ * - each kept row carries a badge with its distance along the road (the answer's own signed `along`), and the list a
+ *   divider where the person is: on the road "Sie sind hier – zwischen A und B", off it the nearest entry, said
+ *   hypothetically, with that junction's map links, every badge then counting "ab der Auffahrt" (#982);
+ * - the road's map draws the position on top, its legend line, and off the road the entry mark with a dashed way to it.
+ */
+import { esc } from "@viafrei/design";
+import type { Lang } from "../site/pages.js";
+import { BLOCKS_COPY, fill } from "./copy.js";
+import { mapPart } from "./map-app.js";
+import { fillHtml, junctionHtml, metresBetween, youLegendHtml, youMarkSvg, IP_AREA_KM, type Around, type AroundHow, type AroundJunction } from "./motorway-around.js";
+import { distanceText } from "./place-fuel.js";
+
+type LL = { readonly lat: number; readonly lon: number };
+
+/** Within this many metres of the position along the road a row is "here" (the platform's `HERE_M`). */
+export const HERE_M = 300;
+
+/** The position as the page's cards and map read it. */
+export type PageYou = {
+  readonly at: LL;
+  readonly how: AroundHow;
+  /** The position is a place the visitor picked (an `ags:` key), never their own. */
+  readonly picked: boolean;
+  /** A picked place's name, for "… km von Köln" on the off-road divider. */
+  readonly place: string | null;
+  readonly radiusM: number;
+  /** Where the badges count from: the position's spot on the road, or (off it) the entry. */
+  readonly anchor: LL;
+  readonly onRoad: boolean;
+  /** Off the road: the nearest entry and its straight-line distance from the position; null on the road. */
+  readonly entry: { readonly j: AroundJunction; readonly metres: number } | null;
+  /** On the road: the junctions the position lies between in road order (either may be missing at an end). */
+  readonly between: { readonly a: AroundJunction | null; readonly b: AroundJunction | null };
+  /** The road's first and last junction, for "… Richtung {to}". */
+  readonly first: AroundJunction | null;
+  readonly last: AroundJunction | null;
+  /** The answer's rows by kind and id: their signed metres along the road from the anchor. */
+  readonly along: ReadonlyMap<"parking" | "charging", ReadonlyMap<string, number>>;
+  /** The answer's line, for the rule on a row it does not name. */
+  readonly line: readonly (readonly LL[])[];
+  /** The cards keep the answer's rows (a radius holding junctions); false: the whole road's lists, the position drawn on the map only. */
+  readonly keep: boolean;
+};
+
+/** A run's points with their metres from its start. */
+type Chain = readonly { readonly lat: number; readonly lon: number; readonly s: number }[];
+const chainsOf = (line: readonly (readonly LL[])[]): readonly Chain[] =>
+  line.map((run) => {
+    let s = 0;
+    return run.map((p, i) => {
+      if (i > 0) s += metresBetween(run[i - 1]!.lat, run[i - 1]!.lon, p.lat, p.lon);
+      return { lat: p.lat, lon: p.lon, s };
+    });
+  });
+
+/** A point's spot on the line: its chain and its metres along it (projected onto the nearest segment, flat earth). */
+export function spotOn(chains: readonly Chain[], p: LL): { readonly chain: number; readonly along: number } | null {
+  const k = Math.cos((p.lat * Math.PI) / 180);
+  let best: { chain: number; along: number; d: number } | null = null;
+  chains.forEach((c, ci) => {
+    for (let i = 0; i < c.length; i++) {
+      const a = c[i]!;
+      const b = c[i + 1] ?? a;
+      const ax = a.lon * k;
+      const bx = b.lon * k;
+      const px = p.lon * k;
+      const dx = bx - ax;
+      const dy = b.lat - a.lat;
+      const len2 = dx * dx + dy * dy;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (p.lat - a.lat) * dy) / len2));
+      const qx = ax + t * dx;
+      const qy = a.lat + t * dy;
+      const d = (px - qx) ** 2 + (p.lat - qy) ** 2;
+      if (best === null || d < best.d) best = { chain: ci, along: a.s + t * (b.s - a.s), d };
+    }
+  });
+  const found = best as { chain: number; along: number; d: number } | null;
+  return found === null ? null : { chain: found.chain, along: found.along };
+}
+
+/**
+ * A row's signed metres along the road from the anchor by the answer's rule (|along| ≤ r and the crow ≤ r), or null
+ * when the rule leaves it out; across a gap in the line the straight line from the position, signed by the road order.
+ */
+export function alongByRule(you: PageYou, p: LL): number | null {
+  if (metresBetween(you.at.lat, you.at.lon, p.lat, p.lon) > you.radiusM) return null;
+  const chains = chainsOf(you.line);
+  const me = spotOn(chains, you.anchor);
+  const q = spotOn(chains, p);
+  if (me === null || q === null) return null;
+  const d = q.chain === me.chain ? q.along - me.along : Math.sign(q.chain - me.chain) * metresBetween(you.anchor.lat, you.anchor.lon, p.lat, p.lon);
+  return Math.abs(d) <= you.radiusM ? d : null;
+}
+
+/** The answer's position on the road, the junctions it lies between found on the answer's own line. */
+export function betweenOf(line: readonly (readonly LL[])[], junctions: readonly AroundJunction[], anchor: LL): { readonly a: AroundJunction | null; readonly b: AroundJunction | null } {
+  const chains = chainsOf(line);
+  const me = spotOn(chains, anchor);
+  if (me === null) return { a: null, b: null };
+  const on = junctions.flatMap((j) => {
+    const q = spotOn(chains, j);
+    return q === null || q.chain !== me.chain ? [] : [{ j, s: q.along }];
+  });
+  const prev = on.filter((x) => x.s <= me.along).sort((x, y) => y.s - x.s)[0];
+  const next = on.filter((x) => x.s > me.along).sort((x, y) => x.s - y.s)[0];
+  return { a: prev?.j ?? null, b: next?.j ?? null };
+}
+
+/** One row of a card as the position list reads it: its `<li>`, and its metres along (null: no point, no badge). */
+export type YouRow = { readonly li: string; readonly d: number | null };
+
+const off = (you: PageYou): boolean => !you.onRoad && you.entry !== null;
+
+/** A row's badge: "here", or the distance towards the road's end it lies to (off the road: from the entry). */
+function badgeHtml(lang: Lang, you: PageYou, d: number): string {
+  const c = BLOCKS_COPY[lang].mw.you;
+  const o = off(you);
+  if (Math.abs(d) <= HERE_M) return `<span class="mwk__rel mwk__rel--here">${esc(o ? c.hereEntry : c.here)}</span> `;
+  const to = d > 0 ? you.last : you.first;
+  const text = fill(o ? c.towardsEntry : c.towards, { km: distanceText(lang, Math.abs(d)), to: to?.name ?? "" });
+  return `<span class="mwk__rel mwk__rel--towards"><span aria-hidden="true">${d > 0 ? "↓" : "↑"}</span> ${esc(text)}</span> `;
+}
+
+/** The divider: where the person is on the road, or (off it) the entry they would join at, with its map links. */
+function dividerHtml(lang: Lang, you: PageYou, hereList: string): string {
+  const c = BLOCKS_COPY[lang].mw.you;
+  if (off(you)) {
+    const e = you.entry!;
+    const named = you.picked && you.place !== null && you.place !== "";
+    const text = fillHtml(named ? c.youEntryPlace : c.youEntry, { km: distanceText(lang, e.metres), ...(named ? { place: you.place! } : {}) }, { junction: junctionHtml(lang, e.j) });
+    return `<li class="mwk__you mwk__you--entry"><span class="mw-key mw-key--entry" aria-hidden="true"></span> <strong>${text}</strong>${mapPart(lang, e.j.lat, e.j.lon)}${hereList}</li>`;
+  }
+  const { a, b } = you.between;
+  const where = a !== null && b !== null ? fillHtml(c.youBetween, {}, { a: junctionHtml(lang, a), b: junctionHtml(lang, b) }) : a !== null || b !== null ? fillHtml(c.youAt, {}, { a: junctionHtml(lang, (a ?? b)!) }) : "";
+  return `<li class="mwk__you"><span class="mw-key mw-key--you" aria-hidden="true"></span> <strong>${esc(c.youLabel)}</strong>${where === "" ? "" : ` – ${where}`}${hereList}</li>`;
+}
+
+const withBadge = (li: string, badge: string): string => li.replace(/^<li([^>]*)>/u, (m) => m + badge);
+
+/**
+ * A card's rows in road order around the person, the divider between, a badge on each; rows with no point after
+ * the rest, with no badge (nothing is guessed about them). The list's class is the card list's own.
+ */
+export function youListHtml(lang: Lang, you: PageYou, rows: readonly YouRow[], cls = "pcard__list motorway__list"): string {
+  const placed = rows.filter((r): r is YouRow & { d: number } => r.d !== null).sort((x, y) => x.d - y.d);
+  const loose = rows.filter((r) => r.d === null).map((r) => r.li);
+  const before = placed.filter((x) => x.d < -HERE_M).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
+  const here = placed.filter((x) => Math.abs(x.d) <= HERE_M).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
+  const after = placed.filter((x) => x.d > HERE_M).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
+  const hereList = here.length === 0 ? "" : `<ul class="mwk__herelist">${here.join("")}</ul>`;
+  return `<ul class="${cls} mwk__road">${[...before, dividerHtml(lang, you, hereList), ...after, ...loose].join("")}</ul>`;
+}
+
+/**
+ * The rows of one kind the answer names, by id, each with its metres along; a row the answer cannot name (`byRule`)
+ * is held by the answer's rule. Returns the kept rows' indexes with their metres, in the read's order.
+ */
+export function keptOf(you: PageYou, kind: "parking" | "charging" | null, rows: readonly { readonly id: string | null; readonly at: LL | null }[]): readonly { readonly i: number; readonly d: number | null }[] {
+  const named = kind === null ? null : (you.along.get(kind) ?? new Map<string, number>());
+  return rows.flatMap((r, i) => {
+    if (named !== null) {
+      const d = r.id === null ? undefined : named.get(r.id);
+      return d === undefined ? [] : [{ i, d }];
+    }
+    if (r.at === null) return [];
+    const d = alongByRule(you, r.at);
+    return d === null ? [] : [{ i, d }];
+  });
+}
+
+/** The map's marks for the position, drawn last so nothing covers them: the dashed way and the entry (off the road), the pin. */
+export function youMapSvg(you: PageYou, u: number, frameOf: (lat: number, lon: number) => { readonly x: number; readonly y: number }, r1: (v: number) => string): string {
+  const p = frameOf(you.at.lat, you.at.lon);
+  const top: string[] = [];
+  if (off(you)) {
+    const e = frameOf(you.entry!.j.lat, you.entry!.j.lon);
+    top.push(`<path class="mwa-way" d="M${r1(p.x)} ${r1(p.y)}L${r1(e.x)} ${r1(e.y)}" stroke-width="${r1(u * 0.5)}" stroke-dasharray="${r1(u * 1.2)} ${r1(u * 0.8)}"/>`);
+    top.push(`<path class="mwa-entry" d="M${r1(e.x)} ${r1(e.y)}h0" stroke-width="${r1(u * 1.8)}"/>`);
+  }
+  top.push(youMarkSvg(p, u, you.how, IP_AREA_KM));
+  return top.join("");
+}
+
+/** The map's legend lines for the position: the mark's, and off the road the entry's. */
+export function youMapLegendHtml(lang: Lang, you: PageYou): string {
+  const c = BLOCKS_COPY[lang].mw.you;
+  const entry = off(you)
+    ? `<p class="mwa__legend mwa__legend--entry"><span class="mw-key mw-key--entry" aria-hidden="true"></span>${fillHtml(you.picked ? c.mapEntryChosen : you.how === "ip" ? c.mapEntryIp : c.mapEntry, {}, { junction: junctionHtml(lang, you.entry!.j) })}</p>`
+    : "";
+  return youLegendHtml(lang, you.how, you.picked) + entry;
+}
+
+/** The position of an around answer as the page's cards and map read it; `place`: the answer's place name (a pick's). */
+export function pageYouOf(a: Around, how: AroundHow, place: string | null, keep = true): PageYou {
+  const along = (kind: "parking" | "charging"): ReadonlyMap<string, number> => new Map(a.items.flatMap((x) => (x.kind !== kind || x.id === null || x.along === null ? [] : [[x.id, x.along] as const])));
+  const entryJ = a.entry === null ? undefined : a.junctions[a.entry.j];
+  return {
+    at: a.at,
+    how,
+    picked: a.picked,
+    place,
+    radiusM: a.radiusKm * 1000,
+    anchor: a.anchor,
+    onRoad: a.onRoad,
+    entry: a.onRoad || entryJ === undefined || a.entry === null ? null : { j: entryJ, metres: a.entry.metres },
+    between: betweenOf(a.line, a.junctions, a.anchor),
+    first: a.junctions[0] ?? null,
+    last: a.junctions.at(-1) ?? null,
+    along: new Map([
+      ["parking", along("parking")],
+      ["charging", along("charging")],
+    ]),
+    line: a.line,
+    keep,
+  };
+}

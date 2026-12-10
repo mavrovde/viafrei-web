@@ -738,6 +738,21 @@
       },
       "radiusStart": "Start of your radius ({a})",
       "radiusEnd": "End of your radius ({b})"
+    },
+    "you": {
+      "youLabel": "You are here",
+      "youBetween": "between {a} and {b}",
+      "youAt": "at {a}",
+      "youEntry": "If you join at the nearest entry, {junction} ({km} from your location), you are here",
+      "youEntryPlace": "If you join at the nearest entry, {junction} ({km} from {place}), you are here",
+      "towards": "{km} towards {to}",
+      "towardsEntry": "{km} from the entry towards {to}",
+      "here": "here, where you are",
+      "hereEntry": "at the entry",
+      "crow": "as the crow flies",
+      "mapEntry": "Nearest entry {junction} – dashed line to your position",
+      "mapEntryIp": "Nearest entry {junction} – dashed line to your approximate location",
+      "mapEntryChosen": "Nearest entry {junction} – dashed line to the chosen place"
     }
   },
   "fuel": {

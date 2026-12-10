@@ -738,6 +738,21 @@
       },
       "radiusStart": "Inizio del raggio ({a})",
       "radiusEnd": "Fine del raggio ({b})"
+    },
+    "you": {
+      "youLabel": "Lei è qui",
+      "youBetween": "tra {a} e {b}",
+      "youAt": "presso {a}",
+      "youEntry": "Se entra in autostrada dall’ingresso più vicino, {junction} ({km} dalla sua posizione), si trova qui",
+      "youEntryPlace": "Se entra in autostrada dall’ingresso più vicino, {junction} ({km} da {place}), si trova qui",
+      "towards": "{km} in direzione {to}",
+      "towardsEntry": "{km} dall’ingresso in direzione {to}",
+      "here": "qui, dove si trova",
+      "hereEntry": "all’ingresso",
+      "crow": "in linea d’aria",
+      "mapEntry": "Ingresso più vicino {junction} – collegato con una linea tratteggiata alla sua posizione",
+      "mapEntryIp": "Ingresso più vicino {junction} – collegato con una linea tratteggiata alla sua posizione approssimativa",
+      "mapEntryChosen": "Ingresso più vicino {junction} – collegato con una linea tratteggiata al luogo scelto"
     }
   },
   "fuel": {

@@ -26,6 +26,7 @@ import { aroundJunctionsOf, aroundNoCourseHtml, aroundOf, renderMotorwayAround, 
 import { readBlock, type BlockRead } from "../blocks/common.js";
 import { metaOf } from "../home/germany-now.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
+import { pageYouOf } from "../blocks/motorway-you.js";
 import { chargingAskOf } from "../blocks/motorway-pager.js";
 import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
 import { isPlaceSlug } from "../site/places.js";
@@ -141,9 +142,19 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
     return lo === undefined || hi === undefined ? null : { lo, hi };
   };
   const code = (j: number | undefined): string | null => (j === undefined ? null : (junctions[j]?.id.split(":").pop() ?? null));
+  // a radius holding no junction (#901 review 2): the main block is the whole road's, the position drawn on its map
+  const whole =
+    !withMain || span !== null
+      ? null
+      : await fetchMotorwayPageFromApi(lang, road, o.api, {
+          timeoutMs: o.timeoutMs,
+          layers: layers === null ? null : new Set(layers),
+          charging: chargingAskOf(new URLSearchParams(ev)),
+          you: pageYouOf(a, found, label === "" ? null : label, false),
+        }).catch(() => null);
   const main =
     !withMain || span === null
-      ? null
+      ? whole
       : await fetchMotorwayPageFromApi(lang, road, o.api, {
           timeoutMs: o.timeoutMs,
           choice: { from: code(span.lo), to: code(span.hi), ...(dir === null ? {} : { dir }) },
@@ -157,6 +168,8 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
             chosen: chosenInside && chosen !== null && cj !== null ? { lo: cj[chosen.lo]?.id ?? "", hi: cj[chosen.hi]?.id ?? "" } : null,
             keptPath: choice?.path ?? "",
           },
+          // the position, so the cards keep the answer's own rows and the map draws it (#901, #982)
+          you: pageYouOf(a, found, label === "" ? null : label),
         }).catch(() => null);
   const mainHtml = main !== null && main.kind === "page" ? motorwayHeadOf(road, main.html).html : null;
   const html = renderMotorwayAround(lang, a, { ...v, chosen, mainFollows: mainHtml !== null, chosenInside: mainHtml !== null && chosenInside, reset: mainHtml !== null && reset, liveUnavailable: res.state === "stale" }, read, now);

@@ -1,0 +1,117 @@
+/**
+ * The position on a motorway page rendered for a radius (`motorway-you.ts`): the cards keep the around answer's own
+ * rows by id (#901), a row it cannot name by its rule, the divider and badges (#982), and the map's marks.
+ */
+import { describe, expect, it } from "vitest";
+import type { AroundJunction } from "../src/blocks/motorway-around.js";
+import { alongByRule, betweenOf, HERE_M, keptOf, youListHtml, youMapLegendHtml, youMapSvg, type PageYou } from "../src/blocks/motorway-you.js";
+import { youReadsOf } from "../src/blocks/motorway-layers.js";
+import type { BlockRead } from "../src/blocks/common.js";
+
+// a straight north-south line of 0.01° steps (~1.1 km), junctions at every fifth point
+const LINE = [Array.from({ length: 61 }, (_, i) => ({ lat: 51 + i * 0.01, lon: 9.5 }))];
+const J = (k: number, name: string): AroundJunction => ({ id: `lcl:${String(k)}`, type: "AS", no: String(k), name, lat: 51 + k * 0.01, lon: 9.5 });
+const JS = [J(0, "Süd"), J(20, "Mitte-Süd"), J(30, "Mitte"), J(40, "Mitte-Nord"), J(60, "Nord")];
+
+const you = (o: Partial<PageYou> = {}): PageYou => ({
+  at: { lat: 51.3, lon: 9.5 },
+  how: "browser",
+  picked: false,
+  place: null,
+  radiusM: 10_000,
+  anchor: { lat: 51.3, lon: 9.5 },
+  onRoad: true,
+  entry: null,
+  between: betweenOf(LINE, JS, { lat: 51.305, lon: 9.5 }),
+  first: JS[0]!,
+  last: JS.at(-1)!,
+  along: new Map([
+    ["parking", new Map([["p:1", 2_000], ["p:2", -4_000]])],
+    ["charging", new Map([["s1", 100]])],
+  ]),
+  line: LINE,
+  keep: true,
+  ...o,
+});
+
+describe("the rows a radius keeps", () => {
+  it("keeps exactly the rows the answer names, by id, with its along metres", () => {
+    const rows = [{ id: "p:1", at: null }, { id: "p:3", at: { lat: 51.3, lon: 9.5 } }, { id: "p:2", at: null }, { id: null, at: null }];
+    expect(keptOf(you(), "parking", rows)).toEqual([{ i: 0, d: 2_000 }, { i: 2, d: -4_000 }]);
+  });
+
+  it("holds a row the answer cannot name by its rule: along at most r from the anchor and crow at most r", () => {
+    expect(alongByRule(you(), { lat: 51.35, lon: 9.5 })).toBeCloseTo(5_560, -2);
+    expect(alongByRule(you(), { lat: 51.25, lon: 9.5 })).toBeCloseTo(-5_560, -2);
+    expect(alongByRule(you(), { lat: 51.42, lon: 9.5 })).toBeNull();
+    // within r along but more than r as the crow flies from the position
+    expect(alongByRule(you({ at: { lat: 51.3, lon: 9.65 } }), { lat: 51.3, lon: 9.5 })).toBeNull();
+  });
+
+  it("filters the parking, car-park and charging reads; with no position they are as read", () => {
+    const read = (data: unknown): BlockRead => ({ data, meta: { attribution: [], notesByFamily: {} }, heldMs: 0, stale: false }) as unknown as BlockRead;
+    const p = read([{ id: "p:1", location: { lat: 51.3, lon: 9.5 } }, { id: "p:9", location: { lat: 51.3, lon: 9.5 } }]);
+    const cp = read({ road: "A7", carParks: [{ id: "way/1", location: { lat: 51.31, lon: 9.5 } }, { id: "way/2", location: { lat: 51.5, lon: 9.5 } }] });
+    const ch = read({ road: "A7", sites: [{ siteId: "s1", location: { lat: 51.3, lon: 9.5 } }, { siteId: "s2", location: { lat: 51.3, lon: 9.5 } }] });
+    const r = youReadsOf(you(), p, cp, ch);
+    expect((r.parking!.data as { id: string }[]).map((x) => x.id)).toEqual(["p:1"]);
+    expect((r.carParks!.data as { carParks: { id: string }[] }).carParks.map((x) => x.id)).toEqual(["way/1"]);
+    expect((r.charging!.data as { sites: { siteId: string }[] }).sites.map((x) => x.siteId)).toEqual(["s1"]);
+    expect(youReadsOf(null, p, cp, ch)).toEqual({ parking: p, carParks: cp, charging: ch });
+  });
+});
+
+describe("the list around the person", () => {
+  const rows = [
+    { li: '<li id="a">A</li>', d: 2_000 },
+    { li: '<li id="b">B</li>', d: -4_000 },
+    { li: '<li id="c">C</li>', d: HERE_M - 1 },
+    { li: '<li id="d">D</li>', d: null },
+  ];
+
+  it("on the road: road order, 'Sie sind hier' between the two junctions, here-rows under it, loose rows last", () => {
+    const html = youListHtml("de", you(), rows);
+    expect(html.indexOf('id="b"')).toBeLessThan(html.indexOf("mwk__you"));
+    expect(html.indexOf("mwk__you")).toBeLessThan(html.indexOf('id="a"'));
+    expect(html.indexOf('id="a"')).toBeLessThan(html.indexOf('id="d"'));
+    expect(html).toContain('<li class="mwk__you"><span class="mw-key mw-key--you" aria-hidden="true"></span> <strong>Sie sind hier</strong> – zwischen');
+    expect(html).toContain("AS Mitte");
+    expect(html).toContain('<ul class="mwk__herelist"><li id="c"><span class="mwk__rel mwk__rel--here">hier bei Ihnen</span> C</li></ul>');
+    expect(html).toContain('<li id="a"><span class="mwk__rel mwk__rel--towards"><span aria-hidden="true">↓</span> 2,0 km Richtung Nord</span> A</li>');
+    expect(html).toContain('<li id="d">D</li>');
+  });
+
+  it("off the road: the entry's divider with its map link, every badge 'ab der Auffahrt'", () => {
+    const html = youListHtml("de", you({ onRoad: false, entry: { j: JS[2]!, metres: 17_000 } }), rows);
+    expect(html).toContain('<li class="mwk__you mwk__you--entry">');
+    expect(html).toMatch(/Wenn Sie an der nächsten Auffahrt .*AS Mitte.* auffahren \(17 km von Ihrem Standort\), sind Sie hier<\/strong> · <a /u);
+    expect(html).not.toContain("Sie sind hier –");
+    expect(html).toContain("ab der Auffahrt Richtung Nord");
+    expect(html).toContain("an der Auffahrt");
+  });
+
+  it("a picked place names itself on the off-road divider", () => {
+    const html = youListHtml("de", you({ onRoad: false, picked: true, place: "Kassel", entry: { j: JS[2]!, metres: 17_000 } }), rows);
+    expect(html).toContain("(17 km von Kassel)");
+  });
+});
+
+describe("the map's marks", () => {
+  const frame = (lat: number, lon: number): { x: number; y: number } => ({ x: lon * 100, y: -lat * 100 });
+  const r1 = (v: number): string => String(Math.round(v * 10) / 10);
+
+  it("on the road: the pin alone, and its legend line", () => {
+    const svg = youMapSvg(you(), 1, frame, r1);
+    expect(svg).toMatch(/^<g class="mwa-you"><path class="mwa-halo"[^>]*\/><path class="mwa-pin"/u);
+    expect(svg).not.toContain("mwa-way");
+    expect(youMapLegendHtml("de", you())).toBe('<p class="mwa__legend"><span class="mw-key mw-key--you" aria-hidden="true"></span>Ihr Standort (gerundet, ca. 500 m)</p>');
+  });
+
+  it("off the road: the dashed way, the entry mark, then the pin; the entry's legend line", () => {
+    const off = you({ onRoad: false, entry: { j: JS[2]!, metres: 17_000 } });
+    const svg = youMapSvg(off, 1, frame, r1);
+    expect(svg.indexOf("mwa-way")).toBeLessThan(svg.indexOf("mwa-entry"));
+    expect(svg.indexOf("mwa-entry")).toBeLessThan(svg.indexOf("mwa-pin"));
+    expect(youMapLegendHtml("de", off)).toMatch(/<p class="mwa__legend mwa__legend--entry"><span class="mw-key mw-key--entry" aria-hidden="true"><\/span>Nächste Auffahrt .*AS Mitte.* – gestrichelt mit Ihrer Position verbunden<\/p>$/u);
+  });
+});

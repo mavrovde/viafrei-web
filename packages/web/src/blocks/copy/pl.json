@@ -778,6 +778,21 @@
       },
       "radiusStart": "Początek promienia ({a})",
       "radiusEnd": "Koniec promienia ({b})"
+    },
+    "you": {
+      "youLabel": "Jesteś tutaj",
+      "youBetween": "między węzłami {a} i {b}",
+      "youAt": "przy węźle {a}",
+      "youEntry": "Jeśli wjedziesz na autostradę najbliższym wjazdem, {junction} ({km} od Twojej lokalizacji), będziesz tutaj",
+      "youEntryPlace": "Jeśli wjedziesz na autostradę najbliższym wjazdem, {junction} ({km} od miejscowości {place}), będziesz tutaj",
+      "towards": "{km} w kierunku: {to}",
+      "towardsEntry": "{km} od wjazdu w kierunku {to}",
+      "here": "tutaj, gdzie jesteś",
+      "hereEntry": "przy wjeździe",
+      "crow": "w linii prostej",
+      "mapEntry": "Najbliższy wjazd {junction} – połączony linią przerywaną z Twoją pozycją",
+      "mapEntryIp": "Najbliższy wjazd {junction} – połączony linią przerywaną z Twoją przybliżoną lokalizacją",
+      "mapEntryChosen": "Najbliższy wjazd {junction} – połączony linią przerywaną z wybranym miejscem"
     }
   },
   "fuel": {

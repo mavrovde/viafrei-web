@@ -738,6 +738,21 @@
       },
       "radiusStart": "Start på din radius ({a})",
       "radiusEnd": "Slut på din radius ({b})"
+    },
+    "you": {
+      "youLabel": "Du er her",
+      "youBetween": "mellem {a} og {b}",
+      "youAt": "ved {a}",
+      "youEntry": "Hvis du kører på motorvejen ved den nærmeste påkørsel, {junction} ({km} fra din placering), er du her",
+      "youEntryPlace": "Hvis du kører på motorvejen ved den nærmeste påkørsel, {junction} ({km} fra {place}), er du her",
+      "towards": "{km} mod {to}",
+      "towardsEntry": "{km} fra påkørslen mod {to}",
+      "here": "her, hvor du er",
+      "hereEntry": "ved påkørslen",
+      "crow": "i luftlinje",
+      "mapEntry": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til din position",
+      "mapEntryIp": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til din omtrentlige placering",
+      "mapEntryChosen": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til det valgte sted"
     }
   },
   "fuel": {

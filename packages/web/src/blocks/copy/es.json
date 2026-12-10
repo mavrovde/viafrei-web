@@ -738,6 +738,21 @@
       },
       "radiusStart": "Inicio de su radio ({a})",
       "radiusEnd": "Fin de su radio ({b})"
+    },
+    "you": {
+      "youLabel": "Usted está aquí",
+      "youBetween": "entre {a} y {b}",
+      "youAt": "en {a}",
+      "youEntry": "Si entra en la autopista por el acceso más cercano, {junction} ({km} de su ubicación), estará aquí",
+      "youEntryPlace": "Si entra en la autopista por el acceso más cercano, {junction} ({km} de {place}), estará aquí",
+      "towards": "{km} en dirección a {to}",
+      "towardsEntry": "{km} desde el acceso hacia {to}",
+      "here": "aquí, donde está usted",
+      "hereEntry": "en el acceso",
+      "crow": "en línea recta",
+      "mapEntry": "Acceso más cercano {junction} – unido con línea discontinua a su posición",
+      "mapEntryIp": "Acceso más cercano {junction} – unido con línea discontinua a su ubicación aproximada",
+      "mapEntryChosen": "Acceso más cercano {junction} – unido con línea discontinua al lugar elegido"
     }
   },
   "fuel": {

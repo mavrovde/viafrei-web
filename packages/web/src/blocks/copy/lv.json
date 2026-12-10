@@ -758,6 +758,21 @@
       },
       "radiusStart": "Rādiusa sākums ({a})",
       "radiusEnd": "Rādiusa beigas ({b})"
+    },
+    "you": {
+      "youLabel": "Jūs esat šeit",
+      "youBetween": "starp mezgliem {a} un {b}",
+      "youAt": "pie mezgla {a}",
+      "youEntry": "Ja iebrauksiet automaģistrālē pie tuvākās iebrauktuves {junction} ({km} no jūsu atrašanās vietas), jūs būsiet šeit",
+      "youEntryPlace": "Ja iebrauksiet automaģistrālē pie tuvākās iebrauktuves {junction} ({km} no vietas “{place}”), jūs būsiet šeit",
+      "towards": "{km} virzienā {to}",
+      "towardsEntry": "{km} no iebrauktuves virzienā uz {to}",
+      "here": "šeit, kur jūs esat",
+      "hereEntry": "pie iebrauktuves",
+      "crow": "taisnā līnijā",
+      "mapEntry": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar jūsu atrašanās vietu",
+      "mapEntryIp": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar jūsu aptuveno atrašanās vietu",
+      "mapEntryChosen": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar izvēlēto vietu"
     }
   },
   "fuel": {

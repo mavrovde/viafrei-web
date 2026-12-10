@@ -758,6 +758,21 @@
       },
       "radiusStart": "Începutul razei ({a})",
       "radiusEnd": "Sfârșitul razei ({b})"
+    },
+    "you": {
+      "youLabel": "Sunteți aici",
+      "youBetween": "între {a} și {b}",
+      "youAt": "la {a}",
+      "youEntry": "Dacă intrați pe autostradă la cea mai apropiată intrare, {junction} ({km} de locul în care vă aflați), veți fi aici",
+      "youEntryPlace": "Dacă intrați pe autostradă la cea mai apropiată intrare, {junction} ({km} de {place}), veți fi aici",
+      "towards": "{km} spre {to}",
+      "towardsEntry": "{km} de la intrare, spre {to}",
+      "here": "aici, unde sunteți",
+      "hereEntry": "la intrare",
+      "crow": "în linie dreaptă",
+      "mapEntry": "Cea mai apropiată intrare {junction} – legată punctat de poziția dvs.",
+      "mapEntryIp": "Cea mai apropiată intrare {junction} – legată punctat de poziția dvs. aproximativă",
+      "mapEntryChosen": "Cea mai apropiată intrare {junction} – legată punctat de locul ales"
     }
   },
   "fuel": {

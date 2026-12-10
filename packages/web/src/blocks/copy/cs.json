@@ -763,6 +763,21 @@
       },
       "radiusStart": "Začátek okruhu ({a})",
       "radiusEnd": "Konec okruhu ({b})"
+    },
+    "you": {
+      "youLabel": "Jste tady",
+      "youBetween": "mezi křižovatkami {a} a {b}",
+      "youAt": "u křižovatky {a}",
+      "youEntry": "Pokud najedete na dálnici na nejbližším nájezdu {junction} ({km} od vaší polohy), budete zde",
+      "youEntryPlace": "Pokud najedete na dálnici na nejbližším nájezdu {junction} ({km} od místa {place}), budete zde",
+      "towards": "{km} směr {to}",
+      "towardsEntry": "{km} od nájezdu směr {to}",
+      "here": "tady, kde jste",
+      "hereEntry": "u nájezdu",
+      "crow": "vzdušnou čarou",
+      "mapEntry": "Nejbližší nájezd {junction} – spojen čárkovanou čarou s vaší polohou",
+      "mapEntryIp": "Nejbližší nájezd {junction} – spojen čárkovanou čarou s vaší přibližnou polohou",
+      "mapEntryChosen": "Nejbližší nájezd {junction} – spojen čárkovanou čarou se zvoleným místem"
     }
   },
   "fuel": {

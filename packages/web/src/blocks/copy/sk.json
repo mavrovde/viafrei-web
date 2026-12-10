@@ -778,6 +778,21 @@
       },
       "radiusStart": "Začiatok okruhu ({a})",
       "radiusEnd": "Koniec okruhu ({b})"
+    },
+    "you": {
+      "youLabel": "Ste tu",
+      "youBetween": "medzi križovatkami {a} a {b}",
+      "youAt": "pri križovatke {a}",
+      "youEntry": "Ak vojdete na diaľnicu na najbližšom nájazde {junction} ({km} od vašej polohy), budete tu",
+      "youEntryPlace": "Ak vojdete na diaľnicu na najbližšom nájazde {junction} ({km} od miesta {place}), budete tu",
+      "towards": "{km} smer {to}",
+      "towardsEntry": "{km} od nájazdu smerom na {to}",
+      "here": "tu, kde ste",
+      "hereEntry": "pri nájazde",
+      "crow": "vzdušnou čiarou",
+      "mapEntry": "Najbližší nájazd {junction} – spojený prerušovanou čiarou s vašou polohou",
+      "mapEntryIp": "Najbližší nájazd {junction} – spojený prerušovanou čiarou s vašou približnou polohou",
+      "mapEntryChosen": "Najbližší nájazd {junction} – spojený prerušovanou čiarou so zvoleným miestom"
     }
   },
   "fuel": {

@@ -778,6 +778,21 @@
       },
       "radiusStart": "Spindulio pradžia ({a})",
       "radiusEnd": "Spindulio pabaiga ({b})"
+    },
+    "you": {
+      "youLabel": "Jūs esate čia",
+      "youBetween": "tarp sankryžų {a} ir {b}",
+      "youAt": "ties sankryža {a}",
+      "youEntry": "Jei įvažiuosite į greitkelį artimiausiame įvažiavime {junction} ({km} nuo jūsų vietos), būsite čia",
+      "youEntryPlace": "Jei įvažiuosite į greitkelį artimiausiame įvažiavime {junction} ({km} nuo vietovės „{place}“), būsite čia",
+      "towards": "{km} kryptimi {to}",
+      "towardsEntry": "{km} nuo įvažiavimo kryptimi {to}",
+      "here": "čia, kur esate",
+      "hereEntry": "prie įvažiavimo",
+      "crow": "tiesia linija",
+      "mapEntry": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su jūsų padėtimi",
+      "mapEntryIp": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su apytiksle jūsų vieta",
+      "mapEntryChosen": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su pasirinkta vieta"
     }
   },
   "fuel": {

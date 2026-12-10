@@ -738,6 +738,21 @@
       },
       "radiusStart": "Anfang des Umkreises ({a})",
       "radiusEnd": "Ende des Umkreises ({b})"
+    },
+    "you": {
+      "youLabel": "Sie sind hier",
+      "youBetween": "zwischen {a} und {b}",
+      "youAt": "bei {a}",
+      "youEntry": "Wenn Sie an der nächsten Auffahrt {junction} auffahren ({km} von Ihrem Standort), sind Sie hier",
+      "youEntryPlace": "Wenn Sie an der nächsten Auffahrt {junction} auffahren ({km} von {place}), sind Sie hier",
+      "towards": "{km} Richtung {to}",
+      "towardsEntry": "{km} ab der Auffahrt Richtung {to}",
+      "here": "hier bei Ihnen",
+      "hereEntry": "an der Auffahrt",
+      "crow": "Luftlinie",
+      "mapEntry": "Nächste Auffahrt {junction} – gestrichelt mit Ihrer Position verbunden",
+      "mapEntryIp": "Nächste Auffahrt {junction} – gestrichelt mit Ihrem ungefähren Standort verbunden",
+      "mapEntryChosen": "Nächste Auffahrt {junction} – gestrichelt mit dem gewählten Ort verbunden"
     }
   },
   "fuel": {
