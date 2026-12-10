@@ -28,9 +28,26 @@ concurrency:
 env:
   NODE_VERSION: 26.13.1 # the Node of the image (Dockerfile)
 
+# The switch: the repository variable SNYK_DISABLED set to 'true' turns Snyk off (owner 2026-12-10,
+# while SNYK_TOKEN is expired). The scan job is then skipped, and the switched-off job says so in
+# the run log and the run summary, so a skipped scan never passes for one that ran. Unset, or any
+# other value, Snyk runs exactly as before. release.yml reads the same variable for its call.
 jobs:
+  switched-off:
+    name: Snyk (switched off)
+    if: vars.SNYK_DISABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Snyk was skipped by the switch
+        run: |
+          echo "::warning::Snyk was skipped by the switch: the repository variable SNYK_DISABLED is 'true'; no dependency scan ran"
+          echo "Snyk was skipped by the switch (repository variable SNYK_DISABLED = 'true'); no dependency scan ran." >> "$GITHUB_STEP_SUMMARY"
+
   snyk:
     name: Snyk (dependencies)
+    if: vars.SNYK_DISABLED != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
