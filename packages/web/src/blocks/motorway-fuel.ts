@@ -17,16 +17,16 @@ import { metaOf } from "../home/germany-now.js";
 import { duration } from "../home/tiles-render.js";
 import { isLang } from "../i18n/index.js";
 import { AGENT_CLASS_HEADER } from "../lib/agent-class.js";
-import { fuelAnswer } from "../lib/fuel-fragment.js";
-import { personAsks } from "../lib/fuel-refresh.js";
-import { choiceJunctionsOf, choiceOf, type Compass } from "../lib/motorway-choice.js";
+import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
+import { choiceJunctionsOf, choiceOf, type ChoiceJunction, type Compass, type MotorwayChoice } from "../lib/motorway-choice.js";
 import { SETTINGS } from "../lib/settings.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { addressText, priceText, rulingLinesOf } from "./place-fuel.js";
+import { addressText, fuelNoteHtml, priceText, rulingLinesOf } from "./place-fuel.js";
 
 export const MOTORWAY_FUEL_API_PATH = "/v1/motorways/{road}/fuel-options" as const;
 /** Stations the layer shows, in the API's order (`WEB_MOTORWAY_FUEL_MAX`). */
@@ -131,8 +131,37 @@ const segmentOf = (v: string | null): string | null => (v !== null && v.length <
  * the sentence with no read for a request that is not a person's view, 502 when a read did not answer or its answer
  * does not hold (today's API, the operation not served, included), else 200 with the layer. Never kept.
  */
-export async function motorwayFuelApiRoute(req: Request, o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date }): Promise<Response> {
-  const q = new URL(req.url).searchParams;
+export type MotorwayFuelApiOptions = {
+  readonly cache: ApiCache;
+  readonly timeoutMs: number;
+  readonly now?: () => Date;
+  /** #712: where a refresh is asked (viafrei-api's `POST /v1/refreshes`); absent: none is asked. */
+  readonly refreshUrl?: RefreshTarget | undefined;
+  readonly refreshFetch?: PostLike;
+};
+
+/** Whether an answer holds no current price at all (no station, or none with a price inside the window): the stretch is worth a refresh. */
+export function noCurrentPrice(data: unknown): boolean {
+  if (!isObj(data) || !Array.isArray(data["stations"])) return false;
+  return !data["stations"].some((s) => isObj(s) && Array.isArray(s["prices"]) && s["prices"].some((p) => isObj(p) && p["current"] === true));
+}
+
+/**
+ * #775 W3 (the main app's `fuelAskAnchor`): the stretch's public anchor a refresh is asked about, the junction nearest
+ * the middle of the stretch (the whole road without one), rounded to four places; null with no junction.
+ */
+export function fuelAskAnchorOf(js: readonly ChoiceJunction[], choice: MotorwayChoice | null): string | null {
+  const span = choice?.stretch == null ? js : js.slice(choice.stretch.lo, choice.stretch.hi + 1);
+  if (span.length === 0) return null;
+  const ord = span.map((j) => j.order);
+  const mid = (Math.min(...ord) + Math.max(...ord)) / 2;
+  const best = span.reduce((a, j) => (Math.abs(j.order - mid) < Math.abs(a.order - mid) ? j : a));
+  return `pt:${best.lat.toFixed(4)},${best.lon.toFixed(4)}`;
+}
+
+export async function motorwayFuelApiRoute(req: Request, o: MotorwayFuelApiOptions): Promise<Response> {
+  const reqUrl = new URL(req.url);
+  const q = reqUrl.searchParams;
   const road = q.get("road") ?? "";
   const lang = q.get("lang") ?? "";
   if (!MOTORWAY_NUMBER.test(road) || !isLang(lang)) return fuelAnswer(404, "");
@@ -141,16 +170,44 @@ export async function motorwayFuelApiRoute(req: Request, o: { readonly cache: Ap
   const stretch = segmentOf(q.get("stretch"));
   const towards = segmentOf(q.get("towards"));
   let choice: { readonly from_exit?: string; readonly to_exit?: string; readonly direction?: Compass } = {};
-  if (stretch !== null || towards !== null) {
+  let picked: { readonly js: readonly ChoiceJunction[]; readonly choice: MotorwayChoice | null } | null = null;
+  const junctions = async (): Promise<readonly ChoiceJunction[] | null> => {
     const list = await readBlock(o.cache, lang, "/v1/motorways", { road }, { timeoutMs: o.timeoutMs });
-    const js = list === null ? null : choiceJunctionsOf(list.data, road);
+    return list === null ? null : choiceJunctionsOf(list.data, road);
+  };
+  if (stretch !== null || towards !== null) {
+    const js = await junctions();
     if (js === null) return fuelAnswer(502, "");
-    choice = choiceOf(js, { stretch, towards }).query;
+    const c = choiceOf(js, { stretch, towards });
+    picked = { js, choice: c };
+    choice = c.query;
   }
-  const answer = await o.cache.get<unknown, typeof MOTORWAY_FUEL_API_PATH>(MOTORWAY_FUEL_API_PATH, { road, ...choice }, { apiLang: apiLangOf(lang), timeoutMs: o.timeoutMs });
-  if (answer.state !== "fresh" && answer.state !== "stale") return fuelAnswer(502, "");
-  const meta = metaOf(answer.envelope.meta);
-  if (meta === null) return fuelAnswer(502, "");
-  const html = renderMotorwayFuelFromApi(lang, road, { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" }, o.now?.() ?? new Date());
-  return html === null ? fuelAnswer(502, "") : fuelAnswer(200, html);
+  const read = async (): Promise<{ readonly html: string | null; readonly data: unknown } | null> => {
+    const answer = await o.cache.get<unknown, typeof MOTORWAY_FUEL_API_PATH>(MOTORWAY_FUEL_API_PATH, { road, ...choice }, { apiLang: apiLangOf(lang), timeoutMs: o.timeoutMs });
+    if (answer.state !== "fresh" && answer.state !== "stale") return null;
+    const meta = metaOf(answer.envelope.meta);
+    if (meta === null) return null;
+    return { data: answer.envelope.data, html: renderMotorwayFuelFromApi(lang, road, { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" }, o.now?.() ?? new Date()) };
+  };
+  const first = await read();
+  if (first?.html == null) return fuelAnswer(502, "");
+  // #712: a stretch with no current price, a person viewing it, a refresh door configured: ask about the stretch's
+  // public anchor (#775 W3), then answer with what it did, the prices re-read when it refreshed
+  if (o.refreshUrl === undefined || !noCurrentPrice(first.data)) return fuelAnswer(200, first.html);
+  if (picked === null) {
+    const js = await junctions();
+    picked = js === null ? null : { js, choice: null };
+  }
+  const anchor = picked === null ? null : fuelAskAnchorOf(picked.js, picked.choice);
+  if (anchor === null) return fuelAnswer(200, first.html);
+  const note = await askRefresh(anchor, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, anchor: true, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) });
+  if (note === null) return fuelAnswer(200, first.html);
+  const second = note.state === "refreshed" ? await read() : first;
+  const html = second?.html ?? first.html;
+  const polls = fillCounter(Number(q.get("polls") ?? "0"), FUEL_FILL_POLLS_SEEN);
+  const head = fillCounter(Number(q.get("head") ?? "0"), FUEL_FILL_HEAD_STEPS);
+  const next = fillOf(note, polls > 0 ? "fill" : "manual", polls, head);
+  const end = html.lastIndexOf("</div>");
+  const body = html.slice(0, end) + fuelNoteHtml(lang, note) + html.slice(end);
+  return fuelAnswer(200, next === null ? body : refillOf("motorway-fuel", body, next.delayMs ?? FUEL_FILL_MIN_MS, next.polls, next.head));
 }

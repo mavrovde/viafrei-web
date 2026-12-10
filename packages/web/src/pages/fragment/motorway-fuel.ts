@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { refreshTarget } from "../../api/client.js";
 import { motorwayFuelApiRoute } from "../../blocks/motorway-fuel.js";
 import { siteApiCache } from "../../home/from-api.js";
 import { readEnv } from "../../lib/env.js";
@@ -9,6 +10,7 @@ export const GET: APIRoute = ({ request }) => {
   const env = readEnv();
   // WEB_API_SOURCES=motorway: the layer from viafrei-api's listMotorwayFuelOptions, person-gated alike, once the API
   // serves it (while it is only proposed the layer stays the digest's, so the group can be on before it ships)
-  return motorwayFuelApiRoute(request, { cache: siteApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs });
+  // #712: a stretch with no current price asks the site door about its anchor
+  return motorwayFuelApiRoute(request, { cache: siteApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs, refreshUrl: refreshTarget(env.apiUrl) });
 };
 export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { ...MOTORWAY_FUEL_HEADERS, allow: "GET" } });

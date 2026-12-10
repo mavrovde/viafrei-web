@@ -5,7 +5,9 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
-import { motorwayFuelApiRoute } from "../src/blocks/motorway-fuel.js";
+import { fuelAskAnchorOf, motorwayFuelApiRoute, noCurrentPrice } from "../src/blocks/motorway-fuel.js";
+import { BUDGET_REASONS, type PostLike } from "../src/lib/fuel-refresh.js";
+import { API } from "./refresh-api.js";
 import { choiceJunctionsOf, choiceOf, segmentsAsk } from "../src/lib/motorway-choice.js";
 import { API_BASE, createApiMock, exampleOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -90,5 +92,42 @@ describe("the motorway fuel layer from the API", () => {
     });
     expect((await motorwayFuelApiRoute(frag("road=A3&lang=de"), { cache: noLine.cache, timeoutMs: 2_000 })).status).toBe(502);
     expect((await motorwayFuelApiRoute(frag("road=X3&lang=de"), { cache: noLine.cache, timeoutMs: 2_000 })).status).toBe(404);
+  });
+
+  it("#712: a stretch with no current price asks a refresh about its anchor, then re-reads and says what it did", async () => {
+    const stale = () => {
+      const ex = exampleOf<{ data: { stations: { prices: Record<string, unknown>[] }[] }; meta: Record<string, unknown> }>("listMotorwayFuelOptions");
+      for (const st of ex.data.stations) st.prices = st.prices.map((p) => ({ ...p, current: false }));
+      return { status: 200, body: ex };
+    };
+    const asked: string[] = [];
+    const door = (state: string): PostLike => (url, init) => {
+      asked.push(String(init.body));
+      return Promise.resolve({ status: 201, json: () => Promise.resolve({ data: { state, settledAt: "2026-12-01T18:45:00Z" } }) });
+    };
+    const { m, cache } = api({ listMotorwayFuelOptions: stale });
+    const r = await motorwayFuelApiRoute(frag("road=A3&lang=de&stretch=mittelort-to-kreuzfeld"), { cache, timeoutMs: 2_000, now: () => NOW, refreshUrl: API, refreshFetch: door("refreshed") });
+    const html = await r.text();
+    expect(asked).toEqual(['{"source":"fuel-prices-de","subject":{"at":"pt:48.5000,11.1000","anchor":true}}']);
+    expect(m.calls.map((c) => c.operationId)).toEqual(["listMotorways", "listMotorwayFuelOptions", "listMotorwayFuelOptions"]);
+    expect(html).toContain('<p class="pcard__fresh pcard__fresh--refreshed">');
+    expect(html.endsWith("</div>")).toBe(true);
+    asked.length = 0;
+    const paused = api({ listMotorwayFuelOptions: stale });
+    const p = await (await motorwayFuelApiRoute(frag("road=A3&lang=de"), { cache: paused.cache, timeoutMs: 2_000, now: () => NOW, refreshUrl: API, refreshFetch: () => Promise.resolve({ status: 201, json: () => Promise.resolve({ data: { state: "refused", reason: BUDGET_REASONS[1] } }) }) })).text();
+    expect(p).toContain("pcard__fresh--paused");
+    // a current price: nothing is asked
+    const fresh = api();
+    await motorwayFuelApiRoute(frag("road=A3&lang=de"), { cache: fresh.cache, timeoutMs: 2_000, now: () => NOW, refreshUrl: API, refreshFetch: door("refreshed") });
+    expect(asked).toEqual([]);
+    expect(fresh.m.calls.map((c) => c.operationId)).toEqual(["listMotorwayFuelOptions"]);
+  });
+
+  it("the anchor is the junction nearest the stretch's middle, rounded to four places", () => {
+    expect(fuelAskAnchorOf(js, null)).toBe("pt:48.5000,11.1000");
+    expect(fuelAskAnchorOf(js, choiceOf(js, segmentsAsk(["kreuzfeld-to-nordheim"])))).toBe("pt:49.0000,11.2000");
+    expect(fuelAskAnchorOf([], null)).toBeNull();
+    expect(noCurrentPrice({ stations: [] })).toBe(true);
+    expect(noCurrentPrice(null)).toBe(false);
   });
 });
