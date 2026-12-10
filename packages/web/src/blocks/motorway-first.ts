@@ -73,7 +73,7 @@ export function stretchOf(s: Situation): string | null {
 }
 
 /** Since or until when a report holds, as the first block says it. */
-function whenOf(lang: Lang, card: PlacedReport["card"], from: Date, until: Date | null, now: Date): Exclude<TopItem["when"], undefined> {
+export function whenOf(lang: Lang, card: PlacedReport["card"], from: Date, until: Date | null, now: Date): Exclude<TopItem["when"], undefined> {
   const h = PAGE_HEAD_COPY[lang];
   const since = (d: Date): string => esc(fill(h.since, { t: berlinWhen(lang, d, now) }));
   const till = (d: Date): string => esc(fill(h.until, { t: berlinWhen(lang, d, now) }));

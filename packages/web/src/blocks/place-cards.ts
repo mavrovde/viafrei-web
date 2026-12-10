@@ -28,14 +28,16 @@ import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
 import { metaOf } from "../home/germany-now.js";
 import { SETTINGS } from "../lib/settings.js";
-import { esc, foldSummaryHtml, liftCredits, PAGE_HEAD_COPY, unruledCredit } from "@viafrei/design";
+import { alwaysShownText, esc, foldSummaryHtml, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { whenOf } from "./motorway-first.js";
+import { sectionNameHtml } from "./junction-name.js";
 import type { ApiCache } from "../api/cache.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { motorwayPath } from "../site/motorways.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, readBlock, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
-import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
+import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
@@ -561,6 +563,64 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.join("")}</ol>`;
   return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div></div>`;
+}
+
+// ---------------------------------------------------------------- the first block
+
+/** The first block's frame, which the layout lifts under the H1 (`liftPlaceFirst`); not imported from `lib/commute`, whose motorway page imports these cards. */
+const PAGE_FIRST_OPEN = '<div class="pagefirst" id="page-first">';
+const PAGE_FIRST_CLOSE = "</div><!--/page-first-->";
+const FIRST_CARD = { closure: "closures", jam: "jams", accident: "jams", roadworks: "roadworks" } as const;
+const FIRST_SEVERITY = { closures: "closure", jams: "jam", warnings: "disruption", roadworks: "roadworks" } as const;
+const FIRST_LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "amber", green: "green" };
+
+/**
+ * How many rows a card lists (the `<li>` of its list), null when it lists none it counts: a jump chip's number (FS4). The
+ * stations card is never counted: today's card holds stops, not items or rows (`countOf`), so its chip has no number.
+ */
+function rowsCountOf(html: string): number | null {
+  if (html.includes('id="pcard-stations"')) return null;
+  const ul = /<ul class="pcard__list">([\s\S]*?)<\/ul>/u.exec(html)?.[1];
+  return ul === undefined ? null : (ul.match(/<li\b/gu) ?? []).length;
+}
+
+/**
+ * #1176 (prod 0.11.7's `placeFirstHtml`): a place page's first block (a point's cards — a station's, an exit's — have their
+ * page's own), lifted under the H1 — the Ampel's lamp with the road
+ * rows counted (or the Ampel's reason when no row is), the first rows, the sources they come from and the jump chips to
+ * the cards shown. Built from the reads the cards already hold; a block resting on an `ALWAYS_SHOWN` source keeps its
+ * register line beside it and stands in a `data-nosnippet` box (FS11d), so the head reads no "now" from it.
+ */
+export function placeFirstHtml(lang: Lang, ampel: string, roads: BlockRead | null, cards: readonly { readonly id: PlaceCardId; readonly title: string; readonly html: string }[], now: Date): string {
+  const h = PAGE_HEAD_COPY[lang];
+  const w = BLOCKS_COPY[lang].counts;
+  const read = roads !== null && isObj(roads.data) && Array.isArray(roads.data["situations"]);
+  const rows = read ? (roads.data as { situations: unknown[] }).situations.filter(isObj).slice(0, PLACE_LIMITS.roads) as unknown as readonly Situation[] : [];
+  const lamp: StatusLamp = read ? (FIRST_LAMP[/\bampel--(red|yellow|green)\b/u.exec(ampel)?.[1] ?? ""] ?? "unknown") : "unknown";
+  const cardOf = (s: Situation): keyof typeof FIRST_SEVERITY => (FIRST_CARD as Readonly<Record<string, keyof typeof FIRST_SEVERITY>>)[s.kind] ?? "warnings";
+  const n = (k: keyof typeof FIRST_SEVERITY): number => rows.filter((s) => cardOf(s) === k).length;
+  const counted = [plural(lang, w.closures, n("closures")), plural(lang, w.jams, n("jams")), plural(lang, w.warnings, n("warnings")), plural(lang, w.roadworks, n("roadworks"))].filter((_, i) => [n("closures"), n("jams"), n("warnings"), n("roadworks")][i]! > 0);
+  // no road row and not green: the Ampel's first reason is the sentence ("nothing reported" would contradict the lamp)
+  const reason = /<li class="ampel__reason[^"]*">([\s\S]*?)<\/li>/u.exec(ampel)?.[1];
+  const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : lamp !== "green" && reason !== undefined ? reason.replace(/<[^>]+>/gu, "") : esc(h.nothing);
+  const stand = read ? esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) })) : null;
+  const ids = new Set<string>();
+  const items: TopItem[] = rows.map((s, i) => {
+    const key = (s.eventKey ?? "") === "" ? null : messageAnchor(s.eventKey ?? "");
+    const id = key === null || ids.has(key) ? `pr-${String(i)}` : key;
+    ids.add(id);
+    const card = cardOf(s);
+    const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v.trim() !== "").join(" - ");
+    const where = [s.road ? `<span translate="no">${esc(s.road)}</span>` : "", section === "" ? "" : sectionNameHtml(lang, section)].filter((x) => x !== "").join(" ");
+    const from = new Date(s.validity.from);
+    const until = s.validity.until === null ? null : new Date(s.validity.until);
+    return { severity: FIRST_SEVERITY[card], what: raw(esc(h.what[FIRST_SEVERITY[card]])), where: raw(`<a class="mw-in" href="#${esc(id)}">${where === "" ? esc(whatText(lang, s)) : where}</a>`), when: whenOf(lang, card, from, until, now) };
+  });
+  const texts = rows.length > 0 || (read && lamp === "green") ? (roads?.meta.attribution ?? []).filter((a) => rows.length === 0 || rows.some((s) => s.sourceFamily === a.family)).map((a) => a.text) : [];
+  const lines = texts.filter(alwaysShownText);
+  const links: JumpLink[] = cards.map((x) => ({ target: `pcard-${x.id}`, label: raw(esc(x.title)), count: rowsCountOf(x.html) }));
+  const now0 = String(statusLine({ lamp, lampWord: raw(esc(h.lamp[lamp])), sentence: raw(sentence), stand: stand === null ? null : raw(stand), id: "place-status" })) + String(topItems(items, raw(esc(h.top)))) + pageLinesHtml(lines);
+  return PAGE_FIRST_OPEN + (lines.length > 0 ? `<div class="pagefirst__now" data-nosnippet>${now0}</div>` : now0) + pageSourcesHtml(lang, sourcesOfTexts(texts, "#pcard-roads-sources")) + String(jumpLinks(links, raw(esc(h.jumps)))) + PAGE_FIRST_CLOSE;
 }
 
 // ---------------------------------------------------------------- the cards
@@ -1527,17 +1587,20 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now);
   const open = o.open ?? CARDS_OPEN;
   let shown = 0;
+  const jumps: { id: PlaceCardId; title: string; html: string }[] = [];
   const body = PLACE_CARD_ORDER.map((id) => {
     const html = withPlaceChip(lang, id, cards[id](), o.label, chipHref).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
     if (!html.startsWith("<article")) return html;
+    jumps.push({ id, title: c.title[id], html });
     shown += 1;
     if (shown <= open) return html;
-    // the card's data stands outside its fold when it asks for attention or the Ampel links a reason to it (FS4)
-    const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`);
+    // the card's data stands outside its fold when it asks for attention, the Ampel links a reason to it, or its count
+    // stands in the first block's jump links (FS4)
+    const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`) || (o.slug !== null && (rowsCountOf(html) ?? 0) > 0);
     return foldCard(lang, id, c.title[id], html, outside);
   }).join("");
   return (
-    `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${heading}</h2>${share}` +
+    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reads.roads, jumps, o.now)}<h2 class="place__title" id="place-title">${heading}</h2>${share}` +
     ampel +
     (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
     placeZoneHtml(lang, reads, o, page) +
