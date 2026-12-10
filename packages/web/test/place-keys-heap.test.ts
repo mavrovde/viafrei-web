@@ -75,6 +75,8 @@ describe("the place keys within their share of the old space", () => {
     // the newest are kept, the oldest given back (and asked of the digest again)
     expect(place.placeNameOfSlug(slugOf(N - 1))).toBe(`${TOWNS[(N - 1) % TOWNS.length]!} ${String(N - 1)}`);
     expect(place.placeNameOfSlug(slugOf(0))).toBeNull();
+    // every slug given back took its name and re-ask instant with it
+    expect(place.placeKeyOrphans()).toBe(0);
     place.resetSlugKeys();
     expect(place.placeKeysKept()).toEqual({ slugs: 0, picks: 0, bytes: 0 });
   });
@@ -135,5 +137,55 @@ describe("the place keys within their share of the old space", () => {
     await Promise.all([place.placeKeyOfSlug("koeln", digest), place.placeKeyOfSlug("koeln", digest), place.placePointOfPick("plz:10115", digest), place.placePointOfPick("plz:10115", digest)]);
     expect(place.placeKeysKept()).toEqual(once);
     place.resetSlugKeys();
+  });
+
+  it("a slug given back while its failing re-ask is pending keeps no re-ask instant", async () => {
+    vi.stubEnv("WEB_PLACE_STORE_CEILING_BYTES", "838861");
+    vi.resetModules();
+    const place = await import("../src/lib/place.js");
+    place.resetSlugKeys();
+    const unnamed: TileFetchOptions = {
+      ...digest,
+      fetchImpl: (url, init) => digest.fetchImpl!(url, init).then((r) => ({ ...r, headers: { get: (n: string) => (n === "place-label" ? null : r.headers.get(n)) } }) as never),
+    };
+    let answer: (status: number) => void = () => undefined;
+    const pending: TileFetchOptions = {
+      ...digest,
+      fetchImpl: () => new Promise((resolve) => {
+        answer = (status) => resolve({ status, headers: { get: () => null }, text: () => Promise.resolve("") } as never);
+      }),
+    };
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+    try {
+      // a key kept without a name, then its re-ask, which the digest answers only after the slug is given back
+      expect(await place.placeKeyOfSlug("koeln", unnamed)).toMatch(/^ags:/u);
+      now.mockReturnValue(1_000_000 + place.SLUG_NAME_RETRY_MS);
+      const reask = place.placeKeyOfSlug("koeln", pending);
+      for (let i = 0; i < 4_000; i++) await place.placeKeyOfSlug(slugOf(i), digest);
+      expect(place.placeKeysKept().bytes).toBeLessThanOrEqual(place.PLACE_KEYS_BYTES);
+      answer(503);
+      // the key held when it was asked is still the answer, but nothing is kept for the slug
+      expect(await reask).toMatch(/^ags:/u);
+      expect(place.placeKeyOrphans()).toBe(0);
+    } finally {
+      now.mockRestore();
+      place.resetSlugKeys();
+    }
+  });
+
+  it("when only the answer just kept is left and the count is still over, it is given back and the fit ends", async () => {
+    vi.stubEnv("WEB_PLACE_STORE_CEILING_BYTES", "838861");
+    vi.resetModules();
+    const place = await import("../src/lib/place.js");
+    place.resetSlugKeys();
+    await place.placeKeyOfSlug("koeln", digest);
+    await place.placePointOfPick("plz:10115", digest);
+    // a count drifted above the bound with nothing kept to give back for it: the fit must not spin
+    place.driftPlaceKeysCount(2 * place.PLACE_KEYS_BYTES);
+    expect(await place.placeKeyOfSlug("bonn", digest)).toMatch(/^ags:/u);
+    expect(place.placeKeysKept()).toMatchObject({ slugs: 0, picks: 0 });
+    expect(place.placeKeyOrphans()).toBe(0);
+    place.resetSlugKeys();
+    expect(place.placeKeysKept()).toEqual({ slugs: 0, picks: 0, bytes: 0 });
   });
 });

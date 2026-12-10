@@ -1,7 +1,8 @@
 /**
  * viafrei-web#116 AC4: a load test of distinct place pages under the production heap flags, against the API mock,
  * with every other heap store filled first: the search's and the sitemaps' held lists at prod-sized catalogues (one
- * German copy each, as they key), and the motorway and station fragment caches with fragments of their largest size.
+ * German copy each, as they key), the motorway and station fragment caches with fragments of their largest size, and
+ * the kept place keys with 12 000 distinct slugs (key and name) and as many picks, more than their share holds.
  * The place pages are read through the site's own process-wide cache (`siteApiCache`), so every budget is the one
  * derived from this process's old space.
  *
@@ -24,6 +25,7 @@ import { getMotorwayFragment, motorwayFragmentsKept, MOTORWAY_FRAGMENT_CACHE_BYT
 import { fetchStationPage, stationFragmentsKept, STATION_FRAGMENT_CACHE_BYTES, type StationFetchLike } from "../src/lib/station.js";
 import { readCatalogue, readIndexDays, readMotorwayRoads, sitemapApiCache } from "../src/lib/sitemap-api.js";
 import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
+import { placeKeyOfSlug, placeKeysKept, placePointOfPick, PLACE_KEYS_BYTES } from "../src/lib/place.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { SETTINGS } from "../src/lib/settings.js";
 
@@ -45,6 +47,8 @@ const inTurn = (n: number, step: (i: number) => Promise<void>): Promise<void> =>
   Array.from({ length: n }, (_, i) => i).reduce<Promise<void>>((p, i) => p.then(() => step(i)), Promise.resolve());
 
 /** Prod-sized catalogues (the bounds `test/heap-budget-116.test.ts` measures the held sets at). */
+/** Slugs, and as many picks, the place keys are walked with: every Gemeinde's, about 11 000, rounded up. */
+const PLACE_KEYS_FILL = 12_000;
 const LIST_SIZES: Readonly<Record<string, number>> = { stations: 8_500, places: 3_000, exits: 3_000, roads: 2_000, states: 16 };
 const catalogueOf = (url: URL): MockReply => {
   const kind = url.pathname.split("/").at(-1) ?? "";
@@ -81,7 +85,7 @@ export type PlaceHeapReport = {
   readonly baselineMiB: number;
   readonly liveAfterGcMiB: number;
   readonly liveMaxMiB: number;
-  readonly stores: Readonly<Record<"api" | "search" | "sitemap" | "motorway" | "station", StoreFill>>;
+  readonly stores: Readonly<Record<"api" | "search" | "sitemap" | "motorway" | "station" | "place", StoreFill>>;
   readonly ok: boolean;
 };
 
@@ -131,6 +135,21 @@ export async function runPlaceHeapLoad(pages: number): Promise<PlaceHeapReport> 
     await inTurn(600, async (k) => {
       await fetchStationPage(`bahnhof-${lettersOf(k)}`, "de", { baseUrl: digest, timeoutMs: 2_000, fetchImpl: stationFetch });
     });
+    // the place keys: every Gemeinde's slug with its key and name, and as many district and postcode picks
+    const placeFetch = (url: string) => {
+      const q = new URL(url).searchParams;
+      const slug = q.get("slug");
+      const i = slug === null ? Number((q.get("pick") ?? "").replace(/\D/gu, "")) : numberOf(slug.slice("ort-".length));
+      const html = slug === null ? `<p class="place-key">pt:${(47 + (i % 7) + 0.123456).toFixed(6)},${(6 + (i % 9) + 0.654321).toFixed(6)}</p>` : `<p class="place-key">ags:${String(10_000_000 + i)}</p>`;
+      const headers: Readonly<Record<string, string>> = { "content-type": "text/html; charset=utf-8", ...(slug === null ? {} : { "place-label": encodeURIComponent(`Musterstadt-Süd ${String(i)}`) }) };
+      return Promise.resolve({ status: 200, headers: { get: (n: string) => headers[n] ?? null }, text: () => Promise.resolve(html) });
+    };
+    await inTurn(PLACE_KEYS_FILL, async (k) => {
+      await placeKeyOfSlug(`ort-${lettersOf(k)}`, { baseUrl: digest, timeoutMs: 2_000, fetchImpl: placeFetch });
+    });
+    await inTurn(PLACE_KEYS_FILL, async (k) => {
+      await placePointOfPick(k % 2 === 0 ? `dst:${String(100_000_000 + k)}` : `plz:${String(10_000 + k).padStart(5, "0")}`, { baseUrl: digest, timeoutMs: 2_000, fetchImpl: placeFetch });
+    });
 
     const cache = siteApiCache(API_BASE);
     let peak = 0;
@@ -146,6 +165,7 @@ export async function runPlaceHeapLoad(pages: number): Promise<PlaceHeapReport> 
     });
     (globalThis as { gc?: () => void }).gc?.();
     const live = process.memoryUsage().heapUsed;
+    const places = placeKeysKept();
     const store = (s: { readonly entries: number; readonly bytes: number; readonly budgetBytes?: number }, budget = 0): StoreFill => ({ entries: s.entries, MiB: mib(s.bytes), budgetMiB: mib(s.budgetBytes ?? budget) });
     return {
       pages,
@@ -157,7 +177,7 @@ export async function runPlaceHeapLoad(pages: number): Promise<PlaceHeapReport> 
       baselineMiB: mib(baseline),
       liveAfterGcMiB: mib(live),
       liveMaxMiB: mib(LIVE_MAX_FRACTION * OLD_SPACE_BYTES),
-      stores: { api: store(cache.stats()), search: store(search.stats()), sitemap: store(sitemap.stats()), motorway: store(motorwayFragmentsKept(), MOTORWAY_FRAGMENT_CACHE_BYTES), station: store(stationFragmentsKept(), STATION_FRAGMENT_CACHE_BYTES) },
+      stores: { api: store(cache.stats()), search: store(search.stats()), sitemap: store(sitemap.stats()), motorway: store(motorwayFragmentsKept(), MOTORWAY_FRAGMENT_CACHE_BYTES), station: store(stationFragmentsKept(), STATION_FRAGMENT_CACHE_BYTES), place: store({ entries: places.slugs + places.picks, bytes: places.bytes }, PLACE_KEYS_BYTES) },
       ok: rendered === pages && live <= LIVE_MAX_FRACTION * OLD_SPACE_BYTES,
     };
   } finally {

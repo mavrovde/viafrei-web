@@ -34,5 +34,8 @@ describe("AC4: the place heap load test", () => {
     expect(r.stores.motorway.MiB).toBeGreaterThan(r.stores.motorway.budgetMiB - 0.2);
     expect(r.stores.station.entries).toBeGreaterThan(0);
     expect(r.stores.api.entries).toBeGreaterThan(30);
+    // the place keys: 12 000 slugs and as many picks walked, within their budget (all of them under this process's ceiling)
+    expect(r.stores.place.entries).toBe(24_000);
+    expect(r.stores.place.MiB).toBeLessThanOrEqual(r.stores.place.budgetMiB);
   }, 60_000);
 });

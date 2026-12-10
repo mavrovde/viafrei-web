@@ -273,9 +273,11 @@ function fitPlaceKeys(spare: string): void {
     if (slug !== undefined && (pick === undefined || slugBytesKept >= pickBytesKept)) forgetSlug(slug);
     else if (pick !== undefined) forgetPick(pick);
     else {
-      // only the answer just kept is left, and it alone is over the bound (a slug and a pick never share a key)
+      // only the answer just kept is left, and it alone is over the bound (a slug and a pick never share a key);
+      // nothing is left to give back after it, so the loop ends here even if the count were ever over with none kept
       forgetSlug(spare);
       forgetPick(spare);
+      break;
     }
   }
 }
@@ -289,6 +291,19 @@ function oldestBut(kept: ReadonlyMap<string, unknown>, spare: string): string | 
 /** The kept place keys: how many slugs and picks, and what they hold, bytes (tests, measurements). */
 export function placeKeysKept(): { readonly slugs: number; readonly picks: number; readonly bytes: number } {
   return { slugs: slugKeys.size, picks: pickPoints.size, bytes: slugBytesKept + pickBytesKept };
+}
+
+/** The names and re-ask instants kept for a slug whose key is not kept: always 0 (tests; it reads every kept slug). */
+export function placeKeyOrphans(): number {
+  let n = 0;
+  for (const slug of slugNames.keys()) if (!slugKeys.has(slug)) n++;
+  for (const slug of nameAskedAt.keys()) if (!slugKeys.has(slug)) n++;
+  return n;
+}
+
+/** For tests: move the kept slugs' count by `bytes` without keeping anything, as a drifted count would. */
+export function driftPlaceKeysCount(bytes: number): void {
+  slugBytesKept += bytes;
 }
 
 /** For tests: forget the kept slug keys (and the kept pick points). */
