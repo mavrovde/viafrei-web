@@ -297,10 +297,12 @@ describe("the station section is styled only as the station page", () => {
   // (the #519 main-stations row, a two-column grid) also styles. Below 1024 px nothing switched it
   // off, so the page split into a 0 px and a 350 px column and the live cards wrapped one letter a line.
   it("names no class another component styles", () => {
-    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8");
+    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const cls = (first(render("de"), "section#station")?.attrs.class ?? "").split(/\s+/).filter(Boolean);
     expect(cls).toContain("stpage");
-    for (const c of cls.filter((x) => x !== "stpage")) expect(css).not.toMatch(new RegExp(`(^|[\\s,}])\\.${c}\\s*\\{`, "m"));
+    // Any selector naming the class (`.c {`, `li.c`, `.c > x`, `.c:hover`), but not `.c__part` or `.c-x`.
+    const esc = (c: string): string => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    for (const c of cls.filter((x) => x !== "stpage")) expect(css).not.toMatch(new RegExp(`\\.${esc(c)}(?![-\\w])`));
     expect(cls).not.toContain("station");
   });
 });
