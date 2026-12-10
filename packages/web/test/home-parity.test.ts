@@ -3,9 +3,8 @@
  * every panel of "Deutschland jetzt" in its order, in every live language (`fixtures/todays-home-outline.json`,
  * recorded from today's page, never typed by hand: `bash packages/web/scripts/record-todays-home-outline.sh`, its
  * `_about` naming the commit and the pinned digest it was recorded from). Each port has its own test below:
- *  - the fuel tile stays the digest's (owner, 2026-12-05): the API path reads it from the digest as today's page does,
- *    under the panel deadline, its credits in the sources; nothing fuel is read from the API; a digest past the
- *    deadline leaves today's frame the page fills in the background;
+ *  - the fuel tile reads GET /v1/fuel/national (owner 2026-12-10): per grade the median and the cheapest with its
+ *    station, the Tankerkönig credit and the MTS-K note in the tile; no answer is the tile's "not readable right now";
  *  - the transit slot is shown only when live, as today: its one state, "arriving", is not shown;
  *  - a motorway block that did not arrive is left out with the live map's loader, as today; every other missing
  *    answer says what today's page says (the error tiles, the station block's error state).
@@ -21,10 +20,9 @@ import { readFileSync } from "node:fs";
 import { first, text } from "@viafrei/design/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayTopForHome } from "../src/blocks/motorway-top.js";
-import { FUEL_ON_DIGEST, fuelFrame, pageFromApi } from "../src/home/from-api.js";
-import { tileFillPath } from "../src/lib/tiles.js";
+import { pageFromApi } from "../src/home/from-api.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
-import { API_BASE, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, RELEASE_A, createApiMock, exampleOf, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 import { counts, homeOutline, sectionById, type HomeOutline } from "./home-outline.js";
 import { HOME, startPages, type Pages } from "./pages-992.js";
 
@@ -73,7 +71,7 @@ const mocks: ApiMock[] = [];
 const servers: { close(): Promise<void> }[] = [];
 /** The mock API behind a loopback origin, as the site's cache reads it in production. */
 async function apiAt(respond: Readonly<Record<string, (url: URL) => MockReply>> = {}): Promise<{ readonly url: string; readonly mock: ApiMock }> {
-  const mock = createApiMock({ fields: "all", respond: { getGermanyNow: () => ok(germanyNow()), getNationalSummary: () => ok(national()), ...respond } });
+  const mock = createApiMock({ offered: RELEASE_A, fields: "all", respond: { getGermanyNow: () => ok(germanyNow()), getNationalSummary: () => ok(national()), ...respond } });
   mocks.push(mock);
   const s = createHttp((req, res) => {
     void mock.fetch(`${API_BASE}${req.url ?? "/"}`, { headers: {}, signal: new AbortController().signal }).then(
@@ -124,9 +122,8 @@ describe("today's outline, recorded", () => {
     expect(Object.keys(RECORDED.outline).sort()).toEqual([...LIVE_LANGS].sort());
   });
 
-  it("is what today's page renders now (the digest path, German and English)", async () => {
-    for (const lang of ["de", "en"] as const) expect(homeOutline(await home(lang, null)), lang).toEqual(RECORDED.outline[lang]);
-  });
+  // the digest path the recording was taken from is gone (the site reads viafrei-api alone, owner 2026-12-10): the
+  // recording stays the reference the API's home is held to below
 });
 
 describe("the home from the API: today's headings and panels, in their order", () => {
@@ -139,70 +136,25 @@ describe("the home from the API: today's headings and panels, in their order", (
   });
 });
 
-/** The fixture digest with its fuel tile answering `delayMs` late, past the panel deadline; the rest as it answers. */
-async function slowFuelDigest(delayMs: number): Promise<string> {
-  const s = createHttp((req, res) => {
-    const path = req.url ?? "/";
-    const relay = (): void => {
-      void fetch(`${pages.digestUrl}${path}`).then(
-        async (r) => {
-          const headers: Record<string, string> = {};
-          r.headers.forEach((v, k) => {
-            if (!["content-length", "content-encoding", "transfer-encoding"].includes(k)) headers[k] = v;
-          });
-          res.writeHead(r.status, headers).end(await r.text());
-        },
-        (e: unknown) => res.writeHead(502).end(String(e)),
-      );
-    };
-    setTimeout(relay, path.startsWith("/internal/tiles/fuel") ? delayMs : 0);
-  });
-  await new Promise<void>((r) => s.listen(0, "127.0.0.1", () => r()));
-  servers.push({ close: () => new Promise<void>((r) => s.close(() => r())) });
-  return `http://127.0.0.1:${String((s.address() as AddressInfo).port)}`;
-}
-
-/** The credit lines of the page's sources that name the fuel prices' source. */
-const fuelCredits = (html: string): readonly string[] =>
-  (sectionById(html, "sources") ?? "")
-    .split("<li")
-    .slice(1)
-    .map((li) => li.slice(0, li.indexOf("</li>")))
-    .filter((li) => /tankerk|mts-k/iu.test(li));
-
-describe("the fuel tile: today's, read from the digest", () => {
-  it("is the tile today's page carries, its credits in the sources; nothing fuel is read from the API", async () => {
+describe("the fuel tile: GET /v1/fuel/national", () => {
+  it("is the national figures with their credit and the MTS-K note; the link to every price stays beside it", async () => {
     const { url, mock } = await apiAt();
     for (const lang of ["de", "en", "tr"] as const) {
-      const today = await home(lang, null);
       const ours = await home(lang, url);
       const tile = sectionById(ours, "tile-fuel") ?? "";
       expect(tile, lang).toMatch(/^<section class="tile is-ok/u);
-      expect(tile, lang).toBe(sectionById(today, "tile-fuel"));
-      expect(fuelCredits(today).length, lang).toBeGreaterThan(0);
-      expect(fuelCredits(ours), lang).toEqual(fuelCredits(today));
-      // the link to every price stays beside it, as today
+      expect(tile, lang).toMatch(/Tankerk/u);
+      expect(tile, lang).toContain('class="fuel-nat__purpose" lang="de"');
       expect(first(sectionById(ours, "now-energy") ?? "", `a[href="${pathFor("fuel", lang)}"]`), lang).not.toBeNull();
     }
-    expect(mock.calls.map((c) => c.url.pathname).filter((p) => /fuel/u.test(p))).toEqual([]);
+    expect(mock.calls.map((c) => c.url.pathname).filter((p) => /fuel/u.test(p))).toEqual(["/v1/fuel/national", "/v1/fuel/national", "/v1/fuel/national"]);
   });
 
-  it("a digest past the panel deadline: today's frame the page fills in the background, no figure and no fuel source", async () => {
-    const slow = await slowFuelDigest(1_500);
-    const today = await home("de", null, slow);
-    const ours = await home("de", api, slow);
-    const tile = sectionById(ours, "tile-fuel") ?? "";
-    expect(tile).toMatch(/^<section class="tile is-loading" id="tile-fuel" aria-labelledby="tile-fuel-title" aria-busy="true" data-vf-fill="/u);
-    expect(tile).toContain(`data-vf-fill="${tileFillPath("fuel", "de").replaceAll("&", "&amp;")}"`);
-    expect(tile).toBe(sectionById(today, "tile-fuel"));
-    expect(textOf(tile)).not.toMatch(/\d/u);
-    expect(fuelCredits(ours)).toEqual([]);
-  });
-
-  it("the API's answers alone leave the slot today's frame: pageFromApi reads no fuel", () => {
-    const f = fuelFrame("de");
-    expect(f).toMatchObject({ id: "fuel", fetched: "deferred", cadenceSeconds: null, reason: FUEL_ON_DIGEST });
-    expect(pageFromApi("de", null, null, null).fuel).toEqual(f);
+  it("no answer: the tile says the figures are not readable right now, no figure and no fuel source", async () => {
+    const { url } = await apiAt({ getFuelNational: down });
+    const tile = sectionById(await home("de", url), "tile-fuel") ?? "";
+    expect(tile).toMatch(/^<section class="tile is-error"/u);
+    expect(textOf(tile)).not.toMatch(/\d,\d{3}/u);
   });
 });
 

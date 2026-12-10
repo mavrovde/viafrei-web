@@ -517,6 +517,57 @@ function fuelTile(c: RenderContext): Rendered {
   return quietTile("fuel", c, tt(c.lang, "fuel.heading"), "withheld", null);
 }
 
+/** One grade of GET /v1/fuel/national (Release A, owner 2026-12-10): median, cheapest with its station, sample, window. */
+export type FuelNationalGrade = {
+  readonly grade: string;
+  readonly sample: number;
+  readonly medianEur: string;
+  readonly cheapestEur: string;
+  readonly cheapest: { readonly brand: string | null; readonly name: string | null; readonly town: string | null; readonly city: string | null; readonly observedAt: string };
+  readonly observedFrom: string;
+  readonly observedTo: string;
+};
+/** GET /v1/fuel/national's answer, site key only: its grades, its credit lines and the MTS-K consumer note. */
+export type FuelNational = {
+  readonly grades: readonly FuelNationalGrade[];
+  readonly attribution: readonly string[];
+  readonly attributionUrl: string | null;
+  readonly purpose: string | null;
+  readonly generatedAt: string;
+};
+
+const FUEL_GRADES = ["e5", "e10", "diesel"] as const;
+const euro = (lang: Lang, v: string): string => `${numberFormat(TAGS[lang], { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(Number(v))} ${HOME_COPY[lang].fuelWords?.units["EUR/l"] ?? "€/l"}`;
+const EMPTY_CONTEXT_META: RenderContext["meta"] = { requestId: "", generatedAt: new Date(0).toISOString(), language: "", asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} };
+
+/**
+ * The home's national fuel tile from GET /v1/fuel/national (owner 2026-12-10): per grade the median and the cheapest
+ * observed price with its station, the stations counted and the window; the Tankerkönig/MTS-K credit and the MTS-K
+ * consumer note in the tile. A grade the API leaves out (too few stations) is not shown. No answer: the tile's honest
+ * "not readable right now", never a kept or invented figure.
+ */
+export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
+  const c: RenderContext = { lang, meta: { ...EMPTY_CONTEXT_META, generatedAt: n?.generatedAt ?? new Date(0).toISOString() }, heldS: 0 };
+  const title = tt(lang, "fuel.heading");
+  const grades = n === null ? [] : FUEL_GRADES.flatMap((g) => n.grades.filter((x) => x.grade === g && Number.isFinite(Number(x.medianEur)) && Number.isFinite(Number(x.cheapestEur))));
+  if (n === null || n.attribution.length === 0) return quietTile("fuel", c, title, "unavailable", null);
+  if (grades.length === 0) return quietTile("fuel", c, title, "empty", null);
+  const ref = new Date(Date.parse(n.generatedAt));
+  const rows = grades.map((g) => {
+    const where = [g.cheapest.brand ?? g.cheapest.name, g.cheapest.town ?? g.cheapest.city].filter((x): x is string => x !== null && x.trim() !== "").map((x) => nameHtml(x)).join(", ");
+    const name = HOME_COPY[lang].fuelWords?.grades[g.grade] ?? g.grade;
+    return `<li class="fuel-nat__row"><span class="fuel-nat__grade">${s(name)}</span> <span class="fuel-nat__cheap">${s(tt(lang, "fuel.cheapest"))}: <strong>${s(euro(lang, g.cheapestEur))}</strong>${where === "" ? "" : ` (${where})`}</span> · <span class="fuel-nat__median">${s(tt(lang, "fuel.medianOf", { p: euro(lang, g.medianEur) }))}</span> · <span class="fuel-nat__sample">${s(tt(lang, "fuel.sample", { n: intl(lang, g.sample) }))}</span></li>`;
+  });
+  const first = grades[0]!;
+  const window = s(tt(lang, "fuel.window", { to: berlinClock(lang, new Date(Date.parse(first.observedTo)), ref), from: berlinClock(lang, new Date(Date.parse(first.observedFrom)), ref) }));
+  const purpose = n.purpose === null ? "" : `<p class="fuel-nat__purpose" lang="de">${s(n.purpose)}</p>`;
+  const body = `<ul class="fuel-nat">${rows.join("")}</ul><p class="fuel-nat__window">${window}</p><p class="fuel-nat__qualifier">${s(tt(lang, "fuel.qualifier"))}</p>${purpose}`;
+  const link = n.attributionUrl !== null && n.attributionUrl.startsWith("https://") ? n.attributionUrl : null;
+  const creditHtml = n.attribution.map((a) => `<p class="tile__credit">${link === null ? s(a) : `<a href="${s(link)}" rel="noopener">${s(a)}</a>`}</p>`).join("");
+  const r = section("fuel", c, { title, outcome: "ok", state: "ok", seen: null, figure: { value: euro(lang, first.cheapestEur), unit: HOME_COPY[lang].fuelWords?.grades[first.grade] ?? first.grade }, body, credits: [], creditHtml });
+  return { ...r, credits: ["tankerkoenig"] };
+}
+
 // ---------------------------------------------------------------------------
 // Punctuality and the main stations
 // ---------------------------------------------------------------------------

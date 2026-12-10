@@ -7,7 +7,7 @@
  * the h1 first, the place's cards, every national figure in "Deutschland
  * jetzt", the questions, the news, one "Loslegen" block). The live tiles are
  * fetched here, ONCE per render, in parallel, each with its own deadline —
- * a dead or slow digest costs one deadline and renders error tiles, never a
+ * a dead or slow API costs one deadline and renders error tiles, never a
  * missing page (#378 isolation).
  */
 import { commuteScript } from "../lib/star.js";
@@ -24,11 +24,8 @@ import NewsTeaser from "../components/NewsTeaser.astro";
 import NationalBand from "../components/NationalBand.astro";
 import { PANEL_DEADLINE_MS, fillScript } from "../lib/fill.js";
 import { readEnv } from "../lib/env.js";
-import { fetchTiles } from "../lib/tiles.js";
 import { fetchTilesFromApi, siteApiCache } from "../home/from-api.js";
 import { fetchAsks } from "../lib/ask.js";
-import { fetchMotorwayTop } from "../lib/motorway.js";
-import { fetchStationTop } from "../lib/station-top.js";
 import { fetchMotorwayTopFromApi, motorwayTopForHome } from "../blocks/motorway-top.js";
 import { fetchStationTopFromApi } from "../blocks/station-top.js";
 import { homePlace } from "../location/server.js";
@@ -52,28 +49,22 @@ const filtered = isFilteredView(Astro.url.searchParams) || hasChargingFilter(Ast
 const choice = topicsQuery(topics);
 const refreshTo = `${choice === "" ? HOME_REFRESH_URL : `${HOME_REFRESH_URL}&${choice.slice(1)}`}${ev === "" ? "" : `&${ev}`}`;
 const env = readEnv();
-const o = { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs, mapPlatform: Astro.locals.mapPlatform };
 // The tiles and the IP rung's place in parallel, each under the panel deadline (#564, render-then-fill): a panel that
 // misses it is a placeholder the fill script (`lib/fill.ts`) fetches in the background, so the page answers in about half a second
 // whatever a source is doing. The IP rung asks for the place's fresh fuel prices too (owner 2026-10-12).
-// 2.1.16 (#716 C1): the motorways most affected now, the digest's fragment under the same deadline — a slow or failed
-// one is simply left out (the index link in RoadLinks stays), never a broken page.
-// 2.1.17: the digest answers it from its last good render while the new one renders (`fragmentFresh`), and renders every language
-// before it listens, so the deadline no longer drops it after each Autobahn sweep.
+// 2.1.16 (#716 C1): the motorways most affected now, under the same deadline — a slow or failed one is simply left
+// out (the index link in RoadLinks stays), never a broken page.
 // #744: the live assistant answers, held in the MCP process's memory, under the same deadline — none is simply no answer.
 // #1087 part 2: the stations most affected now, under the same deadline; a miss is the kept block or its error state.
-// viafrei-web#13: behind WEB_HOME_SOURCE=api (off by default), the site writes the tiles and both blocks from viafrei-api's answers.
-// The fuel tile stays the digest's on that path too (owner, 2026-12-05), read under the same deadline.
-const panelMs = Math.min(o.timeoutMs, PANEL_DEADLINE_MS);
-const api = env.homeSource === "api" && env.apiUrl !== undefined ? { cache: siteApiCache(env.apiUrl), timeoutMs: panelMs, digest: { ...o, timeoutMs: panelMs } } : null;
+// The tiles, the fuel tile (GET /v1/fuel/national) and both blocks from viafrei-api's answers (the site reads no digest).
+const panelMs = Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS);
+const api = { cache: siteApiCache(env.apiUrl), timeoutMs: panelMs };
 const [tiles, here, top, asks, stationTop] = await Promise.all([
-  api !== null ? fetchTilesFromApi(lang, api) : fetchTiles(lang, { ...o, deadlineMs: PANEL_DEADLINE_MS }),
-  homePlace(Astro.request.headers, lang, { ...o, geoipFile: env.geoipFile, asksUrl: env.digestUrl, method: Astro.request.method, url: Astro.request.url, ev }),
-  api !== null
-    ? fetchMotorwayTopFromApi(lang, api.cache, api).then(motorwayTopForHome)
-    : fetchMotorwayTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
-  fetchAsks({ baseUrl: env.digestUrl, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
-  api !== null ? fetchStationTopFromApi(lang, api.cache, api) : fetchStationTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
+  fetchTilesFromApi(lang, api),
+  homePlace(Astro.request.headers, lang, { api: api.cache, timeoutMs: env.tileTimeoutMs, geoipFile: env.geoipFile, method: Astro.request.method, url: Astro.request.url, ev }),
+  fetchMotorwayTopFromApi(lang, api.cache, api).then(motorwayTopForHome),
+  fetchAsks(),
+  fetchStationTopFromApi(lang, api.cache, api),
 ]);
 // The home differs by visitor now: no shared cache may keep one person's place for another.
 Astro.locals.perVisitor = true;

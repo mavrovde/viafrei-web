@@ -8,7 +8,7 @@
  * is shown (consumer information only, data-steward C5), no restricted feed: a tile, a fact or an answer shows only if every
  * source it credits is classed `open`, `attribution`, `shareAlike` or `own`, judged on the credits of that render, and a
  * refused tile or fact is omitted and never the error state (`site/business-cases.ts`; data-steward 2026-11-05 B6-B8, #1190), pricing "on request", a feature that does not exist yet carries a "planned" label. Since #992 there is NO recorded answer on this page: every figure and every
- * answer is read live (the digest's facts and tiles, the MCP process's own examples) under one deadline, and one that
+ * answer is read live (viafrei-api's facts and tiles, viafrei-mcp's examples) under one deadline, and one that
  * did not arrive is an error state, never an older number (`test/business-992.test.ts` reads the rendered page).
  * The licence table's counts are the register's, classified by `site/licence-classes.ts` into the six classes of the
  * data-steward's ruling; the classes and their uses are the deck's words. The contact is `CONTACT_EMAIL` from the
@@ -27,7 +27,7 @@ import { fetchAsks, withinDay } from "../lib/ask.js";
 import { readEnv } from "../lib/env.js";
 import { PANEL_DEADLINE_MS } from "../lib/fill.js";
 import { readContactEmail } from "../lib/identity.js";
-import { FACTS, fetchFact, fetchTile } from "../lib/tiles.js";
+import { fetchTilesFromApi, siteApiCache } from "../home/from-api.js";
 import { BUSINESS_CASES, BUSINESS_HERO_ASK, businessAnswers, shownOnBusinessPage } from "../site/business-cases.js";
 import { LICENCE_CLASSES, type LicenceClass } from "../site/licence-classes.js";
 import { siteFacts } from "../site/facts.js";
@@ -41,13 +41,13 @@ const contact = readContactEmail();
 const env = readEnv();
 const now = new Date();
 const deadline = Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS);
-const o = { baseUrl: env.digestUrl, timeoutMs: deadline, mapPlatform: Astro.locals.mapPlatform };
-
-const [held, factsRead, tilesRead] = await Promise.all([
-  fetchAsks({ baseUrl: env.digestUrl, timeoutMs: deadline }),
-  Promise.all(FACTS.map((id) => fetchFact(id, lang, o))),
-  Promise.all(BUSINESS_CASES.map((c) => fetchTile(c.tile, lang, o))),
+// the facts and the cases' tiles from viafrei-api, as the home reads them (no national fuel read: no case shows it)
+const [held, page] = await Promise.all([
+  fetchAsks(),
+  fetchTilesFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: deadline, fuel: false }),
 ]);
+const factsRead = page.facts;
+const tilesRead = BUSINESS_CASES.map((c) => page[c.tile]);
 /** #1190, B6/B7: what crediting a refused source is left out; a case left with neither tile nor answer shows no disclosure. */
 const facts = factsRead.filter(shownOnBusinessPage);
 const tiles = tilesRead.map((r) => (shownOnBusinessPage(r) ? r : null));

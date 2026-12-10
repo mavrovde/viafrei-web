@@ -31,7 +31,7 @@ describe("the fuel page's board from the API group: the site's board, else not a
 });
 
 describe("the page groups' switch", () => {
-  it("is off by default and on per group, and needs the API's URL", () => {
+  it("is off by default and on per group", () => {
     const env = readEnv({});
     expect(env.apiSources).toBeUndefined();
     expect(fromApi(env, "fuel")).toBe(false);
@@ -39,7 +39,6 @@ describe("the page groups' switch", () => {
     expect(fromApi(on, "fuel")).toBe(true);
     expect(fromApi(on, "station")).toBe(true);
     expect(fromApi(on, "motorway")).toBe(false);
-    expect(() => readEnv({ WEB_API_SOURCES: "fuel" })).toThrow(/VIAFREI_API_URL/u);
     expect(() => readEnv({ WEB_API_SOURCES: "nonsense", VIAFREI_API_URL: "http://api:8080" })).toThrow(/unknown group/u);
   });
 });

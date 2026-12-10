@@ -1,17 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { catalogue } from "../src/i18n/index.js";
-import { ANSWER_FRESH_MS, answerParts, answerState, answerText, ASK_KEYS, fetchAsks, parseAsk, parseAsks, type AskEntry } from "../src/lib/ask.js";
-import type { FetchLike } from "../src/lib/tiles.js";
+import { ANSWER_FRESH_MS, answerParts, answerState, answerText, ASK_KEYS, parseAsk, parseAsks, type AskEntry } from "../src/lib/ask.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
-/** What production's internal route served for the four national questions (recorded 2026-10-14 and 2026-11-05, `test/fixtures/asks.json`). */
+/** What production served for the four national questions (recorded 2026-10-14 and 2026-11-05, `test/fixtures/asks.json`). */
 const FIXTURE = JSON.parse(readFileSync(new URL("./fixtures/asks.json", import.meta.url), "utf8")) as { examples: unknown[] };
 const ROADS = FIXTURE.examples.find((e) => (e as { key: string }).key === "roads");
 
-const reply = (status: number, body: string): FetchLike => () => Promise.resolve({ status, headers: { get: () => null }, text: () => Promise.resolve(body) });
-
-describe("parseAsk — the shell takes exactly the internal route's shape", () => {
+describe("parseAsk — the shell takes exactly the store's shape", () => {
   it("reads production's seven national answers", () => {
     const set = parseAsks(FIXTURE);
     expect([...set.keys()].sort()).toEqual(["charging", "hydrogen", "lorryPark", "parking", "roads", "transit", "weatherLand"]);
@@ -46,36 +43,6 @@ describe("parseAsk — the shell takes exactly the internal route's shape", () =
     const set = parseAsks({ examples: [ROADS, { key: "nope" }, second] });
     expect(set.size).toBe(1);
     expect(set.get("roads")?.tool).toBe("check_autobahn_traffic");
-  });
-});
-
-describe("fetchAsks — none is simply no answer, never a broken page", () => {
-  it("no origin configured asks nothing", async () => {
-    let asked = 0;
-    const f: FetchLike = () => {
-      asked += 1;
-      return Promise.reject(new Error("no"));
-    };
-    expect((await fetchAsks({ baseUrl: undefined, timeoutMs: 100, fetchImpl: f })).size).toBe(0);
-    expect(asked).toBe(0);
-  });
-
-  it("asks the internal route of the given origin, and reads its answers", async () => {
-    let url = "";
-    const f: FetchLike = (u) => {
-      url = u;
-      return Promise.resolve({ status: 200, headers: { get: () => null }, text: () => Promise.resolve(JSON.stringify(FIXTURE)) });
-    };
-    expect((await fetchAsks({ baseUrl: "http://mcp:8788", timeoutMs: 100, fetchImpl: f })).size).toBe(7);
-    expect(url).toBe("http://mcp:8788/internal/examples");
-  });
-
-  it("a 503, a body that is not JSON, a throw and a timeout are each the empty set", async () => {
-    for (const f of [reply(503, JSON.stringify(FIXTURE)), reply(200, "<html>"), (() => Promise.reject(new Error("refused"))) as FetchLike]) {
-      expect((await fetchAsks({ baseUrl: "http://mcp:8788", timeoutMs: 100, fetchImpl: f })).size).toBe(0);
-    }
-    const slow: FetchLike = (_u, init) => new Promise((_r, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted"))));
-    expect((await fetchAsks({ baseUrl: "http://mcp:8788", timeoutMs: 20, fetchImpl: slow })).size).toBe(0);
   });
 });
 

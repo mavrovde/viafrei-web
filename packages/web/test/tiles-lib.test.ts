@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { all, classesIn } from "@viafrei/design/testing";
 import { EMBEDDED_TILES, errorTile, fetchTile, fetchTiles, isFragment, parseCredits, type FetchLike } from "../src/lib/tiles.js";
 import { LIMITER_MIN_START_MS } from "../src/api/cache.js";
-import { MIN_READ_TIMEOUT_MS, readEnv } from "../src/lib/env.js";
+import { LOCAL_API_URL, MIN_READ_TIMEOUT_MS, readEnv } from "../src/lib/env.js";
 import { refreshTarget } from "../src/api/client.js";
 
 const fragment = (id: string, state = "ok"): string =>
@@ -136,8 +136,8 @@ describe("fetchTile — one GET, a deadline, and an error tile for everything el
 
 describe("readEnv — the shell's whole configuration", () => {
   it("defaults to loopback, 2 s and no tag; refuses a bad origin or deadline; knows no database variable", () => {
-    expect(readEnv({})).toEqual({ digestUrl: "http://127.0.0.1:8791", tileTimeoutMs: 2000, placeTimeoutMs: 2000, googleTag: undefined });
-    expect(readEnv({ DIGEST_URL: "http://digest:8791", WEB_TILE_TIMEOUT_MS: "500", GOOGLE_TAG: "G-0" })).toEqual({ digestUrl: "http://digest:8791", tileTimeoutMs: 500, placeTimeoutMs: 2000, googleTag: "G-0" });
+    expect(readEnv({})).toEqual({ digestUrl: "http://127.0.0.1:8791", tileTimeoutMs: 2000, placeTimeoutMs: 2000, apiUrl: LOCAL_API_URL, googleTag: undefined });
+    expect(readEnv({ DIGEST_URL: "http://digest:8791", WEB_TILE_TIMEOUT_MS: "500", GOOGLE_TAG: "G-0" })).toEqual({ digestUrl: "http://digest:8791", tileTimeoutMs: 500, placeTimeoutMs: 2000, apiUrl: LOCAL_API_URL, googleTag: "G-0" });
     expect(() => readEnv({ DIGEST_URL: "digest:8791" })).toThrow(/DIGEST_URL/);
     expect(() => readEnv({ WEB_TILE_TIMEOUT_MS: "50" })).toThrow(/WEB_TILE_TIMEOUT_MS/);
     // #709: a page's deadline is its own and moves alone; #1166: never above the two-second ceiling.
@@ -161,9 +161,10 @@ describe("readEnv — the shell's whole configuration", () => {
     expect(JSON.stringify(both)).not.toContain(KEY);
     expect(refreshTarget(both.apiUrl, { VIAFREI_API_KEY: KEY })).toEqual({ url: "http://api:8080", key: KEY });
     expect(refreshTarget(readEnv({ VIAFREI_API_URL: "http://api:8080" }).apiUrl, {})).toBeUndefined();
-    expect(refreshTarget(readEnv({}).apiUrl, { VIAFREI_API_KEY: KEY })).toBeUndefined();
+    // unset, the site reads the local API origin, and a key goes with it
+    expect(refreshTarget(readEnv({}).apiUrl, { VIAFREI_API_KEY: KEY })).toEqual({ url: LOCAL_API_URL, key: KEY });
     for (const bad of ["api:8080", "http://api:8080/v1", "ftp://api"]) expect(() => readEnv({ VIAFREI_API_URL: bad, VIAFREI_API_KEY: KEY })).toThrow(/VIAFREI_API_URL/);
-    expect(() => readEnv({ VIAFREI_API_KEY: KEY })).toThrow(/VIAFREI_API_KEY needs VIAFREI_API_URL/);
+    expect(readEnv({ VIAFREI_API_KEY: KEY }).apiUrl).toBe(LOCAL_API_URL);
     let message = "";
     try {
       readEnv({ VIAFREI_API_URL: "http://api:8080", VIAFREI_API_KEY: "short-key" });

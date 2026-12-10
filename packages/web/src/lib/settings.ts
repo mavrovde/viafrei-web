@@ -83,7 +83,6 @@ export const SETTING_SPECS = {
   placeIndexReserveMs: { env: "WEB_PLACE_INDEX_RESERVE_MS", def: 400, kind: "int", min: 40, max: 4000, usedIn: "lib/place-page.ts `PLACE_INDEX_RESERVE_MS`", doc: "The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool)." },
   placeCardsBundlePermits: { env: "WEB_PLACE_CARDS_BUNDLE_PERMITS", def: 4, kind: "int", min: 1, max: 40, usedIn: "blocks/place-cards.ts `PLACE_CARDS_BUNDLE_PERMITS`", doc: "The API permits one bundled card read (`listPlaceCards`) holds of the site key's VIAFREI_API_MAX_IN_FLIGHT; it must equal the API's effective `admission.cards_inflight` (when that is 0, half the key's per-key in-flight cap). The default 4 mirrors prod's per-key cap 8 with cards_inflight 0 (half of 8); the API's own default per-key cap, 4, would give 2. The API takes the permits one by one up to that number, so the site's count is a safe upper bound. At most VIAFREI_API_MAX_IN_FLIGHT; equal to it is valid but slow, so keep VIAFREI_API_MAX_IN_FLIGHT at least twice it." },
   placeCardsBundle: { env: "WEB_PLACE_CARDS_BUNDLE", def: 1, kind: "int", min: 0, max: 1, usedIn: "blocks/place-cards.ts `PLACE_CARDS_BUNDLE` (on at 1)", doc: "1: the place, charging and station pages read their cards in one bundled read (`listPlaceCards`, viafrei-api 2.9.0 or later); 0: one read per card, as before (the rollback, no release needed, and the setting for an API older than 2.9.0)." },
-  placeNameIndexTtlMs: { env: "WEB_PLACE_NAME_INDEX_TTL_MS", def: 600_000, kind: "int", min: 60_000, max: 6_000_000, usedIn: "lib/place-page.ts `PLACE_NAME_INDEX_TTL_MS`", doc: "The place name index is read again after this." },
   cardsMinMs: { env: "WEB_CARDS_MIN_MS", def: 250, kind: "int", min: 25, max: 2500, usedIn: "lib/place-first.ts `CARDS_MIN_MS`", doc: "The least time the cards get, ms: a warm digest answers in well under 10." },
   panelDeadlineMs: { env: "WEB_PANEL_DEADLINE_MS", def: 500, kind: "int", min: 50, max: 5000, usedIn: "lib/fill.ts `PANEL_DEADLINE_MS`", doc: "A page panel's read deadline." },
   stateListTimeoutMs: { env: "WEB_STATE_LIST_TIMEOUT_MS", def: 2000, kind: "int", min: 200, max: 20_000, usedIn: "lib/state-page.ts `STATE_LIST_TIMEOUT_MS`", doc: "The sitemap's read of the Land list: sixteen lines." },
@@ -152,6 +151,10 @@ export const SETTING_SPECS = {
   intlFormatsMax: { env: "WEB_INTL_FORMATS_MAX", def: 512, kind: "int", min: 52, max: 5120, usedIn: "lib/intl-formats.ts `INTL_FORMATS_MAX`", doc: "Intl formatters kept at once." },
   fuelFillPollsSeen: { env: "WEB_FUEL_FILL_POLLS_SEEN", def: 1000, kind: "int", min: 100, max: 10_000, usedIn: "lib/fuel-refresh.ts `FUEL_FILL_POLLS_SEEN`", doc: "The highest poll count a fill's counter carries." },
   answerFreshMs: { env: "WEB_ANSWER_FRESH_MS", def: 1_200_000, kind: "int", min: 120_000, max: 12_000_000, usedIn: "lib/ask.ts `ANSWER_FRESH_MS`", doc: "An AI answer younger than this is shown as fresh." },
+  examplesIntervalMs: { env: "WEB_EXAMPLES_INTERVAL_MS", def: 900_000, kind: "int", min: 90_000, max: 9_000_000, usedIn: "lib/site-examples.ts `EXAMPLES_INTERVAL_MS`", doc: "The site asks viafrei-mcp its example questions this often, one session per pass, one question after another." },
+  examplesFirstDelayMs: { env: "WEB_EXAMPLES_FIRST_DELAY_MS", def: 30_000, kind: "int", min: 3000, max: 300_000, usedIn: "lib/site-examples.ts `EXAMPLES_FIRST_DELAY_MS`", doc: "The first pass starts this long after the first page that shows an example, so a start does not ask at once." },
+  examplesCallTimeoutMs: { env: "WEB_EXAMPLES_CALL_TIMEOUT_MS", def: 20_000, kind: "int", min: 2000, max: 200_000, usedIn: "lib/site-examples.ts `EXAMPLES_CALL_TIMEOUT_MS`", doc: "Each request of a pass (the handshake, each tools/call, the session's end) may take this long." },
+  examplesMaxAgeMs: { env: "WEB_EXAMPLES_MAX_AGE_MS", def: 2_100_000, kind: "int", min: 210_000, max: 21_000_000, usedIn: "lib/site-examples.ts `EXAMPLES_MAX_AGE_MS`", doc: "An example answer older than this is no longer served (two passes missed, and five minutes): the card shows its error state, never an old answer as live." },
   exampleMaxAgeMs: { env: "WEB_EXAMPLE_MAX_AGE_MS", def: 86_400_000, kind: "int", min: 8_640_000, max: 864_000_000, usedIn: "lib/ask.ts `EXAMPLE_MAX_AGE_MS`", doc: "An example card older than this is not shown." },
   degradedRefreshS: { env: "WEB_DEGRADED_REFRESH_S", def: 5, kind: "int", min: 1, max: 50, usedIn: "lib/degraded.ts `DEGRADED_REFRESH_S`", doc: "A degraded page's first refresh; doubled per step up to WEB_DEGRADED_REFRESH_MAX_S." },
   degradedRefreshMaxS: { env: "WEB_DEGRADED_REFRESH_MAX_S", def: 60, kind: "int", min: 6, max: 600, usedIn: "lib/degraded.ts `DEGRADED_REFRESH_MAX_S`", doc: "A degraded page's longest refresh." },
@@ -229,6 +232,7 @@ function crossChecks(s: Settings): void {
   if (s.pageHeldEntryMaxBytes > s.pageHeldMaxBytes) throw new Error(`${name("pageHeldEntryMaxBytes")} must be at most ${name("pageHeldMaxBytes")}`);
   if (s.sitemapHeldEntryMaxBytes > s.sitemapHeldMaxBytes) throw new Error(`${name("sitemapHeldEntryMaxBytes")} must be at most ${name("sitemapHeldMaxBytes")}`);
   if (s.placePageCardsMs + s.placeIndexReserveMs > s.placePageBudgetMs) throw new Error(`${name("placePageCardsMs")} and ${name("placeIndexReserveMs")} must fit in ${name("placePageBudgetMs")}`);
+  if (s.examplesMaxAgeMs <= s.examplesIntervalMs) throw new Error(`${name("examplesMaxAgeMs")} (${String(s.examplesMaxAgeMs)}) must be above ${name("examplesIntervalMs")} (${String(s.examplesIntervalMs)}): every answer would expire before the next pass`);
   if (s.fuelFillMinMs > s.fuelFillMaxMs || s.fuelFillHeadMaxMs > s.fuelFillMaxMs) throw new Error(`${name("fuelFillMinMs")} and ${name("fuelFillHeadMaxMs")} must be at most ${name("fuelFillMaxMs")}`);
 }
 
@@ -242,6 +246,23 @@ export function readSettings(env: Env): Settings {
 /** One setting from `env`, validated on its own (its range; the cross-checks are `readSettings`'). */
 export function readSetting(key: SettingKey, env: Env): number {
   return valueOf(SETTING_SPECS[key], env[SETTING_SPECS[key].env]);
+}
+
+/** viafrei-mcp's public endpoint, which the site's example answers are asked of (`lib/site-examples.ts`). */
+export const DEFAULT_MCP_URL = "https://mcp.viafrei.de/mcp";
+
+/** `WEB_MCP_URL`, validated: an http(s) URL without credentials, query or fragment; unset, the public endpoint. */
+export function readMcpUrl(env: Env): string {
+  const v = (env["WEB_MCP_URL"] ?? "").trim();
+  if (v === "") return DEFAULT_MCP_URL;
+  let u: URL | null = null;
+  try {
+    u = new URL(v);
+  } catch {
+    u = null;
+  }
+  if (u === null || (u.protocol !== "https:" && u.protocol !== "http:") || u.username !== "" || u.password !== "" || u.search !== "" || u.hash !== "") throw new Error(`WEB_MCP_URL must be an http(s) URL without credentials, query or fragment, got '${v}'`);
+  return v;
 }
 
 /** The defaults, every setting unset. */

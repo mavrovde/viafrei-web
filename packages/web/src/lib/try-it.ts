@@ -1,19 +1,15 @@
 /**
  * The developers page's "try it" (#992): ONE whole `tools/call` result as our own server received it minutes ago,
- * read from the digest (the main app's 2.6.60; `/internal/examples/call?key=charging`, cluster only — the
- * digest's `EXAMPLE_CALL_ROUTE`). The digest serves it only while it is younger than its own age ceiling;
- * this side refuses anything older than `TRY_IT_MAX_AGE_MS` as well, so a page can never print a stale call as the
- * server's answer, and refuses any shape it does not know. No call held, a slow listener or a refused body is the
- * page's error state, never a sample: there is no recorded fallback by construction.
+ * held by this process's example store (`lib/site-examples.ts`, which asks viafrei-mcp on a timer). The store serves
+ * it only while it is younger than its own age ceiling; this side refuses anything older than `TRY_IT_MAX_AGE_MS` as
+ * well, so a page can never print a stale call as the server's answer, and refuses any shape it does not know. No
+ * call held or a refused one is the page's error state, never a sample: there is no recorded fallback by construction.
  *
- * Nothing here calls the public server: a test serves the route from a loopback stub (`e2e/asks-stub.ts`).
+ * Nothing here calls the public server while a page renders: the page reads what the store holds.
  */
-import type { FetchLike } from "./tiles.js";
-import { digestFetch } from "./agent-class.js";
-import { readDeadline } from "./read-deadline.js";
+import { ensureStarted, heldCall } from "./site-examples.js";
 import { SETTINGS } from "./settings.js";
 
-export const TRY_IT_PATH = "/internal/examples/call?key=charging";
 /** The page's own ceiling (#992 "no example answer older than 24 h"); the MCP side's is far shorter. */
 export const TRY_IT_MAX_AGE_MS = SETTINGS.tryItMaxAgeMs;
 /** The largest result the page prints; a bigger one is not shown rather than cut (a cut JSON is not a response). */
@@ -48,20 +44,12 @@ export function parseTryIt(body: unknown, now: Date): TryItCall | null {
   return { tool, args, askedAt, result };
 }
 
-/** One GET under its deadline; no listener configured, a timeout, a non-200 or a refused body: null. */
-export async function fetchTryIt(o: { readonly baseUrl: string | undefined; readonly timeoutMs: number; readonly fetchImpl?: FetchLike; readonly now?: Date }): Promise<TryItCall | null> {
-  if (o.baseUrl === undefined) return null;
-  const f: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const r = await f(`${o.baseUrl}${TRY_IT_PATH}`, { signal: deadline.signal, headers: { accept: "application/json" } });
-    if (r.status !== 200) return null;
-    return parseTryIt(JSON.parse(await r.text()), o.now ?? new Date());
-  } catch {
-    return null;
-  } finally {
-    deadline.clear();
-  }
+/** The charging call the store holds, checked as `parseTryIt` checks any; none held, too old or refused: null. */
+export async function fetchTryIt(o: { readonly now?: Date } = {}): Promise<TryItCall | null> {
+  ensureStarted();
+  const now = o.now ?? new Date();
+  const c = heldCall("charging", now.getTime());
+  return Promise.resolve(c === null ? null : parseTryIt({ call: { tool: c.tool, args: c.args, askedAt: c.askedAt, result: c.result } }, now));
 }
 
 /** The JSON-RPC response the curl's last request receives, as the page prints it. */

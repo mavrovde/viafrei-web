@@ -6,27 +6,22 @@
  *    charging and lorry facts, and GET /v1/motorways, whose per-motorway reports sum to the roads fact (`national.ts`);
  *  - GET /v1/germany/now for what /v1/germany does not answer: the reports, fuel, punctuality, jams
  *    and main-station tiles (the punctuality fact is the punctuality tile's lead Land).
- * The transit slot is the site's own and, by today's rule (`lib/tiles.ts` `fetchPending`), shown only when live: its
- * one state, "arriving", carries no figure, so it is not shown, as today's page does not show it. The fuel tile stays
- * the digest's (owner, 2026-12-05): it is read from the digest as today's page reads it (`lib/tiles.ts` `fetchHomeTile`,
- * under the panel deadline, its credits on the tile and so in the page's sources), and nothing fuel is read from the
- * API; past the deadline it is today's frame the page fills in the background. A tile of an answer that did not arrive is the home's kept last good one (`withKept`) and,
+ * The transit slot is the site's own and, by today's rule, shown only when live: its one state, "arriving", carries no
+ * figure, so it is not shown. The fuel tile reads GET /v1/fuel/national (Release A, owner 2026-12-10; site key only,
+ * never kept): per grade the median and the cheapest with its station, the MTS-K note in the tile; no answer is the
+ * tile's honest "not readable right now", never a kept figure. A tile of an answer that did not arrive is the home's kept last good one (`withKept`) and,
  * without one, the slot's error tile (no figure, no credit); a fact of a missing answer is the kept one or left out, as
  * on the digest path. Every other outcome is rendered by the part itself (`tiles-render.ts`).
  *
- * Off by default: `WEB_API_SOURCES` holding `home` (or `WEB_HOME_SOURCE=api`), with `VIAFREI_API_URL`, switches it
- * on (`lib/env.ts` `fromApi`). Every read here is a released operation of the contract (GET /v1/germany/now since the
- * contract at f77fea88); none is pending.
+ * The home's only source (the site reads no digest).
  */
 import { createApiCache, SITE_CACHE_RULES, siteApiLimiter, type ApiCache } from "../api/cache.js";
 import { trimSiteAnswer } from "../api/trim.js";
-import { t } from "../i18n/index.js";
-import { tilePlaceholder } from "../lib/fill.js";
-import { EMBEDDED_TILES, FACTS, errorTile, fetchHomeTile, tileFillPath, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileFetchOptions, type TileResult } from "../lib/tiles.js";
+import { EMBEDDED_TILES, FACTS, errorTile, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileResult } from "../lib/tiles.js";
 import type { Lang } from "../site/pages.js";
 import { readNow, type NowFacts, type NowRead, type NowTiles } from "./germany-now.js";
 import { readMotorwayReports, readNational, type MotorwaysRead, type NationalRead } from "./national.js";
-import { HOME_NEEDS, TRANSIT_ARRIVING, renderFact, renderTile, type RenderContext, type Rendered } from "./tiles-render.js";
+import { HOME_NEEDS, TRANSIT_ARRIVING, fuelNationalTile, renderFact, renderTile, type FuelNational, type RenderContext, type Rendered } from "./tiles-render.js";
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
@@ -39,8 +34,8 @@ export function siteApiCache(apiUrl: string): ApiCache {
 export type ApiTileOptions = {
   readonly cache: ApiCache;
   readonly timeoutMs: number;
-  /** The digest the fuel tile is still read from (owner, 2026-12-05), its `timeoutMs` the panel deadline. */
-  readonly digest: TileFetchOptions;
+  /** false: no national fuel read (a page that shows no fuel tile, the business page); its slot is the error tile. */
+  readonly fuel?: boolean;
 };
 
 const NATIONAL_TILES: ReadonlySet<EmbeddedTileId> = new Set<EmbeddedTileId>(["charging", "lorry", "carparks", "lifts"]);
@@ -48,19 +43,36 @@ const NO_ANSWER = "api: no answer";
 
 const result = (id: TileResult["id"], r: Rendered, cadenceSeconds: number | null): TileResult => ({ id, fetched: "ok", html: r.html, cadenceSeconds, credits: r.credits });
 
-/** What the home asks GET /v1/germany/now for: every live tile but fuel, which stays the digest's (`fuelFrame`). */
+/** What the home asks GET /v1/germany/now for: every live tile but fuel, which GET /v1/fuel/national answers. */
 export const NOW_NEEDS = HOME_NEEDS.filter((id) => id !== "fuel");
 
-/** Why `pageFromApi`'s fuel slot is a frame: no API answer fills it; `fetchTilesFromApi` asks the digest. */
-export const FUEL_ON_DIGEST = "fuel stays on the digest";
+/** The path of the national fuel figures (Release A, site key only). */
+export const FUEL_NATIONAL_PATH = "/v1/fuel/national" as const;
 
-/**
- * The fuel slot of the API's answers alone (`pageFromApi`; owner, 2026-12-05: fuel stays on the digest): today's frame
- * for a fuel tile still to come, the loading tile whose `data-vf-fill` the fill script asks `/fragment/tile?id=fuel`
- * for. The page carries the digest's own tile, read by `fetchTilesFromApi`; this stands only where nothing was read.
- */
-export function fuelFrame(lang: Lang): TileResult {
-  return { id: "fuel", fetched: "deferred", html: tilePlaceholder("fuel", t(lang, "tiles.fuel"), lang, tileFillPath("fuel", lang)), cadenceSeconds: null, reason: FUEL_ON_DIGEST };
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
+
+/** GET /v1/fuel/national, read per view (never kept: `NEVER_CACHED`); null when it did not answer or answered no list. */
+export async function readFuelNational(cache: ApiCache, o: { readonly timeoutMs?: number } = {}): Promise<FuelNational | null> {
+  const a = await cache.get<unknown>(FUEL_NATIONAL_PATH, undefined, o);
+  return a.state !== "fresh" && a.state !== "stale" ? null : fuelNationalOf(a.envelope);
+}
+
+/** GET /v1/fuel/national's envelope as the tile reads it; null when it holds no list of grades. */
+export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: unknown }): FuelNational | null {
+  const data = isObj(env.data) ? env.data : null;
+  const meta = isObj(env.meta) ? env.meta : {};
+  if (data === null || !Array.isArray(data["grades"])) return null;
+  const notes = isObj(meta["notes"]) ? meta["notes"] : {};
+  const purpose = Array.isArray(notes["purpose"]) ? notes["purpose"].map(str).filter((x): x is string => x !== null).join(" ") || null : str(notes["purpose"]);
+  const attribution = Array.isArray(meta["attribution"]) ? meta["attribution"].map((x) => (isObj(x) ? str(x["text"]) : str(x))).filter((x): x is string => x !== null) : [];
+  return { grades: data["grades"] as FuelNational["grades"], attribution, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? new Date().toISOString() };
+}
+
+/** The fuel slot from GET /v1/fuel/national's answer: its tile, or the honest error tile when it did not answer. */
+export function fuelFromApi(lang: Lang, n: FuelNational | null): TileResult {
+  const r = fuelNationalTile(lang, n);
+  return n === null ? { id: "fuel", fetched: "error", html: r.html, cadenceSeconds: null, credits: [], reason: NO_ANSWER } : { id: "fuel", fetched: "ok", html: r.html, cadenceSeconds: null, credits: r.credits };
 }
 
 /** Every home tile, fact and the transit slot from the API's answers, a missing one answered from the kept copy. */
@@ -70,17 +82,16 @@ export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<
     readNational(o.cache, lang, t),
     readNow(o.cache, lang, NOW_NEEDS, t),
     readMotorwayReports(o.cache, lang, t),
-    // the fuel tile is today's: the digest's, under the same deadline
-    fetchHomeTile("fuel", lang, o.digest),
+    o.fuel === false ? Promise.resolve(null) : readFuelNational(o.cache, t),
   ]);
-  const page = pageFromApi(lang, national, now, motorways);
+  const page = pageFromApi(lang, national, now, motorways, fuel);
   const facts = FACTS.flatMap((id): TileResult[] => {
     const got = page.facts.find((f) => f.id === `fact-${id}`) ?? { id: `fact-${id}`, fetched: "error", html: "", cadenceSeconds: null, reason: NO_ANSWER };
     const r = withKept(got, `fact-${id}`, lang);
     return r.fetched === "ok" ? [r] : [];
   });
   return {
-    ...(Object.fromEntries(EMBEDDED_TILES.map((id) => [id, id === "fuel" ? fuel : withKept(page[id], `tile-${id}`, lang)])) as Record<EmbeddedTileId, TileResult>),
+    ...(Object.fromEntries(EMBEDDED_TILES.map((id) => [id, id === "fuel" ? page.fuel : withKept(page[id], `tile-${id}`, lang)])) as Record<EmbeddedTileId, TileResult>),
     facts,
     pending: page.pending,
   };
@@ -89,12 +100,12 @@ export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<
 const ctxOf = (lang: Lang, meta: RenderContext["meta"], heldMs: number): RenderContext => ({ lang, meta, heldS: Math.floor(heldMs / 1000) });
 
 /** The page's tiles from the two reads; null where a read gave nothing (its tiles are then error tiles, its facts left out). */
-export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowRead | null, motorways: MotorwaysRead | null): PageTiles {
+export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowRead | null, motorways: MotorwaysRead | null, fuel: FuelNational | null = null): PageTiles {
   const nCtx = national === null ? null : ctxOf(lang, national.national.meta, national.heldMs);
   const wCtx = now === null ? null : ctxOf(lang, now.now.meta, now.heldMs);
   const nowTiles: NowTiles = { ...now?.now.data.tiles };
   const embedded = EMBEDDED_TILES.map((id): TileResult => {
-    if (id === "fuel") return fuelFrame(lang);
+    if (id === "fuel") return fuelFromApi(lang, fuel);
     const fromNational = NATIONAL_TILES.has(id);
     const ctx = fromNational ? nCtx : wCtx;
     if (ctx === null) return { id, fetched: "error", html: errorTile(id, lang), cadenceSeconds: null, reason: NO_ANSWER };
