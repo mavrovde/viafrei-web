@@ -17,7 +17,7 @@ import { RELEASED_GET_OPERATIONS } from "../src/api/client.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
-import { MAP_LABELS_MAX, roadMapHtml, scaleKm } from "../src/blocks/motorway-sections.js";
+import { MAP_LABELS_MAX, placeDelayLabels, roadMapHtml, scaleKm, type PlacedReport } from "../src/blocks/motorway-sections.js";
 import { foldSearch, queryOf, scoreOf, suggestions } from "../src/blocks/motorway-search.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
 import { motorwayHeadOf } from "../src/lib/motorway-head.js";
@@ -424,6 +424,44 @@ describe("the map's layers from released routes", () => {
     expect(scaleKm(1000)).toBe(200);
     expect(scaleKm(70)).toBe(10);
     expect(scaleKm(240)).toBe(20);
+  });
+});
+
+describe("the jams' delay labels on the road's map (prod 0.11.7's digest map, #716 F3)", () => {
+  const jam = (id: string, lat: number, lon: number, delayMin: number | null): PlacedReport => ({
+    card: "jams",
+    anchor: `mw-${id}`,
+    s: { id, kind: "jam", direction: "south", directionText: null, location: { lat, lon }, validity: { from: "2026-12-01T18:00:00Z", until: null }, lanes: null, delayMin, headline: `Stau ${id}`, description: null, textLanguage: "de", blocked: false, closureScope: null, position: null, sourceFamily: "autobahn" },
+  });
+  const lineRead = (): BlockRead => blockOf({ ...(lines() as object) });
+
+  it("draws each jam's delay as `+N min` in a <g class=\"mw-delay\"> over the marks, in the page's language; none without a delay", () => {
+    const de = roadMapHtml("de", ROAD, { lines: lineRead(), junctions: null, reports: [jam("j1", 54.2, 9.6, 67), jam("j2", 50.5, 9.8, null)], cond: blockOf(conditions()) }, NOW);
+    const g = /<g class="mw-delay">([\s\S]*?)<\/g>/u.exec(de)?.[1] ?? "";
+    expect([...g.matchAll(/>([^<]+)<\/text>/gu)].map((x) => x[1])).toEqual([fill(BLOCKS_COPY.de.mw.messages.delay, { m: 67 })]);
+    // the labels stand over the marks: after the jam's path in the drawing order
+    expect(de.indexOf('class="mw-delay"')).toBeGreaterThan(de.indexOf('class="mw-jam"'));
+    const ru = roadMapHtml("ru", ROAD, { lines: lineRead(), junctions: null, reports: [jam("j1", 54.2, 9.6, 8)], cond: blockOf(conditions()) }, NOW);
+    expect(ru).toContain(`>${fill(BLOCKS_COPY.ru.mw.messages.delay, { m: 8 })}</text>`);
+    const none = roadMapHtml("de", ROAD, { lines: lineRead(), junctions: null, reports: [jam("j2", 50.5, 9.8, null), jam("j3", 50.6, 9.8, 0)], cond: blockOf(conditions()) }, NOW);
+    expect(none).toContain('class="mw-jam"');
+    expect(none).not.toContain("mw-delay");
+  });
+
+  it("takes the largest delay first and leaves out a label whose box would overlap one taken; a tie never depends on the input's order", () => {
+    const t = (m: number): string => `+${String(m)} min`;
+    const near = [
+      { x: 0, y: 0, delayMin: 8 },
+      { x: 0.5, y: 0.2, delayMin: 67 },
+      { x: 0, y: 40, delayMin: 12 },
+    ];
+    expect(placeDelayLabels(near, t, 1).map((l) => l.text)).toEqual(["+67 min", "+12 min"]);
+    const tie = [
+      { x: 0, y: 40, delayMin: 5 },
+      { x: 0, y: 0, delayMin: 5 },
+    ];
+    expect(placeDelayLabels(tie, t, 1).map((l) => l.y)).toEqual(placeDelayLabels([...tie].reverse(), t, 1).map((l) => l.y));
+    expect(placeDelayLabels(tie, t, 1)[0]!.y).toBeCloseTo(0.6);
   });
 });
 

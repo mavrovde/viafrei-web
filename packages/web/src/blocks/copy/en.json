@@ -703,6 +703,39 @@
         "weihnacht1": "Christmas Day",
         "weihnacht2": "Boxing Day"
       }
+    },
+    "filter": {
+      "head": "Stretch and direction",
+      "from": "From",
+      "to": "To",
+      "start": "Start",
+      "end": "End",
+      "dir": "Direction",
+      "both": "both directions",
+      "towards": "towards {name}",
+      "layers": "Show",
+      "layer": {
+        "events": "Reports",
+        "parking": "Parking",
+        "charging": "Charging",
+        "weather": "Weather",
+        "cameras": "Cameras"
+      },
+      "apply": "Show",
+      "whole": "Whole motorway",
+      "shown": "Shown: from {a} to {b}",
+      "shownDir": "only towards {name}",
+      "noDirection": "Reports with no recognisable direction stay visible in both directions.",
+      "noLayer": "No layer selected – choose above what to show.",
+      "all": "All",
+      "none": "None",
+      "allLabel": "Select all layers",
+      "noneLabel": "None – clear all layers",
+      "typed": {
+        "AS": "{n} junction",
+        "AK": "{n} interchange",
+        "AD": "{n} three-way interchange"
+      }
     }
   },
   "fuel": {

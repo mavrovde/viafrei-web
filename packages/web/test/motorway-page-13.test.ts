@@ -5,11 +5,11 @@
  * no fuel datum anywhere, the 22 languages' words, and one generated golden.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { PAGE_HEAD_COPY } from "@viafrei/design";
+import { nowTitle, PAGE_HEAD_COPY, pageDescription } from "@viafrei/design";
 import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache, createApiLimiter } from "../src/api/cache.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { citiesCard, crossingsCard, fetchMotorwayPageFromApi, junctionSlug, renderMotorwayPage, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
+import { citiesCard, crossingsCard, fetchMotorwayPageFromApi, junctionSlug, renderMotorwayPage, roadNowKind, roadWeatherCard, routeHtml, timelineHtml, weatherCard, type MotorwayReads } from "../src/blocks/motorway-page.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { liftAmpel } from "../src/lib/motorway-ampel.js";
 import { filterCardsOf } from "../src/lib/motorway-filter.js";
@@ -168,14 +168,37 @@ const blockOf = (body: unknown, stale = false): BlockRead => {
 /** Every Tankerkönig marker a page could carry: the name, the domain, the credit, and the fuel price card's own class. */
 const FUEL = /tankerk(?:ö|oe)nig|MTS-K|creativecommons\.tankerkoenig|fuel-price|e10|diesel/iu;
 
+describe("the road's now-title (#1173; prod 0.11.7's digest `roadNowKind`)", () => {
+  type Cond = Parameters<typeof roadNowKind>[0];
+  const cond = (roadWide: { closures: number; jams: number; warnings: number; roadworks: number } | null): Cond => ({ roadWide }) as unknown as Cond;
+  it("leads with the most severe kind reported, `nothing` on a quiet road, and none without a fresh reading", () => {
+    expect(roadNowKind(cond({ closures: 1, jams: 4, warnings: 2, roadworks: 9 }), false)).toBe("closure");
+    expect(roadNowKind(cond({ closures: 0, jams: 4, warnings: 2, roadworks: 9 }), false)).toBe("jam");
+    expect(roadNowKind(cond({ closures: 0, jams: 0, warnings: 2, roadworks: 9 }), false)).toBe("disruption");
+    expect(roadNowKind(cond({ closures: 0, jams: 0, warnings: 0, roadworks: 9 }), false)).toBe("roadworks");
+    expect(roadNowKind(cond({ closures: 0, jams: 0, warnings: 0, roadworks: 0 }), false)).toBe("nothing");
+    // a checked road with no reading is the quiet road; a stale or unread one keeps the evergreen title
+    expect(roadNowKind(cond(null), false)).toBe("nothing");
+    expect(roadNowKind(cond({ closures: 3, jams: 0, warnings: 0, roadworks: 0 }), true)).toBeNull();
+  });
+  it("the page's title is the now-title while the read is fresh, the evergreen one when it is stale", async () => {
+    const fresh = motorwayHeadOf("A3", htmlOf((await page("en", { offered: PROPOSED })).r), "en");
+    expect(fresh.title).toBe(nowTitle("en", "A3", "closure"));
+  });
+});
+
 describe("the motorway page from the API", () => {
   it("writes the fragment contract the layout reads: head, Ampel, timeline, cards and route", async () => {
     const { m, r } = await page("de", { offered: PROPOSED });
     const html = htmlOf(r);
     expect(r.kind === "page" && r.state).toBe("ok");
     const head = motorwayHeadOf("A3", html, "de");
-    expect(head.title).toBe(fill(BLOCKS_COPY.de.mw.seo.title, { road: "A3" }));
-    expect(head.description).toContain("AS Pocking");
+    // #1173, prod 0.11.7's road title: what is happening now leads (the recorded A3 reports closures)
+    expect(head.title).toBe(nowTitle("de", "A3", "closure"));
+    // #1310 B2, prod 0.11.7's description: the object pages' evergreen builder with the Länder the road crosses, no junction
+    const lands = ["09", "06", "05"].map((k) => (BLOCKS_COPY.de.entries.lands as Readonly<Record<string, string>>)[k] ?? k);
+    expect([lands, [...lands].reverse()].map((l) => pageDescription("de", { kind: "motorway", name: "A3", lands: l }))).toContain(head.description);
+    expect(head.description).not.toContain("AS Pocking");
     expect(head.robots).toBe("index, follow");
     expect(head.first).toContain("Sperrungen");
     // today's road page: the read stands in the first block, the intro is the road's course
@@ -492,6 +515,8 @@ describe("the exit page from the API", () => {
     expect(head.exit).toEqual({ name: "AS Passau-Nord", lat: 48.6, lon: 13.4 });
     expect(head.canonical).toBe("/de/autobahn/a3/exit-115-passau-nord");
     expect(head.title).toBe(fill(BLOCKS_COPY.de.mw.exitSeo.title, { road: "A3", exit: "AS Passau-Nord" }));
+    // #1310 B2, prod 0.11.7's exit description: the evergreen builder with the junction, its motorway and its Land
+    expect(head.description).toBe(pageDescription("de", { kind: "exit", name: "AS Passau-Nord", road: "A3", land: (BLOCKS_COPY.de.entries.lands as Readonly<Record<string, string>>)["09"] ?? null }));
     expect(head.intro).toMatch(/^Bei AS Passau-Nord auf der A3 jetzt gemeldet: /u);
     expect(liftAmpel(head.html).ampel).toContain(fill(BLOCKS_COPY.de.mw.ampel.scope.choice, { road: "A3" }));
     expect(head.html).not.toContain('id="mw-tl"');

@@ -703,6 +703,39 @@
         "weihnacht1": "1. Weihnachtstag",
         "weihnacht2": "2. Weihnachtstag"
       }
+    },
+    "filter": {
+      "head": "Abschnitt und Richtung",
+      "from": "Von",
+      "to": "Bis",
+      "start": "Anfang",
+      "end": "Ende",
+      "dir": "Richtung",
+      "both": "beide Richtungen",
+      "towards": "Richtung {name}",
+      "layers": "Zeigen",
+      "layer": {
+        "events": "Meldungen",
+        "parking": "Parken",
+        "charging": "Laden",
+        "weather": "Wetter",
+        "cameras": "Kameras"
+      },
+      "apply": "Anzeigen",
+      "whole": "Ganze Autobahn",
+      "shown": "Gezeigt: von {a} bis {b}",
+      "shownDir": "nur Richtung {name}",
+      "noDirection": "Meldungen ohne erkennbare Richtung bleiben in beiden Richtungen sichtbar.",
+      "noLayer": "Keine Ebene gewählt – wählen Sie oben, was gezeigt werden soll.",
+      "all": "Alle",
+      "none": "Keine",
+      "allLabel": "Alle Ebenen auswählen",
+      "noneLabel": "Keine – alle Ebenen abwählen",
+      "typed": {
+        "AS": "AS {n}",
+        "AK": "AK {n}",
+        "AD": "AD {n}"
+      }
     }
   },
   "fuel": {

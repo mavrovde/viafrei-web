@@ -703,6 +703,39 @@
         "weihnacht1": "Noel",
         "weihnacht2": "Noel'in ikinci günü"
       }
+    },
+    "filter": {
+      "head": "Kesim ve yön",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "start": "Baş",
+      "end": "Son",
+      "dir": "Yön",
+      "both": "her iki yön",
+      "towards": "{name} yönü",
+      "layers": "Göster",
+      "layer": {
+        "events": "Bildirimler",
+        "parking": "Park",
+        "charging": "Şarj",
+        "weather": "Hava",
+        "cameras": "Kameralar"
+      },
+      "apply": "Göster",
+      "whole": "Otoyolun tamamı",
+      "shown": "Gösterilen: {a} ile {b} arası",
+      "shownDir": "yalnızca {name} yönü",
+      "noDirection": "Yönü anlaşılamayan bildirimler her iki yönde de görünür kalır.",
+      "noLayer": "Hiçbir katman seçilmedi – yukarıdan neyin gösterileceğini seçin.",
+      "all": "Tümü",
+      "none": "Hiçbiri",
+      "allLabel": "Tümü – tüm katmanları seç",
+      "noneLabel": "Hiçbiri – tüm katmanların seçimini kaldır",
+      "typed": {
+        "AS": "{n} kavşağı",
+        "AK": "{n} otoyol kavşağı",
+        "AD": "{n} otoyol ayrımı"
+      }
     }
   },
   "fuel": {

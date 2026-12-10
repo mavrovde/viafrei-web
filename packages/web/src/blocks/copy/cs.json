@@ -728,6 +728,39 @@
         "weihnacht1": "1. svátek vánoční",
         "weihnacht2": "2. svátek vánoční"
       }
+    },
+    "filter": {
+      "head": "Úsek a směr",
+      "from": "Od",
+      "to": "Do",
+      "start": "Začátek",
+      "end": "Konec",
+      "dir": "Směr",
+      "both": "oba směry",
+      "towards": "směr {name}",
+      "layers": "Zobrazit",
+      "layer": {
+        "events": "Hlášení",
+        "parking": "Parkování",
+        "charging": "Nabíjení",
+        "weather": "Počasí",
+        "cameras": "Kamery"
+      },
+      "apply": "Zobrazit",
+      "whole": "Celá dálnice",
+      "shown": "Zobrazeno: od {a} do {b}",
+      "shownDir": "jen směr {name}",
+      "noDirection": "Hlášení bez rozpoznatelného směru zůstávají viditelná v obou směrech.",
+      "noLayer": "Není vybrána žádná vrstva – nahoře zvolte, co se má zobrazit.",
+      "all": "Vše",
+      "none": "Nic",
+      "allLabel": "Vše – vybrat všechny vrstvy",
+      "noneLabel": "Nic – zrušit výběr všech vrstev",
+      "typed": {
+        "AS": "křižovatka {n}",
+        "AK": "dálniční křižovatka {n}",
+        "AD": "dálniční rozvětvení {n}"
+      }
     }
   },
   "fuel": {

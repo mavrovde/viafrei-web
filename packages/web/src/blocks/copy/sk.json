@@ -743,6 +743,39 @@
         "weihnacht1": "1. sviatok vianočný",
         "weihnacht2": "2. sviatok vianočný"
       }
+    },
+    "filter": {
+      "head": "Úsek a smer",
+      "from": "Od",
+      "to": "Po",
+      "start": "Začiatok",
+      "end": "Koniec",
+      "dir": "Smer",
+      "both": "oba smery",
+      "towards": "smer {name}",
+      "layers": "Zobraziť",
+      "layer": {
+        "events": "Hlásenia",
+        "parking": "Parkovanie",
+        "charging": "Nabíjanie",
+        "weather": "Počasie",
+        "cameras": "Kamery"
+      },
+      "apply": "Zobraziť",
+      "whole": "Celá diaľnica",
+      "shown": "Zobrazené: {a} – {b}",
+      "shownDir": "len smer {name}",
+      "noDirection": "Hlásenia bez rozpoznateľného smeru zostávajú viditeľné v oboch smeroch.",
+      "noLayer": "Nie je vybraná žiadna vrstva – hore zvoľte, čo sa má zobraziť.",
+      "all": "Všetky",
+      "none": "Žiadna",
+      "allLabel": "Vybrať všetky vrstvy",
+      "noneLabel": "Žiadna – zrušiť výber všetkých vrstiev",
+      "typed": {
+        "AS": "križovatka {n}",
+        "AK": "diaľničný uzol {n}",
+        "AD": "diaľničné rozvetvenie {n}"
+      }
     }
   },
   "fuel": {

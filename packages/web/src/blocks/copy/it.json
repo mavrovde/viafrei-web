@@ -703,6 +703,39 @@
         "weihnacht1": "Natale",
         "weihnacht2": "Santo Stefano"
       }
+    },
+    "filter": {
+      "head": "Tratto e direzione",
+      "from": "Da",
+      "to": "A",
+      "start": "Inizio",
+      "end": "Fine",
+      "dir": "Direzione",
+      "both": "entrambe le direzioni",
+      "towards": "direzione {name}",
+      "layers": "Mostra",
+      "layer": {
+        "events": "Segnalazioni",
+        "parking": "Parcheggio",
+        "charging": "Ricarica",
+        "weather": "Meteo",
+        "cameras": "Telecamere"
+      },
+      "apply": "Mostra",
+      "whole": "Tutta l’autostrada",
+      "shown": "Mostrato: da {a} a {b}",
+      "shownDir": "solo direzione {name}",
+      "noDirection": "Le segnalazioni senza una direzione riconoscibile restano visibili in entrambe le direzioni.",
+      "noLayer": "Nessun livello scelto – scelga qui sopra cosa mostrare.",
+      "all": "Tutti",
+      "none": "Nessuno",
+      "allLabel": "Seleziona tutti i livelli",
+      "noneLabel": "Nessuno – deseleziona tutti i livelli",
+      "typed": {
+        "AS": "svincolo {n}",
+        "AK": "interconnessione autostradale {n}",
+        "AD": "diramazione autostradale {n}"
+      }
     }
   },
   "fuel": {

@@ -743,6 +743,39 @@
         "weihnacht1": "Kalėdos",
         "weihnacht2": "Antroji Kalėdų diena"
       }
+    },
+    "filter": {
+      "head": "Atkarpa ir kryptis",
+      "from": "Nuo",
+      "to": "Iki",
+      "start": "Pradžia",
+      "end": "Pabaiga",
+      "dir": "Kryptis",
+      "both": "abiem kryptimis",
+      "towards": "kryptimi {name}",
+      "layers": "Rodyti",
+      "layer": {
+        "events": "Pranešimai",
+        "parking": "Parkavimas",
+        "charging": "Įkrovimas",
+        "weather": "Orai",
+        "cameras": "Kameros"
+      },
+      "apply": "Rodyti",
+      "whole": "Visas greitkelis",
+      "shown": "Rodoma: nuo {a} iki {b}",
+      "shownDir": "tik kryptimi {name}",
+      "noDirection": "Pranešimai be atpažįstamos krypties lieka matomi abiem kryptimis.",
+      "noLayer": "Nepasirinktas nė vienas sluoksnis – aukščiau pasirinkite, ką rodyti.",
+      "all": "Visi",
+      "none": "Nė vieno",
+      "allLabel": "Visi – pasirinkti visus sluoksnius",
+      "noneLabel": "Nė vieno – atžymėti visus sluoksnius",
+      "typed": {
+        "AS": "sankryža {n}",
+        "AK": "greitkelių sankryža {n}",
+        "AD": "greitkelių atšaka {n}"
+      }
     }
   },
   "fuel": {

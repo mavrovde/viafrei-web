@@ -703,6 +703,39 @@
         "weihnacht1": "Navidad",
         "weihnacht2": "San Esteban (26 de diciembre)"
       }
+    },
+    "filter": {
+      "head": "Tramo y sentido",
+      "from": "Desde",
+      "to": "Hasta",
+      "start": "Inicio",
+      "end": "Final",
+      "dir": "Sentido",
+      "both": "ambos sentidos",
+      "towards": "en dirección a {name}",
+      "layers": "Mostrar",
+      "layer": {
+        "events": "Avisos",
+        "parking": "Aparcamiento",
+        "charging": "Recarga",
+        "weather": "Meteorología",
+        "cameras": "Cámaras"
+      },
+      "apply": "Mostrar",
+      "whole": "Toda la autopista",
+      "shown": "Se muestra: de {a} a {b}",
+      "shownDir": "solo en dirección a {name}",
+      "noDirection": "Los avisos sin sentido reconocible siguen visibles en ambos sentidos.",
+      "noLayer": "Ninguna capa elegida – elija arriba qué mostrar.",
+      "all": "Todas",
+      "none": "Ninguna",
+      "allLabel": "Seleccionar todas las capas",
+      "noneLabel": "Ninguna – deseleccionar todas las capas",
+      "typed": {
+        "AS": "salida {n}",
+        "AK": "enlace {n}",
+        "AD": "bifurcación {n}"
+      }
     }
   },
   "fuel": {

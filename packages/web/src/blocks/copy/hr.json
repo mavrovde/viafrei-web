@@ -723,6 +723,39 @@
         "weihnacht1": "Božić",
         "weihnacht2": "Drugi dan Božića"
       }
+    },
+    "filter": {
+      "head": "Dionica i smjer",
+      "from": "Od",
+      "to": "Do",
+      "start": "Početak",
+      "end": "Kraj",
+      "dir": "Smjer",
+      "both": "oba smjera",
+      "towards": "u smjeru: {name}",
+      "layers": "Prikaži",
+      "layer": {
+        "events": "Obavijesti",
+        "parking": "Parkiranje",
+        "charging": "Punjenje",
+        "weather": "Vrijeme",
+        "cameras": "Kamere"
+      },
+      "apply": "Prikaži",
+      "whole": "Cijela autocesta",
+      "shown": "Prikazano: {a} – {b}",
+      "shownDir": "samo u smjeru: {name}",
+      "noDirection": "Obavijesti bez prepoznatljivog smjera ostaju vidljive u oba smjera.",
+      "noLayer": "Nije odabran nijedan sloj – gore odaberite što treba prikazati.",
+      "all": "Svi",
+      "none": "Nijedan",
+      "allLabel": "Svi – odaberi sve slojeve",
+      "noneLabel": "Nijedan – poništi odabir svih slojeva",
+      "typed": {
+        "AS": "čvor {n}",
+        "AK": "križanje autocesta {n}",
+        "AD": "račvanje autocesta {n}"
+      }
     }
   },
   "fuel": {

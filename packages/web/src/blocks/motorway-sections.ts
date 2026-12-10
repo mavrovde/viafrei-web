@@ -143,6 +143,32 @@ const overlaps = (a: Rect, b: Rect): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.
 const within = (a: Rect, f: Rect): boolean => a.x0 >= f.x0 && a.x1 <= f.x1 && a.y0 >= f.y0 && a.y1 <= f.y1;
 const pointBox = (p: { readonly x: number; readonly y: number }, half: number): Rect => ({ x0: p.x - half, y0: p.y - half, x1: p.x + half, y1: p.y + half });
 
+/**
+ * The jams' delay labels that may be printed (the digest's `placeDelayLabels`, 2.1.16, #716 F3; prod 0.11.7 draws them):
+ * taken LARGEST DELAY FIRST (then north to south, then west to east, so a tie never depends on the input's order), and
+ * a label whose box — `DELAY_CHAR_EM` of the font size per character, one font size high, `DELAY_PAD_EM` around it —
+ * would overlap one already taken is left out; its jam keeps its mark and its row. Frame units throughout.
+ */
+const DELAY_CHAR_EM = 0.6;
+const DELAY_PAD_EM = 0.25;
+export type DelayLabel = { readonly x: number; readonly y: number; readonly text: string; readonly box: Rect };
+export function placeDelayLabels(marks: readonly { readonly x: number; readonly y: number; readonly delayMin: number }[], text: (m: number) => string, u: number): DelayLabel[] {
+  const size = u * 1.9;
+  const pad = size * DELAY_PAD_EM;
+  const order = [...marks].sort((a, b) => b.delayMin - a.delayMin || a.y - b.y || a.x - b.x);
+  const taken: DelayLabel[] = [];
+  for (const m of order) {
+    const t = text(m.delayMin);
+    const x = m.x + u * 1.6;
+    const y = m.y + u * 0.6;
+    // the baseline is at y: the glyphs stand above it
+    const box = { x0: x - pad, y0: y - size - pad, x1: x + t.length * size * DELAY_CHAR_EM + pad, y1: y + pad };
+    if (taken.some((b) => overlaps(box, b.box))) continue;
+    taken.push({ x, y, text: t, box });
+  }
+  return taken;
+}
+
 /** The other motorways of the lines answer as one path (the road's own left out). */
 function otherRoads(lines: BlockRead, road: string): string {
   const features = listOf(objOf(lines.data)?.["features"]).filter((f) => objOf(objOf(f)?.["properties"])?.["road"] !== road);
@@ -231,7 +257,12 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const first = jp[0];
   const last = jp.at(-1);
   const layer = pointMarks(lang, i);
-  const avoid = [...pts.map((p) => pointBox(p, u * 0.6)), ...marks.map((m) => pointBox(m.p, u * 1.2))];
+  const delays = placeDelayLabels(
+    of("jam").flatMap((m) => (m.r.s.delayMin === null || m.r.s.delayMin <= 0 ? [] : [{ x: m.p.x, y: m.p.y, delayMin: m.r.s.delayMin }])),
+    (m) => fill(BLOCKS_COPY[lang].mw.messages.delay, { m }),
+    u,
+  );
+  const avoid = [...pts.map((p) => pointBox(p, u * 0.6)), ...marks.map((m) => pointBox(m.p, u * 1.2)), ...delays.map((l) => l.box)];
   const ctx = mapContextOf(vb, u, otherRoads(lines, road), avoid);
   const dots = (cls: string, ms: readonly PointMark[], size: number): string[] => (ms.length === 0 ? [] : [`<path class="${cls}" d="${ms.map((m) => dot(m.p)).join("")}" stroke-width="${r1(u * size)}"/>`]);
   const parts = [
@@ -246,6 +277,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     ...dots("mw-charging", layer.charging, 0.7),
     ...dots("mw-weather", layer.weather, 0.8),
     ...(["roadworks", "jam", "closure"] as const).flatMap((k) => (of(k).length === 0 ? [] : [`<path class="mw-${k}" d="${of(k).map((m) => dot(m.p)).join("")}" stroke-width="${r1(u * 1.5)}"/>`])),
+    ...(delays.length === 0 ? [] : [`<g class="mw-delay">${delays.map((l) => `<text x="${r1(l.x)}" y="${r1(l.y)}" font-size="${r1(u * 1.9)}">${esc(l.text)}</text>`).join("")}</g>`]),
   ];
   const word: Readonly<Record<MarkKind, string>> = { closure: c.closure, roadworks: c.roadworks, jam: c.jam };
   const linkOf = (anchor: string, label: string, p: { readonly x: number; readonly y: number }): string => `<a class="map-link" href="#${esc(anchor)}"><title>${label}</title><path class="map-hit" d="${dot(p)}"/></a>`;

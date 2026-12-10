@@ -18,7 +18,7 @@
  * directions (`getMotorwayExit`). A read that fails says so in its card where today's does; nothing is guessed. No fuel datum is read here: the fuel card stays the person-gated
  * fragment the layout loads (`motorway-fuel.ts`).
  */
-import { esc } from "@viafrei/design";
+import { esc, nowTitle, pageDescription as describe, type NowKind } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import type { Lang } from "../site/pages.js";
@@ -35,7 +35,9 @@ import { readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
 import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, truckSpaceOf } from "./motorway-layers.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
-import { choiceJunctionsOf, choiceOf, type ChoiceAsk } from "../lib/motorway-choice.js";
+import { choiceJunctionsOf, choiceOf, type ChoiceAsk, type MotorwayChoice } from "../lib/motorway-choice.js";
+import { MOTORWAY_LAYERS } from "../lib/motorway.js";
+import { formJunctionsOf, motorwayFilterHtml } from "./motorway-filter-form.js";
 import { askHtml, banStatesOf, faqHtml, lorryBanHtml, roadLengthKm, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
 
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
@@ -123,6 +125,17 @@ function roadReadOf(cond: BlockRead, d: Conditions): { readonly cond: BlockRead;
   if (stamp?.lastCheckedAt === undefined || stamp.lastCheckedAt === null) return { cond: { ...cond, stale: true }, unread: true };
   const at = stamp.lastCheckedAt;
   return { cond: { ...cond, meta: { ...cond.meta, generatedAt: at, asOf: at }, heldMs: 0, stale: cond.stale || stamp.possiblyStale }, unread: false };
+}
+
+/**
+ * What is happening on the road now, the title's lead (#1173; the digest's `roadNowKind`, which prod 0.11.7's road page
+ * carries): the most severe kind the road-wide counts report, `nothing` on a quiet road, null without a fresh reading
+ * (a stale or unread road keeps its evergreen title).
+ */
+export function roadNowKind(d: Conditions, stale: boolean): NowKind | null {
+  if (stale) return null;
+  const n = countsOf(d);
+  return n.closures > 0 ? "closure" : n.jams > 0 ? "jam" : n.warnings > 0 ? "disruption" : n.roadworks > 0 ? "roadworks" : "nothing";
 }
 
 /** The road-wide counts; none without the road's reading. */
@@ -565,7 +578,7 @@ export async function fetchMotorwayPageFromApi(
     exitP,
     banP,
   ]);
-  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null);
+  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen);
   return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
 }
 
@@ -582,13 +595,18 @@ function exitOfSegment(junctions: readonly Junction[] | null, segment: string | 
   return { answer: junctions === null ? { kind: "unavailable" } : { kind: "not-found" } };
 }
 
-/** The page's description: the exit's, the road's ends and Länder, or the road's plain one. */
-function pageDescription(lang: Lang, words: MotorwayWords, road: string, exit: Junction | null, junctions: readonly Junction[] | null): string {
-  if (exit !== null) return fill(words.exitSeo.plain, { road, exit: exit.name });
-  const first = junctions?.[0];
-  const last = junctions?.[junctions.length - 1];
-  const lands = landsOf(lang, junctions ?? []);
-  return first !== undefined && last !== undefined && lands.length > 0 ? fill(words.seo.endsLands, { road, a: first.name, b: last.name, lands: lands.join(", ") }) : fill(words.seo.plain, { road });
+/**
+ * The page's meta description (#1310 B2, as prod 0.11.7's digest writes it in `motorwayDescriptionOf` and
+ * `exitDescriptionOf`): the object pages' one evergreen builder (`pageDescription`, `@viafrei/design`) — what the page
+ * offers for the motorway and the Länder it crosses in road order, or for the exit, its motorway and its Land; never a
+ * junction's name in the road's description, nor the live counts or the Stand.
+ */
+export function motorwayDescription(lang: Lang, road: string, exit: Junction | null, junctions: readonly Junction[] | null): string {
+  if (exit !== null) {
+    const land = exit.state === null ? null : ((BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>)[exit.state] ?? exit.state);
+    return describe(lang, { kind: "exit", name: exit.name, road, land });
+  }
+  return describe(lang, { kind: "motorway", name: road, lands: landsOf(lang, junctions ?? []) });
 }
 
 /** The page's lead: plain for an old answer, else what is on the road now or that it is quiet, with the stand. */
@@ -701,7 +719,7 @@ export function unlinkAbsentJunctions(html: string): string {
   return html.replace(/<a(?: class="mw-in")? href="#(mw-j-[^"]+)">(.*?)<\/a>/gsu, (all, id: string, inner: string) => (ids.has(id) ? all : inner));
 }
 
-export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null): MotorwayApiAnswer {
+export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null): MotorwayApiAnswer {
   const { cond: cond0, list, timeline, crossings, weather, roadWeather, places, along = null, exitWays = null, lines = null, parking = null, carParks = null, charging = null, speed = null } = reads;
   const d = cond0 === null ? null : conditionsOf(cond0.data);
   if (cond0 === null || d === null) return { kind: "unavailable" };
@@ -713,8 +731,9 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const c = BLOCKS_COPY[lang].mw.page;
   const words = BLOCKS_COPY[lang].mw;
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
-  const title = exit === null ? fill(words.seo.title, { road }) : fill(words.exitSeo.title, { road, exit: exit.name });
-  const description = pageDescription(lang, words, road, exit, junctions);
+  const nowKind = exit === null ? roadNowKind(d, cond.stale) : null;
+  const title = exit !== null ? fill(words.exitSeo.title, { road, exit: exit.name }) : nowKind === null ? fill(words.seo.title, { road }) : nowTitle(lang, road, nowKind);
+  const description = motorwayDescription(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;
   const placed = placedOf(d);
@@ -748,9 +767,15 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const credits = sourcesFoot(lang, creditsOf(contextOf(lang, cond), used));
   const planned = d.roadStatus === null ? null : d.roadStatus.items.filter((x) => x.status === "planned");
   const map = roadMapHtml(lang, road, { lines, junctions, reports: cond.stale ? [] : placed, cond, parking, charging, roadWeather }, now);
+  // the stretch-and-direction form (#892): an exit page's choice is its own junction, a choice page's the address's
+  const formJs = formJunctionsOf(list, road);
+  const formChoice = chosen ?? (segment === undefined || formJs === null ? null : choiceOf(formJs, { stretch: segment }));
+  const fewerLayers = layers !== null && layers.size < MOTORWAY_LAYERS.length;
+  const form = motorwayFilterHtml(lang, road, formJs, formChoice, layers, fewerLayers || (formChoice !== null && (formChoice.stretch !== null || formChoice.dir !== null)));
   const SEARCH = "\u0000mws\u0000";
   const body =
     liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale }, now) +
+    form +
     map +
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
     live.foot +

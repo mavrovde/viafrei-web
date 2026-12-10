@@ -703,6 +703,39 @@
         "weihnacht1": "Eerste Kerstdag",
         "weihnacht2": "Tweede Kerstdag"
       }
+    },
+    "filter": {
+      "head": "Traject en richting",
+      "from": "Van",
+      "to": "Tot",
+      "start": "Begin",
+      "end": "Einde",
+      "dir": "Richting",
+      "both": "beide richtingen",
+      "towards": "richting {name}",
+      "layers": "Tonen",
+      "layer": {
+        "events": "Meldingen",
+        "parking": "Parkeren",
+        "charging": "Laden",
+        "weather": "Weer",
+        "cameras": "Camera’s"
+      },
+      "apply": "Weergeven",
+      "whole": "Hele snelweg",
+      "shown": "Getoond: van {a} tot {b}",
+      "shownDir": "alleen richting {name}",
+      "noDirection": "Meldingen zonder herkenbare richting blijven in beide richtingen zichtbaar.",
+      "noLayer": "Geen laag gekozen – kies hierboven wat getoond moet worden.",
+      "all": "Alle",
+      "none": "Geen",
+      "allLabel": "Alle lagen selecteren",
+      "noneLabel": "Geen – alle lagen deselecteren",
+      "typed": {
+        "AS": "aansluiting {n}",
+        "AK": "knooppunt {n}",
+        "AD": "splitsing {n}"
+      }
     }
   },
   "fuel": {

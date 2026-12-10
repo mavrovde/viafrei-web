@@ -703,6 +703,39 @@
         "weihnacht1": "Noël",
         "weihnacht2": "Saint-Étienne (26 décembre)"
       }
+    },
+    "filter": {
+      "head": "Tronçon et sens",
+      "from": "De",
+      "to": "À",
+      "start": "Début",
+      "end": "Fin",
+      "dir": "Sens",
+      "both": "les deux sens",
+      "towards": "en direction de {name}",
+      "layers": "Afficher",
+      "layer": {
+        "events": "Signalements",
+        "parking": "Stationnement",
+        "charging": "Recharge",
+        "weather": "Météo",
+        "cameras": "Caméras"
+      },
+      "apply": "Afficher",
+      "whole": "Toute l’autoroute",
+      "shown": "Affiché : de {a} à {b}",
+      "shownDir": "seulement en direction de {name}",
+      "noDirection": "Les signalements sans sens identifiable restent visibles dans les deux sens.",
+      "noLayer": "Aucune couche choisie – choisissez ci-dessus ce qui doit être affiché.",
+      "all": "Toutes",
+      "none": "Aucune",
+      "allLabel": "Sélectionner toutes les couches",
+      "noneLabel": "Aucune – désélectionner toutes les couches",
+      "typed": {
+        "AS": "sortie {n}",
+        "AK": "échangeur {n}",
+        "AD": "bifurcation {n}"
+      }
     }
   },
   "fuel": {

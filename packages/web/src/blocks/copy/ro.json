@@ -723,6 +723,39 @@
         "weihnacht1": "Crăciunul",
         "weihnacht2": "a doua zi de Crăciun"
       }
+    },
+    "filter": {
+      "head": "Porțiune și sens",
+      "from": "De la",
+      "to": "Până la",
+      "start": "Început",
+      "end": "Sfârșit",
+      "dir": "Sens",
+      "both": "ambele sensuri",
+      "towards": "spre {name}",
+      "layers": "Arată",
+      "layer": {
+        "events": "Anunțuri",
+        "parking": "Parcare",
+        "charging": "Încărcare",
+        "weather": "Vreme",
+        "cameras": "Camere"
+      },
+      "apply": "Arată",
+      "whole": "Toată autostrada",
+      "shown": "Afișat: de la {a} la {b}",
+      "shownDir": "doar spre {name}",
+      "noDirection": "Anunțurile fără sens recunoscut rămân vizibile în ambele sensuri.",
+      "noLayer": "Niciun strat selectat – alegeți mai sus ce să fie afișat.",
+      "all": "Toate",
+      "none": "Niciunul",
+      "allLabel": "Selectați toate straturile",
+      "noneLabel": "Niciunul – deselectați toate straturile",
+      "typed": {
+        "AS": "ieșirea {n}",
+        "AK": "nodul de autostrăzi {n}",
+        "AD": "bifurcația de autostrăzi {n}"
+      }
     }
   },
   "fuel": {

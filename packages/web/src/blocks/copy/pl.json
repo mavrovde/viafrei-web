@@ -743,6 +743,39 @@
         "weihnacht1": "Boże Narodzenie (pierwszy dzień)",
         "weihnacht2": "Boże Narodzenie (drugi dzień)"
       }
+    },
+    "filter": {
+      "head": "Odcinek i kierunek",
+      "from": "Od",
+      "to": "Do",
+      "start": "Początek",
+      "end": "Koniec",
+      "dir": "Kierunek",
+      "both": "oba kierunki",
+      "towards": "kierunek {name}",
+      "layers": "Pokaż",
+      "layer": {
+        "events": "Komunikaty",
+        "parking": "Parkowanie",
+        "charging": "Ładowanie",
+        "weather": "Pogoda",
+        "cameras": "Kamery"
+      },
+      "apply": "Pokaż",
+      "whole": "Cała autostrada",
+      "shown": "Pokazano: od {a} do {b}",
+      "shownDir": "tylko kierunek {name}",
+      "noDirection": "Komunikaty bez rozpoznawalnego kierunku pozostają widoczne w obu kierunkach.",
+      "noLayer": "Nie wybrano żadnej warstwy – wybierz powyżej, co ma być pokazane.",
+      "all": "Wszystkie",
+      "none": "Żadna",
+      "allLabel": "Zaznacz wszystkie warstwy",
+      "noneLabel": "Żadna – odznacz wszystkie warstwy",
+      "typed": {
+        "AS": "węzeł {n}",
+        "AK": "skrzyżowanie autostrad {n}",
+        "AD": "rozwidlenie autostrad {n}"
+      }
     }
   },
   "fuel": {

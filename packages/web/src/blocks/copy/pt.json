@@ -703,6 +703,39 @@
         "weihnacht1": "Dia de Natal",
         "weihnacht2": "Segundo dia de Natal"
       }
+    },
+    "filter": {
+      "head": "Troço e sentido",
+      "from": "De",
+      "to": "Até",
+      "start": "Início",
+      "end": "Fim",
+      "dir": "Sentido",
+      "both": "ambos os sentidos",
+      "towards": "sentido {name}",
+      "layers": "Mostrar",
+      "layer": {
+        "events": "Ocorrências",
+        "parking": "Estacionamento",
+        "charging": "Carregamento",
+        "weather": "Meteorologia",
+        "cameras": "Câmaras"
+      },
+      "apply": "Mostrar",
+      "whole": "Toda a autoestrada",
+      "shown": "Mostrado: de {a} a {b}",
+      "shownDir": "só sentido {name}",
+      "noDirection": "As ocorrências sem sentido reconhecível continuam visíveis em ambos os sentidos.",
+      "noLayer": "Nenhuma camada escolhida – escolha acima o que mostrar.",
+      "all": "Todas",
+      "none": "Nenhuma",
+      "allLabel": "Selecionar todas as camadas",
+      "noneLabel": "Nenhuma – desmarcar todas as camadas",
+      "typed": {
+        "AS": "nó {n}",
+        "AK": "nó de autoestradas {n}",
+        "AD": "bifurcação de autoestradas {n}"
+      }
     }
   },
   "fuel": {

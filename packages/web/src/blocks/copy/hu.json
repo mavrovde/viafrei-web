@@ -703,6 +703,39 @@
         "weihnacht1": "Karácsony első napja",
         "weihnacht2": "Karácsony második napja"
       }
+    },
+    "filter": {
+      "head": "Szakasz és irány",
+      "from": "Innen",
+      "to": "Idáig",
+      "start": "Kezdet",
+      "end": "Vég",
+      "dir": "Irány",
+      "both": "mindkét irány",
+      "towards": "{name} felé",
+      "layers": "Mutasd",
+      "layer": {
+        "events": "Bejelentések",
+        "parking": "Parkolás",
+        "charging": "Töltés",
+        "weather": "Időjárás",
+        "cameras": "Kamerák"
+      },
+      "apply": "Mutasd",
+      "whole": "Teljes autópálya",
+      "shown": "Látható: {a} – {b}",
+      "shownDir": "csak {name} felé",
+      "noDirection": "A felismerhető irány nélküli bejelentések mindkét irányban láthatók maradnak.",
+      "noLayer": "Nincs kiválasztott réteg – fent válassza ki, mi jelenjen meg.",
+      "all": "Mind",
+      "none": "Egyik sem",
+      "allLabel": "Mind – az összes réteg kiválasztása",
+      "noneLabel": "Egyik sem – az összes réteg kijelölésének törlése",
+      "typed": {
+        "AS": "{n} csomópont",
+        "AK": "{n} autópálya-csomópont",
+        "AD": "{n} autópálya-elágazás"
+      }
     }
   },
   "fuel": {

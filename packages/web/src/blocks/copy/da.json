@@ -703,6 +703,39 @@
         "weihnacht1": "1. juledag",
         "weihnacht2": "2. juledag"
       }
+    },
+    "filter": {
+      "head": "Strækning og retning",
+      "from": "Fra",
+      "to": "Til",
+      "start": "Begyndelse",
+      "end": "Slutning",
+      "dir": "Retning",
+      "both": "begge retninger",
+      "towards": "mod {name}",
+      "layers": "Vis",
+      "layer": {
+        "events": "Meldinger",
+        "parking": "Parkering",
+        "charging": "Opladning",
+        "weather": "Vejr",
+        "cameras": "Kameraer"
+      },
+      "apply": "Vis",
+      "whole": "Hele motorvejen",
+      "shown": "Vist: fra {a} til {b}",
+      "shownDir": "kun mod {name}",
+      "noDirection": "Meldinger uden genkendelig retning forbliver synlige i begge retninger.",
+      "noLayer": "Intet lag valgt – vælg ovenfor, hvad der skal vises.",
+      "all": "Alle",
+      "none": "Ingen",
+      "allLabel": "Vælg alle lag",
+      "noneLabel": "Ingen – fravælg alle lag",
+      "typed": {
+        "AS": "tilslutningsanlæg {n}",
+        "AK": "motorvejskryds {n}",
+        "AD": "motorvejsforgrening {n}"
+      }
     }
   },
   "fuel": {

@@ -723,6 +723,39 @@
         "weihnacht1": "Ziemassvētki",
         "weihnacht2": "Otrie Ziemassvētki"
       }
+    },
+    "filter": {
+      "head": "Posms un virziens",
+      "from": "No",
+      "to": "Līdz",
+      "start": "Sākums",
+      "end": "Beigas",
+      "dir": "Virziens",
+      "both": "abos virzienos",
+      "towards": "virzienā {name}",
+      "layers": "Rādīt",
+      "layer": {
+        "events": "Ziņojumi",
+        "parking": "Stāvvietas",
+        "charging": "Uzlāde",
+        "weather": "Laikapstākļi",
+        "cameras": "Kameras"
+      },
+      "apply": "Rādīt",
+      "whole": "Viss autobāns",
+      "shown": "Parādīts: no {a} līdz {b}",
+      "shownDir": "tikai virzienā {name}",
+      "noDirection": "Ziņojumi bez atpazīstama virziena paliek redzami abos virzienos.",
+      "noLayer": "Nav atlasīts neviens slānis – augstāk izvēlieties, ko rādīt.",
+      "all": "Visi",
+      "none": "Neviens",
+      "allLabel": "Visi – atlasīt visus slāņus",
+      "noneLabel": "Neviens – noņemt atlasi visiem slāņiem",
+      "typed": {
+        "AS": "mezgls {n}",
+        "AK": "autobānu krustojums {n}",
+        "AD": "autobānu atzarojums {n}"
+      }
     }
   },
   "fuel": {
