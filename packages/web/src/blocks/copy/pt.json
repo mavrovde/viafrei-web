@@ -143,6 +143,10 @@
       "byDirection": "Por sentido",
       "direction": "{dir}: {counts}",
       "noDirection": "sem sentido indicado",
+      "nextClosure": "Próximo corte total programado: {where}, a partir de {t}",
+      "jamTotalsHead": "Tempo perdido por sentido",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "A {road} agora: filas, cortes e obras, em direto da Autobahn GmbH – com todos os nós.",
       "stand": "dados das {t}",
       "n": {

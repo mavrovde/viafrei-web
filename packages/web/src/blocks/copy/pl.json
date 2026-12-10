@@ -151,6 +151,10 @@
       "byDirection": "Według kierunku",
       "direction": "kierunek {dir}: {counts}",
       "noDirection": "bez podanego kierunku",
+      "nextClosure": "Najbliższe planowane całkowite zamknięcie: {where}, od {t}",
+      "jamTotalsHead": "Opóźnienie według kierunku",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} teraz: korki, zamknięcia i roboty drogowe na żywo od Autobahn GmbH – oraz wszystkie węzły i skrzyżowania autostrad.",
       "stand": "stan {t}",
       "n": {

@@ -151,6 +151,10 @@
       "byDirection": "По направлениям",
       "direction": "{dir}: {counts}",
       "noDirection": "направление не указано",
+      "nextClosure": "Следующее запланированное полное перекрытие: {where}, с {t}",
+      "jamTotalsHead": "Потеря времени по направлениям",
+      "jamTotal": "{dir}: +{m} мин ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} сейчас: пробки, перекрытия и дорожные работы в реальном времени от Autobahn GmbH — и все развязки.",
       "stand": "по состоянию на {t}",
       "n": {

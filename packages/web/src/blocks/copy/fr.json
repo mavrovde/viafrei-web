@@ -143,6 +143,10 @@
       "byDirection": "Par sens",
       "direction": "{dir} : {counts}",
       "noDirection": "sens non indiqué",
+      "nextClosure": "Prochaine fermeture totale prévue : {where}, à partir de {t}",
+      "jamTotalsHead": "Retard par sens",
+      "jamTotal": "{dir} : +{m} min ({n})",
+      "jamTotalNoDelay": "{dir} : {n}",
       "lead": "L’{road} en ce moment : bouchons, fermetures et travaux, en direct de l’Autobahn GmbH – avec chaque sortie et chaque échangeur.",
       "stand": "état : {t}",
       "n": {

@@ -147,6 +147,10 @@
       "byDirection": "По смеру",
       "direction": "{dir}: {counts}",
       "noDirection": "смер није наведен",
+      "nextClosure": "Следеће планирано потпуно затварање: {where}, од {t}",
+      "jamTotalsHead": "Кашњење по смеру",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} сада: застоји, затварања и радови на путу, уживо од Autobahn GmbH – уз све петље и укрштања.",
       "stand": "стање {t}",
       "n": {

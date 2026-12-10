@@ -147,6 +147,10 @@
       "byDirection": "Pe direcții",
       "direction": "{dir}: {counts}",
       "noDirection": "fără direcție indicată",
+      "nextClosure": "Următoarea închidere completă planificată: {where}, de la {t}",
+      "jamTotalsHead": "Întârziere pe direcții",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} acum: ambuteiaje, închideri și lucrări, în direct de la Autobahn GmbH – cu toate nodurile rutiere.",
       "stand": "la {t}",
       "n": {

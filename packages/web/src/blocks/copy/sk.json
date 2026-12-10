@@ -151,6 +151,10 @@
       "byDirection": "Podľa smeru",
       "direction": "{dir}: {counts}",
       "noDirection": "bez uvedeného smeru",
+      "nextClosure": "Najbližšia plánovaná úplná uzávierka: {where}, od {t}",
+      "jamTotalsHead": "Zdržanie podľa smeru",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "Diaľnica {road} teraz: kolóny, uzávierky a práce na ceste, naživo od Autobahn GmbH – so všetkými križovatkami a diaľničnými uzlami.",
       "stand": "stav {t}",
       "n": {

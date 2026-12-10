@@ -147,6 +147,10 @@
       "byDirection": "Pa virzieniem",
       "direction": "{dir}: {counts}",
       "noDirection": "virziens nav norādīts",
+      "nextClosure": "Nākamā plānotā pilnīgā slēgšana: {where}, no {t}",
+      "jamTotalsHead": "Kavējums pa virzieniem",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} tagad: sastrēgumi, slēgti posmi un ceļa darbi, tiešsaistē no Autobahn GmbH – ar katru mezglu un krustojumu.",
       "stand": "dati uz: {t}",
       "n": {

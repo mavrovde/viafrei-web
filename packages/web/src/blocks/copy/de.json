@@ -143,6 +143,10 @@
       "byDirection": "Nach Richtung",
       "direction": "{dir}: {counts}",
       "noDirection": "ohne Richtungsangabe",
+      "nextClosure": "Nächste geplante Vollsperrung: {where}, ab {t}",
+      "jamTotalsHead": "Zeitverlust je Richtung",
+      "jamTotal": "{dir}: +{m} Min. ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "Die {road} jetzt: Staus, Sperrungen und Baustellen, live von der Autobahn GmbH – dazu alle Anschlussstellen, Kreuze und Dreiecke.",
       "stand": "Stand {t}",
       "n": {

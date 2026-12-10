@@ -143,6 +143,10 @@
       "byDirection": "Per direzione",
       "direction": "{dir}: {counts}",
       "noDirection": "nessuna direzione indicata",
+      "nextClosure": "Prossima chiusura totale programmata: {where}, dal {t}",
+      "jamTotalsHead": "Tempo perso per direzione",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "La {road} adesso: code, chiusure e lavori, in tempo reale dalla Autobahn GmbH – con tutti gli svincoli e le interconnessioni.",
       "stand": "aggiornato alle {t}",
       "n": {

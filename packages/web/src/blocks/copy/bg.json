@@ -143,6 +143,10 @@
       "byDirection": "По посоки",
       "direction": "{dir}: {counts}",
       "noDirection": "без посочена посока",
+      "nextClosure": "Следващо планирано пълно затваряне: {where}, от {t}",
+      "jamTotalsHead": "Загуба на време по посоки",
+      "jamTotal": "{dir}: +{m} мин ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} сега: задръствания, затваряния и ремонти на живо от Autobahn GmbH – с всички пътни възли.",
       "stand": "към {t}",
       "n": {

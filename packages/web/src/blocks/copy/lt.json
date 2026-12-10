@@ -151,6 +151,10 @@
       "byDirection": "Pagal kryptį",
       "direction": "{dir}: {counts}",
       "noDirection": "kryptis nenurodyta",
+      "nextClosure": "Kitas planuojamas visiškas uždarymas: {where}, nuo {t}",
+      "jamTotalsHead": "Vėlavimas pagal kryptį",
+      "jamTotal": "{dir}: +{m} min. ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} dabar: spūstys, uždarymai ir kelio darbai, gyvai iš Autobahn GmbH – su kiekviena sankryža.",
       "stand": "duomenys: {t}",
       "n": {

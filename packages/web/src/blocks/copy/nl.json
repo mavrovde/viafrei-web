@@ -143,6 +143,10 @@
       "byDirection": "Per richting",
       "direction": "{dir}: {counts}",
       "noDirection": "geen richting opgegeven",
+      "nextClosure": "Volgende geplande volledige afsluiting: {where}, vanaf {t}",
+      "jamTotalsHead": "Vertraging per richting",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "De {road} nu: files, afsluitingen en wegwerkzaamheden, live van Autobahn GmbH – met elke aansluiting en elk knooppunt.",
       "stand": "stand {t}",
       "n": {

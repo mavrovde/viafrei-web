@@ -452,7 +452,11 @@ export function citiesCard(lang: Lang, road: string, r: BlockRead | null, now: D
 }
 
 /** The route: its ends, its Länder and every junction in order, each exit linked to its own page. */
-export function routeHtml(lang: Lang, road: string, junctions: readonly Junction[] | null): string {
+/**
+ * The route: its ends, its length and Länder (always the whole road's), then the junction strip — on a stretch's page only
+ * the stretch's junctions (prod 0.11.7's digest `stripHtml` with `inStretch`), `keep` naming them by id.
+ */
+export function routeHtml(lang: Lang, road: string, junctions: readonly Junction[] | null, keep: ReadonlySet<string> | null = null): string {
   const c = BLOCKS_COPY[lang].mw.page;
   const h = `<h2 class="motorway__h2" id="mw-route">${esc(c.route)}</h2>`;
   if (junctions === null) return `${h}<p class="pcard__note">${esc(c.staticError)}</p>`;
@@ -464,7 +468,7 @@ export function routeHtml(lang: Lang, road: string, junctions: readonly Junction
   const landsLine = lands.length === 0 ? "" : `<p>${esc(fill(c.lands, { list: lands.join(", ") }))} <span class="motorway__note">(${esc(c.landsNote)})</span></p>`;
   const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
   const marked = new Set<string>();
-  const rows = junctions.map((j) => {
+  const rows = (keep === null ? junctions : junctions.filter((j) => keep.has(j.id))).map((j) => {
     const no = j.number === null ? "" : `<span class="motorway__no">${esc(j.number)}</span> `;
     const label = `${no}${nameHtml(j.name)}`;
     // today's landmark: the first junction of each Land says "from here <Land>", the Land's anchor for the intro and the search
@@ -477,6 +481,13 @@ export function routeHtml(lang: Lang, road: string, junctions: readonly Junction
   const km = roadLengthKm(junctions);
   const length = km === null ? "" : `<p class="motorway__note">${esc(fill(c.length, { km: distanceText(lang, km * 1000) }))}</p>`;
   return `${h}<p>${ends} · ${esc(plural(lang, c.n.junctions, junctions.length))}</p>${length}${landsLine}<h3 class="motorway__h" id="mw-junctions">${esc(c.junctions)}</h3><ol class="motorway__junctions motorway__strip">${rows.join("")}</ol>`;
+}
+
+/** The ids of the chosen stretch's junctions (the address's choice), or null for the whole road. */
+export function stretchIdsOf(list: BlockRead | null, road: string, chosen: MotorwayChoice | null): ReadonlySet<string> | null {
+  const st = chosen?.stretch ?? null;
+  const js = st === null || list === null ? null : choiceJunctionsOf(list.data, road);
+  return st === null || js === null ? null : new Set(js.slice(st.lo, st.hi + 1).map((j) => j.id));
 }
 
 /** An exit's path segment as the main app writes it: `exit-115-passau-nord` (the type prefix "AS " is not part of it). */
@@ -649,6 +660,87 @@ type LiveHeadInput = {
   readonly kept: boolean;
 };
 
+/** The main app's `motorwayCountsText`: "2 Sperrungen · 1 Stau · 4 Baustellen", the warnings only when there are some. */
+function liveCountsText(lang: Lang, c: { readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number }): string {
+  const n = BLOCKS_COPY[lang].mw.page.n;
+  return [plural(lang, n.closures, c.closures), plural(lang, n.jams, c.jams), ...(c.warnings > 0 ? [plural(lang, n.warnings, c.warnings)] : []), plural(lang, n.roadworks, c.roadworks)].join(" · ");
+}
+
+/** A copy line with one slot `{key}` filled by markup (a name), the rest escaped as text. */
+function withHtml(text: string, vars: Readonly<Record<string, string | number>>, key: string, html: string): string {
+  return esc(fill(text, { ...vars, [key]: "\u0000" })).replace("\u0000", html);
+}
+
+/**
+ * The head line under "reported now" (prod 0.11.7's digest `liveHtml` head: `motorway__counts`, `headerHtml`,
+ * `jamTotalsHtml`), from the conditions this page already read: the road-wide counts with their sign; the counts per
+ * direction and the jams' delay per direction, both only when the read holds every report the counts count (a split of
+ * a part would be a guess); and the next planned full closure of `roadStatus`.
+ */
+export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Date): string {
+  const w = d.roadWide;
+  if (w === null) return "";
+  const c = BLOCKS_COPY[lang].mw.page;
+  const head = `<p class="motorway__counts"><strong>${esc(liveCountsText(lang, w))}</strong> ${freshHtml(lang, cond, now)}</p>`;
+  const byCard = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
+  for (const s of d.situations) byCard[SITUATION_CARD(s)] += 1;
+  const whole = byCard.closures === w.closures && byCard.jams === w.jams && byCard.roadworks === w.roadworks;
+  const dirOf = (s: Situation): string | null => (s.directionText === null || s.directionText.trim() === "" ? null : s.directionText.trim());
+  return head + (whole ? byDirectionHtml(lang, d, dirOf) : "") + nextClosureHtml(lang, d, now) + (byCard.jams > 0 && byCard.jams === w.jams ? jamTotalsHtml(lang, d, dirOf) : "");
+}
+
+/** The counts per direction (the digest's `headerHtml`): only when two directions or more hold something. */
+function byDirectionHtml(lang: Lang, d: Conditions, dirOf: (s: Situation) => string | null): string {
+  const c = BLOCKS_COPY[lang].mw.page;
+  const by = new Map<string | null, { closures: number; jams: number; roadworks: number }>();
+  for (const s of d.situations) {
+    const k = SITUATION_CARD(s);
+    if (k === "warnings") continue;
+    const key = dirOf(s);
+    const e = by.get(key) ?? { closures: 0, jams: 0, roadworks: 0 };
+    e[k] += 1;
+    by.set(key, e);
+  }
+  const rows = [...by].filter(([, e]) => e.closures + e.jams + e.roadworks > 0);
+  if (rows.length < 2) return "";
+  const lis = rows.map(([dir, e]) => `<li>${withHtml(c.direction, { counts: liveCountsText(lang, { ...e, warnings: 0 }) }, "dir", dir === null ? esc(c.noDirection) : nameHtml(dir))}</li>`);
+  return `<h3 class="motorway__h">${esc(c.byDirection)}</h3><ul class="motorway__dirs">${lis.join("")}</ul>`;
+}
+
+/** The next planned full closure that has not begun: its lead and direction as the planned card names them, its start. */
+function nextClosureHtml(lang: Lang, d: Conditions, now: Date): string {
+  const c = BLOCKS_COPY[lang].mw.page;
+  let next: RoadStatusItem | null = null;
+  for (const x of d.roadStatus?.items ?? []) {
+    const t = x.status === "planned" && x.from !== null ? Date.parse(x.from) : Number.NaN;
+    if (Number.isFinite(t) && t >= now.getTime() && (next === null || t < Date.parse(next.from ?? ""))) next = x;
+  }
+  if (next === null) return "";
+  const sub = (next.subtitle ?? "").trim();
+  const where = [plannedWhat(lang, next), ...(sub === "" ? [] : [nameHtml(sub)])].join(" · ");
+  return `<p class="motorway__next">${withHtml(c.nextClosure, { t: berlinWhen(lang, new Date(next.from ?? ""), now) }, "where", where)}</p>`;
+}
+
+/** The jams' delay per named direction (the digest's `jamTotalsHtml`). */
+function jamTotalsHtml(lang: Lang, d: Conditions, dirOf: (s: Situation) => string | null): string {
+  const c = BLOCKS_COPY[lang].mw.page;
+  const by = new Map<string, { n: number; m: number }>();
+  for (const s of d.situations) {
+    const dir = s.kind === "jam" ? dirOf(s) : null;
+    if (dir === null) continue;
+    const e = by.get(dir) ?? { n: 0, m: 0 };
+    e.n += 1;
+    e.m += s.delayMin !== null && s.delayMin > 0 ? s.delayMin : 0;
+    by.set(dir, e);
+  }
+  if (by.size === 0) return "";
+  const lis = [...by].map(([dir, e]) => {
+    const n = plural(lang, c.n.jams, e.n);
+    return `<li>${e.m >= 1 ? withHtml(c.jamTotal, { m: e.m, n }, "dir", nameHtml(dir)) : withHtml(c.jamTotalNoDelay, { n }, "dir", nameHtml(dir))}</li>`;
+  });
+  return `<h3 class="motorway__h">${esc(c.jamTotalsHead)}</h3><ul class="motorway__dirs motorway__jam-totals">${lis.join("")}</ul>`;
+}
+
 function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
   const { road, d, cond, timeline, exit, search, unread, kept } = i;
   const c = BLOCKS_COPY[lang].mw.page;
@@ -666,6 +758,7 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
   return (
     ampelHtml(lang, road, d, cond, now, scope) +
     head +
+    (d.situations.length === 0 ? "" : liveHeadLine(lang, d, cond, now)) +
     (d.situations.length === 0 ? `<p class="pcard__note">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
     (exit === null ? timelineHtml(lang, timeline?.data) : "")
   );
@@ -800,7 +893,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     map +
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
     live.foot +
-    routeHtml(lang, road, junctions) +
+    routeHtml(lang, road, junctions, stretchIdsOf(list, road, chosen)) +
     rulesHtml(lang, cond, lorryBanHtml(lang, reads.ban, now)) +
     `<footer class="motorway__foot" id="mw-sources">${credits}</footer>` +
     (exit === null ? faqHtml(lang, road, countsOf(d), junctions, placed, cond, now) : "") +

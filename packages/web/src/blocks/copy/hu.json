@@ -143,6 +143,10 @@
       "byDirection": "Irányonként",
       "direction": "{dir}: {counts}",
       "noDirection": "irány nincs megadva",
+      "nextClosure": "Következő tervezett teljes útlezárás: {where}, kezdete: {t}",
+      "jamTotalsHead": "Késés irányonként",
+      "jamTotal": "{dir}: +{m} perc ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} most: dugók, lezárások és útépítések, élőben az Autobahn GmbH-tól – minden csomóponttal.",
       "stand": "állapot: {t}",
       "n": {

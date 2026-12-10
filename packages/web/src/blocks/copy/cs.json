@@ -147,6 +147,10 @@
       "byDirection": "Podle směru",
       "direction": "směr {dir}: {counts}",
       "noDirection": "bez uvedeného směru",
+      "nextClosure": "Nejbližší plánovaná úplná uzavírka: {where}, od {t}",
+      "jamTotalsHead": "Zdržení podle směru",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} teď: kolony, uzavírky a práce na silnici živě od Autobahn GmbH – a k tomu všechny křižovatky.",
       "stand": "stav {t}",
       "n": {

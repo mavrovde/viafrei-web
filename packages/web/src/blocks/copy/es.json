@@ -143,6 +143,10 @@
       "byDirection": "Por sentido",
       "direction": "{dir}: {counts}",
       "noDirection": "sentido no indicado",
+      "nextClosure": "Próximo corte total previsto: {where}, desde {t}",
+      "jamTotalsHead": "Retraso por sentido",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "La {road} ahora: atascos, cierres y obras, en directo de la Autobahn GmbH, con cada salida y cada enlace.",
       "stand": "actualizado: {t}",
       "n": {

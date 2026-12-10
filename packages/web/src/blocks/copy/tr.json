@@ -143,6 +143,10 @@
       "byDirection": "Yöne göre",
       "direction": "{dir}: {counts}",
       "noDirection": "yön belirtilmemiş",
+      "nextClosure": "Bir sonraki planlı tam kapatma: {where}, {t} itibarıyla",
+      "jamTotalsHead": "Yöne göre zaman kaybı",
+      "jamTotal": "{dir}: +{m} dk ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} şu anda: sıkışıklıklar, kapatmalar ve yol çalışmaları, Autobahn GmbH'den canlı – tüm kavşaklarla birlikte.",
       "stand": "{t} itibarıyla",
       "n": {

@@ -151,6 +151,10 @@
       "byDirection": "За напрямками",
       "direction": "{dir}: {counts}",
       "noDirection": "напрямок не вказано",
+      "nextClosure": "Наступне заплановане повне перекриття: {where}, з {t}",
+      "jamTotalsHead": "Втрата часу за напрямками",
+      "jamTotal": "{dir}: +{m} хв ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} зараз: затори, перекриття й дорожні роботи наживо від Autobahn GmbH — і всі розв’язки.",
       "stand": "станом на {t}",
       "n": {

@@ -143,6 +143,10 @@
       "byDirection": "By direction",
       "direction": "{dir}: {counts}",
       "noDirection": "no direction given",
+      "nextClosure": "Next planned full closure: {where}, from {t}",
+      "jamTotalsHead": "Delay per direction",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "The {road} now: jams, closures and roadworks, live from Autobahn GmbH – with every junction and interchange.",
       "stand": "as of {t}",
       "n": {

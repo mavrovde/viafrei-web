@@ -143,6 +143,10 @@
       "byDirection": "Efter retning",
       "direction": "{dir}: {counts}",
       "noDirection": "ingen retning angivet",
+      "nextClosure": "Næste planlagte totalspærring: {where}, fra {t}",
+      "jamTotalsHead": "Tidstab pr. retning",
+      "jamTotal": "{dir}: +{m} min. ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "{road} nu: kø, spærringer og vejarbejde, live fra Autobahn GmbH – med alle tilslutningsanlæg og motorvejskryds.",
       "stand": "pr. {t}",
       "n": {
