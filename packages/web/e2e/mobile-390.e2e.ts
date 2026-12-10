@@ -80,6 +80,37 @@ describe("the station page on a phone (390 px)", () => {
   }
 });
 
+/**
+ * The station page's height with its area's cards folded (owner 2026-12-10): no taller than the same page under prod
+ * 0.11.7's fold rules (`STATION_CARDS_OPEN` 0: every card of the area stands as its head, a legal notice and one "show"
+ * line, the fuel card excepted). The reference is measured on the same page in the same browser: every fold closed and
+ * anything of an area card outside its head, notice, fold and credit footer taken out, so a card that escaped its fold
+ * makes the page taller than the reference.
+ */
+describe("the station page's height with its cards folded (390 px)", () => {
+  for (const lang of ["de", "en"] as const) {
+    it(`${lang}: no taller than the page under 0.11.7's fold rules`, async () => {
+      const { ctx, page } = await open(stationPath(lang, "koeln-hbf"));
+      try {
+        const folded = await page.$$eval(".place__cards details.fold", (ds) => ds.filter((d) => (d as HTMLDetailsElement).open).length);
+        expect(folded, "a fold stands open at 390 px").toBe(0);
+        expect(await page.$$eval(".place__cards details.fold", (ds) => ds.length)).toBeGreaterThan(0);
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        const reference = await page.evaluate(() => {
+          for (const d of Array.from(document.querySelectorAll<HTMLDetailsElement>(".place__cards details.fold"))) d.open = false;
+          const keep = (e: Element): boolean => e.matches("header, .pcard__notice, details.fold, footer.pcard__foot");
+          for (const card of Array.from(document.querySelectorAll(".place__cards article.pcard:not(#pcard-fuel)")))
+            for (const e of Array.from(card.children)) if (!keep(e)) (e as HTMLElement).style.display = "none";
+          return document.documentElement.scrollHeight;
+        });
+        expect(height).toBeLessThanOrEqual(reference + 1);
+      } finally {
+        await ctx.close();
+      }
+    });
+  }
+});
+
 describe("text keeps the gutter on a phone (390 px)", () => {
   const pages = (["de", "en"] as const).flatMap((lang) => [pathFor("start", lang), placePath(lang, "koeln"), stationPath(lang, "koeln-hbf")]);
   for (const path of pages) {

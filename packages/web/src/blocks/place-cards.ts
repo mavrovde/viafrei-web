@@ -26,13 +26,13 @@ import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
 import { metaOf } from "../home/germany-now.js";
 import { SETTINGS } from "../lib/settings.js";
-import { esc } from "@viafrei/design";
+import { esc, foldSummaryHtml, liftCredits, PAGE_HEAD_COPY, unruledCredit } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import type { Lang } from "../site/pages.js";
+import { pathFor, type Lang } from "../site/pages.js";
 import { motorwayPath } from "../site/motorways.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, readBlock, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, whatText, type Situation } from "./entry.js";
@@ -1057,7 +1057,11 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const items = [...nearest.entries()]
     .sort((a, b) => a[1].distanceM - b[1].distanceM)
     .map(([road, j]) => `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${nameHtml(j.name)} · ${esc(distanceText(lang, j.distanceM))}</li>`);
-  return cardHtml("motorways", c.title.motorways, lead(fill(c.motorways.lead, { d })) + list(items) + staleHtml(lang, r, now), footOf(lang, r, r.data["junctions"]));
+  // prod 0.11.7's links line: all reports on the nearest motorway, then the index of every motorway
+  const first = [...nearest.entries()].sort((a, b) => a[1].distanceM - b[1].distanceM)[0]?.[0];
+  const index = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.motorways.indexLink)}</a>`;
+  const links = `<p class="pcard__links">${first === undefined ? "" : `<a href="${esc(motorwayPath(lang, first))}">${esc(fill(c.motorways.pageLink, { road: first }))}</a> · `}${index}</p>`;
+  return cardHtml("motorways", c.title.motorways, lead(fill(c.motorways.lead, { d })) + list(items) + staleHtml(lang, r, now) + links, footOf(lang, r, r.data["junctions"]));
 }
 
 /**
@@ -1207,7 +1211,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return errorCard(lang, "speed", c.title.speed);
   const rows = [...speedRowsOn(arr(r.data["official"]), now), ...arr(r.data["osm"])].filter(isObj).slice(0, PLACE_LIMITS.speed);
   const d = ring(lang, PLACE_RINGS_M.speed);
-  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + `<p class="pcard__note">${speedNoticeHtml(s.notice)}</p>` + staleHtml(lang, r, now), footOf(lang, r, rows));
+  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + staleHtml(lang, r, now), footOf(lang, r, rows));
   const items = rows.map((x) => {
     const kind = str(x["kind"]);
     const enforces = str(x["enforces"]);
@@ -1223,7 +1227,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
     ].filter((t) => t !== "");
     return `<li>${parts.join(" · ")}</li>`;
   });
-  return cardHtml("speed", c.title.speed, `<p class="pcard__note">${speedNoticeHtml(s.notice)}</p>` + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml("speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
 /**
@@ -1415,6 +1419,41 @@ function quietHtml(lang: Lang, r: BlockRead | null, now: Date): string {
   );
 }
 
+/**
+ * #1177/#1176 (owner 2026-11-05, decision 1), prod 0.11.7's `CARDS_OPEN`: on a phone a place's cards after the first stand
+ * as their head, a legal notice if they carry one (#1040), and one "show" line; the rest of the card is a `.fold` that the
+ * wide stylesheet opens from 601 px up with no script, and the whole card stays in the HTML (a crawler reads every row).
+ * On a station page ({@link STATION_CARDS_OPEN}) the station's own block stands first and open, so every card of its area folds.
+ */
+export const CARDS_OPEN = 1;
+export const STATION_CARDS_OPEN = 0;
+
+const NOTICE = /<p class="[^"]*\bpcard__notice\b[^"]*"[^>]*>[\s\S]*?<\/p>/gu;
+
+/**
+ * A card after its head folded (the digest's `foldAround`). Data-steward ruling FS-2026-11-06: the card's credit lines fold
+ * WITH its data in the same `<details>` (FS1); the summary names every publisher of those lines (FS3); when some of the
+ * card's data stands outside the fold (its "attention" state, or the Ampel's link to it) the lines the sources component
+ * keeps in view (`mustShow`) are lifted out under the fold (FS4); a line of a class the ruling did not read always is
+ * (FS8). The fuel card, and any card carrying a Tankerkönig price line, never folds (FS5).
+ */
+export function foldCard(lang: Lang, id: PlaceCardId, title: string, html: string, outside: boolean): string {
+  if (id === "fuel" || html.includes("credit--fuel")) return html;
+  const head = html.indexOf("</header>");
+  const end = html.lastIndexOf("</article>");
+  if (!html.startsWith("<article") || head < 0 || end < head) return html;
+  const top = html.slice(0, head + "</header>".length);
+  const notices: string[] = [];
+  const body = html.slice(top.length, end).replace(NOTICE, (n) => {
+    notices.push(n);
+    return "";
+  });
+  const { rest, lifted } = liftCredits(body, (b) => unruledCredit(b) || (outside && mustShow(b)));
+  const label = esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: title }));
+  const foot = lifted === "" ? "" : `<footer class="pcard__foot">${lifted}</footer>`;
+  return `${top}${notices.join("")}<details class="fold pcard__fold"><summary class="fold__summary">${foldSummaryHtml(lang, label, body)}</summary>${rest}</details>${foot}</article>`;
+}
+
 // ---------------------------------------------------------------- the set
 
 export type PlaceCardsOptions = {
@@ -1444,6 +1483,8 @@ export type PlaceCardsOptions = {
    * credits the OpenStreetMap match of a page it decided. Absent or null: the stops are named, not linked.
    */
   readonly stations?: BlockRead | null;
+  /** How many cards stand open before the rest fold on a phone: {@link CARDS_OPEN}, or a station page's {@link STATION_CARDS_OPEN}. */
+  readonly open?: number;
 };
 
 /**
@@ -1479,10 +1520,22 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     neighbours: () => (reads.neighbours === undefined ? "" : neighboursCard(lang, reads.neighbours, o.now)),
     speed: () => speedCard(lang, reads.speed, o.now),
   };
+  const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now);
+  const open = o.open ?? CARDS_OPEN;
+  let shown = 0;
+  const body = PLACE_CARD_ORDER.map((id) => {
+    const html = withPlaceChip(lang, id, cards[id](), o.label, chipHref).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
+    if (!html.startsWith("<article")) return html;
+    shown += 1;
+    if (shown <= open) return html;
+    // the card's data stands outside its fold when it asks for attention or the Ampel links a reason to it (FS4)
+    const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`);
+    return foldCard(lang, id, c.title[id], html, outside);
+  }).join("");
   return (
     `<section class="place" id="place-cards" aria-labelledby="place-title"><h2 class="place__title" id="place-title">${heading}</h2>${share}` +
-    placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now) +
-    PLACE_CARD_ORDER.map((id) => withPlaceChip(lang, id, cards[id](), o.label, chipHref).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label))).join("") +
+    ampel +
+    (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
     placeZoneHtml(lang, reads, o, page) +
     quietHtml(lang, reads.weather, o.now) +
     `</section>`
@@ -1550,6 +1603,8 @@ export async function placeCardsArea(
     readonly ownCharging?: OwnSite;
     /** The cards already read by the caller (the charging page's bundled read, `readPlaceCardsBundle`): nothing is read here. */
     readonly reads?: PlaceCardReads;
+    /** How many cards stand open before the rest fold (`PlaceCardsOptions.open`). */
+    readonly open?: number;
   } = {},
 ): Promise<ObjectArea> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -1574,6 +1629,6 @@ export async function placeCardsArea(
   const stations = await stationLinksOf(cache, reads.stops, o.timeoutMs);
   return {
     kind: "ok",
-    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }),
+    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.open === undefined ? {} : { open: o.open }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }),
   };
 }

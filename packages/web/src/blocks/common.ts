@@ -91,7 +91,8 @@ export function creditsOf(c: RenderContext, list: readonly Attribution[] = c.met
 }
 
 const BLOCK = /<(p|div)\b[^>]*>[\s\S]*?<\/\1>/gu;
-const mustShow = (block: string): boolean => {
+/** A credit line the sources component keeps in view whole (the 2026-11-03 ruling): it stands beside a folded card too (#1176). */
+export const mustShow = (block: string): boolean => {
   const open = block.slice(0, block.indexOf(">") + 1);
   return /class="credit credit--/u.test(open) || block.includes("credit__note") || alwaysShownText(textOf(block));
 };

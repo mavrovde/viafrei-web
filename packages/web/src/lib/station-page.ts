@@ -12,7 +12,7 @@ import { stationAddress, stationPath } from "../site/stations.js";
 import { stationIndexChoice, stationLiveChoice, type StationFacts } from "./station.js";
 import type { ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, type PlaceCardReads } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, STATION_CARDS_OPEN, type PlaceCardReads } from "../blocks/place-cards.js";
 import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationOsmOf, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
 import { boardFilterOf } from "../blocks/station-board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
@@ -104,7 +104,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, ev: chargingFilterOf(params), now, location, ...(cards === undefined ? {} : { nearby: cards.then((c) => c.nearby) }) });
   // the cards link the page of the station's Gemeinde from the one description of the point
   const place = cards === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);
-  const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });
+  const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, open: STATION_CARDS_OPEN, ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });
   const area = at === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : cards === undefined ? areaOf(at) : cards.then((reads) => areaOf(at, reads));
   const [parts, placeArea] = await Promise.all([reading, area]);
   const out = renderStationSections(lang, s, { page, ...parts }, now, filter, chargingFilterOf(params));

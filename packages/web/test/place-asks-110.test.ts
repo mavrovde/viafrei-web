@@ -111,6 +111,8 @@ const card = (html: string, id: string) => {
   if (e === null) throw new Error(`no card ${id}`);
   return e;
 };
+/** A card's own body: its fold's content on a card past the first (#1176, folded on a phone), else the card itself. */
+const bodyOf = (e: ReturnType<typeof card>) => first(e, "details.pcard__fold") ?? e;
 const asks = (e: ReturnType<typeof card>): string[] => all(e, ".pcard__ask").map((p) => text(p));
 const blockOf = (body: Env, stale = false): BlockRead => ({ data: body.data, meta: { ...(body.meta as unknown as BlockRead["meta"]), notesByFamily: {} }, heldMs: 0, stale });
 
@@ -142,7 +144,7 @@ describe("the place cards' question lines from the API (#110 AC1, AC4)", () => {
 
   it("stand after the card's rows and before its sources, as the digest places them", async () => {
     const { html } = await cardsOf("en");
-    const roads = card(html, "roads");
+    const roads = bodyOf(card(html, "roads"));
     const kinds = roads.children.filter((c) => typeof c !== "string").map((c) => (c as { attrs: Record<string, string> }).attrs["class"] ?? "");
     const ask = kinds.findIndex((k) => k === "pcard__ask");
     expect(ask).toBeGreaterThan(kinds.findIndex((k) => k === "pcard__list"));
@@ -165,7 +167,7 @@ describe("the place cards' live answers from the API (#110 AC2)", () => {
     const out = spliceAnswers(html, "en", set, NOW);
     const said = (id: string): string => {
       const e = card(out, id);
-      const kids = e.children.filter((c) => typeof c !== "string") as { attrs: Record<string, string> }[];
+      const kids = bodyOf(e).children.filter((c) => typeof c !== "string") as { attrs: Record<string, string> }[];
       // the answer stands right after the card's first question line
       expect(kids[kids.findIndex((k) => k.attrs["class"] === "pcard__ask") + 1]?.attrs["class"], id).toContain("qa-answer");
       return text(first(e, ".qa-answer__text") ?? e);
