@@ -349,7 +349,7 @@
         "operationId": "getMapRailDelays",
         "x-proposed": true,
         "x-meaning": "Which railway stations have late or cancelled trains now, for the live map's delay layer? items: one per station page with a delay (slug, the station page's; state: late or bad; label, its name), lines: the credit text of the data (meta.attribution carries the same families as structured lines), and licence: the share-alike licence it stands under (CC BY-SA 4.0). The answer is the share-alike part alone, kept apart from every other layer as listParkingOptions keeps share_alike=apart, so a client can show it under its own licence. Parameters: lang. Source: the main app's rail-sa layer (server/motorway-overlay.ts saPayload).",
-        "x-source": "the main app's digest, the live map's CC BY-SA delay layer (/internal/map/rail-sa)",
+        "x-source": "the main app's digest, the live map's CC BY-SA delay layer (its map rail-sa fragment)",
         "summary": "Which railway stations have late or cancelled trains now, for the live map's del",
         "tags": [
           "roads"
