@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.10](https://github.com/mavrovde/viafrei-web/compare/v0.11.9...v0.11.10) (2026-12-10)
+
+
+### Fixed
+
+* the station live board stays a table, its destination at least 9em wide ([#173](https://github.com/mavrovde/viafrei-web/issues/173)) ([7004b03](https://github.com/mavrovde/viafrei-web/commit/7004b03e012b2ef9abc2992efd37db24bdc5c6af))
+
 ## [0.11.9](https://github.com/mavrovde/viafrei-web/compare/v0.11.8...v0.11.9) (2026-12-10)
 
 
