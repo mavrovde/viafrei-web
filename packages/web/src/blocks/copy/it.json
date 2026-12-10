@@ -1559,5 +1559,13 @@
     "error": "L'occupazione non è disponibile al momento.",
     "none": "Al momento non è segnalata alcuna occupazione per questi parcheggi per camion.",
     "notice": "I dati possono essere imprecisi, incompleti o non aggiornati; nessuna garanzia. Si applicano le {terms} di ViaFrei, sezione 2."
+  },
+  "pager": {
+    "more": "Altre partenze",
+    "loaded": "Altre partenze caricate",
+    "end": "Nessun’altra partenza fino alle {t} secondo l’orario",
+    "limit": "Chieda le partenze successive al suo assistente IA con ViaFrei",
+    "refreshed": "Dati aggiornati, elenco ricaricato",
+    "failed": "Impossibile caricare – riapra per riprovare"
   }
 }

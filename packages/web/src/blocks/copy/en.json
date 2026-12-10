@@ -1558,5 +1558,13 @@
     "error": "Occupancy is not available right now.",
     "none": "No occupancy is reported for these lorry parks right now.",
     "notice": "The figures may be inaccurate, incomplete or out of date; no warranty. ViaFrei's {terms}, section 2, apply."
+  },
+  "pager": {
+    "more": "More departures",
+    "loaded": "More departures loaded",
+    "end": "No further departures until {t} in the timetable",
+    "limit": "Ask your AI assistant with ViaFrei for further departures",
+    "refreshed": "Data updated, list reloaded",
+    "failed": "Could not be loaded – open again to retry"
   }
 }

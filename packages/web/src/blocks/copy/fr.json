@@ -1559,5 +1559,13 @@
     "error": "L'occupation n'est pas disponible pour le moment.",
     "none": "Aucune occupation n'est signalée pour ces parkings poids lourds pour le moment.",
     "notice": "Les données peuvent être inexactes, incomplètes ou obsolètes ; sans garantie. Les {terms} de ViaFrei, section 2, s'appliquent."
+  },
+  "pager": {
+    "more": "Plus de départs",
+    "loaded": "Départs supplémentaires chargés",
+    "end": "Aucun autre départ avant {t} selon l’horaire",
+    "limit": "Demandez les départs suivants à votre assistant IA avec ViaFrei",
+    "refreshed": "Données mises à jour, liste rechargée",
+    "failed": "Chargement impossible – rouvrez pour réessayer"
   }
 }

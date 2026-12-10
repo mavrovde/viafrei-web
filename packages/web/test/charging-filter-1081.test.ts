@@ -13,7 +13,6 @@ import { Script } from "node:vm";
 import { all, first } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { EVENTS } from "../src/analytics/events.js";
-import { cardMoreTarget } from "../src/lib/card-more.js";
 import { REFRESH_JS, cardRefreshAsk } from "../src/lib/card-refresh.js";
 import { CHARGING_FILTER_KEYS, CHARGING_FILTER_PAIR_SOURCE, carriesChargingFilterForm, chargingFilterForTopics, chargingFilterForward, hasChargingFilter, keepChoicesInChargingForm } from "../src/lib/charging-filter.js";
 import { motorwayChoice, motorwayViewQuery, carriesMotorwayForm } from "../src/lib/motorway.js";
@@ -22,7 +21,6 @@ import { robotsTxt } from "../src/site/discovery.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
-const o = { baseUrl: "http://digest:8791" };
 const src = (...p: string[]): string => readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", ...p), "utf8");
 
 describe("the keys the shell forwards (#1081 D3)", () => {
@@ -60,12 +58,6 @@ describe("the keys the shell forwards (#1081 D3)", () => {
 });
 
 describe("every surface forwards them (#1081 C7, D9)", () => {
-  it("the pager's next page of the charging card, and of no other card", () => {
-    expect(cardMoreTarget(q("place=koeln&card=charging&lang=de&from=4&ev_kw=hpc&ev_op=enbw"), o)).toBe("http://digest:8791/internal/place/koeln/charging?lang=de&from=4&ev_op=enbw&ev_kw=hpc");
-    expect(cardMoreTarget(q("place=koeln&card=parking&lang=de&from=4&ev_kw=hpc"), o)).toBe("http://digest:8791/internal/place/koeln/parking?lang=de&from=4");
-    expect(cardMoreTarget(q("road=A7&card=charging&lang=de&from=13&ev_plug=ccs2"), o)).toBe("http://digest:8791/internal/motorway/A7/more/charging?lang=de&from=13&ev_plug=ccs2");
-  });
-
   it("the charging card's refresh keeps its filter", () => {
     expect(cardRefreshAsk(q("place=koeln&card=charging&lang=de&ev_free=1"))?.params.toString()).toBe("ev_free=1");
     expect(cardRefreshAsk(q("place=koeln&card=roads&lang=de&ev_free=1"))?.params.toString()).toBe("");

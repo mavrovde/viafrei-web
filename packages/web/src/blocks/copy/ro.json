@@ -1585,5 +1585,13 @@
     "error": "Gradul de ocupare nu este disponibil acum.",
     "none": "Pentru aceste parcări de camioane nu este raportat acum niciun grad de ocupare.",
     "notice": "Datele pot fi inexacte, incomplete sau depășite; fără garanție. Se aplică {terms} ViaFrei, secțiunea 2."
+  },
+  "pager": {
+    "more": "Mai multe plecări",
+    "loaded": "Au fost încărcate mai multe plecări",
+    "end": "Conform orarului, nicio altă plecare până la {t}",
+    "limit": "Întrebați asistentul AI cu ViaFrei despre următoarele plecări",
+    "refreshed": "Date actualizate, listă reîncărcată",
+    "failed": "Nu s-a putut încărca – deschideți din nou pentru a reîncerca"
   }
 }

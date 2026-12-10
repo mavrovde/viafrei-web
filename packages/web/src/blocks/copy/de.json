@@ -1558,5 +1558,13 @@
     "error": "Die Belegung ist gerade nicht verfügbar.",
     "none": "Für diese Lkw-Parkplätze liegt gerade keine Belegung vor.",
     "notice": "Die Angaben können ungenau, unvollständig oder veraltet sein; keine Gewähr. Es gelten die {terms}, Abschnitt 2."
+  },
+  "pager": {
+    "more": "Weitere Abfahrten",
+    "loaded": "Weitere Abfahrten geladen",
+    "end": "Keine weiteren Abfahrten bis {t} laut Fahrplan",
+    "limit": "Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen",
+    "refreshed": "Daten aktualisiert, Liste neu geladen",
+    "failed": "Konnte nicht geladen werden – zum erneuten Versuch noch einmal öffnen"
   }
 }

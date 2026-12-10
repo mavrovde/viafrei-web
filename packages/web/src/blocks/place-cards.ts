@@ -52,6 +52,7 @@ import { apiTextLangOf } from "../api/client.js";
 import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
+import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -675,7 +676,14 @@ function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: Blo
     const dist = num(st["distanceM"]);
     const walk = dist === null ? "" : esc(`${distanceText(lang, dist)} · ${fill(s.walk, { w: Math.max(1, Math.ceil(dist / 80)) })}`);
     const sub = `<span class="pcard__sub">${modes.map((m) => modeBadge(lang, m)).join(" ")}${modes.length === 0 || walk === "" ? "" : " "}${walk}</span>`;
-    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now)}</li>`;
+    // row #14 (#938 E1): the stop's next departures behind a fold, read from the last one shown
+    const loc = isObj(st["location"]) ? st["location"] : {};
+    const lat = num(loc["lat"]);
+    const lon = num(loc["lon"]);
+    const stopId = str(st["stopId"]);
+    const last = lastPlannedOf(raw);
+    const fold = deps.length === 0 || lat === null || lon === null || stopId === null || last === null ? "" : departuresFold(lang, `${lat.toFixed(6)},${lon.toFixed(6)}`, stopId, last, 1);
+    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now) + fold}</li>`;
   });
   const families = shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])).map((f) => ({ sourceFamily: f }));
   const body = lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + list(items) + staleHtml(lang, r, now);

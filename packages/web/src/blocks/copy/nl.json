@@ -1558,5 +1558,13 @@
     "error": "De bezetting is nu niet beschikbaar.",
     "none": "Voor deze vrachtwagenparkeerplaatsen is nu geen bezetting gemeld.",
     "notice": "De gegevens kunnen onnauwkeurig, onvolledig of verouderd zijn; geen garantie. De {terms} van ViaFrei, deel 2, zijn van toepassing."
+  },
+  "pager": {
+    "more": "Meer vertrektijden",
+    "loaded": "Meer vertrektijden geladen",
+    "end": "Volgens de dienstregeling geen vertrekken meer tot {t}",
+    "limit": "Vraag uw AI-assistent met ViaFrei naar verdere vertrektijden",
+    "refreshed": "Gegevens bijgewerkt, lijst opnieuw geladen",
+    "failed": "Kon niet worden geladen – open opnieuw om het nog eens te proberen"
   }
 }

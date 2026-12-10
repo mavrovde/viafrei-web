@@ -1559,5 +1559,13 @@
     "error": "La ocupación no está disponible en este momento.",
     "none": "No se informa ocupación para estos aparcamientos de camiones en este momento.",
     "notice": "Los datos pueden ser inexactos, incompletos o estar desactualizados; sin garantía. Se aplican las {terms} de ViaFrei, sección 2."
+  },
+  "pager": {
+    "more": "Más salidas",
+    "loaded": "Más salidas cargadas",
+    "end": "No hay más salidas hasta las {t} según el horario",
+    "limit": "Pregunte a su asistente de IA con ViaFrei por más salidas",
+    "refreshed": "Datos actualizados, lista recargada",
+    "failed": "No se pudo cargar – ábralo de nuevo para reintentar"
   }
 }

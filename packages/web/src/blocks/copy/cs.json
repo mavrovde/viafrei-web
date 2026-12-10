@@ -1591,5 +1591,13 @@
     "error": "Obsazenost teď není k dispozici.",
     "none": "Pro tato parkoviště pro nákladní vozidla teď není hlášena žádná obsazenost.",
     "notice": "Údaje mohou být nepřesné, neúplné nebo zastaralé; bez záruky. Platí {terms} ViaFrei, oddíl 2."
+  },
+  "pager": {
+    "more": "Další odjezdy",
+    "loaded": "Další odjezdy načteny",
+    "end": "Podle jízdního řádu žádné další odjezdy do {t}",
+    "limit": "Na další odjezdy se zeptejte svého AI asistenta s ViaFrei",
+    "refreshed": "Data aktualizována, seznam znovu načten",
+    "failed": "Nepodařilo se načíst – pro nový pokus otevřete znovu"
   }
 }

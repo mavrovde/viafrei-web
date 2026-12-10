@@ -1559,5 +1559,13 @@
     "error": "A ocupação não está disponível neste momento.",
     "none": "Não há ocupação comunicada para estes estacionamentos de camiões neste momento.",
     "notice": "Os dados podem ser imprecisos, incompletos ou desatualizados; sem garantia. Aplicam-se as {terms} da ViaFrei, secção 2."
+  },
+  "pager": {
+    "more": "Mais partidas",
+    "loaded": "Mais partidas carregadas",
+    "end": "Sem mais partidas até às {t} segundo o horário",
+    "limit": "Pergunte ao seu assistente de IA com o ViaFrei pelas partidas seguintes",
+    "refreshed": "Dados atualizados, lista recarregada",
+    "failed": "Não foi possível carregar – abra de novo para tentar outra vez"
   }
 }

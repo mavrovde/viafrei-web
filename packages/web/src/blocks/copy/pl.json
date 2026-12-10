@@ -1612,5 +1612,13 @@
     "error": "Zajętość jest teraz niedostępna.",
     "none": "Dla tych parkingów dla ciężarówek nie zgłoszono teraz zajętości.",
     "notice": "Dane mogą być niedokładne, niepełne lub nieaktualne; bez gwarancji. Obowiązują {terms} ViaFrei, sekcja 2."
+  },
+  "pager": {
+    "more": "Więcej odjazdów",
+    "loaded": "Wczytano więcej odjazdów",
+    "end": "Według rozkładu brak kolejnych odjazdów do {t}",
+    "limit": "O kolejne odjazdy zapytaj swojego asystenta AI z ViaFrei",
+    "refreshed": "Dane zaktualizowane, lista wczytana ponownie",
+    "failed": "Nie udało się wczytać – otwórz ponownie, aby spróbować jeszcze raz"
   }
 }

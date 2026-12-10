@@ -1558,5 +1558,13 @@
     "error": "Belægningen er ikke tilgængelig lige nu.",
     "none": "Der er ingen belægning for disse lastbilparkeringer lige nu.",
     "notice": "Oplysningerne kan være unøjagtige, ufuldstændige eller forældede; ingen garanti. ViaFreis {terms}, afsnit 2, gælder."
+  },
+  "pager": {
+    "more": "Flere afgange",
+    "loaded": "Flere afgange indlæst",
+    "end": "Ingen flere afgange før {t} ifølge køreplanen",
+    "limit": "Spørg din AI-assistent med ViaFrei om flere afgange",
+    "refreshed": "Data opdateret, listen genindlæst",
+    "failed": "Kunne ikke indlæses – åbn igen for at prøve igen"
   }
 }

@@ -1,68 +1,58 @@
 /**
- * #1061: a card's next entries, behind the existing "›" fold (`pcard__more`). The page carries the first
- * `ui.card_page_size` entries of every card; opening a fold asks `/fragment/more` for the next ones, which the digest
- * answers from the page's own rows (`/internal/motorway/<road>/more/<card>`), kept and revalidated like the page
- * (#715: summary version, ETag) and by the fragment cache in front of it. Nothing here reads a database or calls a
- * provider. A version that moved is a 409, which the pager script turns into "Daten aktualisiert, Liste neu
- * geladen" and a clean reload — a person never pages through two versions of one list.
+ * #938 E1 on viafrei-api (row #14 of the move off the digest): a stop's next departures, behind the "Weitere
+ * Abfahrten" fold under its board on a place's stations card (`departuresFold`). Opening the fold asks `/fragment/more`
+ * for the next step: `/v1/stop-boards` read at the stop's point from the last departure shown, that stop's departures
+ * after it, then the next fold, or the end of the timetable's window, or, after `DEPARTURES_STEPS_MAX` steps, the
+ * pointer to the assistant. A step is live and one person's: never kept (no-store), never indexed.
  *
- * The answer is never indexed (`noindex`): it is a piece of a page, and its page is the canonical.
+ * Rows #14 (a card's pages) and #21 (a motorway card's pages): the API-rendered cards carry their whole list (the
+ * motorway cards fold every row in place) or the main app's first rows, so no page carries a card's pager fold any
+ * more and `/fragment/more` answers any other card with a 404.
  */
+import { esc } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import { viaFragmentCache } from "./fragment-cache.js";
-import { chargingFilterTail } from "./charging-filter.js";
-import { mapQuery, type FetchLike, type TileFetchOptions } from "./tiles.js";
-import { MOTORWAY_NUMBER } from "../site/motorways.js";
-import { isPlaceSlug } from "../site/places.js";
-import { digestFetch } from "./agent-class.js";
-import { readDeadline } from "./read-deadline.js";
+import type { ApiCache } from "../api/cache.js";
+import type { Lang } from "../site/pages.js";
+import { berlinWhen, readBlock } from "../blocks/common.js";
+import { BLOCKS_COPY, fill } from "../blocks/copy.js";
+import { departuresOf, departuresTable } from "../blocks/departures.js";
 
-/** The public route (the digest's `MORE_FRAGMENT_PATH`). */
+/** The public route. */
 export const CARD_MORE_ROUTE = "/fragment/more";
 
-/** Headers of every answer: a piece of a page, cached briefly by the browser and the edge, never indexed. */
+/** Headers of every answer: a live list after a person's cursor, kept by nobody (not the browser, not the edge), never indexed. */
 export const CARD_MORE_HEADERS: Readonly<Record<string, string>> = {
   "Content-Type": "text/html; charset=utf-8",
-  "Cache-Control": "public, max-age=60",
+  "Cache-Control": "no-store",
   "X-Robots-Tag": "noindex, nofollow",
 };
-
-const CARD = /^[a-z]{3,12}$/;
-const WHOLE = /^[0-9]{1,6}$/;
-/** What the digest's fragment begins with: the card's list. */
-const SHAPE = /^<ul class="[a-z_ -]+">/;
-/**
- * What a departures step begins with: the stop's board (#1115 B, the digest's `departuresTable` in step form). The
- * list shape above refused every step once the board became a table, so "more" under a stop answered 502 (2.5.4 cut).
- */
-export const DEPARTURES_STEP_SHAPE = /^<table class="pcard__board">/;
+/** The departures step's headers (the same: a step is never kept). */
+export const DEPARTURES_MORE_HEADERS = CARD_MORE_HEADERS;
 
 /**
  * The place cards (the digest's `PLACE_CARD_IDS`): the no-script `?<card>=N` of a place page opens one of them, and
- * nothing else on that page is read as a pager parameter. The fuel card is not one: its rows are fetched by the page's
- * script (#1065), so no page renders them without it and its fold says so instead of linking (#1061 review).
+ * nothing else on that page is read as a pager parameter. The fuel card is not one (#1065).
  */
 export const PLACE_PAGER_CARDS = ["stations", "parking", "roads", "motorways", "lorry", "charging", "warnings", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "lifts"] as const;
 
-/**
- * #938 E1: "more" under one stop's departures on a place's stations card (the digest's `DEPARTURES_MORE_CARD`): the
- * `card` word of `/fragment/more`, and the no-script `?stop=<id>&departures=N` of a place page — English words only.
- */
+/** #938 E1: the `card` word of a stop's departures step on `/fragment/more`. */
 export const DEPARTURES_CARD = "departures";
-/** A stop id as the digest's `STOP_ID` takes it. */
+/** A stop id as the API writes it (`stopId`). */
 const STOP_ID = /^[A-Za-z0-9:_.-]{1,64}$/;
-/** A "more" cursor as the digest writes it (`departures-more.ts` `cursorText`): steps, epoch seconds, a base64url key. */
-const AFTER = /^[0-9]\.[0-9]{9,11}\.[A-Za-z0-9_-]{1,160}$/;
-/** At most this many steps a no-script page opens under one stop (the digest's `DEPARTURES_STEPS_MAX`). */
+/** A point as the fold writes it: `lat,lon`, at most six decimals. */
+const AT = /^-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u;
+/** The last departure shown: its planned instant, as the API writes it (UTC). */
+const AFTER = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u;
+/** At most this many steps under one stop (the digest's `DEPARTURES_STEPS_MAX`). */
 export const DEPARTURES_STEPS_MAX = 6;
-
-/** Headers of a departures step: a live list after a person's cursor — kept by nobody (not the browser, not the edge), never indexed. */
-export const DEPARTURES_MORE_HEADERS: Readonly<Record<string, string>> = { ...CARD_MORE_HEADERS, "Cache-Control": "no-store" };
+/** Departures one step shows, and the window it is read in (the API's `per_stop` maximum, its default window). */
+export const DEPARTURES_STEP_SIZE = 8;
+const STEP_READ = { radius_m: 100, limit: 20, per_stop: 15, duration_min: 60 } as const;
 
 /**
- * A place page's no-script `?<card>=N` (N 2..99) as the digest's `open=<card>:<N>` — or, #938 E1, its
- * `?stop=<id>&departures=N` (N 1..6) as `open=departures:<N>@<stop>`; null when there is none.
+ * A place page's no-script `?<card>=N` (N 2..99) as `open=<card>:<N>`, or a stop's `?stop=<id>&departures=N`
+ * (N 1..6) as `open=departures:<N>@<stop>`; null when there is none.
  */
 export function placeOpenOf(params: URLSearchParams): string | null {
   for (const id of PLACE_PAGER_CARDS) {
@@ -75,59 +65,81 @@ export function placeOpenOf(params: URLSearchParams): string | null {
   return null;
 }
 
-/**
- * The digest address a public request asks for, or null when the request is malformed: a motorway's card
- * (`road=A7`) or a place page's (`place=<slug>`, #1061 "the same rules for the places pages also").
- */
-export function cardMoreTarget(params: URLSearchParams, o: Pick<TileFetchOptions, "baseUrl" | "mapPlatform">): string | null {
-  const road = params.get("road");
-  const place = params.get("place");
-  const card = params.get("card") ?? "";
+/** A departures step asked for: the stop, its point, the last departure shown, the steps already open. */
+export type DeparturesAsk = { readonly lang: Lang; readonly at: string; readonly stop: string; readonly after: string; readonly steps: number };
+
+/** The public request read, or null when it is malformed (any card but a stop's departures is no request at all). */
+export function departuresAskOf(params: URLSearchParams): DeparturesAsk | null {
   const lang = params.get("lang") ?? "";
-  if ((road === null) === (place === null) || !CARD.test(card) || !isLang(lang)) return null;
-  if (road !== null && !MOTORWAY_NUMBER.test(road)) return null;
-  // #938 E1: a stop's next departures after a cursor — the place's stop and cursor validated here (#938 B3), the
-  // stop's membership of the place's card by the digest (404)
-  if (card === DEPARTURES_CARD) {
-    const stop = params.get("stop") ?? "";
-    const after = params.get("after") ?? "";
-    if (place === null || !isPlaceSlug(place) || !STOP_ID.test(stop) || !AFTER.test(after)) return null;
-    return `${o.baseUrl}/internal/place/${place}/${DEPARTURES_CARD}?lang=${lang}&stop=${encodeURIComponent(stop)}&after=${after}`;
-  }
-  // the fuel card pages through its own gated, never-cached `/fragment/place-fuel` (#1065), never this cached route
-  if (place !== null && (!isPlaceSlug(place) || card === "fuel" || !(PLACE_PAGER_CARDS as readonly string[]).includes(card))) return null;
-  // a negative, empty or non-numeric `from` is the start; the digest answers one past the end with an empty list
-  const fromRaw = params.get("from") ?? "";
-  const from = WHOLE.test(fromRaw) && Number(fromRaw) >= 1 ? fromRaw : "1";
-  const v = params.get("v") ?? "";
-  const path = road !== null ? `/internal/motorway/${road}/more/${card}` : `/internal/place/${place ?? ""}/${card}`;
-  // #1081 C7: a filtered charging list's next page continues the FILTERED list (the digest answers it no-store)
-  const ev = card === "charging" ? chargingFilterTail(params) : "";
-  return `${o.baseUrl}${path}?lang=${lang}&from=${from}${/^[0-9]{1,15}$/.test(v) ? `&v=${v}` : ""}${ev}${mapQuery(o)}`;
+  const at = params.get("at") ?? "";
+  const stop = params.get("stop") ?? "";
+  const after = params.get("after") ?? "";
+  const steps = params.get("steps") ?? "1";
+  if (params.get("card") !== DEPARTURES_CARD || !isLang(lang) || !AT.test(at) || !STOP_ID.test(stop) || !AFTER.test(after) || !/^[1-9]$/u.test(steps)) return null;
+  if (Number(steps) > DEPARTURES_STEPS_MAX) return null;
+  return { lang, at, stop, after, steps: Number(steps) };
 }
 
-/** The public route's answer. */
-export async function cardMoreRoute(request: Request, o: TileFetchOptions): Promise<Response> {
-  const params = new URL(request.url).searchParams;
-  const target = cardMoreTarget(params, o);
-  if (target === null) return new Response("", { status: 400, headers: { ...CARD_MORE_HEADERS, "Cache-Control": "no-store" } });
-  // #938 E1: a departures step is live and a person's — asked of the digest directly, past the fragment cache, and
-  // answered no-store; every other card's page is the kept fragment of #1061
-  const live = params.get("card") === DEPARTURES_CARD;
-  const get: FetchLike = live ? (o.fetchImpl ?? ((u, init) => digestFetch(u, init))) : viaFragmentCache({ ...o });
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const r = await get(target, { signal: deadline.signal, headers: { accept: "text/html" } });
-    if (r.status === 409) return new Response("", { status: 409, headers: { ...CARD_MORE_HEADERS, "Cache-Control": "no-store" } });
-    if (r.status === 404) return new Response("", { status: 404, headers: { ...CARD_MORE_HEADERS, "Cache-Control": "no-store" } });
-    const body = r.status === 200 ? await r.text() : "";
-    if (r.status !== 200 || !(live ? DEPARTURES_STEP_SHAPE : SHAPE).test(body)) return new Response("", { status: 502, headers: { ...CARD_MORE_HEADERS, "Cache-Control": "no-store" } });
-    return new Response(body, { status: 200, headers: live ? DEPARTURES_MORE_HEADERS : CARD_MORE_HEADERS });
-  } catch {
-    return new Response("", { status: 504, headers: { ...CARD_MORE_HEADERS, "Cache-Control": "no-store" } });
-  } finally {
-    deadline.clear();
-  }
+/** The fold's address for the next step after `after`. */
+export const departuresMoreOf = (lang: Lang, at: string, stop: string, after: string, steps: number): string =>
+  `${CARD_MORE_ROUTE}?card=${DEPARTURES_CARD}&lang=${lang}&at=${encodeURIComponent(at)}&stop=${encodeURIComponent(stop)}&after=${encodeURIComponent(after)}&steps=${String(steps)}`;
+
+/**
+ * #938 E1: the fold under a stop's departures: the card pager's own `details.pager` (#1061), so the pager's one
+ * script loads its step; `data-deps` tells the card refresh (#939) it is a stop's step, not a page of the card.
+ */
+export function departuresFold(lang: Lang, at: string, stop: string, after: string, steps: number): string {
+  const c = BLOCKS_COPY[lang].pager;
+  return (
+    `<details class="pcard__more pager" data-deps="1" data-more="${esc(departuresMoreOf(lang, at, stop, after, steps))}" data-loaded="${esc(c.loaded)}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
+    `<summary class="pcard__moresum">${esc(c.more)}</summary><div class="pcard__morebody"></div></details>`
+  );
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const plannedOf = (x: Readonly<Record<string, unknown>>): string | null => (typeof x["plannedAt"] === "string" && AFTER.test(x["plannedAt"]) ? x["plannedAt"] : null);
+
+/** The last planned instant of a board's rows (the fold's cursor), or null when none is readable. */
+export const lastPlannedOf = (raw: readonly Readonly<Record<string, unknown>>[]): string | null => raw.map(plannedOf).filter((t): t is string => t !== null).sort().pop() ?? null;
+
+export type CardMoreOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
+
+/**
+ * One step: the stop's departures after the cursor (at most `DEPARTURES_STEP_SIZE`), then the next fold; or the end of
+ * the window; or, at the step limit, the pointer to the assistant. Null when the read fails; "" for a stop the read
+ * no longer lists (404).
+ */
+export async function departuresStep(ask: DeparturesAsk, o: CardMoreOptions): Promise<string | null> {
+  const r = await readBlock(o.cache, ask.lang, "/v1/stop-boards", { at: ask.at, from: ask.after, ...STEP_READ }, { timeoutMs: o.timeoutMs });
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return null;
+  const stop = r.data["stops"].filter(isObj).find((s) => s["stopId"] === ask.stop);
+  if (stop === undefined) return "";
+  const raw = (Array.isArray(stop["departures"]) ? stop["departures"] : []).filter(isObj).filter((x) => (plannedOf(x) ?? "") > ask.after).slice(0, DEPARTURES_STEP_SIZE);
+  const now = o.now?.() ?? new Date();
+  const c = BLOCKS_COPY[ask.lang].pager;
+  const deps = departuresOf(raw);
+  const table = deps.length === 0 ? "" : departuresTable(ask.lang, deps, now);
+  const next = lastPlannedOf(raw);
+  const until = isObj(r.data["window"]) && typeof r.data["window"]["until"] === "string" ? new Date(r.data["window"]["until"]) : null;
+  const end = until === null || Number.isNaN(until.getTime()) ? "" : fill(c.end, { t: berlinWhen(ask.lang, until, now) });
+  const after =
+    next === null || raw.length === 0
+      ? `<p class="pcard__note pager__end">${esc(end)}</p>`
+      : ask.steps >= DEPARTURES_STEPS_MAX
+        ? `<p class="pcard__note pager__end">${esc(c.limit)}</p>`
+        : departuresFold(ask.lang, ask.at, ask.stop, next, ask.steps + 1);
+  return table + after;
+}
+
+/** The public route's answer: 200 with the step, 400 for a malformed request (any other card too), 404 for a stop no longer listed, 502 for a failed read. */
+export async function cardMoreRoute(request: Request, o: CardMoreOptions): Promise<Response> {
+  const refuse = (status: number): Response => new Response("", { status, headers: CARD_MORE_HEADERS });
+  const ask = departuresAskOf(new URL(request.url).searchParams);
+  if (ask === null) return refuse(400);
+  const html = await departuresStep(ask, o);
+  if (html === null) return refuse(502);
+  if (html === "") return refuse(404);
+  return new Response(html, { status: 200, headers: CARD_MORE_HEADERS });
 }
 
 /**

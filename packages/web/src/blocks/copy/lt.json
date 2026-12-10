@@ -1609,5 +1609,13 @@
     "error": "Užimtumas šiuo metu nepasiekiamas.",
     "none": "Šiuo metu šioms sunkvežimių aikštelėms užimtumas nepranešamas.",
     "notice": "Duomenys gali būti netikslūs, neišsamūs arba pasenę; jokių garantijų. Taikomos ViaFrei {terms}, 2 skirsnis."
+  },
+  "pager": {
+    "more": "Daugiau išvykimų",
+    "loaded": "Įkelta daugiau išvykimų",
+    "end": "Pagal tvarkaraštį iki {t} daugiau išvykimų nėra",
+    "limit": "Apie kitus išvykimus klauskite savo DI asistento su ViaFrei",
+    "refreshed": "Duomenys atnaujinti, sąrašas įkeltas iš naujo",
+    "failed": "Nepavyko įkelti – atidarykite dar kartą ir bandykite iš naujo"
   }
 }
