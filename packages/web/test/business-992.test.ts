@@ -135,7 +135,7 @@ describe("the business page in every language (#992)", () => {
 
   it("the rule refuses every consumer-only and terms source of the contract and an id it does not class, and passes the other classes (#1190)", () => {
     for (const [id, c] of Object.entries(contract.licenceClasses)) expect(creditableToBusiness(id), `${id} (${c})`).toBe(c !== "consumerOnly" && c !== "terms");
-    expect(["autobahn", "toll_collect_sid"].filter(creditableToBusiness), "the two terms sources of the review").toEqual([]);
+    expect(["autobahn", "toll_collect_sid"].filter((s) => creditableToBusiness(s)), "the two terms sources of the review").toEqual([]);
     expect(creditableToBusiness("not_a_register_id")).toBe(false);
     expect(creditableToBusiness("toString"), "an inherited name is no register id").toBe(false);
   });
@@ -147,7 +147,7 @@ describe("the business page in every language (#992)", () => {
       expect(all(await pages.render(BUSINESS, "de", { mcp }), ".qa-answer"), `${key} was still shown`).toHaveLength(5);
     }
     // the road-wide ask as production answered it on 2026-11-05 (A8): why `roads` is not on this page
-    expect(["autobahn", "mobilithek_traffic_bw", "mobilithek_roadworks_akd"].every(creditableToBusiness)).toBe(false);
+    expect(["autobahn", "mobilithek_traffic_bw", "mobilithek_roadworks_akd"].every((s) => creditableToBusiness(s))).toBe(false);
     // an id the contract does not class is refused the same way
     const unknown = await pages.crediting({ transit: ["a_source_nobody_classed"] });
     expect(all(await pages.render(BUSINESS, "de", { mcp: unknown }), ".qa-answer")).toHaveLength(5);

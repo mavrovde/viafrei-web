@@ -696,7 +696,7 @@
       "get": {
         "operationId": "getMotorwayAround",
         "x-proposed": true,
-        "x-meaning": "Where is a position against motorway X, and what lies around it? The motorway page's 'around you' block: place {name, picked (true: asked with an ags: key, a place the visitor chose; false: a pt cell, the person's own position), outside (the position may lie outside Germany)}; at {lat, lon} (the rounded cell's point, or the Gemeinde's centroid); radiusM; onRoad (the position lies on the road's line, the anchor is the position itself; else the anchor is the junction to join); nearest {lat, lon, offM} (the line's nearest point and its distance from the position); entry {exitId, metres} or null (off the road: the Anschlussstelle to join, crow-flies metres); near {exitId} or null (the junction nearest the position); next {exitId, metres} or null (on the road: the next Anschlussstelle in the asked direction, or the nearest when none is asked); piece {fromExit, toExit} or null (a motorway the location code list holds in pieces: the piece the anchor lies on); other {road, distanceM} or null (a different motorway nearer to the position, the main app's nearestOtherRoad, 2 km simplified lines); stretch {fromExit, toExit} or null (the radius as a stretch: the first and last junction within it along the road; null when none is); trip {direction (as asked), endExit (the end of the asked stretch, or of the road, in that direction), jams, delayS} or null when no direction is asked ('Ihre Fahrt'); lamp {lamp (green, amber, red), reasons [{reason, lamp, count}]} (the Ampel for this position, radius and direction, the motorway page's rule over the items below); items [{kind (closure, roadworks, jam, warning, parking, charging, service, camera, roadWeather, dwd, message, bridge), id (the row's key as the motorway page's own reads name it: the situation id of getMotorwayConditions, the site id of listMotorwayParking/listMotorwayCharging, the camera id, the station id; null for a service area and a DWD warning), name (a service area's, a bridge's, a DWD warning's event; else null), along (signed metres along the road from the anchor: + towards the road's last junction), distanceM, side (pos, neg, or null at the anchor), exitId (its nearest junction) or null, location {lat, lon} (the row's own point; a jam at its end), jam {delayS, lengthM, weather {hazard, source (dwd, road)} or null, dark} or null}], nearest first, every item within the radius; counts {<kind>: n} (the items of each kind, every one, also past the list's length); crossings [{road, exitId, lamp (green, amber, red, or null unread), location}] (this road's interchanges with another motorway inside the radius); related [{road, location}] (motorways near it that it does not cross, at their contact inside the radius). Junctions are named by their exit ids, as listMotorways road=… lists them. The motorway page's lists below the block follow the radius: the client asks getMotorwayConditions with stretch.fromExit and stretch.toExit. Asked for a person's position: answered private, no-store, never logged. Parameters: road, at (a position on the rounded cell grid, 0.005 degrees of latitude and 0.0075 of longitude, as listMotorways at takes it, or ags:<8 digits> for a chosen Gemeinde, around its centroid), radius_m (whole kilometres from 1 to 100, default 25000), from_exit and to_exit (the stretch the address chose, which the trip ends at), direction (the carriageway the address chose; the trip and the lamp count that side only), lang. Source: the main app's aroundOf (analysis/motorway-around.ts) and renderMotorwayAround (presentation/motorway-around-html.ts).",
+        "x-meaning": "Where is a position against motorway X, and what lies around it? The motorway page's 'around you' block: place {name, picked (true: asked with an ags: key, a place the visitor chose; false: a pt cell, the person's own position), outside (the position may lie outside Germany)}; at {lat, lon} (the rounded cell's point, or the Gemeinde's centroid); radiusM; onRoad (the position lies on the road's line, the anchor is the position itself; else the anchor is the junction to join); nearest {lat, lon, offM} (the line's nearest point and its distance from the position); entry {exitId, metres} or null (off the road: the Anschlussstelle to join, crow-flies metres); near {exitId} or null (the junction nearest the position); next {exitId, metres} or null (on the road: the next Anschlussstelle in the asked direction, or the nearest when none is asked); piece {fromExit, toExit} or null (a motorway the location code list holds in pieces: the piece the anchor lies on); other {road, distanceM} or null (a different motorway nearer to the position, the main app's nearestOtherRoad, 2 km simplified lines); stretch {fromExit, toExit} or null (the radius as a stretch: the first and last junction within it along the road; null when none is); trip {direction (as asked), endExit (the end of the asked stretch, or of the road, in that direction), jams, delayS} or null when no direction is asked ('Ihre Fahrt'); lamp {lamp (green, amber, red), reasons [{reason, lamp, count}]} (the Ampel for this position, radius and direction, the motorway page's rule over the items below); items [{kind (closure, roadworks, jam, warning, parking, charging, service, camera, roadWeather, dwd, message, bridge), id (the row's key as the motorway page's own reads name it: the situation id of getMotorwayConditions, the site id of listMotorwayParking/listMotorwayCharging, the camera id, the station id; null for a service area and a DWD warning), name (a service area's, a bridge's, a DWD warning's event; else null), along (signed metres along the road from the anchor: + towards the road's last junction), distanceM, side (pos, neg, or null at the anchor), exitId (its nearest junction) or null, location {lat, lon} (the row's own point; a jam at its end), jam {delayS, lengthM, weather {hazard, source (dwd, road)} or null, dark} or null}], nearest first, every item within the radius; counts {<kind>: n} (the items of each kind, every one, also past the list's length); crossings [{road, exitId, lamp (green, amber, red, or null unread), location}] (this road's interchanges with another motorway inside the radius); related [{road, location}] (motorways near it that it does not cross, at their contact inside the radius). anchor {lat, lon} (the point everything is measured from and the radius is drawn around: the position itself on the road, else the entry junction's point); map {frame {x, y, w, h} (the zoomed map's view box in the VG2500 frame, km east and south of its origin: the radius around the anchor plus a tenth, grown off the road to hold the position plus a tenth of the radius), line [[{lat, lon, junction}]] (the road's location-code chains within 15 km of the frame, in chain order, a break wherever the chain breaks; junction true at a junction point, false at a service area or a plain point), context {towns [{name, x, y, pop}] (the Gemeinden whose point lies in the frame, largest first, frame km; pop ranks only), network [{road, chains [[{x, y}]]}] (every other motorway's chains cut to the frame, frame km), streets {classes [{cls (1 motorway ... 6 residential), d (absolute frame path data)}]} or null (the frame's OpenStreetMap streets, inside the platform's byte budget)} or null (no context read), vg250 [{kind (the VG250 border kind), runs [[{x, y}]]}] (below a radius of 25 km: VG250's national, Land and Kreis border lines cut to the frame, with or without a context read; [] from 25 km, where the client draws VG2500)}; items[].situation (closure, roadworks, jam, warning: the row as getMotorwayConditions states it) or null; items[].jam also carries where (in: the position lies in the jam; behind; other: the opposite carriageway; ahead; or null), lastExit (the last exit id before the jam's end) or null, lastRest (the last rest area's name before it) or null, toEndM and toEndMin (to the jam's end at 100 km/h); crossings[] and related[] carry exitId (this road's junction there), otherExit {exitId, number, name} (the other road's junction there) or null, lamp (green, amber, red, or null unread) and lampStale (a lamp older than a page lifetime: said as no longer current). Junctions are named by their exit ids, as listMotorways road=… lists them. The motorway page's lists below the block follow the radius: the client asks getMotorwayConditions with stretch.fromExit and stretch.toExit. Asked for a person's position: answered private, no-store, never logged. Parameters: road, at (a position on the rounded cell grid, 0.005 degrees of latitude and 0.0075 of longitude, as listMotorways at takes it, or ags:<8 digits> for a chosen Gemeinde, around its centroid), radius_m (whole kilometres from 1 to 100, default 25000), from_exit and to_exit (the stretch the address chose, which the trip ends at), direction (the carriageway the address chose; the trip and the lamp count that side only), lang. Source: the main app's aroundOf (analysis/motorway-around.ts) and renderMotorwayAround (presentation/motorway-around-html.ts).",
         "x-source": "the main app's digest, the motorway page's around block (/internal/motorway/{road}/around, the /fragment/motorway-around route)",
         "summary": "Where is a position against motorway X, and what lies around it?",
         "tags": [
@@ -852,7 +852,8 @@
                               "lat": 48.99,
                               "lon": 12.08
                             },
-                            "jam": null
+                            "jam": null,
+                            "situation": null
                           },
                           {
                             "kind": "service",
@@ -866,7 +867,8 @@
                               "lat": 48.97,
                               "lon": 12.03
                             },
-                            "jam": null
+                            "jam": null,
+                            "situation": null
                           }
                         ],
                         "counts": {
@@ -881,10 +883,72 @@
                             "location": {
                               "lat": 49.0,
                               "lon": 12.11
-                            }
+                            },
+                            "otherExit": null,
+                            "lampStale": false
                           }
                         ],
-                        "related": []
+                        "related": [],
+                        "anchor": {
+                          "lat": 49.0012,
+                          "lon": 12.0503
+                        },
+                        "map": {
+                          "frame": {
+                            "x": 470.1,
+                            "y": 529.9,
+                            "w": 55.0,
+                            "h": 55.0
+                          },
+                          "line": [
+                            [
+                              {
+                                "lat": 49.04,
+                                "lon": 11.9,
+                                "junction": false
+                              },
+                              {
+                                "lat": 49.0012,
+                                "lon": 12.0503,
+                                "junction": true
+                              },
+                              {
+                                "lat": 48.99,
+                                "lon": 12.2,
+                                "junction": false
+                              }
+                            ]
+                          ],
+                          "context": {
+                            "towns": [
+                              {
+                                "name": "Regensburg",
+                                "x": 503.5,
+                                "y": 548.2,
+                                "pop": 159000
+                              }
+                            ],
+                            "network": [
+                              {
+                                "road": "A93",
+                                "chains": [
+                                  [
+                                    {
+                                      "x": 500.0,
+                                      "y": 530.5
+                                    },
+                                    {
+                                      "x": 503.0,
+                                      "y": 560.0
+                                    }
+                                  ]
+                                ]
+                              }
+                            ],
+                            "streets": null
+                          },
+                          "vg250": []
+                        }
                       },
                       "meta": {
                         "requestId": "mock-request",
@@ -905,12 +969,21 @@
                           {
                             "family": "autobahn",
                             "domain": "roads",
-                            "publisher": "Autobahn GmbH des Bundes",
-                            "text": "Verkehrsdaten: Autobahn GmbH des Bundes (Datenlizenz Deutschland – Namensnennung – 2.0)",
-                            "licence": "DL-DE-BY-2.0",
-                            "url": "https://www.govdata.de/dl-de/by-2-0"
+                            "publisher": "Autobahn GmbH open API — roadworks, warnings, closures, webcams, lorry parking, charging",
+                            "text": "Verkehrsdaten: Autobahn GmbH des Bundes",
+                            "licence": "open data (Autobahn GmbH)",
+                            "licenceUrl": "https://verkehr.autobahn.de",
+                            "shareAlike": false,
+                            "shareAlikeOffer": null,
+                            "termsUrl": "https://verkehr.autobahn.de",
+                            "sourceUrl": "https://verkehr.autobahn.de"
                           }
-                        ]
+                        ],
+                        "notes": {
+                          "condition": [],
+                          "purpose": []
+                        },
+                        "warnings": []
                       },
                       "links": {
                         "self": "https://api.viafrei.de/v1/motorways/A3/around?at=48.985,12.06"
@@ -1605,7 +1678,7 @@
         "properties": {
           "data": {
             "type": "object",
-            "description": "place {name, picked (true: asked with an ags: key, a place the visitor chose; false: a pt cell, the person's own position), outside (the position may lie outside Germany)}; at {lat, lon} (the rounded cell's point, or the Gemeinde's centroid); radiusM; onRoad (the position lies on the road's line, the anchor is the position itself; else the anchor is the junction to join); nearest {lat, lon, offM} (the line's nearest point and its distance from the position); entry {exitId, metres} or null (off the road: the Anschlussstelle to join, crow-flies metres); near {exitId} or null (the junction nearest the position); next {exitId, metres} or null (on the road: the next Anschlussstelle in the asked direction, or the nearest when none is asked); piece {fromExit, toExit} or null (a motorway the location code list holds in pieces: the piece the anchor lies on); other {road, distanceM} or null (a different motorway nearer to the position, the main app's nearestOtherRoad, 2 km simplified lines); stretch {fromExit, toExit} or null (the radius as a stretch: the first and last junction within it along the road; null when none is); trip {direction (as asked), endExit (the end of the asked stretch, or of the road, in that direction), jams, delayS} or null when no direction is asked ('Ihre Fahrt'); lamp {lamp (green, amber, red), reasons [{reason, lamp, count}]} (the Ampel for this position, radius and direction, the motorway page's rule over the items below); items [{kind (closure, roadworks, jam, warning, parking, charging, service, camera, roadWeather, dwd, message, bridge), id (the row's key as the motorway page's own reads name it: the situation id of getMotorwayConditions, the site id of listMotorwayParking/listMotorwayCharging, the camera id, the station id; null for a service area and a DWD warning), name (a service area's, a bridge's, a DWD warning's event; else null), along (signed metres along the road from the anchor: + towards the road's last junction), distanceM, side (pos, neg, or null at the anchor), exitId (its nearest junction) or null, location {lat, lon} (the row's own point; a jam at its end), jam {delayS, lengthM, weather {hazard, source (dwd, road)} or null, dark} or null}], nearest first, every item within the radius; counts {<kind>: n} (the items of each kind, every one, also past the list's length); crossings [{road, exitId, lamp (green, amber, red, or null unread), location}] (this road's interchanges with another motorway inside the radius); related [{road, location}] (motorways near it that it does not cross, at their contact inside the radius). Junctions are named by their exit ids, as listMotorways road=… lists them."
+            "description": "place {name, picked (true: asked with an ags: key, a place the visitor chose; false: a pt cell, the person's own position), outside (the position may lie outside Germany)}; at {lat, lon} (the rounded cell's point, or the Gemeinde's centroid); radiusM; onRoad (the position lies on the road's line, the anchor is the position itself; else the anchor is the junction to join); nearest {lat, lon, offM} (the line's nearest point and its distance from the position); entry {exitId, metres} or null (off the road: the Anschlussstelle to join, crow-flies metres); near {exitId} or null (the junction nearest the position); next {exitId, metres} or null (on the road: the next Anschlussstelle in the asked direction, or the nearest when none is asked); piece {fromExit, toExit} or null (a motorway the location code list holds in pieces: the piece the anchor lies on); other {road, distanceM} or null (a different motorway nearer to the position, the main app's nearestOtherRoad, 2 km simplified lines); stretch {fromExit, toExit} or null (the radius as a stretch: the first and last junction within it along the road; null when none is); trip {direction (as asked), endExit (the end of the asked stretch, or of the road, in that direction), jams, delayS} or null when no direction is asked ('Ihre Fahrt'); lamp {lamp (green, amber, red), reasons [{reason, lamp, count}]} (the Ampel for this position, radius and direction, the motorway page's rule over the items below); items [{kind (closure, roadworks, jam, warning, parking, charging, service, camera, roadWeather, dwd, message, bridge), id (the row's key as the motorway page's own reads name it: the situation id of getMotorwayConditions, the site id of listMotorwayParking/listMotorwayCharging, the camera id, the station id; null for a service area and a DWD warning), name (a service area's, a bridge's, a DWD warning's event; else null), along (signed metres along the road from the anchor: + towards the road's last junction), distanceM, side (pos, neg, or null at the anchor), exitId (its nearest junction) or null, location {lat, lon} (the row's own point; a jam at its end), jam {delayS, lengthM, weather {hazard, source (dwd, road)} or null, dark} or null}], nearest first, every item within the radius; counts {<kind>: n} (the items of each kind, every one, also past the list's length); crossings [{road, exitId, lamp (green, amber, red, or null unread), location}] (this road's interchanges with another motorway inside the radius); related [{road, location}] (motorways near it that it does not cross, at their contact inside the radius). anchor {lat, lon} (the point everything is measured from and the radius is drawn around: the position itself on the road, else the entry junction's point); map {frame {x, y, w, h} (the zoomed map's view box in the VG2500 frame, km east and south of its origin: the radius around the anchor plus a tenth, grown off the road to hold the position plus a tenth of the radius), line [[{lat, lon, junction}]] (the road's location-code chains within 15 km of the frame, in chain order, a break wherever the chain breaks; junction true at a junction point, false at a service area or a plain point), context {towns [{name, x, y, pop}] (the Gemeinden whose point lies in the frame, largest first, frame km; pop ranks only), network [{road, chains [[{x, y}]]}] (every other motorway's chains cut to the frame, frame km), streets {classes [{cls (1 motorway ... 6 residential), d (absolute frame path data)}]} or null (the frame's OpenStreetMap streets, inside the platform's byte budget)} or null (no context read), vg250 [{kind (the VG250 border kind), runs [[{x, y}]]}] (below a radius of 25 km: VG250's national, Land and Kreis border lines cut to the frame, with or without a context read; [] from 25 km, where the client draws VG2500)}; items[].situation (closure, roadworks, jam, warning: the row as getMotorwayConditions states it) or null; items[].jam also carries where (in: the position lies in the jam; behind; other: the opposite carriageway; ahead; or null), lastExit (the last exit id before the jam's end) or null, lastRest (the last rest area's name before it) or null, toEndM and toEndMin (to the jam's end at 100 km/h); crossings[] and related[] carry exitId (this road's junction there), otherExit {exitId, number, name} (the other road's junction there) or null, lamp (green, amber, red, or null unread) and lampStale (a lamp older than a page lifetime: said as no longer current). Junctions are named by their exit ids, as listMotorways road=… lists them."
           },
           "meta": {
             "$ref": "#/components/schemas/DataMeta"
