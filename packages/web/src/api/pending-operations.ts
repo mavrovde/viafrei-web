@@ -17,6 +17,10 @@ export const PENDING_GET_OPERATIONS = {
   "/v1/motorways/{road}/fuel-options": { operationId: "listMotorwayFuelOptions", path: ["road"], query: ["from_exit", "to_exit", "direction", "lang"] },
   /** The live map's CC BY-SA delay layer, kept apart from every other layer. */
   "/v1/map/layers/rail-delays": { operationId: "getMapRailDelays", path: [], query: ["lang"] },
+  /** Where a position is against a motorway and what lies around it: the motorway page's "around you" block (a person's view only). */
+  "/v1/motorways/{road}/around": { operationId: "getMotorwayAround", path: ["road"], query: ["at", "radius_m", "from_exit", "to_exit", "direction", "lang"] },
+  /** The Gemeinde of an official key (AGS): a remembered `ags:` place named (the motorway index's near block). */
+  "/v1/places/by-ags/{ags}": { operationId: "getPlaceByAgs", path: ["ags"], query: ["lang"] },
 } as const;
 
 /**
@@ -25,9 +29,17 @@ export const PENDING_GET_OPERATIONS = {
  * client may send them. Today's API refuses an undeclared parameter with 400, which a page reads as its error state.
  * `test/api-mock.test.ts` holds each added name to the proposals and fails once the released document declares it.
  */
-export const PENDING_GET_PARAMETERS = {} as const;
-/** The proposed names of `PENDING_GET_PARAMETERS`, by operation id (none since the contract at ecee25e5). */
-export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = {};
+export const PENDING_GET_PARAMETERS = {
+  /** The motorway index's search: a number, a junction or a town (`q`), each row with the junctions it matched. */
+  "/v1/motorways": { operationId: "listMotorways", path: [], query: ["state", "road", "limit", "with_exits", "at", "radius_m", "lang", "q"] },
+  /** The motorway page's charging filter (`ev_op`, `ev_kw`, `ev_plug`, `ev_free`, `ev_term`). */
+  "/v1/motorways/{road}/charging": { operationId: "listMotorwayCharging", path: ["road"], query: ["limit", "cursor", "lang", "operator", "power_bands", "connector", "only_available", "conditions"] },
+} as const;
+/** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
+export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = {
+  listMotorways: ["q"],
+  listMotorwayCharging: ["operator", "power_bands", "connector", "only_available", "conditions"],
+};
 
 /**
  * Released operations whose path parameter the site proposes should also take a record's stable key
