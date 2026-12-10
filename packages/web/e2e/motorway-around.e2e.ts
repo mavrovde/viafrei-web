@@ -276,8 +276,7 @@ describe("off the motorway, and in English", () => {
     expect(await page.$("#motorway-around .mwa__count")).toBeNull();
     // the main block is the whole road's, drawn with the position, and it names no radius
     await page.waitForSelector("#motorway-main .mwa-you");
-    // (a whole road's main block has no "shown" line at all)
-    expect(await page.$eval("#motorway-main", (m) => m.querySelector(".motorway__shown")?.textContent ?? "")).not.toContain("Umkreis");
+    expect((await page.textContent("#motorway-main .motorway__shown")) ?? "").not.toContain("Umkreis");
     await page.waitForSelector("#mwf:not([hidden])");
     expect(await page.textContent("#mwf-sum")).toMatch(/^Alle Daten: \d+ Einträge?$/u);
     const offered = await page.$$eval("#mwf input[name=show]", (bs) => bs.map((b) => (b as HTMLInputElement).value));

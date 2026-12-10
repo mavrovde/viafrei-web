@@ -47,8 +47,6 @@ export type PageYou = {
   readonly along: ReadonlyMap<"parking" | "charging", ReadonlyMap<string, number>>;
   /** The answer's line, for the rule on a row it does not name. */
   readonly line: readonly (readonly LL[])[];
-  /** The cards keep the answer's rows (a radius holding junctions); false: the whole road's lists, the position drawn on the map only. */
-  readonly keep: boolean;
 };
 
 /** A run's points with their metres from its start. */
@@ -200,7 +198,7 @@ export function youMapLegendHtml(lang: Lang, you: PageYou): string {
 }
 
 /** The position of an around answer as the page's cards and map read it; `place`: the answer's place name (a pick's). */
-export function pageYouOf(a: Around, how: AroundHow, place: string | null, keep = true): PageYou {
+export function pageYouOf(a: Around, how: AroundHow, place: string | null): PageYou {
   const along = (kind: "parking" | "charging"): ReadonlyMap<string, number> => new Map(a.items.flatMap((x) => (x.kind !== kind || x.id === null || x.along === null ? [] : [[x.id, x.along] as const])));
   const entryJ = a.entry === null ? undefined : a.junctions[a.entry.j];
   return {
@@ -220,6 +218,5 @@ export function pageYouOf(a: Around, how: AroundHow, place: string | null, keep 
       ["charging", along("charging")],
     ]),
     line: a.line,
-    keep,
   };
 }

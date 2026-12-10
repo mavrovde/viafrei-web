@@ -142,19 +142,9 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
     return lo === undefined || hi === undefined ? null : { lo, hi };
   };
   const code = (j: number | undefined): string | null => (j === undefined ? null : (junctions[j]?.id.split(":").pop() ?? null));
-  // a radius holding no junction (#901 review 2): the main block is the whole road's, the position drawn on its map
-  const whole =
-    !withMain || span !== null
-      ? null
-      : await fetchMotorwayPageFromApi(lang, road, o.api, {
-          timeoutMs: o.timeoutMs,
-          layers: layers === null ? null : new Set(layers),
-          charging: chargingAskOf(new URLSearchParams(ev)),
-          you: pageYouOf(a, found, label === "" ? null : label, false),
-        }).catch(() => null);
   const main =
     !withMain || span === null
-      ? whole
+      ? null
       : await fetchMotorwayPageFromApi(lang, road, o.api, {
           timeoutMs: o.timeoutMs,
           choice: { from: code(span.lo), to: code(span.hi), ...(dir === null ? {} : { dir }) },

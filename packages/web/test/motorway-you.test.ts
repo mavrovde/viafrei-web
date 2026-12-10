@@ -30,7 +30,6 @@ const you = (o: Partial<PageYou> = {}): PageYou => ({
     ["charging", new Map([["s1", 100]])],
   ]),
   line: LINE,
-  keep: true,
   ...o,
 });
 

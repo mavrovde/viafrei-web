@@ -148,22 +148,14 @@ describe("2.3.8: the page's main block follows the radius (owner 2026-10-21)", (
     expect(body.endsWith("</template>")).toBe(true);
   });
 
-  // #901 review 2 (prod 0.11.7): a radius holding no junction leaves the lists the whole road's, the position drawn on its
-  // map — the road page's own reads, asked for no stretch, so the cache that served the page serves them again
-  it("no stretch in the answer: the main block is the whole road's, its lists unfiltered and no radius", async () => {
+  it("no stretch in the answer: the block alone, no main read", async () => {
     const { m, o } = api(() => {
       const a = AROUND();
       return ok({ ...a, data: { ...a.data, stretch: null } });
     });
     const body = await (await motorwayAroundRoute(post({ at: "pt:51.31,9.4875", road: "A7", lang: "de" }), o, true)).text();
-    expect(body).toContain("mw-main-next");
-    const main = body.slice(body.indexOf("<template"));
-    // (the mock's lines hold no A7, so this main block draws no map: the browser suite sees the position drawn)
-    expect(main).not.toContain("motorway__shown");
-    expect(main).not.toContain("mwk__you");
-    const conditions = m.calls.filter((c) => c.operationId === "getMotorwayConditions");
-    expect(conditions.length).toBeGreaterThan(0);
-    for (const c of conditions) expect([c.url.searchParams.get("from_exit"), c.url.searchParams.get("to_exit")]).toEqual([null, null]);
+    expect(body).not.toContain("mw-main-next");
+    expect(m.calls.map((c) => c.operationId).filter((x) => x !== "listMotorways" && x !== "getMotorwayAround")).toEqual([]);
   });
 
   it("the address's layers are validated, never a free string; the first render asks for no main block", async () => {
