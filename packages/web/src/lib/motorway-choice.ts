@@ -23,7 +23,7 @@ export type MotorwayChoice = {
   readonly dir: Sense | null;
   /** The choice's path tail below the road's page: "" for none, `/a-to-b`, `/exit-…`, `/towards-…` after it. */
   readonly path: string;
-  /** The API's query of the choice (`getMotorwayConditions`, `listMotorwayFuelOptions`). */
+  /** The API's query of the choice (`getMotorwayConditions`; `listMotorwayFuelOptions` takes its stretch alone). */
   readonly query: { readonly from_exit?: string; readonly to_exit?: string; readonly direction?: Compass };
 };
 

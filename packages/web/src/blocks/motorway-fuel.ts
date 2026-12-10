@@ -7,8 +7,8 @@
  * with the MTS-K note — without it no price is shown (502).
  *
  * The stretch and the direction of the page's address (`stretch`, `towards`) are read against the road's junctions
- * (`/v1/motorways?road=`, `lib/motorway-choice.ts`) and asked as `from_exit`, `to_exit`, `direction`; a segment that
- * names no junction is ignored, as the digest ignored it.
+ * (`/v1/motorways?road=`, `lib/motorway-choice.ts`) and asked as `from_exit`, `to_exit` (the stations serve both
+ * carriageways: the API takes no direction); a segment that names no junction is ignored, as the digest ignored it.
  */
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
@@ -19,7 +19,7 @@ import { isLang } from "../i18n/index.js";
 import { AGENT_CLASS_HEADER } from "../lib/agent-class.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
 import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
-import { choiceJunctionsOf, choiceOf, type ChoiceJunction, type Compass, type MotorwayChoice } from "../lib/motorway-choice.js";
+import { choiceJunctionsOf, choiceOf, type ChoiceJunction, type MotorwayChoice } from "../lib/motorway-choice.js";
 import { SETTINGS } from "../lib/settings.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
@@ -48,7 +48,9 @@ export type MotorwayFuelStation = {
   readonly name: string | null;
   readonly address: string | null;
   readonly junction: { readonly number: string | null; readonly name: string } | null;
-  readonly serviceArea: boolean;
+  /** The service area's name when it was found at one (null at a junction, or at an area without a name). */
+  readonly serviceArea: string | null;
+  /** Closed now: by its published hours (`openingState`), or as it reported itself with a held price (`reportedClosed`). */
   readonly closed: boolean;
   readonly prices: readonly { readonly fuel: Grade; readonly priceEur: number; readonly reportedAt: Date }[];
 };
@@ -70,8 +72,8 @@ export function motorwayFuelStationOf(v: unknown): MotorwayFuelStation | null {
     name: str(v["name"]),
     address: address === "" ? null : address,
     junction: jName === null ? null : { number: str(j?.["number"]), name: jName },
-    serviceArea: v["serviceArea"] === true,
-    closed: v["openingState"] === "closed",
+    serviceArea: str(v["serviceArea"]),
+    closed: v["openingState"] === "closed" || v["reportedClosed"] === true,
     prices: prices as MotorwayFuelStation["prices"][number][],
   };
 }
@@ -83,7 +85,7 @@ function stationRow(lang: Lang, s: MotorwayFuelStation, now: Date): string {
   const own = s.name === null || s.name.toLowerCase() === (s.brand ?? "").toLowerCase() ? "" : ` <strong>${nameHtml(s.name)}</strong>`;
   const badge = `<span class="fuelst__brand" translate="no">${esc(brand)}</span>${own}`;
   const who = s.slug === null ? badge : `<a class="fuelst__page" href="${esc(energyPath("fuel", lang, s.slug))}">${badge}</a>`;
-  const where = s.serviceArea && s.name !== null ? fill(c.serviceArea, { name: s.name }) : s.junction === null ? "" : fill(c.nearJunction, { junction: `${s.junction.number === null ? "" : `${s.junction.number} `}${s.junction.name}` });
+  const where = s.serviceArea !== null ? fill(c.serviceArea, { name: s.serviceArea }) : s.junction === null ? "" : fill(c.nearJunction, { junction: `${s.junction.number === null ? "" : `${s.junction.number} `}${s.junction.name}` });
   const addr = s.address === null ? "" : ` <span class="pcard__addr">${nameHtml(s.address)}</span>`;
   const head = `<div class="fuelst__head">${who}${addr}${where === "" ? "" : ` <span class="fuelst__where">${esc(where)}</span>`}</div>`;
   if (s.closed) return head + `<span class="pcard__fuelstate">${esc(c.closed)}</span>`;
@@ -169,7 +171,7 @@ export async function motorwayFuelApiRoute(req: Request, o: MotorwayFuelApiOptio
   if (!person) return fuelAnswer(200, motorwayFuelRefused(lang));
   const stretch = segmentOf(q.get("stretch"));
   const towards = segmentOf(q.get("towards"));
-  let choice: { readonly from_exit?: string; readonly to_exit?: string; readonly direction?: Compass } = {};
+  let choice: { readonly from_exit?: string; readonly to_exit?: string } = {};
   let picked: { readonly js: readonly ChoiceJunction[]; readonly choice: MotorwayChoice | null } | null = null;
   const junctions = async (): Promise<readonly ChoiceJunction[] | null> => {
     const list = await readBlock(o.cache, lang, "/v1/motorways", { road }, { timeoutMs: o.timeoutMs });
@@ -180,7 +182,8 @@ export async function motorwayFuelApiRoute(req: Request, o: MotorwayFuelApiOptio
     if (js === null) return fuelAnswer(502, "");
     const c = choiceOf(js, { stretch, towards });
     picked = { js, choice: c };
-    choice = c.query;
+    // the stretch alone: the stations serve both carriageways, and the API takes no direction
+    choice = { ...(c.query.from_exit === undefined ? {} : { from_exit: c.query.from_exit }), ...(c.query.to_exit === undefined ? {} : { to_exit: c.query.to_exit }) };
   }
   const read = async (): Promise<{ readonly html: string | null; readonly data: unknown } | null> => {
     const answer = await o.cache.get<unknown, typeof MOTORWAY_FUEL_API_PATH>(MOTORWAY_FUEL_API_PATH, { road, ...choice }, { apiLang: apiLangOf(lang), timeoutMs: o.timeoutMs });

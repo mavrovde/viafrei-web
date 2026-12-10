@@ -269,42 +269,54 @@
         "x-proposed": true,
         "x-meaning": "Which closures and roadworks are on federal road X (or Land road Y in Land Z) now, announced, or ended in the last 7 days? Every published road event on the road of the road-event feeds the road's Land may print (all for a Bundesstrasse, the Land's own for an L or S road), one row per feed reading, newest first, at most limit (more: true when the read held more). Each row: feedKey, sourceId, publicationId (one publication read by two feeds is two rows, the client folds them), eventType (the publisher's DATEX II type), kind (closure, accident, jam, roadworks, restriction, warning, other: the platform's road-now kind of the event type), closes (the event closes the road, by type or text), start, end (its overall window), closedAt (when the feed stopped publishing it), endedAt (when it ended: closedAt or the end, whichever came first; null while in force), firstSeen, lastSeen, inForce (in its window now), fresh (its feed was read within its cadence), lat, lon (null when the publisher gave no point), placeText, detailText, detourVia (the publisher's own German words, null when none), gemeinde ({ags, name, slug}: the Gemeinde nearest its point within 15 km; null without one) and sourceFamily (its credit in meta.attribution). Parameters: road (B51, L249, S84; a K road or an A road is a 400), state (the Land key, 01 to 16; required for an L or S road, refused for a B road), limit (1 to 200, default 200), lang. 404: a road the register does not know. Not derivable today: listRoadConditions has no road filter and listCatalogue kind=roads only lists the roads. Source: the main app's ROAD_PAGE_SQL (queries/road-pages.sql.ts).",
         "x-source": "the main app's digest, the road page /<lang>/road/<id> (presentation/road-page-html.ts)",
-        "summary": "Which closures and roadworks are on federal road X (or Land road Y in Land Z) no",
+        "summary": "Closures and roadworks on a Bundesstraße or a Land's road",
         "tags": [
           "roads"
         ],
         "parameters": [
           {
-            "name": "road",
+            "description": "The road: a Bundesstraße (B51, B96n), a Landesstraße (L249) or a Staatsstraße (S84), case-insensitive. A motorway or a Kreisstraße is a 400.",
             "in": "path",
+            "name": "road",
             "required": true,
-            "description": "The road reference: a Bundesstrasse (B51, B96n), a Landesstrasse (L249) or a Staatsstrasse (S84).",
             "schema": {
-              "type": "string",
-              "pattern": "^[BLS][1-9][0-9]{0,3}[a-z]?$"
+              "description": "The road: a Bundesstraße (B51, B96n), a Landesstraße (L249) or a Staatsstraße (S84), case-insensitive. A motorway or a Kreisstraße is a 400.",
+              "examples": [
+                "L249"
+              ],
+              "pattern": "^[BLSbls][1-9][0-9]{0,3}[A-Za-z]?$",
+              "type": "string"
             }
           },
           {
+            "description": "The Land of an L or S road, by its two-digit key (01 to 16): required for an L or S road, refused for a B road (a 400).",
+            "explode": false,
+            "in": "query",
             "name": "state",
-            "in": "query",
-            "description": "The Land of an L or S road (its key, 01 to 16).",
             "schema": {
-              "type": "string",
-              "pattern": "^(0[1-9]|1[0-6])$"
+              "description": "The Land of an L or S road, by its two-digit key (01 to 16): required for an L or S road, refused for a B road (a 400).",
+              "examples": [
+                "05"
+              ],
+              "pattern": "^(0[1-9]|1[0-6])$",
+              "type": "string"
             }
           },
           {
+            "description": "The most readings listed, 1 to 200. Default 40, the platform's road page bound.",
+            "explode": false,
+            "in": "query",
             "name": "limit",
-            "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
+              "description": "The most readings listed, 1 to 200. Default 40, the platform's road page bound.",
+              "format": "int64",
               "maximum": 200,
-              "default": 200
+              "minimum": 1,
+              "type": "integer"
             }
           },
           {
-            "description": "The language of the answer's words (de, en). The answer carries codes and numbers, which the client words in its own language; the publishers' own words stay as published. Default: the instance's language.",
+            "description": "The language of the answer's texts (de, en): the source notes, rules texts and notices. Default: the instance's language, German.",
             "example": "en",
             "in": "query",
             "name": "lang",
@@ -335,54 +347,54 @@
                         "more": false,
                         "items": [
                           {
-                            "feedKey": "nrw_strassen",
-                            "sourceId": "nrw-1",
-                            "publicationId": "pub-1",
-                            "eventType": "roadworks",
-                            "kind": "roadworks",
-                            "closes": true,
-                            "start": "2026-11-20T06:00:00Z",
-                            "end": "2026-12-20T16:00:00Z",
                             "closedAt": null,
-                            "endedAt": null,
-                            "firstSeen": "2026-11-19T10:00:00Z",
-                            "lastSeen": "2026-12-01T18:40:00Z",
-                            "inForce": true,
-                            "fresh": true,
-                            "lat": 51.9607,
-                            "lon": 7.6261,
-                            "placeText": "zwischen Münster-Nord und Greven",
-                            "detailText": "Fahrbahnerneuerung",
+                            "closes": true,
+                            "detail": "Fahrbahnerneuerung",
                             "detourVia": "L 587",
+                            "end": "2026-12-20T16:00:00Z",
+                            "endedAt": null,
+                            "eventType": "roadworks",
+                            "firstSeen": "2026-11-19T10:00:00Z",
+                            "fresh": true,
                             "gemeinde": {
                               "ags": "05515000",
                               "name": "Münster",
                               "slug": "muenster"
                             },
-                            "sourceFamily": "nrw_strassen"
+                            "group": "now",
+                            "inForce": true,
+                            "kind": "roadworks",
+                            "lastSeen": "2026-12-01T18:40:00Z",
+                            "lat": 51.9607,
+                            "lon": 7.6261,
+                            "place": "zwischen Münster-Nord und Greven",
+                            "publicationId": "pub-1",
+                            "sourceFamily": "nrw_strassen",
+                            "sourceId": "nrw-1",
+                            "start": "2026-11-20T06:00:00Z"
                           },
                           {
-                            "feedKey": "nrw_strassen",
-                            "sourceId": "nrw-2",
-                            "publicationId": "pub-2",
-                            "eventType": "accident",
-                            "kind": "accident",
-                            "closes": false,
-                            "start": "2026-11-28T07:10:00Z",
-                            "end": null,
                             "closedAt": "2026-11-28T09:00:00Z",
+                            "closes": false,
+                            "detail": null,
+                            "detourVia": null,
+                            "end": null,
                             "endedAt": "2026-11-28T09:00:00Z",
+                            "eventType": "accident",
                             "firstSeen": "2026-11-28T07:12:00Z",
-                            "lastSeen": "2026-11-28T08:58:00Z",
-                            "inForce": false,
                             "fresh": true,
+                            "gemeinde": null,
+                            "group": "ended",
+                            "inForce": false,
+                            "kind": "accident",
+                            "lastSeen": "2026-11-28T08:58:00Z",
                             "lat": null,
                             "lon": null,
-                            "placeText": null,
-                            "detailText": null,
-                            "detourVia": null,
-                            "gemeinde": null,
-                            "sourceFamily": "nrw_strassen"
+                            "place": null,
+                            "publicationId": "pub-2",
+                            "sourceFamily": "nrw_strassen",
+                            "sourceId": "nrw-2",
+                            "start": "2026-11-28T07:10:00Z"
                           }
                         ]
                       },
@@ -420,6 +432,24 @@
                 }
               }
             }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The operation is switched off on this instance (feature-disabled).",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            }
           }
         },
         "x-consumers": [
@@ -427,7 +457,8 @@
           "mcp"
         ],
         "x-breaksConsumers": false,
-        "x-final": false
+        "x-final": false,
+        "description": "Which closures and roadworks are on a federal road (or a Land's road in its Land) now, announced, or ended in the last 7 days, as the platform's road page reads them: every published reading of the road by the road-event sources of the road pages the key may read (all of them for a B road, the Land's own for an L or S road), newest first (open ones first, then by start), at most limit, more saying the read held more. One reading per source: a publication read by two sources is two readings, which a client folds by publicationId. Each with the platform's kind of its type, whether it closes the road, its windows, whether it is in force and its source fresh, the road page's group, its point, the publisher's own words, and the Gemeinde nearest it. A road no reading names is an empty list. Credited are the sources of the readings listed and the gazetteer when a Gemeinde is named. Needs the scope roads. Built on viafrei-api's release A (bfd7e596): this entry follows its document."
       }
     },
     "/v1/motorways/{road}/fuel-options": {
@@ -436,56 +467,56 @@
         "x-proposed": true,
         "x-meaning": "What does fuel cost along motorway X? The filling stations at the road's service areas and within reach of its junctions, in the road's order, each with its prices held in the platform's window (windowSeconds): id, slug (its page; site scope), brand, name, address (PostalAddress), junction (id, number, name, order: the junction it is reached from, as listMotorways names it), serviceArea (true for a station at a service area), distanceM (from that junction), openingState, and prices (fuel, priceEur, reportedAt, current) as getFuelStation states them. Site key only (the Tankerkoenig ruling api#345: fuel reaches only the site key; a person's view only, asked behind the site's person gate), answered private, no-store. Parameters: road, from_exit, to_exit and direction (as getMotorwayConditions takes them, for the stretch a page shows), lang. Source: the main app's MOTORWAY_FUEL_SQL (queries/motorway-layers.sql.ts).",
         "x-source": "the main app's digest, the motorway page's fuel layer (/fragment/motorway-fuel)",
-        "summary": "What does fuel cost along motorway X? The filling stations at the road's service",
+        "summary": "Filling stations along a motorway",
         "tags": [
           "roads"
         ],
         "parameters": [
           {
-            "name": "road",
+            "description": "The motorway, case-insensitive, with an optional space (A3, a 3), as getMotorwayConditions takes it.",
             "in": "path",
+            "name": "road",
             "required": true,
-            "description": "The motorway (A1 ... A999), as getMotorwayConditions takes it.",
             "schema": {
-              "type": "string",
-              "pattern": "^A[1-9][0-9]{0,2}$"
+              "description": "The motorway, case-insensitive, with an optional space (A3, a 3), as getMotorwayConditions takes it.",
+              "examples": [
+                "A3"
+              ],
+              "maxLength": 5,
+              "pattern": "^[Aa] ?[0-9]{1,3}$",
+              "type": "string"
             }
           },
           {
+            "description": "An end of a stretch of the motorway: one of its exits, by the id listMotorways gives it, as getMotorwayConditions takes it. With to_exit the stretch runs between the two in the road's order, whichever is named first; alone, to the road's last junction (to_exit alone: from its first). Only the junctions inside it, and the service areas whose nearest junction (within 15 km) lies inside it, are looked around. A stretch of the whole road is the road. An id that is no junction of the road is a 400.",
+            "explode": false,
+            "in": "query",
             "name": "from_exit",
-            "in": "query",
-            "description": "An end of the stretch, as getMotorwayConditions takes it.",
             "schema": {
-              "type": "string",
-              "pattern": "^58:1:[0-9]{1,6}$"
+              "description": "An end of a stretch of the motorway: one of its exits, by the id listMotorways gives it, as getMotorwayConditions takes it. With to_exit the stretch runs between the two in the road's order, whichever is named first; alone, to the road's last junction (to_exit alone: from its first). Only the junctions inside it, and the service areas whose nearest junction (within 15 km) lies inside it, are looked around. A stretch of the whole road is the road. An id that is no junction of the road is a 400.",
+              "examples": [
+                "58:1:10520"
+              ],
+              "pattern": "^58:1:[0-9]{1,6}$",
+              "type": "string"
             }
           },
           {
+            "description": "The other end of the stretch, as from_exit.",
+            "explode": false,
+            "in": "query",
             "name": "to_exit",
-            "in": "query",
-            "description": "The other end of the stretch, as getMotorwayConditions takes it.",
             "schema": {
-              "type": "string",
-              "pattern": "^58:1:[0-9]{1,6}$"
+              "description": "The other end of the stretch, as from_exit.",
+              "examples": [
+                "58:1:10531"
+              ],
+              "pattern": "^58:1:[0-9]{1,6}$",
+              "type": "string"
             }
           },
           {
-            "name": "direction",
-            "in": "query",
-            "description": "The carriageway, as getMotorwayConditions takes it.",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "north",
-                "east",
-                "south",
-                "west",
-                "both"
-              ]
-            }
-          },
-          {
-            "description": "The language of the answer's words (de, en). The answer carries codes and numbers, which the client words in its own language; the publishers' own words stay as published. Default: the instance's language.",
+            "description": "The language of the answer's texts (de, en): the source notes, rules texts and notices. Default: the instance's language, German.",
             "example": "en",
             "in": "query",
             "name": "lang",
@@ -525,13 +556,8 @@
                               "postcode": "93080",
                               "place": "Pentling"
                             },
-                            "junction": {
-                              "id": "58:1:10520",
-                              "number": "100",
-                              "name": "AS Regensburg-Universität",
-                              "order": 40
-                            },
-                            "serviceArea": true,
+                            "junction": null,
+                            "serviceArea": "Rasthof Pentling",
                             "distanceM": 1200,
                             "openingState": "open",
                             "prices": [
@@ -547,7 +573,14 @@
                                 "reportedAt": "2026-12-01T17:50:00Z",
                                 "current": true
                               }
-                            ]
+                            ],
+                            "location": {
+                              "lat": 49.0,
+                              "lon": 12.05
+                            },
+                            "reportedClosed": false,
+                            "current": true,
+                            "sourceFamily": "tankerkoenig"
                           }
                         ]
                       },
@@ -587,13 +620,32 @@
                 }
               }
             }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "The operation is switched off on this instance (feature-disabled), or the road register holds no such motorway (not-found).",
+            "headers": {
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
+            }
           }
         },
         "x-consumers": [
           "web"
         ],
         "x-breaksConsumers": false,
-        "x-final": false
+        "x-final": false,
+        "description": "The filling stations along one motorway, or a stretch of it (from_exit, to_exit), as the platform's motorway fuel card lists them: the two nearest stations around every Tank- und Rastanlage (400 m) and every named junction (1.5 km), each station once at the first of them in road order, at most 10 (the priced ones first, spread along the road when more), each with its newest price per grade of the last 72 hours and whether it is current. No price ranks anything here. Only the site's own key may read it: every other key is refused source-not-permitted. Never cached by anyone: private, no-store. Built on viafrei-api's release A (bfd7e596): this entry follows its document."
       }
     },
     "/v1/map/layers/rail-delays": {
@@ -1439,49 +1491,98 @@
       }
     },
     "listMotorwayCharging.operator": {
-      "description": "Only sites of this operator brand, as listChargingOptions operator takes it (the brand key). The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "description": "Only sites of this operator brand, as listChargingOptions operator takes it: spellings of one brand match together (its brand key). - asks for the sites whose source names no operator. A brand no site along the motorway has is not applied (the list is not filtered by operator), as the platform's motorway page drops a value its corridor does not offer. Default: every site. Built on viafrei-api's release A (bfd7e596): this entry follows its document.",
       "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
       "x-consumers": [
         "web"
       ],
       "x-breaksConsumers": false,
-      "x-final": false
+      "x-final": false,
+      "schema": {
+        "description": "Only sites of this operator brand, as listChargingOptions operator takes it: spellings of one brand match together (its brand key). - asks for the sites whose source names no operator. A brand no site along the motorway has is not applied (the list is not filtered by operator), as the platform's motorway page drops a value its corridor does not offer. Default: every site.",
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      }
     },
     "listMotorwayCharging.power_bands": {
-      "description": "Only sites with a point in one of these power bands, comma-separated: ac (AC), mid (DC under 50 kW), fast (50 to 149 kW), hpc (150 kW and more), the bands the main app's charging filter offers. The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "description": "Only sites with a point in one of these power bands, comma-separated: ac (up to 22.2 kW), mid (above 22.2 and under 50 kW), fast (50 to under 150 kW), hpc (150 kW and more); a point with no stated power is in none. A band no site along the motorway has is not applied. Default: every site. Built on viafrei-api's release A (bfd7e596): this entry follows its document.",
       "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
       "x-consumers": [
         "web"
       ],
       "x-breaksConsumers": false,
-      "x-final": false
+      "x-final": false,
+      "schema": {
+        "description": "Only sites with a point in one of these power bands, comma-separated: ac (up to 22.2 kW), mid (above 22.2 and under 50 kW), fast (50 to under 150 kW), hpc (150 kW and more); a point with no stated power is in none. A band no site along the motorway has is not applied. Default: every site.",
+        "items": {
+          "enum": [
+            "ac",
+            "mid",
+            "fast",
+            "hpc"
+          ],
+          "type": "string"
+        },
+        "type": "array"
+      }
     },
     "listMotorwayCharging.connector": {
-      "description": "Only sites with a point of one of these plugs, comma-separated: ccs2, type2, chademo, mcs (as listChargingOptions connector names them). The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "description": "Only sites with a point of one of these plugs, comma-separated, as listChargingOptions connector names them; with power_bands or conditions, on the same point. A plug no site along the motorway has is not applied. Default: every site. Built on viafrei-api's release A (bfd7e596): this entry follows its document.",
       "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
       "x-consumers": [
         "web"
       ],
       "x-breaksConsumers": false,
-      "x-final": false
+      "x-final": false,
+      "schema": {
+        "description": "Only sites with a point of one of these plugs, comma-separated, as listChargingOptions connector names them; with power_bands or conditions, on the same point. A plug no site along the motorway has is not applied. Default: every site.",
+        "items": {
+          "enum": [
+            "ccs2",
+            "type2",
+            "chademo",
+            "mcs"
+          ],
+          "type": "string"
+        },
+        "type": "array"
+      }
     },
     "listMotorwayCharging.only_available": {
-      "description": "Only sites with a point reported available now, as listChargingOptions only_available. The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "description": "Only sites with one of the points the other filters keep reported available now, as listChargingOptions only_available judges it. When no site along the motorway carries a live status, every site is listed, as the platform's motorway page lists them. Default false. Built on viafrei-api's release A (bfd7e596): this entry follows its document.",
       "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
       "x-consumers": [
         "web"
       ],
       "x-breaksConsumers": false,
-      "x-final": false
+      "x-final": false,
+      "schema": {
+        "description": "Only sites with one of the points the other filters keep reported available now, as listChargingOptions only_available judges it. When no site along the motorway carries a live status, every site is listed, as the platform's motorway page lists them. Default false.",
+        "type": "boolean"
+      }
     },
     "listMotorwayCharging.conditions": {
-      "description": "Only sites with one point that meets every listed term, as listChargingOptions conditions: open247, card, free, public. The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "description": "Only sites with one point that meets every listed term, as listChargingOptions conditions: open247, card, free, public; with power_bands or connector, on the same point. A term no site along the motorway meets is not applied. Default: every site. Built on viafrei-api's release A (bfd7e596): this entry follows its document.",
       "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
       "x-consumers": [
         "web"
       ],
       "x-breaksConsumers": false,
-      "x-final": false
+      "x-final": false,
+      "schema": {
+        "description": "Only sites with one point that meets every listed term, as listChargingOptions conditions: open247, card, free, public; with power_bands or connector, on the same point. A term no site along the motorway meets is not applied. Default: every site.",
+        "items": {
+          "enum": [
+            "open247",
+            "card",
+            "free",
+            "public"
+          ],
+          "type": "string"
+        },
+        "type": "array"
+      }
     }
   },
   "x-api-fixes": {
@@ -1695,50 +1796,6 @@
           }
         }
       },
-      "RoadSituationsEnvelope": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "data",
-          "meta",
-          "links"
-        ],
-        "x-proposed": true,
-        "properties": {
-          "data": {
-            "type": "object",
-            "description": "The road, its Land (null for a Bundesstrasse), more (the read held more rows than limit) and items: the rows described in listRoadSituations."
-          },
-          "meta": {
-            "$ref": "#/components/schemas/DataMeta"
-          },
-          "links": {
-            "$ref": "#/components/schemas/Links"
-          }
-        }
-      },
-      "MotorwayFuelEnvelope": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "data",
-          "meta",
-          "links"
-        ],
-        "x-proposed": true,
-        "properties": {
-          "data": {
-            "type": "object",
-            "description": "The road, windowSeconds (the window the prices are held in) and stations: the rows described in listMotorwayFuelOptions."
-          },
-          "meta": {
-            "$ref": "#/components/schemas/DataMeta"
-          },
-          "links": {
-            "$ref": "#/components/schemas/Links"
-          }
-        }
-      },
       "MapRailDelaysEnvelope": {
         "additionalProperties": false,
         "properties": {
@@ -1864,6 +1921,432 @@
           "slug",
           "state",
           "label"
+        ],
+        "type": "object",
+        "x-proposed": true
+      },
+      "RoadSituationsEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RoadSituationsData"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "type": "object",
+        "x-proposed": true
+      },
+      "RoadSituationsData": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RoadSituationItem"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "more": {
+            "description": "The read held more readings than limit.",
+            "type": "boolean"
+          },
+          "road": {
+            "description": "The road's key, upper-cased.",
+            "examples": [
+              "B51"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "description": "The Land of an L or S road; null for a B road.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "road",
+          "state",
+          "more",
+          "items"
+        ],
+        "type": "object",
+        "x-proposed": true
+      },
+      "RoadSituationItem": {
+        "additionalProperties": false,
+        "properties": {
+          "closedAt": {
+            "description": "When its source stopped publishing it; null while published.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closes": {
+            "description": "The situation closes the road, by its type or by its own words (a lane, path or weight-limit closure alone does not).",
+            "type": "boolean"
+          },
+          "detail": {
+            "description": "The publisher's own description, German; null when none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detourVia": {
+            "description": "A signed detour's roads as the publisher numbers them, comma-separated; null when none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end": {
+            "description": "The end of its overall window; null when open-ended.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endedAt": {
+            "description": "When it ended: when its source stopped publishing it, or the end of its window if earlier; or the end of its window once past. Null while neither.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eventType": {
+            "description": "The publisher's record type, as published (constructionWorks, accident); null when none is.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "firstSeen": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "fresh": {
+            "description": "Its source was checked within three of its cadences (or is paused after a check).",
+            "type": "boolean"
+          },
+          "gemeinde": {
+            "additionalProperties": false,
+            "description": "The Gemeinde nearest its point within 15 km, when the key may read the gazetteer; null without one.",
+            "properties": {
+              "ags": {
+                "description": "Its official key (AGS).",
+                "examples": [
+                  "05515000"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "examples": [
+                  "Münster"
+                ],
+                "type": "string"
+              },
+              "slug": {
+                "description": "Its place page's slug, as the platform links it: the slug stored for its key, else its name made a slug.",
+                "examples": [
+                  "muenster"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "ags",
+              "name",
+              "slug"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "group": {
+            "description": "Where the platform's road page shows it: now (in force, its source fresh), soon (published by a fresh source, not in force), ended (ended within the last 7 days); null when the page does not show it (an open reading of a stale source, or one that ended earlier).",
+            "enum": [
+              "now",
+              "soon",
+              "ended",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inForce": {
+            "description": "Published and in force now by its windows.",
+            "type": "boolean"
+          },
+          "kind": {
+            "description": "The platform's road-now kind of the type: accident, jam, roadworks, restriction, warning or other. Open enumeration.",
+            "type": "string"
+          },
+          "lastSeen": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lat": {
+            "description": "Its point's latitude; null when the publisher gave no point.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "lon": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "place": {
+            "description": "The publisher's own words for its place (event name, location description or road name), German; null when none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publicationId": {
+            "description": "The publisher's id of the situation: one publication read by two sources is two readings, which a client folds by it.",
+            "type": "string"
+          },
+          "sourceFamily": {
+            "description": "Its credit in meta.attribution.",
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "start": {
+            "description": "The start of its overall window; null when none is published.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sourceId",
+          "publicationId",
+          "eventType",
+          "kind",
+          "closes",
+          "start",
+          "end",
+          "closedAt",
+          "endedAt",
+          "firstSeen",
+          "lastSeen",
+          "inForce",
+          "fresh",
+          "group",
+          "lat",
+          "lon",
+          "place",
+          "detail",
+          "detourVia",
+          "gemeinde",
+          "sourceFamily"
+        ],
+        "type": "object",
+        "x-proposed": true
+      },
+      "MotorwayFuelEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MotorwayFuelData"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "type": "object",
+        "x-proposed": true
+      },
+      "MotorwayFuelData": {
+        "additionalProperties": false,
+        "properties": {
+          "road": {
+            "examples": [
+              "A3"
+            ],
+            "type": "string"
+          },
+          "stations": {
+            "description": "The stations along the motorway (or the stretch) in road order, at most 10, as the platform's motorway fuel card lists them: around every service area (400 m) and every named junction (1.5 km) the two nearest stations, each station once. The stations with a held price come first: more than 10 of them are spread evenly along the road, else the stations without one fill the list in road order. Empty when none is held.",
+            "items": {
+              "$ref": "#/components/schemas/MotorwayFuelStation"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "windowSeconds": {
+            "description": "The cache window: a price this young is current (fuel.price_fresh).",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "road",
+          "windowSeconds",
+          "stations"
+        ],
+        "type": "object",
+        "x-proposed": true
+      },
+      "MotorwayFuelStation": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/PostalAddress"
+          },
+          "brand": {
+            "description": "The brand; null when not published.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "current": {
+            "description": "True when one of its prices is current (inside fuel.price_fresh).",
+            "type": "boolean"
+          },
+          "distanceM": {
+            "description": "Its distance from the junction or service area it was found at, in metres.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "description": "The station's id, as getFuelStation takes it.",
+            "type": "string"
+          },
+          "junction": {
+            "additionalProperties": false,
+            "description": "The junction it was found at (within 1.5 km); null when it was found at a service area.",
+            "properties": {
+              "id": {
+                "description": "The junction's exit id, as listMotorways gives it.",
+                "examples": [
+                  "58:1:10520"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "number": {
+                "description": "The junction number as signed; null when it has none.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "order": {
+                "description": "Its place among the road's named junctions in the order of the road, from 1.",
+                "format": "int64",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "number",
+              "name",
+              "order"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "location": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "name": {
+            "description": "The station's name; null when not published.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "openingState": {
+            "description": "open, closed or unknown now, read from the published opening hours, as getFuelStation states it: unknown when there are none or they cannot be read. Open enumeration.",
+            "type": "string"
+          },
+          "prices": {
+            "description": "Per grade, the newest price it reported in the held window (72 hours, or fuel.price_fresh when longer), by grade; current marks one inside fuel.price_fresh, an older one is the last known price. Empty when none was reported in it.",
+            "items": {
+              "$ref": "#/components/schemas/FuelPrice"
+            },
+            "type": "array"
+          },
+          "reportedClosed": {
+            "description": "True when the station reported itself closed with one of its held prices, as the platform's motorway fuel card marks it.",
+            "type": "boolean"
+          },
+          "serviceArea": {
+            "description": "The name of the Tank- und Rastanlage it was found at (within 400 m), as the location code list names it; null when it was found at a junction, or the service area has no name.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "description": "The station's page slug; null when none is assigned.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceFamily": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "brand",
+          "name",
+          "address",
+          "location",
+          "junction",
+          "serviceArea",
+          "distanceM",
+          "openingState",
+          "reportedClosed",
+          "current",
+          "prices",
+          "sourceFamily"
         ],
         "type": "object",
         "x-proposed": true

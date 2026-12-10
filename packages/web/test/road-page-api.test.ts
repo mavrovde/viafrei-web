@@ -36,13 +36,15 @@ describe("the road page from listRoadSituations", () => {
     expect(m.calls[0]!.url.pathname).toBe("/v1/roads/L249/situations");
   });
 
-  it("groups as the main app: in force on a fresh feed now, ended within 7 days, open on a fresh feed announced, else not shown", () => {
+  it("groups as the API states (the main app's rule): now and soon as given, ended within 7 days, anything else not shown", () => {
     const d = (iso: string): Date => new Date(iso);
-    expect(groupOf({ inForce: true, fresh: true, endedAt: null, closedAt: null }, NOW)).toBe("now");
-    expect(groupOf({ inForce: true, fresh: false, endedAt: null, closedAt: null }, NOW)).toBeNull();
-    expect(groupOf({ inForce: false, fresh: true, endedAt: d("2026-11-28T09:00:00Z"), closedAt: null }, NOW)).toBe("ended");
-    expect(groupOf({ inForce: false, fresh: true, endedAt: d("2026-11-20T09:00:00Z"), closedAt: null }, NOW)).toBeNull();
-    expect(groupOf({ inForce: false, fresh: true, endedAt: null, closedAt: null }, NOW)).toBe("soon");
+    expect(groupOf({ group: "now", endedAt: null }, NOW)).toBe("now");
+    expect(groupOf({ group: "soon", endedAt: null }, NOW)).toBe("soon");
+    expect(groupOf({ group: "ended", endedAt: d("2026-11-28T09:00:00Z") }, NOW)).toBe("ended");
+    expect(groupOf({ group: "ended", endedAt: d("2026-11-20T09:00:00Z") }, NOW)).toBeNull();
+    expect(groupOf({ group: "ended", endedAt: null }, NOW)).toBeNull();
+    expect(groupOf({ group: "later", endedAt: null }, NOW)).toBeNull();
+    expect(groupOf({ group: undefined, endedAt: null }, NOW)).toBeNull();
   });
 
   it("one publication from two feeds is one item credited to both; a row of a feed the answer does not credit is not shown", () => {

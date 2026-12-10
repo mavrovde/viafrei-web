@@ -1,11 +1,12 @@
 /**
  * A motorway page's fuel layer from viafrei-api (`listMotorwayFuelOptions`, proposed) and the choice it is asked for
  * (`lib/motorway-choice.ts`): the address's stretch and direction read against the road's junctions and sent as
- * `from_exit`, `to_exit`, `direction`; the person gate; no price without the ruling's line.
+ * `from_exit`, `to_exit` (the stations serve both carriageways: no direction is sent); the person gate; no price
+ * without the ruling's line.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
-import { fuelAskAnchorOf, motorwayFuelApiRoute, noCurrentPrice } from "../src/blocks/motorway-fuel.js";
+import { fuelAskAnchorOf, motorwayFuelApiRoute, motorwayFuelStationOf, noCurrentPrice } from "../src/blocks/motorway-fuel.js";
 import { BUDGET_REASONS, type PostLike } from "../src/lib/fuel-refresh.js";
 import { API } from "./refresh-api.js";
 import { choiceJunctionsOf, choiceOf, segmentsAsk } from "../src/lib/motorway-choice.js";
@@ -57,13 +58,14 @@ const api = (respond: Record<string, (url: URL) => MockReply> = {}, offered = tr
 };
 
 describe("the motorway fuel layer from the API", () => {
-  it("a person's view of a stretch: the junctions, then the stations of that stretch and carriageway, with the ruling's line", async () => {
+  it("a person's view of a stretch: the junctions, then the stations of that stretch (no direction asked), with the ruling's line", async () => {
     const { m, cache } = api();
     const r = await motorwayFuelApiRoute(frag("road=A3&lang=de&stretch=mittelort-to-kreuzfeld&towards=towards-nordheim"), { cache, timeoutMs: 2_000, now: () => NOW });
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toContain("no-store");
     expect(m.calls.map((c) => c.operationId)).toEqual(["listMotorways", "listMotorwayFuelOptions"]);
-    expect(Object.fromEntries(m.calls[1]!.url.searchParams)).toMatchObject({ from_exit: "58:1:2", to_exit: "58:1:3", direction: "north" });
+    expect(Object.fromEntries(m.calls[1]!.url.searchParams)).toMatchObject({ from_exit: "58:1:2", to_exit: "58:1:3" });
+    expect(m.calls[1]!.url.searchParams.has("direction")).toBe(false);
     const html = await r.text();
     expect(html.startsWith('<div class="motorway-fuel">')).toBe(true);
     expect(html).toContain("Rasthof Pentling");
@@ -129,5 +131,16 @@ describe("the motorway fuel layer from the API", () => {
     expect(fuelAskAnchorOf([], null)).toBeNull();
     expect(noCurrentPrice({ stations: [] })).toBe(true);
     expect(noCurrentPrice(null)).toBe(false);
+  });
+});
+
+describe("a station as listMotorwayFuelOptions states it", () => {
+  const station = (): Record<string, unknown> => structuredClone((exampleOf<{ data: { stations: Record<string, unknown>[] } }>("listMotorwayFuelOptions", "a3").data.stations[0])!);
+  it("its service area by name (null at a junction or an unnamed area); closed by its hours or as it reported itself", () => {
+    expect(motorwayFuelStationOf(station())?.serviceArea).toBe("Rasthof Pentling");
+    expect(motorwayFuelStationOf({ ...station(), serviceArea: null })?.serviceArea).toBeNull();
+    expect(motorwayFuelStationOf(station())?.closed).toBe(false);
+    expect(motorwayFuelStationOf({ ...station(), reportedClosed: true })?.closed).toBe(true);
+    expect(motorwayFuelStationOf({ ...station(), openingState: "closed" })?.closed).toBe(true);
   });
 });

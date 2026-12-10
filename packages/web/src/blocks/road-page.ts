@@ -92,12 +92,14 @@ export function roadQueryOf(id: string): { readonly road: string; readonly state
 /** The road's label as a reader writes it (`B 51`, `L 249`, `B 96n`). */
 const labelOf = (road: string): string => road.replace(/^([BLS])/u, "$1 ");
 
-/** Which group a row belongs to, or null when the page does not show it (the main app's `groupOf`). */
-export function groupOf(r: { readonly inForce: boolean; readonly fresh: boolean; readonly endedAt: Date | null; readonly closedAt: Date | null }, at: Date): RoadGroup | null {
-  if (r.inForce && r.fresh) return "now";
-  if (r.endedAt !== null) return r.endedAt.getTime() >= at.getTime() - ROAD_PAGE_RECENT_DAYS * 86_400_000 ? "ended" : null;
-  if (r.closedAt === null && r.fresh) return "soon";
-  return null;
+/**
+ * Which group a row belongs to, or null when the page does not show it: the API's `group` (now, soon, ended: the main
+ * app's `groupOf`, applied by `listRoadSituations`), an ended row only within the page's last seven days.
+ */
+export function groupOf(r: { readonly group: unknown; readonly endedAt: Date | null }, at: Date): RoadGroup | null {
+  if (r.group === "now" || r.group === "soon") return r.group;
+  if (r.group !== "ended" || r.endedAt === null) return null;
+  return r.endedAt.getTime() >= at.getTime() - ROAD_PAGE_RECENT_DAYS * 86_400_000 ? "ended" : null;
 }
 
 /** A short stable anchor id from the publication id (FNV-1a, 10 hex): the same item keeps its anchor across reads. */
@@ -137,7 +139,7 @@ export function roadPageModel(read: BlockRead, at: Date): RoadPageModel | null {
     // a row whose line the answer does not carry is never shown: nothing on the page goes uncredited
     if (!known.has(family)) continue;
     const endedAt = date(r["endedAt"]);
-    const group = groupOf({ inForce: r["inForce"] === true, fresh: r["fresh"] === true, endedAt, closedAt: date(r["closedAt"]) }, at);
+    const group = groupOf({ group: r["group"], endedAt }, at);
     if (group === null) continue;
     const k = str(r["kind"]);
     const kind: RoadKind = k !== null && KINDS.has(k) ? (k as RoadKind) : "other";
@@ -152,8 +154,8 @@ export function roadPageModel(read: BlockRead, at: Date): RoadPageModel | null {
       lat: num(r["lat"]),
       lon: num(r["lon"]),
       place: placeOf(r["gemeinde"]),
-      placeText: str(r["placeText"]),
-      detailText: str(r["detailText"]),
+      placeText: str(r["place"]),
+      detailText: str(r["detail"]),
       detourVia: str(r["detourVia"]),
       families: [family],
       firstSeen,
