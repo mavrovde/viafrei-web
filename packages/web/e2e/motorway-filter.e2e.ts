@@ -1,6 +1,6 @@
 /**
  * #901 D3/D4/D5/D8/D9/D10: the motorway page's type filter and its cards, in a real browser against the BUILT shell
- * and the real digest (`real-digest.ts`: the fixture A7), at 1200 and 390 px, in German and English.
+ * and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`real-digest.ts`: the fixture A7), at 1200 and 390 px, in German and English.
  *
  *   - D5: the cards stand several per row at 1200 px and in one column at 390 px; the Ampel first, full width.
  *   - D3/D4: one checkbox per card; unticking hides the card (the `hidden` attribute), its rows in the around block and
@@ -13,7 +13,7 @@
  *   - D12: with the visitor's position the from/to selectors list only the radius's junctions (10 km fewer than
  *     50 km, "Ganz Deutschland" every one); a chosen stretch narrows the page inside the radius; a smaller radius the
  *     stretch reaches outside of resets the page to the radius with a short notice.
- *   - D13: on the planted A4 (`real-digest.ts`) between AS Düren (5) and AS Kerpen (6), towards Köln: every card in
+ *   - D13: on the planted A4 (`api-stand-in.ts`) between AS Düren (5) and AS Kerpen (6), towards Köln: every card in
  *     road order with "Sie sind hier – zwischen AS Düren (5) und AS Kerpen (6)", a badge on each row, the rows behind
  *     folded under "1 hinter Ihnen", the map shading the stretch ahead and behind with its legend; none of it without
  *     a position.
@@ -41,17 +41,17 @@ const ON = { latitude: 52.5512, longitude: 9.4513, accuracy: 20 };
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1" }));
+  api = await startApiStandIn();
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1" }));
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 type Seen = { requests: string[] };

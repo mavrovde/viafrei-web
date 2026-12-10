@@ -1,5 +1,5 @@
 /**
- * 2.4.1's search pages against the BUILT shell and the REAL digest (`real-digest.ts`) — #1025, #1026, #1028:
+ * 2.4.1's search pages against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`api-stand-in.ts`) — #1025, #1026, #1028:
  *
  *   - an exit page's head in German and English: its own title, the exit rule's robots, its canonical and alternates,
  *     the breadcrumbs (visible and in the JSON-LD, the same steps), the junction as a Place with the LCL's credit;
@@ -26,17 +26,17 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const ORIGIN = "https://viafrei.de";
 let shell: ChildProcess;
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<{ status: number; body: string; location: string | null; headers: Headers }> => {

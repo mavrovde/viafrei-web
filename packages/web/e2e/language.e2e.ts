@@ -1,7 +1,7 @@
 /**
  * #449, the owner's rule (2026-10-05): every translated page speaks only its
  * own language. Renders the home, /connect, /developers and /business in
- * every live language but German — and the 404 page — against the BUILT shell and the REAL digest
+ * every live language but German — and the 404 page — against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
  * (`real-digest.ts`: the production renderer over a fixture snapshot), and
  * judges each page with `language-purity.ts`.
  *
@@ -53,18 +53,18 @@ const PUBLISHERS: ReadonlySet<string> = new Set(catalogue.credits.map((c) => sho
 const USED = new Set<string>();
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 describe("translated pages speak only their own language (#449)", () => {

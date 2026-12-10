@@ -1,5 +1,5 @@
 /**
- * A road page from viafrei-api's proposed `listRoadSituations` (`WEB_API_SOURCES=road`): the main app's model (groups,
+ * A road page from viafrei-api's proposed `listRoadSituations`: the main app's model (groups,
  * one item per publication credited to every feed that read it, the counts, the main place), its fragment contract
  * read by `roadHeadOf`, the 301 for another spelling, and today's API (the operation not served) a 503, never a 404.
  */

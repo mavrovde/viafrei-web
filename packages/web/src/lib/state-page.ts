@@ -78,7 +78,7 @@ export type StatePageAnswer =
 
 export type StateIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string };
 
-/** The API's path (viafrei-web#13, `WEB_API_SOURCES` `state`): the site cache, the read deadline, the clock. */
+/** The API's path (viafrei-web#13): the site cache, the read deadline, the clock. */
 export type StateApiPath = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
 
 /**

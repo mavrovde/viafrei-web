@@ -1,5 +1,5 @@
 /**
- * #1120 in a browser, against the REAL built shell and the REAL digest renderer over the fixture (no database, no
+ * #1120 in a browser, against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no database, no
  * network), on Köln's place page — its cards carry OpenStreetMap, transit, charging, parking and road lines:
  *
  *  - the RAW server response (no script has run): every card footer that folds anything carries the short line and the
@@ -35,17 +35,17 @@ const DESKTOP = { width: 1280, height: 900 };
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The register's credit strings, dated as a line renders them (#804: the year of retrieval is the reader's year). */

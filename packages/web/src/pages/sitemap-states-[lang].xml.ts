@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ params }) => {
   // #49: a language other than de and en has no sitemap (`SITEMAP_LANGS`)
   if (!isLang(lang) || !isSitemapLang(lang)) return new Response(null, { status: 404 });
   const env = readEnv();
-  // viafrei-web#13: WEB_API_SOURCES=sitemaps reads the API's catalogue of the sixteen
+  // viafrei-web#13: reads the API's catalogue of the sixteen
   const list = await statesFromApi(env.apiUrl);
   // the list not answering serves the last list this process built (a 200, logged), else the 503
   return sitemapAnswer(`sitemap-states-${lang}`, list === null ? null : statesLangXml(lang, list), 300);

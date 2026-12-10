@@ -52,8 +52,8 @@ describe("the middleware answers the slots with the visitor's platform", () => {
   type Mw = (context: unknown, next: () => Promise<Response>) => Promise<Response>;
   beforeEach(() => {
     clearHeldPages();
-    // the pressure probe answers "not saturated"; every other digest read is a small fragment, so nothing leaves the test
-    vi.stubGlobal("fetch", (url: string) => Promise.resolve(url.endsWith("/internal/pressure") ? new Response("ok\n", { status: 200 }) : new Response("[]", { status: 200, headers: { "content-type": "application/json" } })));
+    // the pressure probe answers "not saturated"; every other read is a small answer, so nothing leaves the test
+    vi.stubGlobal("fetch", (url: string) => Promise.resolve(url.endsWith("/v1/pressure") ? new Response(JSON.stringify({ data: { state: "ok" } }), { status: 200, headers: { "content-type": "application/json" } }) : new Response("[]", { status: 200, headers: { "content-type": "application/json" } })));
   });
   afterEach(() => {
     vi.unstubAllGlobals();

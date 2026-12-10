@@ -169,7 +169,7 @@ export function renderNone(lang: Lang, q: string, nearest: Nearest | null): stri
 export type Nearest = { readonly item: string; readonly credits: string };
 
 /**
- * viafrei-web#13 (`WEB_API_SOURCES` `search`): the digest's kinds written from viafrei-api (`blocks/site-search.ts`), in
+ * viafrei-web#13: the digest's kinds written from viafrei-api (`blocks/site-search.ts`), in
  * the answer the digest gave; a query the API's rule refuses (folds to nothing) is no group, as the digest's null was.
  */
 async function askApi(lang: Lang, q: string, full: { readonly kind: Kind | null; readonly page: number } | null, api: ApiSearchOptions): Promise<Results> {

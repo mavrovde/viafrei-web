@@ -21,17 +21,17 @@ const PORT = 8972;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** A context whose every wait gives up after 2 s (owner 2026-10-26: no test timeout above 2 s). */
@@ -130,10 +130,10 @@ describe("#1112 chips are links: they work without JavaScript", () => {
 
     const nojs = await context({ viewport: { width: 1000, height: 900 }, javaScriptEnabled: false });
     const plain = await nojs.newPage();
-    const before = digest.hits.length;
+    const before = api.hits.length;
     await plain.goto(`${BASE}/de?at=dst:2891122`, { waitUntil: "networkidle" });
     expect(await pillLabel(plain)).toBe("Kassel-Wehlheiden");
-    expect(digest.hits.slice(before).some((h) => h.startsWith("/v1/place-cards") && h.includes("at=dst%3A2891122"))).toBe(true);
+    expect(api.hits.slice(before).some((h) => h.startsWith("/v1/place-cards") && h.includes("at=dst%3A2891122"))).toBe(true);
     // the position's link: the page itself — it answers, and no point stands in its address
     const res = await plain.goto(`${BASE}/de`, { waitUntil: "networkidle" });
     expect(res?.status()).toBe(200);

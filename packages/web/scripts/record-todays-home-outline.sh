@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Records test/fixtures/todays-home-outline.json: the outline of today's home page in every live language — every
 # heading (h1 to h4) in page order with its id and its text (figures as #), and the panels of "Deutschland jetzt" in
-# page order — as today's page renders it: this repository's home layout on the digest path (no WEB_API_SOURCES), its
-# live fragments from the pinned digest's own renderer (images.pin `digest`, run by e2e/real-digest.ts over its
-# fixture, no database and no network). Never typed by hand; the API path's home is held to it
+# page order — as the main app's last digest-rendered home rendered it: this repository's home layout of that time,
+# its live fragments from the pinned main app's own renderer (images.pin `digest`, run by e2e/real-digest.ts over its
+# fixture, no database and no network). A record of the page the API path replaced, kept as the parity reference. Never typed by hand; the API path's home is held to it
 # (test/home-parity.test.ts).
 #
 #   bash packages/web/scripts/record-todays-home-outline.sh

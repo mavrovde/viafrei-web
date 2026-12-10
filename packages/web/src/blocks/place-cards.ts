@@ -1,6 +1,6 @@
 /**
  * The shared place cards from viafrei-api (viafrei-web#13): the "around here" card set of the place page
- * (`WEB_API_SOURCES` `place`) and the exit page (`exit`), and later the station page. The main app writes them in its
+ * and the exit page (`exit`), and later the station page. The main app writes them in its
  * digest (`presentation/place-tiles.ts` over `cards/*`); here each card reads one released operation at the place's
  * point (`at=`) and the site writes every word around the answer's codes and numbers (`BLOCKS_COPY[lang].place`, the
  * main app's words unchanged).
@@ -35,7 +35,7 @@ import { isStationSlug, stationPath } from "../site/stations.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
-import { entryHtml, messageTextHtml, sourceNames, translatedNoteHtml, type Situation } from "./entry.js";
+import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
@@ -293,7 +293,6 @@ export async function readSpeedCell(cache: ApiCache, lang: Lang, at: string, t: 
   return { ...r, data: { ...r.data, official: within(r.data["official"]), osm: within(r.data["osm"]) } };
 }
 
-/** Every card's read, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks its neighbouring towns. */
 /** The most characters of `listRoadConditions`' `place` (its schema's maxLength). */
 export const ROAD_PLACE_MAX = 80;
 
@@ -306,6 +305,10 @@ export function placeParam(name: string | null | undefined): { readonly place?: 
   return n === "" ? {} : { place: [...n].slice(0, ROAD_PLACE_MAX).join("").trim() };
 }
 
+/**
+ * Every card's read, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks its neighbouring towns,
+ * `placeName` names the place to the road read (`placeParam`).
+ */
 export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string; readonly placeName?: string } = {}): Promise<PlaceCardReads> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const r = PLACE_RINGS_M;
@@ -998,10 +1001,18 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
   const counts = fill(c.roads.counts, { c: n((s) => s.kind === "closure"), j: n((s) => s.kind === "jam" || s.kind === "accident"), w: n((s) => s.kind === "roadworks"), d: fill(c.ring, { d }) });
   const at = atOf(r);
+  const ids = new Set<string>();
   const items = rows.map((s, i) => {
-    const id = `pr-${String(i)}`;
+    // the row's anchor is the event's (the same on every language's page, whatever the order); a row of no event, or a
+    // second row of the same event, keeps its place (an id is never written twice)
+    const key = (s.eventKey ?? "") === "" ? null : messageAnchor(s.eventKey ?? "");
+    const id = key === null || ids.has(key) ? `pr-${String(i)}` : key;
+    ids.add(id);
     const text = messageTextHtml(lang, s, page === null ? null : `${placePath("de", page)}#${id}`);
-    const entry = { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
+    // the German page quotes the description alone: the publisher's headline stands in the row's what line
+    const headline = lang === "de" && text !== null ? s.headline.trim() : "";
+    const what = headline === "" || headline === (s.description ?? "").trim() ? {} : { what: `${whatText(lang, s)} · ${headline}` };
+    const entry = { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), ...what, ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
     return `<li id="${id}">${entryHtml(lang, entry, at)}</li>`;
   });
   const note = translatedNoteHtml(lang, rows);

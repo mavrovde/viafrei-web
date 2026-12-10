@@ -1,5 +1,5 @@
 /**
- * The home from viafrei-api (`WEB_API_SOURCES=home`) renders what today's home renders: every heading in its order and
+ * The home from viafrei-api renders what today's home renders: every heading in its order and
  * every panel of "Deutschland jetzt" in its order, in every live language (`fixtures/todays-home-outline.json`,
  * recorded from today's page, never typed by hand: `bash packages/web/scripts/record-todays-home-outline.sh`, its
  * `_about` naming the commit and the pinned digest it was recorded from). Each port has its own test below:
@@ -84,14 +84,14 @@ async function apiAt(respond: Readonly<Record<string, (url: URL) => MockReply>> 
   return { url: `http://127.0.0.1:${String((s.address() as AddressInfo).port)}`, mock };
 }
 
-const SWITCHES = ["WEB_API_SOURCES", "WEB_HOME_SOURCE", "VIAFREI_API_URL", "VIAFREI_API_KEY"] as const;
-/** The home in `lang`: from the API at `api` (null: no `WEB_API_SOURCES` switch, the harness's own API). */
+const SWITCHES = ["VIAFREI_API_URL", "VIAFREI_API_KEY"] as const;
+/** The home in `lang`: from the API at `api` (null: no API address, the harness's own). */
 async function home(lang: Lang, api: string | null): Promise<string> {
   // each render starts from nothing kept, so a render shows its own reads only
   const kept = await pages.load("/src/lib/home-kept.ts");
   (kept["clearHomeKept"] as () => void)();
   for (const k of SWITCHES) delete process.env[k];
-  if (api !== null) Object.assign(process.env, { VIAFREI_API_URL: api, WEB_API_SOURCES: "home" });
+  if (api !== null) Object.assign(process.env, { VIAFREI_API_URL: api });
   try {
     return await pages.render(HOME, lang);
   } finally {

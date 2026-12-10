@@ -2,7 +2,8 @@
  * The site reads viafrei-api alone (owner 2026-12-10): no source file names a digest route (`/internal/…`), a digest
  * setting (`DIGEST_…`), the digest's address (`digestUrl`) or its client (`digestFetch`). A file that does is red.
  * The same holds for the site's scripts (`packages/web/scripts`, the repository's `scripts`), its browser suites
- * (`e2e`), the image (`Dockerfile`) and the local stack (`docker-compose.yml`).
+ * (`e2e`), its unit tests and their fixtures (`test`; this guard itself, which names the four, aside), the image
+ * (`Dockerfile`) and the local stack (`docker-compose.yml`).
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -11,8 +12,15 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const SRC = join(ROOT, "packages/web/src");
+/** The guard itself, which names what it looks for. */
+const SELF = fileURLToPath(import.meta.url);
+/**
+ * The main app's own test support, kept byte for byte for the parity tests that run the pinned platform's code beside
+ * the site's (`digest-support/`): it imports the platform's statements by their names (`PUNCTUALITY_DIGEST_SQL`).
+ */
+const PLATFORM_SUPPORT = join(ROOT, "packages/web/test/digest-support");
 /** Every place the guard reads, from the repository root: directories walked whole, files read as they are. */
-const SCOPES = ["packages/web/src", "packages/web/scripts", "packages/web/e2e", "scripts", "Dockerfile", "docker-compose.yml"] as const;
+const SCOPES = ["packages/web/src", "packages/web/scripts", "packages/web/e2e", "packages/web/test", "scripts", "Dockerfile", "docker-compose.yml"] as const;
 const TEXT = /\.(?:ts|astro|mjs|js|sh|txt|tsv|json|ya?ml|allow)$|(?:^|\/)(?:Dockerfile|docker-compose\.yml)$/u;
 const NAMES_DIGEST = /\/internal\/|DIGEST_|digestUrl|digestFetch/u;
 
@@ -31,11 +39,11 @@ describe("no source names the digest (the move to viafrei-api)", () => {
       .sort();
     expect(naming).toEqual([]);
   });
-  it("nor does a script, a browser suite, the Dockerfile or the compose file", () => {
+  it("nor does a script, a browser suite, a unit test, the Dockerfile or the compose file", () => {
     const files = SCOPES.flatMap((s) => {
       const p = join(ROOT, s);
       return statSync(p).isDirectory() ? walk(p) : [p];
-    }).filter((p) => TEXT.test(p.split("\\").join("/")));
+    }).filter((p) => p !== SELF && !p.startsWith(PLATFORM_SUPPORT) && TEXT.test(p.split("\\").join("/")));
     // the guard reads something in every scope: an empty walk is no pass
     for (const s of SCOPES) expect(files.some((p) => relative(ROOT, p).split("\\").join("/").startsWith(s)), s).toBe(true);
     const naming = files

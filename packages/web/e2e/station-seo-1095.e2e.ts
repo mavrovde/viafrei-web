@@ -1,5 +1,5 @@
 /**
- * #1095 against the BUILT shell and the REAL digest (`real-digest.ts`): two station pages — Köln Hbf (no town page in
+ * #1095 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`api-stand-in.ts`): two station pages — Köln Hbf (no town page in
  * the fixture) and Bonn Hbf (its Gemeinde's town page) — in German and English carry the head a search result is made
  * of: the title and the description of `stationMeta`, the station as the one h1, a visible lead naming it with its
  * Land, and a JSON-LD graph whose trail runs home → stations → the Land → (the town →) the station, every step a page
@@ -21,15 +21,15 @@ const PORT = 8819;
 const BASE = `http://127.0.0.1:${PORT}`;
 const ORIGIN = "https://viafrei.de";
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, IMPRESSUM_NAME: "SEO Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "SEO Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
 });
 afterAll(async () => {
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<{ status: number; body: string }> => {

@@ -61,14 +61,14 @@ describe("every database page resolves inside the request's budget (the routes, 
     "[lang]/autobahn/[road]/[...rest].astro",
     "[lang]/station.astro",
   ])("%s", (p) => {
-    expect(route(p)).toMatch(/withinBudget\(\{ baseUrl: env\.digestUrl, timeoutMs: env\.(?:tile|place)TimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\)/);
+    expect(route(p)).toMatch(/withinBudget\(\{ timeoutMs: env\.(?:tile|place)TimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\)/);
   });
   // 2.6.18 review N1: the real `onRequest`, driven once with a verified search engine and once with a person — the
   // budget is read off the locals the page would be handed, never off the middleware's source text.
   it("the middleware opens the budget for the request's class: eight seconds for a verified search engine, two for a person", async () => {
     type Mw = (context: unknown, next: () => Promise<Response>) => Promise<Response>;
     // the overload gate's pressure probe answers "not saturated"; the station-name list is an empty one
-    vi.stubGlobal("fetch", (url: string) => Promise.resolve(url.endsWith("/internal/pressure") ? new Response("ok\n", { status: 200 }) : new Response("[]", { status: 200, headers: { "content-type": "application/json" } })));
+    vi.stubGlobal("fetch", (url: string) => Promise.resolve(url.endsWith("/v1/pressure") ? new Response(JSON.stringify({ data: { state: "ok" } }), { status: 200, headers: { "content-type": "application/json" } }) : new Response("[]", { status: 200, headers: { "content-type": "application/json" } })));
     const { onRequest } = (await import("../src/middleware.js")) as unknown as { onRequest: Mw };
     const GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
     const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";

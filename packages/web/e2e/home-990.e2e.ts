@@ -79,7 +79,7 @@ describe("#990: the home, one topic in one place", () => {
       }
       expect(r.dayTiles).toBe(0);
       expect(r.groups).toEqual(["now-roads", "now-rail", "now-energy", "now-parking"]);
-      // the API stand-in serves every tile and fact; the motorway panel is the real digest's (`motorway-2116.e2e.ts` places it in the roads group)
+      // the API stand-in serves every tile and fact; the motorway panel is the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)'s (`motorway-2116.e2e.ts` places it in the roads group)
       expect(Object.keys(DOMAIN).filter((id) => id !== "motorway-top" && !r.panels.some((p) => p.id === id))).toEqual([]);
       for (const p of r.panels) {
         expect(p.inDay, p.id).toBe(false);

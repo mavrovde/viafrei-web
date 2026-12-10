@@ -6,13 +6,16 @@
  *
  * The rule this test holds: every rule of `motorway-page.css` that sets a property a site.css single-class rule also
  * sets ON THE SAME ELEMENT out-specifies that shared rule (more than one class) — the page scopes such a rule under its
- * container (`.motorway-page`) to get there — so it wins whatever the order. "The same element" is read from the real digest's rendered motorway fragments (every class list an
+ * container (`.motorway-page`) to get there — so it wins whatever the order. "The same element" is read from the site's
+ * own motorway pages rendered over the API mock (`fetchMotorwayPageFromApi`; every class list an
  * element there carries), never from a hand-kept list; and no `!important` anywhere. A test that found no such pair
  * would prove nothing, so the pairs it judged are counted and asserted present.
  */
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { beforeAll, describe, expect, it } from "vitest";
+import { createApiCache } from "../src/api/cache.js";
+import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
+import { API_BASE, createApiMock } from "./api-mock.js";
 
 const PAGE_CSS = new URL("../src/styles/motorway-page.css", import.meta.url);
 const SITE_CSS = new URL("../src/styles/site.css", import.meta.url);
@@ -94,36 +97,37 @@ export function unscopedOverrides(pageCss: string, siteCss: string, html: string
   return { bad, pairs };
 }
 
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
 let html = "";
 beforeAll(async () => {
-  digest = await startRealDigest();
-  for (const path of ["/internal/motorway/A7?lang=de", "/internal/motorway/A9?lang=de", "/internal/motorway/A10?lang=de", "/internal/motorway/A61?lang=de", "/internal/motorway/A7?lang=en"]) html += await (await fetch(`${digest.url}${path}`)).text();
+  for (const [lang, road] of [["de", "A7"], ["de", "A9"], ["de", "A10"], ["de", "A61"], ["en", "A7"]] as const) {
+    const m = createApiMock({ fields: "all" });
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
+    const r = await fetchMotorwayPageFromApi(lang, road, cache, {}, () => new Date("2026-12-10T10:00:00Z"));
+    if (r.kind === "page") html += r.html;
+  }
 }, 60_000);
-afterAll(async () => {
-  await digest.close();
-});
 
 describe("#1051: the motorway page's rules win over the shared sheet by scope, not by order", () => {
   const pageCss = readFileSync(PAGE_CSS, "utf8");
   const siteCss = readFileSync(SITE_CSS, "utf8");
 
-  it("the fragments were read, and carry the quiet line and the reference block (the A9's border crossing; the pairs this judges)", () => {
+  it("the pages were read, and carry the quiet line and its chips (the pairs this judges)", () => {
+    // the site's road page writes no reference block (`.mwk--compact` was the digest's); the quiet line's chips remain
     expect(html).toContain('id="mw-quiet"');
-    expect(html).toContain("mwk--compact");
+    expect(html).toContain("mwk-chip");
   });
 
   it("every override of a shared rule on the same element out-specifies it — and pairs were judged", () => {
     const r = unscopedOverrides(pageCss, siteCss, html);
     expect(r.bad).toEqual([]);
-    // at least the reference block (.mwk--compact on .pcard) and the panel head (.mwk__head on .pcard__head)
-    expect(r.pairs).toBeGreaterThanOrEqual(2);
+    // the pages' elements that carry a page class and a shared one were judged
+    expect(r.pairs).toBeGreaterThanOrEqual(1);
   });
 
-  it("the judge says no: the reference block's frame unscoped is named", () => {
-    const planted = pageCss.replace(".motorway-page .mwk--compact {", ".mwk--compact {");
+  it("the judge says no: the page's rules unscoped are named", () => {
+    const planted = pageCss.replaceAll(".motorway-page .", ".");
     expect(planted).not.toBe(pageCss);
-    expect(unscopedOverrides(planted, siteCss, html).bad.some((b) => b.startsWith(".mwk--compact vs .pcard"))).toBe(true);
+    expect(unscopedOverrides(planted, siteCss, html).bad).not.toEqual([]);
   });
 
   it("a chip of the quiet line carries no .pcard (a chip, not a card), and nothing here is !important", () => {

@@ -53,7 +53,7 @@ afterAll(async () => {
 });
 
 describe("tile embedding and isolation", () => {
-  it("embeds every live tile from the digest, one GET per tile per render, with its credit line in the default view", async () => {
+  it("embeds every live tile from the api, one GET per tile per render, with its credit line in the default view", async () => {
     await withApi({});
     const res = await fetch(`http://127.0.0.1:${PORT}/de`);
     expect(res.status).toBe(200);
@@ -383,7 +383,7 @@ describe("the shell", () => {
     }
   }, 120_000);
 
-  // #799 C15: on the built home with the REAL digest's fragments, the parking
+  // #799 C15: on the built home with the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)'s fragments, the parking
   // moment shows the lorry tile and then the city car-park tile, each with its
   // own title and only its own sources' credit lines, at 375 px with no overflow.
   it("shows the lorry tile and then the city car-park tile in the parking group of \"Deutschland jetzt\" (#990; the parking moment until then), each with its own sources, on REAL fragments (#799)", async () => {
@@ -483,7 +483,7 @@ describe("the shell", () => {
         expect(head!.bottom, `${lang}@390: the place headline is on the first screen`).toBeLessThanOrEqual(844);
         expect(sign!.top, `${lang}@390: the conversation follows the button`).toBeGreaterThan(button!.bottom);
         expect(await page.$eval(".hero .sign", (e) => e.getAttribute("data-live"))).toBe("1");
-        // every tile came from the real digest; every credit line on a tile is laid out, or folded WITH its tile's data in a
+        // every tile came from the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP); every credit line on a tile is laid out, or folded WITH its tile's data in a
         // fold whose visible summary names its publishers (FS-2026-11-06, FS1/FS3) — never folded away from data in view
         for (const id of EMBEDDED_TILES) expect(await page.$(`#tile-${id}:not(.is-error)`), id).not.toBeNull();
         const credits = await page.$$eval(".tile .credit", (ps) =>

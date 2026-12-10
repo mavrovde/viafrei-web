@@ -1,7 +1,7 @@
 /**
  * The Lighthouse gate (#381 item 7): mobile profile, the MEDIAN of five runs,
  * on /de, /en, /de/connect, /de/developers, /de/business, /de/fuel and /de/examples of the BUILT shell
- * fed by the real digest renderer over the fixture snapshot. Floors:
+ * fed by the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP). Floors:
  * performance ≥ 95, accessibility = 100, SEO ≥ 95, best practices ≥ 95.
  *
  * No audit is skipped. The home's 20-minute reload (owner 2026-10-03, D3 amended) is a script since the perf round

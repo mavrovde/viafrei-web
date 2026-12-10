@@ -1,5 +1,5 @@
 /**
- * The stretch page's no-script card pager and charging filter, from viafrei-api (`WEB_API_SOURCES=motorway`), where the
+ * The stretch page's no-script card pager and charging filter, from viafrei-api, where the
  * main app's digest answered them:
  *  - `?<card>=N` (#1061, a card's first N pages): the conditions read follows the API's own paging (`limit`, `cursor`
  *    from `meta.page.nextCursor`, released) for up to N pages, at most `MOTORWAY_PAGER_PAGES_MAX`, the situations of

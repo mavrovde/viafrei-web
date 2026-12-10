@@ -89,7 +89,7 @@ export type ChargingApiPath = {
 };
 
 /**
- * viafrei-web#13: a charging site's page from the API (`WEB_API_SOURCES` `charging`), the same answers as the
+ * viafrei-web#13: a charging site's page from the API, the same answers as the
  * digest's: a slug that cannot be a page → the 404 page, nothing asked; the API's 404 → the 404 page; another slug in
  * the answer (another wording of the same key) → 301; any other failure → 503. The page's around block is the place
  * cards of the site's point (`placeCardsArea`), asked once the site's point is known, headed as today's page heads

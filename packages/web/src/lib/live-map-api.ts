@@ -1,5 +1,5 @@
 /**
- * viafrei-web#97: the live map's three routes written from viafrei-api (`WEB_API_SOURCES=map`) — the home's figure,
+ * viafrei-web#97: the live map's three routes written from viafrei-api — the home's figure,
  * the overlay and the two geometry layers — in the same shape, headers and checks as the digest's pass-through
  * (`live-map.ts`), so the one script makes either live. The CC BY-SA delay layer (`l=sa`) is the API's
  * `getMapRailDelays`, kept apart from every other layer and credited by its own lines (`saLayerOf`).

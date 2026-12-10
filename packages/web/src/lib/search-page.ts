@@ -20,7 +20,7 @@ export type SearchPageAnswer = { readonly q: string; readonly html: string };
  */
 export const SEARCH_PAGE_TIMEOUT_MS = SETTINGS.searchPageTimeoutMs;
 
-/** `api`: viafrei-web#13 (`WEB_API_SOURCES` `search`), the digest's kinds written from viafrei-api (`blocks/site-search.ts`). */
+/** `api`: viafrei-web#13, the digest's kinds written from viafrei-api (`blocks/site-search.ts`). */
 export async function resolveSearchPage(lang: Lang, params: URLSearchParams, api: ApiSearchOptions): Promise<SearchPageAnswer> {
   const q = (params.get("q") ?? "").trim().slice(0, SEARCH_MAX * 2);
   const k = params.get("kind") ?? "";

@@ -1,5 +1,5 @@
 /**
- * #1032 in a real browser, against the BUILT shell and the REAL digest (`real-digest.ts`):
+ * #1032 in a real browser, against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`api-stand-in.ts`):
  *  - the related motorways on the crossings card: the fixture's motorways all begin at the A7's first point (54.8° N,
  *    9.4° E), and the A7 leaves their line there — so, by the one rule, the A7 begins or ends on each of them, and since
  *    2.5.8 also on those it meets at that interchange (the A6, the A8 and the A1): the A7's OWN end is at their Dreieck,
@@ -27,17 +27,17 @@ const NEAR_START = { latitude: 54.7551, longitude: 9.4999, accuracy: 20 };
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Related Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "related@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Related Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "related@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The colour of a lamp element's class (`mw-lamp--red` / `mwc-lamp--red` → red). */

@@ -26,7 +26,7 @@ const PORT = 8993;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 const M = 24321; // a month stamp inside the keep window (2026)
 const RECENT = [
@@ -36,14 +36,14 @@ const RECENT = [
 ];
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** A context whose every wait gives up after 2 s (owner 2026-10-26: no test timeout above 2 s), with recent places. */

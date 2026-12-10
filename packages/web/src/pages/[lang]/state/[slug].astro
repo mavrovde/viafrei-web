@@ -10,7 +10,7 @@ import { siteApiCache } from "../../../home/from-api.js";
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-// viafrei-web#13: WEB_API_SOURCES=state writes the page from viafrei-api; otherwise the digest's fragment
+// viafrei-web#13: writes the page from viafrei-api
 const a = await resolveStatePageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs });
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);

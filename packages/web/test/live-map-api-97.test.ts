@@ -244,7 +244,7 @@ describe("the geometry layers", () => {
   });
 });
 
-describe("the routes behind WEB_API_SOURCES=map", () => {
+describe("the live map's routes", () => {
   it("the home's figure: 200 in its fold with an ETag, 304 for the same tag, 504 without the lines", async () => {
     const { api } = mockApi();
     const r = await liveMapFigureFromApi(get("/fragment/live-map?lang=de"), api);

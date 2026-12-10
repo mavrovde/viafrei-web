@@ -18,7 +18,7 @@ export const GET: APIRoute = async ({ params }) => {
   // #49: a language other than de and en has no sitemap (`SITEMAP_LANGS`)
   if (!isLang(lang) || !isSitemapLang(lang)) return new Response(null, { status: 404 });
   const env = readEnv();
-  // viafrei-web#13: WEB_API_SOURCES=sitemaps reads the API's catalogue of exits (read live by the API, kept for hours
+  // viafrei-web#13: reads the API's catalogue of exits (read live by the API, kept for hours
   // here) through the list the exit pages' robots read (`readExits`): a held list is answered as held (degraded)
   const list = await readExits(sitemapApiCache(env.apiUrl));
   return sitemapAnswer(`sitemap-exits-${lang}`, list === null ? null : exitsLangXml(lang, list.entries), 180, list?.held === true);

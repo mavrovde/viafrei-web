@@ -1,5 +1,5 @@
 ---
-/** `/<lang>/fuel/<slug>` — one fuel station's page (#1076): 301 for another wording of its key, 404 for no such page, 503 when the digest (or, behind `WEB_API_SOURCES=fuel`, the API) does not answer. */
+/** `/<lang>/fuel/<slug>` — one fuel station's page (#1076): 301 for another wording of its key, 404 for no such page, 503 when the digest (or, behind the API) does not answer. */
 import EnergyPage from "../../../layouts/EnergyPage.astro";
 import { isLang } from "../../../i18n/index.js";
 import { readEnv } from "../../../lib/env.js";
@@ -10,7 +10,7 @@ import { siteApiCache } from "../../../home/from-api.js";
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-// WEB_API_SOURCES=fuel writes the page from viafrei-api (getFuelStation by the slug; off by default: the digest's fragment)
+// writes the page from viafrei-api (getFuelStation by the slug)
 const a = await resolveFuelPageFromApi(lang, Astro.params["slug"] ?? "", { cache: siteApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs });
 if (a.kind === "missing") return Astro.rewrite("/404");
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);

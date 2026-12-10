@@ -21,19 +21,19 @@ const ID = { IMPRESSUM_NAME: "Fold Probe", IMPRESSUM_STREET: "Probeweg 5", IMPRE
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const base = `http://127.0.0.1:${String(PORT)}`;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(path: string, stored?: Readonly<Record<string, unknown>>): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {

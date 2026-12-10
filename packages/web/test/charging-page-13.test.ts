@@ -1,5 +1,5 @@
 /**
- * One charging site's page from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=charging`): `getChargingSite` by the
+ * One charging site's page from viafrei-api (viafrei-web#13): `getChargingSite` by the
  * page's slug (the proposed `getChargingSite.chargingId`), `describeLocation` at its point, `listChargingOptions`
  * around it, the place cards of its point. The answers are the RECORDED ones (TankE's Ludwigstr. 6 in Köln, its two
  * 22 kW points stale; the location read at the Dom, 400 m away; the twenty sites around it), with the proposed

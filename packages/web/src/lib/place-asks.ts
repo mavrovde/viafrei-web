@@ -20,7 +20,7 @@
  * exactly the digest's.
  *
  * viafrei-web#110 (owner 2026-12-05: through viafrei-api, never a call to the MCP from the site): on the API path
- * (`WEB_API_SOURCES` `place`) the same five answers are read from the API's released operations at the place's point
+ * the same five answers are read from the API's released operations at the place's point
  * (`readPlaceAsks`) and said by the same sentences, credited through the register as the MCP's are.
  */
 import type { ApiCache } from "../api/cache.js";

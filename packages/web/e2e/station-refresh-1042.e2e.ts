@@ -1,5 +1,5 @@
 /**
- * #1042 "Refresh" criterion against the REAL built shell and the REAL digest (Köln Hbf's fixture board), in a real
+ * #1042 "Refresh" criterion against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (Köln Hbf's fixture board), in a real
  * browser with a fake clock: after the board's data changes, the departures card refreshes by itself at its cadence
  * (`STATION_LIVE_REFRESH_SECONDS.board`, 60 s) WITHOUT a page reload, the new rows replace the old ones in place; while
  * the tab is hidden (the Page Visibility API) no refresh is asked, and one is asked at once when it returns.
@@ -25,17 +25,17 @@ const WAIT = { timeout: 2000 } as const;
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The board card's refresh requests the page made. */

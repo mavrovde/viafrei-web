@@ -2,7 +2,7 @@
  * #891 (data-steward ruling 2026-10-21, O9 and K1–K6): the motorway page's parking list names what OpenStreetMap
  * holds near each site (the motorway wording, 300 m, "Erreichbarkeit nicht geprüft"), with the OpenStreetMap line
  * and the § 4.6 offer after the list; the map rings a drawn site whose OWN publisher states a present amenity,
- * labelled in human text, and draws nothing of OpenStreetMap. Driven against the BUILT shell and the REAL digest
+ * labelled in human text, and draws nothing of OpenStreetMap. Driven against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
  * (`real-motorway.ts`: every sixth Autobahn GmbH row states a WC, a restaurant and its fuel station, every tenth a
  * "kein WC"; every fourth asked row has a café 170 m and a WC 90 m off in OpenStreetMap).
  */
@@ -17,17 +17,17 @@ const PORT = 8841;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<string> => {

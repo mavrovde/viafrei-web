@@ -31,7 +31,7 @@ export function motorwayNearScript(lang: Lang): string {
 const HTML_HEADERS: Readonly<Record<string, string>> = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" };
 const empty = (status: number): Response => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
-/** The API path (`WEB_API_SOURCES` `motorway`): the cache and the read's time limit. */
+/** The API path: the cache and the read's time limit. */
 export type MotorwayNearApi = { readonly cache: ApiCache; readonly timeoutMs?: number };
 
 /**

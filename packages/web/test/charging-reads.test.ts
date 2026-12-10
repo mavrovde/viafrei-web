@@ -1,5 +1,5 @@
 /**
- * The API reads of one charging page (`WEB_API_SOURCES=charging`), counted on the API mock: the count per operation is
+ * The API reads of one charging page, counted on the API mock: the count per operation is
  * pinned, so a read added to the page is a decision a test sees. And a refused read: a card's is that card's error
  * line on a page that stands (200); the site's own, the one read the page cannot stand without, is asked again when the
  * API's admission refuses it (429) and nothing is held.

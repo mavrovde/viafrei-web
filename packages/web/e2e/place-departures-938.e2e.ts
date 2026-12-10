@@ -1,5 +1,5 @@
 /**
- * #938 E1 against the REAL built shell and the REAL digest renderer over the fixture (no database, no network), at
+ * #938 E1 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no database, no network), at
  * 390 px: on Köln's place page, the "more" fold under Köln Hbf's departures, pressed three times, appends fifteen
  * further departures in time order — none twice — through the card pager's own script, moving the focus to the first
  * new one and saying so politely; the page still carries no more inline scripts than before. Without JavaScript the
@@ -24,17 +24,17 @@ const HBF = encodeURIComponent("de:05315:11201");
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** Köln Hbf's entry on the stations card: the list item holding the fold whose step asks for its stop. */

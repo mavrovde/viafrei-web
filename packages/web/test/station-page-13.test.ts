@@ -1,5 +1,5 @@
 /**
- * The station page from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=station`): `getStationPage` by the page's slug
+ * The station page from viafrei-api (viafrei-web#13): `getStationPage` by the page's slug
  * (the proposed `getStationPage.stationId`, its SYNTHETIC header example), `listStationDepartures` and
  * `listStationFacilities` as recorded at Köln (`api-snapshots/`), the place cards of the station's point. Today's
  * sections in today's order are held by `station-parity.test.ts`. Every outcome: the page, an unknown slug (404 once the API takes slugs, 503 while proposed), a failed read (503), another spelling and a renamed station
@@ -300,7 +300,7 @@ describe("the station page from the API", () => {
     const src = readFileSync(new URL("../src/pages/[lang]/station/[slug].astro", import.meta.url), "utf8");
     expect(src).toMatch(/const a = await resolveStationPageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: withinBudget\(/u);
     expect(src).toMatch(/if \(params\.get\("access"\) === "1" && !params\.has\("stepfree"\)\) params\.set\("stepfree", "1"\);/u);
-    expect(src).not.toMatch(/digestUrl|resolveStationPage\(/u);
+    expect(src).not.toMatch(/resolveStationPage\(/u);
   });
 });
 

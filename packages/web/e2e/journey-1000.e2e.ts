@@ -1,6 +1,6 @@
 /**
- * #1000 (2.3.23), the owner's journey in a real browser against the BUILT shell and the REAL digest
- * (`real-digest.ts`): from a motorway to the motorway it crosses, to a town along it, to a neighbouring town, and
+ * #1000 (2.3.23), the owner's journey in a real browser against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
+ * (`api-stand-in.ts`): from a motorway to the motorway it crosses, to a town along it, to a neighbouring town, and
  * back to a motorway — each step one click, each showing its live state with its Stand, and the state a link carries
  * the state its target shows. Then a crawl of three hops from a motorway page and a place page: no link lands on a
  * missing or empty page, and no page is a dead end.
@@ -20,17 +20,17 @@ const PORT = 8817;
 const BASE = `http://127.0.0.1:${PORT}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The colour of a lamp element's class (`mw-lamp--red` → red). */

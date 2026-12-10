@@ -1,7 +1,7 @@
 /**
  * #890: "around you" on a motorway page, in a real browser with an EMULATED
  * position (owner rule: UI flows are driven in a browser), against the BUILT
- * shell and the real digest (`real-digest.ts`: the fixture A7). The switch is
+ * shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`real-digest.ts`: the fixture A7). The switch is
  * on for this shell only (`VF_MOTORWAY_AROUND=1`); the default shell carries
  * no position bar at all (G5).
  */
@@ -39,21 +39,21 @@ const OFF = { latitude: 52.5512, longitude: 9.15, accuracy: 20 };
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1" }));
-  shells.push(await startShell(OFF_PORT, { ...ID, VIAFREI_API_URL: digest.url }));
+  api = await startApiStandIn();
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1" }));
+  shells.push(await startShell(OFF_PORT, { ...ID, VIAFREI_API_URL: api.url }));
   const csv = A7_ROW + readFileSync(join(HERE, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8");
   execFileSync(process.execPath, [join(HERE, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", GEO_FILE, "--min-de-ranges", "1"], { input: csv, encoding: "utf8" });
-  shells.push(await startShell(IP_PORT, { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1", GEOIP_FILE: GEO_FILE }));
+  shells.push(await startShell(IP_PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1", GEOIP_FILE: GEO_FILE }));
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();
-  await digest?.close();
+  await api?.close();
   rmSync(GEO_DIR, { recursive: true, force: true });
 });
 

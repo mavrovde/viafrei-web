@@ -1,5 +1,5 @@
 /**
- * The Land pages from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=state`): `listStateRoadConditions` (the Land's
+ * The Land pages from viafrei-api (viafrei-web#13): `listStateRoadConditions` (the Land's
  * motorways, and its jams), `getNationalSummary`'s punctuality, `listStateServiceAlerts` and `listStateWeatherWarnings`
  * as recorded for Nordrhein-Westfalen (`api-snapshots/`), with the proposed `StateConditionsData.roads`,
  * `AreaPunctuality.slug` and `getStateFacts` (their SYNTHETIC examples). The jams read is the recorded answer with its
@@ -355,13 +355,11 @@ describe("the Land page from the API", () => {
     expect(idx.kind === "page" ? idx.html : "").not.toMatch(FUEL);
   });
 
-  it("answers from the API only behind WEB_API_SOURCES=state", () => {
+  it("answers from the API", () => {
     const p = readFileSync(new URL("../src/pages/[lang]/state/[slug].astro", import.meta.url), "utf8");
     expect(p).toMatch(/const a = await resolveStatePageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
-    expect(p).not.toContain("digestUrl");
     const i = readFileSync(new URL("../src/pages/[lang]/states.astro", import.meta.url), "utf8");
     expect(i).toMatch(/const a = await resolveStateIndexFromApi\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
-    expect(i).not.toContain("digestUrl");
   });
 });
 

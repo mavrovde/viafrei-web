@@ -1,5 +1,5 @@
 /**
- * #15: a motorway's stretch, direction and layer pages from viafrei-api (`WEB_API_SOURCES=motorway`): the address read in
+ * #15: a motorway's stretch, direction and layer pages from viafrei-api: the address read in
  * the web against the API's junctions, the conditions asked for the stretch and carriageway, the canonical path (a 301
  * for another spelling, a 303 for the form), a layer choice leaving the other layers' cards out; the home's commute
  * card cut from the API's road page; a card's no-script pager (the API's cursor), a search, the type filter and the

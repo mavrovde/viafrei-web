@@ -1,5 +1,5 @@
 /**
- * Review S2 of 2.3.23, against the BUILT shell and the REAL digest (`real-digest.ts`), in a real browser:
+ * Review S2 of 2.3.23, against the BUILT shell and the API stand-in (`api-stand-in.ts`; the clock is `real-digest.ts` NOW), in a real browser:
  *
  *  - #997: on /de/autobahn/a4 (the planted A4) the description's junction, Kreuz and roadworks figures are links, and
  *    following each lands on its panel — with JavaScript and with JavaScript off;
@@ -27,17 +27,17 @@ const ID = { IMPRESSUM_NAME: "Panels Probe", IMPRESSUM_STREET: "Probeweg 9", IMP
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(road: string, js: boolean, width = 1200, lang: Lang = "de"): Promise<{ ctx: BrowserContext; page: Page }> {

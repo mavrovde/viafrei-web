@@ -2,8 +2,7 @@
  * The fuel page's board when its group reads viafrei-api (viafrei-web#13): the API's site-only board
  * (`GET /v1/fuel/board`), read on every view and rendered by `blocks/fuel-board.ts` (`fuel-board.test.ts`,
  * `fuel-board-parity.test.ts`); when it does not answer, or its answer does not hold, the board's section says the list
- * is not available, as the live page does, in every language, naming no fuel source; and the page-group switch
- * `WEB_API_SOURCES`.
+ * is not available, as the live page does, in every language, naming no fuel source.
  */
 import { readFileSync } from "node:fs";
 import { all, classesOf, text } from "@viafrei/design/testing";

@@ -1,5 +1,5 @@
 /**
- * #19: the motorway index from viafrei-api (`WEB_API_SOURCES=motorway`): every motorway with its counts, lamp and
+ * #19: the motorway index from viafrei-api: every motorway with its counts, lamp and
  * connections, most affected first; the summary summed from the same rows and written as the page's description; a
  * number search; a town or junction search asked as `listMotorways` `q` (proposed), its junctions listed and linked.
  */

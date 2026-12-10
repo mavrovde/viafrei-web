@@ -1,5 +1,5 @@
 /**
- * #1043 (station pages (c)) against the REAL built shell and the REAL digest, in a real browser: a U-Bahn station
+ * #1043 (station pages (c)) against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP), in a real browser: a U-Bahn station
  * (Berlin U Hermannplatz), a Köln Stadtbahn station (Neumarkt) and an interchange (Köln Hbf) each have a page that
  * says what serves it — the pictograms in the page's language — the U-Bahn's board paints the U7 in the timetable's
  * line colour and says which row is the plan, the Stadtbahn station lists KVB's lifts and escalators by their number
@@ -16,17 +16,17 @@ const PORT = 9001;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const open = async (lang: "de" | "en", slug: string): Promise<Page> => {

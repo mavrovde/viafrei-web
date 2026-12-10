@@ -6,7 +6,7 @@
  *    the live part and the cards as they came; else (no list held, a slug the list does not name) the 503 as before —
  *    the shell cannot vouch for a slug the digest has not named;
  *  - an answer that is not the page (another shape, a 4xx) is never dressed as loading;
- *  - the list rides as a third column of `/internal/station/list`, and an old two-column list still parses.
+ *  - the list rides as a third column of the station list, and an old two-column list still parses.
  * The page's script that fills a loading part in place is proven in a real browser (`e2e/station-246.e2e.ts`).
  */
 import { describe, expect, it } from "vitest";

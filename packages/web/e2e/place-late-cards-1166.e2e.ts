@@ -25,13 +25,13 @@ const CEILING_MS = 2_000;
  */
 const TRANSPORT_MS = 50;
 let shell: ChildProcess;
-let digest: Server;
+let front: Server;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 const held: ServerResponse[] = [];
 
 beforeAll(async () => {
   api = await startApiStandIn();
-  digest = createServer((req, res) => {
+  front = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "stub:/");
     // the saturated person pool: the cards never come within the ceiling; nor does the key of the slug "stauhausen"
     if (url.pathname === "/v1/place-cards" || (url.pathname === "/v1/places/resolve" && (url.searchParams.get("q") ?? url.searchParams.get("slug") ?? "").includes("stauhausen"))) {
@@ -44,14 +44,14 @@ beforeAll(async () => {
       .then(async (r) => res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" }).end(Buffer.from(await r.arrayBuffer())))
       .catch(() => res.writeHead(502).end());
   });
-  await new Promise<void>((r) => digest.listen(0, "127.0.0.1", () => r()));
-  const url = `http://127.0.0.1:${String((digest.address() as AddressInfo).port)}`;
+  await new Promise<void>((r) => front.listen(0, "127.0.0.1", () => r()));
+  const url = `http://127.0.0.1:${String((front.address() as AddressInfo).port)}`;
   shell = await startShell(PORT, { VIAFREI_API_URL: url, WEB_TILE_TIMEOUT_MS: "", WEB_PLACE_TIMEOUT_MS: "" });
 });
 afterAll(async () => {
   shell?.kill();
   for (const r of held) r.destroy();
-  await new Promise<void>((r) => (digest ? digest.close(() => r()) : r()));
+  await new Promise<void>((r) => (front ? front.close(() => r()) : r()));
   await api?.close();
 });
 

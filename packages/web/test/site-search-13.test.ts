@@ -1,5 +1,5 @@
 /**
- * The site search from viafrei-api (viafrei-web#13, `WEB_API_SOURCES` `search`): the digest's kinds (motorways, roads,
+ * The site search from viafrei-api (viafrei-web#13): the digest's kinds (motorways, roads,
  * places, stations, exits, addresses, points of interest) read from the API and written in the digest's answer, merged
  * with the shell's own kinds as before. Each outcome: found, empty, no query, the API down, one kind failing, an answer
  * without those fields (those kinds said missing, never guessed), and a family whose line the answer does

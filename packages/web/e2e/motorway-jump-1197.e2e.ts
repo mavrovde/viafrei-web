@@ -32,20 +32,20 @@ const BACK_MAX = 4;
 const TRACE_MS = 1_500;
 const ENGINES: readonly (readonly [string, BrowserType])[] = [["chromium", chromium]];
 
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const browsers = new Map<string, Browser>();
 const url = (path: string): string => `http://127.0.0.1:${String(PORT)}${path}`;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1" });
   for (const [name, type] of ENGINES) browsers.set(name, await type.launch());
 });
 afterAll(async () => {
   for (const b of browsers.values()) await b.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The recorder: every scroll event and every frame, from `window.__vfStart()` for TRACE_MS. */

@@ -1,5 +1,5 @@
 /**
- * A Land page and the index of the sixteen from the API (`WEB_API_SOURCES` `state`, viafrei-web#13), written in the
+ * A Land page and the index of the sixteen from the API (viafrei-web#13), written in the
  * main app's Land fragment contract (`renderStatePage` / `renderStateIndex` in its digest) so `StatePage.astro` and
  * `StatesPage.astro` render them unchanged: the root carries the head (`data-title`, `data-description`, `data-land`,
  * `data-land-name`, `data-lastmod`, read and stripped by `stateHeadOf`), the first block (`#page-first`, lifted by

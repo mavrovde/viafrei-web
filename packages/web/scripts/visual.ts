@@ -2,7 +2,7 @@
  * The visual gate (#381 item 6; owner 2026-10-03: "Linux baselines in CI").
  *
  * Every page of the map in German and English, at 375, 768 and 1280 px, light
- * and dark — 84 full-page screenshots of the BUILT shell fed by the real digest
+ * and dark — 84 full-page screenshots of the BUILT shell fed by the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
  * renderer over the fixture snapshot (fixed clock) — compared with the
  * committed baselines in `e2e/__screenshots__/linux/`, at most 0.2 % of the
  * pixels of any image may differ (`MAX_DIFF_RATIO`). The BROWSER's clock is

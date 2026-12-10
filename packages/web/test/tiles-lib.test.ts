@@ -70,7 +70,7 @@ describe("readEnv — the shell's whole configuration", () => {
     expect(message).not.toContain("short-key");
     // the main app's 2.6.60: the old MCP process's two origins are read no more
     expect(readEnv({ MCP_INTERNAL_URL: "http://mcp:8788", FUEL_REFRESH_URL: "http://mcp:8788" })).toEqual(readEnv({}));
-    const env = readEnv({ DATABASE_URL: "postgresql://x", DIGEST_DATABASE_URL: "postgresql://y" });
+    const env = readEnv({ DATABASE_URL: "postgresql://x", OTHER_DATABASE_URL: "postgresql://y" });
     expect(JSON.stringify(env)).not.toContain("postgres");
   });
 });

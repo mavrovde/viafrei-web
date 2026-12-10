@@ -1,5 +1,5 @@
 /**
- * #1075 against the REAL built shell and the REAL digest, in a real browser: a VBB station-entrance row (the step-free
+ * #1075 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP), in a real browser: a VBB station-entrance row (the step-free
  * survey table's `vbb_haltestellenzugaenge`) rides on its stop in the place page's stations card, said as the VBB's
  * survey with its lift count — never as working lifts, never with a BFRK data status — and the VBB's own credit line
  * travels with the card, in German and in English. (A page without the row names no VBB: the card's unit suite holds
@@ -21,17 +21,17 @@ const CREDIT = "Aufzüge und Zugänge: VBB Verkehrsverbund Berlin-Brandenburg Gm
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The place page with every fold opened, as a person's click opens it. */

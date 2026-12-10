@@ -1,6 +1,6 @@
 /**
- * 2.1.16 (#716 C+D) against the BUILT shell and the REAL digest
- * (`real-digest.ts`): the home's motorway catalogue in every language, the
+ * 2.1.16 (#716 C+D) against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
+ * (`api-stand-in.ts`): the home's motorway catalogue in every language, the
  * index's search and order (a GET form that works with no script; a variant is
  * `noindex` with the bare index as its canonical), its overview map, and the
  * full "ask your assistant" block on a motorway page in every language — the
@@ -21,17 +21,17 @@ const PORT = 8817;
 const BASE = `http://127.0.0.1:${PORT}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<{ status: number; body: string; headers: Headers }> => {

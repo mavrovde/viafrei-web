@@ -1,5 +1,5 @@
 /**
- * #939 and #938 B4 against the REAL built shell and the REAL digest renderer over the production-scale fixture (no
+ * #939 and #938 B4 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no
  * database, no network), at 390 px:
  *
  *  - every card of the Köln place page carries its ↻; without JavaScript it is a link to the page at the card;
@@ -23,17 +23,17 @@ const PHONE = { width: 390, height: 844 };
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The card requests a page made, with their status and the validator they sent. */

@@ -1,5 +1,5 @@
 /**
- * The motorway index's "near your place" block from viafrei-api (`WEB_API_SOURCES=motorway`): `listMotorways` with
+ * The motorway index's "near your place" block from viafrei-api: `listMotorways` with
  * `at` (a position on the API's rounded cell grid, or a Gemeinde's `ags:` key) and `radius_m`, the place named by
  * `getLocation` (a position) or `getPlaceOverview` (a place page's slug). Every read is the visitor's own: never stored,
  * never served from the heap (`visitor`), never logged. The block is the one the main app's digest wrote

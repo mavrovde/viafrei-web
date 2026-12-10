@@ -24,7 +24,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { CELL_DEG as DIGEST_CELL } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
+import { CELL_DEG as PLATFORM_CELL } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
 import { placePath as digestPlacePath } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/paths.js";
 import { SPOT_MAX_ACC } from "../../../.pinned/app/packages/digest/dist/src/analysis/spot.js";
 import { openGeoIp, parseIp, type GeoIp } from "../src/location/geoip.js";
@@ -214,7 +214,7 @@ describe("the server rung", () => {
 });
 
 describe("pins to the digest, which the site may not import at runtime", () => {
-  it("the cell grid is the digest's", () => expect(CELL_DEG).toEqual(DIGEST_CELL));
+  it("the cell grid is the digest's", () => expect(CELL_DEG).toEqual(PLATFORM_CELL));
   it("the place slug and paths are the digest's, in every language", () => {
     // #892: with no stored slug loaded, the digest's link is the name through THE builder — the site's copy of it
     for (const [ags, name, slug] of [["05315000", "Köln", "koeln"], ["15002000", "Halle (Saale)", "halle-saale"], ["16055000", "Weißenfels", "weissenfels"]] as const) {

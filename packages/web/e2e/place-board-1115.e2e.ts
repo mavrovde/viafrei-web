@@ -1,5 +1,5 @@
 /**
- * #1115 against the REAL built shell and the REAL digest (Köln's fixture stations card), the browser half of the
+ * #1115 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (Köln's fixture stations card), the browser half of the
  * issue's 360 px criterion, light and dark: on Köln's place page the page scrolls sideways nowhere, every stop's
  * departure table stays inside the card, the platform and state cells are not clipped, and the first two stops show
  * their departure rows in full — no inner scroll box hides them. The markup half (every stop in full, no "more stops",
@@ -19,17 +19,17 @@ const BASE = `http://127.0.0.1:${String(PORT)}`;
 const CARD = "#pcard-stations";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 describe("#1115: the stations card at 360 px reads as a board, no part of it clipped or scrolled away", () => {

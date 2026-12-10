@@ -16,19 +16,19 @@ const BASE = `http://127.0.0.1:${String(PORT)}`;
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let mcp: Awaited<ReturnType<typeof startMcpStub>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
+  api = await startApiStandIn();
   mcp = await startMcpStub();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
   await mcp?.close();
 });
 

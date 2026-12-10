@@ -37,7 +37,7 @@ const BASE = `http://127.0.0.1:${String(PORT)}`;
 const HERE = dirname(fileURLToPath(import.meta.url));
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 /** The route map's pages (not its redirects, not its identity files), and the dynamic families, in every language. */
 function paths(): string[] {
@@ -64,8 +64,8 @@ type Seen = { readonly path: string; readonly status: number; readonly html: str
 const inventory: Seen[] = [];
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
   for (const path of paths()) {
     const r = await fetch(`${BASE}${path}`, { redirect: "manual", headers: { "accept-language": "de" } });
@@ -75,7 +75,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const pages = (): Seen[] => inventory.filter((s) => (s.status === 200 || s.status === 404) && /^<!doctype html/i.test(s.html));

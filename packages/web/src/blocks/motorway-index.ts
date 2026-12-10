@@ -1,5 +1,5 @@
 /**
- * The motorway index from viafrei-api (`WEB_API_SOURCES=motorway`): `listMotorways` (every motorway, its counts now,
+ * The motorway index from viafrei-api: `listMotorways` (every motorway, its counts now,
  * its lamp, the motorways it meets) and the live map (`readLiveMap`), written as the main app's digest wrote the index
  * (`renderMotorwayIndex`): the Stand line, the national summary with the map's thumbnail, the GET form, a number
  * search's line, the overview map, the list (shield, lamp, counts, connections), its notes and the credits. The summary

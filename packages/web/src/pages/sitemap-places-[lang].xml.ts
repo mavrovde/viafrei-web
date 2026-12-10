@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ params }) => {
   // #49: a language other than de and en has no sitemap (`SITEMAP_LANGS`)
   if (!isLang(lang) || !isSitemapLang(lang)) return new Response(null, { status: 404 });
   const env = readEnv();
-  // viafrei-web#13: WEB_API_SOURCES=sitemaps reads the API's catalogue (places of 10 000 people or more, the largest first)
+  // viafrei-web#13: reads the API's catalogue (places of 10 000 people or more, the largest first)
   const slugs = await placeSlugsFromApi(env.apiUrl);
   // the list not answering serves the last list this process built (a 200, logged), else the 503
   return sitemapAnswer(`sitemap-places-${lang}`, slugs === null || slugs.length === 0 ? null : placesLangXml(lang, slugs), 300);

@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
-import { PLACE_CARD_IDS as DIGEST_IDS } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
+import { PLACE_CARD_IDS as PLATFORM_IDS } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
 import { PLACE_CARD_IDS, RETIRED_BOARD_KEY, TOPICS_JS, TOPICS_STORE, applyTopics, barAfterFirst, isFilteredView, topicBarHtml, topicCardsOf, topicSumHtml, topicsOf, topicsQuery, topicsScript } from "../src/lib/topic-filter.js";
 import { filterCopy } from "../src/lib/motorway-filter.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -27,7 +27,7 @@ const q = (s: string): URLSearchParams => new URLSearchParams(s);
 
 describe("the topics are the digest's cards", () => {
   it("the ids are the digest's PLACE_CARD_IDS, in its order (this package imports no database package, so the list is restated and pinned)", () => {
-    expect([...PLACE_CARD_IDS]).toEqual([...DIGEST_IDS]);
+    expect([...PLACE_CARD_IDS]).toEqual([...PLATFORM_IDS]);
   });
   it("the digest still prints the shape the filter reads: the article's class and id, the h3 title and its icon span", () => {
     const tiles = readFileSync(join(HERE, "..", "..", "..", ".pinned", "app", "packages", "digest", "dist", "src", "presentation", "place-tiles.js"), "utf8");

@@ -11,7 +11,7 @@ import { XML_HEADERS, indexFiles, sitemapIndexXml } from "../site/sitemaps.js";
 
 export const GET: APIRoute = async () => {
   const env = readEnv();
-  // viafrei-web#13: WEB_API_SOURCES=sitemaps dates the files from the API's catalogue (the same cache as the files')
+  // viafrei-web#13: dates the files from the API's catalogue (the same cache as the files')
   const d = await readIndexDays(sitemapApiCache(env.apiUrl));
   return new Response(sitemapIndexXml(indexFiles(d.exits, d.stations, d.roads, d.states)), { headers: XML_HEADERS });
 };

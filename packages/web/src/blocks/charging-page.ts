@@ -1,5 +1,5 @@
 /**
- * One charging site's page from viafrei-api (`WEB_API_SOURCES` `charging`, viafrei-web#13), written in the main app's
+ * One charging site's page from viafrei-api (viafrei-web#13), written in the main app's
  * charging page fragment contract (`renderChargingPage` in its digest), so `energyHeadOf` and `EnergyPage.astro` render
  * it unchanged: the root carries the head (`data-h1`, `data-title`, `data-description`, `data-name`, `data-street`,
  * `data-postcode`, `data-city`), then the first block (the lamp, "2/4 frei · 150 kW · CCS2, Typ 2", the Stand, the map

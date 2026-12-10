@@ -1,5 +1,5 @@
 /**
- * A motorway page's fuel layer from viafrei-api (`WEB_API_SOURCES` `motorway`): `GET /v1/motorways/{road}/fuel-options`
+ * A motorway page's fuel layer from viafrei-api: `GET /v1/motorways/{road}/fuel-options`
  * (proposed, `listMotorwayFuelOptions`: site key only, private, never kept), for a person's view only — the same gate,
  * headers and root as the digest's fragment (`lib/motorway-fuel.ts`, steward M16–M22), written as the main app's
  * `renderMotorwayFuel`: the title, the disclosure (the cap and the API's held window), each station at its service area

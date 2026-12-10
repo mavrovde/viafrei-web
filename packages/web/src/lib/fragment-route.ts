@@ -186,7 +186,7 @@ export async function stationSuggestRoute(req: Request, api: ApiSearchOptions): 
  * and the shell's own (pages, News), merged. What was typed travels in the body, never in an address, and is kept by
  * nobody (no-store; nothing logs it).
  */
-/** `api`: viafrei-web#13 (`WEB_API_SOURCES` `search`), the digest's kinds written from viafrei-api. */
+/** `api`: viafrei-web#13, the digest's kinds written from viafrei-api. */
 export async function siteSearchRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
   if (req.method !== "POST") return empty(405);
   const b = await bodyOf(req);

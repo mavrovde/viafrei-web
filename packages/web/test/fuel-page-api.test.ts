@@ -1,5 +1,5 @@
 /**
- * A fuel station's page and its price block from viafrei-api (`WEB_API_SOURCES=fuel`): `getFuelStation` by the page's
+ * A fuel station's page and its price block from viafrei-api: `getFuelStation` by the page's
  * slug (proposed), the whereabouts by `describeLocation`, the fragment contract read by `energyHeadOf`, no price on the
  * page itself, the prices for a person's view only and only under the Tankerkönig ruling's line and note.
  */

@@ -1,12 +1,11 @@
 /**
  * #1141: the shell hands nginx's user-agent class (`X-VF-Agent-Class`, the edge configuration `$vf_ua_class`) to every
- * fragment it asks of the digest, so the digest reads a crawler's page on its own pool. Covered here:
+ * fragment it asks, so the source reads a crawler's page on its own pool. Covered here:
  *  - the closed list: only `search`, `crawler`, `seo` pass; anything else sends no header (a person, as before);
- *  - `digestFetch` inside a request's scope sends the class, outside it sends nothing, and keeps the caller's headers;
  *  - a real fetcher's DEFAULT path (`getFragment`, no `fetchImpl`) carries it;
  *  - the middleware opens the scope around the whole request — a fragment fetched while the body is being read (a
  *    late part of a streamed render) carries it too — and a request without the header sends none;
- *  - every fetcher in `src/lib/` defaults to `digestFetch` (a sweep, so a new fetcher cannot forget it).
+ *  - no fetcher in `src/lib/` defaults to the bare global fetch (a sweep, so a new fetcher cannot forget the class).
  * No network: the global fetch is a recording fake.
  */
 import { readFileSync, readdirSync } from "node:fs";
@@ -24,7 +23,7 @@ beforeEach(() => {
   seen = [];
   vi.stubGlobal("fetch", (url: string, init?: RequestInit) => {
     // #1184: the overload gate's pressure probe is not a fragment: answered "ok" (no overload) and not recorded
-    if (url.endsWith("/internal/pressure")) return Promise.resolve(new Response("ok\n", { status: 200 }));
+    if (url.endsWith("/v1/pressure")) return Promise.resolve(new Response(JSON.stringify({ data: { state: "ok" } }), { status: 200, headers: { "content-type": "application/json" } }));
     const h = new Headers(init?.headers);
     seen.push({ url, cls: h.get(AGENT_CLASS_HEADER), accept: h.get("accept") });
     return Promise.resolve(new Response('<p class="x">ok</p>', { status: 200, headers: { "content-type": "text/html" } }));

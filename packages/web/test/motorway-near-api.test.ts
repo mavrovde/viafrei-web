@@ -1,5 +1,5 @@
 /**
- * #18: the motorway index's "near your place" block from viafrei-api (`WEB_API_SOURCES=motorway`): `listMotorways` with
+ * #18: the motorway index's "near your place" block from viafrei-api: `listMotorways` with
  * `at` on the API's cell grid and the radius, the place named by `describeLocation` or `getPlaceOverview`, every read
  * the visitor's own; an `ags:` key named by `getPlaceByAgs` (proposed: until the API offers it, no answer).
  */

@@ -8,7 +8,7 @@
  *
  * - charging: every `charging_static` feed of `CHARGING_FEEDS` (the profile that
  *   writes `charging_sites`), except the Ladesäulenregister, which the tile's
- *   statement leaves out (`PLACES_DIGEST_SQL`);
+ *   statement leaves out (the place tiles' statement);
  * - parking: every feed of the Mobilithek, Hamburg and direct registries whose
  *   loader writes facilities into the SHARED `parking_facilities` table — an
  *   ODbL or share-alike row goes to its own table, which the tile never reads,

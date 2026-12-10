@@ -1,5 +1,5 @@
 /**
- * The road pages of #1027 against the BUILT shell and the REAL digest (`real-digest.ts`, whose road rows are read by the
+ * The road pages of #1027 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`real-digest.ts`, whose road rows are read by the
  * digest's own `createRoadService` and rendered by its own `renderRoadPage`): the two examples llms.txt names answer
  * 200 in every language with the road's own title; the per-language roads sitemap lists exactly the indexable roads;
  * another spelling is a 301 and a road with no page the 404 page; and the two states the shell answers 503 for — the
@@ -18,15 +18,15 @@ const PORT = 8927;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const ENV = { IMPRESSUM_NAME: "Road Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "road@example.invalid" };
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, ...ENV });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, ...ENV });
 });
 afterAll(async () => {
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The road ids a roads sitemap lists in its language (`<loc>https://viafrei.de/<lang>/road/<id></loc>`). */

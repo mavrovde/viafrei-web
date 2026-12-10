@@ -2,7 +2,7 @@
  * #1001 (owner 2026-10-24: "It should be clear that it will work only with
  * ViaFrei connected"): every example answer the site renders carries EXACTLY
  * ONE "works only with ViaFrei connected" note, read from the browser against
- * the BUILT shell, the REAL digest (the A7 at production's size) and a
+ * the BUILT shell, the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (the A7 at production's size) and a
  * stand-in for the MCP listener serving production's recorded answers — the
  * home, a place page, a motorway page, the examples, connect and business
  * pages, in German and in English.
@@ -52,20 +52,20 @@ const ID = { IMPRESSUM_NAME: "Note Probe", IMPRESSUM_STREET: "Probeweg 6", IMPRE
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let mcp: Awaited<ReturnType<typeof startMcpStub>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
+  api = await startApiStandIn();
   mcp = await startMcpStub();
-  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000" }));
-  shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: digest.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", GOOGLE_TAG: "G-0" }));
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000" }));
+  shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", GOOGLE_TAG: "G-0" }));
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();
-  await digest?.close();
+  await api?.close();
   await mcp?.close();
 });
 

@@ -1,5 +1,5 @@
 /**
- * A station page from the API (`WEB_API_SOURCES` `station`, viafrei-web#13), written in the main app's station
+ * A station page from the API (viafrei-web#13), written in the main app's station
  * fragment contract so `StationPage.astro` renders it unchanged: the name line (`stpage__name`, lifted into the H1 by
  * `station-head.ts`), the first screen (`#page-first`, lifted by `liftPlaceFirst`: the rail lamp's status line and the
  * jump chips), the register's kicker, address and identifiers and the page's jump list, then today's page's cards in

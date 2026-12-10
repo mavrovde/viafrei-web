@@ -1,6 +1,6 @@
 /**
- * #1182 AC 1 and AC 3: every page type of #1182 at 375×812 and at 1440×900, in German and English, over the REAL digest
- * on the fixture database (`real-digest.ts`).
+ * #1182 AC 1 and AC 3: every page type of #1182 at 375×812 and at 1440×900, in German and English, over the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
+ * on the fixture database (`api-stand-in.ts`).
  *
  *   AC 1  the components in the #1173 order: the H1 first in `main`, then the first block where the page has live data
  *         (status line, top items, jump links), then the page's own content; the H1 on the first screen (its top at most
@@ -44,7 +44,7 @@ const DESK_H1_TOP_MAX = 160;
 const THIRD_PARTY = /googletagmanager\.com|google-analytics\.com|clarity\.ms/u;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const base = `http://127.0.0.1:${String(PORT)}`;
 
@@ -77,14 +77,14 @@ const KINDS: readonly Kind[] = [
 ];
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(path: string, v: (typeof VIEWS)[number]): Promise<Page> {

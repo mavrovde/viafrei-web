@@ -29,7 +29,7 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
 
   it("builds the contract's URLs only, skipping undefined query values", () => {
     expect(apiUrlOf("http://api:8080", "/v1/motorways", { road: "A1", limit: 5, state: undefined })).toBe("http://api:8080/v1/motorways?road=A1&limit=5");
-    expect(() => apiUrlOf("http://api:8080", "/internal/pressure" as ApiGetPath)).toThrow(/not a GET operation of the contract/);
+    expect(() => apiUrlOf("http://api:8080", "/v1/no-such-read" as ApiGetPath)).toThrow(/not a GET operation of the contract/);
   });
 
   it("fills the path parameters, and refuses a missing one or a parameter the operation does not take", () => {
@@ -59,7 +59,7 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
   it("is generated from the viafrei-api release images.pin pins, once the pin moves (the known skew named)", () => {
     const pin = /^api ghcr\.io\/mavrovde\/viafrei-api:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(fileURLToPath(new URL("../../../images.pin", import.meta.url)), "utf8"));
     expect(pin?.[1]).toBe("0.3.2");
-    expect(API_CONTRACT.version).toBe("2.10.2-51-gf28668fd");
+    expect(API_CONTRACT.version).toBe("2.10.2-53-g6ed66845");
   });
 
   it("answers the envelope on a 2xx JSON answer and null on anything else, capping the deadline", async () => {

@@ -1,5 +1,5 @@
 /**
- * #1070 against the REAL built shell and the REAL digest renderer over the fixture (no database, no network; the
+ * #1070 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no database, no network; the
  * fixture's boundary is `real-digest.ts` BORDER_TOWNS): an emulated browser position in Flensburg shows local cards,
  * in Strasbourg Kehl's cards under the honest line with the motorway crossing, in Paris and in Reykjavik (outside the
  * old box) "Ganz Deutschland" and never an error — in de, en and tr. Nothing about an outside position is stored.
@@ -15,17 +15,17 @@ const PORT = 8901;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const WORDS = {

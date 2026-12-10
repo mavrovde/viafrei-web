@@ -1,5 +1,5 @@
 /**
- * #1147 against the REAL built shell and the REAL digest renderer over the fixture (no database, no network): the
+ * #1147 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no database, no network): the
  * transit card's mode chips filter its departures with no script at all (CSS only), its stop's facts are one closed
  * disclosure, and the station board's "Abfahrten | Ankünfte" tabs follow the WAI-ARIA tabs pattern with a script and
  * leave both tables standing, each under its heading, without one.
@@ -24,17 +24,17 @@ const PHONE = { width: 390, height: 844 };
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const CARD = "#pcard-stations";

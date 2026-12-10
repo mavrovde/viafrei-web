@@ -1,7 +1,7 @@
 /**
  * The motorway page's map, junction strip, filter, service layers and the
  * deferred fuel fragment of #716 (2.1.15), against the BUILT shell and the
- * REAL digest (`real-digest.ts` + `real-motorway.ts`: the A7 at production's
+ * API stand-in (`real-digest.ts` + `real-motorway.ts`: the A7 at production's
  * size, its LCL chain broken once), in every language — and the measurement
  * of G1–G4 on a shell WITH a tag, in a clean browser profile.
  */
@@ -33,18 +33,18 @@ const LCL = "TMC Location Code List (LCL 22.0): Bundesanstalt für Straßenwesen
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url }));
-  shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: digest.url, GOOGLE_TAG: "G-0" }));
+  api = await startApiStandIn();
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url }));
+  shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: api.url, GOOGLE_TAG: "G-0" }));
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string, headers: Record<string, string> = {}, base = BASE) => {

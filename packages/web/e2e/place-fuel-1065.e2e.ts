@@ -1,6 +1,6 @@
 /**
- * #1065 against the REAL built shell and the REAL digest renderer over the
- * fixture (no database, no network): a place page's HTML — and the home's
+ * #1065 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract
+ * mock's answers over HTTP; no database, no network): a place page's HTML — and the home's
  * place block at the IP rung — carries the fuel card's frame with no price,
  * no station price row and no MTS-K figure, in de and en, with JavaScript on
  * or off; in a person's browser the prices appear in the same card with NO

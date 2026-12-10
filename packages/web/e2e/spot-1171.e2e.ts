@@ -22,17 +22,17 @@ const FIELD = { lat: 52.000123, lon: 9.000456 };
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn({ spots: [STATION, FUEL, CHARGING] });
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn({ spots: [STATION, FUEL, CHARGING] });
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The digits of a position that must not appear anywhere but the one POST body. */
@@ -74,12 +74,12 @@ async function headlessUa(): Promise<string> {
   return ua;
 }
 
-function onlyInTheBody(seen: Seen, p: { lat: number; lon: number }, digestFrom: number): void {
+function onlyInTheBody(seen: Seen, p: { lat: number; lon: number }, apiFrom: number): void {
   expect(seen.spotPosts.length).toBe(1);
   expect((JSON.parse(seen.spotPosts[0] ?? "{}") as { lat: number }).lat).toBe(p.lat);
   for (const d of digits(p)) {
     for (const u of seen.urls) expect(u, `a request URL carries ${d}`).not.toContain(d);
-    for (const h of digest.hits.slice(digestFrom)) expect(h, `the API's request line carries ${d}`).not.toContain(d);
+    for (const h of api.hits.slice(apiFrom)) expect(h, `the API's request line carries ${d}`).not.toContain(d);
   }
 }
 
@@ -90,7 +90,7 @@ describe("#1171 'use my location' at an object opens its page", () => {
     ["a charging site", CHARGING, "de"],
   ] as const) {
     it(`on ${name}: the click lands on its page in the visitor's language; the device keeps the cell, never the position`, async () => {
-      const from = digest.hits.length;
+      const from = api.hits.length;
       const { page, seen, close } = await at(obj, lang);
       await Promise.all([page.waitForURL(`${BASE}/${lang}/${obj.path}`, { timeout: 2000 }), page.click("#place-geo")]);
       onlyInTheBody(seen, obj, from);
@@ -102,7 +102,7 @@ describe("#1171 'use my location' at an object opens its page", () => {
   }
 
   it("in an open field: the cell's cards, the URL stays the home, and still one POST alone carries the position", async () => {
-    const from = digest.hits.length;
+    const from = api.hits.length;
     const { page, seen, close } = await at(FIELD, "de");
     const [res] = await Promise.all([page.waitForResponse((r) => new URL(r.url()).pathname === "/fragment/spot", { timeout: 2000 }), page.click("#place-geo")]);
     expect(res.status()).toBe(204);
@@ -115,7 +115,7 @@ describe("#1171 'use my location' at an object opens its page", () => {
   });
 
   it("C3: a browser naming itself a robot (headless Chromium's own user agent) on a station gets the cards — the API is never asked", async () => {
-    const from = digest.spotBodies.length;
+    const from = api.spotBodies.length;
     const { page, close } = await at(STATION, "de", await headlessUa());
     // the lookup is asked and answered (204 from the gate) — and only then is the outcome judged, not before it lands
     const [res] = await Promise.all([page.waitForResponse((r) => new URL(r.url()).pathname === "/fragment/spot", { timeout: 2000 }), page.click("#place-geo")]);
@@ -123,7 +123,7 @@ describe("#1171 'use my location' at an object opens its page", () => {
     await page.waitForLoadState("networkidle");
     await page.waitForFunction(() => (document.getElementById("place-pill-label")?.textContent ?? "").includes("Teststadt"), undefined, { timeout: 2000 });
     expect(new URL(page.url()).pathname).toBe("/de");
-    expect(digest.spotBodies.length).toBe(from);
+    expect(api.spotBodies.length).toBe(from);
     await close();
   });
 

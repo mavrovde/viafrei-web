@@ -1,5 +1,5 @@
 /**
- * #1043 (c) against the REAL built shell and the REAL digest, in a real browser: Köln Hbf's "Haltestellen in der Nähe"
+ * #1043 (c) against the REAL built shell and the API stand-in (`api-stand-in.ts`), in a real browser: Köln Hbf's "Haltestellen in der Nähe"
  * card — a static map (inline SVG, no tile, no third-party script) with the stops lettered A, B; the list with each
  * stop's next departures, plan vs live; the alert naming the bus stop on that stop and nowhere else; each stop's own
  * view at its own address with a link back to the card; and the road traffic around the station in two rings, each
@@ -17,18 +17,18 @@ const PORT = 9002;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 const external: string[] = [];
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const open = async (lang: "de" | "en", path: string, status = 200): Promise<Page> => {

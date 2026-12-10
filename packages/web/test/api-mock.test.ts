@@ -47,9 +47,9 @@ describe("the mock answers the contract and nothing else", () => {
     const m = createApiMock();
     expect((await m.fetch(`${API_BASE}/v1/germany?nope=1`, { headers: {}, signal: AbortSignal.timeout(1000) })).status).toBe(400);
     expect((await m.fetch(`${API_BASE}/v1/germany/now?needs=`, { headers: {}, signal: AbortSignal.timeout(1000) })).status).toBe(400);
-    await expect(m.fetch(`${API_BASE}/internal/tiles/fuel`, { headers: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(/no operation answers/);
+    await expect(m.fetch(`${API_BASE}/v1/no-such-read`, { headers: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(/no operation answers/);
     expect(m.refused).toEqual(["getNationalSummary: nope", "getGermanyNow: needs"]);
-    expect(() => m.assertClean()).toThrow(/unmatched .*internal\/tiles/);
+    expect(() => m.assertClean()).toThrow(/unmatched .*no-such-read/);
   });
 
   it("refuses a value outside the contract's enum with 400 (lesson §345), a list's items one by one", async () => {

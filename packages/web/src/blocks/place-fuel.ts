@@ -1,5 +1,5 @@
 /**
- * The place fuel card's prices from viafrei-api (viafrei-web#13, `WEB_API_SOURCES` `fuel`), under data-steward's
+ * The place fuel card's prices from viafrei-api (viafrei-web#13), under data-steward's
  * Tankerkoenig ruling (viafrei-api#345): Tankerkönig fuel reaches the site's key only for a bounded area — the released,
  * area-bounded `listFuelOptions` at the place's point, a radius of at most `FUEL_MAX_RADIUS_M`, at most
  * `FUEL_STATIONS_READ` stations, nearest first. National and per-Land fuel are never asked.

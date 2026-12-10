@@ -200,7 +200,8 @@ const MATCHERS = OPS.map((o) => ({ op: o, re: matcher(o.path) }))
  * `[path, params]` for the bundle's `at`, `place` and `city`.
  */
 export const PLACE_CARD_QUERIES: Readonly<Record<string, (at: string, place: string, city: string | null) => readonly [string, Readonly<Record<string, string>>]>> = {
-  roads: (at) => ["/v1/road-conditions", { at, radius_m: "5000", limit: "20" }],
+  // the bundle names the town to the road read, as the page's own read names its place (viafrei-api 2.10.2-53)
+  roads: (at, _place, city) => ["/v1/road-conditions", { at, radius_m: "5000", limit: "20", ...(city === null ? {} : { place: city }) }],
   weather: (at) => ["/v1/weather-risk", { at }],
   parking: (at) => ["/v1/parking-options", { at, radius_m: "5000", limit: "20" }],
   lorryParks: (at) => ["/v1/parking-options", { at, radius_m: "15000", limit: "3", kind: "truck" }],

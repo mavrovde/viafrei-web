@@ -1,5 +1,5 @@
 /**
- * #1183 against the BUILT shell and the REAL digest (`real-digest.ts`), in Chromium: the motorway index's live map.
+ * #1183 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`api-stand-in.ts`), in Chromium: the motorway index's live map.
  *
  *  - AC 2: without a script the figure is the server's (controls hidden, the two no-script groups); with it the SAME
  *    paths are re-classed — the page holds one path per motorway either way, and the overlay carries no geometry;
@@ -27,17 +27,17 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const INDEX = `${BASE}/de/autobahn`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const line = (id: string): string => LICENCE_CATALOGUE[id]!.attribution!;

@@ -1,5 +1,5 @@
 /**
- * 2.4.6 against the REAL built shell and the REAL digest (Köln Hbf's fixture board), in a real browser — the owner's
+ * 2.4.6 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (Köln Hbf's fixture board), in a real browser — the owner's
  * "the dashboard must work smoothly without full reloading and lost focus":
  *  - every control of the board (a mode chip, the platform select, the side switch, a suggested destination, a line of
  *    "Linien hier", the reset) applies IN PLACE: no navigation (a marker set on `window` survives), the address follows
@@ -28,20 +28,20 @@ const WAIT = { timeout: 2000 } as const;
 let browser: Browser;
 let shell: ChildProcess;
 let slowShell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let proxy: Server;
 /** How many station live parts / area answers the proxy still holds past the shell's deadline. */
 let holdLive = 0;
 let holdArea = 0;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
+  api = await startApiStandIn();
   // a proxy in front of the digest that holds the next live part (or area) past the shell's deadline, then passes on
   proxy = createServer((req, res) => {
     const path = req.url ?? "";
     const hold = (/\/internal\/station\/[a-z0-9-]+\/live/.test(path) && holdLive-- > 0) || (/\/internal\/station\/[a-z0-9-]+\/area\?/.test(path) && holdArea-- > 0);
     const pass = (): void => {
-      const up = request(`${digest.url}${path}`, { method: req.method, headers: req.headers }, (r) => {
+      const up = request(`${api.url}${path}`, { method: req.method, headers: req.headers }, (r) => {
         res.writeHead(r.statusCode ?? 502, r.headers);
         r.pipe(res);
       });
@@ -53,7 +53,7 @@ beforeAll(async () => {
   });
   await new Promise<void>((r) => proxy.listen(0, "127.0.0.1", r));
   const proxyUrl = `http://127.0.0.1:${String((proxy.address() as AddressInfo).port)}`;
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   slowShell = await startShell(SLOW_PORT, { VIAFREI_API_URL: proxyUrl, WEB_TILE_TIMEOUT_MS: "800" });
   browser = await chromium.launch();
 });
@@ -62,7 +62,7 @@ afterAll(async () => {
   shell?.kill();
   slowShell?.kill();
   await new Promise((r) => proxy?.close(r));
-  await digest?.close();
+  await api?.close();
 });
 
 const open = async (query = "", base = BASE): Promise<Page> => {

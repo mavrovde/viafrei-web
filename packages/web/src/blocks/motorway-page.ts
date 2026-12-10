@@ -1,5 +1,5 @@
 /**
- * A motorway page and an exit page from the API (`WEB_API_SOURCES` `motorway` / `exit`), written in the main app's
+ * A motorway page and an exit page from the API, written in the main app's
  * fragment contract so `MotorwayPage.astro` renders it unchanged: the root `<section class="motorway" id="motorway"
  * data-title … data-description … data-robots …>` (and, on an exit page, `data-exit`, its coordinates and
  * `data-canonical`), the first screen (`#page-first`), the lead, the Ampel (`#motorway-ampel`, lifted by `liftAmpel`),

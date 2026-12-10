@@ -1,5 +1,5 @@
 /**
- * 2.4.6 (owner, prod 2.4.5): the motorway page's maps in a real browser, against the BUILT shell and the real digest
+ * 2.4.6 (owner, prod 2.4.5): the motorway page's maps in a real browser, against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
  * (the fixture A7), with an EMULATED position — the owner's A4 near Aachen showed the main map as a bare blue line
  * under a legend of eight kinds, and an A4 page whose address named Dresden swapped to the visitor's IP town.
  *
@@ -35,19 +35,19 @@ const ON = { latitude: 52.5512, longitude: 9.4513, accuracy: 20 };
 
 let browser: Browser;
 let shell: ChildProcess | undefined;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
+  api = await startApiStandIn();
   const csv = A7_ROW + readFileSync(join(HERE, "..", "test", "fixtures", "geoip-fixture.csv"), "utf8");
   execFileSync(process.execPath, [join(HERE, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", GEO_FILE, "--min-de-ranges", "1"], { input: csv, encoding: "utf8" });
-  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url, VF_MOTORWAY_AROUND: "1", GEOIP_FILE: GEO_FILE });
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1", GEOIP_FILE: GEO_FILE });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
   rmSync(GEO_DIR, { recursive: true, force: true });
 });
 

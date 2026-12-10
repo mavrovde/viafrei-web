@@ -1,6 +1,6 @@
 /**
  * The fuel page's tile with the national station board, written by the site from viafrei-api's `GET /v1/fuel/board`
- * (`getFuelBoard`, the site's key only, `private, no-store`) behind `WEB_API_SOURCES=fuel`: the shape and the words the
+ * (`getFuelBoard`, the site's key only, `private, no-store`): the shape and the words the
  * main app's digest rendered it with (`presentation/tiles.ts` `fuelTile(…, "board")`, `renderFuelBoard`), so the page
  * means what it meant. `test/fuel-board-parity.test.ts` renders the pinned digest over the same answer and holds the two
  * equal.

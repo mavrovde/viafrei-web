@@ -1,5 +1,5 @@
 /**
- * One fuel station's page (#1076) and its price block from viafrei-api (`WEB_API_SOURCES` `fuel`), written in the main
+ * One fuel station's page (#1076) and its price block from viafrei-api, written in the main
  * app's fuel page fragment contract (`renderFuelPage` in its digest), so `energyHeadOf` and `EnergyPage.astro` render it
  * unchanged: the root carries the head (`data-kind`, `data-slug`, `data-h1`, `data-title`, `data-description`,
  * `data-name`, `data-robots`, `data-street`, `data-postcode`, `data-city`), then the prices slot (filled by the page's

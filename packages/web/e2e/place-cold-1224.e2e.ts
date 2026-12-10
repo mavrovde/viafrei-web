@@ -34,7 +34,7 @@ const CHROME = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.
 const PLACE_MS = 1_000;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let cold: { url: string; reads: () => number; reset: () => void; close: () => Promise<void> };
 let shell: ChildProcess;
 let geoDir: string;
@@ -66,8 +66,8 @@ async function startColdFront(target: string): Promise<typeof cold> {
 }
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  cold = await startColdFront(digest.url);
+  api = await startApiStandIn();
+  cold = await startColdFront(api.url);
   geoDir = mkdtempSync(join(tmpdir(), "vf-1224-geo-"));
   const here = fileURLToPath(new URL(".", import.meta.url));
   execFileSync("node", [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
@@ -78,7 +78,7 @@ afterAll(async () => {
   await browser?.close();
   shell?.kill();
   await cold?.close();
-  await digest?.close();
+  await api?.close();
   if (geoDir) rmSync(geoDir, { recursive: true, force: true });
 });
 

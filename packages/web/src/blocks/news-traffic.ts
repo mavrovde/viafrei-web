@@ -269,7 +269,7 @@ export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly
   return { pages };
 }
 
-/** The fragment from the API (`NewsPage.astro`, `WEB_API_SOURCES` `news`). */
+/** The fragment from the API (`NewsPage.astro`). */
 export async function newsTrafficFromApi(lang: Lang, api: { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date }): Promise<string> {
   const reads = await readNewsTraffic(api.cache, lang, api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs });
   return renderNewsTraffic(lang, reads, api.now?.() ?? new Date());

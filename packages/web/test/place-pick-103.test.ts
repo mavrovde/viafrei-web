@@ -1,5 +1,5 @@
 /**
- * viafrei-web#103: a picked place key resolves through the API (`WEB_API_SOURCES` `place`), so `?at=plz:<code>` (the
+ * viafrei-web#103: a picked place key resolves through the API, so `?at=plz:<code>` (the
  * site search's postcode link) is read from the API alone. The ACs:
  *  1. a postcode resolves through the API's postcode read: the cards read at its point, under its key and the label
  *     "code town", the read's credit lines (OpenStreetMap, the ODbL § 4.6 offer) beside them;

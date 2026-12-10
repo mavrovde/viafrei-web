@@ -1,6 +1,6 @@
 /**
  * #1084, the shell's half: a station page asks the digest for the place cards of the station's position
- * (`/internal/station/<slug>/area`, `fuelRows=0` as a city page asks its cards) in parallel with the station's page and
+ * (the station's around read, `fuelRows=0` as a city page asks its cards) in parallel with the station's page and
  * live part, under the same deadline; the answer is taken only in the place cards' shape; a station with no cards is no
  * block, and a slow, failed or malformed answer is the block's error state in the page's language — never a slow page,
  * never a missing station. One card refreshes in place through `/fragment/card?station=<slug>&area=1&card=<id>`.
@@ -67,7 +67,7 @@ describe("2.5.2 review: a station's area card waits a tile's deadline, never the
   it("/fragment/card reads the API under WEB_TILE_TIMEOUT_MS, not WEB_PLACE_TIMEOUT_MS", () => {
     const route = readFileSync(new URL("../src/pages/fragment/card.ts", import.meta.url), "utf8");
     expect(route).toContain("cardRefreshRoute(request, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs })");
-    expect(route).not.toMatch(/placeTimeoutMs|digestUrl/u);
+    expect(route).not.toMatch(/placeTimeoutMs/u);
   });
 });
 

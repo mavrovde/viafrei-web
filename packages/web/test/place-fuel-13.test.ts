@@ -1,5 +1,5 @@
 /**
- * The place fuel card's prices from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=fuel`), under data-steward's
+ * The place fuel card's prices from viafrei-api (viafrei-web#13), under data-steward's
  * Tankerkoenig ruling (viafrei-api#345): the released, area-bounded `listFuelOptions` (radius at most 25 km, at most
  * FUEL_STATIONS_READ stations, 25 as the main app considers, which the released operation allows a key with the scope site, nearest first), read only for a person's same-origin fetch of `/fragment/place-fuel`; a crawler's or an
  * automation agent's request, a HEAD, a prefetch, a prerender or a navigation makes no API call at all. Every answer

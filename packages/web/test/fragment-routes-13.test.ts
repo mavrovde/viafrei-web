@@ -1,7 +1,6 @@
 /**
- * The fragment routes' wiring to viafrei-api (viafrei-web#13): each route reads its env and, behind its
- * `WEB_API_SOURCES` group (the example fuel cards behind `VIAFREI_API_URL` alone), asks the API through the site's
- * shared cache; off, it asks the digest as before. The blocks themselves are tested in their own files; here only who
+ * The fragment routes' wiring to viafrei-api (viafrei-web#13): each route reads its env and asks the API at
+ * `VIAFREI_API_URL` through the site's shared cache. The blocks themselves are tested in their own files; here only who
  * is asked, through a stubbed fetch (the API's answers from the recorded mock, the digest refused).
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -59,8 +58,8 @@ describe("GET /fragment/example-fuel", () => {
 });
 
 describe("GET /fragment/place-fuel", () => {
-  it("behind WEB_API_SOURCES=fuel the place card asks the API, not the digest", async () => {
-    const m = stub({ VIAFREI_API_URL: API_BASE, WEB_API_SOURCES: "fuel" });
+  it("the place card asks the API", async () => {
+    const m = stub({ VIAFREI_API_URL: API_BASE });
     const res = await run(placeFuelGet as Route, new Request("http://site.test/fragment/place-fuel?place=koeln&lang=de", { headers: PERSON }));
     expect(res.status).toBe(200);
     expect(ops(m)).toContain("listFuelOptions");
@@ -71,8 +70,8 @@ describe("GET /fragment/place-fuel", () => {
 
 describe("POST /fragment/search and /fragment/suggest", () => {
   for (const [name, route, path] of [["search", searchPost, "/fragment/search"], ["suggest", suggestPost, "/fragment/suggest"]] as const) {
-    it(`${name}: behind WEB_API_SOURCES=search the API is asked for the kinds it answers`, async () => {
-      const m = stub({ VIAFREI_API_URL: API_BASE, WEB_API_SOURCES: "search" });
+    it(`${name}: the API is asked for the kinds it answers`, async () => {
+      const m = stub({ VIAFREI_API_URL: API_BASE });
       const res = await run(route as Route, post(path, { q: "A9", lang: "de" }));
       expect(res.status).toBe(200);
       expect(m.calls.length).toBeGreaterThan(0);

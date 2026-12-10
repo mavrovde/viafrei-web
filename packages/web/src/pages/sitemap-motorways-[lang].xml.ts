@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ params }) => {
   // #49: a language other than de and en has no sitemap (`SITEMAP_LANGS`)
   if (!isLang(lang) || !isSitemapLang(lang)) return new Response(null, { status: 404 });
   const env = readEnv();
-  // viafrei-web#13: WEB_API_SOURCES=sitemaps reads the API's motorway catalogue (GET /v1/motorways)
+  // viafrei-web#13: reads the API's motorway catalogue (GET /v1/motorways)
   const roads = await readMotorwayRoads(sitemapApiCache(env.apiUrl));
   // the list not answering serves the last list this process built (a 200, logged), else the 503
   return sitemapAnswer(`sitemap-motorways-${lang}`, roads === null || roads.length === 0 ? null : motorwaysLangXml(lang, roads), 300);

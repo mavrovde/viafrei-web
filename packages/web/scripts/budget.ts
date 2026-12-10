@@ -1,6 +1,6 @@
 /**
  * The page-weight gate (#381 item 2): for every page of `pages.ts` in every
- * live language, against the BUILT shell fed by viafrei-api's contract mock (`e2e/api-stand-in.ts`; until the site left the digest, the REAL digest renderer) over
+ * live language, against the BUILT shell fed by viafrei-api's contract mock (`e2e/api-stand-in.ts`; until the site left the digest, the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)) over
  * the fixture snapshot (production markup, fixture figures) — at production's
  * SIZE: the fuel board covers all sixteen Länder at three stations each (the
  * snapshot held two Länder until v1.8.18, so this gate was green while every

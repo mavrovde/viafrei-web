@@ -8,7 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { formatLogLine, logFragmentFailure, logLine, setLogSink } from "../src/lib/log.js";
+import { formatLogLine, logFragmentFailure, setLogSink } from "../src/lib/log.js";
 import { routeTemplate } from "../src/lib/log-mask.js";
 
 const FIXTURES = new URL("../../../scripts/fixtures/log-collect/", import.meta.url);
@@ -51,9 +51,9 @@ describe("formatLogLine (#741)", () => {
     expect(JSON.parse(line)).toMatchObject({ level: 50, kind: "ssr_exception", status: 500, ms: 3, err: { name: "Error" } });
   });
   it("is one JSON line carrying only the closed list of fields", () => {
-    const line = formatLogLine(40, { kind: "fragment_upstream", key: "/internal/place/suggest", status: 502, ms: 12 }, "a digest fragment could not be used", () => 1);
+    const line = formatLogLine(40, { kind: "fragment_upstream", key: "/v1/spot", status: 502, ms: 12 }, "a digest fragment could not be used", () => 1);
     expect(line.endsWith("\n")).toBe(true);
-    expect(JSON.parse(line)).toEqual({ level: 40, time: 1, kind: "fragment_upstream", key: "/internal/place/suggest", status: 502, ms: 12, msg: "a digest fragment could not be used" });
+    expect(JSON.parse(line)).toEqual({ level: 40, time: 1, kind: "fragment_upstream", key: "/v1/spot", status: 502, ms: 12, msg: "a digest fragment could not be used" });
   });
   it("keys a page by its route template, never by a value", () => {
     expect(routeTemplate("/de/ort/[slug]")).toBe("/de/ort/:slug");
@@ -61,51 +61,14 @@ describe("formatLogLine (#741)", () => {
   });
 });
 
-describe("a digest fragment that did not arrive (#741)", () => {
-  it("#1310 H: a fragment path of 32 characters and more is the key, unmasked; a token in a segment is still masked", () => {
-    logFragmentFailure("http://digest:8791/internal/motorway/a1/exit-84-dortmund-unna?lang=nl&map=other", null, "timeout after 2000 ms", 2001);
-    logFragmentFailure("http://digest:8791/internal/station/a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8s9T0/area", 504, "HTTP 504", 12);
-    expect(lines.map((l) => (JSON.parse(l) as Record<string, unknown>)["key"])).toEqual(["/internal/motorway/a1/exit-84-dortmund-unna", "/internal/station/<token>/area"]);
-    expect(lines.join("\n")).not.toContain("a1B2c3D4e5F6");
-  });
-  it("2.6.19: a long slug of our own is kept whole; a long value that mixes letters and digits in a word is not", () => {
-    logFragmentFailure("http://digest:8791/internal/exit/A40/exit-26-gelsenkirchen-ueckendorf-sued/area", null, "timeout after 2000 ms", 1962);
-    logFragmentFailure("http://digest:8791/internal/charging/ladenetz-ruesselsheim-kaufland-100a/area", null, "timeout after 2000 ms", 2003);
-    logFragmentFailure("http://digest:8791/internal/station/k3j9q2m8-v7n4p1z6-r5t0w8y2-q2m8v7n4-abcd/area", null, "timeout after 2000 ms", 2001);
-    expect(lines.map((l) => (JSON.parse(l) as Record<string, unknown>)["key"])).toEqual([
-      "/internal/exit/A40/exit-26-gelsenkirchen-ueckendorf-sued/area",
-      "/internal/charging/ladenetz-ruesselsheim-kaufland-100a/area",
-      "/internal/station/<token>/area",
-    ]);
-  });
-  it("2.6.19 review B1: a slug-shaped value is kept only at the slug position of our own fragment key", () => {
-    for (const p of [
-      "/x/abcdefghijklmnop-qrstuvwxyzabcdefghij",
-      "/x/ghp-abcdefghijklmnopqrstuvwxyzabcdefgh",
-      "/x/whsec-abcdefghijklmnopqrstuvwxyz",
-      "/reset/correct-horse-battery-staple-orange-violin",
-      "/internal/exit/A40/area/correct-horse-battery-staple-orange-violin",
-      "/internal/charging/x/correct-horse-battery-staple-orange-violin",
-      "/elsewhere/charging/correct-horse-battery-staple-orange-violin",
-      "/internal/charging/abcdefghijklmnopqrstuvwxyzabcdefghijkl-ab/area",
-      "/internal/charging/xoxb-1234-5678-abcdefghijklmnopqrstuvwx/area",
-    ]) logFragmentFailure(`http://digest:8791${p}`, null, "timeout after 2000 ms", 2001);
-    logLine(40, { kind: "x", key: "/internal/charging/correct-horse-battery-staple-orange-violin/area" }, "a line that is not a fragment's");
-    const keys = lines.map((l) => (JSON.parse(l) as Record<string, unknown>)["key"]);
-    expect(keys).toEqual([
-      "/x/<token>", "/x/<token>", "/x/<token>", "/reset/<token>",
-      "/internal/exit/A40/area/<token>", "/internal/charging/x/<token>", "/elsewhere/charging/<token>",
-      "/internal/charging/<token>/area", "/internal/charging/<token>/area",
-      "/internal/charging/<token>/area",
-    ]);
-  });
-  it("2.6.19 review r2 N5: a slug that would not fit the key whole is not cut — the key is the general one", () => {
-    logFragmentFailure("http://digest:8791/internal/exit/A40/exit-26-gelsenkirchen-ueckendorf-sued-nord/area", null, "timeout after 2000 ms", 2001);
-    logFragmentFailure("http://digest:8791/internal/charging/ladenetz-ruesselsheim-kaufland-100a/area", null, "timeout after 2000 ms", 2001);
-    expect(lines.map((l) => (JSON.parse(l) as Record<string, unknown>)["key"])).toEqual([
-      "/internal/exit/A40/<token>/area",
-      "/internal/charging/ladenetz-ruesselsheim-kaufland-100a/area",
-    ]);
+describe("a read that did not arrive (#741)", () => {
+  it("keys the read by its path; a token in a segment is masked, the query never written", () => {
+    logFragmentFailure("http://api:8080/v1/spot?lang=de&at=50.9%2C6.9", 502, "HTTP 502", 12);
+    logFragmentFailure("http://api:8080/v1/station/a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8s9T0/area", null, "timeout after 2000 ms", 2001);
+    logFragmentFailure("http://api:8080/v1/x/correct-horse-battery-staple-orange-violin", null, "timeout after 2000 ms", 2001);
+    expect(lines.map((l) => (JSON.parse(l) as Record<string, unknown>)["key"])).toEqual(["/v1/spot", "/v1/station/<token>/area", "/v1/x/<token>"]);
+    expect(lines.map((l) => (JSON.parse(l) as Record<string, unknown>)["kind"])).toEqual(["fragment_upstream", "fragment_timeout", "fragment_timeout"]);
+    expect(lines.join("\n")).not.toMatch(/a1B2c3D4e5F6|correct-horse|lang=de/u);
   });
   it("an address that does not parse is keyed by nothing rather than by itself", () => {
     logFragmentFailure(`not a url ${ALL}`, null, "boom", 1);

@@ -1,5 +1,5 @@
 /**
- * #1081 (2.5.8), the browser layer of the charging filter, against the BUILT shell and the REAL digest renderer over
+ * #1081 (2.5.8), the browser layer of the charging filter, against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) over
  * the fixture (`real-digest.ts`, whose charging reads are functions of their parameters and apply ingest's own rule,
  * `siteUnderFilter`) — no database, no network. Every wait is bounded at 2 s.
  *
@@ -40,14 +40,14 @@ const NOT_FAST = "Parkhaus Cäcilienstraße";
 let browser: Browser;
 let shell: ChildProcess | undefined;
 let paged: ChildProcess | undefined;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
-let pagedDigest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
+let pagedApi: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  [digest, pagedDigest] = await Promise.all([startApiStandIn(), startApiStandIn()]);
+  [api, pagedApi] = await Promise.all([startApiStandIn(), startApiStandIn()]);
   [shell, paged] = await Promise.all([
-    startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" }),
-    startShell(PAGED_PORT, { VIAFREI_API_URL: pagedDigest.url, WEB_TILE_TIMEOUT_MS: "2000" }),
+    startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" }),
+    startShell(PAGED_PORT, { VIAFREI_API_URL: pagedApi.url, WEB_TILE_TIMEOUT_MS: "2000" }),
   ]);
   browser = await chromium.launch();
   // a first render warms the shell and the digest's caches, so no test meets a card still loading (and swapped in place)
@@ -57,7 +57,7 @@ afterAll(async () => {
   await browser?.close();
   shell?.kill();
   paged?.kill();
-  await Promise.all([digest?.close(), pagedDigest?.close()]);
+  await Promise.all([api?.close(), pagedApi?.close()]);
 });
 
 const card = "#pcard-charging";

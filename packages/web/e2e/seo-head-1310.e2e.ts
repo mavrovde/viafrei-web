@@ -1,5 +1,5 @@
 /**
- * #1310 B2, B1 and D2 in a browser, over the BUILT shell and the real digest renderer on the fixture snapshot.
+ * #1310 B2, B1 and D2 in a browser, over the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) on the fixture snapshot.
  *
  * B2: the head of two pages of each type — place, station, Autobahn, road, state — read as a browser loads it: the meta
  * description is evergreen (120–160 characters, no clock time, no digit but the subject's own, no "Gewähr"), unique
@@ -38,18 +38,18 @@ const PAGES = [
 ] as const;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: digest.url });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(path: string, viewport: { readonly width: number; readonly height: number } = PHONE): Promise<Page> {

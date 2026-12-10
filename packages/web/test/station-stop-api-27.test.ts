@@ -66,6 +66,6 @@ describe("#22, #23, #27: the station pages name no digest", () => {
     expect(index).toContain("fetchStationTopFromApi(lang, cache, panel)");
     expect(index).toContain("stationNearIp(Astro.request.headers, lang, { ...panel, geoipFile: env.geoipFile })");
     expect(src("pages/fragment/station-near.ts")).toContain("stationNearRoute(request, { cache: siteApiCache(env.apiUrl), timeoutMs: env.placeTimeoutMs })");
-    for (const [f, s] of [["stop", stop], ["index", index], ["page", src("pages/[lang]/station/[slug].astro")]] as const) expect(s, f).not.toMatch(/digestUrl|baseUrl:/u);
+    for (const [f, s] of [["stop", stop], ["index", index], ["page", src("pages/[lang]/station/[slug].astro")]] as const) expect(s, f).not.toMatch(/baseUrl:/u);
   });
 });

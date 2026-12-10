@@ -1,5 +1,5 @@
 /**
- * The site search's query rule (viafrei-web#13, `WEB_API_SOURCES` `search`): what a typed name means, ported from the
+ * The site search's query rule (viafrei-web#13): what a typed name means, ported from the
  * main app's shared rule (its `parseSearchQuery`, `searchKey`, `matchScoreOfKey` and the road-number fold), so a search
  * the site answers from viafrei-api ranks and matches exactly as the digest's did.
  *

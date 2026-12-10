@@ -342,7 +342,7 @@ export const STREETS_BYTES_ZOOMED = 32_000;
 export const STREETS_BYTES_OVERVIEW = 24_000;
 /**
  * the most one map may weigh on the wire — its whole `<figure>`, gzip-compressed — on the largest page of
- * each type (a motorway, a busy exit, a large city, a main station). Asserted by `web/test/map-budget-1114.test.ts`.
+ * each type (a motorway, a busy exit, a large city, a main station). The measure: `web/test/map-budget-1114.test.ts`.
  */
 export const MAP_GZIP_MAX = 60 * 1024;
 /** A run shorter than this many mark units is not drawn (a stub at the frame's edge, a fraction of a pixel). */

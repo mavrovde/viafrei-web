@@ -5,7 +5,7 @@
  * `sampleStations`, its window the answer's `sampleFrom` to `sampleTo`, each grade's last seen price its `newestPriceAt`.
  */
 import { readFileSync } from "node:fs";
-import { fuelAttribution, FUEL_BOARD_PER_LAND as DIGEST_PER_LAND, type renderFuelBoard, seen } from "@viafrei/digest";
+import { fuelAttribution, FUEL_BOARD_PER_LAND as PLATFORM_PER_LAND, type renderFuelBoard, seen } from "@viafrei/digest";
 import { FUEL_STALE_AFTER_S, fuelBoardOf, type FuelBoard } from "../src/blocks/fuel-board.js";
 
 export const FIXTURE = JSON.parse(readFileSync(new URL("./fixtures/fuel-board.json", import.meta.url), "utf8")) as Record<string, unknown>;
@@ -58,7 +58,7 @@ export function reportOf(b: FuelBoard): Parameters<typeof renderFuelBoard>[0] {
       lands,
       held: lands.reduce((n, l) => n + l.held, 0),
       unplaced: b.unplacedCount,
-      perLand: DIGEST_PER_LAND,
+      perLand: PLATFORM_PER_LAND,
       windowSeconds: b.windowSeconds,
       heldSeconds: b.heldSeconds,
       gazetteerAttribution: gazetteer === undefined ? null : { licenceId: "bkg_gvisys", text: gazetteer.text, url: gazetteer.sourceUrl, purposeLimited: false },

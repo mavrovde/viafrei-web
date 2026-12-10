@@ -2,7 +2,7 @@
  * #1188, the shell's half: every object page — a station's, a fuel station's, a charging site's, a motorway exit's —
  * shows the object,
  * then "In der Nähe", through ONE around block (`components/AroundBlock.astro`, the station page's of #1084) over ONE
- * fetch (`lib/object-area.ts` `fetchArea`, the digest's `/internal/<kind>/<slug>/area`):
+ * fetch (`lib/object-area.ts` `fetchArea`, the object's around read):
  *  - the fuel and charging pages ask their block in parallel with the page, under the same deadline; a slow or busy
  *    block (#1184's refusal) is its loading state, a page with no block is the page alone, and a slug that cannot be a
  *    page asks nothing;

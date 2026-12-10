@@ -1,5 +1,5 @@
 /**
- * The News page's long closures from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=news`): the released
+ * The News page's long closures from viafrei-api (viafrei-web#13): the released
  * `listStateRoadConditions` for all of Germany (`state=de`, closures) with `min_duration_h` ("News long closures",
  * served since group 1). The answer is the recorded one's frame and its recorded attribution lines (Autobahn GmbH's from the
  * Land answer, the NMS's and the Cologne events' from the national summary); its situations are a FIXTURE, said so

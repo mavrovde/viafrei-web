@@ -1,5 +1,5 @@
 /**
- * The sitemaps from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=sitemaps`): GET /v1/catalogue/{kind} (the proposal,
+ * The sitemaps from viafrei-api (viafrei-web#13): GET /v1/catalogue/{kind} (the proposal,
  * final, with its SYNTHETIC shape: no recorded answer exists) for the place, exit, station, road and Land files and the
  * index, and the recorded GET /v1/motorways for the motorway file. For the same input rows the API's path writes the
  * same files, byte for byte, as the digest's lists do. Every outcome: a list (several pages too), an empty one, a stale
@@ -169,7 +169,7 @@ describe("every outcome of a list", () => {
   });
 });
 
-describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
+describe("the sitemap routes", () => {
   let m: ApiMock;
   let respond: (url: URL) => MockReply;
   beforeEach(() => {
@@ -180,7 +180,6 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     clearHeldSitemaps();
     clearHeldExits();
     vi.stubEnv("VIAFREI_API_URL", API_BASE);
-    vi.stubEnv("WEB_API_SOURCES", "sitemaps,exit");
     vi.stubGlobal("fetch", (u: string, init: { headers: Record<string, string>; signal: AbortSignal }) => m.fetch(u, init));
   });
   afterEach(() => {
@@ -216,7 +215,7 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
   });
 
   it("robots.txt is the same with the switch on: the de and en files, no charging file", () => {
-    const on = robotsBody({ VIAFREI_API_URL: API_BASE, WEB_API_SOURCES: "sitemaps" });
+    const on = robotsBody({ VIAFREI_API_URL: API_BASE });
     expect(on).toBe(robotsBody({}));
     expect(on.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(15);
     expect(on).not.toMatch(/Sitemap: .*(?:charging|energy)/u);

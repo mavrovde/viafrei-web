@@ -20,7 +20,7 @@ const PATH = "/de/place/koeln";
 beforeEach(() => {
   clearHeldPages();
   // the pressure probe answers "not saturated"; every other digest read is a small fragment
-  vi.stubGlobal("fetch", (url: string) => Promise.resolve(url.endsWith("/internal/pressure") ? new Response("ok\n", { status: 200 }) : new Response("[]", { status: 200, headers: { "content-type": "application/json" } })));
+  vi.stubGlobal("fetch", (url: string) => Promise.resolve(url.endsWith("/v1/pressure") ? new Response(JSON.stringify({ data: { state: "ok" } }), { status: 200, headers: { "content-type": "application/json" } }) : new Response("[]", { status: 200, headers: { "content-type": "application/json" } })));
 });
 afterEach(() => {
   vi.unstubAllGlobals();

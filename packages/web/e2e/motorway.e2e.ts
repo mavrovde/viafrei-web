@@ -1,6 +1,6 @@
 /**
  * The motorway pages of #715 (2.1.13) against the BUILT shell and the REAL
- * digest (`real-digest.ts`): every language answers 200 with the information
+ * digest (`api-stand-in.ts`): every language answers 200 with the information
  * first and the "ask your assistant" block after it; the language switcher
  * lands on the SAME motorway in every language; no motorway address is a 404;
  * the per-language sitemaps list them; the Autobahn card on a place page links
@@ -24,17 +24,17 @@ const PORT = 8812;
 const BASE = `http://127.0.0.1:${PORT}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<{ status: number; location: string | null; body: string; headers: Headers }> => {

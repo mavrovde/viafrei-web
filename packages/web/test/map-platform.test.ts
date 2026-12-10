@@ -2,22 +2,21 @@
  * #944 in the shell, with the data steward's conditions of 2026-10-23:
  *
  *  - condition 9: the User-Agent is reduced to android | ios | other first thing
- *    in the middleware, only that value reaches the digest (`map=`) and so every
- *    cache key; no Accept-CH header is set anywhere;
+ *    in the middleware, only that value reaches a fragment's address (`map=`) and
+ *    so every cache key; no Accept-CH header is set anywhere;
  *  - AC 5: a fragment kept for one platform is never served to another — by the
- *    fragment cache (viafrei-infra's: key `$uri|$args`), by the shell's kept
- *    motorway fragments (keyed by URL) or by an ETag (the digest's carries the
- *    platform);
- *  - AC 1/AC 3, conditions 1 and 5: a sweep over EVERY fragment the shell embeds,
- *    from the real digest, in three platforms: each OSM link is followed by
- *    exactly one platform link of the platform's kind with the same digits, the
- *    same rel and no target, and no platform link stands alone;
+ *    fragment cache (viafrei-infra's: key `$uri|$args`);
  *  - condition 6: a click on a map-app link is no analytics event.
+ *
+ * Retired with the digest (the site reads viafrei-api alone): AC 1/AC 3 and conditions 1 and 5, the sweep over the
+ * digest's fragments in three platforms. The site writes each map link once (`blocks/map-app.ts`: the OSM link and
+ * the platform slot) and the middleware resolves the slot for the visitor: `map-app-13.test.ts` holds both ("writes
+ * the OSM link at five decimals and the main app's slot", "resolves every slot into the platform's link", "an iPhone
+ * gets Apple's link, a desktop Google's, and no slot leaves").
  */
 import { readFileSync } from "node:fs";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { MAP_PLATFORMS, mapPlatformOfUserAgent, type MapPlatform } from "@viafrei/design";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { describe, expect, it } from "vitest";
+import { mapPlatformOfUserAgent } from "@viafrei/design";
 import { clickEvent, factsOf } from "../src/analytics/listener.js";
 import { mapQuery } from "../src/lib/tiles.js";
 import { varyWith } from "../src/lib/vary.js";
@@ -47,7 +46,7 @@ describe("condition 9: the platform, reduced first and alone", () => {
   // cross-repo(viafrei-infra): the nginx configuration of the edge and the fragment cache is viafrei-infra's
   it.skip("no Accept-CH anywhere in the nginx configuration", () => {});
 
-  it("only three values reach the digest, and other adds nothing to a URL", () => {
+  it("only three values reach a fragment's address, and other adds nothing to a URL", () => {
     expect(mapQuery({ mapPlatform: "android" })).toBe("&map=android");
     expect(mapQuery({ mapPlatform: "ios" })).toBe("&map=ios");
     expect(mapQuery({ mapPlatform: "other" })).toBe("");
@@ -79,77 +78,3 @@ describe("AC 5: the fragment cache's key carries the platform", () => {
   // cross-repo(viafrei-infra): the fragment cache's key is viafrei-infra's configuration
   it.skip("fragcache keys on the path and the whole query the shell sent", () => {});
 });
-
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
-beforeAll(async () => {
-  digest = await startRealDigest();
-}, 60_000);
-afterAll(async () => {
-  await digest.close();
-});
-
-const OSM_A =
-  /<a href="https:\/\/www\.openstreetmap\.org\/(?:\?mlat=(-?[\d.]+)&amp;mlon=(-?[\d.]+)#map=15\/[\d.]+\/[\d.]+|search\?query=([^"]*))" rel="([^"]*)"(?: target="([^"]*)")?>[^<]*<\/a>( · <a href="[^"]*" rel="[^"]*"(?: target="[^"]*")?(?: translate="no")?>[^<]*<\/a>)?/g;
-const APP = /^ · <a href="([^"]*)" rel="([^"]*)"(?: target="([^"]*)")?(?: translate="(no)")?>[^<]*<\/a>$/;
-const ANY_APP = /<a href="(?:https:\/\/www\.google\.com\/maps|geo:|https:\/\/maps\.apple\.com)/g;
-
-/** What the platform link beside an OSM target must be: the same digits, or the same address. */
-function expectedApp(point: { lat: string; lon: string } | null, query: string | null, p: MapPlatform): string {
-  if (point === null) return p === "android" ? `geo:0,0?q=${query ?? ""}` : p === "ios" ? `https://maps.apple.com/search?query=${query ?? ""}` : `https://www.google.com/maps/search/?api=1&amp;query=${query ?? ""}`;
-  const ll = `${point.lat},${point.lon}`;
-  return p === "android" ? `geo:${ll}?q=${ll}` : p === "ios" ? `https://maps.apple.com/place?coordinate=${ll}` : `https://www.google.com/maps/search/?api=1&amp;query=${point.lat}%2C${point.lon}`;
-}
-
-/** Every pair in a fragment, judged; the number of pairs. */
-function sweep(html: string, p: MapPlatform, where: string): number {
-  let n = 0;
-  expect(html, where).not.toContain("<!--vf-map");
-  for (const m of html.matchAll(OSM_A)) {
-    const app = APP.exec(m[6] ?? "");
-    expect(app, `${where}: an OSM link without its platform link: ${m[0]}`).not.toBeNull();
-    expect(app?.[1], where).toBe(expectedApp(m[1] !== undefined ? { lat: m[1], lon: m[2] ?? "" } : null, m[3] ?? null, p));
-    expect(app?.[2], where).toBe(m[4]);
-    expect(app?.[2], where).toBe("noopener noreferrer nofollow");
-    expect(app?.[3], `${where}: target only where the OSM link has one`).toBe(m[5]);
-    // #449: a brand (Google's, Apple's map name) is marked as a name; Android's words are the page's own
-    expect(app?.[4], `${where}: translate`).toBe(p === "android" ? undefined : "no");
-    n++;
-  }
-  expect((html.match(ANY_APP) ?? []).length, `${where}: a platform link stands alone`).toBe(n);
-  return n;
-}
-
-const ROADS = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A34", "A57", "A61"];
-
-describe("AC 1, AC 3, conditions 1 and 5: every fragment the shell embeds, in three platforms", () => {
-  it("each OSM link has exactly one platform link of the platform's kind, the same point, the same rel", async () => {
-    const totals = new Map<MapPlatform, number>();
-    for (const p of MAP_PLATFORMS) {
-      let n = 0;
-      for (const l of ["de", "en", "uk"]) {
-        const q = `lang=${l}${mapQuery({ mapPlatform: p })}`;
-        const urls = [
-          `/internal/motorway/index?${q}`,
-          `/internal/motorway/top?${q}`,
-          ...ROADS.map((r) => `/internal/motorway/${r}?${q}`),
-          ...ROADS.map((r) => `/internal/motorway/${r}/fuel?${q}`),
-          ...ROADS.map((r) => `/internal/motorway/${r}/around?${q}&at=ags%3A05315000&r=25`),
-          ...["ags%3A05315000", "ags%3A11000000", "ags%3A02000000", "ags%3A09162000", "ags%3A09564000", "pt%3A50.94%2C6.96"].map((at) => `/internal/place/cards?at=${at}&${q}`),
-          `/internal/news/traffic?${q}`,
-          `/internal/tiles/fuel?${q}&view=board`,
-        ];
-        for (const u of urls) {
-          const res = await fetch(digest.url + u);
-          if (res.status !== 200) continue;
-          n += sweep(await res.text(), p, `${p} ${u}`);
-        }
-      }
-      totals.set(p, n);
-    }
-    // the sweep read links at all, and the same number in every platform
-    expect(totals.get("other")).toBeGreaterThan(50);
-    expect(totals.get("android")).toBe(totals.get("other"));
-    expect(totals.get("ios")).toBe(totals.get("other"));
-  }, 120_000);
-});
-

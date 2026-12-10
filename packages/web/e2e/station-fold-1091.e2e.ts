@@ -1,5 +1,5 @@
 /**
- * #1091 against the REAL built shell and the REAL digest (Köln Hbf's fixture board carries more rows than the board
+ * #1091 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (Köln Hbf's fixture board carries more rows than the board
  * shows): the folded rows open INSIDE the board's one table, so every column of the rest starts at the x position of
  * the same column above the fold — departures and arrivals, at 390 and 1280 px — and the fold opens and closes with
  * JavaScript off as well as on. The source half is `packages/digest/src/presentation/station-board-fold-1091.test.ts`.
@@ -17,17 +17,17 @@ const PORT = 8932;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /**

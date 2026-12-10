@@ -35,7 +35,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const env = readEnv();
-// viafrei-web#13: WEB_API_SOURCES=news writes the long closures from viafrei-api (off by default: the digest's fragment)
+// viafrei-web#13: writes the long closures from viafrei-api
 const traffic = await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs });
 const all = entriesFor(lang);
 const fresh = all.filter((e) => e.kind === "new");

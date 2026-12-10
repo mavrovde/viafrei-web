@@ -1,5 +1,5 @@
 /**
- * viafrei-web#110: the place cards from viafrei-api (`WEB_API_SOURCES` `place`) carry each card's question line
+ * viafrei-web#110: the place cards from viafrei-api carry each card's question line
  * (`pcard__ask`) and, for a person's view, the live answers `lib/place-asks.ts` puts under it — read through the API's
  * released operations (owner 2026-12-05: never a call to the MCP from the site). The ACs:
  *  1. every card the digest's path gives a question line has the same line, in all languages, in the same place;

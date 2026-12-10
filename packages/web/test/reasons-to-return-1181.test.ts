@@ -156,9 +156,9 @@ const html = (headers: Record<string, string> = {}, body = '<html lang="de"><hea
 };
 
 describe("the installable site (#1181 feature 7)", () => {
-  it("the worker parses and never answers a fragment, an internal read or an asset", async () => {
+  it("the worker parses and never answers a fragment or an asset", async () => {
     expect(() => new Script(serviceWorkerSource())).not.toThrow();
-    for (const p of ["/fragment/commute", "/internal/tiles/x", "/_a/site.css"]) {
+    for (const p of ["/fragment/commute", "/_a/site.css"]) {
       expect(SW_NEVER.test(p), p).toBe(true);
       expect((await navigate(p, html())).answered, p).toBeNull();
     }

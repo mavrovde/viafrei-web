@@ -56,7 +56,7 @@ export type StationApiPath = {
 };
 
 /**
- * viafrei-web#13: the station page from the API (`WEB_API_SOURCES` `station`), the same answers as the digest's:
+ * viafrei-web#13: the station page from the API, the same answers as the digest's:
  *   - another spelling of a slug → 301 to the folded one; no slug at all → the 404 page;
  *   - the board's choices in the address (`boardFilterOf`: side, mode, platform, to, line, time, issues, stepfree) are
  *     the board filters of `listStationDepartures`; a page under a choice is a variant (noindex, the bare page
@@ -128,7 +128,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
 export type StationIndexAnswer = { readonly kind: "unavailable" } | { readonly kind: "page"; readonly html: string; readonly variant: boolean };
 
 /**
- * viafrei-web#13: the station catalogue from the API (`WEB_API_SOURCES` `station`): the person's choice read as the
+ * viafrei-web#13: the station catalogue from the API: the person's choice read as the
  * digest's catalogue reads it (`stationIndexChoice`: the cleaned search, a Land's key), the list from
  * GET /v1/catalogue/stations (`blocks/station-index.ts`). A choice is a variant, as the digest's is; no catalogue, or
  * one listing a matched station it does not credit, is the 503.

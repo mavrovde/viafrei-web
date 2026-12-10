@@ -1,6 +1,6 @@
 /**
  * #938 "How to verify" beyond the departures (place-departures-938.e2e.ts): the ROADS, CHARGING and PARKING cards of a
- * place page paged in a phone's browser, against the REAL built shell and the REAL digest renderer over the fixture (no
+ * place page paged in a phone's browser, against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no
  * database, no network). The digest is started with a card page size of 1 — below the console's floor of 3 on purpose,
  * because the pager is the same for every size and the fixture's Köln lists are short (2 road events, 3 chargers,
  * 2 car parks); the rows are the fixture's own, so no golden moves.
@@ -33,17 +33,17 @@ type CardId = (typeof CARDS)[number];
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startApiStandIn>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** A card's entries, the first page's and every appended one: each list item whose own child carries the entry's id. */

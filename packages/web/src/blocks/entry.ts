@@ -43,6 +43,10 @@ export type Situation = {
    * another language than German when the licence permits; `pending` while it is made, `none` when it never will be.
    */
   readonly descriptionTranslation?: MessageTranslation | null;
+  /** The road the situation is on ("A3", "B9"); null or absent off a numbered road. */
+  readonly road?: string | null;
+  /** The platform's stable key of the event (`source:sourceId#sourceKey`); null for a situation of no such record. */
+  readonly eventKey?: string | null;
   readonly blocked: boolean;
   readonly closureScope: "ramp" | "carriageway" | null;
   readonly position: {
@@ -223,35 +227,54 @@ const more = (summary: string, body: string): string =>
   `<details class="pcard__more"><summary class="pcard__moresum">${summary}</summary><div class="pcard__morebody">${body}</div></details>`;
 
 /**
+ * A message's anchor on the page (#1031, prod web 0.11.7's `messageAnchor`): `m-` and eight hex digits of FNV-1a over
+ * the event's stable key, the same on the German page and on every other, so "Original (German) →" lands on the same
+ * message there whatever the rows' order.
+ */
+export function messageAnchor(key: string): string {
+  let h = 0x811c9dc5;
+  for (const ch of key) {
+    h ^= ch.codePointAt(0) ?? 0;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `m-${h.toString(16).padStart(8, "0")}`;
+}
+
+/**
  * A traffic message's own text as the road card's wording line (prod web 0.11.7's digest road card, #1031), its line
  * and the fold below the entry:
  *
- *  - German page: the publisher's text whole; a long one shows its first sentence and folds the whole behind "Ganzer Text".
+ *  - German page: the publisher's description whole (the headline stays in the row's what line); a description past
+ *    `MESSAGE_FOLD_CHARS` shows its first sentence and folds the whole behind "Ganzer Text".
  *  - Any other page: never the German words. With the API's translation (`done`) the line says "Automatic translation",
  *    quotes it (a long one folded like the German) and links "Original (German) →", the same row on the German page;
  *    without one it says the text is German only, linked the same way, and "translation pending" while it is made.
+ *    Each link is named for its row (its road, else its kind), the arrow hidden from the accessible name.
  *
  * Null when the situation carries no description (its entry then keeps the shared wording line).
  */
-export function messageTextHtml(lang: Lang, s: Pick<Situation, "headline" | "description" | "descriptionTranslation">, germanHref: string | null): { readonly line: string; readonly fold: string } | null {
-  if (noteText(s.description ?? "") === "") return null;
-  const text = [...new Set([s.headline, s.description ?? ""].map((x) => noteText(x)).filter((x) => x !== ""))].join(" — ");
+export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "descriptionTranslation" | "road" | "kind">, germanHref: string | null): { readonly line: string; readonly fold: string } | null {
+  const text = noteText(s.description ?? "");
+  if (text === "") return null;
   const c = BLOCKS_COPY[lang].entries;
   if (lang === "de") {
     if (text.length <= MESSAGE_FOLD_CHARS) return { line: `${esc(c.wording)}: <q>${esc(text)}</q>`, fold: "" };
     return { line: `${esc(c.wording)}: <q>${esc(firstSentence(text))} …</q>`, fold: more(esc(c.fullText), `<q>${esc(text)}</q>`) };
   }
-  const linked = (label: string): string => (germanHref === null ? label : `<a href="${esc(germanHref)}" hreflang="de">${label}</a>`);
+  const row = (s.road ?? "").trim() !== "" ? (s.road ?? "").trim() : whatText(lang, s as Situation);
+  const arrow = ' <span aria-hidden="true">→</span>';
+  const linked = (label: string): string =>
+    germanHref === null ? esc(label) : `<a href="${esc(germanHref)}" hreflang="de" aria-label="${esc(`${label}: ${row}`)}">${esc(label)}${arrow}</a>`;
   const tr = s.descriptionTranslation ?? null;
   const t = tr?.state === "done" ? noteText(tr.text ?? "") : "";
   if (t !== "") {
-    const original = `<span class="entry__original">${linked(`${esc(c.originalGerman)} →`)}</span>`;
+    const original = `<span class="entry__original">${linked(c.originalGerman)}</span>`;
     const label = `<span class="entry__machine">${esc(c.autoTranslation)}</span>`;
     if (t.length <= MESSAGE_FOLD_CHARS) return { line: `${label}: <q lang="${lang}">${esc(t)}</q> · ${original}`, fold: "" };
     return { line: `${label}: <q lang="${lang}">${esc(firstSentence(t))} …</q> · ${original}`, fold: more(esc(c.fullText), `<q lang="${lang}">${esc(t)}</q>`) };
   }
   const pending = tr?.state === "pending" ? ` · <span class="entry__pending">${esc(c.translationPending)}</span>` : "";
-  return { line: `${esc(c.wording)}: ${linked(`${esc(c.germanOnlyText)} →`)}${pending}`, fold: "" };
+  return { line: `${esc(c.wording)}: ${linked(c.germanOnlyText)}${pending}`, fold: "" };
 }
 
 /** The credit of the translation engine's models (CC BY 4.0), said under a list that shows one of its texts. */
