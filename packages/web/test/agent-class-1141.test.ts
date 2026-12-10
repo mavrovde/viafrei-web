@@ -66,7 +66,7 @@ describe("#1141: the class the shell passes on", () => {
 describe("#1141: the middleware opens the scope around the whole request", () => {
   type Mw = (context: unknown, next: () => Promise<Response>) => Promise<Response>;
   // #1205: the station-name list the middleware keeps from the process's first request is not a request's fragment
-  const fragments = (): Seen[] => seen.filter((s) => !s.url.endsWith("/internal/station/list"));
+  const fragments = (): Seen[] => seen.filter((s) => s.url.startsWith("http://digest/") && !s.url.endsWith("/internal/station/list"));
   const run = async (agent: string | null, next: () => Promise<Response>): Promise<Response> => {
     const { onRequest } = (await import("../src/middleware.js")) as unknown as { onRequest: Mw };
     const url = new URL("http://127.0.0.1/de/place/koeln");
@@ -117,7 +117,11 @@ describe("#1141: every fetcher in src/lib defaults to digestFetch", () => {
   // request is made). Since the main app's 2.6.60 the examples (ask.ts, place-asks.ts, try-it.ts) are the DIGEST's routes, so
   // they carry the class like every other fragment; the browser suite's agent-class-1141.e2e.ts went red on /de when
   // they were still exempt.
-  const EXEMPT = new Map([["fuel-refresh.ts", "never runs for a crawler (personAsks)"]]);
+  const EXEMPT = new Map([
+    ["fuel-refresh.ts", "never runs for a crawler (personAsks)"],
+    ["spot.ts", "a person's POST only (C3), never a crawler's"],
+    ["mcp-client.ts", "the examples' own background pass, never inside a request"],
+  ]);
   it("no default `(u, init) => fetch(u, init)` is left outside the exempt files, and each exemption is still needed", () => {
     // any arrow handing (u, init) straight to the global fetch — behind `??` or not (station-area.ts had the bare form)
     const bare = /\(\s*(?:u|url)(?::\s*string)?\s*,\s*init[^)]*\)\s*=>\s*fetch\(/;

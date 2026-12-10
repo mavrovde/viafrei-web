@@ -3,7 +3,7 @@ import { defineMiddleware } from "astro:middleware";
 import { logLine } from "./lib/log.js";
 import { apiProblemsOf, inApiProblems, newApiProblems } from "./lib/api-problems.js";
 import { DEGRADED_HEADER } from "./lib/degraded.js";
-import { fromApi, readEnv } from "./lib/env.js";
+import { readEnv } from "./lib/env.js";
 import { legacyDecision, legacyRedirect } from "./lib/legacy-redirects.js";
 import { sitemapApiCache } from "./lib/sitemap-api.js";
 import { budgetFrom } from "./lib/page-budget.js";
@@ -94,7 +94,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const env = readEnv();
   keepStationNames({ baseUrl: env.digestUrl });
   // viafrei-web#13: the exit catalogue the exit pages' robots read, asked from the first request too (`warmExitCatalogue`)
-  if (fromApi(env, "exit")) warmExitCatalogue(env.apiUrl);
+  warmExitCatalogue(env.apiUrl);
   // #1205: a claimed crawler's class is checked against its address (`overload/verified-class.ts`): a verified one
   // reads on the digest's search lane, an unverified claim of it does not
   const cls = await requestAgentClass(context.request.headers, overloadDeps());

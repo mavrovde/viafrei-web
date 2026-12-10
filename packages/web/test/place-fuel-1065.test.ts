@@ -368,7 +368,7 @@ describe("the fuel grade switch (#1116 AC4)", () => {
     expect(p.fetched).toHaveLength(1);
   });
 
-  it("the route takes the grade by its shape, and drops anything else", async () => {
+  it("the route takes the grade by its shape, and drops anything else", () => {
     expect(placeFuelQuery(new URL(`https://viafrei.de${PATH}&grade=e10`))?.grade).toBe("&grade=e10");
     expect(placeFuelQuery(new URL(`https://viafrei.de${PATH}&grade=E10%3Cx`))?.grade).toBe("");
     expect(placeFuelQuery(new URL(`https://viafrei.de${PATH}&grade=diesel&held=1&from=13&v=4`))).toMatchObject({ grade: "&grade=diesel", page: "&from=13&v=4" });

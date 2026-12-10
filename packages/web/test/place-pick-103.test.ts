@@ -277,8 +277,6 @@ describe("viafrei-web#103: a picked key from the API", () => {
   // `fetchLocalAsks` answers only a Gemeinde's key (`ags:` + 8 digits), so a pick's cards carry none on either path.
   // #110: the API's cards carry each card's question line (`pcard__ask`) as the digest's do, the answer's place under it.
   describe("the live local answers of a pick", () => {
-    const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
-    const asks = (at: string): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", ...PERSON }, body: JSON.stringify({ at, lang: "en", how: "manual" }) });
     it.each(["plz:10115", "dst:2950158"])("%s: a pick's cards ask no live local answers; its cards keep their question lines", async (key) => {
       const { res, m } = await route(key, [postcodeRow("10115", "Berlin"), districtRow]);
       expect(res.status).toBe(200);

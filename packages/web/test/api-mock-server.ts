@@ -7,6 +7,18 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { API_BASE, createApiMock, RELEASE_A, type ApiMock } from "./api-mock.js";
 
+/**
+ * A catalogue's fixture is one page of an example that says more follow (`hasMore`, a total of thousands): a page
+ * render that reads the whole held list would page forever. Here a catalogue answer is the whole list: its items, its
+ * total their count, no next page.
+ */
+function wholeCatalogue(url: string, body: unknown): unknown {
+  if (!url.startsWith("/v1/catalogue/") || typeof body !== "object" || body === null) return body;
+  const b = body as { data?: { items?: unknown; total?: unknown }; meta?: { page?: Record<string, unknown> } };
+  if (!Array.isArray(b.data?.items) || typeof b.data.total !== "number") return body;
+  return { ...b, data: { ...b.data, total: b.data.items.length }, meta: { ...b.meta, page: { ...b.meta?.page, hasMore: false, nextCursor: null } } };
+}
+
 export type ApiMockServer = { readonly url: string; readonly mock: ApiMock; readonly close: () => Promise<void> };
 
 export async function startApiMockServer(o: Parameters<typeof createApiMock>[0] = { offered: RELEASE_A, fields: "all" }): Promise<ApiMockServer> {
@@ -17,7 +29,7 @@ export async function startApiMockServer(o: Parameters<typeof createApiMock>[0] 
     mock
       .fetch(`${API_BASE}${req.url ?? "/"}`, { headers, signal: AbortSignal.timeout(5_000) })
       .then(async (r) => {
-        const body = JSON.stringify(await r.json());
+        const body = JSON.stringify(wholeCatalogue(req.url ?? "/", await r.json()));
         const type = r.headers.get("content-type") ?? "application/json";
         const etag = r.headers.get("etag");
         res.writeHead(r.status, { "content-type": type, ...(etag === null || etag === "" ? {} : { etag }) });

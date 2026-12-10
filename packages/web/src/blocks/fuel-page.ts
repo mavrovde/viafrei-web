@@ -19,8 +19,8 @@ import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
-import { personAsks } from "../lib/fuel-refresh.js";
-import { fuelAnswer } from "../lib/fuel-fragment.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
+import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
 import { energyHeadOf, type EnergyPageAnswer } from "../lib/energy-page.js";
 import { AGENT_CLASS_HEADER } from "../lib/agent-class.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
@@ -223,7 +223,7 @@ export function renderFuelPrices(lang: Lang, read: BlockRead, s: FuelPageStation
  * no read for a request that is not a person's view (#1076 (c)), 502 when the station could not be read or its answer
  * carries no ruling line, else 200 with the price block. Never kept (`FUEL_FRAGMENT_HEADERS`).
  */
-export async function fuelStationApiRoute(req: Request, o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date }): Promise<Response> {
+export async function fuelStationApiRoute(req: Request, o: { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date; readonly refreshUrl?: RefreshTarget | undefined; readonly refreshFetch?: PostLike }): Promise<Response> {
   const url = new URL(req.url);
   const slug = url.searchParams.get("station") ?? "";
   const lang = url.searchParams.get("lang") ?? "";
@@ -234,5 +234,14 @@ export async function fuelStationApiRoute(req: Request, o: { readonly cache: Api
   if (r.kind === "missing") return fuelAnswer(404, "");
   if (r.kind !== "ok") return fuelAnswer(502, "");
   const html = renderFuelPrices(lang, r.read, r.station, o.now?.() ?? new Date());
-  return html === null ? fuelAnswer(502, "") : fuelAnswer(200, html);
+  if (html === null) return fuelAnswer(502, "");
+  // #712: a person's view asks the site door about the station's point; a refresh still pending in the queue is
+  // wrapped to be re-read (`data-vf-refill`) until it settles
+  const { lat, lon } = r.station;
+  if (lat === null || lon === null) return fuelAnswer(200, html);
+  const note = await askRefresh(`pt:${lat.toFixed(5)},${lon.toFixed(5)}`, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) });
+  const polls = fillCounter(Number(url.searchParams.get("polls") ?? "0"), FUEL_FILL_POLLS_SEEN);
+  const head = fillCounter(Number(url.searchParams.get("head") ?? "0"), FUEL_FILL_HEAD_STEPS);
+  const next = fillOf(note, polls > 0 ? "fill" : "page", polls, head);
+  return fuelAnswer(200, next === null ? html : refillOf(FUEL_PRICES_ROOT, html, next.delayMs ?? FUEL_FILL_MIN_MS, next.polls, next.head));
 }

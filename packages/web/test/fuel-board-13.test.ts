@@ -17,7 +17,7 @@ const PAGE = readFileSync(new URL("../src/layouts/FuelPage.astro", import.meta.u
 
 describe("the fuel page's board from the API group: the site's board, else not available", () => {
   it("behind the switch the board is the API's site board, nothing else; a board it cannot show is null", () => {
-    expect(PAGE).toMatch(/fromApi\(env, "fuel"\)[^?]*\?\s*fuelBoardFromApi\(siteApiCache\(env\.apiUrl\), lang, \{ timeoutMs: env\.tileTimeoutMs \}\)\.then\(\(html\) => \(html === null \? null : \{ html \}\)\)/u);
+    expect(PAGE).toMatch(/:\s*fuelBoardFromApi\(siteApiCache\(env\.apiUrl\), lang, \{ timeoutMs: env\.tileTimeoutMs \}\)\.then\(\(html\) => \(html === null \? null : \{ html \}\)\)/u);
     expect(PAGE).not.toMatch(/fuel-options|germany\/now/u);
   });
 

@@ -145,14 +145,10 @@ describe("a verified crawler's read that failed to arrive is asked again (agent-
 describe("every database page resolves inside the request's budget (the routes, #1310)", () => {
   const route = (p: string): string => readFileSync(new URL(`../src/pages/${p}`, import.meta.url), "utf8");
   it.each([
-    "[lang]/state/[slug].astro",
-    "[lang]/charging/[slug].astro",
     "[lang]/station/[slug].astro",
     "[lang]/station/[slug]/stop/[stop].astro",
-    "[lang]/road/[...rest].astro",
     "[lang]/autobahn.astro",
     "[lang]/autobahn/[road]/[...rest].astro",
-    "[lang]/states.astro",
     "[lang]/station.astro",
   ])("%s", (p) => {
     expect(route(p)).toMatch(/withinBudget\(\{ baseUrl: env\.digestUrl, timeoutMs: env\.(?:tile|place)TimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\)/);

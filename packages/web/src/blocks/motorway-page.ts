@@ -658,6 +658,16 @@ function pageState(cond: BlockRead, d: Conditions): BlockState {
 /** The digest's layers (`LAYER_IDS`) and the cards each one holds. */
 const LAYER_OF_CARD = { live: "events", crossings: "events", messages: "events", lorry: "events", weather: "weather", roadWeather: "weather", parking: "parking", charging: "charging", cameras: "cameras" } as const;
 
+/**
+ * A card's link to a junction of the route list (`#mw-j-…`) is a link only while the list carries that junction: with
+ * the junctions unread (the list's error line) or a junction the list does not name, the name stands as text, never a
+ * link to nothing.
+ */
+export function unlinkAbsentJunctions(html: string): string {
+  const ids = new Set([...html.matchAll(/\sid="(mw-j-[^"]+)"/gu)].map((m) => m[1]));
+  return html.replace(/<a(?: class="mw-in")? href="#(mw-j-[^"]+)">(.*?)<\/a>/gsu, (all, id: string, inner: string) => (ids.has(id) ? all : inner));
+}
+
 export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null): MotorwayApiAnswer {
   const { cond: cond0, list, timeline, crossings, weather, roadWeather, places, along = null, exitWays = null, lines = null, parking = null, carParks = null, charging = null, speed = null } = reads;
   const d = cond0 === null ? null : conditionsOf(cond0.data);
@@ -721,7 +731,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const first = motorwayFirstHtml(lang, { road, lamp: d.lamp, cond, counts: countsOf(d), countsLine: countsText(lang, d), placed, junctions, list, map: map !== "", unread, ways }, now);
   // the road's page: today's course sentence (the read stands in the first block); an exit page keeps its own read as its lead
   const intro = exit === null ? motorwayIntroHtml(lang, { road, junctions, lines, placed, page, fallback: lead, stale: cond.stale, slug: junctionSlug }) : `<p class="lead motorway__intro">${esc(lead)}</p>`;
-  const html = root + `<div class="pagefirst" id="page-first">${first}</div><!--/page-first-->` + intro + page + `</section>`;
+  const html = unlinkAbsentJunctions(root + `<div class="pagefirst" id="page-first">${first}</div><!--/page-first-->` + intro + page + `</section>`);
   const state: BlockState = unread ? "error" : pageState(cond, d);
   return { kind: "page", road, html, state, ...(exit === null ? {} : { exit: { name: exit.name, lat: exit.lat, lon: exit.lon } }) };
 }

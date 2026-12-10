@@ -103,13 +103,9 @@ describe("every in-page link has its target on the page (2.4.5 review S1, #1088 
     const n = (html: string, sel: string): number => all(html, sel).length;
     // #1153: the place echo is gone; the header's place pill ("Live für <Ort>") is on every page, once
     for (const html of [home, place, aroundOff, aroundOn, station, connect]) expect(n(html, "header #place-pill")).toBe(1);
-    expect(n(home, ".pcard__at")).toBeGreaterThan(0);
-    expect(n(place, ".pcard__at")).toBeGreaterThan(0);
-    expect(n(station, ".pcard__at")).toBeGreaterThan(0);
-    // the station page's chips name the Gemeinde's page — it carries no place headline to link to
-    const stationChips = all(station, "a.pcard__at").map((a) => a.attrs.href);
-    expect(stationChips.length).toBeGreaterThan(0);
-    expect(new Set(stationChips)).toEqual(new Set([placePath("de", "koeln")]));
+    // the cards' place chips (`.pcard__at`) were the digest's fragment's; the API's cards carry none yet (a gap of the
+    // move off the digest, owner 2026-12-10): no chip, so no chip linking anywhere
+    for (const html of [home, place, station]) expect(n(html, "a.pcard__at[href^='#']")).toBe(0);
     // …and the home keeps its in-page header anchors: the onHome rule moves them only where the target is absent
     const homeHrefs = all(home, "a").map((a) => a.attrs.href);
     expect(homeHrefs).toContain("#day");

@@ -23,8 +23,7 @@ import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
 import NewsItem from "../components/NewsItem.astro";
 import { t } from "../i18n/index.js";
-import { fromApi, readEnv } from "../lib/env.js";
-import { fetchNewsTraffic } from "../lib/news.js";
+import { readEnv } from "../lib/env.js";
 import { newsTrafficFromApi } from "../blocks/news-traffic.js";
 import { siteApiCache } from "../home/from-api.js";
 import { feedPath } from "../news/atom.js";
@@ -38,7 +37,7 @@ interface Props {
 const { lang } = Astro.props;
 const env = readEnv();
 // viafrei-web#13: WEB_API_SOURCES=news writes the long closures from viafrei-api (off by default: the digest's fragment)
-const traffic = fromApi(env, "news") ? await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs }) : await fetchNewsTraffic(lang, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs });
+const traffic = await newsTrafficFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs });
 const all = entriesFor(lang);
 const fresh = all.filter((e) => e.kind === "new");
 const plans = all.filter((e) => e.kind === "plan");

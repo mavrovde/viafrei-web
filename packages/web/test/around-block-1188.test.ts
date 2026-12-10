@@ -14,7 +14,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { renderPlace } from "../../../.pinned/app/packages/digest/dist/src/presentation/place-tiles.js";
 import type { PlaceCards } from "../../../.pinned/app/packages/digest/dist/src/analysis/place-cards.js";
 import type { NeighboursCard } from "../../../.pinned/app/packages/digest/dist/src/cards/neighbours/judge.js";

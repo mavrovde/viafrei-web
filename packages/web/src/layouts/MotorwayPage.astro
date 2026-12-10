@@ -39,6 +39,7 @@ import { aroundFirstRender, aroundReadVisitor, rebindOnMainSwap } from "../lib/m
 import { readEnv } from "../lib/env.js";
 import { motorwayHeaderPlace } from "../lib/header-place.js";
 import { ampelSwapScript, liftAmpel, liftAroundAmpel } from "../lib/motorway-ampel.js";
+import { iconSprite } from "../lib/motorway-icons.js";
 import { filterCardsOf, motorwayFilterHtml, motorwayFilterScript, showOf } from "../lib/motorway-filter.js";
 import { cardPagerScript, carriesPager } from "../lib/card-more.js";
 import { sidScript } from "../lib/sid.js";
@@ -132,6 +133,8 @@ const topAmpel = aroundLift?.ampel ?? lifted.ampel;
 // #901 D3/D4/D9: the type filter, one box per card the fragment holds; `?show=` checks the boxes as asked. Rendered
 // hidden and shown by the script right after it, which runs before the cards below are parsed (no shift, D10).
 const filterBar = motorwayFilterHtml(lang, filterCardsOf(html), showOf(Astro.url.searchParams));
+// the icons' sprite, unless the body already carries one: the symbols the filter bar and the cards use
+const sprite = html.includes('class="mwi-sprite"') ? "" : iconSprite(`${filterBar}${html}`);
 // #901: the cards' and the filter's rules ride on this page only (the shared stylesheet is the home's budget too);
 // the middleware writes the request's nonce onto this <style> like onto every other.
 // 2.4.4 review B2: the charging block's filter sends itself on change (its Apply is in <noscript>); this page carries no
@@ -161,6 +164,7 @@ const pageCss = (motorwayPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, ""
   {topAmpel !== null && <div class="wrap ampel-slot" id="ampel-slot" set:html={topAmpel} />}
   {around !== null && lifted.ampel !== null && <template id="ampel-whole" set:html={lifted.ampel} />}
   {around !== null && <MotorwayPlace lang={lang} road={road} radiusKm={around.radiusKm} server={aroundServer!} html={aroundHtml} usedGeoIp={around.ip.usedGeoIp} stretch={chosenStretch} layers={around.layers} />}
+  {sprite !== "" && <Fragment set:html={sprite} />}
   {filterBar !== "" && <Fragment set:html={filterBar} />}
   {(filterBar !== "" || carriesMotorwayForm(html)) && <script is:inline set:html={motorwayFilterScript(lang)} />}
   <div class="wrap motorway-page" id="motorway-main" set:html={keepChoicesInChargingForm(html, Astro.url.searchParams)} />

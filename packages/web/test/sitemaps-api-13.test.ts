@@ -259,19 +259,6 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     expect(m.calls.some((c) => /fuel|charging/u.test(c.url.pathname))).toBe(false);
   });
 
-  it("switched off, the places file is the digest's list, the API asked nothing", async () => {
-    vi.stubEnv("WEB_API_SOURCES", "");
-    const asked: string[] = [];
-    vi.stubGlobal("fetch", (u: string) => {
-      asked.push(u);
-      return digestFetch(u.replace(/^https?:\/\/[^/]+/u, "http://digest.test"));
-    });
-    const r = await body(placesRoute(ctx("de")) as Promise<Response>);
-    expect(r.status).toBe(200);
-    expect(r.text).toBe(placesLangXml("de", ROWS.places.map((p) => p.slug)));
-    expect(asked.every((u) => !u.startsWith(API_BASE))).toBe(true);
-  });
-
   it("the index: the same de and en files robots.txt names, dated from the catalogue, no charging file", async () => {
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
     expect(r.status).toBe(200);
@@ -363,7 +350,7 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     expect(m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits")).toHaveLength(1);
     // asked from every request of a process whose exit pages read the API (idempotent), the way the station list is
     const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
-    expect(mw).toMatch(/if \(fromApi\(env, "exit"\)\) warmExitCatalogue\(env\.apiUrl\);/);
+    expect(mw).toMatch(/^  warmExitCatalogue\(env\.apiUrl\);$/mu);
   });
 
   it("another language answers 404 before the API is asked", async () => {

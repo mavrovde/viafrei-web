@@ -357,9 +357,11 @@ describe("the Land page from the API", () => {
 
   it("answers from the API only behind WEB_API_SOURCES=state", () => {
     const p = readFileSync(new URL("../src/pages/[lang]/state/[slug].astro", import.meta.url), "utf8");
-    expect(p).toMatch(/const a = fromApi\(env, "state"\) \? await resolveStatePageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\) : await resolveStatePage\(/u);
+    expect(p).toMatch(/const a = await resolveStatePageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
+    expect(p).not.toContain("digestUrl");
     const i = readFileSync(new URL("../src/pages/[lang]/states.astro", import.meta.url), "utf8");
-    expect(i).toMatch(/const a = fromApi\(env, "state"\) \? await resolveStateIndexFromApi\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\) : await resolveStateIndex\(/u);
+    expect(i).toMatch(/const a = await resolveStateIndexFromApi\(lang, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}\);/u);
+    expect(i).not.toContain("digestUrl");
   });
 });
 

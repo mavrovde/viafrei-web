@@ -21,6 +21,9 @@
   "/v1/fuel-options": {
     "statements": {}
   },
+  "/v1/fuel-options/{fuelId}": {
+    "statements": {}
+  },
   "/v1/fuel/board": {
     "statements": {
       "api_fuel_board": {

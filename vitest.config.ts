@@ -27,7 +27,8 @@ export default defineConfig({
       // repository (it is to be public, and the payloads' terms are viafrei's) — so they are not run here.
       "packages/web/test/place-asks.test.ts", // packages/digest/src/server/site-examples.fixture.json
     ],
-    setupFiles: ["./test/offline-setup.ts"],
+    // the API mock on loopback for a page rendered as the site renders it (the site reads viafrei-api alone)
+    setupFiles: ["./test/offline-setup.ts", "./packages/web/test/api-env-setup.ts"],
     testTimeout: 20_000,
     hookTimeout: 30_000,
     // This repository's own code only: the pinned viafrei-app under .pinned/ is private compiled code,

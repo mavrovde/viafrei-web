@@ -296,7 +296,7 @@ describe("the station page from the API", () => {
 
   it("answers from the API only behind WEB_API_SOURCES=station, for the bare address or the board's choices alone", () => {
     const src = readFileSync(new URL("../src/pages/[lang]/station/[slug].astro", import.meta.url), "utf8");
-    expect(src).toMatch(/const a = fromApi\(env, "station"\) && apiRendersStation\(Astro\.url\.searchParams\) \? await resolveStationPageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}, Astro\.url\.searchParams\) : await resolveStationPage\(/u);
+    expect(src).toMatch(/const a = apiRendersStation\(Astro\.url\.searchParams\) \? await resolveStationPageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}, Astro\.url\.searchParams\) : await resolveStationPage\(/u);
     // every board key is the API's; anything else (the step-free view, the charging filter, a stop) stays the digest's
     expect(apiRendersStation(new URLSearchParams(""))).toBe(true);
     expect(apiRendersStation(new URLSearchParams("side=arr&mode=bus&platform=b85&to=Bonn&line=U2&time=30&at=07:30&issues=1&stepfree=1"))).toBe(true);
