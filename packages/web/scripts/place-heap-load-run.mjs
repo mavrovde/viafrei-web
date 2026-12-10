@@ -7,8 +7,9 @@
  * The bundle's heap before any store is filled (`baselineMiB`, the modules, copy and API mock) was 16.3 MiB on
  * 2026-12-07. The built server (`astro build`, `dist/server/entry.mjs` under the same flags, full collection) held
  * 11.8 MiB at boot with no request, and 35.4 MiB once one request each had loaded ten routes' chunks (home de/en,
- * place, search, state, news, fuel, charging, motorway, station): with the stores' 36.48 MiB that is 71.9 MiB, within
- * the 76.8 MiB bound.
+ * place, search, state, news, fuel, charging, motorway, station): with the stores' 0.40 of a 96 MiB old space, 38.4 MiB,
+ * that is 73.8 MiB, within the 76.8 MiB bound (those figures were taken under a 96 MiB old space; the flags are now
+ * 128 MiB, where the stores' share is 51.2 MiB and the bound 102.4 MiB).
  *
  *   node packages/web/scripts/place-heap-load-run.mjs [pages]
  *
@@ -24,7 +25,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 /** The production server's heap flags (the web Deployment's NODE_OPTIONS), and a full collection to read the live heap. */
-export const PROD_HEAP_FLAGS = ["--max-old-space-size=96", "--max-semi-space-size=8", "--expose-gc"];
+export const PROD_HEAP_FLAGS = ["--max-old-space-size=128", "--max-semi-space-size=8", "--expose-gc"];
 
 const entry = fileURLToPath(new URL("./place-heap-load.ts", import.meta.url));
 // the real path: node names its main module by it, and the bundle compares that with argv[1]
