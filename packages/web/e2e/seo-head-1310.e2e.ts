@@ -100,7 +100,8 @@ describe("the home's title (#1310 B1)", () => {
 describe("the subject's live items above the fold on a phone (#1310 D2, 375×812)", () => {
   async function exitPath(): Promise<string> {
     const a7 = await (await fetch(`${BASE}/de/autobahn/a7`, { headers: { "user-agent": UA } })).text();
-    const href = /<a href="(a7\/exit-[a-z0-9-]+)"/u.exec(a7)?.[1];
+    // prod 0.11.7 links a motorway page's exits by their full path (`motorwayExitPath`), not relative to the page
+    const href = new RegExp(`<a href="/de/autobahn/(a7/exit-[a-z0-9-]+)"`, "u").exec(a7)?.[1];
     if (href === undefined) throw new Error("the A7 names no junction");
     return `/de/autobahn/${href}`;
   }

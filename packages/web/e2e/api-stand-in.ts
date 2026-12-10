@@ -92,7 +92,10 @@ const bodyOf = (req: IncomingMessage): Promise<string> =>
     req.on("error", reject);
   });
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string } = {}): Promise<ApiStandIn> {
+/** The road reads (#1027): the road catalogue and each road's situations, both answered with nothing (`empty`) or a 503 (`down`). */
+const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
+
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down" } = {}): Promise<ApiStandIn> {
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
   const hits: string[] = [];
   const spotBodies: string[] = [];
@@ -129,6 +132,11 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
       });
       return;
     }
+    const roadRead = ROAD_READ.test((req.url ?? "").split("?")[0] ?? "");
+    if (roadRead && o.roads === "down") {
+      res.writeHead(503, { "content-type": "application/problem+json", "retry-after": "60" }).end(JSON.stringify({ type: "about:blank", title: "unavailable", status: 503 }));
+      return;
+    }
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers[k] = v;
     const answer = (): void => {
@@ -137,7 +145,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const mocked = (await r.json()) as Envelope;
           const url = new URL(req.url ?? "/", API_BASE);
           const world = r.status !== 200 ? mocked : url.pathname === "/v1/place-cards" ? bundleWithWorld(mocked, url.searchParams) : withWorld(mocked, url.pathname, url.searchParams);
-          const body = world === null || r.status !== 200 ? world : withSpots(world, url.pathname, url.searchParams, o.spots ?? []);
+          const spotted = world === null || r.status !== 200 ? world : withSpots(world, url.pathname, url.searchParams, o.spots ?? []);
+          // `roads: "empty"`: the API holds no road — an empty catalogue, and every road's situations an empty list
+          const body = spotted === null || !roadRead || o.roads !== "empty" || typeof spotted.data !== "object" || spotted.data === null ? spotted : { ...spotted, data: { ...(spotted.data as object), items: [], ...("total" in (spotted.data as object) ? { total: 0 } : {}) } };
           if (body === null) {
             res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 }));
             return;

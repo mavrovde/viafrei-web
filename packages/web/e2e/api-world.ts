@@ -7,6 +7,7 @@
  * the answer keeps the contract's frame. `test/api-world.test.ts` holds every keyed answer to `api-openapi.json`.
  */
 import { NOW } from "./fixture-world.js";
+import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
@@ -14,7 +15,7 @@ import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, m
 import { frameOf } from "../src/blocks/state-map.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS } from "./api-world-place.js";
 import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
-import { attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stopBoards } from "./api-world-station.js";
+import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
 
 /** A keyed answer: the body's `data`, and its `meta.page` when the operation pages; `status` 404: the API knows no such key. */
@@ -154,21 +155,57 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const a = addressesList(q);
     return a === undefined ? undefined : { data: a, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["osm"] }) } };
   }
+  if (path === "/v1/affected-stations") {
+    const data = affectedStations();
+    return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+  }
+  if (path === "/v1/stations") {
+    const data = stationsNear(q);
+    if (data !== undefined) return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+  }
   if (path === "/v1/stop-boards") {
     const data = stopBoards(q);
     return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
   }
+  // #1027: every road answers its own situations, as the API does for any B, L or S road: the recorded B 51 rows, keyed
+  // to the road asked
+  const rd = /^\/v1\/roads\/([^/]+)\/situations$/.exec(path);
+  if (rd !== null) {
+    const road = decodeURIComponent(rd[1]!);
+    const state = q.get("state");
+    const b51 = exampleOf<{ data: { items: readonly Record<string, unknown>[] } }>("listRoadSituations");
+    const items = b51.data.items.map((i) => ({ ...i, publicationId: `${road}-${String(i["publicationId"])}` }));
+    return { merge: true, data: { road, state, more: false, items } };
+  }
   const mw = /^\/v1\/motorways\/(A\d+)\/([a-z-]+)$/.exec(path);
+  // a road the register does not hold is the API's 404 (`/v1/motorways/A999/…`), never the mock's recorded A7
+  if (mw !== null && !(MOTORWAY_REGISTER as readonly string[]).includes(mw[1]!)) return { status: 404, data: null };
   if (mw !== null && (MOTORWAY_REGISTER as readonly string[]).includes(mw[1]!)) {
     const road = mw[1]!;
-    if (mw[2] === "conditions") return { data: conditions(road), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: NO_NOTES };
+    // the read is the half-hourly check's, made just now as prod's is: its Stand is the request's own time, never the
+    // contract example's recorded day (the shell renders on the real clock)
+    if (mw[2] === "conditions") return { data: conditions(road), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: { ...NO_NOTES, asOf: new Date().toISOString() } };
+    // the A10 (Brandenburg) has no Baden-Württemberg standing detour and no Hamburg one: its detours part answers empty,
+    // never the contract example's A101 rows
+    if (mw[2] === "along" && road === "A10") return { merge: true, data: { detours: { outcome: "ok", standing: [], items: [] } } };
     if (mw[2] === "crossings") return cardPage(crossings(road), q);
+    // the along answer's webcams part, as the API answers it for a road through Hamburg (the A7): the contract's own
+    // example cameras, credited to Hamburg's camera list beside the parts the mock's first example credits
+    if (mw[2] === "along" && road === "A7") {
+      const base = exampleOf<{ data: unknown; meta: { attribution: readonly { family: string }[] } }>("listMotorwayAlong");
+      const cams = exampleOf<{ data: { webcams: unknown }; meta: { attribution: readonly { family: string }[] } }>("listMotorwayAlong", "example");
+      const rows = [...base.meta.attribution, ...cams.meta.attribution];
+      const attribution = rows.filter((a, k) => rows.findIndex((b) => b.family === a.family) === k);
+      return { merge: true, data: { webcams: cams.data.webcams }, meta: { attribution } };
+    }
     // the road's parking sites and chargers, so the around answer can name them by id (#901); none for a road with no chain
     // a filtered read stays the mock's: the world models no filter
     const filtered = ["operator", "power_bands", "connector", "only_available", "conditions", "accept_terms", "free_min", "kind", "facilities"].some((k) => q.has(k));
     if (mw[2] === "parking-options" && road !== "A34" && !filtered) {
       const data = motorwayParking(road);
-      return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+      // OpenStreetMap is credited when a site names something it maps nearby (#891, as on the place read)
+      const near = data.some((r) => ((r as { nearbyAmenities: readonly unknown[] }).nearbyAmenities ?? []).length > 0);
+      return { data, meta: { ...NO_NOTES, attribution: attributionOf([data, ...(near ? [{ sourceFamily: "osm" }] : [])]) } };
     }
     if (mw[2] === "charging" && road !== "A34" && !filtered) {
       const data = { road, sites: motorwayCharging(road) };

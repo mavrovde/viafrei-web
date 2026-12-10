@@ -70,7 +70,8 @@ const unreached = (required: readonly string[], reached: ReadonlySet<string>): s
 async function liveExit(lang: "de" | "en"): Promise<string> {
   const a7 = await get(`/${lang}/autobahn/a7`);
   const faq = /<section class="motorway-faq"[\s\S]*?<\/section>/.exec(a7.body)?.[0] ?? "";
-  const href = /<a href="(a7\/exit-[a-z0-9-]+)"/.exec(faq)?.[1];
+  // prod 0.11.7 links a motorway page's exits by their full path (`motorwayExitPath`), not relative to the page
+  const href = new RegExp(`<a href="(/${lang}/autobahn/a7/exit-[a-z0-9-]+)"`, "u").exec(faq)?.[1];
   expect(href, "the A7's questions name a junction").toBeDefined();
   return new URL(href!, `${BASE}/${lang}/autobahn/a7`).pathname;
 }

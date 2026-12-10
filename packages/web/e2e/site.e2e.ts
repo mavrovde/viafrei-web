@@ -26,7 +26,8 @@ import { anchorFor } from "../src/site/example-archive.js";
 import { EXAMPLE_LEDGER } from "../src/site/example-ledger.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { OG_IMAGE, pageMeta } from "../src/site/meta.js";
-import { DEFAULT_LANG, LIVE_LANGS, PAGES, pathFor } from "../src/site/pages.js";
+import { DEFAULT_LANG, LIVE_LANGS, PAGES, pathFor, type Lang } from "../src/site/pages.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { DISCOVERY_ROUTES } from "../scripts/site-map.js";
 import { MCP_REGISTRY_AUTH, llmsFullTxt, llmsTxt, robotsTxt, securityTxt, serverCard } from "../src/site/discovery.js";
 import { FAQ_PAGES, NO_JSON_LD, deployedVersion, structuredData } from "../src/site/structured-data.js";
@@ -152,6 +153,15 @@ describe("the discovery routes (#531)", () => {
   });
 });
 
+/** The motorway index's sums sentence (`indexDescriptionOf`) as a pattern: its list any words, its tail after " – " optional. */
+function sumsDescription(l: Lang): RegExp {
+  const text = BLOCKS_COPY[l].mwIndex.seo.description;
+  const q = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const [head = "", tail = ""] = text.split("{list}");
+  const dash = tail.lastIndexOf(" – ");
+  return dash < 0 ? new RegExp(`^${q(head)}.+${q(tail)}$`, "u") : new RegExp(`^${q(head)}.+(?:${q(tail)}|${q(tail.slice(0, dash))}\\.)$`, "u");
+}
+
 describe("per-page title and social card (F-20, F-22)", () => {
   const esc = (x: string): string => x.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const attr = (body: string, key: string, name: string): string | undefined => new RegExp(`<meta ${key}="${name}" content="([^"]*)"`).exec(body)?.[1];
@@ -165,10 +175,16 @@ describe("per-page title and social card (F-20, F-22)", () => {
         // Astro escapes text and attributes alike; compare the unescaped form.
         const plain = (x: string | undefined): string => (x ?? "").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
         expect(plain(title)).toBe(m.title);
-        expect(plain(attr(body, "name", "description"))).toBe(m.description);
+        // #1028: prod 0.11.7's motorway index describes itself by the national sums it read ("Roadworks and closures
+        // now: … reported"), the page map's sentence only when no current read answered; the stand-in answers one
+        const sums = p.id === "motorways" ? sumsDescription(l) : null;
+        const description = plain(attr(body, "name", "description"));
+        if (sums === null) expect(description).toBe(m.description);
+        else expect(description, path).toMatch(sums);
         // #935: the home's card is the tagline and the whole pitch; every other page's is its title and description
         expect(plain(attr(body, "property", "og:title"))).toBe(m.og?.title ?? m.title);
-        expect(plain(attr(body, "property", "og:description"))).toBe(m.og?.description ?? m.description);
+        if (sums === null) expect(plain(attr(body, "property", "og:description"))).toBe(m.og?.description ?? m.description);
+        else expect(plain(attr(body, "property", "og:description"))).toBe(description);
         expect(attr(body, "property", "og:site_name")).toBe("ViaFrei");
         expect(attr(body, "property", "og:image")).toBe(OG_IMAGE.url);
         // the English brand line is on the English pages only (one language per page)

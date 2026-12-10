@@ -83,7 +83,8 @@ describe("the roads sitemaps (#1027)", () => {
 
   for (const state of ["empty", "down"] as const) {
     it(`a digest whose road read is ${state}: the sitemaps answer 503 with a Retry-After, never an empty urlset`, async () => {
-      const d = await startApiStandIn();
+      // the API holding no road (an empty catalogue and empty road reads), or its road reads answering 503
+      const d = await startApiStandIn({ roads: state });
       const port = PORT + (state === "empty" ? 1 : 2);
       const s = await startShell(port, { VIAFREI_API_URL: d.url, ...ENV });
       const base = `http://127.0.0.1:${String(port)}`;

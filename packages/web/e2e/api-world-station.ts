@@ -344,6 +344,41 @@ export function stationFamilies(data: unknown): readonly string[] {
   return [...out].sort();
 }
 
+/**
+ * GET /v1/affected-stations (#1087): the fixture's two stations with something to say now — Köln Hbf with cancelled and
+ * late departures and a lift out, Aachen Hbf late with an alert — in the API's row shape, most affected first.
+ */
+export function affectedStations(): readonly Record<string, unknown>[] {
+  const row = (r: StationRecord, n: { cancelled: number; late: number; alerts: number; liftsOut: number }): Record<string, unknown> => ({
+    id: `stada:${r.station_no}`, name: r.name, location: { lat: r.lat, lon: r.lon }, stopCode: r.ifopt, eva: r.eva_nos[0] ?? null, evaNumbers: r.eva_nos,
+    districtCode: null, modes: ["rail"], distanceM: null, sourceFamily: "delfi_static", ...n, slug: r.slug, displayName: r.name, families: ["delfi_static"],
+  });
+  return [row(RECORDS["koeln-hbf"]!, { cancelled: 2, late: 5, alerts: 0, liftsOut: 1 }), row(RECORDS["aachen-hbf"]!, { cancelled: 0, late: 3, alerts: 1, liftsOut: 0 })];
+}
+
+/**
+ * GET /v1/stations?at=&radius_m= (#1182): the fixture's stations with a page within the radius of the point, nearest
+ * first, each with its distance; undefined for any other ask of the list (the mock's answer stays).
+ */
+export function stationsNear(q: URLSearchParams): readonly Record<string, unknown>[] | undefined {
+  const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/u.exec(q.get("at") ?? "");
+  if (m === null || q.has("q")) return undefined;
+  const [lat, lon] = [Number(m[1]), Number(m[2])];
+  const radius = Number(q.get("radius_m") ?? "25000");
+  const limit = Number(q.get("limit") ?? "20");
+  const metres = (r: StationRecord): number => {
+    const k = Math.PI / 180;
+    const x = (r.lon - lon) * k * Math.cos(((r.lat + lat) / 2) * k);
+    return Math.round(Math.hypot(x, (r.lat - lat) * k) * 6_371_000);
+  };
+  return Object.values(RECORDS)
+    .map((r) => ({ r, d: metres(r) }))
+    .filter((x) => x.d <= radius)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, limit)
+    .map(({ r, d }) => ({ id: `stada:${r.station_no}`, slug: r.slug, name: r.name, location: { lat: r.lat, lon: r.lon }, stopCode: r.ifopt, eva: r.eva_nos[0] ?? null, evaNumbers: r.eva_nos, districtCode: null, modes: ["rail"], distanceM: d, sourceFamily: r.timetable ? "delfi_static" : "db_stada" }));
+}
+
 /** Every station request the world answers, for the contract test. */
 export const STATION_REQUESTS: readonly { readonly template: string; readonly url: string }[] = [
   ...Object.keys(RECORDS).flatMap((s) => [

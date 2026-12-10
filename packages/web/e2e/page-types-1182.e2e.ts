@@ -63,7 +63,8 @@ const KINDS: readonly Kind[] = [
   { id: "states", path: (l) => Promise.resolve(`/${l}/states`), live: false },
   // #49: the roads sitemaps are de and en alone, so the road is read off the German file and addressed in each language
   { id: "road", path: async (l) => roadPath(l as Lang, (await firstHref("/sitemap-roads-de.xml", /<loc>https?:\/\/[^/]+(\/[^<]+)<\/loc>/u, "road")).slice(roadPath("de", "").length)), live: true },
-  { id: "exit", path: async (l) => firstHref(`/${l}/autobahn/a7`, /<a href="(a7\/exit-[a-z0-9-]+)"/u, "junction"), live: true },
+  // prod 0.11.7 links a motorway page's exits by their full path (`motorwayExitPath`), not relative to the page
+  { id: "exit", path: async (l) => firstHref(`/${l}/autobahn/a7`, new RegExp(`<a href="(/${l}/autobahn/a7/exit-[a-z0-9-]+)"`, "u"), "junction"), live: true },
   { id: "motorways", path: (l) => Promise.resolve(`/${l}/autobahn`), live: false },
   { id: "stations", path: (l) => Promise.resolve(`/${l}/station`), live: false },
   { id: "stop", path: async (l) => firstHref(await firstHref(`/${l}/station`, /<a href="(\/[a-z]{2}\/station\/[^"?#]+)" translate="no">/u, "station"), /<a [^>]*href="([^"]*\/stop\/[^"]+)"/u, "stop"), live: false },

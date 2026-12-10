@@ -69,7 +69,8 @@ const GUESSED: readonly Kind[] = ["home", "motorway", "exit"];
 
 async function exitPath(lang: Lang): Promise<string> {
   const a7 = await (await fetch(`${base(PORT)}/${lang}/autobahn/a7`)).text();
-  const href = /<a href="(a7\/exit-[a-z0-9-]+)"/u.exec(a7)?.[1];
+  // prod 0.11.7 links a motorway page's exits by their full path (`motorwayExitPath`), not relative to the page
+  const href = new RegExp(`<a href="/${lang}/autobahn/(a7/exit-[a-z0-9-]+)"`, "u").exec(a7)?.[1];
   if (href === undefined) throw new Error("the A7 names no junction");
   return `/${lang}/autobahn/${href}`;
 }

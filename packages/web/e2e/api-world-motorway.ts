@@ -383,6 +383,12 @@ export function conditions(road: string): unknown {
 /** The frame's km of a point (`AroundFrameOut`): the maps' frame, km east and south of its origin. */
 type Frame = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
 
+/** What OpenStreetMap names near a planted site (`NearbyAmenity`): a WC, then a café, within the motorway radius (300 m). */
+const nearSite = (lat: number, lon: number, i: number): readonly unknown[] => [
+  { kind: "toilet", name: `WC Rastanlage ${String(i)}`, distanceM: 90, location: { lat: lat + 0.0008, lon }, osmDataAsOf: "2026-10-01" },
+  { kind: "cafe", name: `Café Beispielhain ${String(i)}`, distanceM: 170, location: { lat: lat + 0.0015, lon }, osmDataAsOf: "2026-10-01" },
+];
+
 /**
  * The fixture's parking sites along a road (`real-motorway.ts`'s `parking` until 7bd6726, at its e2e scale: 450 on a
  * road of more than 150 points, else 12), as `listMotorwayParking` answers them. A family no recorded answer credits
@@ -392,7 +398,17 @@ export function motorwayParking(road: string): readonly unknown[] {
   const pts = motorwayPoints(road);
   if (pts.length === 0) return [];
   const n = pts.length > 150 ? 450 : 12;
-  return Array.from({ length: n }, (_, i) => {
+  // M11: the two share-alike databases' sites the fixture planted a third along the road, credited as share-alike
+  const q = pts[Math.floor(pts.length / 3)]!;
+  const sa = (id: string, name: string, kind: string, family: string, occupancy: unknown, truck: number | null) => ({
+    id, name, operator: null, kind, location: { lat: q.lat + 0.002, lon: q.lon - 0.002 }, distanceM: null, occupancy, termsRequired: false, sourceFamily: family,
+    amenities: { present: [], absent: [] }, nearbyAmenities: [], alsoSourceFamilies: [], road: null, capacityTruck: truck,
+  });
+  const shareAlike = [
+    sa("p:8001", "Truckpark Beispielfeld", "truck_parking", "park_trucklounge_static", { free: 14, total: 120, state: "free", observedAt: ago(6) }, 110),
+    sa("p:8002", "P+R Bahnhof Musterstadt", "park_and_ride", "park_nrw_pr", null, null),
+  ];
+  return [...Array.from({ length: n }, (_, i) => {
     const p = pts[(i * 7) % pts.length]!;
     const car = i % 15 === 0;
     const family = car ? "hh_parkhaeuser" : i % 40 === 1 ? "park_bosch_static" : i % 97 === 2 ? "park_christophorus_static" : "autobahn";
@@ -400,15 +416,19 @@ export function motorwayParking(road: string): readonly unknown[] {
     const name = i % 23 === 0 ? `Autohof Musterfeld ${String(i)}` : car ? `Parkhaus Musterstraße ${String(i)}` : `Rastplatz Beispielhain ${String(i)}`;
     const shower = !car && i % 2 === 0;
     const wc = !car && !shower && i % 3 === 0;
+    // #891 K1–K6: every sixth such site's publisher states a WC, a restaurant and its fuel station (a ring on the map)
+    const full = wc && i % 6 === 3 && i % 4 === 3;
     return {
       id: `p:${String(9000 + i)}`, name, operator: null, kind: car ? (i % 2 === 0 ? "garage" : "park_and_ride") : "truck_parking",
       location: { lat: p.lat + 0.004, lon: p.lon + 0.003 }, distanceM: 300 + (i % 900),
       occupancy: live ? { free: 4 + (i % 9), total: 40, state: "free", observedAt: ago(4) } : null,
       termsRequired: false, sourceFamily: family,
-      amenities: { present: shower ? ["shower"] : wc ? ["charging", "toilet"] : [], absent: shower ? ["toilet"] : [] },
-      nearbyAmenities: [], alsoSourceFamilies: [], road: family === "autobahn" ? road : null, capacityTruck: car ? null : 10 + (i % 30),
+      amenities: { present: shower ? ["shower"] : full ? ["toilet", "restaurant", "fuel"] : wc ? ["charging", "toilet"] : [], absent: shower ? ["toilet"] : [] },
+      // #901 D7: OpenStreetMap names a WC and a café near every fourth site (each a site stating "kein WC"), nearest first
+      nearbyAmenities: car || i % 4 !== 0 ? [] : nearSite(p.lat + 0.004, p.lon + 0.003, i),
+      alsoSourceFamilies: [], road: family === "autobahn" ? road : null, capacityTruck: car ? null : 10 + (i % 30),
     };
-  });
+  }), ...shareAlike];
 }
 
 /** The fixture's chargers along a road (`real-motorway.ts`'s `charging` until 7bd6726: 190 on a long road, else 6), as `listMotorwayCharging` answers them. */
