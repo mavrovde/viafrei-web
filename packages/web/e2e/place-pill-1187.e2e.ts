@@ -84,11 +84,11 @@ const pill = async (page: Page): Promise<[string, string]> => [((await page.loca
 const kept = (page: Page): Promise<string | null> => page.evaluate(() => localStorage.getItem("viafrei.place"));
 
 /** Every page type, then the home after a reload: the pill is `label`, said as `how`, and nothing is written by a load. */
-async function sameEverywhere(page: Page, label: string, how: string): Promise<void> {
+async function sameEverywhere(page: Page, label: string, how: string, onRoad: string = label): Promise<void> {
   const before = await kept(page);
   for (const p of PAGES) {
     await open(page, p.path);
-    await expect.poll(() => pill(page), { timeout: 2000 }).toEqual([p.road === undefined ? label : `${p.road} · ${label}`, how]);
+    await expect.poll(() => pill(page), { timeout: 2000 }).toEqual([p.road === undefined ? label : `${p.road} · ${onRoad}`, how]);
     expect(await kept(page), p.path).toBe(before);
   }
   await open(page, HOME);
@@ -107,7 +107,9 @@ describe("#1187 the place pill stays the visitor's place on every page type", ()
     const [label, how] = await pill(page);
     expect(label).toContain("Teststadt");
     expect(how).toBe(t("de", "place.how.exact"));
-    await sameEverywhere(page, label, how);
+    // a position is no choice: on the motorway its "around you" names the stretch by the nearest junction's town (#1198),
+    // the recorded around answer's Pentling
+    await sameEverywhere(page, label, how, "Pentling");
     await ctx.close();
   });
 
