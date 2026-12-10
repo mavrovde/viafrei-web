@@ -187,7 +187,7 @@ describe("the junction strip and the filter (M9, M30)", () => {
 describe("the service layers (M10–M13, M23, M24)", () => {
   it("parking with live free spaces and its own credits; the OSM car parks, Trucklounge and P+R NRW each in their own block with the offer", async () => {
     const r = await get(motorwayPath("de", "A7"));
-    const parking = between(r.body, /<section class="pcard mwk" id="mwk-parking" aria-labelledby="mw-parking">/, "</section>");
+    const parking = between(r.body, /<section class="pcard mwk" id="mwk-parking" aria-labelledby="mwk-parking-t">/, "</section>");
     expect(parking).not.toBe("");
     expect(text(parking)).toMatch(/frei/);
     expect(parking).toContain("pcard__osm");
@@ -198,8 +198,8 @@ describe("the service layers (M10–M13, M23, M24)", () => {
 
   it("chargers, cameras as links (never an image) and road weather as a forecast", async () => {
     const r = await get(motorwayPath("de", "A7"));
-    expect(r.body).toContain('id="mw-charging"');
-    const cams = between(r.body, /<section class="pcard mwk" id="mwk-cameras" aria-labelledby="mw-cameras">/, "</section>");
+    expect(r.body).toContain('id="mwk-charging"');
+    const cams = between(r.body, /<section class="pcard mwk" id="mwk-cameras" aria-labelledby="mwk-cameras-t">/, "</section>");
     expect(cams).not.toBe("");
     expect(cams).not.toMatch(/<img|<picture|<iframe|<video/);
     expect(r.body).not.toMatch(/<img\b/);
@@ -230,7 +230,7 @@ describe("no fuel datum on the crawler-open page (M14, M15)", () => {
         expect(r.body).not.toMatch(FUEL_DATUM);
         expect(all(r.body, ".motorway__fuelout")).toHaveLength(1);
         expect(between(r.body, /<div class="motorway__fuelout"[^>]*>/, "</div>")).toMatch(/^<div class="motorway__fuelout"[^>]*>\s*<\/div>$/);
-        expect(r.body).toMatch(/<section class="pcard mwk motorway__fuel vf-noclarity" id="mwk-fuel" aria-labelledby="mw-fuel" data-nosnippet>/);
+        expect(r.body).toMatch(/<section class="pcard mwk motorway__fuel vf-noclarity" id="mwk-fuel" aria-labelledby="mwk-fuel-t" data-nosnippet>/);
       });
     }
   }

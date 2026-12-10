@@ -79,7 +79,8 @@ describe("the browser suites' world answers in the contract's shape", () => {
     expect(schema, `${template} has a 200 schema`).toBeDefined();
     const r = await fetch(api.url + url);
     expect(r.status).toBe(200);
-    expect(violations(await r.json(), schema!)).toEqual([]);
+    const found = violations(await r.json(), schema!);
+    expect(found, found.join("\n")).toEqual([]);
   });
   it("the validator refuses what breaks a schema (it is no pass-through)", () => {
     const s = { type: "object", additionalProperties: false, required: ["a"], properties: { a: { type: "integer", format: "int64", minimum: 1 }, b: { type: ["string", "null"], format: "date-time" } } };

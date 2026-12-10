@@ -10,9 +10,11 @@ import { NOW } from "./fixture-world.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
+import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+
 
 /** A keyed answer: the body's `data`, and its `meta.page` when the operation pages. */
-export type WorldAnswer = { readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore: boolean; readonly nextCursor: string | null } };
+export type WorldAnswer = { readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore: boolean; readonly nextCursor: string | null; readonly total?: number }; readonly meta?: Readonly<Record<string, unknown>> };
 
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 
@@ -51,23 +53,6 @@ const ROAD_ENTRIES = [entry("b51", { lastModified: ago(3 * 1440 - 5) }), entry("
 /** The Land catalogue: the sixteen, in their official order. */
 const STATE_ENTRIES = STATES.map((s) => entry(s.slug));
 
-/** The fixture's motorway register (`MOTORWAY_REGISTER`), by number. */
-export const MOTORWAY_REGISTER = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A34", "A57", "A61"] as const;
-/** The A4's planted junctions (`A4_POINTS`, #901 D13), west to east: number and name. */
-const A4_JUNCTIONS: readonly (readonly [string, string])[] = [["1", "Aachen-Laurensberg"], ["2", "Aachen"], ["3", "Eschweiler-West"], ["4", "Weisweiler"], ["5", "Düren"], ["6", "Kerpen"], ["7", "Frechen"], ["8", "Köln-Lövenich"]];
-/**
- * A fixture road's junctions at the e2e scale (`motorwayPoints`): the A4 its planted course, the A34 none, the A7 320
- * points and every other 36, four of every nine a junction numbered by its place in the chain and named
- * `<stem>-<Nord|Süd|Ost|West|Mitte> <n>` (Musterstadt on the A7, Beispielort elsewhere).
- */
-export function fixtureJunctions(road: string): readonly { readonly no: string; readonly name: string }[] {
-  if (road === "A4") return A4_JUNCTIONS.map(([no, name]) => ({ no, name }));
-  const n = road === "A7" ? 320 : road === "A34" ? 0 : 36;
-  const stem = road === "A7" ? "Musterstadt" : "Beispielort";
-  const out: { no: string; name: string }[] = [];
-  for (let i = 0; i < n; i++) if ([0, 2, 4, 6].includes(i % 9)) out.push({ no: String(i + 1), name: `${stem}-${["Nord", "Süd", "Ost", "West", "Mitte"][i % 5]!} ${String(i + 1)}` });
-  return out;
-}
 /** The exit catalogue: every fixture junction's page (`<motorway>/<exit segment>`), by motorway number, then in road order. */
 const EXIT_ENTRIES = [...MOTORWAY_REGISTER]
   .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
@@ -89,12 +74,38 @@ function catalogue(kind: string, q: URLSearchParams): WorldAnswer | undefined {
   return { data: { kind, total: items.length, items, odblOffer: null }, page: { limit, hasMore: false, nextCursor: null } };
 }
 
+/** The fixture's motorway rows carry no source's note (the Autobahn GmbH's register states none). */
+const NO_NOTES = { notesByFamily: {} };
+/** A card's list on one page (CardPage): the limit applied is the entries on it when none was asked. */
+const cardPage = (rows: readonly unknown[], q: URLSearchParams): WorldAnswer => ({ data: rows, page: { limit: Number(q.get("limit") ?? String(rows.length)), hasMore: false, nextCursor: null, total: rows.length } });
+const wrap = (data: unknown): WorldAnswer | undefined => (data === undefined ? undefined : { data });
+
 /** The keyed answer for a request, or undefined to leave it to the mock. */
 export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | undefined {
   const cat = /^\/v1\/catalogue\/([a-z]+)$/.exec(path);
   if (cat !== null) return catalogue(cat[1]!, q);
+  if (path === "/v1/motorways") {
+    const rows = listMotorways(q);
+    return rows === undefined ? undefined : { data: rows, meta: NO_NOTES };
+  }
+  if (path === "/v1/map/layers/motorways") return wrap(mapMotorways());
+  const mw = /^\/v1\/motorways\/(A\d+)\/([a-z-]+)$/.exec(path);
+  if (mw !== null && (MOTORWAY_REGISTER as readonly string[]).includes(mw[1]!)) {
+    const road = mw[1]!;
+    if (mw[2] === "conditions") return { data: conditions(road), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: NO_NOTES };
+    if (mw[2] === "crossings") return cardPage(crossings(road), q);
+  }
   return undefined;
 }
 
 /** Every keyed request the world answers, for the contract test: its operation's path template and a request. */
-export const WORLD_REQUESTS: readonly { readonly template: string; readonly url: string }[] = Object.keys(CATALOGUES).map((k) => ({ template: "/v1/catalogue/{kind}", url: `/v1/catalogue/${k}?limit=50000` }));
+export const WORLD_REQUESTS: readonly { readonly template: string; readonly url: string }[] = [
+  ...Object.keys(CATALOGUES).map((k) => ({ template: "/v1/catalogue/{kind}", url: `/v1/catalogue/${k}?limit=50000` })),
+  { template: "/v1/motorways", url: "/v1/motorways" },
+  { template: "/v1/map/layers/motorways", url: "/v1/map/layers/motorways" },
+  ...MOTORWAY_REGISTER.flatMap((r) => [
+    { template: "/v1/motorways", url: `/v1/motorways?road=${r}` },
+    { template: "/v1/motorways/{road}/conditions", url: `/v1/motorways/${r}/conditions` },
+    { template: "/v1/motorways/{road}/crossings", url: `/v1/motorways/${r}/crossings` },
+  ]),
+];

@@ -203,7 +203,7 @@ describe("the assistant block on a motorway page (#716 C2)", () => {
       expect(n).toBeLessThanOrEqual(3);
       expect((block.match(/class="motorway__src"/g) ?? []).length).toBe(n);
       // the planned closures and their signed detour (#716 D)
-      expect(r.body).toContain('id="mw-planned"');
+      expect(r.body).toContain('id="mwk-planned"');
       expect(r.body).toContain("U 12");
     });
   }

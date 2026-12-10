@@ -66,6 +66,7 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           if (keyed !== undefined) {
             body.data = keyed.data;
             if (keyed.page !== undefined && body.meta !== undefined) body.meta["page"] = keyed.page;
+            if (keyed.meta !== undefined) body.meta = { ...body.meta, ...keyed.meta };
           }
           res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" });
           res.end(JSON.stringify(body));

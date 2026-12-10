@@ -1,0 +1,381 @@
+/**
+ * The motorway family of the browser suites' world (`api-world.ts`): the digest fixture's motorway rows (`real-digest.ts`
+ * in git until 7bd6726 — `motorwayPoints`, `MOTORWAY_SUMMARY`, `motorwayListing`, `motorwayEvents`, `motorwayPlanned`,
+ * `MOTORWAY_DETOURS`, `motorwayInterchanges`), at the e2e scale the browser suites ran at, and one converter per
+ * operation that turns those rows into the contract's shape. The rows are the fixture's own; the converters add
+ * nothing but what the contract derives from them (a junction's kind and kilometre, a road's lamp and counts).
+ */
+import { NOW } from "./fixture-world.js";
+import { POPULAR_PLACES } from "../src/site/places.js";
+
+const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
+
+/** The fixture's motorway register (`MOTORWAY_REGISTER`), by number. */
+export const MOTORWAY_REGISTER = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A34", "A57", "A61"] as const;
+const A10 = "A10";
+/** The fixture's roads with nothing reported (an empty listing, no event, zero counts). */
+const QUIET_ROADS: readonly string[] = ["A34", "A61"];
+/** The fixture's heavy motorway at the e2e scale: the A7. */
+const heavy = (road: string): boolean => road === "A7";
+
+// ---------------------------------------------------------------------------------------------------------------
+// The fixture's rows (verbatim at the e2e scale: `PRODUCTION_SCALE` false)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** An LCL point of a fixture road (`MotorwayPointRow`). */
+export type PointRow = {
+  readonly lcd: number;
+  readonly tcd: number;
+  readonly stcd: number;
+  readonly junction_no: string | null;
+  readonly name: string;
+  readonly neg_off_lcd: number | null;
+  readonly pos_off_lcd: number | null;
+  readonly lat: number;
+  readonly lon: number;
+  readonly gemeinde_ags: string | null;
+  readonly town_ags: string | null;
+  readonly town_name: string | null;
+};
+
+/** #901 D13: the A4 between Aachen and Köln as planted data, west to east. */
+const A4_POINTS: readonly { readonly name: string; readonly no: string | null; readonly kind: "junction" | "service" | "other"; readonly ak?: boolean; readonly lat: number; readonly lon: number }[] = [
+  { name: "Aachen-Laurensberg", no: "1", kind: "junction", lat: 50.8, lon: 6.06 },
+  { name: "Aachen", no: "2", kind: "junction", ak: true, lat: 50.8, lon: 6.13 },
+  { name: "Eschweiler-West", no: "3", kind: "junction", lat: 50.82, lon: 6.22 },
+  { name: "Aachener Land", no: null, kind: "service", lat: 50.83, lon: 6.28 },
+  { name: "Weisweiler", no: "4", kind: "junction", lat: 50.83, lon: 6.32 },
+  { name: "Düren", no: "5", kind: "junction", lat: 50.84, lon: 6.47 },
+  { name: "Kerpen", no: "6", kind: "junction", lat: 50.88, lon: 6.69 },
+  { name: "Frechen-Nord", no: null, kind: "other", lat: 50.9, lon: 6.75 },
+  { name: "Frechen", no: "7", kind: "junction", lat: 50.92, lon: 6.8 },
+  { name: "Köln-Lövenich", no: "8", kind: "junction", lat: 50.94, lon: 6.86 },
+];
+const pointCount = (road: string): number => (heavy(road) ? 320 : road === "A34" ? 0 : road === "A4" ? A4_POINTS.length : 36);
+/** A fixture road's i-th of n points: one north–south course for every road. */
+const courseAt = (i: number, n: number): { readonly lat: number; readonly lon: number } => ({ lat: 54.8 - (i * 7.2) / n, lon: 9.4 + (i % 9) * 0.05 });
+const townOf = (i: number): { readonly ags: string; readonly name: string } => POPULAR_PLACES[Math.floor(i / 12) % POPULAR_PLACES.length]!;
+
+/** `motorwayPoints`: the road's LCL chain; the A7's and the A61's broken once (M3). */
+export function motorwayPoints(road: string): readonly PointRow[] {
+  if (road === "A4")
+    return A4_POINTS.map((x, i) => ({
+      lcd: 30000 + i, tcd: x.kind === "junction" ? 1 : 3, stcd: x.kind === "service" ? 3 : x.kind === "other" ? 8 : x.ak === true ? 2 : 3, junction_no: x.no,
+      name: x.kind === "service" ? `Rastanlage ${x.name}` : x.name,
+      neg_off_lcd: i === 0 ? null : 30000 + i - 1, pos_off_lcd: i === A4_POINTS.length - 1 ? null : 30000 + i + 1, lat: x.lat, lon: x.lon,
+      gemeinde_ags: null, town_ags: null, town_name: null,
+    }));
+  const n = pointCount(road);
+  const gap = road === "A7" ? 160 : road === "A61" ? 18 : -1;
+  const kindOf = (i: number): "junction" | "service" | "other" => ([0, 2, 4, 6].includes(i % 9) ? "junction" : i % 13 === 1 || i % 13 === 5 ? "service" : "other");
+  return Array.from({ length: n }, (_, i) => ({
+    lcd: 20000 + i, tcd: kindOf(i) === "junction" ? 1 : 3, stcd: kindOf(i) === "service" ? 3 : kindOf(i) === "other" ? 8 : i % 7 === 0 ? 2 : 3, junction_no: kindOf(i) === "junction" ? String(i + 1) : null,
+    name: kindOf(i) === "service" ? `Rastanlage Beispielwald ${String(i + 1)}` : kindOf(i) === "other" ? `Beispielfeld ${String(i + 1)}` : `${road === "A7" ? "Musterstadt" : "Beispielort"}-${["Nord", "Süd", "Ost", "West", "Mitte"][i % 5]!} ${String(i + 1)}`,
+    neg_off_lcd: i === 0 || i === gap + 1 ? null : 20000 + i - 1, pos_off_lcd: i === n - 1 || i === gap ? null : 20000 + i + 1, ...courseAt(i, n),
+    gemeinde_ags: i % 6 === 0 ? `0${String(1001000 + i)}` : null, town_ags: i % 12 === 0 ? townOf(i).ags : null, town_name: i % 12 === 0 ? townOf(i).name : null,
+  }));
+}
+
+/** `MotorwaySummaryRow`, the parts the contract reads. */
+type SummaryRow = { readonly road: string; readonly refreshed_at: string; readonly closures: number; readonly jams: number; readonly warnings: number; readonly roadworks: number };
+const summaryRow = (road: string, closures: number, jams: number, warnings: number, roadworks: number): SummaryRow => ({ road, refreshed_at: ago(3), closures, jams, warnings, roadworks });
+const MOTORWAY_SUMMARY: readonly SummaryRow[] = MOTORWAY_REGISTER.map((r, i) => (r === "A7" ? summaryRow(r, 6, 8, 2, 40) : r === "A4" ? summaryRow(r, 1, 0, 0, 2) : r === A10 ? summaryRow(r, 0, 2, 0, 1) : QUIET_ROADS.includes(r) ? summaryRow(r, 0, 0, 0, 0) : summaryRow(r, i % 3, i % 4, 0, 5 + i)));
+
+/** `RoadStatusAutobahnRow`: one closure or roadworks site of the Autobahn GmbH's listing. */
+type ListingRow = { readonly road: string; readonly kind: "closure" | "roadworks"; readonly ext_id: string; readonly title: string; readonly subtitle: string; readonly lat: number; readonly lon: number; readonly is_blocked: "true" | "false"; readonly start_ts: string; readonly segments: number };
+const onLine = (road: string, k: number): { lat: number; lon: number } => {
+  const n = pointCount(road);
+  const c = courseAt(k % n, n);
+  return { lat: c.lat + 0.001, lon: c.lon + 0.001 };
+};
+/** `motorwayListing`: the road's closures and roadworks in force. */
+export function motorwayListing(road: string): readonly ListingRow[] {
+  if (QUIET_ROADS.includes(road)) return [];
+  if (road === "A4") {
+    const row = (kind: "closure" | "roadworks", k: number, title: string, i: number): ListingRow => ({
+      road, kind, ext_id: `A4-d13-${String(i)}`, title, subtitle: " Aachen -> Köln", lat: A4_POINTS[k]!.lat + 0.001, lon: A4_POINTS[k]!.lon + 0.001,
+      is_blocked: kind === "closure" ? "true" : "false", start_ts: ago(900 + i * 60), segments: 1,
+    });
+    return [row("closure", 8, "A4 | AS Frechen - AS Beispiel-Ost", 0), row("roadworks", 4, "A4 | AS Weisweiler - AS Beispiel-West", 1), row("roadworks", 7, "A4 | AS Kerpen - AS Frechen", 2)];
+  }
+  if (road === A10) return [{ road, kind: "roadworks", ext_id: "A10-w0", title: "A10 | AS Beispielort-West 12 - AS Beispielort-Ost 13", subtitle: " Berliner Ring", ...onLine(A10, 12), is_blocked: "false", start_ts: ago(20_000), segments: 1 }];
+  const big = heavy(road);
+  const rows: ListingRow[] = [];
+  const at0 = road === "A1" ? motorwayPoints("A1")[0]! : null;
+  const closures = big ? 6 : 1;
+  const works = big ? 40 : 4;
+  for (let i = 0; i < closures; i++) rows.push({ road, kind: "closure", ext_id: `${road}-c${String(i)}`, title: `${road} | AS Musterstadt-Nord ${String(i * 3)} - AS Musterstadt-Süd ${String(i * 3 + 1)}`, subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", lat: at0 !== null && i === 0 ? at0.lat : 53 - i * 0.3, lon: at0 !== null && i === 0 ? at0.lon : 9.8, is_blocked: "true", start_ts: ago(600 + i * 30), segments: 1 });
+  for (let i = 0; i < works; i++) rows.push({ road, kind: "roadworks", ext_id: `${road}-w${String(i)}`, title: `${road} | AS Beispielort-West ${String(i)} - AS Beispielort-Ost ${String(i + 1)}`, subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", lat: 54 - i * 0.15, lon: 9.6, is_blocked: "false", start_ts: ago(20_000 + i * 60), segments: 1 });
+  return rows;
+}
+
+/** `AutobahnEventRow`: a jam (warning) or a closure of the Autobahn GmbH's events. */
+type EventRow = { readonly road: string; readonly kind: "warning" | "closure"; readonly ext_id: string; readonly title: string; readonly subtitle: string; readonly abnormal_traffic_type: string | null; readonly delay_s: number | null; readonly lat: number; readonly lon: number; readonly avg_speed: string | null; readonly segments: number };
+/** `motorwayEvents`. */
+export function motorwayEvents(road: string): readonly EventRow[] {
+  if (QUIET_ROADS.includes(road) || road === "A4") return [];
+  if (road === A10)
+    return [0, 1].map((i) => ({ road, kind: "warning", ext_id: `A10-e${String(i)}`, title: `A10 | AS Beispielort-Nord ${String(5 + i * 10)} - AS Beispielort-Süd ${String(6 + i * 10)}`, subtitle: " Berliner Ring", abnormal_traffic_type: i === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC", delay_s: 600 + i * 300, ...onLine(road, 5 + i * 10), avg_speed: "20", segments: 1 }));
+  const n = road === "A7" ? 10 : 2;
+  const jams = 2;
+  return Array.from({ length: n }, (_, i) => ({ road, kind: i < jams ? "warning" : "closure", ext_id: `${road}-e${String(i)}`, title: `${road} | AS Musterstadt-Mitte ${String(i)} - AS Musterstadt-Süd ${String(i + 1)}`, subtitle: " Flensburg -> Füssen", abnormal_traffic_type: i < jams ? (i % 2 === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC") : null, delay_s: i < jams ? 900 + i * 300 : null, ...onLine(road, 30 + i * 9), avg_speed: i < jams ? "15" : null, segments: 1 }));
+}
+
+/** `motorwayPlanned`: the A7's six closures announced over the next days; every other road none. */
+export function motorwayPlanned(road: string): readonly ListingRow[] {
+  if (!heavy(road)) return [];
+  return Array.from({ length: 6 }, (_, i) => ({
+    road, kind: "closure", ext_id: `${road}-p${String(i)}`, title: `${road} | AS Musterstadt-Nord ${String(40 + i * 7)} - AS Musterstadt-Süd ${String(41 + i * 7)}`,
+    subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", lat: 52 - (i % 6) * 0.4, lon: 9.7, is_blocked: "false",
+    start_ts: new Date(NOW.getTime() + (i + 1) * 20 * 3_600_000).toISOString(), segments: 1,
+  }));
+}
+
+/** `MOTORWAY_DETOURS`: the signed BW detour the first planned closure names. */
+const MOTORWAY_DETOURS = [{ autobahn: "A7", u_number: "U 12", direction: "Füssen", from_junction: "Musterstadt-Nord 40", to_junction: "Musterstadt-Süd 41", route: "über die B 27 und die L 1080", version_date: "2026-09-30" }];
+
+/** Meetings beyond the register neighbours that a journey test walks (`WORLD_MEETS`): each pair meets both ways. */
+const WORLD_MEETS: readonly (readonly [string, string])[] = [["A1", "A7"]];
+/** `meetsOf`: the register neighbours, then the named meetings. */
+const meetsOf = (road: string): readonly string[] => {
+  const i = (MOTORWAY_REGISTER as readonly string[]).indexOf(road);
+  const neighbours = i < 0 ? [] : [MOTORWAY_REGISTER[i - 1], MOTORWAY_REGISTER[i + 1]].filter((x): x is (typeof MOTORWAY_REGISTER)[number] => x !== undefined);
+  const named = WORLD_MEETS.flatMap(([a, b]) => (a === road ? [b] : b === road ? [a] : []));
+  return [...neighbours, ...named.filter((x) => !(neighbours as readonly string[]).includes(x))];
+};
+/** `motorwayInterchanges`: every interchange point (tcd 1, stcd 2) of a road meets the roads `meetsOf` names, at the other road's point of the same code. */
+function interchangesOf(road: string): readonly { readonly p: PointRow; readonly meets: string; readonly other: PointRow | undefined }[] {
+  return motorwayPoints(road)
+    .filter((p) => p.tcd === 1 && p.stcd === 2)
+    .flatMap((p) => meetsOf(road).map((meets) => ({ p, meets, other: road === "A4" || meets === "A4" ? undefined : motorwayPoints(meets).find((q) => q.lcd === p.lcd && q.tcd === 1) })));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Converters: the rows in the contract's shape
+// ---------------------------------------------------------------------------------------------------------------
+
+const R = 6_371_008.8;
+const metres = (a: { lat: number; lon: number }, b: { lat: number; lon: number }): number => {
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+/** The chain's runs: points joined while each names the next (`pos_off_lcd`); a break starts a new run (M3). */
+const runsOf = (points: readonly PointRow[]): readonly (readonly PointRow[])[] => {
+  const runs: PointRow[][] = [];
+  for (const p of points) {
+    const last = runs[runs.length - 1];
+    if (last !== undefined && last[last.length - 1]!.pos_off_lcd === p.lcd) last.push(p);
+    else runs.push([p]);
+  }
+  return runs;
+};
+/** Each point's kilometre walked along the chain's runs from the first, the gap between two runs not counted, one decimal. */
+const kmOf = (points: readonly PointRow[]): ReadonlyMap<number, number> => {
+  const out = new Map<number, number>();
+  let km = 0;
+  for (const run of runsOf(points))
+    run.forEach((p, i) => {
+      if (i > 0) km += metres(run[i - 1]!, p) / 1000;
+      out.set(p.lcd, Math.round(km * 10) / 10);
+    });
+  return out;
+};
+/** A junction's kind as the LCL types it: an Autobahnkreuz (stcd 2) an interchange, every other junction a junction. */
+const kindOf = (p: PointRow): "interchange" | "junction" => (p.stcd === 2 ? "interchange" : "junction");
+/** Its name as the register signs it: the AK/AS prefix and the LCL name. */
+const signed = (p: PointRow): string => `${p.stcd === 2 ? "AK" : "AS"} ${p.name}`;
+/** The Land of a point: its Gemeinde key's first two digits, where the LCL names one. */
+const stateOf = (p: PointRow): string | null => p.gemeinde_ags?.slice(0, 2) ?? null;
+
+/** MotorwayJunction of a junction point. */
+const junctionOf = (p: PointRow) => ({ id: `lcl:${String(p.lcd)}`, number: p.junction_no, name: signed(p), kind: kindOf(p), state: stateOf(p), lat: p.lat, lon: p.lon });
+/** MotorwayExit: the junction with its kilometre and its order among the road's junctions. */
+const exitsOf = (road: string) => {
+  const points = motorwayPoints(road);
+  const km = kmOf(points);
+  return points.filter((p) => p.tcd === 1).map((p, i) => ({ ...junctionOf(p), km: km.get(p.lcd) ?? null, order: i + 1 }));
+};
+
+/** The junctions of a road at the fixture's e2e scale, as the exit pages slug them (number and LCL name). */
+export const fixtureJunctions = (road: string): readonly { readonly no: string; readonly name: string }[] =>
+  motorwayPoints(road).flatMap((p) => (p.tcd === 1 && p.junction_no !== null ? [{ no: p.junction_no, name: p.name }] : []));
+
+const summaryOf = (road: string): SummaryRow => MOTORWAY_SUMMARY.find((s) => s.road === road) ?? summaryRow(road, 0, 0, 0, 0);
+/** A road's Ampel from its summary: red with a closure, amber with a jam or warning, green otherwise. */
+const lampOf = (s: SummaryRow): "red" | "amber" | "green" => (s.closures > 0 ? "red" : s.jams + s.warnings > 0 ? "amber" : "green");
+const situationsOf = (s: SummaryRow): number => s.closures + s.jams + s.warnings + s.roadworks;
+/** The longest delay a jam of the road states now (`delay_s`), or null. */
+const worstDelayOf = (road: string): number | null => motorwayEvents(road).reduce<number | null>((m, e) => (e.delay_s === null ? m : Math.max(m ?? 0, e.delay_s)), null);
+
+/** GET /v1/motorways (MotorwayRow[]): every register road; with `road`, that road alone with its junctions. */
+export function listMotorways(q: URLSearchParams): unknown {
+  const want = q.get("road");
+  if (q.has("q") || q.has("at")) return undefined;
+  const roads = want === null ? [...MOTORWAY_REGISTER] : MOTORWAY_REGISTER.filter((r) => r === want);
+  return roads.map((road) => {
+    const s = summaryOf(road);
+    const exits = exitsOf(road);
+    const named = exits.filter((x) => x.name !== "");
+    const ends = named.length < 2 || named[0]!.name === named[named.length - 1]!.name ? null : { from: named[0]!.name, to: named[named.length - 1]!.name };
+    const states = [...new Set(exits.flatMap((x) => (x.state === null ? [] : [x.state])))];
+    const points = motorwayPoints(road);
+    const km = kmOf(points);
+    const kilometres = points.length === 0 ? null : (km.get(points[points.length - 1]!.lcd) ?? null);
+    return {
+      road, name: road, kilometres, states, junctions: exits.length, situations: situationsOf(s), sourceFamily: "autobahn", lamp: lampOf(s), ends,
+      meets: [...new Set(interchangesOf(road).map((x) => x.meets))],
+      counts: { closures: s.closures, jams: s.jams, warnings: s.warnings, roadworks: s.roadworks }, worstDelayS: worstDelayOf(road),
+      ...(want === null ? {} : { exits }),
+    };
+  });
+}
+
+/** GET /v1/map/layers/motorways: each register road's chain as a MultiLineString of its runs ([lon, lat]). */
+export function mapMotorways(): unknown {
+  return {
+    type: "FeatureCollection",
+    features: MOTORWAY_REGISTER.flatMap((road) => {
+      const runs = runsOf(motorwayPoints(road)).filter((r) => r.length > 1);
+      return runs.length === 0 ? [] : [{ type: "Feature", properties: { road }, geometry: { type: "MultiLineString", coordinates: runs.map((r) => r.map((p) => [p.lon, p.lat])) } }];
+    }),
+  };
+}
+
+/** GET /v1/motorways/{road}/crossings: each interchange of the road with the roads it meets there. */
+export function crossings(road: string): readonly unknown[] {
+  const points = motorwayPoints(road);
+  const km = kmOf(points);
+  const at = new Map<number, { p: PointRow; roads: { road: string; junction: ReturnType<typeof junctionOf>; lamp: "red" | "amber" | "green" }[] }>();
+  for (const x of interchangesOf(road)) {
+    const entry = at.get(x.p.lcd) ?? { p: x.p, roads: [] };
+    entry.roads.push({ road: x.meets, junction: junctionOf(x.other ?? x.p), lamp: lampOf(summaryOf(x.meets)) });
+    at.set(x.p.lcd, entry);
+  }
+  return [...at.values()].map(({ p, roads }) => ({ junction: junctionOf(p), km: km.get(p.lcd) ?? null, roads }));
+}
+
+const trim = (s: string): string => s.trim();
+/** MotorwayEntryView of an event row or a listing row. */
+const entryOf = (r: EventRow | ListingRow, since: string | null) => ({
+  id: r.ext_id,
+  kind: r.kind,
+  title: r.title,
+  subtitle: trim(r.subtitle),
+  congestion: "abnormal_traffic_type" in r ? r.abnormal_traffic_type : null,
+  delayMinutes: "delay_s" in r && r.delay_s !== null ? Math.round(r.delay_s / 60) : null,
+  averageSpeedKmh: "avg_speed" in r && r.avg_speed !== null ? Number(r.avg_speed) : null,
+  blocked: r.kind === "closure",
+  lat: r.lat,
+  lon: r.lon,
+  extent: null,
+  since,
+  segments: r.segments,
+  siteIds: [r.ext_id],
+  description: [],
+  phase: { start: since, end: null, measureEnd: null },
+  jam: null,
+});
+/** A UTC instant in Europe/Berlin time with its offset ("2026-10-03T10:00:00+02:00"). */
+const berlin = (iso: string): string => {
+  const d = new Date(iso);
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
+  const local = Date.UTC(Number(p["year"]), Number(p["month"]) - 1, Number(p["day"]), Number(p["hour"]), Number(p["minute"]), Number(p["second"]));
+  const off = Math.round((local - Math.floor(d.getTime() / 1000) * 1000) / 60_000);
+  const hm = `${String(Math.floor(Math.abs(off) / 60)).padStart(2, "0")}:${String(Math.abs(off) % 60).padStart(2, "0")}`;
+  return `${p["year"]!}-${p["month"]!}-${p["day"]!}T${p["hour"]!}:${p["minute"]!}:${p["second"]!}${off < 0 ? "-" : "+"}${hm}`;
+};
+/**
+ * Where a report lies along its road (the contract's `position`): the kilometre of the chain's point nearest it and the
+ * junctions before and after that point in the road's order, when it lies within 2 km of the chain; null otherwise.
+ */
+const positionOf = (road: string, at: { lat: number; lon: number }) => {
+  const points = motorwayPoints(road);
+  if (points.length === 0) return null;
+  const k = points.reduce((best, p, i) => (metres(p, at) < metres(points[best]!, at) ? i : best), 0);
+  if (metres(points[k]!, at) > 2_000) return null;
+  const j = (p: PointRow | undefined) => (p === undefined ? { name: null, number: null, kind: null } : { name: p.name, number: p.junction_no, kind: kindOf(p) });
+  const a = j(points.slice(0, k + 1).filter((p) => p.tcd === 1).at(-1));
+  const b = j(points.slice(k + 1).find((p) => p.tcd === 1));
+  return { fromKm: kmOf(points).get(points[k]!.lcd) ?? null, toKm: null, junctionFrom: a.name, junctionFromNumber: a.number, junctionFromKind: a.kind, junctionTo: b.name, junctionToNumber: b.number, junctionToKind: b.kind };
+};
+/**
+ * RoadSituation of an event or listing row, as the platform states the Autobahn GmbH's records: a warning (it carries a
+ * congestion type) a jam, a closure a road closed, roadworks a closed lane; the record's title its headline.
+ */
+const situationOf = (r: EventRow | ListingRow, from: string) => {
+  const jam = r.kind === "warning";
+  const updated = summaryOf(r.road).refreshed_at;
+  return {
+    id: `autobahn:${r.ext_id}`, kind: jam ? "jam" : r.kind, severity: r.kind === "closure" ? "road_closed" : jam ? "major" : "lane_closed", road: r.road, roadType: "motorway",
+    direction: "unknown", directionText: null, location: { lat: r.lat, lon: r.lon }, validity: { from, fromLocal: berlin(from), until: null, untilLocal: null }, lanes: null,
+    delayMin: "delay_s" in r && r.delay_s !== null ? Math.round(r.delay_s / 60) : null, lengthM: null, headline: r.title, description: "", textLanguage: "de", subtitle: trim(r.subtitle),
+    blocked: r.kind === "closure", closureScope: r.kind === "closure" ? "carriageway" : null, updatedAt: updated, updatedAtLocal: berlin(updated), position: positionOf(r.road, r),
+    sourceFamily: "autobahn", eventKey: `autobahn:${r.ext_id}`, jamEnd: null, town: null, state: null,
+  };
+};
+/** RoadStatusItem of a listing row: a closure closed, roadworks current, an announced closure planned. */
+const statusItemOf = (r: ListingRow, status: "closed" | "current" | "planned") => ({
+  status, term: r.kind === "closure" ? "closure" : "roadworks", sourceFamily: "autobahn", road: r.road, id: r.ext_id, kind: r.kind, title: r.title, subtitle: trim(r.subtitle),
+  extent: null, description: [], segments: r.segments, eventType: null, publisher: null, publicationId: null, place: null, detail: null, siteName: null, sectionName: null, cause: null,
+  referentFrom: null, referentTo: null, detour: false, detourVia: null, detourForSomeVehicles: false, windowStarts: [], windowEnds: [], windowCount: 0, closureFrom: null, closureTo: null,
+  from: r.start_ts, to: null, measureTo: null, lat: r.lat, lon: r.lon,
+});
+
+/** GET /v1/motorways/{road}/conditions (MotorwayData): the summary's lamp and counts, the events and listing as entries, the announced closures and the signed detour. */
+export function conditions(road: string): unknown {
+  const s = summaryOf(road);
+  const events = motorwayEvents(road);
+  const listing = motorwayListing(road);
+  const planned = motorwayPlanned(road);
+  const exits = exitsOf(road);
+  const asOf = s.refreshed_at;
+  const lamp = lampOf(s);
+  const reasons = [
+    ...(s.closures > 0 ? [{ reason: "road_closed", lamp: "red", count: s.closures }] : []),
+    ...(s.jams > 0 ? [{ reason: "jam", lamp: "amber", count: s.jams }] : []),
+    ...(s.warnings > 0 ? [{ reason: "warning", lamp: "amber", count: s.warnings }] : []),
+  ];
+  const roadWide = { jams: s.jams, warnings: s.warnings, closures: s.closures, roadworks: s.roadworks, announced: { closures: planned.length, roadworks: 0, reports: 0, from: planned.length === 0 ? null : planned[0]!.start_ts } };
+  const items = [...listing.map((r) => statusItemOf(r, r.kind === "closure" ? "closed" : "current")), ...planned.map((r) => statusItemOf(r, "planned"))];
+  const count = (st: string): number => items.filter((i) => i.status === st).length;
+  return {
+    corridor: { road, roadType: "motorway", direction: "both", states: [...new Set(exits.flatMap((x) => (x.state === null ? [] : [x.state])))] },
+    lamp,
+    lampReason: reasons[0]?.reason ?? null,
+    lampReasons: reasons,
+    sight: [],
+    counts: situationsOf(s) === 0 ? [] : [{ sourceFamily: "autobahn", situations: situationsOf(s) }],
+    sourceStamps: [{ family: "autobahn", lastCheckedAt: asOf, unchangedSince: asOf, possiblyStale: false }],
+    coverage: null,
+    situations: [...events.map((e) => situationOf(e, asOf)), ...listing.map((r) => situationOf(r, r.start_ts))],
+    // the fixture had no police or Land message and no counting site on any motorway
+    roadWide: { asOf, ...roadWide, police: { jams: 0, closures: 0, restrictions: 0, roadworks: 0, reports: 0 }, measured: null },
+    motorway: {
+      asOf,
+      roadWide,
+      measured: null,
+      lampReasonsTotal: reasons.reduce((a, r) => a + r.count, 0),
+      plannedNow: [],
+      events: [...events.map((e) => entryOf(e, null)), ...listing.map((r) => entryOf(r, r.start_ts))],
+    },
+    roadStatus: {
+      windowEnd: new Date(NOW.getTime() + 3 * 86_400_000).toISOString(),
+      counts: { closed: count("closed"), restricted: 0, planned: count("planned"), programme: 0, current: count("current"), total: items.length, currentFamilies: count("current") === 0 ? [] : ["autobahn"] },
+      hidden: 0,
+      hiddenClosures: 0,
+      canRaise: false,
+      sourcesAnswered: [{ sourceFamily: "autobahn", asOf }],
+      guidanceNotCurrent: [],
+      plannedWorksHaveNoCoordinates: false,
+      items,
+      guidance: MOTORWAY_DETOURS.filter((d) => d.autobahn === road).map((d) => ({
+        id: `bw:${d.u_number}`, kind: "detour", road, sourceFamily: "bw_bedarfsumleitungen", title: d.u_number, titleEnglish: d.u_number, from: d.from_junction, to: d.to_junction,
+        via: d.route, words: null, wordsEnglish: null, since: `${d.version_date}T00:00:00Z`, until: null,
+      })),
+    },
+  };
+}
