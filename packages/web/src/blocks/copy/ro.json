@@ -245,6 +245,7 @@
       "dataDate": "date la {d}",
       "sources": "surse: {list}",
       "quiet": "Nimic semnalat:",
+      "refBlock": "Poduri și frontiere",
       "checked": "verificat {t}",
       "never": "încă necitit",
       "onAsk": "prețuri la cerere"
@@ -370,7 +371,13 @@
       "osmCap": "Afișate: {n} din {m}, în ordinea drumului. Alegeți o porțiune pentru toate.",
       "osm": "Alte parcări, conform OpenStreetMap",
       "offer": "Aceste informații provin din baza noastră de date derivată din OpenStreetMap. Trimitem gratuit, la cerere, o copie completă, în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
-      "offerLink": "„Date legale”"
+      "offerLink": "„Date legale”",
+      "sa": {
+        "headTrucklounge": "Parcări pentru camioane din baza de date „{db}” (ODbL), ținute separat — necomparate cu datele de mai sus",
+        "headNrwPr": "Parcări P+R din {db} ({lic}), ținute separat — necomparate cu datele de mai sus",
+        "offer": "Aceste informații provin din baza noastră de date derivată din „{db}”. Trimitem gratuit, la cerere, baza de date pe care o folosim public – fără înregistrările pe care editorul le marchează drept confidențiale – ca o copie în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
+        "notHeld": "nu avem date actuale despre ocupare"
+      }
     },
     "charging": {
       "head": "Încărcare",
@@ -463,8 +470,11 @@
       "notDrawn": "{n} anunțuri sunt prea departe de linie și apar doar în liste.",
       "stand": "Situația la {t}",
       "parking": "Zonă de servicii sau parcare pentru camioane",
+      "amenities": "Dotări potrivit editorului",
       "charging": "Stație de încărcare",
-      "weather": "Stație meteo rutieră"
+      "weather": "Stație meteo rutieră",
+      "warning": "Porțiune cu avertizare oficială DWD",
+      "marksCredit": "Marcajele avertizărilor:"
     },
     "rules": {
       "head": "Pe orice autostradă",
@@ -554,7 +564,42 @@
         "playground": "fără loc de joacă",
         "wifi": "fără Wi-Fi",
         "security": "fără zonă securizată"
-      }
+      },
+      "chips": {
+        "legend": "Arată doar locurile cu:",
+        "truck": "Locuri pentru camioane",
+        "free": "libere acum",
+        "nearLegend": "În apropiere conform OpenStreetMap:",
+        "nearHint": "În linie dreaptă, pe o rază fixă în jurul locului, nu de la editor. Unde nu se numește nimic: necunoscut, nu exclus — OpenStreetMap conține doar obiecte cu nume.",
+        "stated": {
+          "n_zero": {
+            "few": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "one": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "other": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse."
+          },
+          "n_one": {
+            "few": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "one": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "other": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse."
+          },
+          "n_few": {
+            "few": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "one": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "other": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse."
+          },
+          "n_many": {
+            "few": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "one": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "other": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse."
+          },
+          "n_other": {
+            "few": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "one": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse.",
+            "other": "Dotări declarate: {k} din {n} — la celelalte sunt necunoscute, nu excluse."
+          }
+        }
+      },
+      "nearRoad": "În apropiere, potrivit OpenStreetMap (în linie dreaptă, accesul nu a fost verificat): {list}"
     },
     "intro": {
       "route": "Autostrada {road} merge de la {a} până la {b}",
@@ -776,7 +821,18 @@
       "crow": "în linie dreaptă",
       "mapEntry": "Cea mai apropiată intrare {junction} – legată punctat de poziția dvs.",
       "mapEntryIp": "Cea mai apropiată intrare {junction} – legată punctat de poziția dvs. aproximativă",
-      "mapEntryChosen": "Cea mai apropiată intrare {junction} – legată punctat de locul ales"
+      "mapEntryChosen": "Cea mai apropiată intrare {junction} – legată punctat de locul ales",
+      "ahead": "{km} în fața dvs.",
+      "behind": "{km} în spatele dvs.",
+      "aheadEntry": "{km} de la intrare, în fața dvs.",
+      "behindEntry": "{km} de la intrare, în spatele dvs.",
+      "behindMore": {
+        "one": "{n} în spatele dvs.",
+        "few": "{n} în spatele dvs.",
+        "other": "{n} în spatele dvs."
+      },
+      "mapAhead": "Porțiunea din fața dvs.",
+      "mapBehind": "Porțiunea din spatele dvs."
     }
   },
   "fuel": {
@@ -988,7 +1044,9 @@
       "sightRoads": "Vizibilitate limitată: mesajele de trafic pentru acest loc nu pot fi citite acum"
     },
     "motorways": {
-      "lead": "Autostrăzi pe o rază de {d}, cea mai apropiată prima"
+      "lead": "Autostrăzi pe o rază de {d}, cea mai apropiată prima",
+      "pageLink": "Toate mesajele despre {road} →",
+      "indexLink": "Toate autostrăzile"
     },
     "neighbours": {
       "lead": "Cele mai apropiate orașe mari și mijlocii pe o rază de {d}, fiecare cu semaforul autostrăzilor sale:",

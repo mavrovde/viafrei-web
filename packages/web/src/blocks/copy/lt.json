@@ -255,6 +255,7 @@
       "dataDate": "duomenys {d}",
       "sources": "šaltiniai: {list}",
       "quiet": "Nieko nepranešta:",
+      "refBlock": "Tiltai ir sienos",
       "checked": "patikrinta {t}",
       "never": "dar nenuskaityta",
       "onAsk": "kainos pagal užklausą"
@@ -383,7 +384,13 @@
       "osmCap": "Rodoma: {n} iš {m}, kelio tvarka. Pasirinkite atkarpą, kad matytumėte visas.",
       "osm": "Daugiau automobilių stovėjimo aikštelių, pažymėtų OpenStreetMap",
       "offer": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš OpenStreetMap. Paprašius nemokamai atsiunčiame visą mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
-      "offerLink": "rekvizituose"
+      "offerLink": "rekvizituose",
+      "sa": {
+        "headTrucklounge": "Sunkvežimių aikštelės iš duomenų bazės „{db}“ (ODbL), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
+        "headNrwPr": "P+R aikštelės iš {db} ({lic}), laikomos atskirai — nesutikrintos su aukščiau esančiais įrašais",
+        "offer": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš „{db}“. Mūsų viešai naudojamą duomenų bazę – be įrašų, kuriuos leidėjas pažymi kaip konfidencialius – paprašius nemokamai atsiunčiame kaip mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
+        "notHeld": "dabartinio užimtumo rodmens neturime"
+      }
     },
     "charging": {
       "head": "Įkrovimas",
@@ -477,8 +484,11 @@
       "notDrawn": "Pranešimai per toli nuo linijos, todėl pateikti tik sąrašuose: {n}.",
       "stand": "Būklė {t}",
       "parking": "Poilsio aikštelė ar sunkvežimių stovėjimo vieta",
+      "amenities": "Patogumai pagal leidėją",
       "charging": "Įkrovimo stotelė",
-      "weather": "Kelių orų stotis"
+      "weather": "Kelių orų stotis",
+      "warning": "Atkarpa su oficialiu DWD įspėjimu",
+      "marksCredit": "Įspėjimų ženklai:"
     },
     "rules": {
       "head": "Kiekviename greitkelyje",
@@ -570,7 +580,42 @@
         "playground": "vaikų žaidimų aikštelė: nėra",
         "wifi": "Wi-Fi: nėra",
         "security": "saugoma teritorija: nėra"
-      }
+      },
+      "chips": {
+        "legend": "Rodyti tik vietas su:",
+        "truck": "Sunkvežimių vietos",
+        "free": "dabar laisvos",
+        "nearLegend": "Netoliese pagal OpenStreetMap:",
+        "nearHint": "Tiesia linija, fiksuotu spinduliu aplink vietą, ne iš leidėjo. Kur nieko nepaminėta: nežinoma, o ne atmesta — OpenStreetMap žino tik objektus su pavadinimais.",
+        "stated": {
+          "n_zero": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          },
+          "n_one": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          },
+          "n_few": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          },
+          "n_many": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          },
+          "n_other": {
+            "other": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "one": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti.",
+            "few": "Patogumai nurodyti: {k} iš {n} — kitur jie nežinomi, o ne atmesti."
+          }
+        }
+      },
+      "nearRoad": "Netoliese pagal OpenStreetMap (tiesiąja linija, privažiavimas netikrintas): {list}"
     },
     "intro": {
       "route": "{road} eina nuo {a} iki {b}",
@@ -796,7 +841,19 @@
       "crow": "tiesia linija",
       "mapEntry": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su jūsų padėtimi",
       "mapEntryIp": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su apytiksle jūsų vieta",
-      "mapEntryChosen": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su pasirinkta vieta"
+      "mapEntryChosen": "Artimiausias įvažiavimas {junction} – punktyru sujungtas su pasirinkta vieta",
+      "ahead": "{km} priekyje",
+      "behind": "{km} už jūsų",
+      "aheadEntry": "{km} nuo įvažiavimo, priekyje",
+      "behindEntry": "{km} nuo įvažiavimo, už jūsų",
+      "behindMore": {
+        "one": "{n} už jūsų",
+        "few": "{n} už jūsų",
+        "many": "{n} už jūsų",
+        "other": "{n} už jūsų"
+      },
+      "mapAhead": "Atkarpa priekyje",
+      "mapBehind": "Atkarpa už jūsų"
     }
   },
   "fuel": {
@@ -1010,7 +1067,9 @@
       "sightRoads": "Ribotas vaizdas: šios vietos eismo pranešimų šiuo metu neįmanoma perskaityti"
     },
     "motorways": {
-      "lead": "Greitkeliai {d} spinduliu, artimiausi pirmiau"
+      "lead": "Greitkeliai {d} spinduliu, artimiausi pirmiau",
+      "pageLink": "Visi greitkelio {road} pranešimai →",
+      "indexLink": "Visi greitkeliai"
     },
     "neighbours": {
       "lead": "Artimiausi dideli ir vidutiniai miestai {d} spinduliu, kiekvienas su savo greitkelių šviesoforu:",

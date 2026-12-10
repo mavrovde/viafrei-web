@@ -245,6 +245,7 @@
       "dataDate": "stanje podataka: {d}",
       "sources": "izvori: {list}",
       "quiet": "Ništa nije prijavljeno:",
+      "refBlock": "Mostovi i granice",
       "checked": "provjereno {t}",
       "never": "još nije očitano",
       "onAsk": "cijene na upit"
@@ -370,7 +371,13 @@
       "osmCap": "Prikazano: {n} od {m}, redom uz cestu. Odaberite dionicu da vidite sva.",
       "osm": "Još parkirališta i garaža prema OpenStreetMapu",
       "offer": "Ovi unosi dolaze iz naše baze podataka izvedene iz OpenStreetMapa. Cjelovitu strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0 šaljemo besplatno na zahtjev – kontakt je u {link}.",
-      "offerLink": "impresumu"
+      "offerLink": "impresumu",
+      "sa": {
+        "headTrucklounge": "Parkirališta za kamione iz baze podataka „{db}“ (ODbL), vode se zasebno — nisu usklađena s gornjim podacima",
+        "headNrwPr": "P+R parkirališta iz izvora {db} ({lic}), vode se zasebno — nisu usklađena s gornjim podacima",
+        "offer": "Ovi unosi dolaze iz naše baze podataka izvedene iz „{db}“. Bazu podataka koju javno koristimo – bez unosa koje izdavač označava kao povjerljive – šaljemo kao strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0, besplatno na zahtjev – kontakt je u {link}.",
+        "notHeld": "nemamo trenutačnu popunjenost"
+      }
     },
     "charging": {
       "head": "Punjenje",
@@ -463,8 +470,11 @@
       "notDrawn": "Obavijesti koje su predaleko od crte i nalaze se samo na popisima: {n}.",
       "stand": "Stanje {t}",
       "parking": "Odmorište ili parkiralište za kamione",
+      "amenities": "Sadržaji prema izdavaču",
       "charging": "Punionica",
-      "weather": "Cestovna meteorološka postaja"
+      "weather": "Cestovna meteorološka postaja",
+      "warning": "Dionica sa službenim upozorenjem DWD-a",
+      "marksCredit": "Oznake upozorenja:"
     },
     "rules": {
       "head": "Na svakoj autocesti",
@@ -554,7 +564,42 @@
         "playground": "dječje igralište: nema",
         "wifi": "Wi-Fi: nema",
         "security": "čuvano područje: nema"
-      }
+      },
+      "chips": {
+        "legend": "Prikaži samo lokacije sa:",
+        "truck": "Mjesta za kamione",
+        "free": "sada slobodno",
+        "nearLegend": "U blizini prema podacima OpenStreetMap:",
+        "nearHint": "Zračnom linijom, u stalnom krugu oko lokacije, ne od izdavača. Gdje ništa nije navedeno: nepoznato, a ne isključeno — OpenStreetMap poznaje samo imenovane objekte.",
+        "stated": {
+          "n_zero": {
+            "other": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "one": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "few": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena."
+          },
+          "n_one": {
+            "other": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "one": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "few": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena."
+          },
+          "n_few": {
+            "other": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "one": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "few": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena."
+          },
+          "n_many": {
+            "other": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "one": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "few": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena."
+          },
+          "n_other": {
+            "other": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "one": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena.",
+            "few": "Opremljenost navedena: {k} od {n} — za ostale je nepoznata, a ne isključena."
+          }
+        }
+      },
+      "nearRoad": "U blizini prema OpenStreetMapu (zračnom linijom, pristup nije provjeren): {list}"
     },
     "intro": {
       "route": "Autocesta {road} prolazi dionicom {a} – {b}",
@@ -776,7 +821,18 @@
       "crow": "zračnom linijom",
       "mapEntry": "Najbliži ulaz {junction} – isprekidanom crtom povezan s vašim položajem",
       "mapEntryIp": "Najbliži ulaz {junction} – isprekidanom crtom povezan s vašom približnom lokacijom",
-      "mapEntryChosen": "Najbliži ulaz {junction} – isprekidanom crtom povezan s odabranim mjestom"
+      "mapEntryChosen": "Najbliži ulaz {junction} – isprekidanom crtom povezan s odabranim mjestom",
+      "ahead": "{km} ispred vas",
+      "behind": "{km} iza vas",
+      "aheadEntry": "{km} od ulaza, ispred vas",
+      "behindEntry": "{km} od ulaza, iza vas",
+      "behindMore": {
+        "one": "{n} iza vas",
+        "few": "{n} iza vas",
+        "other": "{n} iza vas"
+      },
+      "mapAhead": "Dionica ispred vas",
+      "mapBehind": "Dionica iza vas"
     }
   },
   "fuel": {
@@ -988,7 +1044,9 @@
       "sightRoads": "Ograničen pregled: prometne obavijesti za ovo mjesto trenutačno se ne mogu pročitati"
     },
     "motorways": {
-      "lead": "Autoceste u krugu od {d}, najbliža prva"
+      "lead": "Autoceste u krugu od {d}, najbliža prva",
+      "pageLink": "Sve obavijesti za {road} →",
+      "indexLink": "Sve autoceste"
     },
     "neighbours": {
       "lead": "Najbliži veliki i srednji gradovi unutar {d}, svaki sa semaforom svojih autocesta:",

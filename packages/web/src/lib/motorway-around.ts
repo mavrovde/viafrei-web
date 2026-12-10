@@ -159,7 +159,7 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
             keptPath: choice?.path ?? "",
           },
           // the position, so the cards keep the answer's own rows and the map draws it (#901, #982)
-          you: pageYouOf(a, found, label === "" ? null : label),
+          you: pageYouOf(a, found, label === "" ? null : label, dir),
         }).catch(() => null);
   const mainHtml = main !== null && main.kind === "page" ? motorwayHeadOf(road, main.html).html : null;
   const html = renderMotorwayAround(lang, a, { ...v, chosen, mainFollows: mainHtml !== null, wholeShown: withMain && span === null, chosenInside: mainHtml !== null && chosenInside, reset: mainHtml !== null && reset, liveUnavailable: res.state === "stale" }, read, now);

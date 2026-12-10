@@ -235,6 +235,7 @@
       "dataDate": "{d} itibarıyla veri",
       "sources": "kaynaklar: {list}",
       "quiet": "Bildirilen bir şey yok:",
+      "refBlock": "Köprüler ve sınırlar",
       "checked": "kontrol: {t}",
       "never": "henüz okunmadı",
       "onAsk": "fiyatlar talep üzerine"
@@ -357,7 +358,13 @@
       "osmCap": "Gösterilen: {m} içinden {n}, yol sırasıyla. Tümü için bir kesim seçin.",
       "osm": "OpenStreetMap'e göre diğer otoparklar",
       "offer": "Bu bilgiler, OpenStreetMap'ten türetilmiş veritabanımızdan gelir. ODbL 1.0 lisansıyla tam, makinece okunabilir bir kopyayı (CSV) istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
-      "offerLink": "Künye"
+      "offerLink": "Künye",
+      "sa": {
+        "headTrucklounge": "“{db}” veritabanından tır parkları (ODbL), ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmamıştır",
+        "headNrwPr": "{db}'den P+R otoparkları ({lic}), ayrı tutulur — yukarıdaki bilgilerle karşılaştırılmamıştır",
+        "offer": "Bu bilgiler, “{db}”tan türetilmiş veritabanımızdan gelir. Herkese açık kullandığımız veritabanını – yayıncının gizli olarak işaretlediği kayıtlar hariç – ODbL 1.0 lisansıyla makinece okunabilir bir kopya (CSV) olarak istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
+        "notHeld": "elimizde güncel doluluk bilgisi yok"
+      }
     },
     "charging": {
       "head": "Şarj",
@@ -449,8 +456,11 @@
       "notDrawn": "{n} bildirim çizgiden çok uzakta ve yalnızca listelerde.",
       "stand": "Durum {t}",
       "parking": "Dinlenme tesisi veya kamyon otoparkı",
+      "amenities": "Yayıncıya göre olanaklar",
       "charging": "Şarj istasyonu",
-      "weather": "Yol hava istasyonu"
+      "weather": "Yol hava istasyonu",
+      "warning": "DWD resmi uyarısı olan kesim",
+      "marksCredit": "Uyarı işaretleri:"
     },
     "rules": {
       "head": "Her otoyolda",
@@ -538,7 +548,37 @@
         "playground": "oyun alanı yok",
         "wifi": "Wi-Fi yok",
         "security": "güvenlikli alan yok"
-      }
+      },
+      "chips": {
+        "legend": "Yalnızca şunları olan yerler:",
+        "truck": "Tır park yerleri",
+        "free": "şu an boş",
+        "nearLegend": "OpenStreetMap'e göre yakında:",
+        "nearHint": "Kuş uçuşu, yerin çevresinde sabit bir yarıçapta, yayıncıdan değil. Hiçbir şey adlandırılmamışsa: bilinmiyor, hariç değil — OpenStreetMap yalnızca adı olan nesneleri tutar.",
+        "stated": {
+          "n_zero": {
+            "other": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil.",
+            "one": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil."
+          },
+          "n_one": {
+            "other": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil.",
+            "one": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil."
+          },
+          "n_few": {
+            "other": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil.",
+            "one": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil."
+          },
+          "n_many": {
+            "other": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil.",
+            "one": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil."
+          },
+          "n_other": {
+            "other": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil.",
+            "one": "Olanak bildiren: {n} yerden {k} — diğerlerinde bilinmiyor, hariç değil."
+          }
+        }
+      },
+      "nearRoad": "OpenStreetMap'e göre yakında (kuş uçuşu, erişim kontrol edilmedi): {list}"
     },
     "intro": {
       "route": "{road} otoyolunun güzergâhı: {a} – {b}",
@@ -756,7 +796,17 @@
       "crow": "kuş uçuşu",
       "mapEntry": "En yakın giriş {junction} – konumunuza kesikli çizgiyle bağlı",
       "mapEntryIp": "En yakın giriş {junction} – yaklaşık konumunuza kesikli çizgiyle bağlı",
-      "mapEntryChosen": "En yakın giriş {junction} – seçilen yere kesikli çizgiyle bağlı"
+      "mapEntryChosen": "En yakın giriş {junction} – seçilen yere kesikli çizgiyle bağlı",
+      "ahead": "{km} önünüzde",
+      "behind": "{km} arkanızda",
+      "aheadEntry": "Girişten {km}, önünüzde",
+      "behindEntry": "Girişten {km}, arkanızda",
+      "behindMore": {
+        "one": "{n} arkanızda",
+        "other": "{n} arkanızda"
+      },
+      "mapAhead": "Önünüzdeki kesim",
+      "mapBehind": "Arkanızdaki kesim"
     }
   },
   "fuel": {
@@ -966,7 +1016,9 @@
       "sightRoads": "Sınırlı görüş: bu yerin trafik mesajları şu anda okunamıyor"
     },
     "motorways": {
-      "lead": "{d} içindeki otoyollar, en yakını önce"
+      "lead": "{d} içindeki otoyollar, en yakını önce",
+      "pageLink": "{road} için tüm bildirimler →",
+      "indexLink": "Tüm otoyollar"
     },
     "neighbours": {
       "lead": "{d} çevresindeki en yakın büyük ve orta ölçekli şehirler, her biri otoyollarının ışığıyla:",

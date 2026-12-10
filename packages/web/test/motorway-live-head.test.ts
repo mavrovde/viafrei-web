@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
 import type { BlockRead } from "../src/blocks/common.js";
-import { liveHeadLine, routeHtml, stretchIdsOf } from "../src/blocks/motorway-page.js";
+import { linkAmpelRows, liveHeadLine, routeHtml, stretchIdsOf } from "../src/blocks/motorway-page.js";
 import { choiceJunctionsOf, choiceOf, segmentsAsk } from "../src/lib/motorway-choice.js";
 
 /** The per-direction counts' rows: every `motorway__dirs` row that is not a jam total (the helper reads no `:not`). */
@@ -149,5 +149,21 @@ describe("the junction strip on a stretch's page", () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toContain("Mittelort");
     expect(rows[1]).toContain("Kreuzfeld");
+  });
+});
+
+describe("the Ampel's reasons on the page", () => {
+  const why = (a: string, b: string): string => `<ol class="ampel__why" id="ampel-why" aria-label="Gründe"><li><a href="#${a}">x</a></li><li><a href="#${b}">y</a></li></ol>`;
+  const cards = `<section class="pcard mwk" id="mwk-closures"><ul><li id="mw-c0">a</li><li id="mw-c1">b</li></ul></section><section class="pcard mwk" id="mwk-jams"><p>none</p></section>`;
+
+  it("link the first row of their kind the page renders; a card with no row keeps its own link", () => {
+    const out = linkAmpelRows(why("mwk-closures", "mwk-jams") + cards);
+    expect(all(out, "#ampel-why a").map((a) => a.attrs["href"])).toEqual(["#mw-c0", "#mwk-jams"]);
+    // nothing outside the reasons changes
+    expect(out.endsWith(cards)).toBe(true);
+  });
+
+  it("leave a page without reasons as it is", () => {
+    expect(linkAmpelRows(cards)).toBe(cards);
   });
 });

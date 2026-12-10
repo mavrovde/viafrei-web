@@ -235,6 +235,7 @@
       "dataDate": "data pr. {d}",
       "sources": "kilder: {list}",
       "quiet": "Intet meldt:",
+      "refBlock": "Broer og grænser",
       "checked": "kontrolleret {t}",
       "never": "endnu ikke læst",
       "onAsk": "priser ved forespørgsel"
@@ -357,7 +358,13 @@
       "osmCap": "Vist: {n} af {m}, i rækkefølge langs vejen. Vælg en strækning for at se alle.",
       "osm": "Flere parkeringspladser og parkeringshuse ifølge OpenStreetMap",
       "offer": "Disse poster stammer fra vores database, der er afledt af OpenStreetMap. En fuldstændig, maskinlæsbar kopi (CSV) under ODbL 1.0 sender vi gratis på forespørgsel – kontaktoplysninger i {link}.",
-      "offerLink": "kolofonen"
+      "offerLink": "kolofonen",
+      "sa": {
+        "headTrucklounge": "Lastbilparkeringer fra databasen „{db}“ (ODbL), holdt for sig — ikke afstemt med oplysningerne ovenfor",
+        "headNrwPr": "P+R-anlæg fra {db} ({lic}), holdt for sig — ikke afstemt med oplysningerne ovenfor",
+        "offer": "Disse poster stammer fra vores database, der er afledt af „{db}“. Den database, vi bruger offentligt – uden de poster, udgiveren markerer som fortrolige – sender vi som maskinlæsbar kopi (CSV) under ODbL 1.0 gratis på forespørgsel – kontaktoplysninger i {link}.",
+        "notHeld": "ingen aktuel belægning hos os"
+      }
     },
     "charging": {
       "head": "Opladning",
@@ -449,8 +456,11 @@
       "notDrawn": "Meldinger, der ligger for langt fra linjen og kun står i listerne: {n}.",
       "stand": "Status {t}",
       "parking": "Rasteplads eller lastbilparkering",
+      "amenities": "Faciliteter ifølge udgiveren",
       "charging": "Ladestation",
-      "weather": "Vejvejrstation"
+      "weather": "Vejvejrstation",
+      "warning": "Strækning med en officiel varsel fra DWD",
+      "marksCredit": "Markeringer af varslerne:"
     },
     "rules": {
       "head": "På alle motorveje",
@@ -538,7 +548,37 @@
         "playground": "legeplads: findes ikke",
         "wifi": "wi-fi: findes ikke",
         "security": "overvåget område: findes ikke"
-      }
+      },
+      "chips": {
+        "legend": "Vis kun anlæg med:",
+        "truck": "Lastbilpladser",
+        "free": "ledige nu",
+        "nearLegend": "I nærheden ifølge OpenStreetMap:",
+        "nearHint": "I luftlinje, inden for en fast radius om anlægget, ikke fra udgiveren. Hvor intet er nævnt: ukendt, ikke udelukket — OpenStreetMap kender kun navngivne objekter.",
+        "stated": {
+          "n_zero": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          },
+          "n_one": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          },
+          "n_few": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          },
+          "n_many": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          },
+          "n_other": {
+            "other": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket.",
+            "one": "Faciliteter angivet: {k} af {n} — for resten er de ukendte, ikke udelukket."
+          }
+        }
+      },
+      "nearRoad": "I nærheden ifølge OpenStreetMap (i luftlinje, adgang ikke kontrolleret): {list}"
     },
     "intro": {
       "route": "{road} går fra {a} til {b}",
@@ -756,7 +796,17 @@
       "crow": "i luftlinje",
       "mapEntry": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til din position",
       "mapEntryIp": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til din omtrentlige placering",
-      "mapEntryChosen": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til det valgte sted"
+      "mapEntryChosen": "Nærmeste påkørsel {junction} – forbundet med en stiplet linje til det valgte sted",
+      "ahead": "{km} foran dig",
+      "behind": "{km} bag dig",
+      "aheadEntry": "{km} fra påkørslen, foran dig",
+      "behindEntry": "{km} fra påkørslen, bag dig",
+      "behindMore": {
+        "one": "{n} bag dig",
+        "other": "{n} bag dig"
+      },
+      "mapAhead": "Strækning foran dig",
+      "mapBehind": "Strækning bag dig"
     }
   },
   "fuel": {
@@ -966,7 +1016,9 @@
       "sightRoads": "Begrænset udsyn: trafikmeldingerne for dette sted kan ikke læses lige nu"
     },
     "motorways": {
-      "lead": "Motorveje inden for {d}, nærmeste først"
+      "lead": "Motorveje inden for {d}, nærmeste først",
+      "pageLink": "Alle meldinger om {road} →",
+      "indexLink": "Alle motorveje"
     },
     "neighbours": {
       "lead": "De nærmeste store og mellemstore byer inden for {d}, hver med lyset for sine motorveje:",

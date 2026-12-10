@@ -15,17 +15,19 @@
  *
  * Each row carries its anchor (`mw-pk<i>`, `mw-ch<i>`), the map's marks link to it. Pure; every value is escaped here.
  */
-import { esc } from "@viafrei/design";
+import { esc, mapPoint, osmMapLink, raw } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { pathFor } from "../site/pages.js";
 import type { Attribution } from "../home/germany-now.js";
-import { creditLine } from "../home/tiles-render.js";
+import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
 import { atOf, berlinWhen, contextOf, sourcesFoot, speedRowsOn, type BlockRead } from "./common.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
+import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
+import { TAGS } from "../lib/dates.js";
+import { pluralRules } from "../lib/intl-formats.js";
 import { chargingBlockHtml, type Point, type PointState, type Site } from "./charging-page.js";
 import { mapPart } from "./map-app.js";
 import { distanceText } from "./place-fuel.js";
-import { cardHtml, freshHtml, listHtml } from "./motorway-card.js";
+import { cardHtml, freshHtml, freshIcon, listHtml } from "./motorway-card.js";
 import { sidRoadGateHtml } from "../lib/sid.js";
 import { keptOf, youListHtml, type PageYou } from "./motorway-you.js";
 
@@ -117,6 +119,89 @@ export function amenityHtml(lang: Lang, v: unknown): string {
   return `<span class="pcard__sub pcard__amen${classes}">${esc(fill(c.head, { list: words.join(" · ") }))}</span>`;
 }
 
+/**
+ * #891 (steward K1–K6): the map ring's label for a site — the amenities its OWN publisher states as present, as plain
+ * words ("Ausstattung laut Herausgeber: WC · Restaurant · Tankstelle"); never a "kein", nothing of OpenStreetMap; null
+ * when the publisher states none present.
+ */
+export function amenityLabel(lang: Lang, v: unknown): string | null {
+  const c = BLOCKS_COPY[lang].mw.amenity;
+  const present = isObj(v) ? arr(v["present"]).filter((x): x is AmenityKey => typeof x === "string" && x in c.words) : [];
+  const words = (Object.keys(c.words) as AmenityKey[]).filter((x) => present.includes(x)).map((x) => c.words[x]);
+  return words.length === 0 ? null : fill(c.head, { list: words.join(" · ") });
+}
+
+/** The kinds OpenStreetMap may name near a site, in their order (today's `NEARBY_OSM_AMENITIES`): never fuel, never a charger. */
+const NEARBY_OSM: readonly AmenityKey[] = ["toilet", "shower", "restaurant", "snack", "cafe", "shop", "drinking_water"];
+type Near = { readonly kind: AmenityKey; readonly name: string; readonly metres: number; readonly lat: number | null; readonly lon: number | null };
+
+/** A site's `nearbyAmenities` (the read's own, nearest first): the named ones of the kinds OpenStreetMap may name. */
+function nearOf(v: unknown): readonly Near[] {
+  return arr(v).flatMap((x) => {
+    if (!isObj(x)) return [];
+    const kind = str(x["kind"]);
+    const name = str(x["name"]);
+    const metres = num(x["distanceM"]);
+    if (kind === null || !NEARBY_OSM.includes(kind as AmenityKey) || name === null || name.trim() === "" || metres === null) return [];
+    const at = pointOf(x["location"]);
+    return [{ kind: kind as AmenityKey, name: name.trim(), metres, lat: at?.lat ?? null, lon: at?.lon ?? null }];
+  });
+}
+
+/**
+ * #901 D7 (today's `nearbyHtml` with kinds): "In der Nähe laut OpenStreetMap (Luftlinie, Erreichbarkeit nicht geprüft):
+ * WC 120 m (Name)", each part linked to its own point at zoom 18 and classed by its kind (`nb-toilet`), which the
+ * OpenStreetMap chips key on — never an amenity class (`am-`), so no publisher chip is satisfied by what is merely near.
+ */
+export function nearbyHtml(lang: Lang, v: unknown): string {
+  const near = nearOf(v);
+  if (near.length === 0) return "";
+  const c = BLOCKS_COPY[lang].mw.amenity;
+  const [before = "", after = ""] = c.nearRoad.split("{list}");
+  const parts = near.map((n) => {
+    const words = `${esc(`${c.words[n.kind]} ${String(Math.max(10, Math.round(n.metres / 10) * 10))} m`)} (<span translate="no">${esc(n.name)}</span>)`;
+    const p = mapPoint(n.lat, n.lon);
+    return `<span class="nb-${n.kind.replaceAll("_", "-")}">${p === null ? words : String(osmMapLink({ kind: "point", ...p }, raw(words), 18))}</span>`;
+  });
+  return `<span class="pcard__sub pcard__near">${before === "" ? "" : esc(before)}${parts.join(esc(" · "))}${after === "" ? "" : esc(after)}</span>`;
+}
+
+/** A site's publisher states lorry spaces (`capacityTruck`). */
+const statesTruck = (x: Record<string, unknown>): boolean => (num(x["capacityTruck"]) ?? 0) > 0;
+/** A site's publisher states any amenity, present or absent (`find_parking`'s `amenity_stated`). */
+const statesAny = (x: Record<string, unknown>): boolean => isObj(x["amenities"]) && arr(x["amenities"]["present"]).length + arr(x["amenities"]["absent"]).length > 0;
+
+/** D6's order: what drivers filter on first (#901), then the rest of the vocabulary in its own order. */
+const CHIP_LEAD: readonly AmenityKey[] = ["toilet", "shower", "restaurant", "snack", "shop", "fuel", "charging", "security"];
+
+/**
+ * #901 D6/D7 (today's `motorwayAmenityChipsHtml` and `motorwayNearChipsHtml`): the publisher's chips — lorry spaces,
+ * free now, then each amenity a listed site's own publisher states — with "k of n state an amenity"; and OpenStreetMap's
+ * chips, a group of their own, one per kind a listed site has nearby, no count. CSS only (`site.css`,
+ * `motorway-page.css`): a checked chip hides every row without its class. Nothing for a group no chip could keep a row in.
+ */
+export function parkingChipsHtml(lang: Lang, sites: readonly Record<string, unknown>[], free: (x: Record<string, unknown>) => boolean): string {
+  const c = BLOCKS_COPY[lang].mw.amenity;
+  const m = c.chips;
+  const chip = (value: string, word: string): string => `<label class="chip"><input type="checkbox" value="${value}"> ${esc(word)}</label>`;
+  const present = new Set(sites.flatMap((x) => (isObj(x["amenities"]) ? arr(x["amenities"]["present"]).filter((a): a is string => typeof a === "string") : [])));
+  const order = [...CHIP_LEAD, ...(Object.keys(c.words) as AmenityKey[]).filter((a) => !CHIP_LEAD.includes(a))];
+  const am = [
+    ...(sites.some(statesTruck) ? [chip("truck", m.truck)] : []),
+    ...(sites.some(free) ? [chip("free", m.free)] : []),
+    ...order.filter((a) => present.has(a)).map((a) => chip(a, c.words[a])),
+  ];
+  const k = sites.filter(statesAny).length;
+  const n = sites.length;
+  const form = pluralRules(TAGS[lang]).select(n);
+  const stated = (m.stated as Readonly<Record<string, Plural>>)[`n_${form}`] ?? m.stated.n_other;
+  const amHtml = am.length === 0 ? "" : `<fieldset class="chips amchips"><legend>${esc(m.legend)}</legend>${am.join("")}<p>${esc(pluralWith(lang, stated, k, { k, n }))}</p></fieldset>`;
+  const near = new Set(sites.flatMap((x) => nearOf(x["nearbyAmenities"]).map((o) => o.kind)));
+  const kinds = NEARBY_OSM.filter((a) => near.has(a));
+  const nbHtml = kinds.length === 0 ? "" : `<fieldset class="chips nbchips"><legend>${esc(m.nearLegend)}</legend>${kinds.map((a) => chip(a, c.words[a])).join("")}<p>${esc(m.nearHint)}</p></fieldset>`;
+  return amHtml + nbHtml;
+}
+
 /** The reading's words: full, closed, or the free spaces and the share taken; "" when the operator states none. */
 function readingWords(p: (typeof BLOCKS_COPY)["de"]["place"]["parking"], state: unknown, free: number | null, total: number | null): string {
   if (state === "full") return p.full;
@@ -150,8 +235,11 @@ function parkingRow(lang: Lang, x: Record<string, unknown>, index: number, js: r
   const reading = readingHtml(lang, occ, now);
   const readingPart = reading.free ? `<span class="pk-free">${reading.html}</span>` : reading.html;
   const at = pointOf(x["location"]);
-  const parts = [`<strong>${esc(kind)}</strong>`, name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(p.spaces, { n: total })), readingPart, atJunctionHtml(lang, nearestJunction(js, at))].filter((t) => t !== "");
-  return `<li id="mw-pk${String(index)}">${parts.join(" · ")}${mapPart(lang, at?.lat, at?.lon)}${amenityHtml(lang, x["amenities"])}</li>`;
+  // #901 D6: the lead chips key on `pk-truck` (lorry spaces its publisher states) and `pk-free` (free in its own reading)
+  const truck = num(x["capacityTruck"]);
+  const truckPart = truck === null || truck <= 0 ? "" : `<span class="pk-truck">${esc(fill(p.truck, { n: truck }))}</span>`;
+  const parts = [`<strong>${esc(kind)}</strong>`, name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(p.spaces, { n: total })), truckPart, readingPart, atJunctionHtml(lang, nearestJunction(js, at))].filter((t) => t !== "");
+  return `<li id="mw-pk${String(index)}">${parts.join(" · ")}${mapPart(lang, at?.lat, at?.lon)}${amenityHtml(lang, x["amenities"])}${nearbyHtml(lang, x["nearbyAmenities"])}</li>`;
 }
 
 /** One of OpenStreetMap's car parks: its name, its address, the junction, the distance, its map link. */
@@ -184,25 +272,81 @@ export function parkingCard(lang: Lang, road: string, parking: BlockRead | null,
   const c = BLOCKS_COPY[lang].mw;
   const title = c.cards.kind.parking;
   if (parking === null || !Array.isArray(parking.data)) return cardHtml(lang, "parking", title, null, parking === null ? "" : freshHtml(lang, parking, now), `<p class="motorway__error">${esc(c.parking.error)}</p>`);
-  const all = parking.data.filter(isObj);
+  const rowsAll = parking.data.filter(isObj);
+  const all = rowsAll.filter((x) => shareAlikeOf(parking, x) === null);
+  const saBlocks = (["trucklounge", "nrw_pr"] as const).flatMap((db) => {
+    const rs = rowsAll.filter((x) => shareAlikeOf(parking, x) === db);
+    return rs.length === 0 ? [] : [{ db, html: shareAlikeBlockHtml(lang, parking, db, rs, now), n: rs.length }];
+  });
+  const sa = saBlocks.map((b) => b.html).join("");
   // a radius's rows (`youReadsOf`) are all listed, in road order around the person; the cap is a whole road's
   const listed = you === null ? all.slice(0, PARKING_SHOWN) : all;
   const ordered = ([0, 1, 2] as const).flatMap((g) => listed.filter((x) => groupOf(str(x["kind"]), str(x["name"])) === g));
-  const rows = ordered.map((x) => parkingRow(lang, x, all.indexOf(x), js, now));
+  const rows = ordered.map((x) => parkingRow(lang, x, rowsAll.indexOf(x), js, now));
   const alongOf = you === null ? null : new Map(keptOf(you, "parking", ordered.map(rowRef("id"))).map((k) => [k.i, k.d] as const));
   const autohof = ordered.some((x) => groupOf(str(x["kind"]), str(x["name"])) === 0) ? `<p class="motorway__note">${esc(c.parking.autohofNote)}</p>` : "";
   const cap = listed.length < all.length ? `<p class="motorway__more">${esc(fill(c.parking.cap, { n: listed.length, m: all.length }))}</p>` : "";
   const credits = ordered.length === 0 ? "" : creditsFor(lang, parking, new Set(ordered.map((x) => str(x["sourceFamily"]) ?? "")));
   const gate = sidRoadGateHtml(lang, road, ordered.filter((x) => x["termsRequired"] === true).flatMap((x) => str(x["id"]) ?? []));
+  // D7 (O3, O4): the OpenStreetMap line and the § 4.6 offer when a listed site names something OpenStreetMap maps near it
+  const nearCredit = ordered.some((x) => nearOf(x["nearbyAmenities"]).length > 0) ? creditsFor(lang, parking, OSM_FAMILIES) : "";
+  const nearsrc = nearCredit === "" ? "" : `<div class="pcard__nearsrc">${nearCredit}${offerHtml(lang)}</div>`;
+  const chips = parkingChipsHtml(lang, ordered, (x) => readingHtml(lang, x["occupancy"], now).free && !parking.stale);
   // OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its line and the ODbL offer
   const osmAll = carParks !== null && isObj(carParks.data) ? arr(carParks.data["carParks"]).filter(isObj) : [];
   const osmRows = you === null ? osmAll.slice(0, OSM_PARKING_SHOWN) : osmAll;
   const osm = carParks === null || osmRows.length === 0 ? "" : osmParkingHtml(lang, carParks, osmRows, osmAll.length);
-  const n = rows.length + (osm === "" ? 0 : osmRows.length);
+  const n = rows.length + saBlocks.reduce((a, b) => a + b.n, 0) + (osm === "" ? 0 : osmRows.length);
   const list = you === null || alongOf === null ? listMore(lang, rows) : youListHtml(lang, you, rows.map((li, k) => ({ li, d: alongOf.get(k) ?? null })));
-  const body = rows.length === 0 && osm === "" ? `<p class="motorway__none">${esc(c.parking.none)}</p>` : list;
-  return cardHtml(lang, "parking", title, n, freshHtml(lang, parking, now), (rows.length === 0 && osm !== "" ? "" : body) + autohof + cap + credits + gate + osm);
+  const body = rows.length === 0 && osm === "" && sa === "" ? `<p class="motorway__none">${esc(c.parking.none)}</p>` : list;
+  return cardHtml(lang, "parking", title, n, freshHtml(lang, parking, now), chips + (rows.length === 0 && (osm !== "" || sa !== "") ? "" : body) + autohof + cap + credits + gate + nearsrc + sa + osm);
 }
+
+/**
+ * M11 (today's `shareAlikeBlockHtml`): the share-alike parking databases the motorway read lists among its sites, each
+ * held apart in a block of its own — its head, its rows, its own credit lines and its licence's sentence (the ODbL § 4.6
+ * offer beside Trucklounge's rows, the CC BY-SA sentence and our adapter licence beside P+R NRW's) — never in the main
+ * list, never counted by its chips. A family is one when the read's own credit row says share-alike.
+ */
+const SHARE_ALIKE_DB: Readonly<Record<string, "trucklounge" | "nrw_pr">> = { park_trucklounge_static: "trucklounge", park_trucklounge_dyn: "trucklounge", park_nrw_pr: "nrw_pr" };
+const SHARE_ALIKE_NAMES = { trucklounge: { db: "Trucklounge Ecopark", lic: "ODbL 1.0" }, nrw_pr: { db: "P+R NRW", lic: "CC BY-SA" } } as const;
+
+/** A row's share-alike database, when its family is one and the read credits that family as share-alike. */
+function shareAlikeOf(r: BlockRead, x: Record<string, unknown>): "trucklounge" | "nrw_pr" | null {
+  const fam = str(x["sourceFamily"]) ?? "";
+  const db = SHARE_ALIKE_DB[fam];
+  return db !== undefined && r.meta.attribution.some((a) => a.family === fam && a.shareAlike === true) ? db : null;
+}
+
+/** One share-alike database's block: its rows with their own occupancy words (P+R NRW's never carried). */
+function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: "trucklounge" | "nrw_pr", rows: readonly Record<string, unknown>[], now: Date): string {
+  const c = BLOCKS_COPY[lang];
+  const sa = c.mw.parking.sa;
+  const p = c.place.parking;
+  const items = rows.map((x) => {
+    const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
+    const name = str(x["name"]);
+    const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
+    const total = occ === null ? null : num(occ["total"]);
+    const truck = num(x["capacityTruck"]);
+    const reading = db === "nrw_pr" ? esc(c.place.sa.notCarried) : readingHtml(lang, occ, now).html || esc(sa.notHeld);
+    const at = pointOf(x["location"]);
+    const parts = [`<strong>${esc(kind)}</strong>`, name === null ? "" : nameHtml(name), total === null ? "" : esc(fill(p.spaces, { n: total })), truck === null || truck <= 0 ? "" : esc(fill(p.truck, { n: truck })), reading].filter((t) => t !== "");
+    return `<li>${parts.join(" · ")}${mapPart(lang, at?.lat, at?.lon)}</li>`;
+  });
+  const names = { db: nameHtml(SHARE_ALIKE_NAMES[db].db), lic: nameHtml(SHARE_ALIKE_NAMES[db].lic) };
+  const head = db === "trucklounge" ? sa.headTrucklounge : sa.headNrwPr;
+  const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(c.mw.parking.offerLink)}</a>`;
+  const licence =
+    db === "trucklounge"
+      ? `<p class="tile__licence">${fill(esc(sa.offer), { ...names, link })}</p>`
+      : `<p class="tile__licence" lang="${lang}">${fill(esc(c.place.sa.adapter), names)} <a href="${esc(ADAPTER_LICENCE.url)}" rel="license noopener noreferrer">${esc(ADAPTER_LICENCE.name)}</a></p>`;
+  const families = new Set(rows.map((x) => str(x["sourceFamily"]) ?? ""));
+  return `<div class="pcard__osm pcard__sa pcard__sa--${db}"><p class="pcard__note"><strong>${fill(esc(head), names)}</strong></p><ul class="pcard__list">${items.join("")}</ul>${creditsFor(lang, r, families)}${licence}</div>`;
+}
+
+/** The families the API credits OpenStreetMap's nearby objects under. */
+const OSM_FAMILIES: ReadonlySet<string> = new Set(["osm"]);
 
 /** A row's id (by the read's own key) and point, as `keptOf` reads them. */
 const rowRef =
@@ -380,7 +524,7 @@ export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
  */
 export function fuelCard(lang: Lang): string {
   const c = BLOCKS_COPY[lang].mw;
-  const fresh = `<span class="fresh fresh--reference"><span class="fresh__w">${esc(c.panels.onAsk)}</span></span>`;
+  const fresh = `<span class="fresh fresh--reference">${freshIcon("reference")}<span class="fresh__w">${esc(c.panels.onAsk)}</span></span>`;
   const body =
     `<p class="motorway__note motorway__nojs">${esc(c.fuel.noScript)}</p>` +
     `<p class="motorway__fuelloading" hidden>${esc(c.fuel.loading)}</p><p class="motorway__fuelfailed" hidden>${esc(c.fuel.failed)}</p>` +

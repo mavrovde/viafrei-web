@@ -235,6 +235,7 @@
       "dataDate": "adatok állapota: {d}",
       "sources": "források: {list}",
       "quiet": "Nincs bejelentés:",
+      "refBlock": "Hidak és határok",
       "checked": "ellenőrizve: {t}",
       "never": "még nincs lekérve",
       "onAsk": "árak lekéréskor"
@@ -357,7 +358,13 @@
       "osmCap": "Látható: {n} / {m}, útsorrendben. Válasszon szakaszt, hogy mindet lássa.",
       "osm": "További parkolók az OpenStreetMap térképéről",
       "offer": "Ezek a bejegyzések az OpenStreetMapből származtatott adatbázisunkból származnak. Kérésre ingyenesen elküldjük teljes, géppel olvasható másolatát (CSV) az ODbL 1.0 alatt – elérhetőség: {link}.",
-      "offerLink": "impresszum"
+      "offerLink": "impresszum",
+      "sa": {
+        "headTrucklounge": "Kamionparkolók a(z) „{db}” adatbázisból (ODbL), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel",
+        "headNrwPr": "P+R parkolók innen: {db} ({lic}), külön kezelve — nincsenek összevetve a fenti bejegyzésekkel",
+        "offer": "Ezek a bejegyzések a(z) „{db}” adatbázisból származtatott adatbázisunkból származnak. Az általunk nyilvánosan használt adatbázist – a kiadó által bizalmasnak jelölt bejegyzések nélkül – géppel olvasható másolatként (CSV) az ODbL 1.0 alatt kérésre ingyenesen elküldjük – elérhetőség: {link}.",
+        "notHeld": "nincs aktuális foglaltsági adatunk"
+      }
     },
     "charging": {
       "head": "Töltés",
@@ -449,8 +456,11 @@
       "notDrawn": "Túl messze a vonaltól, csak a listákban szereplő bejelentések: {n}.",
       "stand": "Állapot: {t}",
       "parking": "Pihenőhely vagy kamionparkoló",
+      "amenities": "Szolgáltatások a kiadó szerint",
       "charging": "Töltőállomás",
-      "weather": "Útmeteorológiai állomás"
+      "weather": "Útmeteorológiai állomás",
+      "warning": "Szakasz a DWD hivatalos figyelmeztetésével",
+      "marksCredit": "Figyelmeztető jelek:"
     },
     "rules": {
       "head": "Minden autópályán",
@@ -538,7 +548,37 @@
         "playground": "játszótér: nincs",
         "wifi": "wifi: nincs",
         "security": "őrzött terület: nincs"
-      }
+      },
+      "chips": {
+        "legend": "Csak az ilyen helyek mutatása:",
+        "truck": "Kamionhelyek",
+        "free": "most szabad",
+        "nearLegend": "A közelben az OpenStreetMap szerint:",
+        "nearHint": "Légvonalban, a hely körüli rögzített sugárban, nem a kiadótól. Ahol semmi sincs megnevezve: ismeretlen, nem kizárt — az OpenStreetMap csak a megnevezett objektumokat ismeri.",
+        "stated": {
+          "n_zero": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          },
+          "n_one": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          },
+          "n_few": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          },
+          "n_many": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          },
+          "n_other": {
+            "other": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt.",
+            "one": "Megadott felszereltség: {k} / {n} — a többinél ismeretlen, nem kizárt."
+          }
+        }
+      },
+      "nearRoad": "A közelben az OpenStreetMap szerint (légvonalban, a megközelíthetőség nincs ellenőrizve): {list}"
     },
     "intro": {
       "route": "{road}: {a} – {b}",
@@ -756,7 +796,17 @@
       "crow": "légvonalban",
       "mapEntry": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve az Ön helyzetével",
       "mapEntryIp": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve az Ön hozzávetőleges helyzetével",
-      "mapEntryChosen": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve a kiválasztott hellyel"
+      "mapEntryChosen": "Legközelebbi felhajtó: {junction} – szaggatott vonallal összekötve a kiválasztott hellyel",
+      "ahead": "Ön előtt, {km} távolságra",
+      "behind": "Ön mögött, {km} távolságra",
+      "aheadEntry": "{km} a felhajtótól, Ön előtt",
+      "behindEntry": "{km} a felhajtótól, Ön mögött",
+      "behindMore": {
+        "one": "{n} Ön mögött",
+        "other": "{n} Ön mögött"
+      },
+      "mapAhead": "Szakasz Ön előtt",
+      "mapBehind": "Szakasz Ön mögött"
     }
   },
   "fuel": {
@@ -966,7 +1016,9 @@
       "sightRoads": "Korlátozott rálátás: a hely közlekedési hírei most nem olvashatók"
     },
     "motorways": {
-      "lead": "Autópályák {d} körzetben, a legközelebbivel kezdve"
+      "lead": "Autópályák {d} körzetben, a legközelebbivel kezdve",
+      "pageLink": "Minden bejelentés – {road} →",
+      "indexLink": "Minden autópálya"
     },
     "neighbours": {
       "lead": "A legközelebbi nagy- és középvárosok {d} távolságon belül, mindegyik az autópályái lámpájával:",

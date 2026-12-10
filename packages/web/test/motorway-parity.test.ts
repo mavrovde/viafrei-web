@@ -402,7 +402,8 @@ describe("the map's layers from released routes", () => {
     for (const a of ["mw-pk0", "mw-ch0", "mw-rw0"]) expect(html, a).toContain(`id="${a}"`);
     const keys = all(fig, ".motorway__legend li").map((e) => text(e));
     const m = BLOCKS_COPY.de.mw.map;
-    expect(keys.slice(-3)).toEqual([m.parking, m.charging, m.weather]);
+    // prod 0.11.7 keys a site's amenity rings right after the parking places they stand at (#891)
+    expect(keys.slice(-4)).toEqual([m.parking, m.amenities, m.charging, m.weather]);
     // a report's link stands above a site's at the same spot: the reports last
     expect(fig.lastIndexOf('href="#mw-c0"')).toBeGreaterThan(fig.lastIndexOf('href="#mw-rw'));
   });
@@ -596,7 +597,8 @@ describe("a road without its Autobahn GmbH reading: the Stand and the claims of 
     expect(state).toBe("empty");
     const t = clock(read);
     expect(clock(NOW)).not.toBe(t);
-    expect(text(first(html, "#motorway .pcard__note") ?? { text: "" })).toBe(fill(BLOCKS_COPY.de.mw.page.quiet, { t }));
+    // prod 0.11.7 writes the quiet line as `p.motorway__quiet` under the cards (the digest's `layoutCards`)
+    expect(text(first(html, "#motorway .motorway__quiet") ?? { text: "" })).toBe(fill(BLOCKS_COPY.de.mw.page.quiet, { t }));
     expect(text(first(html, "#road-status .statusline__stand") ?? { text: "" })).toBe(`· ${fill(BLOCKS_COPY.de.mw.page.stand, { t })}`);
     expect(text(first(html, "#road-status .statusline__text") ?? { text: "" })).toContain(PAGE_HEAD_COPY.de.nothing);
     const dds = all(html, ".motorway-faq dd").map((e) => text(e));

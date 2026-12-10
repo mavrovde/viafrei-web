@@ -255,6 +255,7 @@
       "dataDate": "stan danych: {d}",
       "sources": "źródła: {list}",
       "quiet": "Nic nie zgłoszono:",
+      "refBlock": "Mosty i granice",
       "checked": "sprawdzono {t}",
       "never": "jeszcze nie odczytano",
       "onAsk": "ceny na żądanie"
@@ -383,7 +384,13 @@
       "osmCap": "Pokazano: {n} z {m}, w kolejności trasy. Wybierz odcinek, by zobaczyć wszystkie.",
       "osm": "Więcej parkingów według OpenStreetMap",
       "offer": "Te wpisy pochodzą z naszej bazy danych utworzonej na podstawie OpenStreetMap. Pełną kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0 wyślemy bezpłatnie na życzenie – kontakt: {link}.",
-      "offerLink": "nota prawna"
+      "offerLink": "nota prawna",
+      "sa": {
+        "headTrucklounge": "Parkingi dla ciężarówek z bazy danych „{db}” (ODbL), prowadzone osobno — nieporównywane z powyższymi danymi",
+        "headNrwPr": "Parkingi P+R z {db} ({lic}), prowadzone osobno — nieporównywane z powyższymi danymi",
+        "offer": "Te wpisy pochodzą z naszej bazy danych utworzonej na podstawie „{db}”. Bazę, której publicznie używamy – bez wpisów oznaczonych przez wydawcę jako poufne – wyślemy jako kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0 bezpłatnie na życzenie – kontakt: {link}.",
+        "notHeld": "nie mamy bieżącej zajętości"
+      }
     },
     "charging": {
       "head": "Ładowanie",
@@ -477,8 +484,11 @@
       "notDrawn": "Komunikaty leżące za daleko od linii, widoczne tylko na listach: {n}.",
       "stand": "Stan {t}",
       "parking": "MOP lub parking dla ciężarówek",
+      "amenities": "Wyposażenie według wydawcy",
       "charging": "Stacja ładowania",
-      "weather": "Drogowa stacja pogodowa"
+      "weather": "Drogowa stacja pogodowa",
+      "warning": "Odcinek z urzędowym ostrzeżeniem DWD",
+      "marksCredit": "Oznaczenia ostrzeżeń:"
     },
     "rules": {
       "head": "Na każdej autostradzie",
@@ -570,7 +580,47 @@
         "playground": "plac zabaw: brak",
         "wifi": "Wi-Fi: brak",
         "security": "teren strzeżony: brak"
-      }
+      },
+      "chips": {
+        "legend": "Pokaż tylko miejsca z:",
+        "truck": "Miejsca dla ciężarówek",
+        "free": "teraz wolne",
+        "nearLegend": "W pobliżu według OpenStreetMap:",
+        "nearHint": "W linii prostej, w stałym promieniu wokół obiektu, nie od wydawcy. Gdzie nic nie podano: nieznane, a nie wykluczone — OpenStreetMap zna tylko obiekty z nazwą.",
+        "stated": {
+          "n_zero": {
+            "many": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "one": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "few": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "other": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone."
+          },
+          "n_one": {
+            "many": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "one": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "few": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "other": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone."
+          },
+          "n_few": {
+            "many": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "one": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "few": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "other": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone."
+          },
+          "n_many": {
+            "many": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "one": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "few": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "other": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone."
+          },
+          "n_other": {
+            "many": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "one": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "few": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone.",
+            "other": "Wyposażenie podane: {k} z {n} — u pozostałych jest nieznane, a nie wykluczone."
+          }
+        }
+      },
+      "nearRoad": "W pobliżu według OpenStreetMap (w linii prostej, dojazd niesprawdzony): {list}"
     },
     "intro": {
       "route": "{road} biegnie na trasie {a} – {b}",
@@ -796,7 +846,19 @@
       "crow": "w linii prostej",
       "mapEntry": "Najbliższy wjazd {junction} – połączony linią przerywaną z Twoją pozycją",
       "mapEntryIp": "Najbliższy wjazd {junction} – połączony linią przerywaną z Twoją przybliżoną lokalizacją",
-      "mapEntryChosen": "Najbliższy wjazd {junction} – połączony linią przerywaną z wybranym miejscem"
+      "mapEntryChosen": "Najbliższy wjazd {junction} – połączony linią przerywaną z wybranym miejscem",
+      "ahead": "{km} przed Tobą",
+      "behind": "{km} za Tobą",
+      "aheadEntry": "{km} od wjazdu, przed Tobą",
+      "behindEntry": "{km} od wjazdu, za Tobą",
+      "behindMore": {
+        "one": "{n} za Tobą",
+        "few": "{n} za Tobą",
+        "many": "{n} za Tobą",
+        "other": "{n} za Tobą"
+      },
+      "mapAhead": "Odcinek przed Tobą",
+      "mapBehind": "Odcinek za Tobą"
     }
   },
   "fuel": {
@@ -1010,7 +1072,9 @@
       "sightRoads": "Ograniczony widok: komunikatów drogowych dla tego miejsca nie można teraz odczytać"
     },
     "motorways": {
-      "lead": "Autostrady w promieniu {d}, najbliższa najpierw"
+      "lead": "Autostrady w promieniu {d}, najbliższa najpierw",
+      "pageLink": "Wszystkie komunikaty dla {road} →",
+      "indexLink": "Wszystkie autostrady"
     },
     "neighbours": {
       "lead": "Najbliższe duże i średnie miasta w promieniu {d}, każde ze światłem swoich autostrad:",

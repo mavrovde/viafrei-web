@@ -255,6 +255,7 @@
       "dataDate": "stav údajov: {d}",
       "sources": "zdroje: {list}",
       "quiet": "Nič nenahlásené:",
+      "refBlock": "Mosty a hranice",
       "checked": "skontrolované {t}",
       "never": "zatiaľ nenačítané",
       "onAsk": "ceny na požiadanie"
@@ -383,7 +384,13 @@
       "osmCap": "Zobrazené: {n} z {m}, v poradí na trase. Vyberte úsek, ak chcete vidieť všetky.",
       "osm": "Ďalšie parkoviská a parkovacie domy podľa OpenStreetMap",
       "offer": "Tieto záznamy pochádzajú z našej databázy odvodenej z OpenStreetMap. Úplnú strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 pošleme na požiadanie bezplatne – kontakt nájdete v {link}.",
-      "offerLink": "tiráži"
+      "offerLink": "tiráži",
+      "sa": {
+        "headTrucklounge": "Parkoviská pre kamióny z databázy „{db}“ (ODbL), vedené samostatne – neporovnané s údajmi vyššie",
+        "headNrwPr": "Parkoviská P+R z {db} ({lic}), vedené samostatne – neporovnané s údajmi vyššie",
+        "offer": "Tieto záznamy pochádzajú z našej databázy odvodenej z „{db}“. Databázu, ktorú verejne používame – bez záznamov, ktoré vydavateľ označuje ako dôverné –, pošleme ako strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 na požiadanie bezplatne – kontakt nájdete v {link}.",
+        "notHeld": "nemáme aktuálnu obsadenosť"
+      }
     },
     "charging": {
       "head": "Nabíjanie",
@@ -477,8 +484,11 @@
       "notDrawn": "Hlásenia príliš ďaleko od čiary, len v zoznamoch: {n}.",
       "stand": "Stav {t}",
       "parking": "Odpočívadlo alebo parkovisko pre kamióny",
+      "amenities": "Vybavenie podľa vydavateľa",
       "charging": "Nabíjacia stanica",
-      "weather": "Cestná meteorologická stanica"
+      "weather": "Cestná meteorologická stanica",
+      "warning": "Úsek s úradným varovaním DWD",
+      "marksCredit": "Značky varovaní:"
     },
     "rules": {
       "head": "Na každej diaľnici",
@@ -570,7 +580,42 @@
         "playground": "detské ihrisko: nie je",
         "wifi": "Wi-Fi: nie je",
         "security": "strážený areál: nie je"
-      }
+      },
+      "chips": {
+        "legend": "Zobraziť len zariadenia s:",
+        "truck": "Miesta pre kamióny",
+        "free": "teraz voľné",
+        "nearLegend": "V okolí podľa OpenStreetMap:",
+        "nearHint": "Vzdušnou čiarou, v pevnom okruhu okolo zariadenia, nie od vydavateľa. Kde nie je nič uvedené: neznáme, nie vylúčené — OpenStreetMap pozná len pomenované objekty.",
+        "stated": {
+          "n_zero": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          },
+          "n_one": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          },
+          "n_few": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          },
+          "n_many": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          },
+          "n_other": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          }
+        }
+      },
+      "nearRoad": "Neďaleko podľa OpenStreetMap (vzdušnou čiarou, dostupnosť neoverená): {list}"
     },
     "intro": {
       "route": "{road} vedie v trase {a} – {b}",
@@ -796,7 +841,19 @@
       "crow": "vzdušnou čiarou",
       "mapEntry": "Najbližší nájazd {junction} – spojený prerušovanou čiarou s vašou polohou",
       "mapEntryIp": "Najbližší nájazd {junction} – spojený prerušovanou čiarou s vašou približnou polohou",
-      "mapEntryChosen": "Najbližší nájazd {junction} – spojený prerušovanou čiarou so zvoleným miestom"
+      "mapEntryChosen": "Najbližší nájazd {junction} – spojený prerušovanou čiarou so zvoleným miestom",
+      "ahead": "{km} pred vami",
+      "behind": "{km} za vami",
+      "aheadEntry": "{km} od nájazdu, pred vami",
+      "behindEntry": "{km} od nájazdu, za vami",
+      "behindMore": {
+        "one": "{n} za vami",
+        "few": "{n} za vami",
+        "many": "{n} za vami",
+        "other": "{n} za vami"
+      },
+      "mapAhead": "Úsek pred vami",
+      "mapBehind": "Úsek za vami"
     }
   },
   "fuel": {
@@ -1010,7 +1067,9 @@
       "sightRoads": "Obmedzený výhľad: dopravné hlásenia pre toto miesto teraz nemožno prečítať"
     },
     "motorways": {
-      "lead": "Diaľnice do {d}, najbližšia najprv"
+      "lead": "Diaľnice do {d}, najbližšia najprv",
+      "pageLink": "Všetky hlásenia na diaľnici {road} →",
+      "indexLink": "Všetky diaľnice"
     },
     "neighbours": {
       "lead": "Najbližšie veľké a stredne veľké mestá do {d}, každé so semaforom svojich diaľnic:",

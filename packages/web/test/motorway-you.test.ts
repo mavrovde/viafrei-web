@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { AroundJunction } from "../src/blocks/motorway-around.js";
-import { alongByRule, betweenOf, HERE_M, keptOf, youListHtml, youMapLegendHtml, youMapSvg, type PageYou } from "../src/blocks/motorway-you.js";
+import { aheadBehind, alongByRule, betweenOf, eventAlong, HERE_M, keptOf, youListHtml, youMapLegendHtml, youMapSvg, type PageYou } from "../src/blocks/motorway-you.js";
 import { youReadsOf } from "../src/blocks/motorway-layers.js";
 import type { BlockRead } from "../src/blocks/common.js";
 
@@ -30,6 +30,8 @@ const you = (o: Partial<PageYou> = {}): PageYou => ({
     ["charging", new Map([["s1", 100]])],
   ]),
   line: LINE,
+  events: new Map([["sit:1", 3_000]]),
+  dir: null,
   ...o,
 });
 
@@ -89,9 +91,53 @@ describe("the list around the person", () => {
     expect(html).toContain("an der Auffahrt");
   });
 
+  it("D13 with a direction: ahead and behind badges, the rows behind folded above the list under their count", () => {
+    const html = youListHtml("de", you({ dir: "pos" }), rows);
+    expect(html.startsWith('<details class="pcard__more mwk__behindbox"><summary class="pcard__moresum">1 hinter Ihnen</summary>')).toBe(true);
+    expect(html).toContain('<li id="b" class="mwk__behind"><span class="mwk__rel mwk__rel--behind"><span aria-hidden="true">↑</span> 4,0 km hinter Ihnen</span> B</li>');
+    expect(html).toContain('<li id="a"><span class="mwk__rel mwk__rel--ahead"><span aria-hidden="true">↓</span> 2,0 km vor Ihnen</span> A</li>');
+    expect(html).not.toContain("Richtung");
+    // the road list itself starts at the divider: nothing behind stands in it
+    const road = html.slice(html.indexOf("mwk__road"));
+    expect(road).not.toContain('id="b"');
+  });
+
+  it("D13 against the road's order: the travel order reverses, the far side is ahead", () => {
+    const html = youListHtml("de", you({ dir: "neg" }), rows);
+    expect(html).toContain("1 hinter Ihnen");
+    expect(html).toContain('<li id="a" class="mwk__behind">');
+    expect(html).toContain("4,0 km vor Ihnen</span> B");
+    expect(html.indexOf("mwk__you")).toBeLessThan(html.indexOf('<li id="b"'));
+  });
+
+  it("D13 without a direction: nothing folded, every badge towards the road's end", () => {
+    const html = youListHtml("de", you(), rows);
+    expect(html).not.toContain("mwk__behindbox");
+    expect(html).not.toContain("mwk__behind");
+    expect(html).toContain("Richtung Süd");
+  });
+
+  it("a report's place: the answer's own along by id, else by the rule, else none", () => {
+    expect(eventAlong(you(), "sit:1", null)).toBe(3_000);
+    expect(eventAlong(you(), "sit:9", { lat: 51.35, lon: 9.5 })).toBeCloseTo(5_560, -2);
+    expect(eventAlong(you(), "sit:9", null)).toBeNull();
+  });
+
   it("a picked place names itself on the off-road divider", () => {
     const html = youListHtml("de", you({ onRoad: false, picked: true, place: "Kassel", entry: { j: JS[2]!, metres: 17_000 } }), rows);
     expect(html).toContain("(17 km von Kassel)");
+  });
+});
+
+describe("the stretch ahead and behind (D13)", () => {
+  const CH = [[{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }], [{ x: 4, y: 0 }, { x: 5, y: 0 }]];
+  it("cuts the line at the nearest point; the cut point is on both sides", () => {
+    expect(aheadBehind(CH, { x: 1.1, y: 0 }, "pos")).toEqual({ ahead: [CH[0]!.slice(1), CH[1]], behind: [CH[0]!.slice(0, 2)] });
+    expect(aheadBehind(CH, { x: 1.1, y: 0 }, "neg")).toEqual({ ahead: [CH[0]!.slice(0, 2)], behind: [CH[0]!.slice(1), CH[1]] });
+  });
+  it("no direction, no line: nothing", () => {
+    expect(aheadBehind(CH, { x: 1, y: 0 }, null)).toBeNull();
+    expect(aheadBehind([], { x: 1, y: 0 }, "pos")).toBeNull();
   });
 });
 

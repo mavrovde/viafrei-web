@@ -246,6 +246,7 @@
       "dataDate": "stav dat: {d}",
       "sources": "zdroje: {list}",
       "quiet": "Nic nehlášeno:",
+      "refBlock": "Mosty a hranice",
       "checked": "zkontrolováno {t}",
       "never": "zatím nenačteno",
       "onAsk": "ceny na vyžádání"
@@ -374,7 +375,13 @@
       "osmCap": "Zobrazeno: {n} z {m}, v pořadí trasy. Vyberte úsek a uvidíte všechna.",
       "osm": "Další parkoviště a parkovací domy podle OpenStreetMap",
       "offer": "Tyto záznamy pocházejí z naší databáze odvozené z OpenStreetMap. Úplnou strojově čitelnou kopii (CSV) pod licencí ODbL 1.0 vám na požádání zdarma pošleme – kontakt: {link}.",
-      "offerLink": "tiráž"
+      "offerLink": "tiráž",
+      "sa": {
+        "headTrucklounge": "Parkoviště pro kamiony z databáze „{db}“ (ODbL), vedená zvlášť — neporovnávaná s údaji výše",
+        "headNrwPr": "Parkoviště P+R z {db} ({lic}), vedená zvlášť — neporovnávaná s údaji výše",
+        "offer": "Tyto záznamy pocházejí z naší databáze odvozené z „{db}“. Databázi, kterou veřejně používáme – bez záznamů, které vydavatel označuje jako důvěrné –, vám na požádání zdarma pošleme jako strojově čitelnou kopii (CSV) pod licencí ODbL 1.0 – kontakt: {link}.",
+        "notHeld": "aktuální obsazenost nemáme"
+      }
     },
     "charging": {
       "head": "Nabíjení",
@@ -467,8 +474,11 @@
       "notDrawn": "Hlášení příliš daleko od čáry, jsou jen v seznamech: {n}.",
       "stand": "Stav {t}",
       "parking": "Odpočívka nebo parkoviště pro kamiony",
+      "amenities": "Vybavení podle vydavatele",
       "charging": "Nabíjecí stanice",
-      "weather": "Silniční meteostanice"
+      "weather": "Silniční meteostanice",
+      "warning": "Úsek s úředním varováním DWD",
+      "marksCredit": "Označení varování:"
     },
     "rules": {
       "head": "Na každé dálnici",
@@ -558,7 +568,42 @@
         "playground": "dětské hřiště: není",
         "wifi": "Wi-Fi: není",
         "security": "střežený areál: není"
-      }
+      },
+      "chips": {
+        "legend": "Zobrazit jen místa s:",
+        "truck": "Místa pro kamiony",
+        "free": "teď volno",
+        "nearLegend": "Poblíž podle OpenStreetMap:",
+        "nearHint": "Vzdušnou čarou, v pevném okruhu kolem místa, ne od vydavatele. Kde nic není uvedeno: neznámé, ne vyloučené — OpenStreetMap zná jen pojmenované objekty.",
+        "stated": {
+          "n_zero": {
+            "other": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "one": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "few": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené."
+          },
+          "n_one": {
+            "other": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "one": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "few": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené."
+          },
+          "n_few": {
+            "other": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "one": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "few": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené."
+          },
+          "n_many": {
+            "other": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "one": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "few": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené."
+          },
+          "n_other": {
+            "other": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "one": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené.",
+            "few": "Vybavení uvedeno: {k} z {n} — u ostatních je neznámé, ne vyloučené."
+          }
+        }
+      },
+      "nearRoad": "Poblíž podle OpenStreetMap (vzdušnou čarou, dostupnost neověřena): {list}"
     },
     "intro": {
       "route": "{road} vede v trase {a} – {b}",
@@ -781,7 +826,19 @@
       "crow": "vzdušnou čarou",
       "mapEntry": "Nejbližší nájezd {junction} – spojen čárkovanou čarou s vaší polohou",
       "mapEntryIp": "Nejbližší nájezd {junction} – spojen čárkovanou čarou s vaší přibližnou polohou",
-      "mapEntryChosen": "Nejbližší nájezd {junction} – spojen čárkovanou čarou se zvoleným místem"
+      "mapEntryChosen": "Nejbližší nájezd {junction} – spojen čárkovanou čarou se zvoleným místem",
+      "ahead": "{km} před vámi",
+      "behind": "{km} za vámi",
+      "aheadEntry": "{km} od nájezdu, před vámi",
+      "behindEntry": "{km} od nájezdu, za vámi",
+      "behindMore": {
+        "one": "{n} za vámi",
+        "few": "{n} za vámi",
+        "many": "{n} za vámi",
+        "other": "{n} za vámi"
+      },
+      "mapAhead": "Úsek před vámi",
+      "mapBehind": "Úsek za vámi"
     }
   },
   "fuel": {
@@ -994,7 +1051,9 @@
       "sightRoads": "Omezený výhled: dopravní hlášení pro toto místo teď nelze přečíst"
     },
     "motorways": {
-      "lead": "Dálnice v okruhu {d}, nejbližší nahoře"
+      "lead": "Dálnice v okruhu {d}, nejbližší nahoře",
+      "pageLink": "Všechna hlášení pro {road} →",
+      "indexLink": "Všechny dálnice"
     },
     "neighbours": {
       "lead": "Nejbližší velká a středně velká města do {d}, každé se semaforem svých dálnic:",

@@ -235,6 +235,7 @@
       "dataDate": "data as of {d}",
       "sources": "sources: {list}",
       "quiet": "Nothing reported:",
+      "refBlock": "Bridges and borders",
       "checked": "checked {t}",
       "never": "not read yet",
       "onAsk": "prices on request"
@@ -357,7 +358,13 @@
       "osmCap": "Shown: {n} of {m}, in road order. Choose a stretch to see all.",
       "osm": "More car parks mapped by OpenStreetMap",
       "offer": "These entries come from our database derived from OpenStreetMap. We send a complete machine-readable copy (CSV) under the ODbL 1.0 free of charge on request – contact details in the {link}.",
-      "offerLink": "imprint"
+      "offerLink": "imprint",
+      "sa": {
+        "headTrucklounge": "Lorry parks from the “{db}” database (ODbL), held separately — not cross-checked with the entries above",
+        "headNrwPr": "P+R sites from {db} ({lic}), held separately — not cross-checked with the entries above",
+        "offer": "These entries come from our database derived from “{db}”. We send the database we use publicly – without the entries the publisher marks confidential – as a machine-readable copy (CSV) under the ODbL 1.0, free of charge on request – contact details in the {link}.",
+        "notHeld": "no current occupancy reading held"
+      }
     },
     "charging": {
       "head": "Charging",
@@ -449,8 +456,11 @@
       "notDrawn": "{n} reports lie too far from the line and are in the lists only.",
       "stand": "As of {t}",
       "parking": "Service area or lorry park",
+      "amenities": "Facilities per the publisher",
       "charging": "Charging station",
-      "weather": "Road-weather station"
+      "weather": "Road-weather station",
+      "warning": "Stretch with an official DWD warning",
+      "marksCredit": "Warning marks:"
     },
     "rules": {
       "head": "On every motorway",
@@ -538,7 +548,37 @@
         "playground": "no playground",
         "wifi": "no Wi-Fi",
         "security": "no secured site"
-      }
+      },
+      "chips": {
+        "legend": "Show only sites with:",
+        "truck": "Lorry spaces",
+        "free": "free now",
+        "nearLegend": "Nearby according to OpenStreetMap:",
+        "nearHint": "As the crow flies, within a fixed radius of the site, not from its publisher. Where nothing is named: unknown, not ruled out — OpenStreetMap holds named objects only.",
+        "stated": {
+          "n_zero": {
+            "other": "{k} of {n} sites state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} sites states any facilities — for the rest they are unknown, not ruled out."
+          },
+          "n_one": {
+            "other": "{k} of {n} site state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} site states any facilities — for the rest they are unknown, not ruled out."
+          },
+          "n_few": {
+            "other": "{k} of {n} sites state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} sites states any facilities — for the rest they are unknown, not ruled out."
+          },
+          "n_many": {
+            "other": "{k} of {n} sites state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} sites states any facilities — for the rest they are unknown, not ruled out."
+          },
+          "n_other": {
+            "other": "{k} of {n} sites state any facilities — for the rest they are unknown, not ruled out.",
+            "one": "{k} of {n} sites states any facilities — for the rest they are unknown, not ruled out."
+          }
+        }
+      },
+      "nearRoad": "Nearby per OpenStreetMap (straight line, access not checked): {list}"
     },
     "intro": {
       "route": "The {road} runs from {a} to {b}",
@@ -756,7 +796,17 @@
       "crow": "as the crow flies",
       "mapEntry": "Nearest entry {junction} – dashed line to your position",
       "mapEntryIp": "Nearest entry {junction} – dashed line to your approximate location",
-      "mapEntryChosen": "Nearest entry {junction} – dashed line to the chosen place"
+      "mapEntryChosen": "Nearest entry {junction} – dashed line to the chosen place",
+      "ahead": "{km} ahead of you",
+      "behind": "{km} behind you",
+      "aheadEntry": "{km} from the entry, ahead of you",
+      "behindEntry": "{km} from the entry, behind you",
+      "behindMore": {
+        "one": "{n} behind you",
+        "other": "{n} behind you"
+      },
+      "mapAhead": "Stretch ahead of you",
+      "mapBehind": "Stretch behind you"
     }
   },
   "fuel": {
@@ -966,7 +1016,9 @@
       "sightRoads": "Limited view: the traffic messages for this place cannot be read right now"
     },
     "motorways": {
-      "lead": "Motorways within {d}, nearest first"
+      "lead": "Motorways within {d}, nearest first",
+      "pageLink": "All reports on the {road} →",
+      "indexLink": "All motorways"
     },
     "neighbours": {
       "lead": "The nearest large and medium-sized towns within {d}, each with the lamp of its motorways:",

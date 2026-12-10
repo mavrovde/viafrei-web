@@ -245,6 +245,7 @@
       "dataDate": "dati uz {d}",
       "sources": "avoti: {list}",
       "quiet": "Nekas nav ziņots:",
+      "refBlock": "Tilti un robežas",
       "checked": "pārbaudīts {t}",
       "never": "vēl nav nolasīts",
       "onAsk": "cenas pēc pieprasījuma"
@@ -370,7 +371,13 @@
       "osmCap": "Parādīts: {n} no {m}, ceļa secībā. Izvēlieties posmu, lai redzētu visas.",
       "osm": "Vairāk autostāvvietu, kas atzīmētas OpenStreetMap",
       "offer": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no OpenStreetMap. Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
-      "offerLink": "rekvizītos"
+      "offerLink": "rekvizītos",
+      "sa": {
+        "headTrucklounge": "Kravas automašīnu stāvvietas no datubāzes „{db}“ (ODbL), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem",
+        "headNrwPr": "P+R stāvvietas no {db} ({lic}), glabātas atsevišķi — nav salīdzinātas ar augstāk esošajiem ierakstiem",
+        "offer": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no „{db}“. Mūsu publiski izmantoto datubāzi – bez ierakstiem, ko izdevējs atzīmē kā konfidenciālus – pēc pieprasījuma bez maksas nosūtām kā mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
+        "notHeld": "pašreizēja noslogojuma rādījuma mums nav"
+      }
     },
     "charging": {
       "head": "Uzlāde",
@@ -463,8 +470,11 @@
       "notDrawn": "Ziņojumi pārāk tālu no līnijas, tāpēc tikai sarakstos: {n}.",
       "stand": "Stāvoklis {t}",
       "parking": "Atpūtas vieta vai kravas automašīnu stāvvieta",
+      "amenities": "Ērtības pēc izdevēja datiem",
       "charging": "Uzlādes stacija",
-      "weather": "Ceļu meteostacija"
+      "weather": "Ceļu meteostacija",
+      "warning": "Posms ar oficiālu DWD brīdinājumu",
+      "marksCredit": "Brīdinājumu zīmes:"
     },
     "rules": {
       "head": "Uz katra autobāna",
@@ -554,7 +564,42 @@
         "playground": "rotaļu laukums: nav",
         "wifi": "Wi-Fi: nav",
         "security": "apsargāta teritorija: nav"
-      }
+      },
+      "chips": {
+        "legend": "Rādīt tikai vietas ar:",
+        "truck": "Kravas auto vietas",
+        "free": "tagad brīvas",
+        "nearLegend": "Tuvumā pēc OpenStreetMap datiem:",
+        "nearHint": "Taisnā līnijā, noteiktā rādiusā ap vietu, nevis no izdevēja. Kur nekas nav nosaukts: nav zināms, nevis izslēgts — OpenStreetMap zina tikai nosauktus objektus.",
+        "stated": {
+          "n_zero": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          },
+          "n_one": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          },
+          "n_few": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          },
+          "n_many": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          },
+          "n_other": {
+            "zero": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "one": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts.",
+            "other": "Aprīkojums norādīts: {k} no {n} — pārējām tas nav zināms, nevis izslēgts."
+          }
+        }
+      },
+      "nearRoad": "Tuvumā pēc OpenStreetMap datiem (taisnā līnijā, piekļuve nav pārbaudīta): {list}"
     },
     "intro": {
       "route": "{road} ved no {a} līdz {b}",
@@ -776,7 +821,18 @@
       "crow": "taisnā līnijā",
       "mapEntry": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar jūsu atrašanās vietu",
       "mapEntryIp": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar jūsu aptuveno atrašanās vietu",
-      "mapEntryChosen": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar izvēlēto vietu"
+      "mapEntryChosen": "Tuvākā iebrauktuve {junction} – ar punktotu līniju savienota ar izvēlēto vietu",
+      "ahead": "{km} priekšā",
+      "behind": "{km} aiz jums",
+      "aheadEntry": "{km} no iebrauktuves, priekšā",
+      "behindEntry": "{km} no iebrauktuves, aiz jums",
+      "behindMore": {
+        "zero": "{n} aiz jums",
+        "one": "{n} aiz jums",
+        "other": "{n} aiz jums"
+      },
+      "mapAhead": "Posms priekšā",
+      "mapBehind": "Posms aiz jums"
     }
   },
   "fuel": {
@@ -988,7 +1044,9 @@
       "sightRoads": "Ierobežots skats: šīs vietas satiksmes ziņojumus pašlaik nevar nolasīt"
     },
     "motorways": {
-      "lead": "Autobāni {d} rādiusā, tuvākie vispirms"
+      "lead": "Autobāni {d} rādiusā, tuvākie vispirms",
+      "pageLink": "Visi ziņojumi par {road} →",
+      "indexLink": "Visi autobāni"
     },
     "neighbours": {
       "lead": "Tuvākās lielās un vidējās pilsētas {d} rādiusā, katra ar savu automaģistrāļu luksoforu:",

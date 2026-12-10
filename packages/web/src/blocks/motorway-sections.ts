@@ -14,7 +14,7 @@
  *
  * Pure; every value is escaped here.
  */
-import { esc } from "@viafrei/design";
+import { creditLine as creditFrame, esc, raw } from "@viafrei/design";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import { VG2500, VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Attribution } from "../home/germany-now.js";
@@ -29,10 +29,10 @@ import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead }
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
-import { pathsOf } from "./live-map.js";
-import { FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
+import { alteredLineOf, pathsOf } from "./live-map.js";
+import { amenityLabel, FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
-import { youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
+import { aheadBehind, youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
 
 /** A junction of the road, as `listMotorways` states it. */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -44,6 +44,7 @@ export type PlannedItem = { readonly title: string | null; readonly subtitle: st
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`;
 const r1 = (n: number): string => String(Math.round(n * 10) / 10);
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** A template with HTML slots: the template escaped, the slots put in as given. */
 function fillHtml(template: string, slots: Readonly<Record<string, string>>, vars: Readonly<Record<string, string | number>> = {}): string {
@@ -85,10 +86,67 @@ export type RoadMapInput = {
   readonly parking?: BlockRead | null;
   readonly charging?: BlockRead | null;
   readonly roadWeather?: BlockRead | null;
+  /** The DWD warnings on the road (`listMotorwayWeatherWarnings`): those in force are a mark on the line (M25). */
+  readonly warnings?: BlockRead | null;
 };
 
+type FramePoint = { readonly x: number; readonly y: number };
+
+/** The register's line for our summary of the DWD warnings' areas ("Datenbasis: …, zusammengefasst"): the M25 marks' credit. */
+const DWD_SUMMARY = alteredLineOf("dwd_warnings");
+
+/**
+ * M25 (today's page's `warnedRuns`): the road's line under each DWD warning in force, between the junctions its stretch
+ * names (each end the line's point nearest its junction), as runs of the line's points — a single point a dot. The
+ * warning's own point stands in for a warning with no stretch. Only the line's points are marked: never a warn cell.
+ */
+export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings: BlockRead | null | undefined): string {
+  if (warnings === null || warnings === undefined || !isObj(warnings.data) || !Array.isArray(warnings.data["warnings"])) return "";
+  const flat = chains.flat();
+  if (flat.length === 0) return "";
+  const nearest = (lat: unknown, lon: unknown): number | null => {
+    if (typeof lat !== "number" || typeof lon !== "number") return null;
+    const p = frameOf(lat, lon);
+    let best = 0;
+    flat.forEach((q, k) => {
+      const b = flat[best]!;
+      if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 < (b.x - p.x) ** 2 + (b.y - p.y) ** 2) best = k;
+    });
+    return best;
+  };
+  const warned = new Set<number>();
+  for (const x of warnings.data["warnings"]) {
+    if (!isObj(x) || !isObj(x["warning"]) || x["warning"]["inForce"] !== true) continue;
+    const s = isObj(x["stretch"]) ? x["stretch"] : null;
+    const a = s !== null && isObj(s["from"]) ? nearest(s["from"]["lat"], s["from"]["lon"]) : null;
+    const b = s !== null && isObj(s["to"]) ? nearest(s["to"]["lat"], s["to"]["lon"]) : null;
+    const at = isObj(x["location"]) ? nearest(x["location"]["lat"], x["location"]["lon"]) : null;
+    const [lo, hi] = a !== null && b !== null ? [Math.min(a, b), Math.max(a, b)] : at !== null ? [at, at] : [null, null];
+    if (lo === null || hi === null) continue;
+    for (let k = lo; k <= hi; k += 1) warned.add(k);
+  }
+  if (warned.size === 0) return "";
+  const out: string[] = [];
+  let k = 0;
+  for (const chain of chains) {
+    let run: FramePoint[] = [];
+    const flush = (): void => {
+      if (run.length === 1) out.push(`M${r1(run[0]!.x)} ${r1(run[0]!.y)}h0`);
+      else if (run.length > 1) out.push(`M${run.map((q) => `${r1(q.x)} ${r1(q.y)}`).join("L")}`);
+      run = [];
+    };
+    for (const q of chain) {
+      if (warned.has(k)) run.push(q);
+      else flush();
+      k += 1;
+    }
+    flush();
+  }
+  return out.join("");
+}
+
 /** A point mark of a service layer: its frame point, the row it links to, the link's name and its publisher's family. */
-type PointMark = { readonly p: { readonly x: number; readonly y: number }; readonly anchor: string; readonly label: string; readonly family: string };
+type PointMark = { readonly p: { readonly x: number; readonly y: number }; readonly anchor: string; readonly label: string; readonly family: string; readonly amen?: string | null };
 
 const objOf = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const listOf = (v: unknown): readonly unknown[] => (Array.isArray(v) ? (v as unknown[]) : []);
@@ -107,9 +165,12 @@ function pointMarks(lang: Lang, i: RoadMapInput): { readonly parking: PointMark[
   const parking = listOf(i.parking?.data).flatMap((v, k) => {
     const o = objOf(v);
     const at = latLonOf(o?.["location"]);
-    // a site whose reading is given only after the terms are accepted is never marked (today's `neverMarked`)
+    // a site whose reading is given only after the terms are accepted is never marked (today's `neverMarked`), nor a
+    // share-alike database's site (M11: those stand in their own block beside the list, never on the map)
     if (o === null || at === null || o["termsRequired"] === true) return [];
-    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, textOf(o["name"])), family: textOf(o["sourceFamily"]) ?? "" }];
+    const family = textOf(o["sourceFamily"]) ?? "";
+    if (i.parking?.meta.attribution.some((a) => a.family === family && a.shareAlike === true) === true) return [];
+    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, textOf(o["name"])), family, amen: amenityLabel(lang, o["amenities"]) }];
   });
   const charging = listOf(objOf(i.charging?.data)?.["sites"]).flatMap((v, k) => {
     const o = objOf(v);
@@ -225,12 +286,17 @@ function mapContextOf(vb: { readonly x: number; readonly y: number; readonly w: 
  * row. "" when the lines are not read or hold no line of the road: today's page draws no map for a road whose course it
  * does not hold, and its heading goes with it.
  */
-/** The points of a road's path ("M x y L x y … M x y …", as `pathsOf` writes it), in order. */
-function pointsOfPath(d: string): { readonly x: number; readonly y: number }[] {
-  return d.split(/[ML]/u).flatMap((pair) => {
-    const xy = pair.trim().split(" ");
-    return xy.length === 2 && xy[0] !== "" && xy[1] !== "" ? [{ x: Number(xy[0]), y: Number(xy[1]) }] : [];
-  });
+/** The points of a road's path ("M x y L x y … M x y …", as `pathsOf` writes it), in order, one list per run (`M`). */
+function chainsOfPath(d: string): FramePoint[][] {
+  return d
+    .split("M")
+    .map((run) =>
+      run.split("L").flatMap((pair) => {
+        const xy = pair.trim().split(" ");
+        return xy.length === 2 && xy[0] !== "" && xy[1] !== "" ? [{ x: Number(xy[0]), y: Number(xy[1]) }] : [];
+      }),
+    )
+    .filter((run) => run.length > 0);
 }
 
 export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date): string {
@@ -240,7 +306,8 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   if (d === undefined || d === "") return "";
   const c = BLOCKS_COPY[lang].mw.map;
   const js = junctions ?? [];
-  const pts = pointsOfPath(d);
+  const chains = chainsOfPath(d);
+  const pts = chains.flat();
   const jp = js.map((j) => frameOf(j.lat, j.lon));
   const all = [...pts, ...jp];
   const x0 = Math.min(...all.map((p) => p.x));
@@ -262,6 +329,11 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const first = jp[0];
   const last = jp.at(-1);
   const layer = pointMarks(lang, i);
+  const warnD = warnedPath(chains, i.warnings);
+  // D13: with a direction the stretch ahead of the person and behind them shaded (off the road, cut at the entry)
+  const cut = i.you == null ? null : i.you.entry !== null && !i.you.onRoad ? i.you.entry.j : i.you.anchor;
+  const sides = i.you == null || cut === null ? null : aheadBehind(chains, frameOf(cut.lat, cut.lon), i.you.dir);
+  const runsD = (runs: readonly (readonly FramePoint[])[]): string => runs.map((run) => `M${run.map((q) => `${r1(q.x)} ${r1(q.y)}`).join("L")}`).join("");
   const delays = placeDelayLabels(
     of("jam").flatMap((m) => (m.r.s.delayMin === null || m.r.s.delayMin <= 0 ? [] : [{ x: m.p.x, y: m.p.y, delayMin: m.r.s.delayMin }])),
     (m) => fill(BLOCKS_COPY[lang].mw.messages.delay, { m }),
@@ -274,10 +346,16 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     `<path class="mw-land" d="${VG2500.outline}"/>`,
     `<path class="mw-borders" d="${VG2500.borders}"/>`,
     ctx.under,
+    ...(sides === null || sides.behind.length === 0 ? [] : [`<path class="mw-behind" d="${runsD(sides.behind)}" stroke-width="${r1(u * 3)}"/>`]),
+    ...(sides === null || sides.ahead.length === 0 ? [] : [`<path class="mw-ahead" d="${runsD(sides.ahead)}" stroke-width="${r1(u * 3)}"/>`]),
+    // M25: the DWD mark on the line, under it
+    ...(warnD === "" ? [] : [`<path class="mw-warn" d="${warnD}" stroke-width="${r1(u * 2.2)}"/>`]),
     `<path class="mw-line" d="${d}" stroke-width="${r1(u * 0.7)}"/>`,
     ...(first === undefined || last === undefined ? [] : [`<path class="mw-ends" d="${dot(first)}${dot(last)}" stroke-width="${r1(u * 1.3)}"/>`]),
     ...(jp.length === 0 ? [] : [`<path class="mw-junctions" d="${jp.map(dot).join("")}" stroke-width="${r1(u / 3)}"/>`]),
     ctx.over,
+    // #891 (K1–K6): a ring on a drawn site's own point for what its publisher states present, under the site's dot
+    ...layer.parking.flatMap((m) => (m.amen == null ? [] : [`<path class="mw-amen" d="${dot(m.p)}" stroke-width="${r1(u * 2)}"><title>${esc(m.amen)}</title></path>`])),
     ...dots("mw-parking", layer.parking, 0.8),
     ...dots("mw-charging", layer.charging, 0.7),
     ...dots("mw-weather", layer.weather, 0.8),
@@ -313,7 +391,11 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const keys = [
     key("line", c.junction),
     ...kinds.map((k) => key(k, counted(word[k], of(k).length))),
+    ...(warnD === "" ? [] : [key("warn", c.warning)]),
+    ...(sides === null || sides.ahead.length === 0 ? [] : [key("ahead", BLOCKS_COPY[lang].mw.you.mapAhead)]),
+    ...(sides === null || sides.behind.length === 0 ? [] : [key("behind", BLOCKS_COPY[lang].mw.you.mapBehind)]),
     ...(layer.parking.length === 0 ? [] : [key("parking", c.parking)]),
+    ...(layer.parking.some((m) => m.amen != null) ? [key("amen", c.amenities)] : []),
     ...(layer.charging.length === 0 ? [] : [key("charging", c.charging)]),
     ...(layer.weather.length === 0 ? [] : [key("weather", c.weather)]),
   ];
@@ -328,6 +410,8 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     ...layerCredits(i.parking, layer.parking),
     ...layerCredits(i.charging, layer.charging),
     ...layerCredits(i.roadWeather, layer.weather, true),
+    // the warning marks are our summary of the DWD's areas: its "Datenbasis: …, zusammengefasst" line, never its Quelle line
+    ...(warnD === "" || DWD_SUMMARY === null ? [] : [creditFrame({ body: raw(`<span lang="${lang}">${esc(c.marksCredit)}</span> ${esc(DWD_SUMMARY)}`) })]),
   ]
     .filter((x, k, xs) => xs.indexOf(x) === k)
     .join("");

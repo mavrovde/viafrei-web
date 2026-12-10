@@ -14,7 +14,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
-import { BLOCKS_COPY, fill } from "./copy.js";
+import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { mapPart } from "./map-app.js";
 import { fillHtml, junctionHtml, metresBetween, youLegendHtml, youMarkSvg, IP_AREA_KM, type Around, type AroundHow, type AroundJunction } from "./motorway-around.js";
 import { distanceText } from "./place-fuel.js";
@@ -45,6 +45,10 @@ export type PageYou = {
   readonly last: AroundJunction | null;
   /** The answer's rows by kind and id: their signed metres along the road from the anchor. */
   readonly along: ReadonlyMap<"parking" | "charging", ReadonlyMap<string, number>>;
+  /** The reports the answer names (closures, jams, roadworks, warnings), by their situation's id: their signed metres along. */
+  readonly events: ReadonlyMap<string, number>;
+  /** The direction the page was asked for (D13): ahead and behind; null, the road's own order ("Richtung …"). */
+  readonly dir: "pos" | "neg" | null;
   /** The answer's line, for the rule on a row it does not name. */
   readonly line: readonly (readonly LL[])[];
 };
@@ -118,14 +122,26 @@ export type YouRow = { readonly li: string; readonly d: number | null };
 
 const off = (you: PageYou): boolean => !you.onRoad && you.entry !== null;
 
-/** A row's badge: "here", or the distance towards the road's end it lies to (off the road: from the entry). */
+/** The travel order's sign: towards the last junction (`pos`, and with no direction the road's own order) or the first. */
+const signOf = (you: PageYou): number => (you.dir === "neg" ? -1 : 1);
+
+/**
+ * A row's badge: "here"; with a direction (D13) the distance ahead or behind; without one the distance towards the
+ * road's end it lies to (off the road each from the entry).
+ */
 function badgeHtml(lang: Lang, you: PageYou, d: number): string {
   const c = BLOCKS_COPY[lang].mw.you;
   const o = off(you);
   if (Math.abs(d) <= HERE_M) return `<span class="mwk__rel mwk__rel--here">${esc(o ? c.hereEntry : c.here)}</span> `;
+  const km = distanceText(lang, Math.abs(d));
+  const after = signOf(you) * d > 0;
+  const arrow = `<span aria-hidden="true">${after ? "↓" : "↑"}</span>`;
+  if (you.dir !== null) {
+    const text = fill(after ? (o ? c.aheadEntry : c.ahead) : o ? c.behindEntry : c.behind, { km });
+    return `<span class="mwk__rel mwk__rel--${after ? "ahead" : "behind"}">${arrow} ${esc(text)}</span> `;
+  }
   const to = d > 0 ? you.last : you.first;
-  const text = fill(o ? c.towardsEntry : c.towards, { km: distanceText(lang, Math.abs(d)), to: to?.name ?? "" });
-  return `<span class="mwk__rel mwk__rel--towards"><span aria-hidden="true">${d > 0 ? "↓" : "↑"}</span> ${esc(text)}</span> `;
+  return `<span class="mwk__rel mwk__rel--towards">${arrow} ${esc(fill(o ? c.towardsEntry : c.towards, { km, to: to?.name ?? "" }))}</span> `;
 }
 
 /** The divider: where the person is on the road, or (off it) the entry they would join at, with its map links. */
@@ -137,25 +153,69 @@ function dividerHtml(lang: Lang, you: PageYou, hereList: string): string {
     const text = fillHtml(named ? c.youEntryPlace : c.youEntry, { km: distanceText(lang, e.metres), ...(named ? { place: you.place! } : {}) }, { junction: junctionHtml(lang, e.j) });
     return `<li class="mwk__you mwk__you--entry"><span class="mw-key mw-key--entry" aria-hidden="true"></span> <strong>${text}</strong>${mapPart(lang, e.j.lat, e.j.lon)}${hereList}</li>`;
   }
-  const { a, b } = you.between;
+  // with a direction the two junctions are named in the travel order
+  const { a, b } = you.dir === "neg" ? { a: you.between.b, b: you.between.a } : you.between;
   const where = a !== null && b !== null ? fillHtml(c.youBetween, {}, { a: junctionHtml(lang, a), b: junctionHtml(lang, b) }) : a !== null || b !== null ? fillHtml(c.youAt, {}, { a: junctionHtml(lang, (a ?? b)!) }) : "";
   return `<li class="mwk__you"><span class="mw-key mw-key--you" aria-hidden="true"></span> <strong>${esc(c.youLabel)}</strong>${where === "" ? "" : ` – ${where}`}${hereList}</li>`;
 }
 
-const withBadge = (li: string, badge: string): string => li.replace(/^<li([^>]*)>/u, (m) => m + badge);
+const withBadge = (li: string, badge: string, cls = ""): string =>
+  li.replace(/^<li([^>]*)>/u, (m, attrs: string) => (cls === "" ? m : /\bclass="/u.test(attrs) ? m.replace(/\bclass="/u, `class="${cls} `) : `<li${attrs} class="${cls}">`) + badge);
 
 /**
- * A card's rows in road order around the person, the divider between, a badge on each; rows with no point after
- * the rest, with no badge (nothing is guessed about them). The list's class is the card list's own.
+ * A card's rows in the travel order around the person (the road's own order with no direction), the divider between,
+ * a badge on each; rows with no point after the rest, with no badge (nothing is guessed about them). With a direction
+ * (D13) the rows behind are muted and folded above the list under their count. The list's class is the card list's own.
  */
 export function youListHtml(lang: Lang, you: PageYou, rows: readonly YouRow[], cls = "pcard__list motorway__list"): string {
-  const placed = rows.filter((r): r is YouRow & { d: number } => r.d !== null).sort((x, y) => x.d - y.d);
+  const sign = signOf(you);
+  const placed = rows.filter((r): r is YouRow & { d: number } => r.d !== null).sort((x, y) => sign * (x.d - y.d));
   const loose = rows.filter((r) => r.d === null).map((r) => r.li);
-  const before = placed.filter((x) => x.d < -HERE_M).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
+  const behind = you.dir === null ? "" : "mwk__behind";
+  const before = placed.filter((x) => Math.abs(x.d) > HERE_M && sign * x.d < 0).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d), behind));
   const here = placed.filter((x) => Math.abs(x.d) <= HERE_M).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
-  const after = placed.filter((x) => x.d > HERE_M).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
+  const after = placed.filter((x) => Math.abs(x.d) > HERE_M && sign * x.d > 0).map((x) => withBadge(x.li, badgeHtml(lang, you, x.d)));
   const hereList = here.length === 0 ? "" : `<ul class="mwk__herelist">${here.join("")}</ul>`;
-  return `<ul class="${cls} mwk__road">${[...before, dividerHtml(lang, you, hereList), ...after, ...loose].join("")}</ul>`;
+  const c = BLOCKS_COPY[lang].mw.you;
+  const head =
+    you.dir !== null && before.length > 0
+      ? `<details class="pcard__more mwk__behindbox"><summary class="pcard__moresum">${esc(pluralWith(lang, c.behindMore, before.length, { n: before.length }))}</summary><div class="pcard__morebody"><ul class="${cls}">${before.join("")}</ul></div></details>`
+      : "";
+  const top = you.dir === null ? before : [];
+  return `${head}<ul class="${cls} mwk__road">${[...top, dividerHtml(lang, you, hereList), ...after, ...loose].join("")}</ul>`;
+}
+
+/** A report's signed metres along: the answer's own when it names the report, else by the answer's rule; null: no badge. */
+export function eventAlong(you: PageYou, id: string, at: LL | null): number | null {
+  return you.events.get(id) ?? (at === null ? null : alongByRule(you, at));
+}
+
+type FrameXY = { readonly x: number; readonly y: number };
+
+/**
+ * D13 (today's `aheadBehind`): the road's line cut where the person stands (off the road, at the entry), the runs after
+ * the cut in the line's own order and those before it, as ahead and behind by the direction; null with no direction.
+ */
+export function aheadBehind(chains: readonly (readonly FrameXY[])[], at: FrameXY, dir: "pos" | "neg" | null): { readonly ahead: readonly (readonly FrameXY[])[]; readonly behind: readonly (readonly FrameXY[])[] } | null {
+  if (dir === null) return null;
+  let c = -1;
+  let i = -1;
+  let best = Infinity;
+  chains.forEach((ch, cc) =>
+    ch.forEach((p, ii) => {
+      const d = (p.x - at.x) ** 2 + (p.y - at.y) ** 2;
+      if (d < best) {
+        best = d;
+        c = cc;
+        i = ii;
+      }
+    }),
+  );
+  if (c < 0) return null;
+  // the cut point belongs to both sides, so they meet
+  const after = [chains[c]!.slice(i), ...chains.slice(c + 1)].filter((x) => x.length > 1);
+  const before = [...chains.slice(0, c), chains[c]!.slice(0, i + 1)].filter((x) => x.length > 1);
+  return dir === "pos" ? { ahead: after, behind: before } : { ahead: before, behind: after };
 }
 
 /**
@@ -198,7 +258,7 @@ export function youMapLegendHtml(lang: Lang, you: PageYou): string {
 }
 
 /** The position of an around answer as the page's cards and map read it; `place`: the answer's place name (a pick's). */
-export function pageYouOf(a: Around, how: AroundHow, place: string | null): PageYou {
+export function pageYouOf(a: Around, how: AroundHow, place: string | null, dir: "pos" | "neg" | null = null): PageYou {
   const along = (kind: "parking" | "charging"): ReadonlyMap<string, number> => new Map(a.items.flatMap((x) => (x.kind !== kind || x.id === null || x.along === null ? [] : [[x.id, x.along] as const])));
   const entryJ = a.entry === null ? undefined : a.junctions[a.entry.j];
   return {
@@ -218,5 +278,16 @@ export function pageYouOf(a: Around, how: AroundHow, place: string | null): Page
       ["charging", along("charging")],
     ]),
     line: a.line,
+    events: new Map(
+      a.items.flatMap((x) => {
+        if (!EVENT_KINDS.has(x.kind) || x.along === null) return [];
+        const ids = [x.id, x.situation?.id ?? null].filter((v): v is string => v !== null);
+        return ids.map((id) => [id, x.along!] as const);
+      }),
+    ),
+    dir,
   };
 }
+
+/** The around answer's kinds that are reports a live card lists. */
+const EVENT_KINDS: ReadonlySet<string> = new Set(["closure", "jam", "roadworks", "warning"]);

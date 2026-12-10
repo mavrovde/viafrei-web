@@ -235,6 +235,7 @@
       "dataDate": "datos a {d}",
       "sources": "fuentes: {list}",
       "quiet": "Nada notificado:",
+      "refBlock": "Puentes y fronteras",
       "checked": "comprobado {t}",
       "never": "aún sin lectura",
       "onAsk": "precios a petición"
@@ -357,7 +358,13 @@
       "osmCap": "Se muestran {n} de {m}, por orden de la vía. Elija un tramo para verlos todos.",
       "osm": "Más aparcamientos cartografiados por OpenStreetMap",
       "offer": "Estas entradas proceden de nuestra base de datos derivada de OpenStreetMap. Si lo solicita, le enviamos gratis una copia completa legible por máquina (CSV) bajo la ODbL 1.0; los datos de contacto están en el {link}.",
-      "offerLink": "aviso legal"
+      "offerLink": "aviso legal",
+      "sa": {
+        "headTrucklounge": "Aparcamientos para camiones de la base de datos «{db}» (ODbL), mantenidos aparte, sin contrastar con las entradas de arriba",
+        "headNrwPr": "P+R de {db} ({lic}), mantenidos aparte, sin contrastar con las entradas de arriba",
+        "offer": "Estas entradas proceden de nuestra base de datos derivada de «{db}». Si lo solicita, le enviamos gratis la base de datos que usamos públicamente, sin las entradas que el editor marca como confidenciales, como copia legible por máquina (CSV) bajo la ODbL 1.0; los datos de contacto están en el {link}.",
+        "notHeld": "no tenemos ninguna lectura actual de ocupación"
+      }
     },
     "charging": {
       "head": "Recarga",
@@ -449,8 +456,11 @@
       "notDrawn": "Avisos demasiado lejos de la línea, que solo figuran en las listas: {n}.",
       "stand": "Estado {t}",
       "parking": "Área de servicio o aparcamiento para camiones",
+      "amenities": "Servicios según el editor",
       "charging": "Estación de recarga",
-      "weather": "Estación de meteorología vial"
+      "weather": "Estación de meteorología vial",
+      "warning": "Tramo con aviso oficial del DWD",
+      "marksCredit": "Símbolos de aviso:"
     },
     "rules": {
       "head": "En todas las autopistas",
@@ -538,7 +548,37 @@
         "playground": "sin parque infantil",
         "wifi": "sin wifi",
         "security": "sin recinto vigilado"
-      }
+      },
+      "chips": {
+        "legend": "Mostrar solo instalaciones con:",
+        "truck": "Plazas para camiones",
+        "free": "libres ahora",
+        "nearLegend": "Cerca, según OpenStreetMap:",
+        "nearHint": "En línea recta, dentro de un radio fijo alrededor de la instalación, no según su editor. Donde no se nombra nada: desconocido, no descartado — OpenStreetMap solo recoge objetos con nombre.",
+        "stated": {
+          "n_zero": {
+            "other": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados.",
+            "one": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados."
+          },
+          "n_one": {
+            "other": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados.",
+            "one": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados."
+          },
+          "n_few": {
+            "other": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados.",
+            "one": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados."
+          },
+          "n_many": {
+            "other": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados.",
+            "one": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados."
+          },
+          "n_other": {
+            "other": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados.",
+            "one": "Servicios indicados: {k} de {n} — en los demás son desconocidos, no descartados."
+          }
+        }
+      },
+      "nearRoad": "Cerca, según OpenStreetMap (en línea recta, acceso no comprobado): {list}"
     },
     "intro": {
       "route": "La {road} va de {a} a {b}",
@@ -756,7 +796,17 @@
       "crow": "en línea recta",
       "mapEntry": "Acceso más cercano {junction} – unido con línea discontinua a su posición",
       "mapEntryIp": "Acceso más cercano {junction} – unido con línea discontinua a su ubicación aproximada",
-      "mapEntryChosen": "Acceso más cercano {junction} – unido con línea discontinua al lugar elegido"
+      "mapEntryChosen": "Acceso más cercano {junction} – unido con línea discontinua al lugar elegido",
+      "ahead": "a {km} por delante",
+      "behind": "a {km} por detrás",
+      "aheadEntry": "{km} desde el acceso, por delante",
+      "behindEntry": "{km} desde el acceso, por detrás",
+      "behindMore": {
+        "one": "{n} por detrás",
+        "other": "{n} por detrás"
+      },
+      "mapAhead": "Tramo por delante",
+      "mapBehind": "Tramo por detrás"
     }
   },
   "fuel": {
@@ -967,7 +1017,9 @@
       "sightRoads": "Vista limitada: los avisos de tráfico de este lugar no se pueden leer ahora"
     },
     "motorways": {
-      "lead": "Autopistas en un radio de {d}, primero las más cercanas"
+      "lead": "Autopistas en un radio de {d}, primero las más cercanas",
+      "pageLink": "Todos los avisos de la {road} →",
+      "indexLink": "Todas las autopistas"
     },
     "neighbours": {
       "lead": "Las ciudades grandes y medianas más cercanas en {d}, cada una con el semáforo de sus autopistas:",

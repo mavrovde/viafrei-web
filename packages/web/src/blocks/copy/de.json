@@ -235,6 +235,7 @@
       "dataDate": "Datenstand {d}",
       "sources": "Quellen: {list}",
       "quiet": "Nichts gemeldet:",
+      "refBlock": "Brücken und Grenzen",
       "checked": "geprüft {t}",
       "never": "noch kein Abruf",
       "onAsk": "Preise beim Abruf"
@@ -357,7 +358,13 @@
       "osmCap": "Gezeigt: {n} von {m}, in Streckenfolge. Wählen Sie einen Abschnitt für alle.",
       "osm": "Weitere Parkplätze und Parkhäuser laut OpenStreetMap",
       "offer": "Diese Einträge stammen aus unserer von OpenStreetMap abgeleiteten Datenbank. Eine vollständige, maschinenlesbare Kopie (CSV) unter der ODbL 1.0 senden wir auf Anfrage kostenlos – Kontakt im {link}.",
-      "offerLink": "Impressum"
+      "offerLink": "Impressum",
+      "sa": {
+        "headTrucklounge": "Lkw-Parkplätze aus der Datenbank „{db}“ (ODbL), separat geführt — nicht mit den Angaben oben abgeglichen",
+        "headNrwPr": "P+R-Anlagen aus {db} ({lic}), separat geführt — nicht mit den Angaben oben abgeglichen",
+        "offer": "Diese Einträge stammen aus unserer aus „{db}“ abgeleiteten Datenbank. Die Datenbank, die wir öffentlich nutzen – ohne die Einträge, die der Herausgeber als vertraulich kennzeichnet –, senden wir als maschinenlesbare Kopie (CSV) unter der ODbL 1.0 auf Anfrage kostenlos – Kontakt im {link}.",
+        "notHeld": "keine aktuelle Belegung bei uns"
+      }
     },
     "charging": {
       "head": "Laden",
@@ -449,8 +456,11 @@
       "notDrawn": "{n} Meldungen liegen nicht nahe genug an der Linie und sind nur in den Listen.",
       "stand": "Stand {t}",
       "parking": "Rastanlage oder Lkw-Parkplatz",
+      "amenities": "Ausstattung laut Herausgeber",
       "charging": "Ladestation",
-      "weather": "Straßenwetter-Station"
+      "weather": "Straßenwetter-Station",
+      "warning": "Strecke mit amtlicher Warnung des DWD",
+      "marksCredit": "Markierungen der Warnungen:"
     },
     "rules": {
       "head": "Auf jeder Autobahn",
@@ -538,7 +548,37 @@
         "playground": "kein Spielplatz",
         "wifi": "kein WLAN",
         "security": "kein gesichertes Gelände"
-      }
+      },
+      "chips": {
+        "legend": "Nur Anlagen mit dieser Ausstattung zeigen:",
+        "truck": "Lkw-Stellplätze",
+        "free": "jetzt frei",
+        "nearLegend": "In der Nähe laut OpenStreetMap:",
+        "nearHint": "Luftlinie, in einem festen Umkreis der Anlage, nicht vom Herausgeber. Wo nichts genannt ist: unbekannt, nicht ausgeschlossen — OpenStreetMap kennt nur benannte Objekte.",
+        "stated": {
+          "n_zero": {
+            "other": "{k} von {n} Anlagen nennen eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen.",
+            "one": "{k} von {n} Anlagen nennt eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen."
+          },
+          "n_one": {
+            "other": "{k} von {n} Anlage nennen eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen.",
+            "one": "{k} von {n} Anlage nennt eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen."
+          },
+          "n_few": {
+            "other": "{k} von {n} Anlagen nennen eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen.",
+            "one": "{k} von {n} Anlagen nennt eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen."
+          },
+          "n_many": {
+            "other": "{k} von {n} Anlagen nennen eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen.",
+            "one": "{k} von {n} Anlagen nennt eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen."
+          },
+          "n_other": {
+            "other": "{k} von {n} Anlagen nennen eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen.",
+            "one": "{k} von {n} Anlagen nennt eine Ausstattung — bei den übrigen ist sie unbekannt, nicht ausgeschlossen."
+          }
+        }
+      },
+      "nearRoad": "In der Nähe laut OpenStreetMap (Luftlinie, Erreichbarkeit nicht geprüft): {list}"
     },
     "intro": {
       "route": "Die {road} führt von {a} bis {b}",
@@ -756,7 +796,17 @@
       "crow": "Luftlinie",
       "mapEntry": "Nächste Auffahrt {junction} – gestrichelt mit Ihrer Position verbunden",
       "mapEntryIp": "Nächste Auffahrt {junction} – gestrichelt mit Ihrem ungefähren Standort verbunden",
-      "mapEntryChosen": "Nächste Auffahrt {junction} – gestrichelt mit dem gewählten Ort verbunden"
+      "mapEntryChosen": "Nächste Auffahrt {junction} – gestrichelt mit dem gewählten Ort verbunden",
+      "ahead": "{km} vor Ihnen",
+      "behind": "{km} hinter Ihnen",
+      "aheadEntry": "{km} ab der Auffahrt, vor Ihnen",
+      "behindEntry": "{km} ab der Auffahrt, hinter Ihnen",
+      "behindMore": {
+        "one": "{n} hinter Ihnen",
+        "other": "{n} hinter Ihnen"
+      },
+      "mapAhead": "Strecke vor Ihnen",
+      "mapBehind": "Strecke hinter Ihnen"
     }
   },
   "fuel": {
@@ -966,7 +1016,9 @@
       "sightRoads": "Sicht eingeschränkt: die Verkehrsmeldungen für diesen Ort sind derzeit nicht lesbar"
     },
     "motorways": {
-      "lead": "Autobahnen im Umkreis von {d}, die nächste zuerst"
+      "lead": "Autobahnen im Umkreis von {d}, die nächste zuerst",
+      "pageLink": "Alle Meldungen zur {road} →",
+      "indexLink": "Alle Autobahnen"
     },
     "neighbours": {
       "lead": "Die nächsten Groß- und Mittelstädte im Umkreis von {d}, jede mit der Ampel ihrer Autobahnen:",

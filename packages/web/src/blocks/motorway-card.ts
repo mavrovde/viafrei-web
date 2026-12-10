@@ -10,12 +10,18 @@ import type { Lang } from "../site/pages.js";
 import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 
+/** The freshness sign's shape by state (today's `FRESH_ICONS`): a symbol of the page's sprite (`iconSprite`). */
+const FRESH_ICON = { live: "mwi-f-live", delayed: "mwi-f-delayed", stale: "mwi-f-stale", reference: "mwi-f-ref" } as const;
+export const freshIcon = (state: keyof typeof FRESH_ICON): string => `<svg class="fresh__i" aria-hidden="true" focusable="false"><use href="#${FRESH_ICON[state]}"/></svg>`;
+
 /** The freshness sign of a card's answer: live with its Stand, or stale when the kept copy is past its life. */
 export function freshHtml(lang: Lang, r: BlockRead, now: Date): string {
   const c = BLOCKS_COPY[lang].mw;
   const at = new Date(r.meta.asOf ?? r.meta.generatedAt);
   const state = r.stale ? "stale" : "live";
-  return `<span class="fresh fresh--${state}"><span class="fresh__w">${esc(c.panels.state[state])}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time></span>`;
+  // #986 (lost in the API move, rebuilt from the read's own time): the sign's shape from the page's sprite, and the empty
+  // `.fresh__age` the page's script fills with the relative age ("vor 3 Min.") and keeps current
+  return `<span class="fresh fresh--${state}">${freshIcon(state)}<span class="fresh__w">${esc(c.panels.state[state])}</span> · <time class="fresh__t" datetime="${esc(at.toISOString())}">${esc(fill(c.page.stand, { t: berlinWhen(lang, at, now) }))}</time><span class="fresh__age"></span></span>`;
 }
 
 /** One card in the contract `filterCardsOf` reads: header with the title, the count and the freshness, then the body. */
@@ -103,7 +109,7 @@ function chipOf(c: Laid): string {
   );
 }
 
-export type CardLayout = { readonly html: string; readonly grid: readonly string[]; readonly quiet: readonly string[] };
+export type CardLayout = { readonly html: string; readonly grid: readonly string[]; readonly ref: readonly string[]; readonly quiet: readonly string[] };
 
 /**
  * The lists' cards laid out as today's page lays them: the grid (`#mw-cards`) in the tier order, then the quiet line
@@ -115,12 +121,16 @@ export function layoutCardsHtml(lang: Lang, cards: readonly string[], checkedAt:
     .map(parse)
     .sort(compare);
   const empty = (x: Laid): boolean => x.n === 0 && !x.failed;
-  const grid = laid.filter((x) => !empty(x));
+  // #987 (lost in the API move, rebuilt from the cards the page already holds): the bridges and borders (tier D) stand
+  // compact in their own block after the grid, never in it
+  const grid = laid.filter((x) => !empty(x) && TIER.get(x.kind) !== "D");
+  const ref = laid.filter((x) => !empty(x) && TIER.get(x.kind) === "D");
   const quiet = laid.filter(empty);
   const p = BLOCKS_COPY[lang].mw.panels;
   const checked = checkedAt === null ? "" : `<p class="mwk-quiet__checked"><time datetime="${esc(checkedAt.toISOString())}">${esc(fill(p.checked, { t: berlinWhen(lang, checkedAt, now) }))}</time></p>`;
   const html =
     (grid.length === 0 ? "" : `<div class="place__cards mwk-grid" id="mw-cards">${grid.map((x) => x.html).join("")}</div>`) +
+    (ref.length === 0 ? "" : `<div class="mwk-ref" id="mw-ref"><p class="mwk-ref__t">${esc(p.refBlock)}</p>${ref.map((x) => x.html).join("")}</div>`) +
     (quiet.length === 0 ? "" : `<div class="mwk-quiet" id="mw-quiet"><p class="mwk-quiet__lead">${esc(p.quiet)}</p>${quiet.map(chipOf).join("")}${checked}</div>`);
-  return { html, grid: grid.map((x) => x.kind), quiet: quiet.map((x) => x.kind) };
+  return { html, grid: grid.map((x) => x.kind), ref: ref.map((x) => x.kind), quiet: quiet.map((x) => x.kind) };
 }

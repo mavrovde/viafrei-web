@@ -235,6 +235,7 @@
       "dataDate": "gegevens van {d}",
       "sources": "bronnen: {list}",
       "quiet": "Niets gemeld:",
+      "refBlock": "Bruggen en grenzen",
       "checked": "gecontroleerd {t}",
       "never": "nog niet gelezen",
       "onAsk": "prijzen op aanvraag"
@@ -357,7 +358,13 @@
       "osmCap": "Getoond: {n} van {m}, in volgorde langs de weg. Kies een traject om alles te zien.",
       "osm": "Meer parkeerplaatsen en parkeergarages volgens OpenStreetMap",
       "offer": "Deze gegevens komen uit onze database die is afgeleid van OpenStreetMap. Een volledige, machineleesbare kopie (CSV) onder de ODbL 1.0 sturen we op verzoek gratis – contactgegevens in het {link}.",
-      "offerLink": "colofon"
+      "offerLink": "colofon",
+      "sa": {
+        "headTrucklounge": "Vrachtwagenparkings uit de database “{db}” (ODbL), apart bijgehouden — niet vergeleken met de gegevens hierboven",
+        "headNrwPr": "P+R-terreinen uit {db} ({lic}), apart bijgehouden — niet vergeleken met de gegevens hierboven",
+        "offer": "Deze gegevens komen uit onze database die is afgeleid van “{db}”. De database die we openbaar gebruiken – zonder de gegevens die de uitgever als vertrouwelijk markeert – sturen we als machineleesbare kopie (CSV) onder de ODbL 1.0 op verzoek gratis – contactgegevens in het {link}.",
+        "notHeld": "geen actuele bezetting bij ons"
+      }
     },
     "charging": {
       "head": "Laden",
@@ -449,8 +456,11 @@
       "notDrawn": "Meldingen die niet dicht genoeg bij de lijn liggen en alleen in de lijsten staan: {n}.",
       "stand": "Bijgewerkt om {t}",
       "parking": "Verzorgingsplaats of vrachtwagenparking",
+      "amenities": "Voorzieningen volgens de uitgever",
       "charging": "Laadstation",
-      "weather": "Wegweerstation"
+      "weather": "Wegweerstation",
+      "warning": "Traject met een officiële waarschuwing van de DWD",
+      "marksCredit": "Markeringen van de waarschuwingen:"
     },
     "rules": {
       "head": "Op elke snelweg",
@@ -538,7 +548,37 @@
         "playground": "geen speeltuin",
         "wifi": "geen wifi",
         "security": "geen beveiligd terrein"
-      }
+      },
+      "chips": {
+        "legend": "Alleen locaties tonen met:",
+        "truck": "Vrachtwagenplaatsen",
+        "free": "nu vrij",
+        "nearLegend": "In de buurt volgens OpenStreetMap:",
+        "nearHint": "Hemelsbreed, binnen een vaste straal rond de locatie, niet van de uitgever. Waar niets wordt genoemd: onbekend, niet uitgesloten — OpenStreetMap kent alleen objecten met een naam.",
+        "stated": {
+          "n_zero": {
+            "other": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten.",
+            "one": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten."
+          },
+          "n_one": {
+            "other": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten.",
+            "one": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten."
+          },
+          "n_few": {
+            "other": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten.",
+            "one": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten."
+          },
+          "n_many": {
+            "other": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten.",
+            "one": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten."
+          },
+          "n_other": {
+            "other": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten.",
+            "one": "Voorzieningen opgegeven: {k} van {n} — bij de rest zijn ze onbekend, niet uitgesloten."
+          }
+        }
+      },
+      "nearRoad": "In de buurt volgens OpenStreetMap (hemelsbreed, bereikbaarheid niet gecontroleerd): {list}"
     },
     "intro": {
       "route": "De {road} loopt van {a} tot {b}",
@@ -756,7 +796,17 @@
       "crow": "hemelsbreed",
       "mapEntry": "Dichtstbijzijnde oprit {junction} – met een stippellijn verbonden met je positie",
       "mapEntryIp": "Dichtstbijzijnde oprit {junction} – met een stippellijn verbonden met je geschatte locatie",
-      "mapEntryChosen": "Dichtstbijzijnde oprit {junction} – met een stippellijn verbonden met de gekozen plaats"
+      "mapEntryChosen": "Dichtstbijzijnde oprit {junction} – met een stippellijn verbonden met de gekozen plaats",
+      "ahead": "{km} voor je",
+      "behind": "{km} achter je",
+      "aheadEntry": "{km} vanaf de oprit, voor je",
+      "behindEntry": "{km} vanaf de oprit, achter je",
+      "behindMore": {
+        "one": "{n} achter je",
+        "other": "{n} achter je"
+      },
+      "mapAhead": "Traject voor je",
+      "mapBehind": "Traject achter je"
     }
   },
   "fuel": {
@@ -966,7 +1016,9 @@
       "sightRoads": "Beperkt zicht: de verkeersberichten voor deze plaats zijn nu niet leesbaar"
     },
     "motorways": {
-      "lead": "Snelwegen binnen {d}, de dichtstbijzijnde eerst"
+      "lead": "Snelwegen binnen {d}, de dichtstbijzijnde eerst",
+      "pageLink": "Alle meldingen op de {road} →",
+      "indexLink": "Alle snelwegen"
     },
     "neighbours": {
       "lead": "De dichtstbijzijnde grote en middelgrote steden binnen {d}, elk met het stoplicht van zijn snelwegen:",

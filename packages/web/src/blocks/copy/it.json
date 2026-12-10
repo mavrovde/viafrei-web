@@ -235,6 +235,7 @@
       "dataDate": "dati al {d}",
       "sources": "fonti: {list}",
       "quiet": "Nessuna segnalazione:",
+      "refBlock": "Ponti e confini",
       "checked": "verificato {t}",
       "never": "non ancora letto",
       "onAsk": "prezzi su richiesta"
@@ -357,7 +358,13 @@
       "osmCap": "Mostrati: {n} su {m}, nell’ordine del tracciato. Scelga un tratto per vederli tutti.",
       "osm": "Altri parcheggi mappati da OpenStreetMap",
       "offer": "Queste voci provengono dal nostro database derivato da OpenStreetMap. Su richiesta inviamo gratuitamente una copia completa leggibile da una macchina (CSV) con licenza ODbL 1.0 – i contatti sono nelle {link}.",
-      "offerLink": "note legali"
+      "offerLink": "note legali",
+      "sa": {
+        "headTrucklounge": "Parcheggi per mezzi pesanti dal database «{db}» (ODbL), tenuti a parte — non confrontati con le indicazioni qui sopra",
+        "headNrwPr": "Parcheggi di interscambio da {db} ({lic}), tenuti a parte — non confrontati con le indicazioni qui sopra",
+        "offer": "Queste voci provengono dal nostro database derivato da «{db}». Su richiesta inviamo gratuitamente il database che usiamo pubblicamente – senza le voci che l’editore indica come riservate – come copia leggibile da una macchina (CSV) con licenza ODbL 1.0 – i contatti sono nelle {link}.",
+        "notHeld": "nessun dato attuale di occupazione disponibile"
+      }
     },
     "charging": {
       "head": "Ricarica",
@@ -449,8 +456,11 @@
       "notDrawn": "Segnalazioni troppo lontane dalla linea, presenti solo negli elenchi: {n}.",
       "stand": "Stato {t}",
       "parking": "Area di servizio o parcheggio per mezzi pesanti",
+      "amenities": "Servizi secondo l’editore",
       "charging": "Stazione di ricarica",
-      "weather": "Stazione meteo stradale"
+      "weather": "Stazione meteo stradale",
+      "warning": "Tratto con allerta ufficiale del DWD",
+      "marksCredit": "Contrassegni delle allerte:"
     },
     "rules": {
       "head": "Su ogni autostrada",
@@ -538,7 +548,37 @@
         "playground": "senza parco giochi",
         "wifi": "senza Wi-Fi",
         "security": "senza area sorvegliata"
-      }
+      },
+      "chips": {
+        "legend": "Mostra solo le strutture con:",
+        "truck": "Posti per mezzi pesanti",
+        "free": "liberi ora",
+        "nearLegend": "Nelle vicinanze secondo OpenStreetMap:",
+        "nearHint": "In linea d’aria, entro un raggio fisso dalla struttura, non dal suo editore. Dove non è indicato nulla: sconosciuto, non escluso — OpenStreetMap conosce solo oggetti con un nome.",
+        "stated": {
+          "n_zero": {
+            "other": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi.",
+            "one": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi."
+          },
+          "n_one": {
+            "other": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi.",
+            "one": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi."
+          },
+          "n_few": {
+            "other": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi.",
+            "one": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi."
+          },
+          "n_many": {
+            "other": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi.",
+            "one": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi."
+          },
+          "n_other": {
+            "other": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi.",
+            "one": "Servizi indicati: {k} su {n} — per gli altri sono sconosciuti, non esclusi."
+          }
+        }
+      },
+      "nearRoad": "Nelle vicinanze secondo OpenStreetMap (in linea d’aria, accesso non verificato): {list}"
     },
     "intro": {
       "route": "La {road} va da {a} a {b}",
@@ -756,7 +796,17 @@
       "crow": "in linea d’aria",
       "mapEntry": "Ingresso più vicino {junction} – collegato con una linea tratteggiata alla sua posizione",
       "mapEntryIp": "Ingresso più vicino {junction} – collegato con una linea tratteggiata alla sua posizione approssimativa",
-      "mapEntryChosen": "Ingresso più vicino {junction} – collegato con una linea tratteggiata al luogo scelto"
+      "mapEntryChosen": "Ingresso più vicino {junction} – collegato con una linea tratteggiata al luogo scelto",
+      "ahead": "{km} davanti a lei",
+      "behind": "{km} dietro di lei",
+      "aheadEntry": "{km} dall’ingresso, davanti a lei",
+      "behindEntry": "{km} dall’ingresso, dietro di lei",
+      "behindMore": {
+        "one": "{n} dietro di lei",
+        "other": "{n} dietro di lei"
+      },
+      "mapAhead": "Tratto davanti a lei",
+      "mapBehind": "Tratto dietro di lei"
     }
   },
   "fuel": {
@@ -967,7 +1017,9 @@
       "sightRoads": "Vista limitata: i messaggi sul traffico di questo luogo non sono leggibili al momento"
     },
     "motorways": {
-      "lead": "Autostrade entro {d}, prima la più vicina"
+      "lead": "Autostrade entro {d}, prima la più vicina",
+      "pageLink": "Tutte le segnalazioni sulla {road} →",
+      "indexLink": "Tutte le autostrade"
     },
     "neighbours": {
       "lead": "Le grandi e medie città più vicine entro {d}, ognuna con il semaforo delle sue autostrade:",
