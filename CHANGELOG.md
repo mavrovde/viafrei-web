@@ -2,6 +2,18 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.7](https://github.com/mavrovde/viafrei-web/compare/v0.11.6...v0.11.7) (2026-12-10)
+
+
+### Fixed
+
+* **place:** the place keys take a byte share of the heap ([#167](https://github.com/mavrovde/viafrei-web/issues/167)) ([bbb41c2](https://github.com/mavrovde/viafrei-web/commit/bbb41c2ba5c85e98bfae1ce44f0299890f829a69))
+
+
+### Changed
+
+* **station:** keep the stations near a station page for an hour, not 30 s ([#165](https://github.com/mavrovde/viafrei-web/issues/165)) ([624f5ed](https://github.com/mavrovde/viafrei-web/commit/624f5ed6a4c51758bae4163a5a7ee200a8948b4b))
+
 ## [0.11.6](https://github.com/mavrovde/viafrei-web/compare/v0.11.5...v0.11.6) (2026-12-09)
 
 
