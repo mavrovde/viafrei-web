@@ -174,13 +174,31 @@ export function looseNotes(c: RenderContext): string {
 const NOTE_GERMAN = /„[^“]*“|Rahmenrichtlinie für den Verkehrswarndienst|Landesmeldestelle Baden-Württemberg|Verkehrswarndienst|Kölner Verkehrs-Betriebe AG/gu;
 
 /**
- * A note as printed: verbatim in the answer's language, its German names and quotes marked untranslated on a page
- * that is not German; the RVWD condition in the page's own on a third language.
+ * A note as printed: verbatim, marked with the language its own text is in (`noteLang`), its German names and quotes
+ * marked untranslated on a page that is not German; the RVWD condition in the page's own on a third language.
  */
 export function noteHtml(c: Pick<RenderContext, "lang" | "meta">, note: string): string {
   if (c.lang !== "de" && c.lang !== "en" && RVWD.test(note)) return `<span class="credit__note" lang="${c.lang}">${s(tt(c.lang, "jams.rvwd")).replace(RVWD_NAMES, (m) => nameHtml(m))}</span>`;
   const text = c.lang === "de" ? s(note) : s(note).replace(NOTE_GERMAN, (m) => `<span translate="no">${m}</span>`);
-  return `<span class="credit__note" lang="${s(c.meta.language === "en" ? "en" : "de")}">${text}</span>`;
+  const lang = noteLang(note);
+  return `<span class="credit__note"${lang === null ? "" : ` lang="${lang}"`}>${text}</span>`;
+}
+
+const GERMAN_WORDS = /(?<![\p{L}\p{N}])(?:der|die|das|und|nicht|ist|sind|für|von|zum|zur|den|dem|des|eine|ein|werden|wird|nur|mit|auf|bei|dürfen|daher)(?![\p{L}\p{N}])/gu;
+const ENGLISH_WORDS = /(?<![\p{L}\p{N}])(?:the|of|and|is|are|to|for|by|with|without|any|not|only|may|be|its|these|this|from|under|shown)(?![\p{L}\p{N}])/gu;
+const distinct = (text: string, words: RegExp): number => new Set(text.toLowerCase().match(words) ?? []).size;
+
+/**
+ * The language a note is written in, by its own words: a note keeps the language it is in (the publisher's German,
+ * or the API's English), whatever language the answer's data is in (`meta.language` speaks of the data, not of the
+ * notes). German when at least two distinct German function words stand outside its names and quotes; English when
+ * at least two English ones do; null when neither, and the note then carries no language of its own.
+ */
+export function noteLang(note: string): "de" | "en" | null {
+  const own = note.replace(NOTE_GERMAN, " ");
+  if (distinct(own, GERMAN_WORDS) >= 2) return "de";
+  if (distinct(own, ENGLISH_WORDS) >= 2) return "en";
+  return null;
 }
 
 const https = (u: string | null | undefined): u is string => typeof u === "string" && u.startsWith("https://");

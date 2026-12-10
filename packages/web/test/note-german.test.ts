@@ -5,7 +5,7 @@
  * The texts are the API's English notes as the recorded answers carry them (fixtures/api-snapshots/listSources.json).
  */
 import { describe, expect, it } from "vitest";
-import { noteHtml, type RenderContext } from "../src/home/tiles-render.js";
+import { noteHtml, noteLang, type RenderContext } from "../src/home/tiles-render.js";
 
 const meta = (language: string): RenderContext["meta"] => ({ requestId: "", generatedAt: "2026-10-03T08:00:00.000Z", language, asOf: null, attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} });
 const RVWD_EN =
@@ -35,7 +35,29 @@ describe("a publisher's German inside a note on a translated page is marked untr
     expect(html).toMatch(/^<span class="credit__note" lang="nl">Officiële meldingen/u);
     expect(html).toContain('<span translate="no">Landesmeldestelle Baden-Württemberg</span>');
   });
-  it("the German page prints the note as given, unmarked", () => {
-    expect(noteHtml({ lang: "de", meta: meta("de") }, KVB_EN)).toBe(`<span class="credit__note" lang="de">${KVB_EN}</span>`);
+  it("the German page prints the note as given, names unmarked", () => {
+    expect(noteHtml({ lang: "de", meta: meta("de") }, KVB_EN)).toBe(`<span class="credit__note" lang="en">${KVB_EN}</span>`);
+  });
+});
+
+/** The MTS-K's German note as production prints it on /en (read 2026-12-10). */
+const MTSK_DE =
+  "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt.";
+
+describe("a note keeps the language it is in, never the answer's meta.language", () => {
+  it("German by its own words: lang=de, whatever the answer's language", () => {
+    expect(noteLang(MTSK_DE)).toBe("de");
+    expect(noteHtml({ lang: "en", meta: meta("en") }, MTSK_DE)).toMatch(/^<span class="credit__note" lang="de">Hinweis/u);
+  });
+  it("English by its own words: lang=en, even in an answer whose meta.language is de (KVB's line was marked German)", () => {
+    for (const n of [KVB_EN, HAMBURG_EN, RVWD_EN]) expect(noteLang(n)).toBe("en");
+    expect(noteHtml({ lang: "uk", meta: meta("de") }, KVB_EN)).toMatch(/^<span class="credit__note" lang="en">/u);
+  });
+  it("a German name or quote inside an English note does not make it German", () => {
+    expect(noteLang("„Diese Daten sind nicht geprüft und nur zur Information.“ says the publisher of the data")).toBe("en");
+  });
+  it("neither: no language of its own", () => {
+    expect(noteLang("CC BY 4.0")).toBeNull();
+    expect(noteHtml({ lang: "en", meta: meta("en") }, "CC BY 4.0")).toBe('<span class="credit__note">CC BY 4.0</span>');
   });
 });
