@@ -482,8 +482,14 @@ describe("at most three Tankerkönig examples on the whole site (data-steward Ve
       expect(home, `${l}: the fuel requests in a fold`).not.toMatch(/<details[^>]*id="fuel-asks"/u);
       const box = /<section class="fuelasks" id="fuel-asks"[\s\S]*?<\/section>/.exec(home)?.[0] ?? "";
       expect(slots(box), `${l}: the fuel requests hold the live example`).toEqual(["goerlitz"]);
-      // no document carries a fuel figure: the euro-per-litre unit stands in no page
-      for (const path of new Set(PAGES.map((p) => pathFor(p.id, l)))) expect(/\d[,.]\d{3}\s?€\/l/u.test(html.get(path)!), `${path}: a fuel price in the document`).toBe(false);
+      // no document carries a fuel figure outside the home's national tile: the euro-per-litre unit stands in no other
+      // block of any page. The home's tile prints GET /v1/fuel/national's figures (owner 2026-12-10, Release A; 0.11.7
+      // filled a withheld tile after the load) and then carries the MTS-K consumer note and the Tankerkönig credit with them
+      const PRICE = /\d[,.]\d{3}\s?€\/l/u;
+      const tile = /<section[^>]*id="tile-fuel"[\s\S]*?<\/section>/u;
+      for (const path of new Set(PAGES.map((p) => pathFor(p.id, l)))) expect(PRICE.test(html.get(path)!.replace(tile, "")), `${path}: a fuel price in the document`).toBe(false);
+      const fuelTile = tile.exec(home)?.[0] ?? "";
+      if (PRICE.test(fuelTile)) expect([fuelTile.includes("MTS-K"), fuelTile.includes("Tankerkönig")], `${l}: the national tile's note and credit`).toEqual([true, true]);
     });
   }
 });
