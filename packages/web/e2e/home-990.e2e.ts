@@ -60,7 +60,8 @@ describe("#990: the home, one topic in one place", () => {
         const headings = Array.from(main?.querySelectorAll("h1, h2, h3, h4, h5, h6") ?? []).filter((h) => (h as HTMLElement).offsetParent !== null || h.closest("details") !== null);
         const panels = Array.from(document.querySelectorAll('section[id^="tile-"], section[id^="fact-"], #motorway-top')).map((e) => ({
           id: e.id,
-          group: e.closest(".now__group")?.id ?? null,
+          // #1180: on a desktop the wide lists (the motorway list) stand in the heat strip beside the groups
+          group: e.closest(".now__group")?.id ?? (e.closest("#desk-heat") === null ? null : "desk-heat"),
           inDay: e.closest("#day") !== null,
         }));
         const ids = ["hero", "place", "now", "start", "day", "news", "tools", "audience", "sources"].map((id) => {
@@ -83,7 +84,8 @@ describe("#990: the home, one topic in one place", () => {
       expect(Object.keys(DOMAIN).filter((id) => id !== "motorway-top" && !r.panels.some((p) => p.id === id))).toEqual([]);
       for (const p of r.panels) {
         expect(p.inDay, p.id).toBe(false);
-        expect(p.group, p.id).toBe(`now-${DOMAIN[p.id] ?? "?"}`);
+        if (p.id === "motorway-top") expect(["now-roads", "desk-heat"], p.id).toContain(p.group);
+        else expect(p.group, p.id).toBe(`now-${DOMAIN[p.id] ?? "?"}`);
       }
       // each national panel once
       expect(new Set(r.panels.map((p) => p.id)).size).toBe(r.panels.length);

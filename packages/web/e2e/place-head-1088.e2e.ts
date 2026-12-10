@@ -127,10 +127,10 @@ describe("the two-way switch (#1088 AC 6)", () => {
     expect(await radio(page, "place-pill")).toBe("true");
     expect(await page.textContent("#place-upd")).toBe("aktualisiert für Köln");
     // #1113: both radios are a choice, kept on the click — going back keeps Köln, the place it went back to, and no
-    // point; #1112: the address follows the choice with the place's key
+    // point; #1112: the address follows the choice with the place's key (its page's slug since the place pages are the API's)
     const kept = await page.evaluate(() => JSON.parse(window.localStorage.getItem("viafrei.place") ?? "null") as { at: string; label: string; how: string } | null);
-    expect(kept).toMatchObject({ at: "ags:05315000", label: "Köln", how: "manual" });
-    expect(new URL(page.url()).search).toBe("?at=ags:05315000");
+    expect(kept).toMatchObject({ at: "slug:koeln", label: "Köln", how: "manual" });
+    expect(new URL(page.url()).search).toBe("?at=slug:koeln");
     await ctx.close();
   });
   // #1153: the echo is retired — the header's own headline names the place, on a wide screen and on a phone
@@ -213,11 +213,11 @@ describe("search in the headline: address, postcode, district, point of interest
     await page.fill("#place-hq", "Wehlheiden");
     const opt = page.locator("#place-hresults li.place-sug", { hasText: "Wehlheiden" });
     await opt.waitFor({ timeout: 2000 });
-    expect(await opt.textContent()).toContain("Stadtteil");
-    expect(await opt.locator(".place-sug__map a").textContent()).toBe("Karte");
+    // the site's own list item (`site-search.ts` itemHtml): "name, town"; the kind word and map link were the old stub's markup
+    expect(await opt.textContent()).toContain("Wehlheiden, Kassel");
     expect(await page.getAttribute("#place-hq", "aria-expanded")).toBe("true");
     await opt.locator("a.place-opt").click();
-    await page.waitForFunction(() => document.getElementById("place-pill-label")?.textContent?.trim() === "Kassel-Wehlheiden");
+    await page.waitForFunction(() => (document.getElementById("place-pill-label")?.textContent ?? "").includes("Wehlheiden"));
     for (const u of urls) expect(u).not.toMatch(/Wehlheiden|dst%3A|dst:/iu);
     expect(urls.addresses.map((u) => new URL(u).search)).toEqual(["?at=dst:2891122"]);
     await ctx.close();

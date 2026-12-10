@@ -258,20 +258,46 @@ const isKoeln = (at: string | null): boolean => {
   return lat !== undefined && lon !== undefined && Math.abs(lat - KOELN.lat) < 1e-4 && Math.abs(lon - KOELN.lon) < 1e-4;
 };
 
-/** GET /v1/stop-boards: the walk around Köln Hbf with each stop's plan (the bus trips with their Trip Updates); undefined elsewhere (the mock's). */
+/** The fixture's place pages lie within this of Köln Hbf: a board asked inside it is the walk's (the old fixture's one stop table). */
+const WALK_REACH_M = 2_000;
+const stopPoint = (s: NearStop): { readonly lat: number; readonly lon: number } => ({ lat: Number((KOELN.lat + s.north / 110_540).toFixed(6)), lon: Number((KOELN.lon + s.east / 70_200).toFixed(6)) });
+/** Metres between two points (equirectangular: the walk spans a few hundred metres). */
+const metresBetween = (a: { readonly lat: number; readonly lon: number }, b: { readonly lat: number; readonly lon: number }): number => {
+  const rad = Math.PI / 180;
+  const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+  return Math.round(Math.sqrt(x * x + ((b.lat - a.lat) * rad) ** 2) * 6_371_008.8);
+};
+
+/**
+ * GET /v1/stop-boards: the walk around Köln Hbf with each stop's plan (the bus trips with their Trip Updates). Asked at
+ * the station's own point, each stop stands at its recorded distance; asked elsewhere within `WALK_REACH_M` (Köln's
+ * place page, a stop's own point for its next step), each is measured from the point asked, nearest first; undefined
+ * farther away (the mock's).
+ */
 export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefined {
   const at = q.get("at");
-  if (!isKoeln(at)) return undefined;
+  const [lat, lon] = (at ?? "").split(",").map(Number);
+  if (lat === undefined || lon === undefined || Number.isNaN(lat) || Number.isNaN(lon)) return undefined;
+  const asked = { lat, lon };
+  const own = isKoeln(at);
+  if (!own && metresBetween(asked, KOELN) > WALK_REACH_M) return undefined;
   const radius = Number(q.get("radius_m") ?? "1000");
   const per = Number(q.get("per_stop") ?? "5");
-  const until = inMin(Number(q.get("duration_min") ?? "60"));
+  // the window: from the asked instant (a step's cursor) for the asked minutes
+  const from = q.get("from") === null ? 0 : Math.round((new Date(q.get("from")!).getTime() - NOW.getTime()) / 60_000);
+  const duration = Number(q.get("duration_min") ?? "60");
+  const until = inMin(from + duration);
+  // the station's own walk lists its trams whole (its trains are its own board's); any other read lists Köln Hbf's
+  // whole plan, inside the asked window
+  const plansOf = (s: NearStop): readonly Plan[] => (!own && s.id === HBF ? KOELN_BOARD : s.plans);
+  const placed = KOELN_NEARBY.map((s) => ({ s, m: own ? s.metres : metresBetween(asked, stopPoint(s)) })).filter((x) => x.m <= radius).sort((x, y) => x.m - y.m);
   return {
-    location: { lat: KOELN.lat, lon: KOELN.lon },
-    window: { from: iso(NOW), fromLocal: berlin(NOW), until: iso(until), untilLocal: berlin(until) },
-    stops: KOELN_NEARBY.filter((s) => s.metres <= radius).map((s) => ({
-      id: `1:${s.id}:1:1`, name: s.name, stopId: `${s.id}:1:1`, distanceM: s.metres, slug: s.slug,
-      location: { lat: Number((KOELN.lat + s.north / 110_540).toFixed(6)), lon: Number((KOELN.lon + s.east / 70_200).toFixed(6)) },
-      departures: [...s.plans].sort((x, y) => x.aimed - y.aimed).slice(0, per).map(departure),
+    location: own ? { lat: KOELN.lat, lon: KOELN.lon } : asked,
+    window: { from: iso(inMin(from)), fromLocal: berlin(inMin(from)), until: iso(until), untilLocal: berlin(until) },
+    stops: placed.map(({ s, m }) => ({
+      id: `1:${s.id}:1:1`, name: s.name, stopId: `${s.id}:1:1`, distanceM: m, slug: s.slug,
+      location: stopPoint(s),
+      departures: plansOf(s).filter((x) => own || (x.aimed >= from && x.aimed <= from + duration)).sort((x, y) => x.aimed - y.aimed).slice(0, per).map(departure),
       lines: s.lines,
       alerts: s.id === "de:05315:12001" ? [{ header: BRESLAUER_ALERT, lines: ["132"], until: iso(inMin(3 * 1440)) }] : [],
     })),
@@ -328,6 +354,7 @@ export const STATION_REQUESTS: readonly { readonly template: string; readonly ur
   ]),
   { template: "/v1/stations/{stationId}/page", url: "/v1/stations/koeln-alt/page?departures=1" },
   { template: "/v1/stop-boards", url: `/v1/stop-boards?at=${String(KOELN.lat)},${String(KOELN.lon)}&radius_m=400&limit=7&per_stop=15` },
+  { template: "/v1/stop-boards", url: "/v1/stop-boards?at=50.9413,6.9583&radius_m=5000" },
 ];
 /** The station records' slugs, for the 404 of a station the register does not hold. */
 export const STATION_SLUGS: ReadonlySet<string> = new Set([...Object.keys(RECORDS), ...Object.keys(OLD_SLUGS)]);

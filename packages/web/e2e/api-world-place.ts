@@ -98,7 +98,7 @@ const CAR_PARKS: readonly CarPark[] = [
   { id: "p:fx-messe", name: "P+R Köln-Messe", kind: "park_and_ride", lat: 50.9466, lon: 6.9822, metres: 2500, present: [], absent: [] },
   { id: "p:fx-weiden", name: "P+R Weiden West", kind: "park_and_ride", lat: 50.9563, lon: 6.8562, metres: 4300, present: ["toilet", "accessible_toilet"], absent: ["shower"] },
 ];
-const CAR_PARK_FAMILY = "park_koeln_static";
+export const CAR_PARK_FAMILY = "park_koeln_static";
 /** OpenStreetMap's amenities the fixture plants beside them (`NEARBY_POIS`), read 500 m around a car park. */
 const NEAR_POIS: readonly { readonly kind: string; readonly name: string; readonly lat: number; readonly lon: number }[] = [
   { kind: "toilet", name: "WC", lat: 50.9563 + 0.00081, lon: 6.8562 },
@@ -124,11 +124,14 @@ function nearAmenities(p: CarPark): readonly Record<string, unknown>[] {
 }
 
 /**
- * GET /v1/parking-options for car parks (no `kind`): the fixture's three, every point (its parking read answered every
- * page with them), inside the radius asked; undefined for a lorry or rest-area read (the mock's).
+ * GET /v1/parking-options for car parks (no `kind`, or `car_park`): the fixture's three, every point (its parking read answered every
+ * page with them), inside the radius asked, none for a free-spaces read; undefined for a lorry or rest-area read (the mock's).
  */
 export function parkingOptions(q: URLSearchParams): readonly Record<string, unknown>[] | undefined {
-  if (q.get("kind") !== null) return undefined;
+  const kind = q.get("kind");
+  if (kind !== null && kind !== "car_park") return undefined;
+  // a free-spaces read (`free_min`): the fixture publishes no occupancy, so no car park says it has a space free
+  if (q.get("free_min") !== null) return [];
   const radius = Number(q.get("radius_m") ?? "2000");
   const limit = Number(q.get("limit") ?? "20");
   return CAR_PARKS.filter((p) => p.metres <= radius)
@@ -156,5 +159,6 @@ export function parkingOptions(q: URLSearchParams): readonly Record<string, unkn
 export const PLACE_REQUESTS: readonly { readonly template: string; readonly url: string; readonly only?: string }[] = [
   // the world states the needs alone (the rest is the mock's recorded answer): those are what it answers for
   { template: "/v1/parking-options", url: "/v1/parking-options?at=50.9413,6.9583&radius_m=5000&limit=20" },
+  { template: "/v1/parking-options", url: "/v1/parking-options?at=48.137,11.576&radius_m=2000&limit=1&kind=car_park&free_min=1" },
   { template: "/v1/nearby", only: "needs", url: "/v1/nearby?at=50.94303,6.958729&radius_m=15000&categories=junction,groceries,health,money,food,lodging,garage,police,toilets" },
 ];

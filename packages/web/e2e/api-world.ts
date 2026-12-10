@@ -11,7 +11,8 @@ import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
 import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, MOTORWAY_REGISTER } from "./api-world-motorway.js";
-import { nearby, parkingOptions, PLACE_REQUESTS } from "./api-world-place.js";
+import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS } from "./api-world-place.js";
+import { locationGemeinde, placeOverview, placesList, PLACES_REQUESTS } from "./api-world-places.js";
 import { attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stopBoards } from "./api-world-station.js";
 
 
@@ -100,7 +101,8 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   if (path === "/v1/parking-options") {
     const rows = parkingOptions(q);
     if (rows === undefined) return undefined;
-    const fams = new Set(rows.flatMap((r) => [r["sourceFamily"], ...((r["nearbyAmenities"] as readonly unknown[]).length > 0 ? ["osm"] : [])]));
+    // an empty answer (a free-spaces read) still credits the car parks' source it searched
+    const fams = new Set(rows.length === 0 ? [CAR_PARK_FAMILY] : rows.flatMap((r) => [r["sourceFamily"], ...((r["nearbyAmenities"] as readonly unknown[]).length > 0 ? ["osm"] : [])]));
     // OpenStreetMap's car parks and the share-alike blocks are not the fixture's car-park read: none around
     const around = { osmCarParks: [], osmDataAsOf: null, roadContext: [], shareAlike: null };
     return { data: rows, page: { limit: Number(q.get("limit") ?? "20"), hasMore: false }, meta: { ...NO_NOTES, around, attribution: attributionOf({ sources: [...fams] }) } };
@@ -110,6 +112,19 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const own = new Set((n.meta["attribution"] as readonly Record<string, unknown>[]).map((a) => a["family"]));
     const extra = attributionOf({ needs: n.data["needs"] }).filter((a) => !own.has((a as Record<string, unknown>)["family"]));
     return { merge: true, data: n.data, meta: { ...n.meta, attribution: [...(n.meta["attribution"] as readonly unknown[]), ...extra] } };
+  }
+  const ov = /^\/v1\/places\/([^/]+)\/overview$/.exec(path);
+  if (ov !== null) {
+    const o = placeOverview(decodeURIComponent(ov[1]!));
+    return o === undefined ? undefined : "status" in o ? { status: 404, data: null } : { merge: true, data: o };
+  }
+  if (path === "/v1/location") {
+    const gemeinde = locationGemeinde(q.get("at"));
+    return gemeinde === undefined ? undefined : { merge: true, data: { gemeinde } };
+  }
+  if (path === "/v1/places") {
+    const rows = placesList(q);
+    return rows === undefined ? undefined : { data: rows, page: { limit: Number(q.get("limit") ?? "20"), hasMore: false }, meta: NO_NOTES };
   }
   if (path === "/v1/stop-boards") {
     const data = stopBoards(q);
@@ -136,4 +151,5 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
   ]),
   ...STATION_REQUESTS,
   ...PLACE_REQUESTS,
+  ...PLACES_REQUESTS,
 ];

@@ -33,8 +33,8 @@ beforeAll(async () => {
   api = await startApiStandIn();
   front = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "stub:/");
-    // the saturated person pool: the cards never come within the ceiling; nor does the key of the slug "stauhausen"
-    if (url.pathname === "/v1/place-cards" || (url.pathname === "/v1/places/resolve" && (url.searchParams.get("q") ?? url.searchParams.get("slug") ?? "").includes("stauhausen"))) {
+    // the saturated person pool: the cards never come within the ceiling; nor does the slug "stauhausen"'s own place (its overview names its point)
+    if (url.pathname === "/v1/place-cards" || url.pathname === "/v1/places/stauhausen/overview") {
       held.push(res);
       return;
     }
