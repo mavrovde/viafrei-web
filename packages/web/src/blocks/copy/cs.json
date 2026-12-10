@@ -1567,6 +1567,41 @@
     "near": "Dálnice do {d} od místa {place}:",
     "nearNone": "Žádná dálnice do {d} od místa {place}.",
     "hint": "Podle čísla, sjezdu nebo města, například 7.",
-    "noMatch": "Dálnice, sjezd ani město „{q}“ nebyly nalezeny."
+    "noMatch": "Dálnice, sjezd ani město „{q}“ nebyly nalezeny.",
+    "page": {
+      "nothing": "nic nehlášeno",
+      "liveError": "Živá čísla teď nelze přečíst; stránky dálnic možná fungují.",
+      "stale": "Čísla se stavem {t} – neaktuální, proto je neukazujeme.",
+      "countsNote": "Tato čísla počítáme jednou při každém načtení od Autobahn GmbH, stejnými dotazy, ze kterých odpovídá váš AI asistent; stránka každé dálnice uvádí každé hlášení zvlášť."
+    },
+    "extras": {
+      "search": "Najít dálnici",
+      "searchButton": "Hledat",
+      "sort": "Pořadí",
+      "sortWorst": "Nejvíce zasažené teď nejdřív",
+      "sortNumber": "Podle čísla",
+      "found": {
+        "one": "{n} dálnice pro „{q}“",
+        "few": "{n} dálnice pro „{q}“",
+        "other": "{n} dálnic pro „{q}“"
+      },
+      "noMatch": "Žádná dálnice s číslem „{q}“.",
+      "showAll": "Zobrazit všechny",
+      "worstNote": "Nejdřív dálnice s největším počtem uzavírek a kolon dohromady, pak podle nejdelšího hlášeného zdržení, ostatních výstrah a prací na silnici.",
+      "mapHead": "Přehled"
+    },
+    "seo": {
+      "description": "Stavby a uzavírky na německých dálnicích teď: {list} – každá dálnice s mapou, živě od provozovatele.",
+      "head": "Teď na dálnicích",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "žádná uzavírka",
+        "jams": "žádná kolona",
+        "roadworks": "žádná stavba"
+      },
+      "unread": "Bez aktuálních čísel: {roads}"
+    },
+    "connects": "propojena s {roads}",
+    "label": "Všechny dálnice"
   }
 }

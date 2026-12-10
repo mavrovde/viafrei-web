@@ -1588,6 +1588,42 @@
     "near": "Autostrady w promieniu {d} od {place}:",
     "nearNone": "Brak autostrady w promieniu {d} od {place}.",
     "hint": "Według numeru, zjazdu lub miasta, na przykład 7.",
-    "noMatch": "Nie znaleziono autostrady, zjazdu ani miasta „{q}”."
+    "noMatch": "Nie znaleziono autostrady, zjazdu ani miasta „{q}”.",
+    "page": {
+      "nothing": "nic nie zgłoszono",
+      "liveError": "Liczby na żywo są chwilowo nieczytelne; strony autostrad mogą jednak działać.",
+      "stale": "Liczby ze stanem {t} – nieaktualne, więc ich nie pokazujemy.",
+      "countsNote": "Te liczby obliczamy raz przy każdym odczycie z Autobahn GmbH, tymi samymi zapytaniami, z których odpowiada Twój asystent AI; strona każdej autostrady wymienia każdy komunikat osobno."
+    },
+    "extras": {
+      "search": "Szukaj autostrady",
+      "searchButton": "Szukaj",
+      "sort": "Kolejność",
+      "sortWorst": "Najbardziej obciążone teraz najpierw",
+      "sortNumber": "Według numeru",
+      "found": {
+        "one": "{n} autostrada dla „{q}”",
+        "few": "{n} autostrady dla „{q}”",
+        "many": "{n} autostrad dla „{q}”",
+        "other": "{n} autostrady dla „{q}”"
+      },
+      "noMatch": "Brak autostrady o numerze „{q}”.",
+      "showAll": "Pokaż wszystkie",
+      "worstNote": "Najpierw autostrady z największą łączną liczbą zamknięć i korków, potem według najdłuższego zgłoszonego opóźnienia, pozostałych ostrzeżeń i robót drogowych.",
+      "mapHead": "Przegląd"
+    },
+    "seo": {
+      "description": "Roboty drogowe i zamknięcia na niemieckich autostradach teraz: {list} – każda autostrada z mapą, na żywo od operatora.",
+      "head": "Teraz na autostradach",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "brak zamknięć",
+        "jams": "brak korków",
+        "roadworks": "brak robót"
+      },
+      "unread": "Bez aktualnych danych: {roads}"
+    },
+    "connects": "połączona z {roads}",
+    "label": "Wszystkie autostrady"
   }
 }

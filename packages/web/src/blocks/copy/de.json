@@ -1534,6 +1534,40 @@
     "near": "Autobahnen im Umkreis von {d} um {place}:",
     "nearNone": "Keine Autobahn im Umkreis von {d} um {place}.",
     "hint": "Nach Nummer, Anschlussstelle oder Ort, zum Beispiel 7.",
-    "noMatch": "Keine Autobahn, Anschlussstelle oder Ort „{q}“ gefunden."
+    "noMatch": "Keine Autobahn, Anschlussstelle oder Ort „{q}“ gefunden.",
+    "page": {
+      "nothing": "nichts gemeldet",
+      "liveError": "Die Live-Zahlen sind gerade nicht lesbar; die Seiten der Autobahnen sind es vielleicht.",
+      "stale": "Stand der Zahlen {t} – nicht aktuell, deshalb hier keine Zahlen.",
+      "countsNote": "Die Zahlen rechnen wir einmal je Abruf der Autobahn GmbH aus, mit denselben Abfragen, mit denen Ihr KI-Assistent antwortet; die Seite jeder Autobahn nennt jede Meldung einzeln."
+    },
+    "extras": {
+      "search": "Autobahn suchen",
+      "searchButton": "Suchen",
+      "sort": "Reihenfolge",
+      "sortWorst": "Jetzt am stärksten betroffen zuerst",
+      "sortNumber": "Nach Nummer",
+      "found": {
+        "one": "{n} Autobahn zu „{q}“",
+        "other": "{n} Autobahnen zu „{q}“"
+      },
+      "noMatch": "Keine Autobahn mit der Nummer „{q}“.",
+      "showAll": "Alle zeigen",
+      "worstNote": "Zuerst die Autobahnen mit den meisten Sperrungen und Staus zusammen, dann nach der längsten gemeldeten Verzögerung, den übrigen Warnmeldungen und den Baustellen.",
+      "mapHead": "Übersicht"
+    },
+    "seo": {
+      "description": "Autobahn-Baustellen und Sperrungen in Deutschland jetzt: {list} gemeldet – jede Autobahn mit Karte, live von der Autobahn GmbH.",
+      "head": "Jetzt auf den Autobahnen",
+      "on": "{what} auf {roads}",
+      "none": {
+        "closures": "keine Sperrung",
+        "jams": "kein Stau",
+        "roadworks": "keine Baustelle"
+      },
+      "unread": "Ohne aktuelle Zahlen: {roads}"
+    },
+    "connects": "verbunden mit {roads}",
+    "label": "Alle Autobahnen"
   }
 }

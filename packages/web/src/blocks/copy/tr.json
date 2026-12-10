@@ -1534,6 +1534,40 @@
     "near": "{place} çevresinde {d} içindeki otobanlar:",
     "nearNone": "{place} çevresinde {d} içinde otoban yok.",
     "hint": "Numara, çıkış veya şehre göre; örneğin 7.",
-    "noMatch": "“{q}” adında otoban, çıkış veya şehir bulunamadı."
+    "noMatch": "“{q}” adında otoban, çıkış veya şehir bulunamadı.",
+    "page": {
+      "nothing": "bildirim yok",
+      "liveError": "Canlı rakamlar şu anda okunamıyor; otoyol sayfaları yine de yanıt verebilir.",
+      "stale": "{t} itibarıyla rakamlar – artık güncel değil, bu yüzden gösterilmiyor.",
+      "countsNote": "Bu rakamları her Autobahn GmbH okumasında bir kez, yapay zekâ asistanınızın yanıt verdiği aynı sorgularla hesaplıyoruz; her otoyolun sayfası her bildirimi tek tek listeler."
+    },
+    "extras": {
+      "search": "Otoyol ara",
+      "searchButton": "Ara",
+      "sort": "Sıralama",
+      "sortWorst": "Önce şu anda en çok etkilenenler",
+      "sortNumber": "Numaraya göre",
+      "found": {
+        "one": "„{q}” için {n} otoyol",
+        "other": "„{q}” için {n} otoyol"
+      },
+      "noMatch": "„{q}” numaralı bir otoyol yok.",
+      "showAll": "Hepsini göster",
+      "worstNote": "Önce kapanma ve sıkışıklık sayısı birlikte en fazla olan otoyollar, ardından bildirilen en uzun gecikme, diğer uyarılar ve yol çalışmaları.",
+      "mapHead": "Genel bakış"
+    },
+    "seo": {
+      "description": "Almanya otoyollarında yol çalışmaları ve kapanmalar şimdi: {list} – her otoyol haritasıyla, işletmeciden canlı.",
+      "head": "Şu an otoyollarda",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "kapanma yok",
+        "jams": "sıkışıklık yok",
+        "roadworks": "yol çalışması yok"
+      },
+      "unread": "Güncel rakam yok: {roads}"
+    },
+    "connects": "bağlantılı: {roads}",
+    "label": "Tüm otoyollar"
   }
 }

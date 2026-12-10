@@ -1534,6 +1534,40 @@
     "near": "Autópályák {place} {d} körzetében:",
     "nearNone": "Nincs autópálya {place} {d} körzetében.",
     "hint": "Szám, kijárat vagy város szerint, például 7.",
-    "noMatch": "Nem található „{q}” nevű autópálya, kijárat vagy város."
+    "noMatch": "Nem található „{q}” nevű autópálya, kijárat vagy város.",
+    "page": {
+      "nothing": "nincs bejelentés",
+      "liveError": "Az élő számok most nem olvashatók; az autópálya-oldalak ettől még válaszolhatnak.",
+      "stale": "Számok, állapot: {t} – nem aktuálisak, ezért egyet sem mutatunk.",
+      "countsNote": "Ezeket a számokat az Autobahn GmbH minden beolvasásakor egyszer számoljuk, ugyanazokkal a lekérdezésekkel, amelyekből MI-asszisztense válaszol; minden autópálya oldala külön felsorol minden bejelentést."
+    },
+    "extras": {
+      "search": "Autópálya keresése",
+      "searchButton": "Keresés",
+      "sort": "Sorrend",
+      "sortWorst": "Elöl a most leginkább érintettek",
+      "sortNumber": "Szám szerint",
+      "found": {
+        "one": "{n} autópálya erre: „{q}”",
+        "other": "{n} autópálya erre: „{q}”"
+      },
+      "noMatch": "Nincs autópálya ezzel a számmal: „{q}”.",
+      "showAll": "Mind mutatása",
+      "worstNote": "Először a legtöbb lezárással és dugóval együtt rendelkező autópályák, aztán a leghosszabb bejelentett késés, az egyéb figyelmeztetések és az útépítések szerint.",
+      "mapHead": "Áttekintés"
+    },
+    "seo": {
+      "description": "Útfelújítások és lezárások a német autópályákon most: {list} – minden autópálya térképpel, élőben az üzemeltetőtől.",
+      "head": "Most az autópályákon",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "nincs lezárás",
+        "jams": "nincs dugó",
+        "roadworks": "nincs útfelújítás"
+      },
+      "unread": "Friss adatok nélkül: {roads}"
+    },
+    "connects": "kapcsolódik: {roads}",
+    "label": "Minden autópálya"
   }
 }

@@ -1561,6 +1561,41 @@
     "near": "Autoceste u krugu od {d} oko mjesta {place}:",
     "nearNone": "Nema autoceste u krugu od {d} oko mjesta {place}.",
     "hint": "Po broju, izlazu ili gradu, na primjer 7.",
-    "noMatch": "Autocesta, izlaz ili grad „{q}” nije pronađen."
+    "noMatch": "Autocesta, izlaz ili grad „{q}” nije pronađen.",
+    "page": {
+      "nothing": "ništa nije prijavljeno",
+      "liveError": "Brojke uživo trenutačno nisu čitljive; stranice autocesta možda još odgovaraju.",
+      "stale": "Brojke od {t} – nisu ažurne, pa se ne prikazuju.",
+      "countsNote": "Ove brojke računamo jednom po dohvatu podataka Autobahn GmbH, istim upitima iz kojih odgovara vaš AI asistent; stranica svake autoceste navodi svaku obavijest zasebno."
+    },
+    "extras": {
+      "search": "Pronađi autocestu",
+      "searchButton": "Traži",
+      "sort": "Redoslijed",
+      "sortWorst": "Prvo najpogođenije sada",
+      "sortNumber": "Po broju",
+      "found": {
+        "one": "{n} autocesta za „{q}“",
+        "few": "{n} autoceste za „{q}“",
+        "other": "{n} autocesta za „{q}“"
+      },
+      "noMatch": "Nema autoceste s brojem „{q}“.",
+      "showAll": "Prikaži sve",
+      "worstNote": "Prvo autoceste s najviše zatvaranja i zastoja zajedno, zatim prema najduljem prijavljenom kašnjenju, ostalim upozorenjima i radovima na cesti.",
+      "mapHead": "Pregled"
+    },
+    "seo": {
+      "description": "Radovi i zatvaranja na njemačkim autocestama sada: {list} – svaka autocesta s kartom, uživo od upravitelja.",
+      "head": "Sada na autocestama",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "nema zatvaranja",
+        "jams": "nema gužve",
+        "roadworks": "nema radova"
+      },
+      "unread": "Bez aktualnih brojki: {roads}"
+    },
+    "connects": "povezana s {roads}",
+    "label": "Sve autoceste"
   }
 }

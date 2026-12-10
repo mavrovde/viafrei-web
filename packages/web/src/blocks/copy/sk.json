@@ -1585,6 +1585,42 @@
     "near": "Diaľnice do {d} od miesta {place}:",
     "nearNone": "Žiadna diaľnica do {d} od miesta {place}.",
     "hint": "Podľa čísla, výjazdu alebo mesta, napríklad 7.",
-    "noMatch": "Diaľnica, výjazd ani mesto „{q}“ sa nenašli."
+    "noMatch": "Diaľnica, výjazd ani mesto „{q}“ sa nenašli.",
+    "page": {
+      "nothing": "nič nehlásené",
+      "liveError": "Živé čísla sa teraz nedajú načítať; stránky diaľnic možno áno.",
+      "stale": "Čísla k {t} – nie sú aktuálne, preto sa neukazujú.",
+      "countsNote": "Tieto čísla počítame raz pri každom načítaní z Autobahn GmbH, tými istými dotazmi, z ktorých odpovedá váš AI asistent; stránka každej diaľnice uvádza každé hlásenie zvlášť."
+    },
+    "extras": {
+      "search": "Hľadať diaľnicu",
+      "searchButton": "Hľadať",
+      "sort": "Poradie",
+      "sortWorst": "Najviac postihnuté teraz najprv",
+      "sortNumber": "Podľa čísla",
+      "found": {
+        "one": "{n} diaľnica pre „{q}“",
+        "few": "{n} diaľnice pre „{q}“",
+        "many": "{n} diaľnice pre „{q}“",
+        "other": "{n} diaľnic pre „{q}“"
+      },
+      "noMatch": "Žiadna diaľnica s číslom „{q}“.",
+      "showAll": "Zobraziť všetky",
+      "worstNote": "Najprv diaľnice s najväčším počtom uzávierok a kolón spolu, potom podľa najdlhšieho hláseného zdržania, ostatných varovaní a prác na ceste.",
+      "mapHead": "Prehľad"
+    },
+    "seo": {
+      "description": "Práce na ceste a uzávierky na nemeckých diaľniciach teraz: {list} – každá diaľnica s mapou, naživo od prevádzkovateľa.",
+      "head": "Teraz na diaľniciach",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "žiadna uzávierka",
+        "jams": "žiadna kolóna",
+        "roadworks": "žiadne práce"
+      },
+      "unread": "Bez aktuálnych čísel: {roads}"
+    },
+    "connects": "prepojená s {roads}",
+    "label": "Všetky diaľnice"
   }
 }

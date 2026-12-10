@@ -162,6 +162,9 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_NEWS_PAGE_LIMIT` | 100 | 10–1000 | blocks/news-traffic.ts `NEWS_PAGE_LIMIT` | Closures asked per page of the news read. |
 | `WEB_NEWS_MAX_PAGES` | 3 | 1–30 | blocks/news-traffic.ts `NEWS_MAX_PAGES` | Pages of the news read at most. |
 | `WEB_ROAD_SITUATIONS_READ` | 200 | 20–200 | blocks/road-page.ts `ROAD_SITUATIONS_READ` | Rows a road page reads (listRoadSituations limit), newest first; the API's bound is 200 (the main app's road page bound). |
+| `WEB_MOTORWAY_INDEX_SUMMARY_ROADS` | 6 | 1–30 | blocks/motorway-index.ts `SUMMARY_ROADS_MAX` | Motorways the index's summary names per line, the rest as +N (the main app's SUMMARY_ROADS_MAX). |
+| `WEB_MOTORWAY_INDEX_DESCRIPTION_MAX` | 158 | 80–300 | blocks/motorway-index.ts `INDEX_DESCRIPTION_MAX` | The longest description the index's summary writes (the main app's SEO_DESCRIPTION_MAX); a longer one leaves the catalogue's. |
+| `WEB_MOTORWAY_INDEX_SEARCH_MAX` | 40 | 12–80 | blocks/motorway-index.ts `INDEX_SEARCH_MAX` | The longest query the motorway index's form takes and reads (the main app's INDEX_SEARCH_MAX). |
 | `WEB_MOTORWAY_FUEL_MAX` | 10 | 1–25 | blocks/motorway-fuel.ts `MOTORWAY_FUEL_MAX` | Stations a motorway's fuel layer shows, in the API's order (the main app's MOTORWAY_FUEL_MAX, the n of its disclosure); at most the data ruling's 25. |
 | `WEB_FUEL_STATIONS_READ` | 25 | 3–25 | blocks/place-fuel.ts `FUEL_STATIONS_READ` | Stations the fuel card reads, nearest first; at most 25, the data ruling's bound, at least the 3 it shows. |
 | `WEB_FUEL_STALE_AFTER_S` | 3600 | 360–36000 | blocks/fuel-board.ts `FUEL_STALE_AFTER_S` | A fuel price older than this is no longer fresh: the fuel board dates its row as older and its pill as stale (the digest's fuel stale-after). |

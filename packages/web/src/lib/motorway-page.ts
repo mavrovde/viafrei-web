@@ -14,6 +14,7 @@
 import type { Lang } from "../site/pages.js";
 import { canonicalMotorway, motorwayExitPath, motorwayPath, motorwaySlug } from "../site/motorways.js";
 import type { ApiCache } from "../api/cache.js";
+import { fetchMotorwayIndexFromApi, indexQueryOf } from "../blocks/motorway-index.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
 import { readBlock } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
@@ -179,9 +180,16 @@ export type MotorwayIndexAnswer = { readonly kind: "unavailable" } | { readonly 
  * `params`: the address's query (#716 C1). A search or an order renders the
  * same index for that choice, is never kept, and is marked `noindex` with the
  * bare index as its canonical (`MotorwaysPage.astro`).
+ *
+ * `api`: the index from viafrei-api when the `motorway` group is on (`blocks/motorway-index.ts`); a town or junction
+ * search, which the API cannot answer yet, stays on the digest's path, as every index does with the group off.
  */
-export async function resolveMotorwayIndex(lang: Lang, o: TileFetchOptions, params: URLSearchParams = new URLSearchParams()): Promise<MotorwayIndexAnswer> {
+export async function resolveMotorwayIndex(lang: Lang, o: TileFetchOptions, params: URLSearchParams = new URLSearchParams(), api?: { readonly cache: ApiCache; readonly timeoutMs?: number }): Promise<MotorwayIndexAnswer> {
   const choice = motorwayIndexChoice(params);
+  if (api !== undefined) {
+    const html = await fetchMotorwayIndexFromApi(lang, api.cache, indexQueryOf(params), api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs });
+    if (html !== undefined) return html === null ? { kind: "unavailable" } : { kind: "page", html, variant: choice !== "" || [...params.keys()].length > 0 };
+  }
   const r = await fetchMotorwayIndex(lang, o, choice);
   return r.kind === "ok" ? { kind: "page", html: r.html, variant: choice !== "" || [...params.keys()].length > 0 } : { kind: "unavailable" };
 }

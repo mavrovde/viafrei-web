@@ -2,7 +2,8 @@
 /** `/<lang>/autobahn` — the motorway index (#715), every language (#892; `/<lang>/motorway` until then, a temporary 301 in `site/legacy-redirects.ts`). */
 import MotorwaysPage from "../../layouts/MotorwaysPage.astro";
 import { isLang } from "../../i18n/index.js";
-import { readEnv } from "../../lib/env.js";
+import { siteApiCache } from "../../home/from-api.js";
+import { fromApi, readEnv } from "../../lib/env.js";
 import { withinBudget } from "../../lib/page-budget.js";
 import { unavailableAnswer } from "../../lib/degraded.js";
 import { resolveMotorwayIndex } from "../../lib/motorway-page.js";
@@ -10,7 +11,10 @@ import { resolveMotorwayIndex } from "../../lib/motorway-page.js";
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-const a = await resolveMotorwayIndex(lang, withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.placeTimeoutMs, mapPlatform: Astro.locals.mapPlatform }, Astro.locals.budgetEndsAt), new URL(Astro.request.url).searchParams);
+const o = withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.placeTimeoutMs, mapPlatform: Astro.locals.mapPlatform }, Astro.locals.budgetEndsAt);
+// WEB_API_SOURCES=motorway: the index from the API (a town or junction search stays the digest's)
+const api = fromApi(env, "motorway") ? { cache: siteApiCache(env.apiUrl), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) } : undefined;
+const a = await resolveMotorwayIndex(lang, o, new URL(Astro.request.url).searchParams, api);
 if (a.kind === "redirect") return Astro.redirect(a.to, 301);
 if (a.kind === "unavailable") return unavailableAnswer(lang, Astro.request);
 ---

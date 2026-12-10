@@ -1561,6 +1561,41 @@
     "near": "Autostrăzi pe o rază de {d} în jurul {place}:",
     "nearNone": "Nicio autostradă pe o rază de {d} în jurul {place}.",
     "hint": "După număr, ieșire sau oraș, de exemplu 7.",
-    "noMatch": "Nu s-a găsit nicio autostradă, ieșire sau oraș „{q}”."
+    "noMatch": "Nu s-a găsit nicio autostradă, ieșire sau oraș „{q}”.",
+    "page": {
+      "nothing": "nimic raportat",
+      "liveError": "Cifrele în direct nu pot fi citite acum; paginile autostrăzilor poate răspund.",
+      "stale": "Cifre din {t} – nu mai sunt actuale, de aceea nu le afișăm.",
+      "countsNote": "Calculăm aceste cifre o dată la fiecare citire Autobahn GmbH, cu aceleași interogări din care răspunde asistentul dvs. AI; pagina fiecărei autostrăzi enumeră fiecare mesaj."
+    },
+    "extras": {
+      "search": "Caută o autostradă",
+      "searchButton": "Caută",
+      "sort": "Ordine",
+      "sortWorst": "Întâi cele mai afectate acum",
+      "sortNumber": "După număr",
+      "found": {
+        "one": "{n} autostradă pentru „{q}”",
+        "few": "{n} autostrăzi pentru „{q}”",
+        "other": "{n} de autostrăzi pentru „{q}”"
+      },
+      "noMatch": "Nu există autostradă cu numărul „{q}”.",
+      "showAll": "Arată toate",
+      "worstNote": "Întâi autostrăzile cu cele mai multe închideri și ambuteiaje la un loc, apoi după cea mai mare întârziere raportată, celelalte avertizări și lucrări.",
+      "mapHead": "Privire de ansamblu"
+    },
+    "seo": {
+      "description": "Lucrări și închideri pe autostrăzile din Germania acum: {list} – fiecare autostradă cu hartă, în timp real de la operator.",
+      "head": "Acum pe autostrăzi",
+      "on": "{what} pe {roads}",
+      "none": {
+        "closures": "nicio închidere",
+        "jams": "niciun ambuteiaj",
+        "roadworks": "nicio lucrare"
+      },
+      "unread": "Fără cifre actuale: {roads}"
+    },
+    "connects": "legată cu {roads}",
+    "label": "Toate autostrăzile"
   }
 }

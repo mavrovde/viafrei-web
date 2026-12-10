@@ -1534,6 +1534,40 @@
     "near": "Motorveje inden for {d} fra {place}:",
     "nearNone": "Ingen motorvej inden for {d} fra {place}.",
     "hint": "Efter nummer, afkørsel eller by, for eksempel 7.",
-    "noMatch": "Ingen motorvej, afkørsel eller by “{q}” fundet."
+    "noMatch": "Ingen motorvej, afkørsel eller by “{q}” fundet.",
+    "page": {
+      "nothing": "intet meldt",
+      "liveError": "Live-tallene kan ikke læses lige nu; motorvejenes sider svarer måske stadig.",
+      "stale": "Tal pr. {t} – ikke aktuelle, derfor vises ingen.",
+      "countsNote": "Vi beregner disse tal én gang pr. aflæsning af Autobahn GmbH, med de samme forespørgsler, din AI-assistent svarer ud fra; hver motorvejs side nævner hver melding for sig."
+    },
+    "extras": {
+      "search": "Find en motorvej",
+      "searchButton": "Søg",
+      "sort": "Rækkefølge",
+      "sortWorst": "Hårdest ramt nu først",
+      "sortNumber": "Efter nummer",
+      "found": {
+        "one": "{n} motorvej for „{q}“",
+        "other": "{n} motorveje for „{q}“"
+      },
+      "noMatch": "Ingen motorvej med nummeret „{q}“.",
+      "showAll": "Vis alle",
+      "worstNote": "Først motorvejene med flest spærringer og køer tilsammen, derefter efter den længste meldte forsinkelse, de øvrige advarsler og vejarbejderne.",
+      "mapHead": "Oversigt"
+    },
+    "seo": {
+      "description": "Vejarbejde og spærringer på de tyske motorveje nu: {list} – hver motorvej med kort, live fra operatøren.",
+      "head": "Nu på motorvejene",
+      "on": "{what} på {roads}",
+      "none": {
+        "closures": "ingen spærring",
+        "jams": "ingen kø",
+        "roadworks": "intet vejarbejde"
+      },
+      "unread": "Uden aktuelle tal: {roads}"
+    },
+    "connects": "forbundet med {roads}",
+    "label": "Alle motorveje"
   }
 }

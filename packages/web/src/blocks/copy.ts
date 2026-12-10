@@ -65,8 +65,8 @@ export type BlocksCopy = {
   readonly lmap: Readonly<Record<keyof typeof de.lmap, string>>;
   /** A Bundes- or Landesstraße's page (the main app's `ROAD_PAGES_COPY`): its title, lead, groups, times and sources. */
   readonly road: Readonly<Record<keyof typeof de.road, string>>;
-  /** The motorway index's words (the main app's `MOTORWAY_LINKS_COPY.index`): the "near your place" block's heading and its none line. */
-  readonly mwIndex: Readonly<Record<keyof typeof de.mwIndex, string>>;
+  /** The motorway index's words (the main app's `MOTORWAY_LINKS_COPY.index`): the "near your place" block, and the index from the API (the main app's `MOTORWAY_COPY.index`, `MOTORWAY_EXTRAS_COPY.index`, `SEO_PAGES_COPY.index`). */
+  readonly mwIndex: typeof de.mwIndex;
 };
 
 export const BLOCKS_COPY: Readonly<Record<Lang, BlocksCopy>> = Object.freeze({ de, en, ru, bg, uk, ro, tr, fr, es, it, pt, nl, da, pl, cs, sk, hu, hr, sr, lt, lv, el });

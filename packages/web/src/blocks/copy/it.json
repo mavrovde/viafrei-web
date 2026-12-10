@@ -1535,6 +1535,40 @@
     "near": "Autostrade entro {d} da {place}:",
     "nearNone": "Nessuna autostrada entro {d} da {place}.",
     "hint": "Per numero, uscita o città, per esempio 7.",
-    "noMatch": "Nessuna autostrada, uscita o città «{q}» trovata."
+    "noMatch": "Nessuna autostrada, uscita o città «{q}» trovata.",
+    "page": {
+      "nothing": "nulla di segnalato",
+      "liveError": "I dati in tempo reale al momento non sono leggibili; le pagine delle autostrade forse sì.",
+      "stale": "Dati delle {t} – non aggiornati, quindi non vengono mostrati.",
+      "countsNote": "Calcoliamo questi dati una volta per ogni lettura della Autobahn GmbH, con le stesse interrogazioni con cui risponde il suo assistente IA; la pagina di ogni autostrada elenca ogni segnalazione singolarmente."
+    },
+    "extras": {
+      "search": "Cerca un’autostrada",
+      "searchButton": "Cerca",
+      "sort": "Ordine",
+      "sortWorst": "Prima le più colpite adesso",
+      "sortNumber": "Per numero",
+      "found": {
+        "one": "{n} autostrada per «{q}»",
+        "other": "{n} autostrade per «{q}»"
+      },
+      "noMatch": "Nessuna autostrada con il numero «{q}».",
+      "showAll": "Mostra tutte",
+      "worstNote": "Prima le autostrade con il maggior numero di chiusure e code insieme, poi in base al ritardo più lungo segnalato, agli altri avvisi e ai lavori.",
+      "mapHead": "Panoramica"
+    },
+    "seo": {
+      "description": "Cantieri e chiusure sulle autostrade tedesche ora: {list} – ogni autostrada con mappa, in diretta dal gestore.",
+      "head": "Ora sulle autostrade",
+      "on": "{what} su {roads}",
+      "none": {
+        "closures": "nessuna chiusura",
+        "jams": "nessuna coda",
+        "roadworks": "nessun cantiere"
+      },
+      "unread": "Senza dati attuali: {roads}"
+    },
+    "connects": "collegata con {roads}",
+    "label": "Tutte le autostrade"
   }
 }
