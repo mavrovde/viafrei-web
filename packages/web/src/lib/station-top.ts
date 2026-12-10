@@ -1,7 +1,7 @@
 /**
  * #1087 parts 2 and 3: the home's station block (#1199: "Bahnhöfe jetzt: Ausfälle, Verspätungen, …") — the digest's
  * `/internal/station/top` fragment (the stations most disrupted now, the station search and the link to every
- * station), fetched under the panel deadline like the motorway block (`fetchMotorwayTop`) — from the digest itself: the
+ * station), fetched under the panel deadline like the motorway block (`fetchMotorwayTopFromApi`) — from the digest itself: the
  * block is rendered per request (`no-store`) and the fragment cache serves no `/internal/station/` path (2.4.6: asked
  * through it, every render was the cache's own 404 and the block its error state).
  *

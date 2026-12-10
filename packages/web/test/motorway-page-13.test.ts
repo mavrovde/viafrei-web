@@ -515,16 +515,15 @@ describe("the exit page from the API", () => {
 });
 
 describe("the route's switch", () => {
-  const digest = { baseUrl: "http://digest.invalid", timeoutMs: 50 };
   it("reads the API for the bare road and its exits when their groups are on, and redirects an unknown exit", async () => {
     const { cache } = cacheOf();
-    const a = await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache, catalogue: cache, motorway: true, exit: false });
+    const a = await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams(), { cache, catalogue: cache });
     expect(a.kind === "page" && a.path).toBe("/de/autobahn/a3");
     const { cache: c2 } = cacheOf();
-    const b = await resolveMotorwayPage("de", "a3", "exit-999-nowhere", digest, new URLSearchParams(), { cache: c2, catalogue: c2, motorway: false, exit: true });
+    const b = await resolveMotorwayPage("de", "a3", "exit-999-nowhere", new URLSearchParams(), { cache: c2, catalogue: c2 });
     expect(b).toEqual({ kind: "redirect", to: "/de/autobahn/a3" });
     const { cache: c3 } = cacheOf({ respond: { getMotorwayConditions: () => problem(503, "unavailable") } });
-    expect(await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache: c3, catalogue: c3, motorway: true, exit: false })).toEqual({ kind: "unavailable" });
+    expect(await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams(), { cache: c3, catalogue: c3 })).toEqual({ kind: "unavailable" });
   });
 });
 
@@ -534,7 +533,6 @@ describe("the route's switch", () => {
  * FIXTURE: SYNTHETIC catalogue rows in the catalogue's shape (as `sitemaps-api-13.test.ts`).
  */
 describe("the exit page's robots from the API's exit catalogue", () => {
-  const digest = { baseUrl: "http://digest.invalid", timeoutMs: 50 };
   const catalogue = (slugs: readonly string[]) => (): MockReply =>
     ok({
       data: { kind: "exits", total: slugs.length, items: slugs.map((slug) => ({ slug, lastModified: null })) },
@@ -542,7 +540,7 @@ describe("the exit page's robots from the API's exit catalogue", () => {
     });
   const robotsOf = async (segment: string, listCatalogue: () => MockReply): Promise<string | null> => {
     const { cache } = cacheOf({ respond: { listCatalogue } });
-    const r = await resolveMotorwayPage("de", "a3", segment, digest, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
+    const r = await resolveMotorwayPage("de", "a3", segment, new URLSearchParams(), { cache, catalogue: cache });
     if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
     return motorwayHeadOf("A3", r.html, "de").robots;
   };
@@ -573,7 +571,7 @@ describe("the exit page's robots from the API's exit catalogue", () => {
 
   it("the road's own page stays indexable whatever the catalogue holds, and asks it nothing", async () => {
     const { cache, m } = cacheOf();
-    const r = await resolveMotorwayPage("de", "a3", undefined, digest, new URLSearchParams(), { cache, catalogue: cache, motorway: true, exit: false });
+    const r = await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams(), { cache, catalogue: cache });
     if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
     expect(motorwayHeadOf("A3", r.html, "de").robots).toBe("index, follow");
     expect(m.calls.some((c) => c.operationId === "listCatalogue")).toBe(false);
@@ -625,7 +623,6 @@ describe("the motorway page's words", () => {
  * cards in one bundled read at the junction's point, and the two reads that decide the page in the first lane.
  */
 describe("an exit page's API reads", () => {
-  const digest = { baseUrl: "http://digest.invalid", timeoutMs: 50 };
   const SEG = "exit-115-passau-nord";
   const exitPage = async (cardsBundle: boolean, o: { readonly limiter?: ReturnType<typeof createApiLimiter>; readonly asked?: string[] } = {}) => {
     const m = createApiMock({ respond: { listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()) } });
@@ -633,7 +630,7 @@ describe("an exit page's API reads", () => {
     const fetchImpl: typeof m.fetch = (u, init) => (o.asked?.push(new URL(u).pathname), m.fetch(u, init));
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, ...(o.limiter === undefined ? {} : { limiter: o.limiter }) });
     const { cache: catalogue } = cacheOf();
-    const r = await resolveMotorwayPage("de", "a3", SEG, digest, new URLSearchParams(), { cache, catalogue, motorway: false, exit: true, cardsBundle });
+    const r = await resolveMotorwayPage("de", "a3", SEG, new URLSearchParams(), { cache, catalogue, cardsBundle });
     if (r.kind !== "page") throw new Error(`no page: ${r.kind}`);
     return { m, r, paths: m.calls.map((c) => c.url.pathname) };
   };

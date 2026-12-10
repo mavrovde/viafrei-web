@@ -1542,7 +1542,41 @@
     "near": "Autoroutes dans un rayon de {d} autour de {place} :",
     "nearNone": "Aucune autoroute dans un rayon de {d} autour de {place}.",
     "hint": "Par numéro, sortie ou ville, par exemple 7.",
-    "noMatch": "Aucune autoroute, sortie ou ville « {q} » trouvée."
+    "noMatch": "Aucune autoroute, sortie ou ville « {q} » trouvée.",
+    "page": {
+      "nothing": "rien de signalé",
+      "liveError": "Les chiffres en direct ne peuvent pas être lus pour le moment ; les pages des autoroutes peuvent encore répondre.",
+      "stale": "Chiffres (état : {t}) – pas à jour, donc aucun n’est affiché.",
+      "countsNote": "Nous calculons ces chiffres une fois par lecture de l’Autobahn GmbH, avec les mêmes requêtes que celles dont se sert votre assistant IA ; la page de chaque autoroute liste chaque signalement séparément."
+    },
+    "extras": {
+      "search": "Trouver une autoroute",
+      "searchButton": "Rechercher",
+      "sort": "Ordre",
+      "sortWorst": "Les plus touchées d’abord",
+      "sortNumber": "Par numéro",
+      "found": {
+        "one": "{n} autoroute pour « {q} »",
+        "other": "{n} autoroutes pour « {q} »"
+      },
+      "noMatch": "Aucune autoroute portant le numéro « {q} ».",
+      "showAll": "Tout afficher",
+      "worstNote": "D’abord les autoroutes avec le plus de fermetures et de bouchons cumulés, puis selon le plus long retard signalé, les autres alertes et les travaux.",
+      "mapHead": "Vue d’ensemble"
+    },
+    "seo": {
+      "description": "Travaux et fermetures sur les autoroutes allemandes en ce moment : {list} – chaque autoroute avec sa carte, en direct de l’exploitant.",
+      "head": "En ce moment sur les autoroutes",
+      "on": "{what} sur {roads}",
+      "none": {
+        "closures": "aucune fermeture",
+        "jams": "aucun bouchon",
+        "roadworks": "aucun chantier"
+      },
+      "unread": "Sans chiffres actuels : {roads}"
+    },
+    "connects": "reliée à {roads}",
+    "label": "Toutes les autoroutes"
   },
   "refresh": {
     "label": "Actualiser cette carte",

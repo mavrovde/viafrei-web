@@ -1542,7 +1542,41 @@
     "near": "Autopistas en un radio de {d} de {place}:",
     "nearNone": "Ninguna autopista en un radio de {d} de {place}.",
     "hint": "Por número, salida o ciudad, por ejemplo 7.",
-    "noMatch": "No se encontró ninguna autopista, salida o ciudad «{q}»."
+    "noMatch": "No se encontró ninguna autopista, salida o ciudad «{q}».",
+    "page": {
+      "nothing": "nada notificado",
+      "liveError": "Las cifras en directo no se pueden leer en este momento; las páginas de las autopistas pueden seguir respondiendo.",
+      "stale": "Cifras (actualizado: {t}): no actualizadas, así que no se muestra ninguna.",
+      "countsNote": "Calculamos estas cifras una vez por cada lectura de la Autobahn GmbH, con las mismas consultas con las que responde su asistente de IA; la página de cada autopista enumera cada aviso por separado."
+    },
+    "extras": {
+      "search": "Buscar una autopista",
+      "searchButton": "Buscar",
+      "sort": "Orden",
+      "sortWorst": "Primero las más afectadas ahora",
+      "sortNumber": "Por número",
+      "found": {
+        "one": "{n} autopista para «{q}»",
+        "other": "{n} autopistas para «{q}»"
+      },
+      "noMatch": "Ninguna autopista con el número «{q}».",
+      "showAll": "Mostrar todas",
+      "worstNote": "Primero las autopistas con más cierres y atascos sumados, después según el mayor retraso notificado, los demás avisos y las obras.",
+      "mapHead": "Vista general"
+    },
+    "seo": {
+      "description": "Obras y cortes en las autopistas de Alemania ahora: {list} – cada autopista con su mapa, en directo del operador.",
+      "head": "Ahora en las autopistas",
+      "on": "{what} en {roads}",
+      "none": {
+        "closures": "ningún corte",
+        "jams": "ningún atasco",
+        "roadworks": "ninguna obra"
+      },
+      "unread": "Sin cifras actuales: {roads}"
+    },
+    "connects": "conectada con {roads}",
+    "label": "Todas las autopistas"
   },
   "refresh": {
     "label": "Actualizar esta tarjeta",

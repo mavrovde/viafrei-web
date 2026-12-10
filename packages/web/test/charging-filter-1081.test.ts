@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 import { EVENTS } from "../src/analytics/events.js";
 import { REFRESH_JS, cardRefreshAsk } from "../src/lib/card-refresh.js";
 import { CHARGING_FILTER_KEYS, CHARGING_FILTER_PAIR_SOURCE, carriesChargingFilterForm, chargingFilterForTopics, chargingFilterForward, hasChargingFilter, keepChoicesInChargingForm } from "../src/lib/charging-filter.js";
-import { motorwayChoice, motorwayViewQuery, carriesMotorwayForm } from "../src/lib/motorway.js";
+import { motorwayViewQuery, carriesMotorwayForm } from "../src/lib/motorway.js";
 import { stationLiveChoice } from "../src/lib/station.js";
 import { robotsTxt } from "../src/site/discovery.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
@@ -66,7 +66,6 @@ describe("every surface forwards them (#1081 C7, D9)", () => {
 
   it("a station page's live part and a motorway page (kept across its redirect)", () => {
     expect(stationLiveChoice(q("platform=4&ev_op=ionity"))).toBe("platform=4&ev_op=ionity");
-    expect(motorwayChoice(q("ev_kw=hpc&ev_plug=ccs2"))).toBe("ev_kw=hpc&ev_plug=ccs2");
     expect(motorwayViewQuery(q("r=30&ev_kw=hpc"))).toBe("r=30&ev_kw=hpc");
   });
 

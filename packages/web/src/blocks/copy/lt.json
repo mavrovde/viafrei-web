@@ -1592,7 +1592,43 @@
     "near": "Greitkeliai {d} spinduliu nuo {place}:",
     "nearNone": "Greitkelių {d} spinduliu nuo {place} nėra.",
     "hint": "Pagal numerį, nuvažiavimą ar miestą, pavyzdžiui, 7.",
-    "noMatch": "Greitkelis, nuvažiavimas ar miestas „{q}“ nerastas."
+    "noMatch": "Greitkelis, nuvažiavimas ar miestas „{q}“ nerastas.",
+    "page": {
+      "nothing": "nieko nepranešta",
+      "liveError": "Gyvų skaičių šiuo metu nuskaityti negalima; greitkelių puslapiai vis tiek gali atsakyti.",
+      "stale": "Skaičiai: {t} – neaktualūs, todėl nerodomi.",
+      "countsNote": "Šiuos skaičius apskaičiuojame kartą per kiekvieną Autobahn GmbH nuskaitymą, tomis pačiomis užklausomis, iš kurių atsako jūsų DI asistentas; kiekvieno greitkelio puslapyje išvardytas kiekvienas pranešimas atskirai."
+    },
+    "extras": {
+      "search": "Rasti greitkelį",
+      "searchButton": "Ieškoti",
+      "sort": "Tvarka",
+      "sortWorst": "Pirmiausia labiausiai paveikti dabar",
+      "sortNumber": "Pagal numerį",
+      "found": {
+        "one": "Pagal „{q}“ rastas {n} greitkelis",
+        "few": "Pagal „{q}“ rasti {n} greitkeliai",
+        "many": "Pagal „{q}“ rasta {n} greitkelio",
+        "other": "Pagal „{q}“ rasta {n} greitkelių"
+      },
+      "noMatch": "Greitkelio su numeriu „{q}“ nėra.",
+      "showAll": "Rodyti visus",
+      "worstNote": "Pirmiausia greitkeliai, kuriuose kartu daugiausia uždarymų ir spūsčių, tada pagal ilgiausią praneštą vėlavimą, kitus įspėjimus ir kelio darbus.",
+      "mapHead": "Apžvalga"
+    },
+    "seo": {
+      "description": "Kelio darbai ir uždarymai Vokietijos greitkeliuose dabar: {list} – kiekvienas greitkelis su žemėlapiu, gyvai iš operatoriaus.",
+      "head": "Dabar greitkeliuose",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "uždarymų nėra",
+        "jams": "spūsčių nėra",
+        "roadworks": "kelio darbų nėra"
+      },
+      "unread": "Be naujausių duomenų: {roads}"
+    },
+    "connects": "susijęs su {roads}",
+    "label": "Visi greitkeliai"
   },
   "refresh": {
     "label": "Atnaujinti šią kortelę",

@@ -20,7 +20,6 @@ import type { PlaceCards } from "../../../.pinned/app/packages/digest/dist/src/a
 import type { NeighboursCard } from "../../../.pinned/app/packages/digest/dist/src/cards/neighbours/judge.js";
 import { AREA_KINDS, AREA_SHAPE, areaLoading, fetchArea } from "../src/lib/object-area.js";
 import { resolveEnergyPage } from "../src/lib/energy-page.js";
-import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import type { StationFetchLike } from "../src/lib/station.js";
 import type { FetchLike } from "../src/lib/tiles.js";
 import { PLACE_SLOT, topicsScript } from "../src/lib/topic-filter.js";
@@ -110,44 +109,6 @@ describe("#1188: a fuel and a charging page carry the block, asked beside the pa
     const none = stub({});
     expect(await resolveEnergyPage("fuel", "de", "Not_A_Slug", o(none))).toEqual({ kind: "missing" });
     expect(none.calls).toEqual([]);
-  });
-});
-
-describe("#1188: a motorway exit page carries the junction's block, asked beside the page", () => {
-  const MW = `<section class="motorway" id="motorway" data-exit="Köln-Lövenich"><p>A4</p></section>`;
-  const world = (lang: "de" | "en", areaDelay?: number) =>
-    stub({
-      "/internal/motorway/A4": { status: 200, body: MW, headers: { "motorway-path": `/${lang}/autobahn/a4/${EXIT}` } },
-      [`/internal/exit/A4/${EXIT}/area`]: { status: 200, body: AREA, ...(areaDelay === undefined ? {} : { delayMs: areaDelay }) },
-    });
-  const paths = (f: { calls: string[] }): string[] => f.calls.map((u) => new URL(u).pathname).sort();
-
-  it("an exit page (de, en): the page and the junction's cards in parallel; the block is the page's", async () => {
-    for (const lang of ["de", "en"] as const) {
-      const f = world(lang);
-      const a = await resolveMotorwayPage(lang, "a4", EXIT, o(f));
-      expect(a.kind).toBe("page");
-      expect(a.kind === "page" ? a.area : null).toEqual({ kind: "ok", html: AREA });
-      expect(paths(f)).toEqual(["/internal/exit/A4/" + EXIT + "/area", "/internal/motorway/A4"]);
-    }
-  });
-
-  it("a slow block never holds the exit page past the deadline: it is the loading state", async () => {
-    const t0 = Date.now();
-    const a = await resolveMotorwayPage("de", "a4", EXIT, o(world("de", 1_500), 300));
-    expect(Date.now() - t0).toBeLessThan(1_000);
-    expect(a.kind === "page" ? a.area : null).toEqual({ kind: "loading", html: areaLoading("de") });
-  });
-
-  it("the block's own topic choice keeps it; the road's page, a stretch and a filter form ask none", async () => {
-    const t = world("de");
-    const a = await resolveMotorwayPage("de", "a4", EXIT, o(t), new URLSearchParams("topics=roads&f=1"));
-    expect(a.kind === "page" ? a.area : null).toEqual({ kind: "ok", html: AREA });
-    for (const [rest, q] of [[undefined, ""], ["kerpen-to-frechen", ""], [EXIT, "from=3"]] as const) {
-      const f = world("de");
-      await resolveMotorwayPage("de", "a4", rest, o(f), new URLSearchParams(q));
-      expect(paths(f).filter((x) => x.endsWith("/area")), `${String(rest)} ${q}`).toEqual([]);
-    }
   });
 });
 

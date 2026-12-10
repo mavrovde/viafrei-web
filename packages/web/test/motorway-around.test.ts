@@ -172,7 +172,8 @@ describe("the first render waits at most the tile deadline (review 2.3.6)", () =
     expect(call).toContain("endsAt: Astro.locals.budgetEndsAt");
     expect(page).not.toContain("8 s");
     const route = readFileSync(join(import.meta.dirname, "..", "src", "pages", "[lang]", "autobahn", "[road]", "[...rest].astro"), "utf8");
-    expect(/const a = await resolveMotorwayPage\([^;]*\);/.exec(route)?.[0] ?? "").toMatch(/withinBudget\(\{[^}]*timeoutMs: env\.placeTimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\)/);
+    expect(route).toMatch(/const \{ timeoutMs \} = withinBudget\(\{[^}]*timeoutMs: env\.placeTimeoutMs[^}]*\}, Astro\.locals\.budgetEndsAt\);/);
+    expect(/const a = [^;]*resolveMotorwayPage\([^;]*\);/.exec(route)?.[0] ?? "").toMatch(/catalogue: sitemapApiCache\(env\.apiUrl\), timeoutMs \}/);
   });
   it("a digest slower than the deadline: the page gets no block, in about the deadline, and the bar is still offered", async () => {
     const { createServer } = await import("node:http");

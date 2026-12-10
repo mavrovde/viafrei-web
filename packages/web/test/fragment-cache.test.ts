@@ -13,7 +13,6 @@ import { cacheOutcomeCounts, cacheServes, countCacheOutcome, resetConfiguredFrag
 import { fetchStationTop } from "../src/lib/station-top.js";
 import { clearStationFragments, fetchStationLive, fetchStationPage } from "../src/lib/station.js";
 import { setLogSink } from "../src/lib/log.js";
-import { fetchMotorwayIndex, fetchMotorwayList, fetchMotorwayPage } from "../src/lib/motorway.js";
 import { fetchPlaceAnswer, fetchSuggest } from "../src/lib/place.js";
 import type { FetchLike } from "../src/lib/tiles.js";
 
@@ -149,18 +148,15 @@ describe("the place cards through the fragment cache", () => {
 });
 
 describe("what goes through the cache, and what never does", () => {
-  it("the motorway page and index do; the motorway list and the place suggestions do not", async () => {
+  it("the place suggestions do not", async () => {
     const digest: string[] = [];
     const cache: string[] = [];
     const base = await server(digest, 200, '<section class="motorway" id="motorway"></section>');
     const frag = await server(cache, 200, '<section class="motorway" id="motorway"></section>', { "content-type": "text/html; charset=utf-8", "x-cache": "MISS" });
     const o = { baseUrl: base, fragmentUrl: frag, timeoutMs: 2000 };
-    await fetchMotorwayPage("A7", "de", o);
-    await fetchMotorwayIndex("de", o);
-    await fetchMotorwayList(o);
     await fetchSuggest("Köln", "de", o);
-    expect(cache.map((u) => u.split("?")[0])).toEqual(["/internal/motorway/A7", "/internal/motorway/index"]);
-    expect(digest.map((u) => u.split("?")[0])).toEqual(["/internal/motorway/list", "/internal/place/suggest"]);
+    expect(cache).toEqual([]);
+    expect(digest.map((u) => u.split("?")[0])).toEqual(["/internal/place/suggest"]);
   });
 
   it("viaFragmentCache leaves a URL that is not the digest's alone", async () => {

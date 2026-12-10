@@ -1568,7 +1568,42 @@
     "near": "Autobāni {d} rādiusā no {place}:",
     "nearNone": "Autobānu {d} rādiusā no {place} nav.",
     "hint": "Pēc numura, nobrauktuves vai pilsētas, piemēram, 7.",
-    "noMatch": "Autobānis, nobrauktuve vai pilsēta “{q}” netika atrasta."
+    "noMatch": "Autobānis, nobrauktuve vai pilsēta “{q}” netika atrasta.",
+    "page": {
+      "nothing": "nekas nav ziņots",
+      "liveError": "Tiešsaistes skaitļus pašlaik nevar nolasīt; autobānu lapas joprojām var atbildēt.",
+      "stale": "Skaitļi uz: {t} – nav aktuāli, tāpēc netiek rādīti.",
+      "countsNote": "Šos skaitļus aprēķinām reizi katrā Autobahn GmbH nolasīšanā ar tiem pašiem vaicājumiem, no kuriem atbild jūsu MI asistents; katra autobāna lapā katrs ziņojums ir uzskaitīts atsevišķi."
+    },
+    "extras": {
+      "search": "Atrast autobānu",
+      "searchButton": "Meklēt",
+      "sort": "Secība",
+      "sortWorst": "Vispirms tagad visvairāk skartie",
+      "sortNumber": "Pēc numura",
+      "found": {
+        "zero": "Pēc „{q}“ atrasti {n} autobāni",
+        "one": "Pēc „{q}“ atrasts {n} autobāns",
+        "other": "Pēc „{q}“ atrasti {n} autobāni"
+      },
+      "noMatch": "Autobāna ar numuru „{q}“ nav.",
+      "showAll": "Rādīt visus",
+      "worstNote": "Vispirms autobāni, kuros kopā ir visvairāk slēgtu posmu un sastrēgumu, tad pēc garākā ziņotā kavējuma, citiem brīdinājumiem un ceļa darbiem.",
+      "mapHead": "Pārskats"
+    },
+    "seo": {
+      "description": "Ceļa darbi un slēgšana Vācijas autobāņos tagad: {list} – katrs autobānis ar karti, tiešsaistē no operatora.",
+      "head": "Tagad autobāņos",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "nav slēgšanas",
+        "jams": "nav sastrēgumu",
+        "roadworks": "nav ceļa darbu"
+      },
+      "unread": "Bez aktuāliem skaitļiem: {roads}"
+    },
+    "connects": "savienots ar {roads}",
+    "label": "Visi autobāni"
   },
   "refresh": {
     "label": "Atjaunināt šo karti",

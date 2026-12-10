@@ -12,14 +12,10 @@
  * did not change costs the digest a 304 and no render. The digest's own cache
  * is the second level (`packages/digest/src/server/motorway-service.ts`).
  */
-import { MOTORWAY_FILTER_KINDS, showQuery } from "./motorway-filter.js";
+import { showQuery } from "./motorway-filter.js";
 import { carriesChargingFilterForm, chargingFilterForward } from "./charging-filter.js";
-import type { Lang } from "../site/pages.js";
-import { MOTORWAY_NUMBER } from "../site/motorways.js";
-import { mapQuery, type FetchLike, type TileFetchOptions } from "./tiles.js";
+import type { FetchLike, TileFetchOptions } from "./tiles.js";
 import { logFragmentFailure } from "./log.js";
-import { viaFragmentCache } from "./fragment-cache.js";
-import { MOTORWAY_TOP_KEPT_SECONDS, keepHome, keptHome } from "./home-kept.js";
 import { digestFetch } from "./agent-class.js";
 import { heapShareBytes } from "./heap-budget.js";
 import { SETTINGS } from "./settings.js";
@@ -181,42 +177,6 @@ export function motorwaySearchText(params: URLSearchParams): string {
     .slice(0, MOTORWAY_SEARCH_MAX);
 }
 
-export function motorwayChoice(params: URLSearchParams, segments: readonly string[] = []): string {
-  const out: string[] = [];
-  const seg = (v: string): boolean => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 80;
-  const [first, second] = segments;
-  if (first !== undefined && seg(first)) {
-    if (first.startsWith("towards-") && second === undefined) out.push(`towards=${first}`);
-    else out.push(`stretch=${first}`);
-  }
-  if (second !== undefined && seg(second)) out.push(`towards=${second}`);
-  for (const k of ["from", "to"] as const) {
-    const v = params.get(k);
-    if (v !== null && (/^\d{1,6}$/.test(v) || seg(v))) out.push(`${k}=${v}`);
-  }
-  const dir = params.get("dir");
-  if (dir === "pos" || dir === "neg") out.push(`dir=${dir}`);
-  // #1061: a no-script "?<card>=N" opens that card's first N pages in place (the digest answers it no-store; noindex here)
-  for (const k of MOTORWAY_FILTER_KINDS) {
-    const v = params.get(k);
-    if (v !== null && /^[2-9]$|^[1-9][0-9]$/.test(v)) {
-      out.push(`${k}=${v}`);
-      break;
-    }
-  }
-  if (params.get("f") === "1") {
-    out.push("f=1");
-    for (const l of MOTORWAY_LAYERS) if (params.getAll("layer").includes(l)) out.push(`layer=${l}`);
-  }
-  // #996: a search is a choice like a stretch — sent to the digest, never kept (the digest answers it no-store)
-  const q = motorwaySearchText(params);
-  if (q !== "") out.push(`find=${encodeURIComponent(q)}`);
-  // #1081: the charging list's filter — read from the held rows, never kept (the digest answers it no-store)
-  const ev = chargingFilterForward(params);
-  if (ev !== "") out.push(ev);
-  return out.join("&");
-}
-
 /** The view options of a motorway address (#892): the layers, which stay a query and are never part of the path. */
 export function motorwayViewQuery(params: URLSearchParams): string {
   // #890: the radius of "around you" is a view option too — kept by a redirect, dropped by the canonical.
@@ -251,12 +211,6 @@ export function carriesMotorwayForm(html: string): boolean {
 /** The layer names the digest's filter knows (`LAYER_IDS` of `analysis/motorway-view.ts`, pinned by `test/motorway-716.test.ts`). */
 export const MOTORWAY_LAYERS = ["events", "parking", "charging", "weather", "cameras"] as const;
 
-/** One motorway's page fragment (`road` canonical, `A7`), for the person's choice (`motorwayChoice`; "" for the bare page, the only one kept). */
-export function fetchMotorwayPage(road: string, lang: Lang, o: TileFetchOptions, choice = ""): Promise<MotorwayFetched> {
-  if (!MOTORWAY_NUMBER.test(road)) return Promise.resolve({ kind: "missing" });
-  return getMotorwayFragment(`${o.baseUrl}/internal/motorway/${road}?lang=${lang}${choice === "" ? "" : `&${choice}`}${mapQuery(o)}`, { ...o, fetchImpl: viaFragmentCache(o) }, /^<section class="motorway" id="motorway"/, "</section>", choice === "", true);
-}
-
 /**
  * The index's search and order (#716 C1, 2.1.16): `q` and `sort=worst`/`sort=number` (#1182: the bare index is
  * most-affected first) —
@@ -281,68 +235,8 @@ export function motorwayIndexChoice(params: URLSearchParams): string {
   return out.join("&");
 }
 
-/** The index fragment, for the person's search and order (`motorwayIndexChoice`; "" for the bare index, the only one kept). */
-export function fetchMotorwayIndex(lang: Lang, o: TileFetchOptions, choice = ""): Promise<MotorwayFetched> {
-  return getMotorwayFragment(`${o.baseUrl}/internal/motorway/index?lang=${lang}${choice === "" ? "" : `&${choice}`}${mapQuery(o)}`, { ...o, fetchImpl: viaFragmentCache(o) }, /^<section class="motorways" id="motorway-index"/, "</section>", choice === "", true);
-}
-
-/**
- * The home's compact catalogue (#716 C1): the motorways most affected now. #772: a panel that did not arrive inside
- * the deadline (or failed) is answered from the home's own last good one (`lib/home-kept.ts`) for as long as the
- * digest would answer its own held panel; the LRU above cannot promise that, because a walk over the motorway pages
- * evicts it.
- */
-export async function fetchMotorwayTop(lang: Lang, o: TileFetchOptions): Promise<MotorwayFetched> {
-  // No `map=` (#944 review): the panel carries no map link, and its kept copy below is keyed by language alone — a
-  // platform in the URL would let one platform's render answer another's miss the day the panel gains a map link.
-  const r = await getMotorwayFragment(`${o.baseUrl}/internal/motorway/top?lang=${lang}`, { ...o, fetchImpl: viaFragmentCache(o) }, /^<section class="motorway-top" id="motorway-top"/, "</section>");
-  if (r.kind === "ok") keepHome("motorway-top", lang, r.html, MOTORWAY_TOP_KEPT_SECONDS);
-  if (r.kind !== "failed") return r;
-  const k = keptHome("motorway-top", lang);
-  return k === null ? r : { kind: "ok", html: k.html, revalidated: false };
-}
-
-/** Every motorway the register holds, in natural order, read off the digest's list (the sitemap's source). */
-export async function fetchMotorwayList(o: TileFetchOptions): Promise<readonly string[] | null> {
-  const r = await getMotorwayFragment(`${o.baseUrl}/internal/motorway/list`, o, /^<ul class="motorway-list">/, "</ul>", true, true);
-  if (r.kind !== "ok") return null;
-  return [...r.html.matchAll(/<a href="\/de\/autobahn\/(a[1-9][0-9]{0,2})">/g)].map((m) => (m[1] ?? "").toUpperCase());
-}
-
-/** One indexable exit page of the digest's exit register (#1025): its motorway, its path segment, and the day its live state last started moving (null: none stated). */
+/** One indexable exit page of the exit catalogue (#1025): its motorway, its path segment, and the day its live state last started moving (null: none stated). */
 export type ExitRegisterEntry = { readonly road: string; readonly slug: string; readonly day: string | null };
 
 /** The shape of an exit segment (`exit-1-hamburg-horn`, `exit-nesselwang`): what `exitSlug` builds and nothing else. */
 export const EXIT_SEGMENT = /^exit(?:-[a-z0-9]+)+$/;
-
-/** The register's text, read line by line: a line that is not `road \t segment \t day|-` in its shapes is dropped, never guessed. */
-export function parseExitRegister(text: string): readonly ExitRegisterEntry[] {
-  const out: ExitRegisterEntry[] = [];
-  for (const line of text.split("\n")) {
-    const [road, slug, day, ...rest] = line.split("\t");
-    if (road === undefined || slug === undefined || day === undefined || rest.length > 0) continue;
-    if (!MOTORWAY_NUMBER.test(road) || !EXIT_SEGMENT.test(slug) || !(day === "-" || /^\d{4}-\d{2}-\d{2}$/.test(day))) continue;
-    out.push({ road, slug, day: day === "-" ? null : day });
-  }
-  return out;
-}
-
-/**
- * #1025: the indexable exit pages, from the digest's exit register (`/internal/motorway/exits`) — null when the
- * register does not answer 200 (its first lap not complete, a failure, a timeout): the sitemap is then a 503,
- * never an empty urlset that would tell an index every exit page had gone.
- */
-export async function fetchExitRegister(o: TileFetchOptions): Promise<readonly ExitRegisterEntry[] | null> {
-  const fetchImpl: FetchLike = o.fetchImpl ?? ((u, init) => digestFetch(u, init));
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), o.timeoutMs);
-  try {
-    const res = await fetchImpl(`${o.baseUrl}/internal/motorway/exits`, { signal: controller.signal, headers: { accept: "text/plain" } });
-    if (res.status !== 200 || !(res.headers.get("content-type") ?? "").startsWith("text/plain")) return null;
-    return parseExitRegister(await res.text());
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}

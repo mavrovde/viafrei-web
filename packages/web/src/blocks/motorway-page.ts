@@ -31,6 +31,7 @@ import { entryHtml, footnoteHtml, sourceNames, type Situation } from "./entry.js
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
+import { readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
 import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, truckSpaceOf } from "./motorway-layers.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
@@ -500,7 +501,18 @@ export async function fetchMotorwayPageFromApi(
   lang: Lang,
   road: string,
   cache: ApiCache,
-  o: { readonly timeoutMs?: number; readonly segment?: string; readonly indexed?: boolean | Promise<boolean>; readonly find?: string; readonly choice?: ChoiceAsk; readonly layers?: ReadonlySet<string> | null } = {},
+  o: {
+    readonly timeoutMs?: number;
+    readonly segment?: string;
+    readonly indexed?: boolean | Promise<boolean>;
+    readonly find?: string;
+    readonly choice?: ChoiceAsk;
+    readonly layers?: ReadonlySet<string> | null;
+    /** A `?<card>=N` pager's pages of the conditions (`readConditionsPages`); 1 by default. */
+    readonly pages?: number;
+    /** The charging filter's parameters (`chargingAskOf`); none by default. */
+    readonly charging?: ChargingAsk;
+  } = {},
   nowOf: () => Date = () => new Date(),
 ): Promise<MotorwayApiAnswer> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -531,7 +543,8 @@ export async function fetchMotorwayPageFromApi(
           const js = list === null ? null : choiceJunctionsOf(list.data, road);
           return js === null ? null : choiceOf(js, o.choice ?? {});
         });
-  const condP = o.choice === undefined ? readBlock(cache, lang, "/v1/motorways/{road}/conditions", at, own) : chosenP.then((c) => (c === null ? null : readBlock(cache, lang, "/v1/motorways/{road}/conditions", { road, ...c.query }, own)));
+  const pages = o.pages ?? 1;
+  const condP = o.choice === undefined ? readConditionsPages(cache, lang, at, pages, own) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query }, pages, own)));
   const [chosen, indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
     chosenP,
     o.indexed ?? false,
@@ -547,7 +560,7 @@ export async function fetchMotorwayPageFromApi(
     readBlock(cache, lang, "/v1/map/layers/motorways", undefined, t),
     readBlock(cache, lang, "/v1/motorways/{road}/parking-options", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/car-parks", at, t),
-    readBlock(cache, lang, "/v1/motorways/{road}/charging", at, t),
+    readBlock(cache, lang, "/v1/motorways/{road}/charging", { ...at, ...o.charging }, t),
     readBlock(cache, lang, "/v1/motorways/{road}/speed-cameras", at, t),
     exitP,
     banP,

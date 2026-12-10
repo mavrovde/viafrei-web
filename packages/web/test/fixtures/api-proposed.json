@@ -691,6 +691,332 @@
         "x-breaksConsumers": false,
         "x-final": false
       }
+    },
+    "/v1/motorways/{road}/around": {
+      "get": {
+        "operationId": "getMotorwayAround",
+        "x-proposed": true,
+        "x-meaning": "Where is a position against motorway X, and what lies around it? The motorway page's 'around you' block: place {name, picked (true: asked with an ags: key, a place the visitor chose; false: a pt cell, the person's own position), outside (the position may lie outside Germany)}; at {lat, lon} (the rounded cell's point, or the Gemeinde's centroid); radiusM; onRoad (the position lies on the road's line, the anchor is the position itself; else the anchor is the junction to join); nearest {lat, lon, offM} (the line's nearest point and its distance from the position); entry {exitId, metres} or null (off the road: the Anschlussstelle to join, crow-flies metres); near {exitId} or null (the junction nearest the position); next {exitId, metres} or null (on the road: the next Anschlussstelle in the asked direction, or the nearest when none is asked); piece {fromExit, toExit} or null (a motorway the location code list holds in pieces: the piece the anchor lies on); other {road, distanceM} or null (a different motorway nearer to the position, the main app's nearestOtherRoad, 2 km simplified lines); stretch {fromExit, toExit} or null (the radius as a stretch: the first and last junction within it along the road; null when none is); trip {direction (as asked), endExit (the end of the asked stretch, or of the road, in that direction), jams, delayS} or null when no direction is asked ('Ihre Fahrt'); lamp {lamp (green, amber, red), reasons [{reason, lamp, count}]} (the Ampel for this position, radius and direction, the motorway page's rule over the items below); items [{kind (closure, roadworks, jam, warning, parking, charging, service, camera, roadWeather, dwd, message, bridge), id (the row's key as the motorway page's own reads name it: the situation id of getMotorwayConditions, the site id of listMotorwayParking/listMotorwayCharging, the camera id, the station id; null for a service area and a DWD warning), name (a service area's, a bridge's, a DWD warning's event; else null), along (signed metres along the road from the anchor: + towards the road's last junction), distanceM, side (pos, neg, or null at the anchor), exitId (its nearest junction) or null, location {lat, lon} (the row's own point; a jam at its end), jam {delayS, lengthM, weather {hazard, source (dwd, road)} or null, dark} or null}], nearest first, every item within the radius; counts {<kind>: n} (the items of each kind, every one, also past the list's length); crossings [{road, exitId, lamp (green, amber, red, or null unread), location}] (this road's interchanges with another motorway inside the radius); related [{road, location}] (motorways near it that it does not cross, at their contact inside the radius). Junctions are named by their exit ids, as listMotorways road=… lists them. The motorway page's lists below the block follow the radius: the client asks getMotorwayConditions with stretch.fromExit and stretch.toExit. Asked for a person's position: answered private, no-store, never logged. Parameters: road, at (a position on the rounded cell grid, 0.005 degrees of latitude and 0.0075 of longitude, as listMotorways at takes it, or ags:<8 digits> for a chosen Gemeinde, around its centroid), radius_m (whole kilometres from 1 to 100, default 25000), from_exit and to_exit (the stretch the address chose, which the trip ends at), direction (the carriageway the address chose; the trip and the lamp count that side only), lang. Source: the main app's aroundOf (analysis/motorway-around.ts) and renderMotorwayAround (presentation/motorway-around-html.ts).",
+        "x-source": "the main app's digest, the motorway page's around block (/internal/motorway/{road}/around, the /fragment/motorway-around route)",
+        "summary": "Where is a position against motorway X, and what lies around it?",
+        "tags": [
+          "roads"
+        ],
+        "parameters": [
+          {
+            "name": "road",
+            "in": "path",
+            "required": true,
+            "description": "The motorway (A1 ... A999), as getMotorwayConditions takes it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^A[1-9][0-9]{0,2}$"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": true,
+            "description": "The position on the rounded cell grid (lat,lon), or a chosen Gemeinde (ags:<8 digits>).",
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:ags:[0-9]{8}|-?[0-9]{1,2}(\\.[0-9]+)?,-?[0-9]{1,3}(\\.[0-9]+)?)$"
+            }
+          },
+          {
+            "name": "radius_m",
+            "in": "query",
+            "description": "The radius in metres, whole kilometres from 1 to 100; default 25000.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1000,
+              "maximum": 100000,
+              "multipleOf": 1000
+            }
+          },
+          {
+            "name": "from_exit",
+            "in": "query",
+            "description": "An end of the stretch the address chose, as getMotorwayConditions takes it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^58:1:[0-9]{1,6}$"
+            }
+          },
+          {
+            "name": "to_exit",
+            "in": "query",
+            "description": "The other end of that stretch.",
+            "schema": {
+              "type": "string",
+              "pattern": "^58:1:[0-9]{1,6}$"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "The carriageway the address chose, as getMotorwayConditions takes it.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "north",
+                "east",
+                "south",
+                "west",
+                "both"
+              ]
+            }
+          },
+          {
+            "description": "The language of the answer's words (de, en). The answer carries codes and numbers, which the client words in its own language; the publishers' own words stay as published. Default: the instance's language.",
+            "example": "en",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "enum": [
+                "de",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotorwayAroundEnvelope"
+                },
+                "examples": {
+                  "a3": {
+                    "summary": "SYNTHETIC, a proposed operation has no real response yet: a position off the A3 near Regensburg",
+                    "value": {
+                      "data": {
+                        "place": {
+                          "name": "Pentling",
+                          "picked": false,
+                          "outside": false
+                        },
+                        "at": {
+                          "lat": 48.985,
+                          "lon": 12.06
+                        },
+                        "radiusM": 25000,
+                        "onRoad": false,
+                        "nearest": {
+                          "lat": 48.9861,
+                          "lon": 12.0712,
+                          "offM": 820
+                        },
+                        "entry": {
+                          "exitId": "58:1:10520",
+                          "metres": 1900
+                        },
+                        "near": {
+                          "exitId": "58:1:10520"
+                        },
+                        "next": null,
+                        "piece": null,
+                        "other": {
+                          "road": "A93",
+                          "distanceM": 6400
+                        },
+                        "stretch": {
+                          "fromExit": "58:1:10519",
+                          "toExit": "58:1:10522"
+                        },
+                        "trip": null,
+                        "lamp": {
+                          "lamp": "amber",
+                          "reasons": [
+                            {
+                              "reason": "narrowing",
+                              "lamp": "amber",
+                              "count": 1
+                            }
+                          ]
+                        },
+                        "items": [
+                          {
+                            "kind": "roadworks",
+                            "id": "00000000-0000-4000-8000-0000000000a1",
+                            "name": null,
+                            "along": 1200,
+                            "distanceM": 2100,
+                            "side": "pos",
+                            "exitId": "58:1:10520",
+                            "location": {
+                              "lat": 48.99,
+                              "lon": 12.08
+                            },
+                            "jam": null
+                          },
+                          {
+                            "kind": "service",
+                            "id": null,
+                            "name": "Rasthof Pentling",
+                            "along": -3100,
+                            "distanceM": 3400,
+                            "side": "neg",
+                            "exitId": "58:1:10519",
+                            "location": {
+                              "lat": 48.97,
+                              "lon": 12.03
+                            },
+                            "jam": null
+                          }
+                        ],
+                        "counts": {
+                          "roadworks": 1,
+                          "service": 1
+                        },
+                        "crossings": [
+                          {
+                            "road": "A93",
+                            "exitId": "58:1:10522",
+                            "lamp": "green",
+                            "location": {
+                              "lat": 49.0,
+                              "lon": 12.11
+                            }
+                          }
+                        ],
+                        "related": []
+                      },
+                      "meta": {
+                        "requestId": "mock-request",
+                        "generatedAt": "2026-12-01T18:45:25Z",
+                        "language": "de",
+                        "asOf": "2026-12-01T18:44:00Z",
+                        "freshness": [
+                          {
+                            "family": "autobahn",
+                            "dataAsOf": "2026-12-01T18:44:00Z",
+                            "ageS": 85,
+                            "staleAfterS": 1800,
+                            "stale": false,
+                            "lastCheckedAt": "2026-12-01T18:44:00Z"
+                          }
+                        ],
+                        "attribution": [
+                          {
+                            "family": "autobahn",
+                            "domain": "roads",
+                            "publisher": "Autobahn GmbH des Bundes",
+                            "text": "Verkehrsdaten: Autobahn GmbH des Bundes (Datenlizenz Deutschland – Namensnennung – 2.0)",
+                            "licence": "DL-DE-BY-2.0",
+                            "url": "https://www.govdata.de/dl-de/by-2-0"
+                          }
+                        ]
+                      },
+                      "links": {
+                        "self": "https://api.viafrei.de/v1/motorways/A3/around?at=48.985,12.06"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such motorway, or no German place at that key."
+          }
+        },
+        "x-consumers": [
+          "web"
+        ],
+        "x-breaksConsumers": false,
+        "x-final": false
+      }
+    },
+    "/v1/places/by-ags/{ags}": {
+      "get": {
+        "operationId": "getPlaceByAgs",
+        "x-proposed": true,
+        "x-meaning": "Which Gemeinde has this official key (AGS)? ags (the eight digits), name (the Gemeinde's), slug (its place page's slug, as getPlaceOverview takes it; null when it has none), state (the Land's two-digit key), stateName, location {lat, lon} (its centroid). 404 when no Gemeinde has it. The key a visitor's chosen place is remembered by (ags:<8 digits>) names its place this way. Parameters: ags, lang. Source: the main app's place service resolve (ags key).",
+        "x-source": "the main app's digest, the motorway index's near block (/internal/motorway/near, an ags: key)",
+        "summary": "Which Gemeinde has this official key (AGS)?",
+        "tags": [
+          "places"
+        ],
+        "parameters": [
+          {
+            "name": "ags",
+            "in": "path",
+            "required": true,
+            "description": "The Gemeinde's eight-digit official key.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{8}$"
+            }
+          },
+          {
+            "description": "The language of the answer's words (de, en). The answer carries codes and numbers, which the client words in its own language; the publishers' own words stay as published. Default: the instance's language.",
+            "example": "en",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "enum": [
+                "de",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceByAgsEnvelope"
+                },
+                "examples": {
+                  "regensburg": {
+                    "summary": "SYNTHETIC, a proposed operation has no real response yet",
+                    "value": {
+                      "data": {
+                        "ags": "09362000",
+                        "name": "Regensburg",
+                        "slug": "regensburg",
+                        "state": "09",
+                        "stateName": "Bayern",
+                        "location": {
+                          "lat": 49.0134,
+                          "lon": 12.1016
+                        }
+                      },
+                      "meta": {
+                        "requestId": "mock-request",
+                        "generatedAt": "2026-12-01T18:45:25Z",
+                        "language": "de",
+                        "asOf": "2026-12-01T18:44:00Z",
+                        "freshness": [],
+                        "attribution": []
+                      },
+                      "links": {
+                        "self": "https://api.viafrei.de/v1/places/by-ags/09362000"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No Gemeinde has this key."
+          }
+        },
+        "x-consumers": [
+          "web"
+        ],
+        "x-breaksConsumers": false,
+        "x-final": false
+      }
     }
   },
   "x-proposed-fields": {
@@ -896,6 +1222,21 @@
       ],
       "x-breaksConsumers": false,
       "x-final": false
+    },
+    "MotorwayRow.hits": {
+      "schema": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MotorwayExit"
+        }
+      },
+      "description": "With q naming a junction or a town: the junctions of this motorway the text matched, in the road's order; empty for a number search; absent without q.",
+      "x-source": "the main app's digest, the motorway index's town search (searchCatalogue, the '„Kassel“ an diesen Autobahnen' list)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
     }
   },
   "x-proposed-operations": {
@@ -914,6 +1255,60 @@
     "getFuelStation.fuelId": {
       "description": "fuelId also takes the station page's slug (the slug FuelStationData.slug states), as getChargingSite takes the charging page's: the answer is that station; an older wording of the same station's key answers the station with its current slug, which the site redirects to.",
       "x-source": "the main app's digest, the fuel station page /<lang>/fuel/<slug> (FUEL_PAGE_SQL)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
+    "listMotorways.q": {
+      "description": "Only the motorways the text names: a motorway number (7, A 7: that motorway first, then those whose number starts with it), or a junction or town name (case, umlauts written out and punctuation do not matter; a junction whose register name holds the text, the motorways ordered as the index orders them). Each row then carries hits: the junctions the text matched (MotorwayExit, in the road's order; empty for a number). At most 40 characters. Default: every motorway.",
+      "x-source": "the main app's digest, the motorway index's search (searchMotorways, searchCatalogue)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
+    "listMotorwayCharging.operator": {
+      "description": "Only sites of this operator brand, as listChargingOptions operator takes it (the brand key). The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
+    "listMotorwayCharging.power_bands": {
+      "description": "Only sites with a point in one of these power bands, comma-separated: ac (AC), mid (DC under 50 kW), fast (50 to 149 kW), hpc (150 kW and more), the bands the main app's charging filter offers. The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
+    "listMotorwayCharging.connector": {
+      "description": "Only sites with a point of one of these plugs, comma-separated: ccs2, type2, chademo, mcs (as listChargingOptions connector names them). The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
+    "listMotorwayCharging.only_available": {
+      "description": "Only sites with a point reported available now, as listChargingOptions only_available. The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
+    "listMotorwayCharging.conditions": {
+      "description": "Only sites with one point that meets every listed term, as listChargingOptions conditions: open247, card, free, public. The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
+      "x-source": "the main app's digest, the motorway page's charging filter (cards/charging/filter-html.ts)",
       "x-consumers": [
         "web"
       ],
@@ -1189,6 +1584,50 @@
           "data": {
             "type": "object",
             "description": "licence (the share-alike licence), lines (the credit text) and items ({slug, state, label})."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "MotorwayAroundEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "x-proposed": true,
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "place {name, picked (true: asked with an ags: key, a place the visitor chose; false: a pt cell, the person's own position), outside (the position may lie outside Germany)}; at {lat, lon} (the rounded cell's point, or the Gemeinde's centroid); radiusM; onRoad (the position lies on the road's line, the anchor is the position itself; else the anchor is the junction to join); nearest {lat, lon, offM} (the line's nearest point and its distance from the position); entry {exitId, metres} or null (off the road: the Anschlussstelle to join, crow-flies metres); near {exitId} or null (the junction nearest the position); next {exitId, metres} or null (on the road: the next Anschlussstelle in the asked direction, or the nearest when none is asked); piece {fromExit, toExit} or null (a motorway the location code list holds in pieces: the piece the anchor lies on); other {road, distanceM} or null (a different motorway nearer to the position, the main app's nearestOtherRoad, 2 km simplified lines); stretch {fromExit, toExit} or null (the radius as a stretch: the first and last junction within it along the road; null when none is); trip {direction (as asked), endExit (the end of the asked stretch, or of the road, in that direction), jams, delayS} or null when no direction is asked ('Ihre Fahrt'); lamp {lamp (green, amber, red), reasons [{reason, lamp, count}]} (the Ampel for this position, radius and direction, the motorway page's rule over the items below); items [{kind (closure, roadworks, jam, warning, parking, charging, service, camera, roadWeather, dwd, message, bridge), id (the row's key as the motorway page's own reads name it: the situation id of getMotorwayConditions, the site id of listMotorwayParking/listMotorwayCharging, the camera id, the station id; null for a service area and a DWD warning), name (a service area's, a bridge's, a DWD warning's event; else null), along (signed metres along the road from the anchor: + towards the road's last junction), distanceM, side (pos, neg, or null at the anchor), exitId (its nearest junction) or null, location {lat, lon} (the row's own point; a jam at its end), jam {delayS, lengthM, weather {hazard, source (dwd, road)} or null, dark} or null}], nearest first, every item within the radius; counts {<kind>: n} (the items of each kind, every one, also past the list's length); crossings [{road, exitId, lamp (green, amber, red, or null unread), location}] (this road's interchanges with another motorway inside the radius); related [{road, location}] (motorways near it that it does not cross, at their contact inside the radius). Junctions are named by their exit ids, as listMotorways road=… lists them."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "PlaceByAgsEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "x-proposed": true,
+        "properties": {
+          "data": {
+            "type": "object",
+            "description": "ags (the eight digits), name (the Gemeinde's), slug (its place page's slug, as getPlaceOverview takes it; null when it has none), state (the Land's two-digit key), stateName, location {lat, lon} (its centroid)."
           },
           "meta": {
             "$ref": "#/components/schemas/DataMeta"

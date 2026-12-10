@@ -403,7 +403,7 @@ describe("the exit page's place cards", () => {
     const s = snap("listMotorways") as { data: Record<string, unknown>[]; meta: unknown };
     const exits = [{ id: "lcl:115", number: "115", name: "AS Passau-Nord", kind: "junction", state: "09", lat: 48.6, lon: 13.4 }];
     const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }) } });
-    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
+    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache });
     if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
     expect(r.area.html).toMatch(AREA_SHAPE);
     expect(text(one(r.area.html, "#place-title"))).toBe("In der Nähe von A3 AS Passau-Nord");
@@ -416,7 +416,7 @@ describe("the exit page's place cards", () => {
     expect(m.calls.some((c) => c.operationId === "listRoadConditions")).toBe(false);
     // one read per card (WEB_PLACE_CARDS_BUNDLE=0): each card's own read at the same point
     const single = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }) } });
-    const r0 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: single.cache, catalogue: single.cache, motorway: false, exit: true, cardsBundle: false });
+    const r0 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache: single.cache, catalogue: single.cache, cardsBundle: false });
     if (r0.kind !== "page" || r0.area?.kind !== "ok") throw new Error(`no area: ${r0.kind}`);
     expect(r0.area.html).toMatch(AREA_SHAPE);
     expect(single.m.calls.some((c) => c.operationId === "listPlaceCards")).toBe(false);
@@ -432,7 +432,7 @@ describe("the exit page's place cards", () => {
     const loc = snap("describeLocation") as { data: Record<string, unknown>; meta: unknown };
     const gemeinde = { name: "Passau", code: "09262000", inside: true, kreis: "Passau", bezirk: "Niederbayern", sourceFamily: "bkg_gvisys", slug: "passau" };
     const { cache, m } = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde } }) } });
-    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true });
+    const r = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache });
     if (r.kind !== "page" || r.area?.kind !== "ok") throw new Error(`no area: ${r.kind}`);
     expect(all(r.area.html, "#pcard-fuel .pcard__fuelslot")).toHaveLength(1);
     // the script's own pattern for the link, as shipped
@@ -448,12 +448,12 @@ describe("the exit page's place cards", () => {
     expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => [c.url.searchParams.get("place"), c.url.searchParams.get("city")])).toEqual([["passau", "Passau"]]);
     // only the nearest Gemeinde (inside false): still linked, as the digest links a point's NEAREST Gemeinde
     const near = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: { ...gemeinde, inside: false } } }) } });
-    const r1 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: near.cache, catalogue: near.cache, motorway: false, exit: true });
+    const r1 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache: near.cache, catalogue: near.cache });
     if (r1.kind !== "page" || r1.area?.kind !== "ok") throw new Error(`no area: ${r1.kind}`);
     expect(all(r1.area.html, "a.place__page").map((a) => a.attrs["href"])).toEqual(["/de/place/passau"]);
     // no Gemeinde (the point may lie outside Germany, or none near): no link, as the digest's point without an ags
     const none = cacheOf({ respond: { listMotorways: () => ok({ ...s, data: [{ ...s.data[0], road: "A3", name: "A3", exits }] }), describeLocation: () => ok({ ...loc, data: { ...loc.data, gemeinde: null } }) } });
-    const r2 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache: none.cache, catalogue: none.cache, motorway: false, exit: true });
+    const r2 = await resolveMotorwayPage("de", "a3", "exit-115-passau-nord", new URLSearchParams(), { cache: none.cache, catalogue: none.cache });
     if (r2.kind !== "page" || r2.area?.kind !== "ok") throw new Error(`no area: ${r2.kind}`);
     expect(all(r2.area.html, "a.place__page")).toEqual([]);
   });

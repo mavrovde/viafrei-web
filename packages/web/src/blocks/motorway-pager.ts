@@ -1,0 +1,93 @@
+/**
+ * The stretch page's no-script card pager and charging filter, from viafrei-api (`WEB_API_SOURCES=motorway`), where the
+ * main app's digest answered them:
+ *  - `?<card>=N` (#1061, a card's first N pages): the conditions read follows the API's own paging (`limit`, `cursor`
+ *    from `meta.page.nextCursor`, released) for up to N pages, at most `MOTORWAY_PAGER_PAGES_MAX`, the situations of
+ *    every page in one list, so the cards list them all (each card's "show all" holds the rows past its first ones);
+ *  - `ev_op`, `ev_kw`, `ev_plug`, `ev_free`, `ev_term` (#1081): the charging read asked with `listMotorwayCharging`'s
+ *    filter parameters (proposed: `operator`, `power_bands`, `connector`, `only_available`, `conditions`).
+ */
+import type { ApiCache } from "../api/cache.js";
+import { apiLangOf, type ApiParams } from "../api/client.js";
+import { MOTORWAY_FILTER_KINDS } from "../lib/motorway-filter.js";
+import { SETTINGS } from "../lib/settings.js";
+import type { Lang } from "../site/pages.js";
+import { readBlock, type BlockRead } from "./common.js";
+
+/** The most pages of the conditions a `?<card>=N` address reads (`WEB_MOTORWAY_PAGER_PAGES_MAX`). */
+export const MOTORWAY_PAGER_PAGES_MAX = SETTINGS.motorwayPagerPagesMax;
+
+const CONDITIONS = "/v1/motorways/{road}/conditions" as const;
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** The pages a `?<card>=N` address asks (the first such key, 2 to 99, as the shell forwarded it), at most the cap; 1 without one. */
+export function pagerPagesOf(params: URLSearchParams, max: number = MOTORWAY_PAGER_PAGES_MAX): number {
+  for (const k of MOTORWAY_FILTER_KINDS) {
+    const v = params.get(k);
+    if (v !== null && /^(?:[2-9]|[1-9][0-9])$/u.test(v)) return Math.min(Number(v), max);
+  }
+  return 1;
+}
+
+/** The next page's cursor an answer names (`meta.page.nextCursor`), or null on the last page. */
+function nextCursorOf(envelope: unknown): string | null {
+  const page = isObj(envelope) && isObj(envelope["meta"]) ? envelope["meta"]["page"] : null;
+  const c = isObj(page) && page["hasMore"] === true ? page["nextCursor"] : null;
+  return typeof c === "string" && /^[0-9]{1,4}$/u.test(c) ? c : null;
+}
+
+/**
+ * The conditions for `query` over up to `pages` pages: the first page as `readBlock` reads it, its `situations` joined
+ * by those of the pages after it, read one after another by the cursor each names. A later page that fails ends the
+ * list there (the cards say what the pages read hold); null only when the first page gave no answer.
+ */
+export async function readConditionsPages(cache: ApiCache, lang: Lang, query: ApiParams<typeof CONDITIONS>, pages: number, o: { readonly timeoutMs?: number; readonly first?: boolean } = {}): Promise<BlockRead | null> {
+  const first = await readBlock(cache, lang, CONDITIONS, query, o);
+  if (first === null || pages <= 1 || !isObj(first.data)) return first;
+  const opts = { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) };
+  const situations: unknown[] = Array.isArray(first.data["situations"]) ? [...(first.data["situations"] as readonly unknown[])] : [];
+  // the first page again from the cache (the read above kept it), for the cursor its meta names
+  const head = await cache.get<unknown>(CONDITIONS, query, opts);
+  let cursor = head.state === "fresh" || head.state === "stale" ? nextCursorOf(head.envelope) : null;
+  for (let n = 2; n <= pages && cursor !== null; n += 1) {
+    const r = await cache.get<unknown>(CONDITIONS, { ...query, cursor }, opts);
+    if (r.state !== "fresh" && r.state !== "stale") break;
+    const d = isObj(r.envelope) ? r.envelope["data"] : null;
+    if (isObj(d) && Array.isArray(d["situations"])) situations.push(...(d["situations"] as readonly unknown[]));
+    cursor = nextCursorOf(r.envelope);
+  }
+  return { ...first, data: { ...first.data, situations } };
+}
+
+/** `listMotorwayCharging`'s filter parameters (proposed) for an address's `ev_*` keys; empty without one. */
+export type ChargingAsk = { readonly operator?: string; readonly power_bands?: string; readonly connector?: string; readonly only_available?: boolean; readonly conditions?: string };
+
+const BANDS: ReadonlySet<string> = new Set(["ac", "mid", "fast", "hpc"]);
+const PLUGS: ReadonlySet<string> = new Set(["ccs2", "type2", "chademo", "mcs"]);
+const TERMS: ReadonlySet<string> = new Set(["open247", "card", "free", "public"]);
+
+/** The values of one `ev_*` key, a comma list or repeated, those `allowed` keeps, once each, in the address's order. */
+const valuesOf = (params: URLSearchParams, k: string, allowed: (v: string) => boolean): readonly string[] => [
+  ...new Set(
+    params
+      .getAll(k)
+      .flatMap((v) => v.split(","))
+      .map((v) => v.trim().toLowerCase())
+      .filter(allowed),
+  ),
+];
+
+/** The charging read's filter for an address (#1081 D3: a value of no known meaning is dropped, the card unfiltered by it). */
+export function chargingAskOf(params: URLSearchParams): ChargingAsk {
+  const operator = valuesOf(params, "ev_op", (v) => /^[a-z0-9äöüß-]{1,80}$/u.test(v))[0];
+  const bands = valuesOf(params, "ev_kw", (v) => BANDS.has(v));
+  const plugs = valuesOf(params, "ev_plug", (v) => PLUGS.has(v));
+  const terms = valuesOf(params, "ev_term", (v) => TERMS.has(v));
+  return {
+    ...(operator === undefined ? {} : { operator }),
+    ...(bands.length === 0 ? {} : { power_bands: bands.join(",") }),
+    ...(plugs.length === 0 ? {} : { connector: plugs.join(",") }),
+    ...(params.get("ev_free") === "1" ? { only_available: true } : {}),
+    ...(terms.length === 0 ? {} : { conditions: terms.join(",") }),
+  };
+}

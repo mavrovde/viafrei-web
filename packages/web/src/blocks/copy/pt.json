@@ -1542,7 +1542,41 @@
     "near": "Autoestradas num raio de {d} de {place}:",
     "nearNone": "Nenhuma autoestrada num raio de {d} de {place}.",
     "hint": "Por número, saída ou cidade, por exemplo 7.",
-    "noMatch": "Nenhuma autoestrada, saída ou cidade “{q}” encontrada."
+    "noMatch": "Nenhuma autoestrada, saída ou cidade “{q}” encontrada.",
+    "page": {
+      "nothing": "nada comunicado",
+      "liveError": "Os números em direto não estão legíveis neste momento; as páginas das autoestradas talvez estejam.",
+      "stale": "Números das {t} – desatualizados, por isso não são mostrados.",
+      "countsNote": "Calculamos estes números uma vez por cada leitura da Autobahn GmbH, com as mesmas consultas com que o seu assistente de IA responde; a página de cada autoestrada lista cada ocorrência individualmente."
+    },
+    "extras": {
+      "search": "Procurar uma autoestrada",
+      "searchButton": "Procurar",
+      "sort": "Ordem",
+      "sortWorst": "Primeiro as mais afetadas agora",
+      "sortNumber": "Por número",
+      "found": {
+        "one": "{n} autoestrada para «{q}»",
+        "other": "{n} autoestradas para «{q}»"
+      },
+      "noMatch": "Nenhuma autoestrada com o número «{q}».",
+      "showAll": "Mostrar todas",
+      "worstNote": "Primeiro as autoestradas com mais cortes e filas em conjunto, depois pelo maior atraso comunicado, pelos outros avisos e pelas obras.",
+      "mapHead": "Visão geral"
+    },
+    "seo": {
+      "description": "Obras e cortes nas autoestradas alemãs agora: {list} – cada autoestrada com mapa, em direto do operador.",
+      "head": "Agora nas autoestradas",
+      "on": "{what} em {roads}",
+      "none": {
+        "closures": "nenhum corte",
+        "jams": "nenhuma fila",
+        "roadworks": "nenhuma obra"
+      },
+      "unread": "Sem números atuais: {roads}"
+    },
+    "connects": "ligada a {roads}",
+    "label": "Todas as autoestradas"
   },
   "refresh": {
     "label": "Atualizar este cartão",

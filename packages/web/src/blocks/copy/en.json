@@ -1541,7 +1541,41 @@
     "near": "Motorways within {d} of {place}:",
     "nearNone": "No motorway within {d} of {place}.",
     "hint": "By number, junction or town, for example 7.",
-    "noMatch": "No motorway, junction or town “{q}” found."
+    "noMatch": "No motorway, junction or town “{q}” found.",
+    "page": {
+      "nothing": "nothing reported",
+      "liveError": "The live figures cannot be read right now; the motorway pages may still answer.",
+      "stale": "Figures as of {t} – not current, so none are shown.",
+      "countsNote": "We compute these figures once per Autobahn GmbH read, with the same queries your AI assistant answers from; each motorway's page lists every report on its own."
+    },
+    "extras": {
+      "search": "Find a motorway",
+      "searchButton": "Search",
+      "sort": "Order",
+      "sortWorst": "Most affected now first",
+      "sortNumber": "By number",
+      "found": {
+        "one": "{n} motorway for “{q}”",
+        "other": "{n} motorways for “{q}”"
+      },
+      "noMatch": "No motorway with the number “{q}”.",
+      "showAll": "Show all",
+      "worstNote": "First the motorways with the most closures and jams together, then by the longest reported delay, the other warnings and the roadworks.",
+      "mapHead": "Overview"
+    },
+    "seo": {
+      "description": "German motorway roadworks and closures now: {list} reported – every Autobahn with its map, live from the motorway operator.",
+      "head": "On the motorways now",
+      "on": "{what} on {roads}",
+      "none": {
+        "closures": "no closure",
+        "jams": "no jam",
+        "roadworks": "no roadworks"
+      },
+      "unread": "No current figures: {roads}"
+    },
+    "connects": "connects with {roads}",
+    "label": "All motorways"
   },
   "refresh": {
     "label": "Refresh this card",

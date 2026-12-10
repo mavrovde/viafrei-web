@@ -1541,7 +1541,41 @@
     "near": "Snelwegen binnen {d} van {place}:",
     "nearNone": "Geen snelweg binnen {d} van {place}.",
     "hint": "Op nummer, afrit of stad, bijvoorbeeld 7.",
-    "noMatch": "Geen autosnelweg, afrit of stad ‘{q}’ gevonden."
+    "noMatch": "Geen autosnelweg, afrit of stad ‘{q}’ gevonden.",
+    "page": {
+      "nothing": "niets gemeld",
+      "liveError": "De live cijfers zijn nu niet leesbaar; de pagina’s van de snelwegen antwoorden misschien wel.",
+      "stale": "Cijfers van {t} – niet actueel, daarom worden er geen getoond.",
+      "countsNote": "We berekenen deze cijfers één keer per uitlezing van Autobahn GmbH, met dezelfde zoekvragen waarmee je AI-assistent antwoordt; de pagina van elke snelweg noemt elke melding afzonderlijk."
+    },
+    "extras": {
+      "search": "Snelweg zoeken",
+      "searchButton": "Zoeken",
+      "sort": "Volgorde",
+      "sortWorst": "Nu het zwaarst getroffen eerst",
+      "sortNumber": "Op nummer",
+      "found": {
+        "one": "{n} snelweg voor “{q}”",
+        "other": "{n} snelwegen voor “{q}”"
+      },
+      "noMatch": "Geen snelweg met het nummer “{q}”.",
+      "showAll": "Alles tonen",
+      "worstNote": "Eerst de snelwegen met de meeste afsluitingen en files samen, daarna naar de langste gemelde vertraging, de andere waarschuwingen en de wegwerkzaamheden.",
+      "mapHead": "Overzicht"
+    },
+    "seo": {
+      "description": "Wegwerkzaamheden en afsluitingen op de Duitse snelwegen nu: {list} – elke Autobahn met kaart, live van de beheerder.",
+      "head": "Nu op de snelwegen",
+      "on": "{what} op {roads}",
+      "none": {
+        "closures": "geen afsluiting",
+        "jams": "geen file",
+        "roadworks": "geen werkzaamheden"
+      },
+      "unread": "Geen actuele cijfers: {roads}"
+    },
+    "connects": "verbonden met {roads}",
+    "label": "Alle snelwegen"
   },
   "refresh": {
     "label": "Deze kaart vernieuwen",

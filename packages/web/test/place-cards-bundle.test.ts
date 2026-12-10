@@ -150,7 +150,7 @@ describe("parity: a page renders the same bundled and read card by card", () => 
     const exitPage = async (cardsBundle: boolean) => {
       const m = mockOf({ listMotorways: () => ok(motorways()), getMotorwayConditions: () => ok(conditions()), listSpeedCameras: speedAt });
       const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
-      const a = await resolveMotorwayPage(lang, "a3", "exit-115-passau-nord", { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: false, exit: true, cardsBundle });
+      const a = await resolveMotorwayPage(lang, "a3", "exit-115-passau-nord", new URLSearchParams(), { cache, catalogue: cache, cardsBundle });
       if (a.kind !== "page" || a.area?.kind !== "ok") throw new Error(`no exit page with cards: ${a.kind}`);
       return { m, html: a.html, area: a.area.html };
     };

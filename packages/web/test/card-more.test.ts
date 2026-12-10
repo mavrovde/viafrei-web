@@ -8,7 +8,6 @@ import { CARD_MORE_HEADERS, cardMoreRoute, cardPagerScript, carriesPager, placeO
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock } from "./api-mock.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { motorwayChoice } from "../src/lib/motorway.js";
 
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
 const api = () => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all" }).fetch, env: {} }), timeoutMs: 1000 });
@@ -20,12 +19,6 @@ describe("the card fragment route (#1061; rows #14 and #21 on viafrei-api)", () 
       expect([r.status, r.headers.get("cache-control"), r.headers.get("x-robots-tag")], bad).toEqual([400, "no-store", "noindex, nofollow"]);
     }
     expect(CARD_MORE_HEADERS["Cache-Control"]).toBe("no-store");
-  });
-
-  it("the no-script ?<card>=N reaches the digest as a choice; ?roadworks=1 and other values do not", () => {
-    expect(motorwayChoice(q("roadworks=2"))).toContain("roadworks=2");
-    expect(motorwayChoice(q("roadworks=1"))).not.toContain("roadworks");
-    expect(motorwayChoice(q("roadworks=x"))).not.toContain("roadworks");
   });
 
   it("a place page's no-script ?<card>=N is the digest's open=<card>:<N>; ?roads=1, a value or a card it does not know are nothing", () => {
