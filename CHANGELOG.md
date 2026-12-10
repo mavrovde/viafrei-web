@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.9](https://github.com/mavrovde/viafrei-web/compare/v0.11.8...v0.11.9) (2026-12-10)
+
+
+### Fixed
+
+* the station page's live board takes the two-line layout on a phone ([#171](https://github.com/mavrovde/viafrei-web/issues/171)) ([b8b5654](https://github.com/mavrovde/viafrei-web/commit/b8b56542d7f3c14db1946166273d51acc951ece6))
+
 ## [0.11.8](https://github.com/mavrovde/viafrei-web/compare/v0.11.7...v0.11.8) (2026-12-10)
 
 
