@@ -1560,5 +1560,13 @@
     "titleNoPlace": "{road}: aktuální uzavírky a stavby",
     "descNow": "{road} nyní: {counts}. Místa, termíny a objížďky, stav k {stand}.",
     "descQuiet": "{road}: momentálně není hlášena žádná uzavírka ani stavba, stav k {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}“ na těchto dálnicích",
+    "atJunctions": "u {junctions}",
+    "near": "Dálnice do {d} od místa {place}:",
+    "nearNone": "Žádná dálnice do {d} od místa {place}.",
+    "hint": "Podle čísla, sjezdu nebo města, například 7.",
+    "noMatch": "Dálnice, sjezd ani město „{q}“ nebyly nalezeny."
   }
 }

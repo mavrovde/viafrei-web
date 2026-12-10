@@ -42,7 +42,7 @@ export const BAN_DAYS = 7;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
 
-type Lamp = "red" | "amber" | "green";
+export type Lamp = "red" | "amber" | "green";
 type Junction = RoadJunction;
 /** The exit page of a junction a report names (its name and register number), or null when the road lists none of that name. */
 type JunctionHref = (name: string, no: string | null | undefined) => string | null;
@@ -127,7 +127,7 @@ function roadReadOf(cond: BlockRead, d: Conditions): { readonly cond: BlockRead;
 /** The road-wide counts; none without the road's reading. */
 const countsOf = (d: Conditions): RoadCounts & { readonly warnings: number } => d.roadWide ?? { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
 
-function lampHtml(lang: Lang, lamp: Lamp | null): string {
+export function lampHtml(lang: Lang, lamp: Lamp | null): string {
   const c = BLOCKS_COPY[lang].mw;
   if (lamp === null) return `<span class="mw-lamp mw-lamp--grey"><span class="mw-lamp__dot" aria-hidden="true"></span>${esc(fill(c.crossings.lamp, { lamp: c.crossings.grey }))}</span>`;
   const w = LAMP_WORD[lamp];

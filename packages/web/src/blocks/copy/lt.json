@@ -1578,5 +1578,13 @@
     "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai",
     "descNow": "{road} dabar: {counts}. Vietos, laikas ir apvažiavimai, duomenys {stand}.",
     "descQuiet": "{road}: šiuo metu nepranešta nei apie uždarymus, nei apie kelio darbus, duomenys {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}“ prie šių greitkelių",
+    "atJunctions": "prie {junctions}",
+    "near": "Greitkeliai {d} spinduliu nuo {place}:",
+    "nearNone": "Greitkelių {d} spinduliu nuo {place} nėra.",
+    "hint": "Pagal numerį, nuvažiavimą ar miestą, pavyzdžiui, 7.",
+    "noMatch": "Greitkelis, nuvažiavimas ar miestas „{q}“ nerastas."
   }
 }

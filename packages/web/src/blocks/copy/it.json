@@ -1528,5 +1528,13 @@
     "titleNoPlace": "{road}: chiusure e cantieri attuali",
     "descNow": "{road} ora: {counts}. Luoghi, orari e deviazioni, aggiornato a {stand}.",
     "descQuiet": "{road}: al momento nessuna chiusura e nessun cantiere segnalato, aggiornato a {stand}."
+  },
+  "mwIndex": {
+    "townHits": "«{q}» su queste autostrade",
+    "atJunctions": "presso {junctions}",
+    "near": "Autostrade entro {d} da {place}:",
+    "nearNone": "Nessuna autostrada entro {d} da {place}.",
+    "hint": "Per numero, uscita o città, per esempio 7.",
+    "noMatch": "Nessuna autostrada, uscita o città «{q}» trovata."
   }
 }

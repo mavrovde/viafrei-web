@@ -1578,5 +1578,13 @@
     "titleNoPlace": "{road}: aktuálne uzávierky a stavby",
     "descNow": "{road} teraz: {counts}. Miesta, termíny a obchádzky, stav k {stand}.",
     "descQuiet": "{road}: momentálne nie je hlásená žiadna uzávierka ani stavba, stav k {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}“ na týchto diaľniciach",
+    "atJunctions": "pri {junctions}",
+    "near": "Diaľnice do {d} od miesta {place}:",
+    "nearNone": "Žiadna diaľnica do {d} od miesta {place}.",
+    "hint": "Podľa čísla, výjazdu alebo mesta, napríklad 7.",
+    "noMatch": "Diaľnica, výjazd ani mesto „{q}“ sa nenašli."
   }
 }

@@ -1554,5 +1554,13 @@
     "titleNoPlace": "{road}: aktuālās slēgšanas un ceļa darbi",
     "descNow": "{road} tagad: {counts}. Vietas, laiki un apbraucamie ceļi, dati uz {stand}.",
     "descQuiet": "{road}: pašlaik nav ziņots ne par slēgšanu, ne par ceļa darbiem, dati uz {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” uz šiem autobāņiem",
+    "atJunctions": "pie {junctions}",
+    "near": "Autobāni {d} rādiusā no {place}:",
+    "nearNone": "Autobānu {d} rādiusā no {place} nav.",
+    "hint": "Pēc numura, nobrauktuves vai pilsētas, piemēram, 7.",
+    "noMatch": "Autobānis, nobrauktuve vai pilsēta “{q}” netika atrasta."
   }
 }

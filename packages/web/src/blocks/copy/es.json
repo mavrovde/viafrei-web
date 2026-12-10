@@ -1528,5 +1528,13 @@
     "titleNoPlace": "{road}: cortes y obras ahora",
     "descNow": "{road} ahora: {counts}. Lugares, horarios y desvíos, a {stand}.",
     "descQuiet": "{road}: ahora no se informa de ningún corte ni de ninguna obra, a {stand}."
+  },
+  "mwIndex": {
+    "townHits": "«{q}» en estas autopistas",
+    "atJunctions": "en {junctions}",
+    "near": "Autopistas en un radio de {d} de {place}:",
+    "nearNone": "Ninguna autopista en un radio de {d} de {place}.",
+    "hint": "Por número, salida o ciudad, por ejemplo 7.",
+    "noMatch": "No se encontró ninguna autopista, salida o ciudad «{q}»."
   }
 }

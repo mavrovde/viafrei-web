@@ -1554,5 +1554,13 @@
     "titleNoPlace": "{road}: închideri și lucrări acum",
     "descNow": "{road} acum: {counts}. Locuri, intervale și ocoliri, la {stand}.",
     "descQuiet": "{road}: momentan nu este anunțată nicio închidere și nicio lucrare, la {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}” pe aceste autostrăzi",
+    "atJunctions": "la {junctions}",
+    "near": "Autostrăzi pe o rază de {d} în jurul {place}:",
+    "nearNone": "Nicio autostradă pe o rază de {d} în jurul {place}.",
+    "hint": "După număr, ieșire sau oraș, de exemplu 7.",
+    "noMatch": "Nu s-a găsit nicio autostradă, ieșire sau oraș „{q}”."
   }
 }

@@ -1527,5 +1527,13 @@
     "titleNoPlace": "{road}: closures and roadworks now",
     "descNow": "{road} now: {counts}. Places, times and detours, as of {stand}.",
     "descQuiet": "{road}: no closure and no roadworks reported at the moment, as of {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” on these motorways",
+    "atJunctions": "at {junctions}",
+    "near": "Motorways within {d} of {place}:",
+    "nearNone": "No motorway within {d} of {place}.",
+    "hint": "By number, junction or town, for example 7.",
+    "noMatch": "No motorway, junction or town “{q}” found."
   }
 }

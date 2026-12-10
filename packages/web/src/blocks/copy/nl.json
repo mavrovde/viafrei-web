@@ -1527,5 +1527,13 @@
     "titleNoPlace": "{road}: afsluitingen en wegwerkzaamheden nu",
     "descNow": "{road} nu: {counts}. Plaatsen, tijden en omleidingen, stand {stand}.",
     "descQuiet": "{road}: momenteel geen afsluiting en geen werkzaamheden gemeld, stand {stand}."
+  },
+  "mwIndex": {
+    "townHits": "‘{q}’ aan deze autosnelwegen",
+    "atJunctions": "bij {junctions}",
+    "near": "Snelwegen binnen {d} van {place}:",
+    "nearNone": "Geen snelweg binnen {d} van {place}.",
+    "hint": "Op nummer, afrit of stad, bijvoorbeeld 7.",
+    "noMatch": "Geen autosnelweg, afrit of stad ‘{q}’ gevonden."
   }
 }

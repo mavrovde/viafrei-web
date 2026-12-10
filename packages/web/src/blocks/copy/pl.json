@@ -1581,5 +1581,13 @@
     "titleNoPlace": "{road}: aktualne zamknięcia i roboty drogowe",
     "descNow": "{road} teraz: {counts}. Miejsca, terminy i objazdy, stan na {stand}.",
     "descQuiet": "{road}: obecnie brak zgłoszonych zamknięć i robót drogowych, stan na {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}” na tych autostradach",
+    "atJunctions": "przy {junctions}",
+    "near": "Autostrady w promieniu {d} od {place}:",
+    "nearNone": "Brak autostrady w promieniu {d} od {place}.",
+    "hint": "Według numeru, zjazdu lub miasta, na przykład 7.",
+    "noMatch": "Nie znaleziono autostrady, zjazdu ani miasta „{q}”."
   }
 }

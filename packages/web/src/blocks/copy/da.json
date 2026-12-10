@@ -1527,5 +1527,13 @@
     "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde",
     "descNow": "{road} nu: {counts}. Steder, tider og omkørsler, status {stand}.",
     "descQuiet": "{road}: i øjeblikket ingen meldt spærring og intet vejarbejde, status {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” på disse motorveje",
+    "atJunctions": "ved {junctions}",
+    "near": "Motorveje inden for {d} fra {place}:",
+    "nearNone": "Ingen motorvej inden for {d} fra {place}.",
+    "hint": "Efter nummer, afkørsel eller by, for eksempel 7.",
+    "noMatch": "Ingen motorvej, afkørsel eller by “{q}” fundet."
   }
 }

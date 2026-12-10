@@ -1528,5 +1528,13 @@
     "titleNoPlace": "{road} : fermetures et travaux en cours",
     "descNow": "{road} maintenant : {counts}. Lieux, horaires et déviations, état {stand}.",
     "descQuiet": "{road} : aucune fermeture ni aucun chantier signalé pour le moment, état {stand}."
+  },
+  "mwIndex": {
+    "townHits": "« {q} » sur ces autoroutes",
+    "atJunctions": "à {junctions}",
+    "near": "Autoroutes dans un rayon de {d} autour de {place} :",
+    "nearNone": "Aucune autoroute dans un rayon de {d} autour de {place}.",
+    "hint": "Par numéro, sortie ou ville, par exemple 7.",
+    "noMatch": "Aucune autoroute, sortie ou ville « {q} » trouvée."
   }
 }

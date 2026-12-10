@@ -1527,5 +1527,13 @@
     "titleNoPlace": "{road}: aktuális lezárások és útépítések",
     "descNow": "{road} most: {counts}. Helyek, időpontok és terelések, állapot: {stand}.",
     "descQuiet": "{road}: jelenleg nincs bejelentett lezárás és útépítés, állapot: {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}” ezeken az autópályákon",
+    "atJunctions": "itt: {junctions}",
+    "near": "Autópályák {place} {d} körzetében:",
+    "nearNone": "Nincs autópálya {place} {d} körzetében.",
+    "hint": "Szám, kijárat vagy város szerint, például 7.",
+    "noMatch": "Nem található „{q}” nevű autópálya, kijárat vagy város."
   }
 }

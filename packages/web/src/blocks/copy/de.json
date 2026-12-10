@@ -1527,5 +1527,13 @@
     "titleNoPlace": "{road}: Sperrung, Baustelle aktuell",
     "descNow": "{road} jetzt: {counts}. Orte, Zeiten und Umleitungen, Stand {stand}.",
     "descQuiet": "{road}: derzeit keine Sperrung und keine Baustelle gemeldet, Stand {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}“ an diesen Autobahnen",
+    "atJunctions": "bei {junctions}",
+    "near": "Autobahnen im Umkreis von {d} um {place}:",
+    "nearNone": "Keine Autobahn im Umkreis von {d} um {place}.",
+    "hint": "Nach Nummer, Anschlussstelle oder Ort, zum Beispiel 7.",
+    "noMatch": "Keine Autobahn, Anschlussstelle oder Ort „{q}“ gefunden."
   }
 }

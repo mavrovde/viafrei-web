@@ -1554,5 +1554,13 @@
     "titleNoPlace": "{road}: trenutačne zatvorbe i radovi",
     "descNow": "{road} sada: {counts}. Mjesta, termini i obilaznice, stanje {stand}.",
     "descQuiet": "{road}: trenutačno nije prijavljena nijedna zatvorba ni radovi, stanje {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}” na ovim autocestama",
+    "atJunctions": "kod {junctions}",
+    "near": "Autoceste u krugu od {d} oko mjesta {place}:",
+    "nearNone": "Nema autoceste u krugu od {d} oko mjesta {place}.",
+    "hint": "Po broju, izlazu ili gradu, na primjer 7.",
+    "noMatch": "Autocesta, izlaz ili grad „{q}” nije pronađen."
   }
 }
