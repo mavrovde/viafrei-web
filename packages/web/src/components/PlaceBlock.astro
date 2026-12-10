@@ -71,7 +71,11 @@ const evSubmit = needsChargingSubmit({ refresh: refreshes, html: place?.html ?? 
 
 <section class="placebar vf-noclarity" id="place" aria-labelledby="place-head-lead">
   <div class="wrap">
-    <GermanyNote lang={lang} place={scope} />
+    {/*
+      A place page shows its place's cards whatever the visitor chose in the header: a kept "Ganz Deutschland" there
+      named nationwide figures the page does not hold, under the place's name (owner 2026-12-10, 390 px round).
+    */}
+    {source !== "page" && <GermanyNote lang={lang} place={scope} />}
     {/*
       The topic filter (#1050): one box per card, "Alle" / "Keine", a GET form whose choice is the address
       (`?topics=`), working without JavaScript; with it, ticking applies at once (`lib/topic-filter.ts`).

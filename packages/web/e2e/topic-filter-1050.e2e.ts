@@ -12,7 +12,9 @@ import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
 
 /** Every place card, in the order the place page arranges them (the warning in force first, then the everyday order). */
-const STUB_CARD_IDS = ["warnings", "stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "lifts"] as const;
+// the API stand-in's Berlin: its cards in the order it answers them (prod 0.11.7 renders the cards the API sends — this
+// answer carries the neighbours and the speed card and no lifts card; the old digest stub's list ended in "lifts")
+const STUB_CARD_IDS = ["warnings", "stations", "fuel", "parking", "roads", "motorways", "lorry", "charging", "groceries", "health", "money", "food", "lodging", "garage", "police", "toilets", "neighbours", "speed"] as const;
 
 const PORT = 8902;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
@@ -34,10 +36,17 @@ afterAll(async () => {
 const shown = (page: Page): Promise<string[]> =>
   page.$$eval("#place-slot article.pcard", (cs) => cs.filter((c) => !(c as HTMLElement).hidden && getComputedStyle(c).display !== "none").map((c) => c.id.replace(/^pcard-/u, "")));
 
+/** owner 2026-12-10 (390 px round): on a phone the boxes stand behind "+ Themen (n)"; the person opens it first. */
+async function unfold(page: Page): Promise<void> {
+  const line = page.locator(".tpf__fold:not([open]) > .fold__summary").first();
+  if ((await line.count()) > 0 && (await line.isVisible())) await line.click();
+}
+
 async function open(ctx: BrowserContext, path: string): Promise<Page> {
   const page = await ctx.newPage();
   await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
   await page.waitForSelector("#place-slot .pcard", { state: "attached" });
+  await unfold(page);
   return page;
 }
 
@@ -192,6 +201,7 @@ describe("the home", () => {
     await page.waitForSelector("#place-slot .pcard", { state: "attached" });
     await page.waitForFunction(() => document.querySelectorAll("#tpf input[name=topics]").length > 0);
     expect(await shown(page)).toEqual(["parking"]);
+    await unfold(page);
     await page.check("#tpf input[value=charging]");
     expect(await shown(page)).toEqual(["parking", "charging"]);
     await ctx.close();

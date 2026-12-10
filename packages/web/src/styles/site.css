@@ -260,6 +260,13 @@ a.shield:hover { text-decoration: underline; text-decoration-thickness: 2px; tex
 .is-stale .tile__num { color: var(--fg-muted); }
 .is-empty .tile__num, .is-error .tile__num { color: var(--fg-muted); }
 .is-error { border-color: rgb(from var(--error) r g b / 0.45); }
+/* owner 2026-12-10 (390 px round): a folded tile on a phone is a "+ show …" line, not a card — the neutral rim whatever its
+   state (its state shows once opened, the pill and the note inside), and no fold gap under the line. From 601 px the fold
+   stands open without the attribute (the fold block below), so this is a phone's rule only. */
+@media (max-width: 600px) {
+  .tile:has(> .fold:not([open])) { border-color: var(--line); }
+  .tile > .fold:not([open]) > .fold__summary { margin-bottom: 0; }
+}
 /* #564 render-then-fill: a panel on its way. The SAME box as the error tile (header, pill, figure, note), so the
    answer arriving moves nothing; the empty state's colours and a ring for its shape (words say it too). */
 .is-loading .age { background: var(--empty-bg); color: var(--empty); }
@@ -364,6 +371,12 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
 .tpf__set { margin: 0; padding: 0; border: 0; min-width: 0; }
 .tpf__legend { padding: 0; margin: 0 0 var(--s-2); font-size: var(--fs-1); font-weight: var(--weight-strong); }
 .tpf__opts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+/* the fold's own line names the topics on a phone ("+ Themen (19)"), so the legend is there for a screen reader only */
+@media (max-width: 600px) {
+  .tpf__set:has(> .tpf__fold) > .tpf__legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tpf__fold > .fold__summary { margin-bottom: var(--s-2); }
+  .tpf__fold:not([open]) > .fold__summary { margin-bottom: 0; }
+}
 /* owner 2026-10-27: every checkbox filter is the lorry-parking chip (.chip, 32 px) and applies on change, no Apply button */
 .tpf__opt { cursor: pointer; }
 .tpf__opt:has(input:checked) { font-weight: var(--weight-strong); }
@@ -2213,7 +2226,9 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 .desk__col, .desk__stick, .desk__top { display: contents; }
 .desk__heat { display: none; }
 /* #1181 feature 5: below 1024 px the box stands at the end of the page, its questions each with ChatGPT, Claude and copy */
-#desk-ask { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
+/* owner 2026-12-10 (390 px round): the box keeps the page's gutter (`.wrap`'s width) — it stands outside every `.wrap`,
+   and its heading, questions and buttons sat at the screen's left edge */
+#desk-ask { display: grid; gap: var(--s-2); margin-top: var(--s-3); width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
 .askai { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
 .askai > li { display: grid; gap: var(--s-1); }
 .askai__apps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin: 0; font-size: var(--fs-0); }
@@ -2331,6 +2346,7 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
   .desk--home .hero--rest .sign__arrow { width: 52px; height: 52px; }
   .desk--home .hero--rest .sign__arrow::before { width: 30px; height: 11px; margin-top: -5.5px; }
   .desk--home .hero--rest .sign__arrow::after { margin-top: -17px; border-top-width: 17px; border-bottom-width: 17px; border-left-width: 24px; }
+  .desk #desk-ask { width: auto; margin-inline: 0; }
   #desk-ask { display: grid; gap: var(--s-2); margin-top: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
   .askbox__h { font-size: var(--fs-2); margin: 0; }
   .askbox__q { margin: 0; color: var(--fg); }

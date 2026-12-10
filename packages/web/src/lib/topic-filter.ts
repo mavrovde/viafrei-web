@@ -143,7 +143,10 @@ export function topicBarHtml(lang: Lang, cards: readonly TopicCard[], chosen: re
   return (
     `<form class="tpf" id="tpf" method="get" action="${esc(path)}"${cards.length === 0 ? " hidden" : ""}>` +
     `<fieldset class="tpf__set"><legend class="tpf__legend" id="tpf-l">${esc(c.legend)}</legend>` +
-    `<div class="tpf__opts">${boxes}</div>` +
+    // owner 2026-12-10 (390 px round): on a phone the boxes (18–19, about 250 px) stand behind "+ Themen (19)", a native
+    // fold that needs no script; from 601 px it stands open (the fold rule, site.css) and its line is not shown
+    `<details class="fold tpf__fold"><summary class="fold__summary tpf__more">${esc(c.legend)} (${String(cards.length)})</summary>` +
+    `<div class="tpf__opts">${boxes}</div></details>` +
     `<input type="hidden" name="f" value="1">` +
     `<p class="tpf__acts">${allNone({ all: allOpt, none: { text: escHtml(c.none), label: escHtml(c.noneLabel), hook: "tpf__none", href: `${path}?f=1` } })} ` +
     `<noscript><button type="submit" class="btn btn--sm tpf__apply">${esc(c.apply)}</button></noscript> <button type="button" class="btn btn--sm tpf__save" hidden>${esc(c.save)}</button> ` +

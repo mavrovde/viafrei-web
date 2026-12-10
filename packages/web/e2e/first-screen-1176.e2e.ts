@@ -171,6 +171,12 @@ describe("every topic in view at once (#1194, replacing #1176 AC 6's one sideway
           const { ctx, page } = await open(path, v);
           const opts = page.locator(".tpf__opts").first();
           expect(await opts.count(), "the fixture's place shows its topics").toBe(1);
+          // owner 2026-12-10 (390 px round): on a phone the topics stand behind their fold ("+ Themen (19)"); opened, all
+          // of them are in view at once as #1194 asks. From 601 px the fold stands open with no line to press.
+          if (v.width <= 600) {
+            expect(await opts.evaluate((el) => el.checkVisibility()), "folded on a phone").toBe(false);
+            await page.locator(".tpf__fold > .fold__summary").first().click();
+          }
           const m = await opts.evaluate((el) => {
             const chips = Array.from(el.querySelectorAll(".tpf__opt")).map((c) => c.getBoundingClientRect());
             return {
