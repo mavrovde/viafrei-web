@@ -10,6 +10,7 @@ import { readPlaceIndex, type PlaceIndexEntry } from "./place-catalogue.js";
 import { apiLangOf } from "../api/client.js";
 import { sitemapApiCache } from "./sitemap-api.js";
 import { withDeadline } from "./fill.js";
+import { openDeparturesSteps } from "./card-more.js";
 import { CARDS_MIN_MS, placeCardsPlaceholder, placeFirstRender, type FirstRenderOptions } from "./place-first.js";
 import { budgetLeft, pageBudgetMs } from "./page-budget.js";
 import type { AskingRequest } from "./fuel-refresh.js";
@@ -74,7 +75,9 @@ export async function resolvePlacePage(
   // Only the API's own 404 is a 404 (#1224): anything else that is no place is not known to be none.
   if (r.kind === "missing") return byName(lang, slug, o.index, within());
   if (r.kind !== "place") return { kind: "unavailable" };
-  return { kind: "page", place: r.place, slug };
+  // #938 E1 without a script: a stop's departures steps the address asks for, opened in place (no address, no read)
+  const html = await openDeparturesSteps(r.place.html, o.open, { cache: o.api, timeoutMs: within() });
+  return { kind: "page", place: html === r.place.html ? r.place : { ...r.place, html }, slug };
 }
 
 async function deferredPage(lang: Lang, slug: string, placeholder: string, o: { readonly api: ApiCache; readonly index: ApiCache }, waitMs: number): Promise<PlacePageAnswer> {

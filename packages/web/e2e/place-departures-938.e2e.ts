@@ -20,6 +20,8 @@ import { startShell } from "./server.js";
 const PORT = 8859;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const PHONE = { width: 390, height: 844 };
+import ROAD_WEATHER from "../test/fixtures/api-snapshots/getWeatherRisk.json" with { type: "json" };
+
 const HBF = encodeURIComponent("de:05315:11201");
 
 let browser: Browser;
@@ -149,8 +151,10 @@ describe("#938 E1: Köln Hbf's departures, three more steps (a phone's browser)"
     const link = page.locator(`${STOP} details.pager[data-deps] a`).first();
     expect(await link.getAttribute("rel")).toBe("nofollow");
     const href = (await link.getAttribute("href")) ?? "";
-    expect(href).toMatch(new RegExp(`\\?stop=${HBF.replace(/%/gu, "%")}&departures=1$`, "u"));
-    await page.goto(`${BASE}${href}`);
+    // the board's own stop: Köln Hbf's, as the API's stop board names it (a platform under the station)
+    expect(href).toMatch(new RegExp(`\\?stop=${HBF}(?:%3A[^&]*)?&departures=1$`, "u"));
+    // the link is the page's own address with the step asked for (relative, as a browser resolves it)
+    await page.goto(new URL(href, page.url()).href);
     await unfold(page);
     const after = (await times(page)).length;
     expect(after).toBeGreaterThanOrEqual(before + STEP_MIN);
@@ -165,6 +169,8 @@ describe("#938 E1: Köln Hbf's departures, three more steps (a phone's browser)"
 /** What a page may print verbatim in German on any page (`language.e2e.ts`' list): the publishers' credit lines. */
 const VERBATIM: readonly string[] = [
   MTSK_CONSUMER_NOTE,
+  // the road-weather stations' own names as the API answers it (a DWD measuring point, printed as a name)
+  ...(ROAD_WEATHER as { readonly data: { readonly roadForecast: readonly { readonly name: string }[] } }).data.roadForecast.map((f) => f.name),
   ...Object.values(ATTRIBUTION).map((r) => datedAttribution(r.text, new Date())),
   ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote === undefined ? [] : [conditionAsRegistered(r.conditionNote.de, "de")])),
   // the register's English form, which the API answers every page not in German with (the road-weather disclaimer)
@@ -195,7 +201,11 @@ describe("#938 D1: a translated place page with Köln Hbf's departures opened sp
           expect(judge(lang, text, VERBATIM).map((f) => `${f.why} @ ${f.where}: ${f.text}`), where).toEqual([]);
         };
         await judgeNow(`${lang} three steps`);
-        await page.goto(`${BASE}${placePath(lang, "koeln")}?stop=${HBF}&departures=6`);
+        // the stop the fold reads: Köln Hbf's, as the API's stop board names it
+        const more = (await page.locator(`${STOP} details.pager[data-deps]`).first().getAttribute("data-more")) ?? "";
+        const stop = new URLSearchParams(more.split("?")[1] ?? "").get("stop") ?? "";
+        expect(stop.startsWith("de:05315:11201"), more).toBe(true);
+        await page.goto(`${BASE}${placePath(lang, "koeln")}?stop=${encodeURIComponent(stop)}&departures=6`);
         await unfold(page);
         // the end of the plan: no fold is left under the stop, the end line names the window's end
         expect(await page.locator("#pcard-stations .pager__end").count()).toBe(1);

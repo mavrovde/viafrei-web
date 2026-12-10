@@ -84,16 +84,55 @@ export function departuresAskOf(params: URLSearchParams): DeparturesAsk | null {
 export const departuresMoreOf = (lang: Lang, at: string, stop: string, after: string, steps: number): string =>
   `${CARD_MORE_ROUTE}?card=${DEPARTURES_CARD}&lang=${lang}&at=${encodeURIComponent(at)}&stop=${encodeURIComponent(stop)}&after=${encodeURIComponent(after)}&steps=${String(steps)}`;
 
+/** The page's own address with the stop's first `steps` steps opened (`placeOpenOf`): the fold's no-script link. */
+export const departuresOpenHref = (stop: string, steps: number): string => `?stop=${encodeURIComponent(stop)}&${DEPARTURES_CARD}=${String(steps)}`;
+
 /**
  * #938 E1: the fold under a stop's departures: the card pager's own `details.pager` (#1061), so the pager's one
  * script loads its step; `data-deps` tells the card refresh (#939) it is a stop's step, not a page of the card.
+ * Without a script the opened fold holds a link to the page with this step opened in place (`openDeparturesSteps`),
+ * which the script replaces with the step itself.
  */
 export function departuresFold(lang: Lang, at: string, stop: string, after: string, steps: number): string {
   const c = BLOCKS_COPY[lang].pager;
   return (
     `<details class="pcard__more pager" data-deps="1" data-more="${esc(departuresMoreOf(lang, at, stop, after, steps))}" data-loaded="${esc(c.loaded)}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
-    `<summary class="pcard__moresum">${esc(c.more)}</summary><div class="pcard__morebody"></div></details>`
+    `<summary class="pcard__moresum">${esc(c.more)}</summary><div class="pcard__morebody"><a href="${esc(departuresOpenHref(stop, steps))}" rel="nofollow">${esc(c.more)}</a></div></details>`
   );
+}
+
+/** A fold of `departuresFold`: its whole markup and its step's address (`data-more`, escaped). */
+const FOLD = /<details class="pcard__more pager" data-deps="1" data-more="([^"]*)"[^>]*><summary class="pcard__moresum">[^<]*<\/summary><div class="pcard__morebody">(?:(?!<\/div>)[\s\S])*<\/div><\/details>/gu;
+const unesc = (s: string): string => s.replace(/&quot;/gu, '"').replace(/&#39;/gu, "'").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&");
+
+/**
+ * #938 E1 without a script: a place page asked with `?stop=<id>&departures=N` (`placeOpenOf`) has that stop's first N
+ * steps opened in place, each read as the script reads it (`departuresStep`) and put where its fold stood, in order,
+ * the last one's fold (or the end line) closing the list. Only on that address, which is noindex and followed by no crawler (the link is nofollow).
+ * A step that does not arrive leaves its fold (and its link) as it was.
+ */
+export async function openDeparturesSteps(html: string, open: string | null | undefined, o: CardMoreOptions): Promise<string> {
+  const m = /^departures:([1-9])@(.+)$/u.exec(open ?? "");
+  if (m === null) return html;
+  const want = Number(m[1]);
+  const stop = m[2]!;
+  let out = html;
+  for (let step = 1; step <= want; step++) {
+    let found: { readonly whole: string; readonly ask: DeparturesAsk } | null = null;
+    for (const f of out.matchAll(FOLD)) {
+      const ask = departuresAskOf(new URLSearchParams(unesc(f[1]!).split("?")[1] ?? ""));
+      if (ask !== null && ask.stop === stop && ask.steps === step) {
+        found = { whole: f[0], ask };
+        break;
+      }
+    }
+    if (found === null) return out;
+    const body = await departuresStep(found.ask, o);
+    if (body === null || body === "") return out;
+    // the step in the fold's place: its rows, then its own fold (the next step) or the end line, as the digest did
+    out = out.replace(found.whole, () => body);
+  }
+  return out;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

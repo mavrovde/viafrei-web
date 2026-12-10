@@ -5,7 +5,7 @@
  * stop's opened steps; and the pager script is unchanged — no new script carries the steps.
  */
 import { describe, expect, it } from "vitest";
-import { DEPARTURES_MORE_HEADERS, DEPARTURES_STEPS_MAX, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, placeOpenOf } from "../src/lib/card-more.js";
+import { DEPARTURES_MORE_HEADERS, DEPARTURES_STEPS_MAX, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, openDeparturesSteps, placeOpenOf } from "../src/lib/card-more.js";
 import { createApiCache } from "../src/api/cache.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
 import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
@@ -94,6 +94,39 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
 
   it("the fold is the pager's own details, with the step words", () => {
     expect(departuresFold("en", AT, STOP, AFTER, 1)).toMatch(/^<details class="pcard__more pager" data-deps="1" data-more="[^"]+" data-loaded="More departures loaded" data-refreshed="[^"]+" data-failed="[^"]+"><summary class="pcard__moresum">More departures<\/summary>/u);
+  });
+
+  it("without a script: the fold holds a nofollow link to the page with the stop's step opened", () => {
+    const fold = departuresFold("de", AT, STOP, AFTER, 1);
+    expect(fold).toContain(`<div class="pcard__morebody"><a href="?stop=${encodeURIComponent(STOP)}&amp;departures=1" rel="nofollow">Weitere Abfahrten</a></div>`);
+    expect(departuresFold("de", AT, STOP, AFTER, 3)).toContain("&amp;departures=3\" rel=\"nofollow\"");
+  });
+
+  it("without a script: ?stop=<id>&departures=N opens the stop's first N steps in place, each read as the script reads it, the last one's fold linking to N+1", async () => {
+    // twenty departures a minute apart from 18:51: more than two steps of eight
+    const times = Array.from({ length: 20 }, (_, i) => new Date(Date.parse("2026-12-01T18:51:00Z") + i * 60_000).toISOString().replace(".000Z", "Z"));
+    const { m, o } = api(boards(times));
+    const page = `<ul><li>${departuresFold("de", AT, STOP, AFTER, 1)}</li><li>${departuresFold("de", AT, "de:other", AFTER, 1)}</li></ul>`;
+    expect(await openDeparturesSteps(page, null, o)).toBe(page);
+    expect(await openDeparturesSteps(page, "stations:2", o)).toBe(page);
+    expect(m.calls).toHaveLength(0);
+    const two = await openDeparturesSteps(page, `departures:2@${STOP}`, o);
+    // each step where its fold stood: two boards of eight, then the third step's fold
+    expect(two.match(/<table class="pcard__board">/gu)?.length).toBe(2);
+    expect(two.match(/<details class="pcard__more pager" data-deps="1"/gu)?.length).toBe(2);
+    expect(two.match(/<tr class="pcard__dep/gu)?.length).toBe(16);
+    // the third step stays a fold, its link asking for three; the other stop is untouched
+    expect(two).toContain(`?stop=${encodeURIComponent(STOP)}&amp;departures=3`);
+    expect(two).toContain(departuresFold("de", AT, "de:other", AFTER, 1));
+    expect(m.calls.map((c) => c.operationId)).toEqual(["listStopBoards", "listStopBoards"]);
+  });
+
+  it("without a script: the window's end closes the list; a read that fails leaves the fold and its link", async () => {
+    const end = await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:6@${STOP}`, api(boards([AFTER])).o);
+    expect(end).toContain('<p class="pcard__note pager__end">Keine weiteren Abfahrten bis 20:50 laut Fahrplan</p>');
+    const failed = api(() => problem(500));
+    const fold = departuresFold("de", AT, STOP, AFTER, 1);
+    expect(await openDeparturesSteps(fold, `departures:2@${STOP}`, failed.o)).toBe(fold);
   });
 
   it("the no-script ?stop=<id>&departures=N (1..6) is open=departures:N@<id>; anything else is nothing", () => {
