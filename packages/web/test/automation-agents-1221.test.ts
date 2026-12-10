@@ -13,9 +13,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { AUTOMATION_AGENTS, isAutomationAgent } from "../src/site/crawlers.js";
-import { personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
+import { BUDGET_REASONS, personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
 import { PLACE_FUEL_PATH } from "../src/lib/place-fuel.js";
-import { placeFuelApiRoute } from "../src/blocks/place-fuel.js";
+import { fuelNoteHtml, placeFuelApiRoute } from "../src/blocks/place-fuel.js";
 import { placeApi } from "./place-api-fake.js";
 import { exampleOf } from "./api-mock.js";
 import { API } from "./refresh-api.js";
@@ -84,6 +84,17 @@ describe("#1221: a client that declares automation starts no provider request", 
     expect(res.status).toBe(200);
     expect(m.asked).toHaveLength(1);
     expect(m.asked[0]).toMatch(/^http:\/\/api:8080\/v1\/refreshes \{"source":"fuel-prices-de","subject":\{"at":"pt:-?\d+\.\d{5},-?\d+\.\d{5}","snap":true\}\}$/u);
+  });
+
+  it("a spent budget (refused, budget reason): the newest prices held, and the card says live refresh is paused", async () => {
+    const d = placeApi({ respond: { getPlaceOverview: () => ({ status: 200, body: exampleOf("getPlaceOverview") }) } });
+    const refused: PostLike = () => Promise.resolve({ status: 201, json: () => Promise.resolve({ data: { state: "refused", reason: BUDGET_REASONS[0] } }) });
+    const res = await placeFuelApiRoute(new Request(`https://viafrei.de${PLACE_FUEL_PATH}?place=koeln&lang=de`, { headers: { "user-agent": PERSON_UAS[0]!, ...FETCH } }), { cache: d.cache, timeoutMs: 2_000, refreshUrl: API, refreshFetch: refused });
+    const body = await res.text();
+    expect(res.status).toBe(200);
+    expect(body).toContain('<p class="pcard__fresh pcard__fresh--paused">Die Live-Aktualisierung ist pausiert');
+    expect(fuelNoteHtml("en", null)).toBe("");
+    expect(fuelNoteHtml("de", { state: "pending", at: null, queue: { position: 2, etaMs: 90_000 } })).toContain("Position 2");
   });
 
   it("the person check consults the list (one list, no second copy in the web package)", () => {

@@ -1593,5 +1593,12 @@
     "limit": "Întrebați asistentul AI cu ViaFrei despre următoarele plecări",
     "refreshed": "Date actualizate, listă reîncărcată",
     "failed": "Nu s-a putut încărca – deschideți din nou pentru a reîncerca"
+  },
+  "fuelRefresh": {
+    "refreshed": "Prețurile tocmai au fost cerute din nou.",
+    "pending": "Prețurile actuale sunt cerute chiar acum.",
+    "queued": "Cererea dumneavoastră de prețuri așteaptă în coadă pe poziția {n} și va fi trimisă în aproximativ {t} – furnizorul permite o cerere pe minut.",
+    "unavailable": "Prețurile nu au putut fi cerute din nou acum. Aici este ultimul preț cunoscut, cu ora lui.",
+    "paused": "Actualizarea în timp real este întreruptă: bugetul nostru de cereri pentru actualizări în timp real este epuizat. Aici sunt ultimele prețuri salvate, fiecare cu ora lui."
   }
 }

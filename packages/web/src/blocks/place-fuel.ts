@@ -23,7 +23,8 @@ import { keyNotFound } from "../api/pending-operations.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
-import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
+import { duration } from "../home/tiles-render.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
 import { PLACE_FUEL_FRAGMENT_ON, placeFuelQuery } from "../lib/place-fuel.js";
 import { motorwayIpCell } from "../location/server.js";
 import type { GeoIp } from "../location/geoip.js";
@@ -359,8 +360,30 @@ export async function placeFuelApiRoute(req: Request, o: PlaceFuelApiOptions): P
   const grade = /grade=([a-z0-9_]{1,16})/.exec(q.grade)?.[1] ?? null;
   // #1188 AC 2: under a fuel station's own page its station is no row of the card (`not`, a page slug by its shape)
   const own = q.not === "" ? null : q.not.slice("&not=".length);
-  const card = renderPlaceFuel(lang, own === null ? f : withoutStation(f, own), grade, o.now?.());
+  const drawn = renderPlaceFuel(lang, own === null ? f : withoutStation(f, own), grade, o.now?.());
+  const card = drawn === FUEL_NONE ? drawn : withFuelNote(drawn, fuelNoteHtml(lang, note));
   return fuelAnswer(200, next === null || card === FUEL_NONE ? card : refillOf("place-fuel", card, next.delayMs ?? FUEL_FILL_MIN_MS, next.polls, next.head));
+}
+
+/**
+ * The refresh's outcome as one line under the prices (the main app's place card): asked just now, waiting (with the
+ * queue place when it waits), not answered, or paused (#1221, owner 2026-11-08: "if the limit is over we must show the
+ * last available data": the budget is spent, so the newest prices held stand, said so). Nothing when nothing was asked.
+ */
+export function fuelNoteHtml(lang: Lang, n: FuelNote | null): string {
+  if (n === null) return "";
+  const r = BLOCKS_COPY[lang].fuelRefresh;
+  const text =
+    n.state === "pending" && n.queue !== undefined && n.queue.position >= 1
+      ? fill(r.queued, { n: String(n.queue.position), t: duration(lang, Math.max(60, Math.ceil((n.queue.etaMs ?? 0) / 60_000) * 60)) })
+      : r[n.state];
+  return `<p class="pcard__fresh pcard__fresh--${n.state}">${esc(text)}</p>`;
+}
+
+/** The card with the note as its last line (inside its root element); no note leaves it as it is. */
+function withFuelNote(card: string, note: string): string {
+  const end = card.lastIndexOf("</div>");
+  return note === "" || end < 0 ? card : card.slice(0, end) + note + card.slice(end);
 }
 
 /**

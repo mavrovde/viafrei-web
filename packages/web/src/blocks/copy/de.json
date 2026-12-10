@@ -1566,5 +1566,12 @@
     "limit": "Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen",
     "refreshed": "Daten aktualisiert, Liste neu geladen",
     "failed": "Konnte nicht geladen werden – zum erneuten Versuch noch einmal öffnen"
+  },
+  "fuelRefresh": {
+    "refreshed": "Die Preise wurden eben neu abgefragt.",
+    "pending": "Die aktuellen Preise werden gerade abgefragt.",
+    "queued": "Ihre Preisabfrage wartet in der Warteschlange an Position {n} und wird in etwa {t} gestellt – der Anbieter erlaubt eine Abfrage pro Minute.",
+    "unavailable": "Die Preise konnten gerade nicht neu abgefragt werden. Hier steht der zuletzt bekannte Stand mit Uhrzeit.",
+    "paused": "Die Live-Aktualisierung ist pausiert: Unser Abfragebudget für Live-Aktualisierungen ist aufgebraucht. Hier stehen die zuletzt gespeicherten Preise, jeweils mit ihrer Uhrzeit."
   }
 }

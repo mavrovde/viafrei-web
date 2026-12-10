@@ -1566,5 +1566,12 @@
     "limit": "Vraag uw AI-assistent met ViaFrei naar verdere vertrektijden",
     "refreshed": "Gegevens bijgewerkt, lijst opnieuw geladen",
     "failed": "Kon niet worden geladen – open opnieuw om het nog eens te proberen"
+  },
+  "fuelRefresh": {
+    "refreshed": "De prijzen zijn zojuist opnieuw opgevraagd.",
+    "pending": "De actuele prijzen worden nu opgevraagd.",
+    "queued": "Je prijsaanvraag staat in de wachtrij op positie {n} en wordt over ongeveer {t} verstuurd – de aanbieder staat één aanvraag per minuut toe.",
+    "unavailable": "De prijzen konden nu niet opnieuw worden opgevraagd. Hier staat de laatst bekende stand met tijdstip.",
+    "paused": "Live bijwerken is gepauzeerd: ons verzoekbudget voor live-updates is op. Dit zijn de laatst opgeslagen prijzen, elk met hun tijd."
   }
 }

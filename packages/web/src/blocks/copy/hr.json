@@ -1593,5 +1593,12 @@
     "limit": "Za daljnje polaske pitajte svog AI asistenta s ViaFrei",
     "refreshed": "Podaci ažurirani, popis ponovno učitan",
     "failed": "Nije se moglo učitati – otvorite ponovno za novi pokušaj"
+  },
+  "fuelRefresh": {
+    "refreshed": "Cijene su upravo ponovno zatražene.",
+    "pending": "Trenutačne cijene upravo se traže.",
+    "queued": "Vaš zahtjev za cijenama čeka u redu na mjestu {n} i bit će poslan za otprilike {t} – pružatelj dopušta jedan zahtjev u minuti.",
+    "unavailable": "Cijene se trenutačno nisu mogle ponovno zatražiti. Ovo je posljednja poznata cijena s vremenom.",
+    "paused": "Ažuriranje uživo je pauzirano: naš proračun upita za ažuriranja uživo je potrošen. Ovdje su posljednje spremljene cijene, svaka sa svojim vremenom."
   }
 }

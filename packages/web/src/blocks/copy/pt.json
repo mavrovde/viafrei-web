@@ -1567,5 +1567,12 @@
     "limit": "Pergunte ao seu assistente de IA com o ViaFrei pelas partidas seguintes",
     "refreshed": "Dados atualizados, lista recarregada",
     "failed": "Não foi possível carregar – abra de novo para tentar outra vez"
+  },
+  "fuelRefresh": {
+    "refreshed": "Os preços acabaram de ser consultados de novo.",
+    "pending": "Os preços atuais estão a ser consultados neste momento.",
+    "queued": "O seu pedido de preços está na fila, na posição {n}, e será enviado dentro de cerca de {t} – o fornecedor permite um pedido por minuto.",
+    "unavailable": "Não foi possível voltar a consultar os preços neste momento. Aqui está o último preço conhecido, com a hora.",
+    "paused": "A atualização em direto está em pausa: o nosso orçamento de pedidos para atualizações em direto esgotou-se. Aqui estão os últimos preços guardados, cada um com a sua hora."
   }
 }

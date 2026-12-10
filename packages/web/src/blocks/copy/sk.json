@@ -1617,5 +1617,12 @@
     "limit": "Na ďalšie odchody sa opýtajte svojho AI asistenta s ViaFrei",
     "refreshed": "Údaje aktualizované, zoznam znova načítaný",
     "failed": "Nepodarilo sa načítať – pre nový pokus otvorte znova"
+  },
+  "fuelRefresh": {
+    "refreshed": "Ceny sa práve znova zistili.",
+    "pending": "Aktuálne ceny sa práve zisťujú.",
+    "queued": "Vaša požiadavka na ceny čaká v poradí na pozícii {n} a odošle sa asi o {t} – poskytovateľ povoľuje jednu požiadavku za minútu.",
+    "unavailable": "Ceny sa teraz nepodarilo znova zistiť. Toto je posledný známy stav s časom.",
+    "paused": "Živá aktualizácia je pozastavená: náš rozpočet dopytov na živé aktualizácie je vyčerpaný. Tu sú posledné uložené ceny, každá so svojím časom."
   }
 }

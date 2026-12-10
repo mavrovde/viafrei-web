@@ -1566,5 +1566,12 @@
     "limit": "Sonraki kalkışları ViaFrei ile yapay zekâ asistanınıza sorun",
     "refreshed": "Veriler güncellendi, liste yeniden yüklendi",
     "failed": "Yüklenemedi – yeniden denemek için tekrar açın"
+  },
+  "fuelRefresh": {
+    "refreshed": "Fiyatlar az önce yeniden soruldu.",
+    "pending": "Güncel fiyatlar şu anda soruluyor.",
+    "queued": "Fiyat isteğiniz kuyrukta {n}. sırada ve yaklaşık {t} içinde gönderilecek – sağlayıcı dakikada bir isteğe izin veriyor.",
+    "unavailable": "Fiyatlar şu anda yeniden sorulamadı. Burada saatiyle birlikte bilinen son fiyat var.",
+    "paused": "Canlı güncelleme duraklatıldı: canlı güncellemeler için sorgu bütçemiz tükendi. Burada son kaydedilen fiyatlar, her biri kendi saatiyle yer alıyor."
   }
 }

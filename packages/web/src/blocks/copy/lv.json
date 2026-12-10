@@ -1593,5 +1593,12 @@
     "limit": "Par nākamajām atiešanām jautājiet savam MI asistentam ar ViaFrei",
     "refreshed": "Dati atjaunināti, saraksts ielādēts no jauna",
     "failed": "Neizdevās ielādēt – atveriet vēlreiz, lai mēģinātu atkārtoti"
+  },
+  "fuelRefresh": {
+    "refreshed": "Cenas tikko tika pieprasītas no jauna.",
+    "pending": "Pašreizējās cenas tiek pieprasītas tieši tagad.",
+    "queued": "Jūsu cenu pieprasījums ir rindā {n}. vietā un tiks nosūtīts aptuveni pēc {t} – piegādātājs atļauj vienu pieprasījumu minūtē.",
+    "unavailable": "Cenas tikko neizdevās pieprasīt no jauna. Šī ir pēdējā zināmā cena ar tās laiku.",
+    "paused": "Tiešraides atjaunināšana ir apturēta: mūsu pieprasījumu budžets tiešraides atjauninājumiem ir iztērēts. Šeit ir pēdējās saglabātās cenas, katra ar savu laiku."
   }
 }

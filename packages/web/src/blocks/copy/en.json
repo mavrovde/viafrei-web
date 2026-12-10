@@ -1566,5 +1566,12 @@
     "limit": "Ask your AI assistant with ViaFrei for further departures",
     "refreshed": "Data updated, list reloaded",
     "failed": "Could not be loaded – open again to retry"
+  },
+  "fuelRefresh": {
+    "refreshed": "The prices were just asked for again.",
+    "pending": "The current prices are being asked for right now.",
+    "queued": "Your price request is queued at position {n} and will be sent in about {t} – the provider allows one request a minute.",
+    "unavailable": "The prices could not be asked for again just now. This is the last known price with its time.",
+    "paused": "Live refresh is paused: our request budget for live refreshes is spent. These are the last stored prices, each with its time."
   }
 }

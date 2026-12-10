@@ -1566,5 +1566,12 @@
     "limit": "Spørg din AI-assistent med ViaFrei om flere afgange",
     "refreshed": "Data opdateret, listen genindlæst",
     "failed": "Kunne ikke indlæses – åbn igen for at prøve igen"
+  },
+  "fuelRefresh": {
+    "refreshed": "Priserne er netop blevet hentet på ny.",
+    "pending": "De aktuelle priser hentes lige nu.",
+    "queued": "Din prisforespørgsel står i kø som nummer {n} og sendes om ca. {t} – udbyderen tillader én forespørgsel i minuttet.",
+    "unavailable": "Priserne kunne ikke hentes på ny lige nu. Her står den senest kendte pris med klokkeslæt.",
+    "paused": "Live-opdatering er sat på pause: vores forespørgselsbudget til live-opdateringer er brugt op. Her er de senest gemte priser, hver med sit tidspunkt."
   }
 }

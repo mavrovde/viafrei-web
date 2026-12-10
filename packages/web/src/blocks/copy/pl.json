@@ -1620,5 +1620,12 @@
     "limit": "O kolejne odjazdy zapytaj swojego asystenta AI z ViaFrei",
     "refreshed": "Dane zaktualizowane, lista wczytana ponownie",
     "failed": "Nie udało się wczytać – otwórz ponownie, aby spróbować jeszcze raz"
+  },
+  "fuelRefresh": {
+    "refreshed": "Ceny zostały właśnie pobrane ponownie.",
+    "pending": "Aktualne ceny są właśnie pobierane.",
+    "queued": "Twoje zapytanie o ceny czeka w kolejce na pozycji {n} i zostanie wysłane za ok. {t} – dostawca pozwala na jedno zapytanie na minutę.",
+    "unavailable": "Nie udało się teraz ponownie pobrać cen. Oto ostatni znany stan z godziną.",
+    "paused": "Aktualizacja na żywo jest wstrzymana: nasz budżet zapytań na aktualizacje na żywo został wyczerpany. Oto ostatnio zapisane ceny, każda ze swoim czasem."
   }
 }

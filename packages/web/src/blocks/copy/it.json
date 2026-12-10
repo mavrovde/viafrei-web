@@ -1567,5 +1567,12 @@
     "limit": "Chieda le partenze successive al suo assistente IA con ViaFrei",
     "refreshed": "Dati aggiornati, elenco ricaricato",
     "failed": "Impossibile caricare – riapra per riprovare"
+  },
+  "fuelRefresh": {
+    "refreshed": "I prezzi sono appena stati richiesti di nuovo.",
+    "pending": "I prezzi attuali sono in fase di richiesta.",
+    "queued": "La sua richiesta di prezzi è in coda in posizione {n} e sarà inviata tra circa {t} – il fornitore consente una richiesta al minuto.",
+    "unavailable": "Al momento non è stato possibile richiedere di nuovo i prezzi. Qui c’è l’ultimo prezzo noto con il suo orario.",
+    "paused": "L'aggiornamento in tempo reale è in pausa: il nostro budget di richieste per gli aggiornamenti in tempo reale è esaurito. Ecco gli ultimi prezzi salvati, ciascuno con il suo orario."
   }
 }

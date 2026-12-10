@@ -1566,5 +1566,12 @@
     "limit": "További indulásokért kérdezze AI-asszisztensét a ViaFrei segítségével",
     "refreshed": "Adatok frissítve, a lista újratöltve",
     "failed": "Nem sikerült betölteni – az újrapróbáláshoz nyissa meg újra"
+  },
+  "fuelRefresh": {
+    "refreshed": "Az árakat épp most kérdeztük le újra.",
+    "pending": "Az aktuális árak lekérdezése éppen folyamatban van.",
+    "queued": "Az árlekérése a sorban ezen a helyen áll: {n}, és kb. ennyi idő múlva megy el: {t} – a szolgáltató percenként egy lekérdezést enged.",
+    "unavailable": "Az árakat most nem sikerült újra lekérdezni. Ez az utolsó ismert ár az idejével.",
+    "paused": "Az élő frissítés szünetel: az élő frissítésekre szánt lekérdezési keretünk elfogyott. Itt a legutóbb tárolt árak láthatók, mindegyik a saját idejével."
   }
 }

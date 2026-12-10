@@ -45,6 +45,7 @@ export type BlocksCopy = {
   readonly refresh: Readonly<Record<keyof typeof de.refresh, string>>;
   /** The SID clickwrap (#707, the main app's `SID_COPY`): the gate's words and the notice beside the figures. */
   readonly sid: Readonly<Record<keyof typeof de.sid, string>>;
+  readonly fuelRefresh: Readonly<Record<keyof typeof de.fuelRefresh, string>>;
   /** A stop's next departures behind a fold (#938 E1, the main app's `ENTRIES_COPY` departures and pager words). */
   readonly pager: Readonly<Record<keyof typeof de.pager, string>>;
   readonly sources: Readonly<Record<keyof typeof de.sources, string>>;

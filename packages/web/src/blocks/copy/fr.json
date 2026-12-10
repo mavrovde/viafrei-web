@@ -1567,5 +1567,12 @@
     "limit": "Demandez les départs suivants à votre assistant IA avec ViaFrei",
     "refreshed": "Données mises à jour, liste rechargée",
     "failed": "Chargement impossible – rouvrez pour réessayer"
+  },
+  "fuelRefresh": {
+    "refreshed": "Les prix viennent d’être redemandés.",
+    "pending": "Les prix actuels sont demandés en ce moment.",
+    "queued": "Votre demande de prix est en file d’attente en position {n} et sera envoyée dans environ {t} – le fournisseur autorise une requête par minute.",
+    "unavailable": "Les prix n’ont pas pu être redemandés pour le moment. Voici le dernier prix connu avec son heure.",
+    "paused": "L'actualisation en direct est en pause : notre budget de requêtes pour les actualisations en direct est épuisé. Voici les derniers prix enregistrés, chacun avec son heure."
   }
 }

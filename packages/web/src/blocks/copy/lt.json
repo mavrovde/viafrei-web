@@ -1617,5 +1617,12 @@
     "limit": "Apie kitus išvykimus klauskite savo DI asistento su ViaFrei",
     "refreshed": "Duomenys atnaujinti, sąrašas įkeltas iš naujo",
     "failed": "Nepavyko įkelti – atidarykite dar kartą ir bandykite iš naujo"
+  },
+  "fuelRefresh": {
+    "refreshed": "Kainų ką tik paklausta iš naujo.",
+    "pending": "Dabartinių kainų kaip tik dabar klausiama.",
+    "queued": "Jūsų kainos užklausa eilėje {n} vietoje ir bus išsiųsta maždaug po {t} – tiekėjas leidžia vieną užklausą per minutę.",
+    "unavailable": "Kainų ką tik nepavyko užklausti iš naujo. Tai paskutinė žinoma kaina su jos laiku.",
+    "paused": "Tiesioginis atnaujinimas pristabdytas: mūsų užklausų biudžetas tiesioginiams atnaujinimams išnaudotas. Čia paskutinės išsaugotos kainos, kiekviena su savo laiku."
   }
 }
