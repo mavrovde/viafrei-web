@@ -33,6 +33,9 @@ import { alteredLineOf, pathsOf } from "./live-map.js";
 import { amenityLabel, FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { aheadBehind, youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
+import { roadGaps } from "./motorway-first.js";
+import { junctionLinkHtml, junctionNameHtml } from "./junction-name.js";
+import { facilityName } from "./motorway-around.js";
 
 /** A junction of the road, as `listMotorways` states it. */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -43,6 +46,8 @@ export type PlannedItem = { readonly title: string | null; readonly subtitle: st
 
 const nameHtml = (n: string): string => `<span translate="no">${esc(n)}</span>`;
 const svgName = (n: string): string => `<tspan translate="no">${esc(n)}</tspan>`;
+/** A junction named in the SVG's words, as {@link junctionNameHtml} names it, its name a `tspan`. */
+const svgJunction = (lang: Lang, n: string): string => junctionNameHtml(lang, n).replace(/<span translate="no">/gu, '<tspan translate="no">').replace(/<\/span>/gu, "</tspan>");
 const r1 = (n: number): string => String(Math.round(n * 10) / 10);
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -170,7 +175,7 @@ function pointMarks(lang: Lang, i: RoadMapInput): { readonly parking: PointMark[
     if (o === null || at === null || o["termsRequired"] === true) return [];
     const family = textOf(o["sourceFamily"]) ?? "";
     if (i.parking?.meta.attribution.some((a) => a.family === family && a.shareAlike === true) === true) return [];
-    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, textOf(o["name"])), family, amen: amenityLabel(lang, o["amenities"]) }];
+    return [{ p: frameOf(at.lat, at.lon), anchor: `mw-pk${String(k)}`, label: named(c.parking, facilityName(lang, textOf(o["name"]))), family, amen: amenityLabel(lang, o["amenities"]) }];
   });
   const charging = listOf(objOf(i.charging?.data)?.["sites"]).flatMap((v, k) => {
     const o = objOf(v);
@@ -351,7 +356,8 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     // M25: the DWD mark on the line, under it
     ...(warnD === "" ? [] : [`<path class="mw-warn" d="${warnD}" stroke-width="${r1(u * 2.2)}"/>`]),
     `<path class="mw-line" d="${d}" stroke-width="${r1(u * 0.7)}"/>`,
-    ...(first === undefined || last === undefined ? [] : [`<path class="mw-ends" d="${dot(first)}${dot(last)}" stroke-width="${r1(u * 1.3)}"/>`]),
+    // F4b: each chain's two ends capped in the line's colour, so a break reads as one
+    ...(chains.length === 0 ? [] : [`<path class="mw-ends" d="${chains.flatMap((ch) => [dot(ch[0]!), dot(ch.at(-1)!)]).join("")}" stroke-width="${r1(u * 1.3)}"/>`]),
     ...(jp.length === 0 ? [] : [`<path class="mw-junctions" d="${jp.map(dot).join("")}" stroke-width="${r1(u / 3)}"/>`]),
     ctx.over,
     // #891 (K1–K6): a ring on a drawn site's own point for what its publisher states present, under the site's dot
@@ -375,7 +381,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const ja = js[0];
   const jb = js.at(-1);
   const countedPart = countsDesc === "" ? "" : " " + esc(countsDesc) + ".";
-  const desc = first === undefined || last === undefined || ja === undefined || jb === undefined ? "" : `${fillHtml(c.desc, { a: svgName(ja.name), b: svgName(jb.name) }, { road })}${countedPart} ${esc(stand)}.`;
+  const desc = first === undefined || last === undefined || ja === undefined || jb === undefined ? "" : `${fillHtml(c.desc, { a: svgJunction(lang, ja.name), b: svgJunction(lang, jb.name) }, { road })}${countedPart} ${esc(stand)}.`;
   const svg =
     `<svg class="motorway__svg" viewBox="${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}" role="${links.length > 0 ? "group" : "img"}" aria-labelledby="mw-map-t${desc === "" ? "" : " mw-map-d"}" preserveAspectRatio="xMidYMid meet">` +
     `<title id="mw-map-t">${esc(fill(c.title, { road }))}</title>` +
@@ -415,11 +421,15 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   ]
     .filter((x, k, xs) => xs.indexOf(x) === k)
     .join("");
+  // F4b (today's `gapsHtml`): each break of the line, named from the junctions on either side of it
+  const gaps = roadGaps(lines, road, js);
+  const gapName = (j: RoadJunction): string => junctionNameHtml(lang, j.name);
+  const gapsHtml = gaps.length === 0 ? "" : `<ul class="motorway__gaps">${gaps.map((g) => `<li>${esc(fill(c.gap, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => gapName(g.a)).replace("\u0000b", () => gapName(g.b))}</li>`).join("")}</ul>`;
   return (
     `<figure class="motorway__map" aria-labelledby="mw-map-h">` +
     `<h2 class="motorway__h2" id="mw-map-h">${esc(c.head)}</h2>` +
     svg +
-    `<figcaption><ul class="motorway__legend" aria-label="${esc(c.legend)}">${keys.join("")}</ul>${i.you == null ? "" : youMapLegendHtml(lang, i.you)}<p class="motorway__note">${esc(stand)}</p><p class="motorway__note">${esc(c.schematic)}</p>` +
+    `<figcaption><ul class="motorway__legend" aria-label="${esc(c.legend)}">${keys.join("")}</ul>${i.you == null ? "" : youMapLegendHtml(lang, i.you)}<p class="motorway__note">${esc(stand)}</p><p class="motorway__note">${esc(c.schematic)}</p>${gapsHtml}` +
     (notDrawn === 0 ? "" : `<p class="motorway__note">${esc(fill(c.notDrawn, { n: notDrawn }))}</p>`) +
     `<div class="motorway__mapsrc"><p class="motorway__subhead">${esc(c.sources)}</p>${VG2500_CREDIT_DE}${credits}</div></figcaption>` +
     `</figure>`
@@ -599,7 +609,7 @@ export function faqHtml(lang: Lang, road: string, counts: RoadCounts, junctions:
     if (x.count === 0) return `${dt}<dd>${fillHtml(x.no, { road: nameHtml(road) }, { stand })}</dd>`;
     const at = junctionsOf(junctions ?? [], reports, x.card)
       .slice(0, FAQ_JUNCTIONS_MAX)
-      .map((j) => `<a href="${esc(exitHref(lang, road, j))}" translate="no">${esc(j.name)}</a>`);
+      .map((j) => junctionLinkHtml(lang, j.name, exitHref(lang, road, j)));
     const where = at.length === 0 ? "" : ` ${fillHtml(c.at, { list: at.join(", ") })}`;
     return `${dt}<dd>${fillHtml(x.yes, { road: nameHtml(road) }, { stand, counts: plural(lang, x.word, x.count) })}${where}</dd>`;
   });
@@ -695,7 +705,7 @@ function siteExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   const c = BLOCKS_COPY[lang].mw.ask;
   const road = nameHtml(i.road);
   const out: QA[] = [];
-  const at = (j: { readonly name: string } | null): string => (j === null ? "" : "(" + fillHtml(BLOCKS_COPY[lang].mw.parking.at, { junction: nameHtml(j.name) }) + ")");
+  const at = (j: { readonly name: string } | null): string => (j === null ? "" : "(" + fillHtml(BLOCKS_COPY[lang].mw.parking.at, { junction: junctionNameHtml(lang, j.name) }) + ")");
   const truck = i.truck ?? null;
   if (truck !== null && i.parking !== undefined && i.parking !== null) {
     const name = nameHtml(truck.name ?? BLOCKS_COPY[lang].place.parking.kind.truck);
@@ -719,7 +729,7 @@ function routeExample(lang: Lang, i: AskInput): QA[] {
   const road = nameHtml(i.road);
   const km = roadLengthKm(js);
   const along = km === null ? "" : ` ${esc(fill(c.aRouteKm, { km: distanceText(lang, km * 1000) }))}`;
-  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: nameHtml(a.name), b: nameHtml(b.name) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, source: sourceOf(i.list, "bast_lcl") }];
+  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: junctionNameHtml(lang, a.name), b: junctionNameHtml(lang, b.name) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, source: sourceOf(i.list, "bast_lcl") }];
 }
 
 /** One example: the question, the answer, its source line, and the connect note. */

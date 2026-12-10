@@ -447,6 +447,7 @@
       "title": "Mapa esquemático da {road}",
       "desc": "A {road} de {a} a {b}, desenhada de forma esquemática pelos seus nós, com os cortes, as obras e as filas comunicados.",
       "schematic": "Esquemático: a linha une os pontos da Location Code List pela sua ordem – não está à escala, não é um mapa de navegação. Onde a lista tem uma lacuna, a linha também é interrompida.",
+      "gap": "Interrompida entre {a} e {b}: a Location Code List não indica nenhum traçado entre eles, por isso não desenhamos aí nenhuma linha.",
       "sources": "Fontes do mapa",
       "legend": "Legenda",
       "closure": "Corte",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": " ({n} deles de ligação entre autoestradas)",
         "other": " ({n} deles de ligação entre autoestradas)"
+      },
+      "gap": "; o seu traçado está interrompido entre {a} e {b}",
+      "gaps2": "; o seu traçado está interrompido entre {a} e {b} e entre {c} e {d}",
+      "gapsN": {
+        "one": "; o seu traçado está interrompido em {n} ponto",
+        "other": "; o seu traçado está interrompido em {n} pontos"
       },
       "end": "."
     },
@@ -1319,6 +1326,7 @@
       "liftUnknown": "estado desconhecido",
       "liftReason": "Motivo: {r}",
       "liftNumber": "equipamento n.º {n}",
+      "liftPlatform": "linha {p}",
       "liftsNone": "Não há elevadores nem escadas rolantes registados para esta estação.",
       "liftsError": "Os elevadores e escadas rolantes não podem ser lidos agora.",
       "liftKind": {

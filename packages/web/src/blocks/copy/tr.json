@@ -447,6 +447,7 @@
       "title": "{road} şematik haritası",
       "desc": "{a} ile {b} arasındaki {road}, kavşakları üzerinden şematik olarak çizilmiş; bildirilen kapanmalar, yol çalışmaları ve trafik sıkışıklıklarıyla.",
       "schematic": "Şematik: çizgi, Location Code List noktalarını sırasıyla birleştirir – ölçekli değildir, navigasyon haritası değildir. Listede boşluk olan yerde çizgi de kesilir.",
+      "gap": "{a} ile {b} arasında kesinti: Location Code List bu aralıkta bir güzergâh vermiyor, bu yüzden çizgi çizmiyoruz.",
       "sources": "Haritanın kaynakları",
       "legend": "Açıklama",
       "closure": "Kapanma",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": ", bunlardan {n} tanesi otoyol kavşağı",
         "other": ", bunlardan {n} tanesi otoyol kavşağı"
+      },
+      "gap": "; güzergâh {a} ile {b} arasında kesiliyor",
+      "gaps2": "; güzergâh {a} ile {b} ve {c} ile {d} arasında kesiliyor",
+      "gapsN": {
+        "one": "; güzergâh {n} yerde kesiliyor",
+        "other": "; güzergâh {n} yerde kesiliyor"
       },
       "end": "."
     },
@@ -1318,6 +1325,7 @@
       "liftUnknown": "durumu bilinmiyor",
       "liftReason": "Neden: {r}",
       "liftNumber": "tesis no. {n}",
+      "liftPlatform": "peron {p}",
       "liftsNone": "Bu istasyon için kayıtlı asansör veya yürüyen merdiven yok.",
       "liftsError": "Asansörler ve yürüyen merdivenler şu anda okunamıyor.",
       "liftKind": {

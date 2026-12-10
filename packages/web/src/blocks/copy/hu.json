@@ -447,6 +447,7 @@
       "title": "Sematikus térkép – {road}",
       "desc": "{road}: {a} – {b}, sematikusan a csomópontjain át rajzolva, a bejelentett lezárásokkal, útépítésekkel és dugókkal.",
       "schematic": "Sematikus: a vonal a Location Code List pontjait köti össze sorrendjükben – nem méretarányos, nem navigációs térkép. Ahol a listában hézag van, ott a vonal is megszakad.",
+      "gap": "Megszakad a(z) {a} – {b} szakaszon: a Location Code List itt nem ad meg nyomvonalat, ezért ott nem rajzolunk vonalat.",
       "sources": "A térkép forrásai",
       "legend": "Jelmagyarázat",
       "closure": "Lezárás",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": " (ebből autópálya-csomópont: {n})",
         "other": " (ebből autópálya-csomópont: {n})"
+      },
+      "gap": "; a nyomvonala megszakad a(z) {a} – {b} szakaszon",
+      "gaps2": "; a nyomvonala megszakad a(z) {a} – {b} és a(z) {c} – {d} szakaszon",
+      "gapsN": {
+        "one": "; a nyomvonala ennyi helyen szakad meg: {n}",
+        "other": "; a nyomvonala ennyi helyen szakad meg: {n}"
       },
       "end": "."
     },
@@ -1318,6 +1325,7 @@
       "liftUnknown": "állapota ismeretlen",
       "liftReason": "Ok: {r}",
       "liftNumber": "berendezés száma: {n}",
+      "liftPlatform": "vágány: {p}",
       "liftsNone": "Ehhez az állomáshoz nincs nyilvántartott lift vagy mozgólépcső.",
       "liftsError": "A liftek és mozgólépcsők most nem olvashatók.",
       "liftKind": {

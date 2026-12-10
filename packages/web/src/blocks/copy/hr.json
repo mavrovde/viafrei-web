@@ -461,6 +461,7 @@
       "title": "Shematska karta autoceste {road}",
       "desc": "Autocesta {road}, dionica {a} – {b}, shematski ucrtana kroz svoje čvorove, s prijavljenim zatvaranjima, radovima na cesti i zastojima.",
       "schematic": "Shematski: crta spaja točke Location Code List po redu – nije u mjerilu i nije navigacijska karta. Gdje popis ima prazninu, i crta je prekinuta.",
+      "gap": "Prekinuto na dionici {a} – {b}: Location Code List ondje ne navodi trasu, pa ne crtamo crtu.",
       "sources": "Izvori karte",
       "legend": "Legenda",
       "closure": "Zatvaranje",
@@ -614,6 +615,13 @@
         "one": " (od toga {n} križanje autocesta)",
         "few": " (od toga {n} križanja autocesta)",
         "other": " (od toga {n} križanja autocesta)"
+      },
+      "gap": "; trasa je prekinuta na dionici {a} – {b}",
+      "gaps2": "; trasa je prekinuta na dionicama {a} – {b} i {c} – {d}",
+      "gapsN": {
+        "one": "; trasa je prekinuta na {n} mjestu",
+        "few": "; trasa je prekinuta na {n} mjesta",
+        "other": "; trasa je prekinuta na {n} mjesta"
       },
       "end": "."
     },
@@ -1351,6 +1359,7 @@
       "liftUnknown": "stanje nepoznato",
       "liftReason": "Razlog: {r}",
       "liftNumber": "uređaj br. {n}",
+      "liftPlatform": "kolosijek {p}",
       "liftsNone": "Za ovaj kolodvor nisu evidentirana dizala ni pokretne stepenice.",
       "liftsError": "Dizala i pokretne stepenice trenutačno se ne mogu pročitati.",
       "liftKind": {

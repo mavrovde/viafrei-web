@@ -219,7 +219,9 @@ export function listMotorways(q: URLSearchParams): unknown {
     const s = summaryOf(road);
     const exits = exitsOf(road);
     const named = exits.filter((x) => x.name !== "");
-    const ends = named.length < 2 || named[0]!.name === named[named.length - 1]!.name ? null : { from: named[0]!.name, to: named[named.length - 1]!.name };
+    // the route's ends by their places, as the recorded answer names them ("Füssen – Flensburg/Harrislee"), never a junction's type word
+    const town = (n: string): string => n.replace(/^(?:AS|AK|AD)\.?\s+/u, "");
+    const ends = named.length < 2 || named[0]!.name === named[named.length - 1]!.name ? null : { from: town(named[0]!.name), to: town(named[named.length - 1]!.name) };
     const states = [...new Set(exits.flatMap((x) => (x.state === null ? [] : [x.state])))];
     const points = motorwayPoints(road);
     const km = kmOf(points);

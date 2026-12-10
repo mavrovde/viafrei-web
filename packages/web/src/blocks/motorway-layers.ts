@@ -30,6 +30,7 @@ import { distanceText } from "./place-fuel.js";
 import { cardHtml, freshHtml, freshIcon, listHtml } from "./motorway-card.js";
 import { sidRoadGateHtml } from "../lib/sid.js";
 import { keptOf, youListHtml, type PageYou } from "./motorway-you.js";
+import { junctionNameHtml } from "./junction-name.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 export type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
@@ -77,7 +78,7 @@ export function nearestJunction(js: readonly LayerJunction[], at: { readonly lat
 /** "at AS Pocking", or "along the road" when no junction is known (today's `atJunction`). */
 function atJunctionHtml(lang: Lang, j: LayerJunction | null): string {
   const c = BLOCKS_COPY[lang].mw.parking;
-  return j === null ? esc(c.along) : esc(fill(c.at, { junction: "\u0000" })).replace("\u0000", nameHtml(j.name));
+  return j === null ? esc(c.along) : esc(fill(c.at, { junction: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, j.name));
 }
 
 /** The answer's credit lines for the families of the rows shown, each family once. */

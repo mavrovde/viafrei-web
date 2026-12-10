@@ -447,6 +447,7 @@
       "title": "Carte schématique de l’{road}",
       "desc": "L’{road} de {a} à {b}, tracée schématiquement par ses sorties, avec les fermetures, travaux et bouchons signalés.",
       "schematic": "Schéma : la ligne relie les points de la Location Code List dans leur ordre – pas à l’échelle, pas une carte de navigation. Là où la liste présente une lacune, la ligne s’interrompt aussi.",
+      "gap": "Interrompue entre {a} et {b} : la Location Code List ne donne pas de tracé entre les deux, nous n’y traçons donc pas de ligne.",
       "sources": "Sources de la carte",
       "legend": "Légende",
       "closure": "Fermeture",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": " (dont {n} échangeur)",
         "other": " (dont {n} échangeurs)"
+      },
+      "gap": "; son tracé est interrompu entre {a} et {b}",
+      "gaps2": "; son tracé est interrompu entre {a} et {b} et entre {c} et {d}",
+      "gapsN": {
+        "one": "; son tracé est interrompu à {n} endroit",
+        "other": "; son tracé est interrompu à {n} endroits"
       },
       "end": "."
     },
@@ -1319,6 +1326,7 @@
       "liftUnknown": "état inconnu",
       "liftReason": "Motif : {r}",
       "liftNumber": "équipement n° {n}",
+      "liftPlatform": "voie {p}",
       "liftsNone": "Aucun ascenseur ni escalier mécanique n'est répertorié pour cette gare.",
       "liftsError": "Les ascenseurs et escaliers mécaniques ne sont pas lisibles pour le moment.",
       "liftKind": {

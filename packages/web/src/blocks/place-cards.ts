@@ -22,6 +22,7 @@
  * (`pcard__ask`, the digest's `card()` words), the cards an assistant can also watch a second line, then the "only with
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
+import { junctionNameHtml } from "./junction-name.js";
 import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
 import { metaOf } from "../home/germany-now.js";
@@ -618,7 +619,7 @@ function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now:
   });
   const notes = [slippery ? c.slipNote : `${none.charAt(0).toUpperCase()}${none.slice(1)}.`, c.point].map((n) => note(n)).join("");
   const stale = now.getTime() - runAt.getTime() > 4 * HOUR_MS ? `${esc(c.stale)} ` : "";
-  return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p><p class="pcard__note">${fillNameHtml(c.hoursHead, "station", str(nearest.s["name"]) ?? "")}</p><ul class="pcard__deps">${rows.join("")}</ul>${slippery ? list(lines) : ""}${notes}</div>`;
+  return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p><p class="pcard__note">${esc(fill(c.hoursHead, { station: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, str(nearest.s["name"]) ?? ""))}</p><ul class="pcard__deps">${rows.join("")}</ul>${slippery ? list(lines) : ""}${notes}</div>`;
 }
 
 /** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */

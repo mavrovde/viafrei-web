@@ -475,6 +475,7 @@
       "title": "Schematyczna mapa {road}",
       "desc": "{road} na trasie {a} – {b}, narysowana schematycznie przez jej węzły, ze zgłoszonymi zamknięciami, robotami drogowymi i korkami.",
       "schematic": "Schematycznie: linia łączy punkty Location Code List w ich kolejności – nie w skali, to nie mapa do nawigacji. Gdzie lista ma lukę, linia też jest przerwana.",
+      "gap": "Przerwa na odcinku {a} – {b}: Location Code List nie podaje tam przebiegu, więc nie rysujemy linii.",
       "sources": "Źródła mapy",
       "legend": "Legenda",
       "closure": "Zamknięcie",
@@ -637,6 +638,14 @@
         "few": " (w tym {n} skrzyżowania autostrad)",
         "many": " (w tym {n} skrzyżowań autostrad)",
         "other": " (w tym {n} skrzyżowania autostrad)"
+      },
+      "gap": "; przebieg jest przerwany na odcinku {a} – {b}",
+      "gaps2": "; przebieg jest przerwany na odcinkach {a} – {b} oraz {c} – {d}",
+      "gapsN": {
+        "one": "; przebieg jest przerwany w {n} miejscu",
+        "few": "; przebieg jest przerwany w {n} miejscach",
+        "many": "; przebieg jest przerwany w {n} miejscach",
+        "other": "; przebieg jest przerwany w {n} miejsca"
       },
       "end": "."
     },
@@ -1384,6 +1393,7 @@
       "liftUnknown": "stan nieznany",
       "liftReason": "Przyczyna: {r}",
       "liftNumber": "urządzenie nr {n}",
+      "liftPlatform": "tor {p}",
       "liftsNone": "Dla tej stacji nie zarejestrowano wind ani schodów ruchomych.",
       "liftsError": "Wind i schodów ruchomych nie da się teraz odczytać.",
       "liftKind": {

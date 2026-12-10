@@ -447,6 +447,7 @@
       "title": "Mapa esquemático de la {road}",
       "desc": "La {road} de {a} a {b}, dibujada de forma esquemática por sus salidas, con los cierres, obras y atascos notificados.",
       "schematic": "Esquema: la línea une los puntos de la Location Code List en su orden; no está a escala y no es un mapa de navegación. Donde la lista tiene un hueco, la línea también se interrumpe.",
+      "gap": "Interrumpida entre {a} y {b}: la Location Code List no da ningún recorrido entre ambos, así que no dibujamos línea.",
       "sources": "Fuentes del mapa",
       "legend": "Leyenda",
       "closure": "Cierre",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": " ({n} de ellos, enlace entre autopistas)",
         "other": " ({n} de ellos, enlaces entre autopistas)"
+      },
+      "gap": "; su recorrido se interrumpe entre {a} y {b}",
+      "gaps2": "; su recorrido se interrumpe entre {a} y {b} y entre {c} y {d}",
+      "gapsN": {
+        "one": "; su recorrido se interrumpe en {n} punto",
+        "other": "; su recorrido se interrumpe en {n} puntos"
       },
       "end": "."
     },
@@ -1319,6 +1326,7 @@
       "liftUnknown": "estado desconocido",
       "liftReason": "Motivo: {r}",
       "liftNumber": "instalación n.º {n}",
+      "liftPlatform": "vía {p}",
       "liftsNone": "No hay ascensores ni escaleras mecánicas registrados para esta estación.",
       "liftsError": "Los ascensores y escaleras mecánicas no se pueden leer en este momento.",
       "liftKind": {

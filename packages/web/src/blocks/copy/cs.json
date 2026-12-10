@@ -465,6 +465,7 @@
       "title": "Schematická mapa {road}",
       "desc": "{road} v trase {a} – {b}, schematicky nakreslená přes své křižovatky, s hlášenými uzavírkami, pracemi na silnici a kolonami.",
       "schematic": "Schematicky: čára spojuje body Location Code List v jejich pořadí – ne v měřítku, není to navigační mapa. Kde má seznam mezeru, je přerušena i čára.",
+      "gap": "Přerušeno v úseku {a} – {b}: Location Code List mezi nimi neuvádí průběh, proto tam nekreslíme čáru.",
       "sources": "Zdroje mapy",
       "legend": "Legenda",
       "closure": "Uzavírka",
@@ -618,6 +619,13 @@
         "one": " (z toho {n} dálniční křižovatka)",
         "few": " (z toho {n} dálniční křižovatky)",
         "other": " (z toho {n} dálničních křižovatek)"
+      },
+      "gap": "; průběh je přerušen v úseku {a} – {b}",
+      "gaps2": "; průběh je přerušen v úsecích {a} – {b} a {c} – {d}",
+      "gapsN": {
+        "one": "; průběh je přerušen na {n} místě",
+        "few": "; průběh je přerušen na {n} místech",
+        "other": "; průběh je přerušen na {n} místech"
       },
       "end": "."
     },
@@ -1358,6 +1366,7 @@
       "liftUnknown": "stav neznámý",
       "liftReason": "Důvod: {r}",
       "liftNumber": "zařízení č. {n}",
+      "liftPlatform": "kolej {p}",
       "liftsNone": "Pro tuto stanici nejsou evidovány žádné výtahy ani eskalátory.",
       "liftsError": "Výtahy a eskalátory teď nelze přečíst.",
       "liftKind": {

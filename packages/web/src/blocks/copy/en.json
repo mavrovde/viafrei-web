@@ -447,6 +447,7 @@
       "title": "Schematic map of the {road}",
       "desc": "The {road} from {a} to {b}, drawn schematically through its junctions, with the reported closures, roadworks and jams.",
       "schematic": "Schematic: the line joins the points of the Location Code List in their order – not to scale, not a navigation map. Where the list has a gap, the line breaks too.",
+      "gap": "Broken between {a} and {b}: the Location Code List gives no course in between, so we draw no line there.",
       "sources": "Map sources",
       "legend": "Legend",
       "closure": "Closure",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": " ({n} of them an interchange)",
         "other": " ({n} of them interchanges)"
+      },
+      "gap": "; its course is broken between {a} and {b}",
+      "gaps2": "; its course is broken between {a} and {b} and between {c} and {d}",
+      "gapsN": {
+        "one": "; its course is broken in {n} place",
+        "other": "; its course is broken in {n} places"
       },
       "end": "."
     },
@@ -1318,6 +1325,7 @@
       "liftUnknown": "state unknown",
       "liftReason": "Reason: {r}",
       "liftNumber": "unit no. {n}",
+      "liftPlatform": "platform {p}",
       "liftsNone": "No lifts or escalators are listed for this station.",
       "liftsError": "The lifts and escalators cannot be read right now.",
       "liftKind": {

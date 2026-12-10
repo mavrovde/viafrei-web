@@ -447,6 +447,7 @@
       "title": "Schematische Karte der {road}",
       "desc": "Die {road} von {a} bis {b}, schematisch über ihre Anschlussstellen gezeichnet, mit den gemeldeten Sperrungen, Baustellen und Staus.",
       "schematic": "Schematisch: Die Linie verbindet die Punkte der Location Code List in ihrer Reihenfolge – nicht maßstabsgetreu, keine Navigationskarte. Wo die Liste eine Lücke hat, ist auch die Linie unterbrochen.",
+      "gap": "Unterbrochen zwischen {a} und {b}: Dazwischen führt die Location Code List keinen Verlauf, deshalb zeichnen wir keine Linie.",
       "sources": "Quellen der Karte",
       "legend": "Legende",
       "closure": "Sperrung",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": " (davon {n} Kreuz oder Dreieck)",
         "other": " (davon {n} Kreuze und Dreiecke)"
+      },
+      "gap": "; ihr Verlauf ist zwischen {a} und {b} unterbrochen",
+      "gaps2": "; ihr Verlauf ist zwischen {a} und {b} sowie zwischen {c} und {d} unterbrochen",
+      "gapsN": {
+        "one": "; ihr Verlauf ist an {n} Stelle unterbrochen",
+        "other": "; ihr Verlauf ist an {n} Stellen unterbrochen"
       },
       "end": "."
     },
@@ -1318,6 +1325,7 @@
       "liftUnknown": "Zustand unbekannt",
       "liftReason": "Grund: {r}",
       "liftNumber": "Anlage Nr. {n}",
+      "liftPlatform": "Gleis {p}",
       "liftsNone": "Für diesen Bahnhof sind keine Aufzüge und Fahrtreppen verzeichnet.",
       "liftsError": "Die Aufzüge und Fahrtreppen sind gerade nicht lesbar.",
       "liftKind": {

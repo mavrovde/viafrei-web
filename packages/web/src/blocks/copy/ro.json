@@ -461,6 +461,7 @@
       "title": "Hartă schematică a {road}",
       "desc": "{road} de la {a} la {b}, desenată schematic prin nodurile sale, cu închiderile, lucrările și ambuteiajele raportate.",
       "schematic": "Schematic: linia unește punctele din Location Code List în ordinea lor – nu la scară, nu o hartă de navigație. Unde lista are un gol, și linia este întreruptă.",
+      "gap": "Întrerupt între {a} și {b}: pe această porțiune Location Code List nu indică un traseu, așa că nu desenăm nicio linie.",
       "sources": "Sursele hărții",
       "legend": "Legendă",
       "closure": "Închidere",
@@ -614,6 +615,13 @@
         "one": " (dintre care {n} nod de autostrăzi)",
         "few": " (dintre care {n} noduri de autostrăzi)",
         "other": " (dintre care {n} de noduri de autostrăzi)"
+      },
+      "gap": "; traseul este întrerupt între {a} și {b}",
+      "gaps2": "; traseul este întrerupt între {a} și {b} și între {c} și {d}",
+      "gapsN": {
+        "one": "; traseul este întrerupt în {n} loc",
+        "few": "; traseul este întrerupt în {n} locuri",
+        "other": "; traseul este întrerupt în {n} de locuri"
       },
       "end": "."
     },
@@ -1351,6 +1359,7 @@
       "liftUnknown": "stare necunoscută",
       "liftReason": "Motiv: {r}",
       "liftNumber": "instalația nr. {n}",
+      "liftPlatform": "peronul {p}",
       "liftsNone": "Pentru această gară nu sunt înregistrate lifturi sau scări rulante.",
       "liftsError": "Lifturile și scările rulante nu pot fi citite acum.",
       "liftKind": {

@@ -22,6 +22,7 @@ import { creditsFor, listMore } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
+import { junctionNameHtml } from "./junction-name.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
@@ -71,9 +72,9 @@ const mapOf = (lang: Lang, v: unknown): string => {
 };
 
 /** A junction named as today's rows name it, linked to its row in the route ("Sausneskamp (1)"). */
-function junctionLinkHtml(j: AlongJunction): string {
+function junctionLinkHtml(lang: Lang, j: AlongJunction): string {
   const no = j.number === null ? "" : ` (${nameHtml(j.number)})`;
-  return `<a class="mw-in" href="#${esc(junctionAnchor(j))}">${nameHtml(j.name)}${no}</a>`;
+  return `<a class="mw-in" href="#${esc(junctionAnchor(j))}">${junctionNameHtml(lang, j.name)}${no}</a>`;
 }
 
 /** The where line of a row placed between two junctions (or at one), with its Land, as the page's entries write it. */
@@ -443,7 +444,7 @@ export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const c = BLOCKS_COPY[lang].mw;
   const rows = items.map((x, k) => {
     const j = junctionOf(x["junction"]);
-    const at = j === null ? esc(c.parking.along) : fillHtml(c.parking.at, { junction: junctionLinkHtml(j) });
+    const at = j === null ? esc(c.parking.along) : fillHtml(c.parking.at, { junction: junctionLinkHtml(lang, j) });
     return `<li id="mw-cam${String(k)}">${nameHtml(strOr(x["label"], ""))} · ${at}${mapOf(lang, x["location"])}</li>`;
   });
   const viewOn = str(p["viewOn"]);

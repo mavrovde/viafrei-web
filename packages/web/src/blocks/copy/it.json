@@ -447,6 +447,7 @@
       "title": "Mappa schematica della {road}",
       "desc": "La {road} da {a} a {b}, disegnata in modo schematico attraverso i suoi svincoli, con le chiusure, i lavori e le code segnalati.",
       "schematic": "Schematica: la linea unisce i punti della Location Code List nel loro ordine – non in scala, non è una mappa di navigazione. Dove l’elenco ha una lacuna, anche la linea si interrompe.",
+      "gap": "Interrotta tra {a} e {b}: la Location Code List non indica alcun tracciato in mezzo, quindi lì non disegniamo alcuna linea.",
       "sources": "Fonti della mappa",
       "legend": "Legenda",
       "closure": "Chiusura",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": " (di cui {n} interconnessione)",
         "other": " (di cui {n} interconnessioni)"
+      },
+      "gap": "; il suo tracciato è interrotto tra {a} e {b}",
+      "gaps2": "; il suo tracciato è interrotto tra {a} e {b} e tra {c} e {d}",
+      "gapsN": {
+        "one": "; il suo tracciato è interrotto in {n} punto",
+        "other": "; il suo tracciato è interrotto in {n} punti"
       },
       "end": "."
     },
@@ -1319,6 +1326,7 @@
       "liftUnknown": "stato sconosciuto",
       "liftReason": "Motivo: {r}",
       "liftNumber": "impianto n. {n}",
+      "liftPlatform": "binario {p}",
       "liftsNone": "Per questa stazione non sono registrati ascensori né scale mobili.",
       "liftsError": "Gli ascensori e le scale mobili non sono leggibili al momento.",
       "liftKind": {

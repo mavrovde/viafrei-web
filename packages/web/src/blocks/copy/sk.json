@@ -475,6 +475,7 @@
       "title": "Schematická mapa diaľnice {road}",
       "desc": "Diaľnica {road} v úseku {a} – {b}, nakreslená schematicky cez jej križovatky, s hlásenými uzávierkami, prácami na ceste a kolónami.",
       "schematic": "Schematicky: čiara spája body Location Code List v ich poradí – nie v mierke, nie je to navigačná mapa. Kde má zoznam medzeru, je prerušená aj čiara.",
+      "gap": "Prerušené v úseku {a} – {b}: Location Code List tam neuvádza priebeh, preto tam nekreslíme čiaru.",
       "sources": "Zdroje mapy",
       "legend": "Legenda",
       "closure": "Uzávierka",
@@ -632,6 +633,14 @@
         "few": " (z toho {n} diaľničné uzly)",
         "many": " (z toho {n} diaľničného uzla)",
         "other": " (z toho {n} diaľničných uzlov)"
+      },
+      "gap": "; priebeh je prerušený v úseku {a} – {b}",
+      "gaps2": "; priebeh je prerušený v úsekoch {a} – {b} a {c} – {d}",
+      "gapsN": {
+        "one": "; priebeh je prerušený na {n} mieste",
+        "few": "; priebeh je prerušený na {n} miestach",
+        "many": "; priebeh je prerušený na {n} miestach",
+        "other": "; priebeh je prerušený na {n} miestach"
       },
       "end": "."
     },
@@ -1376,6 +1385,7 @@
       "liftUnknown": "stav neznámy",
       "liftReason": "Dôvod: {r}",
       "liftNumber": "zariadenie č. {n}",
+      "liftPlatform": "koľaj {p}",
       "liftsNone": "Pre túto stanicu nie sú evidované žiadne výťahy ani eskalátory.",
       "liftsError": "Výťahy a eskalátory sa teraz nedajú prečítať.",
       "liftKind": {

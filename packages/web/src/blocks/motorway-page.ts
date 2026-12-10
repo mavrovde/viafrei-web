@@ -44,6 +44,7 @@ import { askHtml, banStatesOf, faqHtml, lorryBanHtml, roadLengthKm, roadMapHtml,
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
 export const BAN_DAYS = 7;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
+import { junctionNameHtml } from "./junction-name.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
 
 export type Lamp = "red" | "amber" | "green";
@@ -335,7 +336,7 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
       .join(" ");
     const no = x.junction.number === null ? "" : `<span class="motorway__no">${esc(x.junction.number)}</span> `;
     const km = x.km === null ? "" : ` <span class="motorway__km">${esc(fill(c.km, { km: kmText(lang, x.km, 0) }))}</span>`;
-    return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${nameHtml(x.junction.name)}${km} → <span class="mwc__other">${others}</span></li>`;
+    return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, x.junction.name)}${km} → <span class="mwc__other">${others}</span></li>`;
   });
   return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>`, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
 }
@@ -376,7 +377,7 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
           .map((w, i) => {
             const level = c.warnLevel[w.level] ?? "";
             const until = w.until === null ? "" : ` · —${esc(berlinWhen(lang, new Date(w.until), now))}`;
-            const stretch = w.stretch === null ? "" : ` · ${esc(fill(c.weather.stretch, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", nameHtml(w.stretch.from.name)).replace("\u0000b", nameHtml(w.stretch.to.name))}`;
+            const stretch = w.stretch === null ? "" : ` · ${esc(fill(c.weather.stretch, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => junctionNameHtml(lang, w.stretch!.from.name)).replace("\u0000b", nameHtml(w.stretch.to.name))}`;
             const more = w.description === null ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(c.warnDetails)}</summary><div class="pcard__morebody"><p class="pcard__official" lang="de">${esc(w.description)}</p></div></details>`;
             return `<li id="mw-w${String(i)}"><span class="pcard__official" lang="de">${esc(w.headline)}</span>${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${more}</li>`;
           })
@@ -409,7 +410,7 @@ export function roadWeatherCard(lang: Lang, r: BlockRead | null, now: Date): str
     const temp = h.surfaceTempC === null ? c.tempNone : fill(c.temp, { v: num(h.surfaceTempC) });
     const air = h.airTempC === null ? "" : ` · ${esc(fill(c.air, { v: num(h.airTempC) }))}`;
     const seg = s.segmentType === 2 ? c.segment.bridge : c.segment.road;
-    const at = s.junction === null ? "" : `, ${esc(BLOCKS_COPY[lang].mw.parking.at.replace("{junction}", "\u0000"))}`.replace("\u0000", nameHtml(s.junction.name));
+    const at = s.junction === null ? "" : `, ${esc(BLOCKS_COPY[lang].mw.parking.at.replace("{junction}", "\u0000"))}`.replace("\u0000", () => junctionNameHtml(lang, s.junction!.name));
     return `<li id="mw-rw${String(i)}">${nameHtml(s.name)} (${esc(seg)}${at}) · ${esc(fill(c.next, { t: berlinWhen(lang, new Date(h.validAt), now), cls, temp }))}${air}</li>`;
   });
   return cardHtml(lang, "roadweather", BLOCKS_COPY[lang].mw.cards.kind.roadweather, rows.length, freshHtml(lang, r, now), note + listHtml(items), { foot: `<p class="motorway__note">${esc(c.slipNote)} ${esc(c.point)}</p>` });
@@ -437,7 +438,7 @@ export function citiesCard(lang: Lang, road: string, r: BlockRead | null, now: D
     const cls = t["class"] === "big" ? ` <span class="mwcity__cls mwcity__cls--big">${esc(c.cities.big)}</span>` : t["class"] === "mid" ? ` <span class="mwcity__cls">${esc(c.cities.mid)}</span>` : "";
     const j = isObj(t["exit"]) && typeof t["exit"]["id"] === "string" && typeof t["exit"]["name"] === "string" ? { id: t["exit"]["id"], name: t["exit"]["name"], number: typeof t["exit"]["number"] === "string" ? t["exit"]["number"] : null } : null;
     const exitM = typeof t["exitM"] === "number" ? t["exitM"] : null;
-    const junction = j === null ? "" : `<a href="#${esc(junctionAnchor(j))}">${nameHtml(j.name)}${j.number === null ? "" : ` (${nameHtml(j.number)})`}</a>`;
+    const junction = j === null ? "" : `<a href="#${esc(junctionAnchor(j))}">${junctionNameHtml(lang, j.name)}${j.number === null ? "" : ` (${nameHtml(j.number)})`}</a>`;
     const exit = j === null || exitM === null ? "" : ` · ${esc(fill(c.cities.exit, { junction: "\u0000", km: distanceText(lang, exitM) })).replace("\u0000", junction)}`;
     const website = typeof t["website"] === "string" ? t["website"] : null;
     const web = website === null ? "" : ` · <a href="${esc(website)}" target="_blank" rel="noopener noreferrer external" class="mw-ext" aria-label="${esc(`${c.cities.website} ${name}, ${c.cities.external}`)}">${esc(c.cities.website)}<span class="mw-ext__mark" aria-hidden="true"> ↗</span></a>`;
@@ -465,14 +466,14 @@ export function routeHtml(lang: Lang, road: string, junctions: readonly Junction
   if (junctions.length === 0) return `${h}<p class="pcard__note">${esc(c.noJunctions)}</p>`;
   const first = junctions[0];
   const last = junctions[junctions.length - 1];
-  const ends = first === undefined || last === undefined ? "" : esc(fill(c.ends, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", nameHtml(first.name)).replace("\u0000b", nameHtml(last.name));
+  const ends = first === undefined || last === undefined ? "" : esc(fill(c.ends, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => junctionNameHtml(lang, first.name)).replace("\u0000b", () => junctionNameHtml(lang, last.name));
   const lands = landsOf(lang, junctions);
   const landsLine = lands.length === 0 ? "" : `<p>${esc(fill(c.lands, { list: lands.join(", ") }))} <span class="motorway__note">(${esc(c.landsNote)})</span></p>`;
   const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
   const marked = new Set<string>();
   const rows = (keep === null ? junctions : junctions.filter((j) => keep.has(j.id))).map((j) => {
     const no = j.number === null ? "" : `<span class="motorway__no">${esc(j.number)}</span> `;
-    const label = `${no}${nameHtml(j.name)}`;
+    const label = `${no}${junctionNameHtml(lang, j.name)}`;
     // today's landmark: the first junction of each Land says "from here <Land>", the Land's anchor for the intro and the search
     const land = j.state !== null && names[j.state] !== undefined && !marked.has(j.state) ? j.state : null;
     if (land !== null) marked.add(land);

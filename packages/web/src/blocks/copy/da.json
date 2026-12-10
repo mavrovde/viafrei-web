@@ -447,6 +447,7 @@
       "title": "Skematisk kort over {road}",
       "desc": "{road} fra {a} til {b}, tegnet skematisk gennem tilslutningsanlæggene, med de meldte spærringer, vejarbejder og køer.",
       "schematic": "Skematisk: linjen forbinder punkterne i Location Code List i deres rækkefølge – ikke målfast, intet navigationskort. Hvor listen har et hul, er linjen også afbrudt.",
+      "gap": "Afbrudt mellem {a} og {b}: Location Code List angiver intet forløb derimellem, så vi tegner ingen linje dér.",
       "sources": "Kortets kilder",
       "legend": "Signaturforklaring",
       "closure": "Spærring",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": " (heraf {n} motorvejskryds)",
         "other": " (heraf {n} motorvejskryds)"
+      },
+      "gap": "; forløbet er afbrudt mellem {a} og {b}",
+      "gaps2": "; forløbet er afbrudt mellem {a} og {b} og mellem {c} og {d}",
+      "gapsN": {
+        "one": "; forløbet er afbrudt {n} sted",
+        "other": "; forløbet er afbrudt {n} steder"
       },
       "end": "."
     },
@@ -1318,6 +1325,7 @@
       "liftUnknown": "tilstand ukendt",
       "liftReason": "Årsag: {r}",
       "liftNumber": "anlæg nr. {n}",
+      "liftPlatform": "spor {p}",
       "liftsNone": "Der er ingen elevatorer eller rulletrapper registreret for denne station.",
       "liftsError": "Elevatorerne og rulletrapperne kan ikke læses lige nu.",
       "liftKind": {

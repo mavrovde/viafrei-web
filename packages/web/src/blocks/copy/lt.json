@@ -475,6 +475,7 @@
       "title": "Schematinis greitkelio {road} žemėlapis",
       "desc": "{road} nuo {a} iki {b}, schemiškai nubrėžtas per sankryžas, su praneštais uždarymais, kelio darbais ir spūstimis.",
       "schematic": "Schema: linija jungia Vietų kodų sąrašo (Location Code List) taškus jų eilės tvarka – ne masteliu, ne navigacijos žemėlapis. Kur sąraše yra spraga, linija taip pat nutrūksta.",
+      "gap": "Nutrūksta tarp {a} ir {b}: Vietų kodų sąraše trasa tarp jų nenurodyta, todėl linijos ten nebrėžiame.",
       "sources": "Žemėlapio šaltiniai",
       "legend": "Legenda",
       "closure": "Uždarymas",
@@ -632,6 +633,14 @@
         "few": " (iš jų {n} greitkelių sankryžos)",
         "many": " (iš jų {n} greitkelių sankryžos)",
         "other": " (iš jų {n} greitkelių sankryžų)"
+      },
+      "gap": "; jo trasa nutrūksta tarp {a} ir {b}",
+      "gaps2": "; jo trasa nutrūksta tarp {a} ir {b} bei tarp {c} ir {d}",
+      "gapsN": {
+        "one": "; jo trasa nutrūksta {n} vietoje",
+        "few": "; jo trasa nutrūksta {n} vietose",
+        "many": "; jo trasos nutrūkimų: {n}",
+        "other": "; jo trasos nutrūkimų: {n}"
       },
       "end": "."
     },
@@ -1376,6 +1385,7 @@
       "liftUnknown": "būklė nežinoma",
       "liftReason": "Priežastis: {r}",
       "liftNumber": "įrenginio Nr. {n}",
+      "liftPlatform": "kelias {p}",
       "liftsNone": "Šiai stočiai neužregistruota nei liftų, nei eskalatorių.",
       "liftsError": "Liftų ir eskalatorių šiuo metu nepavyksta nuskaityti.",
       "liftKind": {

@@ -461,6 +461,7 @@
       "title": "{road} shematiskā karte",
       "desc": "{road} no {a} līdz {b}, shematiski uzzīmēts caur mezgliem, ar ziņotajiem slēgtajiem posmiem, ceļa darbiem un sastrēgumiem.",
       "schematic": "Shēma: līnija savieno Vietu kodu saraksta (Location Code List) punktus to secībā – ne mērogā, ne navigācijas karte. Kur sarakstā ir robs, arī līnija pārtrūkst.",
+      "gap": "Pārtraukts starp {a} un {b}: Vietu kodu saraksts starp tiem nenorāda trasi, tāpēc tur līniju nezīmējam.",
       "sources": "Kartes avoti",
       "legend": "Leģenda",
       "closure": "Slēgšana",
@@ -614,6 +615,13 @@
         "zero": " (no tiem {n} autobānu krustojumi)",
         "one": " (no tiem {n} autobānu krustojums)",
         "other": " (no tiem {n} autobānu krustojumi)"
+      },
+      "gap": "; tā trase pārtrūkst starp {a} un {b}",
+      "gaps2": "; tā trase pārtrūkst starp {a} un {b} un starp {c} un {d}",
+      "gapsN": {
+        "zero": "; tā trase pārtrūkst {n} vietās",
+        "one": "; tā trase pārtrūkst {n} vietā",
+        "other": "; tā trase pārtrūkst {n} vietās"
       },
       "end": "."
     },
@@ -1351,6 +1359,7 @@
       "liftUnknown": "stāvoklis nav zināms",
       "liftReason": "Iemesls: {r}",
       "liftNumber": "iekārtas Nr. {n}",
+      "liftPlatform": "ceļš {p}",
       "liftsNone": "Šai stacijai nav reģistrēti ne lifti, ne eskalatori.",
       "liftsError": "Liftus un eskalatorus pašlaik nevar nolasīt.",
       "liftKind": {

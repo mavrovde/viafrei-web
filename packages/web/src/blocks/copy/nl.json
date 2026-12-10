@@ -447,6 +447,7 @@
       "title": "Schematische kaart van de {road}",
       "desc": "De {road} van {a} tot {b}, schematisch getekend langs de aansluitingen, met de gemelde afsluitingen, wegwerkzaamheden en files.",
       "schematic": "Schematisch: de lijn verbindt de punten van de Location Code List in hun volgorde – niet op schaal, geen navigatiekaart. Waar de lijst een gat heeft, is ook de lijn onderbroken.",
+      "gap": "Onderbroken tussen {a} en {b}: de Location Code List geeft daartussen geen verloop, dus tekenen we daar geen lijn.",
       "sources": "Bronnen van de kaart",
       "legend": "Legenda",
       "closure": "Afsluiting",
@@ -591,6 +592,12 @@
       "interchanges": {
         "one": " (waarvan {n} knooppunt)",
         "other": " (waarvan {n} knooppunten)"
+      },
+      "gap": "; het verloop is onderbroken tussen {a} en {b}",
+      "gaps2": "; het verloop is onderbroken tussen {a} en {b} en tussen {c} en {d}",
+      "gapsN": {
+        "one": "; het verloop is op {n} plaats onderbroken",
+        "other": "; het verloop is op {n} plaatsen onderbroken"
       },
       "end": "."
     },
@@ -1318,6 +1325,7 @@
       "liftUnknown": "toestand onbekend",
       "liftReason": "Reden: {r}",
       "liftNumber": "installatie nr. {n}",
+      "liftPlatform": "spoor {p}",
       "liftsNone": "Voor dit station zijn geen liften of roltrappen geregistreerd.",
       "liftsError": "De liften en roltrappen zijn op dit moment niet leesbaar.",
       "liftKind": {

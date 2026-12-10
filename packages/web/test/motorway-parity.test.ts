@@ -190,6 +190,24 @@ describe("the API path's road page has today's sections, in today's order", () =
     expect(outlineOf(html).map((h) => h.id)).toEqual(["exit-ways-h", "ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "motorway-ask-t"]);
   });
 
+  it("F4b: a line broken in two caps each chain's ends, lists the break under the map and names it in the intro; a spur is no break", async () => {
+    const pts = EXITS.map((e) => [e.lon, e.lat]);
+    // two chains (junctions 0–11 and 12–29) and a two-point spur touching the first within a kilometre
+    const spur = [[9.5, 53.0], [9.55, 53.0]];
+    const broken = (): unknown => ({ ...(lines() as object), data: { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "MultiLineString", coordinates: [pts.slice(0, 12), spur, pts.slice(12)] }, properties: { road: ROAD } }] } });
+    const { cache } = cacheOf({ respond: { getMapMotorways: () => ok(broken()) } });
+    const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW));
+    const ends = /<path class="mw-ends" d="([^"]*)"/u.exec(html)?.[1] ?? "";
+    expect((ends.match(/M/gu) ?? []).length).toBe(6);
+    expect(lisOf(html, ".motorway__gaps")).toEqual([fill(BLOCKS_COPY.de.mw.map.gap, { a: "AS Probeort-11", b: "AK Probeort-12" })]);
+    expect(strip(decode(html))).toContain(fill(BLOCKS_COPY.de.mw.intro.gap, { a: "AS Probeort-11", b: "AK Probeort-12" }));
+    // one chain: no break, no list, no clause
+    const { cache: c1 } = cacheOf();
+    const one = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, c1, {}, () => NOW));
+    expect(one).not.toContain("motorway__gaps");
+    expect(strip(decode(one))).not.toContain("ihr Verlauf ist");
+  });
+
   it("no line of the road in the lines answer: no map and no map heading, as today's page for a road whose course it does not hold", async () => {
     const { cache } = cacheOf({ respond: { getMapMotorways: () => ok({ ...(lines() as object), data: { type: "FeatureCollection", features: [] } }) } });
     const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW));
