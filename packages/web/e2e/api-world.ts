@@ -79,6 +79,15 @@ function catalogue(kind: string, q: URLSearchParams): WorldAnswer | undefined {
   return { data: { kind, total: items.length, items, odblOffer: null }, page: { limit, hasMore: false, nextCursor: null }, ...(sources.length === 0 ? {} : { meta: { attribution: attributionOf({ sources }) } }) };
 }
 
+/** The live map's railway stations: the fixture's Köln Hbf and Kassel Hbf (#1183), at their register points. */
+const RAIL_STATIONS = {
+  type: "FeatureCollection",
+  features: [
+    { type: "Feature", geometry: { type: "Point", coordinates: [6.958729, 50.94303] }, properties: { slug: "koeln-hbf", name: "Köln Hbf" } },
+    { type: "Feature", geometry: { type: "Point", coordinates: [9.489616, 51.318233] }, properties: { slug: "kassel-hbf", name: "Kassel Hbf" } },
+  ],
+};
+
 /** The fixture's motorway rows carry no source's note (the Autobahn GmbH's register states none). */
 const NO_NOTES = { notesByFamily: {} };
 /** A card's list on one page (CardPage): the limit applied is the entries on it when none was asked. */
@@ -94,6 +103,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     return rows === undefined ? undefined : { data: rows, meta: NO_NOTES };
   }
   if (path === "/v1/map/layers/motorways") return wrap(mapMotorways());
+  if (path === "/v1/map/layers/rail-stations") return { data: RAIL_STATIONS, meta: { attribution: attributionOf({ sources: ["db_stada"] }) } };
   const st = /^\/v1\/stations\/([^/]+)\/(page|facilities|departures)$/.exec(path);
   if (st !== null) {
     const id = decodeURIComponent(st[1]!);
@@ -161,6 +171,7 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
   ...Object.keys(CATALOGUES).map((k) => ({ template: "/v1/catalogue/{kind}", url: `/v1/catalogue/${k}?limit=50000` })),
   { template: "/v1/motorways", url: "/v1/motorways" },
   { template: "/v1/map/layers/motorways", url: "/v1/map/layers/motorways" },
+  { template: "/v1/map/layers/rail-stations", url: "/v1/map/layers/rail-stations" },
   ...MOTORWAY_REGISTER.flatMap((r) => [
     { template: "/v1/motorways", url: `/v1/motorways?road=${r}` },
     { template: "/v1/motorways/{road}/conditions", url: `/v1/motorways/${r}/conditions` },

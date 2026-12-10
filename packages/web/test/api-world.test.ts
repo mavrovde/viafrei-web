@@ -3,7 +3,7 @@
  * the stand-in the suites run over, gives a body that validates against its operation's 200 schema in
  * `fixtures/api-openapi.json` (the mock's frame with the world's `data` and `meta.page`), and answers what it keys.
  * The validator reads the keywords the contract uses (`$ref`, `type`, `properties`, `required`,
- * `additionalProperties`, `items`, `maxItems`, `enum`, `minimum`, `maximum`, and the formats `int64`, `date-time`, `date`);
+ * `additionalProperties`, `items`, `minItems`, `maxItems`, `enum`, `minimum`, `maximum`, and the formats `int64`, `date-time`, `date`);
  * a keyword it does not read fails the test, so the check never passes on a schema it skipped.
  */
 import { readFileSync } from "node:fs";
@@ -18,7 +18,7 @@ const spec = JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", impo
 };
 
 /** The keywords the validator reads, and those that only describe. */
-const READ = new Set(["$ref", "type", "properties", "required", "additionalProperties", "items", "enum", "minimum", "maximum", "maxItems", "format", "pattern"]);
+const READ = new Set(["$ref", "type", "properties", "required", "additionalProperties", "items", "enum", "minimum", "maximum", "minItems", "maxItems", "format", "pattern"]);
 const DESCRIBE = new Set(["description", "examples", "title", "deprecated", "x-proposed", "x-release"]);
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -49,6 +49,7 @@ export function violations(v: unknown, s: Schema, at = "$"): string[] {
   if (typeof v === "string" && s["format"] === "date" && !DATE.test(v)) out.push(`${at}: not a date`);
   if (typeof v === "string" && typeof s["pattern"] === "string" && !new RegExp(s["pattern"], "u").test(v)) out.push(`${at}: does not match ${s["pattern"]}`);
   if (t === "array" && typeof s["maxItems"] === "number" && (v as unknown[]).length > s["maxItems"]) out.push(`${at}: more than ${String(s["maxItems"])} items`);
+  if (t === "array" && typeof s["minItems"] === "number" && (v as unknown[]).length < s["minItems"]) out.push(`${at}: fewer than ${String(s["minItems"])} items`);
   if (t === "array" && s["items"] !== undefined) (v as unknown[]).forEach((x, i) => out.push(...violations(x, s["items"] as Schema, `${at}[${String(i)}]`)));
   if (t === "object") {
     const o = v as Record<string, unknown>;
@@ -97,6 +98,7 @@ describe("the browser suites' world answers in the contract's shape", () => {
     expect(violations({}, s)).toEqual(["$.a: required, absent"]);
     expect(violations(1, { oneOf: [] })).toEqual(["$: the schema keyword oneOf is not read"]);
     expect(violations("3412", { type: "string", pattern: "^\\d{5}$" })).toEqual(["$: does not match ^\\d{5}$"]);
+    expect(violations([1], { type: "array", minItems: 2 })).toEqual(["$: fewer than 2 items"]);
   });
 });
 
