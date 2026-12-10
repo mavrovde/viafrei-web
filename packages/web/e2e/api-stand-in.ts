@@ -16,6 +16,7 @@ import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
+import { attributionOf } from "./api-world-station.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
 export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
@@ -57,6 +58,30 @@ function bundleWithWorld(body: Envelope, q: URLSearchParams): Envelope {
     for (const a of (own?.meta?.["attribution"] ?? []) as readonly Record<string, unknown>[]) if (!credits.has(String(a["family"]))) credits.set(String(a["family"]), a);
   }
   return { ...body, data: cards, meta: { ...body.meta, attribution: [...credits.values()] } };
+}
+
+/**
+ * A planted station spot is also a station of the catalogue and of `listStations` `q` (#1158, #1186 AC 3): the search
+ * finds it by name with its point, as the API lists every railway station; the other answers are left as they are.
+ */
+function withSpots(body: Envelope, path: string, q: URLSearchParams, spots: readonly StandInSpot[]): Envelope {
+  const stations = spots.filter((s) => s.path.startsWith("station/")).map((s) => ({ ...s, slug: s.path.slice("station/".length) }));
+  if (stations.length === 0) return body;
+  if (path === "/v1/catalogue/stations" && typeof body.data === "object" && body.data !== null) {
+    const d = body.data as { items: readonly Record<string, unknown>[]; total: number };
+    const add = stations.map((s) => ({ slug: s.slug, lastModified: null, name: s.label, town: null, category: 3, land: null, municipalityCode: null, sourceFamily: "db_stada", odblDatabases: [] }));
+    const credited = ((body.meta?.["attribution"] ?? []) as readonly Record<string, unknown>[]).some((x) => x["family"] === "db_stada");
+    return { ...body, data: { ...d, items: [...d.items, ...add], total: d.total + add.length }, ...(credited ? {} : { meta: { ...body.meta, attribution: [...((body.meta?.["attribution"] ?? []) as unknown[]), ...attributionOf({ sources: ["db_stada"] })] } }) };
+  }
+  const text = (q.get("q") ?? "").trim().toLowerCase();
+  const named = stations.filter((s) => text !== "" && s.label.toLowerCase().startsWith(text));
+  if (path === "/v1/stations" && named.length > 0)
+    return {
+      ...body,
+      meta: { ...body.meta, attribution: attributionOf({ sources: ["db_stada"] }) },
+      data: named.map((s) => ({ id: `stada:${s.slug}`, slug: s.slug, name: s.label, location: { lat: s.lat, lon: s.lon }, stopCode: null, eva: null, evaNumbers: [], districtCode: null, modes: ["rail"], distanceM: null, sourceFamily: "db_stada" })),
+    };
+  return body;
 }
 
 const bodyOf = (req: IncomingMessage): Promise<string> =>
@@ -111,7 +136,8 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
         async (r) => {
           const mocked = (await r.json()) as Envelope;
           const url = new URL(req.url ?? "/", API_BASE);
-          const body = r.status !== 200 ? mocked : url.pathname === "/v1/place-cards" ? bundleWithWorld(mocked, url.searchParams) : withWorld(mocked, url.pathname, url.searchParams);
+          const world = r.status !== 200 ? mocked : url.pathname === "/v1/place-cards" ? bundleWithWorld(mocked, url.searchParams) : withWorld(mocked, url.pathname, url.searchParams);
+          const body = world === null || r.status !== 200 ? world : withSpots(world, url.pathname, url.searchParams, o.spots ?? []);
           if (body === null) {
             res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 }));
             return;

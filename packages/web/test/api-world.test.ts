@@ -18,7 +18,7 @@ const spec = JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", impo
 };
 
 /** The keywords the validator reads, and those that only describe. */
-const READ = new Set(["$ref", "type", "properties", "required", "additionalProperties", "items", "enum", "minimum", "maximum", "maxItems", "format"]);
+const READ = new Set(["$ref", "type", "properties", "required", "additionalProperties", "items", "enum", "minimum", "maximum", "maxItems", "format", "pattern"]);
 const DESCRIBE = new Set(["description", "examples", "title", "deprecated", "x-proposed", "x-release"]);
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -47,6 +47,7 @@ export function violations(v: unknown, s: Schema, at = "$"): string[] {
   }
   if (typeof v === "string" && s["format"] === "date-time" && !DATE_TIME.test(v)) out.push(`${at}: not a date-time`);
   if (typeof v === "string" && s["format"] === "date" && !DATE.test(v)) out.push(`${at}: not a date`);
+  if (typeof v === "string" && typeof s["pattern"] === "string" && !new RegExp(s["pattern"], "u").test(v)) out.push(`${at}: does not match ${s["pattern"]}`);
   if (t === "array" && typeof s["maxItems"] === "number" && (v as unknown[]).length > s["maxItems"]) out.push(`${at}: more than ${String(s["maxItems"])} items`);
   if (t === "array" && s["items"] !== undefined) (v as unknown[]).forEach((x, i) => out.push(...violations(x, s["items"] as Schema, `${at}[${String(i)}]`)));
   if (t === "object") {
@@ -95,6 +96,7 @@ describe("the browser suites' world answers in the contract's shape", () => {
     expect(violations({ a: 0, b: "yesterday", c: 1 }, s)).toEqual(["$.a: below 1", "$.b: not a date-time", "$.c: not in the schema"]);
     expect(violations({}, s)).toEqual(["$.a: required, absent"]);
     expect(violations(1, { oneOf: [] })).toEqual(["$: the schema keyword oneOf is not read"]);
+    expect(violations("3412", { type: "string", pattern: "^\\d{5}$" })).toEqual(["$: does not match ^\\d{5}$"]);
   });
 });
 

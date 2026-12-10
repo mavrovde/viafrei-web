@@ -233,7 +233,9 @@ describe("search in the headline: address, postcode, district, point of interest
     expect(urls.addresses.map((u) => new URL(u).search)).toEqual(["?at=plz:34121"]);
     await ctx.close();
   });
-  it("an address whose house number is missing: the nearest is offered and said so; nothing of it in any URL", async () => {
+  // since the 12-09 API switch (viafrei-web#90) the site lists an address the API finds (here the nearest number it
+  // knows) under its postcode and picks the postcode: the street and number travel in no URL
+  it("an address whose house number is missing: the nearest the API knows is offered with its postcode; nothing of it in any URL", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
     const page = await ctx.newPage();
     const urls = watch(page);
@@ -241,15 +243,16 @@ describe("search in the headline: address, postcode, district, point of interest
     await page.fill("#place-hq", "Wilhelmshöher Allee 100, Kassel");
     const opt = page.locator("#place-hresults li.place-sug", { hasText: "Wilhelmshöher" });
     await opt.waitFor({ timeout: 2000 });
-    expect(await opt.textContent()).toContain("Hausnummer 100 nicht gefunden – nächste: 99");
+    expect(await opt.locator(".place-opt__name").textContent()).toBe("Wilhelmshöher Allee 99, Kassel");
+    expect(await opt.locator(".place-opt__where").textContent()).toBe("· 34121 Kassel");
     await opt.locator("a.place-opt").click();
-    await page.waitForFunction(() => document.getElementById("place-pill-label")?.textContent?.trim() === "Wilhelmshöher Allee 99, Kassel");
+    await page.waitForFunction(() => document.getElementById("place-pill-label")?.textContent?.trim() === "34121 Kassel");
     for (const u of urls) expect(u).not.toMatch(/Wilhelm|Allee|pt%3A|pt:/iu);
-    expect(new URL(page.url()).search).toBe("");
+    expect(urls.addresses.map((u) => new URL(u).search)).toEqual(["?at=plz:34121"]);
     await ctx.close();
   });
   // owner 2026-10-28: "Main search must also provide search by poi additionaly"
-  it("a point of interest: typed, listed with its town and kind, picked — the headline names the POI", async () => {
+  it("a point of interest: typed, listed with its town, picked — the headline names the POI and its town", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
     const page = await ctx.newPage();
     const urls = watch(page);
@@ -257,12 +260,11 @@ describe("search in the headline: address, postcode, district, point of interest
     await page.fill("#place-hq", "Allianz Arena");
     const opt = page.locator("#place-hresults li.place-sug", { hasText: "Allianz Arena" });
     await opt.waitFor({ timeout: 2000 });
-    expect(await opt.locator(".place-opt__where").textContent()).toBe("· München · Stadion");
-    expect(await opt.locator(".place-sug__map a").textContent()).toBe("Karte");
+    expect(await opt.locator(".place-opt__where").textContent()).toBe("· München");
     await opt.locator("a.place-opt").click();
     await page.waitForFunction(() => document.getElementById("place-pill-label")?.textContent?.trim() === "Allianz Arena, München");
-    // the POI is the place: the API was asked about its key, and what was typed is in no URL
-    expect(api.hits.some((h) => h.includes("poi%3A418230") || h.includes("poi:418230"))).toBe(true);
+    // the POI is the place: the API was asked for it by its id (GET /v1/pois/{poiId}), and what was typed is in no URL
+    expect(api.hits.some((h) => h.includes("/v1/pois/418230"))).toBe(true);
     for (const u of urls) expect(u).not.toMatch(/Allianz/iu);
     await ctx.close();
   });

@@ -12,12 +12,12 @@ import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
 import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, MOTORWAY_REGISTER } from "./api-world-motorway.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS } from "./api-world-place.js";
-import { locationGemeinde, placeOverview, placesList, PLACES_REQUESTS } from "./api-world-places.js";
+import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
 import { attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stopBoards } from "./api-world-station.js";
 
 
 /** A keyed answer: the body's `data`, and its `meta.page` when the operation pages; `status` 404: the API knows no such key. */
-export type WorldAnswer = { readonly status?: 404; /** `data`'s fields go over the mock's answer instead of replacing it. */ readonly merge?: true; readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore: boolean; readonly nextCursor: string | null; readonly total?: number }; readonly meta?: Readonly<Record<string, unknown>> };
+export type WorldAnswer = { readonly status?: 404; /** `data`'s fields go over the mock's answer instead of replacing it. */ readonly merge?: true; readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore?: boolean; readonly nextCursor?: string | null; readonly total?: number }; readonly meta?: Readonly<Record<string, unknown>> };
 
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 
@@ -74,7 +74,9 @@ function catalogue(kind: string, q: URLSearchParams): WorldAnswer | undefined {
   const items = CATALOGUES[kind];
   if (items === undefined) return undefined;
   const limit = Number(q.get("limit") ?? "50000");
-  return { data: { kind, total: items.length, items, odblOffer: null }, page: { limit, hasMore: false, nextCursor: null } };
+  // the list credits the families its entries name, as the API's catalogue does (the search drops an uncredited hit)
+  const sources = [...new Set(items.flatMap((e) => (e.sourceFamily === null ? [] : [e.sourceFamily])))];
+  return { data: { kind, total: items.length, items, odblOffer: null }, page: { limit, hasMore: false, nextCursor: null }, ...(sources.length === 0 ? {} : { meta: { attribution: attributionOf({ sources }) } }) };
 }
 
 /** The fixture's motorway rows carry no source's note (the Autobahn GmbH's register states none). */
@@ -124,7 +126,22 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   if (path === "/v1/places") {
     const rows = placesList(q);
-    return rows === undefined ? undefined : { data: rows, page: { limit: Number(q.get("limit") ?? "20"), hasMore: false }, meta: NO_NOTES };
+    // the rows' own sources credited (a search lists no row its read does not credit)
+    const fams = [...new Set(rows?.map((r) => r["sourceFamily"]) ?? [])];
+    return rows === undefined ? undefined : { data: rows, page: { limit: Number(q.get("limit") ?? "20"), hasMore: false }, meta: { ...NO_NOTES, attribution: attributionOf({ sources: fams }) } };
+  }
+  if (path === "/v1/pois") {
+    const rows = poisList(q);
+    return rows === undefined ? undefined : { data: rows, page: { limit: Number(q.get("limit") ?? "20"), nextCursor: null, total: rows.length }, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["osm"] }) } };
+  }
+  const poi = /^\/v1\/pois\/(\d+)$/.exec(path);
+  if (poi !== null) {
+    const p = poiPicked(poi[1]!);
+    return p === undefined ? undefined : { data: p, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["osm"] }) } };
+  }
+  if (path === "/v1/addresses") {
+    const a = addressesList(q);
+    return a === undefined ? undefined : { data: a, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["osm"] }) } };
   }
   if (path === "/v1/stop-boards") {
     const data = stopBoards(q);
