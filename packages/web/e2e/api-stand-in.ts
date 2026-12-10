@@ -3,6 +3,9 @@
  * (`test/api-mock.ts`: the recorded answers, the contract's examples, every proposed operation and field offered),
  * each answer `delayMs` late, or never (`hang`: the request is held until the client gives up). Loopback only.
  *
+ * The suites' world (`api-world.ts`) answers the requests it keys with the digest fixture's values in the contract's
+ * shape, inside the mock's frame; every other request gets the mock's answer.
+ *
  * `hits` lists every request line it was asked (path and query), in order, so a suite can say what the shell read.
  * `spots` (#1171) plants the objects `POST /v1/spot` finds at their point (within ~50 m): a hit answers
  * `{ data: { kind, slug, label } }`, anything else 204; `spotBodies` keeps each body that endpoint was sent.
@@ -10,6 +13,7 @@
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { API_BASE, RELEASE_A, createApiMock } from "../test/api-mock.js";
+import { worldAnswer } from "./api-world.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
 export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
@@ -56,8 +60,15 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
     const answer = (): void => {
       m.fetch(`${API_BASE}${req.url ?? "/"}`, { headers, signal: AbortSignal.timeout(10_000) }).then(
         async (r) => {
+          const body = (await r.json()) as { data?: unknown; meta?: Record<string, unknown> };
+          const url = new URL(req.url ?? "/", API_BASE);
+          const keyed = r.status === 200 ? worldAnswer(url.pathname, url.searchParams) : undefined;
+          if (keyed !== undefined) {
+            body.data = keyed.data;
+            if (keyed.page !== undefined && body.meta !== undefined) body.meta["page"] = keyed.page;
+          }
           res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" });
-          res.end(JSON.stringify(await r.json()));
+          res.end(JSON.stringify(body));
         },
         () => res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 })),
       );
