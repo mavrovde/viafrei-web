@@ -34,6 +34,7 @@ import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.
 import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, truckSpaceOf } from "./motorway-layers.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
+import { choiceJunctionsOf, choiceOf, type ChoiceAsk } from "../lib/motorway-choice.js";
 import { askHtml, banStatesOf, faqHtml, lorryBanHtml, roadLengthKm, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
 
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
@@ -72,7 +73,15 @@ type RoadWeather = { readonly name: string; readonly segmentType: number | null;
 /** The API's answer for a motorway or exit page: the fragment, or why there is none. */
 export type MotorwayApiAnswer =
   /** `exit`: an exit page's junction, its name and point (the place cards around it are read there). */
-  | { readonly kind: "page"; readonly road: string; readonly html: string; readonly state: BlockState; readonly exit?: { readonly name: string; readonly lat: number; readonly lon: number } }
+  | {
+      readonly kind: "page";
+      readonly road: string;
+      readonly html: string;
+      readonly state: BlockState;
+      readonly exit?: { readonly name: string; readonly lat: number; readonly lon: number };
+      /** #15: a stretch or direction page's own path tail below the road (`/a-to-b/towards-c`), "" for the whole road. */
+      readonly choicePath?: string;
+    }
   | { readonly kind: "unavailable" }
   | { readonly kind: "not-found" };
 
@@ -482,7 +491,18 @@ function landsOf(lang: Lang, junctions: readonly Junction[]): string[] {
  * alone). The conditions and the junctions, which decide whether there is a page at all, are the page's own reads
  * (`first`).
  */
-export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: ApiCache, o: { readonly timeoutMs?: number; readonly segment?: string; readonly indexed?: boolean | Promise<boolean>; readonly find?: string } = {}, nowOf: () => Date = () => new Date()): Promise<MotorwayApiAnswer> {
+/**
+ * `choice` (#15): a stretch, a direction or the form's fields, read against the API's junctions (`lib/motorway-choice.ts`)
+ * and asked of the conditions as `from_exit`, `to_exit`, `direction`; the answer names the choice's own path. `layers`:
+ * the layers the address chose (`f=1`), the cards of the others left out; null for every layer.
+ */
+export async function fetchMotorwayPageFromApi(
+  lang: Lang,
+  road: string,
+  cache: ApiCache,
+  o: { readonly timeoutMs?: number; readonly segment?: string; readonly indexed?: boolean | Promise<boolean>; readonly find?: string; readonly choice?: ChoiceAsk; readonly layers?: ReadonlySet<string> | null } = {},
+  nowOf: () => Date = () => new Date(),
+): Promise<MotorwayApiAnswer> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const at = { road };
   // the two reads the page cannot stand without (the conditions and the junctions) are the page's own: they start before
@@ -503,9 +523,19 @@ export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: 
     const states = js === null ? null : banStatesOf(js, segment === undefined ? null : (js.find((j) => junctionSlug(j) === segment) ?? null));
     return states === null ? null : readBlock(cache, lang, "/v1/lorry-rules/outlook", { states, days: BAN_DAYS }, t);
   });
-  const [indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
+  // a choice's conditions are asked once the junctions named its ends: the stretch and carriageway are the API's own filter
+  const chosenP =
+    o.choice === undefined
+      ? Promise.resolve(null)
+      : listP.then((list) => {
+          const js = list === null ? null : choiceJunctionsOf(list.data, road);
+          return js === null ? null : choiceOf(js, o.choice ?? {});
+        });
+  const condP = o.choice === undefined ? readBlock(cache, lang, "/v1/motorways/{road}/conditions", at, own) : chosenP.then((c) => (c === null ? null : readBlock(cache, lang, "/v1/motorways/{road}/conditions", { road, ...c.query }, own)));
+  const [chosen, indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
+    chosenP,
     o.indexed ?? false,
-    readBlock(cache, lang, "/v1/motorways/{road}/conditions", at, own),
+    condP,
     listP,
     // today's hours are the road page's alone: an exit page neither shows them nor credits them (`liveHead`, `usedAttributions`)
     segment === undefined ? readBlock(cache, lang, "/v1/motorways/{road}/timeline", at, t) : Promise.resolve(null),
@@ -522,7 +552,8 @@ export async function fetchMotorwayPageFromApi(lang: Lang, road: string, cache: 
     exitP,
     banP,
   ]);
-  return renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "");
+  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null);
+  return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
 }
 
 /** The reads one page is written from; null where the API answered nothing usable (`lines`: the map's, absent: no map). */
@@ -624,7 +655,10 @@ function pageState(cond: BlockRead, d: Conditions): BlockState {
  * `index, follow` exactly when `indexed` (the API's exit catalogue lists it, as the exit sitemap does), else
  * `noindex, follow`, so no exit page is noindex while the sitemap lists it, nor indexable while it does not.
  */
-export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = ""): MotorwayApiAnswer {
+/** The digest's layers (`LAYER_IDS`) and the cards each one holds. */
+const LAYER_OF_CARD = { live: "events", crossings: "events", messages: "events", lorry: "events", weather: "weather", roadWeather: "weather", parking: "parking", charging: "charging", cameras: "cameras" } as const;
+
+export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null): MotorwayApiAnswer {
   const { cond: cond0, list, timeline, crossings, weather, roadWeather, places, along = null, exitWays = null, lines = null, parking = null, carParks = null, charging = null, speed = null } = reads;
   const d = cond0 === null ? null : conditionsOf(cond0.data);
   if (cond0 === null || d === null) return { kind: "unavailable" };
@@ -650,16 +684,18 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const alongShown = cond.stale ? null : along;
   const by = alongCards(lang, road, alongShown, new Map(js.map((j, k) => [j.id, k])), now);
   const ways = exit === null || cond.stale ? "" : exitWaysHtml(lang, exitWays);
+  // a layer the address left out (`f=1` without it) leaves its cards out; the cards of no layer stay
+  const shown = (k: keyof typeof LAYER_OF_CARD): boolean => layers === null || layers.has(LAYER_OF_CARD[k]);
   const cards = [
-    ...live.cards,
-    crossingsCard(lang, road, crossings, now),
-    ...by.messages,
-    by.lorry,
-    weatherCard(lang, weather, now),
-    roadWeatherCard(lang, roadWeather, now),
-    parkingCard(lang, parking, carParks, js, now),
-    chargingCard(lang, charging, now),
-    by.cameras,
+    ...(shown("live") ? live.cards : []),
+    ...(shown("crossings") ? [crossingsCard(lang, road, crossings, now)] : []),
+    ...(shown("messages") ? by.messages : []),
+    ...(shown("lorry") ? [by.lorry] : []),
+    ...(shown("weather") ? [weatherCard(lang, weather, now)] : []),
+    ...(shown("roadWeather") ? [roadWeatherCard(lang, roadWeather, now)] : []),
+    ...(shown("parking") ? [parkingCard(lang, parking, carParks, js, now)] : []),
+    ...(shown("charging") ? [chargingCard(lang, charging, now)] : []),
+    ...(shown("cameras") ? [by.cameras] : []),
     fuelCard(lang),
     citiesCard(lang, road, places, now),
     speedCard(lang, speed, now),

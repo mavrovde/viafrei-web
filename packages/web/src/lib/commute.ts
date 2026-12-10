@@ -9,6 +9,8 @@ import { isLang, t } from "../i18n/index.js";
 import { MOTORWAY_NUMBER, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { bodyOf } from "./fragment-route.js";
+import type { ApiCache } from "../api/cache.js";
+import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
 import { fetchMotorwayPage } from "./motorway.js";
 import type { TileFetchOptions } from "./tiles.js";
 
@@ -33,12 +35,22 @@ export function commuteCard(lang: Lang, road: string, page: string): string | nu
   return `<section class="commute" id="commute-card" aria-labelledby="commute-h"><h2 class="commute__h" id="commute-h">${esc(t(lang, "star.commute"))}: <a href="${href}" translate="no">${esc(road)}</a></h2><div class="pagefirst">${inner}</div></section>`;
 }
 
-export async function commuteRoute(req: Request, o: TileFetchOptions): Promise<Response> {
+/** The bare road page's fragment: the API's when `api` is given (the `motorway` group), else the digest's. */
+async function roadPage(road: string, lang: Lang, o: TileFetchOptions, api: ApiCache | undefined): Promise<{ readonly kind: "ok"; readonly html: string } | { readonly kind: "missing" } | { readonly kind: "failed" }> {
+  if (api === undefined) {
+    const f = await fetchMotorwayPage(road, lang, o);
+    return f.kind === "ok" ? { kind: "ok", html: f.html } : f.kind === "missing" ? { kind: "missing" } : { kind: "failed" };
+  }
+  const r = await fetchMotorwayPageFromApi(lang, road, api, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+  return r.kind === "page" ? { kind: "ok", html: r.html } : r.kind === "not-found" ? { kind: "missing" } : { kind: "failed" };
+}
+
+export async function commuteRoute(req: Request, o: TileFetchOptions, api?: ApiCache): Promise<Response> {
   if (req.method !== "POST") return empty(405);
   const b = await bodyOf(req);
   if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["road"] !== "string" || !MOTORWAY_NUMBER.test(b["road"])) return empty(400);
   const lang = b["lang"];
-  const f = await fetchMotorwayPage(b["road"], lang, o);
+  const f = await roadPage(b["road"], lang, o, api);
   if (f.kind === "missing") return empty(404);
   if (f.kind === "failed") return empty(502);
   const card = commuteCard(lang, b["road"], f.html);

@@ -35,7 +35,7 @@ const bare = (name: string): string => name.replace(/^(?:AS|AK|AD|AD\.|AK\.)\s+/
 /** The register's junctions of one road from a `/v1/motorways?road=` answer, in the road's order; null for another shape. */
 export function choiceJunctionsOf(data: unknown, road: string): readonly ChoiceJunction[] | null {
   if (!Array.isArray(data)) return null;
-  const row = data.find((x) => isObj(x) && x["road"] === road);
+  const row: unknown = (data as readonly unknown[]).find((x) => isObj(x) && x["road"] === road);
   if (!isObj(row) || !Array.isArray(row["exits"])) return null;
   const out = row["exits"].flatMap((j): ChoiceJunction[] => {
     if (!isObj(j) || typeof j["id"] !== "string" || typeof j["name"] !== "string") return [];
@@ -83,7 +83,8 @@ export function choiceOf(js: readonly ChoiceJunction[], q: ChoiceAsk): MotorwayC
   const { slugs, exits } = routeSlugs(js);
   const idx = (v: string | null | undefined): number | null => {
     if (v === undefined || v === null) return null;
-    const i = slugs.indexOf(v);
+    // LEGACY (#898): a BASt location code of a pre-#892 address, the last part of the register's exit id
+    const i = /^\d{1,6}$/u.test(v) ? js.findIndex((j) => j.id.endsWith(`:${v}`)) : slugs.indexOf(v);
     return i < 0 ? null : i;
   };
   const read = q.stretch === undefined || q.stretch === null ? null : readStretch(q.stretch, slugs, exits);
