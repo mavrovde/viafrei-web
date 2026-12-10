@@ -1509,7 +1509,19 @@
     "outOfOrder": "nieczynny",
     "staleOnly": "stan z {t} — może nieaktualny",
     "type2": "Typ 2",
-    "stand": "stan {t}"
+    "stand": "stan {t}",
+    "fuelTitle": "{name} w {town}: stacja paliw",
+    "fuelTitleNoTown": "{name}: stacja paliw",
+    "fuelDescription": "Stacja paliw {name}, {address}: adres, ostatnio zgłoszone ceny paliw z godziną, stacje ładowania i węzeł autostradowy w pobliżu.",
+    "fuelLead": "Stacja paliw z adresem, ostatnio zgłoszonymi cenami i tym, co jest w pobliżu.",
+    "prices": "Ceny paliw",
+    "loading": "Ładowanie cen …",
+    "failed": "Cen nie można teraz pobrać.",
+    "noScript": "Do załadowania cen ta strona potrzebuje JavaScriptu.",
+    "wholeDay": "Otwarte całą dobę",
+    "around": "W pobliżu",
+    "nearFuel": "Stacje paliw w pobliżu",
+    "allFuel": "Ceny paliw w Niemczech"
   },
   "lmap": {
     "layers": "Warstwy",
@@ -1546,5 +1558,38 @@
     "mapHot": "z zamknięciem lub korkiem teraz",
     "mapHead": "Przegląd",
     "nothing": "nic nie zgłoszono"
+  },
+  "road": {
+    "lead": "Zamknięcia i roboty drogowe na drodze {road} według komunikatów zarządów dróg i policji.",
+    "leadLand": "Zamknięcia i roboty drogowe na drodze {road} (kraj związkowy {land}) według komunikatów zarządów dróg i policji.",
+    "closures": "Zamknięcia: {n}",
+    "works": "Roboty drogowe: {n}",
+    "now": "Obowiązują teraz",
+    "soon": "Zapowiedziane",
+    "ended": "Zakończone w ciągu ostatnich 7 dni",
+    "none": "Na drodze {road} obecnie nie zgłoszono żadnego zamknięcia ani robót drogowych.",
+    "since": "od {t}",
+    "until": "do {t}",
+    "endedAt": "zakończone {t}",
+    "near": "w pobliżu: {place}",
+    "noPoint": "Wydawca nie podał miejsca.",
+    "germanOnly": "Tekst komunikatu jest na stronie niemieckiej.",
+    "detour": "Objazd przez {via}",
+    "more": "Więcej komunikatów: {n}",
+    "stand": "Stan na {t}",
+    "places": "Miejscowości przy drodze {road}",
+    "sources": "Źródła",
+    "title": "{road} {place}: aktualne zamknięcia i roboty drogowe",
+    "titleNoPlace": "{road}: aktualne zamknięcia i roboty drogowe",
+    "descNow": "{road} teraz: {counts}. Miejsca, terminy i objazdy, stan na {stand}.",
+    "descQuiet": "{road}: obecnie brak zgłoszonych zamknięć i robót drogowych, stan na {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}” na tych autostradach",
+    "atJunctions": "przy {junctions}",
+    "near": "Autostrady w promieniu {d} od {place}:",
+    "nearNone": "Brak autostrady w promieniu {d} od {place}.",
+    "hint": "Według numeru, zjazdu lub miasta, na przykład 7.",
+    "noMatch": "Nie znaleziono autostrady, zjazdu ani miasta „{q}”."
   }
 }

@@ -342,9 +342,10 @@ export const ENTRY_OVERHEAD_BYTES = 256;
  * - a visitor's watch (`/v1/watch`) and a visitor's refresh (`/v1/refreshes/{id}`);
  * - the API's live pressure word (`/v1/pressure`), which a copy would hide;
  * - the national fuel board (`/v1/fuel/board`), read on every view of the fuel page (owner 2026-12-08): the API says
- *   private, no-store, and a kept copy would show a price past its time.
+ *   private, no-store, and a kept copy would show a price past its time;
+ * - the fuel stations along a motorway (`/v1/motorways/{road}/fuel-options`), read for a person's view only: the same.
  */
-export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/board", "/v1/fuel/national"]);
+export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/board", "/v1/fuel/national", "/v1/motorways/{road}/fuel-options"]);
 /** The query parameter that carries a visitor's acceptance of the terms: a read with it is the visitor's own. */
 export const CONSENT_PARAM = "accept_terms";
 

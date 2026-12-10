@@ -176,7 +176,7 @@ describe("the site's client against the API's document", () => {
     const doc = PROPOSED as unknown as Readonly<Record<string, Readonly<Record<string, unknown>> | undefined>>;
     const released = new Set(Object.values(RELEASED.paths).flatMap((p) => Object.values(p ?? {}).map((o) => (o as { operationId?: string }).operationId)));
     for (const [k, v] of Object.entries(doc["x-proposed-operations"] ?? {})) {
-      expect(k, k).toMatch(/^GET \/v1\//u);
+      expect(k, k).toMatch(/^(?:GET|POST) \/v1\//u);
       expect(Object.keys(RELEASED.paths), `${k} is released`).not.toContain(k.slice(4));
       expect((v as { description?: string }).description, k).toMatch(/\w/u);
       expect((v as { "x-source"?: string })["x-source"], k).toMatch(/main app's digest/u);

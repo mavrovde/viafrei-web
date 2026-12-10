@@ -1506,7 +1506,19 @@
     "outOfOrder": "sugedęs",
     "staleOnly": "būsena iš {t} — gali būti pasenusi",
     "type2": "2 tipas",
-    "stand": "duomenys: {t}"
+    "stand": "duomenys: {t}",
+    "fuelTitle": "{name}, {town}: degalinė",
+    "fuelTitleNoTown": "{name}: degalinė",
+    "fuelDescription": "Degalinė {name}, {address}: adresas, paskutinės praneštos degalų kainos su laiku, įkrovimo stotelės ir greitkelio sankryža netoliese.",
+    "fuelLead": "Degalinė su adresu, paskutinėmis praneštomis kainomis ir tuo, kas yra netoliese.",
+    "prices": "Degalų kainos",
+    "loading": "Kainos įkeliamos …",
+    "failed": "Kainų šiuo metu gauti nepavyksta.",
+    "noScript": "Kainoms įkelti šiam puslapiui reikia JavaScript.",
+    "wholeDay": "Atidaryta visą parą",
+    "around": "Netoliese",
+    "nearFuel": "Degalinės netoliese",
+    "allFuel": "Degalų kainos Vokietijoje"
   },
   "lmap": {
     "layers": "Sluoksniai",
@@ -1543,5 +1555,38 @@
     "mapHot": "dabar su uždarymu ar spūstimi",
     "mapHead": "Apžvalga",
     "nothing": "nieko nepranešta"
+  },
+  "road": {
+    "lead": "Uždarymai ir kelio darbai kelyje {road} pagal kelių administracijų ir policijos pranešimus.",
+    "leadLand": "Uždarymai ir kelio darbai kelyje {road} (žemė {land}) pagal kelių administracijų ir policijos pranešimus.",
+    "closures": "Uždarymai: {n}",
+    "works": "Kelio darbai: {n}",
+    "now": "Galioja dabar",
+    "soon": "Paskelbti",
+    "ended": "Baigti per pastarąsias 7 dienas",
+    "none": "Kelyje {road} šiuo metu nepranešta nei apie uždarymus, nei apie kelio darbus.",
+    "since": "nuo {t}",
+    "until": "iki {t}",
+    "endedAt": "baigta {t}",
+    "near": "prie {place}",
+    "noPoint": "Leidėjas nenurodė vietos.",
+    "germanOnly": "Pranešimo tekstas yra vokiškame puslapyje.",
+    "detour": "Apvažiavimas per {via}",
+    "more": "Daugiau pranešimų: {n}",
+    "stand": "Duomenys {t}",
+    "places": "Vietovės prie kelio {road}",
+    "sources": "Šaltiniai",
+    "title": "{road} {place}: dabartiniai uždarymai ir kelio darbai",
+    "titleNoPlace": "{road}: dabartiniai uždarymai ir kelio darbai",
+    "descNow": "{road} dabar: {counts}. Vietos, laikas ir apvažiavimai, duomenys {stand}.",
+    "descQuiet": "{road}: šiuo metu nepranešta nei apie uždarymus, nei apie kelio darbus, duomenys {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}“ prie šių greitkelių",
+    "atJunctions": "prie {junctions}",
+    "near": "Greitkeliai {d} spinduliu nuo {place}:",
+    "nearNone": "Greitkelių {d} spinduliu nuo {place} nėra.",
+    "hint": "Pagal numerį, nuvažiavimą ar miestą, pavyzdžiui, 7.",
+    "noMatch": "Greitkelis, nuvažiavimas ar miestas „{q}“ nerastas."
   }
 }

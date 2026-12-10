@@ -1482,7 +1482,19 @@
     "outOfOrder": "izvan pogona",
     "staleOnly": "stanje od {t} — možda zastarjelo",
     "type2": "Tip 2",
-    "stand": "stanje {t}"
+    "stand": "stanje {t}",
+    "fuelTitle": "{name} u {town}: benzinska postaja",
+    "fuelTitleNoTown": "{name}: benzinska postaja",
+    "fuelDescription": "Benzinska postaja {name}, {address}: adresa, posljednje prijavljene cijene goriva s vremenom, punionice i čvor autoceste u blizini.",
+    "fuelLead": "Benzinska postaja s adresom, posljednjim prijavljenim cijenama i onim što je u blizini.",
+    "prices": "Cijene goriva",
+    "loading": "Učitavanje cijena …",
+    "failed": "Cijene se trenutačno ne mogu dohvatiti.",
+    "noScript": "Za učitavanje cijena ova stranica treba JavaScript.",
+    "wholeDay": "Otvoreno 0–24",
+    "around": "U blizini",
+    "nearFuel": "Benzinske postaje u blizini",
+    "allFuel": "Cijene goriva u Njemačkoj"
   },
   "lmap": {
     "layers": "Slojevi",
@@ -1519,5 +1531,38 @@
     "mapHot": "sa zatvaranjem ili zastojem sada",
     "mapHead": "Pregled",
     "nothing": "ništa nije prijavljeno"
+  },
+  "road": {
+    "lead": "Zatvorbe i radovi na cesti {road} prema obavijestima cestovnih uprava i policije.",
+    "leadLand": "Zatvorbe i radovi na cesti {road} (savezna zemlja {land}) prema obavijestima cestovnih uprava i policije.",
+    "closures": "Zatvorbe: {n}",
+    "works": "Radovi: {n}",
+    "now": "Vrijedi sada",
+    "soon": "Najavljeno",
+    "ended": "Završeno u posljednjih 7 dana",
+    "none": "Na cesti {road} trenutačno nije prijavljena nijedna zatvorba ni radovi.",
+    "since": "od {t}",
+    "until": "do {t}",
+    "endedAt": "završeno {t}",
+    "near": "kod mjesta {place}",
+    "noPoint": "Izdavač nije naveo mjesto.",
+    "germanOnly": "Tekst obavijesti nalazi se na njemačkoj stranici.",
+    "detour": "Obilaznica preko {via}",
+    "more": "Još obavijesti: {n}",
+    "stand": "Stanje {t}",
+    "places": "Mjesta na cesti {road}",
+    "sources": "Izvori",
+    "title": "{road} {place}: trenutačne zatvorbe i radovi",
+    "titleNoPlace": "{road}: trenutačne zatvorbe i radovi",
+    "descNow": "{road} sada: {counts}. Mjesta, termini i obilaznice, stanje {stand}.",
+    "descQuiet": "{road}: trenutačno nije prijavljena nijedna zatvorba ni radovi, stanje {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}” na ovim autocestama",
+    "atJunctions": "kod {junctions}",
+    "near": "Autoceste u krugu od {d} oko mjesta {place}:",
+    "nearNone": "Nema autoceste u krugu od {d} oko mjesta {place}.",
+    "hint": "Po broju, izlazu ili gradu, na primjer 7.",
+    "noMatch": "Autocesta, izlaz ili grad „{q}” nije pronađen."
   }
 }

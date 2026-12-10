@@ -1455,7 +1455,19 @@
     "outOfOrder": "ude af drift",
     "staleOnly": "status fra {t} — måske forældet",
     "type2": "Type 2",
-    "stand": "pr. {t}"
+    "stand": "pr. {t}",
+    "fuelTitle": "{name} i {town}: tankstation",
+    "fuelTitleNoTown": "{name}: tankstation",
+    "fuelDescription": "Tankstation {name}, {address}: adresse, de senest meldte brændstofpriser med tidspunkt, ladestationer og motorvejsfrakørsel i nærheden.",
+    "fuelLead": "Tankstationen med adresse, de senest meldte priser og det, der er i nærheden.",
+    "prices": "Brændstofpriser",
+    "loading": "Priserne indlæses …",
+    "failed": "Priserne kan ikke hentes lige nu.",
+    "noScript": "Denne side skal bruge JavaScript for at indlæse priserne.",
+    "wholeDay": "Døgnåbent",
+    "around": "I nærheden",
+    "nearFuel": "Tankstationer i nærheden",
+    "allFuel": "Brændstofpriser i Tyskland"
   },
   "lmap": {
     "layers": "Lag",
@@ -1492,5 +1504,38 @@
     "mapHot": "med spærring eller kø nu",
     "mapHead": "Oversigt",
     "nothing": "intet meldt"
+  },
+  "road": {
+    "lead": "Spærringer og vejarbejde på {road} ud fra meldingerne fra vejmyndighederne og politiet.",
+    "leadLand": "Spærringer og vejarbejde på {road} i {land} ud fra meldingerne fra vejmyndighederne og politiet.",
+    "closures": "Spærringer: {n}",
+    "works": "Vejarbejde: {n}",
+    "now": "Gælder nu",
+    "soon": "Varslet",
+    "ended": "Afsluttet inden for de sidste 7 dage",
+    "none": "På {road} er der i øjeblikket ingen meldt spærring og intet vejarbejde.",
+    "since": "siden {t}",
+    "until": "indtil {t}",
+    "endedAt": "afsluttet {t}",
+    "near": "ved {place}",
+    "noPoint": "Udgiveren angav intet sted.",
+    "germanOnly": "Meldingens tekst står på den tyske side.",
+    "detour": "Omkørsel via {via}",
+    "more": "Flere meldinger: {n}",
+    "stand": "Status {t}",
+    "places": "Steder ved {road}",
+    "sources": "Kilder",
+    "title": "{road} {place}: aktuelle spærringer og vejarbejde",
+    "titleNoPlace": "{road}: aktuelle spærringer og vejarbejde",
+    "descNow": "{road} nu: {counts}. Steder, tider og omkørsler, status {stand}.",
+    "descQuiet": "{road}: i øjeblikket ingen meldt spærring og intet vejarbejde, status {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” på disse motorveje",
+    "atJunctions": "ved {junctions}",
+    "near": "Motorveje inden for {d} fra {place}:",
+    "nearNone": "Ingen motorvej inden for {d} fra {place}.",
+    "hint": "Efter nummer, afkørsel eller by, for eksempel 7.",
+    "noMatch": "Ingen motorvej, afkørsel eller by “{q}” fundet."
   }
 }

@@ -1456,7 +1456,19 @@
     "outOfOrder": "guasto",
     "staleOnly": "stato delle {t} — forse non aggiornato",
     "type2": "Tipo 2",
-    "stand": "aggiornato alle {t}"
+    "stand": "aggiornato alle {t}",
+    "fuelTitle": "{name} a {town}: distributore",
+    "fuelTitleNoTown": "{name}: distributore",
+    "fuelDescription": "Distributore {name}, {address}: indirizzo, gli ultimi prezzi dei carburanti segnalati con l’ora, stazioni di ricarica e svincolo autostradale nelle vicinanze.",
+    "fuelLead": "Il distributore con il suo indirizzo, gli ultimi prezzi segnalati e ciò che c’è nelle vicinanze.",
+    "prices": "Prezzi dei carburanti",
+    "loading": "Caricamento prezzi …",
+    "failed": "I prezzi non sono disponibili al momento.",
+    "noScript": "Per caricare i prezzi questa pagina ha bisogno di JavaScript.",
+    "wholeDay": "Aperto 24 ore su 24",
+    "around": "Nelle vicinanze",
+    "nearFuel": "Distributori nelle vicinanze",
+    "allFuel": "Prezzi dei carburanti in Germania"
   },
   "lmap": {
     "layers": "Livelli",
@@ -1493,5 +1505,38 @@
     "mapHot": "con chiusura o coda adesso",
     "mapHead": "Panoramica",
     "nothing": "nulla di segnalato"
+  },
+  "road": {
+    "lead": "Chiusure e cantieri sulla {road}, dalle comunicazioni delle amministrazioni stradali e della polizia.",
+    "leadLand": "Chiusure e cantieri sulla {road} in {land}, dalle comunicazioni delle amministrazioni stradali e della polizia.",
+    "closures": "Chiusure: {n}",
+    "works": "Cantieri: {n}",
+    "now": "In vigore ora",
+    "soon": "Annunciati",
+    "ended": "Terminati negli ultimi 7 giorni",
+    "none": "Al momento sulla {road} non è segnalata nessuna chiusura e nessun cantiere.",
+    "since": "dal {t}",
+    "until": "fino al {t}",
+    "endedAt": "terminato {t}",
+    "near": "presso {place}",
+    "noPoint": "L'editore non ha indicato il luogo.",
+    "germanOnly": "Il testo della comunicazione è sulla pagina in tedesco.",
+    "detour": "Deviazione per {via}",
+    "more": "Altre comunicazioni: {n}",
+    "stand": "Aggiornato a {t}",
+    "places": "Località sulla {road}",
+    "sources": "Fonti",
+    "title": "{road} {place}: chiusure e cantieri attuali",
+    "titleNoPlace": "{road}: chiusure e cantieri attuali",
+    "descNow": "{road} ora: {counts}. Luoghi, orari e deviazioni, aggiornato a {stand}.",
+    "descQuiet": "{road}: al momento nessuna chiusura e nessun cantiere segnalato, aggiornato a {stand}."
+  },
+  "mwIndex": {
+    "townHits": "«{q}» su queste autostrade",
+    "atJunctions": "presso {junctions}",
+    "near": "Autostrade entro {d} da {place}:",
+    "nearNone": "Nessuna autostrada entro {d} da {place}.",
+    "hint": "Per numero, uscita o città, per esempio 7.",
+    "noMatch": "Nessuna autostrada, uscita o città «{q}» trovata."
   }
 }

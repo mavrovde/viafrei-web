@@ -20,7 +20,8 @@ import { LOCATION_PATH } from "../blocks/charging-page.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";
-import { fetchMotorwayIndex, fetchMotorwayPage, motorwayChoice, motorwayIndexChoice, motorwaySearchText, motorwayViewQuery } from "./motorway.js";
+import { fetchMotorwayIndex, fetchMotorwayPage, MOTORWAY_LAYERS, motorwayChoice, motorwayIndexChoice, motorwaySearchText, motorwayViewQuery } from "./motorway.js";
+import { segmentsAsk } from "./motorway-choice.js";
 import type { TileFetchOptions } from "./tiles.js";
 import { EXIT_SEGMENT } from "./motorway.js";
 import { fetchArea, type ObjectArea } from "./object-area.js";
@@ -70,8 +71,8 @@ export function motorwayAddress(lang: Lang, raw: string): { readonly kind: "cano
  */
 /**
  * `api`: the API path (`WEB_API_SOURCES` `motorway` / `exit`, viafrei-web#13). The bare road page and an exit page with
- * no query render from the API when their group is on; a stretch, a direction or a layer stays on the digest's path
- * (the API names no junction's kilometre yet). An exit the API's junctions do not hold is a 301 to the road's page.
+ * no query render from the API when their group is on, and (#15) a stretch, a direction or a layer choice under
+ * `motorway` (`apiChoicePage`); a card pager, a search on a stretch or another filter stays on the digest's path. An exit the API's junctions do not hold is a 301 to the road's page.
  * `catalogue`: the sitemaps' cache (`sitemapApiCache`), from which an exit page reads whether the API's exit catalogue
  * lists it (`exitListed`): its robots are `index` exactly then, so the page and the exit file answer from one list.
  */
@@ -118,6 +119,29 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
   return { kind: "page", road, html: r.html, variant: find !== null, path, ...(area === undefined ? {} : { area }) };
 }
 
+/** #15: the query a stretch, direction or layer page from the API answers: the form's fields, the layers, the around block's radius. */
+const CHOICE_KEYS: ReadonlySet<string> = new Set(["from", "to", "dir", "f", "layer", "r"]);
+
+/**
+ * #15: a stretch, a direction or a layer choice from the API (`WEB_API_SOURCES` `motorway`): the choice is read in the
+ * web against the API's junctions (`lib/motorway-choice.ts`, the digest's `filterOf`/`filterPath`) and the conditions
+ * asked for it; the form's submission is a 303 to the choice's own path, any other spelling a 301 there, the layers and
+ * the view options kept; a segment that names no junction here is dropped, as the digest dropped it.
+ */
+async function apiChoicePage(lang: Lang, road: string, segments: readonly string[], params: URLSearchParams, api: MotorwayApiPath): Promise<MotorwayPageAnswer> {
+  const choice = { ...segmentsAsk(segments), from: params.get("from"), to: params.get("to"), dir: params.get("dir") };
+  const layers = params.get("f") === "1" ? new Set<string>(MOTORWAY_LAYERS.filter((l) => params.getAll("layer").includes(l))) : null;
+  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }), choice, layers });
+  if (r.kind === "unavailable") return { kind: "unavailable" };
+  if (r.kind === "not-found") return { kind: "redirect", to: pathFor("motorways", lang) };
+  const path = `${motorwayPath(lang, road)}${r.choicePath ?? ""}` as `/${string}`;
+  const asked = `${motorwayPath(lang, road)}${segments.map((s) => `/${s}`).join("")}`;
+  const view = motorwayViewQuery(params);
+  const form = params.has("from") || params.has("to") || params.has("dir");
+  if (form || path !== asked) return { kind: "redirect", to: `${path}${view === "" ? "" : `?${view}`}` as `/${string}`, status: form ? 303 : 301 };
+  return { kind: "page", road, html: r.html, variant: true, path };
+}
+
 /** The page from the digest: a stretch, a direction, a layer or a query; an address not the page's own is redirected. */
 async function digestMotorwayPage(lang: Lang, road: string, segments: readonly string[], exit: string | null, o: TileFetchOptions, params: URLSearchParams): Promise<MotorwayPageAnswer> {
   const choice = motorwayChoice(params, segments);
@@ -142,6 +166,9 @@ export async function resolveMotorwayPage(lang: Lang, raw: string, rest: string 
   // the road page's search (`?find=`, today's box) is the API page's own: answered there, on the bare road page alone
   const searchOnly = segments.length === 0 && [...params.keys()].length > 0 && [...params.keys()].every((k) => k === "find");
   const viaApi = api !== undefined && ([...params.keys()].length === 0 || searchOnly) && (segments.length === 0 ? api.motorway : exit !== null && api.exit);
+  const keys = [...params.keys()];
+  const choiceViaApi = !viaApi && api?.motorway === true && exit === null && (segments.length > 0 || keys.length > 0) && keys.every((k) => CHOICE_KEYS.has(k));
+  if (choiceViaApi) return apiChoicePage(lang, a.road, segments, params, api);
   if (!viaApi) return digestMotorwayPage(lang, a.road, segments, exit, o, params);
   return apiMotorwayPage(lang, a.road, exit, api, searchOnly ? motorwaySearchText(params) : null);
 }

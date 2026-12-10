@@ -13,6 +13,12 @@
 export const PENDING_GET_OPERATIONS = {
   "/v1/fuel/national": { operationId: "getFuelNational", path: [], query: [] },
   "/v1/pois/{poiId}": { operationId: "getPoi", path: ["poiId"], query: ["lang"] },
+  /** One federal or Land road's closures and roadworks: now, announced, ended in the last 7 days (the road page). */
+  "/v1/roads/{road}/situations": { operationId: "listRoadSituations", path: ["road"], query: ["state", "limit", "lang"] },
+  /** The filling stations along a motorway, with their prices (site key only; a person's view only). */
+  "/v1/motorways/{road}/fuel-options": { operationId: "listMotorwayFuelOptions", path: ["road"], query: ["from_exit", "to_exit", "direction", "lang"] },
+  /** The live map's CC BY-SA delay layer, kept apart from every other layer. */
+  "/v1/map/layers/rail-delays": { operationId: "getMapRailDelays", path: [], query: ["lang"] },
 } as const;
 
 /**
@@ -34,7 +40,10 @@ export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = {};
  * would tell an index the page is gone. `test/api-mock.test.ts` holds this list equal to those proposals; once the
  * released document takes the key, the proposal and its entry here are deleted and the 404 is the 404 page again.
  */
-export const PENDING_KEY_PARAMETERS: Readonly<Record<string, string>> = {};
+export const PENDING_KEY_PARAMETERS: Readonly<Record<string, string>> = {
+  /** The fuel station page's slug (`/de/fuel/<slug>`), as `getChargingSite` takes the charging page's. */
+  getFuelStation: "fuelId",
+};
 
 /** What the API's 404 for a stable key means for a page: the 404 page once the operation takes keys, else unavailable. */
 export function keyNotFound(operationId: string): "missing" | "unavailable" {

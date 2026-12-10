@@ -1506,7 +1506,19 @@
     "outOfOrder": "mimo prevádzky",
     "staleOnly": "stav z {t} – možno zastaraný",
     "type2": "Typ 2",
-    "stand": "stav {t}"
+    "stand": "stav {t}",
+    "fuelTitle": "{name} v {town}: čerpacia stanica",
+    "fuelTitleNoTown": "{name}: čerpacia stanica",
+    "fuelDescription": "Čerpacia stanica {name}, {address}: adresa, naposledy hlásené ceny pohonných látok s časom, nabíjacie stanice a diaľničný zjazd v okolí.",
+    "fuelLead": "Čerpacia stanica s adresou, naposledy hlásenými cenami a tým, čo je v okolí.",
+    "prices": "Ceny pohonných látok",
+    "loading": "Načítavajú sa ceny …",
+    "failed": "Ceny teraz nie je možné získať.",
+    "noScript": "Na načítanie cien potrebuje táto stránka JavaScript.",
+    "wholeDay": "Otvorené nonstop",
+    "around": "V okolí",
+    "nearFuel": "Čerpacie stanice v okolí",
+    "allFuel": "Ceny pohonných látok v Nemecku"
   },
   "lmap": {
     "layers": "Vrstvy",
@@ -1543,5 +1555,38 @@
     "mapHot": "s uzávierkou alebo kolónou teraz",
     "mapHead": "Prehľad",
     "nothing": "nič nehlásené"
+  },
+  "road": {
+    "lead": "Uzávierky a stavby na ceste {road} podľa hlásení správ ciest a polície.",
+    "leadLand": "Uzávierky a stavby na ceste {road} (spolková krajina {land}) podľa hlásení správ ciest a polície.",
+    "closures": "Uzávierky: {n}",
+    "works": "Stavby: {n}",
+    "now": "Platí teraz",
+    "soon": "Ohlásené",
+    "ended": "Ukončené za posledných 7 dní",
+    "none": "Na ceste {road} momentálne nie je hlásená žiadna uzávierka ani stavba.",
+    "since": "od {t}",
+    "until": "do {t}",
+    "endedAt": "ukončené {t}",
+    "near": "pri obci {place}",
+    "noPoint": "Vydavateľ neuviedol miesto.",
+    "germanOnly": "Text hlásenia je na nemeckej stránke.",
+    "detour": "Obchádzka cez {via}",
+    "more": "Ďalšie hlásenia: {n}",
+    "stand": "Stav k {t}",
+    "places": "Obce na ceste {road}",
+    "sources": "Zdroje",
+    "title": "{road} {place}: aktuálne uzávierky a stavby",
+    "titleNoPlace": "{road}: aktuálne uzávierky a stavby",
+    "descNow": "{road} teraz: {counts}. Miesta, termíny a obchádzky, stav k {stand}.",
+    "descQuiet": "{road}: momentálne nie je hlásená žiadna uzávierka ani stavba, stav k {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}“ na týchto diaľniciach",
+    "atJunctions": "pri {junctions}",
+    "near": "Diaľnice do {d} od miesta {place}:",
+    "nearNone": "Žiadna diaľnica do {d} od miesta {place}.",
+    "hint": "Podľa čísla, výjazdu alebo mesta, napríklad 7.",
+    "noMatch": "Diaľnica, výjazd ani mesto „{q}“ sa nenašli."
   }
 }

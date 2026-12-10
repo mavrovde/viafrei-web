@@ -1455,7 +1455,19 @@
     "outOfOrder": "üzemen kívül",
     "staleOnly": "állapot ideje: {t} — esetleg elavult",
     "type2": "2-es típus",
-    "stand": "állapot: {t}"
+    "stand": "állapot: {t}",
+    "fuelTitle": "{name}, {town}: benzinkút",
+    "fuelTitleNoTown": "{name}: benzinkút",
+    "fuelDescription": "{name} benzinkút, {address}: cím, a legutóbb jelentett üzemanyagárak időponttal, töltőállomások és autópálya-csomópont a közelben.",
+    "fuelLead": "A benzinkút a címével, a legutóbb jelentett árakkal és azzal, ami a közelben van.",
+    "prices": "Üzemanyagárak",
+    "loading": "Árak betöltése …",
+    "failed": "Az árak most nem kérhetők le.",
+    "noScript": "Az árak betöltéséhez ennek az oldalnak JavaScriptre van szüksége.",
+    "wholeDay": "Éjjel-nappal nyitva",
+    "around": "A közelben",
+    "nearFuel": "Benzinkutak a közelben",
+    "allFuel": "Üzemanyagárak Németországban"
   },
   "lmap": {
     "layers": "Rétegek",
@@ -1492,5 +1504,38 @@
     "mapHot": "most lezárással vagy dugóval",
     "mapHead": "Áttekintés",
     "nothing": "nincs bejelentés"
+  },
+  "road": {
+    "lead": "Lezárások és útépítések a(z) {road} úton, a közútkezelők és a rendőrség közleményei alapján.",
+    "leadLand": "Lezárások és útépítések a(z) {road} úton ({land} tartomány), a közútkezelők és a rendőrség közleményei alapján.",
+    "closures": "Lezárások: {n}",
+    "works": "Útépítések: {n}",
+    "now": "Most érvényes",
+    "soon": "Bejelentett",
+    "ended": "Az elmúlt 7 napban véget ért",
+    "none": "A(z) {road} úton jelenleg nincs bejelentett lezárás és útépítés.",
+    "since": "{t} óta",
+    "until": "{t}-ig",
+    "endedAt": "véget ért: {t}",
+    "near": "{place} közelében",
+    "noPoint": "A kiadó nem adott meg helyet.",
+    "germanOnly": "A közlemény szövege a német oldalon olvasható.",
+    "detour": "Terelés: {via}",
+    "more": "További közlemények: {n}",
+    "stand": "Állapot: {t}",
+    "places": "Települések a(z) {road} út mentén",
+    "sources": "Források",
+    "title": "{road} {place}: aktuális lezárások és útépítések",
+    "titleNoPlace": "{road}: aktuális lezárások és útépítések",
+    "descNow": "{road} most: {counts}. Helyek, időpontok és terelések, állapot: {stand}.",
+    "descQuiet": "{road}: jelenleg nincs bejelentett lezárás és útépítés, állapot: {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}” ezeken az autópályákon",
+    "atJunctions": "itt: {junctions}",
+    "near": "Autópályák {place} {d} körzetében:",
+    "nearNone": "Nincs autópálya {place} {d} körzetében.",
+    "hint": "Szám, kijárat vagy város szerint, például 7.",
+    "noMatch": "Nem található „{q}” nevű autópálya, kijárat vagy város."
   }
 }

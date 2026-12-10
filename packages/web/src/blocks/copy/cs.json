@@ -1488,7 +1488,19 @@
     "outOfOrder": "mimo provoz",
     "staleOnly": "stav z {t} — možná zastaralý",
     "type2": "Typ 2",
-    "stand": "stav {t}"
+    "stand": "stav {t}",
+    "fuelTitle": "{name} v {town}: čerpací stanice",
+    "fuelTitleNoTown": "{name}: čerpací stanice",
+    "fuelDescription": "Čerpací stanice {name}, {address}: adresa, naposledy hlášené ceny pohonných hmot s časem, nabíjecí stanice a dálniční sjezd v okolí.",
+    "fuelLead": "Čerpací stanice s adresou, naposledy hlášenými cenami a tím, co je v okolí.",
+    "prices": "Ceny pohonných hmot",
+    "loading": "Načítání cen …",
+    "failed": "Ceny teď nelze získat.",
+    "noScript": "K načtení cen potřebuje tato stránka JavaScript.",
+    "wholeDay": "Otevřeno nonstop",
+    "around": "V okolí",
+    "nearFuel": "Čerpací stanice v okolí",
+    "allFuel": "Ceny pohonných hmot v Německu"
   },
   "lmap": {
     "layers": "Vrstvy",
@@ -1525,5 +1537,38 @@
     "mapHot": "s uzavírkou nebo kolonou teď",
     "mapHead": "Přehled",
     "nothing": "nic nehlášeno"
+  },
+  "road": {
+    "lead": "Uzavírky a stavby na silnici {road} podle hlášení správ silnic a policie.",
+    "leadLand": "Uzavírky a stavby na silnici {road} (spolková země {land}) podle hlášení správ silnic a policie.",
+    "closures": "Uzavírky: {n}",
+    "works": "Stavby: {n}",
+    "now": "Platí nyní",
+    "soon": "Ohlášené",
+    "ended": "Ukončené za posledních 7 dní",
+    "none": "Na silnici {road} momentálně není hlášena žádná uzavírka ani stavba.",
+    "since": "od {t}",
+    "until": "do {t}",
+    "endedAt": "ukončeno {t}",
+    "near": "u obce {place}",
+    "noPoint": "Vydavatel neuvedl místo.",
+    "germanOnly": "Text hlášení je na německé stránce.",
+    "detour": "Objížďka přes {via}",
+    "more": "Další hlášení: {n}",
+    "stand": "Stav k {t}",
+    "places": "Obce na silnici {road}",
+    "sources": "Zdroje",
+    "title": "{road} {place}: aktuální uzavírky a stavby",
+    "titleNoPlace": "{road}: aktuální uzavírky a stavby",
+    "descNow": "{road} nyní: {counts}. Místa, termíny a objížďky, stav k {stand}.",
+    "descQuiet": "{road}: momentálně není hlášena žádná uzavírka ani stavba, stav k {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}“ na těchto dálnicích",
+    "atJunctions": "u {junctions}",
+    "near": "Dálnice do {d} od místa {place}:",
+    "nearNone": "Žádná dálnice do {d} od místa {place}.",
+    "hint": "Podle čísla, sjezdu nebo města, například 7.",
+    "noMatch": "Dálnice, sjezd ani město „{q}“ nebyly nalezeny."
   }
 }

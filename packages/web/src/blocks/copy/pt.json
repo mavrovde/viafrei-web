@@ -1456,7 +1456,19 @@
     "outOfOrder": "avariado",
     "staleOnly": "estado das {t} — possivelmente desatualizado",
     "type2": "Tipo 2",
-    "stand": "dados das {t}"
+    "stand": "dados das {t}",
+    "fuelTitle": "{name} em {town}: posto de combustível",
+    "fuelTitleNoTown": "{name}: posto de combustível",
+    "fuelDescription": "Posto de combustível {name}, {address}: morada, os últimos preços de combustível comunicados com a hora, postos de carregamento e nó de autoestrada nas proximidades.",
+    "fuelLead": "O posto de combustível com a morada, os últimos preços comunicados e o que há nas proximidades.",
+    "prices": "Preços dos combustíveis",
+    "loading": "A carregar preços …",
+    "failed": "Os preços não podem ser obtidos agora.",
+    "noScript": "Esta página precisa de JavaScript para carregar os preços.",
+    "wholeDay": "Aberto 24 horas",
+    "around": "Nas proximidades",
+    "nearFuel": "Postos de combustível próximos",
+    "allFuel": "Preços dos combustíveis na Alemanha"
   },
   "lmap": {
     "layers": "Camadas",
@@ -1493,5 +1505,38 @@
     "mapHot": "com corte ou fila agora",
     "mapHead": "Visão geral",
     "nothing": "nada comunicado"
+  },
+  "road": {
+    "lead": "Cortes e obras na {road}, a partir dos avisos das administrações rodoviárias e da polícia.",
+    "leadLand": "Cortes e obras na {road} em {land}, a partir dos avisos das administrações rodoviárias e da polícia.",
+    "closures": "Cortes: {n}",
+    "works": "Obras: {n}",
+    "now": "Em vigor agora",
+    "soon": "Anunciados",
+    "ended": "Terminados nos últimos 7 dias",
+    "none": "De momento não há cortes nem obras comunicados na {road}.",
+    "since": "desde {t}",
+    "until": "até {t}",
+    "endedAt": "terminado {t}",
+    "near": "perto de {place}",
+    "noPoint": "O editor não indicou o local.",
+    "germanOnly": "O texto do aviso está na página em alemão.",
+    "detour": "Desvio por {via}",
+    "more": "Mais avisos: {n}",
+    "stand": "Às {t}",
+    "places": "Localidades na {road}",
+    "sources": "Fontes",
+    "title": "{road} {place}: cortes e obras agora",
+    "titleNoPlace": "{road}: cortes e obras agora",
+    "descNow": "{road} agora: {counts}. Locais, horários e desvios, às {stand}.",
+    "descQuiet": "{road}: de momento não há cortes nem obras comunicados, às {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” nestas autoestradas",
+    "atJunctions": "em {junctions}",
+    "near": "Autoestradas num raio de {d} de {place}:",
+    "nearNone": "Nenhuma autoestrada num raio de {d} de {place}.",
+    "hint": "Por número, saída ou cidade, por exemplo 7.",
+    "noMatch": "Nenhuma autoestrada, saída ou cidade “{q}” encontrada."
   }
 }

@@ -1455,7 +1455,19 @@
     "outOfOrder": "out of order",
     "staleOnly": "status from {t} — possibly out of date",
     "type2": "Type 2",
-    "stand": "as of {t}"
+    "stand": "as of {t}",
+    "fuelTitle": "{name} in {town}: fuel station",
+    "fuelTitleNoTown": "{name}: fuel station",
+    "fuelDescription": "Fuel station {name}, {address}: address, the last reported fuel prices with their time, charging stations and the motorway junction nearby.",
+    "fuelLead": "The fuel station with its address, its last reported prices and what is nearby.",
+    "prices": "Fuel prices",
+    "loading": "Loading prices …",
+    "failed": "The prices cannot be fetched right now.",
+    "noScript": "This page needs JavaScript to load the prices.",
+    "wholeDay": "Open around the clock",
+    "around": "Nearby",
+    "nearFuel": "Fuel stations nearby",
+    "allFuel": "Fuel prices in Germany"
   },
   "lmap": {
     "layers": "Layers",
@@ -1492,5 +1504,38 @@
     "mapHot": "with a closure or jam now",
     "mapHead": "Overview",
     "nothing": "nothing reported"
+  },
+  "road": {
+    "lead": "Closures and roadworks on the {road}, from the reports of the road authorities and the police.",
+    "leadLand": "Closures and roadworks on the {road} in {land}, from the reports of the road authorities and the police.",
+    "closures": "Closures: {n}",
+    "works": "Roadworks: {n}",
+    "now": "In force now",
+    "soon": "Announced",
+    "ended": "Ended in the last 7 days",
+    "none": "No closure and no roadworks are reported on the {road} at the moment.",
+    "since": "since {t}",
+    "until": "until {t}",
+    "endedAt": "ended {t}",
+    "near": "near {place}",
+    "noPoint": "The publisher gave no location.",
+    "germanOnly": "The report's own text is on the German page.",
+    "detour": "Detour via {via}",
+    "more": "More reports: {n}",
+    "stand": "As of {t}",
+    "places": "Places on the {road}",
+    "sources": "Sources",
+    "title": "{road} {place}: closures and roadworks now",
+    "titleNoPlace": "{road}: closures and roadworks now",
+    "descNow": "{road} now: {counts}. Places, times and detours, as of {stand}.",
+    "descQuiet": "{road}: no closure and no roadworks reported at the moment, as of {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” on these motorways",
+    "atJunctions": "at {junctions}",
+    "near": "Motorways within {d} of {place}:",
+    "nearNone": "No motorway within {d} of {place}.",
+    "hint": "By number, junction or town, for example 7.",
+    "noMatch": "No motorway, junction or town “{q}” found."
   }
 }

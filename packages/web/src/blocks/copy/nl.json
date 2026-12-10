@@ -1455,7 +1455,19 @@
     "outOfOrder": "defect",
     "staleOnly": "status van {t} — mogelijk verouderd",
     "type2": "Type 2",
-    "stand": "stand {t}"
+    "stand": "stand {t}",
+    "fuelTitle": "{name} in {town}: tankstation",
+    "fuelTitleNoTown": "{name}: tankstation",
+    "fuelDescription": "Tankstation {name}, {address}: adres, de laatst gemelde brandstofprijzen met tijd, laadstations en de snelwegaansluiting in de buurt.",
+    "fuelLead": "Het tankstation met adres, de laatst gemelde prijzen en wat er in de buurt is.",
+    "prices": "Brandstofprijzen",
+    "loading": "Prijzen worden geladen …",
+    "failed": "De prijzen zijn nu niet op te halen.",
+    "noScript": "Deze pagina heeft JavaScript nodig om de prijzen te laden.",
+    "wholeDay": "Dag en nacht open",
+    "around": "In de buurt",
+    "nearFuel": "Tankstations in de buurt",
+    "allFuel": "Brandstofprijzen in Duitsland"
   },
   "lmap": {
     "layers": "Lagen",
@@ -1492,5 +1504,38 @@
     "mapHot": "met nu een afsluiting of file",
     "mapHead": "Overzicht",
     "nothing": "niets gemeld"
+  },
+  "road": {
+    "lead": "Afsluitingen en wegwerkzaamheden op de {road}, uit de meldingen van de wegbeheerders en de politie.",
+    "leadLand": "Afsluitingen en wegwerkzaamheden op de {road} in {land}, uit de meldingen van de wegbeheerders en de politie.",
+    "closures": "Afsluitingen: {n}",
+    "works": "Werkzaamheden: {n}",
+    "now": "Nu van kracht",
+    "soon": "Aangekondigd",
+    "ended": "De afgelopen 7 dagen beëindigd",
+    "none": "Op de {road} is momenteel geen afsluiting en geen werkzaamheid gemeld.",
+    "since": "sinds {t}",
+    "until": "tot {t}",
+    "endedAt": "beëindigd {t}",
+    "near": "bij {place}",
+    "noPoint": "De uitgever gaf geen locatie.",
+    "germanOnly": "De tekst van de melding staat op de Duitse pagina.",
+    "detour": "Omleiding via {via}",
+    "more": "Meer meldingen: {n}",
+    "stand": "Bijgewerkt om {t}",
+    "places": "Plaatsen aan de {road}",
+    "sources": "Bronnen",
+    "title": "{road} {place}: afsluitingen en wegwerkzaamheden nu",
+    "titleNoPlace": "{road}: afsluitingen en wegwerkzaamheden nu",
+    "descNow": "{road} nu: {counts}. Plaatsen, tijden en omleidingen, stand {stand}.",
+    "descQuiet": "{road}: momenteel geen afsluiting en geen werkzaamheden gemeld, stand {stand}."
+  },
+  "mwIndex": {
+    "townHits": "‘{q}’ aan deze autosnelwegen",
+    "atJunctions": "bij {junctions}",
+    "near": "Snelwegen binnen {d} van {place}:",
+    "nearNone": "Geen snelweg binnen {d} van {place}.",
+    "hint": "Op nummer, afrit of stad, bijvoorbeeld 7.",
+    "noMatch": "Geen autosnelweg, afrit of stad ‘{q}’ gevonden."
   }
 }

@@ -1482,7 +1482,19 @@
     "outOfOrder": "bojāts",
     "staleOnly": "statuss no {t} — var būt novecojis",
     "type2": "2. tips",
-    "stand": "dati uz: {t}"
+    "stand": "dati uz: {t}",
+    "fuelTitle": "{name}, {town}: degvielas uzpildes stacija",
+    "fuelTitleNoTown": "{name}: degvielas uzpildes stacija",
+    "fuelDescription": "Degvielas uzpildes stacija {name}, {address}: adrese, pēdējās paziņotās degvielas cenas ar laiku, uzlādes stacijas un automaģistrāles mezgls tuvumā.",
+    "fuelLead": "Degvielas uzpildes stacija ar adresi, pēdējām paziņotajām cenām un to, kas ir tuvumā.",
+    "prices": "Degvielas cenas",
+    "loading": "Ielādē cenas …",
+    "failed": "Cenas pašlaik nevar iegūt.",
+    "noScript": "Lai ielādētu cenas, šai lapai vajadzīgs JavaScript.",
+    "wholeDay": "Atvērts visu diennakti",
+    "around": "Tuvumā",
+    "nearFuel": "Degvielas uzpildes stacijas tuvumā",
+    "allFuel": "Degvielas cenas Vācijā"
   },
   "lmap": {
     "layers": "Slāņi",
@@ -1519,5 +1531,38 @@
     "mapHot": "tagad ar slēgtu posmu vai sastrēgumu",
     "mapHead": "Pārskats",
     "nothing": "nekas nav ziņots"
+  },
+  "road": {
+    "lead": "Slēgšanas un ceļa darbi uz ceļa {road} pēc ceļu pārvalžu un policijas paziņojumiem.",
+    "leadLand": "Slēgšanas un ceļa darbi uz ceļa {road} (federālā zeme {land}) pēc ceļu pārvalžu un policijas paziņojumiem.",
+    "closures": "Slēgšanas: {n}",
+    "works": "Ceļa darbi: {n}",
+    "now": "Spēkā tagad",
+    "soon": "Izziņoti",
+    "ended": "Beigušies pēdējo 7 dienu laikā",
+    "none": "Uz ceļa {road} pašlaik nav ziņots ne par slēgšanu, ne par ceļa darbiem.",
+    "since": "kopš {t}",
+    "until": "līdz {t}",
+    "endedAt": "beidzās {t}",
+    "near": "pie {place}",
+    "noPoint": "Izdevējs nenorādīja vietu.",
+    "germanOnly": "Paziņojuma teksts ir vāciskajā lapā.",
+    "detour": "Apbraucamais ceļš caur {via}",
+    "more": "Vairāk paziņojumu: {n}",
+    "stand": "Dati uz {t}",
+    "places": "Vietas pie ceļa {road}",
+    "sources": "Avoti",
+    "title": "{road} {place}: aktuālās slēgšanas un ceļa darbi",
+    "titleNoPlace": "{road}: aktuālās slēgšanas un ceļa darbi",
+    "descNow": "{road} tagad: {counts}. Vietas, laiki un apbraucamie ceļi, dati uz {stand}.",
+    "descQuiet": "{road}: pašlaik nav ziņots ne par slēgšanu, ne par ceļa darbiem, dati uz {stand}."
+  },
+  "mwIndex": {
+    "townHits": "“{q}” uz šiem autobāņiem",
+    "atJunctions": "pie {junctions}",
+    "near": "Autobāni {d} rādiusā no {place}:",
+    "nearNone": "Autobānu {d} rādiusā no {place} nav.",
+    "hint": "Pēc numura, nobrauktuves vai pilsētas, piemēram, 7.",
+    "noMatch": "Autobānis, nobrauktuve vai pilsēta “{q}” netika atrasta."
   }
 }
