@@ -105,8 +105,10 @@ describe("the shared entry from the API's road situation", () => {
     expect(whenText("en", with_({ validity: { from: "unknown", until: null } }), NOW)).toBe(BLOCKS_COPY.en.entries.when.unknown);
   });
 
-  it("quotes the publisher's German once, marked German on a translated page and not on the German one", () => {
-    expect(entryHtml("en", { situation: first, sources: [] }, NOW)).toContain('<q lang="de">A3 Beispielmeldung 1');
+  it("quotes the publisher's German once on the German page; a translated page says the text is German only and prints none of it (0.11.7's `messageTextHtml`, #449)", () => {
+    const en = entryHtml("en", { situation: first, sources: [] }, NOW);
+    expect(en).not.toContain("A3 Beispielmeldung 1");
+    expect(en).toContain(`${BLOCKS_COPY.en.entries.wording}: ${BLOCKS_COPY.en.entries.germanOnlyText}`);
     expect(entryHtml("de", { situation: first, sources: [] }, NOW)).toContain("<q>A3 Beispielmeldung 1");
     expect(entryHtml("en", { situation: with_({ headline: "", description: null }), sources: [] }, NOW)).not.toContain("entry__wording");
   });

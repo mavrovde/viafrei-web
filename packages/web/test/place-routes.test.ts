@@ -100,7 +100,8 @@ describe("POST /fragment/place", () => {
     const { mock, res } = route(post({ at: "pt:50.94,6.96", lang: "en" }));
     const r = await res;
     expect(r.status).toBe(200);
-    expect(r.headers.get("place-key")).toBe("pt:50.94000,6.96000");
+    // the key asked goes back unchanged (0.11.7: the device's cell, never the five-decimal point the API is asked at)
+    expect(r.headers.get("place-key")).toBe("pt:50.94,6.96");
     expect(decodeURIComponent(r.headers.get("place-label") ?? "")).toBe("Köln");
     // #1065 (steward C2): the fuel fragments' headers
     expect(r.headers.get("cache-control")).toBe("private, no-store");

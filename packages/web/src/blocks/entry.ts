@@ -189,11 +189,19 @@ export const whatText = (lang: Lang, s: Situation): string => {
   return kinds[s.kind] ?? BLOCKS_COPY[lang].entries.kinds.other;
 };
 
-/** The publisher's wording, quoted once: its headline and text, German on a translated page. */
+/**
+ * The publisher's wording, quoted once: its headline and text. A German text is never printed on a page in another
+ * language (#449, one language per page; today's `messageTextHtml`, #1031): the line says the text is German only,
+ * and "translation pending" while the API's translation is being made.
+ */
 export function wordingHtml(lang: Lang, s: Situation): string {
   const words = [s.headline, s.description ?? ""].map((x) => x.trim()).filter((x) => x !== "");
   const text = [...new Set(words)].join(" — ");
   if (text === "") return "";
+  if (lang !== "de" && s.textLanguage === "de") {
+    const c = BLOCKS_COPY[lang].entries;
+    return `${esc(c.wording)}: ${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}`;
+  }
   const other = s.textLanguage !== lang ? ` lang="${esc(s.textLanguage)}"` : "";
   return `${esc(BLOCKS_COPY[lang].entries.wording)}: <q${other}>${esc(text)}</q>${translationNoteHtml(lang, s)}`;
 }

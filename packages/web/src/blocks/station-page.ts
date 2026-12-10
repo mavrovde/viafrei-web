@@ -694,6 +694,12 @@ export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | unde
 
 const LIFT_SYM: Readonly<Record<string, string>> = { elevator: "🛗", escalator: "↗", travelator: "→" };
 
+/** The tracks a lift's German position names ("zu Gleis 1", "Gleis 3/4", "Gleise 5 und 6"), in order; none when it names none. */
+export function liftTracks(position: string): readonly string[] {
+  const m = /\bGleis(?:e|en)?\s+(\d+[a-z]?(?:\s*(?:\/|,|und|-|–|bis)\s*\d+[a-z]?)*)/iu.exec(position);
+  return m === null ? [] : [...m[1]!.matchAll(/\d+[a-z]?/giu)].map((t) => t[0]);
+}
+
 /** The lifts and escalators (`listStationFacilities`): out of service first (the API's order), each with its state. */
 export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const l = BLOCKS_COPY[lang].station.live;
@@ -709,7 +715,12 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
     const state = str(x["state"]) ?? "unknown";
     const no = str(x["equipmentNo"]);
     const pos = str(x["position"]);
-    const where = pos !== null && x["nameShared"] !== true ? pos : no !== null ? fill(l.liftNumber, { n: no }) : (pos ?? "");
+    // today's `placeOf`: the publisher's German words on the German page; its tracks (or its number) on every other page
+    const tracks = pos === null || x["nameShared"] === true ? [] : liftTracks(pos);
+    const where =
+      lang === "de"
+        ? pos !== null && x["nameShared"] !== true ? pos : no !== null ? fill(l.liftNumber, { n: no }) : (pos ?? "")
+        : tracks.length > 0 ? fill(l.liftPlatform, { p: tracks.join("/") }) : no !== null ? fill(l.liftNumber, { n: no }) : "";
     const word =
       state === "inactive"
         ? `<strong class="stlive__out"><span class="stpage__sym" aria-hidden="true">⛔</span>${esc(l.platformLift.out)}</strong>`
@@ -717,7 +728,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
           ? `<span class="stlive__ok"><span class="stpage__sym" aria-hidden="true">✓</span>${esc(l.platformLift.ok)}</span>`
           : `<span><span class="stpage__sym" aria-hidden="true">?</span>${esc(l.liftUnknown)}</span>`;
     const why = str(x["stateExplanation"]);
-    return `<li class="stlive__lift stlive__lift--${state === "inactive" || state === "active" ? state : "unknown"}"><span class="stpage__sym" aria-hidden="true">${LIFT_SYM[kind] ?? "▪"}</span><strong>${esc(kinds[kind] ?? kinds["other"] ?? kind)}</strong> ${where === "" ? "" : `${esc(where)}: `}${word}${why === null ? "" : ` · ${esc(fill(l.liftReason, { r: why }))}`}</li>`;
+    return `<li class="stlive__lift stlive__lift--${state === "inactive" || state === "active" ? state : "unknown"}"><span class="stpage__sym" aria-hidden="true">${LIFT_SYM[kind] ?? "▪"}</span><strong>${esc(kinds[kind] ?? kinds["other"] ?? kind)}</strong> ${where === "" ? "" : `${esc(where)}: `}${word}${why === null || lang !== "de" || state !== "inactive" ? "" : ` · ${esc(fill(l.liftReason, { r: why }))}`}</li>`;
   });
   const body = leadP(fill(l.liftsLead, { n: total })) + `<ul class="stpage__list stlive__lifts">${items.join("")}</ul>` + staleHtml(lang, r, now);
   return card("lifts", l.liftsTitle, body, footOf(lang, r, rows.map((x) => x["sourceFamily"])), out > 0);

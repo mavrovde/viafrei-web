@@ -123,11 +123,12 @@ export async function placeAnswerFromApi(at: string, lang: Lang, o: PlaceApiOpti
     return slug === null ? { kind: "missing" } : slugCardsFromApi(lang, slug, o);
   }
   const point = pointOfKey(at);
-  // the place's key is the one asked, as today's: the device's cell (`pt:50.945,6.96`) goes back unchanged, never
-  // re-written as the five-decimal point the API is asked at, which the visitor's island would then remember
+  // a point snapped to its place keeps that place's key (`slug:kehl`); an unsnapped one keeps the key asked, as today's:
+  // the device's cell (`pt:50.945,6.96`) goes back unchanged, never re-written as the five-decimal point the API is
+  // asked at, which the visitor's island would then remember
   if (point !== null) {
     const a = await pointCardsFromApi(lang, point, o);
-    return a.kind === "place" ? { ...a, place: { ...a.place, at } } : a;
+    return a.kind === "place" && a.place.at.startsWith("pt:") ? { ...a, place: { ...a.place, at } } : a;
   }
   if (!isPickKey(at)) return { kind: "missing" };
   const p = await placePointOfPickFromApi(at, lang, o);

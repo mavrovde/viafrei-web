@@ -24,6 +24,12 @@ import { stationPath } from "../src/site/stations.js";
 import { COLLECT_JS, LATIN_COMMON, LATIN_PHRASES, judge, type PageText } from "./language-purity.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { readFileSync } from "node:fs";
+
+/** The stand-in's own credit texts: viafrei-api's synthetic example lines ("Synthetic data from family alpha, …"). */
+const STAND_IN_ATTRIBUTIONS: readonly string[] = [
+  ...new Set(["api-openapi.json", "api-unrecorded.json"].flatMap((f) => readFileSync(new URL(`../test/fixtures/${f}`, import.meta.url), "utf8").match(/Synthetic data from family [^"]*/gu) ?? [])),
+];
 
 const PORT = 8806;
 const PAGES: readonly PageId[] = ["start", "connect", "developers", "business", "fuel", "news", "motorways", "404"];
@@ -34,6 +40,8 @@ const VERBATIM: readonly string[] = [
   // A publisher's condition of use, printed German under its credit (#454, the RVWD line).
   // A dated condition (the VMZ Bremen lines, #641) is printed on a register page with its date named, never as {date}.
   ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote === undefined ? [] : [conditionAsRegistered(r.conditionNote.de, "de")])),
+  // ... and its English form, which the register fixes as well and the API prints on a page it has no words of its own for
+  ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote?.en === undefined ? [] : [conditionAsRegistered(r.conditionNote.en, "en")])),
   ...Object.values(LICENCE_CATALOGUE).map((r) => datedAttribution(r.attribution ?? "", new Date())),
   // The weather card's credit for a summarised DWD warning: German on every card, as the DWD's own words are (#564).
   DWD_SUMMARY_LINE,
@@ -44,6 +52,9 @@ const VERBATIM: readonly string[] = [
   DWD_TRANSLATED_LINE,
   // #716 (steward M25/M26): a motorway page names a DWD warning's level by the DWD's own German Warnstufe name, with our gloss beside it.
   ...DWD_LEVEL_NAMES,
+  // The API stand-in answers with viafrei-api's own example attributions (its public document's synthetic lines), which
+  // stand where production prints the register's German line in the same `lang="de"` credit: fixture text, not copy.
+  ...STAND_IN_ATTRIBUTIONS,
 ];
 // #746: the publishers a later example answer names as standing above it ("Ebenso aus den Quellen oben: ..."), each a
 // `<span translate="no" lang="de">` holding exactly `shortSource` of its register line, derived here the same way

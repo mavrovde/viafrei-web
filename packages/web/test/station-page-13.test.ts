@@ -245,7 +245,8 @@ describe("the station page from the API", () => {
     // a reason of a kind the page does not know is left out, never a blank part
     const all5 = renderStationPage("en", reads({ page: blockOf(amp({ lamp: "red", trips: 40, reasons: [...reasons, { kind: "newkind", lamp: "red", n: 1 }], lines: [] })), lifts: null }), NOW);
     expect(text(one(all5?.html ?? "", ".statusline__text"))).toBe("More than 5 min late: 16 of 40 · Median delay: 15 min · Platform changes: 3 · Disruption notices: 2 · Limited view: real-time data may be out of date · as of 19:45");
-    // the lifts: out of service, working, unknown, a shared name by its number, the operator's reason
+    // the lifts: out of service, working, unknown, a shared name by its number; a translated page names a unit by the
+    // tracks its German position names and never prints the operator's German reason (0.11.7's `placeOf`/`liftItem`)
     const f = snap("listStationFacilities") as Env & { data: Record<string, unknown> };
     const base = { id: "x", kind: "escalator", position: "zu Gleis 1", sourceFamily: "kvb_aufzugsstoerung", equipmentNo: "011-51", stateExplanation: null, nameShared: false };
     const facilities = [
@@ -255,7 +256,7 @@ describe("the station page from the API", () => {
       { ...base, state: "active", kind: "travelator", position: null, equipmentNo: null },
     ];
     const lifts = one(render("en", { lifts: blockOf({ ...f, data: { ...f.data, facilities, counts: { active: 2, inactive: 1, unknown: 1 } } }) }), "#pcard-station-lifts");
-    expect(all(lifts, ".stlive__lift").map(text)).toEqual(["↗Escalator zu Gleis 1: ⛔out of service · Reason: under maintenance", "🛗Lift zu Gleis 1: ?state unknown", "↗Escalator unit no. 011-51: ✓working", "→Travelator ✓working"]);
+    expect(all(lifts, ".stlive__lift").map(text)).toEqual(["↗Escalator platform 1: ⛔out of service", "🛗Lift platform 1: ?state unknown", "↗Escalator unit no. 011-51: ✓working", "→Travelator ✓working"]);
     // the platforms: the inventory's rows with their facts; an unassessed one's facts are unknown, never no
     const platforms = { releasedOn: "2026-11-30", stations: [{ name: "Köln Hbf", station: null, stepFreeCounts: { yes: 1, partial: 0, no: 0, unknown: 1 }, total: 2, list: [
       { name: null, tracks: ["1"], stated: true, facts: { stepFree: "yes", wheelchair: "yes", tactileGuidance: "partial", levelBoarding: "no" }, heightCm: { min: 76, max: 76 } },
