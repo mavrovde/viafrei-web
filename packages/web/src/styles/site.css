@@ -1431,8 +1431,9 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 /* The one card that can stand before it (an official warning in force, `arrange`) takes the row too, so no hole opens
    beside it; `grid-auto-flow: dense` would fill the hole with the cards after the board, out of reading and tab order. */
 .place__cards > .pcard:has(.pcard__board), .place__cards > .pcard:has(+ .pcard .pcard__board) { grid-column: 1 / -1; }
-/* Not the station page's live board card: its board keeps the one-line table, scrolled in its own box (#1150 review).
-   The nearby stops' boards in that same card have no such box, so `.stlive__stops` is their container (#1190). */
+/* Not the station page's live board card: its board's container is its own scroll box, `.stpage__scroll`, one-line and
+   scrolled where it is wide (#1150 review), two-line on a phone. The nearby stops' boards in that same card have no such
+   box, so `.stlive__stops` is their container (#1190). */
 .pcard:not(.stlive__card) { container-type: inline-size; }
 @container (max-width: 34em) {
   .pcard__board, .pcard__board tbody { display: block; }
