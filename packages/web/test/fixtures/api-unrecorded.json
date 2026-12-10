@@ -2463,6 +2463,20 @@
         "otherwise": [],
         "summary": "SYNTHETIC, the recording predates the field: an alert with its end at one listed stop, an open-ended one at the other; every other stop none."
       }
+    },
+    "SummaryCount.spaces": {
+      "description": "Parking rows only: the spaces of the counted sites as the source publishes them (lorry spaces for truck_parking, all spaces for the other kinds); null when the source states no capacity, and on every other row.",
+      "x-example": {
+        "summary": "SYNTHETIC: twenty lorry spaces a site for the two largest lorry sources of the recorded rows (as test/home-parity.test.ts gives them), so the national lorry fact has its spaces; null on every other parking row",
+        "operationId": "getNationalSummary",
+        "rows": "data.parking",
+        "by": "sourceFamily",
+        "values": {
+          "park_bosch_static": 240,
+          "truckpark_static": 51100
+        },
+        "otherwise": null
+      }
     }
   },
   "keys": {

@@ -5,22 +5,24 @@
  * #1110 item 3 (a road link and the AI link with a prefilled question), and no robots directive while something is in
  * force. A road with nothing in force and nothing ended this week is `noindex, follow`.
  *
- * The digest is a loopback stub (no database, no network) answering `/internal/road/<id>` with the digest's OWN
- * renderer over the digest's own analysis — the same bytes the route sends (`packages/digest/src/server/app.ts`) — so
- * the shared browser fixture `e2e/real-digest.ts` is not touched.
+ * The site reads viafrei-api's `listRoadSituations` (`GET /v1/roads/{road}/situations`, proposed): the API mock serves
+ * it on loopback (no database, no network), its answer for each road built from the same rows the main app's page model
+ * (`roadPageOf`) is asserted against, each row's line the register's own text for its feed — so what the page credits
+ * and says is checked against the main app's model, not against the answer the test wrote. SYNTHETIC answers, as the
+ * contract's own example for the operation is.
  */
-import { createServer as createHttpServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
-import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { fileURLToPath } from "node:url";
 import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { roadRefOfId, type RoadRef } from "../../../.pinned/app/packages/ingest/dist/domain/roads/road-ref.js";
-import { renderRoadPage } from "../../../.pinned/app/packages/digest/dist/src/presentation/road-page-html.js";
 import { roadPageOf, roadPageSources } from "../../../.pinned/app/packages/digest/dist/src/analysis/road-page.js";
+import type { RoadPageRow } from "../../../.pinned/app/packages/digest/dist/src/queries/road-pages.sql.js";
 import { ROAD_AT, roadRow } from "./digest-support/road-service.test.support.js";
+import { startApiMockServer, type ApiMockServer } from "./api-mock-server.js";
+import type { MockReply } from "./api-mock.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 
@@ -31,33 +33,72 @@ const SOURCES = roadPageSources();
 const B51 = roadRefOfId("b51") as RoadRef;
 const L249 = roadRefOfId("nw/l249") as RoadRef;
 const L249_ROW = roadRow({ road_number: "L 249", publication_id: "pub-l249", place_text: "Ortsdurchfahrt Telgte", detail_text: "Kanalbau" });
+const B51_ROWS = [roadRow(), roadRow({ feed_key: "traffic_bw" })];
 
-/** The page each id answers: the B 51 with two sources on one entry, the L 249, and a quiet B 52. */
-function pageFor(id: string, lang: Lang): string | null {
-  if (id === "b51") return renderRoadPage(lang, roadPageOf(B51, [roadRow(), roadRow({ feed_key: "traffic_bw" })], SOURCES, ROAD_AT, 40));
-  if (id === "nw/l249") return renderRoadPage(lang, roadPageOf(L249, [L249_ROW], SOURCES, ROAD_AT, 40));
-  if (id === "b52") return renderRoadPage(lang, roadPageOf(roadRefOfId("b52") as RoadRef, [], SOURCES, ROAD_AT, 40));
-  return null;
+/** The rows each road's answer carries (by the API's road and Land): the B 51 with two sources on one entry, the L 249, and a quiet B 52. */
+const ROWS: Readonly<Record<string, readonly RoadPageRow[]>> = { "B51:": B51_ROWS, "L249:05": [L249_ROW], "B52:": [] };
+
+/** The Gemeinden the rows name, with their place-page slugs (the API's `gemeinde.slug`). */
+const SLUGS: Readonly<Record<string, string>> = { "05515000": "muenster" };
+
+const iso = (d: Date | null): string | null => (d === null ? null : d.toISOString());
+
+/** One row as the API's item (`RoadSituation`): the row's own fields, its feed as the family. */
+const itemOf = (r: RoadPageRow): Record<string, unknown> => ({
+  feedKey: r.feed_key,
+  sourceId: r.source_id,
+  publicationId: r.publication_id,
+  eventType: r.event_type,
+  kind: r.event_type,
+  closes: r.closes,
+  start: iso(r.overall_start),
+  end: iso(r.overall_end),
+  closedAt: iso(r.closed_at),
+  endedAt: iso(r.ended_at),
+  firstSeen: iso(r.first_seen_at),
+  lastSeen: iso(r.last_seen_at),
+  inForce: r.in_force,
+  fresh: r.fresh,
+  lat: r.lat,
+  lon: r.lon,
+  placeText: r.place_text,
+  detailText: r.detail_text,
+  detourVia: r.detour_via,
+  gemeinde: r.gem_ags === null || r.gem_name === null ? null : { ags: r.gem_ags, name: r.gem_name, slug: SLUGS[r.gem_ags] ?? null },
+  sourceFamily: r.feed_key,
+});
+
+/** Each feed's line: the register's text for it (the main app's `roadPageSources`), in the API's attribution shape. */
+const lineOf = (feed: string): Record<string, unknown> => {
+  const a = SOURCES.feeds.find((f) => f.feed === feed)?.attribution;
+  if (a === undefined) throw new Error(`no register line for ${feed}`);
+  return { family: feed, domain: "roads", publisher: feed, text: a.text, licence: "dl-de/by-2-0", licenceUrl: "https://www.govdata.de/dl-de/by-2-0", shareAlike: false, shareAlikeOffer: null, termsUrl: null, sourceUrl: a.url };
+};
+
+/** GET /v1/roads/{road}/situations: the road's rows at `ROAD_AT`; a road the test holds no rows for is not found. */
+function situations(url: URL): MockReply {
+  const road = decodeURIComponent(url.pathname.split("/")[3] ?? "");
+  const state = url.searchParams.get("state");
+  const rows = ROWS[`${road}:${state ?? ""}`];
+  if (rows === undefined) return { status: 404, body: { type: "about:blank", status: 404, title: "Not Found", detail: `no road ${road}` } };
+  const at = ROAD_AT.toISOString();
+  return {
+    status: 200,
+    body: {
+      data: { road, state, more: false, items: rows.map(itemOf) },
+      meta: { requestId: "mock-request", generatedAt: at, language: "de", asOf: at, freshness: [], notes: { condition: [], purpose: [] }, warnings: [], attribution: [...new Set(rows.map((r) => r.feed_key))].map(lineOf) },
+    },
+  };
 }
 
-let digest: Server | undefined;
+let api: ApiMockServer | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
-const saved = process.env["DIGEST_URL"];
+const saved = process.env["VIAFREI_API_URL"];
 
 beforeAll(async () => {
-  digest = createHttpServer((req, res) => {
-    const u = new URL(req.url ?? "/", "http://x");
-    const id = u.pathname.replace(/^\/internal\/road\//u, "");
-    const html = u.pathname.startsWith("/internal/road/") ? pageFor(id, (u.searchParams.get("lang") ?? "de") as Lang) : null;
-    if (html === null) {
-      res.writeHead(404, { "content-type": "text/html; charset=utf-8" }).end("<p>no</p>");
-      return;
-    }
-    res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(html);
-  });
-  await new Promise<void>((r) => digest!.listen(0, "127.0.0.1", () => r()));
-  process.env["DIGEST_URL"] = `http://127.0.0.1:${String((digest.address() as AddressInfo).port)}`;
+  api = await startApiMockServer({ offered: ["listRoadSituations"], respond: { listRoadSituations: situations } });
+  process.env["VIAFREI_API_URL"] = api.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   container = await AstroContainer.create();
@@ -67,9 +108,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await vite?.close();
-  await new Promise<void>((r) => (digest === undefined ? r() : digest.close(() => r())));
-  if (saved === undefined) delete process.env["DIGEST_URL"];
-  else process.env["DIGEST_URL"] = saved;
+  await api?.close();
+  if (saved === undefined) delete process.env["VIAFREI_API_URL"];
+  else process.env["VIAFREI_API_URL"] = saved;
 });
 
 const render = async (file: string, params: Record<string, string>, url: string, lang: Lang): Promise<string> => {
@@ -103,7 +144,7 @@ describe("#1027: a road page, rendered, in every language", () => {
         const items = all(html, "li.roadpage__item");
         expect(items.length, what).toBe(1);
         expect(html, what).toContain(`href="/${lang}/place/`);
-        const page = id === "b51" ? roadPageOf(B51, [roadRow(), roadRow({ feed_key: "traffic_bw" })], SOURCES, ROAD_AT, 40) : roadPageOf(L249, [L249_ROW], SOURCES, ROAD_AT, 40);
+        const page = id === "b51" ? roadPageOf(B51, B51_ROWS, SOURCES, ROAD_AT, 40) : roadPageOf(L249, [L249_ROW], SOURCES, ROAD_AT, 40);
         expect(page.items[0]!.attributions.length, what).toBeGreaterThanOrEqual(1);
         for (const a of page.items[0]!.attributions) expect(html, `${what}: ${a.text}`).toContain(esc(a.text));
         // the publisher's own words are on the German page only
