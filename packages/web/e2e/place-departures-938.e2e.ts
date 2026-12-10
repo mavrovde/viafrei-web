@@ -167,6 +167,27 @@ describe("#938 E1: Köln Hbf's departures, three more steps (a phone's browser)"
 });
 
 /** What a page may print verbatim in German on any page (`language.e2e.ts`' list): the publishers' credit lines. */
+describe("#938 C1: a step is kept from the crawlers", () => {
+  it("the address every departures fold asks is disallowed for every crawler group, and its answer says noindex, nofollow", async () => {
+    const html = await (await fetch(`${BASE}/de/place/koeln`)).text();
+    const asks = [...html.matchAll(/<details class="pcard__more pager" data-deps="1" data-more="([^"]+)"/gu)].map((m) => m[1]!.replace(/&amp;/gu, "&"));
+    expect(asks.length).toBeGreaterThan(0);
+    const robots = await (await fetch(`${BASE}/robots.txt`)).text();
+    const groups = robots.split(/\n(?=User-agent:)/u).filter((g) => g.startsWith("User-agent:"));
+    expect(groups.length).toBeGreaterThan(1);
+    for (const ask of asks) {
+      const path = new URL(ask, BASE).pathname;
+      for (const g of groups) {
+        const disallowed = [...g.matchAll(/^Disallow: (\S+)$/gmu)].some((m) => path.startsWith(m[1]!));
+        expect(disallowed, `${g.split("\n")[0]!} vs ${path}`).toBe(true);
+      }
+    }
+    const r = await fetch(`${BASE}${asks[0]!}`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  }, 30_000);
+});
+
 const VERBATIM: readonly string[] = [
   MTSK_CONSUMER_NOTE,
   // the road-weather stations' own names as the API answers it (a DWD measuring point, printed as a name)
