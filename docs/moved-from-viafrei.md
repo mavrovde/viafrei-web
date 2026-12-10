@@ -103,7 +103,6 @@ line above:
 | `packages/web/test/contract-992.test.ts` | cross-repo | 1 | viafrei's CHANGELOG and MCP catalogue generator |
 | `packages/web/test/discovery.test.ts` | cross-repo | 4 | viafrei's catalogue generator (1); the edge's well-known routes and per-network budgets (3) — viafrei-infra's configuration |
 | `packages/web/test/error-log.test.ts` | cross-repo | 1 | a byte-identical copy of an ingest source file the image ships compiled |
-| `packages/web/test/fragment-cache.test.ts` | cross-repo | 1 | the edge cache's list of cached paths — viafrei-infra's configuration |
 | `packages/web/test/gzip-front.test.ts` | cross-repo | 1 | the edge's compression directives — viafrei-infra's configuration |
 | `packages/web/test/identity-placeholder.test.ts` | cross-repo | 1 | the deploy's placeholder rule — viafrei-infra's configuration |
 | `packages/web/test/map-platform.test.ts` | cross-repo | 2 | the edge's Accept-CH and cache key — viafrei-infra's configuration |
@@ -125,7 +124,7 @@ line above:
 | `packages/web/test/place-asks.test.ts` | cross-repo | file | the MCP server's site-examples fixture |
 <!-- skips:end -->
 
-51 cases in 27 files, and 1 whole file. Of them, 34 read viafrei-infra's configuration
+50 cases in 26 files, and 1 whole file. Of them, 33 read viafrei-infra's configuration
 (the edge, the deploy, the host jobs) — this repository carries no copy of it, and viafrei-infra holds
 those agreements. The one whole file reads the site-examples fixture of the main app's digest, which
 this repository does not hold, so it stays excluded.

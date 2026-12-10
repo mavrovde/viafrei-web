@@ -528,7 +528,7 @@ export type ContextAsk = {
    * the shields that are LINKS at a point of this road — each Kreuz or Dreieck (and each related motorway's
    * contact) in the frame, to the other motorway's page there, with that page's lamp. Placed before every other shield.
    */
-  readonly links?: readonly ShieldLink[];
+  readonly shieldLinks?: readonly ShieldLink[];
   /**
    * a plain shield's road page (href and accessible name). Given, EVERY shield of the map is a link — a road
    * without a page gets no shield — and they are drawn in the reachable `mwc-links` group; absent, the shields stay
@@ -554,7 +554,7 @@ export type ContextRender = {
    * the linked shields (`mwc-links`), apart from `over` — the caller draws them where a reader reaches them, outside
    * any aria-hidden group, before its own topmost mark. "" when none.
    */
-  readonly links: string;
+  readonly linkedShields: string;
 };
 
 /**
@@ -669,7 +669,7 @@ export function renderContext(ask: ContextAsk): ContextRender {
   const anchor = (href: string, label: string, body: string): string => `<a href="${safe(href)}" aria-label="${safe(label)}">${body}</a>`;
   // the shields at this road's own interchanges (and related contacts) first, each a link beside its point
   const linkedRoads = new Set<string>();
-  for (const l of mode === "overview" ? [] : (ask.links ?? [])) {
+  for (const l of mode === "overview" ? [] : (ask.shieldLinks ?? [])) {
     if (shields.length + linked.length >= shieldCap) break;
     if (!inside(l.at, frame)) continue;
     const w = ([...l.road].length * CTX_CHAR_EM + 0.8 + 0.9) * shieldSize;
@@ -782,5 +782,5 @@ export function renderContext(ask: ContextAsk): ContextRender {
     false,
     true,
   );
-  return { under: under.join(""), over: over.join(""), drawn, labels: shields.length + linked.length + landPlaced.length + towns.length, links: links.join("") };
+  return { under: under.join(""), over: over.join(""), drawn, labels: shields.length + linked.length + landPlaced.length + towns.length, linkedShields: links.join("") };
 }

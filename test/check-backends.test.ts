@@ -197,7 +197,7 @@ describe("AC3: a browser script behind consent and a map asset pass; the allow l
     const entries = parseAllow(readFileSync(join(REPO, ALLOW_FILE), "utf8"));
     for (const e of entries.filter((x) => x.cls === "pending")) expect(e.until, `${e.kind}:${e.value}`).toMatch(/^#\d+$/u);
     for (const e of entries.filter((x) => x.cls === "mcp")) expect(e.scope?.length, `${e.kind}:${e.value}`).toBeGreaterThan(0);
-    expect(entries.filter((x) => x.cls === "api").map((e) => `${e.kind}:${e.value}`)).toEqual(["env:VIAFREI_API_URL", "env:VIAFREI_API_KEY", "host:api"]);
+    expect(entries.filter((x) => x.cls === "api").map((e) => `${e.kind}:${e.value}`)).toEqual(["env:VIAFREI_API_URL", "env:VIAFREI_API_KEY", "host:api", "host:127.0.0.1:8080"]); // the last: a local stack's API, the origin without VIAFREI_API_URL
   });
 });
 

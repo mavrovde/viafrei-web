@@ -1,6 +1,6 @@
 /**
  * The page-weight gate (#381 item 2): for every page of `pages.ts` in every
- * live language, against the BUILT shell fed by the REAL digest renderer over
+ * live language, against the BUILT shell fed by viafrei-api's contract mock (`e2e/api-stand-in.ts`; until the site left the digest, the REAL digest renderer) over
  * the fixture snapshot (production markup, fixture figures) — at production's
  * SIZE: the fuel board covers all sixteen Länder at three stations each (the
  * snapshot held two Länder until v1.8.18, so this gate was green while every
@@ -52,7 +52,7 @@
  *     shell started without production's `VF_MOTORWAY_AROUND`), and the A1,
  *     production's heaviest, was never measured. The motorway pages are now
  *     the A1 and the A7 at the fixture's PRODUCTION scale
- *     (`startRealDigest({ scale: "production" })`), each without and with the
+ *     (then `startRealDigest({ scale: "production" })`; the API stand-in has no production scale yet), each without and with the
  *     IP rung, in every language (`motorwayPlan`).
  * And one defect (exit 1): a fuel page carrying an analytics script or the
  * consent island — the page is not one of the four measured ones

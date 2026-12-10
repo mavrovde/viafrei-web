@@ -28,9 +28,11 @@
 api      env:VIAFREI_API_URL
 api      env:VIAFREI_API_KEY
 api      host:api
+# The origin a site without VIAFREI_API_URL reads: a local stack's API (lib/env.ts LOCAL_API_URL).
+api      host:127.0.0.1:8080
 
-# --- viafrei-mcp: none. The example asks and the try-it call are the digest's routes since the main
-# app's 2.6.60 (`/internal/examples…`, pending below with the digest); the site has no address of its own for it.
+# --- viafrei-mcp: the example asks and the try-it call (decision 4); its address is read in one place.
+mcp      env:WEB_MCP_URL scope=packages/web/src/lib/settings.ts
 
 # --- the site itself ------------------------------------------------------------------------------
 self     host:127.0.0.1:8792
@@ -48,8 +50,6 @@ setting  env:CLARITY_ENABLED
 setting  env:INDEXNOW_KEY
 setting  env:GEOIP_FILE
 setting  env:APP_VERSION
-setting  env:WEB_HOME_SOURCE
-setting  env:WEB_API_SOURCES
 setting  env:APP_BUILT_AT
 setting  env:ASTRO_NODE_AUTOSTART
 setting  env:ASTRO_TELEMETRY_DISABLED
@@ -85,12 +85,7 @@ browser  host:c.bing.com
 # --- pending: reached today, removed by the named issue ---------------------------------------------
 # The main app's digest and its fragment cache: every page group moves to the API (#13).
 pending  env:DIGEST_URL           until=#13
-pending  env:DIGEST_FRAGMENT_URL  until=#13
 pending  host:digest              until=#13
-pending  host:127.0.0.1:8791      until=#13
-pending  host:fragcache           until=#13
-pending  field:digestUrl          until=#13
-pending  field:fragmentUrl        until=#13
 # Crawler verification (the operators' published ranges, reverse DNS): moves to the edge (#55, decision 5).
 pending  module:node:dns/promises until=#55
 pending  host:developers.google.com    until=#55

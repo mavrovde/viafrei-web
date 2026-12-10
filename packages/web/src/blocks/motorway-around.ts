@@ -507,16 +507,16 @@ export function aroundMapSvg(lang: Lang, a: Around, v: Pick<AroundView, "how">):
     context: a.context,
     vg250: a.vg250,
     avoid,
-    links: shieldLinksOf(lang, a),
+    shieldLinks: shieldLinksOf(lang, a),
     roadLink,
   });
   parts[ctxUnderAt] = ctx.under;
   parts[ctxOverAt] = ctx.over;
   for (const id of contextSources(ctx.drawn)) sources.add(id);
   const youMark = youMarkSvg(you, u, v.how, Math.min(IP_AREA_KM, a.radiusKm));
-  const body = ctx.links === "" ? parts.join("") + youMark : `<g aria-hidden="true">${parts.join("")}</g>${ctx.links}<g aria-hidden="true">${youMark}</g>`;
+  const body = ctx.linkedShields === "" ? parts.join("") + youMark : `<g aria-hidden="true">${parts.join("")}</g>${ctx.linkedShields}<g aria-hidden="true">${youMark}</g>`;
   const svg =
-    `<svg class="motorway__svg mwa__svg" viewBox="${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}" role="${ctx.links === "" ? "img" : "group"}" aria-labelledby="mwa-map-t mwa-map-d" preserveAspectRatio="xMidYMid meet">` +
+    `<svg class="motorway__svg mwa__svg" viewBox="${r1(vb.x)} ${r1(vb.y)} ${r1(vb.w)} ${r1(vb.h)}" role="${ctx.linkedShields === "" ? "img" : "group"}" aria-labelledby="mwa-map-t mwa-map-d" preserveAspectRatio="xMidYMid meet">` +
     `<title id="mwa-map-t">${safe(fillCopy(c.mapTitle, { road: a.road, r: a.radiusKm }))}</title>` +
     `<desc id="mwa-map-d">${safe(fillCopy(c.mapDesc, { road: a.road, r: a.radiusKm }))}</desc>` +
     body +
