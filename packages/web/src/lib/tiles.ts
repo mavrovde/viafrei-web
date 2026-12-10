@@ -178,7 +178,7 @@ const httpReason = (status: number): string => `HTTP ${String(status)}`;
 const GATED = httpReason(404);
 
 /** `is-ok` or `is-stale`: a fragment carrying a figure. */
-function isLive(html: string): boolean {
+export function isLive(html: string): boolean {
   return /^<section class="tile (?:tile--fact )?is-(ok|stale)(?: vf-noclarity)?"/.test(html);
 }
 
@@ -266,7 +266,10 @@ function deferred(r: TileResult, id: EmbeddedTileId, lang: Lang): TileResult {
 }
 
 export type PageTiles = Readonly<Record<EmbeddedTileId, TileResult>> & {
-  /** The facts that answered, in strip order; a fact that did not is left out. */
+  /**
+   * The facts, in strip order. From the digest (`pageOf`) only those that answered; from the API (`fetchTilesFromApi`)
+   * every fact, one that did not answer as its error result (#992). The home shows only those that answered.
+   */
   readonly facts: readonly TileResult[];
   readonly pending: Readonly<Record<PendingTileId, TileResult | null>>;
 };

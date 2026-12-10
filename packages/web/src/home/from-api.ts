@@ -85,10 +85,11 @@ export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<
     o.fuel === false ? Promise.resolve(null) : readFuelNational(o.cache, t),
   ]);
   const page = pageFromApi(lang, national, now, motorways, fuel);
-  const facts = FACTS.flatMap((id): TileResult[] => {
+  // #992: every fact, in strip order; one the API did not answer (and no kept copy stands in for) is its error result,
+  // which the business page shows as its error state and the home leaves out (`NationalBand.astro`)
+  const facts = FACTS.map((id): TileResult => {
     const got = page.facts.find((f) => f.id === `fact-${id}`) ?? { id: `fact-${id}`, fetched: "error", html: "", cadenceSeconds: null, reason: NO_ANSWER };
-    const r = withKept(got, `fact-${id}`, lang);
-    return r.fetched === "ok" ? [r] : [];
+    return withKept(got, `fact-${id}`, lang);
   });
   return {
     ...(Object.fromEntries(EMBEDDED_TILES.map((id) => [id, id === "fuel" ? page.fuel : withKept(page[id], `tile-${id}`, lang)])) as Record<EmbeddedTileId, TileResult>),

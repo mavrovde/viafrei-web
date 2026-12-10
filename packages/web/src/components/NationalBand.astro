@@ -25,7 +25,8 @@ interface Props {
   stationTop: string | null;
 }
 const { lang, tiles, motorwayTop, stationTop } = Astro.props;
-const fact = (id: string): TileResult | undefined => tiles.facts.find((f) => f.id === `fact-${id}`);
+/** A fact that answered; one that did not is left out of the band (the business page shows it as its error state, #992). */
+const fact = (id: string): TileResult | undefined => tiles.facts.find((f) => f.id === `fact-${id}` && f.fetched === "ok");
 const live = (r: TileResult | null | undefined): r is TileResult => r !== null && r !== undefined;
 /** The domains, in the order of a journey: the road, the train, the energy, the parking. One heading each. */
 type NowGroup = { readonly key: "roads" | "rail" | "energy" | "parking"; readonly title: string; readonly panels: readonly TileResult[] };
