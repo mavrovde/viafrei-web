@@ -1281,6 +1281,7 @@
         "track": "{p}. vágány",
         "stop": "{p}. megálló",
         "stand": "{p}. buszállás",
+        "standSev": "{p}. buszállás (pótlóbusz)",
         "groups": {
           "track": "Vágány",
           "stop": "Megálló",

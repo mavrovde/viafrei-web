@@ -1332,6 +1332,7 @@
         "track": "{p} kelias",
         "stop": "{p} stotelė",
         "stand": "{p} autobusų aikštelė",
+        "standSev": "{p} autobusų aikštelė (pakaitinis transportas)",
         "groups": {
           "track": "Kelias",
           "stop": "Stotelė",

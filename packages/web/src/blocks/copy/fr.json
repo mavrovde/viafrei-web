@@ -1282,6 +1282,7 @@
         "track": "Voie {p}",
         "stop": "Quai {p}",
         "stand": "Quai de bus {p}",
+        "standSev": "Quai de bus {p} (substitution)",
         "groups": {
           "track": "Voie",
           "stop": "Quai",

@@ -1282,6 +1282,7 @@
         "track": "Linha {p}",
         "stop": "Paragem {p}",
         "stand": "Cais de autocarro {p}",
+        "standSev": "Cais de autocarro {p} (substituição)",
         "groups": {
           "track": "Linha",
           "stop": "Paragem",

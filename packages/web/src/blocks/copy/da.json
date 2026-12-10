@@ -1281,6 +1281,7 @@
         "track": "Spor {p}",
         "stop": "Stoppested {p}",
         "stand": "Busstoppested {p}",
+        "standSev": "Busstoppested {p} (togbus)",
         "groups": {
           "track": "Spor",
           "stop": "Stoppested",

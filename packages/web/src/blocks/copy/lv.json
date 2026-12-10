@@ -1308,6 +1308,7 @@
         "track": "{p}. sliežu ceļš",
         "stop": "{p}. pietura",
         "stand": "{p}. autobusu stāvvieta",
+        "standSev": "{p}. autobusu stāvvieta (aizvietošanas transports)",
         "groups": {
           "track": "Sliežu ceļš",
           "stop": "Pietura",

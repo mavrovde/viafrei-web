@@ -1314,6 +1314,7 @@
         "track": "Kolej {p}",
         "stop": "Nástupiště {p}",
         "stand": "Autobusové stanoviště {p}",
+        "standSev": "Autobusové stanoviště {p} (náhradní doprava)",
         "groups": {
           "track": "Kolej",
           "stop": "Nástupiště",

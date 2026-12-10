@@ -1335,6 +1335,7 @@
         "track": "Tor {p}",
         "stop": "Przystanek {p}",
         "stand": "Stanowisko autobusowe {p}",
+        "standSev": "Stanowisko autobusowe {p} (komunikacja zastępcza)",
         "groups": {
           "track": "Tor",
           "stop": "Przystanek",

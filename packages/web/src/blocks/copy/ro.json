@@ -1308,6 +1308,7 @@
         "track": "Linia {p}",
         "stop": "Stația {p}",
         "stand": "Peronul de autobuz {p}",
+        "standSev": "Peronul de autobuz {p} (transport înlocuitor)",
         "groups": {
           "track": "Linie",
           "stop": "Stație",

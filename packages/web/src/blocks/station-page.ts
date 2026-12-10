@@ -44,6 +44,8 @@ const arr = (v: unknown): readonly unknown[] => (Array.isArray(v) ? v : []);
 
 /** The most rows each list asks: the released document's maximum for the board (15), and the lifts. */
 export const STATION_LIMITS = { board: 15, lifts: 50 } as const;
+/** The board's rows shown before its fold (#1175; prod 0.11.7's digest `BOARD_SHOWN`). */
+export const BOARD_SHOWN = 10;
 
 /**
  * Today's live cards' rings around the station's point (the main app's station reads): the stops within a walk (400 m,
@@ -298,6 +300,42 @@ function startsAtText(lang: Lang, f: BoardFilter, now: Date): string {
   return start === null ? "" : ` · ${fill(BLOCKS_COPY[lang].station.live.f.startsAt, { t: berlinWhen(lang, start, now) })}`;
 }
 
+/** The station's name its board answer carries (`station.name`); null when it carries none. */
+const stationNameOf = (data: Record<string, unknown>): string | null => {
+  const s = data["station"];
+  return isObj(s) && typeof s["name"] === "string" && s["name"].trim() !== "" ? s["name"].trim() : null;
+};
+
+/**
+ * The board's head line (#1083, prod 0.11.7's digest `boardCaption`), as the display on the platform carries it: the
+ * side word ("Abfahrt" / "Ankunft"), the station's name (never translated) and the clock it was read at, "Stand 10:00".
+ */
+export function boardCaption(lang: Lang, word: string, at: Date, name: string | null, now: Date): string {
+  const named = name === null ? "" : ` <span class="stlive__cap-name" translate="no">${esc(name)}</span>`;
+  const time = `<time datetime="${at.toISOString()}">${esc(berlinWhen(lang, at, now))}</time>`;
+  return `<span class="stlive__side-word">${esc(word)}</span>${named} <span class="stlive__stand">${esc(BLOCKS_COPY[lang].station.page.stand).replace("{t}", time)}</span>`;
+}
+
+/** Which place a mode leaves from when the answer's choices do not say: a train a track, a tram or U-Bahn a Steig, a bus a stand. */
+const PLACE_BY_TRAVEL: Readonly<Record<TravelMode, "track" | "stop" | "stand">> = { long: "track", regional: "track", sbahn: "track", subway: "stop", tram: "stop", bus: "stand", sev: "stand" };
+
+/**
+ * The place column's words (#1092 item 3, prod 0.11.7's digest `placeText`): "Gleis 8 D-G" for a station track,
+ * "Steig 11" for a tram or U-Bahn platform, "Bussteig 85 (Ersatzverkehr)" for the stand a replacement bus leaves from,
+ * a plain value verbatim. The kind is the answer's (`PlaceChoice.kind`, by its value or its key), else the mode's.
+ */
+export function placeWords(lang: Lang, choices: BoardChoices | null, d: Departure): string | null {
+  const pf = d.platform;
+  if (pf === null) return null;
+  const head = pf.split(/\s/u)[0] ?? pf;
+  const kind = choices?.places.find((p) => p.value === pf || p.key === pf)?.kind ?? choices?.places.find((p) => p.key === head)?.kind ?? PLACE_BY_TRAVEL[d.travel];
+  const f = BLOCKS_COPY[lang].station.live.f;
+  if (kind === "track") return fill(f.track, { p: pf });
+  if (kind === "stop") return fill(f.stop, { p: pf });
+  if (kind === "stand") return fill(d.travel === "sev" ? f.standSev : f.stand, { p: pf });
+  return pf;
+}
+
 /**
  * One side's panel body, the families its rows name (`null`: the read failed) and the answer's choices
  * (`BoardWindow.choices`; null when it holds none). Under a choice the panel counts what it keeps of the window
@@ -320,11 +358,19 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
     return { html: leadP(none) + staleHtml(lang, r, now), families, choices };
   }
   const more = matched - deps.length;
+  const capId = `pcard-station-board-${side}-cap`;
+  // #1091/#1175 (prod 0.11.7's digest `boardTable`): ten rows shown, the rest folded in the same table under one toggle
+  const restId = `pcard-station-${side === "arr" ? "arrivals" : "board"}-rest`;
+  const folded = Math.max(0, deps.length - BOARD_SHOWN);
+  const toggle = folded === 0 ? "" : `<details class="pcard__more pcard__more--rows"><summary class="pcard__moresum" aria-controls="${restId}">${esc(fill(sw.more, { n: folded }))}</summary></details>`;
   const html =
     leadP(fill(sw.lead, { t: berlinWhen(lang, atOf(r), now) }) + startsAtText(lang, f, now)) +
     (filtered ? `<p class="stlive__count" role="status">${esc(fill(l.filtered, { n: matched, total: choices.total }))}</p>` : "") +
     (choices === null ? modeChipsHtml(lang, sw.chipsId, deps) : "") +
-    `<div class="stpage__scroll">${departuresTable(lang, deps, now, sw.col)}</div>` +
+    // the station's display (#1083, #1180; prod 0.11.7's digest board): a dark panel whose wide table scrolls inside it
+    // its caption the display's head line (#1083): the side word, the station's name and the Stand, naming the region
+    `<div class="stpage__scroll stlive__display" tabindex="0" role="region" aria-labelledby="${capId}">${departuresTable(lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", caption: { id: capId, html: boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now) }, place: (d) => placeWords(lang, choices, d), fold: { shown: BOARD_SHOWN, id: restId } })}</div>` +
+    toggle +
     (more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
     staleHtml(lang, r, now);
   return { html, families, choices };
@@ -351,7 +397,8 @@ export function boardCard(lang: Lang, r: BlockRead | null, now: Date, arrivals: 
   const form = view === null || chosen === null ? "" : boardFilterForm(lang, view.slug, f, chosen, now);
   const body = form + `<div class="chips stlive__tabs" role="tablist" aria-label="${esc(l.side)}" hidden>${tab("dep")}${tab("arr")}</div>${pane("dep", dep.html)}${pane("arr", arrPanel.html)}`;
   const foot = [r === null || dep.families === null ? "" : footOf(lang, r, dep.families), arrivals === null || arrPanel.families === null ? "" : footOf(lang, arrivals, arrPanel.families)];
-  return card("board", l.boardTitle, body, foot[0] === foot[1] ? foot[0] ?? "" : foot.join(""));
+  // the card is titled by the chosen side (prod 0.11.7's digest `boardCard`): "Ankunft" over the arrivals
+  return card("board", f.side === "arr" ? l.arrivalsTitle : l.boardTitle, body, foot[0] === foot[1] ? foot[0] ?? "" : foot.join(""));
 }
 
 /** A stop's family (the stop place, `de:05315:11211` of `de:05315:11211:1:11`): the station's own is left out, its key names its view. */
@@ -970,7 +1017,8 @@ export async function readStationParts(
   // the person's choices are the API's to keep and count (the board filters); the bare board asks none
   const f = o.filter ?? NO_FILTER;
   const now = o.now ?? new Date();
-  const boardQuery = (side: BoardSide) => ({ stationId: slug, limit: STATION_LIMITS.board, ...boardParams(f, side, now) });
+  // `choices`: the form is written from the answer's counts (`BoardWindow.choices`), which the API states only when asked
+  const boardQuery = (side: BoardSide) => ({ stationId: slug, limit: STATION_LIMITS.board, ...boardParams(f, side, now), choices: true });
   const n = STATION_NEARBY;
   const eva = o.eva ?? null;
   const ev = o.ev ?? NO_CHARGING_FILTER;

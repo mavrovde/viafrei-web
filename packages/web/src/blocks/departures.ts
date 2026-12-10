@@ -197,8 +197,21 @@ export function departureStateHtml(lang: Lang, d: Pick<Departure, "cancelled" | 
   return `<span class="pcard__state pcard__state--${st.kind}${st.strong ? " pcard__state--strong" : ""}"><span aria-hidden="true">${st.symbol}</span> ${word}</span>`;
 }
 
-/** One row of the board. */
-export function departureRow(lang: Lang, d: Departure, now: Date): string {
+/**
+ * How a board writes its rows beyond the place card's table: the table's class, its caption (the station display's
+ * head line, #1083) and the place column's words (#1092 item 3: "Gleis 8 D-G", "Steig 11", "Bussteig 85
+ * (Ersatzverkehr)"; null keeps the short "Gl. 7").
+ */
+export type BoardTableOptions = {
+  readonly tableClass?: string;
+  readonly caption?: { readonly id: string; readonly html: string } | null;
+  readonly place?: ((d: Departure) => string | null) | null;
+  /** The rows past `shown` go in a second body (`tbody.pcard__rest#<id>`), the same columns, folded by the caller's toggle. */
+  readonly fold?: { readonly shown: number; readonly id: string } | null;
+};
+
+/** One row of the board; `place` words the place column as the station display says it. */
+export function departureRow(lang: Lang, d: Departure, now: Date, place: BoardTableOptions["place"] = null): string {
   const s = BLOCKS_COPY[lang].place.stations;
   const line = d.line === null ? "–" : lineBadge(d.line, d.travel);
   const pf = d.platform ?? "";
@@ -211,7 +224,8 @@ export function departureRow(lang: Lang, d: Departure, now: Date): string {
       : isReplacementStopCode(dest)
         ? `<span class="pcard__dest">${esc(fill(s.toReplacement, { d: "\u0000" })).replace("\u0000", titled(dest))}</span>`
         : `<span class="pcard__dest" translate="no" title="${esc(dest)}">${esc(dest)}</span>`;
-  const platform = pf === "" ? "–" : `<span translate="no">${esc(platformText(lang, d.travel, pf))}</span>`;
+  const said = pf === "" || place === null ? null : place(d);
+  const platform = pf === "" ? "–" : said === null ? `<span translate="no">${esc(platformText(lang, d.travel, pf))}</span>` : `<span class="stlive__gleis" translate="no">${esc(said)}</span>`;
   return (
     `<tr class="pcard__dep${d.cancelled ? " pcard__dep--cancelled" : ""}" data-mode="${d.travel}"><td class="pcard__when">${departureWhenHtml(lang, d, now)}</td><td class="pcard__lc">${line}</td>` +
     `<td class="pcard__to">${sev}${destHtml}</td><td class="pcard__pf">${platform}</td><td class="pcard__st">${departureStateHtml(lang, d)}</td></tr>`
@@ -219,12 +233,19 @@ export function departureRow(lang: Lang, d: Departure, now: Date): string {
 }
 
 /** The board: a table of five columns, its heads in the page's language; `fromWord` heads an arrivals board's origins. */
-export function departuresTable(lang: Lang, deps: readonly Departure[], now: Date, fromWord: string | null = null): string {
+export function departuresTable(lang: Lang, deps: readonly Departure[], now: Date, fromWord: string | null = null, opts: BoardTableOptions = {}): string {
   const k = BLOCKS_COPY[lang].board;
   const head =
     `<thead><tr><th scope="col">${esc(k.colTime)}</th><th scope="col">${esc(k.colLine)}</th>` +
     `<th scope="col">${esc(fromWord ?? k.colTo)}</th><th scope="col">${esc(k.colPlatform)}</th><th scope="col">${esc(k.colNote)}</th></tr></thead>`;
-  return `<table class="pcard__board">${head}<tbody>${deps.map((d) => departureRow(lang, d, now)).join("")}</tbody></table>`;
+  const cap = opts.caption ?? null;
+  const caption = cap === null ? "" : `<caption class="stlive__cap" id="${cap.id}">${cap.html}</caption>`;
+  const row = (d: Departure): string => departureRow(lang, d, now, opts.place ?? null);
+  const fold = opts.fold ?? null;
+  const shown = fold === null ? deps : deps.slice(0, fold.shown);
+  const rest = fold === null ? [] : deps.slice(fold.shown);
+  const restBody = fold === null || rest.length === 0 ? "" : `<tbody class="pcard__rest" id="${fold.id}">${rest.map(row).join("")}</tbody>`;
+  return `<table class="${opts.tableClass ?? "pcard__board"}">${caption}${head}<tbody>${shown.map(row).join("")}</tbody>${restBody}</table>`;
 }
 
 /**

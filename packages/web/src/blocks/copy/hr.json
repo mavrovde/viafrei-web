@@ -1308,6 +1308,7 @@
         "track": "Kolosijek {p}",
         "stop": "Stajalište {p}",
         "stand": "Autobusni peron {p}",
+        "standSev": "Autobusni peron {p} (zamjenski prijevoz)",
         "groups": {
           "track": "Kolosijek",
           "stop": "Stajalište",

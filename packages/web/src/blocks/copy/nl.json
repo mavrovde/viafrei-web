@@ -1281,6 +1281,7 @@
         "track": "Spoor {p}",
         "stop": "Halte {p}",
         "stand": "Busperron {p}",
+        "standSev": "Busperron {p} (vervangend vervoer)",
         "groups": {
           "track": "Spoor",
           "stop": "Halte",

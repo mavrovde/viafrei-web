@@ -1281,6 +1281,7 @@
         "track": "Gleis {p}",
         "stop": "Steig {p}",
         "stand": "Bussteig {p}",
+        "standSev": "Bussteig {p} (Ersatzverkehr)",
         "groups": {
           "track": "Gleis",
           "stop": "Steig",

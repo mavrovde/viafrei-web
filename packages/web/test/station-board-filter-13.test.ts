@@ -144,8 +144,8 @@ describe("the station board under the choices, from the API", () => {
   it("asks the API with the choices and writes the form from its counts, the address a variant", async () => {
     const { a, boards, card } = await pageUnder("mode=regional&platform=5&to=Bonn%20Hbf&issues=1");
     expect(boards).toEqual([
-      { limit: "15", travel: "regional", platform: "5", to: "Bonn Hbf", issues: "true", lang: "de" },
-      { limit: "15", direction: "arrivals", travel: "regional", platform: "5", issues: "true", lang: "de" },
+      { limit: "15", travel: "regional", platform: "5", to: "Bonn Hbf", issues: "true", choices: "true", lang: "de" },
+      { limit: "15", direction: "arrivals", travel: "regional", platform: "5", issues: "true", choices: "true", lang: "de" },
     ]);
     expect(a.variant).toBe(true);
     const l = BLOCKS_COPY.de.station.live;

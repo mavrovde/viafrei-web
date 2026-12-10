@@ -1281,6 +1281,7 @@
         "track": "{p}. hat",
         "stop": "{p}. durak",
         "stand": "{p}. otobüs peronu",
+        "standSev": "{p}. otobüs peronu (yedek ulaşım)",
         "groups": {
           "track": "Hat",
           "stop": "Durak",

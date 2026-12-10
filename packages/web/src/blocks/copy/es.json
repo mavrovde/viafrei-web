@@ -1282,6 +1282,7 @@
         "track": "Vía {p}",
         "stop": "Andén {p}",
         "stand": "Dársena {p}",
+        "standSev": "Dársena {p} (servicio sustitutorio)",
         "groups": {
           "track": "Vía",
           "stop": "Andén",

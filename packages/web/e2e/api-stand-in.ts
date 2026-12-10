@@ -63,6 +63,10 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const body = (await r.json()) as { data?: unknown; meta?: Record<string, unknown> };
           const url = new URL(req.url ?? "/", API_BASE);
           const keyed = r.status === 200 ? worldAnswer(url.pathname, url.searchParams) : undefined;
+          if (keyed?.status === 404) {
+            res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 }));
+            return;
+          }
           if (keyed !== undefined) {
             body.data = keyed.data;
             if (keyed.page !== undefined && body.meta !== undefined) body.meta["page"] = keyed.page;

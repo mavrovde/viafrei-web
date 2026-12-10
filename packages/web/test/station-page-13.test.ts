@@ -137,7 +137,7 @@ describe("the station page from the API", () => {
     // the page asked the slug once, each part by the same slug; DB's train board is no card of today's page
     const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
     expect(q("getStationPage")).toEqual(["/v1/stations/koeln-hbf/page?departures=1&lang=de"]);
-    expect(q("listStationDepartures")).toEqual([`/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&lang=de`, `/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&direction=arrivals&lang=de`]);
+    expect(q("listStationDepartures")).toEqual([`/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&choices=true&lang=de`, `/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&direction=arrivals&choices=true&lang=de`]);
     // around and connections: the place cards' bundled read carries the nearby answer (no read of its own), the town at the point, the stations near it
     expect(q("listNearby")).toEqual([]);
     expect(q("listPlaceCards")).toEqual(["/v1/place-cards?at=50.94181%2C6.95761&lang=de"]);

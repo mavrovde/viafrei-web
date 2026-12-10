@@ -1281,6 +1281,7 @@
         "track": "Platform {p}",
         "stop": "Stop {p}",
         "stand": "Bus stand {p}",
+        "standSev": "Bus stand {p} (rail replacement)",
         "groups": {
           "track": "Platform",
           "stop": "Stop",

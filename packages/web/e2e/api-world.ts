@@ -11,10 +11,11 @@ import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
 import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+import { attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stopBoards } from "./api-world-station.js";
 
 
-/** A keyed answer: the body's `data`, and its `meta.page` when the operation pages. */
-export type WorldAnswer = { readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore: boolean; readonly nextCursor: string | null; readonly total?: number }; readonly meta?: Readonly<Record<string, unknown>> };
+/** A keyed answer: the body's `data`, and its `meta.page` when the operation pages; `status` 404: the API knows no such key. */
+export type WorldAnswer = { readonly status?: 404; readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore: boolean; readonly nextCursor: string | null; readonly total?: number }; readonly meta?: Readonly<Record<string, unknown>> };
 
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 
@@ -89,6 +90,16 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     return rows === undefined ? undefined : { data: rows, meta: NO_NOTES };
   }
   if (path === "/v1/map/layers/motorways") return wrap(mapMotorways());
+  const st = /^\/v1\/stations\/([^/]+)\/(page|facilities|departures)$/.exec(path);
+  if (st !== null) {
+    const id = decodeURIComponent(st[1]!);
+    const data = st[2] === "page" ? stationPage(id) : st[2] === "facilities" ? stationFacilities(id, q) : stationDepartures(id, q);
+    return data === null ? { status: 404, data: null } : { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+  }
+  if (path === "/v1/stop-boards") {
+    const data = stopBoards(q);
+    return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+  }
   const mw = /^\/v1\/motorways\/(A\d+)\/([a-z-]+)$/.exec(path);
   if (mw !== null && (MOTORWAY_REGISTER as readonly string[]).includes(mw[1]!)) {
     const road = mw[1]!;
@@ -108,4 +119,5 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
     { template: "/v1/motorways/{road}/conditions", url: `/v1/motorways/${r}/conditions` },
     { template: "/v1/motorways/{road}/crossings", url: `/v1/motorways/${r}/crossings` },
   ]),
+  ...STATION_REQUESTS,
 ];

@@ -1282,6 +1282,7 @@
         "track": "Binario {p}",
         "stop": "Fermata {p}",
         "stand": "Stallo bus {p}",
+        "standSev": "Stallo bus {p} (servizio sostitutivo)",
         "groups": {
           "track": "Binario",
           "stop": "Fermata",

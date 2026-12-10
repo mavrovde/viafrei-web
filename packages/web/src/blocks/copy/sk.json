@@ -1332,6 +1332,7 @@
         "track": "Koľaj {p}",
         "stop": "Nástupište {p}",
         "stand": "Autobusové stanovište {p}",
+        "standSev": "Autobusové stanovište {p} (náhradná doprava)",
         "groups": {
           "track": "Koľaj",
           "stop": "Nástupište",
