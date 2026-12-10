@@ -19,10 +19,9 @@
  * else. Minified into `src/generated/inline-scripts.json` (`npm run web:inline`).
  */
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
-import { getFragment } from "./place.js";
 import type { Lang } from "../site/pages.js";
-import type { TileFetchOptions } from "./tiles.js";
-import { SITE_SEARCH_ROUTE } from "./site-search.js";
+import { renderResults, siteSearch, SITE_SEARCH_ROUTE } from "./site-search.js";
+import type { ApiSearchOptions } from "../blocks/site-search.js";
 
 /** The public route the station search asks (POST, JSON `{ q, lang }`). */
 export const STATION_SUGGEST_ROUTE = "/fragment/station-suggest";
@@ -139,10 +138,15 @@ export function suggestScript(): string {
 /** Whether a fragment carries a field this script serves: a combobox in the board's filter or a station search. */
 export const carriesSuggest = (html: string): boolean => /<input class="sheet__input"[^>]* role="combobox"/.test(html);
 
-/** The digest's suggestion list for what was typed (2–60 characters), or null (too short or long, or no answer). */
-export async function fetchStationSuggest(q: string, lang: Lang, o: TileFetchOptions): Promise<string | null> {
+/**
+ * The station search's suggestion list for what was typed (2–60 characters): the site search's station kind, read from
+ * viafrei-api, in the place search's list; null (too short or long, or the API did not answer).
+ */
+export async function fetchStationSuggest(q: string, lang: Lang, api: ApiSearchOptions): Promise<string | null> {
   const t = q.trim();
   if (t.length < 2 || t.length > 60) return null;
-  const r = await getFragment(`${o.baseUrl}/internal/station-suggest?q=${encodeURIComponent(t)}&lang=${lang}`, o, STATION_SUGGEST_SHAPE, "</div>");
-  return r.ok ? r.html : null;
+  const r = await siteSearch(lang, t, { mode: "page", kind: "station", page: 1 }, api);
+  if (r === null || r.partial.includes("station")) return null;
+  const html = renderResults(lang, t, { groups: r.groups.filter((g) => g.kind === "station"), partial: [], credits: r.credits }, { mode: "suggest" });
+  return STATION_SUGGEST_SHAPE.test(html) ? html : null;
 }

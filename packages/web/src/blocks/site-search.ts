@@ -1,6 +1,6 @@
 /**
- * The site search's kinds from viafrei-api (`WEB_API_SOURCES` `search`, viafrei-web#13), answered in the shape the
- * digest's `/internal/search` gave the shell (`lib/site-search.ts` `Results`): one group per kind that found something,
+ * The site search's kinds from viafrei-api (viafrei-web#13), answered in the shape the main app's search gave the
+ * shell (`lib/site-search.ts` `Results`): one group per kind that found something,
  * each the digest's list items (`place-sug`, `place-opt`, the name and what is said beside it `translate="no"`, a
  * Gemeinde's "show the cards here" slot), the kinds that did not answer in `partial`, and the credit lines of the names
  * shown. The shell's own kinds (the site's pages, the News entries), the ranking of the groups, every word around them
@@ -47,7 +47,7 @@ import { heapShareBytes } from "../lib/heap-budget.js";
 import { SETTINGS } from "../lib/settings.js";
 import { apiLangOf } from "../api/client.js";
 
-/** The digest's kinds, in the order a tie is broken by (`lib/site-search.ts` `DIGEST_KINDS`). */
+/** The searched kinds, in the order a tie is broken by (`lib/site-search.ts` `SEARCHED_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
 export type ApiSearchKind = (typeof API_SEARCH_KINDS)[number];
 

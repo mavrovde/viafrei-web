@@ -17,7 +17,6 @@ const NAMES_DIGEST = /\/internal\/|DIGEST_/u;
 const STILL: readonly string[] = [
   "blocks/news-traffic.ts",
   "blocks/place-pick.ts",
-  "blocks/site-search.ts",
   "layouts/EnergyPage.astro",
   "layouts/FuelPage.astro",
   "layouts/MotorwayPage.astro",
@@ -32,7 +31,6 @@ const STILL: readonly string[] = [
   "lib/env.ts",
   "lib/fragment-cache.ts",
   "lib/fuel-station.ts",
-  "lib/header-suggest.ts",
   "lib/legacy-redirects.ts",
   "lib/live-map.ts",
   "lib/log-mask.ts",
@@ -44,12 +42,10 @@ const STILL: readonly string[] = [
   "lib/object-area.ts",
   "lib/place.ts",
   "lib/road-page.ts",
-  "lib/site-search.ts",
   "lib/state-page.ts",
   "lib/station-names.ts",
   "lib/station-top.ts",
   "lib/station.ts",
-  "lib/suggest.ts",
   "lib/tiles.ts",
   "overload/pressure.ts",
 ];
@@ -72,7 +68,7 @@ describe("no source names the digest (the move to viafrei-api)", () => {
   it("every listed file still names it (a file moved to the API is struck from the list)", () => {
     expect(STILL.filter((f) => !naming.includes(f))).toEqual([]);
   });
-  it("the list is what is left of the move: 37 files, never more", () => {
-    expect(STILL.length).toBeLessThanOrEqual(37);
+  it("the list is what is left of the move: 33 files, never more", () => {
+    expect(STILL.length).toBeLessThanOrEqual(33);
   });
 });

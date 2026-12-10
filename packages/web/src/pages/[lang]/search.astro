@@ -9,9 +9,7 @@ import { resolveSearchPage } from "../../lib/search-page.js";
 const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
-// viafrei-web#13: WEB_API_SOURCES=search writes the digest's kinds from viafrei-api (off by default: the digest's answer)
-const api = { cache: searchApiCache(env.apiUrl) };
-const a = await resolveSearchPage(lang, new URL(Astro.request.url).searchParams, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }, api);
+const a = await resolveSearchPage(lang, new URL(Astro.request.url).searchParams, { cache: searchApiCache(env.apiUrl) });
 ---
 
 <SearchPage lang={lang} q={a.q} html={a.html} />

@@ -27,7 +27,6 @@ const snap = (id: string): Body => {
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 const NOW = new Date(snap("listMotorways").meta.generatedAt);
 /** No digest: the shell's own kinds answer, the digest's kinds come from the API or not at all. */
-const NO_DIGEST = { baseUrl: "http://127.0.0.1:9", timeoutMs: 50 };
 const FUEL = /tankerk(?:ö|oe)nig|MTS-K|fuel-price|\bfuel\b|tankstelle/iu;
 
 /** FIXTURE, SYNTHETIC junctions: the recorded motorway list, the A3 and the A4 with a few exits and the Kreuz they share. */
@@ -80,7 +79,7 @@ const search = async (lang: Lang, q: string, r: Respond = {}, today = false) => 
 };
 const page = async (lang: Lang, q: string, r: Respond = {}, today = false) => {
   const { m, cache } = apiOf(r, today);
-  const { html } = await resolveSearchPage(lang, new URLSearchParams({ q }), NO_DIGEST, { cache });
+  const { html } = await resolveSearchPage(lang, new URLSearchParams({ q }), { cache });
   return { m, html };
 };
 const tx = (html: string, sel: string): string => {
@@ -226,7 +225,7 @@ describe("the site search from the API", () => {
 
   it("asks the digest nothing and keeps the shell's own kinds", async () => {
     const { cache } = apiOf();
-    const r = await siteSearch("de", "Köln", NO_DIGEST, { mode: "suggest" }, { cache });
+    const r = await siteSearch("de", "Köln", { mode: "suggest" }, { cache });
     expect(r?.groups.map((g) => g.kind)).toEqual(expect.arrayContaining(["place", "station"]));
     expect(API_SEARCH_KINDS).toEqual(["motorway", "road", "place", "station", "exit", "area", "poi"]);
   });

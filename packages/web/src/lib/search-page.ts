@@ -8,8 +8,7 @@ import type { Lang } from "../site/pages.js";
 import { isSearchQuery, SEARCH_MAX } from "../site/search.js";
 import { esc } from "./answer-html.js";
 import { isKind, renderNone, renderResults, siteSearch, type Kind } from "./site-search.js";
-import type { TileFetchOptions } from "./tiles.js";
-import type { ApiSearchOptions } from "../blocks/site-search.js";
+import { SEARCH_RESULTS_DEADLINE_MS, type ApiSearchOptions } from "../blocks/site-search.js";
 import { SETTINGS } from "./settings.js";
 
 export type SearchPageAnswer = { readonly q: string; readonly html: string };
@@ -22,7 +21,7 @@ export type SearchPageAnswer = { readonly q: string; readonly html: string };
 export const SEARCH_PAGE_TIMEOUT_MS = SETTINGS.searchPageTimeoutMs;
 
 /** `api`: viafrei-web#13 (`WEB_API_SOURCES` `search`), the digest's kinds written from viafrei-api (`blocks/site-search.ts`). */
-export async function resolveSearchPage(lang: Lang, params: URLSearchParams, o: TileFetchOptions, api?: ApiSearchOptions): Promise<SearchPageAnswer> {
+export async function resolveSearchPage(lang: Lang, params: URLSearchParams, api: ApiSearchOptions): Promise<SearchPageAnswer> {
   const q = (params.get("q") ?? "").trim().slice(0, SEARCH_MAX * 2);
   const k = params.get("kind") ?? "";
   const kind: Kind | null = isKind(k) ? k : null;
@@ -30,7 +29,7 @@ export async function resolveSearchPage(lang: Lang, params: URLSearchParams, o: 
   const page = /^[1-9]\d{0,2}$/.test(p) ? Number(p) : 1;
   if (q === "") return { q, html: "" };
   if (!isSearchQuery(q)) return { q, html: `<p class="ss-hint">${esc(t(lang, "search.hint"))}</p>` };
-  const r = await siteSearch(lang, q, { ...o, timeoutMs: Math.min(o.timeoutMs, SEARCH_PAGE_TIMEOUT_MS) }, { mode: "page", kind, page }, api);
+  const r = await siteSearch(lang, q, { mode: "page", kind, page }, { ...api, deadlineMs: Math.min(api.deadlineMs ?? SEARCH_RESULTS_DEADLINE_MS, SEARCH_PAGE_TIMEOUT_MS) });
   if (r !== null && r.groups.length > 0) return { q, html: renderResults(lang, q, r, { mode: "page", kind, page }) };
   const partial = r !== null && r.partial.length > 0 ? `<p class="ss-partial">${esc(t(lang, "search.partial"))}</p>` : "";
   // 2.5.8 (AC 4): the nearest spelling came in the same answer — no second ask of the digest on the empty path

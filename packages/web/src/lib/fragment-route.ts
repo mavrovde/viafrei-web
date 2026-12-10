@@ -185,12 +185,12 @@ export async function tileRoute(req: Request, o: TileFetchOptions): Promise<Resp
 }
 
 /** POST `/fragment/station-suggest` (2.4.6) — the station search's suggestions for what was typed, `{ q, lang }`. */
-export async function stationSuggestRoute(req: Request, o: TileFetchOptions): Promise<Response> {
+export async function stationSuggestRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
   if (req.method !== "POST") return empty(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
   if (b === null || lang === null || typeof b["q"] !== "string") return empty(400);
-  const s = await fetchStationSuggest(b["q"], lang, o);
+  const s = await fetchStationSuggest(b["q"], lang, api);
   return s === null ? empty(502) : html(s);
 }
 
@@ -200,13 +200,13 @@ export async function stationSuggestRoute(req: Request, o: TileFetchOptions): Pr
  * nobody (no-store; nothing logs it).
  */
 /** `api`: viafrei-web#13 (`WEB_API_SOURCES` `search`), the digest's kinds written from viafrei-api. */
-export async function siteSearchRoute(req: Request, o: TileFetchOptions, api?: ApiSearchOptions): Promise<Response> {
+export async function siteSearchRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
   if (req.method !== "POST") return empty(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
   if (b === null || lang === null || typeof b["q"] !== "string") return empty(400);
   const q = b["q"];
-  const r = await siteSearch(lang, q, o, { mode: "suggest" }, api);
+  const r = await siteSearch(lang, q, { mode: "suggest" }, api);
   return r === null ? empty(400) : html(renderResults(lang, q, r, { mode: "suggest" }));
 }
 
@@ -216,11 +216,11 @@ export async function siteSearchRoute(req: Request, o: TileFetchOptions, api?: A
  * late or down leaves its groups out and the box says so; a 400 is what is no question (2–80 characters).
  */
 /** `api`: as `siteSearchRoute`'s; the places part stays the place fragment's. */
-export async function suggestRoute(req: Request, o: TileFetchOptions, api?: ApiSearchOptions): Promise<Response> {
+export async function suggestRoute(req: Request, api: ApiSearchOptions): Promise<Response> {
   if (req.method !== "POST") return empty(405);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
   if (b === null || lang === null || typeof b["q"] !== "string") return empty(400);
-  const s = await headerSuggest(lang, b["q"], o, api);
+  const s = await headerSuggest(lang, b["q"], api);
   return s === null ? empty(400) : html(s);
 }

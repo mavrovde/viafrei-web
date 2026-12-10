@@ -26,7 +26,6 @@ const snap = (id: string): Body => {
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 const NOW = new Date(snap("listMotorways").meta.generatedAt);
-const NO_DIGEST = { baseUrl: "http://127.0.0.1:9", timeoutMs: 50 };
 const PAGE: ApiSearchAsk = { full: true, kind: null, page: 1 };
 
 /** The API paging at 1 000: 2 551 SYNTHETIC stations by slug, "Zielstadt Hbf" the last, on the third page. */
@@ -79,7 +78,7 @@ const search = async (q: string, r: Respond = {}) => {
 };
 const page = async (lang: Lang, q: string, r: Respond = {}) => {
   const { cache } = apiOf(r);
-  return (await resolveSearchPage(lang, new URLSearchParams({ q }), NO_DIGEST, { cache })).html;
+  return (await resolveSearchPage(lang, new URLSearchParams({ q }), { cache })).html;
 };
 const names = (html: string, kind: string) => all(first(html, `.ss-group--${kind}`) ?? "", ".place-opt__name").map(text);
 const hrefs = (html: string, kind: string) => all(first(html, `.ss-group--${kind}`) ?? "", "a.place-opt").map((a) => a.attrs["href"]);

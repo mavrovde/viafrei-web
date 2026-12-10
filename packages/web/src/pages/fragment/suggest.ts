@@ -6,8 +6,6 @@ import { suggestRoute } from "../../lib/fragment-route.js";
 /** POST `/fragment/suggest` — the place sheet's suggestions for what was typed (#564). */
 export const POST: APIRoute = ({ request }) => {
   const env = readEnv();
-  // viafrei-web#13: WEB_API_SOURCES=search writes the digest's kinds from viafrei-api
-  const api = { cache: searchApiCache(env.apiUrl) };
-  return suggestRoute(request, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }, api);
+  return suggestRoute(request, { cache: searchApiCache(env.apiUrl) });
 };
 export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { allow: "POST", "cache-control": "no-store" } });

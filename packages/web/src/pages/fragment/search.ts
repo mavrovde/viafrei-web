@@ -6,8 +6,6 @@ import { siteSearchRoute } from "../../lib/fragment-route.js";
 /** POST `/fragment/search` — the site search's suggestions for what was typed (#1111). */
 export const POST: APIRoute = ({ request }) => {
   const env = readEnv();
-  // viafrei-web#13: WEB_API_SOURCES=search writes the digest's kinds from viafrei-api
-  const api = { cache: searchApiCache(env.apiUrl) };
-  return siteSearchRoute(request, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }, api);
+  return siteSearchRoute(request, { cache: searchApiCache(env.apiUrl) });
 };
 export const ALL: APIRoute = () => new Response(null, { status: 405, headers: { allow: "POST", "cache-control": "no-store" } });

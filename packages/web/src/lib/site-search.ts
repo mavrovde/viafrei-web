@@ -17,14 +17,12 @@ import { pageMeta } from "../site/meta.js";
 import { PAGES, pathFor, type Lang, type PageId } from "../site/pages.js";
 import { isSearchQuery, searchPath } from "../site/search.js";
 import { esc } from "./answer-html.js";
-import { getFragment } from "./place.js";
-import type { TileFetchOptions } from "./tiles.js";
 import { apiSiteSearch, type ApiSearchOptions } from "../blocks/site-search.js";
 
-/** The digest's kinds, in its tie order, then the shell's own. */
-export const DIGEST_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
+/** The searched kinds (viafrei-api's), in their tie order, then the shell's own. */
+export const SEARCHED_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
 export const WEB_KINDS = ["page", "news"] as const;
-export const ALL_KINDS = [...DIGEST_KINDS, ...WEB_KINDS] as const;
+export const ALL_KINDS = [...SEARCHED_KINDS, ...WEB_KINDS] as const;
 export type Kind = (typeof ALL_KINDS)[number];
 export const isKind = (k: string): k is Kind => (ALL_KINDS as readonly string[]).includes(k);
 
@@ -107,31 +105,6 @@ export function newsHits(lang: Lang, q: string): Hit[] {
     .sort((a, b) => b.score - a.score || b.where.localeCompare(a.where));
 }
 
-/** 2.5.8: the digest's nearest spelling, in an answer with no group (`renderSiteSearch`). */
-const NEAREST = /^<section class="ss-nearest"><ul class="place-suggest__list">([\s\S]*?)<\/ul><\/section>/;
-
-const GROUP = /<section class="ss-group ss-group--([a-z]+) ss-best-([0-3]) ss-total-(\d+)"><ul class="place-suggest__list">([\s\S]*?)<\/ul><\/section>/g;
-
-/** The digest's answer read back into groups (and its credit lines); null when it is not that answer. */
-export function parseDigest(html: string): Results | null {
-  if (!SITE_SEARCH_SHAPE.test(html)) return null;
-  const open = /^<div class="([^"]*)">/.exec(html)?.[1] ?? "";
-  const partial = [...open.matchAll(/\bss-partial--([a-z]+)/g)].map((m) => m[1] ?? "").filter(isKind);
-  const groups: Group[] = [];
-  let end = open.length + `<div class="">`.length;
-  for (const m of html.matchAll(GROUP)) {
-    const kind = m[1] ?? "";
-    if (!isKind(kind)) continue;
-    groups.push({ kind, best: Number(m[2]), total: Number(m[3]), items: m[4] ?? "" });
-    end = (m.index ?? 0) + m[0].length;
-  }
-  // 2.5.8 (AC 4): no group, and the nearest spelling in their place — its item, and the credit line after it
-  const near = groups.length === 0 ? NEAREST.exec(html.slice(end)) : null;
-  if (near !== null) end += near[0].length;
-  const credits = html.slice(end).replace(/<\/div>\s*$/, "");
-  return { groups, partial, credits, nearest: near === null ? null : { item: near[1] ?? "", credits } };
-}
-
 /** The shell's own groups, cut to `per` (from the page's offset). */
 export function webGroups(lang: Lang, q: string, want: (k: Kind) => boolean, from: number, per: number): Group[] {
   const out: Group[] = [];
@@ -194,42 +167,29 @@ export function renderNone(lang: Lang, q: string, nearest: Nearest | null): stri
 /** The nearest-spelled place: its list item and the credit line its name owes. */
 export type Nearest = { readonly item: string; readonly credits: string };
 
-/** One ask of the digest's search; null when it did not answer (a missing source is said, never waited for). */
-async function askDigest(lang: Lang, q: string, o: TileFetchOptions, full: { readonly kind: Kind | null; readonly page: number } | null): Promise<Results | null> {
-  const u = new URLSearchParams({ q: q.trim(), lang });
-  if (full !== null) {
-    u.set("full", "1");
-    if (full.kind !== null) u.set("kind", full.kind);
-    u.set("page", String(full.page));
-  }
-  const r = await getFragment(`${o.baseUrl}/internal/search?${u.toString()}`, o, SITE_SEARCH_SHAPE, "</div>");
-  return r.ok ? parseDigest(r.html) : null;
-}
-
 /**
  * viafrei-web#13 (`WEB_API_SOURCES` `search`): the digest's kinds written from viafrei-api (`blocks/site-search.ts`), in
  * the answer the digest gave; a query the API's rule refuses (folds to nothing) is no group, as the digest's null was.
  */
 async function askApi(lang: Lang, q: string, full: { readonly kind: Kind | null; readonly page: number } | null, api: ApiSearchOptions): Promise<Results> {
   const kind = full?.kind ?? null;
-  const ask = full === null ? { full: false as const } : { full: true as const, kind: kind === null ? null : (kind as (typeof DIGEST_KINDS)[number]), page: full.page };
+  const ask = full === null ? { full: false as const } : { full: true as const, kind: kind === null ? null : (kind as (typeof SEARCHED_KINDS)[number]), page: full.page };
   const r = await apiSiteSearch(lang, q, ask, api);
   return r === null ? { groups: [], partial: [], credits: "", nearest: null } : { groups: r.groups, partial: r.partial, credits: r.credits, nearest: null };
 }
 
 /**
- * The search, merged: the digest's kinds and the shell's. A digest that did not answer leaves its kinds out and says
- * so ("some results not shown"); the shell's own kinds always answer.
+ * The search, merged: viafrei-api's kinds and the shell's. A kind the API did not answer in time is left out and
+ * said ("some results not shown"); the shell's own kinds always answer.
  */
-export async function siteSearch(lang: Lang, q: string, o: TileFetchOptions, ask: RenderAsk, api?: ApiSearchOptions): Promise<Results | null> {
+export async function siteSearch(lang: Lang, q: string, ask: RenderAsk, api: ApiSearchOptions): Promise<Results | null> {
   if (!isSearchQuery(q)) return null;
-  const digestKind = ask.mode === "page" && ask.kind !== null && !(DIGEST_KINDS as readonly string[]).includes(ask.kind) ? "none" : "ask";
+  const searched = !(ask.mode === "page" && ask.kind !== null && !(SEARCHED_KINDS as readonly string[]).includes(ask.kind));
   const full = ask.mode === "page" ? { kind: ask.kind, page: ask.page } : null;
-  const d = digestKind === "none" ? { groups: [], partial: [], credits: "" } : api === undefined ? await askDigest(lang, q, o, full) : await askApi(lang, q, full, api);
+  const d: Results = searched ? await askApi(lang, q, full, api) : { groups: [], partial: [], credits: "" };
   const want = (k: Kind): boolean => ask.mode === "suggest" || ask.kind === null || ask.kind === k;
   const per = ask.mode === "suggest" ? SUGGEST_PER_KIND : RESULTS_PER_PAGE;
   const from = ask.mode === "page" ? (ask.page - 1) * RESULTS_PER_PAGE : 0;
   const own = webGroups(lang, q, want, from, per);
-  if (d === null) return { groups: own, partial: DIGEST_KINDS.filter(want), credits: "" };
   return { groups: [...d.groups, ...own], partial: d.partial, credits: d.credits, nearest: d.nearest ?? null };
 }

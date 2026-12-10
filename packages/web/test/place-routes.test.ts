@@ -175,7 +175,7 @@ describe("POST /fragment/place", () => {
   });
 
   it("the header search refuses a GET and fewer than 2 characters before any read", async () => {
-    const never = { baseUrl: "http://search.test", timeoutMs: 500, fetchImpl: () => Promise.reject(new Error("asked")) };
+    const never = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: () => Promise.reject(new Error("asked")), env: {} }) };
     expect((await suggestRoute(new Request("http://shell/fragment/suggest"), never)).status).toBe(405);
     const short = await suggestRoute(new Request("http://shell/fragment/suggest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: "K", lang: "de" }) }), never);
     expect(short.status).toBe(400);
@@ -235,7 +235,8 @@ describe("a place page waits on a slow API inside its own two-second deadline, n
       expect(src(p), p).toContain("timeoutMs: env.placeTimeoutMs");
       expect(src(p), p).not.toContain("env.tileTimeoutMs");
     }
-    for (const p of ["layouts/Home.astro", "pages/fragment/tile.ts", "pages/fragment/suggest.ts"]) expect(src(p), p).toContain("timeoutMs: env.tileTimeoutMs");
+    // the header's suggestions wait the search's own deadline (`HEADER_SUGGEST_TIMEOUT_MS`), not a tile's
+    for (const p of ["layouts/Home.astro", "pages/fragment/tile.ts"]) expect(src(p), p).toContain("timeoutMs: env.tileTimeoutMs");
   });
   it("one card refreshed in place waits a tile's 2 s — a station's area card too, since its round was made fast (2.5.2, undoing the hotfix of 2026-10-30)", () => {
     const card = readFileSync(new URL("../src/pages/fragment/card.ts", import.meta.url), "utf8");
