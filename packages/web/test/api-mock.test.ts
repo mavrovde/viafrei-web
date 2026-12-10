@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { API_GET_OPERATIONS, PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS, RELEASED_GET_OPERATIONS, apiUrlOf, type ApiGetPath } from "../src/api/client.js";
 import { PENDING_KEY_PARAMETERS, PROPOSED_QUERY, keyNotFound } from "../src/api/pending-operations.js";
 import { readFileSync, readdirSync } from "node:fs";
-import { API_BASE, OPS, PROPOSED, RECORDED, RELEASED, UNRECORDED, createApiMock, exampleOf, opById, PROPOSED_FIELDS, rowsOf, snapshotOf, withAddedFields } from "./api-mock.js";
+import { API_BASE, OPS, PROPOSED_CHANGES, RELEASE_A, PROPOSED, RECORDED, RELEASED, UNRECORDED, createApiMock, exampleOf, opById, PROPOSED_FIELDS, rowsOf, snapshotOf, withAddedFields } from "./api-mock.js";
 
 type Schema = { readonly properties?: Readonly<Record<string, Schema & { readonly "x-proposed"?: boolean; readonly "x-source"?: string; readonly description?: string }>>; readonly "x-proposed"?: boolean };
 
@@ -60,6 +60,22 @@ describe("the mock answers the contract and nothing else", () => {
     expect(await get("/v1/nearby?at=52.5,13.4&categories=fuel,charging")).toBe(200);
     expect(await get("/v1/nearby?at=52.5,13.4&categories=fuel,nope")).toBe(400);
     expect(m.refused).toEqual(["listPlaces: kind", "listNearby: categories"]);
+  });
+
+  it("widens a released parameter's bounds (x-proposed-changes) only when offered, and offers all of Release A together", async () => {
+    const today = createApiMock();
+    const get = (m: ReturnType<typeof createApiMock>, p: string) => m.fetch(`${API_BASE}${p}`, { headers: {}, signal: AbortSignal.timeout(1000) }).then((r) => r.status);
+    expect(await get(today, "/v1/place-cards?at=50.9,6.9&lang=ru")).toBe(400);
+    expect(await get(today, "/v1/pois/4711")).toBe(404);
+    expect(await get(today, "/v1/fuel/national")).toBe(404);
+    const a = createApiMock({ offered: RELEASE_A });
+    expect(await get(a, "/v1/place-cards?at=50.9,6.9&lang=ru")).toBe(200);
+    expect(await get(a, "/v1/road-conditions?at=50.9,6.9&lang=lv")).toBe(200);
+    expect(await get(a, "/v1/road-conditions?at=50.9,6.9&lang=xx")).toBe(400);
+    expect(await get(a, "/v1/pois/4711")).toBe(200);
+    expect(await get(a, "/v1/fuel/national")).toBe(200);
+    for (const k of Object.keys(PROPOSED_CHANGES)) expect(RELEASE_A).toContain(k);
+    expect(RELEASE_A).toEqual(expect.arrayContaining(["getPoi", "getFuelNational", "listPlaceCards.lang", "listCatalogue.min_population"]));
   });
 
   it("matches a literal segment before a parameter", async () => {
@@ -216,7 +232,7 @@ describe("the site's client against the API's document", () => {
 
   it("gives a proposed field's example rows the API recorded, and adds only that field to them", () => {
     const withExample = Object.entries(PROPOSED_FIELDS).filter(([, f]) => f["x-example"] !== undefined);
-    expect(withExample.map(([k]) => k).sort()).toEqual([]);
+    expect(withExample.map(([k]) => k).sort()).toEqual(["ChargingSite.terms"]);
     for (const [k, f] of [...withExample, ...Object.entries(UNRECORDED.fields)]) {
       const ex = f["x-example"];
       if (ex === undefined) continue;

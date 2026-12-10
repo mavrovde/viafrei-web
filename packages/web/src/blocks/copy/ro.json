@@ -119,7 +119,9 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Deschide în aplicația de hărți"
-    }
+    },
+    "germanOnlyText": "Text doar în germană",
+    "translationPending": "traducere în curs"
   },
   "mw": {
     "page": {

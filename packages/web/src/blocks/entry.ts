@@ -33,6 +33,11 @@ export type Situation = {
   readonly headline: string;
   readonly description: string | null;
   readonly textLanguage: string;
+  /**
+   * Release A: on a page asked in another language than German, whether headline and description are in it (`done`),
+   * still German while the API's translation is being made (`pending`), or German for good (`none`). Absent: as `done`.
+   */
+  readonly translation?: "done" | "pending" | "none";
   readonly blocked: boolean;
   readonly closureScope: "ramp" | "carriageway" | null;
   readonly position: {
@@ -176,7 +181,18 @@ export function wordingHtml(lang: Lang, s: Situation): string {
   const text = [...new Set(words)].join(" — ");
   if (text === "") return "";
   const other = s.textLanguage !== lang ? ` lang="${esc(s.textLanguage)}"` : "";
-  return `${esc(BLOCKS_COPY[lang].entries.wording)}: <q${other}>${esc(text)}</q>`;
+  return `${esc(BLOCKS_COPY[lang].entries.wording)}: <q${other}>${esc(text)}</q>${translationNoteHtml(lang, s)}`;
+}
+
+/**
+ * The note beside a publisher's German text on a page in another language (as the digest printed it): "Text only in
+ * German", and "translation pending" while the API's translation is being made. Nothing on the German page or for a
+ * translated text.
+ */
+export function translationNoteHtml(lang: Lang, s: Pick<Situation, "translation" | "textLanguage">): string {
+  if (lang === "de" || s.textLanguage === lang || (s.translation !== "pending" && s.translation !== "none")) return "";
+  const c = BLOCKS_COPY[lang].entries;
+  return ` <small class="entry__lang">${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}</small>`;
 }
 
 /** The map link of the situation's point, or nothing when it has none (or one outside Germany's box). */

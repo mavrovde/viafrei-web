@@ -123,7 +123,9 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Otvoriť v aplikácii máp"
-    }
+    },
+    "germanOnlyText": "Text iba v nemčine",
+    "translationPending": "preklad sa pripravuje"
   },
   "mw": {
     "page": {

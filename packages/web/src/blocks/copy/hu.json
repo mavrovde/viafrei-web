@@ -115,7 +115,9 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Megnyitás térképalkalmazásban"
-    }
+    },
+    "germanOnlyText": "A szöveg csak németül",
+    "translationPending": "fordítás folyamatban"
   },
   "mw": {
     "page": {

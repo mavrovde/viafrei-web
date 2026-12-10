@@ -48,7 +48,7 @@ import { creditsFor, offerHtml } from "./motorway-layers.js";
 import { ADAPTER_LICENCE } from "../home/tiles-render.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
-import { apiLangOf } from "../api/client.js";
+import { apiTextLangOf } from "../api/client.js";
 import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import { readStationIndex } from "./station-index.js";
 
@@ -356,7 +356,7 @@ export async function readPlaceCardsBundle(
   const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
     PLACE_CARDS_PATH,
     { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
-    { apiLang: apiLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
+    { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
   );
   const read = answer.state === "fresh" || answer.state === "stale";
   const cardOf = (data: unknown, k: PlaceCardKey, heldMs: number, stale: boolean): BlockRead | null => {

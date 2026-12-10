@@ -115,7 +115,9 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Άνοιγμα στην εφαρμογή χαρτών"
-    }
+    },
+    "germanOnlyText": "Το κείμενο μόνο στα γερμανικά",
+    "translationPending": "η μετάφραση ετοιμάζεται"
   },
   "mw": {
     "page": {

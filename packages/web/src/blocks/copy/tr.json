@@ -115,7 +115,9 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Harita uygulamasında aç"
-    }
+    },
+    "germanOnlyText": "Metin yalnızca Almanca",
+    "translationPending": "çeviri hazırlanıyor"
   },
   "mw": {
     "page": {

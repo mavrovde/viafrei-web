@@ -123,7 +123,9 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Відкрити в застосунку карт"
-    }
+    },
+    "germanOnlyText": "Текст лише німецькою",
+    "translationPending": "переклад готується"
   },
   "mw": {
     "page": {

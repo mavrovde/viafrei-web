@@ -344,7 +344,7 @@ export const ENTRY_OVERHEAD_BYTES = 256;
  * - the national fuel board (`/v1/fuel/board`), read on every view of the fuel page (owner 2026-12-08): the API says
  *   private, no-store, and a kept copy would show a price past its time.
  */
-export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/board"]);
+export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/board", "/v1/fuel/national"]);
 /** The query parameter that carries a visitor's acceptance of the terms: a read with it is the visitor's own. */
 export const CONSENT_PARAM = "accept_terms";
 

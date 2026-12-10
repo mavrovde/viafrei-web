@@ -50,7 +50,29 @@ export type ApiFetch = (url: string, init: { readonly headers: Record<string, st
 type ApiOperation<P extends ApiGetPath> = (typeof API_GET_OPERATIONS)[P];
 /** The parameters one operation takes, by the contract: its path parameters and its query parameters but `lang`. */
 export type ApiParams<P extends ApiGetPath> = Readonly<Partial<Record<Exclude<ApiOperation<P>["path"][number] | ApiOperation<P>["query"][number], "lang">, string | number | boolean | undefined>>>;
-export type ApiLang = "de" | "en";
+/**
+ * The API language of a read: `de` or `en` for most operations, any site language for the operations whose answers
+ * carry provider message text (`MESSAGE_TEXT_PATHS`, Release A), which answer the texts translated where they can.
+ */
+export type ApiLang = Lang;
+/**
+ * Release A (§3 of the digest-to-API plan): the operations whose answers carry provider message text (police, Land and
+ * city messages), which take every site language and answer each message in it where the API's translation cache holds
+ * it, `translation` and the German original beside (`RoadSituation.translation`). The site asks these in its own
+ * language (`apiTextLangOf`); the translation fill runs in the API, the site only passes `lang`.
+ */
+export const MESSAGE_TEXT_PATHS: ReadonlySet<string> = new Set([
+  "/v1/place-cards",
+  "/v1/road-conditions",
+  "/v1/states/{state}/road-conditions",
+  "/v1/motorways/{road}/conditions",
+  "/v1/motorways/{road}/along",
+  "/v1/roads/{road}/situations",
+]);
+/** The language a message-text read asks in (`MESSAGE_TEXT_PATHS`): the page's own, any of the 22. */
+export const apiTextLangOf = (lang: Lang): ApiLang => lang;
+/** The language a read of `path` asks in: the page's own for a message-text operation, else `apiLangOf`. */
+export const apiLangFor = (path: string, lang: Lang): ApiLang => (MESSAGE_TEXT_PATHS.has(path) ? apiTextLangOf(lang) : apiLangOf(lang));
 /**
  * The API language a page in the site language `lang` asks in: German for German, English for every other of the
  * site's languages (the API answers de and en). Every read of the site asks through it, a single read and the bundled

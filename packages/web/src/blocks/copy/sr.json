@@ -119,7 +119,9 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Отвори у апликацији за мапе"
-    }
+    },
+    "germanOnlyText": "Текст само на немачком",
+    "translationPending": "превод се припрема"
   },
   "mw": {
     "page": {

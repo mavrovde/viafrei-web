@@ -119,6 +119,27 @@ const PROPOSED_PARAMS: Readonly<Record<string, readonly string[]>> = Object.keys
   return acc;
 }, {});
 
+/**
+ * Release A's changes to parameters released operations already declare (`x-proposed-changes`, `<operationId>.<name>`):
+ * a wider enum (`values`, the 22 site languages on the message operations) or other bounds. The mock answers the
+ * released bounds unless a test offers `<operationId>.<name>`.
+ */
+export const PROPOSED_CHANGES = ((PROPOSED as unknown as { "x-proposed-changes"?: Readonly<Record<string, { readonly values?: readonly string[] }>> })["x-proposed-changes"] ?? {}) as Readonly<Record<string, { readonly values?: readonly string[]; readonly description: string }>>;
+
+/**
+ * Everything Release A proposes (owner 2026-12-10: the site reads no digest route), as `offered` entries: the proposed
+ * operations marked `x-release: "A"`, the proposed parameters and the parameter changes. A test of a page that
+ * renders from Release A offers these (`createApiMock({ offered: RELEASE_A, fields: "all" })`).
+ */
+export const RELEASE_A: readonly string[] = [
+  ...Object.values(PROPOSED.paths).flatMap((item) => {
+    const op = item["get"] as (OpDoc & { readonly "x-release"?: string }) | undefined;
+    return op?.operationId !== undefined && op["x-release"] === "A" ? [op.operationId] : [];
+  }),
+  ...Object.keys((PROPOSED as unknown as { "x-proposed-parameters"?: Readonly<Record<string, unknown>> })["x-proposed-parameters"] ?? {}),
+  ...Object.keys(PROPOSED_CHANGES),
+];
+
 const resolve = (p: Param): Param => (p.$ref === undefined ? p : (SPEC.components?.parameters?.[p.$ref.split("/").pop() ?? ""] ?? p));
 
 /** Every GET operation of the contract, with its declared query parameters and its 200 examples by name (its unrecorded synthetic answers where it has some). */
@@ -297,7 +318,8 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
     const keys = [...new Set(url.searchParams.keys())];
     // lesson §345, a fake refuses what it does not know: a value outside the contract's enum is answered 400, as the API's check answers it
     const outside = (k: string): boolean => {
-      const e = op.enums[k];
+      const changed = (o.offered ?? []).includes(`${op.operationId}.${k}`) ? PROPOSED_CHANGES[`${op.operationId}.${k}`]?.values : undefined;
+      const e = changed === undefined ? op.enums[k] : { values: changed, list: false };
       return e !== undefined && url.searchParams.getAll(k).some((v) => (e.list ? v.split(",") : [v]).some((x) => x !== "" && !e.values.includes(x)));
     };
     const bad = [...keys.filter((k) => !op.query.includes(k)), ...keys.filter((k) => url.searchParams.getAll(k).some((v) => v === "")), ...keys.filter(outside)];

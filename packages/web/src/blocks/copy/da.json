@@ -115,7 +115,9 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Åbn i kortappen"
-    }
+    },
+    "germanOnlyText": "Teksten findes kun på tysk",
+    "translationPending": "oversættelse på vej"
   },
   "mw": {
     "page": {

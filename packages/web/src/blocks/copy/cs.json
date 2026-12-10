@@ -119,7 +119,9 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Otevřít v aplikaci map"
-    }
+    },
+    "germanOnlyText": "Text pouze v němčině",
+    "translationPending": "překlad se připravuje"
   },
   "mw": {
     "page": {

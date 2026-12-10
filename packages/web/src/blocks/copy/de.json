@@ -115,7 +115,9 @@
       "google": "Google Maps",
       "apple": "Apple Karten",
       "android": "In Karten-App öffnen"
-    }
+    },
+    "germanOnlyText": "Text nur auf Deutsch",
+    "translationPending": "Übersetzung folgt"
   },
   "mw": {
     "page": {

@@ -7,10 +7,263 @@
     "x-proposed-parameters": "Parameters proposed for released operations, by <operationId>.<parameter>.",
     "x-api-fixes": "Differences between the released document, production's answers and the live site that are fixes, not proposals.",
     "shared": "The API serves viafrei-mcp and viafrei-web alike and never forks for one (owner decision 8): every proposal is plain data an MCP tool can use as well, reuses what viafrei-mcp's overlay proposes (nothing today), is additive (x-breaksConsumers false; true would name the reason), and names its consumers (x-consumers).",
-    "fuel": "data-steward's Tankerkoenig ruling (api#345): fuel reaches only the site key, only area-bounded (listFuelOptions, radius at most 25 km, nearest first, the fuel card's limit). No national fuel is proposed; the home's fuel tile and the fuel page's board show the withheld state, as production does.",
-    "final": "x-final true: the group that reads it renders from the mock and its shape will not change; the API may build it now. false: still open to change while its pages are ported."
+    "fuel": "data-steward's Tankerkoenig ruling (api#345): fuel reaches only the site key. Owner 2026-12-10: the home's national fuel tile reads its own site-key-only operation, GET /v1/fuel/national (median, cheapest with its station, sample and window per grade); listFuelOptions stays area-bounded and the board per Land.",
+    "final": "x-final true: the group that reads it renders from the mock and its shape will not change; the API may build it now. false: still open to change while its pages are ported.",
+    "x-proposed-changes": "Changes to a parameter a released operation already declares, by <operationId>.<parameter>: a wider enum (values) or other bounds (schema). The mock answers the released bounds unless a test offers <operationId>.<parameter>.",
+    "release-a": "Release A (owner 2026-12-10): the web reads no digest route. Every proposal marked x-release \"A\" is what it needs; test/api-mock.ts RELEASE_A offers them together."
   },
-  "paths": {},
+  "paths": {
+    "/v1/pois/{poiId}": {
+      "get": {
+        "operationId": "getPoi",
+        "x-proposed": true,
+        "x-release": "A",
+        "x-final": false,
+        "x-consumers": [
+          "web",
+          "mcp"
+        ],
+        "x-breaksConsumers": false,
+        "description": "One point of interest by the id listPois answers (Poi.id): its name, category, kind, address, point and the place it lies in. The site's header search and the location sheet hand a picked point of interest on by this id (poi:<id>), and the place cards are read at its point.",
+        "x-source": "the main app's digest, /internal/place/key?pick=poi:<id> (queries/place-label.sql.ts, the picked POI's point and label)",
+        "parameters": [
+          {
+            "description": "A point of interest's id, as listPois answers it (Poi.id). An id no point carries is not found (404).",
+            "in": "path",
+            "name": "poiId",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "description": "The language of the answer's texts (de, en): the source notes, rules texts and notices. Default: the instance's language, German.",
+            "example": "en",
+            "in": "query",
+            "name": "lang",
+            "schema": {
+              "enum": [
+                "de",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The point of interest.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PoiItemEnvelope"
+                },
+                "examples": {
+                  "example": {
+                    "summary": "SYNTHETIC, a proposed operation has no real response yet: one pharmacy",
+                    "value": {
+                      "data": {
+                        "id": 4711,
+                        "name": "Pharmacy Pößfül",
+                        "category": "amenity",
+                        "kind": "pharmacy",
+                        "brand": null,
+                        "operator": null,
+                        "street": "Marktweg",
+                        "number": "1",
+                        "postcode": "10001",
+                        "place": "Kansilkamp",
+                        "location": {
+                          "lat": 47.609833,
+                          "lon": 7.897242
+                        },
+                        "dataAsOf": "2026-02-26",
+                        "sourceFamily": "osm",
+                        "partOf": {
+                          "kind": "place",
+                          "slug": "kansilkamp",
+                          "name": "Kansilkamp"
+                        }
+                      },
+                      "meta": {
+                        "requestId": "example-request-0001",
+                        "generatedAt": "2026-03-30T00:00:00Z",
+                        "language": "en",
+                        "asOf": null,
+                        "freshness": [
+                          {
+                            "family": "osm",
+                            "dataAsOf": null,
+                            "ageS": null,
+                            "staleAfterS": 9007199254740991,
+                            "stale": false,
+                            "lastCheckedAt": null
+                          }
+                        ],
+                        "attribution": [
+                          {
+                            "family": "osm",
+                            "domain": "places",
+                            "publisher": "OSM-Standortdaten: © OpenStreetMap-Mitwirkende, ODbL 1.0",
+                            "text": "OSM-Standortdaten: © OpenStreetMap-Mitwirkende, ODbL 1.0",
+                            "licence": "ODbL 1.0",
+                            "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+                            "shareAlike": true,
+                            "shareAlikeOffer": "https://viafrei.de/impressum",
+                            "termsUrl": "https://www.openstreetmap.org/copyright",
+                            "sourceUrl": "https://www.openstreetmap.org/copyright"
+                          }
+                        ],
+                        "notes": {
+                          "condition": [],
+                          "purpose": []
+                        },
+                        "notesByFamily": {},
+                        "warnings": [
+                          {
+                            "code": "partial",
+                            "detail": "A source family that could answer was withheld under the key's licence terms."
+                          }
+                        ]
+                      },
+                      "links": {
+                        "self": "https://api.viafrei.de/v1/pois/4711"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No point of interest with this id (not-found)."
+          }
+        },
+        "x-meaning": "A point of interest picked in the header search or the location sheet, by its id: where it is, so the place cards are read there."
+      }
+    },
+    "/v1/fuel/national": {
+      "get": {
+        "operationId": "getFuelNational",
+        "x-proposed": true,
+        "x-release": "A",
+        "x-final": true,
+        "x-consumers": [
+          "web"
+        ],
+        "x-breaksConsumers": false,
+        "security": [
+          {
+            "bearerKey": []
+          },
+          {
+            "headerKey": []
+          }
+        ],
+        "description": "Germany's fuel now, per grade (e5, e10, diesel): the median, the cheapest price with its station, the stations counted (sample) and the observation window. A grade is absent when too few stations reported it. Site key only, private and not stored by a shared cache, as the board is (owner 2026-12-10). meta.attribution names the Tankerkönig/MTS-K line; meta.notes.purpose carries the MTS-K consumer note, which the client prints with the figures.",
+        "x-source": "the main app's digest, /internal/tiles/fuel (queries/fuel.sql.ts FUEL_DIGEST_SQL), the home's national fuel tile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The national figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FuelNationalEnvelope"
+                },
+                "examples": {
+                  "example": {
+                    "summary": "SYNTHETIC, a proposed operation has no real response yet: illustrative national figures",
+                    "value": {
+                      "data": {
+                        "windowSeconds": 3600,
+                        "grades": [
+                          {
+                            "grade": "e5",
+                            "sample": 12873,
+                            "medianEur": "1.769",
+                            "cheapestEur": "1.589",
+                            "cheapest": {
+                              "brand": "Belnan",
+                              "name": "Belnan Namüningen",
+                              "street": "Hauptstraße",
+                              "houseNo": "12",
+                              "postcode": "24103",
+                              "city": "Kiel",
+                              "town": "Kiel",
+                              "observedAt": "2026-03-29T23:52:00Z"
+                            },
+                            "observedFrom": "2026-03-29T23:00:00Z",
+                            "observedTo": "2026-03-29T23:59:00Z"
+                          },
+                          {
+                            "grade": "e10",
+                            "sample": 12544,
+                            "medianEur": "1.709",
+                            "cheapestEur": "1.529",
+                            "cheapest": {
+                              "brand": "Dumnie",
+                              "name": "Dumnie Schömpingbach",
+                              "street": null,
+                              "houseNo": null,
+                              "postcode": "20095",
+                              "city": "Hamburg",
+                              "town": "Hamburg",
+                              "observedAt": "2026-03-29T23:48:00Z"
+                            },
+                            "observedFrom": "2026-03-29T23:00:00Z",
+                            "observedTo": "2026-03-29T23:59:00Z"
+                          },
+                          {
+                            "grade": "diesel",
+                            "sample": 13010,
+                            "medianEur": "1.659",
+                            "cheapestEur": "1.479",
+                            "cheapest": {
+                              "brand": "Sockri",
+                              "name": "Sockri Nombörbrück",
+                              "street": "Ringstraße",
+                              "houseNo": "3",
+                              "postcode": "80331",
+                              "city": "München",
+                              "town": "München",
+                              "observedAt": "2026-03-29T23:55:00Z"
+                            },
+                            "observedFrom": "2026-03-29T23:00:00Z",
+                            "observedTo": "2026-03-29T23:59:00Z"
+                          }
+                        ]
+                      },
+                      "meta": {
+                        "requestId": "example-request-0001",
+                        "generatedAt": "2026-03-30T00:00:00Z",
+                        "language": "de",
+                        "attribution": [
+                          "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet"
+                        ],
+                        "attributionUrl": "https://creativecommons.tankerkoenig.de",
+                        "notes": {
+                          "purpose": "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt."
+                        }
+                      },
+                      "links": {
+                        "self": "https://api.viafrei.de/v1/fuel/national"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the site key (forbidden)."
+          }
+        },
+        "x-meaning": "The home's national fuel tile: what fuel costs in Germany now, per grade."
+      }
+    }
+  },
   "x-proposed-fields": {
     "RoadSituation.jamEndM": {
       "schema": {
@@ -87,6 +340,118 @@
       ],
       "x-breaksConsumers": false,
       "x-final": true
+    },
+    "ChargingSite.terms": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "schema": {
+        "type": "object",
+        "required": [
+          "open247",
+          "card",
+          "free",
+          "public"
+        ],
+        "properties": {
+          "open247": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "card": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "free": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "public": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "description": "The terms of use the site's charge points state, per term (open247 open around the clock, card ad-hoc card payment, free free of charge, public public access): true when stated, false when stated otherwise, null when the publisher states nothing. The site's charging filter (ev_term) keeps a site whose asked terms are all true, and says where the terms come from.",
+      "x-source": "the main app's digest, cards/charging (CHARGING_TERMS, the ev_term filter, #1081 phase 2)",
+      "x-example": {
+        "summary": "SYNTHETIC: open around the clock and public, card and free not stated",
+        "operationId": "listChargingOptions",
+        "rows": "data",
+        "by": "id",
+        "values": {},
+        "otherwise": {
+          "open247": true,
+          "card": null,
+          "free": null,
+          "public": true
+        }
+      }
+    },
+    "RoadSituation.translation": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "done",
+          "pending",
+          "none"
+        ]
+      },
+      "description": "For an answer asked in a language other than German: whether headline and description are in that language (done, from the translation cache), still German while a translation is being made (pending), or German for good (none: the publisher's terms or licence leave the text untranslated). Absent or done for German.",
+      "x-source": "the main app's digest, translation/attach.ts (planMessage, mayTranslateMessageOf, TRANSLATION_CACHE_READ_SQL)"
+    },
+    "RoadSituation.originalHeadline": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "The publisher's own German headline beside a translated one; null when headline is the original.",
+      "x-source": "the main app's digest, translation/attach.ts"
+    },
+    "RoadSituation.originalDescription": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "schema": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": "The publisher's own German description beside a translated one; null when description is the original or there is none.",
+      "x-source": "the main app's digest, translation/attach.ts"
     }
   },
   "x-proposed-operations": {},
@@ -120,6 +485,514 @@
     }
   },
   "components": {
-    "schemas": {}
+    "schemas": {
+      "PoiItemEnvelope": {
+        "x-proposed": true,
+        "description": "One point of interest (getPoi): the Poi row without distanceM, and partOf.",
+        "x-source": "the main app's digest, /internal/place/key?pick=poi:<id>",
+        "type": "object",
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Poi"
+              }
+            ],
+            "properties": {
+              "partOf": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "The place page the point lies in: {kind: place, slug, name}; null outside every place page.",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "place"
+                    ]
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PoiMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      },
+      "FuelNationalEnvelope": {
+        "x-proposed": true,
+        "description": "Germany's fuel now (getFuelNational).",
+        "x-source": "the main app's digest, /internal/tiles/fuel",
+        "type": "object",
+        "required": [
+          "data",
+          "meta",
+          "links"
+        ],
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "windowSeconds",
+              "grades"
+            ],
+            "properties": {
+              "windowSeconds": {
+                "type": "integer",
+                "description": "The window a price must be this young to count."
+              },
+              "grades": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "grade",
+                    "sample",
+                    "medianEur",
+                    "cheapestEur",
+                    "cheapest",
+                    "observedFrom",
+                    "observedTo"
+                  ],
+                  "properties": {
+                    "grade": {
+                      "type": "string",
+                      "enum": [
+                        "e5",
+                        "e10",
+                        "diesel"
+                      ]
+                    },
+                    "sample": {
+                      "type": "integer",
+                      "description": "How many stations priced this grade in the window."
+                    },
+                    "medianEur": {
+                      "type": "string",
+                      "description": "The median price, euros as numeric(6,3) text."
+                    },
+                    "cheapestEur": {
+                      "type": "string",
+                      "description": "The lowest price, euros as numeric(6,3) text."
+                    },
+                    "cheapest": {
+                      "type": "object",
+                      "description": "The station of the cheapest price, in the board's station fields (FuelBoardStation without prices and current).",
+                      "properties": {
+                        "brand": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "street": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "houseNo": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "postcode": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "city": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "town": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "observedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "observedFrom": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "The oldest price observation counted."
+                    },
+                    "observedTo": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "The newest price observation counted."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/FuelBoardMeta"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          }
+        }
+      }
+    }
+  },
+  "x-proposed-changes": {
+    "listPlaceCards.lang": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "values": [
+        "de",
+        "en",
+        "ru",
+        "bg",
+        "uk",
+        "ro",
+        "tr",
+        "fr",
+        "es",
+        "nl",
+        "pl",
+        "it",
+        "lt",
+        "cs",
+        "hu",
+        "sk",
+        "da",
+        "pt",
+        "hr",
+        "sr",
+        "el",
+        "lv"
+      ],
+      "schema": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "ru",
+          "bg",
+          "uk",
+          "ro",
+          "tr",
+          "fr",
+          "es",
+          "nl",
+          "pl",
+          "it",
+          "lt",
+          "cs",
+          "hu",
+          "sk",
+          "da",
+          "pt",
+          "hr",
+          "sr",
+          "el",
+          "lv"
+        ]
+      },
+      "description": "Every site language (22), not only de and en: the provider message texts (RoadSituation.headline, description) come in the asked language where the translation cache holds them, with RoadSituation.translation and the German original beside; every other word stays a code the client words.",
+      "x-source": "the main app's digest, translation/attach.ts (applied in server/app.ts withTranslations to the place cards, the area blocks and the motorway around block)"
+    },
+    "listRoadConditions.lang": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "values": [
+        "de",
+        "en",
+        "ru",
+        "bg",
+        "uk",
+        "ro",
+        "tr",
+        "fr",
+        "es",
+        "nl",
+        "pl",
+        "it",
+        "lt",
+        "cs",
+        "hu",
+        "sk",
+        "da",
+        "pt",
+        "hr",
+        "sr",
+        "el",
+        "lv"
+      ],
+      "schema": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "ru",
+          "bg",
+          "uk",
+          "ro",
+          "tr",
+          "fr",
+          "es",
+          "nl",
+          "pl",
+          "it",
+          "lt",
+          "cs",
+          "hu",
+          "sk",
+          "da",
+          "pt",
+          "hr",
+          "sr",
+          "el",
+          "lv"
+        ]
+      },
+      "description": "Every site language (22), not only de and en: the provider message texts (RoadSituation.headline, description) come in the asked language where the translation cache holds them, with RoadSituation.translation and the German original beside; every other word stays a code the client words.",
+      "x-source": "the main app's digest, translation/attach.ts (applied in server/app.ts withTranslations to the place cards, the area blocks and the motorway around block)"
+    },
+    "listStateRoadConditions.lang": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "values": [
+        "de",
+        "en",
+        "ru",
+        "bg",
+        "uk",
+        "ro",
+        "tr",
+        "fr",
+        "es",
+        "nl",
+        "pl",
+        "it",
+        "lt",
+        "cs",
+        "hu",
+        "sk",
+        "da",
+        "pt",
+        "hr",
+        "sr",
+        "el",
+        "lv"
+      ],
+      "schema": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "ru",
+          "bg",
+          "uk",
+          "ro",
+          "tr",
+          "fr",
+          "es",
+          "nl",
+          "pl",
+          "it",
+          "lt",
+          "cs",
+          "hu",
+          "sk",
+          "da",
+          "pt",
+          "hr",
+          "sr",
+          "el",
+          "lv"
+        ]
+      },
+      "description": "Every site language (22), not only de and en: the provider message texts (RoadSituation.headline, description) come in the asked language where the translation cache holds them, with RoadSituation.translation and the German original beside; every other word stays a code the client words.",
+      "x-source": "the main app's digest, translation/attach.ts (applied in server/app.ts withTranslations to the place cards, the area blocks and the motorway around block)"
+    },
+    "getMotorwayConditions.lang": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "values": [
+        "de",
+        "en",
+        "ru",
+        "bg",
+        "uk",
+        "ro",
+        "tr",
+        "fr",
+        "es",
+        "nl",
+        "pl",
+        "it",
+        "lt",
+        "cs",
+        "hu",
+        "sk",
+        "da",
+        "pt",
+        "hr",
+        "sr",
+        "el",
+        "lv"
+      ],
+      "schema": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "ru",
+          "bg",
+          "uk",
+          "ro",
+          "tr",
+          "fr",
+          "es",
+          "nl",
+          "pl",
+          "it",
+          "lt",
+          "cs",
+          "hu",
+          "sk",
+          "da",
+          "pt",
+          "hr",
+          "sr",
+          "el",
+          "lv"
+        ]
+      },
+      "description": "Every site language (22), not only de and en: the provider message texts (RoadSituation.headline, description) come in the asked language where the translation cache holds them, with RoadSituation.translation and the German original beside; every other word stays a code the client words.",
+      "x-source": "the main app's digest, translation/attach.ts (applied in server/app.ts withTranslations to the place cards, the area blocks and the motorway around block)"
+    },
+    "listMotorwayAlong.lang": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "values": [
+        "de",
+        "en",
+        "ru",
+        "bg",
+        "uk",
+        "ro",
+        "tr",
+        "fr",
+        "es",
+        "nl",
+        "pl",
+        "it",
+        "lt",
+        "cs",
+        "hu",
+        "sk",
+        "da",
+        "pt",
+        "hr",
+        "sr",
+        "el",
+        "lv"
+      ],
+      "schema": {
+        "type": "string",
+        "enum": [
+          "de",
+          "en",
+          "ru",
+          "bg",
+          "uk",
+          "ro",
+          "tr",
+          "fr",
+          "es",
+          "nl",
+          "pl",
+          "it",
+          "lt",
+          "cs",
+          "hu",
+          "sk",
+          "da",
+          "pt",
+          "hr",
+          "sr",
+          "el",
+          "lv"
+        ]
+      },
+      "description": "Every site language (22), not only de and en: the provider message texts (RoadSituation.headline, description) come in the asked language where the translation cache holds them, with RoadSituation.translation and the German original beside; every other word stays a code the client words.",
+      "x-source": "the main app's digest, translation/attach.ts (applied in server/app.ts withTranslations to the place cards, the area blocks and the motorway around block)"
+    },
+    "listCatalogue.min_population": {
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
+      "schema": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "description": "Places only: with 0, every Gemeinde (not only the 3,000 largest), each with its municipalityCode, so a pre-#892 address naming a Gemeinde key finds its page's slug (the site's one-hop 301). The 3,000 cap holds only for the default (10000) and above.",
+      "x-source": "the main app's digest, /internal/place/key?ags= (server/place-service.ts, every Gemeinde)"
+    }
   }
 }

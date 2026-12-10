@@ -115,7 +115,9 @@
       "google": "Google Maps",
       "apple": "Plans d’Apple",
       "android": "Ouvrir dans l’app de cartes"
-    }
+    },
+    "germanOnlyText": "Texte uniquement en allemand",
+    "translationPending": "traduction en attente"
   },
   "mw": {
     "page": {
