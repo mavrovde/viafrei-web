@@ -2,6 +2,14 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.8](https://github.com/mavrovde/viafrei-web/compare/v0.11.7...v0.11.8) (2026-12-10)
+
+
+### Fixed
+
+* **release:** the repository variable SNYK_DISABLED switches Snyk off, weekly and per release ([#168](https://github.com/mavrovde/viafrei-web/issues/168)) ([79f4515](https://github.com/mavrovde/viafrei-web/commit/79f45153933a8bef8d26f145b35d52fb2fefb5a1))
+* **station:** the station section no longer takes the main-stations row's grid, so the page is one column on a phone ([#170](https://github.com/mavrovde/viafrei-web/issues/170)) ([297dc01](https://github.com/mavrovde/viafrei-web/commit/297dc017760a4714ca51c586c45de7cb1f951cfb))
+
 ## [0.11.7](https://github.com/mavrovde/viafrei-web/compare/v0.11.6...v0.11.7) (2026-12-10)
 
 
