@@ -136,7 +136,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const placeOf = (x: BlockRead | null | undefined) => gemeindeOf(x?.data, { nearest: true });
   // bundled: the cards are one read, asked as soon as the point's Gemeinde is known; its nearby card is the station's own
   const cards = at === null || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : location.then(placeOf).then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
-  const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, now, location, ...(cards === undefined ? {} : { nearby: cards.then((c) => c.nearby) }) });
+  const reading = readStationParts(api.cache, lang, a.slug, { ...t, at, eva: h.eva, filter, ev: chargingFilterOf(params), now, location, ...(cards === undefined ? {} : { nearby: cards.then((c) => c.nearby) }) });
   // the cards link the page of the station's Gemeinde from the one description of the point
   const place = cards === undefined ? reading.then((x) => placeOf(x.location)) : location.then(placeOf);
   const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });

@@ -25,7 +25,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { departuresOf, departuresTable, lineBadge, modeChipsHtml, TRAVEL_MODES, type Departure, type TravelMode } from "./departures.js";
 import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from "./osm-station-notice.js";
 import type { Attribution } from "../home/germany-now.js";
-import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
+import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
@@ -571,7 +571,7 @@ const ringRows = (r: BlockRead | null): readonly Row[] | null => (r === null || 
  * nothing held says so with its radius, a half whose read failed says the place card's error sentence. Both halves
  * holding nothing, no card (a card naming no row would carry no credit), as today.
  */
-export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charging: BlockRead | null, now: Date, ev: ChargingFilter = NO_CHARGING_FILTER): string {
+export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charging: BlockRead | null, now: Date, ev: ChargingFilter = NO_CHARGING_FILTER, filtered: BlockRead | null = null): string {
   const k = BLOCKS_COPY[lang].station.parkingCharging;
   const c = BLOCKS_COPY[lang].place;
   const d = distanceText(lang, STATION_PARKING_CHARGING_M);
@@ -584,7 +584,7 @@ export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charg
     return { html: `<ul class="pcard__list">${shown.map((x) => parkingRow(lang, "parking", x)).join("")}</ul>` + note, shown };
   };
   const parkingHtml = aroundHalf(lang, now, { title: c.title.parking, none: fill(k.noParking, { d }), r: parking, rows: parkRows }, parkingBody);
-  const chargingHtml = aroundHalf(lang, now, { title: c.title.charging, none: fill(k.noCharging, { d }), r: charging, rows: chargeRows }, (rows) => chargingHalfHtml(lang, rows, charging, ev, now));
+  const chargingHtml = aroundHalf(lang, now, { title: c.title.charging, none: fill(k.noCharging, { d }), r: charging, rows: chargeRows }, (rows) => chargingHalfHtml(lang, rows, charging, ev, now, filtered));
   return card("around", k.title, leadP(fill(k.lead, { d })) + parkingHtml + chargingHtml);
 }
 
@@ -607,10 +607,12 @@ const wholeCircle = (r: BlockRead | null): boolean => r !== null && Array.isArra
  * the sites it keeps (the nearest `STATION_AROUND_ROWS`), or the sentence that none matches and the way back. The
  * summary and the bar count the circle's sites, so they stand only when the read held all of them.
  */
-function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null, ev: ChargingFilter, now: Date): HalfBody {
+function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null, ev: ChargingFilter, now: Date, filtered: BlockRead | null = null): HalfBody {
   const c = BLOCKS_COPY[lang].place;
   const whole = wholeCircle(r);
-  const v = chargingViewOf(rows, whole ? ev : NO_CHARGING_FILTER, STATION_PARKING_CHARGING_M);
+  // a circle one read does not hold: the filter is the API's (the read narrowed to it), then the page's for the rest
+  const narrowed = !whole && filtered !== null && Array.isArray(filtered.data) ? filtered.data.filter(isObj) : null;
+  const v = narrowed === null ? chargingViewOf(rows, whole ? ev : NO_CHARGING_FILTER, STATION_PARKING_CHARGING_M) : chargingViewOf(narrowed, ev, STATION_PARKING_CHARGING_M);
   const anchor = "pcard-station-around";
   const intro = whole ? chargingSummaryHtml(lang, v) + chargingFilterBarHtml(lang, v, anchor) + chargingFilterSummaryHtml(lang, v, now) : "";
   if (v.shown.length === 0) return { html: intro + chargingNoMatchHtml(lang, v, anchor), shown: [] };
@@ -878,6 +880,8 @@ export type StationReads = {
   /** `listParkingOptions` and `listChargingOptions` within 500 m: the parking and charging card. */
   readonly parking?: BlockRead | null;
   readonly charging?: BlockRead | null;
+  /** The circle read narrowed to the address's charging filter (`chargingApiQueryOf`); absent without a filter. */
+  readonly chargingFiltered?: BlockRead | null;
   /** `getTrainBoard` by the station's EVA number, for its interchange: the lines here; absent: not asked (no EVA number). */
   readonly trains?: BlockRead | null;
 };
@@ -930,7 +934,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
     cards.platforms +
     live.alerts +
     (point ? nearbyCard(lang, h, reads.stops ?? null, reads.roads ?? null, ownFamily, now, pointOf(s)) : "") +
-    (point ? parkingChargingCard(lang, reads.parking ?? null, reads.charging ?? null, now, ev) : "") +
+    (point ? parkingChargingCard(lang, reads.parking ?? null, reads.charging ?? null, now, ev, reads.chargingFiltered ?? null) : "") +
     `</section>` +
     cards.facilities +
     cards.around +
@@ -954,6 +958,8 @@ export async function readStationParts(
     readonly at?: string | null;
     readonly eva?: string | null;
     readonly filter?: BoardFilter;
+    /** The charging filter of the address: the circle is also read narrowed to it, for when it holds more sites than one read. */
+    readonly ev?: ChargingFilter;
     readonly now?: Date;
     readonly location?: Promise<BlockRead | null>;
     readonly nearby?: Promise<BlockRead | null>;
@@ -967,7 +973,8 @@ export async function readStationParts(
   const boardQuery = (side: BoardSide) => ({ stationId: slug, limit: STATION_LIMITS.board, ...boardParams(f, side, now) });
   const n = STATION_NEARBY;
   const eva = o.eva ?? null;
-  const [board, arrivals, lifts, nearby, location, stations, stops, roads, parking, charging, trains] = await Promise.all([
+  const ev = o.ev ?? NO_CHARGING_FILTER;
+  const [board, arrivals, lifts, nearby, location, stations, stops, roads, parking, charging, trains, chargingFiltered] = await Promise.all([
     readBlock(cache, lang, "/v1/stations/{stationId}/departures", boardQuery("dep"), t),
     readBlock(cache, lang, "/v1/stations/{stationId}/departures", boardQuery("arr"), t),
     readBlock(cache, lang, "/v1/stations/{stationId}/facilities", { stationId: slug, limit: STATION_LIMITS.lifts }, t),
@@ -981,6 +988,8 @@ export async function readStationParts(
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/charging-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: STATION_CHARGING_CIRCLE }, t),
     // the interchange's lines ride on the train board; one departure is the least it lists
     eva === null ? Promise.resolve(undefined) : readBlock(cache, lang, "/v1/train-boards/{eva}", { eva, limit: 1 }, t),
+    // the charging filter as the API keeps it (min_kw, max_kw, connector, operator, only_available)
+    at === null || !isChargingFiltered(ev) ? Promise.resolve(undefined) : readBlock(cache, lang, "/v1/charging-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: STATION_CHARGING_CIRCLE, ...chargingApiQueryOf(ev) }, t),
   ]);
-  return { board, arrivals, lifts, nearby, location, stations, stops, roads, parking, charging, ...(trains === undefined ? {} : { trains }) };
+  return { board, arrivals, lifts, nearby, location, stations, stops, roads, parking, charging, ...(trains === undefined ? {} : { trains }), ...(chargingFiltered === undefined ? {} : { chargingFiltered }) };
 }
