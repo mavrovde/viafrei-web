@@ -2,7 +2,7 @@
  * 2.4.4 review B2: the motorway page's charging block carries the filter bar with its Apply in <noscript> and no
  * data-card (`fragment: null`) — with JavaScript ON, ticking a box must send the form, and the page reloads with the
  * choice applied (the box checked, `ev_*` in the address, the summary of the filtered card). Against the BUILT shell and
- * the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`real-digest.ts`, the fixture A7), like every motorway suite. Linux evidence only (the pinned image).
+ * the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP), like every motorway suite. Linux evidence only (the pinned image).
  */
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";

@@ -1,15 +1,14 @@
 /**
  * The home from viafrei-api renders what today's home renders: every heading in its order and
  * every panel of "Deutschland jetzt" in its order, in every live language (`fixtures/todays-home-outline.json`,
- * recorded from today's page, never typed by hand: `bash packages/web/scripts/record-todays-home-outline.sh`, its
- * `_about` naming the commit and the pinned digest it was recorded from). Each port has its own test below:
+ * recorded from the digest-rendered home, never typed by hand, its `_about` naming the commit and the pinned digest it
+ * was recorded from; the recorder left with the digest path and the digest's fixture, so the file is a frozen record). Each port has its own test below:
  *  - the fuel tile reads GET /v1/fuel/national (owner 2026-12-10): per grade the median and the cheapest with its
  *    station, the Tankerkönig credit and the MTS-K note in the tile; no answer is the tile's "not readable right now";
  *  - the transit slot is shown only when live, as today: its one state, "arriving", is not shown;
  *  - a motorway block that did not arrive is left out with the live map's loader, as today; every other missing
  *    answer says what today's page says (the error tiles, the station block's error state).
- * The pages are rendered whole (Astro's container, `pages-992.ts`): the place and the questions stay the digest's on
- * both paths (the pinned digest's own renderer over its fixture, `e2e/real-digest.ts`), and the API is the mock
+ * The pages are rendered whole (Astro's container, `pages-992.ts`), and the API is the mock
  * (`api-mock.ts`) behind a loopback origin, every operation its RECORDED answer or its contract example, and
  * GET /v1/germany/now's example with one SYNTHETIC change: its jams part answers (two cities, one jam), so the jams
  * tile is in today's shape, as today's fixture's is.
@@ -115,7 +114,7 @@ afterAll(async () => {
 });
 
 describe("today's outline, recorded", () => {
-  it("names its recorder, the commit and the pinned digest, and holds every live language", () => {
+  it("names its (retired) recorder, the commit and the pinned digest, and holds every live language", () => {
     expect(RECORDED._about).toMatch(/record-todays-home-outline\.sh, never by hand/u);
     expect(RECORDED._about).toMatch(/at commit [0-9a-f]{40}/u);
     expect(RECORDED._about).toMatch(/images\.pin digest, version \d+\.\d+\.\d+, sha256:[0-9a-f]{64}/u);

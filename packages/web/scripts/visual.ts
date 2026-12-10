@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import { chromium, type BrowserContext, type Page } from "playwright";
-import { NOW as FIXTURE_NOW } from "../e2e/real-digest.js";
+import { NOW as FIXTURE_NOW } from "../e2e/fixture-world.js";
 import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { startShell } from "../e2e/server.js";
 import { connectExamples } from "../src/site/live-examples.js";

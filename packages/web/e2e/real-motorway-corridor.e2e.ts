@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { corridor, motorwayLayerRows } from "./real-motorway.js";
-import { NOW } from "./real-digest.js";
+import { NOW } from "./fixture-world.js";
 
 describe("the motorway fixture's corridor", () => {
   it("is empty for a statement asked with no corridor, and the layer rows do not throw on it", () => {

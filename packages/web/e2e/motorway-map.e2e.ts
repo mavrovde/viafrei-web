@@ -1,8 +1,7 @@
 /**
  * The motorway page's map, junction strip, filter, service layers and the
  * deferred fuel fragment of #716 (2.1.15), against the BUILT shell and the
- * API stand-in (`real-digest.ts` + `real-motorway.ts`: the A7 at production's
- * size, its LCL chain broken once), in every language — and the measurement
+ * API stand-in, in every language — and the measurement
  * of G1–G4 on a shell WITH a tag, in a clean browser profile.
  */
 import type { ChildProcess } from "node:child_process";

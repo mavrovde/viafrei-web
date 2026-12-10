@@ -51,9 +51,9 @@ describe("formatLogLine (#741)", () => {
     expect(JSON.parse(line)).toMatchObject({ level: 50, kind: "ssr_exception", status: 500, ms: 3, err: { name: "Error" } });
   });
   it("is one JSON line carrying only the closed list of fields", () => {
-    const line = formatLogLine(40, { kind: "fragment_upstream", key: "/v1/spot", status: 502, ms: 12 }, "a digest fragment could not be used", () => 1);
+    const line = formatLogLine(40, { kind: "fragment_upstream", key: "/v1/spot", status: 502, ms: 12 }, "an API read could not be used", () => 1);
     expect(line.endsWith("\n")).toBe(true);
-    expect(JSON.parse(line)).toEqual({ level: 40, time: 1, kind: "fragment_upstream", key: "/v1/spot", status: 502, ms: 12, msg: "a digest fragment could not be used" });
+    expect(JSON.parse(line)).toEqual({ level: 40, time: 1, kind: "fragment_upstream", key: "/v1/spot", status: 502, ms: 12, msg: "an API read could not be used" });
   });
   it("keys a page by its route template, never by a value", () => {
     expect(routeTemplate("/de/ort/[slug]")).toBe("/de/ort/:slug");

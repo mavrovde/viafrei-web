@@ -1,6 +1,5 @@
 /**
- * #1182, the data steward's ruling of 2026-11-08 (point 2), against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
- * (`real-digest.ts`: Köln Hbf and Neumarkt near a Köln cell) with a GeoIP file built from the test fixture (its
+ * #1182, the data steward's ruling of 2026-11-08 (point 2), against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) with a GeoIP file built from the test fixture (its
  * 192.0.2.0/24 is Köln):
  *  (a) a crawler, DNT and GPC get the catalogue with no near list and no DB-IP line;
  *  (b) a person's page carries the list, `private, no-store`, `Vary: X-Forwarded-For`, and no coordinate;

@@ -21,7 +21,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POI_NEEDS } from "@viafrei/ingest";
 import { stationPath } from "../src/site/stations.js";
-import { NOW } from "./real-digest.js";
+import { NOW } from "./fixture-world.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 

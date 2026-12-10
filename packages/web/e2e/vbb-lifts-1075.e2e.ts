@@ -5,7 +5,7 @@
  * travels with the card, in German and in English. (A page without the row names no VBB: the card's unit suite holds
  * that; the fixture's switch is process-wide, so one process serves one shape.)
  *
- * The row is the fixture's (`startRealDigest({ survey: "vbb" })`, at the Köln fixture's Dom/Hbf stop): the browser
+ * The row is the fixture's: the browser
  * layer is what is judged here; the parser, the pairing and the tool are judged in their own suites. Run in the pinned
  * Linux image (`e2e-arm.sh`); every wait is under the two-second ceiling.
  */

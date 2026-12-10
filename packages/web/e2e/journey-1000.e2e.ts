@@ -5,7 +5,7 @@
  * the state its target shows. Then a crawl of three hops from a motorway page and a place page: no link lands on a
  * missing or empty page, and no page is a dead end.
  *
- * The fixture's world (`real-digest.ts` `ALONG`): the A7 meets the A1 at its first junction, where the A1's one
+ * The fixture's world: the A7 meets the A1 at its first junction, where the A1's one
  * closure lies (a red lamp); Köln lies along the A1 and the A3, Düsseldorf along the A3, Essen along none.
  */
 import type { ChildProcess } from "node:child_process";

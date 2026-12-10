@@ -1,6 +1,6 @@
 /**
- * #1070 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no database, no network; the
- * fixture's boundary is `real-digest.ts` BORDER_TOWNS): an emulated browser position in Flensburg shows local cards,
+ * #1070 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP; no database, no
+ * network): an emulated browser position in Flensburg shows local cards,
  * in Strasbourg Kehl's cards under the honest line with the motorway crossing, in Paris and in Reykjavik (outside the
  * old box) "Ganz Deutschland" and never an error — in de, en and tr. Nothing about an outside position is stored.
  */

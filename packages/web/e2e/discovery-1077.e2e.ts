@@ -1,5 +1,5 @@
 /**
- * #1077 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`real-digest.ts`, a fixture snapshot, no database, no network):
+ * #1077 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP):
  * the AI-facing files as a crawler gets them.
  *
  *   - llms.txt and llms-full.txt name every page family with an English and a German example, and each example

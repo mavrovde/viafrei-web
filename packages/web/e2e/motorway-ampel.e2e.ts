@@ -1,7 +1,6 @@
 /**
  * #895: the motorway Ampel in a real browser, against the BUILT shell and the
- * API stand-in (`real-digest.ts`: the fixture A7 at production's size — six
- * closures in force along it, forty roadworks, a DWD warning), in de and en:
+ * API stand-in, in de and en:
  *
  *   - switch OFF (production's default before 2.3.7): the Ampel at the top,
  *     above everything, for the whole motorway; for a stretch and a direction
@@ -13,7 +12,7 @@
  *   - 390 px with no horizontal scroll, the "how" disclosure and the reasons by
  *     keyboard, axe on the Ampel in light and dark.
  *
- * The fixture's positions (`real-digest.ts` motorwayListing): closures at
+ * The fixture's positions: closures at
  * lat 53.0, 52.7, 52.4, 52.1, 51.8, 51.5 (lon 9.8), the line running south from
  * 54.8 in a zigzag (so the distance ALONG the road is longer than the
  * latitudes say, and a closure at lon 9.8 lies on the line only where the

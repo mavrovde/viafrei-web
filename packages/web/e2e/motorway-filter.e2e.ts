@@ -1,6 +1,6 @@
 /**
  * #901 D3/D4/D5/D8/D9/D10: the motorway page's type filter and its cards, in a real browser against the BUILT shell
- * and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`real-digest.ts`: the fixture A7), at 1200 and 390 px, in German and English.
+ * and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP), at 1200 and 390 px, in German and English.
  *
  *   - D5: the cards stand several per row at 1200 px and in one column at 390 px; the Ampel first, full width.
  *   - D3/D4: one checkbox per card; unticking hides the card (the `hidden` attribute), its rows in the around block and
@@ -31,7 +31,7 @@ const PORT = 8873;
 const BASE = `http://127.0.0.1:${PORT}`;
 /** Between AS Düren (5) and AS Kerpen (6) on the planted A4, on its line. */
 const A4_POS = { latitude: 50.8603, longitude: 6.5805, accuracy: 20 };
-/** The planted A4's junctions (`real-digest.ts` A4_POINTS) and the direction towards its last, Köln-Lövenich. */
+/** The planted A4's junctions and the direction towards its last, Köln-Lövenich. */
 const A4_JUNCTIONS = [["1", "Aachen-Laurensberg"], ["2", "Aachen"], ["3", "Eschweiler-West"], ["4", "Weisweiler"], ["5", "Düren"], ["6", "Kerpen"], ["7", "Frechen"], ["8", "Köln-Lövenich"]].map(([no, name]) => ({ no: no!, name: name! }));
 const TOWARDS_KOELN = towardsSlug(junctionSlugs(A4_JUNCTIONS)[A4_JUNCTIONS.length - 1]!);
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";

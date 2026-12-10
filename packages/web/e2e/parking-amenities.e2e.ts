@@ -1,7 +1,6 @@
 /**
- * #891: the parking card's amenity filter chips, driven in a real browser against the BUILT shell and the REAL
- * digest (`startRealDigest`: `renderPlace` over the fixture's rows, one of which — P+R Weiden West — carries a
- * publisher-stated WC and accessible WC and a stated "no shower"; P+R Köln-Messe states nothing). The chips need no
+ * #891: the parking card's amenity filter chips, driven in a real browser against the BUILT shell and the API
+ * stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP). The chips need no
  * script: a checked chip hides, by the built `site.css` and `:has()`, every row whose amenity line lacks the
  * amenity, and the OpenStreetMap blocks (which state no amenity, and which `find_parking {facilities}` does not read).
  * German and English, one language per page. Since the steward ruling of 2026-10-21 (#891 O1–O9, C1–C6) each site

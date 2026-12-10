@@ -1,6 +1,5 @@
 /**
- * The road pages of #1027 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`real-digest.ts`, whose road rows are read by the
- * digest's own `createRoadService` and rendered by its own `renderRoadPage`): the two examples llms.txt names answer
+ * The road pages of #1027 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP): the two examples llms.txt names answer
  * 200 in every language with the road's own title; the per-language roads sitemap lists exactly the indexable roads;
  * another spelling is a 301 and a road with no page the 404 page; and the two states the shell answers 503 for — the
  * digest holding no road, and the digest not answering — are each a 503 with a Retry-After, never an empty urlset.

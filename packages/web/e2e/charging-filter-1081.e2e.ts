@@ -1,7 +1,6 @@
 /**
- * #1081 (2.5.8), the browser layer of the charging filter, against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) over
- * the fixture (`real-digest.ts`, whose charging reads are functions of their parameters and apply ingest's own rule,
- * `siteUnderFilter`) — no database, no network. Every wait is bounded at 2 s.
+ * #1081 (2.5.8), the browser layer of the charging filter, against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's
+ * answers over HTTP) — no database, no network. Every wait is bounded at 2 s.
  *
  *  - D1/D9, JavaScript off: the bar is a GET form; its submit puts the choice in the address (`ev_kw`), the page says
  *    what the filter kept, is `noindex, noarchive` and its canonical is the unfiltered page;

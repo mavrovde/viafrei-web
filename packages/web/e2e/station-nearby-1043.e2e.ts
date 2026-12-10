@@ -9,7 +9,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
-import { BRESLAUER_ALERT } from "./real-digest.js";
+import { BRESLAUER_ALERT } from "./fixture-world.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 

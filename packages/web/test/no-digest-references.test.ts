@@ -14,11 +14,6 @@ const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const SRC = join(ROOT, "packages/web/src");
 /** The guard itself, which names what it looks for. */
 const SELF = fileURLToPath(import.meta.url);
-/**
- * The main app's own test support, kept byte for byte for the parity tests that run the pinned platform's code beside
- * the site's (`digest-support/`): it imports the platform's statements by their names (`PUNCTUALITY_DIGEST_SQL`).
- */
-const PLATFORM_SUPPORT = join(ROOT, "packages/web/test/digest-support");
 /** Every place the guard reads, from the repository root: directories walked whole, files read as they are. */
 const SCOPES = ["packages/web/src", "packages/web/scripts", "packages/web/e2e", "packages/web/test", "scripts", "Dockerfile", "docker-compose.yml"] as const;
 const TEXT = /\.(?:ts|astro|mjs|js|sh|txt|tsv|json|ya?ml|allow)$|(?:^|\/)(?:Dockerfile|docker-compose\.yml)$/u;
@@ -43,7 +38,7 @@ describe("no source names the digest (the move to viafrei-api)", () => {
     const files = SCOPES.flatMap((s) => {
       const p = join(ROOT, s);
       return statSync(p).isDirectory() ? walk(p) : [p];
-    }).filter((p) => p !== SELF && !p.startsWith(PLATFORM_SUPPORT) && TEXT.test(p.split("\\").join("/")));
+    }).filter((p) => p !== SELF && TEXT.test(p.split("\\").join("/")));
     // the guard reads something in every scope: an empty walk is no pass
     for (const s of SCOPES) expect(files.some((p) => relative(ROOT, p).split("\\").join("/").startsWith(s)), s).toBe(true);
     const naming = files

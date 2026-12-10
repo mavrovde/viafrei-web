@@ -1,8 +1,7 @@
 /**
  * #449, the owner's rule (2026-10-05): every translated page speaks only its
  * own language. Renders the home, /connect, /developers and /business in
- * every live language but German — and the 404 page — against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
- * (`real-digest.ts`: the production renderer over a fixture snapshot), and
+ * every live language but German — and the 404 page — against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP), and
  * judges each page with `language-purity.ts`.
  *
  * Measured against production before the fix (2026-10-05, v1.7.4): 152

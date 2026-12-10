@@ -1,5 +1,5 @@
 /**
- * Review S2 of 2.3.23, against the BUILT shell and the API stand-in (`api-stand-in.ts`; the clock is `real-digest.ts` NOW), in a real browser:
+ * Review S2 of 2.3.23, against the BUILT shell and the API stand-in (`api-stand-in.ts`; the clock is `fixture-world.ts` NOW), in a real browser:
  *
  *  - #997: on /de/autobahn/a4 (the planted A4) the description's junction, Kreuz and roadworks figures are links, and
  *    following each lands on its panel — with JavaScript and with JavaScript off;
@@ -17,7 +17,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
-import { NOW } from "./real-digest.js";
+import { NOW } from "./fixture-world.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 

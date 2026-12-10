@@ -52,7 +52,8 @@
  *     shell started without production's `VF_MOTORWAY_AROUND`), and the A1,
  *     production's heaviest, was never measured. The motorway pages are now
  *     the A1 and the A7 at the fixture's PRODUCTION scale
- *     (then `startRealDigest({ scale: "production" })`; the API stand-in has no production scale yet), each without and with the
+ *     (the digest's fixture at production scale until the site left it; the API stand-in has no production scale yet),
+ *     each without and with the
  *     IP rung, in every language (`motorwayPlan`).
  * And one defect (exit 1): a fuel page carrying an analytics script or the
  * consent island — the page is not one of the four measured ones
@@ -328,7 +329,7 @@ export const ENERGY_PAGES = [
 ] as const;
 
 /**
- * #1188: a motorway exit's page — the planted A4's AS Köln-Lövenich (`e2e/real-digest.ts` `A4_POINTS`), its junction's
+ * #1188: a motorway exit's page — the planted A4's AS Köln-Lövenich, its junction's
  * two directions first (`#exit-ways`), then the cards around the junction. Measured in every language.
  */
 export const EXIT_PAGE = { road: "A4", segment: exitSlug({ no: "8", name: "Köln-Lövenich" }), label: " [exit page]", expect: /id="exit-ways"/ } as const;

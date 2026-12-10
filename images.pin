@@ -6,8 +6,8 @@
 #   digest    the viafrei-app image whose compiled packages the tests read as the
 #             reference the site's own blocks are held to (scripts/pinned-app.sh
 #             extracts its digest, ingest and design packages to .pinned/app): the
-#             parity tests, the outline recorders and the e2e fixture world
-#             (e2e/real-digest.ts). The site reads no fragment of it; it reads
+#             parity tests and the outline recorders. The site reads no fragment
+#             of it, and no test starts its digest service; the site reads
 #             viafrei-api alone (the `api` pin). The key keeps its name, the image's
 #             service. viafrei-app 2.6.65; the app has carried no MCP server since
 #             its 2.6.60 (viafrei-mcp is the server).

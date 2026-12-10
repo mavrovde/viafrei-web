@@ -81,5 +81,5 @@ export function logFragmentFailure(url: string, status: number | null, reason: s
     key = null;
   }
   const timeout = reason.startsWith("timeout");
-  logLine(40, { kind: timeout ? "fragment_timeout" : "fragment_upstream", key, status, ms }, timeout ? "a digest fragment missed its deadline" : "a digest fragment could not be used");
+  logLine(40, { kind: timeout ? "fragment_timeout" : "fragment_upstream", key, status, ms }, timeout ? "an API read missed its deadline" : "an API read could not be used");
 }

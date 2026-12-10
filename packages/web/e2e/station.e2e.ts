@@ -1,6 +1,5 @@
 /**
- * The station pages of #1041 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
- * (`real-digest.ts`, whose station fixture is Köln Hbf and Bonn Hbf): the
+ * The station pages of #1041 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP): the
  * catalogue and a station page answer 200 in every language with the station's
  * name as the one h1, the canonical and every language's alternate pointing at
  * the same station, each card's licence line, and a JSON-LD graph carrying

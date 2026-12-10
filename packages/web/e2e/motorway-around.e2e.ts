@@ -1,7 +1,7 @@
 /**
  * #890: "around you" on a motorway page, in a real browser with an EMULATED
  * position (owner rule: UI flows are driven in a browser), against the BUILT
- * shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`real-digest.ts`: the fixture A7). The switch is
+ * shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP). The switch is
  * on for this shell only (`VF_MOTORWAY_AROUND=1`); the default shell carries
  * no position bar at all (G5).
  */

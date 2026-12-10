@@ -1,6 +1,5 @@
 /**
- * #1193 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`startRealDigest({ lorry: "sevas" })`: SEVAS's lorry restrictions
- * around the place): the road card printed SEVAS's credit line twice, one under the other — inside its lorry block and
+ * #1193 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP): the road card printed SEVAS's credit line twice, one under the other — inside its lorry block and
  * again in the card's footer — on a phone (390 px), folded, in German and English. Each register line is on the card
  * once: in the DOM a phone renders with the card folded, and with its fold opened; and the fold's
  * "Quellen" line names the publisher once (FS3), and so does the opened card's short sources line (#1120). The line
