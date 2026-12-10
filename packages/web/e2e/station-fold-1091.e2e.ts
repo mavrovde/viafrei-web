@@ -39,7 +39,8 @@ const columns = (page: Page, card: string) =>
     const t = document.querySelector(`#${id} .stlive__panel:not([hidden]) table.stlive__board`) as HTMLTableElement;
     const [shown, rest] = [...t.tBodies];
     const xs = (r: HTMLTableRowElement | undefined | null): number[] => [...(r?.cells ?? [])].map((c) => Math.round(c.getBoundingClientRect().left));
-    return { tables: document.querySelectorAll(`#${id} .stlive__panel:not([hidden]) table`).length, heads: t.tHead?.rows.length ?? 0, above: xs(shown?.rows[0]), below: xs(rest?.rows[0]), restShown: rest !== undefined && getComputedStyle(rest).display !== "none" };
+    const to = shown?.rows[0]?.querySelector("td.pcard__to");
+    return { tables: document.querySelectorAll(`#${id} .stlive__panel:not([hidden]) table`).length, heads: t.tHead?.rows.length ?? 0, above: xs(shown?.rows[0]), below: xs(rest?.rows[0]), restShown: rest !== undefined && getComputedStyle(rest).display !== "none", toWidth: Math.round(to?.getBoundingClientRect().width ?? 0), toEm: to ? parseFloat(getComputedStyle(to).fontSize) : 0 };
   }, card);
 
 const CARDS = [
@@ -61,6 +62,8 @@ describe("#1091: the folded rows line up with the board", () => {
         expect(before.tables).toBe(1);
         expect(before.heads).toBe(1);
         expect(before.restShown).toBe(false);
+        // prod 2026-12-10, 390 px: the destination got the 31 px the other columns left, one letter a line; it keeps 9em
+        expect(before.toWidth).toBeGreaterThanOrEqual(Math.floor(9 * before.toEm));
         await page.click(`#${card} .stlive__panel:not([hidden]) details.pcard__more--rows > summary`);
         const after = await columns(page, card);
         expect(after.restShown).toBe(true);

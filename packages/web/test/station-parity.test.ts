@@ -306,29 +306,19 @@ describe("the station section is styled only as the station page", () => {
     expect(cls).not.toContain("station");
   });
 
-  // Prod 2026-12-10, 0.11.8: with the section fixed, the live board still had no container. `.stlive__card` is
-  // deliberately none, so the board stayed a five-column table squeezed into a 324 px box and the destination got
-  // 31 px, one letter a line. Every board on the page needs an ancestor the CSS makes an inline-size container,
-  // or the phone layout (`@container (max-width: 34em)`) never applies to it.
-  it("gives every departure board a container, so a phone gets the two-line board", () => {
-    const css = ["site.css", "station-page.css"]
-      .map((f) => readFileSync(new URL(`../src/styles/${f}`, import.meta.url), "utf8"))
-      .join("\n")
-      .replace(/\/\*[\s\S]*?\*\//g, "");
-    const containers = new Set<string>();
-    for (const m of css.matchAll(/([^{}]+)\{[^}]*container-type:\s*inline-size[^}]*\}/g))
-      for (const sel of (m[1] ?? "").split(",")) {
-        const name = /^\s*\.([\w-]+)\s*$/.exec(sel)?.[1];
-        if (name) containers.add(name);
-      }
-    expect(containers).toContain("stpage__scroll");
-    const boards = all(render("de"), "table.pcard__board");
-    expect(boards.length).toBeGreaterThan(0);
-    for (const b of boards) {
-      let p = b.parent;
-      while (p && !(p.attrs.class ?? "").split(/\s+/).some((c) => containers.has(c))) p = p.parent;
-      expect(p, `a board with no container (inside ${b.parent?.attrs.class ?? "?"})`).not.toBeNull();
-    }
+  // Prod 2026-12-10, 0.11.8: with the section fixed, the live board's destination still got only what the other
+  // columns left (`.pcard__to` is width 100%, max-width 0): 31 px at 390 px, one letter a line. The board stays the
+  // one-line table (#1150, and #1091's columns at the same x below the fold, which a per-row grid would break), so
+  // its destination has a floor and the table scrolls in its own box. The box must stay no container, or the phone
+  // layout of site.css would turn the board into per-row grids again.
+  it("keeps the live board a table in its scroll box, its destination at least 9em wide", () => {
+    const css = readFileSync(new URL("../src/styles/station-page.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).toMatch(/\.stpage__scroll\s+\.pcard__board\s+td\.pcard__to\s*\{[^}]*min-width:\s*9em/);
+    const scrollRule = /\.stpage__scroll\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(scrollRule).toContain("overflow-x: auto");
+    expect(scrollRule).not.toContain("container-type");
+    const board = first(render("de"), "#pcard-station-board table.pcard__board");
+    expect(board?.parent?.attrs.class ?? "").toContain("stpage__scroll");
   });
 });
 
