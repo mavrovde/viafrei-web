@@ -166,10 +166,21 @@ export function looseNotes(c: RenderContext): string {
   return notes.length === 0 ? "" : `<p class="credit credit--note">${notes.map((n) => noteHtml(c, n)).join(" ")}</p>`;
 }
 
-/** A note as printed: verbatim in the answer's language; the RVWD condition in the page's own on a third language. */
-function noteHtml(c: RenderContext, note: string): string {
+/**
+ * The German a publisher's note carries into a translated page's note: its proper names (the RVWD's bodies, KVB's
+ * company name) and its own words quoted („Diese Echtzeitdaten sind ungeprüft.“), each printed as a name a page
+ * does not translate (`translate="no"`), as every publisher name on the site is.
+ */
+const NOTE_GERMAN = /„[^“]*“|Rahmenrichtlinie für den Verkehrswarndienst|Landesmeldestelle Baden-Württemberg|Verkehrswarndienst|Kölner Verkehrs-Betriebe AG/gu;
+
+/**
+ * A note as printed: verbatim in the answer's language, its German names and quotes marked untranslated on a page
+ * that is not German; the RVWD condition in the page's own on a third language.
+ */
+export function noteHtml(c: Pick<RenderContext, "lang" | "meta">, note: string): string {
   if (c.lang !== "de" && c.lang !== "en" && RVWD.test(note)) return `<span class="credit__note" lang="${c.lang}">${s(tt(c.lang, "jams.rvwd")).replace(RVWD_NAMES, (m) => nameHtml(m))}</span>`;
-  return `<span class="credit__note" lang="${s(c.meta.language === "en" ? "en" : "de")}">${s(note)}</span>`;
+  const text = c.lang === "de" ? s(note) : s(note).replace(NOTE_GERMAN, (m) => `<span translate="no">${m}</span>`);
+  return `<span class="credit__note" lang="${s(c.meta.language === "en" ? "en" : "de")}">${text}</span>`;
 }
 
 const https = (u: string | null | undefined): u is string => typeof u === "string" && u.startsWith("https://");
