@@ -212,7 +212,12 @@ export type Rendered = {
   readonly sourceUrls?: Readonly<Record<string, string | null>>;
   readonly state: RenderedState;
   readonly outcome: Outcome;
+  /** It names a source the answer carries no credit line for, so it shows nothing: a page that judges credits leaves it out (#1190, B7). */
+  readonly uncredited?: true;
 };
+
+/** A tile with nothing to show because a source it names has no credit line in the answer. */
+const uncredited = (r: Rendered): Rendered => ({ ...r, uncredited: true });
 
 /** Each credited family's register page (`Rendered.sourceUrls`). */
 const sourceUrlsOf = (list: readonly Attribution[]): Readonly<Record<string, string | null>> => Object.fromEntries(list.map((a) => [a.family, a.sourceUrl]));
@@ -257,7 +262,7 @@ function framed<P extends PartBase & { readonly figures?: unknown }>(id: string,
   const seen = aged(part.seen, c.heldS);
   if (part.outcome !== "ok" || part.figures === undefined) return quietTile(id, c, title, part.outcome === "ok" ? "unavailable" : part.outcome, seen);
   const credits = attributionsOf(c, part.sources);
-  if (credits === null) return quietTile(id, c, title, "unavailable", null);
+  if (credits === null) return uncredited(quietTile(id, c, title, "unavailable", null));
   return { part: part as P & { readonly figures: NonNullable<P["figures"]> }, credits, seen };
 }
 const isRendered = (x: object): x is Rendered => "html" in x;
@@ -458,7 +463,7 @@ function placesTile(c: RenderContext, id: keyof typeof PLACES, part: NowTiles["c
   if (counts.length > 0 && counts.every((e) => e.statusOnly)) return null;
   if (counts.length === 0) return quietTile(id, c, title, "empty", f.seen);
   const byFamily = attributionsOf(c, counts.map((e) => e.sourceFamily));
-  if (byFamily === null) return quietTile(id, c, title, "unavailable", null);
+  if (byFamily === null) return uncredited(quietTile(id, c, title, "unavailable", null));
   const count = (e: NowSourceCount): number => e.units ?? e.sites;
   const rows = counts.map((e) => ({ ...e, seen: aged(e.seen, c.heldS) })).sort((a, b) => count(b) - count(a) || a.sourceFamily.localeCompare(b.sourceFamily, "en"));
   const lead = rows[0]!;
@@ -848,5 +853,7 @@ export function renderFact(id: HomeFactId, facts: NowFacts, c: RenderContext): R
     (lines === "" ? "" : `<footer class="tile__foot">${lines}</footer>`) +
     `</section>`;
   const shownCredits = lines === "" ? [] : (credits ?? []);
-  return { html, credits: shownCredits.map((a) => a.family), sourceUrls: sourceUrlsOf(shownCredits), state, outcome: shown };
+  // an answered fact naming a source with no credit line in the answer shows nothing: a page that judges credits leaves it out
+  const noLine = part !== undefined && part.outcome === "ok" && part.figures !== undefined && credits === null;
+  return { html, credits: shownCredits.map((a) => a.family), sourceUrls: sourceUrlsOf(shownCredits), state, outcome: shown, ...(noLine ? { uncredited: true as const } : {}) };
 }

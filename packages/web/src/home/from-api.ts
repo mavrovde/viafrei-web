@@ -41,7 +41,15 @@ export type ApiTileOptions = {
 const NATIONAL_TILES: ReadonlySet<EmbeddedTileId> = new Set<EmbeddedTileId>(["charging", "lorry", "carparks", "lifts"]);
 const NO_ANSWER = "api: no answer";
 
-const result = (id: TileResult["id"], r: Rendered, cadenceSeconds: number | null): TileResult => ({ id, fetched: "ok", html: r.html, cadenceSeconds, credits: r.credits, ...(r.sourceUrls === undefined ? {} : { creditSourceUrls: r.sourceUrls }) });
+/** A rendered tile or fact as the page's result; one naming a source with no credit line says no credits (`null`, #1190 B7). */
+const result = (id: TileResult["id"], r: Rendered, cadenceSeconds: number | null): TileResult => ({
+  id,
+  fetched: "ok",
+  html: r.html,
+  cadenceSeconds,
+  credits: r.uncredited === true ? null : r.credits,
+  ...(r.sourceUrls === undefined ? {} : { creditSourceUrls: r.sourceUrls }),
+});
 
 /** What the home asks GET /v1/germany/now for: every live tile but fuel, which GET /v1/fuel/national answers. */
 export const NOW_NEEDS = HOME_NEEDS.filter((id) => id !== "fuel");
