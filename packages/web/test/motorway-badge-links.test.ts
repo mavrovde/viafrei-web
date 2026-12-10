@@ -18,11 +18,10 @@ import { MOTORWAY_REGISTER as INGEST_REGISTER } from "@viafrei/ingest";
 import { all, first, text as nodeText, type El } from "@viafrei/design/testing";
 import { startRealDigest } from "../e2e/real-digest.js";
 import { t } from "../src/i18n/index.js";
-import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { MOTORWAY_REGISTER, motorwayPageAt } from "../src/site/motorways.js";
 import { exitSlug } from "../src/site/slug.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
-import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
+import { LIVE_LANGS } from "../src/site/pages.js";
 
 const ROOT = new URL("../../../", import.meta.url);
 const read = (p: string): string => readFileSync(new URL(p, ROOT), "utf8");
@@ -79,7 +78,8 @@ function servedAsPage(lang: string, road: string, segment: string): Promise<bool
   const key = `${lang}/${road}/${segment}`;
   let p = served.get(key);
   if (p === undefined) {
-    p = resolveMotorwayPage(lang as Lang, road.toLowerCase(), segment, { baseUrl: digest.url, timeoutMs: 20_000 }).then((r) => r.kind === "page" && r.path === `/${lang}/autobahn/${road.toLowerCase()}/${segment}`);
+    // the page's own address as the digest names it (`Motorway-Path`), the one the shell then serves as a page
+    p = fetch(`${digest.url}/internal/motorway/${road}?lang=${lang}&stretch=${segment}`).then((r) => r.ok && r.headers.get("motorway-path") === `/${lang}/autobahn/${road.toLowerCase()}/${segment}`);
     served.set(key, p);
   }
   return p;

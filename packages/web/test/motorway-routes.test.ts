@@ -3,14 +3,14 @@
  * motorway rules is the ingest rule (pinned here, because the site may not
  * import a workspace that holds a database at runtime), the paths are the
  * digest's, and NO motorway address is a 404 — a spelling is a 301 to the page,
- * anything else a 301 to the index, a digest that does not answer a 503.
+ * anything else a 301 to the index (the API pages' answers: `motorway-page-13.test.ts`, `motorway-choice-api.test.ts`).
  */
 import { canonicalMotorway as ingestCanonical, compareMotorways as ingestCompare, motorwaySlug as ingestSlug } from "@viafrei/ingest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { MCP_ENDPOINT_URL, connectPath } from "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-tiles.js";
 import { motorwayIndexPath as digestIndexPath, motorwayPath as digestPath } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/paths.js";
-import { MOTORWAY_FRAGMENT_CACHE_BYTES, MOTORWAY_KEPT_SERVE_SECONDS, clearMotorwayFragments, fetchMotorwayList, getMotorwayFragment, heapBytesOf, motorwayFragmentsKept } from "../src/lib/motorway.js";
-import { motorwayAddress, resolveMotorwayIndex, resolveMotorwayPage } from "../src/lib/motorway-page.js";
+import { MOTORWAY_FRAGMENT_CACHE_BYTES, clearMotorwayFragments, fetchMotorwayList, getMotorwayFragment, heapBytesOf, motorwayFragmentsKept } from "../src/lib/motorway.js";
+import { motorwayAddress } from "../src/lib/motorway-page.js";
 import type { FetchLike } from "../src/lib/tiles.js";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
 import { MOTORWAY_SEGMENT, canonicalMotorway, compareMotorways, motorwayPath, motorwaySlug } from "../src/site/motorways.js";
@@ -71,67 +71,6 @@ describe("a motorway address never answers 404", () => {
   }
   const o = (status: number, asked?: { url: string; inm: string | undefined }[]) => ({ baseUrl: "http://digest:8791", timeoutMs: 500, fetchImpl: digest(status, asked) });
   beforeEach(() => clearMotorwayFragments());
-
-  it("a register motorway is the page; one the register does not hold is a 301 to the index; a silent digest is a 503, never a redirect", async () => {
-    const p = await resolveMotorwayPage("de", "a7", undefined, o(200));
-    expect(p.kind === "page" && p.road).toBe("A7");
-    expect(p.kind === "page" && p.path).toBe("/de/autobahn/a7");
-    expect(await resolveMotorwayPage("de", "a7", undefined, o(404))).toEqual({ kind: "redirect", to: "/de/autobahn" });
-    expect(await resolveMotorwayPage("en", "a7", undefined, o(500))).toEqual({ kind: "unavailable" });
-    expect(await resolveMotorwayIndex("en", o(500))).toEqual({ kind: "unavailable" });
-    expect((await resolveMotorwayIndex("en", o(200))).kind).toBe("page");
-    expect((await resolveMotorwayIndex("de", o(200))).kind).toBe("page");
-  });
-
-  it("#892: a stretch is a path; a backwards or unknown segment is a 301 to the path the digest names; the form is a 303 there, the layers kept", async () => {
-    const asked: { url: string; inm: string | undefined }[] = [];
-    const page = await resolveMotorwayPage("de", "a7", "nesselwang-to-kempten/towards-wuerzburg", o(200, asked));
-    expect(page.kind === "page" && [page.path, page.variant]).toEqual(["/de/autobahn/a7/nesselwang-to-kempten/towards-wuerzburg", true]);
-    expect(asked.at(-1)?.url).toContain("stretch=nesselwang-to-kempten&towards=towards-wuerzburg");
-    expect(await resolveMotorwayPage("de", "a7", "kempten-to-nesselwang", o(200))).toEqual({ kind: "redirect", to: "/de/autobahn/a7/nesselwang-to-kempten", status: 301 });
-    expect(await resolveMotorwayPage("en", "a7", "nowhere-to-anywhere", o(200))).toEqual({ kind: "redirect", to: "/en/autobahn/a7", status: 301 });
-    expect(await resolveMotorwayPage("en", "a7", "a/b/c", o(200))).toEqual({ kind: "redirect", to: "/en/autobahn/a7" });
-    const form = new URLSearchParams("from=nesselwang&to=kempten&dir=pos&f=1&layer=events&layer=parking&evil=1");
-    expect(await resolveMotorwayPage("de", "a7", undefined, o(200), form)).toEqual({ kind: "redirect", to: "/de/autobahn/a7/nesselwang-to-kempten/towards-wuerzburg?f=1&layer=events&layer=parking", status: 303 });
-    // the whole road from the form (both ends blank): the bare page
-    expect(await resolveMotorwayPage("de", "a7", undefined, o(200), new URLSearchParams("from=&to=&dir="))).toEqual({ kind: "redirect", to: "/de/autobahn/a7", status: 303 });
-    // a layer choice alone stays on the page, a variant
-    const layers = await resolveMotorwayPage("de", "a7", undefined, o(200), new URLSearchParams("f=1&layer=events"));
-    expect(layers.kind === "page" && [layers.path, layers.variant]).toEqual(["/de/autobahn/a7", true]);
-  });
-
-  it("2.4.6 (prod 2026-10-28, the A8 a 503 after 8 s): a bare page whose fragment misses its deadline or fails is answered from the kept copy, for MOTORWAY_KEPT_SERVE_SECONDS; a choice is not", async () => {
-    expect(MOTORWAY_KEPT_SERVE_SECONDS).toBe(1_800);
-    const good = await resolveMotorwayPage("de", "a7", undefined, o(200));
-    expect(good.kind).toBe("page");
-    // the digest never answers inside the deadline: the kept copy is the page, never a 503
-    const silent: FetchLike = (_url, init) =>
-      new Promise((_resolve, reject) => init.signal?.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }))));
-    const slow = await resolveMotorwayPage("de", "a7", undefined, { baseUrl: "http://digest:8791", timeoutMs: 30, fetchImpl: silent });
-    expect(slow).toEqual(good);
-    // a 5xx too
-    expect(await resolveMotorwayPage("de", "a7", undefined, o(503))).toEqual(good);
-    // a language never kept, and a person's choice (never kept, M30), are still unavailable
-    expect(await resolveMotorwayPage("en", "a7", undefined, o(503))).toEqual({ kind: "unavailable" });
-    expect(await resolveMotorwayPage("de", "a7", undefined, o(503), new URLSearchParams("f=1&layer=events"))).toEqual({ kind: "unavailable" });
-    // past the bound, a miss is a miss
-    vi.useFakeTimers({ toFake: ["Date"] });
-    try {
-      vi.setSystemTime(Date.now() + (MOTORWAY_KEPT_SERVE_SECONDS + 1) * 1000);
-      expect(await resolveMotorwayPage("de", "a7", undefined, o(503))).toEqual({ kind: "unavailable" });
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("a fragment is revalidated by its ETag: the second view is a 304 and the kept body (fragment-level caching, #715)", async () => {
-    const asked: { url: string; inm: string | undefined }[] = [];
-    const a = await resolveMotorwayPage("en", "a7", undefined, o(200, asked));
-    const b = await resolveMotorwayPage("en", "a7", undefined, o(200, asked));
-    expect(asked.map((x) => x.inm)).toEqual([undefined, '"mw-1-abcdefghijklmnop"']);
-    expect(a).toEqual(b);
-    expect(b.kind === "page" && b.html).toContain('id="motorway"');
-  });
 
   it("S1 (review of 2.1.15): the kept fragments are bounded by their BYTES; the least recently used goes first, a revalidated one counts as used", async () => {
     expect(MOTORWAY_FRAGMENT_CACHE_BYTES).toBe(16 * 1024 * 1024);

@@ -12,7 +12,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMBEDDED_TILES, FACTS, PENDING_TILES, fetchTiles, type FetchLike } from "../src/lib/tiles.js";
-import { MOTORWAY_FRAGMENT_CACHE_BYTES, clearMotorwayFragments, fetchMotorwayPage, fetchMotorwayTop, motorwayFragmentsKept } from "../src/lib/motorway.js";
+import { MOTORWAY_FRAGMENT_CACHE_BYTES, clearMotorwayFragments, fetchMotorwayTop, getMotorwayFragment, motorwayFragmentsKept } from "../src/lib/motorway.js";
 import { MOTORWAY_TOP_KEPT_SECONDS, clearHomeKept, homeKeptCapacity, homeKeptSize } from "../src/lib/home-kept.js";
 import { PANEL_DEADLINE_MS } from "../src/lib/fill.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -130,7 +130,7 @@ describe("the home's motorway panel (#772)", () => {
     // A crawler walks the motorway pages: each ~150 KB, together more than the LRU holds.
     const big = `<section class="motorway" id="motorway">${"x".repeat(150_000)}</section>`;
     const pages: FetchLike = () => Promise.resolve(answer(200, big, '"p"'));
-    for (let n = 1; n <= Math.ceil(MOTORWAY_FRAGMENT_CACHE_BYTES / 150_000) + 1; n += 1) await fetchMotorwayPage(`A${String(n)}`, "de", topOptions(pages));
+    for (let n = 1; n <= Math.ceil(MOTORWAY_FRAGMENT_CACHE_BYTES / 150_000) + 1; n += 1) await getMotorwayFragment(`http://digest:8791/internal/motorway/A${String(n)}?lang=de`, topOptions(pages), /^<section class="motorway" id="motorway"/, "</section>");
     expect(motorwayFragmentsKept().bytes).toBeLessThanOrEqual(MOTORWAY_FRAGMENT_CACHE_BYTES);
     const r = await fetchMotorwayTop("uk", topOptions(hang));
     expect(r).toEqual({ kind: "ok", html: top("3"), revalidated: false });

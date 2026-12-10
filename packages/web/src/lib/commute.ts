@@ -1,7 +1,7 @@
 /**
  * #1181 feature 4 ("My commute"): POST `/fragment/commute` `{ road, lang }` — the starred road's status card for the
  * home: the motorway page's own first block (`#page-first`: the status line, the first items, the jump links), cut
- * from the bare page the site already reads and keeps (`fetchMotorwayPage`, the fragment cache), so the card adds no
+ * from the bare page the site already reads from viafrei-api and keeps (`fetchMotorwayPageFromApi`, the API cache), so the card adds no
  * statement and no provider call. The road travels in the body, never the URL (the edge's log, `fragment-route.ts`).
  * Its in-page links point at the road's page; `no-store` and `noindex` like every fragment answer.
  */
@@ -11,10 +11,8 @@ import type { Lang } from "../site/pages.js";
 import { bodyOf } from "./fragment-route.js";
 import type { ApiCache } from "../api/cache.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
-import { fetchMotorwayPage } from "./motorway.js";
-import type { TileFetchOptions } from "./tiles.js";
 
-/** The digest's first block (`PAGE_FIRST_OPEN` … `PAGE_FIRST_CLOSE`, `motorway-first-html.ts`). */
+/** The page's first block (`PAGE_FIRST_OPEN` … `PAGE_FIRST_CLOSE`, `motorway-first-html.ts`). */
 export const PAGE_FIRST_OPEN = '<div class="pagefirst" id="page-first">';
 export const PAGE_FIRST_CLOSE = "</div><!--/page-first-->";
 
@@ -35,22 +33,18 @@ export function commuteCard(lang: Lang, road: string, page: string): string | nu
   return `<section class="commute" id="commute-card" aria-labelledby="commute-h"><h2 class="commute__h" id="commute-h">${esc(t(lang, "star.commute"))}: <a href="${href}" translate="no">${esc(road)}</a></h2><div class="pagefirst">${inner}</div></section>`;
 }
 
-/** The bare road page's fragment: the API's when `api` is given (the `motorway` group), else the digest's. */
-async function roadPage(road: string, lang: Lang, o: TileFetchOptions, api: ApiCache | undefined): Promise<{ readonly kind: "ok"; readonly html: string } | { readonly kind: "missing" } | { readonly kind: "failed" }> {
-  if (api === undefined) {
-    const f = await fetchMotorwayPage(road, lang, o);
-    return f.kind === "ok" ? { kind: "ok", html: f.html } : f.kind === "missing" ? { kind: "missing" } : { kind: "failed" };
-  }
-  const r = await fetchMotorwayPageFromApi(lang, road, api, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+/** The bare road page from the API. */
+async function roadPage(road: string, lang: Lang, api: ApiCache, timeoutMs: number | undefined): Promise<{ readonly kind: "ok"; readonly html: string } | { readonly kind: "missing" } | { readonly kind: "failed" }> {
+  const r = await fetchMotorwayPageFromApi(lang, road, api, timeoutMs === undefined ? {} : { timeoutMs });
   return r.kind === "page" ? { kind: "ok", html: r.html } : r.kind === "not-found" ? { kind: "missing" } : { kind: "failed" };
 }
 
-export async function commuteRoute(req: Request, o: TileFetchOptions, api?: ApiCache): Promise<Response> {
+export async function commuteRoute(req: Request, api: ApiCache, timeoutMs?: number): Promise<Response> {
   if (req.method !== "POST") return empty(405);
   const b = await bodyOf(req);
   if (b === null || typeof b["lang"] !== "string" || !isLang(b["lang"]) || typeof b["road"] !== "string" || !MOTORWAY_NUMBER.test(b["road"])) return empty(400);
   const lang = b["lang"];
-  const f = await roadPage(b["road"], lang, o, api);
+  const f = await roadPage(b["road"], lang, api, timeoutMs);
   if (f.kind === "missing") return empty(404);
   if (f.kind === "failed") return empty(502);
   const card = commuteCard(lang, b["road"], f.html);

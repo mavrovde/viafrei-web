@@ -1,11 +1,11 @@
 /**
  * #19: the motorway index from viafrei-api (`WEB_API_SOURCES=motorway`): every motorway with its counts, lamp and
  * connections, most affected first; the summary summed from the same rows and written as the page's description; a
- * number search; a town search left to the digest's path.
+ * number search; a town or junction search asked as `listMotorways` `q` (proposed), its junctions listed and linked.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { createApiCache } from "../src/api/cache.js";
-import { indexQueryOf, renderMotorwayIndexFromApi, searchByNumber } from "../src/blocks/motorway-index.js";
+import { searchByNumber } from "../src/blocks/motorway-index.js";
 import { resolveMotorwayIndex } from "../src/lib/motorway-page.js";
 import { API_BASE, createApiMock, exampleOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -26,9 +26,19 @@ const list = (): MockReply => {
   ex.meta = { ...ex.meta, asOf: new Date().toISOString(), generatedAt: new Date().toISOString() };
   return { status: 200, body: ex };
 };
-const DIGEST = { baseUrl: "http://digest.invalid", timeoutMs: 2_000 };
-const setup = () => {
-  const m = createApiMock({ respond: { listMotorways: list } });
+const towns = (url: URL): MockReply => {
+  const ex = exampleOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listMotorways");
+  const row = ex.data[0] ?? {};
+  const hit = { id: "58:1:10100", kind: "junction", name: "Kassel-Nord", number: "77", lat: 51.33, lon: 9.5, state: "06", km: 300.1, order: 70 };
+  ex.data = url.searchParams.get("q") === "kassel" ? [
+    { ...row, road: "A7", counts: zero, worstDelayS: null, lamp: "green", meets: [], hits: [hit] },
+    { ...row, road: "A44", counts: zero, worstDelayS: null, lamp: "green", meets: [], hits: [{ ...hit, id: "58:1:10200", kind: "interchange", name: "Kassel-West", number: "68" }] },
+  ] : [];
+  ex.meta = { ...ex.meta, asOf: new Date().toISOString(), generatedAt: new Date().toISOString() };
+  return { status: 200, body: ex };
+};
+const setup = (offered: readonly string[] = []) => {
+  const m = createApiMock({ respond: { listMotorways: (url) => (url.searchParams.has("q") ? towns(url) : list()) }, offered });
   mocks.push(m);
   return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2_000 } };
 };
@@ -36,7 +46,7 @@ const setup = () => {
 describe("the motorway index from the API", () => {
   it("most affected first, each with its lamp, counts and connections; the summary is the description", async () => {
     const { api } = setup();
-    const a = await resolveMotorwayIndex("de", DIGEST, new URLSearchParams(), api);
+    const a = await resolveMotorwayIndex("de", new URLSearchParams(), api);
     expect(a.kind).toBe("page");
     if (a.kind !== "page") return;
     expect(a.variant).toBe(false);
@@ -51,12 +61,29 @@ describe("the motorway index from the API", () => {
     expect(html).toMatch(/data-description="[^"]*2 Sperrungen, 1 Stau und 6 Baustellen/);
   });
 
-  it("a number search lists its hits, the exact one first; a town search is the digest's", async () => {
+  it("a town search asks q and lists each motorway's matched junctions, linked to their exit pages; none found is said", async () => {
+    const { m, api } = setup(["listMotorways.q"]);
+    const a = await resolveMotorwayIndex("de", new URLSearchParams("q=kassel"), api);
+    expect(m.calls.map((c) => c.url.searchParams.get("q"))).toEqual(["kassel"]);
+    const html = a.kind === "page" ? a.html : "";
+    expect(html).toContain("„kassel“ an diesen Autobahnen");
+    expect(html).toContain('href="/de/autobahn/a7/exit-77-kassel-nord"');
+    expect(html).toContain("AK Kassel-West");
+    expect(html).toContain("2 Autobahnen zu „kassel“");
+    const none = await resolveMotorwayIndex("de", new URLSearchParams("q=nirgendwo"), api);
+    expect(none.kind === "page" ? none.html : "").toContain("Keine Autobahn, Anschlussstelle oder Ort „nirgendwo“ gefunden.");
+  });
+
+  it("a town search while the API does not offer q: the index is unavailable (503), never the whole list as a match", async () => {
+    const { api } = setup();
+    expect(await resolveMotorwayIndex("de", new URLSearchParams("q=kassel"), api)).toEqual({ kind: "unavailable" });
+  });
+
+  it("a number search lists its hits, the exact one first", async () => {
     expect(searchByNumber(["A1", "A3", "A30", "A33"], "a 3")).toEqual(["A3", "A30", "A33"]);
     const { api } = setup();
-    const a = await resolveMotorwayIndex("de", DIGEST, new URLSearchParams("q=3&sort=number"), api);
+    const a = await resolveMotorwayIndex("de", new URLSearchParams("q=3&sort=number"), api);
     expect(a.kind === "page" && a.variant).toBe(true);
     expect(a.kind === "page" ? a.html : "").toContain("2 Autobahnen zu „3“");
-    expect(renderMotorwayIndexFromApi("de", { list: null, map: null }, indexQueryOf(new URLSearchParams("q=kassel")))).toBeUndefined();
   });
 });

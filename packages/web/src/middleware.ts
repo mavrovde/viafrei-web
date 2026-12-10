@@ -5,6 +5,7 @@ import { apiProblemsOf, inApiProblems, newApiProblems } from "./lib/api-problems
 import { DEGRADED_HEADER } from "./lib/degraded.js";
 import { fromApi, readEnv } from "./lib/env.js";
 import { legacyDecision, legacyRedirect } from "./lib/legacy-redirects.js";
+import { siteApiCache } from "./home/from-api.js";
 import { budgetFrom } from "./lib/page-budget.js";
 import { routeTemplate } from "./lib/log-mask.js";
 import { SECURITY_HEADERS, contentSecurityPolicy, newNonce, securedRedirect, withNonce } from "./security/csp.js";
@@ -128,7 +129,7 @@ const handle = async (context: Parameters<Handler>[0], next: Parameters<Handler>
   // TEMPORARY (#892, removed by #898): a pre-#892 address answers its one-hop 301 here and nowhere else.
   if ((context.request.method === "GET" || context.request.method === "HEAD") && legacyDecision(context.url) !== null) {
     const env = readEnv();
-    const legacy = await legacyRedirect(context.url, { baseUrl: env.digestUrl, timeoutMs: env.placeTimeoutMs }, context.locals.budgetEndsAt);
+    const legacy = await legacyRedirect(context.url, { baseUrl: env.digestUrl, timeoutMs: env.placeTimeoutMs }, context.locals.budgetEndsAt, env.apiUrl === undefined ? undefined : siteApiCache(env.apiUrl));
     // 2.4.4 review N1: a redirect carries the security headers too (CSP, nosniff …), not only a page
     if (legacy !== null) return securedRedirect(legacy);
   }

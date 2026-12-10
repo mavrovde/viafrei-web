@@ -12,11 +12,11 @@
  * did not change costs the digest a 304 and no render. The digest's own cache
  * is the second level (`packages/digest/src/server/motorway-service.ts`).
  */
-import { MOTORWAY_FILTER_KINDS, showQuery } from "./motorway-filter.js";
+import { showQuery } from "./motorway-filter.js";
 import { carriesChargingFilterForm, chargingFilterForward } from "./charging-filter.js";
 import type { Lang } from "../site/pages.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
-import { mapQuery, type FetchLike, type TileFetchOptions } from "./tiles.js";
+import type { FetchLike, TileFetchOptions } from "./tiles.js";
 import { logFragmentFailure } from "./log.js";
 import { viaFragmentCache } from "./fragment-cache.js";
 import { MOTORWAY_TOP_KEPT_SECONDS, keepHome, keptHome } from "./home-kept.js";
@@ -181,42 +181,6 @@ export function motorwaySearchText(params: URLSearchParams): string {
     .slice(0, MOTORWAY_SEARCH_MAX);
 }
 
-export function motorwayChoice(params: URLSearchParams, segments: readonly string[] = []): string {
-  const out: string[] = [];
-  const seg = (v: string): boolean => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 80;
-  const [first, second] = segments;
-  if (first !== undefined && seg(first)) {
-    if (first.startsWith("towards-") && second === undefined) out.push(`towards=${first}`);
-    else out.push(`stretch=${first}`);
-  }
-  if (second !== undefined && seg(second)) out.push(`towards=${second}`);
-  for (const k of ["from", "to"] as const) {
-    const v = params.get(k);
-    if (v !== null && (/^\d{1,6}$/.test(v) || seg(v))) out.push(`${k}=${v}`);
-  }
-  const dir = params.get("dir");
-  if (dir === "pos" || dir === "neg") out.push(`dir=${dir}`);
-  // #1061: a no-script "?<card>=N" opens that card's first N pages in place (the digest answers it no-store; noindex here)
-  for (const k of MOTORWAY_FILTER_KINDS) {
-    const v = params.get(k);
-    if (v !== null && /^[2-9]$|^[1-9][0-9]$/.test(v)) {
-      out.push(`${k}=${v}`);
-      break;
-    }
-  }
-  if (params.get("f") === "1") {
-    out.push("f=1");
-    for (const l of MOTORWAY_LAYERS) if (params.getAll("layer").includes(l)) out.push(`layer=${l}`);
-  }
-  // #996: a search is a choice like a stretch — sent to the digest, never kept (the digest answers it no-store)
-  const q = motorwaySearchText(params);
-  if (q !== "") out.push(`find=${encodeURIComponent(q)}`);
-  // #1081: the charging list's filter — read from the held rows, never kept (the digest answers it no-store)
-  const ev = chargingFilterForward(params);
-  if (ev !== "") out.push(ev);
-  return out.join("&");
-}
-
 /** The view options of a motorway address (#892): the layers, which stay a query and are never part of the path. */
 export function motorwayViewQuery(params: URLSearchParams): string {
   // #890: the radius of "around you" is a view option too — kept by a redirect, dropped by the canonical.
@@ -251,12 +215,6 @@ export function carriesMotorwayForm(html: string): boolean {
 /** The layer names the digest's filter knows (`LAYER_IDS` of `analysis/motorway-view.ts`, pinned by `test/motorway-716.test.ts`). */
 export const MOTORWAY_LAYERS = ["events", "parking", "charging", "weather", "cameras"] as const;
 
-/** One motorway's page fragment (`road` canonical, `A7`), for the person's choice (`motorwayChoice`; "" for the bare page, the only one kept). */
-export function fetchMotorwayPage(road: string, lang: Lang, o: TileFetchOptions, choice = ""): Promise<MotorwayFetched> {
-  if (!MOTORWAY_NUMBER.test(road)) return Promise.resolve({ kind: "missing" });
-  return getMotorwayFragment(`${o.baseUrl}/internal/motorway/${road}?lang=${lang}${choice === "" ? "" : `&${choice}`}${mapQuery(o)}`, { ...o, fetchImpl: viaFragmentCache(o) }, /^<section class="motorway" id="motorway"/, "</section>", choice === "", true);
-}
-
 /**
  * The index's search and order (#716 C1, 2.1.16): `q` and `sort=worst`/`sort=number` (#1182: the bare index is
  * most-affected first) —
@@ -279,11 +237,6 @@ export function motorwayIndexChoice(params: URLSearchParams): string {
   const sort = params.get("sort");
   if (sort === "worst" || sort === "number") out.push(`sort=${sort}`);
   return out.join("&");
-}
-
-/** The index fragment, for the person's search and order (`motorwayIndexChoice`; "" for the bare index, the only one kept). */
-export function fetchMotorwayIndex(lang: Lang, o: TileFetchOptions, choice = ""): Promise<MotorwayFetched> {
-  return getMotorwayFragment(`${o.baseUrl}/internal/motorway/index?lang=${lang}${choice === "" ? "" : `&${choice}`}${mapQuery(o)}`, { ...o, fetchImpl: viaFragmentCache(o) }, /^<section class="motorways" id="motorway-index"/, "</section>", choice === "", true);
 }
 
 /**

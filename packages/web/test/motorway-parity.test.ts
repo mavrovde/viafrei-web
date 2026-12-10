@@ -231,7 +231,7 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
 
   it("a verified crawler gets the page, never the 503: the address resolves to a page, and only an unavailable answer is the 503", async () => {
     const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(unread()) } });
-    const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: true, exit: false });
+    const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, new URLSearchParams(), { cache, catalogue: cache });
     expect(a.kind).toBe("page");
     const route = readFileSync(new URL("../src/pages/[lang]/autobahn/[road]/[...rest].astro", import.meta.url), "utf8");
     expect(route.match(/unavailableAnswer\(/gu)).toHaveLength(1);
@@ -494,7 +494,7 @@ describe("today's head, intro, closure row, sources and search on the API road p
     expect(first(none, ".mws__hit")).toBeNull();
     expect(plain(none)).toContain("Probeort-7");
     const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
-    const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams("find=Probeort-1"), { cache, catalogue: cache, motorway: true, exit: false });
+    const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, new URLSearchParams("find=Probeort-1"), { cache, catalogue: cache });
     expect(a.kind === "page" && a.variant).toBe(true);
     expect(a.kind === "page" ? a.html : "").toContain("Treffer für „Probeort-1“");
   });
@@ -582,12 +582,12 @@ describe("the road page's search address is never indexed", () => {
   it("a bare, empty or junk ?find= is a variant (noindex) rendered from the API", async () => {
     for (const q of ["find=", "find=%20%20", "find=%3C%3E%22", "find=Probeort-1&find="]) {
       const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
-      const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(q), { cache, catalogue: cache, motorway: true, exit: false });
+      const a = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, new URLSearchParams(q), { cache, catalogue: cache });
       expect(a.kind, q).toBe("page");
       expect(a.kind === "page" && a.variant, q).toBe(true);
     }
     const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(todays()) } });
-    const bare = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, { baseUrl: "http://digest.invalid", timeoutMs: 50 }, new URLSearchParams(), { cache, catalogue: cache, motorway: true, exit: false });
+    const bare = await resolveMotorwayPage("de", ROAD.toLowerCase(), undefined, new URLSearchParams(), { cache, catalogue: cache });
     expect(bare.kind === "page" && bare.variant).toBe(false);
   });
 });

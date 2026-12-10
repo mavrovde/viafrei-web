@@ -50,7 +50,10 @@ import { cachedPlaceIndex } from "./place-page.js";
 import { canonicalMotorway, motorwayPath } from "../site/motorways.js";
 import { logLine } from "./log.js";
 import { getFragment } from "./place.js";
-import { fetchMotorwayPage, motorwayChoice, motorwayViewQuery } from "./motorway.js";
+import type { ApiCache } from "../api/cache.js";
+import { readBlock } from "../blocks/common.js";
+import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
+import { motorwayViewQuery } from "./motorway.js";
 import type { TileFetchOptions } from "./tiles.js";
 import { withDeadline } from "./fill.js";
 import { budgetFrom, budgetLeft, withinBudget } from "./page-budget.js";
@@ -150,17 +153,30 @@ const moved = (to: string): Response => new Response(null, { status: 301, header
  * left of it, and the page a null passes the request on to reads under the same budget, so the lookup and the page's
  * own reads share the two seconds instead of adding up. The lookup is decided when the budget ends, whatever it does.
  */
-export async function legacyRedirect(url: URL, o: TileFetchOptions, endsAt: number = budgetFrom()): Promise<Response | null> {
+export async function legacyRedirect(url: URL, o: TileFetchOptions, endsAt: number = budgetFrom(), api?: ApiCache): Promise<Response | null> {
   const d = legacyDecision(url);
   if (d === null) return null;
   if ("to" in d) {
     countLegacyHit(d.rule);
     return moved(d.to);
   }
-  return withDeadline(lookup(d, withinBudget(o, endsAt)), budgetLeft(endsAt), null);
+  return withDeadline(lookup(d, withinBudget(o, endsAt), api), budgetLeft(endsAt), null);
 }
 
-async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>, o: TileFetchOptions): Promise<Response | null> {
+/**
+ * stretch-lcl: the path the old location codes' stretch has now, read against the road's junctions from viafrei-api
+ * (`/v1/motorways?road=`, each junction's id ending in its code; `choiceOf`, the stretch page's own rule); null when
+ * the API gives no junctions.
+ */
+async function stretchPathOf(api: ApiCache, lang: Lang, road: string, params: URLSearchParams, timeoutMs: number | undefined): Promise<`/${string}` | null> {
+  const list = await readBlock(api, lang, "/v1/motorways", { road }, timeoutMs === undefined ? {} : { timeoutMs });
+  const js = list === null ? null : choiceJunctionsOf(list.data, road);
+  if (js === null) return null;
+  const c = choiceOf(js, { from: params.get("from"), to: params.get("to"), dir: params.get("dir") });
+  return `${motorwayPath(lang, road)}${c.path}` as `/${string}`;
+}
+
+async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>, o: TileFetchOptions, api: ApiCache | undefined): Promise<Response | null> {
   try {
     if (d.rule === "place-ags") {
       const r = await getFragment(`${o.baseUrl}/internal/place/key?ags=${d.ags}`, o, /^<p class="place-slug">/, "</p>");
@@ -174,17 +190,17 @@ async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>,
       countLegacyHit(d.rule);
       return moved(found !== null && found.length === 1 ? placePath(d.lang, found[0]!.slug) : d.fallback);
     }
-    // stretch-lcl: the digest names the path the old codes' stretch has now
-    const f = await fetchMotorwayPage(d.road, d.lang, o, motorwayChoice(d.params));
-    if (f.kind !== "ok") {
-      // a `/motorway/` address the digest cannot answer still leaves the old word, in the same one hop
+    // stretch-lcl: the path the old codes' stretch has now, from the API's junctions
+    const path = api === undefined ? null : await stretchPathOf(api, d.lang, d.road, d.params, o.timeoutMs);
+    if (path === null) {
+      // a `/motorway/` address the API cannot answer still leaves the old word, in the same one hop
       if (d.fallback === null) return null;
       countLegacyHit("motorway");
       return moved(d.fallback);
     }
     const view = motorwayViewQuery(d.params);
     countLegacyHit(d.rule);
-    return moved(`${f.path ?? motorwayPath(d.lang, d.road)}${view === "" ? "" : `?${view}`}`);
+    return moved(`${path}${view === "" ? "" : `?${view}`}`);
   } catch {
     return null;
   }

@@ -6,17 +6,19 @@
  * is summed from the same rows the list shows, so the two never disagree, and is the page's description
  * (`data-description`, read by `lib/motorway-head.ts`).
  *
- * A search for a town or a junction (a query without a digit) is not answered here: the API has no catalogue search
- * over every motorway's junctions yet (`renderMotorwayIndexFromApi` gives undefined; the digest's path answers it).
+ * A search for a town or a junction (a query without a digit) is `listMotorways` `q` (proposed): the motorways with a
+ * junction of that name, each row carrying the junctions matched (`hits`), listed as the digest listed them ("„Kassel“
+ * an diesen Autobahnen", each junction a link to its exit page). A number search is the web's own, over every row.
  */
 import { esc, motorwayBadge } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
-import { HOME_COPY } from "../home/copy.js";
+import { HOME_COPY, tt } from "../home/copy.js";
 import { TAGS } from "../lib/dates.js";
 import { listFormat } from "../lib/intl-formats.js";
 import { SETTINGS } from "../lib/settings.js";
 import { VG2500 } from "../generated/vg2500.js";
-import { MOTORWAY_REGISTER, compareMotorways, motorwayPath } from "../site/motorways.js";
+import { MOTORWAY_REGISTER, compareMotorways, motorwayExitPath, motorwayPath } from "../site/motorways.js";
+import { exitSlug } from "../site/slug.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
@@ -36,7 +38,22 @@ export type IndexSort = "number" | "worst";
 export type IndexQuery = { readonly q: string; readonly sort: IndexSort };
 
 /** One motorway of the index: its counts (null: the summary holds no current row of it), its lamp, its connections. */
-export type IndexRow = { readonly road: string; readonly counts: MotorwayCounts | null; readonly worstDelayS: number | null; readonly lamp: Lamp | null; readonly meets: readonly string[] };
+export type IndexRow = { readonly road: string; readonly counts: MotorwayCounts | null; readonly worstDelayS: number | null; readonly lamp: Lamp | null; readonly meets: readonly string[]; readonly hits?: readonly IndexHit[] };
+/** A junction a text search matched (`MotorwayRow.hits`, proposed): its name, number and kind. */
+export type IndexHit = { readonly name: string; readonly number: string | null; readonly kind: string };
+
+/** The matched junctions of a row (`hits`): undefined without the field, the well-formed ones otherwise. */
+function hitsOf(v: unknown): readonly IndexHit[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  return (v as readonly unknown[]).flatMap((h) => {
+    if (typeof h !== "object" || h === null) return [];
+    const o = h as Record<string, unknown>;
+    return typeof o["name"] === "string" && o["name"] !== "" && typeof o["kind"] === "string" ? [{ name: o["name"], number: typeof o["number"] === "string" ? o["number"] : null, kind: o["kind"] }] : [];
+  });
+}
+
+/** A text search: a query with no digit (a junction or a town); one with a digit is a motorway number. */
+export const isTextSearch = (q: string): boolean => q !== "" && !/\d/u.test(q);
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const count = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 0;
@@ -55,7 +72,8 @@ export function indexRowsOf(data: unknown): readonly IndexRow[] | null {
     if (!isObj(x) || typeof x["road"] !== "string") return null;
     const d = x["worstDelayS"];
     const l = x["lamp"];
-    out.push({ road: x["road"], counts: countsOf(x["counts"]), worstDelayS: typeof d === "number" && d >= 0 ? d : null, lamp: l === "red" || l === "amber" || l === "green" ? l : null, meets: meetsOf(x["meets"]) });
+    const hits = hitsOf(x["hits"]);
+    out.push({ road: x["road"], counts: countsOf(x["counts"]), worstDelayS: typeof d === "number" && d >= 0 ? d : null, lamp: l === "red" || l === "amber" || l === "green" ? l : null, meets: meetsOf(x["meets"]), ...(hits === undefined ? {} : { hits }) });
   }
   return out.sort((a, b) => compareMotorways(a.road, b.road));
 }
@@ -157,9 +175,18 @@ function countsText(lang: Lang, n: MotorwayCounts): string {
 /** The reads the index stands on: the motorways (null: no answer in time) and the live map (null: none drawn). */
 export type IndexReads = { readonly list: BlockRead | null; readonly map: Awaited<ReturnType<typeof readLiveMap>> };
 
-/** The index from its reads; undefined for a town or junction search (the digest's), null for an answer of another shape. */
-export function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery, now: Date = new Date()): string | null | undefined {
-  if (query.q !== "" && !/\d/u.test(query.q)) return undefined;
+/** A matched junction as the digest named it (`junctionHtml`): "AK Köln-Nord" on the German page, the kind in words elsewhere, linked to its exit page. */
+function hitHtml(lang: Lang, road: string, h: IndexHit): string {
+  const href = esc(motorwayExitPath(lang, road, exitSlug({ no: h.number, name: h.name })));
+  const name = `<span translate="no">${esc(h.name)}</span>`;
+  const type = h.kind === "interchange" ? "AK" : h.kind === "triangle" ? "AD" : "AS";
+  const text = lang === "de" ? `<span translate="no">${esc(`${type} ${h.name}`)}</span>` : esc(tt(lang, type === "AS" ? "where.exit" : "where.interchange", { n: "\u0000" })).replace("\u0000", name);
+  return `<a href="${href}">${text}</a>`;
+}
+
+/** The index from its reads; null for an answer of another shape. A text search lists the rows the API matched (`q`) with their junctions. */
+export function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: IndexQuery, now: Date = new Date()): string | null {
+  const text = isTextSearch(query.q);
   const c = BLOCKS_COPY[lang].mwIndex;
   const rows = x.list === null ? [] : indexRowsOf(x.list.data);
   if (rows === null) return null;
@@ -172,7 +199,7 @@ export function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: Ind
       : state === "stale"
         ? `<p class="motorway__stale">${esc(fill(c.page.stale, { t: berlinWhen(lang, new Date(x.list?.meta.asOf ?? at.toISOString()), at) }))}${sign}</p>`
         : `<p class="motorway__stand">${sign.trim()}</p>`;
-  const hits = query.q === "" ? null : searchByNumber(rows.map((r) => r.road), query.q);
+  const hits = query.q === "" ? null : text ? rows.map((r) => r.road) : searchByNumber(rows.map((r) => r.road), query.q);
   const allowed = hits === null ? null : new Set(hits);
   const kept = allowed === null ? [...rows] : rows.filter((r) => allowed.has(r.road));
   const ordered = query.sort === "worst" ? kept.sort(worstFirst) : hits !== null ? hits.flatMap((h) => kept.filter((r) => r.road === h)) : kept;
@@ -181,8 +208,13 @@ export function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: Ind
     hits === null
       ? ""
       : hits.length === 0
-        ? `<p class="motorway__none" role="status">${esc(fill(c.extras.noMatch, { q: query.q }))} ${all}</p>`
+        ? `<p class="motorway__none" role="status">${esc(fill(text ? c.noMatch : c.extras.noMatch, { q: query.q }))} ${all}</p>`
         : `<p class="motorway__note" role="status">${esc(pluralWith(lang, c.extras.found, hits.length, { n: hits.length, q: query.q }))} · ${all}</p>`;
+  // #996: a town or junction found — which motorways, and where: each junction a link to that motorway's exit page
+  const towns = !text || ordered.length === 0 ? "" : `<h2 class="motorway__h2">${esc(fill(c.townHits, { q: query.q }))}</h2><ul class="motorway-index__towns">${hits === null ? "" : hits.flatMap((road) => {
+    const hs = rows.find((r) => r.road === road)?.hits ?? [];
+    return hs.length === 0 ? [] : [`<li>${shield(lang, road)} ${fillHtml(c.atJunctions, { junctions: hs.map((h) => hitHtml(lang, road, h)).join(", ") })}</li>`];
+  }).join("")}</ul>`;
   const lis = ordered.map((r) => {
     const counts = r.counts === null ? "" : r.counts.closures + r.counts.jams + r.counts.warnings + r.counts.roadworks === 0 ? ` <span class="motorway-index__n">${esc(c.page.nothing)}</span>` : ` <span class="motorway-index__n">${esc(countsText(lang, r.counts))}</span>`;
     const joins = r.meets.length === 0 ? "" : ` <span class="motorway-index__joins">${fillHtml(c.connects, { roads: r.meets.map((o) => shield(lang, o)).join(" ") })}</span>`;
@@ -199,6 +231,7 @@ export function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: Ind
     (summary === null ? "" : summaryHtml(lang, summary, thumb)) +
     formHtml(lang, query) +
     found +
+    towns +
     map +
     (lis.length === 0 ? "" : `<ul class="motorway-index">${lis.join("")}</ul>`) +
     (query.sort === "worst" && state === "ok" ? `<p class="motorway__note">${esc(c.extras.worstNote)}</p>` : "") +
@@ -208,10 +241,9 @@ export function renderMotorwayIndexFromApi(lang: Lang, x: IndexReads, query: Ind
   );
 }
 
-/** Reads and writes the index: undefined for a town or junction search (the digest's path answers it), null for no answer. */
-export async function fetchMotorwayIndexFromApi(lang: Lang, cache: ApiCache, query: IndexQuery, o: { readonly timeoutMs?: number } = {}): Promise<string | null | undefined> {
-  if (query.q !== "" && !/\d/u.test(query.q)) return undefined;
-  const [list, map] = await Promise.all([readBlock(cache, lang, "/v1/motorways", undefined, { ...o, first: true }), query.q === "" ? readLiveMap(cache, lang, o) : Promise.resolve(null)]);
+/** Reads and writes the index (a text search asks `listMotorways` with `q`); null for no answer. */
+export async function fetchMotorwayIndexFromApi(lang: Lang, cache: ApiCache, query: IndexQuery, o: { readonly timeoutMs?: number } = {}): Promise<string | null> {
+  const [list, map] = await Promise.all([readBlock(cache, lang, "/v1/motorways", isTextSearch(query.q) ? { q: query.q } : undefined, { ...o, first: true }), query.q === "" ? readLiveMap(cache, lang, o) : Promise.resolve(null)]);
   if (list === null) return null;
   return renderMotorwayIndexFromApi(lang, { list, map }, query);
 }
