@@ -296,12 +296,15 @@ describe("the routes behind WEB_API_SOURCES=map", () => {
     expect(p.license).toBe("CC BY-SA 4.0");
     expect(p.stations).toEqual([["koeln-hbf", "late", "Köln Hbf"], ["hamburg-hbf", "bad", "Hamburg Hbf"]]);
     expect(p.credits).toContain("DELFI");
+    // as the platform's layer: the share-alike notice naming the dataset the SIRI ET credit quotes, then every family credited, DB's register too
+    expect(p.credits).toMatch(/^<p class="lmap__sa-licence">[^<]*<span lang="de">DELFI-Realtime SIRI ET<\/span>[^<]*<a href="https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/" rel="license">CC BY-SA 4\.0<\/a>/u);
+    expect(p.credits).toContain("Bahnhofsdaten: Deutsche Bahn AG");
     expect(m.calls.map((c) => c.operationId)).toEqual(["getMapRailDelays"]);
     // the same tag again: 304
     expect((await mapLayerFromApi(get("/fragment/map-layer?l=sa&lang=de", { "if-none-match": r.headers.get("etag") ?? "" }), api)).status).toBe(304);
   });
 
-  it("the delay layer: today's API (no such operation) is a 503 the script asks again; an answer without a share-alike line or with another licence is a 502", async () => {
+  it("the delay layer: today's API (no such operation) is a 503 the script asks again; stations without a share-alike line, another licence or no lines text is a 502; no station is an empty layer", async () => {
     const off = createApiMock();
     mocks.push(off);
     const r = await mapLayerFromApi(get("/fragment/map-layer?l=sa&lang=de"), { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: off.fetch, env: {} }), timeoutMs: 2_000 });
@@ -313,6 +316,12 @@ describe("the routes behind WEB_API_SOURCES=map", () => {
     expect(saLayerOf("de", read(ex.data, []))).toBeNull();
     expect(saLayerOf("de", read({ ...ex.data, licence: "CC BY 4.0" }, ex.meta.attribution))).toBeNull();
     expect(saLayerOf("de", read({ ...ex.data, items: [{ slug: "Köln", state: "late", label: "x" }] }, ex.meta.attribution))).toBeNull();
+    expect(saLayerOf("de", read({ ...ex.data, lines: null }, ex.meta.attribution)), "lines is text").toBeNull();
+    // a layer drawing no station: lines empty, nothing credited — an empty layer, never a 502
+    const none = exampleOf<{ data: unknown; meta: { attribution: unknown[] } }>("getMapRailDelays", "none");
+    expect(JSON.parse(saLayerOf("en", read(none.data, none.meta.attribution))!)).toEqual({ license: "CC BY-SA 4.0", stations: [], credits: "" });
+    // the notice in the page's language, from the site's copy (the API words it in German or English only)
+    expect(saLayerOf("en", read(ex.data, ex.meta.attribution))).toContain("The rail layer with delay colours");
   });
 
   it("an overlay without the states answer is a 504", async () => {

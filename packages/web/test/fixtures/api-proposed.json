@@ -600,19 +600,20 @@
       "get": {
         "operationId": "getMapRailDelays",
         "x-proposed": true,
-        "x-meaning": "Which railway stations have late or cancelled trains now, for the live map's delay layer? items: one per station page with a delay (slug, the station page's; state: late or bad; label, its name), lines: the credit text of the data (meta.attribution carries the same families as structured lines), and licence: the share-alike licence it stands under (CC BY-SA 4.0). The answer is the share-alike part alone, kept apart from every other layer as listParkingOptions keeps share_alike=apart, so a client can show it under its own licence. Parameters: lang. Source: the main app's rail-sa layer (server/motorway-overlay.ts saPayload).",
+        "x-meaning": "Which railway stations have late or cancelled trains now, for the live map's delay layer? items: one per station of the map's rail station layer whose next hour's departures make its rail Ampel yellow (late) or red (bad) ({slug, state, label}), licence: the share-alike licence the layer stands under (CC BY-SA 4.0), lines: its credits as plain text, one a line (its share-alike notice in lang, then the attribution of each family it credits: the realtime timetables' SIRI ET families of the stations drawn and DB's station register, db_stada); lines is empty and nothing is credited when no station is drawn. The answer is the share-alike part alone, kept apart from every other layer, so a client can show it under its own licence. Parameters: lang. Source: the main app's rail-sa layer (server/motorway-overlay.ts saPayload). Built on viafrei-api's feat/release-a-search (59fe580b): this entry follows its document.",
         "x-source": "the main app's digest, the live map's CC BY-SA delay layer (its map rail-sa fragment)",
-        "summary": "Which railway stations have late or cancelled trains now, for the live map's del",
+        "summary": "The live map's rail delays (share-alike)",
         "tags": [
-          "roads"
+          "transit"
         ],
         "parameters": [
           {
-            "description": "The language of the answer's words (de, en). The answer carries codes and numbers, which the client words in its own language; the publishers' own words stay as published. Default: the instance's language.",
-            "example": "en",
+            "description": "The language of data.lines' notice (de, en). Default: the instance's language.",
+            "explode": false,
             "in": "query",
             "name": "lang",
             "schema": {
+              "description": "The language of data.lines' notice (de, en). Default: the instance's language.",
               "enum": [
                 "de",
                 "en"
@@ -631,11 +632,11 @@
                 },
                 "examples": {
                   "now": {
-                    "summary": "SYNTHETIC, a proposed operation has no real response yet: two stations with delays",
+                    "summary": "SYNTHETIC, in the shape of viafrei-api's feat/release-a-search: two stations with delays",
                     "value": {
                       "data": {
                         "licence": "CC BY-SA 4.0",
-                        "lines": "Echtzeitdaten: DELFI e.V. via Mobilithek, CC BY-SA, bearbeitet",
+                        "lines": "Die Bahn-Ebene mit Verspätungsfarben und markierten Linien beruht auf Daten aus DELFI-Realtime SIRI ET, die unter CC BY-SA (Share-alike) stehen: wer sie weitergibt oder daraus etwas Neues ableitet, muss das Ergebnis unter derselben Lizenz und mit diesen Quellenangaben weitergeben. Diese Ebene geben wir weiter unter CC BY-SA 4.0.\nBahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet\nEchtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet",
                         "items": [
                           {
                             "slug": "koeln-hbf",
@@ -662,18 +663,56 @@
                         "warnings": [],
                         "attribution": [
                           {
-                            "family": "tripupdates",
+                            "family": "db_stada",
                             "domain": "transit",
-                            "publisher": "DELFI GTFS-RT Trip Updates",
-                            "text": "Echtzeitdaten: DELFI e.V. via Mobilithek, CC BY-SA, bearbeitet",
+                            "publisher": "Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet",
+                            "text": "Bahnhofsdaten: Deutsche Bahn AG, DB API Marketplace, CC BY 4.0, bearbeitet",
+                            "licence": "CC BY 4.0",
+                            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                            "shareAlike": false,
+                            "shareAlikeOffer": null,
+                            "termsUrl": "https://developers.deutschebahn.com",
+                            "sourceUrl": "https://developers.deutschebahn.com"
+                          },
+                          {
+                            "family": "delfi_siri_et_zz",
+                            "domain": "transit",
+                            "publisher": "DELFI e.V. via Mobilithek",
+                            "text": "Echtzeitdaten: DELFI e.V. via Mobilithek, Datensätze „DELFI-Realtime SIRI ET“ (Bahndaten und 14 Regionen), CC BY-SA, bearbeitet",
                             "licence": "CC BY-SA",
                             "licenceUrl": "https://www.dcat-ap.de/def/licenses/cc-by-sa",
                             "shareAlike": true,
                             "shareAlikeOffer": "https://viafrei.de/impressum",
-                            "termsUrl": "https://mobilithek.info/offers/858688352316981248",
-                            "sourceUrl": "https://mobilithek.info/offers/858688352316981248"
+                            "termsUrl": "https://mobilithek.info/offers/832259263033151488",
+                            "sourceUrl": "https://mobilithek.info/offers/832259263033151488"
                           }
                         ]
+                      },
+                      "links": {
+                        "self": "https://api.viafrei.de/v1/map/layers/rail-delays"
+                      }
+                    }
+                  },
+                  "none": {
+                    "summary": "SYNTHETIC: no station drawn, nothing credited, lines empty",
+                    "value": {
+                      "data": {
+                        "licence": "CC BY-SA 4.0",
+                        "lines": "",
+                        "items": []
+                      },
+                      "meta": {
+                        "requestId": "mock-request",
+                        "generatedAt": "2026-12-01T18:45:25Z",
+                        "language": "de",
+                        "asOf": "2026-12-01T18:44:41Z",
+                        "freshness": [],
+                        "notes": {
+                          "condition": [],
+                          "purpose": []
+                        },
+                        "warnings": [],
+                        "attribution": []
                       },
                       "links": {
                         "self": "https://api.viafrei.de/v1/map/layers/rail-delays"
@@ -1303,8 +1342,24 @@
           "$ref": "#/components/schemas/MotorwayExit"
         }
       },
-      "description": "With q naming a junction or a town: the junctions of this motorway the text matched, in the road's order; empty for a number search; absent without q.",
+      "description": "With q: the junctions of this motorway the search matched, in the order of the road (at most roads.motorway_search_hits_per_road); empty for a number search; absent without q.",
       "x-source": "the main app's digest, the motorway index's town search (searchCatalogue, the '„Kassel“ an diesen Autobahnen' list)",
+      "x-consumers": [
+        "web"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false
+    },
+    "MotorwaysEnvelope.suggestions": {
+      "schema": {
+        "description": "With q naming a junction or town and no motorway listed: the junction names nearest its spelling, nearest first (at most roads.motorway_search_suggestions); absent else.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "description": "With q naming a junction or town and no motorway listed: the junction names nearest its spelling, nearest first (at most roads.motorway_search_suggestions); absent else. The site search's empty state names them as the nearest spellings („Meinten Sie“), each a search for that name.",
+      "x-source": "the main app's digest, the site search's nearest-spelled answer when nothing matched (2.5.8 AC 4, its ss-nearest list)",
       "x-consumers": [
         "web"
       ],
@@ -1335,13 +1390,21 @@
       "x-final": false
     },
     "listMotorways.q": {
-      "description": "Only the motorways the text names: a motorway number (7, A 7: that motorway first, then those whose number starts with it), or a junction or town name (case, umlauts written out and punctuation do not matter; a junction whose register name holds the text, the motorways ordered as the index orders them). Each row then carries hits: the junctions the text matched (MotorwayExit, in the road's order; empty for a number). At most 40 characters. Default: every motorway.",
+      "description": "Only the motorways this search names, as the platform's motorway index searches. Letters, digits, spaces, hyphens and dots are read (anything else dropped, spaces folded), the first 12 characters when the text holds a digit, else the first 40 (roads.motorway_search_number_max, roads.motorway_search_name_max). A text with a digit is a motorway number, its first one to three digits: that motorway first, then those whose number begins with them (7: A7, A70, A71, ...), each with no hits. Any other text is a junction or a town: each motorway with a junction whose name (with its type, AS, AK or AD) it matches, German spelling folded (ü as ue, ß as ss, accents dropped; Kreuz, Dreieck, Anschlussstelle as AK, AD, AS), the best match first (the whole name, then a name it begins, then one it is inside), then by number, each with the junctions it matched (hits). A search naming nothing lists no motorway and, for a junction or town, suggests the junction names nearest its spelling (suggestions). With the other filters (state, road, at), the search keeps of the motorways they list; around a position, nearest first. Built on viafrei-api's feat/release-a-search (59fe580b): this entry follows its document.",
       "x-source": "the main app's digest, the motorway index's search (searchMotorways, searchCatalogue)",
       "x-consumers": [
         "web"
       ],
       "x-breaksConsumers": false,
-      "x-final": false
+      "x-final": false,
+      "schema": {
+        "description": "Only the motorways this search names, as the platform's motorway index searches. Letters, digits, spaces, hyphens and dots are read (anything else dropped, spaces folded), the first 12 characters when the text holds a digit, else the first 40 (roads.motorway_search_number_max, roads.motorway_search_name_max). A text with a digit is a motorway number, its first one to three digits: that motorway first, then those whose number begins with them (7: A7, A70, A71, ...), each with no hits. Any other text is a junction or a town: each motorway with a junction whose name (with its type, AS, AK or AD) it matches, German spelling folded (ü as ue, ß as ss, accents dropped; Kreuz, Dreieck, Anschlussstelle as AK, AD, AS), the best match first (the whole name, then a name it begins, then one it is inside), then by number, each with the junctions it matched (hits). A search naming nothing lists no motorway and, for a junction or town, suggests the junction names nearest its spelling (suggestions). With the other filters (state, road, at), the search keeps of the motorways they list; around a position, nearest first.",
+        "examples": [
+          "Kassel"
+        ],
+        "maxLength": 200,
+        "type": "string"
+      }
     },
     "listMotorwayCharging.operator": {
       "description": "Only sites of this operator brand, as listChargingOptions operator takes it (the brand key). The motorway page's charging filter (ev_op, ev_kw, ev_plug, ev_free, ev_term) asks it; default: every site.",
@@ -1645,26 +1708,25 @@
         }
       },
       "MapRailDelaysEnvelope": {
-        "type": "object",
         "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MapRailDelays"
+          },
+          "links": {
+            "$ref": "#/components/schemas/Links"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DataMeta"
+          }
+        },
         "required": [
           "data",
           "meta",
           "links"
         ],
-        "x-proposed": true,
-        "properties": {
-          "data": {
-            "type": "object",
-            "description": "licence (the share-alike licence), lines (the credit text) and items ({slug, state, label})."
-          },
-          "meta": {
-            "$ref": "#/components/schemas/DataMeta"
-          },
-          "links": {
-            "$ref": "#/components/schemas/Links"
-          }
-        }
+        "type": "object",
+        "x-proposed": true
       },
       "MotorwayAroundEnvelope": {
         "type": "object",
@@ -1709,6 +1771,70 @@
             "$ref": "#/components/schemas/Links"
           }
         }
+      },
+      "MapRailDelays": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "description": "One item a station with a late or bad state, in the live map's order (category, then name, then slug); a station doing well, or with too few departures to judge, is not drawn.",
+            "items": {
+              "$ref": "#/components/schemas/MapRailDelayItem"
+            },
+            "type": "array"
+          },
+          "licence": {
+            "description": "The licence the layer stands under: its delays are share-alike data, so whoever passes the layer on, or builds on it, releases the result under the same licence with these credits.",
+            "enum": [
+              "CC BY-SA 4.0"
+            ],
+            "type": "string"
+          },
+          "lines": {
+            "description": "The layer's credits as plain text, one a line: its share-alike notice in lang, then the attribution of each family it credits (meta.attribution carries the same families structured); empty when it draws no station.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "licence",
+          "lines",
+          "items"
+        ],
+        "type": "object",
+        "x-proposed": true
+      },
+      "MapRailDelayItem": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "description": "The station's name.",
+            "examples": [
+              "Köln Hbf"
+            ],
+            "type": "string"
+          },
+          "slug": {
+            "description": "The station page's slug.",
+            "examples": [
+              "koeln-hbf"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "description": "late: the station's rail Ampel is yellow; bad: red (its departures of the next hour, as the station disruption counts them: cancelled ones, those more than five minutes late).",
+            "enum": [
+              "late",
+              "bad"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "state",
+          "label"
+        ],
+        "type": "object",
+        "x-proposed": true
       }
     }
   },
