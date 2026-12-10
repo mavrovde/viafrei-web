@@ -379,3 +379,97 @@ export function conditions(road: string): unknown {
     },
   };
 }
+
+/** The frame's km of a point (`AroundFrameOut`): the maps' frame, km east and south of its origin. */
+type Frame = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
+
+/**
+ * GET /v1/motorways/{road}/around for a cell (`at=lat,lon`): the API's answer computed from the fixture's chain, as
+ * the API reads its own (#890): the anchor on the line within 2 km (else the junction to join), the radius as the
+ * stretch of the junctions within it, the road's closures, roadworks and jams within the radius (crow-flies metres from the position),
+ * the junction nearest within 15 km, and a frame of the radius plus a tenth. undefined for a key it does not model.
+ */
+export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: number, lon: number) => { readonly x: number; readonly y: number }): unknown {
+  const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(q.get("at") ?? "");
+  const points = motorwayPoints(road);
+  if (m === null || points.length === 0) return undefined;
+  const at = { lat: Number(m[1]), lon: Number(m[2]) };
+  const radiusM = Number(q.get("radius_m") ?? "25000");
+  const km = kmOf(points);
+  const exits = exitsOf(road);
+  const byDist = <T extends { lat: number; lon: number }>(xs: readonly T[], p: { lat: number; lon: number }): T | undefined =>
+    xs.reduce<T | undefined>((b, x) => (b === undefined || metres(x, p) < metres(b, p) ? x : b), undefined);
+  const nearestP = byDist(points, at)!;
+  const offM = Math.round(metres(nearestP, at));
+  const onRoad = offM <= 2000;
+  const nearestJ = byDist(exits, at)!;
+  const anchorP = onRoad ? nearestP : points.find((p) => `lcl:${String(p.lcd)}` === nearestJ.id)!;
+  const anchor = { lat: anchorP.lat, lon: anchorP.lon };
+  const kmA = km.get(anchorP.lcd) ?? 0;
+  const kmAt = (p: { lat: number; lon: number }): number => km.get(byDist(points, p)!.lcd) ?? 0;
+  // the radius is the position's: 17 km off at r = 10 holds no junction (#901 review 2)
+  const within = exits.filter((x) => metres(x, at) <= radiusM);
+  const exitNear = (p: { lat: number; lon: number }): string | null => {
+    const j = byDist(exits, p);
+    return j !== undefined && metres(j, p) <= 15_000 ? j.id : null;
+  };
+  const rows = [
+    ...motorwayEvents(road).filter((e) => e.kind === "warning").map((e) => ({ kind: "jam" as const, id: e.ext_id, lat: e.lat, lon: e.lon })),
+    ...motorwayListing(road).map((r) => ({ kind: r.kind, id: r.ext_id, lat: r.lat, lon: r.lon })),
+  ];
+  const items = rows
+    .map((r) => {
+      const along = Math.round((kmAt(r) - kmA) * 1000);
+      return { kind: r.kind, id: r.id, name: null, along, distanceM: Math.round(metres(at, r)), side: along === 0 ? null : along > 0 ? "pos" : "neg", exitId: exitNear(r), location: { lat: r.lat, lon: r.lon }, jam: null, situation: null };
+    })
+    .filter((i) => i.distanceM <= radiusM)
+    .sort((a, b) => (a.kind === "jam" ? 0 : 1) - (b.kind === "jam" ? 0 : 1) || a.distanceM - b.distanceM);
+  const counts: Record<string, number> = {};
+  for (const i of items) counts[i.kind] = (counts[i.kind] ?? 0) + 1;
+  const reasons = [
+    ...(counts["closure"] !== undefined ? [{ reason: "road_closed", lamp: "red", count: counts["closure"] }] : []),
+    ...(counts["jam"] !== undefined ? [{ reason: "jam", lamp: "amber", count: counts["jam"] }] : []),
+  ];
+  const lamp = counts["closure"] !== undefined ? "red" : counts["jam"] !== undefined ? "amber" : "green";
+  // the frame: the radius around the anchor plus a tenth, grown off the road to hold the position plus a tenth
+  const half = (radiusM / 1000) * 1.1;
+  const a = frameOf(anchor.lat, anchor.lon);
+  const p = frameOf(at.lat, at.lon);
+  const x0 = Math.min(a.x - half, p.x - half / 11);
+  const y0 = Math.min(a.y - half, p.y - half / 11);
+  const x1 = Math.max(a.x + half, p.x + half / 11);
+  const y1 = Math.max(a.y + half, p.y + half / 11);
+  const frame: Frame = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  const near15 = (pt: { lat: number; lon: number }): boolean => {
+    const f = frameOf(pt.lat, pt.lon);
+    return f.x >= x0 - 15 && f.x <= x1 + 15 && f.y >= y0 - 15 && f.y <= y1 + 15;
+  };
+  const line = runsOf(points)
+    .map((run) => run.filter(near15).map((pt) => ({ lat: pt.lat, lon: pt.lon, junction: pt.tcd === 1 })))
+    .filter((run) => run.length > 0);
+  const named = onRoad ? exitNear(at) : nearestJ.id;
+  const nj = exits.find((x) => x.id === named);
+  const town = nj === undefined ? null : (points.find((pt) => `lcl:${String(pt.lcd)}` === nj.id)?.town_name ?? null);
+  const nextJ = byDist(exits, anchor)!;
+  return {
+    place: { name: town ?? (nj === undefined ? "" : nj.name.replace(/^A[SKD] /u, "")), picked: false, outside: false },
+    at,
+    radiusM,
+    onRoad,
+    nearest: { lat: nearestP.lat, lon: nearestP.lon, offM },
+    anchor,
+    entry: onRoad ? null : { exitId: nearestJ.id, metres: Math.round(metres(nearestJ, at)) },
+    near: named === null ? null : { exitId: named },
+    next: onRoad ? { exitId: nextJ.id, metres: Math.round(metres(nextJ, anchor)) } : null,
+    piece: null,
+    other: null,
+    stretch: within.length === 0 ? null : { fromExit: within[0]!.id, toExit: within[within.length - 1]!.id },
+    trip: null,
+    lamp: { lamp, reasons },
+    items,
+    counts,
+    crossings: [],
+    related: [],
+    map: { frame, line, context: { towns: [], network: [], streets: null }, vg250: [] },
+  };
+}

@@ -10,7 +10,8 @@ import { NOW } from "./fixture-world.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
-import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, motorwayAround, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+import { frameOf } from "../src/blocks/state-map.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS } from "./api-world-place.js";
 import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
 import { attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stopBoards } from "./api-world-station.js";
@@ -162,6 +163,10 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const road = mw[1]!;
     if (mw[2] === "conditions") return { data: conditions(road), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: NO_NOTES };
     if (mw[2] === "crossings") return cardPage(crossings(road), q);
+    if (mw[2] === "around") {
+      const data = motorwayAround(road, q, frameOf);
+      return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["autobahn"] }) } };
+    }
   }
   return undefined;
 }
@@ -176,6 +181,8 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
     { template: "/v1/motorways", url: `/v1/motorways?road=${r}` },
     { template: "/v1/motorways/{road}/conditions", url: `/v1/motorways/${r}/conditions` },
     { template: "/v1/motorways/{road}/crossings", url: `/v1/motorways/${r}/crossings` },
+    // the A34 has no chain in the fixture: its around is the mock's
+    ...(r === "A34" ? [] : [{ template: "/v1/motorways/{road}/around", url: `/v1/motorways/${r}/around?at=52.55,9.45&radius_m=25000&how=browser` }]),
   ]),
   ...STATION_REQUESTS,
   ...PLACE_REQUESTS,
