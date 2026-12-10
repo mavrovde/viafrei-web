@@ -14,12 +14,8 @@
  */
 import { showQuery } from "./motorway-filter.js";
 import { carriesChargingFilterForm, chargingFilterForward } from "./charging-filter.js";
-import type { Lang } from "../site/pages.js";
-import { MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { FetchLike, TileFetchOptions } from "./tiles.js";
 import { logFragmentFailure } from "./log.js";
-import { viaFragmentCache } from "./fragment-cache.js";
-import { MOTORWAY_TOP_KEPT_SECONDS, keepHome, keptHome } from "./home-kept.js";
 import { digestFetch } from "./agent-class.js";
 import { heapShareBytes } from "./heap-budget.js";
 import { SETTINGS } from "./settings.js";
@@ -239,63 +235,8 @@ export function motorwayIndexChoice(params: URLSearchParams): string {
   return out.join("&");
 }
 
-/**
- * The home's compact catalogue (#716 C1): the motorways most affected now. #772: a panel that did not arrive inside
- * the deadline (or failed) is answered from the home's own last good one (`lib/home-kept.ts`) for as long as the
- * digest would answer its own held panel; the LRU above cannot promise that, because a walk over the motorway pages
- * evicts it.
- */
-export async function fetchMotorwayTop(lang: Lang, o: TileFetchOptions): Promise<MotorwayFetched> {
-  // No `map=` (#944 review): the panel carries no map link, and its kept copy below is keyed by language alone — a
-  // platform in the URL would let one platform's render answer another's miss the day the panel gains a map link.
-  const r = await getMotorwayFragment(`${o.baseUrl}/internal/motorway/top?lang=${lang}`, { ...o, fetchImpl: viaFragmentCache(o) }, /^<section class="motorway-top" id="motorway-top"/, "</section>");
-  if (r.kind === "ok") keepHome("motorway-top", lang, r.html, MOTORWAY_TOP_KEPT_SECONDS);
-  if (r.kind !== "failed") return r;
-  const k = keptHome("motorway-top", lang);
-  return k === null ? r : { kind: "ok", html: k.html, revalidated: false };
-}
-
-/** Every motorway the register holds, in natural order, read off the digest's list (the sitemap's source). */
-export async function fetchMotorwayList(o: TileFetchOptions): Promise<readonly string[] | null> {
-  const r = await getMotorwayFragment(`${o.baseUrl}/internal/motorway/list`, o, /^<ul class="motorway-list">/, "</ul>", true, true);
-  if (r.kind !== "ok") return null;
-  return [...r.html.matchAll(/<a href="\/de\/autobahn\/(a[1-9][0-9]{0,2})">/g)].map((m) => (m[1] ?? "").toUpperCase());
-}
-
-/** One indexable exit page of the digest's exit register (#1025): its motorway, its path segment, and the day its live state last started moving (null: none stated). */
+/** One indexable exit page of the exit catalogue (#1025): its motorway, its path segment, and the day its live state last started moving (null: none stated). */
 export type ExitRegisterEntry = { readonly road: string; readonly slug: string; readonly day: string | null };
 
 /** The shape of an exit segment (`exit-1-hamburg-horn`, `exit-nesselwang`): what `exitSlug` builds and nothing else. */
 export const EXIT_SEGMENT = /^exit(?:-[a-z0-9]+)+$/;
-
-/** The register's text, read line by line: a line that is not `road \t segment \t day|-` in its shapes is dropped, never guessed. */
-export function parseExitRegister(text: string): readonly ExitRegisterEntry[] {
-  const out: ExitRegisterEntry[] = [];
-  for (const line of text.split("\n")) {
-    const [road, slug, day, ...rest] = line.split("\t");
-    if (road === undefined || slug === undefined || day === undefined || rest.length > 0) continue;
-    if (!MOTORWAY_NUMBER.test(road) || !EXIT_SEGMENT.test(slug) || !(day === "-" || /^\d{4}-\d{2}-\d{2}$/.test(day))) continue;
-    out.push({ road, slug, day: day === "-" ? null : day });
-  }
-  return out;
-}
-
-/**
- * #1025: the indexable exit pages, from the digest's exit register (`/internal/motorway/exits`) — null when the
- * register does not answer 200 (its first lap not complete, a failure, a timeout): the sitemap is then a 503,
- * never an empty urlset that would tell an index every exit page had gone.
- */
-export async function fetchExitRegister(o: TileFetchOptions): Promise<readonly ExitRegisterEntry[] | null> {
-  const fetchImpl: FetchLike = o.fetchImpl ?? ((u, init) => digestFetch(u, init));
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), o.timeoutMs);
-  try {
-    const res = await fetchImpl(`${o.baseUrl}/internal/motorway/exits`, { signal: controller.signal, headers: { accept: "text/plain" } });
-    if (res.status !== 200 || !(res.headers.get("content-type") ?? "").startsWith("text/plain")) return null;
-    return parseExitRegister(await res.text());
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}

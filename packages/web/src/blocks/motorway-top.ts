@@ -96,7 +96,7 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
 }
 
 /**
- * The block as the home places it, by today's rule (`lib/motorway.ts` `fetchMotorwayTop`, `NationalBand.astro`): a
+ * The block as the home places it, by the rule the digest's panel had (`NationalBand.astro`): a
  * block that did not arrive (no answer and nothing kept) is left out of the page, and the live map's loader with it;
  * the list of every motorway stays in the band's road links. Every other state is shown as written.
  */

@@ -12,11 +12,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EMBEDDED_TILES, FACTS, PENDING_TILES, fetchTiles, type FetchLike } from "../src/lib/tiles.js";
-import { MOTORWAY_FRAGMENT_CACHE_BYTES, clearMotorwayFragments, fetchMotorwayTop, getMotorwayFragment, motorwayFragmentsKept } from "../src/lib/motorway.js";
-import { MOTORWAY_TOP_KEPT_SECONDS, clearHomeKept, homeKeptCapacity, homeKeptSize } from "../src/lib/home-kept.js";
+import { clearHomeKept, homeKeptCapacity, homeKeptSize } from "../src/lib/home-kept.js";
 import { PANEL_DEADLINE_MS } from "../src/lib/fill.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { MOTORWAY_STALE_MAX_SECONDS } from "../../../.pinned/app/packages/digest/dist/src/server/motorway-service.js";
 
 const CADENCE_S = 60;
 const tile = (id: string, state = "ok", n = "1"): string =>
@@ -41,11 +39,9 @@ const healthy =
     return Promise.resolve(answer(200, url.includes("view=fact") ? fact(id, "ok", n) : tile(id, "ok", n)));
   };
 const o = (fetchImpl: FetchLike) => ({ baseUrl: "http://digest:8791", timeoutMs: 2000, fetchImpl, deadlineMs: PANEL_DEADLINE_MS });
-const topOptions = (fetchImpl: FetchLike) => ({ baseUrl: "http://digest:8791", timeoutMs: PANEL_DEADLINE_MS, fetchImpl });
 
 beforeEach(() => {
   clearHomeKept();
-  clearMotorwayFragments();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -109,9 +105,8 @@ describe("the home's tiles, facts and pending slot (#772)", () => {
   it("holds every home slot in every language and nothing else, so nothing is ever evicted", async () => {
     for (const lang of LIVE_LANGS) {
       await fetchTiles(lang, o(healthy("1")));
-      await fetchMotorwayTop(lang, topOptions(healthy("1")));
     }
-    expect(homeKeptCapacity()).toBe((EMBEDDED_TILES.length + FACTS.length + PENDING_TILES.length + 1) * LIVE_LANGS.length);
+    expect(homeKeptCapacity()).toBe((EMBEDDED_TILES.length + FACTS.length + PENDING_TILES.length) * LIVE_LANGS.length);
     expect(homeKeptSize()).toBe(homeKeptCapacity());
     // the fragment route's fetches (no deadline) keep nothing of the home's
     clearHomeKept();
@@ -120,52 +115,3 @@ describe("the home's tiles, facts and pending slot (#772)", () => {
   });
 });
 
-describe("the home's motorway panel (#772)", () => {
-  it("is kept as long as the digest answers its own held panel", () => {
-    expect(MOTORWAY_TOP_KEPT_SECONDS).toBe(MOTORWAY_STALE_MAX_SECONDS);
-  });
-
-  it("evicted from the motorway LRU by a walk over the motorway pages, a panel that misses the deadline is still the kept one", async () => {
-    expect((await fetchMotorwayTop("uk", topOptions(healthy("3")))).kind).toBe("ok");
-    // A crawler walks the motorway pages: each ~150 KB, together more than the LRU holds.
-    const big = `<section class="motorway" id="motorway">${"x".repeat(150_000)}</section>`;
-    const pages: FetchLike = () => Promise.resolve(answer(200, big, '"p"'));
-    for (let n = 1; n <= Math.ceil(MOTORWAY_FRAGMENT_CACHE_BYTES / 150_000) + 1; n += 1) await getMotorwayFragment(`http://digest:8791/internal/motorway/A${String(n)}?lang=de`, topOptions(pages), /^<section class="motorway" id="motorway"/, "</section>");
-    expect(motorwayFragmentsKept().bytes).toBeLessThanOrEqual(MOTORWAY_FRAGMENT_CACHE_BYTES);
-    const r = await fetchMotorwayTop("uk", topOptions(hang));
-    expect(r).toEqual({ kind: "ok", html: top("3"), revalidated: false });
-  });
-
-  it("past its bound, or in a language never seen, a panel that misses the deadline is left out", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    const t0 = Date.parse("2026-10-15T19:50:00Z");
-    vi.setSystemTime(t0);
-    await fetchMotorwayTop("tr", topOptions(healthy("3")));
-    expect((await fetchMotorwayTop("bg", topOptions(hang))).kind).toBe("failed");
-    vi.setSystemTime(t0 + MOTORWAY_TOP_KEPT_SECONDS * 1000 - 1);
-    expect((await fetchMotorwayTop("tr", topOptions(hang))).kind).toBe("ok");
-    vi.setSystemTime(t0 + MOTORWAY_TOP_KEPT_SECONDS * 1000);
-    expect((await fetchMotorwayTop("tr", topOptions(hang))).kind).toBe("failed");
-  });
-
-  it("a 404 is an answer: the kept panel does not stand in for a digest that holds no motorways", async () => {
-    await fetchMotorwayTop("en", topOptions(healthy("3")));
-    const r = await fetchMotorwayTop("en", topOptions(() => Promise.resolve(answer(404, ""))));
-    expect(r.kind).toBe("missing");
-  });
-});
-
-describe("#944 review: the kept motorway panel is the same for every platform", () => {
-  it("the home's motorway panel is asked without map= (it carries no map link), so a kept Android render is one a desktop may get", async () => {
-    const urls: string[] = [];
-    const seen: FetchLike = (url, init) => {
-      urls.push(url);
-      return healthy("4")(url, init);
-    };
-    for (const mapPlatform of ["android", "ios", "other"] as const) await fetchMotorwayTop("de", { ...topOptions(seen), mapPlatform });
-    expect(urls.filter((u) => u.includes("/internal/motorway/top"))).toEqual(Array(3).fill("http://digest:8791/internal/motorway/top?lang=de"));
-    // and an Android render kept there answers the desktop's miss with the same bytes a desktop would have got
-    const desktop = await fetchMotorwayTop("de", { ...topOptions(hang), mapPlatform: "other" });
-    expect(desktop).toMatchObject({ kind: "ok", html: top("4") });
-  });
-});

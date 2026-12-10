@@ -9,7 +9,7 @@ import { canonicalMotorway as ingestCanonical, compareMotorways as ingestCompare
 import { beforeEach, describe, expect, it } from "vitest";
 import { MCP_ENDPOINT_URL, connectPath } from "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-tiles.js";
 import { motorwayIndexPath as digestIndexPath, motorwayPath as digestPath } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/paths.js";
-import { MOTORWAY_FRAGMENT_CACHE_BYTES, clearMotorwayFragments, fetchMotorwayList, getMotorwayFragment, heapBytesOf, motorwayFragmentsKept } from "../src/lib/motorway.js";
+import { MOTORWAY_FRAGMENT_CACHE_BYTES, clearMotorwayFragments, getMotorwayFragment, heapBytesOf, motorwayFragmentsKept } from "../src/lib/motorway.js";
 import { motorwayAddress } from "../src/lib/motorway-page.js";
 import type { FetchLike } from "../src/lib/tiles.js";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
@@ -49,27 +49,6 @@ describe("a motorway address never answers 404", () => {
     expect(MOTORWAY_SEGMENT).toBe("autobahn");
   });
 
-  /** A digest that answers the motorway routes, records what it was asked and honours If-None-Match. */
-  function digest(status: number, asked: { url: string; inm: string | undefined }[] = []): FetchLike {
-    return (url, init) => {
-      asked.push({ url, inm: init.headers["if-none-match"] });
-      const page = url.includes("/internal/motorway/A7");
-      const body = url.includes("/list") ? '<ul class="motorway-list"><li><a href="/de/autobahn/a1">A1</a></li><li><a href="/de/autobahn/a7">A7</a></li><li><a href="/de/autobahn/a10">A10</a></li></ul>' : page ? '<section class="motorway" id="motorway"><p>A7</p></section>' : '<section class="motorways" id="motorway-index"><ul class="motorway-index"></ul></section>';
-      const etag = '"mw-1-abcdefghijklmnop"';
-      const st = status === 200 && init.headers["if-none-match"] === etag ? 304 : status;
-      // #892: the digest names the address the asked choice has
-      const stretch = /[?&]stretch=([a-z0-9-]+)/.exec(url)?.[1];
-      const from = /[?&]from=([a-z0-9-]+)/.exec(url)?.[1];
-      const to = /[?&]to=([a-z0-9-]+)/.exec(url)?.[1];
-      const dir = /[?&]dir=(pos|neg)/.exec(url)?.[1];
-      const known = (x: string | undefined): boolean => x === "nesselwang-to-kempten" || x === "kempten-to-nesselwang";
-      const tail = known(stretch) || (from === "nesselwang" && to === "kempten") || from === "12247" ? "/nesselwang-to-kempten" : "";
-      const towards = /[?&]towards=towards-wuerzburg/.test(url) || dir === "pos" ? "/towards-wuerzburg" : "";
-      const path = page ? `/${/[?&]lang=([a-z]{2})/.exec(url)?.[1] ?? "de"}/autobahn/a7${tail}${towards}` : null;
-      return Promise.resolve({ status: st, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : n === "etag" ? etag : n === "motorway-path" ? path : null) }, text: () => Promise.resolve(st === 200 ? body : "") });
-    };
-  }
-  const o = (status: number, asked?: { url: string; inm: string | undefined }[]) => ({ baseUrl: "http://digest:8791", timeoutMs: 500, fetchImpl: digest(status, asked) });
   beforeEach(() => clearMotorwayFragments());
 
   it("S1 (review of 2.1.15): the kept fragments are bounded by their BYTES; the least recently used goes first, a revalidated one counts as used", async () => {
@@ -122,12 +101,5 @@ describe("a motorway address never answers 404", () => {
     const r = await getMotorwayFragment(url, opts, /id="motorway"/, "</section>");
     expect(r.kind === "ok" && r.revalidated).toBe(true);
     expect(motorwayFragmentsKept()).toEqual({ entries: 0, bytes: 0 });
-  });
-
-  it("the sitemap's list is read off the digest's links, natural order kept", async () => {
-    expect(await fetchMotorwayList(o(500))).toBeNull();
-    expect(await fetchMotorwayList(o(200))).toEqual(["A1", "A7", "A10"]);
-    // 2.4.6: a miss after a good read answers the kept list (MOTORWAY_KEPT_SERVE_SECONDS), never an empty sitemap
-    expect(await fetchMotorwayList(o(500))).toEqual(["A1", "A7", "A10"]);
   });
 });

@@ -89,7 +89,6 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_MOTORWAY_KEPT_SERVE_SECONDS` | 1800 | 180–18000 | lib/motorway.ts `MOTORWAY_KEPT_SERVE_SECONDS` | A kept motorway fragment is served this long when the digest fails. |
 | `WEB_STATION_FRAGMENT_CACHE_MAX` | 1000 | 100–10000 | lib/station.ts `STATION_FRAGMENT_CACHE_MAX` | At most this many fragments are kept, and this many bytes of them (the shell runs in 128 MB; a station page is ~10–25 KB). The bytes: at most 8 MiB, a share of the old space (viafrei-web#116, `lib/heap-budget.ts`; 2.88 MiB on the production flags). |
 | `WEB_STATION_KEPT_SERVE_SECONDS` | 86400 | 8640–864000 | lib/station.ts `STATION_KEPT_SERVE_SECONDS` | A kept station fragment is served this long when the digest fails. |
-| `WEB_MOTORWAY_TOP_KEPT_SECONDS` | 600 | 60–6000 | lib/home-kept.ts `MOTORWAY_TOP_KEPT_SECONDS` | The motorway panel's kept age, s: the digest's `MOTORWAY_STALE_MAX_SECONDS` (the shell imports no digest module; the test holds them equal). |
 | `WEB_STATION_TOP_KEPT_SECONDS` | 600 | 60–6000 | lib/station-top.ts `STATION_TOP_KEPT_SECONDS` | The block's kept age, s: the digest's `STATION_TOP_STALE_S` (the shell imports no digest module; the test holds them equal). |
 | `WEB_PAGE_BUDGET_MS` | 2000 | 200–20000 | lib/page-budget.ts `PAGE_BUDGET_MS` | A person's page budget. |
 | `WEB_CRAWLER_PAGE_BUDGET_MS` | 8000 | 800–80000 | lib/page-budget.ts `CRAWLER_PAGE_BUDGET_MS` | A verified crawler's page budget. |

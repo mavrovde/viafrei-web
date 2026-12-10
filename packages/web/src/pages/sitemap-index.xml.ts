@@ -6,13 +6,11 @@
  */
 import type { APIRoute } from "astro";
 import { fromApi, readEnv } from "../lib/env.js";
-import { readIndexDays, sitemapApiCache } from "../lib/sitemap-api.js";
-import { fetchExitRegister } from "../lib/motorway.js";
+import { readExits, readIndexDays, sitemapApiCache } from "../lib/sitemap-api.js";
 import { STATION_LIST_TIMEOUT_MS, fetchStationList } from "../lib/station.js";
 import { ROAD_LIST_TIMEOUT_MS, fetchRoadList } from "../lib/road-page.js";
 import { STATE_LIST_TIMEOUT_MS, fetchStateList } from "../lib/state-page.js";
 import { XML_HEADERS, indexFiles, newestDay, sitemapIndexXml } from "../site/sitemaps.js";
-import { INDEX_TIMEOUT_MS } from "./sitemap-places.xml.js";
 
 export const GET: APIRoute = async () => {
   const env = readEnv();
@@ -25,7 +23,8 @@ export const GET: APIRoute = async () => {
   // #1027: and the road files' from the road list; #1074: the Land files' from the Land list
   // #49 A: no charging part file — a charging site's page is in no sitemap
   const [exits, stations, roads, states] = await Promise.all([
-    fetchExitRegister({ baseUrl: env.digestUrl, timeoutMs: INDEX_TIMEOUT_MS }),
+    // the exits from the API's catalogue on this path too (the digest's register is gone)
+    env.apiUrl === undefined ? null : readExits(sitemapApiCache(env.apiUrl)).then((l) => l?.entries ?? null),
     fetchStationList({ baseUrl: env.digestUrl, timeoutMs: STATION_LIST_TIMEOUT_MS }),
     fetchRoadList({ baseUrl: env.digestUrl, timeoutMs: ROAD_LIST_TIMEOUT_MS }),
     fetchStateList({ baseUrl: env.digestUrl, timeoutMs: STATE_LIST_TIMEOUT_MS }),

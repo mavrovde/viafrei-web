@@ -19,7 +19,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MAP_PLATFORMS, mapPlatformOfUserAgent, type MapPlatform } from "@viafrei/design";
 import { startRealDigest } from "../e2e/real-digest.js";
 import { clickEvent, factsOf } from "../src/analytics/listener.js";
-import { clearMotorwayFragments, fetchMotorwayIndex, fetchMotorwayPage, fetchMotorwayTop } from "../src/lib/motorway.js";
 import { fetchPlaceAnswer } from "../src/lib/place.js";
 import { fetchMotorwayAround } from "../src/lib/motorway-around.js";
 import { mapQuery, type FetchLike } from "../src/lib/tiles.js";
@@ -173,21 +172,6 @@ describe("AC 5: a fragment kept for one platform never reaches another", () => {
   }
   const kinds = (html: string): string => [/google\.com\/maps/.test(html) ? "google" : "", /href="geo:/.test(html) ? "geo" : "", /maps\.apple\.com/.test(html) ? "apple" : ""].filter((x) => x !== "").join(",");
   const want: Record<MapPlatform, string> = { other: "google", android: "geo", ios: "apple" };
-
-  it("motorway pages, the index and the top list through a URL-keyed cache and the shell's kept fragments, in any order", async () => {
-    clearMotorwayFragments();
-    const cache = urlKeyedCache();
-    for (const p of ["android", "other", "ios", "other", "android", "ios"] as const) {
-      const o = { baseUrl: digest.url, timeoutMs: 10_000, fetchImpl: cache, mapPlatform: p };
-      const page = await fetchMotorwayPage("A7", "de", o);
-      expect(page.kind).toBe("ok");
-      if (page.kind === "ok") expect(kinds(page.html), `A7 ${p}`).toBe(want[p]);
-      const index = await fetchMotorwayIndex("de", o);
-      if (index.kind === "ok" && kinds(index.html) !== "") expect(kinds(index.html), `index ${p}`).toBe(want[p]);
-      const top = await fetchMotorwayTop("de", o);
-      if (top.kind === "ok" && kinds(top.html) !== "") expect(kinds(top.html), `top ${p}`).toBe(want[p]);
-    }
-  }, 60_000);
 
   it("the place cards through a URL-keyed cache, in any order", async () => {
     const cache = urlKeyedCache();

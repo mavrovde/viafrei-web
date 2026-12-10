@@ -18,7 +18,7 @@ import { islandScript, type IslandConfig } from "../src/location/island.js";
 import { islandLabels } from "../src/location/labels.js";
 import { MOTORWAY_FUEL_FRAGMENT_ON, MOTORWAY_FUEL_HEADERS, MOTORWAY_FUEL_PATH, fuelAskOf, fuelQuery, isFuelFragment, motorwayFuelRoute, motorwayFuelScript } from "../src/lib/motorway-fuel.js";
 import { type PostLike } from "../src/lib/fuel-refresh.js";
-import { MOTORWAY_FORM_MARK, MOTORWAY_LAYERS, MOTORWAY_SEARCH_FORM_MARK, carriesMotorwayForm, motorwayChoice, motorwayIndexChoice, motorwayViewQuery } from "../src/lib/motorway.js";
+import { MOTORWAY_FORM_MARK, MOTORWAY_LAYERS, MOTORWAY_SEARCH_FORM_MARK, carriesMotorwayForm, motorwayIndexChoice, motorwayViewQuery } from "../src/lib/motorway.js";
 import { contentSecurityPolicy } from "../src/security/csp.js";
 import { MOTORWAY_REGISTER, motorwayPageAt, motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
@@ -515,19 +515,7 @@ describe("the filter form (M30)", () => {
     }
   });
 
-  it("the choice sent to the digest holds only the known names, each by its own shape, in a fixed order", () => {
-    expect(motorwayChoice(new URLSearchParams(""))).toBe("");
-    expect(motorwayChoice(new URLSearchParams("dir=neg&to=20040&from=20010&utm_source=x"))).toBe("from=20010&to=20040&dir=neg");
-    expect(motorwayChoice(new URLSearchParams("from=../x&dir=up&layer=parking"))).toBe("");
-    expect(motorwayChoice(new URLSearchParams("f=1&layer=cameras&layer=parking&layer=evil"))).toBe("f=1&layer=parking&layer=cameras");
-  });
-
   it("#996: the page's search rides as `find` — cleaned by the digest's rule, sent, and kept by a redirect; `q` is not it", () => {
-    expect(motorwayChoice(new URLSearchParams("find=Kassel-Nord"))).toBe("find=Kassel-Nord");
-    expect(motorwayChoice(new URLSearchParams("find=Würzburg%20<script>"), ["exit-33-kassel-nord"])).toBe(`stretch=exit-33-kassel-nord&find=${encodeURIComponent("Würzburg script")}`);
-    expect(motorwayChoice(new URLSearchParams(`find=${"x".repeat(90)}`))).toBe(`find=${"x".repeat(60)}`);
-    expect(motorwayChoice(new URLSearchParams("q=Kassel"))).toBe("");
-    expect(motorwayChoice(new URLSearchParams("find=%20%20"))).toBe("");
     expect(motorwayViewQuery(new URLSearchParams("find=AS 33"))).toBe("find=AS%2033");
     // the form mark is the digest's own, and a fragment with only the search form still allows form-action 'self'
     const digestSource = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-search-html.js"), "utf8");

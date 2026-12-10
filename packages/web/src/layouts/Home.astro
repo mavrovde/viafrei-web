@@ -27,7 +27,6 @@ import { readEnv } from "../lib/env.js";
 import { fetchTiles } from "../lib/tiles.js";
 import { fetchTilesFromApi, siteApiCache } from "../home/from-api.js";
 import { fetchAsks } from "../lib/ask.js";
-import { fetchMotorwayTop } from "../lib/motorway.js";
 import { fetchStationTop } from "../lib/station-top.js";
 import { fetchMotorwayTopFromApi, motorwayTopForHome } from "../blocks/motorway-top.js";
 import { fetchStationTopFromApi } from "../blocks/station-top.js";
@@ -69,9 +68,8 @@ const api = env.homeSource === "api" && env.apiUrl !== undefined ? { cache: site
 const [tiles, here, top, asks, stationTop] = await Promise.all([
   api !== null ? fetchTilesFromApi(lang, api) : fetchTiles(lang, { ...o, deadlineMs: PANEL_DEADLINE_MS }),
   homePlace(Astro.request.headers, lang, { ...o, geoipFile: env.geoipFile, asksUrl: env.digestUrl, method: Astro.request.method, url: Astro.request.url, ev }),
-  api !== null
-    ? fetchMotorwayTopFromApi(lang, api.cache, api).then(motorwayTopForHome)
-    : fetchMotorwayTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
+  // the motorway panel from the API on either path (the digest's panel is gone); no API configured: left out
+  env.apiUrl === undefined ? Promise.resolve({ kind: "failed" } as const) : fetchMotorwayTopFromApi(lang, api?.cache ?? siteApiCache(env.apiUrl), { timeoutMs: panelMs }).then(motorwayTopForHome),
   fetchAsks({ baseUrl: env.digestUrl, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
   api !== null ? fetchStationTopFromApi(lang, api.cache, api) : fetchStationTop(lang, { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) }),
 ]);

@@ -16,35 +16,26 @@
  *  - a tile or a fact for at most its OWN cadence (`Tile-Cadence-Seconds`,
  *    the digest's statement of how often that figure changes): its age pill
  *    says "vor 4 min" relative to the round it was rendered from, so a kept
- *    copy may understate its age by at most one cadence — never by more;
- *  - the motorway panel for at most `MOTORWAY_TOP_KEPT_SECONDS`, the age the
- *    digest itself answers a held panel to (its `MOTORWAY_STALE_MAX_SECONDS`,
- *    two Autobahn sweeps, pinned equal by `test/home-kept.test.ts`): it carries
- *    an absolute Stand, so a kept copy states its own time.
+ *    copy may understate its age by at most one cadence — never by more.
+ * (The motorway panel is the API's, kept by the API cache: no slot here.)
  * A 404 (the licence gate's answer) and a fragment that is not live (the
  * digest said "no figure") are answers, never replaced by a kept copy.
  *
  * Never evicted, and bounded by construction: the keys are a closed set —
  * every home slot in every live language (`HOME_KEPT_SLOTS`), each a small
  * fragment — so nothing a visitor sends can add one, and a motorway page or a
- * place card can never push a home block out (the 16 MiB motorway LRU of
- * `lib/motorway.ts` drops the home's panel the moment a crawler walks the
- * motorway pages).
+ * place card can never push a home block out.
  */
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
-import { SETTINGS } from "./settings.js";
 
-/** The motorway panel's kept age, s: the digest's `MOTORWAY_STALE_MAX_SECONDS` (the shell imports no digest module; the test holds them equal). */
-export const MOTORWAY_TOP_KEPT_SECONDS = SETTINGS.motorwayTopKeptSeconds;
-
-/** A home slot: a tile, a fact, the pending slot, or the motorway panel. Type-only, so this module imports nothing of `tiles.ts`. */
-export type HomeSlot = `tile-${string}` | `fact-${string}` | `pending-${string}` | "motorway-top" | "station-top";
+/** A home slot: a tile, a fact, the pending slot, or the station panel. Type-only, so this module imports nothing of `tiles.ts`. */
+export type HomeSlot = `tile-${string}` | `fact-${string}` | `pending-${string}` | "station-top";
 export type HomeKey = `${HomeSlot}|${Lang}`;
 
 type Kept = { readonly at: number; readonly html: string; readonly maxAgeMs: number; readonly cadenceSeconds: number | null };
 const kept = new Map<HomeKey, Kept>();
 /** The slots a key may name, set once by `declareHomeSlots` (tiles.ts declares its own); a key outside them is never kept. */
-const declared = new Set<HomeSlot>(["motorway-top"]);
+const declared = new Set<HomeSlot>();
 
 /** Declare home slots (each module that owns one does, at load). */
 export function declareHomeSlots(slots: readonly HomeSlot[]): void {

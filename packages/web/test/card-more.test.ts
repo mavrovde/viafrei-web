@@ -7,7 +7,6 @@ import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { CARD_MORE_HEADERS, cardMoreRoute, cardMoreTarget, cardPagerScript, carriesPager, placeOpenOf } from "../src/lib/card-more.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { motorwayChoice } from "../src/lib/motorway.js";
 
 const o = { baseUrl: "http://digest:8791", timeoutMs: 1000 };
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
@@ -51,12 +50,6 @@ describe("the card fragment route (#1061)", () => {
     expect((await cardMoreRoute(req, { ...o, fetchImpl: stub(200, "<p>motorway unavailable</p>").fetchImpl })).status).toBe(502);
     expect((await cardMoreRoute(req, { ...o, fetchImpl: stub(500).fetchImpl })).status).toBe(502);
     expect((await cardMoreRoute(new Request("https://viafrei.de/fragment/more?road=A3"), { ...o, fetchImpl: stub(200).fetchImpl })).status).toBe(400);
-  });
-
-  it("the no-script ?<card>=N reaches the digest as a choice; ?roadworks=1 and other values do not", () => {
-    expect(motorwayChoice(q("roadworks=2"))).toContain("roadworks=2");
-    expect(motorwayChoice(q("roadworks=1"))).not.toContain("roadworks");
-    expect(motorwayChoice(q("roadworks=x"))).not.toContain("roadworks");
   });
 
   it("a place page's card (#1061 \"the same rules for the places pages also\"): its own digest route; a bad slug or card, or road and place together, refused", () => {

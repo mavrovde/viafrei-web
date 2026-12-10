@@ -24,18 +24,12 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = join(HERE, "..", "src");
 const html = { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) };
 
-/** The digest: `?ags=` names the stored slug (Köln, Neustadt an der Weinstraße). A motorway stretch is the API's (`apiOf`). */
+/** The digest's place index (the typed-name rule). A Gemeinde code and a motorway stretch are the API's (`apiOf`). */
 function digest(asked: string[], o: { status?: number; throws?: boolean } = {}): FetchLike {
   return (url) => {
     asked.push(url);
     if (o.throws === true) return Promise.reject(new Error("ECONNREFUSED"));
     const st = o.status ?? 200;
-    const ags = /\/internal\/place\/key\?ags=(\d{8})$/.exec(url)?.[1];
-    if (ags !== undefined) {
-      const slug = ({ "05315000": "koeln", "07316000": "neustadt-an-der-weinstrasse" } as Record<string, string>)[ags];
-      const s = st !== 200 ? st : slug === undefined ? 404 : 200;
-      return Promise.resolve({ status: s, headers: html, text: () => Promise.resolve(s === 200 ? `<p class="place-slug">${slug!}</p>` : "") });
-    }
     if (url.endsWith("/internal/place/index")) {
       const items = [["koeln", "Köln"], ["frankfurt-am-main", "Frankfurt am Main"], ["frankfurt-oder", "Frankfurt (Oder)"]];
       const body = `<ul class="place-index">${items.map(([s, n]) => `<li><a href="/de/place/${s!}">${n!}</a></li>`).join("")}</ul>`;
@@ -47,7 +41,7 @@ function digest(asked: string[], o: { status?: number; throws?: boolean } = {}):
 const opts = (asked: string[] = [], o: { status?: number; throws?: boolean } = {}) => ({ baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest(asked, o) });
 const u = (p: string): URL => new URL(`https://viafrei.de${p}`);
 /** The API's A7 junctions in the road's order (each id ending in its location code), or its failure (`status`). */
-const apiOf = (status: number): ApiCache => {
+const apiOf = (status: number, asked: string[] = []): ApiCache => {
   const exits = [
     { id: "58:1:20010", number: "1", name: "AS Nesselwang", kind: "junction", state: "09", lat: 47.6, lon: 10.5, km: 0, order: 1 },
     { id: "58:1:20040", number: "2", name: "AS Kempten", kind: "junction", state: "09", lat: 47.7, lon: 10.3, km: 20.4, order: 2 },
@@ -59,7 +53,16 @@ const apiOf = (status: number): ApiCache => {
     ex.data = [{ ...ex.data[0], road: "A7", exits }];
     return { status: 200, body: ex };
   };
-  return createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ respond: { listMotorways: list } }).fetch, env: {} });
+  // getPlaceByAgs: the stored slug of Köln and of Neustadt an der Weinstraße (the namesake's qualifier included)
+  const byAgs = (url: URL): MockReply => {
+    const ags = url.pathname.split("/").at(-1) ?? "";
+    asked.push(ags);
+    if (status !== 200) return problem(status, "unavailable");
+    const slug = ({ "05315000": "koeln", "07316000": "neustadt-an-der-weinstrasse" } as Record<string, string>)[ags];
+    if (slug === undefined) return problem(404, "not found");
+    return { status: 200, body: { data: { ags, name: slug, slug, state: ags.slice(0, 2), stateName: "x", location: { lat: 50.9, lon: 6.9 } }, meta: exampleOf<{ meta: Record<string, unknown> }>("listMotorways").meta } };
+  };
+  return createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ respond: { listMotorways: list, getPlaceByAgs: byAgs }, offered: ["getPlaceByAgs"] }).fetch, env: {} });
 };
 
 let lines: string[] = [];
@@ -74,7 +77,7 @@ afterEach(() => restore());
 /** The 301's target, asserting the status and that exactly one hit was counted under `rule`. */
 async function hop(path: string, rule: (typeof LEGACY_RULES)[number], asked: string[] = []): Promise<string> {
   const before = lines.length;
-  const r = await legacyRedirect(u(path), opts(asked), undefined, apiOf(200));
+  const r = await legacyRedirect(u(path), opts(), undefined, apiOf(200, asked));
   expect(r, path).not.toBeNull();
   expect(r!.status, path).toBe(301);
   const counted = lines.slice(before).map((l) => JSON.parse(l) as Record<string, unknown>);
@@ -144,22 +147,22 @@ describe("the place pages: /de/ort/* and the AGS addresses → /<lang>/place/<st
     expect([r?.status, r?.headers.get("location")]).toEqual([301, "/de/place/K%C3%B6ln"]);
     expect(hits()).toBe(before + 1);
   });
-  it("an AGS address, with or without its old name, asks the digest for the STORED slug — one hop, the namesake's qualifier included", async () => {
+  it("an AGS address, with or without its old name, asks the API for the STORED slug — one hop, the namesake's qualifier included", async () => {
     const asked: string[] = [];
     expect(await hop("/de/ort/05315000-koeln", "place-ags", asked)).toBe("/de/place/koeln");
     expect(await hop("/en/place/05315000-cologne", "place-ags", asked)).toBe("/en/place/koeln");
     expect(await hop("/tr/place/07316000", "place-ags", asked)).toBe("/tr/place/neustadt-an-der-weinstrasse");
-    expect(asked).toEqual(["05315000", "05315000", "07316000"].map((a) => `http://digest/internal/place/key?ags=${a}`));
+    expect(asked).toEqual(["05315000", "05315000", "07316000"]);
     for (const to of ["/de/place/koeln", "/tr/place/neustadt-an-der-weinstrasse"]) {
       expect(isLegacy(to), to).toBe(false);
       expect(isPlaceSlug(to.split("/").at(-1)!)).toBe(true);
     }
   });
-  it("a Gemeinde the digest does not know, or a digest that does not answer, passes the request on — nothing counted", async () => {
-    for (const o of [{}, { status: 500 }, { throws: true }] as const) {
+  it("a Gemeinde the API does not know, an API that does not answer, or none, passes the request on — nothing counted", async () => {
+    for (const api of [apiOf(200), apiOf(500), undefined]) {
       const before = lines.filter((l) => l.includes("legacy_redirect")).length;
-      expect(await legacyRedirect(u("/de/ort/09999999-x"), opts([], o))).toBeNull();
-      if (o !== undefined && Object.keys(o).length > 0) expect(await legacyRedirect(u("/de/ort/05315000-koeln"), opts([], o))).toBeNull();
+      expect(await legacyRedirect(u("/de/ort/09999999-x"), opts(), undefined, api)).toBeNull();
+      if (api !== undefined) expect(await legacyRedirect(u("/de/ort/05315000-koeln"), opts(), undefined, apiOf(500))).toBeNull();
       expect(lines.filter((l) => l.includes("legacy_redirect")).length).toBe(before);
     }
   });
@@ -253,7 +256,7 @@ describe("#1166: the lookup and the page after it share the request's two second
     it(`${rule}: a lookup gets only what is left of the request's budget, not a fresh 2 s`, async () => {
       vi.useFakeTimers();
       let done = false;
-      void legacyRedirect(u(path), { baseUrl: "http://digest", timeoutMs: 2_000, fetchImpl: hang }, Date.now() + 300).then(() => (done = true));
+      void legacyRedirect(u(path), { baseUrl: "http://digest", timeoutMs: 2_000, fetchImpl: hang }, Date.now() + 300, createApiCache({ baseUrl: API_BASE, fetchImpl: hang as never, env: {} })).then(() => (done = true));
       await vi.advanceTimersByTimeAsync(300);
       expect(done).toBe(true);
     });

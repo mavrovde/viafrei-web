@@ -12,7 +12,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { createApiCache } from "../src/api/cache.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearHeldExits, clearSitemapApiCache, exitEntriesOf, exitListed, warmExitCatalogue, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
-import { fetchExitRegister, fetchMotorwayList } from "../src/lib/motorway.js";
 import { fetchStationList } from "../src/lib/station.js";
 import { fetchRoadList } from "../src/lib/road-page.js";
 import { fetchStateList } from "../src/lib/state-page.js";
@@ -54,6 +53,12 @@ const DIGEST: Readonly<Record<string, string>> = {
   "/internal/road/list": "b51\t2026-11-01\nnw/l249\t2026-11-02\n",
   "/internal/state/list": STATES.map((s) => `${s.slug}\t${ROWS.states.find((r) => r.slug === s.slug)?.lastModified?.slice(0, 10) ?? ""}\n`).join(""),
 };
+/** The exits as the digest's register stated the same rows (its days: the Berlin day). */
+const REGISTER_EXITS = [
+  { road: "A1", slug: "exit-1-hamburg-horn", day: "2026-12-01" },
+  { road: "A1", slug: "exit-2-hamburg-billstedt", day: null },
+  { road: "A7", slug: "exit-nesselwang", day: "2026-12-01" },
+];
 const ROADS = (snapshotOf<{ data: { road: string }[] }>("listMotorways")?.data ?? []).map((m) => m.road);
 const digestHtml = (path: string): string | null =>
   path === "/internal/place/index"
@@ -107,8 +112,8 @@ describe("the same input rows give the same files as the digest's lists", () => 
     const { cache, m } = apiOf();
     const places = must(placeSlugsOf(must(await readCatalogue(cache, "places"))));
     expect(placesLangXml(lang, places)).toBe(placesLangXml(lang, must(await fetchPlaceIndex(digest)).map((p) => p.slug)));
-    expect(motorwaysLangXml(lang, must(await readMotorwayRoads(cache)))).toBe(motorwaysLangXml(lang, must(await fetchMotorwayList(digest))));
-    expect(exitsLangXml(lang, exitEntriesOf(must(await readCatalogue(cache, "exits"))))).toBe(exitsLangXml(lang, must(await fetchExitRegister(digest))));
+    expect(motorwaysLangXml(lang, must(await readMotorwayRoads(cache)))).toBe(motorwaysLangXml(lang, ROADS));
+    expect(exitsLangXml(lang, exitEntriesOf(must(await readCatalogue(cache, "exits"))))).toBe(exitsLangXml(lang, REGISTER_EXITS));
     expect(stationsLangXml(lang, must(stationEntriesOf(must(await readCatalogue(cache, "stations")))))).toBe(stationsLangXml(lang, must(await fetchStationList(digest))));
     expect(roadsLangXml(lang, must(roadEntriesOf(must(await readCatalogue(cache, "roads")))))).toBe(roadsLangXml(lang, must(await fetchRoadList(digest))));
     expect(statesLangXml(lang, must(stateEntriesOf(must(await readCatalogue(cache, "states")))))).toBe(statesLangXml(lang, must(await fetchStateList(digest))));
@@ -246,8 +251,8 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     expect(files.map((f) => f.status)).toEqual([200, 200, 200, 200, 200, 200]);
     expect(files.map((f) => f.text)).toEqual([
       placesLangXml(lang, must(await fetchPlaceIndex(digest)).map((p) => p.slug)),
-      motorwaysLangXml(lang, must(await fetchMotorwayList(digest))),
-      exitsLangXml(lang, must(await fetchExitRegister(digest))),
+      motorwaysLangXml(lang, ROADS),
+      exitsLangXml(lang, REGISTER_EXITS),
       stationsLangXml(lang, must(await fetchStationList(digest))),
       roadsLangXml(lang, must(await fetchRoadList(digest))),
       statesLangXml(lang, must(await fetchStateList(digest))),

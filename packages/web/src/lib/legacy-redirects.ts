@@ -13,9 +13,9 @@
  * `src/middleware.ts`; its test is `test/legacy-redirects.test.ts`. Removing
  * it is: this file, its test, the middleware's call, the `legacy` rows of
  * `scripts/site-pages.txt` (generated from `LEGACY_FIXED` below by
- * `scripts/site-map.ts`), and the two helpers it reads in the digest — the
- * `?ags=` direction of `/internal/place/key` and the BASt-code arm of
- * `filterOf` (both marked "#898").
+ * `scripts/site-map.ts`), and the helper it reads in the digest — the
+ * BASt-code arm of `filterOf` (marked "#898"). The place-ags rule reads the
+ * API's `getPlaceByAgs`.
  *
  * Every hit is COUNTED: one line on stderr, `{"kind":"legacy_redirect","key":<rule>}`,
  * the rule's name and nothing else — no address, no query value, no client
@@ -49,7 +49,7 @@ import { isPlaceSlug, placePath, placesByName } from "../site/places.js";
 import { cachedPlaceIndex } from "./place-page.js";
 import { canonicalMotorway, motorwayPath } from "../site/motorways.js";
 import { logLine } from "./log.js";
-import { getFragment } from "./place.js";
+import { apiLangOf } from "../api/client.js";
 import type { ApiCache } from "../api/cache.js";
 import { readBlock } from "../blocks/common.js";
 import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
@@ -176,12 +176,21 @@ async function stretchPathOf(api: ApiCache, lang: Lang, road: string, params: UR
   return `${motorwayPath(lang, road)}${c.path}` as `/${string}`;
 }
 
+/** place-ags: the stored place slug of a Gemeinde code, from viafrei-api (`/v1/places/by-ags/{ags}`); null when none. */
+async function placeSlugOfAgs(api: ApiCache, lang: Lang, ags: string, timeoutMs: number | undefined): Promise<string | null> {
+  const r = await api.get<unknown>("/v1/places/by-ags/{ags}", { ags }, { apiLang: apiLangOf(lang), ...(timeoutMs === undefined ? {} : { timeoutMs }) });
+  if (r.state !== "fresh" && r.state !== "stale") return null;
+  const d = r.envelope.data;
+  const slug = typeof d === "object" && d !== null ? (d as Record<string, unknown>)["slug"] : null;
+  return typeof slug === "string" && isPlaceSlug(slug) ? slug : null;
+}
+
 async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>, o: TileFetchOptions, api: ApiCache | undefined): Promise<Response | null> {
   try {
     if (d.rule === "place-ags") {
-      const r = await getFragment(`${o.baseUrl}/internal/place/key?ags=${d.ags}`, o, /^<p class="place-slug">/, "</p>");
-      const slug = r.ok ? /^<p class="place-slug">([a-z0-9-]{1,80})<\/p>$/.exec(r.html.trim())?.[1] : undefined;
-      if (slug === undefined) return null;
+      // the stored slug the API names for the code (`getPlaceByAgs`); none, no API or no answer: passed on
+      const slug = api === undefined ? null : await placeSlugOfAgs(api, d.lang, d.ags, o.timeoutMs);
+      if (slug === null) return null;
       countLegacyHit(d.rule);
       return moved(placePath(d.lang, slug));
     }
