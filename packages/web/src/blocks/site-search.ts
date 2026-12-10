@@ -94,6 +94,11 @@ export type SearchHit = {
    * it stands the ODbL § 4.6 offer its read's attribution gives (`shareAlikeOffer`), not only the credit line.
    */
   readonly derived?: true;
+  /**
+   * #1158: a station's point (`pt:<lat>,<lon>`, `listStations`), in the header's list only: the line then links its
+   * page with its point and kind beside it, and the location island keeps it as a station with that page.
+   */
+  readonly at?: string;
 };
 
 export type ApiSearchAsk = { readonly full: false } | { readonly full: true; readonly kind: ApiSearchKind | null; readonly page: number };
@@ -127,6 +132,51 @@ export function within<T>(p: Promise<T>, ms: number): Promise<T | typeof LATE> {
       },
     );
   });
+}
+
+/** A point as the location island keys it (`pt:<lat>,<lon>`, at most six decimals); null for no position in range. */
+export function pointKey(lat: number | null, lon: number | null): string | null {
+  if (lat === null || lon === null || Math.abs(lat) >= 100 || Math.abs(lon) >= 1000) return null;
+  return `pt:${String(Number(lat.toFixed(6)))},${String(Number(lon.toFixed(6)))}`;
+}
+
+/**
+ * #1158: the railway stations a query names with their points (`listStations` `q`, `railway`), by their page's path:
+ * a station line of the header's list carries its point, so the island keeps it as a station. Null when the read
+ * failed or missed `ms`: the lines are then ordinary links. What was typed is the visitor's: never stored.
+ */
+async function stationPointsOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number): Promise<ReadonlyMap<string, string> | null> {
+  const r = await within(readTyped(o.cache, lang, "/v1/stations", { q: q.text, railway: true }, ms), ms);
+  if (r === LATE || r === null) return null;
+  const out = new Map<string, string>();
+  for (const x of arr(r.data)) {
+    const loc = isObj(x) && isObj(x["location"]) ? x["location"] : null;
+    const slug = loc === null || !isObj(x) ? null : str(x["slug"]);
+    const at = loc === null ? null : pointKey(num(loc["lat"]), num(loc["lon"]));
+    if (slug !== null && isStationSlug(slug) && at !== null && !out.has(stationPath(lang, slug))) out.set(stationPath(lang, slug), at);
+  }
+  return out;
+}
+
+/** The nearest spellings of a search that found nothing, with the read whose credits their names owe. */
+export type NearestSpellings = { readonly names: readonly string[]; readonly read: BlockRead };
+
+/**
+ * 2.5.8 (AC 4): the names nearest what was typed when the search found nothing — `listMotorways` `q`'s `suggestions`
+ * (the junction names nearest its spelling, nearest first; the API caps how many). Asked only for a text (a number
+ * names motorways, never a spelling), within `ms`; null when none is given, the read failed or missed the deadline.
+ * What was typed is the visitor's, so the answer is never stored.
+ */
+export async function nearestSpellings(lang: Lang, raw: string, o: ApiSearchOptions, ms: number): Promise<NearestSpellings | null> {
+  const text = raw.trim();
+  if (text === "" || /\d/u.test(text)) return null;
+  const a = await within(o.cache.get<unknown>(MOTORWAYS_PATH, { q: text }, { apiLang: apiLangOf(lang), timeoutMs: ms, visitor: true }), ms);
+  if (a === LATE) return null;
+  const read = frameOf(a);
+  const e: unknown = a.state === "fresh" || a.state === "stale" ? a.envelope : null;
+  if (read === null || !isObj(e)) return null;
+  const names = [...new Set(arr(e["suggestions"]).flatMap((x) => str(x) ?? []))];
+  return names.length === 0 ? null : { names, read };
 }
 
 /** A held list: read as the German site (one copy for every language: names and codes only), with its own long deadline. */
@@ -400,7 +450,7 @@ export function itemHtml(h: SearchHit): string {
   const where = h.where.filter((x) => x.trim() !== "");
   const alt = h.alt === undefined ? "" : ` <a class="ss-alt" href="${esc(h.alt)}"></a>`;
   return (
-    `<li class="place-sug place-sug--${h.kind}"><a class="place-opt" href="${esc(h.href)}">` +
+    `<li class="place-sug place-sug--${h.kind}"><a class="place-opt" href="${esc(h.href)}"${h.at === undefined ? "" : ` data-at="${esc(h.at)}" data-kind="${h.kind}"`}>` +
     `<span class="place-opt__name" translate="no">${esc(h.name)}</span>` +
     (where.length === 0 ? "" : ` <span class="place-opt__where">· <span translate="no">${where.map((x) => esc(x)).join(", ")}</span></span>`) +
     `</a>${alt}</li>`
@@ -432,6 +482,8 @@ export type ApiSearchOptions = {
   readonly cache: ApiCache;
   /** The deadline of each kind; the digest's (`SEARCH_SUGGEST_DEADLINE_MS`, `SEARCH_RESULTS_DEADLINE_MS`) by default. */
   readonly deadlineMs?: number;
+  /** #1158: the header's list — each station found carries its point (`SearchHit.at`) where `listStations` gives one. */
+  readonly stationPoints?: boolean;
 };
 
 /** The ask's slice of each kind: a suggestion list's first few, or a results page's page. */
@@ -651,11 +703,18 @@ function searchAsks(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: number,
   if (want("motorway")) asks.push({ kinds: ["motorway"], run: async () => ({ motorway: motorwayHits(lang, need(await readHeld(o.cache, MOTORWAYS_PATH, {})), q) }) });
   if (want("road")) asks.push({ kinds: ["road"], run: async () => ({ road: roadHits(lang, await roadIdsOf(o), q.text) }) });
   if (want("exit")) asks.push({ kinds: ["exit"], run: async () => ({ exit: await exitHitsOf(lang, q, o, ms) }) });
+  // #1158: the stations' points, asked beside the held catalogue (never after it), for the header's list only
+  const pointsOf = want("station") && o.stationPoints === true ? stationPointsOf(lang, q, o, ms) : Promise.resolve(null);
   if (want("station")) asks.push({ kinds: ["station"], run: async () => {
     const r = need(await readHeldCatalogue(o.cache, "stations"));
     // a catalogue whose entries carry no name (`CatalogueEntry.name` null on every entry) finds nothing: missing, never guessed
     if (!namesStations(r.data)) throw new Error("the stations' catalogue names no station");
-    return { station: stationHits(lang, stationIndex(r.data), r, q) };
+    const hits = stationHits(lang, stationIndex(r.data), r, q);
+    const points = hits.length > 0 ? await pointsOf : null;
+    return { station: points === null ? hits : hits.map((h): SearchHit => {
+      const at = points.get(h.href);
+      return at === undefined ? h : { ...h, at };
+    }) };
   } });
   // places, areas and points of interest: the digest's ONE place list (viafrei-web#90), asked once for any of them
   if (PLACE_LIST_KINDS.some(want)) asks.push({ kinds: PLACE_LIST_KINDS, run: () => placeListOf(lang, q, o, ms) });

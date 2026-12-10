@@ -17,7 +17,8 @@ import { pageMeta } from "../site/meta.js";
 import { PAGES, pathFor, type Lang, type PageId } from "../site/pages.js";
 import { isSearchQuery, searchPath } from "../site/search.js";
 import { esc } from "./answer-html.js";
-import { apiSiteSearch, type ApiSearchOptions } from "../blocks/site-search.js";
+import { apiSiteSearch, nearestSpellings, SEARCH_RESULTS_DEADLINE_MS, SEARCH_SUGGEST_DEADLINE_MS, type ApiSearchOptions, type NearestSpellings } from "../blocks/site-search.js";
+import { contextOf, creditsOf } from "../blocks/common.js";
 
 /** The searched kinds (viafrei-api's), in their tie order, then the shell's own. */
 export const SEARCHED_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -44,7 +45,7 @@ export type Results = {
   readonly groups: readonly Group[];
   readonly partial: readonly Kind[];
   readonly credits: string;
-  /** 2.5.8 (AC 4): the digest's nearest-spelled place, read in the same answer, when it found nothing else. */
+  /** 2.5.8 (AC 4): the names nearest what was typed, when the search found nothing and left nothing out. */
   readonly nearest?: Nearest | null;
 };
 
@@ -157,14 +158,14 @@ export function renderResults(lang: Lang, q: string, r: Results, ask: RenderAsk)
   return `<div class="place-suggest site-results">${sections.join("")}${partial}${all}${r.credits}</div>`;
 }
 
-/** The empty state: said in words, with the nearest-spelled place (when one answers) and the motorway index. */
+/** The empty state: said in words, with the nearest spellings (when the API gives some) and the motorway index. */
 export function renderNone(lang: Lang, q: string, nearest: Nearest | null): string {
   const near = nearest === null ? "" : `<p>${esc(t(lang, "search.nearest"))}</p><ul class="place-suggest__list">${withAltLabels(nearest.item, lang)}</ul>`;
   const index = `<p><a href="${esc(pathFor("motorways", lang))}">${esc(t(lang, "search.motorwayIndex"))}</a></p>`;
   return `<div class="place-suggest site-results ss-none"><p class="ss-none__say">${esc(t(lang, "search.none", { q: q.trim() }))}</p>${near}${index}${nearest?.credits ?? ""}</div>`;
 }
 
-/** The nearest-spelled place: its list item and the credit line its name owes. */
+/** The nearest spellings: their list items and the credit lines their names owe. */
 export type Nearest = { readonly item: string; readonly credits: string };
 
 /**
@@ -191,5 +192,16 @@ export async function siteSearch(lang: Lang, q: string, ask: RenderAsk, api: Api
   const per = ask.mode === "suggest" ? SUGGEST_PER_KIND : RESULTS_PER_PAGE;
   const from = ask.mode === "page" ? (ask.page - 1) * RESULTS_PER_PAGE : 0;
   const own = webGroups(lang, q, want, from, per);
-  return { groups: [...d.groups, ...own], partial: d.partial, credits: d.credits, nearest: d.nearest ?? null };
+  const groups = [...d.groups, ...own];
+  // 2.5.8 (AC 4): nothing found and nothing left out — the names nearest what was typed, asked only now
+  const ms = api.deadlineMs ?? (ask.mode === "page" ? SEARCH_RESULTS_DEADLINE_MS : SEARCH_SUGGEST_DEADLINE_MS);
+  const nearest = searched && groups.length === 0 && d.partial.length === 0 ? nearestOf(lang, await nearestSpellings(lang, q, api, ms)) : null;
+  return { groups, partial: d.partial, credits: d.credits, nearest };
+}
+
+/** The nearest spellings as the empty state lists them: each a search for that name, then the credit lines their read owes. */
+export function nearestOf(lang: Lang, n: NearestSpellings | null): Nearest | null {
+  if (n === null) return null;
+  const item = n.names.map((name) => `<li class="place-sug place-sug--exit"><a class="place-opt" href="${esc(searchHref(lang, name))}"><span class="place-opt__name" translate="no">${esc(name)}</span></a></li>`).join("");
+  return { item, credits: creditsOf(contextOf(lang, n.read)) };
 }

@@ -59,6 +59,7 @@ export function mergeSuggest(lang: Lang, q: string, site: Results | null): strin
 export async function headerSuggest(lang: Lang, q: string, api: ApiSearchOptions): Promise<string | null> {
   const typed = q.trim();
   if (typed.length < 2 || typed.length > 80) return null;
-  const s = await siteSearch(lang, typed, { mode: "suggest" }, { ...api, deadlineMs: Math.min(api.deadlineMs ?? SEARCH_SUGGEST_DEADLINE_MS, HEADER_SUGGEST_TIMEOUT_MS) });
+  // #1158: a station line carries its point and kind, so the location island keeps it as a station with its page
+  const s = await siteSearch(lang, typed, { mode: "suggest" }, { ...api, stationPoints: true, deadlineMs: Math.min(api.deadlineMs ?? SEARCH_SUGGEST_DEADLINE_MS, HEADER_SUGGEST_TIMEOUT_MS) });
   return mergeSuggest(lang, typed, s);
 }

@@ -32,6 +32,6 @@ export async function resolveSearchPage(lang: Lang, params: URLSearchParams, api
   const r = await siteSearch(lang, q, { mode: "page", kind, page }, { ...api, deadlineMs: Math.min(api.deadlineMs ?? SEARCH_RESULTS_DEADLINE_MS, SEARCH_PAGE_TIMEOUT_MS) });
   if (r !== null && r.groups.length > 0) return { q, html: renderResults(lang, q, r, { mode: "page", kind, page }) };
   const partial = r !== null && r.partial.length > 0 ? `<p class="ss-partial">${esc(t(lang, "search.partial"))}</p>` : "";
-  // 2.5.8 (AC 4): the nearest spelling came in the same answer — no second ask of the digest on the empty path
+  // 2.5.8 (AC 4): the nearest spellings came with the answer (`siteSearch` asks them only when nothing was found)
   return { q, html: renderNone(lang, q, r?.nearest ?? null).replace(/<\/div>$/, `${partial}</div>`) };
 }
