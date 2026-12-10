@@ -12,7 +12,11 @@
 .stpage__card { scroll-margin-top: var(--s-4); }
 .stpage__lead, .stpage__block { margin: 0 0 var(--s-2); }
 .stpage__h3 { font-size: var(--fs-1); margin: var(--s-3) 0 var(--s-1); }
-.stpage__scroll { position: relative; overflow-x: auto; max-width: 100%; }
+/* The live board's own box is its container, so below 34em (a phone, a narrow tablet, a desktop narrower than about 1080 px; at 1280 px
+   the box is 701 px) its departures take the site's
+   two-line layout like every other board; wider it stays the one-line table, scrolled here. With no container the table
+   was squeezed into the box and the destination got what was left (31 px at 390 px: one letter a line, 2 487 px tall). */
+.stpage__scroll { position: relative; overflow-x: auto; max-width: 100%; container-type: inline-size; }
 .stpage__table { border-collapse: collapse; width: 100%; font-size: var(--fs-0); }
 .stpage__table th, .stpage__table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 1px solid var(--line); vertical-align: top; }
 .stpage__fact--yes { font-weight: var(--weight-strong); }

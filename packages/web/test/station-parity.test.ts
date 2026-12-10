@@ -305,6 +305,31 @@ describe("the station section is styled only as the station page", () => {
     for (const c of cls.filter((x) => x !== "stpage")) expect(css).not.toMatch(new RegExp(`\\.${esc(c)}(?![-\\w])`));
     expect(cls).not.toContain("station");
   });
+
+  // Prod 2026-12-10, 0.11.8: with the section fixed, the live board still had no container. `.stlive__card` is
+  // deliberately none, so the board stayed a five-column table squeezed into a 324 px box and the destination got
+  // 31 px, one letter a line. Every board on the page needs an ancestor the CSS makes an inline-size container,
+  // or the phone layout (`@container (max-width: 34em)`) never applies to it.
+  it("gives every departure board a container, so a phone gets the two-line board", () => {
+    const css = ["site.css", "station-page.css"]
+      .map((f) => readFileSync(new URL(`../src/styles/${f}`, import.meta.url), "utf8"))
+      .join("\n")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
+    const containers = new Set<string>();
+    for (const m of css.matchAll(/([^{}]+)\{[^}]*container-type:\s*inline-size[^}]*\}/g))
+      for (const sel of (m[1] ?? "").split(",")) {
+        const name = /^\s*\.([\w-]+)\s*$/.exec(sel)?.[1];
+        if (name) containers.add(name);
+      }
+    expect(containers).toContain("stpage__scroll");
+    const boards = all(render("de"), "table.pcard__board");
+    expect(boards.length).toBeGreaterThan(0);
+    for (const b of boards) {
+      let p = b.parent;
+      while (p && !(p.attrs.class ?? "").split(/\s+/).some((c) => containers.has(c))) p = p.parent;
+      expect(p, `a board with no container (inside ${b.parent?.attrs.class ?? "?"})`).not.toBeNull();
+    }
+  });
 });
 
 // ---------------------------------------------------------------- parking and charging
