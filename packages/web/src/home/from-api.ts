@@ -41,7 +41,15 @@ export type ApiTileOptions = {
 const NATIONAL_TILES: ReadonlySet<EmbeddedTileId> = new Set<EmbeddedTileId>(["charging", "lorry", "carparks", "lifts"]);
 const NO_ANSWER = "api: no answer";
 
-const result = (id: TileResult["id"], r: Rendered, cadenceSeconds: number | null): TileResult => ({ id, fetched: "ok", html: r.html, cadenceSeconds, credits: r.credits });
+/** A rendered tile or fact as the page's result; one naming a source with no credit line says no credits (`null`, #1190 B7). */
+const result = (id: TileResult["id"], r: Rendered, cadenceSeconds: number | null): TileResult => ({
+  id,
+  fetched: "ok",
+  html: r.html,
+  cadenceSeconds,
+  credits: r.uncredited === true ? null : r.credits,
+  ...(r.sourceUrls === undefined ? {} : { creditSourceUrls: r.sourceUrls }),
+});
 
 /** What the home asks GET /v1/germany/now for: every live tile but fuel, which GET /v1/fuel/national answers. */
 export const NOW_NEEDS = HOME_NEEDS.filter((id) => id !== "fuel");
@@ -85,10 +93,11 @@ export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<
     o.fuel === false ? Promise.resolve(null) : readFuelNational(o.cache, t),
   ]);
   const page = pageFromApi(lang, national, now, motorways, fuel);
-  const facts = FACTS.flatMap((id): TileResult[] => {
+  // #992: every fact, in strip order; one the API did not answer (and no kept copy stands in for) is its error result,
+  // which the business page shows as its error state and the home leaves out (`NationalBand.astro`)
+  const facts = FACTS.map((id): TileResult => {
     const got = page.facts.find((f) => f.id === `fact-${id}`) ?? { id: `fact-${id}`, fetched: "error", html: "", cadenceSeconds: null, reason: NO_ANSWER };
-    const r = withKept(got, `fact-${id}`, lang);
-    return r.fetched === "ok" ? [r] : [];
+    return withKept(got, `fact-${id}`, lang);
   });
   return {
     ...(Object.fromEntries(EMBEDDED_TILES.map((id) => [id, id === "fuel" ? page.fuel : withKept(page[id], `tile-${id}`, lang)])) as Record<EmbeddedTileId, TileResult>),

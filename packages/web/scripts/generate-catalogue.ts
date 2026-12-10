@@ -67,13 +67,19 @@ export type Catalogue = {
  *   - `contractReleases`: the newest releases whose CHANGELOG block names a tool, at most `CONTRACT_RELEASES` — the
  *     version, its date and the tools it names, never the block's English prose;
  *   - `errors`: the JSON-RPC codes a client meets, from the server's own constants;
- *   - `licenceClasses`: each credited source's licence class (`src/site/licence-classes.ts`).
+ *   - `licenceClasses`: each credited source's licence class (`src/site/licence-classes.ts`);
+ *   - `licenceClassesBySourceUrl`: the same classes by the page the register names for the source (its `url`), where
+ *     every register row naming that page is in one class. viafrei-api credits a source family by its own id, not the
+ *     register's, and states that page as the line's `sourceUrl` ("the page the source register names for the
+ *     family"): the business page's gate (#1190) classes an API credit by it. A page whose rows differ in class, or a
+ *     family the API states no such page for, is classed nowhere, so the gate refuses it.
  */
 export type Contract = {
   readonly tools: readonly { readonly name: string; readonly args: readonly ToolArg[]; readonly schema: Readonly<Record<string, unknown>> }[];
   readonly contractReleases: readonly { readonly version: string; readonly date: string; readonly tools: readonly string[] }[];
   readonly errors: { readonly rateLimited: number; readonly sessionNotFound: number };
   readonly licenceClasses: Readonly<Record<string, LicenceClass>>;
+  readonly licenceClassesBySourceUrl: Readonly<Record<string, LicenceClass>>;
 };
 
 export type ToolArg = { readonly name: string; readonly type: string; readonly required: boolean; readonly enum?: readonly string[] };
@@ -180,7 +186,18 @@ export function buildContract(): Contract {
     contractReleases: contractReleasesOf(changelog, was.tools.map((t) => t.name)),
     errors: was.errors,
     licenceClasses: Object.fromEntries(Object.entries(ATTRIBUTION).filter(([, row]) => !holdsNoData(row)).map(([id, row]) => [id, licenceClassOf(row)])),
+    licenceClassesBySourceUrl: classesBySourceUrl(),
   };
+}
+
+/** Each register page's licence class, where every row naming it is in one class (`Contract.licenceClassesBySourceUrl`). */
+function classesBySourceUrl(): Readonly<Record<string, LicenceClass>> {
+  const by = new Map<string, Set<LicenceClass>>();
+  for (const row of Object.values(ATTRIBUTION)) {
+    if (holdsNoData(row) || typeof row.url !== "string" || row.url === "") continue;
+    by.set(row.url, (by.get(row.url) ?? new Set<LicenceClass>()).add(licenceClassOf(row)));
+  }
+  return Object.fromEntries([...by].filter(([, cs]) => cs.size === 1).map(([url, cs]) => [url, [...cs][0]!] as const).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

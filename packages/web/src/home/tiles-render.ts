@@ -202,8 +202,25 @@ function attributionsOf(c: RenderContext, families: readonly string[]): readonly
 
 const creditsHtml = (c: RenderContext, list: readonly Attribution[]): string => list.map((a) => creditLine(c, a) + adapterLine(c, a)).join("");
 
-/** One rendered tile, with the families its credit lines name. */
-export type Rendered = { readonly html: string; readonly credits: readonly string[]; readonly state: RenderedState; readonly outcome: Outcome };
+/**
+ * One rendered tile, with the families its credit lines name, and for each the page the source register names for it
+ * (the line's `sourceUrl`, null when the API states none): the business page classes an API credit by it (#1190).
+ */
+export type Rendered = {
+  readonly html: string;
+  readonly credits: readonly string[];
+  readonly sourceUrls?: Readonly<Record<string, string | null>>;
+  readonly state: RenderedState;
+  readonly outcome: Outcome;
+  /** It names a source the answer carries no credit line for, so it shows nothing: a page that judges credits leaves it out (#1190, B7). */
+  readonly uncredited?: true;
+};
+
+/** A tile with nothing to show because a source it names has no credit line in the answer. */
+const uncredited = (r: Rendered): Rendered => ({ ...r, uncredited: true });
+
+/** Each credited family's register page (`Rendered.sourceUrls`). */
+const sourceUrlsOf = (list: readonly Attribution[]): Readonly<Record<string, string | null>> => Object.fromEntries(list.map((a) => [a.family, a.sourceUrl]));
 
 type Piece = {
   readonly title: string;
@@ -230,7 +247,7 @@ function section(id: string, c: RenderContext, p: Piece): Rendered {
     credits: (p.creditHtml ?? creditsHtml(c, p.credits)) === "" ? [] : [raw((p.creditHtml ?? creditsHtml(c, p.credits)) + looseNotes(c))],
     ...(p.outcome === "ok" ? {} : { attrs: { "data-outcome": p.outcome } }),
   });
-  return { html, credits: p.credits.map((a) => a.family), state: p.state, outcome: p.outcome };
+  return { html, credits: p.credits.map((a) => a.family), sourceUrls: sourceUrlsOf(p.credits), state: p.state, outcome: p.outcome };
 }
 
 /** A part that shows nothing: its state, its word and its sentence; no figure, no body, no credit. */
@@ -245,7 +262,7 @@ function framed<P extends PartBase & { readonly figures?: unknown }>(id: string,
   const seen = aged(part.seen, c.heldS);
   if (part.outcome !== "ok" || part.figures === undefined) return quietTile(id, c, title, part.outcome === "ok" ? "unavailable" : part.outcome, seen);
   const credits = attributionsOf(c, part.sources);
-  if (credits === null) return quietTile(id, c, title, "unavailable", null);
+  if (credits === null) return uncredited(quietTile(id, c, title, "unavailable", null));
   return { part: part as P & { readonly figures: NonNullable<P["figures"]> }, credits, seen };
 }
 const isRendered = (x: object): x is Rendered => "html" in x;
@@ -446,7 +463,7 @@ function placesTile(c: RenderContext, id: keyof typeof PLACES, part: NowTiles["c
   if (counts.length > 0 && counts.every((e) => e.statusOnly)) return null;
   if (counts.length === 0) return quietTile(id, c, title, "empty", f.seen);
   const byFamily = attributionsOf(c, counts.map((e) => e.sourceFamily));
-  if (byFamily === null) return quietTile(id, c, title, "unavailable", null);
+  if (byFamily === null) return uncredited(quietTile(id, c, title, "unavailable", null));
   const count = (e: NowSourceCount): number => e.units ?? e.sites;
   const rows = counts.map((e) => ({ ...e, seen: aged(e.seen, c.heldS) })).sort((a, b) => count(b) - count(a) || a.sourceFamily.localeCompare(b.sourceFamily, "en"));
   const lead = rows[0]!;
@@ -656,7 +673,7 @@ function punctualityTile(c: RenderContext, part: NowTiles["punctuality"]): Rende
     delfi,
   );
   const html = `<section class="tile is-${state}" id="tile-punctuality" aria-labelledby="${titleId}"><div class="tile__panels">${headline}${cities}${lands}</div></section>`;
-  return { html, credits: f.credits.map((a) => a.family), state, outcome: "ok" };
+  return { html, credits: f.credits.map((a) => a.family), sourceUrls: sourceUrlsOf(f.credits), state, outcome: "ok" };
 }
 
 function stationTile(c: RenderContext, part: NowTiles["station"]): Rendered {
@@ -835,5 +852,8 @@ export function renderFact(id: HomeFactId, facts: NowFacts, c: RenderContext): R
     (shown === "ok" || shown === "empty" ? "" : stateNote(c.lang, shown, state)) +
     (lines === "" ? "" : `<footer class="tile__foot">${lines}</footer>`) +
     `</section>`;
-  return { html, credits: lines === "" ? [] : (credits ?? []).map((a) => a.family), state, outcome: shown };
+  const shownCredits = lines === "" ? [] : (credits ?? []);
+  // an answered fact naming a source with no credit line in the answer shows nothing: a page that judges credits leaves it out
+  const noLine = part !== undefined && part.outcome === "ok" && part.figures !== undefined && credits === null;
+  return { html, credits: shownCredits.map((a) => a.family), sourceUrls: sourceUrlsOf(shownCredits), state, outcome: shown, ...(noLine ? { uncredited: true as const } : {}) };
 }

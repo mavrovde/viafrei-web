@@ -655,8 +655,28 @@ function listsHtml(lang: Lang, road: string, cards: readonly string[], checkedAt
   return `<h2 class="motorway__h2" id="mw-lists">${esc(fill(BLOCKS_COPY[lang].mw.page.listsHead, { road: "\u0000" })).replace("\u0000", nameHtml(road))}</h2>${laid.html}`;
 }
 
-const exitAttrsOf = (lang: Lang, road: string, exit: Junction | null): string =>
-  exit === null ? "" : ` data-exit="${esc(exit.name)}" data-exit-lat="${exit.lat.toFixed(5)}" data-exit-lon="${exit.lon.toFixed(5)}" data-canonical="${esc(motorwayExitPath(lang, road, junctionSlug(exit)))}"`;
+/** An interchange's one address (#1110 item 1): the point GET /v1/motorways/{road}/exits/{exitId} names first, and the interchange's name. */
+type InterchangeHead = { readonly name: string; readonly road: string; readonly number: string | null; readonly pointName: string };
+
+/** The exit answer's `interchange` block, when the junction is one: its points, the canonical one first. */
+function interchangeOf(r: BlockRead | null): InterchangeHead | null {
+  const ix = r !== null && isObj(r.data) ? r.data["interchange"] : null;
+  if (!isObj(ix)) return null;
+  const name = ix["name"];
+  const first = arr(ix["roads"])[0];
+  if (typeof name !== "string" || !isObj(first) || typeof first["road"] !== "string" || typeof first["name"] !== "string") return null;
+  return { name, road: first["road"].toLowerCase(), number: typeof first["number"] === "string" ? first["number"] : null, pointName: first["name"] };
+}
+
+/**
+ * The exit page's head: its junction, and its one address — for an interchange, the point of the motorway its exit
+ * answer names first (the digest's `data-canonical`), under the interchange's name; else its own.
+ */
+const exitAttrsOf = (lang: Lang, road: string, exit: Junction | null, ix: InterchangeHead | null): string => {
+  if (exit === null) return "";
+  const canonical = ix === null ? motorwayExitPath(lang, road, junctionSlug(exit)) : motorwayExitPath(lang, ix.road, junctionSlug({ number: ix.number, name: ix.pointName }));
+  return ` data-exit="${esc(ix?.name ?? exit.name)}" data-exit-lat="${exit.lat.toFixed(5)}" data-exit-lon="${exit.lon.toFixed(5)}" data-canonical="${esc(canonical)}"`;
+};
 
 function pageState(cond: BlockRead, d: Conditions): BlockState {
   if (cond.stale) return "stale";
@@ -696,7 +716,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const title = exit === null ? fill(words.seo.title, { road }) : fill(words.exitSeo.title, { road, exit: exit.name });
   const description = pageDescription(lang, words, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
-  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit)} aria-labelledby="motorway-now-t">`;
+  const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;
   const placed = placedOf(d);
   const junctionHref: JunctionHref = (name, no) => {
     const j = junctionOfName(junctions, name, no);

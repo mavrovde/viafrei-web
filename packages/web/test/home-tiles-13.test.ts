@@ -12,7 +12,7 @@ import { NOW_NEEDS, fetchTilesFromApi, fuelNationalOf, pageFromApi, siteApiCache
 import { clearHomeKept } from "../src/lib/home-kept.js";
 import { asMotorwayReports, asNational, readNational, type MotorwaysRead, type National } from "../src/home/national.js";
 import { esc } from "@viafrei/design";
-import { EMBEDDED_TILES } from "../src/lib/tiles.js";
+import { EMBEDDED_TILES, FACTS } from "../src/lib/tiles.js";
 import { type Lang } from "../src/site/pages.js";
 import { stationPath } from "../src/site/stations.js";
 import { API_BASE, createApiMock, exampleOf, snapshotOf } from "./api-mock.js";
@@ -419,13 +419,14 @@ describe("the home from the API through the site cache, a missing answer from th
     expect(page.fuel).toMatchObject({ fetched: "ok", cadenceSeconds: null, credits: ["tankerkoenig"] });
     expect(page.fuel.html).toContain("fuel-nat__purpose");
     expect(page.fuel.html).toContain("Tankerkönig");
-    expect(page.facts.map((f) => f.id)).toEqual(["fact-roads", "fact-punctuality", "fact-charging"]);
+    // #992: every fact in strip order; the lorry fact the recorded answers do not carry is its error result
+    expect(page.facts.map((f) => [f.id, f.fetched])).toEqual([["fact-roads", "ok"], ["fact-punctuality", "ok"], ["fact-charging", "ok"], ["fact-lorry", "error"]]);
     expect(page.pending.transit).toBeNull();
     const direct = pageFromApi("en", { national: nationalOf(), heldMs: 0 }, { now: base(), heldMs: 0 }, motorwaysOf());
     expect(page.lifts.html).toBe(direct.lifts.html);
   });
 
-  it("when no answer arrives: each tile and fact the home kept, the others the error tile and left out", async () => {
+  it("when no answer arrives: each tile and fact the home kept, the others their error result", async () => {
     clearHomeKept();
     const good = await fetchTilesFromApi("en", { cache: cacheOf(false).cache, timeoutMs: 2_000 });
     const down = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000 });
@@ -442,13 +443,14 @@ describe("the home from the API through the site cache, a missing answer from th
       }
     }
     expect(down.lifts.kept).toBe(true);
+    // every fact in strip order (#992): one that answered was kept and stands in, the others are their error result
     expect(down.facts.map((f) => f.id)).toEqual(good.facts.map((f) => f.id));
-    expect(down.facts.every((f) => f.kept === true)).toBe(true);
-    // with nothing kept, a page without any answer: every tile its error tile, no fact
+    for (const [i, f] of down.facts.entries()) expect(f.fetched === "ok" ? f.kept : f.fetched, f.id).toBe(good.facts[i]!.fetched === "ok" ? true : "error");
+    // with nothing kept, a page without any answer: every tile its error tile, every fact its error result
     clearHomeKept();
     const bare = await fetchTilesFromApi("en", { cache: cacheOf(true).cache, timeoutMs: 2_000 });
     for (const id of EMBEDDED_TILES) expect(bare[id].fetched, id).toBe("error");
-    expect(bare.facts).toEqual([]);
+    expect(bare.facts.map((f) => [f.id, f.fetched])).toEqual(FACTS.map((id) => [`fact-${id}`, "error"]));
   });
 
   it("one site cache per API origin for the life of the process", () => {

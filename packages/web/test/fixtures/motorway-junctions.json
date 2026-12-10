@@ -1,0 +1,295 @@
+{
+  "_about": "SYNTHETIC (no recorded answer holds a road's junctions: the recorded listMotorways is the national list, read without road or with_exits). The junctions listMotorways?road= adds to the recorded row of the A1 and the A7 (`exits`, MotorwayExit), and what getMotorwayExit answers for each: the e2e fixture digest's shape — the A7's first junction is the interchange it shares with the A1 (the AD at one point of both, canonical under the A1, named 'Beispielort-Nord 1' there), the rest plain junctions. Read by test/main-urls.test.ts through the API mock's respond hook.",
+  "exits": {
+    "A7": [
+      {
+        "id": "58:1:20000",
+        "kind": "interchange",
+        "km": 0.0,
+        "lat": 54.7,
+        "lon": 9.45,
+        "name": "Musterstadt-Nord 1",
+        "number": "1",
+        "order": 1,
+        "state": "01"
+      },
+      {
+        "id": "58:1:20001",
+        "kind": "junction",
+        "km": 12.4,
+        "lat": 54.45,
+        "lon": 9.45,
+        "name": "Musterstadt-Süd 2",
+        "number": "2",
+        "order": 2,
+        "state": "01"
+      },
+      {
+        "id": "58:1:20002",
+        "kind": "junction",
+        "km": 24.8,
+        "lat": 54.2,
+        "lon": 9.45,
+        "name": "Musterstadt-Ost 3",
+        "number": "3",
+        "order": 3,
+        "state": "01"
+      },
+      {
+        "id": "58:1:20003",
+        "kind": "junction",
+        "km": 37.2,
+        "lat": 53.95,
+        "lon": 9.45,
+        "name": "Musterstadt-West 4",
+        "number": "4",
+        "order": 4,
+        "state": "01"
+      },
+      {
+        "id": "58:1:20004",
+        "kind": "junction",
+        "km": 49.6,
+        "lat": 53.7,
+        "lon": 9.45,
+        "name": "Musterstadt-Mitte 5",
+        "number": "5",
+        "order": 5,
+        "state": "02"
+      },
+      {
+        "id": "58:1:20005",
+        "kind": "junction",
+        "km": 62.0,
+        "lat": 53.45,
+        "lon": 9.45,
+        "name": "Musterstadt-Nord 6",
+        "number": "6",
+        "order": 6,
+        "state": "02"
+      },
+      {
+        "id": "58:1:20006",
+        "kind": "junction",
+        "km": 74.4,
+        "lat": 53.2,
+        "lon": 9.45,
+        "name": "Musterstadt-Süd 7",
+        "number": "7",
+        "order": 7,
+        "state": "02"
+      },
+      {
+        "id": "58:1:20007",
+        "kind": "junction",
+        "km": 86.8,
+        "lat": 52.95,
+        "lon": 9.45,
+        "name": "Musterstadt-Ost 8",
+        "number": "8",
+        "order": 8,
+        "state": "02"
+      }
+    ],
+    "A1": [
+      {
+        "id": "58:1:21000",
+        "kind": "interchange",
+        "km": 0.0,
+        "lat": 54.7,
+        "lon": 9.45,
+        "name": "Beispielort-Nord 1",
+        "number": "1",
+        "order": 1,
+        "state": "01"
+      },
+      {
+        "id": "58:1:21001",
+        "kind": "junction",
+        "km": 11.0,
+        "lat": 54.6,
+        "lon": 9.7,
+        "name": "Beispielort-Süd 2",
+        "number": "2",
+        "order": 2,
+        "state": "01"
+      }
+    ]
+  },
+  "exitAnswers": {
+    "A7/58:1:20000": {
+      "road": "A7",
+      "exit": {
+        "id": "58:1:20000",
+        "number": "1",
+        "name": "Musterstadt-Nord 1",
+        "kind": "interchange"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": {
+        "kind": "interchange",
+        "name": "Beispielort-Nord 1",
+        "roads": [
+          {
+            "road": "A1",
+            "exitId": "58:1:21000",
+            "number": "1",
+            "name": "Beispielort-Nord 1"
+          },
+          {
+            "road": "A7",
+            "exitId": "58:1:20000",
+            "number": "1",
+            "name": "Musterstadt-Nord 1"
+          }
+        ]
+      }
+    },
+    "A7/58:1:20001": {
+      "road": "A7",
+      "exit": {
+        "id": "58:1:20001",
+        "number": "2",
+        "name": "Musterstadt-Süd 2",
+        "kind": "junction"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": null
+    },
+    "A7/58:1:20002": {
+      "road": "A7",
+      "exit": {
+        "id": "58:1:20002",
+        "number": "3",
+        "name": "Musterstadt-Ost 3",
+        "kind": "junction"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": null
+    },
+    "A7/58:1:20003": {
+      "road": "A7",
+      "exit": {
+        "id": "58:1:20003",
+        "number": "4",
+        "name": "Musterstadt-West 4",
+        "kind": "junction"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": null
+    },
+    "A7/58:1:20004": {
+      "road": "A7",
+      "exit": {
+        "id": "58:1:20004",
+        "number": "5",
+        "name": "Musterstadt-Mitte 5",
+        "kind": "junction"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": null
+    },
+    "A7/58:1:20005": {
+      "road": "A7",
+      "exit": {
+        "id": "58:1:20005",
+        "number": "6",
+        "name": "Musterstadt-Nord 6",
+        "kind": "junction"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": null
+    },
+    "A7/58:1:20006": {
+      "road": "A7",
+      "exit": {
+        "id": "58:1:20006",
+        "number": "7",
+        "name": "Musterstadt-Süd 7",
+        "kind": "junction"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": null
+    },
+    "A7/58:1:20007": {
+      "road": "A7",
+      "exit": {
+        "id": "58:1:20007",
+        "number": "8",
+        "name": "Musterstadt-Ost 8",
+        "kind": "junction"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": null
+    },
+    "A1/58:1:21000": {
+      "road": "A1",
+      "exit": {
+        "id": "58:1:21000",
+        "number": "1",
+        "name": "Beispielort-Nord 1",
+        "kind": "interchange"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": {
+        "kind": "interchange",
+        "name": "Beispielort-Nord 1",
+        "roads": [
+          {
+            "road": "A1",
+            "exitId": "58:1:21000",
+            "number": "1",
+            "name": "Beispielort-Nord 1"
+          },
+          {
+            "road": "A7",
+            "exitId": "58:1:20000",
+            "number": "1",
+            "name": "Musterstadt-Nord 1"
+          }
+        ]
+      }
+    },
+    "A1/58:1:21001": {
+      "road": "A1",
+      "exit": {
+        "id": "58:1:21001",
+        "number": "2",
+        "name": "Beispielort-Süd 2",
+        "kind": "junction"
+      },
+      "live": "live",
+      "aroundM": 10000,
+      "nextWithinM": 100000,
+      "ways": [],
+      "interchange": null
+    }
+  }
+}

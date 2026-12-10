@@ -66,6 +66,12 @@ export type TileResult = {
    * when it does not say or says it unreadably. Absent on what the digest did not answer.
    */
   readonly credits?: readonly string[] | null;
+  /**
+   * For an API tile, each credited family's register page (its credit line's `sourceUrl`, null when none is stated):
+   * viafrei-api credits by its own family ids, so the business page classes those by this page (#1190). Absent on a
+   * digest fragment, whose credits are register ids.
+   */
+  readonly creditSourceUrls?: Readonly<Record<string, string | null>>;
   /** Why it is an error, for the log — never rendered. */
   readonly reason?: string;
   /** #772: the home's own last good answer stood in for one that did not arrive (`lib/home-kept.ts`). */
@@ -127,7 +133,10 @@ export function errorTile(id: EmbeddedTileId, lang: Lang): string {
 }
 
 export type PageTiles = Readonly<Record<EmbeddedTileId, TileResult>> & {
-  /** The facts that answered, in strip order; a fact that did not is left out. */
+  /**
+   * The facts, in strip order: every fact, one that did not answer as its error result (#992). The home shows only
+   * those that answered.
+   */
   readonly facts: readonly TileResult[];
   readonly pending: Readonly<Record<PendingTileId, TileResult | null>>;
 };
@@ -143,7 +152,7 @@ const NOT_LIVE = "fact not live";
 const GATED = "HTTP 404";
 
 /** `is-ok` or `is-stale`: a tile carrying a figure. */
-function isLive(html: string): boolean {
+export function isLive(html: string): boolean {
   return /^<section class="tile (?:tile--fact )?is-(ok|stale)(?: vf-noclarity)?"/.test(html);
 }
 

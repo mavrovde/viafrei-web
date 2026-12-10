@@ -28,6 +28,7 @@ import { readEnv } from "../lib/env.js";
 import { PANEL_DEADLINE_MS } from "../lib/fill.js";
 import { readContactEmail } from "../lib/identity.js";
 import { fetchTilesFromApi, siteApiCache } from "../home/from-api.js";
+import { isLive } from "../lib/tiles.js";
 import { BUSINESS_CASES, BUSINESS_HERO_ASK, businessAnswers, shownOnBusinessPage } from "../site/business-cases.js";
 import { LICENCE_CLASSES, type LicenceClass } from "../site/licence-classes.js";
 import { siteFacts } from "../site/facts.js";
@@ -50,6 +51,8 @@ const factsRead = page.facts;
 const tilesRead = BUSINESS_CASES.map((c) => page[c.tile]);
 /** #1190, B6/B7: what crediting a refused source is left out; a case left with neither tile nor answer shows no disclosure. */
 const facts = factsRead.filter(shownOnBusinessPage);
+// #992: a fact that answered with no figure (neither ok nor stale) is no proof: it stands as the error state, as one
+// that did not answer, the digest's rule (`fetchFact`); the home shows its state and sentence instead
 const tiles = tilesRead.map((r) => (shownOnBusinessPage(r) ? r : null));
 /** #992: no example older than a day: an older answer is left out, never shown as stale. #1190: nor one crediting a consumer-only or terms source. */
 const asks = businessAnswers(withinDay(held, now));
@@ -100,7 +103,7 @@ const connect = pathFor("connect", lang);
       <div class="proof">
         {
           facts.map((f) =>
-            f.fetched === "ok" ? (
+            f.fetched === "ok" && isLive(f.html) ? (
               <div class="proof__cell" data-proof={f.id} data-example set:html={f.html} />
             ) : (
               <p class="proof__cell is-error" data-proof={f.id} role="status">

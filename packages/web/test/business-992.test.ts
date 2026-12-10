@@ -1,8 +1,10 @@
 /**
- * #992: the business page as rendered in every language over loopback stubs (the e2e fixture digest and the asks
+ * #992: the business page as rendered in every language over loopback stubs (the API mock, the site's one source, and
+ * the MCP stub the site's example store asks, `pages-992.ts`; no database, no provider, no public server), and the parts it is built from.
+ * Before the move off the digest (owner 2026-12-10) the stubs were the e2e fixture digest and the asks
  * stub; no database, no provider, no public server), and the parts it is built from.
  *
- *   - the proof band: every fact is the digest's own figure with its Stand, or the error state saying it could not be
+ *   - the proof band: every fact is the API's own figure with its Stand, or the error state saying it could not be
  *     read — never an older number; the catalogue figures are `siteFacts()`'s, so no count is typed into the copy;
  *   - the licence table: one row per class the register holds, with the register's count, in the ruling's order;
  *   - no example older than a day, and no answer crediting a consumer-only or terms source of any class member, recorded or live (#1190);
@@ -10,7 +12,7 @@
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { all, first, text, type El } from "@viafrei/design/testing";
 import contract from "../src/generated/contract.json" with { type: "json" };
 import { clickEvent, devCopyEvent, factsOf } from "../src/analytics/listener.js";
@@ -23,21 +25,27 @@ import { BUSINESS_ASK_KEYS, businessAnswers, creditableToBusiness, shownOnBusine
 import { siteFacts } from "../src/site/facts.js";
 import { LICENCE_CLASSES } from "../src/site/licence-classes.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { BUSINESS, HOME, exampleAges, startPages, tooOld, type Pages } from "./pages-992.js";
+import { BUSINESS, HOME, creditingAnswers, exampleAges, startPages, tooOld, type Pages } from "./pages-992.js";
 
 const FIXTURE = JSON.parse(readFileSync(new URL("./fixtures/asks.json", import.meta.url), "utf8")) as { examples: { key: string; projection: { sources: readonly string[] } }[] };
 const CONTACT = "pilot@example.org";
 const COUNTS = new Map(LICENCE_CLASSES.map((c) => [c, Object.values(contract.licenceClasses).filter((x) => x === c).length]));
-/** The roads fact credits road sources the gate refuses, on the fixture digest as in production (data-steward B6). */
+/** The roads fact credits road sources the gate refuses, on the API mock as in production (data-steward B6). */
 const SHOWN_FACTS = FACTS.filter((f) => f !== "roads");
 const norm = (s: string): string => s.replace(/\s+/gu, " ").trim();
 
 let pages: Pages;
+/** Nothing kept from an earlier render: a dead API's page shows only what this render read (`lib/home-kept.ts`). */
+const clearKept = async (): Promise<void> => {
+  ((await pages.load("/src/lib/home-kept.ts"))["clearHomeKept"] as () => void)();
+};
 const saved = { CONTACT_EMAIL: process.env["CONTACT_EMAIL"] };
 beforeAll(async () => {
   process.env["CONTACT_EMAIL"] = CONTACT;
   pages = await startPages();
 }, 20_000);
+// every test judges what its own render read: no tile or fact kept from another test's answer stands in for it
+beforeEach(clearKept);
 afterAll(async () => {
   await (pages as Pages | undefined)?.close(); // undefined when beforeAll timed out
   if (saved.CONTACT_EMAIL === undefined) delete process.env["CONTACT_EMAIL"];
@@ -48,7 +56,7 @@ describe("the business page in every language (#992)", () => {
   for (const lang of LIVE_LANGS) {
     it(`${lang}: live proof band, catalogue figures, CTAs, licence table, no stale example, ≤ 80 KB gzip`, async () => {
       const html = await pages.render(BUSINESS, lang);
-      // the proof band: one cell per fact, each the digest's own (an example with its age) or the error state
+      // the proof band: one cell per fact, each the API's own (an example with its age) or the error state
       const cells = all(html, ".proof__cell");
       expect(cells.map((c) => c.attrs["data-proof"])).toEqual(SHOWN_FACTS.map((f) => `fact-${f}`));
       for (const c of cells) {
@@ -57,7 +65,7 @@ describe("the business page in every language (#992)", () => {
         expect(ok !== failed, `${lang} ${String(c.attrs["data-proof"])}: neither a figure nor the error state`).toBe(true);
         if (failed) expect(norm(text(c))).toBe(norm(t(lang, "bizPage.proofError")));
       }
-      // over the fixture digest every fact the gate passes answers, and none is older than a day
+      // over the API mock every fact the gate passes answers, and none is older than a day
       expect(cells.filter((c) => c.attrs["data-example"] !== undefined)).toHaveLength(SHOWN_FACTS.length);
       // the catalogue figures are the generated catalogue's, never typed
       const site = siteFacts();
@@ -88,8 +96,8 @@ describe("the business page in every language (#992)", () => {
     });
   }
 
-  it("a digest that does not answer: every proof cell is the error state, the six cases still stand", async () => {
-    const html = await pages.render(BUSINESS, "de", { digest: pages.deadUrl });
+  it("an API that does not answer: every proof cell is the error state, the six cases still stand", async () => {
+    const html = await pages.render(BUSINESS, "de", { api: pages.deadUrl });
     const cells = all(html, ".proof__cell");
     expect(cells).toHaveLength(FACTS.length);
     for (const c of cells) {
@@ -164,14 +172,14 @@ describe("the business page in every language (#992)", () => {
     const caseOf = (html: string, n: number): El => cases(html).find((a) => a.attrs["data-case"] === String(n))!;
     const SAFE = "dwd";
 
-    it("over the fixture digest: no tile or fact credits a refused source, jams is not on the page, and what is held stands", async () => {
+    it("over the API mock: no tile or fact credits a refused source, jams is not on the page, and what is held stands", async () => {
       const html = await pages.render(BUSINESS, "de");
       expect(html).not.toContain('id="tile-jams"');
-      // the fixture's lorry tile credits `autobahn` (B8: its answer stays), the reports tile any road source
-      expect(html).not.toContain('id="tile-lorry"');
+      // the reports tile credits road sources; the recorded GET /v1/germany's lorry tile credits truck-parking families
+      // whose register pages are all in an attribution or share-alike class, so it stands
       expect(html).not.toContain('id="tile-reports"');
       expect(all(caseOf(html, 1), ".qa-answer")).toHaveLength(1);
-      for (const id of ["charging", "carparks", "punctuality", "station"]) expect(html, id).toContain(`id="tile-${id}"`);
+      for (const id of ["charging", "carparks", "punctuality", "station", "lorry"]) expect(html, id).toContain(`id="tile-${id}"`);
     });
 
     for (const [name, credits] of [
@@ -182,8 +190,10 @@ describe("the business page in every language (#992)", () => {
       ["an unreadable credit statement", "Autobahn GmbH"],
     ] as const) {
       it(`${name}: that tile is omitted, with no error state, and the others stand`, async () => {
-        const digest = await pages.digestCrediting({ charging: credits });
-        const html = await pages.render(BUSINESS, "de", { digest });
+        // the charging rows of GET /v1/germany credit these families (no line for their own: "no credit statement"; a
+        // publisher's name where a family id stands: "unreadable"), so the charging tile and fact credit them
+        const api = await pages.apiWith(creditingAnswers({ charging: credits === null ? null : credits.split(",") }));
+        const html = await pages.render(BUSINESS, "de", { api });
         expect(html).not.toContain('id="tile-charging"');
         expect(all(caseOf(html, 2), ".is-error"), "a refused tile is not the error state").toHaveLength(0);
         expect(all(caseOf(html, 2), ".qa-answer"), "its answer stays").toHaveLength(1);
@@ -192,42 +202,42 @@ describe("the business page in every language (#992)", () => {
     }
 
     it("a refused fact leaves the band with no cell for it, and no error state", async () => {
-      const digest = await pages.digestCrediting({ roads: "autobahn", charging: null });
-      const html = await pages.render(BUSINESS, "de", { digest });
+      const api = await pages.apiWith(creditingAnswers({ roads: ["autobahn"], charging: null }));
+      const html = await pages.render(BUSINESS, "de", { api });
       const cells = all(html, ".proof__cell");
       expect(cells.map((c) => c.attrs["data-proof"])).toEqual(FACTS.filter((f) => f !== "roads" && f !== "charging").map((f) => `fact-${f}`));
       expect(cells.filter((c) => (c.attrs.class ?? "").split(" ").includes("is-error"))).toHaveLength(0);
     });
 
-    it("an empty fact the digest answered is judged on its credits: roads crediting autobahn leaves no cell, not the error state", async () => {
-      const digest = await pages.digestCrediting({ roads: "autobahn" }, ["roads"]);
-      const html = await pages.render(BUSINESS, "de", { digest });
+    it("an empty fact the API answered is judged on its credits: roads crediting autobahn leaves no cell, not the error state", async () => {
+      const api = await pages.apiWith(creditingAnswers({ roads: ["autobahn"] }, true));
+      const html = await pages.render(BUSINESS, "de", { api });
       const cells = all(html, ".proof__cell");
       expect(cells.map((c) => c.attrs["data-proof"])).toEqual(SHOWN_FACTS.map((f) => `fact-${f}`));
       expect(cells.filter((c) => (c.attrs.class ?? "").split(" ").includes("is-error")), "the empty roads fact is no \"could not be read\" cell").toHaveLength(0);
       // the control: the same empty fact crediting a source the page may credit is judged too, and stands as the error state
-      const safe = await pages.render(BUSINESS, "de", { digest: await pages.digestCrediting({ roads: SAFE }, ["roads"]) });
+      const safe = await pages.render(BUSINESS, "de", { api: await pages.apiWith(creditingAnswers({ roads: [SAFE] }, true)) });
       const roads = all(safe, ".proof__cell").find((c) => c.attrs["data-proof"] === "fact-roads");
       expect(roads?.attrs.class ?? "", "an empty fact that passes the gate is the error state").toContain("is-error");
     });
 
-    it("a dead digest leaves every fact the error state: nothing answered, nothing judged", async () => {
-      const cells = all(await pages.render(BUSINESS, "de", { digest: pages.deadUrl }), ".proof__cell");
+    it("a dead API leaves every fact the error state: nothing answered, nothing judged", async () => {
+        const cells = all(await pages.render(BUSINESS, "de", { api: pages.deadUrl }), ".proof__cell");
       expect(cells.map((c) => c.attrs["data-proof"])).toEqual(FACTS.map((f) => `fact-${f}`));
       expect(cells.every((c) => (c.attrs.class ?? "").split(" ").includes("is-error"))).toBe(true);
     });
 
     it("a case left with neither tile nor answer shows no disclosure, and still stands", async () => {
-      const digest = await pages.digestCrediting({ station: "autobahn" });
-      const c4 = caseOf(await pages.render(BUSINESS, "de", { digest }), 4);
+      const api = await pages.apiWith(creditingAnswers({ station: ["autobahn"] }));
+      const c4 = caseOf(await pages.render(BUSINESS, "de", { api }), 4);
       expect(c4).toBeDefined();
       expect(all(c4, "details")).toHaveLength(0);
-      const kept = caseOf(await pages.render(BUSINESS, "de", { digest: await pages.digestCrediting({ station: SAFE }) }), 4);
+      const kept = caseOf(await pages.render(BUSINESS, "de", { api: await pages.apiWith(creditingAnswers({ station: [SAFE] })) }), 4);
       expect(all(kept, "details"), "the control: a tile that passes keeps it").toHaveLength(1);
     });
 
-    it("a tile the digest did not answer is still the error state: it was not refused", async () => {
-      const html = await pages.render(BUSINESS, "de", { digest: pages.deadUrl });
+    it("a tile the API did not answer is still the error state: it was not refused", async () => {
+        const html = await pages.render(BUSINESS, "de", { api: pages.deadUrl });
       expect(all(caseOf(html, 2), ".is-error").length).toBeGreaterThan(0);
     });
 

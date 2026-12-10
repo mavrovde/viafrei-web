@@ -2,8 +2,10 @@
  * #1110 (owner 2026-11-01): the main URLs `scripts/main-urls.ts` derives are the ones the search consoles may be
  * handed — each in a sitemap robots.txt declares, each with a canonical equal to itself, each on the English slug
  * rules (#892, owner 2026-10-21). The sitemap XML here is the shell's own builders' (`site/sitemaps.ts`,
- * `pages/sitemap.xml.ts`); the canonical is the rendered page's, through Astro's container over the e2e fixture
- * digest (loopback, no database, no network) — one page of each family in German and English.
+ * `pages/sitemap.xml.ts`); the canonical is the rendered page's, through Astro's container over the API mock (loopback,
+ * no database, no network; the site reads viafrei-api alone since owner 2026-12-10) — one page of each family in German
+ * and English. A road's junctions and each junction's answer are SYNTHETIC (`fixtures/motorway-junctions.json`, the
+ * e2e fixture digest's shape: the A7's first junction is the interchange it shares with the A1, canonical under the A1).
  */
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -12,7 +14,10 @@ import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { exitSlug } from "@viafrei/ingest";
+import { readFileSync } from "node:fs";
 import { startRealDigest } from "../e2e/real-digest.js";
+import { startApiMockServer, type ApiMockServer } from "./api-mock-server.js";
+import { RELEASE_A, snapshotOf, withAddedFields, type MockReply } from "./api-mock.js";
 import { MAIN_PAGES, mainUrls, type MainUrl, type MainUrlFamily } from "../scripts/main-urls.js";
 import { sitemapXml } from "../src/pages/sitemap.xml.js";
 import { robotsTxt } from "../src/site/discovery.js";
@@ -77,10 +82,41 @@ describe("#1110: the main URLs", () => {
 // --- the self-canonical, on the rendered page --------------------------------------------------------------------
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
+let api: ApiMockServer | undefined;
 let digest: Awaited<ReturnType<typeof startRealDigest>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
-const saved = process.env["DIGEST_URL"];
+const saved = process.env["VIAFREI_API_URL"];
+const savedDigest = process.env["DIGEST_URL"];
+
+/** A road's junctions and each junction's own answer (SYNTHETIC), by road and by `<road>/<exit id>`. */
+const JUNCTIONS = JSON.parse(readFileSync(new URL("./fixtures/motorway-junctions.json", import.meta.url), "utf8")) as {
+  readonly exits: Readonly<Record<string, readonly Record<string, unknown>[]>>;
+  readonly exitAnswers: Readonly<Record<string, Record<string, unknown>>>;
+};
+type Envelope = { data: Record<string, unknown>[]; meta: Record<string, unknown> };
+
+/**
+ * GET /v1/motorways: the recorded national list; asked for one `road`, that road's recorded row with its junctions
+ * (`exits`, the contract's answer "with road"), as the API answers a road page's read.
+ */
+function motorways(url: URL): MockReply {
+  const recorded = snapshotOf<Envelope>("listMotorways");
+  if (recorded === undefined) throw new Error("no recorded listMotorways");
+  const list = withAddedFields("listMotorways", recorded);
+  const road = url.searchParams.get("road");
+  if (road === null) return { status: 200, body: list };
+  return { status: 200, body: { ...list, data: list.data.filter((r) => r["road"] === road).map((r) => ({ ...r, exits: JUNCTIONS.exits[road] ?? [] })) } };
+}
+
+/** GET /v1/motorways/{road}/exits/{exitId}: the junction's SYNTHETIC answer in the recorded list's frame; one it does not hold is not found. */
+function exitAnswer(url: URL): MockReply {
+  const [, , , road, , exitId] = url.pathname.split("/").map(decodeURIComponent);
+  const data = JUNCTIONS.exitAnswers[`${road ?? ""}/${exitId ?? ""}`];
+  const frame = snapshotOf<Envelope>("listMotorways");
+  if (data === undefined || frame === undefined) return { status: 404, body: { type: "about:blank", status: 404, title: "Not Found", detail: `no junction ${String(exitId)} on ${String(road)}` } };
+  return { status: 200, body: { data, meta: frame.meta, links: { self: url.pathname } } };
+}
 
 const FILES: Readonly<Record<string, string>> = {
   start: "/src/pages/[lang]/index.astro",
@@ -101,7 +137,7 @@ function fileOf(u: MainUrl): { readonly file: string; readonly params: Record<st
   return { file: FILES[pageAt(path)!.id]!, params: { lang: u.lang } };
 }
 
-/** One URL of each page and family, in German and English (the fixture digest knows Köln and the A7). */
+/** One URL of each page and family, in German and English (the API mock knows Köln and the A7). */
 const SAMPLE: readonly MainUrl[] = (["de", "en"] as const satisfies readonly Lang[]).flatMap((l) => [
   ...URLS.filter((u) => u.lang === l && u.family === "page"),
   URLS.find((u) => u.lang === l && u.family === "place" && u.url.endsWith("/koeln"))!,
@@ -109,6 +145,9 @@ const SAMPLE: readonly MainUrl[] = (["de", "en"] as const satisfies readonly Lan
 ]);
 
 beforeAll(async () => {
+  api = await startApiMockServer({ offered: RELEASE_A, fields: "all", respond: { listMotorways: motorways, getMotorwayExit: exitAnswer } });
+  process.env["VIAFREI_API_URL"] = api.url;
+  // the motorway index (`/<lang>/autobahn`) still reads the digest's `/internal/motorway/index`: the fixture digest serves it
   digest = await startRealDigest();
   process.env["DIGEST_URL"] = digest.url;
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
@@ -119,9 +158,12 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await vite?.close();
+  await api?.close();
   await digest?.close();
-  if (saved === undefined) delete process.env["DIGEST_URL"];
-  else process.env["DIGEST_URL"] = saved;
+  if (saved === undefined) delete process.env["VIAFREI_API_URL"];
+  else process.env["VIAFREI_API_URL"] = saved;
+  if (savedDigest === undefined) delete process.env["DIGEST_URL"];
+  else process.env["DIGEST_URL"] = savedDigest;
 });
 
 describe("#1110: each family's main URL carries a canonical equal to itself", () => {
@@ -145,7 +187,7 @@ describe("#1110: each family's main URL carries a canonical equal to itself", ()
 });
 
 describe("#1110 item 1: an interchange page under any of its motorways names ONE address", () => {
-  // the fixture digest's one national interchange: the AD at LCL 20000 of the A1, A2, …, A7, …, A10 (canonical: the A1's)
+  // the fixtures' one national interchange: the A7's first junction, one place with the A1's (canonical: the A1's point)
   const own = exitSlug({ no: "1", name: "Musterstadt-Nord 1" });
   const canonicalTail = `/autobahn/a1/${exitSlug({ no: "1", name: "Beispielort-Nord 1" })}`;
   it("the A7's point: its canonical, its hreflang alternates and its graph are the A1's point, in each language", async () => {
