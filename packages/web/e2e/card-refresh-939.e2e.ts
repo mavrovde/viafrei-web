@@ -59,7 +59,8 @@ describe("#939: a card refreshed in place", () => {
     await page.goto(`${BASE}/de/place/koeln`);
     const cards = await page.locator("article.pcard").evaluateAll((xs) => xs.map((x) => ({ id: x.id, href: x.querySelector(".pcard__refresh")?.getAttribute("href") ?? null })));
     expect(cards.length).toBeGreaterThan(2);
-    for (const c of cards) expect(c.href, c.id).toBe(`/de/place/koeln#${c.id}`);
+    // the fuel card is never refreshed in place (#1065: its prices are a person's own fragment, asked in view)
+    for (const c of cards) expect(c.href, c.id).toBe(c.id === "pcard-fuel" ? null : `/de/place/koeln#${c.id}`);
     await ctx.close();
   });
 
