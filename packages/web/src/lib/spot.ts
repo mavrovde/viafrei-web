@@ -20,7 +20,7 @@
  * #1141) — the gate of the fuel station fragment. Anything else is 204, and the API is never asked.
  */
 import { isLang } from "../i18n/index.js";
-import { apiHeaders } from "../api/client.js";
+import { apiHeaders, apiLangOf } from "../api/client.js";
 import { energyPath } from "../site/energy.js";
 import { motorwayPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
@@ -68,7 +68,7 @@ export async function spotRoute(req: Request, o: SpotOptions): Promise<Response>
   const deadline = readDeadline(o.timeoutMs ?? SPOT_TIMEOUT_MS);
   try {
     const headers = { ...apiHeaders(o.env ?? process.env), "content-type": "application/json" };
-    const res = await f(url, { method: "POST", headers, body: JSON.stringify({ lat, lon, acc, lang: lang === "de" ? "de" : "en" }), signal: deadline.signal });
+    const res = await f(url, { method: "POST", headers, body: JSON.stringify({ lat, lon, acc, lang: apiLangOf(lang) }), signal: deadline.signal });
     if (res.status === 200) {
       const hit = spotOf(lang, await res.json());
       if (hit !== null && SPOT_HREF.exec(hit.href)?.[1] === lang) {
