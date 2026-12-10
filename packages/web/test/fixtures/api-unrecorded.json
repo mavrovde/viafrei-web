@@ -6,6 +6,222 @@
     "keys": "By <operationId>.<path parameter>: a record's stable key the contract takes and the recordings were not made with, with the synthetic answer for it (moved from api-proposed.json's x-proposed-parameters when the API took the key)."
   },
   "answers": {
+    "getMotorwayAround": {
+      "a3": {
+        "summary": "SYNTHETIC, no recorded answer yet: a position off the A3 near Regensburg",
+        "value": {
+          "data": {
+            "place": {
+              "name": "Pentling",
+              "picked": false,
+              "outside": false
+            },
+            "at": {
+              "lat": 48.985,
+              "lon": 12.06
+            },
+            "radiusM": 25000,
+            "onRoad": false,
+            "nearest": {
+              "lat": 48.9861,
+              "lon": 12.0712,
+              "offM": 820
+            },
+            "entry": {
+              "exitId": "58:1:10520",
+              "metres": 1900
+            },
+            "near": {
+              "exitId": "58:1:10520"
+            },
+            "next": null,
+            "piece": null,
+            "other": {
+              "road": "A93",
+              "distanceM": 6400
+            },
+            "stretch": {
+              "fromExit": "58:1:10519",
+              "toExit": "58:1:10522"
+            },
+            "trip": null,
+            "lamp": {
+              "lamp": "amber",
+              "reasons": [
+                {
+                  "reason": "narrowing",
+                  "lamp": "amber",
+                  "count": 1
+                }
+              ]
+            },
+            "items": [
+              {
+                "kind": "roadworks",
+                "id": "00000000-0000-4000-8000-0000000000a1",
+                "name": null,
+                "along": 1200,
+                "distanceM": 2100,
+                "side": "pos",
+                "exitId": "58:1:10520",
+                "location": {
+                  "lat": 48.99,
+                  "lon": 12.08
+                },
+                "jam": null,
+                "situation": null
+              },
+              {
+                "kind": "service",
+                "id": null,
+                "name": "Rasthof Pentling",
+                "along": -3100,
+                "distanceM": 3400,
+                "side": "neg",
+                "exitId": "58:1:10519",
+                "location": {
+                  "lat": 48.97,
+                  "lon": 12.03
+                },
+                "jam": null,
+                "situation": null
+              },
+              {
+                "kind": "roadWeather",
+                "id": "rw-a3-1",
+                "name": "Regensburg-Ost",
+                "along": -3100,
+                "distanceM": 3400,
+                "side": "neg",
+                "exitId": "58:1:10519",
+                "location": {
+                  "lat": 48.97,
+                  "lon": 12.03
+                },
+                "jam": null,
+                "situation": null
+              }
+            ],
+            "counts": {
+              "roadworks": 1,
+              "service": 1
+            },
+            "crossings": [
+              {
+                "road": "A93",
+                "exitId": "58:1:10522",
+                "lamp": "green",
+                "location": {
+                  "lat": 49.0,
+                  "lon": 12.11
+                },
+                "otherExit": null,
+                "lampStale": false
+              }
+            ],
+            "related": [],
+            "anchor": {
+              "lat": 49.0012,
+              "lon": 12.0503
+            },
+            "map": {
+              "frame": {
+                "x": 470.1,
+                "y": 529.9,
+                "w": 55.0,
+                "h": 55.0
+              },
+              "line": [
+                [
+                  {
+                    "lat": 49.04,
+                    "lon": 11.9,
+                    "junction": false
+                  },
+                  {
+                    "lat": 49.0012,
+                    "lon": 12.0503,
+                    "junction": true
+                  },
+                  {
+                    "lat": 48.99,
+                    "lon": 12.2,
+                    "junction": false
+                  }
+                ]
+              ],
+              "context": {
+                "towns": [
+                  {
+                    "name": "Regensburg",
+                    "x": 503.5,
+                    "y": 548.2,
+                    "pop": 159000
+                  }
+                ],
+                "network": [
+                  {
+                    "road": "A93",
+                    "chains": [
+                      [
+                        {
+                          "x": 500.0,
+                          "y": 530.5
+                        },
+                        {
+                          "x": 503.0,
+                          "y": 560.0
+                        }
+                      ]
+                    ]
+                  }
+                ],
+                "streets": null
+              },
+              "vg250": []
+            }
+          },
+          "meta": {
+            "requestId": "mock-request",
+            "generatedAt": "2026-12-01T18:45:25Z",
+            "language": "de",
+            "asOf": "2026-12-01T18:44:00Z",
+            "freshness": [
+              {
+                "family": "autobahn",
+                "dataAsOf": "2026-12-01T18:44:00Z",
+                "ageS": 85,
+                "staleAfterS": 1800,
+                "stale": false,
+                "lastCheckedAt": "2026-12-01T18:44:00Z"
+              }
+            ],
+            "attribution": [
+              {
+                "family": "autobahn",
+                "domain": "roads",
+                "publisher": "Autobahn GmbH open API — roadworks, warnings, closures, webcams, lorry parking, charging",
+                "text": "Verkehrsdaten: Autobahn GmbH des Bundes",
+                "licence": "open data (Autobahn GmbH)",
+                "licenceUrl": "https://verkehr.autobahn.de",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://verkehr.autobahn.de",
+                "sourceUrl": "https://verkehr.autobahn.de"
+              }
+            ],
+            "notes": {
+              "condition": [],
+              "purpose": []
+            },
+            "warnings": []
+          },
+          "links": {
+            "self": "https://api.viafrei.de/v1/motorways/A3/around?at=48.985,12.06"
+          }
+        }
+      }
+    },
     "getGermanyNow": {
       "example": {
         "summary": "SYNTHETIC, no recorded answer yet: Every live tile of the home, for the site key (illustrative figures; car parks empty, jams unavailable)",

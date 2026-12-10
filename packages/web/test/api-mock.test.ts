@@ -214,7 +214,7 @@ describe("the site's client against the API's document", () => {
 
   it("keeps the examples' frame: every proposed example names itself synthetic", () => {
     expect(Object.keys(opById("getGermanyNow").examples).sort()).toEqual(["example"]);
-    expect(Object.keys(UNRECORDED.answers).sort()).toEqual(["getFuelNational", "getGermanyNow", "getMapRailDelays", "getMotorwayTimeline", "getPlaceByAgs", "getPoi", "getStateFacts", "getStateTimeline", "listCatalogue", "listMotorwayCrossings", "listMotorwayFuelOptions", "listMotorwayRoadWeather", "listMotorwayWeatherWarnings", "listNeighbouringPlaces", "listRoadSituations"]);
+    expect(Object.keys(UNRECORDED.answers).sort()).toEqual(["getFuelNational", "getGermanyNow", "getMapRailDelays", "getMotorwayAround", "getMotorwayTimeline", "getPlaceByAgs", "getPoi", "getStateFacts", "getStateTimeline", "listCatalogue", "listMotorwayCrossings", "listMotorwayFuelOptions", "listMotorwayRoadWeather", "listMotorwayWeatherWarnings", "listNeighbouringPlaces", "listRoadSituations"]);
     for (const [id, exs] of Object.entries(UNRECORDED.answers)) {
       expect(OPS.find((o) => o.operationId === id)?.proposed, `${id} is served`).toBe(false);
       expect(snapshotOf(id), `${id} is recorded: its unrecorded answer leaves`).toBeUndefined();

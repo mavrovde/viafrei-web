@@ -10,14 +10,7 @@
  * (`test/fixtures/api-openapi.json`) carries one: the entry is then deleted here and the generated file answers for it.
  * Today's API answers a proposed path 404, which a page reads as its error state.
  */
-export const PENDING_GET_OPERATIONS = {
-  /**
-   * Where a position is against a motorway and what lies around it: the motorway page's "around you" block (a person's
-   * view only). Defined on viafrei-api's release-A branch for it (api-relA-4) only, not yet in the release-A
-   * integration document the contract copy is taken from.
-   */
-  "/v1/motorways/{road}/around": { operationId: "getMotorwayAround", path: ["road"], query: ["at", "radius_m", "from_exit", "to_exit", "direction", "how", "lang"] },
-} as const;
+export const PENDING_GET_OPERATIONS = {} as const;
 
 /**
  * Released operations with a query parameter the site proposes (`api-proposed.json`, `x-proposed-parameters`): each

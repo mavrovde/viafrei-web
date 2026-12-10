@@ -73,6 +73,9 @@
   "/v1/motorways/{road}/along": {
     "statements": {}
   },
+  "/v1/motorways/{road}/around": {
+    "statements": {}
+  },
   "/v1/motorways/{road}/car-parks": {
     "statements": {}
   },
