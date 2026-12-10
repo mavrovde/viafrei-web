@@ -1322,7 +1322,9 @@
       "roadsNone": "Nincs forgalmi hír {d} távolságon belül.",
       "roadsError": "A forgalmi hírek most nem olvashatók.",
       "map": "Térkép: középen az állomás, a megállók a betűjükkel",
-      "alerts": "Közlemények ennél a megállónál"
+      "alerts": "Közlemények ennél a megállónál",
+      "back": "Vissza: {name}",
+      "stopLead": "{d} a(z) {name} állomástól"
     },
     "parkingCharging": {
       "title": "Parkolás és töltés",
@@ -1346,7 +1348,10 @@
       "found": "{n} találat erre: „{q}”",
       "none": "Egy pályaudvar sem felel meg ennek: „{q}”.",
       "allIn": "Összes pályaudvar: {land}",
-      "count": "{n} pályaudvar"
+      "count": "{n} pályaudvar",
+      "nearHead": "Pályaudvarok a közelében",
+      "nearLead": "A legközelebbi pályaudvarok itt: {place}, légvonalban:",
+      "nearNone": "{place} {km} km-es körzetében nem ismerünk pályaudvart."
     }
   },
   "state": {

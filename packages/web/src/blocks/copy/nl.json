@@ -1322,7 +1322,9 @@
       "roadsNone": "Geen verkeersmelding binnen {d}.",
       "roadsError": "De verkeersmeldingen zijn nu niet leesbaar.",
       "map": "Kaart: het station in het midden, de haltes met hun letters",
-      "alerts": "Meldingen bij deze halte"
+      "alerts": "Meldingen bij deze halte",
+      "back": "Terug naar {name}",
+      "stopLead": "{d} van station {name}"
     },
     "parkingCharging": {
       "title": "Parkeren en opladen",
@@ -1346,7 +1348,10 @@
       "found": "{n} resultaten voor ‘{q}’",
       "none": "Geen station past bij ‘{q}’.",
       "allIn": "Alle stations in {land}",
-      "count": "{n} stations"
+      "count": "{n} stations",
+      "nearHead": "Stations bij u in de buurt",
+      "nearLead": "De dichtstbijzijnde stations bij {place}, hemelsbreed:",
+      "nearNone": "Binnen {km} km van {place} kennen we geen station."
     }
   },
   "state": {

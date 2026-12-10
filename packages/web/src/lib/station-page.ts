@@ -18,25 +18,18 @@
  */
 import type { Lang } from "../site/pages.js";
 import { stationAddress, stationPath } from "../site/stations.js";
-import { fetchStationIndex, fetchStationLive, fetchStationPage, fetchStationStop, stationIndexChoice, stationLiveChoice, stationStopNames, type StationFacts, type StationFetchOptions } from "./station.js";
+import { fetchStationIndex, fetchStationLive, fetchStationPage, stationIndexChoice, stationLiveChoice, type StationFacts, type StationFetchOptions } from "./station.js";
 import { stationPageLoading, withStationLive } from "./station-live.js";
 import { heldStationName, primeStationNames } from "./station-names.js";
 import { fetchArea, type ObjectArea } from "./object-area.js";
 import type { ApiCache } from "../api/cache.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle, type PlaceCardReads } from "../blocks/place-cards.js";
-import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, stationOsmOf } from "../blocks/station-page.js";
-import { BOARD_KEYS, boardFilterOf } from "../blocks/station-board-filter.js";
+import { headerOf, pointOf, readStationParts, renderStationSections, sectionsOf, STATION_NEARBY, stationOsmOf, STOP_VIEW, stopViewHtml } from "../blocks/station-page.js";
+import { boardFilterOf } from "../blocks/station-board-filter.js";
 import { readStationIndex, renderStationIndex } from "../blocks/station-index.js";
 import { linkedStationSlugs, OSM_STATION_MARKER, withLinkedOsmNotice } from "../blocks/osm-station-notice.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
-import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
 
-/**
- * Whether the API path renders an address: the bare page, or one whose every key is a board choice (`BOARD_KEYS`) or a
- * charging filter's (`CHARGING_FILTER_KEYS`) but the terms of use, which no released answer states per site.
- */
-const API_KEYS: ReadonlySet<string> = new Set([...BOARD_KEYS, ...CHARGING_FILTER_KEYS.filter((k) => k !== "ev_term")]);
-export const apiRendersStation = (params: URLSearchParams): boolean => [...params.keys()].every((k) => API_KEYS.has(k));
 import { readBlock, type BlockRead } from "../blocks/common.js";
 import { LOCATION_PATH } from "../blocks/charging-page.js";
 import { metaOf } from "../home/germany-now.js";
@@ -202,15 +195,37 @@ export type StationStopAnswer =
 export const stationStopPath = (lang: Lang, slug: string, key: string): `/${string}` => `${stationPath(lang, slug)}/stop/${key}`;
 
 /** The stop view: a respelled or renamed station's slug is a 301 to the same stop; a key naming no stop around it is a 404. */
-export async function resolveStationStop(lang: Lang, raw: string, key: string, o: StationFetchOptions): Promise<StationStopAnswer> {
+/**
+ * A stop around a station, on viafrei-api (row #27): the station's page read (its name, its point, a respelt or moved
+ * slug's address), the stop boards within the walk (`/v1/stop-boards`, every departure of the window up to the
+ * `per_stop` ceiling) and the station's own stop place (its board's `stopCode`, left out of the list as on the
+ * station's card); the stop is the one whose family the key folds. 404 for a key naming no stop of the walk.
+ */
+export async function resolveStationStop(lang: Lang, raw: string, key: string, api: StationApiPath): Promise<StationStopAnswer> {
   const a = stationAddress(raw);
-  if (a.kind === "none") return { kind: "missing" };
+  if (a.kind === "none" || !/^[a-z]{2}-\d{5}-[A-Za-z0-9_.-]{1,60}$/u.test(key)) return { kind: "missing" };
   if (a.kind === "respell") return { kind: "redirect", to: stationStopPath(lang, a.slug, key) };
-  const r = await fetchStationStop(a.slug, key, lang, o);
-  if (r.kind === "missing") return { kind: "missing" };
-  if (r.kind === "moved") return { kind: "redirect", to: stationStopPath(lang, r.to, key) };
-  if (r.kind === "failed") return { kind: "unavailable" };
-  const names = stationStopNames(r.html);
-  if (names === null) return { kind: "unavailable" };
-  return { kind: "page", slug: a.slug, html: r.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, ...names };
+  const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  const r = await api.cache.get<unknown>("/v1/stations/{stationId}/page", { stationId: a.slug, departures: 1 }, { apiLang: apiLangOf(lang), essential: true, ...t });
+  if (r.state === "not-found") return { kind: keyNotFound("getStationPage") };
+  if (r.state !== "fresh" && r.state !== "stale") return { kind: "unavailable" };
+  const s = sectionsOf((r.envelope as { data?: unknown }).data);
+  if (s === null) return { kind: "unavailable" };
+  const h = headerOf(s);
+  if (h.slug !== null && h.slug !== a.slug) return { kind: "redirect", to: stationStopPath(lang, h.slug, key) };
+  const p = pointOf(s);
+  if (p === null) return { kind: "missing" };
+  const at = `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+  const n = STATION_NEARBY;
+  const [stops, board] = await Promise.all([
+    readBlock(api.cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: STOP_VIEW.perStop, duration_min: STOP_VIEW.durationMin, modes: n.modes.join(",") }, t),
+    readBlock(api.cache, lang, "/v1/stations/{stationId}/departures", { stationId: a.slug, limit: 1 }, t),
+  ]);
+  if (stops === null) return { kind: "unavailable" };
+  const st = board !== null && isRecord(board.data) && isRecord(board.data["station"]) ? board.data["station"]["stopCode"] : null;
+  const view = stopViewHtml(lang, { slug: a.slug, name: h.name, family: typeof st === "string" ? st : null }, stops, key, api.now?.() ?? new Date());
+  if (view === null) return { kind: "missing" };
+  return { kind: "page", slug: a.slug, html: view.html, path: stationStopPath(lang, a.slug, key), back: `${stationPath(lang, a.slug)}#pcard-station-nearby`, stop: view.stop, station: h.name };
 }
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

@@ -16,7 +16,7 @@ import { calendarDay } from "../src/lib/dates.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { chipsOf, renderStationPage, sectionsOf, sourcesCard, STATION_AROUND_ROWS, STATION_CHARGING_CIRCLE, STATION_NEARBY, STATION_PARKING_CHARGING_M, type StationReads } from "../src/blocks/station-page.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
-import { apiRendersStation, resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { departuresOf } from "../src/blocks/departures.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, mapPoint, nearbyMapSvg, railLinesHtml, reasonHref, reasonText, servedOf, STATION_FIRST_DEPARTURES } from "../src/blocks/station-first.js";
 import { chargingFilterOf, connectorOf, operatorKeyOf, powerBandOf } from "../src/blocks/charging-filter-bar.js";
@@ -661,14 +661,12 @@ describe("parking and charging: today's charging filter bar", () => {
     turnsRed(check, html, half("ev_kw=hpc", block("listChargingOptions", full.slice(1))));
   });
 
-  it("reads the address's choices by their shape and drops what it does not know; the terms of use stay with today's page", () => {
+  it("reads the address's choices by their shape and drops what it does not know", () => {
     expect(chargingFilterOf(new URLSearchParams("ev_kw=ac,zz&ev_plug=ccs2&ev_plug=schuko&ev_free=1&ev_op=EnBW"))).toEqual({ operators: ["enbw"], bands: ["ac"], plugs: ["ccs2"], freeNow: true });
     expect(chargingFilterOf(new URLSearchParams("ev_op=a b"))).toEqual({ operators: [], bands: [], plugs: [], freeNow: false });
     expect(powerBandOf(22.08)).toBe("ac");
     expect([powerBandOf(0), powerBandOf(40), powerBandOf(149), powerBandOf(150)]).toEqual([null, "mid", "fast", "hpc"]);
     expect(["CCS2", "Typ 2", "Type 2", "CHAdeMO", "MCS", "Schuko"].map(connectorOf)).toEqual(["ccs2", "type2", "type2", "chademo", "mcs", null]);
-    expect(apiRendersStation(new URLSearchParams("ev_kw=ac&line=5"))).toBe(true);
-    expect(apiRendersStation(new URLSearchParams("ev_term=card"))).toBe(false);
   });
 });
 

@@ -1349,7 +1349,9 @@
       "roadsNone": "Niciun anunț de trafic pe o rază de {d}.",
       "roadsError": "Anunțurile de trafic nu pot fi citite acum.",
       "map": "Hartă: gara în centru, stațiile cu literele lor",
-      "alerts": "Anunțuri la această stație"
+      "alerts": "Anunțuri la această stație",
+      "back": "Înapoi la {name}",
+      "stopLead": "La {d} de gara {name}"
     },
     "parkingCharging": {
       "title": "Parcare și încărcare",
@@ -1373,7 +1375,10 @@
       "found": "{n} rezultate pentru „{q}”",
       "none": "Nicio gară nu corespunde cu „{q}”.",
       "allIn": "Toate gările din {land}",
-      "count": "{n} gări"
+      "count": "{n} gări",
+      "nearHead": "Gări în apropiere",
+      "nearLead": "Cele mai apropiate gări de {place}, în linie dreaptă:",
+      "nearNone": "Nu cunoaștem nicio gară pe o rază de {km} km în jurul {place}."
     }
   },
   "state": {

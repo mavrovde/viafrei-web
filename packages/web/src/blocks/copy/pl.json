@@ -1376,7 +1376,9 @@
       "roadsNone": "Brak komunikatu drogowego w promieniu {d}.",
       "roadsError": "Nie można teraz odczytać komunikatów drogowych.",
       "map": "Mapa: dworzec pośrodku, przystanki z ich literami",
-      "alerts": "Komunikaty na tym przystanku"
+      "alerts": "Komunikaty na tym przystanku",
+      "back": "Powrót do {name}",
+      "stopLead": "{d} od dworca {name}"
     },
     "parkingCharging": {
       "title": "Parkowanie i ładowanie",
@@ -1400,7 +1402,10 @@
       "found": "Wyniki dla „{q}”: {n}",
       "none": "Żaden dworzec nie pasuje do „{q}”.",
       "allIn": "Wszystkie dworce: {land}",
-      "count": "Dworce: {n}"
+      "count": "Dworce: {n}",
+      "nearHead": "Dworce w pobliżu",
+      "nearLead": "Najbliższe dworce przy {place}, w linii prostej:",
+      "nearNone": "W promieniu {km} km od {place} nie znamy żadnego dworca."
     }
   },
   "state": {

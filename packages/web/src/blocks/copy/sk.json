@@ -1373,7 +1373,9 @@
       "roadsNone": "Žiadne dopravné hlásenie do {d}.",
       "roadsError": "Dopravné hlásenia sa teraz nedajú načítať.",
       "map": "Mapa: stanica v strede, zastávky s ich písmenami",
-      "alerts": "Hlásenia na tejto zastávke"
+      "alerts": "Hlásenia na tejto zastávke",
+      "back": "Späť na {name}",
+      "stopLead": "{d} od stanice {name}"
     },
     "parkingCharging": {
       "title": "Parkovanie a nabíjanie",
@@ -1397,7 +1399,10 @@
       "found": "Výsledky pre „{q}“: {n}",
       "none": "Žiadna stanica nezodpovedá „{q}“.",
       "allIn": "Všetky stanice: {land}",
-      "count": "Stanice: {n}"
+      "count": "Stanice: {n}",
+      "nearHead": "Stanice vo vašom okolí",
+      "nearLead": "Najbližšie stanice pri {place}, vzdušnou čiarou:",
+      "nearNone": "V okruhu {km} km okolo {place} nepoznáme žiadnu stanicu."
     }
   },
   "state": {

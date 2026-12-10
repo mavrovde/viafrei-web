@@ -1322,7 +1322,9 @@
       "roadsNone": "{d} içinde trafik duyurusu yok.",
       "roadsError": "Trafik duyuruları şu anda okunamıyor.",
       "map": "Harita: ortada istasyon, harfleriyle duraklar",
-      "alerts": "Bu duraktaki duyurular"
+      "alerts": "Bu duraktaki duyurular",
+      "back": "{name} sayfasına dön",
+      "stopLead": "{name} istasyonuna {d}"
     },
     "parkingCharging": {
       "title": "Park ve şarj",
@@ -1346,7 +1348,10 @@
       "found": "“{q}” için {n} sonuç",
       "none": "“{q}” ile eşleşen istasyon yok.",
       "allIn": "{land} içindeki tüm istasyonlar",
-      "count": "{n} istasyon"
+      "count": "{n} istasyon",
+      "nearHead": "Yakınınızdaki istasyonlar",
+      "nearLead": "{place} yakınındaki en yakın istasyonlar, kuş uçuşu:",
+      "nearNone": "{place} çevresinde {km} km içinde bildiğimiz bir istasyon yok."
     }
   },
   "state": {

@@ -1349,7 +1349,9 @@
       "roadsNone": "Satiksmes ziņu {d} rādiusā nav.",
       "roadsError": "Satiksmes ziņas pašlaik nevar nolasīt.",
       "map": "Karte: stacija centrā, pieturas ar saviem burtiem",
-      "alerts": "Paziņojumi šajā pieturā"
+      "alerts": "Paziņojumi šajā pieturā",
+      "back": "Atpakaļ uz {name}",
+      "stopLead": "{d} no stacijas {name}"
     },
     "parkingCharging": {
       "title": "Stāvvietas un uzlāde",
@@ -1373,7 +1375,10 @@
       "found": "Rezultāti vaicājumam “{q}”: {n}",
       "none": "Neviena stacija neatbilst “{q}”.",
       "allIn": "Visas stacijas: {land}",
-      "count": "Staciju skaits: {n}"
+      "count": "Staciju skaits: {n}",
+      "nearHead": "Stacijas jūsu tuvumā",
+      "nearLead": "Tuvākās stacijas pie {place}, gaisa līnijā:",
+      "nearNone": "{km} km rādiusā ap {place} mēs nezinām nevienu staciju."
     }
   },
   "state": {

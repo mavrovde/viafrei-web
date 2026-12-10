@@ -1322,7 +1322,9 @@
       "roadsNone": "No traffic report within {d}.",
       "roadsError": "The traffic reports cannot be read right now.",
       "map": "Map: the station in the centre, the stops with their letters",
-      "alerts": "Alerts at this stop"
+      "alerts": "Alerts at this stop",
+      "back": "Back to {name}",
+      "stopLead": "{d} from {name} station"
     },
     "parkingCharging": {
       "title": "Parking and charging",
@@ -1346,7 +1348,10 @@
       "found": "{n} results for “{q}”",
       "none": "No station matches “{q}”.",
       "allIn": "All stations in {land}",
-      "count": "{n} stations"
+      "count": "{n} stations",
+      "nearHead": "Stations near you",
+      "nearLead": "The nearest stations to {place}, as the crow flies:",
+      "nearNone": "We know of no station within {km} km of {place}."
     }
   },
   "state": {

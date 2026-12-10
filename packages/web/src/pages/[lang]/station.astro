@@ -2,7 +2,7 @@
 /**
  * `/<lang>/station` — the station catalogue (#1041), every language. #1182: the search, then the stations nearest the
  * visitor (`lib/station-near.ts`, the data steward's ruling of 2026-11-08, point 2: the IP rung here, the remembered
- * choice in the page's script), then the stations most delayed now (`/internal/station/top`, under the panel
+ * choice in the page's script), then the stations most delayed now (`/v1/affected-stations`, under the panel
  * deadline; left out when it did not arrive), then the catalogue by Land. Both blocks are asked for the bare
  * catalogue only.
  */
@@ -13,7 +13,8 @@ import { withinBudget } from "../../lib/page-budget.js";
 import { unavailableAnswer } from "../../lib/degraded.js";
 import { resolveStationIndexFromApi } from "../../lib/station-page.js";
 import { siteApiCache } from "../../home/from-api.js";
-import { fetchStationTop, withStationTop } from "../../lib/station-top.js";
+import { withStationTop } from "../../lib/station-top.js";
+import { fetchStationTopFromApi } from "../../blocks/station-top.js";
 import { stationNearIp, stationNearSlotHtml, withStationNear } from "../../lib/station-near.js";
 import { PANEL_DEADLINE_MS } from "../../lib/fill.js";
 
@@ -21,14 +22,15 @@ const lang = Astro.params["lang"] ?? "";
 if (!isLang(lang)) return Astro.rewrite("/404");
 const env = readEnv();
 const params = new URL(Astro.request.url).searchParams;
-const o = withinBudget({ baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
-const panel = { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) };
+const o = withinBudget({ timeoutMs: env.tileTimeoutMs }, Astro.locals.budgetEndsAt);
+const cache = siteApiCache(env.apiUrl);
+const panel = { cache, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) };
 // the blocks are asked only for the bare catalogue: a search or a Land's list is the person's own question
 const bare = !params.has("q") && !params.has("land");
 const [a, top, near] = await Promise.all([
-  // viafrei-web#13: behind `WEB_API_SOURCES=station` the catalogue is the API's, as the station page is
-  resolveStationIndexFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs }, params),
-  bare ? fetchStationTop(lang, panel) : Promise.resolve(null),
+  // viafrei-web#13: the catalogue from the API, as the station page is
+  resolveStationIndexFromApi(lang, { cache, timeoutMs: env.tileTimeoutMs }, params),
+  bare ? fetchStationTopFromApi(lang, cache, panel).then((b) => (b.state === "error" || b.state === "unavailable" ? { kind: "error" as const, html: b.html } : { kind: "ok" as const, html: b.html })) : Promise.resolve(null),
   bare ? stationNearIp(Astro.request.headers, lang, { ...panel, geoipFile: env.geoipFile }) : Promise.resolve(null),
 ]);
 // #1205 review B1: the near-IP panel (and its DB-IP credit) is about the visitor's address — never held for a crawler

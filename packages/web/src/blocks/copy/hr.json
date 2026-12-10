@@ -1349,7 +1349,9 @@
       "roadsNone": "Nema prometne obavijesti unutar {d}.",
       "roadsError": "Prometne obavijesti trenutačno se ne mogu pročitati.",
       "map": "Karta: kolodvor u sredini, stajališta sa svojim slovima",
-      "alerts": "Obavijesti na ovom stajalištu"
+      "alerts": "Obavijesti na ovom stajalištu",
+      "back": "Natrag na {name}",
+      "stopLead": "{d} od kolodvora {name}"
     },
     "parkingCharging": {
       "title": "Parkiranje i punjenje",
@@ -1373,7 +1375,10 @@
       "found": "Rezultati za „{q}”: {n}",
       "none": "Nijedan kolodvor ne odgovara „{q}”.",
       "allIn": "Svi kolodvori: {land}",
-      "count": "Kolodvora: {n}"
+      "count": "Kolodvora: {n}",
+      "nearHead": "Kolodvori u vašoj blizini",
+      "nearLead": "Najbliži kolodvori kod {place}, zračnom linijom:",
+      "nearNone": "U krugu od {km} km oko {place} ne znamo ni za jedan kolodvor."
     }
   },
   "state": {

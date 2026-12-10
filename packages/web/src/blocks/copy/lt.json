@@ -1373,7 +1373,9 @@
       "roadsNone": "Eismo pranešimų {d} spinduliu nėra.",
       "roadsError": "Eismo pranešimų dabar nepavyksta perskaityti.",
       "map": "Žemėlapis: stotis centre, stotelės su raidėmis",
-      "alerts": "Pranešimai šioje stotelėje"
+      "alerts": "Pranešimai šioje stotelėje",
+      "back": "Atgal į {name}",
+      "stopLead": "{d} nuo {name} stoties"
     },
     "parkingCharging": {
       "title": "Stovėjimas ir įkrovimas",
@@ -1397,7 +1399,10 @@
       "found": "Rezultatų pagal „{q}“: {n}",
       "none": "Nėra stoties, atitinkančios „{q}“.",
       "allIn": "Visos stotys: {land}",
-      "count": "Stočių: {n}"
+      "count": "Stočių: {n}",
+      "nearHead": "Stotys netoliese",
+      "nearLead": "Artimiausios stotys prie {place}, oro linija:",
+      "nearNone": "{km} km spinduliu aplink {place} stoties nežinome."
     }
   },
   "state": {

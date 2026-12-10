@@ -16,7 +16,7 @@ import { aroundItemsOf, renderStationPage, STATION_LIMITS, type StationReads } f
 import { AREA_SHAPE } from "../src/lib/object-area.js";
 import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
-import { apiRendersStation, resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -294,13 +294,11 @@ describe("the station page from the API", () => {
     }
   });
 
-  it("answers from the API only behind WEB_API_SOURCES=station, for the bare address or the board's choices alone", () => {
+  it("answers every address from the API: the board's choices, the charging filter, the step-free view as the board's", () => {
     const src = readFileSync(new URL("../src/pages/[lang]/station/[slug].astro", import.meta.url), "utf8");
-    expect(src).toMatch(/const a = apiRendersStation\(Astro\.url\.searchParams\) \? await resolveStationPageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}, Astro\.url\.searchParams\) : await resolveStationPage\(/u);
-    // every board key is the API's; anything else (the step-free view, the charging filter, a stop) stays the digest's
-    expect(apiRendersStation(new URLSearchParams(""))).toBe(true);
-    expect(apiRendersStation(new URLSearchParams("side=arr&mode=bus&platform=b85&to=Bonn&line=U2&time=30&at=07:30&issues=1&stepfree=1"))).toBe(true);
-    for (const q of ["access=1", "ev=ccs", "mode=bus&access=1", "stop=x"]) expect(apiRendersStation(new URLSearchParams(q)), q).toBe(false);
+    expect(src).toMatch(/const a = await resolveStationPageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: withinBudget\(/u);
+    expect(src).toMatch(/if \(params\.get\("access"\) === "1" && !params\.has\("stepfree"\)\) params\.set\("stepfree", "1"\);/u);
+    expect(src).not.toMatch(/digestUrl|resolveStationPage\(/u);
   });
 });
 

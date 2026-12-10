@@ -1322,7 +1322,9 @@
       "roadsNone": "Keine Verkehrsmeldung im Umkreis von {d}.",
       "roadsError": "Die Verkehrsmeldungen sind gerade nicht lesbar.",
       "map": "Karte: der Bahnhof in der Mitte, die Haltestellen mit ihren Buchstaben",
-      "alerts": "Meldungen an dieser Haltestelle"
+      "alerts": "Meldungen an dieser Haltestelle",
+      "back": "Zurück zu {name}",
+      "stopLead": "{d} vom Bahnhof {name}"
     },
     "parkingCharging": {
       "title": "Parken und Laden",
@@ -1346,7 +1348,10 @@
       "found": "{n} Treffer für „{q}“",
       "none": "Kein Bahnhof passt zu „{q}“.",
       "allIn": "Alle Bahnhöfe in {land}",
-      "count": "{n} Bahnhöfe"
+      "count": "{n} Bahnhöfe",
+      "nearHead": "Bahnhöfe in Ihrer Nähe",
+      "nearLead": "Die nächsten Bahnhöfe bei {place}, in Luftlinie:",
+      "nearNone": "Im Umkreis von {km} km um {place} kennen wir keinen Bahnhof."
     }
   },
   "state": {

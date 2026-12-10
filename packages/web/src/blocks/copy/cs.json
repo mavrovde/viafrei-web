@@ -1355,7 +1355,9 @@
       "roadsNone": "Žádné dopravní hlášení do {d}.",
       "roadsError": "Dopravní hlášení teď nelze načíst.",
       "map": "Mapa: nádraží uprostřed, zastávky s jejich písmeny",
-      "alerts": "Hlášení na této zastávce"
+      "alerts": "Hlášení na této zastávce",
+      "back": "Zpět na {name}",
+      "stopLead": "{d} od nádraží {name}"
     },
     "parkingCharging": {
       "title": "Parkování a nabíjení",
@@ -1379,7 +1381,10 @@
       "found": "Výsledky pro „{q}“: {n}",
       "none": "Žádné nádraží neodpovídá „{q}“.",
       "allIn": "Všechna nádraží: {land}",
-      "count": "Nádraží: {n}"
+      "count": "Nádraží: {n}",
+      "nearHead": "Nádraží ve vašem okolí",
+      "nearLead": "Nejbližší nádraží u {place}, vzdušnou čarou:",
+      "nearNone": "V okruhu {km} km kolem {place} neznáme žádné nádraží."
     }
   },
   "state": {

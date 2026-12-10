@@ -50,14 +50,11 @@ const STILL: readonly string[] = [
   "lib/site-search.ts",
   "lib/state-page.ts",
   "lib/station-names.ts",
-  "lib/station-near.ts",
   "lib/station-top.ts",
   "lib/station.ts",
   "lib/suggest.ts",
   "lib/tiles.ts",
   "overload/pressure.ts",
-  "pages/[lang]/station.astro",
-  "pages/[lang]/station/[slug]/stop/[stop].astro",
 ];
 
 function walk(dir: string): string[] {
@@ -78,7 +75,7 @@ describe("no source names the digest (the move to viafrei-api)", () => {
   it("every listed file still names it (a file moved to the API is struck from the list)", () => {
     expect(STILL.filter((f) => !naming.includes(f))).toEqual([]);
   });
-  it("the list is what is left of the move: 43 files, never more", () => {
-    expect(STILL.length).toBeLessThanOrEqual(43);
+  it("the list is what is left of the move: 40 files, never more", () => {
+    expect(STILL.length).toBeLessThanOrEqual(40);
   });
 });

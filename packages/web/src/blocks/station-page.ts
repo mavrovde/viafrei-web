@@ -475,6 +475,42 @@ function nearbyStopHtml(lang: Lang, slug: string | null, x: NearbyStop, now: Dat
   );
 }
 
+/** How many departures a stop's own view lists (the API's `per_stop` ceiling) and the window it reads, minutes. */
+export const STOP_VIEW = { perStop: 15, durationMin: 60 } as const;
+
+/**
+ * A stop's own view (`/<lang>/station/<slug>/stop/<key>`, row #27 of the move off the digest; today's
+ * `renderStationStop`): the way back to the station's "nearby" card, the stop's walk from the station, its lines, its
+ * alerts and every departure the stop board lists in the window, the board's credits. Null when the key names no stop
+ * of the station's walk (the page answers 404).
+ */
+export function stopViewHtml(lang: Lang, station: { readonly slug: string; readonly name: string; readonly family: string | null }, stops: BlockRead, key: string, now: Date): { readonly html: string; readonly stop: string } | null {
+  const list = nearbyStopsOf(stops.data, { slug: station.slug, family: station.family });
+  const s = list?.find((x) => x.family !== null && x.family.replaceAll(":", "-") === key);
+  if (s === undefined) return null;
+  const k = BLOCKS_COPY[lang].station.nearby;
+  const back = `${stationPath(lang, station.slug)}#pcard-station-nearby`;
+  const deps = departuresOf(s.raw);
+  const board = deps.length === 0 ? `<p class="stpage__note">${esc(k.noDepartures)}</p>` : departuresTable(lang, deps, now);
+  const german = lang === "de" || s.alerts.length === 0 ? "" : `<p class="pcard__note">${esc(BLOCKS_COPY[lang].state.alert.germanOnly)}</p>`;
+  const alerts = s.alerts.length === 0 ? "" : `<h2 class="stpage__h3">${esc(k.alerts)}</h2>${stopAlertsHtml(lang, s, now)}${german}`;
+  const MARK = "\u0000";
+  const lead = esc(fill(k.stopLead, { d: walkText(lang, s.metres), name: MARK })).split(MARK).join(`<span translate="no">${esc(station.name)}</span>`);
+  const backText = esc(fill(k.back, { name: MARK })).split(MARK).join(`<span translate="no">${esc(station.name)}</span>`);
+  // an alert names no family of its own: shown, every source of the answer is credited
+  const foot = footOf(lang, stops, s.alerts.length > 0 ? [] : s.raw.flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]));
+  const html =
+    `<section class="stlive stlive--stop" id="station-stop">` +
+    `<p class="stlive__back"><a href="${esc(back)}" rel="up">← ${backText}</a></p>` +
+    `<p class="stpage__lead"><span class="stlive__letter" aria-hidden="true">${esc(s.letter)}</span> ${lead}</p>` +
+    (s.lines.length === 0 ? "" : `<p class="stlive__stopmeta">${lineBadgesHtml(s)}</p>`) +
+    alerts +
+    board +
+    (foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`) +
+    `</section>`;
+  return { html, stop: s.name };
+}
+
 type RoadRow = Situation & { readonly distanceM?: unknown };
 /** The traffic around the station: the inner ring, then the outer one, each message the shared entry; its credits. */
 function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date): { readonly html: string; readonly foot: string; readonly count: number } {

@@ -1322,7 +1322,9 @@
       "roadsNone": "Ingen trafikmelding inden for {d}.",
       "roadsError": "Trafikmeldingerne kan ikke læses lige nu.",
       "map": "Kort: stationen i midten, stoppestederne med deres bogstaver",
-      "alerts": "Meddelelser ved dette stoppested"
+      "alerts": "Meddelelser ved dette stoppested",
+      "back": "Tilbage til {name}",
+      "stopLead": "{d} fra {name} station"
     },
     "parkingCharging": {
       "title": "Parkering og opladning",
@@ -1346,7 +1348,10 @@
       "found": "{n} resultater for “{q}”",
       "none": "Ingen station passer til “{q}”.",
       "allIn": "Alle stationer i {land}",
-      "count": "{n} stationer"
+      "count": "{n} stationer",
+      "nearHead": "Stationer i nærheden",
+      "nearLead": "De nærmeste stationer ved {place}, i luftlinje:",
+      "nearNone": "Vi kender ingen station inden for {km} km fra {place}."
     }
   },
   "state": {
