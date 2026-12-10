@@ -473,6 +473,10 @@ export function cardAskHtml(lang: Lang, id: PlaceCardId, place: string): string 
 
 const lead = (text: string): string => `<p class="pcard__lead">${esc(text)}</p>`;
 const note = (text: string): string => `<p class="pcard__note">${esc(text)}</p>`;
+/** A copy line with one slot holding a proper name: the line escaped, the name put in untranslated. */
+const fillNameHtml = (template: string, slot: string, n: string): string => esc(fill(template, { [slot]: "\u0000" })).replace("\u0000", () => nameHtml(n));
+/** The speed-camera notice: the court it cites (OLG Karlsruhe) is a proper name, untranslated. */
+export const speedNoticeHtml = (text: string): string => esc(text).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"));
 const list = (rows: readonly string[]): string => `<ul class="pcard__list">${rows.join("")}</ul>`;
 const ring = (lang: Lang, m: number): string => distanceText(lang, m);
 
@@ -614,7 +618,7 @@ function roadForecastHtml(lang: Lang, d: Readonly<Record<string, unknown>>, now:
   });
   const notes = [slippery ? c.slipNote : `${none.charAt(0).toUpperCase()}${none.slice(1)}.`, c.point].map((n) => note(n)).join("");
   const stale = now.getTime() - runAt.getTime() > 4 * HOUR_MS ? `${esc(c.stale)} ` : "";
-  return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p>${note(fill(c.hoursHead, { station: str(nearest.s["name"]) ?? "" }))}<ul class="pcard__deps">${rows.join("")}</ul>${slippery ? list(lines) : ""}${notes}</div>`;
+  return `<div><p class="pcard__subhead">${stale}${esc(fill(c.head, { t: berlinWhen(lang, runAt, now) }))}</p><p class="pcard__note">${fillNameHtml(c.hoursHead, "station", str(nearest.s["name"]) ?? "")}</p><ul class="pcard__deps">${rows.join("")}</ul>${slippery ? list(lines) : ""}${notes}</div>`;
 }
 
 /** The DWD warnings in force at the point; none is the card's clear line, never an all-clear without the answer. */
@@ -1021,10 +1025,13 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
     const key = (s.eventKey ?? "") === "" ? null : messageAnchor(s.eventKey ?? "");
     const id = key === null || ids.has(key) ? `pr-${String(i)}` : key;
     ids.add(id);
-    const text = messageTextHtml(lang, s, page === null ? null : `${placePath("de", page)}#${id}`);
+    // a row of a headline alone (no description) says the headline as its message: quoted on the German page, on a
+    // translated page the German-only line linked to it, never the German words themselves
+    const said = (s.description ?? "").trim() === "" ? { ...s, description: s.headline } : s;
+    const text = messageTextHtml(lang, said, page === null ? null : `${placePath("de", page)}#${id}`);
     // the German page quotes the description alone: the publisher's headline stands in the row's what line
     const headline = lang === "de" && text !== null ? s.headline.trim() : "";
-    const what = headline === "" || headline === (s.description ?? "").trim() ? {} : { what: `${whatText(lang, s)} · ${headline}` };
+    const what = headline === "" || headline === (said.description ?? "").trim() ? {} : { what: `${whatText(lang, s)} · ${headline}` };
     const entry = { situation: s, sources: sourceNames(r.meta.attribution, s.sourceFamily), ...what, ...(text === null ? {} : { wordingHtml: text.line, tail: text.fold }) };
     return `<li id="${id}">${entryHtml(lang, entry, at)}</li>`;
   });
@@ -1200,7 +1207,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return errorCard(lang, "speed", c.title.speed);
   const rows = [...speedRowsOn(arr(r.data["official"]), now), ...arr(r.data["osm"])].filter(isObj).slice(0, PLACE_LIMITS.speed);
   const d = ring(lang, PLACE_RINGS_M.speed);
-  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + note(s.notice) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + `<p class="pcard__note">${speedNoticeHtml(s.notice)}</p>` + staleHtml(lang, r, now), footOf(lang, r, rows));
   const items = rows.map((x) => {
     const kind = str(x["kind"]);
     const enforces = str(x["enforces"]);
@@ -1216,7 +1223,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
     ].filter((t) => t !== "");
     return `<li>${parts.join(" · ")}</li>`;
   });
-  return cardHtml("speed", c.title.speed, note(s.notice) + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml("speed", c.title.speed, `<p class="pcard__note">${speedNoticeHtml(s.notice)}</p>` + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
 }
 
 /**

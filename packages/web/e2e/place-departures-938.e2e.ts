@@ -167,6 +167,8 @@ const VERBATIM: readonly string[] = [
   MTSK_CONSUMER_NOTE,
   ...Object.values(ATTRIBUTION).map((r) => datedAttribution(r.text, new Date())),
   ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote === undefined ? [] : [conditionAsRegistered(r.conditionNote.de, "de")])),
+  // the register's English form, which the API answers every page not in German with (the road-weather disclaimer)
+  ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote?.en === undefined ? [] : [conditionAsRegistered(r.conditionNote.en, "en")])),
   ...Object.values(LICENCE_CATALOGUE).map((r) => datedAttribution(r.attribution ?? "", new Date())),
   DWD_SUMMARY_LINE,
   // #1085: the place Ampel credits a slipperiness reason with the road-weather summary line, as the motorway Ampel does

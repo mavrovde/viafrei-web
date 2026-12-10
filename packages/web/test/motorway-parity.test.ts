@@ -341,8 +341,11 @@ describe("the service cards from the released motorway operations, with today's 
   it("speed enforcement: the § 23 notice first, the official rows with the junction's name and the count beyond them, then OpenStreetMap's rows with the ODbL offer; no card when nothing is published", async () => {
     const card = cardOf(await servicesPage(), "speed");
     const c = BLOCKS_COPY.de;
-    expect(card.indexOf(c.place.speed.notice)).toBeGreaterThan(card.indexOf("</header>"));
-    expect(card.indexOf(c.place.speed.notice)).toBeLessThan(card.indexOf("<ul"));
+    // the notice's opening words (the court it cites is printed as a name, untranslated)
+    const notice = c.place.speed.notice.split("OLG Karlsruhe")[0]!;
+    expect(card).toContain('<span translate="no">OLG Karlsruhe</span>');
+    expect(card.indexOf(notice)).toBeGreaterThan(card.indexOf("</header>"));
+    expect(card.indexOf(notice)).toBeLessThan(card.indexOf("<ul"));
     const [official] = lisOf(card, "ul.motorway__list");
     expect(official).toContain("Probeort-Brücke");
     expect(official).toMatch(/· AK Probeort-12$/u);

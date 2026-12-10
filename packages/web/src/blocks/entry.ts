@@ -304,7 +304,8 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
   const s = input.situation;
   const c = BLOCKS_COPY[lang].entries;
   const line = (open: string, html: string): string => (html === "" ? "" : `${open}${html}</span>`);
-  const sources = input.sources.length === 0 ? "" : esc(fill(c.sources, { list: input.sources.join(", ") }));
+  // the publishers' names as every publisher name on the site: proper names a page does not translate
+  const sources = input.sources.length === 0 ? "" : fillHtml(c.sources, { list: input.sources.map(name).join(", ") });
   const src = [sources, mapHtml(lang, s)].filter((x) => x !== "").join(" · ");
   return (
     `<div class="entry"${input.id === undefined ? "" : ` id="${esc(input.id)}"`}>` +

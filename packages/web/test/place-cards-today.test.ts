@@ -53,7 +53,7 @@ describe("the weather card: today's DWD road-surface forecast on every day", () 
     const card = cardIn(html, "warnings");
     expect(text(all(card, ".pcard__lead")[0]!)).toBe(BLOCKS_COPY.de.place.warnings.clear);
     expect(card).toContain("Modellvorhersage (Lauf 18:00)");
-    expect(card).toContain("Die nächsten Stunden an Koeln-Ost AK");
+    expect(card).toContain('Die nächsten Stunden an <span translate="no">Koeln-Ost AK</span>');
     // the recorded run from 18:00 UTC on; 18:00 is over at 18:45, so 19:00 UTC (20:00 in Berlin) is the first
     const rows = all(card, "ul.pcard__deps li").map(text);
     expect(rows).toHaveLength(ROAD_WEATHER_HOURS);

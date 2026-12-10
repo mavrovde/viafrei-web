@@ -339,7 +339,7 @@ export function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const officialPart = official.length === 0 ? "" : listMore(lang, official.map((x) => speedRow(lang, x))) + plus(more) + datesHtml(lang, official) + creditsFor(lang, r, fam(official));
   const osmList = osmRows.map((x) => speedRow(lang, x)).join("");
   const osm = osmRows.length === 0 ? "" : `<div class="pcard__osm"><ul class="pcard__list">${osmList}</ul>${plus(osmTotal - osmRows.length)}${creditsFor(lang, r, fam(osmRows))}${offerHtml(lang)}</div>`;
-  return cardHtml(lang, "speed", c.mw.cards.kind.speed, official.length + osmAll.length, freshHtml(lang, r, now), `<p class="pcard__note">${esc(c.place.speed.notice)}</p>${officialPart}${osm}`);
+  return cardHtml(lang, "speed", c.mw.cards.kind.speed, official.length + osmAll.length, freshHtml(lang, r, now), `<p class="pcard__note">${esc(c.place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</p>${officialPart}${osm}`);
 }
 
 // ---------------------------------------------------------------------------

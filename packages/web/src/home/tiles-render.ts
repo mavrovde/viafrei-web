@@ -23,6 +23,7 @@ import { stationPath } from "../site/stations.js";
 import { autobahnHeading, junctionOf, normPhrase, noteOf, splitAtSpacedDashes, type Junction, type JunctionKind } from "./report-text.js";
 import type { Lang } from "../site/pages.js";
 import { HOME_COPY, tt, type CityKey, type TileKey } from "./copy.js";
+import { BLOCKS_COPY } from "../blocks/copy.js";
 import type { Attribution, GermanyNow, NowArea, NowJam, NowFacts, NowMainStation, NowPlace, NowReport, NowSeen, NowSourceCount, NowTiles, Outcome, PartBase } from "./germany-now.js";
 
 /** The licence of the figures we adapt from a share-alike source (CC BY-SA 4.0 § 3(b)(2)), as the main app states it. */
@@ -171,6 +172,10 @@ export function looseNotes(c: RenderContext): string {
  * company name) and its own words quoted („Diese Echtzeitdaten sind ungeprüft.“), each printed as a name a page
  * does not translate (`translate="no"`), as every publisher name on the site is.
  */
+const squashed = (t: string): string => t.replace(/\s+/gu, " ").trim();
+/** ViaFrei's own speed-camera notice as the API says it (German, English): the site's copy says it in every language. */
+const SPEED_NOTICE: ReadonlySet<string> = new Set([BLOCKS_COPY.de.place.speed.notice, BLOCKS_COPY.en.place.speed.notice].map(squashed));
+
 const NOTE_GERMAN = /„[^“]*“|Rahmenrichtlinie für den Verkehrswarndienst|Landesmeldestelle Baden-Württemberg|Verkehrswarndienst|Kölner Verkehrs-Betriebe AG/gu;
 
 /**
@@ -178,6 +183,10 @@ const NOTE_GERMAN = /„[^“]*“|Rahmenrichtlinie für den Verkehrswarndienst|
  * marked untranslated on a page that is not German; the RVWD condition in the page's own on a third language.
  */
 export function noteHtml(c: Pick<RenderContext, "lang" | "meta">, note: string): string {
+  // our own speed-camera notice (the API's in German or English): in the page's own words on a third language, as the card says it
+  if (c.lang !== "de" && c.lang !== "en" && SPEED_NOTICE.has(squashed(note))) {
+    return `<span class="credit__note" lang="${c.lang}">${s(BLOCKS_COPY[c.lang].place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</span>`;
+  }
   if (c.lang !== "de" && c.lang !== "en" && RVWD.test(note)) return `<span class="credit__note" lang="${c.lang}">${s(tt(c.lang, "jams.rvwd")).replace(RVWD_NAMES, (m) => nameHtml(m))}</span>`;
   const text = c.lang === "de" ? s(note) : s(note).replace(NOTE_GERMAN, (m) => `<span translate="no">${m}</span>`);
   const lang = noteLang(note);

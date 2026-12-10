@@ -415,10 +415,15 @@ export function judge(lang: string, page: PageText, verbatim: readonly string[],
     const w = NAME_WORDS.exec(name);
     // #1051: a publisher's name as its own register line writes it ("Freie und Hansestadt Hamburg", the freshness sign's
     // source list) is that line's text, which is accepted verbatim — a sentence still cannot hide as a name
-    if (w !== null && name.length > 3 && verbatim.some((v) => norm(v).includes(norm(name)))) continue;
+    // a publisher's words quoted („…“, a note's binding original) are judged without the quote marks
+    const bare = name.replace(/^„([\s\S]*)“$/u, "$1");
+    if (w !== null && bare.length > 3 && verbatim.some((v) => norm(v).includes(norm(bare)))) continue;
     if (w !== null) findings.push({ where: '[translate="no"]', text: name, why: `German "${w[0]}" inside a name` });
   }
   for (const { lang: other, text } of page.otherLang) {
+    // a publisher's condition printed verbatim in the API's English (a register's own English form, its German binding
+    // original quoted inside), which the site has no words of its own for: licence text, as its German form is
+    if (other.split("-")[0] === "en" && licence.includes(norm(text))) continue;
     if (other.split("-")[0] !== "de") {
       findings.push({ where: `[lang="${other}"]`, text, why: `an element in "${other}" on a "${lang}" page` });
       continue;
