@@ -10,7 +10,7 @@ import { NOW } from "./fixture-world.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
-import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, motorwayAround, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, motorwayAround, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
 import { frameOf } from "../src/blocks/state-map.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS } from "./api-world-place.js";
 import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
@@ -163,6 +163,17 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const road = mw[1]!;
     if (mw[2] === "conditions") return { data: conditions(road), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: NO_NOTES };
     if (mw[2] === "crossings") return cardPage(crossings(road), q);
+    // the road's parking sites and chargers, so the around answer can name them by id (#901); none for a road with no chain
+    // a filtered read stays the mock's: the world models no filter
+    const filtered = ["operator", "power_bands", "connector", "only_available", "conditions", "accept_terms", "free_min", "kind", "facilities"].some((k) => q.has(k));
+    if (mw[2] === "parking-options" && road !== "A34" && !filtered) {
+      const data = motorwayParking(road);
+      return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+    }
+    if (mw[2] === "charging" && road !== "A34" && !filtered) {
+      const data = { road, sites: motorwayCharging(road) };
+      return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+    }
     if (mw[2] === "around") {
       const data = motorwayAround(road, q, frameOf);
       return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf({ sources: ["autobahn"] }) } };
@@ -182,7 +193,13 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
     { template: "/v1/motorways/{road}/conditions", url: `/v1/motorways/${r}/conditions` },
     { template: "/v1/motorways/{road}/crossings", url: `/v1/motorways/${r}/crossings` },
     // the A34 has no chain in the fixture: its around is the mock's
-    ...(r === "A34" ? [] : [{ template: "/v1/motorways/{road}/around", url: `/v1/motorways/${r}/around?at=52.55,9.45&radius_m=25000&how=browser` }]),
+    ...(r === "A34"
+      ? []
+      : [
+          { template: "/v1/motorways/{road}/around", url: `/v1/motorways/${r}/around?at=52.55,9.45&radius_m=25000&how=browser` },
+          { template: "/v1/motorways/{road}/parking-options", url: `/v1/motorways/${r}/parking-options` },
+          { template: "/v1/motorways/{road}/charging", url: `/v1/motorways/${r}/charging` },
+        ]),
   ]),
   ...STATION_REQUESTS,
   ...PLACE_REQUESTS,

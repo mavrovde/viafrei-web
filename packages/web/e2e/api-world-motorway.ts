@@ -384,9 +384,62 @@ export function conditions(road: string): unknown {
 type Frame = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
 
 /**
+ * The fixture's parking sites along a road (`real-motorway.ts`'s `parking` until 7bd6726, at its e2e scale: 450 on a
+ * road of more than 150 points, else 12), as `listMotorwayParking` answers them. A family no recorded answer credits
+ * (the fixture's `truckpark_static`) is the Autobahn GmbH's here, so every row has its credit row.
+ */
+export function motorwayParking(road: string): readonly unknown[] {
+  const pts = motorwayPoints(road);
+  if (pts.length === 0) return [];
+  const n = pts.length > 150 ? 450 : 12;
+  return Array.from({ length: n }, (_, i) => {
+    const p = pts[(i * 7) % pts.length]!;
+    const car = i % 15 === 0;
+    const family = car ? "hh_parkhaeuser" : i % 40 === 1 ? "park_bosch_static" : i % 97 === 2 ? "park_christophorus_static" : "autobahn";
+    const live = family === "park_bosch_static" || family === "park_christophorus_static";
+    const name = i % 23 === 0 ? `Autohof Musterfeld ${String(i)}` : car ? `Parkhaus Musterstraße ${String(i)}` : `Rastplatz Beispielhain ${String(i)}`;
+    const shower = !car && i % 2 === 0;
+    const wc = !car && !shower && i % 3 === 0;
+    return {
+      id: `p:${String(9000 + i)}`, name, operator: null, kind: car ? (i % 2 === 0 ? "garage" : "park_and_ride") : "truck_parking",
+      location: { lat: p.lat + 0.004, lon: p.lon + 0.003 }, distanceM: 300 + (i % 900),
+      occupancy: live ? { free: 4 + (i % 9), total: 40, state: "free", observedAt: ago(4) } : null,
+      termsRequired: false, sourceFamily: family,
+      amenities: { present: shower ? ["shower"] : wc ? ["charging", "toilet"] : [], absent: shower ? ["toilet"] : [] },
+      nearbyAmenities: [], alsoSourceFamilies: [], road: family === "autobahn" ? road : null, capacityTruck: car ? null : 10 + (i % 30),
+    };
+  });
+}
+
+/** The fixture's chargers along a road (`real-motorway.ts`'s `charging` until 7bd6726: 190 on a long road, else 6), as `listMotorwayCharging` answers them. */
+export function motorwayCharging(road: string): readonly unknown[] {
+  const pts = motorwayPoints(road);
+  if (pts.length === 0) return [];
+  const exits = exitsOf(road);
+  const n = pts.length > 150 ? 190 : 6;
+  const feeds = ["afir_chargecloud_stat", "bnetza_lsr", "afir_enbw_stat"] as const;
+  return Array.from({ length: n }, (_, i) => {
+    const p = pts[(i * 3) % pts.length]!;
+    const at = { lat: p.lat + 0.002, lon: p.lon + 0.002 };
+    const family = feeds[i % feeds.length]!;
+    const lsr = family === "bnetza_lsr";
+    const j = exits.reduce<(typeof exits)[number] | undefined>((b, x) => (b === undefined || metres(x, at) < metres(b, at) ? x : b), undefined);
+    return {
+      siteId: `s${String(i)}`, name: `Ladepark Beispiel ${String(i)}`, operator: "Muster Energie",
+      address: { street: "Raststätte", number: String(i), postcode: null, city: "Musterstadt" }, location: at, distanceM: 250 + i,
+      points: lsr ? 2 : 3, maxPowerKw: lsr ? 22 : 300,
+      status: lsr ? null : { free: i % 4 === 0 ? 1 : 2, occupied: i % 4 === 0 ? 1 : 0, outOfOrder: 0, total: 3, observedAt: ago(3), stale: false },
+      sourceEnded: false, lastPublishedAt: null, sourceFamily: family, alsoFamilies: [],
+      junction: j === undefined || metres(j, at) > 15_000 ? null : { id: j.id, number: j.number, name: j.name, kind: j.kind, state: j.state, lat: j.lat, lon: j.lon },
+    };
+  });
+}
+
+/**
  * GET /v1/motorways/{road}/around for a cell (`at=lat,lon`): the API's answer computed from the fixture's chain, as
  * the API reads its own (#890): the anchor on the line within 2 km (else the junction to join), the radius as the
- * stretch of the junctions within it, the road's closures, roadworks and jams within the radius (crow-flies metres from the position),
+ * stretch of the junctions within it, the road's closures, roadworks, jams, parking sites and chargers by the API's rule (along the road from the anchor and
+ * as the crow flies from the position, each at most the radius),
  * the junction nearest within 15 km, and a frame of the radius plus a tenth. undefined for a key it does not model.
  */
 export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: number, lon: number) => { readonly x: number; readonly y: number }): unknown {
@@ -413,16 +466,25 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
     const j = byDist(exits, p);
     return j !== undefined && metres(j, p) <= 15_000 ? j.id : null;
   };
+  const site = (kind: "parking" | "charging", key: string) => (x: unknown) => {
+    const o = x as Record<string, unknown>;
+    const at = o["location"] as { lat: number; lon: number };
+    return { kind, id: String(o[key]), lat: at.lat, lon: at.lon };
+  };
   const rows = [
     ...motorwayEvents(road).filter((e) => e.kind === "warning").map((e) => ({ kind: "jam" as const, id: e.ext_id, lat: e.lat, lon: e.lon })),
     ...motorwayListing(road).map((r) => ({ kind: r.kind, id: r.ext_id, lat: r.lat, lon: r.lon })),
+    // the parking sites and chargers of the road's own reads, by their ids (the API's `AroundStops`)
+    ...motorwayParking(road).map(site("parking", "id")),
+    ...motorwayCharging(road).map(site("charging", "siteId")),
   ];
   const items = rows
     .map((r) => {
       const along = Math.round((kmAt(r) - kmA) * 1000);
       return { kind: r.kind, id: r.id, name: null, along, distanceM: Math.round(metres(at, r)), side: along === 0 ? null : along > 0 ? "pos" : "neg", exitId: exitNear(r), location: { lat: r.lat, lon: r.lon }, jam: null, situation: null };
     })
-    .filter((i) => i.distanceM <= radiusM)
+    // the API's rule (viafrei-api `roads/around.go`): along the road from the anchor at most r, and as the crow flies at most r
+    .filter((i) => Math.abs(i.along) <= radiusM && i.distanceM <= radiusM)
     .sort((a, b) => (a.kind === "jam" ? 0 : 1) - (b.kind === "jam" ? 0 : 1) || a.distanceM - b.distanceM);
   const counts: Record<string, number> = {};
   for (const i of items) counts[i.kind] = (counts[i.kind] ?? 0) + 1;
