@@ -1,7 +1,7 @@
 /**
  * #1187 (owner 2026-11-04: "When I already have my current position in the header panel and switch between pages
  * like train stations, federal states or fuel stations, the header loses my position. It should be stable."). Against
- * the REAL built shell and a stand-in digest (`stub-digest.ts`, which answers one page of every type), in a real
+ * the REAL built shell and viafrei-api's contract mock over HTTP (`api-stand-in.ts`), in a real
  * browser with an emulated position:
  *
  *  - AC 1: "use my location" on the home, then one page of each type — place, station, fuel station, charging site,
@@ -19,7 +19,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn, type ApiStandIn } from "./api-stand-in.js";
 import { t } from "../src/i18n/index.js";
 import { pathFor } from "../src/site/pages.js";
 import { motorwayPath } from "../src/site/motorways.js";
@@ -47,17 +47,17 @@ const PAGES: readonly { path: string; road?: string }[] = [
 ];
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let api: ApiStandIn;
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true, around: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** A context whose every wait gives up after 2 s (owner 2026-10-26), at `p` with the permission granted if given. */

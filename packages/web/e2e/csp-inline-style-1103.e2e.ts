@@ -8,8 +8,8 @@
  * `noScriptPolicy`).
  *
  * The inventory is taken from the BUILT shell without a tag (production carries a tag, so every page there already
- * uses the nonce policy): every page of the route map (`scripts/site-pages.txt`) and the dynamic families the stand-in
- * digest answers (station catalogue, a station, the motorway index, a motorway), in every live language. Each page
+ * uses the nonce policy): every page of the route map (`scripts/site-pages.txt`) and the dynamic families the API
+ * stand-in answers (station catalogue, a station, the motorway index, a motorway), in every live language. Each page
  * that ships an inline `<style>` is loaded in Chromium and must log no CSP violation and carry the header's nonce on
  * its `<style>`. Until 2.5.2 only the script-less ones were loaded; since #1111 every page but the fuel board carries
  * the header search's script, so no page with an inline `<style>` is script-less any more and that filter selected
@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn, type ApiStandIn } from "./api-stand-in.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 const PORT = 8961;
@@ -32,7 +32,7 @@ const BASE = `http://127.0.0.1:${String(PORT)}`;
 const HERE = dirname(fileURLToPath(import.meta.url));
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let api: ApiStandIn;
 
 /** The route map's pages (not its redirects, not its identity files), and four dynamic families per language. */
 function paths(): string[] {
@@ -50,8 +50,8 @@ type Seen = { readonly path: string; readonly status: number; readonly csp: stri
 const inventory: Seen[] = [];
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
   for (const path of paths()) {
     const r = await fetch(`${BASE}${path}`, { redirect: "manual" });
@@ -69,7 +69,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const exposed = (): Seen[] => inventory.filter((s) => s.status === 200 && s.styles > 0);

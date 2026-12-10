@@ -24,9 +24,6 @@ const PROD_BUDGETS = {
   api: apiCacheBudgetBytes(PROD_OLD),
   search: heapShareBytes("search", 24 * MiB, PROD_OLD),
   sitemap: heapShareBytes("sitemap", 24 * MiB, PROD_OLD),
-  motorway: heapShareBytes("motorway", 16 * MiB, PROD_OLD),
-  station: heapShareBytes("station", 8 * MiB, PROD_OLD),
-  place: heapShareBytes("place", 8 * MiB, PROD_OLD),
 } as const;
 
 function collect(): void {
@@ -56,9 +53,9 @@ describe("AC1: the budget is a documented share of the old space; an explicit bu
 
 describe("AC2: the budgets pinned for the 96 MiB old space and a larger heap, and the headroom kept", () => {
   it("the 96 MiB old space: 15.36 MiB for the API cache, at most 38.4 MiB of it for every heap store together", () => {
-    expect(HEAP_SHARES).toEqual({ api: 0.16, search: 0.06, sitemap: 0.06, motorway: 0.07, station: 0.03, place: 0.02 });
+    expect(HEAP_SHARES).toEqual({ api: 0.16, search: 0.06, sitemap: 0.06 });
     expect(PROD_BUDGETS.api).toBe(Math.floor(96 * MiB * 0.16));
-    expect(PROD_BUDGETS.place).toBe(Math.floor(96 * MiB * 0.02));
+    expect(PROD_BUDGETS.search).toBe(Math.floor(96 * MiB * 0.06));
     const all = Object.values(PROD_BUDGETS).reduce((a, b) => a + b, 0);
     expect(all).toBeLessThanOrEqual(38.4 * MiB);
     expect(PROD_OLD - all).toBeGreaterThanOrEqual(PROD_OLD * HEAP_HEADROOM_FRACTION);
@@ -68,14 +65,14 @@ describe("AC2: the budgets pinned for the 96 MiB old space and a larger heap, an
     expect(apiCacheBudgetBytes(256 * MiB)).toBe(Math.floor(256 * MiB * 0.16));
     expect(apiCacheBudgetBytes(256 * MiB)).toBeGreaterThan(PROD_BUDGETS.api);
     expect(apiCacheBudgetBytes(2048 * MiB)).toBe(DEFAULT_BUDGET_BYTES);
-    expect(heapShareBytes("motorway", 16 * MiB, 2048 * MiB)).toBe(16 * MiB);
+    expect(heapShareBytes("search", 24 * MiB, 2048 * MiB)).toBe(24 * MiB);
   });
 
   it("refuses shares that leave less than the documented headroom, or a share that is not a part", () => {
     expect(HEAP_HEADROOM_FRACTION).toBe(0.6);
     expect(() => { checkHeapShares(HEAP_SHARES); }).not.toThrow();
-    expect(() => { checkHeapShares({ ...HEAP_SHARES, api: 0.16 }); }).not.toThrow();
-    expect(() => { checkHeapShares({ ...HEAP_SHARES, api: 0.17 }); }).toThrow(/less than 0.6 of the old space/u);
+    expect(() => { checkHeapShares({ ...HEAP_SHARES, api: 0.28 }); }).not.toThrow();
+    expect(() => { checkHeapShares({ ...HEAP_SHARES, api: 0.29 }); }).toThrow(/less than 0.6 of the old space/u);
     expect(() => { checkHeapShares({ api: 0.41 }); }).toThrow(/headroom/u);
     for (const bad of [0, -0.1, 1, Number.NaN]) expect(() => { checkHeapShares({ api: bad }); }).toThrow(/share of api/u);
     expect(() => heapShareBytes("api", 64 * MiB, 0)).toThrow(/old space/u);
@@ -137,12 +134,6 @@ describe("AC2: each store's held set at prod-sized lists fits its budget on the 
     expect(r.entries).toBe(6);
     expect(r.counted).toBeLessThanOrEqual(PROD_BUDGETS.sitemap);
     expect(r.real, `real ${String(r.real)}, counted ${String(r.counted)}`).toBeLessThanOrEqual(PROD_BUDGETS.sitemap);
-  });
-
-  it("the fragment caches' prod budgets hold this many of their largest fragments", () => {
-    // an A7 page's fragment is 131–150 KB of text (lib/motorway.ts); a station page's 10–25 KB (lib/station.ts)
-    expect(Math.floor(PROD_BUDGETS.motorway / 150_000)).toBe(46);
-    expect(Math.floor(PROD_BUDGETS.station / 25_000)).toBe(120);
   });
 });
 

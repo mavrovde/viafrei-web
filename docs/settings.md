@@ -64,9 +64,6 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_HEAP_SHARE_API` | 0.16 | 0.016–1 | lib/heap-budget.ts `HEAP_SHARES.api` | The site API cache's share of the old space. |
 | `WEB_HEAP_SHARE_SEARCH` | 0.06 | 0.006–1 | lib/heap-budget.ts `HEAP_SHARES.search` | The search's held lists' share of the old space. |
 | `WEB_HEAP_SHARE_SITEMAP` | 0.06 | 0.006–1 | lib/heap-budget.ts `HEAP_SHARES.sitemap` | The sitemaps' held lists' share of the old space. |
-| `WEB_HEAP_SHARE_MOTORWAY` | 0.07 | 0.007–1 | lib/heap-budget.ts `HEAP_SHARES.motorway` | The motorway fragment cache's share of the old space. |
-| `WEB_HEAP_SHARE_STATION` | 0.03 | 0.003–1 | lib/heap-budget.ts `HEAP_SHARES.station` | The station fragment cache's share of the old space. |
-| `WEB_HEAP_SHARE_PLACE` | 0.02 | 0.002–1 | lib/heap-budget.ts `HEAP_SHARES.place` | The kept place keys' share of the old space: the slug → key and name answers and the picked points. |
 | `WEB_HEAP_HEADROOM_FRACTION` | 0.6 | 0.06–0.9 | lib/heap-budget.ts `HEAP_HEADROOM_FRACTION` | The least part of the old space the stores together leave to everything else. |
 | `WEB_LIVE_MAX_FRACTION` | 0.8 | 0.08–1 | scripts/place-heap-load.ts `LIVE_MAX_FRACTION` | The most of the old space the heap may hold after a full collection, every store full. |
 | `WEB_SEARCH_HELD_TIMEOUT_MS` | 8000 | 800–80000 | blocks/site-search.ts `SEARCH_HELD_TIMEOUT_MS` | A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). |

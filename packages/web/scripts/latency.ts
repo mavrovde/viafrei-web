@@ -1,6 +1,6 @@
 /**
  * The latency gate (#381 item 8), against the BUILT shell:
- *   1. 200 sequential requests to /de with a healthy stub digest: p95 ≤ 300 ms;
+ *   1. 200 sequential requests to /de with a healthy API stand-in (e2e/api-stand-in.ts): p95 ≤ 300 ms;
  *   2. with every tile delayed to 1.9 s (the #256 figure, just under the 2 s
  *      tile deadline): since #564 (render-then-fill, owner 2026-10-12) /de
  *      answers 200 within `FIRST_RENDER_MAX_MS` — the 500 ms panel deadline
@@ -12,20 +12,18 @@
  *      2 047 ms before), and the background fill of one of them is refused
  *      within 2.5 s, so the page turns it into its error state (#378 isolation);
  *   4. #1111 AC 7 (2.5.8): 200 POSTs to the header's /fragment/suggest against
- *      the stub digest, p95 ≤ 300 ms; the same with the site search's answer
+ *      the API stand-in, p95 ≤ 300 ms; the same with the site search's answer
  *      hanging (one kind late), p95 still ≤ `SUGGEST_LATE_MAX_MS` and every
- *      answer a 200; and a cold /de/search?q= over a digest whose search
+ *      answer a 200; and a cold /de/search?q= over an API whose answers
  *      hangs answers 200 within the two-second ceiling.
  * Exit 1 names the case over its bound; exit 2 is "could not check" (no
  * answer at all, or fewer samples than asked).
  *
  *   npm run build -w @viafrei/web && npx tsx packages/web/scripts/latency.ts
  */
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { startShell } from "../e2e/server.js";
-import { startStubDigest } from "../e2e/stub-digest.js";
+import { startApiStandIn } from "../e2e/api-stand-in.js";
 
 export const N = 200;
 export const P95_MAX_MS = 300;
@@ -65,40 +63,14 @@ async function suggestRound(port: number): Promise<{ readonly ms: number[]; read
   return { ms, bad };
 }
 
-/** A digest whose every answer is delayed by `ms` — the slow-source case. */
-async function slowDigest(ms: number): Promise<{ url: string; close: () => Promise<void> }> {
-  const inner = await startStubDigest({});
-  const server = createServer((req, res) => {
-    // Only a tile path is forwarded, and only to the stub's own origin: the
-    // proxy never builds a URL out of whatever a request carried (S5144).
-    // The constant path is written here and only the tile and its query are taken from the request, so the stub's
-    // origin and the path prefix are fixed by this line (CodeQL js/request-forgery).
-    const tile = /^\/internal\/tiles\/([a-z-]+(?:\?[a-z]+=[a-z]+(?:&[a-z]+=[a-z]+)*)?)$/.exec(req.url ?? "")?.[1];
-    if (tile === undefined) {
-      res.writeHead(404).end();
-      return;
-    }
-    const target = `${inner.url}/internal/tiles/${tile}`;
-    setTimeout(() => {
-      void fetch(target).then(async (r) => {
-        res.writeHead(r.status, { "Content-Type": r.headers.get("content-type") ?? "text/html" });
-        res.end(await r.text());
-      });
-    }, ms);
-  });
-  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
-  const port = (server.address() as AddressInfo).port;
-  return { url: `http://127.0.0.1:${port}`, close: async () => { server.close(); await inner.close(); } };
-}
-
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
   const fail = (m: string): void => { lines.push(`✗ ${m}`); code = code === 2 ? 2 : 1; };
   try {
     // 1. healthy
-    const healthy = await startStubDigest({});
-    const s1 = await startShell(18981, { DIGEST_URL: healthy.url });
+    const healthy = await startApiStandIn();
+    const s1 = await startShell(18981, { VIAFREI_API_URL: healthy.url });
     const ms: number[] = [];
     for (let i = 0; i < N; i++) {
       const r = await timed("http://127.0.0.1:18981/de");
@@ -112,8 +84,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (q > P95_MAX_MS) fail(`p95 ${q.toFixed(0)} ms > ${P95_MAX_MS} ms`);
 
     // 2. every tile 1.9 s slow
-    const slow = await slowDigest(1900);
-    const s2 = await startShell(18982, { DIGEST_URL: slow.url });
+    const slow = await startApiStandIn({ delayMs: 1900 });
+    const s2 = await startShell(18982, { VIAFREI_API_URL: slow.url });
     const r2 = await timed("http://127.0.0.1:18982/de");
     const f2 = await timed("http://127.0.0.1:18982/fragment/tile?id=fuel&lang=de");
     s2.kill(); await slow.close();
@@ -124,8 +96,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (f2.status !== 200 || f2.ms > SLOW_MAX_MS || !f2.body.startsWith('<section class="tile is-')) fail(`the background fill of a 1.9 s tile took ${f2.ms.toFixed(0)} ms / HTTP ${f2.status}`);
 
     // 3. every tile hanging past the deadline
-    const hang = await startStubDigest(Object.fromEntries(["reports", "roads", "charging", "lorry", "lifts", "fuel", "punctuality", "transit"].map((id) => [id, "hang"])), 8000);
-    const s3 = await startShell(18983, { DIGEST_URL: hang.url });
+    const hang = await startApiStandIn({ hang: true });
+    const s3 = await startShell(18983, { VIAFREI_API_URL: hang.url });
     const r3 = await timed("http://127.0.0.1:18983/de");
     const f3 = await timed("http://127.0.0.1:18983/fragment/tile?id=fuel&lang=de");
     s3.kill(); await hang.close();
@@ -136,16 +108,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (f3.status !== 502 || f3.ms > SLOW_MAX_MS) fail(`the background fill of a hanging tile answered HTTP ${f3.status} in ${f3.ms.toFixed(0)} ms`);
 
     // 4. #1111 AC 7: the header's suggestions, healthy and with the site search hanging; the search page, cold
-    const h4 = await startStubDigest({});
-    const s4 = await startShell(18984, { DIGEST_URL: h4.url });
+    const h4 = await startApiStandIn();
+    const s4 = await startShell(18984, { VIAFREI_API_URL: h4.url });
     const fast = await suggestRound(18984);
     s4.kill(); await h4.close();
     if (fast.ms.length !== N) { code = 2; lines.push(`✗ latency: could not check — ${fast.ms.length} of ${N} suggestion samples`); }
     const q4 = p95(fast.ms);
     lines.push(`  suggest: ${N} POSTs, p95 ${q4.toFixed(0)} ms (bound ${P95_MAX_MS}), ${fast.bad} not a 200`);
     if (q4 > P95_MAX_MS || fast.bad > 0) fail(`suggest p95 ${q4.toFixed(0)} ms / ${fast.bad} not a 200`);
-    const late = await startStubDigest({ search: "hang" }, 8000);
-    const s5 = await startShell(18985, { DIGEST_URL: late.url });
+    const late = await startApiStandIn({ hang: true });
+    const s5 = await startShell(18985, { VIAFREI_API_URL: late.url });
     const slowSuggest = await suggestRound(18985);
     const cold = await timed("http://127.0.0.1:18985/de/search?q=Kevlaer");
     s5.kill(); await late.close();

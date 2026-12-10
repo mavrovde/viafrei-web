@@ -49,9 +49,6 @@ export const SETTING_SPECS = {
   heapShareApi: { env: "WEB_HEAP_SHARE_API", def: 0.16, kind: "frac", min: 0.016, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.api`", doc: "The site API cache's share of the old space." },
   heapShareSearch: { env: "WEB_HEAP_SHARE_SEARCH", def: 0.06, kind: "frac", min: 0.006, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.search`", doc: "The search's held lists' share of the old space." },
   heapShareSitemap: { env: "WEB_HEAP_SHARE_SITEMAP", def: 0.06, kind: "frac", min: 0.006, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.sitemap`", doc: "The sitemaps' held lists' share of the old space." },
-  heapShareMotorway: { env: "WEB_HEAP_SHARE_MOTORWAY", def: 0.07, kind: "frac", min: 0.007, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.motorway`", doc: "The motorway fragment cache's share of the old space." },
-  heapShareStation: { env: "WEB_HEAP_SHARE_STATION", def: 0.03, kind: "frac", min: 0.003, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.station`", doc: "The station fragment cache's share of the old space." },
-  heapSharePlace: { env: "WEB_HEAP_SHARE_PLACE", def: 0.02, kind: "frac", min: 0.002, max: 1.0, usedIn: "lib/heap-budget.ts `HEAP_SHARES.place`", doc: "The kept place keys' share of the old space: the slug → key and name answers and the picked points." },
   heapHeadroomFraction: { env: "WEB_HEAP_HEADROOM_FRACTION", def: 0.6, kind: "frac", min: 0.06, max: 0.9, usedIn: "lib/heap-budget.ts `HEAP_HEADROOM_FRACTION`", doc: "The least part of the old space the stores together leave to everything else." },
   liveMaxFraction: { env: "WEB_LIVE_MAX_FRACTION", def: 0.8, kind: "frac", min: 0.08, max: 1.0, usedIn: "scripts/place-heap-load.ts `LIVE_MAX_FRACTION`", doc: "The most of the old space the heap may hold after a full collection, every store full." },
   searchHeldTimeoutMs: { env: "WEB_SEARCH_HELD_TIMEOUT_MS", def: 8000, kind: "int", min: 800, max: 80_000, usedIn: "blocks/site-search.ts `SEARCH_HELD_TIMEOUT_MS`", doc: "A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`)." },
@@ -194,7 +191,7 @@ const RULE_PAIRS: readonly (readonly [SettingKey, SettingKey])[] = [
   ["apiDefaultFreshMs", "apiDefaultMaxStaleMs"], ["drivingRulesFreshMs", "drivingRulesMaxStaleMs"], ["locationFreshMs", "locationMaxStaleMs"], ["stationsNearFreshMs", "stationsNearMaxStaleMs"],
   ["speedCamerasFreshMs", "speedCamerasMaxStaleMs"], ["searchHeldFreshMs", "searchHeldMaxStaleMs"], ["catalogueFreshMs", "catalogueMaxStaleMs"],
 ];
-export const HEAP_SHARE_KEYS = ["heapShareApi", "heapShareSearch", "heapShareSitemap", "heapShareMotorway", "heapShareStation", "heapSharePlace"] as const;
+export const HEAP_SHARE_KEYS = ["heapShareApi", "heapShareSearch", "heapShareSitemap"] as const;
 
 /** The settings that must fit together; each failure names the variables. */
 function crossChecks(s: Settings): void {

@@ -66,14 +66,9 @@ export const OLD_SPACE_BYTES: number = oldSpaceOf(HEAP_LIMIT_BYTES, process.exec
  * were sized against are measured in `test/heap-budget-116.test.ts`):
  * - `api` (15.36 MiB): the site's API cache (`home/from-api.ts` `siteApiCache`, every page group read from the API);
  * - `search` (5.76 MiB): the site search's held lists (`blocks/site-search.ts`), one German copy;
- * - `sitemap` (5.76 MiB): the sitemaps' lists of every kind (`lib/sitemap-api.ts`), one German copy;
- * - `motorway` (6.72 MiB), `station` (2.88 MiB): the digest fragments kept for revalidation (`lib/motorway.ts`,
- *   `lib/station.ts`);
- * - `place` (1.92 MiB): the place keys kept per slug and per picked district or postcode (`lib/place.ts`), counted by
- *   what each answer holds. 12 000 slugs with key and name measured 2.75 MiB live and 12 000 picks 1.95 MiB, so
- *   on a small heap the oldest kept are asked of the digest again.
+ * - `sitemap` (5.76 MiB): the sitemaps' lists of every kind (`lib/sitemap-api.ts`), one German copy.
  */
-export const HEAP_SHARES = { api: SETTINGS.heapShareApi, search: SETTINGS.heapShareSearch, sitemap: SETTINGS.heapShareSitemap, motorway: SETTINGS.heapShareMotorway, station: SETTINGS.heapShareStation, place: SETTINGS.heapSharePlace } as const;
+export const HEAP_SHARES = { api: SETTINGS.heapShareApi, search: SETTINGS.heapShareSearch, sitemap: SETTINGS.heapShareSitemap } as const;
 export type HeapStore = keyof typeof HEAP_SHARES;
 
 /** The least part of the old space the stores together leave to everything else. */

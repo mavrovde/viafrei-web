@@ -32,7 +32,7 @@ import * as chromeLauncher from "chrome-launcher";
 import lighthouse from "lighthouse";
 import { chromium } from "playwright";
 import { startGzipFront } from "../e2e/gzip-front.js";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { startShell } from "../e2e/server.js";
 import { median, RUNS } from "./lighthouse.js";
 
@@ -282,8 +282,8 @@ async function main(argv: readonly string[]): Promise<number> {
   const port = 18_970;
   const shellPort = 18_969;
   const plantPort = 18_968;
-  const digest = await startRealDigest();
-  const shell = await startShell(shellPort, { DIGEST_URL: digest.url });
+  const api = await startApiStandIn();
+  const shell = await startShell(shellPort, { VIAFREI_API_URL: api.url });
   const planted = plant === null ? null : await startPlantFront(plantPort, shellPort, plant);
   const front = await startGzipFront(port, planted === null ? shellPort : plantPort);
   // --disable-dev-shm-usage: a container's /dev/shm is 64 MB, and Chrome without it dies before its DevTools port answers
@@ -327,7 +327,7 @@ async function main(argv: readonly string[]): Promise<number> {
     await new Promise<void>((done) => front.close(() => done()));
     if (planted !== null) await new Promise<void>((done) => planted.close(() => done()));
     shell.kill();
-    await digest.close();
+    await api.close();
   }
   return code;
 }
