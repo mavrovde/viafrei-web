@@ -13,6 +13,7 @@ import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { startHeldDigest } from "./held-digest.js";
+import { startApiMockServer } from "./api-mock-server.js";
 import { t } from "../src/i18n/index.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -28,13 +29,18 @@ const FILES = {
 let digest: Awaited<ReturnType<typeof startHeldDigest>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
+let api: Awaited<ReturnType<typeof startApiMockServer>> | undefined;
 const saved = process.env["DIGEST_URL"];
+// the place page reads viafrei-api (the mock's contract and fixtures, on loopback)
+const savedApi = process.env["VIAFREI_API_URL"];
 // the motorway page carries the bar while its "around you" switch is on (#890, `motorwayAroundOn`)
 const savedAround = process.env["VF_MOTORWAY_AROUND"];
 
 beforeAll(async () => {
   digest = await startHeldDigest();
   process.env["DIGEST_URL"] = digest.url;
+  api = await startApiMockServer();
+  process.env["VIAFREI_API_URL"] = api.url;
   process.env["VF_MOTORWAY_AROUND"] = "1";
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
@@ -50,6 +56,9 @@ beforeAll(async () => {
 afterAll(async () => {
   await vite?.close();
   await digest?.close();
+  await api?.close();
+  if (savedApi === undefined) delete process.env["VIAFREI_API_URL"];
+  else process.env["VIAFREI_API_URL"] = savedApi;
   if (saved === undefined) delete process.env["DIGEST_URL"];
   else process.env["DIGEST_URL"] = saved;
   if (savedAround === undefined) delete process.env["VF_MOTORWAY_AROUND"];

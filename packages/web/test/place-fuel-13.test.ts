@@ -285,11 +285,11 @@ describe("the fuel fragment from the API: a person's view", () => {
   });
 });
 
-describe("the route's switch", () => {
-  it("answers from the API only behind WEB_API_SOURCES=fuel, with the site cache and the place deadline", () => {
+describe("the route", () => {
+  it("answers from the API alone, with the site cache, the place deadline and the site door", () => {
     const src = readFileSync(new URL("../src/pages/fragment/place-fuel.ts", import.meta.url), "utf8");
-    expect(src).toMatch(/if \(fromApi\(env, "fuel"\)\) return placeFuelApiRoute\(request, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.placeTimeoutMs \}\);/u);
-    expect(src.indexOf("placeFuelApiRoute(")).toBeLessThan(src.indexOf("placeFuelRoute("));
+    expect(src).toMatch(/return placeFuelApiRoute\(request, \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.placeTimeoutMs, refreshUrl: refreshTarget\(env\.apiUrl\) \}\);/u);
+    expect(src).not.toContain("placeFuelRoute(");
   });
 });
 

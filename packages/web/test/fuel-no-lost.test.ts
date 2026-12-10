@@ -16,6 +16,7 @@ import { motorwayFuelRoute, motorwayFuelScript, MOTORWAY_FUEL_PATH } from "../sr
 import type { FetchLike } from "../src/lib/tiles.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 import { API, apiAnswer } from "./refresh-api.js";
+import { placeApi } from "./place-api-fake.js";
 
 const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
 const FETCH = { "user-agent": BROWSER, "sec-fetch-mode": "cors", "sec-fetch-dest": "empty", "sec-fetch-site": "same-origin" };
@@ -108,11 +109,9 @@ function placePage(mcp: ReturnType<typeof queue>, log: ReturnType<typeof seen>) 
     // a browser's dispatchEvent calls the listeners
     dispatchEvent: (e: { type: string }) => void [...(listeners[e.type] ?? [])].forEach((l) => l()),
   };
-  const digest: FetchLike = (url) => {
-    const fuel = /[?&]fuel=([a-z]+)/.exec(url)?.[1] ?? "none";
-    return Promise.resolve({ status: 200, headers: { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "ags:05913000", "place-label": "Dortmund", "place-point": "0" })[n] ?? null }, text: () => Promise.resolve(`<section class="place" id="place-cards"><p class="pcard__fresh pcard__fresh--${fuel}">${fuel}</p></section>`) });
-  };
-  const o = { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest, refreshUrl: API, refreshFetch: mcp.f };
+  // the cards: the API mock's, the point inside Köln; the refresh asked about the point beside them (#564)
+  const { api } = placeApi();
+  const o = { timeoutMs: 500, refreshUrl: API, refreshFetch: mcp.f };
   const reads: number[] = [];
   const timers: number[] = [];
   const shell = { down: false, status: 200 };
@@ -133,7 +132,7 @@ function placePage(mcp: ReturnType<typeof queue>, log: ReturnType<typeof seen>) 
       reads.push(Date.now() - T0);
       if (shell.down) throw new Error("network");
       if (shell.status !== 200) return { status: shell.status, headers: new Headers(), text: () => Promise.resolve("") };
-      const res = await placeRoute(new Request(`http://shell${url}`, { method: init.method ?? "GET", headers: { ...FETCH, "content-type": "application/json" }, ...(init.body === undefined ? {} : { body: init.body }) }), o);
+      const res = await placeRoute(new Request(`http://shell${url}`, { method: init.method ?? "GET", headers: { ...FETCH, "content-type": "application/json" }, ...(init.body === undefined ? {} : { body: init.body }) }), o, api);
       const body = await res.text();
       log.bodies.push(body);
       return { status: res.status, headers: res.headers, text: () => Promise.resolve(body) };
@@ -148,7 +147,7 @@ function placePage(mcp: ReturnType<typeof queue>, log: ReturnType<typeof seen>) 
     listeners,
     /** The person chose a place: the first answer, put in the slot, then the filler runs. */
     start: async () => {
-      const res = await placeRoute(new Request("http://shell/fragment/place", { method: "POST", headers: { ...FETCH, "content-type": "application/json" }, body: JSON.stringify({ at: "ags:05913000", lang: "de", how: "browser" }) }), o);
+      const res = await placeRoute(new Request("http://shell/fragment/place", { method: "POST", headers: { ...FETCH, "content-type": "application/json" }, body: JSON.stringify({ at: "pt:50.94,6.96", lang: "de", how: "browser" }) }), o, api);
       const first = await res.text();
       log.bodies.push(first);
       panels.push(el(first));
@@ -176,7 +175,8 @@ describe("info as soon as possible (owner 2026-10-15): a head entry is on the ca
     const pg = placePage(head(1_000), log);
     await pg.start();
     await vi.advanceTimersByTimeAsync(3_000);
-    expect(pg.last.html).toContain("pcard__fresh--refreshed");
+    expect(pg.last.html).toContain('id="place-cards"');
+    expect(pg.last.html).not.toContain("data-vf-fill");
     expect(pg.reads).toEqual([FUEL_FILL_MIN_MS]);
   });
 
@@ -194,7 +194,8 @@ describe("info as soon as possible (owner 2026-10-15): a head entry is on the ca
     await pg.start();
     await vi.advanceTimersByTimeAsync(40_000);
     expect(pg.reads).toEqual([2_000, 6_000, 14_000, 30_000]);
-    expect(pg.last.html).toContain("pcard__fresh--refreshed");
+    expect(pg.last.html).toContain('id="place-cards"');
+    expect(pg.last.html).not.toContain("data-vf-fill");
   });
 });
 
@@ -206,7 +207,8 @@ describe("the place card keeps reading until the entry settles — no count, no 
     await pg.start();
     await vi.advanceTimersByTimeAsync(2 * 3_600_000);
     expect(log.unavailable()).toEqual([]);
-    expect(pg.last.html).toContain("pcard__fresh--refreshed");
+    expect(pg.last.html).toContain('id="place-cards"');
+    expect(pg.last.html).not.toContain("data-vf-fill");
     // the filler stopped once it settled: nothing more is wrapped to be read
     expect(pg.last.html).not.toContain("data-vf-fill");
     const settledAt = pg.reads.at(-1)!;
@@ -241,7 +243,8 @@ describe("the place card keeps reading until the entry settles — no count, no 
     await vi.advanceTimersByTimeAsync(2 * 3_600_000);
     expect(pg.reads.length).toBeGreaterThan(30);
     expect(log.unavailable()).toEqual([]);
-    expect(pg.last.html).toContain("pcard__fresh--refreshed");
+    expect(pg.last.html).toContain('id="place-cards"');
+    expect(pg.last.html).not.toContain("data-vf-fill");
   });
 
   it("hidden, the page asks nothing; shown again, it reads at once and goes on", async () => {
@@ -261,7 +264,8 @@ describe("the place card keeps reading until the entry settles — no count, no 
     expect(pg.reads[1]).toBe(FUEL_FILL_MAX_MS + 1_000 + 30 * 60_000);
     await vi.advanceTimersByTimeAsync(2 * 3_600_000);
     expect(log.unavailable()).toEqual([]);
-    expect(pg.last.html).toContain("pcard__fresh--refreshed");
+    expect(pg.last.html).toContain('id="place-cards"');
+    expect(pg.last.html).not.toContain("data-vf-fill");
     expect(pg.listeners["visibilitychange"] ?? []).toEqual([]);
   });
 
@@ -279,7 +283,8 @@ describe("the place card keeps reading until the entry settles — no count, no 
     pg.shell.status = 200;
     await vi.advanceTimersByTimeAsync(2 * 3_600_000);
     expect(log.unavailable()).toEqual([]);
-    expect(pg.last.html).toContain("pcard__fresh--refreshed");
+    expect(pg.last.html).toContain('id="place-cards"');
+    expect(pg.last.html).not.toContain("data-vf-fill");
     // Never at once. While the shell did not answer (down, then 502: reads before 15 spacings), a read is one round of
     // #1224's ask-again — the ask, then exactly RETRY_WAITS_MS after it — and a spent round is tried again after the
     // 30 s retry; once the shell answers, a re-read waits the minimum at least.
@@ -312,7 +317,7 @@ describe("the place card keeps reading until the entry settles — no count, no 
     expect(log.unavailable()).toEqual([]);
     failed = true;
     await vi.advanceTimersByTimeAsync(FUEL_FILL_MAX_MS);
-    expect(pg.last.html).toContain("pcard__fresh--unavailable");
+    expect(pg.last.html).toContain('id="place-cards"');
     expect(pg.last.html).not.toContain("data-vf-fill");
   });
 });

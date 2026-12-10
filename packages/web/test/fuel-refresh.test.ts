@@ -14,9 +14,9 @@ import { HOME_REFRESH_CONTENT, HOME_REFRESH_S } from "../src/site/pages.js";
 import { placeFirstRender } from "../src/lib/place-first.js";
 import { resolvePlacePage } from "../src/lib/place-page.js";
 import { homePlace } from "../src/location/server.js";
-import type { FetchLike, TileFetchOptions } from "../src/lib/tiles.js";
-
-type TileOpts = TileFetchOptions;
+import { createApiCache, type ApiCache } from "../src/api/cache.js";
+import { API_BASE, RELEASE_A, createApiMock, type ApiMock } from "./api-mock.js";
+import { catalogueOf, locationWith } from "./place-api-fake.js";
 import type { GeoIp } from "../src/location/geoip.js";
 import { API, apiAnswer, BEARER } from "./refresh-api.js";
 
@@ -48,32 +48,32 @@ function mcp(state: string, o: { delayMs?: number; settledAt?: number; queue?: u
   return { asked, f };
 }
 
-/** The digest stub: records the card URLs and answers a place section (the fuel words echo the `fuel` parameter). */
-function digest(o: { delayMs?: number } = {}) {
-  const asked: string[] = [];
-  const f: FetchLike = (url, init) => {
-    // #892: a place page's slug is resolved to its key first (`/internal/place/key`), the key route answering at once
-    if (url.includes("/internal/place/key?slug=")) return Promise.resolve({ status: 200, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve('<p class="place-key">ags:05334002</p>') });
-    asked.push(url);
+/**
+ * The place reads over the API mock: Alsdorf (05334002) and Dortmund (05913000) in the catalogue, a point's Gemeinde
+ * Alsdorf; `delayMs`: the place's overview answers that late (and honours the abort, as fetch does).
+ */
+function places(o: { delayMs?: number } = {}): { readonly mock: ApiMock; readonly cache: ApiCache; readonly api: { readonly cache: ApiCache; readonly timeoutMs: number } } {
+  const mock = createApiMock({
+    offered: RELEASE_A,
+    fields: "all",
+    respond: { describeLocation: () => ({ status: 200, body: locationWith({ name: "Alsdorf", slug: "alsdorf", code: "05334002", inside: true }) }), listCatalogue: catalogueOf([["alsdorf", "Alsdorf", "05334002"], ["dortmund", "Dortmund", "05913000"]]) },
+  });
+  const fetchImpl: typeof mock.fetch = (url, init) => {
+    if ((o.delayMs ?? 0) === 0 || !String(url).includes("/overview")) return mock.fetch(url, init);
+    const signal = (init as { signal?: AbortSignal } | undefined)?.signal;
     return new Promise((resolve, reject) => {
-      const t = setTimeout(() => {
-        const fuel = /[?&]fuel=([a-z]+)/.exec(url)?.[1] ?? "none";
-        resolve({
-          status: 200,
-          headers: { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "ags:05334002", "place-label": "Alsdorf", "place-point": "0" })[n] ?? null },
-          text: () => Promise.resolve(`<section class="place" id="place-cards"><p class="pcard__fresh pcard__fresh--${fuel}">${fuel}</p></section>`),
-        });
-      }, o.delayMs ?? 0);
-      init.signal.addEventListener("abort", () => {
+      const t = setTimeout(() => resolve(mock.fetch(url, init)), o.delayMs);
+      signal?.addEventListener("abort", () => {
         clearTimeout(t);
-        const e = new Error("aborted");
-        e.name = "AbortError";
-        reject(e);
+        reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
       });
     });
   };
-  return { asked, f };
+  const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {} });
+  return { mock, cache, api: { cache, timeoutMs: 2_000 } };
 }
+/** The island's route options: the refresh (`m`) and the place reads. */
+const route = (m: ReturnType<typeof mcp>) => ({ timeoutMs: 500, refreshUrl: API, refreshFetch: m.f });
 
 describe("the trigger: a person on a known position, and nothing else", () => {
   it("every way the island obtained a place is a person's action; a missing or unknown `how` is not", () => {
@@ -134,7 +134,7 @@ describe("the trigger: a person on a known position, and nothing else", () => {
 });
 
 describe("askRefresh — the answer of our own MCP process, never a provider", () => {
-  it("sends the area key and nothing else, to the internal route", async () => {
+  it("sends the area key and nothing else, to the refresh route", async () => {
     const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
     expect(await askRefresh("pt:50.875,6.1725", { url: API, timeoutMs: 500, fetchImpl: m.f })).toEqual({ state: "refreshed", at: 1_760_270_000_000 });
     expect(m.asked).toEqual(['http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"pt:50.875,6.1725"}}']);
@@ -173,7 +173,7 @@ describe("askRefresh — the answer of our own MCP process, never a provider", (
     expect(m.asked).toEqual([]);
   });
 
-  it("puts the note in the digest's query: words, and the instant only after a stored refresh", () => {
+  it("puts the note in the fuel card's query: words, and the instant only after a stored refresh", () => {
     expect(fuelQuery(null)).toBe("");
     expect(fuelQuery({ state: "refreshed", at: 1_760_270_000_000 })).toBe("&fuel=refreshed&fuelAt=1760270000000");
     expect(fuelQuery({ state: "pending", at: null })).toBe("&fuel=pending");
@@ -187,76 +187,78 @@ describe("POST /fragment/place with `how`", () => {
   const post = (body: unknown, ua = BROWSER): Request =>
     new Request("http://shell/fragment/place", { method: "POST", headers: { ...FETCH, "content-type": "application/json", "user-agent": ua }, body: JSON.stringify(body) });
 
-  it("a chosen place asks for its prices and the card says what happened", async () => {
-    const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
-    const d = digest();
-    const res = await placeRoute(post({ at: "ags:05334002", lang: "de", how: "manual" }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f });
-    expect(res.status).toBe(200);
-    expect(m.asked).toHaveLength(1);
-    expect(d.asked).toEqual(["http://digest/internal/place/cards?at=ags%3A05334002&lang=de&fuel=refreshed&fuelAt=1760270000000"]);
+  it("a Gemeinde's cards (its key, its page's slug) ask no refresh themselves: their fuel slot asks it (`/fragment/place-fuel`), so a view asks once", async () => {
+    for (const at of ["ags:05334002", "slug:alsdorf"]) {
+      const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
+      const p = places();
+      const res = await placeRoute(post({ at, lang: "de", how: "manual" }), route(m), p.api);
+      expect(res.status, at).toBe(200);
+      expect(m.asked, at).toEqual([]);
+      expect(p.mock.calls.map((c) => c.operationId), at).toContain("getPlaceOverview");
+    }
   });
 
-  it("without `how`, or from a crawler: the cards from held prices, and the MCP process is not asked", async () => {
+  it("a point's cards ask for its prices once, about the point, beside the cards' read", async () => {
+    const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
+    expect((await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "manual" }), route(m), places().api)).status).toBe(200);
+    expect(m.asked).toEqual(['http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"pt:50.875,6.1725"}}']);
+  });
+
+  it("without `how`, or from a crawler: the cards from held prices, and the refresh is not asked", async () => {
     for (const [body, ua] of [[{ at: "ags:05334002", lang: "de" }, BROWSER], [{ at: "ags:05334002", lang: "de", how: "manual" }, "Googlebot/2.1"]] as const) {
       const m = mcp("refreshed");
-      const d = digest();
-      expect((await placeRoute(post(body, ua), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f })).status).toBe(200);
+      const r = await placeRoute(post(body, ua), route(m), places().api);
+      expect(r.status).toBe(200);
+      expect(await r.text()).not.toContain("data-vf-fill");
       expect(m.asked).toEqual([]);
-      expect(d.asked[0]).not.toContain("fuel=");
     }
   });
 
   it("`held` (the island on an automatically reloaded page) and a request with no Fetch Metadata ask nothing", async () => {
     const m = mcp("refreshed");
-    const d = digest();
-    const o = { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f };
-    expect((await placeRoute(post({ at: "ags:05334002", lang: "de", how: HELD }), o)).status).toBe(200);
+    expect((await placeRoute(post({ at: "ags:05334002", lang: "de", how: HELD }), route(m), places().api)).status).toBe(200);
     const curl = new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", "user-agent": "curl/8.7.1" }, body: JSON.stringify({ at: "ags:05334002", lang: "de", how: "manual" }) });
-    expect((await placeRoute(curl, o)).status).toBe(200);
+    expect((await placeRoute(curl, route(m), places().api)).status).toBe(200);
     expect(m.asked).toEqual([]);
   });
 
-  it("a point answered as its Gemeinde (`snap`) is refreshed around that Gemeinde: the MCP process is told", async () => {
+  it("a point answered as its Gemeinde (`snap`) is refreshed around that point: the refresh is told", async () => {
     const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
-    await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "fill", snap: true }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest().f, refreshUrl: API, refreshFetch: m.f });
+    await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "fill", snap: true }), route(m), places().api);
     expect(m.asked).toEqual(['http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"pt:50.875,6.1725","snap":true}}']);
   });
 
-  it("prices still on their way: the cards arrive wrapped for the page's filler — and a fill still pending is wrapped AGAIN (#712), however many came before: never 'unavailable' by count", async () => {
-    const o = { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest().f, refreshUrl: API, refreshFetch: mcp("pending").f };
-    const first = await (await placeRoute(post({ at: "ags:05334002", lang: "de", how: "browser" }), o)).text();
+  it("prices still on their way: the cards arrive wrapped for the page's filler — and a fill still pending is wrapped AGAIN (#712), however many came before: never final by count", async () => {
+    const m = mcp("pending");
+    const first = await (await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "browser" }), route(m), places().api)).text();
     expect(first).toMatch(/^<div class="place-fill" data-vf-fill="\/fragment\/place" data-vf-body="[^"]*&quot;how&quot;:&quot;fill&quot;[^"]*&quot;polls&quot;:1[^"]*" data-vf-shape="place"/);
-    const fill = await (await placeRoute(post({ at: "ags:05334002", lang: "de", how: "fill", polls: 1 }), o)).text();
+    const fill = await (await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "fill", polls: 1 }), route(m), places().api)).text();
     expect(fill).toMatch(/^<div class="place-fill"[^>]*&quot;polls&quot;:2/);
     for (const polls of [30, 31, 500, FUEL_FILL_POLLS_SEEN]) {
-      const later = await (await placeRoute(post({ at: "ags:05334002", lang: "de", how: "fill", polls }), o)).text();
+      const later = await (await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "fill", polls }), route(m), places().api)).text();
       expect(later, String(polls)).toMatch(/^<div class="place-fill"/);
-      expect(later, String(polls)).not.toContain("pcard__fresh--unavailable");
     }
-    // only the MCP process's own verdict ends it: a provider failure after the head retry, or a refusal
+    // only the refresh's own verdict ends it: a provider failure after the head retry, or a refusal — the cards unwrapped
     for (const state of ["failed", "refused"]) {
-      const end = await (await placeRoute(post({ at: "ags:05334002", lang: "de", how: "fill", polls: 3 }), { ...o, refreshFetch: mcp(state).f })).text();
-      expect(end, state).toMatch(/^<section class="place"/);
-      expect(end, state).toContain("pcard__fresh--unavailable");
+      const end = await (await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "fill", polls: 3 }), route(mcp(state)), places().api)).text();
+      expect(end, state).not.toMatch(/^<div class="place-fill"/);
+      expect(end, state).not.toContain("data-vf-fill");
     }
   });
 });
 
 /**
  * #712, the queue (owner 2026-10-15: "organize the queue, there must be no
- * lost requests"): the MCP process answers a pending refresh with where the
- * person's request stands in its queue. The card shows it, and the page's
- * background fill re-reads the card about when it is sent — again while it is
- * still pending, a bounded number of times. Every fill asks the refresh again,
- * so a request an MCP restart lost is submitted again. Nothing is refused for
- * the key's spacing any more, and there is no one-shot retry.
+ * lost requests"): the refresh answers a pending ask with where the
+ * person's request stands in its queue. The page's background fill re-reads the
+ * cards about when it is sent — again while it is still pending. Every fill asks
+ * the refresh again, so a request a restart lost is submitted again. Nothing is
+ * refused for the key's spacing any more, and there is no one-shot retry.
  */
-describe("a queued refresh: its place in the queue on the card, and the page keeps re-reading until it settles (#712)", () => {
+describe("a queued refresh: the page keeps re-reading until it settles (#712)", () => {
   const post = (body: unknown): Request =>
     new Request("http://shell/fragment/place", { method: "POST", headers: { ...FETCH, "content-type": "application/json" }, body: JSON.stringify(body) });
-  const o = (m: ReturnType<typeof mcp>, d = digest()) => ({ baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f });
   const ask = (m: ReturnType<typeof mcp>) => askRefresh("ags:05913000", { url: API, timeoutMs: 50, fetchImpl: m.f });
-
   it("the note: a pending answer carries its queue place; a malformed one is dropped, never trusted; a refusal is final", async () => {
     expect(await ask(mcp("pending", { queue: { position: 2, etaMs: 118_000 } }))).toEqual({ state: "pending", at: null, queue: { position: 2, etaMs: 118_000 } });
     expect(await ask(mcp("pending"))).toEqual({ state: "pending", at: null });
@@ -327,61 +329,53 @@ describe("a queued refresh: its place in the queue on the card, and the page kee
     expect(fillOf(null, "manual")).toBeNull();
   });
 
-  it("the place route: queued → the digest is told the place and ETA, and the cards come back wrapped to be re-read about then", async () => {
+  it("the place route: queued → the cards come back wrapped to be re-read about the queue's ETA", async () => {
     const m = mcp("pending", { queue: { position: 3, etaMs: 41_500 } });
-    const d = digest();
-    const first = await (await placeRoute(post({ at: "ags:05913000", lang: "de", how: "browser" }), o(m, d))).text();
+    const first = await (await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "browser" }), route(m), places().api)).text();
     expect(first).toMatch(/^<div class="place-fill" data-vf-fill="\/fragment\/place" data-vf-body="[^"]*&quot;how&quot;:&quot;fill&quot;[^"]*" data-vf-shape="place"[^>]*data-vf-delay="43000">/);
-    expect(first).toContain("pcard__fresh--pending");
-    expect(d.asked[0]).toContain("&fuel=pending&fuelPos=3&fuelEta=42");
     expect(m.asked).toHaveLength(1);
   });
 
-  it("the shell keeps polling while the entry waits, and a fill re-submits the ask — so a request an MCP restart lost is asked again", async () => {
+  it("the shell keeps polling while the entry waits, and a fill re-submits the ask — so a request a restart lost is asked again", async () => {
     // Poll 1: still queued (position 1 now) — the fill asked the refresh again and is wrapped again.
     const queued = mcp("pending", { queue: { position: 1, etaMs: 20_000 } });
-    const again = await (await placeRoute(post({ at: "ags:05913000", lang: "de", how: "fill", polls: 1 }), o(queued))).text();
+    const again = await (await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "fill", polls: 1 }), route(queued), places().api)).text();
     expect(queued.asked).toHaveLength(1);
     expect(again).toMatch(/&quot;polls&quot;:2[^>]*data-vf-delay="21500"/);
-    // The MCP process restarted: its queue is empty, so the fill's ask is a NEW entry (pending, position 2) — the page keeps polling.
+    // The refresh restarted: its queue is empty, so the fill's ask is a NEW entry (pending, position 2) — the page keeps polling.
     const restarted = mcp("pending", { queue: { position: 2, etaMs: 80_000 } });
-    const after = await (await placeRoute(post({ at: "ags:05913000", lang: "de", how: "fill", polls: 2 }), o(restarted))).text();
-    expect(restarted.asked).toEqual(['http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"ags:05913000"}}']);
+    const after = await (await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "fill", polls: 2 }), route(restarted), places().api)).text();
+    expect(restarted.asked).toEqual(['http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"pt:50.875,6.1725"}}']);
     expect(after).toMatch(/&quot;polls&quot;:3[^>]*data-vf-delay="81500"/);
-    // The entry settled: the fresh prices, and nothing more to fill.
-    const fresh = await (await placeRoute(post({ at: "ags:05913000", lang: "de", how: "fill", polls: 3 }), o(mcp("refreshed", { settledAt: 1_760_270_000_000 })))).text();
-    expect(fresh).toMatch(/^<section class="place"/);
-    expect(fresh).toContain("pcard__fresh--refreshed");
+    // The entry settled: the cards, and nothing more to fill.
+    const fresh = await (await placeRoute(post({ at: "pt:50.875,6.1725", lang: "de", how: "fill", polls: 3 }), route(mcp("refreshed", { settledAt: 1_760_270_000_000 })), places().api)).text();
+    expect(fresh).not.toContain("data-vf-fill");
   });
 
   it("the first render asks nothing (#981 C1): the held cards, unwrapped since #1065 — the fuel card's own fragment is the one that asks and is queued", async () => {
     const m = mcp("pending", { queue: { position: 1, etaMs: 47_000 } });
-    const r = await placeFirstRender("ags:05913000", "de", { ...(o(m) as unknown as TileOpts), deadlineMs: 300, how: "page", request: req("GET") });
+    const r = await placeFirstRender("slug:dortmund", "de", { api: places().cache, timeoutMs: 2_000, ...({ refreshUrl: API, refreshFetch: m.f } as object), deadlineMs: 300, how: "page", request: req("GET") });
     expect(m.asked).toEqual([]);
-    expect(r.kind === "place" && r.place.html).toMatch(/^<section class="place"[^>]*><p class="pcard__fresh pcard__fresh--none">/);
+    expect(r.kind).toBe("place");
     expect(r.kind === "place" && r.place.html).not.toContain("data-vf-fill");
   });
 });
 
 describe("the first render (home IP rung, place page): bounded, then filled — and asking nothing itself (#981 C1)", () => {
-  /** The MCP refresh is handed to the document path ANYWAY (cast past its type): a render that used it would be caught. */
-  const o = (m: ReturnType<typeof mcp>, d: ReturnType<typeof digest>) => ({ baseUrl: "http://digest", timeoutMs: 2_000, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f, deadlineMs: 300 }) as unknown as TileOpts & { readonly deadlineMs: number };
+  /** The refresh is handed to the document path ANYWAY (past its type): a render that used it would be caught. */
+  const o = (m: ReturnType<typeof mcp>, p = places()) => ({ api: p.cache, index: p.cache, timeoutMs: 2_000, deadlineMs: 300, ...({ refreshUrl: API, refreshFetch: m.f } as object) });
 
-  it("a person's first render: no ask, the fuel card deferred (#1065: `fuelRows=0`, no price in the HTML) and no fill marker", async () => {
+  it("a person's first render: no ask, and no fill marker", async () => {
     const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
-    const d = digest();
-    const r = await placeFirstRender("pt:50.875,6.1725", "de", { ...o(m, d), how: "ip", snap: true, request: req("GET") });
+    const r = await placeFirstRender("pt:50.875,6.1725", "de", { ...o(m), how: "ip", snap: true, request: req("GET") });
     expect(r).toMatchObject({ kind: "place", fuel: null });
     expect(m.asked).toEqual([]);
-    expect(d.asked[0]).not.toContain("fuel=");
-    expect(d.asked[0]).toContain("&fuelRows=0");
-    expect(r.kind === "place" && r.place.html).toMatch(/^<section class="place"[^>]*><p class="pcard__fresh pcard__fresh--none">/);
     expect(r.kind === "place" && r.place.html).not.toContain("data-vf-fill");
   });
 
-  it("the digest misses the panel deadline: a placeholder the filler fetches whole, never a long wait", async () => {
+  it("the API misses the panel deadline: a placeholder the filler fetches whole, never a long wait", async () => {
     const t0 = Date.now();
-    const r = await placeFirstRender("pt:50.875,6.1725", "de", { ...o(mcp("none_due"), digest({ delayMs: 1_500 })), how: "ip", request: req("GET") });
+    const r = await placeFirstRender("pt:50.875,6.1725", "de", { ...o(mcp("none_due"), places({ delayMs: 1_500 })), how: "ip", snap: true, request: req("GET") });
     expect(Date.now() - t0).toBeLessThan(1_000);
     expect(r.kind).toBe("deferred");
     expect(r.kind === "deferred" && r.html).toMatch(/^<div class="place-fill place-fill--loading is-loading" aria-busy="true" data-vf-fill="\/fragment\/place"/);
@@ -389,31 +383,33 @@ describe("the first render (home IP rung, place page): bounded, then filled — 
 
   it("a crawler's first render asks nothing", async () => {
     const m = mcp("refreshed");
-    await placeFirstRender("ags:05334002", "de", { ...o(m, digest()), how: "page", request: req("GET", { "user-agent": "Googlebot/2.1" }) });
+    await placeFirstRender("slug:alsdorf", "de", { ...o(m), how: "page", request: req("GET", { "user-agent": "Googlebot/2.1" }) });
     expect(m.asked).toEqual([]);
   });
 
   it("the home's IP rung shows the GUESSED place's cards and asks nothing itself (#981 C1) — its filler will; a crawler is not even located", async () => {
     const geo: GeoIp = { lookup: () => ({ country: "DE", lat: 50.8752, lon: 6.1694 }) } as unknown as GeoIp;
     const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
-    const here = await homePlace(headers({ ...NAV, "x-forwarded-for": "192.0.2.77" }), "de", { ...o(m, digest()), geoipFile: undefined, geo, method: "GET", url: "http://shell/de" });
+    const here = await homePlace(headers({ ...NAV, "x-forwarded-for": "192.0.2.77" }), "de", { ...o(m), geoipFile: undefined, geo, method: "GET", url: "http://shell/de" });
     expect(here.source).toBe("ip");
     expect(m.asked).toEqual([]);
     // #1065: no fill marker — the fuel card's own fragment asks, from the card's view
     expect(here.place?.html).not.toContain("data-vf-fill");
     const bot = mcp("refreshed");
-    await homePlace(headers({ ...NAV, "user-agent": "Googlebot/2.1", "x-forwarded-for": "192.0.2.77" }), "de", { ...o(bot, digest()), geoipFile: undefined, geo, method: "GET" });
+    const p = places();
+    await homePlace(headers({ ...NAV, "user-agent": "Googlebot/2.1", "x-forwarded-for": "192.0.2.77" }), "de", { ...o(bot, p), geoipFile: undefined, geo, method: "GET" });
     expect(bot.asked).toEqual([]);
+    expect(p.mock.calls).toEqual([]);
   });
 
   it("curl/8 and the meta refresh's reload render the home and ask NOTHING — and their placeholder asks nothing either (#564 review)", async () => {
     const geo: GeoIp = { lookup: () => ({ country: "DE", lat: 50.8752, lon: 6.1694 }) } as unknown as GeoIp;
     const curl = mcp("refreshed");
-    const c = await homePlace(headers({ ...CURL, "x-forwarded-for": "192.0.2.77" }), "de", { ...o(curl, digest()), geoipFile: undefined, geo, method: "GET", url: "http://shell/de" });
+    const c = await homePlace(headers({ ...CURL, "x-forwarded-for": "192.0.2.77" }), "de", { ...o(curl), geoipFile: undefined, geo, method: "GET", url: "http://shell/de" });
     expect(c.source).toBe("ip");
     expect(curl.asked).toEqual([]);
     const reload = mcp("refreshed");
-    const r = await homePlace(headers({ ...NAV, "sec-fetch-user": "", "x-forwarded-for": "192.0.2.77" }), "de", { ...o(reload, digest({ delayMs: 1_500 })), geoipFile: undefined, geo, method: "GET", url: "http://shell/de?r=auto" });
+    const r = await homePlace(headers({ ...NAV, "sec-fetch-user": "", "x-forwarded-for": "192.0.2.77" }), "de", { ...o(reload, places({ delayMs: 1_500 })), geoipFile: undefined, geo, method: "GET", url: "http://shell/de?r=auto" });
     expect(reload.asked).toEqual([]);
     expect(r.deferred?.html).toContain("&quot;how&quot;:&quot;held&quot;");
     expect(r.deferred?.html).not.toContain("&quot;how&quot;:&quot;fill&quot;");
@@ -421,43 +417,33 @@ describe("the first render (home IP rung, place page): bounded, then filled — 
 
   it("a place page's cards that arrive inside its deadline are the page, ask nothing, and carry no marker (#1065, #1166)", async () => {
     const m = mcp("refreshed", { settledAt: 1_760_270_000_000 });
-    const a = await resolvePlacePage("de", "alsdorf", { ...o(m, digest({ delayMs: 100 })), request: req("GET") });
+    const a = await resolvePlacePage("de", "alsdorf", { ...o(m, places({ delayMs: 100 })), request: req("GET") });
     expect(a.kind).toBe("page");
     expect(m.asked).toEqual([]);
     expect(a.kind === "page" && a.place.html).not.toContain("data-vf-fill");
     const head = mcp("refreshed");
-    const h = await resolvePlacePage("de", "alsdorf", { ...o(head, digest()), request: req("HEAD") });
+    const h = await resolvePlacePage("de", "alsdorf", { ...o(head), request: req("HEAD") });
     expect(head.asked).toEqual([]);
     expect(h.kind === "page" && h.place.html).not.toContain("data-vf-fill");
   });
 
   // L2 (data-steward ruling 2026-10-15, #781): with the per-door ceilings gone a gate failure is no
   // longer capped at a dozen an hour, so the person-only gates carry the weight. Every ask that reached
-  // the MCP process's internal route would be an entry in its one queue — the stub records each one.
+  // the refresh would be an entry in its one queue — the stub records each one.
   it("L2: a crawler's page load (even one forging a browser's navigation headers) and a cross-site fragment request put NOTHING in the queue", async () => {
     const queue = mcp("pending", { queue: { position: 1, etaMs: 60_000 } });
     for (const ua of ["Googlebot/2.1 (+http://www.google.com/bot.html)", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"]) {
-      await placeFirstRender("ags:05334002", "de", { ...o(queue, digest()), how: "page", request: req("GET", { ...NAV, "user-agent": ua }) });
+      await placeFirstRender("slug:alsdorf", "de", { ...o(queue), how: "page", request: req("GET", { ...NAV, "user-agent": ua }) });
     }
-    const cross = new Request("http://shell/fragment/place", { method: "POST", headers: { ...FETCH, "sec-fetch-site": "cross-site", "content-type": "application/json" }, body: JSON.stringify({ at: "ags:05334002", lang: "de", how: "manual" }) });
-    expect((await placeRoute(cross, { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest().f, refreshUrl: API, refreshFetch: queue.f })).status).toBe(200);
+    const cross = new Request("http://shell/fragment/place", { method: "POST", headers: { ...FETCH, "sec-fetch-site": "cross-site", "content-type": "application/json" }, body: JSON.stringify({ at: "pt:50.875,6.1725", lang: "de", how: "manual" }) });
+    expect((await placeRoute(cross, route(queue), places().api)).status).toBe(200);
     expect(queue.asked).toEqual([]);
     // since #981 C1 a person's page load asks nothing either; the control, so the assertion above is not vacuous:
     // the same person's fragment request (what that page's filler sends) does reach it
-    await placeFirstRender("ags:05334002", "de", { ...o(queue, digest()), how: "page", request: req("GET", NAV) });
+    await placeFirstRender("slug:alsdorf", "de", { ...o(queue), how: "page", request: req("GET", NAV) });
     expect(queue.asked).toEqual([]);
-    const same = new Request("http://shell/fragment/place", { method: "POST", headers: { ...FETCH, "content-type": "application/json" }, body: JSON.stringify({ at: "ags:05334002", lang: "de", how: "manual" }) });
-    await placeRoute(same, { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest().f, refreshUrl: API, refreshFetch: queue.f });
+    const same = new Request("http://shell/fragment/place", { method: "POST", headers: { ...FETCH, "content-type": "application/json" }, body: JSON.stringify({ at: "pt:50.875,6.1725", lang: "de", how: "manual" }) });
+    await placeRoute(same, route(queue), places().api);
     expect(queue.asked).toHaveLength(1);
-  });
-});
-
-describe("one sentence, two packages (#564)", () => {
-  // the main app's 2.6.60: the ring and the wait were the old MCP door's; the refresh is viafrei-api's live-ingestor's since the main
-  // app's 2.6.60, which answers for the area key the shell sends (its own repository holds the ring)
-  it("the shell's failure sentence is the card's own", async () => {
-    const { PLACE_COPY } = await import("@viafrei/digest");
-    const { t } = await import("../src/i18n/index.js");
-    for (const lang of ["de", "en", "ru", "bg", "uk", "ro", "tr"] as const) expect(t(lang, "place.fuelUnavailable"), lang).toBe(PLACE_COPY[lang].fuel.refresh.unavailable);
   });
 });

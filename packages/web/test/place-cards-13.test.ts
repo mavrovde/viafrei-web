@@ -14,7 +14,7 @@ import { distanceText } from "../src/blocks/place-fuel.js";
 import { AREA_SHAPE } from "../src/lib/object-area.js";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
-import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
+import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, RELEASED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
 
@@ -360,7 +360,8 @@ describe("the place page from the API", () => {
     const a = await resolvePlacePageFromApi("de", "koeln", { cache, now: () => NOW });
     if (a?.kind !== "page") throw new Error(`no page: ${String(a?.kind)}`);
     expect(a.place.label).toBe("Köln");
-    expect(a.place.at).toBe("ags:05315000");
+    // the page's key is its slug's: no whereabouts read for a Gemeinde key (the fuel slot asks its point itself)
+    expect(a.place.at).toBe("slug:koeln");
     expect(a.place.html).toMatch(AREA_SHAPE);
     // the page a crawler reads: no fuel operation asked, no Tankerkönig datum written
     expect(a.place.html).not.toMatch(FUEL);

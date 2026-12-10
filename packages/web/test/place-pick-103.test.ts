@@ -1,13 +1,12 @@
 /**
  * viafrei-web#103: a picked place key resolves through the API (`WEB_API_SOURCES` `place`), so `?at=plz:<code>` (the
- * site search's postcode link) needs no digest. The ACs:
+ * site search's postcode link) is read from the API alone. The ACs:
  *  1. a postcode resolves through the API's postcode read: the cards read at its point, under its key and the label
  *     "code town", the read's credit lines (OpenStreetMap, the ODbL § 4.6 offer) beside them;
  *  2. a district (`dst:<geonameid>`) resolves through the district read by GeoNames id (`listPlaces` `geoname_id`,
  *     viafrei-api #386): the cards read at its point, under its key and "district, municipality"; a point
- *     of interest (`poi:<id>`), which the API has no read by key for, stays the digest's;
+ *     of interest (`poi:<id>`) through the POI read by id (Release A, `GET /v1/pois/{poiId}`);
  *  3. a key the API does not know answers 404; a read that did not answer 503.
- * The old source (no `api`) keeps the digest's path (`postcode-pick-90.test.ts`).
  *
  * The pinned contract serves both reads: kind=postcode (viafrei-api #384) and geoname_id (viafrei-api #386); the mock
  * refuses a value or a parameter outside it (lesson §345), so nothing here is offered.
@@ -20,8 +19,6 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { placeRoute } from "../src/lib/fragment-route.js";
-import { resetSlugKeys } from "../src/lib/place.js";
-import type { FetchLike } from "../src/lib/tiles.js";
 import { placeFuelError, placeFuelRefused } from "../src/blocks/place-fuel.js";
 import type { PostLike } from "../src/lib/fuel-refresh.js";
 import { API_BASE, createApiMock, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -64,19 +61,11 @@ const apiOf = (rows: unknown[] | null, more: Readonly<Record<string, (url: URL) 
   mocks.push(m);
   return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2000 } };
 };
-/** A digest that answers a district's point and its cards; it is never asked about a postcode under the API source. */
-const digest = (asked: string[]): FetchLike => (url) => {
-  asked.push(url);
-  const html = { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "dst:2950158", "place-label": encodeURIComponent("Seedorf"), "place-point": "0" })[n] ?? null };
-  if (url.includes("/internal/place/key?pick=")) return Promise.resolve({ status: 200, headers: html, text: () => Promise.resolve('<p class="place-key">pt:53.2,10.1</p>') });
-  return Promise.resolve({ status: 200, headers: html, text: () => Promise.resolve('<section class="place" id="place-cards"><h2>Seedorf</h2></section>') });
-};
 const post = (at: string): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ at, lang: "en" }) });
 const route = async (at: string, rows: unknown[] | null, more: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
-  resetSlugKeys();
   const asked: string[] = [];
   const { m, api } = apiOf(rows, more);
-  const res = await placeRoute(post(at), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest(asked) }, api);
+  const res = await placeRoute(post(at), { timeoutMs: 500, refreshUrl: undefined }, api);
   return { res, asked, m };
 };
 
@@ -141,11 +130,22 @@ describe("viafrei-web#103: a picked key from the API", () => {
     expect(first(body, ".place__pick-credits")).not.toBeNull();
   });
 
-  it("AC 2: a point of interest has no API read by its key: the digest resolves it, the API is not asked", async () => {
-    const { res, asked, m } = await route("poi:4711", []);
+  it("AC 2: a point of interest is read by its id (Release A, GET /v1/pois/{poiId}): its cards under its name, read at its point", async () => {
+    const m = createApiMock({ offered: ["getPoi"], fields: ["StopBoard.slug"] });
+    mocks.push(m);
+    const res = await placeRoute(post("poi:4711"), { timeoutMs: 500 }, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2000 });
     expect(res.status).toBe(200);
-    expect(asked[0]).toBe("http://digest/internal/place/key?pick=poi%3A4711");
-    expect(m.calls).toEqual([]);
+    expect(m.calls[0]?.url.pathname).toBe("/v1/pois/4711");
+    expect(decodeURIComponent(res.headers.get("place-label") ?? "")).toMatch(/^Pharmacy Pößfül/u);
+    expect(first(await res.text(), "#place-cards")).not.toBeNull();
+  });
+
+  it("AC 2: a point of interest the API does not know is a 404, and no card is read", async () => {
+    const m = createApiMock({ offered: ["getPoi"], respond: { getPoi: () => problem(404, "not-found") } });
+    mocks.push(m);
+    const res = await placeRoute(post("poi:4712"), { timeoutMs: 500 }, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2000 });
+    expect(res.status).toBe(404);
+    expect(m.calls.map((c) => c.url.pathname)).toEqual(["/v1/pois/4712"]);
   });
 
   it("AC 3: a district the API does not know is a 404, and no card is read", async () => {
@@ -197,13 +197,12 @@ describe("viafrei-web#103: a picked key from the API", () => {
       return { asked, f };
     };
     const pick = async (at: string, headers: Record<string, string>, o: { fuel?: (u: URL) => MockReply; how?: string; state?: "pending" | "refreshed" } = {}) => {
-      resetSlugKeys();
       const m = createApiMock({ fields: ["StopBoard.slug"], respond: { listPlaces: postcodes([postcodeRow("10115", "Berlin"), districtRow]), ...(o.fuel === undefined ? {} : { listFuelOptions: o.fuel }) } });
       mocks.push(m);
       const api = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2000 };
       const d = door(o.state ?? "refreshed");
       const asked: string[] = [];
-      const res = await placeRoute(asks(at, headers, o.how), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest(asked), refreshUrl: { url: "http://api.refresh", key: "k".repeat(32) }, refreshFetch: d.f }, api);
+      const res = await placeRoute(asks(at, headers, o.how), { timeoutMs: 500, refreshUrl: { url: "http://api.refresh", key: "k".repeat(32) }, refreshFetch: d.f }, api);
       const body = await res.text();
       const fuelAts = m.calls.filter((c) => c.operationId === "listFuelOptions").map((c) => c.url.searchParams.get("at"));
       return { res, body, fuelAts, door: d.asked, digest: asked, card: first(body, "#pcard-fuel") };
@@ -280,30 +279,10 @@ describe("viafrei-web#103: a picked key from the API", () => {
   describe("the live local answers of a pick", () => {
     const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
     const asks = (at: string): Request => new Request("http://shell/fragment/place", { method: "POST", headers: { "content-type": "application/json", ...PERSON }, body: JSON.stringify({ at, lang: "en", how: "manual" }) });
-    /** The digest as it answers a pick: its point first, then the point's cards under the key `pt:…`. */
-    const digestOfPick = (asked: string[]): FetchLike => (url) => {
-      asked.push(url);
-      const h = { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "pt:53.93512,10.42110", "place-label": encodeURIComponent("Seedorf"), "place-point": "0" })[n] ?? null };
-      if (url.includes("/internal/place/key?pick=")) return Promise.resolve({ status: 200, headers: h, text: () => Promise.resolve('<p class="place-key">pt:53.93512,10.42110</p>') });
-      return Promise.resolve({ status: 200, headers: h, text: () => Promise.resolve('<section class="place" id="place-cards"><h2>Seedorf</h2><article class="pcard" id="pcard-warnings"><p class="pcard__ask">Q</p></article></section>') });
-    };
-    const askedLocal: string[] = [];
-    const asksFetch: FetchLike = (url) => {
-      askedLocal.push(url);
-      return Promise.resolve({ status: 200, headers: { get: () => "application/json" }, text: () => Promise.resolve(JSON.stringify({ answers: [] })) });
-    };
-
-    it.each(["plz:10115", "dst:2950158"])("%s: the digest's path asks no local answers for the pick's point, and the API's path asks none either; its cards keep their question lines", async (key) => {
-      askedLocal.length = 0;
-      resetSlugKeys();
-      const asked: string[] = [];
-      const old = await placeRoute(asks(key), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digestOfPick(asked), asksUrl: "http://digest", asksFetch });
-      expect(old.status).toBe(200);
-      expect(asked.some((u) => u.includes("/internal/place/cards?"))).toBe(true);
-      expect(askedLocal).toEqual([]);
-      const { res } = await route(key, [postcodeRow("10115", "Berlin"), districtRow]);
+    it.each(["plz:10115", "dst:2950158"])("%s: a pick's cards ask no live local answers; its cards keep their question lines", async (key) => {
+      const { res, m } = await route(key, [postcodeRow("10115", "Berlin"), districtRow]);
       expect(res.status).toBe(200);
-      expect(askedLocal).toEqual([]);
+      expect(m.calls.map((c) => c.operationId)).not.toContain("findNearby");
       const body = await res.text();
       expect(all(body, ".qa-answer")).toEqual([]);
       // every card that reads asks its question to the reader's assistant, in the page's language, the pick's name in it

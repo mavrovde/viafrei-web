@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { placeHeadScript, placeScopeOf, scopeHrefs, PLACEHEAD_JS } from "../src/lib/place-scope.js";
 import { homePlace } from "../src/location/server.js";
 import type { GeoIp } from "../src/location/geoip.js";
-import type { FetchLike } from "../src/lib/tiles.js";
+import { placeApi } from "./place-api-fake.js";
+import { snapshotOf } from "./api-mock.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { t } from "../src/i18n/index.js";
 import { minifyInline } from "../scripts/inline-min.js";
@@ -38,42 +39,32 @@ describe("the home's first render for the address's choice (#1088)", () => {
     close: () => undefined,
   };
   const req = { get: (n: string) => (n === "x-forwarded-for" ? "192.0.2.77" : n === "user-agent" ? "Mozilla/5.0" : null) };
-  const digest =
-    (asked: string[]): FetchLike =>
-    (url) => {
-      asked.push(url);
-      return Promise.resolve({
-        status: 200,
-        headers: { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "pt:51.31,9.4725", "place-label": encodeURIComponent("Kassel-Wehlheiden · 34121"), "place-point": "1" })[n] ?? null },
-        text: () => Promise.resolve('<section class="place" id="place-cards"><h2>Kassel</h2></section>'),
-      });
-    };
   it("?scope=de looks nothing up and asks the digest nothing: Germany, no DB-IP line", async () => {
     lookups = 0;
-    const asked: string[] = [];
-    const r = await homePlace(req, "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest(asked), geoipFile: undefined, geo, url: "https://viafrei.de/de?scope=de" });
+    const { mock, cache } = placeApi();
+    const r = await homePlace(req, "de", { api: cache, timeoutMs: 500, geoipFile: undefined, geo, url: "https://viafrei.de/de?scope=de" });
     expect(r).toEqual({ source: "germany", place: null, usedGeoIp: false });
     expect(lookups).toBe(0);
-    expect(asked).toEqual([]);
+    expect(mock.calls).toEqual([]);
   });
   it("?at=dst:… renders that district's cards with no IP lookup, headed by what was picked", async () => {
     lookups = 0;
-    const asked: string[] = [];
-    const r = await homePlace(req, "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest(asked), geoipFile: undefined, geo, url: "https://viafrei.de/de?at=dst%3A2891122" });
+    const district = { id: "p-2891122", name: "Kassel-Wehlheiden", kind: "locality", partOf: "Kassel", geonameId: 2891122, location: { lat: 51.31, lon: 9.4725 }, sourceFamily: "geonames" };
+    const { mock, cache } = placeApi({ respond: { listPlaces: () => ({ status: 200, body: { data: [district], meta: snapshotOf<{ meta: unknown }>("listPlaces")?.meta } }) } });
+    const r = await homePlace(req, "de", { api: cache, timeoutMs: 500, geoipFile: undefined, geo, url: "https://viafrei.de/de?at=dst%3A2891122" });
     expect(r.source).toBe("chosen");
-    expect(r.place?.label).toBe("Kassel-Wehlheiden · 34121");
+    expect(r.place?.label).toBe("Kassel-Wehlheiden, Kassel");
     expect(r.usedGeoIp).toBe(false);
     expect(lookups).toBe(0);
-    expect(asked).toHaveLength(1);
-    expect(asked[0]).toContain(`at=${encodeURIComponent("dst:2891122")}&`);
+    expect(mock.calls[0]?.url.searchParams.get("geoname_id")).toBe("2891122");
   });
   it("?at=pt:… is ignored: a point never comes from an address; the IP rung answers as before", async () => {
     lookups = 0;
-    const asked: string[] = [];
-    const r = await homePlace(req, "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest(asked), geoipFile: undefined, geo, url: "https://viafrei.de/de?at=pt%3A51.31%2C9.4725" });
+    const { mock, cache } = placeApi();
+    const r = await homePlace(req, "de", { api: cache, timeoutMs: 500, geoipFile: undefined, geo, url: "https://viafrei.de/de?at=pt%3A51.31%2C9.4725" });
     expect(r.source).toBe("ip");
     expect(lookups).toBe(1);
-    expect(asked.join(" ")).not.toContain("pt%3A51.31%2C9.4725");
+    expect(mock.calls.map((c) => c.url.toString()).join(" ")).not.toContain("51.31");
   });
 });
 

@@ -47,9 +47,10 @@
 import { LIVE_LANGS, pathFor, type Lang, type PageId } from "../site/pages.js";
 import { isPlaceSlug, placePath, placesByName } from "../site/places.js";
 import { cachedPlaceIndex } from "./place-page.js";
+import { slugOfAgs } from "./place-catalogue.js";
+import type { ApiCache } from "../api/cache.js";
 import { canonicalMotorway, motorwayPath } from "../site/motorways.js";
 import { logLine } from "./log.js";
-import { getFragment } from "./place.js";
 import { fetchMotorwayPage, motorwayChoice, motorwayViewQuery } from "./motorway.js";
 import type { TileFetchOptions } from "./tiles.js";
 import { withDeadline } from "./fill.js";
@@ -150,27 +151,27 @@ const moved = (to: string): Response => new Response(null, { status: 301, header
  * left of it, and the page a null passes the request on to reads under the same budget, so the lookup and the page's
  * own reads share the two seconds instead of adding up. The lookup is decided when the budget ends, whatever it does.
  */
-export async function legacyRedirect(url: URL, o: TileFetchOptions, endsAt: number = budgetFrom()): Promise<Response | null> {
+export async function legacyRedirect(url: URL, o: TileFetchOptions, endsAt: number = budgetFrom(), index?: ApiCache): Promise<Response | null> {
   const d = legacyDecision(url);
   if (d === null) return null;
   if ("to" in d) {
     countLegacyHit(d.rule);
     return moved(d.to);
   }
-  return withDeadline(lookup(d, withinBudget(o, endsAt)), budgetLeft(endsAt), null);
+  return withDeadline(lookup(d, withinBudget(o, endsAt), index), budgetLeft(endsAt), null);
 }
 
-async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>, o: TileFetchOptions): Promise<Response | null> {
+async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>, o: TileFetchOptions, index: ApiCache | undefined): Promise<Response | null> {
   try {
     if (d.rule === "place-ags") {
-      const r = await getFragment(`${o.baseUrl}/internal/place/key?ags=${d.ags}`, o, /^<p class="place-slug">/, "</p>");
-      const slug = r.ok ? /^<p class="place-slug">([a-z0-9-]{1,80})<\/p>$/.exec(r.html.trim())?.[1] : undefined;
-      if (slug === undefined) return null;
+      // the Gemeinde key's page from the place catalogue (Release A, every Gemeinde with its key)
+      const slug = index === undefined ? undefined : await slugOfAgs(index, d.ags, o.timeoutMs);
+      if (slug === undefined || slug === null) return null;
       countLegacyHit(d.rule);
       return moved(placePath(d.lang, slug));
     }
     if (d.rule === "place-ort") {
-      const found = await placesNamed(d.name, o);
+      const found = index === undefined ? null : await placesNamed(d.name, index, o.timeoutMs);
       countLegacyHit(d.rule);
       return moved(found !== null && found.length === 1 ? placePath(d.lang, found[0]!.slug) : d.fallback);
     }
@@ -191,7 +192,7 @@ async function lookup(d: Exclude<LegacyDecision, { readonly to: `/${string}` }>,
 }
 
 /** The place pages a typed name stands for, off the cached index the page route reads too; null when there is no index. */
-async function placesNamed(name: string, o: TileFetchOptions): Promise<readonly { readonly slug: string }[] | null> {
-  const index = await cachedPlaceIndex(o);
+async function placesNamed(name: string, cache: ApiCache, timeoutMs: number): Promise<readonly { readonly slug: string }[] | null> {
+  const index = await cachedPlaceIndex(cache, timeoutMs);
   return index === null ? null : placesByName(index, name);
 }

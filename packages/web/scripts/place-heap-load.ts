@@ -24,7 +24,7 @@ import { OLD_SPACE_BYTES } from "../src/lib/heap-budget.js";
 import { getMotorwayFragment, motorwayFragmentsKept, MOTORWAY_FRAGMENT_CACHE_BYTES } from "../src/lib/motorway.js";
 import { fetchStationPage, stationFragmentsKept, STATION_FRAGMENT_CACHE_BYTES, type StationFetchLike } from "../src/lib/station.js";
 import { readCatalogue, readIndexDays, readMotorwayRoads, sitemapApiCache } from "../src/lib/sitemap-api.js";
-import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
+import { slugCardsFromApi } from "../src/lib/place-api.js";
 import { placeKeyOfSlug, placeKeysKept, placePointOfPick, PLACE_KEYS_BYTES } from "../src/lib/place.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { SETTINGS } from "../src/lib/settings.js";
@@ -157,8 +157,8 @@ export async function runPlaceHeapLoad(pages: number): Promise<PlaceHeapReport> 
     const t0 = Date.now();
     await inTurn(pages, async (i) => {
       const lang = LIVE_LANGS[i % LIVE_LANGS.length]!;
-      const r = await resolvePlacePageFromApi(lang, `ort-${lettersOf(i)}`, { cache, timeoutMs: 2_000 });
-      if (r?.kind === "page") rendered++;
+      const r = await slugCardsFromApi(lang, `ort-${lettersOf(i)}`, { cache, timeoutMs: 2_000 });
+      if (r.kind === "place") rendered++;
       peak = Math.max(peak, process.memoryUsage().heapUsed);
       // the mock records every call; the site holds none of them
       mock.calls.length = 0;

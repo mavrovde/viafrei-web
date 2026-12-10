@@ -22,9 +22,9 @@ import type { ApiCache } from "../api/cache.js";
 import { keyNotFound } from "../api/pending-operations.js";
 import { TAGS } from "../lib/dates.js";
 import { numberFormat } from "../lib/intl-formats.js";
-import { fuelAnswer } from "../lib/fuel-fragment.js";
-import { personAsks } from "../lib/fuel-refresh.js";
-import { placeFuelQuery } from "../lib/place-fuel.js";
+import { fuelAnswer, refillOf } from "../lib/fuel-fragment.js";
+import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, personAsks, type PostLike, type RefreshTarget } from "../lib/fuel-refresh.js";
+import { PLACE_FUEL_FRAGMENT_ON, placeFuelQuery } from "../lib/place-fuel.js";
 import { motorwayIpCell } from "../location/server.js";
 import type { GeoIp } from "../location/geoip.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
@@ -315,7 +315,21 @@ export async function placePointOf(cache: ApiCache, lang: Lang, slug: string, o:
   return `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}`;
 }
 
-export type PlaceFuelApiOptions = { readonly cache: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
+/** The read without the station whose page slug is `slug` (rows of another shape stay, for `renderPlaceFuel` to judge). */
+function withoutStation(f: FuelRead, slug: string): FuelRead {
+  if (!Array.isArray(f.read.data)) return f;
+  const data: unknown[] = f.read.data.filter((r: unknown) => !(isObj(r) && r["slug"] === slug));
+  return { ...f, read: { ...f.read, data } };
+}
+
+export type PlaceFuelApiOptions = {
+  readonly cache: ApiCache;
+  readonly timeoutMs: number;
+  readonly now?: () => Date;
+  /** #712: the site door a person's view asks first (none: nothing asked), and an injectable POST for the tests. */
+  readonly refreshUrl?: RefreshTarget | undefined;
+  readonly refreshFetch?: PostLike;
+};
 
 /**
  * `GET /fragment/place-fuel` on the API path: 404 for a malformed request or a slug that is no place, the sentence with
@@ -326,14 +340,27 @@ export async function placeFuelApiRoute(req: Request, o: PlaceFuelApiOptions): P
   const q = placeFuelQuery(new URL(req.url));
   if (q?.page !== "") return fuelAnswer(404, "");
   const lang = q.lang as Lang;
-  if (!personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment")) return fuelAnswer(200, placeFuelRefused(lang));
+  // (h) the off switch and (c) the D4 gate: anything but a person's view is the sentence, and the API is asked nothing
+  const person = PLACE_FUEL_FRAGMENT_ON && personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
+  if (!person) return fuelAnswer(200, placeFuelRefused(lang));
   const at = await placePointOf(o.cache, lang, q.slug, { timeoutMs: o.timeoutMs });
   if (at === null) return fuelAnswer(404, "");
   if (at === undefined) return fuelAnswer(503, "");
+  // #712: a person's view asks the site door first, about the place's point answered as its Gemeinde (`snap`, #564);
+  // `held=1` (the home's automatic reload) asks nothing. A refresh still pending in the queue is wrapped to be re-read
+  // (`data-vf-refill`) until it settles.
+  const reqUrl = new URL(req.url);
+  const note = q.held ? null : await askRefresh(`pt:${at}`, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, snap: true, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) });
+  const polls = fillCounter(Number(reqUrl.searchParams.get("polls") ?? "0"), FUEL_FILL_POLLS_SEEN);
+  const head = fillCounter(Number(reqUrl.searchParams.get("head") ?? "0"), FUEL_FILL_HEAD_STEPS);
+  const next = fillOf(note, polls > 0 ? "fill" : "page", polls, head);
   const f = await readPlaceFuel(o.cache, lang, at, { timeoutMs: o.timeoutMs });
   if (f === null) return fuelAnswer(502, "");
   const grade = /grade=([a-z0-9_]{1,16})/.exec(q.grade)?.[1] ?? null;
-  return fuelAnswer(200, renderPlaceFuel(lang, f, grade, o.now?.()));
+  // #1188 AC 2: under a fuel station's own page its station is no row of the card (`not`, a page slug by its shape)
+  const own = q.not === "" ? null : q.not.slice("&not=".length);
+  const card = renderPlaceFuel(lang, own === null ? f : withoutStation(f, own), grade, o.now?.());
+  return fuelAnswer(200, next === null || card === FUEL_NONE ? card : refillOf("place-fuel", card, next.delayMs ?? FUEL_FILL_MIN_MS, next.polls, next.head));
 }
 
 /**

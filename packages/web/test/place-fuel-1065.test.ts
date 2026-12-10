@@ -8,38 +8,34 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { FUEL_FRAGMENT_HEADERS } from "../src/lib/fuel-fragment.js";
 import { type PostLike } from "../src/lib/fuel-refresh.js";
-import { resetSlugKeys } from "../src/lib/place.js";
-import { FUEL_GRADE_STORE, PLACE_FUEL_FRAGMENT_ON, PLACE_FUEL_PATH, isPlaceFuelFragment, placeFuelQuery, placeFuelRoute, placeFuelScript } from "../src/lib/place-fuel.js";
+import { FUEL_GRADE_STORE, PLACE_FUEL_FRAGMENT_ON, PLACE_FUEL_PATH, isPlaceFuelFragment, placeFuelQuery, placeFuelScript } from "../src/lib/place-fuel.js";
 import { FRAGMENT_DISALLOW, robotsTxt } from "../src/site/discovery.js";
 import { AI_CRAWLERS, CORPUS_CRAWLERS, ROBOTS_CRAWLERS } from "../src/site/crawlers.js";
 import { CRAWLER, CRAWLER_WORDS, crawlerPattern } from "../src/location/server.js";
 import { personAsks } from "../src/lib/fuel-refresh.js";
-import { MOTORWAY_FUEL_PATH, motorwayFuelRoute } from "../src/lib/motorway-fuel.js";
+import { placeFuelApiRoute, placeFuelRefused } from "../src/blocks/place-fuel.js";
+import { catalogueOf, placeApi } from "./place-api-fake.js";
+import { exampleOf, problem } from "./api-mock.js";
 import { PLACE_FRAGMENT_HEADERS, placeRoute } from "../src/lib/fragment-route.js";
 import { ALL } from "../src/pages/fragment/place.js";
-import { API, apiAnswer, BUDGET_REASONS, type RefreshOutcome } from "./refresh-api.js";
+import { API, apiAnswer, type RefreshOutcome } from "./refresh-api.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
-const KEY = "ags:05315000";
 const PRICED = '<div class="place-fuel"><p class="pcard__lead">Die nächsten Tankstellen</p><ul class="pcard__list"><li><strong>ARAL</strong> — Super E5 <span class="num">1,689 €/l</span></li></ul></div>';
-const REFUSED = '<div class="place-fuel"><p class="pcard__note">Die Preise werden nur einer Person gezeigt, die diese Seite ansieht.</p></div>';
 
-/** The digest: the slug's key, the sentence for `refused=1`, else the card (with the note echoed when one was passed). */
-function digest(o: { body?: string } = {}) {
-  const asked: string[] = [];
-  const f = (u: string) => {
-    asked.push(u);
-    if (u.includes("/internal/place/key?slug=koeln")) return Promise.resolve({ status: 200, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve(`<p class="place-key">${KEY}</p>`) });
-    if (u.includes("/internal/place/key")) return Promise.resolve({ status: 404, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve("<p>no</p>") });
-    const note = /[?&]fuel=([a-z]+)/.exec(u)?.[1];
-    const body = u.endsWith("&refused=1") ? REFUSED : (o.body ?? (note === undefined ? PRICED : `<div class="place-fuel"><p class="pcard__fresh pcard__fresh--${note}">${note}</p></div>`));
-    return Promise.resolve({ status: 200, headers: { get: () => null }, text: () => Promise.resolve(body) });
-  };
-  return { f, asked, data: () => asked.filter((u) => u.includes("/internal/place/fuel")) };
+/** The API: the place's overview (a slug it does not know is its 404), the prices around it as told. */
+function api(o: { prices?: "ok" | "down"; place?: "ok" | "down" } = {}) {
+  const { mock, cache } = placeApi({
+    respond: {
+      getPlaceOverview: (u) => (o.place === "down" ? problem(503, "upstream-unavailable") : u.pathname.endsWith("/koeln/overview") ? { status: 200, body: exampleOf("getPlaceOverview") } : problem(404, "not-found")),
+      ...(o.prices === "down" ? { listFuelOptions: () => problem(503, "upstream-unavailable") } : {}),
+    },
+  });
+  return { mock, cache, data: () => mock.calls.filter((c) => c.operationId === "listFuelOptions") };
 }
 
 /** The MCP site door: records what it is asked, answers as told. */
@@ -52,12 +48,13 @@ function mcp(answer: RefreshOutcome) {
   return { f, asked };
 }
 
-const call = (path: string, headers: Record<string, string>, d = digest(), m = mcp({ state: "refreshed", settledAt: 1_761_400_000_000 }), method = "GET") =>
-  placeFuelRoute(new Request(`https://viafrei.de${path}`, { method, headers }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f }).then((res) => ({ res, d, m }));
+const call = (path: string, headers: Record<string, string>, d = api(), method = "GET", m = mcp({ state: "refreshed", settledAt: 1_761_400_000_000 })) =>
+  placeFuelApiRoute(new Request(`https://viafrei.de${path}`, { method, headers }), { cache: d.cache, timeoutMs: 2_000, refreshUrl: API, refreshFetch: m.f }).then((res) => ({ res, d, m }));
+const SUBJECT = /^http:\/\/api:8080\/v1\/refreshes \{"source":"fuel-prices-de","subject":\{"at":"pt:-?\d+\.\d{5},-?\d+\.\d{5}","snap":true\}\}$/u;
+const REFUSED = placeFuelRefused("de");
 
 const PATH = `${PLACE_FUEL_PATH}?place=koeln&lang=de`;
 
-beforeEach(() => resetSlugKeys());
 
 describe("/fragment/place-fuel (#1065, the motorway page's M16)", () => {
   it("(a) its path is under the /fragment/ prefix robots.txt disallows in every group", () => {
@@ -67,31 +64,32 @@ describe("/fragment/place-fuel (#1065, the motorway page's M16)", () => {
 
   it("(h) the off switch is a constant, on — and the route and the page both consult it", () => {
     expect(PLACE_FUEL_FRAGMENT_ON).toBe(true);
-    const lib = readFileSync(join(SRC, "lib", "place-fuel.ts"), "utf8");
+    const lib = readFileSync(join(SRC, "blocks", "place-fuel.ts"), "utf8");
     expect(lib).toContain("const person = PLACE_FUEL_FRAGMENT_ON && personAsks(");
     const block = readFileSync(join(SRC, "components", "PlaceBlock.astro"), "utf8");
     expect(block).toContain("const fuelScript = PLACE_FUEL_FRAGMENT_ON && place !== null;");
     expect(block).toContain("{fuelScript && <script is:inline set:html={placeFuelScript()} />}");
   });
 
-  it("a person's view: the site door is asked once about the place's key, and the card is read with what it did", async () => {
-    const { res, d, m } = await call(PATH, PERSON);
+  it("a person's view: the place's point, then the prices around it, one card", async () => {
+    const { res, d } = await call(PATH, PERSON);
     expect(res.status).toBe(200);
-    expect(m.asked).toEqual([`http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"${KEY}"}}`]);
-    expect(d.data()).toEqual([`http://digest/internal/place/fuel?at=${encodeURIComponent(KEY)}&lang=de&fuel=refreshed&fuelAt=1761400000000`]);
-    expect(await res.text()).toBe('<div class="place-fuel"><p class="pcard__fresh pcard__fresh--refreshed">refreshed</p></div>');
+    expect(d.mock.calls.map((c) => c.operationId)).toEqual(["getPlaceOverview", "listFuelOptions"]);
+    expect(isPlaceFuelFragment(await res.text())).toBe(true);
   });
 
-  it("#712: a pending ask is wrapped to be re-read about when the queue sends it", async () => {
-    const { res } = await call(PATH, PERSON, digest(), mcp({ state: "pending", settledAt: null, queue: { position: 2, etaMs: 118_000 } }));
-    expect(await res.text()).toBe('<div class="place-fuel" data-vf-refill="119500" data-vf-polls="1" data-vf-head="0"><p class="pcard__fresh pcard__fresh--pending">pending</p></div>');
+  it("#712: a person's view asks the site door once, about the place's point (snap); a pending ask is wrapped to be re-read", async () => {
+    const { m } = await call(PATH, PERSON);
+    expect(m.asked).toHaveLength(1);
+    expect(m.asked[0]).toMatch(SUBJECT);
+    const pending = await call(PATH, PERSON, api(), "GET", mcp({ state: "pending", settledAt: null, queue: { position: 2, etaMs: 118_000 } }));
+    expect(await pending.res.text()).toMatch(/^<div class="place-fuel" data-vf-refill="\d+" data-vf-polls="1" data-vf-head="0">/u);
   });
 
   it("held=1 (the home's automatic reload): the held prices, and nothing is asked", async () => {
-    const { res, d, m } = await call(`${PATH}&held=1`, PERSON);
+    const { res, m } = await call(`${PATH}&held=1`, PERSON);
+    expect(res.status).toBe(200);
     expect(m.asked).toEqual([]);
-    expect(d.data()).toEqual([`http://digest/internal/place/fuel?at=${encodeURIComponent(KEY)}&lang=de`]);
-    expect(await res.text()).toBe(PRICED);
   });
 
   // (c) the D4 gate, one case at a time: the sentence, no data read, nothing asked
@@ -109,11 +107,11 @@ describe("/fragment/place-fuel (#1065, the motorway page's M16)", () => {
   ];
   for (const [what, headers, method] of REFUSALS) {
     it(`(c) ${what}: the sentence and no data, nothing asked`, async () => {
-      const { res, d, m } = await call(PATH, headers, digest(), undefined, method ?? "GET");
+      const { res, d, m } = await call(PATH, headers, api(), method ?? "GET");
       expect(res.status).toBe(200);
       for (const [k, v] of Object.entries(FUEL_FRAGMENT_HEADERS)) expect(res.headers.get(k), k).toBe(v);
       expect(await res.text()).toBe(REFUSED);
-      expect(d.data()).toEqual([`http://digest/internal/place/fuel?at=${encodeURIComponent(KEY)}&lang=de&refused=1`]);
+      expect(d.mock.calls).toEqual([]);
       expect(m.asked).toEqual([]);
     });
   }
@@ -125,9 +123,10 @@ describe("/fragment/place-fuel (#1065, the motorway page's M16)", () => {
       (await call(`${PLACE_FUEL_PATH}?place=nowhere-at-all&lang=de`, PERSON)).res,
       (await call(`${PLACE_FUEL_PATH}?place=Koeln&lang=de`, PERSON)).res,
       (await call(`${PLACE_FUEL_PATH}?place=koeln&lang=xx`, PERSON)).res,
-      (await call(PATH, PERSON, digest({ body: '{"price":1.689}' }))).res,
+      (await call(PATH, PERSON, api({ prices: "down" }))).res,
+      (await call(PATH, PERSON, api({ place: "down" }))).res,
     ];
-    expect(cases.map((r) => r.status)).toEqual([200, 200, 404, 404, 404, 502]);
+    expect(cases.map((r) => r.status)).toEqual([200, 200, 404, 404, 404, 502, 503]);
     for (const r of cases) for (const [k, v] of Object.entries(FUEL_FRAGMENT_HEADERS)) expect(r.headers.get(k), k).toBe(v);
   });
 
@@ -157,34 +156,13 @@ describe("/fragment/place-fuel (#1065, the motorway page's M16)", () => {
   });
 });
 
-describe("/fragment/place-fuel as the fuel card's pager (#1061)", () => {
-  const PAGED = '<div class="place-fuel"><ul class="pcard__list"><li>Tanke13x</li></ul></div>';
-  const stub = (status: number, body = "") => {
-    const asked: string[] = [];
-    const f = (u: string) => {
-      asked.push(u);
-      if (u.includes("/internal/place/key?slug=koeln")) return Promise.resolve({ status: 200, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve(`<p class="place-key">${KEY}</p>`) });
-      return Promise.resolve({ status, headers: { get: () => null }, text: () => Promise.resolve(body) });
-    };
-    return { f, asked, data: () => asked.filter((u) => u.includes("/internal/place/fuel")) };
-  };
-  it("from and v reach the digest; a pager's page asks the site door nothing and is never refilled; a bad from is the start", async () => {
-    const d = stub(200, PAGED);
-    const m = mcp({ state: "refreshed", settledAt: 1 });
-    const { res } = await call(`${PATH}&held=1&from=13&v=4242`, PERSON, d, m);
-    expect(res.status).toBe(200);
-    expect(await res.text()).toBe(PAGED);
-    expect(d.data()[0]).toContain("&from=13&v=4242");
-    expect(m.asked).toEqual([]);
-    expect(placeFuelQuery(new URL(`https://viafrei.de${PATH}&from=-3`))?.page).toBe("&from=1");
-    expect(placeFuelQuery(new URL(`https://viafrei.de${PATH}&from=13`))?.held).toBe(true);
-  });
-  it("a list that moved is 409 (the pager reloads); another answer is 502; the D4 gate still holds", async () => {
-    expect((await call(`${PATH}&held=1&from=13&v=1`, PERSON, stub(409) as never)).res.status).toBe(409);
-    expect((await call(`${PATH}&held=1&from=13&v=1`, PERSON, stub(200, "<p>x</p>") as never)).res.status).toBe(502);
-    const crawler = await call(`${PATH}&held=1&from=13&v=1`, { "user-agent": "Googlebot/2.1" });
-    expect(await crawler.res.text()).toBe(REFUSED);
-  });
+// #1061 the fuel card's pager on this route was the digest's: the API card lists no more than it shows, and a pager's
+// request (`from`) is a 404 (`placeFuelApiRoute`)
+it("a pager's request is not this route's: 404, nothing read", async () => {
+  const { res, d } = await call(`${PATH}&held=1&from=13&v=4242`, PERSON);
+  expect(res.status).toBe(404);
+  expect(d.mock.calls).toEqual([]);
+  expect(placeFuelQuery(new URL(`https://viafrei.de${PATH}&from=-3`))?.page).toBe("&from=1");
 });
 
 /**
@@ -211,24 +189,12 @@ describe("C1: every crawler robots.txt names a group for is refused by the gate"
     expect(personAsks({ method: "GET", headers: new Headers({ ...PERSON, "user-agent": ua("").replace(/ \/1\.0$/, "") }) }, "fragment")).toBe(true);
   });
   for (const token of tokens) {
-    it(`${token}: the sentence, no data read, nothing asked — on the place card's fragment and the motorway layer's`, async () => {
+    it(`${token}: the sentence, no data read, nothing asked — on the place card's fragment`, async () => {
       expect(CRAWLER.test(ua(token)), token).toBe(true);
       expect(CRAWLER.test(ua(token.toLowerCase())), `${token}, lower case`).toBe(true);
-      const { res, d, m } = await call(PATH, { ...PERSON, "user-agent": ua(token) });
+      const { res, d } = await call(PATH, { ...PERSON, "user-agent": ua(token) });
       expect(await res.text()).toBe(REFUSED);
-      expect(d.data()).toEqual([`http://digest/internal/place/fuel?at=${encodeURIComponent(KEY)}&lang=de&refused=1`]);
-      expect(m.asked).toEqual([]);
-      const asked: string[] = [];
-      const mw = await motorwayFuelRoute(new Request(`https://viafrei.de${MOTORWAY_FUEL_PATH}?road=A7&lang=de`, { headers: { ...PERSON, "user-agent": ua(token) } }), {
-        baseUrl: "http://digest",
-        timeoutMs: 500,
-        fetchImpl: (u) => {
-          asked.push(u);
-          return Promise.resolve({ status: 200, headers: { get: () => null }, text: () => Promise.resolve('<div class="motorway-fuel"><p>x</p></div>') });
-        },
-      });
-      expect(mw.status).toBe(200);
-      expect(asked).toEqual(["http://digest/internal/motorway/A7/fuel?lang=de&refused=1"]);
+      expect(d.mock.calls).toEqual([]);
     });
   }
   it("the mutant: a list missing one token lets that crawler through — so the loop above can fail", () => {
@@ -243,33 +209,19 @@ describe("C1: every crawler robots.txt names a group for is refused by the gate"
   });
 });
 
-/** The cards' digest for `/fragment/place`: records every read; the key lookup can be told to fail (503). */
-function cardsDigest(keyStatus = 200) {
-  const asked: string[] = [];
-  const f = (u: string) => {
-    asked.push(u);
-    if (u.includes("/internal/place/key?slug=")) {
-      const known = u.endsWith("slug=koeln");
-      const st = keyStatus !== 200 ? keyStatus : known ? 200 : 404;
-      return Promise.resolve({ status: st, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve(st === 200 ? `<p class="place-key">${KEY}</p>` : "") });
-    }
-    return Promise.resolve({
-      status: 200,
-      headers: { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": KEY, "place-label": encodeURIComponent("Köln"), "place-point": "0" })[n] ?? null },
-      text: () => Promise.resolve('<section class="place" id="place-cards"><h2>Köln</h2></section>'),
-    });
-  };
-  return { f, asked, cards: () => asked.filter((u) => u.includes("/internal/place/cards")) };
-}
+/** The cards' API for `/fragment/place`: Köln in the place catalogue, every other read its contract example. */
+const cardsApi = (o: { place?: "down" } = {}) => {
+  const p = placeApi({
+    respond: {
+      listCatalogue: catalogueOf([["koeln", "Köln", "05315000"]]),
+      ...(o.place === "down" ? { getPlaceOverview: () => problem(503, "upstream-unavailable") } : {}),
+    },
+  });
+  return { ...p, cards: () => p.mock.calls.filter((c) => c.operationId === "getPlaceCards" || c.operationId === "getPlaceOverview") };
+};
 
-const placeCall = (headers: Record<string, string>, body: Record<string, unknown> = { at: KEY, lang: "de", how: "page" }, d = cardsDigest(), m = mcp({ state: "refreshed", settledAt: 1_761_400_000_000 }), method = "POST") =>
-  placeRoute(new Request("https://viafrei.de/fragment/place", { method, headers: { "content-type": "application/json", ...headers }, ...(method === "POST" ? { body: JSON.stringify(body) } : {}) }), {
-    baseUrl: "http://digest",
-    timeoutMs: 500,
-    fetchImpl: d.f,
-    refreshUrl: API,
-    refreshFetch: m.f,
-  }).then((res) => ({ res, d, m }));
+const placeCall = (headers: Record<string, string>, body: Record<string, unknown> = { at: "slug:koeln", lang: "de", how: "page" }, d = cardsApi(), m = mcp({ state: "refreshed", settledAt: 1_761_400_000_000 }), method = "POST") =>
+  placeRoute(new Request("https://viafrei.de/fragment/place", { method, headers: { "content-type": "application/json", ...headers }, ...(method === "POST" ? { body: JSON.stringify(body) } : {}) }), { timeoutMs: 500, refreshUrl: API, refreshFetch: m.f }, d.api).then((res) => ({ res, d, m }));
 
 const PLACE_HEADERS = { "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow, noarchive, nosnippet" };
 const expectPlaceHeaders = (res: Response) => {
@@ -283,22 +235,20 @@ describe("C2: /fragment/place shows the fuel card's rows to a person's script on
     expect(FUEL_FRAGMENT_HEADERS).toEqual({ "content-type": "text/html; charset=utf-8", ...PLACE_HEADERS });
   });
 
-  it("a person's POST: the full cards (no fuelRows=0), the refresh asked, the headers on the 200", async () => {
-    const { res, d, m } = await placeCall(PERSON, { at: KEY, lang: "de", how: "page" });
+  it("a person's POST: the cards and the headers on the 200; the Gemeinde's cards ask no refresh, their fuel slot does", async () => {
+    const { res, d, m } = await placeCall(PERSON);
     expect(res.status).toBe(200);
     expectPlaceHeaders(res);
-    expect(d.cards()).toHaveLength(1);
-    expect(d.cards()[0]).not.toContain("fuelRows=0");
-    expect(m.asked).toEqual([`http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"${KEY}"}}`]);
+    expect(d.cards().length).toBeGreaterThan(0);
+    expect(m.asked).toEqual([]);
   });
 
   it("the home's held reload from a person: no refresh asked, and the prices still shown (personAsks, not fragmentAsks)", async () => {
-    const { res, d, m } = await placeCall(PERSON, { at: KEY, lang: "de", how: "held" });
+    const { res, d, m } = await placeCall(PERSON, { at: "slug:koeln", lang: "de", how: "held" });
     expect(res.status).toBe(200);
     expectPlaceHeaders(res);
     expect(m.asked).toEqual([]);
-    expect(d.cards()).toHaveLength(1);
-    expect(d.cards()[0]).not.toContain("fuelRows=0");
+    expect(d.cards().length).toBeGreaterThan(0);
   });
 
   const deferred: readonly (readonly [string, Record<string, string>])[] = [
@@ -311,33 +261,33 @@ describe("C2: /fragment/place shows the fuel card's rows to a person's script on
     ["an empty UA", { ...PERSON, "user-agent": "" }],
   ];
   for (const [what, headers] of deferred) {
-    it(`${what}: the cards with the fuel card as its frame (fuelRows=0), no refresh asked, the headers on the 200`, async () => {
+    it(`${what}: the cards with no price in them, no refresh asked, the headers on the 200`, async () => {
       const { res, d, m } = await placeCall(headers);
       expect(res.status).toBe(200);
       expectPlaceHeaders(res);
       expect(m.asked).toEqual([]);
-      expect(d.cards()).toEqual([`http://digest/internal/place/cards?at=${encodeURIComponent(KEY)}&lang=de&fuelRows=0`]);
+      expect(d.mock.calls.map((c) => c.operationId)).not.toContain("listFuelOptions");
     });
   }
 
   it("a HEAD (and any method but POST): 405 with the headers, nothing read", async () => {
     for (const method of ["HEAD", "GET"]) {
-      const { res, d, m } = await placeCall(PERSON, {}, cardsDigest(), undefined, method);
+      const { res, d, m } = await placeCall(PERSON, {}, cardsApi(), undefined, method);
       expect(res.status).toBe(405);
       expectPlaceHeaders(res);
-      expect(d.asked).toEqual([]);
+      expect(d.mock.calls).toEqual([]);
       expect(m.asked).toEqual([]);
     }
   });
 
-  it("the 4xx and the 5xx carry the headers too: a bad body (400), an unknown slug (404), a key lookup the digest failed (503)", async () => {
-    const bad = await placeCall(PERSON, { at: KEY, lang: "xx" });
+  it("the 4xx and the 5xx carry the headers too: a bad body (400), an unknown slug (404), a place read that failed (503)", async () => {
+    const bad = await placeCall(PERSON, { at: "slug:koeln", lang: "xx" });
     expect(bad.res.status).toBe(400);
     expectPlaceHeaders(bad.res);
-    const missing = await placeCall(PERSON, { at: "slug:nirgendwo", lang: "de" });
+    const missing = await placeCall(PERSON, { at: "slug:nirgendwo", lang: "de" }, (() => { const d = cardsApi(); return { ...d, api: placeApi({ respond: { getPlaceOverview: () => problem(404, "not-found") } }).api }; })());
     expect(missing.res.status).toBe(404);
     expectPlaceHeaders(missing.res);
-    const failed = await placeCall(PERSON, { at: "slug:koeln", lang: "de" }, cardsDigest(500));
+    const failed = await placeCall(PERSON, { at: "slug:koeln", lang: "de" }, cardsApi({ place: "down" }));
     expect(failed.res.status).toBe(503);
     expectPlaceHeaders(failed.res);
   });
@@ -418,11 +368,9 @@ describe("the fuel grade switch (#1116 AC4)", () => {
     expect(p.fetched).toHaveLength(1);
   });
 
-  it("the route forwards the grade to the digest by its shape, and drops anything else", async () => {
-    const good = await call(`${PATH}&grade=e10`, PERSON);
-    expect(good.d.data()[0]).toContain("&grade=e10");
-    const bad = await call(`${PATH}&grade=E10%3Cx`, PERSON);
-    expect(bad.d.data()[0]).not.toContain("grade=");
+  it("the route takes the grade by its shape, and drops anything else", async () => {
+    expect(placeFuelQuery(new URL(`https://viafrei.de${PATH}&grade=e10`))?.grade).toBe("&grade=e10");
+    expect(placeFuelQuery(new URL(`https://viafrei.de${PATH}&grade=E10%3Cx`))?.grade).toBe("");
     expect(placeFuelQuery(new URL(`https://viafrei.de${PATH}&grade=diesel&held=1&from=13&v=4`))).toMatchObject({ grade: "&grade=diesel", page: "&from=13&v=4" });
   });
 });
@@ -436,41 +384,28 @@ describe("the fuel grade switch (#1116 AC4)", () => {
 describe("#1222: one meaning per answer of /fragment/place-fuel", () => {
   it("an incomplete request (no place, no language, a slug of the wrong shape) is 404, final: nothing is read, nothing asked", async () => {
     for (const path of [PLACE_FUEL_PATH, `${PLACE_FUEL_PATH}?lang=de`, `${PLACE_FUEL_PATH}?place=koeln`, `${PLACE_FUEL_PATH}?place=K%C3%B6ln&lang=de`]) {
-      const { res, d, m } = await call(path, PERSON);
+      const { res, d } = await call(path, PERSON);
       expect(res.status, path).toBe(404);
       expect(await res.text(), path).toBe("");
-      expect(d.asked, path).toEqual([]);
-      expect(m.asked, path).toEqual([]);
+      expect(d.mock.calls, path).toEqual([]);
     }
   });
 
-  it("a well-formed slug that is no place is 404 too, after one key lookup and no data read", async () => {
-    const { res, d, m } = await call(`${PLACE_FUEL_PATH}?place=nowhere-at-all&lang=de`, PERSON);
+  it("a well-formed slug that is no place is 404 too, after one place read and no price read", async () => {
+    const { res, d } = await call(`${PLACE_FUEL_PATH}?place=nowhere-at-all&lang=de`, PERSON);
     expect(res.status).toBe(404);
     expect(d.data()).toEqual([]);
-    expect(m.asked).toEqual([]);
   });
 
   it("a declared automation agent that got past the edge's limit is 200 with the sentence: no prices, nothing asked", async () => {
-    const { res, d, m } = await call(PATH, { ...PERSON, "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Lightpanda/1.0" });
+    const { res, d } = await call(PATH, { ...PERSON, "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Lightpanda/1.0" });
     expect(res.status).toBe(200);
     expect(await res.text()).toBe(REFUSED);
-    expect(d.data()).toEqual([`http://digest/internal/place/fuel?at=${encodeURIComponent(KEY)}&lang=de&refused=1`]);
-    expect(m.asked).toEqual([]);
-  });
-
-  it("a spent budget is 200 with the held prices said as such (paused), final: asked once, never re-read", async () => {
-    const { res, d, m } = await call(PATH, PERSON, digest(), mcp({ state: "refused", reason: BUDGET_REASONS[0] }));
-    expect(res.status).toBe(200);
-    expect(m.asked).toHaveLength(1);
-    expect(d.data()).toEqual([`http://digest/internal/place/fuel?at=${encodeURIComponent(KEY)}&lang=de&fuel=paused`]);
-    const body = await res.text();
-    expect(body).toContain("pcard__fresh--paused");
-    expect(body).not.toContain("data-vf-refill");
+    expect(d.mock.calls).toEqual([]);
   });
 
   it("no code path of the route answers 403", () => {
-    for (const f of ["lib/place-fuel.ts", "lib/fuel-fragment.ts", "pages/fragment/place-fuel.ts"]) expect(readFileSync(join(SRC, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, ""), f).not.toMatch(/\b403\b/);
+    for (const f of ["lib/place-fuel.ts", "blocks/place-fuel.ts", "lib/fuel-fragment.ts", "pages/fragment/place-fuel.ts"]) expect(readFileSync(join(SRC, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, ""), f).not.toMatch(/\b403\b/);
   });
   // cross-repo(viafrei-infra): the edge's configuration is viafrei-infra's
   it.skip("the edge answers no 403 on the route: a refusal there is a 429 with its zone in the error log", () => {});

@@ -12,14 +12,14 @@
 import { isLang, t } from "../i18n/index.js";
 import type { Lang } from "../site/pages.js";
 import { placeFill } from "./fill.js";
-import { askRefresh, fillCounter, FUEL_FILL_HEAD_STEPS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, FUEL_REFRESH_BG_MS, fillOf, fragmentAsks, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
+import { askRefresh, fillCounter, FUEL_FILL_HEAD_STEPS, FUEL_FILL_POLLS_SEEN, FUEL_FILL_RETRY_MS, FUEL_REFRESH_BG_MS, fillOf, fragmentAsks, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
 import { FUEL_PRIVATE_HEADERS } from "./fuel-fragment.js";
-import { farPlaceHtml, fetchPlaceAnswer, placeKeyOfSlug, placePointOfPick } from "./place.js";
+import { farPlaceHtml } from "./place.js";
+import { placeAnswerFromApi } from "./place-api.js";
 import { isPickKey } from "../location/ladder.js";
-import { pickCardsHtml, placePointOfPickFromApi, type PickApiOptions } from "../blocks/place-pick.js";
-import { chargingFilterForward } from "./charging-filter.js";
-import { fetchLocalAsks, PLACE_ASKS_FILL_MS, PLACE_ASKS_SSR_MS, spliceAnswers } from "./place-asks.js";
-import { fetchTile, isEmbeddedTile, type FetchLike, type TileFetchOptions } from "./tiles.js";
+import { placePointOfPickFromApi, type PickApiOptions } from "../blocks/place-pick.js";
+import { PLACE_ASKS_FILL_MS, PLACE_ASKS_SSR_MS } from "./place-asks.js";
+import { fetchTile, isEmbeddedTile, type TileFetchOptions } from "./tiles.js";
 import { fetchStationSuggest } from "./suggest.js";
 import { renderResults, siteSearch } from "./site-search.js";
 import { headerSuggest } from "./header-suggest.js";
@@ -92,9 +92,6 @@ const langOf = (b: Record<string, unknown>): Lang | null => (typeof b["lang"] ==
 export type RefreshOptions = {
   readonly refreshUrl?: RefreshTarget | undefined;
   readonly refreshFetch?: PostLike;
-  /** The live answers for the cards (#745; the digest since the main app's 2.6.60), and an injectable fetch for the tests. */
-  readonly asksUrl?: string | undefined;
-  readonly asksFetch?: FetchLike;
 };
 
 /** #1184: how long the placeholder of a refused fill waits before it asks again (the filler's own floor). */
@@ -124,97 +121,43 @@ export function placeLateRefillMs(polls: number): number {
  * (owner 2026-10-15: no lost requests). Every fill asks the refresh again, so a
  * request an MCP restart lost is submitted again (#712).
  */
-export async function placeRoute(req: Request, o: TileFetchOptions & RefreshOptions, api?: PickApiOptions): Promise<Response> {
+export async function placeRoute(req: Request, o: RefreshOptions & { readonly timeoutMs: number }, api: PickApiOptions): Promise<Response> {
   if (req.method !== "POST") return empty(405, PLACE_FRAGMENT_HEADERS);
   const b = await bodyOf(req);
   const lang = b === null ? null : langOf(b);
   if (b === null || lang === null || typeof b["at"] !== "string") return empty(400, PLACE_FRAGMENT_HEADERS);
-  // #892: a place picked by its page's link is named by its slug; the refresh, the live answers and the cards take
-  // the Gemeinde's key, so the slug is turned into it first (`placeKeyOfSlug`, kept per slug in this process).
-  let at = b["at"];
-  if (at.startsWith("slug:")) {
-    const key = await placeKeyOfSlug(at.slice("slug:".length), o);
-    if (key === undefined) return empty(503, PLACE_FRAGMENT_HEADERS);
-    if (key === null) return empty(404, PLACE_FRAGMENT_HEADERS);
-    at = key;
-  }
-  // viafrei-web#103 (`WEB_API_SOURCES` `place`): a picked postcode or district is the API's — its point from the
-  // postcode read or the district read by GeoNames id, the cards read there under its key and label, the read's
-  // credits beside them; a key the API has no read for (a point of interest) stays the digest's below
-  if (api !== undefined && isPickKey(at)) {
-    const p = await placePointOfPickFromApi(at, lang, api);
-    if (p.kind === "missing") return empty(404, PLACE_FRAGMENT_HEADERS);
-    if (p.kind === "failed") return empty(503, PLACE_FRAGMENT_HEADERS);
-    if (p.kind === "point") {
-      // the fuel card as on the digest's path: a person's request asks the refresh at the pick's point first, the
-      // prices around it go to a person's script only (`personAsks`), and the cards come back wrapped to be filled
-      // again while the refresh is pending (`fillOf`); the pick has no place page, so the cards carry the prices
-      const how = b["how"];
-      const person = fragmentAsks(req, how);
-      const note = person ? await askRefresh(p.at, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) }) : null;
-      const cards = await pickCardsHtml(lang, p, api, personAsks(req, "fragment"));
-      if (cards === null) return empty(503, PLACE_FRAGMENT_HEADERS);
-      const next = person ? fillOf(note, how, fillCounter(b["polls"], FUEL_FILL_POLLS_SEEN), fillCounter(b["head"], FUEL_FILL_HEAD_STEPS)) : null;
-      const body = next === null ? cards : placeFill(cards, { at, lang, how: next.how, polls: next.polls, head: next.head }, fuelFailText(lang), lang, next.delayMs);
-      return html(body, { "place-key": at, "place-label": encodeURIComponent(p.label) }, PLACE_FRAGMENT_HEADERS);
-    }
-  }
-  // #1088: a picked district or postcode keeps its own key for the cards (the digest heads them by exactly what was
-  // picked); the fuel refresh is asked about the point it stands for, which the digest names.
-  let refreshAt = at;
-  if (isPickKey(at)) {
-    const point = await placePointOfPick(at, o);
-    if (point === undefined) return empty(503, PLACE_FRAGMENT_HEADERS);
-    if (point === null) return empty(404, PLACE_FRAGMENT_HEADERS);
-    refreshAt = point;
-  }
+  const at = b["at"];
   const how = b["how"];
   const snap = b["snap"] === true;
-  let fuel: FuelNote | null = null;
   const person = fragmentAsks(req, how);
-  // #745: the cards' live answers, for the same person's request only, asked beside the fuel refresh when the key is
-  // already a Gemeinde's, else once the cards name it. A person's own request waits the first render's short deadline;
-  // only the background fill (`how: "fill"`, which nobody is watching load) waits longer.
+  // a person's request asks the fuel refresh first (#564), beside the cards' read, where the cards carry prices: a point
+  // as it is, a pick at its point (`pickFuelHtml` reads the prices with its cards). A Gemeinde's cards carry a fuel
+  // slot instead, whose own fragment (`/fragment/place-fuel`, #1065) asks the refresh — never twice for one view.
+  const refreshAt = async (): Promise<string | null> => {
+    if (/^pt:-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/u.test(at)) return at;
+    if (!isPickKey(at)) return null;
+    const p = await placePointOfPickFromApi(at, lang, api);
+    return p.kind === "point" ? p.at : null;
+  };
+  const fuelAsk = person
+    ? refreshAt().then((point) => (point === null ? null : askRefresh(point, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, snap, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) })))
+    : null;
+  // #745: the cards' live answers, for the same person's request only: a person's own request waits the first render's
+  // short deadline; only the background fill (`how: "fill"`, which nobody is watching load) waits longer.
   const asksMs = how === "fill" ? PLACE_ASKS_FILL_MS : PLACE_ASKS_SSR_MS;
-  const local = (key: string) => fetchLocalAsks(key, { baseUrl: o.asksUrl, timeoutMs: asksMs, ...(o.asksFetch === undefined ? {} : { fetchImpl: o.asksFetch }) });
-  const early = person && /^ags:\d{8}$/u.test(at) ? local(at) : null;
-  if (person) {
-    fuel = await askRefresh(refreshAt, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, snap, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) });
-  }
-  // What the cards come back wrapped for, if anything (#712: `fillOf` holds the
-  // fill rule — re-read while the request waits in the queue, until it settles).
-  const polls = fillCounter(b["polls"], FUEL_FILL_POLLS_SEEN);
-  // No lost requests (owner 2026-10-15): a pending card is wrapped again for as long as it is pending — never
-  // turned into "unavailable" by a count or a clock; only the MCP process's own `failed`/`refused` says that.
-  const head = fillCounter(b["head"], FUEL_FILL_HEAD_STEPS);
-  const next = person ? fillOf(fuel, how, polls, head) : null;
-  // #1065 (steward C2 / PF4): the fuel card's rows go to a PERSON's script only — a crawler, a cross-site or
-  // Fetch-Metadata-less request, a HEAD or a prefetch gets the card as its frame (`fuelRows=0`); every other card is
-  // served to everyone. `personAsks`, not `fragmentAsks`: the home's own `held` reload still shows a person the prices.
-  const shows = personAsks(req, "fragment");
-  // #1081: the page's charging filter, as the island read it off the address — cut to its shape again here.
-  const ev = typeof b["ev"] === "string" && b["ev"].length <= 2000 ? chargingFilterForward(new URLSearchParams(b["ev"])) : "";
-  // #1184: the fill lane only for the shape of a script's fetch from this origin's page (`personAsks(…, "fragment")`:
-  // same-origin, `Sec-Fetch-Dest: empty`, no crawler, no prefetch) — a walk replaying a navigation asks in the page lane
-  const a = await fetchPlaceAnswer(at, lang, { ...o, fuel, fill: shows, ...(snap ? { snap: true } : {}), ...(shows ? {} : { deferFuel: true }), ...(ev === "" ? {} : { ev }) });
+  const a = await placeAnswerFromApi(at, lang, { ...api, request: req, view: "fragment", asksMs, ...(snap ? { snap: true } : {}) });
   // #1070: a position far from Germany is answered with "all of Germany" — the island shows it and remembers nothing.
   if (a.kind === "far") return html(farPlaceHtml(lang), { "place-outside": "far", "place-label": encodeURIComponent(t(lang, "place.germany")) }, PLACE_FRAGMENT_HEADERS);
-  // #1184: cards the digest refused at its cold-read limit are the placeholder again, re-filled after the filler's
-  // shortest delay (2 s) — never the 404 the filler takes as final, which would leave a person "could not be loaded";
-  // #1198: so are cards whose read missed the deadline (the first ask of a place nobody had asked for yet)
-  // — those back off per miss (`placeLateRefillMs`, the miss count carried as `polls`); the 503 refusal stays at 2 s
-  if (a.kind === "failed" && a.busy === true) {
-    const late = a.late === true;
-    const miss = late ? { polls: Math.min(polls + 1, FUEL_FILL_POLLS_SEEN) } : {};
-    return html(placeFill(null, { at, lang, how: "fill", ...miss, ...(snap ? { snap: true as const } : {}) }, fuelFailText(lang), lang, late ? placeLateRefillMs(polls) : PLACE_BUSY_REFILL_MS), {}, PLACE_FRAGMENT_HEADERS);
-  }
-  // #1198: "no such place" is the 404 and nothing else. #1224: any other answer that is not the cards is a digest that
-  // did not answer — a 503, private and no-store, which the island and the filler ask again (`lib/fragment-retry.ts`)
+  // #1198: "no such place" is the 404 and nothing else.
   if (a.kind === "missing") return empty(404, PLACE_FRAGMENT_HEADERS);
+  // #1224: cards whose read did not arrive are a 503, private and no-store, which the island and the filler ask again
+  // (`lib/fragment-retry.ts`); never another place
   if (a.kind !== "place") return empty(503, PLACE_FRAGMENT_HEADERS);
   const p = a.place;
-  const cards = spliceAnswers(p.html, lang, person ? await (early ?? local(p.at)) : new Map());
-  const body = next !== null ? placeFill(cards, { at, lang, how: next.how, polls: next.polls, head: next.head, ...(snap ? { snap: true as const } : {}) }, fuelFailText(lang), lang, next.delayMs) : cards;
+  const fuel = fuelAsk === null ? null : await fuelAsk;
+  // No lost requests (owner 2026-10-15): a pending card is wrapped again for as long as it is pending (#712 `fillOf`).
+  const next = person ? fillOf(fuel, how, fillCounter(b["polls"], FUEL_FILL_POLLS_SEEN), fillCounter(b["head"], FUEL_FILL_HEAD_STEPS)) : null;
+  const body = next !== null ? placeFill(p.html, { at, lang, how: next.how, polls: next.polls, head: next.head, ...(snap ? { snap: true as const } : {}) }, fuelFailText(lang), lang, next.delayMs) : p.html;
   // #1143: the place page's slug beside its name, so the pill links to the place it names (a point has none)
   return html(body, { "place-key": p.at, "place-label": encodeURIComponent(p.label), ...(p.slug === undefined ? {} : { "place-slug": p.slug }), ...(p.outside === "border" ? { "place-outside": "border" } : {}) }, PLACE_FRAGMENT_HEADERS);
 }

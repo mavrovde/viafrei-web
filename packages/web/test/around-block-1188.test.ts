@@ -23,9 +23,11 @@ import { resolveEnergyPage } from "../src/lib/energy-page.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import type { StationFetchLike } from "../src/lib/station.js";
 import type { FetchLike } from "../src/lib/tiles.js";
-import { resetSlugKeys } from "../src/lib/place.js";
 import { PLACE_SLOT, topicsScript } from "../src/lib/topic-filter.js";
-import { PLACE_FUEL_PATH, placeFuelQuery, placeFuelRoute, placeFuelScript } from "../src/lib/place-fuel.js";
+import { PLACE_FUEL_PATH, placeFuelQuery, placeFuelScript } from "../src/lib/place-fuel.js";
+import { placeFuelApiRoute, placeFuelRefused } from "../src/blocks/place-fuel.js";
+import { placeApi } from "./place-api-fake.js";
+import { exampleOf, snapshotOf } from "./api-mock.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const NOW = new Date("2026-11-08T08:00:00.000Z");
@@ -212,35 +214,30 @@ describe("#1188 AC 3: one shared component", () => {
 });
 
 describe("#1188 AC 2/4: the fuel rows under a fuel page leave its station out, and stay a person's", () => {
-  const KEY = "ags:09675139";
-  const digest = () => {
-    const asked: string[] = [];
-    const f = (u: string) => {
-      asked.push(u);
-      if (u.includes("/internal/place/key?slug=kitzingen")) return Promise.resolve({ status: 200, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve(`<p class="place-key">${KEY}</p>`) });
-      return Promise.resolve({ status: 200, headers: { get: () => null }, text: () => Promise.resolve('<div class="place-fuel"><ul class="pcard__list"><li>x</li></ul></div>') });
-    };
-    return { f, asked };
+  /** The API: Kitzingen's overview, and around it two stations, the page's own one of them. */
+  const api = () => {
+    const fuel = structuredClone(snapshotOf<{ data: Record<string, unknown>[]; meta: unknown }>("listFuelOptions")!);
+    const row = fuel.data[0]!;
+    fuel.data = [{ ...row, slug: SLUG }, { ...row, id: "other", slug: "andere-tankstelle-kitzingen-abcdefghij", name: "ANDERE" }];
+    return placeApi({ respond: { getPlaceOverview: () => ({ status: 200, body: exampleOf("getPlaceOverview") }), listFuelOptions: () => ({ status: 200, body: fuel }) } });
   };
   const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
-  beforeEach(() => resetSlugKeys());
-
-  it("`not` is forwarded by its slug shape only, to a person's read; a crawler's answer reads nothing and carries none", async () => {
+  it("`not` is taken by its slug shape only, to a person's read; a crawler's answer reads nothing and carries none", async () => {
     expect(placeFuelQuery(new URL(`https://x${PLACE_FUEL_PATH}?place=kitzingen&lang=de&not=${SLUG}`))?.not).toBe(`&not=${SLUG}`);
     expect(placeFuelQuery(new URL(`https://x${PLACE_FUEL_PATH}?place=kitzingen&lang=de&not=%3Cscript%3E`))?.not).toBe("");
     expect(placeFuelQuery(new URL(`https://x${PLACE_FUEL_PATH}?place=kitzingen&lang=de`))?.not).toBe("");
-    const d = digest();
-    const req = new Request(`https://viafrei.de${PLACE_FUEL_PATH}?place=kitzingen&lang=de&held=1&not=${SLUG}`, { headers: PERSON });
-    const res = await placeFuelRoute(req, { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f });
+    const d = api();
+    const req = new Request(`https://viafrei.de${PLACE_FUEL_PATH}?place=kitzingen&lang=de&not=${SLUG}`, { headers: PERSON });
+    const res = await placeFuelApiRoute(req, d.api);
     expect(res.status).toBe(200);
-    const data = d.asked.filter((u) => u.includes("/internal/place/fuel"));
-    expect(data).toHaveLength(1);
-    expect(new URL(data[0]!).searchParams.get("not")).toBe(SLUG);
-    // a crawler: the sentence alone (refused=1), the rows never asked
-    const c = digest();
+    const body = await res.text();
+    expect(body).not.toContain(`/de/fuel/${SLUG}"`);
+    expect(body).toContain("/de/fuel/andere-tankstelle-kitzingen-abcdefghij");
+    // a crawler: the sentence alone, the rows never read
+    const c = api();
     const bot = new Request(`https://viafrei.de${PLACE_FUEL_PATH}?place=kitzingen&lang=de&not=${SLUG}`, { headers: { "user-agent": "Googlebot/2.1 (+http://www.google.com/bot.html)" } });
-    await placeFuelRoute(bot, { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: c.f });
-    expect(c.asked.filter((u) => u.includes("/internal/place/fuel")).every((u) => u.endsWith("&refused=1"))).toBe(true);
+    expect(await (await placeFuelApiRoute(bot, c.api)).text()).toBe(placeFuelRefused("de"));
+    expect(c.mock.calls).toEqual([]);
   });
 
   it("the page's script asks with `not` only on a fuel station's own page", () => {

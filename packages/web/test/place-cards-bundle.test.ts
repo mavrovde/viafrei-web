@@ -22,14 +22,14 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { first, text } from "@viafrei/design/testing";
 import { cacheControlOf, createApiCache, SITE_CACHE_RULES, type ApiLane, type ApiLimiter } from "../src/api/cache.js";
-import { apiLangOf, type ApiFetch } from "../src/api/client.js";
+import { apiLangOf, apiTextLangOf, type ApiFetch } from "../src/api/client.js";
 import { PLACE_CARD_PATHS, PLACE_CARDS_PATH } from "../src/api/place-cards.js";
 import { trimSiteAnswer, ROAD_FORECAST_READ } from "../src/api/trim.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { geodesicMetres, PLACE_CARDS_BUNDLE, PLACE_CARDS_BUNDLE_PERMITS, readPlaceCardsBundle } from "../src/blocks/place-cards.js";
 import { resolveChargingPageFromApi } from "../src/lib/energy-page.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
-import { resolvePlacePageFromApi } from "../src/lib/place-page.js";
+import { resolvePlacePageFromApi } from "./place-page-api.js";
 import { readSettings, SETTING_SPECS } from "../src/lib/settings.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, createApiMock, OPS, PLACE_CARD_QUERIES, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -123,11 +123,13 @@ describe("parity: a page renders the same bundled and read card by card", () => 
   it.each(["de", "en", "pl"] as const)("the place page (%s)", async (lang) => {
     const bundled = await placePage(lang, true);
     const single = await placePage(lang, false);
-    // one API language per page: the bundle asks in the language every single read of the page asks in (`apiLangOf`)
-    // (the held station catalogue the stations card links against is one read for every language, outside this)
-    const asked = (m: ApiMock): string[] => [...new Set(m.calls.filter((c) => c.operationId !== "listCatalogue").map((c) => c.url.searchParams.get("lang") ?? "none"))];
-    expect(asked(bundled.m)).toEqual([apiLangOf(lang)]);
-    expect(asked(single.m).filter((l) => l !== "none")).toEqual([apiLangOf(lang)]);
+    // the API's languages per page: a message read (and the bundle that carries them) asks in the page's own language
+    // (Release A, `apiTextLangOf`), every other read in the API's two (`apiLangOf`); the held station catalogue the
+    // stations card links against is one read for every language, outside this
+    const asked = (m: ApiMock): string[] => [...new Set(m.calls.filter((c) => c.operationId !== "listCatalogue").map((c) => c.url.searchParams.get("lang") ?? "none"))].sort();
+    const langs = [...new Set([apiLangOf(lang), apiTextLangOf(lang)])].sort();
+    expect(asked(bundled.m)).toEqual(langs);
+    expect(asked(single.m).filter((l) => l !== "none")).toEqual(langs);
     expect(bundled.html).toBe(single.html);
     expect(bundled.html).toContain('id="pcard-speed"');
   });
@@ -169,10 +171,11 @@ describe("parity: a page renders the same bundled and read card by card", () => 
 const CATALOGUE_READS = 2;
 
 describe("the read count of a cold page", () => {
-  it("the place page: its overview, its whereabouts and ONE card read, where the single reads are eleven and more", async () => {
+  it("the place page: its overview and ONE card read, where the single reads are eleven and more", async () => {
     const bundled = await placePage("de", true);
-    // and the held station catalogue the stations card links its stops' pages against (its pages, held after)
-    expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, describeLocation: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS });
+    // and the held station catalogue the stations card links its stops' pages against (its pages, held after); no
+    // whereabouts read: the Gemeinde key it gave the digest's refresh is no longer asked (the fuel slot asks its point)
+    expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS });
     const single = await placePage("de", false);
     const cardReads = single.m.calls.filter((c) => c.operationId !== "getPlaceOverview" && c.operationId !== "describeLocation" && c.operationId !== "listCatalogue");
     expect(cardReads.length).toBeGreaterThanOrEqual(11);

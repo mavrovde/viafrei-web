@@ -29,10 +29,7 @@ import type { PlaceCardReads } from "../blocks/place-cards.js";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
 import { answerHtml } from "./answer-html.js";
-import { parseAsk, type AskEntry, type AskKey, type AskProjection, type AskSet } from "./ask.js";
-import type { FetchLike } from "./tiles.js";
-import { digestFetch } from "./agent-class.js";
-import { readDeadline } from "./read-deadline.js";
+import { type AskEntry, type AskKey, type AskProjection, type AskSet } from "./ask.js";
 import { SETTINGS } from "./settings.js";
 
 /** Which local answer answers which card's question. */
@@ -41,32 +38,6 @@ export const PLACE_CARD_ASK: Readonly<Record<string, AskKey>> = { warnings: "wea
 /** How long a first render waits for a place's answers, ms; the background fill waits longer. */
 export const PLACE_ASKS_SSR_MS = SETTINGS.placeAsksSsrMs;
 export const PLACE_ASKS_FILL_MS = SETTINGS.placeAsksFillMs;
-
-export const LOCAL_ASKS_PATH = "/internal/examples/local";
-
-/** The answers for one Gemeinde (`ags:` + 8 digits), keyed; anything else, an error or a slow answer is the empty map. */
-export async function fetchLocalAsks(at: string, o: { readonly baseUrl: string | undefined; readonly timeoutMs: number; readonly fetchImpl?: FetchLike }): Promise<ReadonlyMap<AskKey, AskEntry>> {
-  const empty = new Map<AskKey, AskEntry>();
-  if (o.baseUrl === undefined || !/^ags:\d{8}$/u.test(at)) return empty;
-  const f: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const r = await f(`${o.baseUrl}${LOCAL_ASKS_PATH}?at=${at}`, { signal: deadline.signal, headers: { accept: "application/json" } });
-    if (r.status !== 200) return empty;
-    const body = JSON.parse(await r.text()) as unknown;
-    const list = typeof body === "object" && body !== null ? (body as { answers?: unknown }).answers : undefined;
-    if (!Array.isArray(list)) return empty;
-    for (const x of list) {
-      const e = parseAsk(x);
-      if (e !== null && !empty.has(e.key)) empty.set(e.key, e);
-    }
-    return empty;
-  } catch {
-    return empty;
-  } finally {
-    deadline.clear();
-  }
-}
 
 /**
  * The cards' HTML with each answer placed right after its card's question line. A card without a question line (an

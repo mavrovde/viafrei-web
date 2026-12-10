@@ -18,6 +18,8 @@ import { placeCardsArea } from "./place-cards.js";
 import { FUEL_NONE, placeFuelError, placeFuelRefused, readPlaceFuel, renderPlaceFuel } from "./place-fuel.js";
 import { contextOf, creditsOf, readBlock, type BlockRead } from "./common.js";
 import type { Lang } from "../site/pages.js";
+import { apiLangOf } from "../api/client.js";
+import { metaOf } from "../home/germany-now.js";
 
 export type PickApiOptions = { readonly cache: ApiCache; readonly timeoutMs?: number; readonly now?: () => Date };
 
@@ -29,8 +31,7 @@ export type PickApiOptions = { readonly cache: ApiCache; readonly timeoutMs?: nu
 export type PickFromApi =
   | { readonly kind: "point"; readonly at: string; readonly label: string; readonly read: BlockRead }
   | { readonly kind: "missing" }
-  | { readonly kind: "failed" }
-  | { readonly kind: "digest" };
+  | { readonly kind: "failed" };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -58,11 +59,32 @@ async function districtFromApi(id: string, lang: Lang, o: PickApiOptions): Promi
   return { kind: "missing" };
 }
 
+/**
+ * A point of interest by its id (Release A, GET /v1/pois/{poiId}): its point, and its name with the place it lies in
+ * as the label; `missing` for the API's 404.
+ */
+async function poiFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {
+  const a = await o.cache.get<unknown>("/v1/pois/{poiId}", { poiId: id }, { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
+  if (a.state === "not-found") return { kind: "missing" };
+  if (a.state !== "fresh" && a.state !== "stale") return { kind: "failed" };
+  const meta = isObj(a.envelope.meta) ? metaOf(a.envelope.meta) : null;
+  const p = a.envelope.data;
+  if (meta === null || !isObj(p)) return { kind: "failed" };
+  const read: BlockRead = { data: p, meta, heldMs: a.state === "stale" ? a.ageMs : 0, stale: a.state === "stale" };
+  const at = pointOf(p);
+  const name = nameOf(p["name"]);
+  if (at === null || name === null) return { kind: "failed" };
+  const part = isObj(p["partOf"]) ? nameOf(p["partOf"]["name"]) : null;
+  return { kind: "point", at, label: part === null || part === name ? name : `${name}, ${part}`, read };
+}
+
 export async function placePointOfPickFromApi(pick: string, lang: Lang, o: PickApiOptions): Promise<PickFromApi> {
   const d = /^dst:([1-9]\d{0,9})$/u.exec(pick);
   if (d !== null) return districtFromApi(d[1]!, lang, o);
+  const poi = /^poi:([1-9]\d{0,12})$/u.exec(pick);
+  if (poi !== null) return poiFromApi(poi[1]!, lang, o);
   const m = /^plz:(\d{5})$/u.exec(pick);
-  if (m === null) return { kind: "digest" };
+  if (m === null) return { kind: "missing" };
   const code = m[1]!;
   if (code === "00000") return { kind: "missing" };
   const read = await readBlock(o.cache, lang, "/v1/places", { q: code, kind: "postcode", limit: 1 }, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });

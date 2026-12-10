@@ -15,26 +15,19 @@
  *    nosnippet` and `Cache-Control: private, no-store` (`FUEL_FRAGMENT_HEADERS`);
  *  - (c) the D4 gate (`personAsks(req, "fragment")`: a user agent that is not a
  *    crawler, no HEAD, no prefetch/prerender, a same-origin script fetch) —
- *    otherwise the answer is the sentence and no data, and the digest reads
+ *    otherwise the answer is the sentence and no data, and the API is asked
  *    nothing;
- *  - (f) HTML only — the digest's fragment, checked for its shape;
+ *  - (f) HTML only — the card's one root (`isPlaceFuelFragment`);
  *  - (g) the shell's uniform nginx rate limit, nothing more;
  *  - (h) `PLACE_FUEL_FRAGMENT_ON`, the off switch, pinned by a test.
  *
- * #712 / #981 C1: the view is a person's request — the route asks the MCP
- * process's site door for the place (its Gemeinde key) like the island's
- * POST did, and an answer still pending in the queue is wrapped to be re-read
- * (`data-vf-refill`), until it settles. `held=1` (the home's automatic reload)
- * shows the held prices and asks nothing. The page's document render asks
- * nothing at all (#981 C1).
+ * The route is `placeFuelApiRoute` (`blocks/place-fuel.ts`): the place's point from the API, then the prices around
+ * it (`listFuelOptions`). The page's document render asks nothing at all (#981 C1).
  *
  * WHAT EACH ANSWER MEANS (#1222; held by test/place-fuel-1065.test.ts "#1222"),
  * read from the landing access log by its status alone:
- *  - 200 with prices: a person's view. With `data-vf-refill` the ask is still
- *    queued and the page re-reads it; with `pcard__fresh--paused` the site
- *    door's request budget is SPENT (#1221): no provider request was made, the
- *    card is the newest prices held with their times, said so, and it is final.
- *  - 200 with the one sentence (`refused=1`): not a person's request — a
+ *  - 200 with prices: a person's view.
+ *  - 200 with the one sentence: not a person's request — a
  *    crawler or a declared automation agent (`isAutomationAgent`) that got past
  *    the edge, a HEAD, a prefetch, a navigation, no Fetch Metadata. Nothing is
  *    asked and no price is read. This is where an automated client ends up when
@@ -43,9 +36,8 @@
  *    slug of the wrong shape (the 404s of 2026-11-08 were a client calling the
  *    path without its query) — or a well-formed slug that is no place. Final:
  *    the page's script does not ask again, and nothing was read.
- *  - 503, empty: the digest did not answer the slug's key lookup; asked again.
- *  - 502 / 504 / 409, empty: the card could not be read (its shape, a deadline),
- *    or a pager's list moved (409, the pager reloads).
+ *  - 503, empty: the API did not answer the place's read; asked again.
+ *  - 502, empty: the prices could not be read.
  *  - 429 is NOT this route's: it is the edge's (the edge configuration,
  *    `limit_req_status 429`), before the shell is reached — `vf_auto` (one
  *    bucket for every declared automation agent on `/fragment/`, 1/min, burst
@@ -60,13 +52,8 @@
 import { isLang } from "../i18n/index.js";
 import { isPlaceSlug } from "../site/places.js";
 import { isEnergySlug } from "../site/energy.js";
-import { askRefresh, fillCounter, fillOf, FUEL_FILL_HEAD_STEPS, FUEL_FILL_MIN_MS, FUEL_FILL_POLLS_SEEN, FUEL_REFRESH_BG_MS, fuelQuery as noteQuery, personAsks, type FuelNote, type PostLike, type RefreshTarget } from "./fuel-refresh.js";
-import { fuelAnswer, fuelLoaderJs, isFragmentOf, readFuelFragment, refillOf } from "./fuel-fragment.js";
-import { placeKeyOfSlug } from "./place.js";
-import { mapQuery, type TileFetchOptions } from "./tiles.js";
-import { digestFetch } from "./agent-class.js";
+import { fuelLoaderJs, isFragmentOf } from "./fuel-fragment.js";
 import { scriptLiteral } from "./script-literal.js";
-import { readDeadline } from "./read-deadline.js";
 
 /** The off switch (h): false answers every request with the sentence, and no page carries the script. */
 export const PLACE_FUEL_FRAGMENT_ON = true;
@@ -74,7 +61,7 @@ export const PLACE_FUEL_FRAGMENT_ON = true;
 /** The fragment's path on this origin; the robots.txt rule covers `/fragment/` as a whole. */
 export const PLACE_FUEL_PATH = "/fragment/place-fuel";
 
-/** #1116 AC4: a fuel grade code as forwarded (the digest's `FUEL_GRADE_SHAPE`). */
+/** #1116 AC4: a fuel grade code as forwarded, by its shape. */
 const FUEL_GRADE = /^[a-z0-9_]{1,16}$/;
 
 /**
@@ -83,7 +70,7 @@ const FUEL_GRADE = /^[a-z0-9_]{1,16}$/;
  */
 export const FUEL_GRADE_STORE = "viafrei.fuelgrade";
 
-/** The digest fragment's root class (`packages/digest/src/presentation/place-fuel-html.ts`). */
+/** The card's root class (`renderPlaceFuel` in `blocks/place-fuel.ts`). */
 const ROOT = "place-fuel";
 /** The empty root: a card the page would not show (no station held, nothing pending) — the script hides the card. */
 const NONE = `${ROOT} ${ROOT}--none`;
@@ -91,8 +78,6 @@ const NONE = `${ROOT} ${ROOT}--none`;
 export function isPlaceFuelFragment(body: string): boolean {
   return isFragmentOf(ROOT, body) || isFragmentOf(NONE, body);
 }
-
-export type PlaceFuelOptions = TileFetchOptions & { readonly refreshUrl?: RefreshTarget | undefined; readonly refreshFetch?: PostLike };
 
 /**
  * The query: a stored place slug, a site language, `held=1` (ask nothing), and (#1061) the pager's `from` and `v` —
@@ -108,62 +93,13 @@ export function placeFuelQuery(url: URL): { readonly slug: string; readonly lang
   // a negative, empty or non-numeric `from` is the start, as on every pager
   const from = fromRaw === null ? null : /^[0-9]{1,6}$/.test(fromRaw) && Number(fromRaw) >= 1 ? fromRaw : "1";
   const page = from === null ? "" : `&from=${from}${/^[0-9]{1,15}$/.test(v) ? `&v=${v}` : ""}`;
-  // #1116 AC4: the visitor's fuel grade, by its shape only — the digest owns which codes mean anything
+  // #1116 AC4: the visitor's fuel grade, by its shape only — the reading side owns which codes mean anything
   const g = url.searchParams.get("grade") ?? "";
   const grade = FUEL_GRADE.test(g) ? `&grade=${g}` : "";
   // #1188 AC 2: on a fuel station's page, its own station is left out of the card under it (a page slug, by its shape)
   const n = url.searchParams.get("not") ?? "";
   const not = isEnergySlug(n) ? `&not=${n}` : "";
   return { slug, lang, held: url.searchParams.get("held") === "1" || page !== "", page, grade, not };
-}
-
-/** The route, as a function of the request (the test drives it without Astro). */
-export async function placeFuelRoute(req: Request, o: PlaceFuelOptions): Promise<Response> {
-  const reqUrl = new URL(req.url);
-  const q = placeFuelQuery(reqUrl);
-  if (q === null) return fuelAnswer(404, "");
-  const key = await placeKeyOfSlug(q.slug, o);
-  if (key === undefined) return fuelAnswer(503, "");
-  if (key === null) return fuelAnswer(404, "");
-  const person = PLACE_FUEL_FRAGMENT_ON && personAsks({ method: req.method, headers: req.headers, url: req.url }, "fragment");
-  const base = `${o.baseUrl}/internal/place/fuel?at=${encodeURIComponent(key)}&lang=${q.lang}${q.grade}${q.not}${mapQuery(o)}`;
-  if (!person) {
-    // (c): the sentence alone; the digest reads nothing for it.
-    const refused = await readFuelFragment(`${base}&refused=1`, o, ROOT);
-    return refused === null ? fuelAnswer(502, "") : fuelAnswer(200, refused.body);
-  }
-  // #1061: the pager's next stations — no refresh asked, no refill; a list that moved is 409 (the pager reloads).
-  if (q.page !== "") return pageOf(`${base}${q.page}`, o);
-  // #712: a person's view asks the site door first (none for `held`), then reads the card with what it did.
-  const note: FuelNote | null = q.held ? null : await askRefresh(key, { url: o.refreshUrl, timeoutMs: FUEL_REFRESH_BG_MS, ...(o.refreshFetch === undefined ? {} : { fetchImpl: o.refreshFetch }) });
-  const polls = fillCounter(Number(reqUrl.searchParams.get("polls") ?? "0"), FUEL_FILL_POLLS_SEEN);
-  const head = fillCounter(Number(reqUrl.searchParams.get("head") ?? "0"), FUEL_FILL_HEAD_STEPS);
-  const next = fillOf(note, polls > 0 ? "fill" : "page", polls, head);
-  const got = await readCard(`${base}${noteQuery(note)}`, o);
-  if (got === null) return fuelAnswer(502, "");
-  return fuelAnswer(200, next === null || got.startsWith(`<div class="${NONE}">`) ? got : refillOf(ROOT, got, next.delayMs ?? FUEL_FILL_MIN_MS, next.polls, next.head));
-}
-
-/** A pager page of the stations: 200 with the fragment's root, 409 passed on, anything else a 502 (the fold keeps its link). */
-async function pageOf(url: string, o: TileFetchOptions): Promise<Response> {
-  const fetchImpl = o.fetchImpl ?? ((u: string, init?: RequestInit) => digestFetch(u, init));
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const r = await fetchImpl(url, { signal: deadline.signal, headers: { accept: "text/html" } });
-    if (r.status === 409) return fuelAnswer(409, "");
-    const body = r.status === 200 ? await r.text() : "";
-    return r.status === 200 && isFragmentOf(ROOT, body) ? fuelAnswer(200, body) : fuelAnswer(502, "");
-  } catch {
-    return fuelAnswer(504, "");
-  } finally {
-    deadline.clear();
-  }
-}
-
-/** The card's body, or the empty root that hides the card. */
-async function readCard(url: string, o: TileFetchOptions): Promise<string | null> {
-  const r = await readFuelFragment(url, o, [ROOT, NONE]);
-  return r === null ? null : r.body;
 }
 
 /**

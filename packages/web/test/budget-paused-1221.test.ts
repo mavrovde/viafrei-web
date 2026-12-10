@@ -8,7 +8,6 @@
  * where they are kept, not here.
  */
 import { describe, expect, it } from "vitest";
-import { placeRoute } from "../src/lib/fragment-route.js";
 import { FUEL_STATION_PATH, fuelStationRoute } from "../src/lib/fuel-station.js";
 import { MOTORWAY_FUEL_PATH, motorwayFuelRoute } from "../src/lib/motorway-fuel.js";
 import type { PostLike } from "../src/lib/fuel-refresh.js";
@@ -54,15 +53,8 @@ function expectHeldAnswer(status: number, body: string): void {
 }
 
 describe("#1221 a spent budget: every shell door answers with the held prices and says live refresh is paused", () => {
-  it("the place card (/fragment/place)", async () => {
-    const m = mcpPaused();
-    const d = digest((x) => `<section class="place" id="place-cards">${x}</section>`, null);
-    const req = new Request("http://shell/fragment/place", { method: "POST", headers: { ...PERSON, "content-type": "application/json" }, body: JSON.stringify({ at: "ags:05334002", lang: "de", how: "manual" }) });
-    const res = await placeRoute(req, opts(d, m));
-    expectHeldAnswer(res.status, await res.text());
-    expect(m.asked).toHaveLength(1);
-    expect(d.asked.some((u) => u.includes("fuel=paused"))).toBe(true);
-  });
+  // the place card (/fragment/place) carries no prices since the cards are the API's: a Gemeinde's prices are its fuel
+  // card's own fragment (`/fragment/place-fuel`, #1065), whose paused answer `place-fuel-1065.test.ts` covers
 
   it("one station's prices (/fragment/fuel-station)", async () => {
     const m = mcpPaused();

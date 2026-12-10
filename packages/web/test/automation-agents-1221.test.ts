@@ -11,16 +11,17 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { AUTOMATION_AGENTS, isAutomationAgent } from "../src/site/crawlers.js";
 import { personAsks, type PostLike } from "../src/lib/fuel-refresh.js";
-import { resetSlugKeys } from "../src/lib/place.js";
-import { PLACE_FUEL_PATH, placeFuelRoute } from "../src/lib/place-fuel.js";
+import { PLACE_FUEL_PATH } from "../src/lib/place-fuel.js";
+import { placeFuelApiRoute } from "../src/blocks/place-fuel.js";
+import { placeApi } from "./place-api-fake.js";
+import { exampleOf } from "./api-mock.js";
 import { API } from "./refresh-api.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const FETCH = { "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
-const KEY = "ags:05315000";
 const PERSON_UAS = [
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0",
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
@@ -39,15 +40,6 @@ const AUTOMATION_UAS = [
   "curl/8.7.1",
 ];
 
-function digest() {
-  const asked: string[] = [];
-  const f = (u: string) => {
-    asked.push(u);
-    if (u.includes("/internal/place/key?slug=koeln")) return Promise.resolve({ status: 200, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve(`<p class="place-key">${KEY}</p>`) });
-    return Promise.resolve({ status: 200, headers: { get: () => null }, text: () => Promise.resolve('<div class="place-fuel"><p>held</p></div>') });
-  };
-  return { f, asked };
-}
 function mcp() {
   const asked: string[] = [];
   const f: PostLike = (url, init) => {
@@ -57,18 +49,10 @@ function mcp() {
   return { f, asked };
 }
 const call = (ua: string) => {
-  const d = digest();
+  const d = placeApi({ respond: { getPlaceOverview: () => ({ status: 200, body: exampleOf("getPlaceOverview") }) } });
   const m = mcp();
-  return placeFuelRoute(new Request(`https://viafrei.de${PLACE_FUEL_PATH}?place=koeln&lang=de`, { headers: { "user-agent": ua, ...FETCH } }), {
-    baseUrl: "http://digest",
-    timeoutMs: 500,
-    fetchImpl: d.f,
-    refreshUrl: API,
-    refreshFetch: m.f,
-  }).then((res) => ({ res, d, m }));
+  return placeFuelApiRoute(new Request(`https://viafrei.de${PLACE_FUEL_PATH}?place=koeln&lang=de`, { headers: { "user-agent": ua, ...FETCH } }), { cache: d.cache, timeoutMs: 2_000, refreshUrl: API, refreshFetch: m.f }).then((res) => ({ res, d: d.mock, m }));
 };
-
-beforeEach(() => resetSlugKeys());
 
 describe("#1221: a client that declares automation starts no provider request", () => {
   it("the list names Lightpanda and HeadlessChrome, and every marker is matched", () => {
@@ -88,17 +72,18 @@ describe("#1221: a client that declares automation starts no provider request", 
     }
   });
 
-  it("Lightpanda on /fragment/place-fuel: no refresh is asked of the MCP site door, the held card is served", async () => {
+  it("Lightpanda on /fragment/place-fuel: no refresh is asked of the MCP site door, no price is read (the sentence)", async () => {
     const { res, m, d } = await call("Lightpanda/1.0");
     expect(res.status).toBe(200);
     expect(m.asked).toEqual([]);
-    expect(d.asked.some((u) => u.includes("/internal/place/fuel"))).toBe(true);
+    expect(d.calls.map((c) => c.operationId)).not.toContain("listFuelOptions");
   });
 
   it("a person on the same route still refreshes, once", async () => {
     const { res, m } = await call(PERSON_UAS[0]!);
     expect(res.status).toBe(200);
-    expect(m.asked).toEqual([`http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"${KEY}"}}`]);
+    expect(m.asked).toHaveLength(1);
+    expect(m.asked[0]).toMatch(/^http:\/\/api:8080\/v1\/refreshes \{"source":"fuel-prices-de","subject":\{"at":"pt:-?\d+\.\d{5},-?\d+\.\d{5}","snap":true\}\}$/u);
   });
 
   it("the person check consults the list (one list, no second copy in the web package)", () => {

@@ -1,0 +1,129 @@
+/**
+ * A place's cards from viafrei-api, for every key the site hands on (the site reads no digest, owner 2026-12-10):
+ *  - `slug:<slug>`: the Gemeinde's page — GET /v1/places/{slug}/overview names its point, the cards are read there
+ *    (`listPlaceCards`, bundled, or one read each), the place's live answers beside them for a person's view;
+ *  - `ags:<key>`: the Gemeinde's page by its official key, turned into its slug by the place catalogue
+ *    (`lib/place-catalogue.ts`, Release A `min_population=0`);
+ *  - `pt:<lat,lon>`: the cards around a point under its nearest Gemeinde's name (`snap`: the Gemeinde's own cards, the
+ *    IP rung's); a point no Gemeinde lies near is `far` (the page shows all of Germany); one outside Germany near it is
+ *    answered as its nearest Gemeinde's (`outside: "border"`);
+ *  - `dst:`, `plz:`, `poi:`: a picked district, postcode or point of interest (`blocks/place-pick.ts`).
+ * `failed` is an answer that did not arrive (asked again by the page's filler), `missing` the API's own "no such place".
+ */
+import type { ApiCache } from "../api/cache.js";
+import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { readBlock } from "../blocks/common.js";
+import { gemeindeOf } from "../blocks/place-fuel.js";
+import { pickCardsHtml, placePointOfPickFromApi } from "../blocks/place-pick.js";
+import { isPickKey } from "../location/ladder.js";
+import type { Lang } from "../site/pages.js";
+import { isPlaceSlug } from "../site/places.js";
+import { EMPTY_ASKS } from "./ask.js";
+import { withDeadline } from "./fill.js";
+import { personAsks, type AskingRequest } from "./fuel-refresh.js";
+import type { PlaceFragment } from "./place.js";
+import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js";
+import { slugOfAgs } from "./place-catalogue.js";
+
+export type PlaceApiOptions = {
+  readonly cache: ApiCache;
+  readonly timeoutMs?: number;
+  readonly now?: () => Date;
+  /** The request the cards are for: a person's view gets the cards' live answers (`personAsks`), and a pick's prices. */
+  readonly request?: AskingRequest;
+  /** How a person's view is told (`document` for a page, `fragment` for the page's script); default `document`. */
+  readonly view?: "document" | "fragment";
+  /** The cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
+  readonly cardsBundle?: boolean;
+  /** Answer a point as its Gemeinde (the IP rung). */
+  readonly snap?: boolean;
+  /** How long a person's view waits for the live answers once the cards are in (default `PLACE_ASKS_SSR_MS`). */
+  readonly asksMs?: number;
+};
+
+export type PlaceApiAnswer =
+  | { readonly kind: "place"; readonly place: PlaceFragment }
+  | { readonly kind: "missing" }
+  | { readonly kind: "far" }
+  | { readonly kind: "failed" };
+
+const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
+  const place = isRec(data) ? data["place"] : null;
+  const loc = isRec(place) ? place["location"] : null;
+  const name = isRec(place) && typeof place["name"] === "string" ? place["name"].trim() : "";
+  if (!isRec(loc) || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number" || name === "") return null;
+  return { name, at: `${loc["lat"].toFixed(5)},${loc["lon"].toFixed(5)}` };
+}
+
+const pointOfKey = (at: string): string | null => {
+  const m = /^pt:(-?\d{1,2}(?:\.\d{1,6})?),(-?\d{1,3}(?:\.\d{1,6})?)$/u.exec(at);
+  return m === null ? null : `${Number(m[1]).toFixed(5)},${Number(m[2]).toFixed(5)}`;
+};
+
+const asking = (o: PlaceApiOptions): boolean => o.request !== undefined && personAsks(o.request, o.view ?? "document");
+
+/** The Gemeinde's cards by its page's slug: the overview's point, the cards read there, the live answers spliced in. */
+export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOptions): Promise<PlaceApiAnswer> {
+  if (!isPlaceSlug(slug)) return { kind: "missing" };
+  const t0 = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  // one deadline for the cards: the reads after the place's own lookup are given what is left of it
+  const endsAt = Date.now() + (o.timeoutMs ?? API_MAX_TIMEOUT_MS);
+  const ov = await o.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), first: true, ...t0 });
+  if (ov.state === "not-found") return { kind: "missing" };
+  if (ov.state !== "fresh" && ov.state !== "stale") return { kind: "failed" };
+  const named = namedPointOf(ov.envelope.data);
+  if (named === null) return { kind: "failed" };
+  const { name, at } = named;
+  const left = { timeoutMs: Math.max(1, endsAt - Date.now()) };
+  const bundled = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? readPlaceCardsBundle(o.cache, lang, at, { ...left, placeId: slug, town: name }) : null;
+  const cards = bundled ?? readPlaceCards(o.cache, lang, at, { ...left, placeId: slug });
+  // a person's view asks the cards' live answers beside the cards' reads; a crawler, a prefetch or a HEAD gets the
+  // cards with their questions alone
+  const answers = asking(o) ? readPlaceAsks(o.cache, lang, at, cards, left) : null;
+  const zoneRead = bundled === null ? readBlock(o.cache, lang, ZONE_PATH, zoneQuery(at, name), left) : bundled.then((r) => r.zone);
+  const [cardReads, zone] = await Promise.all([cards, zoneRead]);
+  const reads = { ...cardReads, zone };
+  const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));
+  const now = o.now?.() ?? new Date();
+  const asks = answers === null ? EMPTY_ASKS : await withDeadline(answers, o.asksMs ?? PLACE_ASKS_SSR_MS, EMPTY_ASKS);
+  const html = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now), ...(stations === undefined ? {} : { stations }) }), lang, asks, now);
+  return { kind: "place", place: { html, at: `slug:${slug}`, label: name, point: false, slug } };
+}
+
+/** The cards around a point: its nearest Gemeinde's (`snap`: that Gemeinde's own page cards), `far` for none near. */
+async function pointCardsFromApi(lang: Lang, point: string, o: PlaceApiOptions): Promise<PlaceApiAnswer> {
+  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  const where = await o.cache.get<unknown>("/v1/location", { at: point }, { apiLang: apiLangOf(lang), ...t });
+  if (where.state !== "fresh" && where.state !== "stale") return { kind: "failed" };
+  const g = gemeindeOf(where.envelope.data, { nearest: true });
+  if (g === null) return { kind: "far" };
+  const gem = isRec(where.envelope.data) ? where.envelope.data["gemeinde"] : null;
+  const outside = isRec(gem) && gem["inside"] === false ? ({ outside: "border" } as const) : {};
+  if (o.snap === true) {
+    const r = await slugCardsFromApi(lang, g.slug, o);
+    return r.kind === "place" ? { kind: "place", place: { ...r.place, ...outside } } : r;
+  }
+  const area = await placeCardsArea(o.cache, lang, point, g.label, { ...t, place: g, ...(o.now === undefined ? {} : { now: o.now() }) });
+  if (area.kind !== "ok") return { kind: "failed" };
+  return { kind: "place", place: { html: area.html, at: `pt:${point}`, label: g.label, point: true, ...outside } };
+}
+
+/** A place key's cards from the API (see the module's note). */
+export async function placeAnswerFromApi(at: string, lang: Lang, o: PlaceApiOptions): Promise<PlaceApiAnswer> {
+  if (at.startsWith("slug:")) return slugCardsFromApi(lang, at.slice("slug:".length), o);
+  if (/^ags:\d{8}$/u.test(at)) {
+    const slug = await slugOfAgs(o.cache, at, o.timeoutMs);
+    if (slug === undefined) return { kind: "failed" };
+    return slug === null ? { kind: "missing" } : slugCardsFromApi(lang, slug, o);
+  }
+  const point = pointOfKey(at);
+  if (point !== null) return pointCardsFromApi(lang, point, o);
+  if (!isPickKey(at)) return { kind: "missing" };
+  const p = await placePointOfPickFromApi(at, lang, o);
+  if (p.kind !== "point") return p;
+  const html = await pickCardsHtml(lang, p, o, o.request !== undefined && personAsks(o.request, o.view ?? "document"));
+  return html === null ? { kind: "failed" } : { kind: "place", place: { html, at, label: p.label, point: true } };
+}
