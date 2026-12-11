@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.11](https://github.com/mavrovde/viafrei-web/compare/v0.11.10...v0.11.11) (2026-12-11)
+
+
+### Fixed
+
+* **home:** the national reads are never evicted and are refreshed ahead of expiry ([#175](https://github.com/mavrovde/viafrei-web/issues/175)) ([27148e4](https://github.com/mavrovde/viafrei-web/commit/27148e4c20448ff333fde435d72828e6b3026069))
+
 ## [0.11.10](https://github.com/mavrovde/viafrei-web/compare/v0.11.9...v0.11.10) (2026-12-10)
 
 
