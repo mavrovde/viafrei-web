@@ -15,7 +15,7 @@
  * Run in the pinned Linux image only.
  */
 import { type ChildProcess } from "node:child_process";
-import { createServer, type Server } from "node:http";
+import { createServer, request, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { all, text } from "@viafrei/design/testing";
 import { mustShow } from "@viafrei/digest";
@@ -23,6 +23,8 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { snapshotOf } from "../test/api-mock.js";
+import { startApiStandIn } from "./api-stand-in.js";
+import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 
 const PORT = 9003;
 const PHONE = { width: 390, height: 844 } as const;
@@ -35,30 +37,45 @@ const FOLDS = "details.pcard__fold, details.now__fold, details.ampel__mapfold";
 let browser: Browser;
 let shell: ChildProcess;
 let api: Server;
+let world: Awaited<ReturnType<typeof startApiStandIn>>;
+let mcp: Awaited<ReturnType<typeof startMcpStub>>;
 const base = `http://127.0.0.1:${String(PORT)}`;
 
 beforeAll(async () => {
-  api = await startFuelApi();
+  // the home's world (the place's cards, the national tiles, the live map) is the API stand-in's; the live fuel example
+  // is this file's own answer over it; the moments' answers are the MCP stub's, held from the shell's first pass on
+  world = await startApiStandIn();
+  mcp = await startMcpStub();
+  api = await startFuelApi(world.url);
   const apiUrl = `http://127.0.0.1:${String((api.address() as AddressInfo).port)}`;
-  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: apiUrl, VIAFREI_API_KEY: "test-site-key-0123456789" });
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: apiUrl, VIAFREI_API_KEY: "test-site-key-0123456789", WEB_MCP_URL: mcp.url, ...EXAMPLES_FIRST_PASS_ENV });
+  await examplesHeld(base, mcp);
   browser = await chromium.launch();
-});
+}, 30_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
   await new Promise<void>((r) => (api === undefined ? r() : api.close(() => r())));
+  await world?.close();
+  await mcp?.close();
 });
 
 /**
- * viafrei-api's `listFuelOptions` for the live fuel example: the recorded answer's frame (its Tankerkönig line and MTS-K
+ * viafrei-api's `listFuelOptions` for the live fuel example, over the stand-in world (`worldUrl`): the recorded answer's frame (its Tankerkönig line and MTS-K
  * note) around one SYNTHETIC station — an invented name, made-up current diesel and Super E10 prices — answered at the moment asked.
  */
-async function startFuelApi(): Promise<Server> {
+async function startFuelApi(worldUrl: string): Promise<Server> {
   const frame = snapshotOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listFuelOptions");
   if (frame === undefined) throw new Error("no recorded listFuelOptions");
   const server = createServer((req, res) => {
+    // every other request is the stand-in world's answer, passed on as it came
     if (req.method !== "GET" || !(req.url ?? "").startsWith("/v1/fuel-options?")) {
-      res.writeHead(404, { "content-type": "application/json" }).end("{}");
+      const up = request(`${worldUrl}${req.url ?? "/"}`, { method: req.method, headers: req.headers }, (r) => {
+        res.writeHead(r.statusCode ?? 502, r.headers);
+        r.pipe(res);
+      });
+      up.on("error", () => res.destroy());
+      req.pipe(up);
       return;
     }
     const now = new Date();
