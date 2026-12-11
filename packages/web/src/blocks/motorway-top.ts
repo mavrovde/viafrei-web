@@ -14,7 +14,7 @@ import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import { MOTORWAY_REGISTER, compareMotorways, motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, homeSourcesFoot, readBlock, type BlockRead } from "./common.js";
 
 /** How many motorways a phone lists; a desktop's heat strip twice as many (the main app's HOME_WORST_MAX/DESK). */
 export const MOTORWAY_TOP_MAX = 5;
@@ -85,7 +85,8 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   if (r.meta.asOf === null) return note(c.liveError, "unavailable");
   const stand = berlinWhen(lang, new Date(r.meta.asOf), at);
   if (r.stale) return note(fill(c.stale, { t: stand }), "stale");
-  const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
+  // the home's credit layout (0.11.7): the "Daten:" line, every line and note under "Quellen und Lizenzen"
+  const foot = `<footer class="motorway__foot">${homeSourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
   const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_DESK);
   if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(fill(c.none, { t: stand }))}</p>${all}${foot}</section>`, state: "empty" };
   const lis = top.map((x, i) => {
