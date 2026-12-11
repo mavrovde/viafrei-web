@@ -267,6 +267,33 @@ export function listMotorways(q: URLSearchParams): unknown {
   });
 }
 
+/** The Berlin clock's hour of an instant. */
+const berlinHour = (d: Date): number =>
+  Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(d));
+/** The A1's sweep at 08:00 of the fixture's day (prod 0.11.7's browser fixture's past hour: the A1 closed then). */
+const A1_AT_EIGHT = summaryRow("A1", 1, 0, 0, 5);
+/**
+ * GET /v1/map/motorway-states[?hour]: every road of the map layer in its order with its state (a closure over a jam
+ * over roadworks, else free). Now, by the summary's counts; at a past full hour of NOW's Berlin day (`hours`), by the
+ * sweeps of that hour: the fixture swept the A1 alone each hour (closed at 08:00, its roadworks alone at the other
+ * hours), the other roads then free. Null for an hour not offered (the API's 404).
+ */
+export function motorwayStates(hour: number | null): unknown {
+  const nowHour = berlinHour(NOW);
+  const top = new Date(Math.floor(NOW.getTime() / 3_600_000) * 3_600_000);
+  const hours = Array.from({ length: nowHour }, (_, h) => ({ hour: h, at: new Date(top.getTime() - (nowHour - h) * 3_600_000).toISOString() }));
+  const stateOf = (s: SummaryRow | null) => {
+    if (s === null) return { state: null, works: false, counts: null };
+    const counts = { closures: s.closures, jams: s.jams, warnings: s.warnings, roadworks: s.roadworks };
+    return { state: s.closures > 0 ? "closure" : s.jams > 0 ? "jam" : s.roadworks > 0 ? "roadworks" : "free", works: s.roadworks > 0, counts };
+  };
+  if (hour === null) return { at: null, hours, roads: MOTORWAY_REGISTER.map((road) => ({ road, ...stateOf(summaryOf(road)) })) };
+  const at = hours.find((h) => h.hour === hour);
+  if (at === undefined) return null;
+  const a1 = hour === 8 ? A1_AT_EIGHT : summaryRow("A1", 0, 0, 0, A1_AT_EIGHT.roadworks);
+  return { at: at.at, hours, roads: MOTORWAY_REGISTER.map((road) => ({ road, ...stateOf(road === "A1" ? a1 : summaryRow(road, 0, 0, 0, 0)) })) };
+}
+
 /** GET /v1/map/layers/motorways: each register road's chain as a MultiLineString of its runs ([lon, lat]). */
 export function mapMotorways(): unknown {
   return {
@@ -288,7 +315,9 @@ export function crossings(road: string): readonly unknown[] {
   const at = new Map<number, { p: PointRow; roads: { road: string; junction: ReturnType<typeof junctionOf>; lamp: "red" | "amber" | "green" }[] }>();
   for (const x of interchangesOf(road)) {
     const entry = at.get(x.p.lcd) ?? { p: x.p, roads: [] };
-    entry.roads.push({ road: x.meets, junction: junctionOf(x.other ?? x.p), lamp: lampOf(summaryOf(x.meets)) });
+    // a road whose own point of it the chain does not hold: the list names it not (the contract's empty name), never
+    // this road's junction under the other road's name
+    entry.roads.push({ road: x.meets, junction: x.other === undefined ? { ...junctionOf(x.p), number: null, name: "" } : junctionOf(x.other), lamp: lampOf(summaryOf(x.meets)) });
     at.set(x.p.lcd, entry);
   }
   return [...at.values()].map(({ p, roads }) => ({ junction: junctionOf(p), km: km.get(p.lcd) ?? null, roads }));

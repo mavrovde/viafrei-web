@@ -11,7 +11,7 @@ import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
-import { catalogueJunctions, conditions, crossings, listMotorways, mapMotorways, motorwayAround, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+import { catalogueJunctions, conditions, crossings, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
 import { frameOf } from "../src/blocks/state-map.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
@@ -90,6 +90,9 @@ const RAIL_STATIONS = {
   ],
 };
 
+/** The live map's warned Kreis: Köln (05315), storm gusts at level 2 (#1183 LM). */
+const KOELN_STORM = { type: "Feature", id: "05315", geometry: null, properties: { level: 2, events: ["STURMBÖEN"] } };
+
 /** The fixture's motorway rows carry no source's note (the Autobahn GmbH's register states none). */
 const NO_NOTES = { notesByFamily: {} };
 /** A card's list on one page (CardPage): the limit applied is the entries on it when none was asked. */
@@ -156,6 +159,18 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   if (path === "/v1/map/layers/motorways") return wrap(mapMotorways());
   if (path === "/v1/map/layers/rail-stations") return { data: RAIL_STATIONS, meta: { attribution: attributionOf({ sources: ["db_stada"] }) } };
+  if (path === "/v1/map/motorway-states") {
+    const h = q.get("hour");
+    const data = motorwayStates(h === null ? null : Number(h));
+    return data === null ? { status: 404, data: null } : { data, meta: { attribution: attributionOf({ sources: ["bast_lcl", "autobahn"] }) } };
+  }
+  // the fixture's warned Kreis (Köln, storm gusts, level 2) now; the map replays no warning at a past hour
+  if (path === "/v1/map/layers/weather-districts") {
+    if (q.get("hour") !== null) return { data: { type: "FeatureCollection", at: null, features: [] }, meta: { attribution: [] } };
+    return { data: { type: "FeatureCollection", at: null, features: [KOELN_STORM] }, meta: { attribution: attributionOf({ sources: ["dwd_warnings"] }) } };
+  }
+  // the fixture's late station: Köln Hbf bad, under its share-alike credits
+  if (path === "/v1/map/layers/rail-delays") return { merge: true, data: { items: [{ slug: "koeln-hbf", state: "bad", label: "Köln Hbf" }] }, meta: { attribution: attributionOf({ sources: ["delfi_siri_et", "db_stada"] }) } };
   const st = /^\/v1\/stations\/([^/]+)\/(page|facilities|departures)$/.exec(path);
   if (st !== null) {
     const id = decodeURIComponent(st[1]!);
