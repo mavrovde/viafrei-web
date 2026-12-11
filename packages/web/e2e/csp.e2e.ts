@@ -85,9 +85,10 @@ beforeAll(async () => {
   if (!existsSync(ENTRY)) {
     throw new Error(`${ENTRY} is missing — run \`npm run web:build\` first; this suite refuses to pass on nothing`);
   }
-  // the world of 0.11.10's digest stub, which held no live map: the home's loader asks for the figure, finds none and
-  // adds nothing, so these assertions count the home's own scripts and requests; the live-map suites cover the map
-  stub = await startApiStandIn({ fail: /^\/v1\/map\// });
+  // the world of 0.11.10's digest stub, which held neither the motorways' heat strip nor the live map: the home
+  // carried no map loader (it stands only beside the heat strip), so these assertions count the home's own scripts and
+  // requests; the live-map suites cover the map, its loader and the nonce the loader passes on
+  stub = await startApiStandIn({ fail: /^\/v1\/(?:map\/|motorways$)/ });
   await Promise.all([boot(NO_TAG_PORT, ""), boot(TAG_PORT, FAKE_TAG)]);
   browser = await chromium.launch();
 });
