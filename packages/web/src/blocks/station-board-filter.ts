@@ -257,9 +257,11 @@ function droppedNoteHtml(lang: Lang, f: BoardFilter, c: BoardChoices): string {
 function nameBoxHtml(lang: Lang, slug: string, f: BoardFilter, c: BoardChoices): string {
   const { l, k } = filterCopy(lang);
   const sugId = `${BOARD_ANCHOR}-names`;
+  // its own id: a page's comboboxes are each named (the header's, the station search's, this one)
+  const boxId = `${BOARD_ANCHOR}-to`;
   const opt = (name: string): string => `<li class="place-sug"><a class="place-opt" href="${esc(boardHref(lang, slug, { ...f, to: name }))}" rel="nofollow"><span class="place-opt__name" translate="no">${esc(name)}</span></a></li>`;
   return (
-    `<label>${esc(f.side === "arr" ? k.from : l.filterTo)} <input class="sheet__input" name="to" type="search" maxlength="40" autocomplete="off" value="${f.to === null ? "" : esc(f.to)}"` +
+    `<label>${esc(f.side === "arr" ? k.from : l.filterTo)} <input class="sheet__input" id="${boxId}" name="to" type="search" maxlength="40" autocomplete="off" value="${f.to === null ? "" : esc(f.to)}"` +
     (c.names.length === 0
       ? `></label> `
       : ` role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="${sugId}"></label>` +
