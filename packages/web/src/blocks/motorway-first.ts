@@ -335,7 +335,8 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
     parts.push(fillHtml(c.lands, { list }));
   }
   parts.push(linkFigure(plural(lang, c.junctions, js.length), "mw-junctions", link));
-  const k = js.filter((j) => j.kind === "AK" || j.kind === "AD" || /^(?:AK|AD)\b/u.test(j.name)).length;
+  // an interchange or a triangle by its kind (the API names it bare) or by the type word a whole name carries
+  const k = js.filter((j) => /^(?:AK|AD)\b/u.test(wholeJunction(j))).length;
   if (k > 0) parts.push(linkFigure(plural(lang, c.interchanges, k), "mwk-crossings", link));
   // F4b: where the road's line breaks, named by the junctions on either side (three or more: counted)
   const gaps = roadGaps(i.lines, i.road, js);
