@@ -18,6 +18,7 @@ import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { mapPart } from "./map-app.js";
 import { fillHtml, junctionHtml, junctionNumberedHtml, metresBetween, youLegendHtml, youMarkSvg, IP_AREA_KM, type Around, type AroundHow, type AroundJunction } from "./motorway-around.js";
 import { distanceText } from "./place-fuel.js";
+import { typedJunction } from "./junction-name.js";
 
 type LL = { readonly lat: number; readonly lon: number };
 
@@ -140,8 +141,9 @@ function badgeHtml(lang: Lang, you: PageYou, d: number): string {
     const text = fill(after ? (o ? c.aheadEntry : c.ahead) : o ? c.behindEntry : c.behind, { km });
     return `<span class="mwk__rel mwk__rel--${after ? "ahead" : "behind"}">${arrow} ${esc(text)}</span> `;
   }
+  // the road's end by its place name ("Richtung Köln-Lövenich"), the type word left out as today's badge does
   const to = d > 0 ? you.last : you.first;
-  return `<span class="mwk__rel mwk__rel--towards">${arrow} ${esc(fill(o ? c.towardsEntry : c.towards, { km, to: to?.name ?? "" }))}</span> `;
+  return `<span class="mwk__rel mwk__rel--towards">${arrow} ${esc(fill(o ? c.towardsEntry : c.towards, { km, to: to === null || to === undefined ? "" : (typedJunction(to.name)?.name ?? to.name) }))}</span> `;
 }
 
 /** The divider: where the person is on the road, or (off it) the entry they would join at, with its map links. */
