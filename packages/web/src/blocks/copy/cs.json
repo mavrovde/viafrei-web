@@ -1131,11 +1131,6 @@
         "desc": "Důvody vyznačené na mapě: {n}. Seznam důvodů je mapa ve slovech.",
         "caption": "Schematická mapa – ne pro navigaci.",
         "stand": "Stav {t}"
-      },
-      "how": {
-        "green": "Zelená jen tehdy, když v okolí není nic z toho hlášeno a dopravní hlášení i výstrahy Německé meteorologické služby pro toto místo jsou čitelné. Zelená nezaručuje volnou cestu.",
-        "read": "Přečteno: všechna dopravní hlášení pro toto místo do {km} (Autobahn GmbH, policie, spolková země a město) a Německá meteorologická služba (výstrahy, počasí na silnici).",
-        "notRead": "Bez barvy: parkování, nabíjení, palivo, veřejná doprava."
       }
     },
     "motorways": {

@@ -1124,11 +1124,6 @@
         "desc": "Kartē atzīmētie iemesli: {n}. Iemeslu saraksts ir karte vārdos.",
         "caption": "Shematiska karte – nav paredzēta navigācijai.",
         "stand": "Stāvoklis {t}"
-      },
-      "how": {
-        "green": "Zaļš tikai tad, ja tuvumā nekas no tā nav ziņots un šīs vietas satiksmes ziņojumi un Vācijas Meteoroloģijas dienesta brīdinājumi ir nolasāmi. Zaļš negarantē brīvu ceļu.",
-        "read": "Nolasīts: visi šīs vietas satiksmes ziņojumi {km} rādiusā (Autobahn GmbH, policija, federālā zeme un pilsēta) un Vācijas Meteoroloģijas dienests (brīdinājumi, laiks uz ceļiem).",
-        "notRead": "Bez krāsas: stāvvietas, uzlāde, degviela, sabiedriskais transports."
       }
     },
     "motorways": {

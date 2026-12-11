@@ -1089,11 +1089,6 @@
         "desc": "Reasons marked on the map: {n}. The list of reasons is the map in words.",
         "caption": "Schematic map – not for navigation.",
         "stand": "As of {t}"
-      },
-      "how": {
-        "green": "Green only when none of this is reported nearby and both the traffic messages and the German Weather Service's warnings for this place can be read. Green is no guarantee of a clear road.",
-        "read": "Read: every traffic message for this place within {km} (Autobahn GmbH, police, Land and city) and the German Weather Service (warnings, road weather).",
-        "notRead": "No colour from: parking, charging, fuel, public transport."
       }
     },
     "motorways": {

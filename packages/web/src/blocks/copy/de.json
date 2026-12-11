@@ -1089,11 +1089,6 @@
         "desc": "Auf der Karte markierte Gründe: {n}. Die Liste der Gründe ist die Karte in Worten.",
         "caption": "Schematische Karte – keine Navigation.",
         "stand": "Stand {t}"
-      },
-      "how": {
-        "green": "Grün nur, wenn im Umkreis nichts davon gemeldet ist und die Verkehrsmeldungen und die Warnungen des Deutschen Wetterdienstes für diesen Ort lesbar sind. Grün ist keine Garantie für freie Fahrt.",
-        "read": "Gelesen: alle Verkehrsmeldungen dieses Orts im Umkreis von {km} (Autobahn GmbH, Polizei, Land und Stadt) und der Deutsche Wetterdienst (Warnungen, Straßenwetter).",
-        "notRead": "Ohne Farbe: Parken, Laden, Tanken, Öffentlicher Verkehr."
       }
     },
     "motorways": {

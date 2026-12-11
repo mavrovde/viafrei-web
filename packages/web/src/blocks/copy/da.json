@@ -1089,11 +1089,6 @@
         "desc": "Grunde markeret på kortet: {n}. Listen over grunde er kortet i ord.",
         "caption": "Skematisk kort – ikke til navigation.",
         "stand": "Status {t}"
-      },
-      "how": {
-        "green": "Grøn kun når intet af dette er meldt i nærheden, og trafikmeldingerne og Den Tyske Vejrtjenestes varsler for stedet kan læses. Grøn er ingen garanti for fri vej.",
-        "read": "Læst: alle trafikmeldinger for dette sted inden for {km} (Autobahn GmbH, politi, delstat og by) og Den Tyske Vejrtjeneste (varsler, vejvejr).",
-        "notRead": "Uden farve: parkering, opladning, brændstof, offentlig transport."
       }
     },
     "motorways": {

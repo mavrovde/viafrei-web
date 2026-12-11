@@ -16,6 +16,18 @@ async function unfold(page: Page): Promise<void> {
   if ((await line.count()) > 0 && (await line.isVisible())) await line.click();
 }
 
+/**
+ * As 0.11.7 drew it, the place Ampel's map stands folded ("Karte zeigen"); the person opens the fold first, by the
+ * keyboard (the marks' focus ring is the keyboard's: a mouse click before would hide it, as `:focus-visible` rules).
+ */
+async function openMap(page: Page): Promise<void> {
+  const fold = page.locator("#place-ampel > details.ampel__mapfold:not([open]) > .fold__summary");
+  if ((await fold.count()) === 0 || !(await fold.isVisible())) return;
+  await fold.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("#place-ampel > details.ampel__mapfold[open]", { state: "attached", timeout: 2000 });
+}
+
 const PORT = 8913;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
@@ -98,6 +110,7 @@ describe("#1085 AC 2 (owner 2026-10-28): a map mark links to its row — 24 px t
   it("JavaScript off: the tap target reaches 11 px from the mark in every direction and not 14 px; a click lands on the row", async () => {
     // reduced motion: the jump is instant (the site's smooth scroll is a preference, not the behaviour under test)
     const page = await open(false, "/de/place/berlin", "reduce");
+    await openMap(page);
     await page.$eval("svg.pam__svg", (e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
     for (const [dx, dy] of [[0, 0], [11, 0], [-11, 0], [0, 11], [0, -11], [7, 7]] as const) expect(await hitAt(page, "#parking-r0", dx, dy), `${String(dx)},${String(dy)}`).toBe("#parking-r0");
     expect(await hitAt(page, "#parking-r0", 14, 0)).not.toBe("#parking-r0");
@@ -121,6 +134,7 @@ describe("#1085 AC 2 (owner 2026-10-28): a map mark links to its row — 24 px t
   });
   it("every mark is a named link in the tab order whose target exists on the page; the focused mark shows its ring", async () => {
     const page = await open(true, "/de/place/berlin");
+    await openMap(page);
     const links = await page.$$eval("svg.pam__svg a.map-link", (as) => as.map((a) => ({ href: a.getAttribute("href") ?? "", name: a.querySelector(":scope > title")?.textContent ?? "", label: a.getAttribute("aria-label"), tab: (a as unknown as SVGAElement).tabIndex })));
     expect(links.length).toBe(3);
     for (const l of links) {

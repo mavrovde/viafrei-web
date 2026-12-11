@@ -1089,11 +1089,6 @@
         "desc": "A térképen jelölt okok: {n}. Az okok listája a térkép szavakban.",
         "caption": "Vázlatos térkép – navigációra nem alkalmas.",
         "stand": "Állapot: {t}"
-      },
-      "how": {
-        "green": "Zöld csak akkor, ha a közelben semmi ilyet nem jelentettek, és a hely közlekedési hírei és a Német Meteorológiai Szolgálat figyelmeztetései olvashatók. A zöld nem garantálja a szabad utat.",
-        "read": "Olvasva: a hely összes közlekedési híre {km}-es körzetben (Autobahn GmbH, rendőrség, tartomány és város) és a Német Meteorológiai Szolgálat (figyelmeztetések, útidőjárás).",
-        "notRead": "Szín nélkül: parkolás, töltés, üzemanyag, tömegközlekedés."
       }
     },
     "motorways": {

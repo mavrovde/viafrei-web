@@ -1124,11 +1124,6 @@
         "desc": "Motive marcate pe hartă: {n}. Lista motivelor este harta în cuvinte.",
         "caption": "Hartă schematică – nu pentru navigare.",
         "stand": "Situația la {t}"
-      },
-      "how": {
-        "green": "Verde doar când nimic din acestea nu este raportat în apropiere și mesajele de trafic și avertizările Serviciului Meteorologic German pentru acest loc pot fi citite. Verdele nu garantează drum liber.",
-        "read": "Citite: toate mesajele de trafic pentru acest loc pe o rază de {km} (Autobahn GmbH, poliție, land și oraș) și Serviciul Meteorologic German (avertizări, vremea pe drum).",
-        "notRead": "Fără culoare: parcare, încărcare, carburant, transport public."
       }
     },
     "motorways": {

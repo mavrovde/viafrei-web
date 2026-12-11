@@ -1090,11 +1090,6 @@
         "desc": "Motivos marcados en el mapa: {n}. La lista de motivos es el mapa en palabras.",
         "caption": "Mapa esquemático: no sirve para navegar.",
         "stand": "Estado {t}"
-      },
-      "how": {
-        "green": "Verde solo si no se informa nada de esto cerca y se pueden leer los avisos de tráfico y las alertas del Servicio Meteorológico Alemán para este lugar. El verde no garantiza vía libre.",
-        "read": "Leído: todos los avisos de tráfico de este lugar en un radio de {km} (Autobahn GmbH, policía, Land y ciudad) y el Servicio Meteorológico Alemán (alertas, tiempo en carretera).",
-        "notRead": "Sin color: aparcamiento, carga, combustible, transporte público."
       }
     },
     "motorways": {

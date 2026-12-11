@@ -1089,11 +1089,6 @@
         "desc": "Haritada işaretli nedenler: {n}. Neden listesi haritanın sözle anlatımıdır.",
         "caption": "Şematik harita – navigasyon için değildir.",
         "stand": "Durum {t}"
-      },
-      "how": {
-        "green": "Yeşil yalnızca yakında bunların hiçbiri bildirilmemişse ve bu yerin trafik mesajları ile Alman Meteoroloji Servisi uyarıları okunabiliyorsa. Yeşil, yolun açık olduğunu garanti etmez.",
-        "read": "Okunan: bu yerin {km} içindeki tüm trafik mesajları (Autobahn GmbH, polis, eyalet ve şehir) ve Alman Meteoroloji Servisi (uyarılar, yol hava durumu).",
-        "notRead": "Renk vermeyenler: otopark, şarj, yakıt, toplu taşıma."
       }
     },
     "motorways": {

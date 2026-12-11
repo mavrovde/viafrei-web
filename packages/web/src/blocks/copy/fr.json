@@ -1090,11 +1090,6 @@
         "desc": "Raisons marquées sur la carte : {n}. La liste des raisons est la carte en mots.",
         "caption": "Carte schématique – pas pour la navigation.",
         "stand": "État {t}"
-      },
-      "how": {
-        "green": "Vert seulement si rien de tout cela n'est signalé à proximité et si les messages de circulation et les alertes du Service météorologique allemand pour ce lieu sont lisibles. Le vert ne garantit pas une route libre.",
-        "read": "Lus : tous les messages de circulation de ce lieu dans un rayon de {km} (Autobahn GmbH, police, Land et ville) et le Service météorologique allemand (alertes, météo routière).",
-        "notRead": "Sans couleur : stationnement, recharge, carburant, transports en commun."
       }
     },
     "motorways": {

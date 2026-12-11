@@ -62,7 +62,7 @@ import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./o
 import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
 import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
-import { JAM_RED_MIN, placeMapHtml, roadMark, svgNameHtml, type PlaceMapMark } from "./place-map.js";
+import { placeMapHtml, roadMark, svgNameHtml, type PlaceMapMark } from "./place-map.js";
 import { placeLorry, type PlaceLorry } from "./place-lorry.js";
 import { t } from "../i18n/index.js";
 
@@ -606,19 +606,12 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.join("")}</ol>`;
-  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt), now))}${ampelHowHtml(lang)}</div>`;
+  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt), now))}</div>`;
 }
 
 /**
- * The DWD warning levels and the jam the API's place Ampel reads as red or yellow (the main app's motorway Ampel rule,
- * one rule: `AMPEL_DWD_RED_LEVEL` 3, `AMPEL_DWD_YELLOW_LEVEL` 1, `AMPEL_JAM_RED_S` 30 minutes), said in its "how" fold.
- */
-const AMPEL_DWD_RED_LEVEL = 3;
-const AMPEL_DWD_YELLOW_LEVEL = 1;
-const AMPEL_DWD_TOP_LEVEL = 4;
-
-/**
- * Prod 0.11.7's place Ampel (`renderPlaceAmpel`, #1176/#1177): the map folded WHOLE behind its own "Karte anzeigen" line
+ * The digest-era place Ampel's map fold (`renderPlaceAmpel`, #1176/#1177; v0.11.7's API renderer drew no place map, so
+ * this is kept as an extra that asks no read and only lowers the page): the map folded WHOLE behind its own "Karte anzeigen" line
  * (data-steward ruling FS-2026-11-06: its credit lines inside with it, FS1; the summary naming every publisher, FS3; a line
  * of a class the ruling did not read lifted out right after the fold, FS8). From 601 px the stylesheet opens it, but the
  * desktop home and a station's desktop keep it closed (`site.css`, `ampel__mapfold`): the lamp, its reasons and its line
@@ -626,23 +619,6 @@ const AMPEL_DWD_TOP_LEVEL = 4;
  */
 function placeMapFold(lang: Lang, map: string): string {
   return map === "" ? "" : foldWhole(lang, map, esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: PAGE_HEAD_COPY[lang].map })), "ampel__mapfold");
-}
-
-/** Prod 0.11.7's "Wie die Ampel entsteht" fold under the place Ampel (`renderPlaceAmpel`'s `how`), closed at every width. */
-function ampelHowHtml(lang: Lang): string {
-  const mw = BLOCKS_COPY[lang].mw.ampel.how;
-  const pl = BLOCKS_COPY[lang].place.ampel.how;
-  const levels = (from: number, to: number): string => (from === to ? String(from) : `${String(from)}–${String(to)}`);
-  const li = (t: string): string => `<li>${esc(t)}</li>`;
-  return (
-    `<details class="ampel__how"><summary>${esc(mw.head)}</summary><ul>` +
-    li(fill(mw.red, { red: levels(AMPEL_DWD_RED_LEVEL, AMPEL_DWD_TOP_LEVEL), m: JAM_RED_MIN })) +
-    li(fill(mw.yellow, { yellow: levels(AMPEL_DWD_YELLOW_LEVEL, AMPEL_DWD_RED_LEVEL - 1) })) +
-    li(pl.green) +
-    li(fill(pl.read, { km: ring(lang, PLACE_RINGS_M.roads) })) +
-    li(pl.notRead) +
-    `</ul></details>`
-  );
 }
 
 // ---------------------------------------------------------------- the first block

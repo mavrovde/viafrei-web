@@ -21,7 +21,6 @@ import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { whatText, type Situation } from "./entry.js";
 import { contextSources, frameNum, renderContext } from "./map-context.js";
-import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 import { creditLinesFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { frameOf } from "./state-map.js";
@@ -143,10 +142,5 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
   const byRead = new Map<BlockRead, Set<string>>();
   for (const { m } of marks) byRead.set(m.read, (byRead.get(m.read) ?? new Set<string>()).add(m.family));
   const credits = (contextSources(ctx.drawn).includes("bkg_vg2500") ? VG2500_CREDIT_DE : "") + [...byRead].map(([r, f]) => creditLinesFor(lang, r, f)).join("");
-  // prod 0.11.7's keys (`placeMapHtml`, #1099 and 2.4.8): the streets' key exactly when the map draws them; each kind's
-  // key exactly when a mark of it is drawn, a road row's mark excepted (its word is in its own link)
-  const streetsWord = (AROUND_COPY.langs as Readonly<Record<Lang, { readonly map: { readonly streets: string } }>>)[lang].map.streets;
-  const key = ctx.drawn.includes("mwc-streets") ? `<span class="pam__key"><span class="mw-key mw-key--streets" aria-hidden="true"></span>${esc(streetsWord)}</span>` : "";
-  const kinds = [...new Map(marks.filter(({ m }) => m.kind !== "road").map(({ m }) => [m.kind, m.word]))].map(([k, w]) => `<span class="pam__key"><span class="pam-key pam-key--${k}" aria-hidden="true"></span>${esc(w)}</span>`).join("");
-  return `<figure class="pam">${svg}<figcaption class="pam__cap"><span class="motorway__note">${esc(c.caption)}</span>${stand === null ? "" : `<span class="motorway__note">${esc(stand)}</span>`}${key}${kinds}${credits}</figcaption></figure>`;
+  return `<figure class="pam">${svg}<figcaption class="pam__cap"><span class="motorway__note">${esc(c.caption)}</span>${stand === null ? "" : `<span class="motorway__note">${esc(stand)}</span>`}${credits}</figcaption></figure>`;
 }

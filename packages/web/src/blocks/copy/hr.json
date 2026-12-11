@@ -1124,11 +1124,6 @@
         "desc": "Razlozi označeni na karti: {n}. Popis razloga je karta u riječima.",
         "caption": "Shematska karta – nije za navigaciju.",
         "stand": "Stanje {t}"
-      },
-      "how": {
-        "green": "Zeleno samo kada ništa od toga nije prijavljeno u blizini i prometne obavijesti i upozorenja Njemačke meteorološke službe za ovo mjesto mogu se pročitati. Zeleno ne jamči slobodnu cestu.",
-        "read": "Pročitano: sve prometne obavijesti za ovo mjesto unutar {km} (Autobahn GmbH, policija, savezna zemlja i grad) i Njemačka meteorološka služba (upozorenja, vrijeme na cesti).",
-        "notRead": "Bez boje: parkiranje, punjenje, gorivo, javni prijevoz."
       }
     },
     "motorways": {

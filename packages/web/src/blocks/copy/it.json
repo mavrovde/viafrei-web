@@ -1090,11 +1090,6 @@
         "desc": "Motivi segnati sulla mappa: {n}. L'elenco dei motivi è la mappa a parole.",
         "caption": "Mappa schematica – non per la navigazione.",
         "stand": "Stato {t}"
-      },
-      "how": {
-        "green": "Verde solo se nulla di tutto ciò è segnalato nei dintorni e se i messaggi sul traffico e gli avvisi del Servizio meteorologico tedesco per questo luogo sono leggibili. Il verde non garantisce strada libera.",
-        "read": "Letti: tutti i messaggi sul traffico di questo luogo entro {km} (Autobahn GmbH, polizia, Land e città) e il Servizio meteorologico tedesco (avvisi, meteo stradale).",
-        "notRead": "Senza colore: parcheggi, ricarica, carburante, trasporto pubblico."
       }
     },
     "motorways": {
