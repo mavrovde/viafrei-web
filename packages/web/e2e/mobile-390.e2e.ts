@@ -33,7 +33,9 @@ let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 
 beforeAll(async () => {
-  api = await startApiStandIn();
+  // the home's jams read fails (as the stand-in's world had it when the folded-tile test was written): a failed read on
+  // a folded tile is the case the neutral rim is for
+  api = await startApiStandIn({ nowUnanswered: ["jams"] });
   shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
