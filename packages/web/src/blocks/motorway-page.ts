@@ -394,11 +394,12 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
   const head = `<p class="motorway__counts mwc__head">${esc(plural(lang, c.crossings.interchanges, rows.length))} · ${esc(plural(lang, c.crossings.roads, roads.size))}</p>`;
   const items = rows.map((x) => {
     const others = x.roads
-      .map((y) => `<a class="shield" href="${esc(otherRoadHref(lang, y))}" aria-label="${esc(fill(c.crossings.atJunction, { road: y.road }))}" translate="no">${esc(y.road)}</a> ${lampHtml(lang, y.lamp)}`)
+      // each road met is its own group, its shield beside its own lamp (0.11.7's rowHtml)
+      .map((y) => `<span class="mwc__other"><a class="shield" href="${esc(otherRoadHref(lang, y))}" aria-label="${esc(fill(c.crossings.atJunction, { road: y.road }))}" translate="no">${esc(y.road)}</a> ${lampHtml(lang, y.lamp)}</span>`)
       .join(" ");
     const no = x.junction.number === null ? "" : `<span class="motorway__no">${esc(x.junction.number)}</span> `;
     const km = x.km === null ? "" : ` <span class="motorway__km">${esc(fill(c.km, { km: kmText(lang, x.km, 0) }))}</span>`;
-    return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, wholeJunction(x.junction))}${km} → <span class="mwc__other">${others}</span></li>`;
+    return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, wholeJunction(x.junction))}${km} → ${others}</li>`;
   });
   return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>`, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
 }
