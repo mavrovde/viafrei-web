@@ -1542,7 +1542,9 @@
       "chipLive": "Duomenys {t}",
       "now": "Dabar",
       "servedBy": "Čia važiuoja",
-      "linesHere": "Linijos čia"
+      "linesHere": "Linijos čia",
+      "moved": "Kelio pakeitimas",
+      "movedTo": "šiandien {p} kelias"
     },
     "rail": {
       "late": "Vėluoja daugiau nei {m} min.: {n} iš {of}",

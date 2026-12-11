@@ -1470,7 +1470,9 @@
       "chipLive": "Bijgewerkt {t}",
       "now": "Nu",
       "servedBy": "Bediend door",
-      "linesHere": "Lijnen hier"
+      "linesHere": "Lijnen hier",
+      "moved": "Spoorwijziging",
+      "movedTo": "vandaag spoor {p}"
     },
     "rail": {
       "late": "Meer dan {m} min vertraagd: {n} van {of}",

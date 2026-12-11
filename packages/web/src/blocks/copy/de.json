@@ -1470,7 +1470,9 @@
       "chipLive": "Stand {t}",
       "now": "Jetzt",
       "servedBy": "Hier fahren",
-      "linesHere": "Linien hier"
+      "linesHere": "Linien hier",
+      "moved": "Gleiswechsel",
+      "movedTo": "heute Gleis {p}"
     },
     "rail": {
       "late": "Mehr als {m} Min. verspätet: {n} von {of}",

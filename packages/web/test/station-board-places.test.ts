@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { boardCaption, placeWords } from "../src/blocks/station-page.js";
+import { boardCaption, movedWords, placeWords } from "../src/blocks/station-page.js";
 import type { BoardChoices } from "../src/blocks/station-board-filter.js";
-import { departuresTable, type Departure } from "../src/blocks/departures.js";
+import { departureOf, departuresTable, type Departure } from "../src/blocks/departures.js";
 
 const dep = (platform: string | null, travel: Departure["travel"]): Departure => ({ aimed: new Date("2026-10-03T08:10:00Z"), delayMin: null, cancelled: false, live: false, noForecast: false, line: "X", destination: "Y", platform, travel });
 const choices = (places: BoardChoices["places"]): BoardChoices => ({ total: 3, travel: [], places, destinations: [], names: [], issues: 0, stepFree: null, dropped: null });
@@ -43,5 +43,30 @@ describe("#1092 item 3: the station board's place words, as prod 0.11.7's digest
     expect(html.match(/<tbody/gu)).toHaveLength(2);
     expect(/<tbody class="pcard__rest" id="pcard-station-board-rest">(.*?)<\/tbody>/u.exec(html)?.[1]?.match(/<tr/gu)).toHaveLength(3);
     expect(departuresTable("de", deps.slice(0, 10), now, null, { fold: { shown: 10, id: "x" } })).not.toContain("pcard__rest");
+  });
+});
+
+describe("the station display's platform change, as prod 0.11.7's board shows it", () => {
+  const api = (o: Record<string, unknown>) => departureOf({ plannedAt: "2026-10-03T08:10:00Z", line: "RE 1", destination: "Aachen", routeType: 106, ...o });
+  it("a change the answer states, both platforms known and different, is a move; anything else is none", () => {
+    expect(api({ platform: "5", plannedPlatform: "4", platformChanged: true })?.movedFrom).toBe("4");
+    expect(api({ platform: "5", plannedPlatform: "4", platformChanged: false })?.movedFrom).toBeNull();
+    expect(api({ platform: "5", plannedPlatform: "5", platformChanged: true })?.movedFrom).toBeNull();
+    expect(api({ platform: "5", plannedPlatform: null, platformChanged: true })?.movedFrom).toBeNull();
+  });
+
+  it("strikes the planned platform through, points to today's, and says the change in the note; a stand against a track is no move", () => {
+    const d = api({ platform: "5", plannedPlatform: "4", platformChanged: true })!;
+    const html = departuresTable("de", [d], new Date("2026-10-03T08:00:00Z"), null, { place: (x) => placeWords("de", null, x), moved: (x) => movedWords(null, x) });
+    expect(html).toContain('<del translate="no">4</del> <span class="stlive__arrow" aria-hidden="true">→</span> <ins class="stlive__gleis" translate="no"><strong>Gleis 5</strong></ins>');
+    expect(html).toContain('<span class="stlive__moved"><span class="stpage__sym" aria-hidden="true">⇄</span>Gleiswechsel: heute Gleis 5</span>');
+    // the place card's boards pass no `moved`: no change shown there, as in 0.11.7
+    expect(departuresTable("de", [d], new Date("2026-10-03T08:00:00Z"))).not.toContain("<del");
+    const c = choices([
+      { value: "b4", kind: "stand", key: "4", n: 1 },
+      { value: "5", kind: "track", key: "5", n: 1 },
+    ]);
+    expect(movedWords(c, d)).toBeNull();
+    expect(movedWords(null, d)).toBe("4");
   });
 });

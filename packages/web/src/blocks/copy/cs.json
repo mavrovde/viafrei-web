@@ -1517,7 +1517,9 @@
       "chipLive": "Stav {t}",
       "now": "Nyní",
       "servedBy": "Obsluhováno",
-      "linesHere": "Linky zde"
+      "linesHere": "Linky zde",
+      "moved": "Změna koleje",
+      "movedTo": "dnes kolej {p}"
     },
     "rail": {
       "late": "Zpoždění přes {m} min: {n} z {of}",

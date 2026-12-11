@@ -1550,7 +1550,9 @@
       "chipLive": "Stan {t}",
       "now": "Teraz",
       "servedBy": "Obsługiwana przez",
-      "linesHere": "Linie tutaj"
+      "linesHere": "Linie tutaj",
+      "moved": "Zmiana toru",
+      "movedTo": "dziś tor {p}"
     },
     "rail": {
       "late": "Opóźnienie ponad {m} min: {n} z {of}",

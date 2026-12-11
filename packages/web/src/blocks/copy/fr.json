@@ -1471,7 +1471,9 @@
       "chipLive": "État {t}",
       "now": "Maintenant",
       "servedBy": "Desservie par",
-      "linesHere": "Lignes ici"
+      "linesHere": "Lignes ici",
+      "moved": "Changement de voie",
+      "movedTo": "aujourd'hui voie {p}"
     },
     "rail": {
       "late": "Plus de {m} min de retard : {n} sur {of}",

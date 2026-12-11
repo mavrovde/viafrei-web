@@ -1510,7 +1510,9 @@
       "chipLive": "Actualizat {t}",
       "now": "Acum",
       "servedBy": "Deservită de",
-      "linesHere": "Linii aici"
+      "linesHere": "Linii aici",
+      "moved": "Schimbare de linie",
+      "movedTo": "azi linia {p}"
     },
     "rail": {
       "late": "Întârziere de peste {m} min: {n} din {of}",

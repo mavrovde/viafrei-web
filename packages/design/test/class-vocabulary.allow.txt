@@ -1029,3 +1029,10 @@ sid-gate__accept
 sid-gate__btn
 sid-gate__out
 place-sug--exit
+# prod 0.11.7's place map warned centre (its ring, its link, the level's gloss) and station display (an empty board, a platform change)
+motorway__gloss
+pam-mark--in-warnings
+pam-warn
+stlive__arrow
+stlive__display--empty
+stlive__moved
