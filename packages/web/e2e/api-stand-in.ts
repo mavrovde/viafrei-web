@@ -103,8 +103,7 @@ function bundleWithWorld(body: Envelope, q: URLSearchParams): Envelope {
     const card = c as { readonly status: number; readonly answer: Envelope };
     if (ask === undefined || card.status !== 200) continue;
     const [path, params] = ask(q.get("at") ?? "", q.get("place") ?? "", q.get("city"));
-    const include = RELEASE_B_INCLUDE[name];
-    const own = withWorld(card.answer, path, new URLSearchParams(include === undefined ? params : { ...params, include }));
+    const own = withWorld(card.answer, path, new URLSearchParams({ ...params, ...RELEASE_B_QUERY[name] }));
     cards[name] = own === null ? { status: 404, answer: { type: "about:blank", title: "not found", status: 404 } } : { status: 200, answer: own };
     for (const a of (own?.meta?.["attribution"] ?? []) as readonly Record<string, unknown>[]) if (!credits.has(String(a["family"]))) credits.set(String(a["family"]), a);
   }
@@ -113,10 +112,16 @@ function bundleWithWorld(body: Envelope, q: URLSearchParams): Envelope {
 
 /**
  * Release B (viafrei-api release/b, `cards.go`): the bundle's road card asks the lorry networks, its parking card each
- * site's nearest charging site, its stops card each stop's step-free survey. The single operations' contract mock
- * (`PLACE_CARD_QUERIES`) is the released one; the stand-in's world answers the includes the API's next release adds.
+ * site's nearest charging site, its stops card each stop's facilities and step-free survey, its nearby card the three
+ * nearest motorways with their lamp beside the junctions and the needs. The single operations' contract mock
+ * (`PLACE_CARD_QUERIES`) is the released one; the stand-in's world answers what the API's next release adds.
  */
-const RELEASE_B_INCLUDE: Readonly<Record<string, string>> = { roads: "lorry", parking: "nearest_charging", stops: "survey" };
+const RELEASE_B_QUERY: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  roads: { include: "lorry" },
+  parking: { include: "nearest_charging" },
+  stops: { include: "facilities,survey" },
+  nearby: { categories: "junction,motorways,groceries,health,money,food,lodging,garage,police,toilets" },
+};
 
 /**
  * A planted station spot is also a station of the catalogue and of `listStations` `q` (#1158, #1186 AC 3): the search

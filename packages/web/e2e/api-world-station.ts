@@ -148,12 +148,18 @@ const travelOf = (rt: number): string => (rt === 714 ? "sev" : rt === 101 || rt 
 const placeKindOf = (rt: number): string => (rt === 3 || rt === 700 || rt === 714 ? "stand" : rt === 900 || rt === 0 ? "stop" : "track");
 
 /** One planned call as a `Departure`: the plan, with the Trip Update its trip has; an arrival names its origin, not a destination. */
+/**
+ * Release B: a line's colours as its timetable states them (`lineColor`, `lineTextColor`, #RRGGBB upper case); the
+ * world's trams and buses state one, its rail lines none (null), as a timetable may.
+ */
+const LINE_COLOURS: Readonly<Record<string, readonly [string, string]>> = { "5": ["#9A3E97", "#FFFFFF"], "16": ["#00A4E0", "#FFFFFF"], "18": ["#1E5AA8", "#FFFFFF"], "132": ["#C8102E", "#FFFFFF"], "133": ["#F39200", "#000000"] };
+
 function departure(p: Plan, arrival = false): Record<string, unknown> {
   const at = inMin(p.aimed);
   const tu = TRIP_UPDATES[p.trip];
   const rail = p.routeType >= 100 && p.routeType < 200;
   return {
-    id: `${p.trip}/3`, journeyId: p.trip, line: p.line, mode: modeOf(p.routeType), routeType: p.routeType, trainNumber: p.tripShortName,
+    id: `${p.trip}/3`, journeyId: p.trip, line: p.line, lineColor: LINE_COLOURS[p.line]?.[0] ?? null, lineTextColor: LINE_COLOURS[p.line]?.[1] ?? null, mode: modeOf(p.routeType), routeType: p.routeType, trainNumber: p.tripShortName,
     category: rail ? p.line.replace(/\s*\d+$/u, "") : null, destination: arrival ? null : p.destination, origin: arrival ? p.destination : null, plannedAt: iso(at), plannedAtLocal: berlin(at),
     platform: p.platform, plannedPlatform: p.platform, platformChanged: false,
     realtime: tu !== undefined, realtimeSource: tu === undefined ? null : "tripupdates", cancelled: tu?.cancelled ?? false, delayMin: tu?.delayMin ?? null,
@@ -297,7 +303,8 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
   if (!own && metresBetween(asked, KOELN) > WALK_REACH_M) return undefined;
   const radius = Number(q.get("radius_m") ?? "1000");
   const per = Number(q.get("per_stop") ?? "5");
-  const survey = (q.get("include") ?? "").split(",").includes("survey");
+  const include = (q.get("include") ?? "").split(",");
+  const survey = include.includes("survey");
   // the window: from the asked instant (a step's cursor) for the asked minutes
   const from = q.get("from") === null ? 0 : Math.round((new Date(q.get("from")!).getTime() - NOW.getTime()) / 60_000);
   const duration = Number(q.get("duration_min") ?? "60");
@@ -317,8 +324,17 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
       alerts: s.id === "de:05315:12001" ? [{ header: BRESLAUER_ALERT, lines: ["132"], until: iso(inMin(3 * 1440)) }] : [],
       // Release B (`include=survey`): the step-free survey's counts at the stop; absent when not asked or none lists it
       ...(survey && s.id === "de:05315:11111" ? { survey: DOM_SURVEY } : {}),
+      // Release B (`include=facilities`): the stop's lifts and escalators as listStationFacilities answers them; absent
+      // for a stop whose station the register does not hold
+      ...stopFacilities(include.includes("facilities") ? s.slug : null),
     })),
   };
+}
+
+/** A stop's `facilities` (Release B), or nothing: its station's units read by default, when asked and held. */
+function stopFacilities(slug: string | null | undefined): { readonly facilities?: Record<string, unknown> } {
+  const f = slug === null || slug === undefined ? null : stationFacilities(slug, new URLSearchParams());
+  return f === null ? {} : { facilities: f };
 }
 
 /** #1075: the VBB station-entrance row the old fixture rode on a Köln stop: a city survey's lift count, no data status (`StopSurvey`). */
