@@ -105,7 +105,7 @@ const DWD_SUMMARY = alteredLineOf("dwd_warnings");
  * names (each end the line's point nearest its junction), as runs of the line's points — a single point a dot. The
  * warning's own point stands in for a warning with no stretch. Only the line's points are marked: never a warn cell.
  */
-export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings: BlockRead | null | undefined): string {
+export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings: BlockRead | null | undefined, shown: (p: FramePoint) => boolean = () => true): string {
   if (warnings === null || warnings === undefined || !isObj(warnings.data) || !Array.isArray(warnings.data["warnings"])) return "";
   const flat = chains.flat();
   if (flat.length === 0) return "";
@@ -141,7 +141,8 @@ export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings:
       run = [];
     };
     for (const q of chain) {
-      if (warned.has(k)) run.push(q);
+      // in a radius's frame only the points it shows (today's `shown`), so the legend keys no mark off the map
+      if (warned.has(k) && shown(q)) run.push(q);
       else flush();
       k += 1;
     }
@@ -363,7 +364,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const last = jp.at(-1);
   const all0 = pointMarks(lang, i);
   const layer = { parking: all0.parking.filter((m) => shown(m.p)), charging: all0.charging.filter((m) => shown(m.p)), weather: all0.weather.filter((m) => shown(m.p)) };
-  const warnD = warnedPath(chains, i.warnings);
+  const warnD = warnedPath(chains, i.warnings, shown);
   // D13: with a direction the stretch ahead of the person and behind them shaded (off the road, cut at the entry)
   const cut = i.you == null ? null : i.you.entry !== null && !i.you.onRoad ? i.you.entry.j : i.you.anchor;
   const sides = i.you == null || cut === null ? null : aheadBehind(chains, frameOf(cut.lat, cut.lon), i.you.dir);
