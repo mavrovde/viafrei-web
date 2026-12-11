@@ -52,28 +52,33 @@ export function axeSuite(part: number, port: number): void {
   });
 
   describe(`axe: zero serious or critical violations (#381), part ${String(part)} of ${String(AXE_PARTS)}`, () => {
-    for (const scheme of ["light", "dark"] as const) {
-      for (const path of paths) {
-        it(`${path} (${scheme})`, async () => {
-          const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, colorScheme: scheme });
-          const page = await ctx.newPage();
-          await page.goto(`http://127.0.0.1:${String(port)}${path}`, { waitUntil: "networkidle" });
+    // each page is loaded once and audited in both schemes: the site's schemes are CSS alone (`prefers-color-scheme`,
+    // no script reads it), so switching the emulated scheme on the loaded page is the dark page; a second load of the
+    // same page only repeated the navigation and its wait for the network to settle
+    for (const path of paths) {
+      it(`${path} (light and dark)`, async () => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, colorScheme: "light" });
+        const page = await ctx.newPage();
+        await page.goto(`http://127.0.0.1:${String(port)}${path}`, { waitUntil: "networkidle" });
+        // No exception any more: the home's 20-minute reload (owner 2026-10-03, D3 amended) is a script
+        // (`lib/auto-reload.ts`) and its meta refresh stands only inside <noscript>, which a browser running
+        // scripts never parses — so `meta-refresh` is judged on the home like everywhere. The home still reloads.
+        const home = LIVE_LANGS.some((l) => path === pathFor("start", l));
+        // `$` and not `getAttribute(selector)`: the latter WAITS up to 30 s for an absent element (measured: 98 × 30 s).
+        expect(await page.$('meta[http-equiv="refresh"]'), path).toBeNull();
+        if (home) expect(homeReload(await page.content()), `${path}: the reload is gone`).toEqual({ noscript: HOME_REFRESH_CONTENT, script: true });
+        for (const scheme of ["light", "dark"] as const) {
+          await page.emulateMedia({ colorScheme: scheme });
+          expect(await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches), `${path}: the ${scheme} scheme`).toBe(scheme === "dark");
           const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-          // No exception any more: the home's 20-minute reload (owner 2026-10-03, D3 amended) is a script
-          // (`lib/auto-reload.ts`) and its meta refresh stands only inside <noscript>, which a browser running
-          // scripts never parses — so `meta-refresh` is judged on the home like everywhere. The home still reloads.
-          const home = LIVE_LANGS.some((l) => path === pathFor("start", l));
-          // `$` and not `getAttribute(selector)`: the latter WAITS up to 30 s for an absent element (measured: 98 × 30 s).
-          expect(await page.$('meta[http-equiv="refresh"]'), path).toBeNull();
-          if (home) expect(homeReload(await page.content()), `${path}: the reload is gone`).toEqual({ noscript: HOME_REFRESH_CONTENT, script: true });
           const bad = r.violations
             .filter((v: Result) => v.impact === "serious" || v.impact === "critical")
             .map((v: Result) => `${v.id} (${v.impact}): ${v.nodes.map((n: NodeResult) => n.target.join(" ")).slice(0, 3).join(" | ")}`);
-          expect(bad, path).toEqual([]);
+          expect(bad, `${path} (${scheme})`).toEqual([]);
           audited.push(`${path}:${scheme}`);
-          await ctx.close();
-        });
-      }
+        }
+        await ctx.close();
+      });
     }
     it("audited every page of its part in both schemes — not nothing", () => {
       expect(audited).toHaveLength(paths.length * 2);
