@@ -33,7 +33,22 @@ type Envelope = { data?: unknown; meta?: Record<string, unknown> };
 function withWorld(body: Envelope, path: string, q: URLSearchParams): Envelope | null {
   const keyed = worldAnswer(path, q);
   if (keyed?.status === 404) return null;
-  if (keyed === undefined) return body;
+  if (keyed === undefined) return roadReadNow(body, path);
+  return roadReadNow(worldOver(body, keyed), path);
+}
+
+/**
+ * A road's read (`/v1/motorways/{road}/…`) is the API's answer of now, as the half-hourly check's is on prod: its
+ * `asOf` and `generatedAt` are the request's time, never the contract example's recorded day (which would stand,
+ * six months old, beside a "live" sign).
+ */
+function roadReadNow(body: Envelope, path: string): Envelope {
+  if (!/^\/v1\/motorways\/A\d+\/[a-z-]+$/u.test(path) || body.meta === undefined) return body;
+  const t = new Date().toISOString();
+  return { ...body, meta: { ...body.meta, asOf: t, generatedAt: t } };
+}
+
+function worldOver(body: Envelope, keyed: NonNullable<ReturnType<typeof worldAnswer>>): Envelope {
   const out: Envelope = { ...body };
   out.data = keyed.merge === true && typeof body.data === "object" && body.data !== null ? { ...(body.data as object), ...(keyed.data as object) } : keyed.data;
   if (keyed.page !== undefined && out.meta !== undefined) out.meta = { ...out.meta, page: keyed.page };
