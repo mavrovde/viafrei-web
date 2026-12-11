@@ -975,6 +975,7 @@
       }
     },
     "stations": {
+      "here": "ovaj kolodvor",
       "none": "Prema voznom redu u krugu od {d} nema stanice.",
       "error": "Stanice u blizini i njihove polaske trenutačno ne možemo navesti.",
       "mode": {

@@ -1004,6 +1004,7 @@
       }
     },
     "stations": {
+      "here": "ten dworzec",
       "none": "Według rozkładu w promieniu {d} nie ma przystanku.",
       "error": "Nie możemy teraz podać przystanków w pobliżu i ich odjazdów.",
       "mode": {

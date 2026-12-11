@@ -38,12 +38,13 @@ import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, readBlock, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
+import { freshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
 import { CHARGING_CARD_LIMIT, CHARGING_CARD_RADIUS_M, CHARGING_LIST_PATH, chargingBlockHtml, chargingCardQuery, chargingMapPart, ENDED_SOURCE_YIELD_M, siteOf, tallyOf, type Site } from "./charging-page.js";
 import { energyPath } from "../site/energy.js";
-import { areaError, type ObjectArea } from "../lib/object-area.js";
+import { areaLoading, type ObjectArea } from "../lib/object-area.js";
 import { connectNoteLineHtml } from "../lib/connect-note.js";
 import { calendarDay } from "../lib/dates.js";
 import { mapPart } from "./map-app.js";
@@ -548,6 +549,23 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null): AmpelPart {
 const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "info", green: "clear" };
 
 /**
+ * The inline traffic light (the digest's `ampelSvg`): three lamps in a vertical housing, the lit one filled, each with
+ * its word; `p` keeps the ids unique, `line` is the id of the sentence that says why.
+ */
+export function ampelSvg(lang: Lang, lamp: Lamp, p: string, line: string): string {
+  const c = BLOCKS_COPY[lang].mw.ampel;
+  const on = LAMP_WORD[lamp];
+  const lamps = (["red", "yellow", "green"] as const)
+    .map((l, i) => {
+      const cy = 24 + i * 40;
+      const is = l === on ? " is-on" : "";
+      return `<circle class="ampel__lamp ampel__lamp--${l}${is}" cx="26" cy="${String(cy)}" r="15"/><text class="ampel__label${is}" x="52" y="${String(cy + 5)}">${esc(c.lamp[l])}</text>`;
+    })
+    .join("");
+  return `<svg class="ampel__svg" viewBox="0 0 150 128" role="img" aria-labelledby="${p}-t" aria-describedby="${line}" focusable="false"><title id="${p}-t">${esc(fill(c.svgTitle, { lamp: c.lamp[on] }))}</title><rect class="ampel__housing" x="4" y="2" width="44" height="124" rx="10"/>${lamps}</svg>`;
+}
+
+/**
  * The place's Ampel (the main app's `placeAmpel`, one rule): the worse of the roads' lamp and the DWD's lamp at the
  * point; a read that failed is a yellow reason of its own, so green needs both answers.
  */
@@ -568,7 +586,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.join("")}</ol>`;
-  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapHtml(lang, point, PLACE_RINGS_M.roads, roadRowsOf(roads), roads, now)}</div>`;
+  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapHtml(lang, point, PLACE_RINGS_M.roads, roadRowsOf(roads), roads, now)}</div>`;
 }
 
 // ---------------------------------------------------------------- the first block
@@ -771,7 +789,7 @@ export function stopSurveyHtml(lang: Lang, survey: unknown): string {
  * chips over them when more than one mode leaves. A stop the API names a station page for (its `slug`) links
  * it. The credits are the families of the departures shown: the timetable's and each live feed that spoke for one.
  */
-function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: BlockRead | null | undefined): string {
+function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: BlockRead | null | undefined, ownStation: string | null = null): string {
   const c = BLOCKS_COPY[lang].place;
   const s = c.stations;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return errorCard(lang, "stations", c.title.stations, s.error);
@@ -788,7 +806,13 @@ function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: Blo
   const items = shown.map(({ st, deps, raw }, k) => {
     const name = str(st["name"]) ?? "";
     const slug = str(st["slug"]);
-    const head = links(slug) ? `<a href="${esc(stationPath(lang, slug))}">${nameHtml(name)}</a>` : nameHtml(name);
+    // #1084: on a station's page its own stop is the current page, named "dieser Bahnhof" (the digest's `hereHead`)
+    const own = slug !== null && slug === ownStation && isStationSlug(slug);
+    const head = own
+      ? `<a href="${esc(stationPath(lang, slug))}" aria-current="page">${nameHtml(name)}</a> <span class="pcard__here">${esc(s.here)}</span>`
+      : links(slug)
+        ? `<a href="${esc(stationPath(lang, slug))}">${nameHtml(name)}</a>`
+        : nameHtml(name);
     const modes = STOP_MODES.filter((m) => raw.some((x) => x["mode"] === m));
     const dist = num(st["distanceM"]);
     const walk = dist === null ? "" : esc(`${distanceText(lang, dist)} · ${fill(s.walk, { w: Math.max(1, Math.ceil(dist / 80)) })}`);
@@ -1602,6 +1626,8 @@ export type PlaceCardsOptions = {
   readonly pageSlug?: string;
   /** A charging site's own page: the site, left out of the charging card (the main app's `withoutOwnCharging`). */
   readonly ownCharging?: OwnSite;
+  /** #1084: a station's own page: its slug, whose stop the stations card marks as this page ("dieser Bahnhof"). */
+  readonly ownStation?: string;
   /** A point's cards: the name of the Gemeinde they resolved to, which the zone block asks about (today's `cards.place.name`). */
   readonly town?: string;
   /**
@@ -1638,7 +1664,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const chipHref = o.slug !== null ? "#place" : o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
   const cards: Record<PlaceCardId, () => string> = {
     warnings: () => warningsCard(lang, reads.weather, o.now),
-    stations: () => stationsCard(lang, reads.stops, o.now, o.stations),
+    stations: () => stationsCard(lang, reads.stops, o.now, o.stations, o.ownStation ?? null),
     fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml("fuel", c.title.fuel, o.fuel)),
     parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null),
     // a point's rows are not its Gemeinde's: only a place's own cards link their rows to its German page
@@ -1662,7 +1688,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   let shown = 0;
   const jumps: { id: PlaceCardId; title: string; html: string }[] = [];
   const body = PLACE_CARD_ORDER.map((id) => {
-    const html = withPlaceChip(lang, id, cards[id](), o.label, chipHref).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
+    const html = withFresh(withPlaceChip(lang, id, cards[id](), o.label, chipHref), cardFreshHtml(lang, id, reads, o.now)).replace(ASK_SLOT, () => cardAskHtml(lang, id, o.label));
     if (!html.startsWith("<article")) return html;
     jumps.push({ id, title: c.title[id], html });
     shown += 1;
@@ -1694,6 +1720,36 @@ export function placeChipHtml(lang: Lang, id: PlaceCardId, at: string, href: str
   const ring = CHIP_RING_M[id];
   const inner = `<span class="pcard__atname" translate="no">${esc(at)}</span>${ring === undefined ? "" : ` · ${esc(distanceText(lang, ring))}`}`;
   return href === null ? `<span class="pcard__at">${inner}</span>` : `<a class="pcard__at" href="${esc(href)}">${inner}</a>`;
+}
+
+/**
+ * owner 2026-10-27 (the digest's place-tiles `card()`): the freshness sign in a card's head — the Stand of the read it
+ * shows, live or stale, with the empty age the page's script writes; the fuel card's prices are read when a person asks,
+ * so its sign says so instead of a clock. Reference data no polled feed reads (OpenStreetMap's everyday needs, the
+ * gazetteer's neighbours) carries none, nor a card whose read failed (it says so itself).
+ */
+function cardFreshHtml(lang: Lang, id: PlaceCardId, reads: PlaceCardReads, now: Date): string {
+  if (id === "fuel") return `<span class="fresh fresh--live"><span class="fresh__w">${esc(BLOCKS_COPY[lang].mw.panels.onAsk)}</span></span>`;
+  const read: Partial<Record<PlaceCardId, BlockRead | null | undefined>> = {
+    warnings: reads.weather,
+    stations: reads.stops,
+    parking: reads.parking,
+    roads: reads.roads,
+    motorways: reads.nearby,
+    lorry: reads.lorry,
+    charging: reads.charging,
+    speed: reads.speed,
+  };
+  const r = read[id];
+  // a kept answer past its life says so in the card's body (`staleHtml`), once
+  return r === null || r === undefined || r.stale ? "" : freshHtml(lang, r, now);
+}
+
+/** A card with its sign at the end of its head, after the chip; "" stays "". */
+function withFresh(html: string, fresh: string): string {
+  const end = html.indexOf("</header>");
+  if (fresh === "" || !html.startsWith("<article") || end < 0) return html;
+  return html.slice(0, end) + fresh + html.slice(end);
 }
 
 /** A card with its chip at the end of its head; "" stays "". */
@@ -1741,6 +1797,8 @@ export async function placeCardsArea(
     readonly fuel?: string | Promise<string>;
     readonly place?: Promise<PointGemeinde | null> | PointGemeinde | null;
     readonly ownCharging?: OwnSite;
+    /** #1084: a station's own page (its slug), marked in the stations card. */
+    readonly ownStation?: string;
     /** The cards already read by the caller (the charging page's bundled read, `readPlaceCardsBundle`): nothing is read here. */
     readonly reads?: PlaceCardReads;
     /** How many cards stand open before the rest fold (`PlaceCardsOptions.open`). */
@@ -1767,10 +1825,11 @@ export async function placeCardsArea(
     o.fuel,
     place,
   ]);
-  if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "error", html: areaError(lang) };
+  // no card answered inside the deadline (a 5xx, a refusal, the deadline): the loading state, asked again by the page
+  if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "loading", html: areaLoading(lang) };
   const stations = await stationLinksOf(cache, reads.stops, o.timeoutMs);
   return {
     kind: "ok",
-    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.open === undefined ? {} : { open: o.open }), ...(o.outside === undefined ? {} : { outside: o.outside }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }),
+    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.open === undefined ? {} : { open: o.open }), ...(o.outside === undefined ? {} : { outside: o.outside }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }), ...(o.ownStation === undefined ? {} : { ownStation: o.ownStation }) }),
   };
 }

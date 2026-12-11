@@ -947,6 +947,7 @@
       }
     },
     "stations": {
+      "here": "cette gare",
       "none": "L’horaire ne comporte aucun arrêt dans un rayon de {d}.",
       "error": "Nous ne pouvons pas indiquer les arrêts proches et leurs départs pour le moment.",
       "mode": {

@@ -946,6 +946,7 @@
       }
     },
     "stations": {
+      "here": "dit station",
       "none": "Volgens de dienstregeling ligt er binnen {d} geen halte.",
       "error": "De haltes in de buurt en hun vertrekken kunnen we nu niet noemen.",
       "mode": {

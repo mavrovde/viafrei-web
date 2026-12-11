@@ -947,6 +947,7 @@
       }
     },
     "stations": {
+      "here": "esta estación",
       "none": "El horario no tiene ninguna parada en un radio de {d}.",
       "error": "Ahora mismo no podemos indicar las paradas cercanas ni sus salidas.",
       "mode": {

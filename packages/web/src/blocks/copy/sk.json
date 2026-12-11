@@ -999,6 +999,7 @@
       }
     },
     "stations": {
+      "here": "táto stanica",
       "none": "Podľa cestovného poriadku nie je do {d} žiadna zastávka.",
       "error": "Zastávky v okolí a ich odchody teraz nevieme uviesť.",
       "mode": {

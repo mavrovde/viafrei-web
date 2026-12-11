@@ -947,6 +947,7 @@
       }
     },
     "stations": {
+      "here": "esta estação",
       "none": "Segundo o horário, não há nenhuma paragem num raio de {d}.",
       "error": "Neste momento não podemos indicar as paragens próximas e as suas partidas.",
       "mode": {

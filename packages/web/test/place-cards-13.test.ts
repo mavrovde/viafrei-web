@@ -11,6 +11,7 @@ import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
+import { t } from "../src/i18n/index.js";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
 import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
@@ -462,11 +463,16 @@ describe("the exit page's place cards", () => {
     expect(all(r2.area.html, "a.place__page")).toEqual([]);
   });
 
-  it("are the area's error when no card's read answered", async () => {
+  it("are the area's loading state when no card's read answered — the error sentence without script, asked again with it (2.4.6)", async () => {
     const fail = () => problem(503, "unavailable");
     const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules"].map((k) => [k, fail]));
     const { cache } = cacheOf({ respond });
-    expect((await placeCardsArea(cache, "de", AT, "A3 AS Passau-Nord")).kind).toBe("error");
+    const area = await placeCardsArea(cache, "de", AT, "A3 AS Passau-Nord");
+    expect(area.kind).toBe("loading");
+    if (area.kind !== "loading") return;
+    expect(first(area.html, "section#place-cards")!.attrs["class"]).toBe("place stpart--loading");
+    expect(all(area.html, "p.place__none").map((p) => text(p))).toEqual([t("de", "tile.errorNote"), t("de", "tile.loading")]);
+    expect(all(area.html, "article.pcard")).toEqual([]);
   });
 });
 

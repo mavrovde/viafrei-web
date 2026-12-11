@@ -946,6 +946,7 @@
       }
     },
     "stations": {
+      "here": "bu istasyon",
       "none": "Tarifeye göre {d} yarıçapında durak yok.",
       "error": "Yakındaki durakları ve kalkışlarını şu anda veremiyoruz.",
       "mode": {

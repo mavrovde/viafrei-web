@@ -946,6 +946,7 @@
       }
     },
     "stations": {
+      "here": "dieser Bahnhof",
       "none": "Im Umkreis von {d} liegt laut Fahrplan keine Haltestelle.",
       "error": "Die Haltestellen in der Nähe und ihre Abfahrten können wir gerade nicht nennen.",
       "mode": {

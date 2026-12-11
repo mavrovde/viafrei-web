@@ -999,6 +999,7 @@
       }
     },
     "stations": {
+      "here": "ši stotis",
       "none": "Tvarkaraštyje {d} spinduliu nėra jokios stotelės.",
       "error": "Šiuo metu negalime nurodyti netoliese esančių stotelių ir jų išvykimų.",
       "mode": {

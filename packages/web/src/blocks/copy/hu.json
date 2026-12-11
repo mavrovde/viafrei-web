@@ -946,6 +946,7 @@
       }
     },
     "stations": {
+      "here": "ez az állomás",
       "none": "A menetrendben nincs megálló {d} körzetben.",
       "error": "A közeli megállókat és indulásaikat most nem tudjuk megnevezni.",
       "mode": {

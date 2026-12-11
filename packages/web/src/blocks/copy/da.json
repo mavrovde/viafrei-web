@@ -946,6 +946,7 @@
       }
     },
     "stations": {
+      "here": "denne station",
       "none": "Ifølge køreplanen er der intet stoppested inden for {d}.",
       "error": "Stoppestederne i nærheden og deres afgange kan vi ikke oplyse lige nu.",
       "mode": {

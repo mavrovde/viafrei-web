@@ -946,6 +946,7 @@
       }
     },
     "stations": {
+      "here": "this station",
       "none": "The timetable has no stop within {d}.",
       "error": "We cannot name the nearby stops and their departures right now.",
       "mode": {

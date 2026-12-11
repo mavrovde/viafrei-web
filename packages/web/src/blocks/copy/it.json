@@ -947,6 +947,7 @@
       }
     },
     "stations": {
+      "here": "questa stazione",
       "none": "Secondo l’orario non c’è alcuna fermata entro {d}.",
       "error": "Al momento non possiamo indicare le fermate vicine e le loro partenze.",
       "mode": {

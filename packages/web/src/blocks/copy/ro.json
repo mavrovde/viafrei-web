@@ -975,6 +975,7 @@
       }
     },
     "stations": {
+      "here": "această gară",
       "none": "Conform orarului, pe o rază de {d} nu există nicio stație.",
       "error": "Momentan nu putem indica stațiile din apropiere și plecările lor.",
       "mode": {

@@ -982,6 +982,7 @@
       }
     },
     "stations": {
+      "here": "toto nádraží",
       "none": "Podle jízdního řádu není v okruhu {d} žádná zastávka.",
       "error": "Zastávky poblíž a jejich odjezdy teď nemůžeme uvést.",
       "mode": {
