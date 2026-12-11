@@ -46,6 +46,11 @@ export const BAN_DAYS = 7;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
+import { pathsOf } from "./live-map.js";
+import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
+
+/** The around block's words the road page shares (the no-course note). */
+const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly noCourse: string }>>;
 
 export type Lamp = "red" | "amber" | "green";
 type Junction = RoadJunction;
@@ -881,6 +886,10 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const ways = exit === null || cond.stale ? "" : exitWaysHtml(lang, exitWays);
   // a layer the address left out (`f=1` without it) leaves its cards out; the cards of no layer stay
   const shown = (k: keyof typeof LAYER_OF_CARD): boolean => layers === null || layers.has(LAYER_OF_CARD[k]);
+  // 2.1.16 F4d (today's `motorwayCardSpecs`): a motorway the register records no course of (no junction, no line) has
+  // no corridor — said once, plainly, and no card placed along it (parking, charging, cameras, speed, fuel, towns)
+  const noCourse = junctions !== null && junctions.length === 0 && (lines === null || (pathsOf(lines.data).get(road) ?? "") === "");
+  const coursed = (xs: readonly string[]): readonly string[] => (noCourse ? [] : xs);
   const cards = [
     ...(shown("live") ? live.cards : []),
     ...(shown("crossings") ? [crossingsCard(lang, road, crossings, now)] : []),
@@ -888,12 +897,14 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     ...(shown("lorry") ? [by.lorry] : []),
     ...(shown("weather") ? [weatherCard(lang, weather, now)] : []),
     ...(shown("roadWeather") ? [roadWeatherCard(lang, roadWeather, now)] : []),
-    ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now, you)] : []),
-    ...(shown("charging") ? [chargingCard(lang, charging, now, you)] : []),
-    ...(shown("cameras") ? [by.cameras] : []),
-    fuelCard(lang),
-    citiesCard(lang, road, places, now),
-    speedCard(lang, speed, now),
+    ...coursed([
+      ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now, you)] : []),
+      ...(shown("charging") ? [chargingCard(lang, charging, now, you)] : []),
+      ...(shown("cameras") ? [by.cameras] : []),
+      fuelCard(lang),
+      citiesCard(lang, road, places, now),
+      speedCard(lang, speed, now),
+    ]),
   ];
   // the page's sources: only the publishers whose rows it shows (today's `#mw-sources`), never every family an answer lists
   const used = usedAttributions({ cond, placed, list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed] });
@@ -912,6 +923,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale }, now) +
     form +
     map +
+    (noCourse ? `<p class="motorway__note motorway__nocourse">${esc(AROUND_WORDS[lang].noCourse)}</p>` : "") +
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
     live.foot +
     routeHtml(lang, road, junctions, stretchIdsOf(list, road, chosen)) +
