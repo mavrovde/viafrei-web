@@ -19,6 +19,7 @@
  * loading, which may bring it) keeps the page out of every archive, as on a station page. A block not ready inside the
  * deadline is its loading state, filled in place by the refresh script (`lib/card-refresh.ts`).
  */
+import { iconSprite } from "../lib/motorway-icons.js";
 import Base from "./Base.astro";
 import Crumbs from "../components/Crumbs.astro";
 import { LIVE_LANGS, type Lang } from "../site/pages.js";
@@ -62,6 +63,8 @@ if (script) Astro.locals.hasScript = true;
 const archive = kind === "fuel" || (area.kind === "ok" && area.html.includes('id="pcard-fuel"')) || area.kind === "loading";
 // a block still loading is filled in place by the shell's one refresh script
 const refills = area.kind === "loading";
+// the symbols the cards' freshness signs point at (`<use href="#mwi-f-…">`), one inline sprite, as the motorway pages
+const sprite = iconSprite(head.html + (area.kind === "ok" ? area.html : ""));
 if (refills) Astro.locals.hasScript = true;
 ---
 
@@ -78,4 +81,5 @@ if (refills) Astro.locals.hasScript = true;
   <AroundBlock lang={lang} area={area} path={path} topics={topicsOf(Astro.url.searchParams)} />
   {script && <script is:inline set:html={fuelStationScript()} />}
   {refills && <script is:inline set:html={cardRefreshScript()} />}
+  {sprite !== "" && <Fragment set:html={sprite} />}
 </Base>
