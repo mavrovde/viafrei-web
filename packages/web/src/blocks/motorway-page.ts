@@ -480,7 +480,7 @@ export function citiesCard(lang: Lang, road: string, r: BlockRead | null, now: D
  * The route: its ends, its length and Länder (always the whole road's), then the junction strip — on a stretch's page only
  * the stretch's junctions (prod 0.11.7's digest `stripHtml` with `inStretch`), `keep` naming them by id.
  */
-export function routeHtml(lang: Lang, road: string, junctions: readonly Junction[] | null, keep: ReadonlySet<string> | null = null): string {
+export function routeHtml(lang: Lang, road: string, junctions: readonly Junction[] | null, keep: ReadonlySet<string> | null = null, relative = false): string {
   const c = BLOCKS_COPY[lang].mw.page;
   const h = `<h2 class="motorway__h2" id="mw-route">${esc(c.route)}</h2>`;
   if (junctions === null) return `${h}<p class="pcard__note">${esc(c.staticError)}</p>`;
@@ -499,7 +499,9 @@ export function routeHtml(lang: Lang, road: string, junctions: readonly Junction
     const land = j.state !== null && names[j.state] !== undefined && !marked.has(j.state) ? j.state : null;
     if (land !== null) marked.add(land);
     const mark = land === null ? "" : `<span class="motorway__landmark" id="${landAnchor(land)}">${esc(fill(c.landFrom, { land: names[land]! }))}</span> `;
-    return `<li id="${esc(junctionAnchor(j))}">${mark}<a href="${esc(motorwayExitPath(lang, road, junctionSlug(j)))}">${label}</a>${mapPart(lang, j.lat, j.lon)}</li>`;
+    // on the motorway's own page each link is relative (`a7/exit-…`, as 0.11.7's strip): the road's path is the base
+    const href = relative ? `${road.toLowerCase()}/${junctionSlug(j)}` : motorwayExitPath(lang, road, junctionSlug(j));
+    return `<li id="${esc(junctionAnchor(j))}">${mark}<a href="${esc(href)}">${label}</a>${mapPart(lang, j.lat, j.lon)}</li>`;
   });
   // today's `lengthHtml`: the road's schematic length, from the kilometre viafrei-api 2.7.1 states for its last junction
   const km = roadLengthKm(junctions);
@@ -977,7 +979,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     (noCourse ? `<p class="motorway__note motorway__nocourse">${esc(AROUND_WORDS[lang].noCourse)}</p>` : "") +
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
     live.foot +
-    routeHtml(lang, road, junctions, you === null ? stretch : stretchIdsOf(list, road, chosen)) +
+    routeHtml(lang, road, junctions, you === null ? stretch : stretchIdsOf(list, road, chosen), segment === undefined) +
     rulesHtml(lang, cond, lorryBanHtml(lang, reads.ban, now)) +
     `<footer class="motorway__foot" id="mw-sources">${credits}</footer>` +
     (exit === null ? faqHtml(lang, road, countsOf(d), junctions, placed, cond, now) : "") +

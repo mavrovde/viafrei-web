@@ -217,7 +217,8 @@ describe("the motorway page from the API", () => {
     // the along answer (its contract example) holds Hamburg's detours and a border crossing: their cards stand in their tiers
     expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "planned"]);
     expect(html).toContain('id="mw-tl"');
-    expect(html).toContain('href="/de/autobahn/a3/exit-115-passau-nord"');
+    // the strip links each exit page relative to the road's own page (0.11.7's `a3/exit-…`), resolving to /de/autobahn/a3/exit-…
+    expect(html).toContain('href="a3/exit-115-passau-nord"');
     expect(html).toContain("Durch Bayern, Hessen, Nordrhein-Westfalen");
     expect(html).toContain("Autobahn GmbH");
     expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/lorry-rules/outlook", "/v1/map/layers/motorways", "/v1/motorways", "/v1/motorways/A3/along", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
