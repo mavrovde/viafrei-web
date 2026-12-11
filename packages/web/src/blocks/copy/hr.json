@@ -1049,7 +1049,12 @@
     "ampel": {
       "head": "Semafor za {place}",
       "scope": "Unutar {km} od {place}.",
-      "sightRoads": "Ograničen pregled: prometne obavijesti za ovo mjesto trenutačno se ne mogu pročitati"
+      "sightRoads": "Ograničen pregled: prometne obavijesti za ovo mjesto trenutačno se ne mogu pročitati",
+      "map": {
+        "title": "Karta: polumjer {km}",
+        "desc": "Razlozi označeni na karti: {n}. Popis razloga je karta u riječima.",
+        "caption": "Shematska karta – nije za navigaciju."
+      }
     },
     "motorways": {
       "lead": "Autoceste u krugu od {d}, najbliža prva",

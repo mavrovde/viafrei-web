@@ -1021,7 +1021,12 @@
     "ampel": {
       "head": "Semaforo per {place}",
       "scope": "Entro {km} da {place}.",
-      "sightRoads": "Vista limitata: i messaggi sul traffico di questo luogo non sono leggibili al momento"
+      "sightRoads": "Vista limitata: i messaggi sul traffico di questo luogo non sono leggibili al momento",
+      "map": {
+        "title": "Mappa: raggio {km}",
+        "desc": "Motivi segnati sulla mappa: {n}. L'elenco dei motivi è la mappa a parole.",
+        "caption": "Mappa schematica – non per la navigazione."
+      }
     },
     "motorways": {
       "lead": "Autostrade entro {d}, prima la più vicina",

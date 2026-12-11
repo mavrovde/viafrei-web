@@ -1021,7 +1021,12 @@
     "ampel": {
       "head": "Semáforo para {place}",
       "scope": "Num raio de {km} em torno de {place}.",
-      "sightRoads": "Visão limitada: as mensagens de trânsito deste local não podem ser lidas agora"
+      "sightRoads": "Visão limitada: as mensagens de trânsito deste local não podem ser lidas agora",
+      "map": {
+        "title": "Mapa: raio de {km}",
+        "desc": "Motivos marcados no mapa: {n}. A lista de motivos é o mapa em palavras.",
+        "caption": "Mapa esquemático – não serve para navegação."
+      }
     },
     "motorways": {
       "lead": "Autoestradas num raio de {d}, a mais próxima primeiro",

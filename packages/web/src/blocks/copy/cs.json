@@ -1056,7 +1056,12 @@
     "ampel": {
       "head": "Semafor pro {place}",
       "scope": "Do {km} od {place}.",
-      "sightRoads": "Omezený výhled: dopravní hlášení pro toto místo teď nelze přečíst"
+      "sightRoads": "Omezený výhled: dopravní hlášení pro toto místo teď nelze přečíst",
+      "map": {
+        "title": "Mapa: okruh {km}",
+        "desc": "Důvody vyznačené na mapě: {n}. Seznam důvodů je mapa ve slovech.",
+        "caption": "Schematická mapa – ne pro navigaci."
+      }
     },
     "motorways": {
       "lead": "Dálnice v okruhu {d}, nejbližší nahoře",

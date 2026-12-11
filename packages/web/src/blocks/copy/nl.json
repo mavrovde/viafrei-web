@@ -1020,7 +1020,12 @@
     "ampel": {
       "head": "Verkeerslicht voor {place}",
       "scope": "Binnen {km} rond {place}.",
-      "sightRoads": "Beperkt zicht: de verkeersberichten voor deze plaats zijn nu niet leesbaar"
+      "sightRoads": "Beperkt zicht: de verkeersberichten voor deze plaats zijn nu niet leesbaar",
+      "map": {
+        "title": "Kaart: {km} rond",
+        "desc": "Redenen op de kaart: {n}. De lijst met redenen is de kaart in woorden.",
+        "caption": "Schematische kaart – niet voor navigatie."
+      }
     },
     "motorways": {
       "lead": "Snelwegen binnen {d}, de dichtstbijzijnde eerst",

@@ -1049,7 +1049,12 @@
     "ampel": {
       "head": "Semafor pentru {place}",
       "scope": "Pe o rază de {km} în jurul {place}.",
-      "sightRoads": "Vizibilitate limitată: mesajele de trafic pentru acest loc nu pot fi citite acum"
+      "sightRoads": "Vizibilitate limitată: mesajele de trafic pentru acest loc nu pot fi citite acum",
+      "map": {
+        "title": "Hartă: rază {km}",
+        "desc": "Motive marcate pe hartă: {n}. Lista motivelor este harta în cuvinte.",
+        "caption": "Hartă schematică – nu pentru navigare."
+      }
     },
     "motorways": {
       "lead": "Autostrăzi pe o rază de {d}, cea mai apropiată prima",

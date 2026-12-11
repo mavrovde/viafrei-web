@@ -1049,7 +1049,12 @@
     "ampel": {
       "head": "Luksofors: {place}",
       "scope": "{km} rādiusā ap {place}.",
-      "sightRoads": "Ierobežots skats: šīs vietas satiksmes ziņojumus pašlaik nevar nolasīt"
+      "sightRoads": "Ierobežots skats: šīs vietas satiksmes ziņojumus pašlaik nevar nolasīt",
+      "map": {
+        "title": "Karte: rādiuss {km}",
+        "desc": "Kartē atzīmētie iemesli: {n}. Iemeslu saraksts ir karte vārdos.",
+        "caption": "Shematiska karte – nav paredzēta navigācijai."
+      }
     },
     "motorways": {
       "lead": "Autobāni {d} rādiusā, tuvākie vispirms",

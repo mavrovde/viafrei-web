@@ -1078,7 +1078,12 @@
     "ampel": {
       "head": "Sygnalizator dla {place}",
       "scope": "W promieniu {km} od {place}.",
-      "sightRoads": "Ograniczony widok: komunikatów drogowych dla tego miejsca nie można teraz odczytać"
+      "sightRoads": "Ograniczony widok: komunikatów drogowych dla tego miejsca nie można teraz odczytać",
+      "map": {
+        "title": "Mapa: promień {km}",
+        "desc": "Powody zaznaczone na mapie: {n}. Lista powodów to mapa w słowach.",
+        "caption": "Mapa schematyczna – nie do nawigacji."
+      }
     },
     "motorways": {
       "lead": "Autostrady w promieniu {d}, najbliższa najpierw",

@@ -1073,7 +1073,12 @@
     "ampel": {
       "head": "Semafor pre {place}",
       "scope": "Do {km} od {place}.",
-      "sightRoads": "Obmedzený výhľad: dopravné hlásenia pre toto miesto teraz nemožno prečítať"
+      "sightRoads": "Obmedzený výhľad: dopravné hlásenia pre toto miesto teraz nemožno prečítať",
+      "map": {
+        "title": "Mapa: okruh {km}",
+        "desc": "Dôvody vyznačené na mape: {n}. Zoznam dôvodov je mapa v slovách.",
+        "caption": "Schematická mapa – nie na navigáciu."
+      }
     },
     "motorways": {
       "lead": "Diaľnice do {d}, najbližšia najprv",

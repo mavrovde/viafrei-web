@@ -1020,7 +1020,12 @@
     "ampel": {
       "head": "Traffic light for {place}",
       "scope": "Within {km} of {place}.",
-      "sightRoads": "Limited view: the traffic messages for this place cannot be read right now"
+      "sightRoads": "Limited view: the traffic messages for this place cannot be read right now",
+      "map": {
+        "title": "Map: {km} around",
+        "desc": "Reasons marked on the map: {n}. The list of reasons is the map in words.",
+        "caption": "Schematic map – not for navigation."
+      }
     },
     "motorways": {
       "lead": "Motorways within {d}, nearest first",

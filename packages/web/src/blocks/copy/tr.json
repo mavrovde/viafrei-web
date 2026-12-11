@@ -1020,7 +1020,12 @@
     "ampel": {
       "head": "{place} için trafik lambası",
       "scope": "{place} çevresinde {km} içinde.",
-      "sightRoads": "Sınırlı görüş: bu yerin trafik mesajları şu anda okunamıyor"
+      "sightRoads": "Sınırlı görüş: bu yerin trafik mesajları şu anda okunamıyor",
+      "map": {
+        "title": "Harita: {km} çevresi",
+        "desc": "Haritada işaretli nedenler: {n}. Neden listesi haritanın sözle anlatımıdır.",
+        "caption": "Şematik harita – navigasyon için değildir."
+      }
     },
     "motorways": {
       "lead": "{d} içindeki otoyollar, en yakını önce",

@@ -57,6 +57,7 @@ import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./o
 import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
 import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
+import { placeMapHtml } from "./place-map.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -545,7 +546,7 @@ const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "i
  * The place's Ampel (the main app's `placeAmpel`, one rule): the worse of the roads' lamp and the DWD's lamp at the
  * point; a read that failed is a yellow reason of its own, so green needs both answers.
  */
-export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | null, weather: BlockRead | null, now: Date): string {
+export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | null, weather: BlockRead | null, now: Date, point: { readonly lat: number; readonly lon: number } | null = null): string {
   const c = BLOCKS_COPY[lang].place;
   const mw = BLOCKS_COPY[lang].mw.ampel;
   const r = roadsAmpel(lang, roads);
@@ -562,7 +563,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.join("")}</ol>`;
-  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div></div>`;
+  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapHtml(lang, point, PLACE_RINGS_M.roads, roadRowsOf(roads), roads, now)}</div>`;
 }
 
 // ---------------------------------------------------------------- the first block
@@ -1069,6 +1070,28 @@ function baysHtml(lang: Lang, r: BlockRead | null, now: Date): string {
 }
 
 /**
+ * Each road row's anchor: the event's (the same on every language's page, whatever the order); a row of no event, or a
+ * second row of the same event, keeps its place (an id is never written twice). The roads card and the map share it.
+ */
+function roadAnchorsOf(rows: readonly Situation[]): readonly string[] {
+  const ids = new Set<string>();
+  return rows.map((s, i) => {
+    const key = (s.eventKey ?? "") === "" ? null : messageAnchor(s.eventKey ?? "");
+    const id = key === null || ids.has(key) ? `pr-${String(i)}` : key;
+    ids.add(id);
+    return id;
+  });
+}
+
+/** The roads card's rows with their anchors, for the Ampel's map; none when the read failed. */
+function roadRowsOf(r: BlockRead | null): readonly { readonly s: Situation; readonly anchor: string }[] {
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["situations"])) return [];
+  const rows = (r.data["situations"].filter(isObj) as unknown as readonly Situation[]).slice(0, PLACE_LIMITS.roads);
+  const anchors = roadAnchorsOf(rows);
+  return rows.map((s, i) => ({ s, anchor: anchors[i]! }));
+}
+
+/**
  * Roads: the messages around the point, each row the shared entry (the motorway pages' own), a message's own text as
  * prod web 0.11.7 printed it (`messageTextHtml`): on another language's page linked to its row on the German page of
  * `page` (the same rows in the same order in every language), and the translation's note under the list.
@@ -1082,13 +1105,9 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
   const counts = fill(c.roads.counts, { c: n((s) => s.kind === "closure"), j: n((s) => s.kind === "jam" || s.kind === "accident"), w: n((s) => s.kind === "roadworks"), d: fill(c.ring, { d }) });
   const at = atOf(r);
-  const ids = new Set<string>();
+  const anchors = roadAnchorsOf(rows);
   const items = rows.map((s, i) => {
-    // the row's anchor is the event's (the same on every language's page, whatever the order); a row of no event, or a
-    // second row of the same event, keeps its place (an id is never written twice)
-    const key = (s.eventKey ?? "") === "" ? null : messageAnchor(s.eventKey ?? "");
-    const id = key === null || ids.has(key) ? `pr-${String(i)}` : key;
-    ids.add(id);
+    const id = anchors[i]!;
     // a row of a headline alone (no description) says the headline as its message: quoted on the German page, on a
     // translated page the German-only line linked to it, never the German words themselves
     const said = (s.description ?? "").trim() === "" ? { ...s, description: s.headline } : s;
@@ -1584,7 +1603,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     neighbours: () => (reads.neighbours === undefined ? "" : neighboursCard(lang, reads.neighbours, o.now)),
     speed: () => speedCard(lang, reads.speed, o.now),
   };
-  const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now);
+  const ampel = placeAmpelHtml(lang, o.label, reads.roads, reads.weather, o.now, reads.at ?? null);
   const open = o.open ?? CARDS_OPEN;
   let shown = 0;
   const jumps: { id: PlaceCardId; title: string; html: string }[] = [];

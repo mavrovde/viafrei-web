@@ -1021,7 +1021,12 @@
     "ampel": {
       "head": "Feu tricolore pour {place}",
       "scope": "Dans un rayon de {km} autour de {place}.",
-      "sightRoads": "Vue limitée : les messages de circulation de ce lieu sont illisibles pour le moment"
+      "sightRoads": "Vue limitée : les messages de circulation de ce lieu sont illisibles pour le moment",
+      "map": {
+        "title": "Carte : rayon {km}",
+        "desc": "Raisons marquées sur la carte : {n}. La liste des raisons est la carte en mots.",
+        "caption": "Carte schématique – pas pour la navigation."
+      }
     },
     "motorways": {
       "lead": "Autoroutes dans un rayon de {d}, de la plus proche à la plus éloignée",

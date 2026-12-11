@@ -1020,7 +1020,12 @@
     "ampel": {
       "head": "Trafiklys for {place}",
       "scope": "Inden for {km} af {place}.",
-      "sightRoads": "Begrænset udsyn: trafikmeldingerne for dette sted kan ikke læses lige nu"
+      "sightRoads": "Begrænset udsyn: trafikmeldingerne for dette sted kan ikke læses lige nu",
+      "map": {
+        "title": "Kort: {km} omkring",
+        "desc": "Grunde markeret på kortet: {n}. Listen over grunde er kortet i ord.",
+        "caption": "Skematisk kort – ikke til navigation."
+      }
     },
     "motorways": {
       "lead": "Motorveje inden for {d}, nærmeste først",

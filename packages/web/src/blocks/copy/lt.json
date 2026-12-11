@@ -1073,7 +1073,12 @@
     "ampel": {
       "head": "Šviesoforas: {place}",
       "scope": "{km} spinduliu aplink {place}.",
-      "sightRoads": "Ribotas vaizdas: šios vietos eismo pranešimų šiuo metu neįmanoma perskaityti"
+      "sightRoads": "Ribotas vaizdas: šios vietos eismo pranešimų šiuo metu neįmanoma perskaityti",
+      "map": {
+        "title": "Žemėlapis: {km} spindulys",
+        "desc": "Žemėlapyje pažymėtos priežastys: {n}. Priežasčių sąrašas yra žemėlapis žodžiais.",
+        "caption": "Schematinis žemėlapis – ne navigacijai."
+      }
     },
     "motorways": {
       "lead": "Greitkeliai {d} spinduliu, artimiausi pirmiau",

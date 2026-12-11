@@ -1020,7 +1020,12 @@
     "ampel": {
       "head": "Közlekedési lámpa: {place}",
       "scope": "{place} {km}-es körzetében.",
-      "sightRoads": "Korlátozott rálátás: a hely közlekedési hírei most nem olvashatók"
+      "sightRoads": "Korlátozott rálátás: a hely közlekedési hírei most nem olvashatók",
+      "map": {
+        "title": "Térkép: {km}-es körzet",
+        "desc": "A térképen jelölt okok: {n}. Az okok listája a térkép szavakban.",
+        "caption": "Vázlatos térkép – navigációra nem alkalmas."
+      }
     },
     "motorways": {
       "lead": "Autópályák {d} körzetben, a legközelebbivel kezdve",

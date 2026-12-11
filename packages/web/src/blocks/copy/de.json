@@ -1020,7 +1020,12 @@
     "ampel": {
       "head": "Ampel für {place}",
       "scope": "Im Umkreis von {km} um {place}.",
-      "sightRoads": "Sicht eingeschränkt: die Verkehrsmeldungen für diesen Ort sind derzeit nicht lesbar"
+      "sightRoads": "Sicht eingeschränkt: die Verkehrsmeldungen für diesen Ort sind derzeit nicht lesbar",
+      "map": {
+        "title": "Karte: Umkreis {km}",
+        "desc": "Auf der Karte markierte Gründe: {n}. Die Liste der Gründe ist die Karte in Worten.",
+        "caption": "Schematische Karte – keine Navigation."
+      }
     },
     "motorways": {
       "lead": "Autobahnen im Umkreis von {d}, die nächste zuerst",
