@@ -15,7 +15,7 @@
  * so in its card; nothing is guessed. No fuel datum is read here: the place cards of the station's point
  * (`placeCardsArea`) keep the fuel card the person-gated fragment.
  */
-import { esc, LAND_KEYS, landNameOf } from "@viafrei/design";
+import { esc, LAND_KEYS, landNameOf, PAGE_HEAD_COPY } from "@viafrei/design";
 import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
@@ -719,7 +719,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const rows = r.data["facilities"].filter(isObj);
   if (rows.length === 0) return card("lifts", l.liftsTitle, leadP(l.liftsNone) + staleHtml(lang, r, now), footOf(lang, r), false, headSign(lang, r, now));
   const kinds = l.liftKind as Readonly<Record<string, string>>;
-  const items = rows.map((x) => {
+  const item = (x: Record<string, unknown>): string => {
     const kind = str(x["kind"]) ?? "other";
     const state = str(x["state"]) ?? "unknown";
     const no = str(x["equipmentNo"]);
@@ -738,8 +738,18 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
           : `<span><span class="stpage__sym" aria-hidden="true">?</span>${esc(l.liftUnknown)}</span>`;
     const why = str(x["stateExplanation"]);
     return `<li class="stlive__lift stlive__lift--${state === "inactive" || state === "active" ? state : "unknown"}"><span class="stpage__sym" aria-hidden="true">${LIFT_SYM[kind] ?? "▪"}</span><strong>${esc(kinds[kind] ?? kinds["other"] ?? kind)}</strong> ${where === "" ? "" : `${esc(where)}: `}${word}${why === null || lang !== "de" || state !== "inactive" ? "" : ` · ${esc(fill(l.liftReason, { r: why }))}`}</li>`;
-  });
-  const body = leadP(fill(l.liftsLead, { n: total })) + `<ul class="stpage__list stlive__lifts">${items.join("")}</ul>` + staleHtml(lang, r, now);
+  };
+  // #1094 (owner 2026-10-27: no limit on lifts): every unit stays in the page. #1175 (0.11.7's digest card): those out of
+  // service first and open, an unknown state open too (never counted as working); the working ones behind one fold
+  const stateOf = (x: Record<string, unknown>): string => str(x["state"]) ?? "unknown";
+  const list = (xs: readonly Record<string, unknown>[]): string => `<ul class="stpage__list stlive__lifts">${xs.map(item).join("")}</ul>`;
+  const working = rows.filter((x) => stateOf(x) === "active");
+  const open = [...rows.filter((x) => stateOf(x) === "inactive"), ...rows.filter((x) => stateOf(x) !== "active" && stateOf(x) !== "inactive")];
+  const fold =
+    working.length === 0
+      ? ""
+      : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: `${String(working.length)} ${l.platformLift.ok}` }))}</summary><div class="pcard__morebody">${list(working)}</div></details>`;
+  const body = leadP(fill(l.liftsLead, { n: total })) + (open.length === 0 ? "" : list(open)) + fold + staleHtml(lang, r, now);
   return card("lifts", l.liftsTitle, body, footOf(lang, r, rows.map((x) => x["sourceFamily"])), out > 0, headSign(lang, r, now));
 }
 
