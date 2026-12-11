@@ -400,9 +400,10 @@ describe("the motorway page from the API", () => {
     const html = htmlOf(renderMotorwayPage("en", "A3", { cond: blockOf(base), list: blockOf(motorways()), timeline: null, crossings: null, weather: null, roadWeather: null, places: null }, undefined, NOW));
     const ids = (sel: string): string[] => all(html, `${sel} li[id]`).map((e) => e.attrs["id"] ?? "");
     expect(ids("#mwk-closures")).toEqual(["mw-c0"]);
-    expect(ids("#mwk-roadworks")).toEqual(["mw-b0"]);
-    expect(ids("#mwk-warnings")).toEqual(["mw-w0"]);
-    expect(text(first(html, "#mw-w0") ?? { text: "" })).toContain(BLOCKS_COPY.en.entries.kinds.other);
+    // 0.11.7's anchors (`liveAnchors`): roadworks `mw-r`, a live warning `mw-x` (`mw-b` is a bridge's, `mw-w` a DWD warning's)
+    expect(ids("#mwk-roadworks")).toEqual(["mw-r0"]);
+    expect(ids("#mwk-warnings")).toEqual(["mw-x0"]);
+    expect(text(first(html, "#mw-x0") ?? { text: "" })).toContain(BLOCKS_COPY.en.entries.kinds.other);
     // no jam row, but the road-wide count says six: the card stands with "and 6 more", never "none"
     expect(all(html, "#mwk-jams li")).toHaveLength(0);
     expect(text(first(html, "#mwk-jams .motorway__more") ?? { text: "" })).toBe(fill(BLOCKS_COPY.en.mw.page.more, { n: 6 }));

@@ -235,12 +235,12 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
         expect(first(html, `#mw-quiet #mwk-${k}`)?.tag, `${lang} ${k}`).toBe("details");
         expect(text(first(html, `#mwk-${k} .motorway__none`) ?? { text: "" }), `${lang} ${k}`).toBe(BLOCKS_COPY[lang].mw.page.noneHere);
       }
-      expect(html.match(/id="mwk-warnings"|<li id="mw-[cjb]\d[^>]*>.{0,200}/u)?.[0], lang).toBeUndefined();
+      expect(html.match(/id="mwk-warnings"|<li id="mw-[cjrx]\d[^>]*>.{0,200}/u)?.[0], lang).toBeUndefined();
       // no reason drawn from a row; the limited-sight reason the answer states stays (it keeps today's lamp from green)
       expect(all(html, "#ampel-why li").length, lang).toBe(1);
       expect(html, lang).not.toMatch(/<a href="#mwk-/u);
       expect(html, lang).toContain(BLOCKS_COPY[lang].mw.page.quiet.split("{t}")[0] ?? "?");
-      expect(html, lang).not.toMatch(/<a class="map-link" href="#mw-[cjb]\d/u);
+      expect(html, lang).not.toMatch(/<a class="map-link" href="#mw-[cjrx]\d/u);
       expect(outlineOf(html).map((h) => h.id), lang).toEqual(["ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "mw-faq-h", "motorway-ask-t"]);
       const no = (k: "closedNo" | "worksNo" | "jamNo"): string => BLOCKS_COPY[lang].mw.faq[k].split("{road}")[0] ?? "?";
       for (const k of ["closedNo", "worksNo", "jamNo"] as const) expect(html, `${lang} ${k}`).toContain(no(k));

@@ -258,7 +258,7 @@ const SITUATION_CARD = (s: { readonly kind: string; readonly blocked: boolean })
   s.kind === "closure" ? "closures" : s.kind === "jam" ? "jams" : s.kind === "roadworks" ? (s.blocked ? "closures" : "roadworks") : "warnings";
 
 const CARD_ORDER = ["closures", "jams", "warnings", "roadworks"] as const;
-const ROW_PREFIX = { closures: "c", jams: "s", roadworks: "b", warnings: "w" } as const;
+const ROW_PREFIX = { closures: "c", jams: "j", roadworks: "r", warnings: "x" } as const;
 
 /**
  * An exit page's live rows (#901's one rule, 0.11.7's `inStretch` with lo = hi = the junction): the reports and the
