@@ -1070,7 +1070,14 @@
         "stepFreeYes": "bezbariérové",
         "stepFreePartial": "čiastočne bezbariérové"
       },
-      "facilities": "Vybavenie"
+      "facilities": "Vybavenie",
+      "facility": {
+        "elevator": "Výťahy",
+        "escalator": "Eskalátory",
+        "travelator": "Pohyblivé chodníky",
+        "other": "Ďalšie zariadenia"
+      },
+      "outOfService": "mimo prevádzky"
     },
     "needs": {
       "lead": "Najbližšie v okruhu {d}, podľa OpenStreetMap",

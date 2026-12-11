@@ -1047,7 +1047,14 @@
         "stepFreeYes": "bezbariérové",
         "stepFreePartial": "částečně bezbariérové"
       },
-      "facilities": "Vybavení"
+      "facilities": "Vybavení",
+      "facility": {
+        "elevator": "Výtahy",
+        "escalator": "Eskalátory",
+        "travelator": "Pohyblivé chodníky",
+        "other": "Další zařízení"
+      },
+      "outOfService": "mimo provoz"
     },
     "needs": {
       "lead": "Nejbližší v okruhu {d}, podle OpenStreetMap",

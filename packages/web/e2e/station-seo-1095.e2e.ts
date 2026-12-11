@@ -42,8 +42,10 @@ const graphOf = (body: string): Record<string, unknown>[] => {
   return (JSON.parse(ld!) as { "@graph": Record<string, unknown>[] })["@graph"];
 };
 
+// the town is the station point's Gemeinde as the API describes it (`describeLocation`): Köln Hbf lies in Köln, as
+// Bonn Hbf in Bonn (the digest's fixture named no town for Köln)
 const CASES = [
-  { slug: "koeln-hbf", name: "Köln Hbf", city: "Köln", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: null, now: "disruption" },
+  { slug: "koeln-hbf", name: "Köln Hbf", city: "Köln", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: "koeln" as string | null, now: "disruption" },
   { slug: "bonn-hbf", name: "Bonn Hbf", city: "Bonn", land: { de: "Nordrhein-Westfalen", en: "North Rhine-Westphalia" }, landKey: "05", town: "bonn", now: "nothing" },
 ] as const;
 

@@ -1005,7 +1005,14 @@
         "stepFreeYes": "akadálymentes",
         "stepFreePartial": "részben akadálymentes"
       },
-      "facilities": "Felszereltség"
+      "facilities": "Felszereltség",
+      "facility": {
+        "elevator": "Liftek",
+        "escalator": "Mozgólépcsők",
+        "travelator": "Mozgójárdák",
+        "other": "Egyéb berendezések"
+      },
+      "outOfService": "üzemen kívül"
     },
     "needs": {
       "lead": "A legközelebbiek {d} sugarú körben, az OpenStreetMap szerint",

@@ -46,7 +46,7 @@ const WEHLHEIDEN = {
 /** GET /v1/places/{slug}/overview: a catalogue place's (or Teststadt's) own name and point; 404 for a slug the API knows not; Köln's the mock's. */
 export function placeOverview(slug: string): { readonly status: 404 } | { readonly place: Record<string, unknown> } | undefined {
   if (slug === KOELN) return undefined;
-  const g = [...PLACES, TESTSTADT, KEHL, KITZINGEN, ...KOELN_NEIGHBOURS].find((p) => p.slug === slug);
+  const g = [...PLACES, TESTSTADT, KEHL, KITZINGEN, BONN, ...KOELN_NEIGHBOURS].find((p) => p.slug === slug);
   if (g === undefined) return { status: 404 };
   return { place: { id: g.code, name: g.name, kind: "municipality", location: g.at, sourceFamily: "geonames" } };
 }
@@ -59,6 +59,8 @@ const KEHL: Gemeinde = { name: "Kehl", slug: "kehl", code: "08317057", at: { lat
 /** #1188: Kitzingen, the town of the Autohof (`api-world-energy.ts`), a Gemeinde at the Autohof's point. */
 const KITZINGEN: Gemeinde = { name: "Kitzingen", slug: "kitzingen", code: "09675139", at: { lat: 49.7425, lon: 10.1467 } };
 /** Köln's neighbours the recorded answers link by slug (listNeighbouringPlaces' Leverkusen, Hürth and Frechen), at their points. */
+/** Bonn, whose Hbf the station suites open: the API describes a point by its Gemeinde, a catalogue place or not. */
+const BONN: Gemeinde = { name: "Bonn", slug: "bonn", code: "05314000", at: { lat: 50.737, lon: 7.098 } };
 export const KOELN_NEIGHBOURS: readonly Gemeinde[] = [
   { name: "Leverkusen", slug: "leverkusen", code: "05316000", at: { lat: 51.03245, lon: 6.98432 } },
   { name: "Hürth", slug: "huerth", code: "05362028", at: { lat: 50.86948, lon: 6.864 } },
@@ -97,10 +99,12 @@ export function locationGemeinde(at: string | null): Record<string, unknown> | u
   const here = { lat, lon };
   if (metres(here, KITZINGEN.at) <= PLANTED_REACH_M) return { name: KITZINGEN.name, slug: KITZINGEN.slug, code: KITZINGEN.code, inside: true, kreis: "Kitzingen", bezirk: "Unterfranken", sourceFamily: "bkg_gvisys" };
   if (metres(here, KEHL.at) <= PLANTED_REACH_M) return { name: KEHL.name, slug: KEHL.slug, code: KEHL.code, inside: true, kreis: "Ortenaukreis", bezirk: "Freiburg", sourceFamily: "bkg_gvisys" };
-  const near = PLACES.map((p) => ({ p, m: metres(here, p.at) })).sort((a, b) => a.m - b.m)[0];
+  const near = [...PLACES, BONN].map((p) => ({ p, m: metres(here, p.at) })).sort((a, b) => a.m - b.m)[0];
   const koeln = PLACES.find((p) => p.slug === KOELN)!;
-  // near Köln the recorded answer, its Gemeinde with the page's slug the contract requires (recorded before the field)
-  if (metres(here, koeln.at) <= KOELN_REACH_M) return { name: "Köln", code: "05315000", inside: true, kreis: "Köln", bezirk: "Köln", sourceFamily: "bkg_gvisys", slug: KOELN };
+  // near Köln the recorded answer, its Gemeinde with the page's slug the contract requires (recorded before the field);
+  // a catalogue town nearer than Köln (Bonn, 25 km off) is its own
+  const ownTown = near !== undefined && near.p.slug !== KOELN && near.m <= TOWN_REACH_M;
+  if (!ownTown && metres(here, koeln.at) <= KOELN_REACH_M) return { name: "Köln", code: "05315000", inside: true, kreis: "Köln", bezirk: "Köln", sourceFamily: "bkg_gvisys", slug: KOELN };
   const g = near !== undefined && near.m <= TOWN_REACH_M ? near.p : TESTSTADT;
   return { name: g.name, slug: g.slug, code: g.code, inside: true, kreis: g.name, bezirk: null, sourceFamily: "bkg_gvisys" };
 }

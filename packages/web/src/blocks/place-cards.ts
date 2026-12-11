@@ -23,6 +23,8 @@
  * ViaFrei connected" note; `lib/place-asks.ts` puts a live answer under the first line of the cards it answers.
  */
 import { amenitiesHtml, amenityChipsHtml } from "./parking-amenities.js";
+import { foldRoadSites, siteSituation } from "../lib/road-sites.js";
+import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
@@ -329,7 +331,8 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
     readLorry(cache, lang, at, t),
     readBlock(cache, lang, CHARGING_LIST_PATH, chargingCardQuery(at), t),
     readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t),
-    readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: r.stops }, t),
+    // #1147: each stop's lifts and escalators, for the stop's one "Ausstattung" disclosure
+    readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: r.stops, include: STOP_BOARD_INCLUDE }, t),
     readSpeedCell(cache, lang, at, t),
     readBays(cache, lang, at, t),
     o.placeId === undefined ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: o.placeId }, t),
@@ -345,6 +348,11 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
  * is the rollback to the single reads, a setting, no release.
  */
 export const PLACE_CARDS_BUNDLE = SETTINGS.placeCardsBundle === 1;
+/**
+ * What the stations card asks beside the departures (`listStopBoards` include): each stop's lifts and escalators. The
+ * step-free survey (`survey`) is Release B's value, asked once the pinned contract names it.
+ */
+export const STOP_BOARD_INCLUDE = "facilities";
 /**
  * The API permits a bundled read holds at the site key's admission (`WEB_PLACE_CARDS_BUNDLE_PERMITS`, the API's
  * `cards_inflight` share): the site's limiter counts them, so its calls in flight never ask the key for more than its
@@ -775,7 +783,43 @@ const SURVEY_PUBLISHER: Readonly<Record<string, string>> = { dresden_bf_halteste
  * "Ausstattung" disclosure under its departures. A city publisher states no data status, so it is named, never called
  * checked. Nothing when the answer carries no survey (an API before Release B, or a stop no survey lists).
  */
-export function stopSurveyHtml(lang: Lang, survey: unknown): string {
+export function stopSurveyHtml(lang: Lang, survey: unknown, facilities: unknown = null): string {
+  const s = BLOCKS_COPY[lang].place.stations;
+  const units = facilityUnitsOf(facilities);
+  const surveyLine = stopSurveyLine(lang, survey);
+  if (surveyLine === "" && units.length === 0) return "";
+  // #1147: a unit out of service is said in the summary, per kind, without opening anything; named in the facts line
+  const kinds = [...new Set(units.map((u) => u.kind))];
+  const words = s.facility as Readonly<Record<string, string>>;
+  const down = kinds.flatMap((k) => {
+    const n = units.filter((u) => u.kind === k && u.state === "inactive").length;
+    return n === 0 ? [] : [`${words[k] ?? words["other"] ?? k}: ${String(n)} ${s.outOfService}`];
+  });
+  const out = units.filter((u) => u.state === "inactive").map((u) => u.name);
+  const parts = [surveyLine, out.length === 0 ? "" : `<strong>${esc(s.outOfService)}:</strong> ${out.map(esc).join(", ")}`].filter((x) => x !== "");
+  const summary = `${esc(s.facilities)}${down.length === 0 ? "" : ` · <strong>${esc(down.join(", "))}</strong>`}`;
+  return `<details class="pcard__more"><summary class="pcard__moresum">${summary}</summary><div class="pcard__morebody"><span class="pcard__sub pcard__fac">${parts.join(" · ")}</span></div></details>`;
+}
+
+type FacilityUnit = { readonly kind: string; readonly state: string; readonly name: string; readonly family: string | null };
+/**
+ * A stop's lifts and escalators (`listStopBoards` include=facilities, `stops[].facilities`, as `listStationFacilities`
+ * answers them), each named as the station page names it: its position, a KVB unit by its Kennung, else its number.
+ */
+function facilityUnitsOf(facilities: unknown): readonly FacilityUnit[] {
+  if (!isObj(facilities) || !Array.isArray(facilities["facilities"])) return [];
+  return facilities["facilities"].filter(isObj).map((u) => {
+    const family = str(u["sourceFamily"]);
+    const kvb = isKvbUnit(family);
+    const name = (kvb ? kvbUnitLabel(str(u["id"]) ?? "", str(u["position"])) : (str(u["position"]) ?? str(u["equipmentNo"]))) ?? str(u["id"]) ?? "";
+    return { kind: str(u["kind"]) ?? "other", state: str(u["state"]) ?? "unknown", name, family };
+  });
+}
+/** The families of a stop's units, for its credit. */
+const facilityFamiliesOf = (facilities: unknown): readonly string[] => facilityUnitsOf(facilities).flatMap((u) => (u.family === null ? [] : [u.family]));
+
+/** The survey's line ("Erhebung VBB: 3 Aufzüge"), escaped; "" when the answer carries no survey that counted something. */
+function stopSurveyLine(lang: Lang, survey: unknown): string {
   if (!isObj(survey) || typeof survey["source"] !== "string") return "";
   const s = BLOCKS_COPY[lang].place.stations;
   const v = s.survey;
@@ -793,7 +837,7 @@ export function stopSurveyHtml(lang: Lang, survey: unknown): string {
   if (counted.length === 0) return "";
   const by = SURVEY_PUBLISHER[survey["source"]];
   const label = by !== undefined ? fill(v.labelBy, { by }) : survey["validated"] === true ? v.labelChecked : v.label;
-  return `<details class="pcard__more"><summary class="pcard__moresum">${esc(s.facilities)}</summary><div class="pcard__morebody"><span class="pcard__sub pcard__fac">${esc(`${label}: ${counted.join(", ")}`)}</span></div></details>`;
+  return esc(`${label}: ${counted.join(", ")}`);
 }
 
 /**
@@ -837,10 +881,10 @@ function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: Blo
     const stopId = str(st["stopId"]);
     const last = lastPlannedOf(raw);
     const fold = deps.length === 0 || lat === null || lon === null || stopId === null || last === null ? "" : departuresFold(lang, `${lat.toFixed(6)},${lon.toFixed(6)}`, stopId, last, 1);
-    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now) + fold}${stopSurveyHtml(lang, st["survey"])}</li>`;
+    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now) + fold}${stopSurveyHtml(lang, st["survey"], st["facilities"])}</li>`;
   });
   // a survey said on a stop is credited beside the departures (its family is the survey's `source`)
-  const surveyed = shown.flatMap(({ st }) => (isObj(st["survey"]) && stopSurveyHtml(lang, st["survey"]) !== "" ? [st["survey"]["source"]] : []));
+  const surveyed = shown.flatMap(({ st }) => [...(isObj(st["survey"]) && stopSurveyLine(lang, st["survey"]) !== "" ? [st["survey"]["source"]] : []), ...facilityFamiliesOf(st["facilities"])]);
   const families = [...shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])), ...surveyed].map((f) => ({ sourceFamily: f }));
   const body = lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + list(items) + staleHtml(lang, r, now);
   const linksDecided = credit !== null && shown.some(({ st }) => { const s = str(st["slug"]); return links(s) && decided?.has(s) === true; });
@@ -1215,7 +1259,11 @@ function roadListedOf(rows: readonly RoadRow[], at: Point | null): readonly Road
   const nearest = placed[0];
   if (nearest === undefined) return [];
   const ring = PLACE_RINGS.find((d) => nearest.m <= d) ?? PLACE_RINGS[2];
-  const inRing = placed.filter((y) => y.m <= ring).map((y) => y.x);
+  // one row per site (0.11.7's `foldRoadSites`): a site's per-direction and per-ramp items are one row, under its anchor
+  const inRing = foldRoadSites(
+    placed.filter((y) => y.m <= ring).map((y) => y.x),
+    (x) => x.s,
+  ).map((site) => ({ s: siteSituation(site, (x) => x.s), anchor: site.first.anchor }));
   const listed = inRing.slice(0, PLACE_SHOWN);
   for (const want of [(s: Situation): boolean => ROAD_ATTENTION_KINDS.has(s.kind), isStreetRow]) {
     if (listed.some((x) => want(x.s))) continue;
@@ -1223,6 +1271,17 @@ function roadListedOf(rows: readonly RoadRow[], at: Point | null): readonly Road
     if (extra !== undefined) listed.push(extra);
   }
   return listed;
+}
+
+/**
+ * Road situations as the place card lists them (`roadListedOf`): nearest first inside the ring of the nearest, one row
+ * per site, the nearest attention row and street message never crowded out. The station's traffic card lists by it.
+ */
+export function listedRoadSituations(rows: readonly Situation[], at: Point | null): readonly Situation[] {
+  return roadListedOf(
+    rows.map((s, i) => ({ s, anchor: String(i) })),
+    at,
+  ).map((x) => x.s);
 }
 
 /** A card's road rows as the place page lists them: the shared entry, each under its anchor. */
@@ -1854,9 +1913,9 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     jumps.push({ id, title: c.title[id], html });
     shown += 1;
     if (shown <= open) return html;
-    // the card's data stands outside its fold when it asks for attention, the Ampel links a reason to it, or its count
-    // stands in the first block's jump links (FS4)
-    const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`) || (o.slug !== null && (rowsCountOf(html) ?? 0) > 0);
+    // the card's data stands outside its fold when it asks for attention, the Ampel links a reason to it, it carries a
+    // badge (a line's, a stop's), or its count stands in the first block's jump links (FS4)
+    const outside = html.startsWith(`<article class="pcard pcard--attention"`) || ampel.includes(`href="#pcard-${id}"`) || html.includes('class="pcard__badge') || (o.slug !== null && (rowsCountOf(html) ?? 0) > 0);
     return foldCard(lang, id, c.title[id], html, outside);
   }).join("");
   return (

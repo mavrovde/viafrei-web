@@ -1005,7 +1005,14 @@
         "stepFreeYes": "drempelvrij",
         "stepFreePartial": "gedeeltelijk drempelvrij"
       },
-      "facilities": "Voorzieningen"
+      "facilities": "Voorzieningen",
+      "facility": {
+        "elevator": "Liften",
+        "escalator": "Roltrappen",
+        "travelator": "Rolpaden",
+        "other": "Andere installaties"
+      },
+      "outOfService": "buiten gebruik"
     },
     "needs": {
       "lead": "De dichtstbijzijnde binnen {d}, volgens OpenStreetMap",

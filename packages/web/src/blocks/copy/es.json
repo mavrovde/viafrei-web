@@ -1006,7 +1006,14 @@
         "stepFreeYes": "sin escalones",
         "stepFreePartial": "parcialmente sin escalones"
       },
-      "facilities": "Instalaciones"
+      "facilities": "Instalaciones",
+      "facility": {
+        "elevator": "Ascensores",
+        "escalator": "Escaleras mecánicas",
+        "travelator": "Cintas transportadoras",
+        "other": "Otras instalaciones"
+      },
+      "outOfService": "fuera de servicio"
     },
     "needs": {
       "lead": "Los más cercanos en un radio de {d}, según OpenStreetMap",

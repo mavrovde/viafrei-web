@@ -19,7 +19,7 @@ import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
-import { attributionOf, servedCredits } from "./api-world-station.js";
+import { attributionOf, servedCredits, withRouteColours } from "./api-world-station.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
 export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
@@ -62,7 +62,10 @@ function bundleWithWorld(body: Envelope, q: URLSearchParams): Envelope {
     if (ask === undefined || card.status !== 200) continue;
     const [path, params] = ask(q.get("at") ?? "", q.get("place") ?? "", q.get("city"));
     const include = RELEASE_B_INCLUDE[name];
-    const own = withWorld(card.answer, path, new URLSearchParams(include === undefined ? params : { ...params, include }));
+    const more = RELEASE_B_CATEGORIES[name];
+    const p0: Record<string, string> = include === undefined ? { ...params } : { ...params, include };
+    if (more !== undefined) p0["categories"] = [p0["categories"] ?? "", more].filter((x) => x !== "").join(",");
+    const own = withWorld(card.answer, path, new URLSearchParams(p0));
     cards[name] = own === null ? { status: 404, answer: { type: "about:blank", title: "not found", status: 404 } } : { status: 200, answer: own };
     for (const a of (own?.meta?.["attribution"] ?? []) as readonly Record<string, unknown>[]) if (!credits.has(String(a["family"]))) credits.set(String(a["family"]), a);
   }
@@ -74,7 +77,9 @@ function bundleWithWorld(body: Envelope, q: URLSearchParams): Envelope {
  * site's nearest charging site, its stops card each stop's step-free survey. The single operations' contract mock
  * (`PLACE_CARD_QUERIES`) is the released one; the stand-in's world answers the includes the API's next release adds.
  */
-const RELEASE_B_INCLUDE: Readonly<Record<string, string>> = { roads: "lorry", parking: "nearest_charging", stops: "survey" };
+const RELEASE_B_INCLUDE: Readonly<Record<string, string>> = { roads: "lorry", parking: "nearest_charging", stops: "survey,facilities" };
+/** Release B (96a85c80): the bundle's nearby carries the motorways' rows too (`listNearby` categories=motorways). */
+const RELEASE_B_CATEGORIES: Readonly<Record<string, string>> = { nearby: "motorways" };
 
 /**
  * A planted station spot is also a station of the catalogue and of `listStations` `q` (#1158, #1186 AC 3): the search
@@ -111,7 +116,7 @@ const bodyOf = (req: IncomingMessage): Promise<string> =>
 /** The road reads (#1027): the road catalogue and each road's situations, both answered with nothing (`empty`) or a 503 (`down`). */
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly releaseB?: boolean } = {}): Promise<ApiStandIn> {
   // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
   setMotorwayScale(o.scale === "production");
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
@@ -172,7 +177,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const mocked = (await r.json()) as Envelope;
           const url = new URL(req.url ?? "/", API_BASE);
           const world = r.status !== 200 ? mocked : url.pathname === "/v1/place-cards" ? bundleWithWorld(mocked, url.searchParams) : withWorld(mocked, url.pathname, url.searchParams);
-          const spotted = world === null || r.status !== 200 ? world : withSpots(world, url.pathname, url.searchParams, o.spots ?? []);
+          const spotted0 = world === null || r.status !== 200 ? world : withSpots(world, url.pathname, url.searchParams, o.spots ?? []);
+          // `releaseB`: the API's next release (96a85c80), each departure row with its route's colours
+          const spotted = spotted0 === null || o.releaseB !== true ? spotted0 : { ...spotted0, data: withRouteColours(spotted0.data) };
           // `roads: "empty"`: the API holds no road — an empty catalogue, and every road's situations an empty list
           const body = spotted === null || !roadRead || o.roads !== "empty" || typeof spotted.data !== "object" || spotted.data === null ? spotted : { ...spotted, data: { ...(spotted.data as object), items: [], ...("total" in (spotted.data as object) ? { total: 0 } : {}) } };
           if (body === null) {

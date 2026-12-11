@@ -1075,7 +1075,14 @@
         "stepFreeYes": "безбарьерная",
         "stepFreePartial": "частично безбарьерная"
       },
-      "facilities": "Оборудование"
+      "facilities": "Оборудование",
+      "facility": {
+        "elevator": "Лифты",
+        "escalator": "Эскалаторы",
+        "travelator": "Траволаторы",
+        "other": "Другое оборудование"
+      },
+      "outOfService": "не работает"
     },
     "needs": {
       "lead": "Ближайшие в радиусе {d}, по данным OpenStreetMap",

@@ -1040,7 +1040,14 @@
         "stepFreeYes": "bez pakāpieniem",
         "stepFreePartial": "daļēji bez pakāpieniem"
       },
-      "facilities": "Aprīkojums"
+      "facilities": "Aprīkojums",
+      "facility": {
+        "elevator": "Lifti",
+        "escalator": "Eskalatori",
+        "travelator": "Slīdošie celiņi",
+        "other": "Citas iekārtas"
+      },
+      "outOfService": "nedarbojas"
     },
     "needs": {
       "lead": "Tuvākie {d} rādiusā, pēc OpenStreetMap datiem",

@@ -1040,7 +1040,14 @@
         "stepFreeYes": "без степеница",
         "stepFreePartial": "делимично без степеница"
       },
-      "facilities": "Опрема"
+      "facilities": "Опрема",
+      "facility": {
+        "elevator": "Лифтови",
+        "escalator": "Покретне степенице",
+        "travelator": "Покретне траке",
+        "other": "Остали уређаји"
+      },
+      "outOfService": "ван функције"
     },
     "needs": {
       "lead": "Најближи у кругу од {d}, према OpenStreetMap-у",

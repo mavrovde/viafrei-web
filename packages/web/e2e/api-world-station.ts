@@ -147,6 +147,22 @@ const travelOf = (rt: number): string => (rt === 714 ? "sev" : rt === 101 || rt 
 /** A platform's kind on the board: a bus's stand, a tram's stop, a train's track. */
 const placeKindOf = (rt: number): string => (rt === 3 || rt === 700 || rt === 714 ? "stand" : rt === 900 || rt === 0 ? "stop" : "track");
 
+/**
+ * Release B (96a85c80): every departure row carries its route's GTFS colours, "#RRGGBB" upper case or null, the key
+ * always present. BVG's U7 states its blue with white text (the VBB timetable's route_color); the world's other routes
+ * state none. The pinned contract has no such field: a stand-in asked for Release B (`releaseB`) adds them
+ * (`withRouteColours`), the world's own rows stay the pinned contract's.
+ */
+const ROUTE_COLOURS: Readonly<Record<string, { readonly lineColor: string; readonly lineTextColor: string }>> = { U7: { lineColor: "#0065AE", lineTextColor: "#FFFFFF" } };
+/** Every departure row of an answer (an object with `plannedAt` and `line`) with Release B's route colours. */
+export function withRouteColours(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(withRouteColours);
+  if (typeof v !== "object" || v === null) return v;
+  const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withRouteColours(x)]));
+  if (typeof o["plannedAt"] !== "string" || !("line" in o)) return o;
+  const c = typeof o["line"] === "string" ? ROUTE_COLOURS[o["line"]] : undefined;
+  return { ...o, lineColor: c?.lineColor ?? null, lineTextColor: c?.lineTextColor ?? null };
+}
 /** One planned call as a `Departure`: the plan, with the Trip Update its trip has; an arrival names its origin, not a destination. */
 function departure(p: Plan, arrival = false): Record<string, unknown> {
   const at = inMin(p.aimed);
@@ -187,7 +203,34 @@ export function stationPage(id: string): Record<string, unknown> | null {
       { id: "departures", asOf: at, sources: board.length === 0 ? [] : ["delfi_static"], departures: board },
       { id: "service_alerts", asOf: at, sources: r.slug === "koeln-hbf" ? ["service_alerts_gtfsrt"] : [], alerts: r.slug === "koeln-hbf" ? [KOELN_HBF_ALERT] : [] },
       { id: "parking_charging", asOf: at, sources: register, facilities: { flags: r.flags, location: { lat: r.lat, lon: r.lon } } },
+      railAmpelSection(r, at),
     ],
+  };
+}
+
+/**
+ * The `rail_ampel` section (`PageRailAmpel`, #988, #1175): each line of the station's board with its lamp. Köln Hbf
+ * reports something (its board's first line red: a train of it cancelled, the station red by that line); every other
+ * board nothing (green); no board, no lamp (unknown).
+ */
+function railAmpelSection(r: StationRecord, at: string): Record<string, unknown> {
+  const dep = BOARDS[r.slug]?.dep ?? [];
+  if (dep.length === 0) return { id: "rail_ampel", asOf: at, sources: [], railAmpel: { lamp: "unknown", trips: 0, reasons: [], lines: [] } };
+  const lines = [...new Map(dep.map((p) => [p.line, p])).values()];
+  const red = r.slug === "koeln-hbf" ? lines[0]?.line : undefined;
+  const isLong = (p: Plan): boolean => p.routeType === 101 || p.routeType === 102;
+  const trips = (l: string): number => dep.filter((p) => p.line === l).length;
+  return {
+    id: "rail_ampel", asOf: at, sources: ["delfi_static"],
+    railAmpel: {
+      lamp: red === undefined ? "green" : "red",
+      trips: dep.length,
+      reasons: red === undefined ? [] : [{ kind: "line", lamp: "red", line: red }],
+      lines: lines.map((p) => ({
+        line: p.line, long: isLong(p), lamp: p.line === red ? "red" : "green", trips: trips(p.line),
+        reasons: p.line === red ? [{ kind: "cancelled", lamp: "red", n: 1, of: trips(p.line) }] : [],
+      })),
+    },
   };
 }
 
@@ -216,9 +259,13 @@ export function stationFacilities(id: string, q: URLSearchParams): Record<string
   const r = recordOf(id);
   if (r === null) return null;
   const all = r.slug === "koeln-hbf" ? KOELN_LIFTS.map(fastaUnit) : r.slug === "koeln-neumarkt" ? NEUMARKT_KVB.map(kvbUnit) : [];
-  const limit = Number(q.get("limit") ?? String(all.length));
+  return unitsData(r.name, all, Number(q.get("limit") ?? String(all.length)));
+}
+
+/** `StationFacilitiesData`: the units (up to `limit`) and their counts. */
+function unitsData(name: string, all: readonly { readonly state: string }[], limit = all.length): Record<string, unknown> {
   const n = (s: string): number => all.filter((u) => u.state === s).length;
-  return { station: { name: r.name }, facilities: all.slice(0, limit), counts: { active: n("active"), inactive: n("inactive"), unknown: n("unknown") }, platforms: null };
+  return { station: { name }, facilities: all.slice(0, limit), counts: { active: n("active"), inactive: n("inactive"), unknown: n("unknown") }, platforms: null };
 }
 
 /** GET /v1/stations/{stationId}/departures: the record's board (or its arrivals), its choices, narrowed by the person's choices; null for no record. */
@@ -298,6 +345,7 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
   const radius = Number(q.get("radius_m") ?? "1000");
   const per = Number(q.get("per_stop") ?? "5");
   const survey = (q.get("include") ?? "").split(",").includes("survey");
+  const facilities = (q.get("include") ?? "").split(",").includes("facilities");
   // the window: from the asked instant (a step's cursor) for the asked minutes
   const from = q.get("from") === null ? 0 : Math.round((new Date(q.get("from")!).getTime() - NOW.getTime()) / 60_000);
   const duration = Number(q.get("duration_min") ?? "60");
@@ -317,9 +365,17 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
       alerts: s.id === "de:05315:12001" ? [{ header: BRESLAUER_ALERT, lines: ["132"], until: iso(inMin(3 * 1440)) }] : [],
       // Release B (`include=survey`): the step-free survey's counts at the stop; absent when not asked or none lists it
       ...(survey && s.id === "de:05315:11111" ? { survey: DOM_SURVEY } : {}),
+      // Release B (`include=facilities`): the stop's lifts and escalators as listStationFacilities answers them
+      ...(facilities && s.id === "de:05315:11111" ? { facilities: unitsData("Dom/Hbf", DOM_KVB.map(kvbUnit)) } : {}),
     })),
   };
 }
+
+/** KVB's units at Dom/Hbf (#1147): a lift out of service, an escalator in service. */
+const DOM_KVB = [
+  { equipment_id: "kvb:009-01", kind: "elevator", description: "Aufzug Dom/Hbf Bahnsteig", state: "inactive", family: "kvb_aufzugsstoerung" },
+  { equipment_id: "kvb:009-51", kind: "escalator", description: "Fahrtreppe Dom/Hbf Ausgang Dom", state: "active", family: "kvb_fahrtreppenstoerung" },
+];
 
 /** #1075: the VBB station-entrance row the old fixture rode on a Köln stop: a city survey's lift count, no data status (`StopSurvey`). */
 const DOM_SURVEY = { source: "vbb_haltestellenzugaenge", validated: null, lifts: 3, ramps: 0, guidance: 0, stepFree: null };
@@ -381,6 +437,13 @@ export function stationFamilies(data: unknown): readonly string[] {
   return [...out].sort();
 }
 
+/** `Station.modes` of the stations whose records name more than trains (#1043): the U-Bahn, the Stadtbahn, the interchange. */
+const MODES: Readonly<Record<string, readonly string[]>> = {
+  "berlin-u-hermannplatz": ["subway", "bus"],
+  "koeln-neumarkt": ["tram"],
+  "koeln-hbf": ["rail", "tram", "bus"],
+};
+
 /**
  * GET /v1/affected-stations (#1087): the fixture's two stations with something to say now — Köln Hbf with cancelled and
  * late departures and a lift out, Aachen Hbf late with an alert — in the API's row shape, most affected first.
@@ -408,12 +471,15 @@ export function stationsNear(q: URLSearchParams): readonly Record<string, unknow
     const x = (r.lon - lon) * k * Math.cos(((r.lat + lat) / 2) * k);
     return Math.round(Math.hypot(x, (r.lat - lat) * k) * 6_371_000);
   };
+  // railway=true: only the DB register's stations, those with an EVA number (the contract's `railway`)
+  const railway = q.get("railway") === "true";
   return Object.values(RECORDS)
+    .filter((r) => !railway || r.eva_nos.length > 0)
     .map((r) => ({ r, d: metres(r) }))
     .filter((x) => x.d <= radius)
     .sort((a, b) => a.d - b.d)
     .slice(0, limit)
-    .map(({ r, d }) => ({ id: `stada:${r.station_no}`, slug: r.slug, name: r.name, location: { lat: r.lat, lon: r.lon }, stopCode: r.ifopt, eva: r.eva_nos[0] ?? null, evaNumbers: r.eva_nos, districtCode: null, modes: ["rail"], distanceM: d, sourceFamily: r.timetable ? "delfi_static" : "db_stada" }));
+    .map(({ r, d }) => ({ id: `stada:${r.station_no}`, slug: r.slug, name: r.name, location: { lat: r.lat, lon: r.lon }, stopCode: r.ifopt, eva: r.eva_nos[0] ?? null, evaNumbers: r.eva_nos, districtCode: null, modes: MODES[r.slug] ?? ["rail"], distanceM: d, sourceFamily: r.timetable ? "delfi_static" : "db_stada" }));
 }
 
 /** Every station request the world answers, for the contract test. */

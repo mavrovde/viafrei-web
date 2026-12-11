@@ -1006,7 +1006,14 @@
         "stepFreeYes": "de plain-pied",
         "stepFreePartial": "partiellement de plain-pied"
       },
-      "facilities": "Équipements"
+      "facilities": "Équipements",
+      "facility": {
+        "elevator": "Ascenseurs",
+        "escalator": "Escaliers mécaniques",
+        "travelator": "Trottoirs roulants",
+        "other": "Autres équipements"
+      },
+      "outOfService": "hors service"
     },
     "needs": {
       "lead": "Les plus proches dans un rayon de {d}, selon OpenStreetMap",

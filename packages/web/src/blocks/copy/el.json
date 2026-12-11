@@ -1005,7 +1005,14 @@
         "stepFreeYes": "χωρίς σκαλοπάτια",
         "stepFreePartial": "μερικώς χωρίς σκαλοπάτια"
       },
-      "facilities": "Εξοπλισμός"
+      "facilities": "Εξοπλισμός",
+      "facility": {
+        "elevator": "Ανελκυστήρες",
+        "escalator": "Κυλιόμενες σκάλες",
+        "travelator": "Κυλιόμενοι διάδρομοι",
+        "other": "Άλλες εγκαταστάσεις"
+      },
+      "outOfService": "εκτός λειτουργίας"
     },
     "needs": {
       "lead": "Τα πλησιέστερα σε ακτίνα {d}, σύμφωνα με το OpenStreetMap",

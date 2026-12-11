@@ -82,8 +82,10 @@ describe("#1089: the header button names its target and the header stays on one 
       const page = await ctx.newPage();
       for (const lang of LIVE_LANGS) {
         await page.goto(`${BASE}${pathFor("start", lang)}?at=dst:2891122`, { waitUntil: "load" });
-        // #1098: the header names the address's place from the first render — no switch round-trip to announce it
-        await page.waitForFunction(() => (document.querySelector("header #place-pill-label")?.textContent ?? "").includes("Kassel-Wehlheiden"));
+        // #1098: the header names the address's place from the first render — no switch round-trip to announce it; the
+        // place by the API's own name for it ("Wehlheiden, Kassel": the district, then its town; 0.11.7 wrote it
+        // "Kassel-Wehlheiden", the same place)
+        await page.waitForFunction(() => (document.querySelector("header #place-pill-label")?.textContent ?? "").includes("Wehlheiden, Kassel"));
         const m = await measure(page);
         expect(m.echo, `${lang}: the place pill is shown`).not.toBeNull();
         expect(m.echo ?? 0, `${lang}: the place pill has its width`).toBeGreaterThan(40);

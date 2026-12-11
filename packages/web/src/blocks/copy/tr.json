@@ -1005,7 +1005,14 @@
         "stepFreeYes": "engelsiz",
         "stepFreePartial": "kısmen engelsiz"
       },
-      "facilities": "Olanaklar"
+      "facilities": "Olanaklar",
+      "facility": {
+        "elevator": "Asansörler",
+        "escalator": "Yürüyen merdivenler",
+        "travelator": "Yürüyen bantlar",
+        "other": "Diğer tesisler"
+      },
+      "outOfService": "arızalı"
     },
     "needs": {
       "lead": "{d} yarıçap içindeki en yakınlar, OpenStreetMap'e göre",

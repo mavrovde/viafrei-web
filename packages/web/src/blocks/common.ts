@@ -87,7 +87,8 @@ export const contextOf = (lang: Lang, r: BlockRead): RenderContext => ({ lang, m
  */
 export function creditsOf(c: RenderContext, list: readonly Attribution[] = c.meta.attribution): string {
   const sa = list.find((a) => a.shareAlike);
-  return list.map((a) => creditLine(c, a)).join("") + looseNotes(c) + (sa === undefined ? "" : adapterLine(c, sa));
+  // one line once: two families of one publisher under one licence (KVB's lift and escalator files) say the same line
+  return [...new Set(list.map((a) => creditLine(c, a)))].join("") + looseNotes(c) + (sa === undefined ? "" : adapterLine(c, sa));
 }
 
 const BLOCK = /<(p|div)\b[^>]*>[\s\S]*?<\/\1>/gu;
