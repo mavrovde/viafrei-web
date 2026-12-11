@@ -199,6 +199,9 @@ strong { font-weight: var(--weight-strong); }
 .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-bottom: var(--s-5); }
 /* #1089's longer call to action ("In einer Minute mit Ihrer KI verbinden", 363 px) is wider than a 320 px phone: in the hero it wraps inside its pill rather than push the page sideways */
 .hero__actions .btn { max-width: 100%; white-space: normal; text-align: center; }
+/* #1180: the ask box's connect button wraps inside a phone's column (ru and uk at 320 px were 5 and 9 px wider) */
+.askbox { min-width: 0; max-width: 100%; }
+.askbox__go { max-width: 100%; white-space: normal; text-align: center; }
 /* On a phone the long form wraps to two lines (de 363 px in a 310 px pill at 390), which pushed #1088's place headline
    below the first screen and overflowed the bottom bar's one-line button: below 480 px the hero's and the bar's
    button say the header's form "Mit Ihrer KI verbinden" (nav.cta, #1089) — still naming what is connected. The hidden
