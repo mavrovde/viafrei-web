@@ -65,7 +65,8 @@ describe("the choice is the address", () => {
     expect(isFilteredView(q("f=1"))).toBe(true);
     expect(isFilteredView(q("r=auto"))).toBe(false);
     const home = src("layouts", "Home.astro");
-    expect(home).toContain('robots={filtered ? "noindex, follow" : undefined}');
+    // condition 10 of the national fuel ruling (viafrei-api#345): the home's fuel tile makes every home noarchive
+    expect(home).toContain('robots={filtered ? "noindex, follow, noarchive" : "noarchive"}');
     const place = src("layouts", "PlacePage.astro");
     expect(place).toContain('robots={opened || filtered ? "noindex, noarchive" : "noarchive"}');
     // the canonical is `dynamic.path`, the page's own path, never the filtered address
