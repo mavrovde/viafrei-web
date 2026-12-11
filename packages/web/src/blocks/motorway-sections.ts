@@ -306,6 +306,26 @@ function chainsOfPath(d: string): FramePoint[][] {
     .filter((run) => run.length > 0);
 }
 
+/** The around block's margin round its radius (0.11.7's `AROUND_MARGIN`). */
+const RADIUS_MARGIN = 0.1;
+
+/**
+ * The radius's frame (0.11.7's `aroundBox`): a square round the anchor, the radius plus its margin each way; off the
+ * road widened to hold the position too. Frame units (km).
+ */
+function radiusFrame(you: PageYou): { readonly x: number; readonly y: number; readonly w: number; readonly h: number } {
+  const c = frameOf(you.anchor.lat, you.anchor.lon);
+  const km = you.radiusM / 1000;
+  const half = km * (1 + RADIUS_MARGIN);
+  let [x0, y0, x1, y1] = [c.x - half, c.y - half, c.x + half, c.y + half];
+  if (!you.onRoad) {
+    const y = frameOf(you.at.lat, you.at.lon);
+    const pad = km * RADIUS_MARGIN;
+    [x0, y0, x1, y1] = [Math.min(x0, y.x - pad), Math.min(y0, y.y - pad), Math.max(x1, y.x + pad), Math.max(y1, y.y + pad)];
+  }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
 export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date): string {
   const { lines, junctions, reports, cond } = i;
   if (lines === null) return "";
@@ -325,17 +345,24 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const pad = side * MAP_PAD;
   const w = Math.max(x1 - x0, MAP_MIN_KM) + 2 * pad;
   const h = Math.max(y1 - y0, MAP_MIN_KM) + 2 * pad;
-  const vb = { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
-  const u = Math.max(w, h) / 110;
+  // with a position the map is drawn in the radius's frame (0.11.7's `aroundBox`), else the road's own box
+  const zoom = i.you == null ? null : radiusFrame(i.you);
+  const vb = zoom ?? { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
+  const u = Math.max(vb.w, vb.h) / 110;
+  // in the radius's frame a point is drawn (and keyed in the legend) only where the frame shows it
+  const shown = (p: FramePoint): boolean => zoom === null || (p.x >= zoom.x && p.x <= zoom.x + zoom.w && p.y >= zoom.y && p.y <= zoom.y + zoom.h);
   const marks = reports.flatMap((r) => {
     const k = MARK_OF[r.card];
-    return k === null || r.s.location === null ? [] : [{ r, k, p: frameOf(r.s.location.lat, r.s.location.lon) }];
+    if (k === null || r.s.location === null) return [];
+    const p = frameOf(r.s.location.lat, r.s.location.lon);
+    return shown(p) ? [{ r, k, p }] : [];
   });
   const of = (k: MarkKind): typeof marks => marks.filter((m) => m.k === k);
   const dot = (p: { readonly x: number; readonly y: number }): string => `M${r1(p.x)} ${r1(p.y)}h0`;
   const first = jp[0];
   const last = jp.at(-1);
-  const layer = pointMarks(lang, i);
+  const all0 = pointMarks(lang, i);
+  const layer = { parking: all0.parking.filter((m) => shown(m.p)), charging: all0.charging.filter((m) => shown(m.p)), weather: all0.weather.filter((m) => shown(m.p)) };
   const warnD = warnedPath(chains, i.warnings);
   // D13: with a direction the stretch ahead of the person and behind them shaded (off the road, cut at the entry)
   const cut = i.you == null ? null : i.you.entry !== null && !i.you.onRoad ? i.you.entry.j : i.you.anchor;
