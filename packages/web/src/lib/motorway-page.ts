@@ -128,7 +128,7 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
  * block's radius, the type filter (`show`, the layout's own bar), the search (`find`), the charging filter (`ev_*`) and
  * a card's no-script pager (`?<card>=N`). A key outside these is dropped by a 301 to the page's own address.
  */
-const CHOICE_KEYS: ReadonlySet<string> = new Set(["from", "to", "dir", "f", "layer", "r", "show", "find", ...CHARGING_FILTER_KEYS, ...MOTORWAY_FILTER_KINDS]);
+const CHOICE_KEYS: ReadonlySet<string> = new Set(["from", "to", "dir", "f", "layer", "r", "show", "find", "at", "scope", ...CHARGING_FILTER_KEYS, ...MOTORWAY_FILTER_KINDS]);
 
 /**
  * #15: a stretch, a direction or a choice on the road from the API: the choice is read in the web against the API's
@@ -173,8 +173,14 @@ export async function resolveMotorwayPage(lang: Lang, raw: string, rest: string 
     return p.kind === "page" && keys.length > 0 ? { ...p, variant: true } : p;
   }
   // the road page's search (`?find=`, today's box) is the bare page's own
-  const searchOnly = segments.length === 0 && keys.length > 0 && keys.every((k) => k === "find");
-  if (segments.length === 0 && (keys.length === 0 || searchOnly)) return apiMotorwayPage(lang, a.road, null, api, searchOnly ? motorwaySearchText(params) : null);
+  // …and so is the place the address names for the around block (`?at=`, `?scope=de`, 2.4.6), read by the layout: a
+  // variant of the bare page, never redirected away
+  const PLACE_KEYS = ["find", "at", "scope"];
+  const bareOnly = segments.length === 0 && keys.length > 0 && keys.every((k) => PLACE_KEYS.includes(k));
+  if (segments.length === 0 && (keys.length === 0 || bareOnly)) {
+    const p = await apiMotorwayPage(lang, a.road, null, api, params.has("find") ? motorwaySearchText(params) : null);
+    return p.kind === "page" && keys.some((k) => k !== "find") ? { ...p, variant: true } : p;
+  }
   return apiChoicePage(lang, a.road, segments, params, api);
 }
 
