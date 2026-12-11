@@ -54,7 +54,25 @@ function roadReadNow(body: Envelope, path: string): Envelope {
     typeof end === "string" && Number.isFinite(was) && data !== null && data.roadStatus
       ? { ...data, roadStatus: { ...data.roadStatus, windowEnd: new Date(now + (Date.parse(end) - was)).toISOString() } }
       : body.data;
-  return { ...body, data: shifted, meta: { ...body.meta, asOf: t, generatedAt: t } };
+  return { ...body, data: pricesNow(shifted, now, was), meta: { ...body.meta, asOf: t, generatedAt: t } };
+}
+
+/**
+ * The fuel options' prices move with the read, as long before it as they were in the example (on prod a station's
+ * current price is minutes old when the API answers, never the recorded day's).
+ */
+function pricesNow(data: unknown, now: number, was: number): unknown {
+  const d = data as { stations?: unknown } | null;
+  if (d === null || typeof d !== "object" || !Array.isArray(d.stations) || !Number.isFinite(was)) return data;
+  const moved = (p: unknown): unknown => {
+    const at = (p as { reportedAt?: unknown } | null)?.reportedAt;
+    return typeof at === "string" && Number.isFinite(Date.parse(at)) ? { ...(p as object), reportedAt: new Date(now + (Date.parse(at) - was)).toISOString() } : p;
+  };
+  const stations = d.stations.map((st: unknown) => {
+    const prices = (st as { prices?: unknown } | null)?.prices;
+    return Array.isArray(prices) ? { ...(st as object), prices: prices.map(moved) } : st;
+  });
+  return { ...d, stations };
 }
 
 function worldOver(body: Envelope, keyed: NonNullable<ReturnType<typeof worldAnswer>>): Envelope {

@@ -34,7 +34,7 @@ import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
-import { berlinWhen, contextOf, withRows, type BlockRead } from "./common.js";
+import { berlinWhen, berlinWhenDay, contextOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
@@ -235,14 +235,6 @@ export function tallyOf(points: readonly Point[]): Tally {
 export function chargingLamp(t: Tally): StatusLamp {
   if (t.available + t.occupied + t.out_of_order === 0) return "unknown";
   return t.available > 0 ? "green" : "amber";
-}
-
-/** The main app's `berlinWhenDay`: yesterday by its word, else `berlinWhen`. */
-function berlinWhenDay(lang: Lang, d: Date, now: Date): string {
-  const day = (x: Date): number => Date.parse(`${dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(x)}T00:00:00Z`);
-  if ((day(d) - day(now)) / 86_400_000 !== -1) return berlinWhen(lang, d, now);
-  const word = relativeTimeFormat(TAGS[lang], { numeric: "auto" }).format(-1, "day");
-  return `${word}, ${dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(d)}`;
 }
 
 /** One point's state in words: "free" only for a current `available`, never for an unknown or stale point. */
