@@ -299,11 +299,6 @@
       "sight": {
         "autobahnStale": "Görüş kısıtlı: Autobahn GmbH bildirimleri güncel olmayabilir ({t} itibarıyla)",
         "autobahnMissing": "Görüş kısıtlı: Autobahn GmbH bildirimleri şu anda okunamıyor"
-      },
-      "how": {
-        "head": "Trafik ışığı nasıl belirlenir",
-        "red": "Şeritlerin tamamen kapanmasında, ters yönde giden bir araçta, yolda cisim, insan veya hayvan olduğunda, kapanışlı bir kazada, {red}. seviye bir hava uyarısında veya {m} dakika ve üzeri gecikmeli bir sıkışıklıkta kırmızı.",
-        "yellow": "Daha kısa bir sıkışıklıkta, yolu daraltan bir çalışmada, başka bir trafik uyarısında, {yellow}. seviye bir hava uyarısında, yol hava durumu tahminine göre kaygan yolda, kapalı bir giriş veya çıkışta — ya da bir kaynak eksik veya eski olduğunda sarı."
       }
     },
     "timeline": {

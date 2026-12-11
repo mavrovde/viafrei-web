@@ -319,11 +319,6 @@
       "sight": {
         "autobahnStale": "Ribotas matomumas: Autobahn GmbH pranešimai gali būti pasenę (duomenys: {t})",
         "autobahnMissing": "Ribotas matomumas: Autobahn GmbH pranešimų šiuo metu nuskaityti negalima"
-      },
-      "how": {
-        "head": "Kaip nustatomas šviesoforas",
-        "red": "Raudona – dėl visiško važiuojamosios dalies uždarymo, priešinga kryptimi važiuojančios transporto priemonės, daiktų, žmonių ar gyvūnų kelyje, eismo įvykio su uždarymu, {red} lygio įspėjimo dėl orų arba spūsties su {m} min. ar didesniu vėlavimu.",
-        "yellow": "Geltona – dėl trumpesnės spūsties, kelią siaurinančių kelio darbų, kito eismo įspėjimo, {yellow} lygio įspėjimo dėl orų, slidžios kelio dangos pagal kelių orų prognozę, uždaryto įvažiavimo ar išvažiavimo — arba kai šaltinio trūksta ar jis pasenęs."
       }
     },
     "timeline": {

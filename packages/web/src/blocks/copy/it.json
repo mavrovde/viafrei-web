@@ -299,11 +299,6 @@
       "sight": {
         "autobahnStale": "Visibilità limitata: le segnalazioni della Autobahn GmbH potrebbero non essere aggiornate (aggiornato alle {t})",
         "autobahnMissing": "Visibilità limitata: le segnalazioni della Autobahn GmbH al momento non sono leggibili"
-      },
-      "how": {
-        "head": "Come viene impostato il semaforo",
-        "red": "Rosso in caso di chiusura totale della carreggiata, veicolo contromano, oggetti, persone o animali sulla carreggiata, incidente con chiusura, allerta meteo di livello {red} o coda con un ritardo di {m} minuti o più.",
-        "yellow": "Giallo in caso di coda più breve, lavori con restringimento della carreggiata, un altro avviso sul traffico, allerta meteo di livello {yellow}, strada scivolosa secondo la previsione meteo stradale, entrata o uscita chiusa — oppure quando una fonte manca o non è aggiornata."
       }
     },
     "timeline": {

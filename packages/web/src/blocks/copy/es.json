@@ -299,11 +299,6 @@
       "sight": {
         "autobahnStale": "Visibilidad limitada: los avisos de la Autobahn GmbH pueden estar desactualizados (actualizado: {t})",
         "autobahnMissing": "Visibilidad limitada: los avisos de la Autobahn GmbH no se pueden leer en este momento"
-      },
-      "how": {
-        "head": "Cómo se pone el semáforo",
-        "red": "Rojo por un corte total de la calzada, un conductor en sentido contrario, objetos, personas o animales en la calzada, un accidente con cierre, un aviso meteorológico de nivel {red} o un atasco con un retraso de {m} minutos o más.",
-        "yellow": "Ámbar por un atasco más corto, obras que estrechan la calzada, otro aviso de tráfico, un aviso meteorológico de nivel {yellow}, calzada deslizante en la previsión de meteorología vial, un acceso o una salida cerrados, o cuando falta una fuente o está desactualizada."
       }
     },
     "timeline": {

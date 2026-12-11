@@ -299,11 +299,6 @@
       "sight": {
         "autobahnStale": "Begrænset sigt: meldingerne fra Autobahn GmbH er måske forældede (pr. {t})",
         "autobahnMissing": "Begrænset sigt: meldingerne fra Autobahn GmbH kan ikke læses lige nu"
-      },
-      "how": {
-        "head": "Sådan fastsættes trafiklyset",
-        "red": "Rød ved totalspærring af kørebanen, en spøgelsesbilist, genstande, personer eller dyr på vejen, en ulykke med spærring, en vejrvarsel på niveau {red} eller en kø med {m} minutters forsinkelse eller mere.",
-        "yellow": "Gul ved en kortere kø, vejarbejde med indsnævring, en anden trafikadvarsel, en vejrvarsel på niveau {yellow}, glat føre i vejvejrsprognosen, en spærret til- eller frakørsel — eller når en kilde mangler eller er forældet."
       }
     },
     "timeline": {

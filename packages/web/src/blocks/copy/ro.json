@@ -309,11 +309,6 @@
       "sight": {
         "autobahnStale": "Vizibilitate limitată: mesajele Autobahn GmbH pot fi depășite (la {t})",
         "autobahnMissing": "Vizibilitate limitată: mesajele Autobahn GmbH nu pot fi citite acum"
-      },
-      "how": {
-        "head": "Cum se stabilește semaforul",
-        "red": "Roșu la o închidere totală a carosabilului, un șofer pe contrasens, obiecte, persoane sau animale pe drum, un accident cu închidere, o avertizare meteo de nivel {red} sau un ambuteiaj cu o întârziere de {m} minute sau mai mult.",
-        "yellow": "Galben la un ambuteiaj mai scurt, lucrări cu îngustarea drumului, o altă avertizare de trafic, o avertizare meteo de nivel {yellow}, drum alunecos conform prognozei meteo rutiere, o intrare sau ieșire închisă — sau când o sursă lipsește ori este depășită."
       }
     },
     "timeline": {

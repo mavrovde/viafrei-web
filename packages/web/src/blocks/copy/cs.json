@@ -310,11 +310,6 @@
       "sight": {
         "autobahnStale": "Omezený přehled: hlášení Autobahn GmbH mohou být zastaralá (stav {t})",
         "autobahnMissing": "Omezený přehled: hlášení Autobahn GmbH teď nelze načíst"
-      },
-      "how": {
-        "head": "Jak určujeme barvu semaforu",
-        "red": "Červená při úplné uzavírce vozovky, řidiči jedoucím v protisměru, předmětech, lidech nebo zvířatech na vozovce, nehodě s uzavírkou, výstraze před počasím stupně {red} nebo koloně se zdržením od {m} minut.",
-        "yellow": "Žlutá při kratší koloně, pracích na silnici se zúžením, jiné dopravní výstraze, výstraze před počasím stupně {yellow}, kluzké vozovce podle předpovědi silničního počasí, uzavřeném nájezdu nebo sjezdu — nebo když zdroj chybí či je zastaralý."
       }
     },
     "timeline": {

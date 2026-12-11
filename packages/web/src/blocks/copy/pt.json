@@ -299,11 +299,6 @@
       "sight": {
         "autobahnStale": "Visibilidade limitada: as ocorrências da Autobahn GmbH podem estar desatualizadas (dados das {t})",
         "autobahnMissing": "Visibilidade limitada: as ocorrências da Autobahn GmbH não estão legíveis neste momento"
-      },
-      "how": {
-        "head": "Como é definido o semáforo",
-        "red": "Vermelho em caso de corte total da faixa de rodagem, condutor em contramão, objetos, pessoas ou animais na faixa de rodagem, acidente com corte, aviso meteorológico de nível {red} ou fila com atraso de {m} minutos ou mais.",
-        "yellow": "Amarelo em caso de fila mais curta, obras com estreitamento da via, outro aviso de trânsito, aviso meteorológico de nível {yellow}, piso escorregadio segundo a previsão meteorológica rodoviária, entrada ou saída cortada — ou quando uma fonte falta ou está desatualizada."
       }
     },
     "timeline": {

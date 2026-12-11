@@ -299,11 +299,6 @@
       "sight": {
         "autobahnStale": "Visibilité limitée : les signalements de l’Autobahn GmbH ne sont peut-être plus à jour (état : {t})",
         "autobahnMissing": "Visibilité limitée : les signalements de l’Autobahn GmbH ne peuvent pas être lus pour le moment"
-      },
-      "how": {
-        "head": "Comment le feu est réglé",
-        "red": "Rouge en cas de fermeture totale de la chaussée, de conducteur à contresens, d’objets, de personnes ou d’animaux sur la chaussée, d’accident avec fermeture, d’alerte météo de niveau {red} ou de bouchon avec un retard de {m} minutes ou plus.",
-        "yellow": "Orange en cas de bouchon plus court, de travaux rétrécissant la chaussée, d’une autre alerte trafic, d’alerte météo de niveau {yellow}, de chaussée glissante selon la prévision météo routière, d’entrée ou de sortie fermée — ou lorsqu’une source manque ou n’est plus à jour."
       }
     },
     "timeline": {

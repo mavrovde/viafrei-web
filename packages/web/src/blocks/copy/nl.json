@@ -299,11 +299,6 @@
       "sight": {
         "autobahnStale": "Beperkt zicht: de meldingen van Autobahn GmbH zijn mogelijk verouderd (stand {t})",
         "autobahnMissing": "Beperkt zicht: de meldingen van Autobahn GmbH zijn nu niet leesbaar"
-      },
-      "how": {
-        "head": "Hoe het verkeerslicht wordt bepaald",
-        "red": "Rood bij een volledige afsluiting van de rijbaan, een spookrijder, voorwerpen, personen of dieren op de weg, een ongeval met afsluiting, een weerwaarschuwing van niveau {red} of een file met {m} minuten vertraging of meer.",
-        "yellow": "Geel bij een kortere file, wegwerkzaamheden met versmalling, een andere verkeerswaarschuwing, een weerwaarschuwing van niveau {yellow}, gladheid in de wegweerverwachting, een afgesloten op- of afrit — of als een bron ontbreekt of verouderd is."
       }
     },
     "timeline": {

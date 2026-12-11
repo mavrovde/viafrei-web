@@ -319,11 +319,6 @@
       "sight": {
         "autobahnStale": "Ograniczona widoczność: komunikaty Autobahn GmbH mogą być nieaktualne (stan {t})",
         "autobahnMissing": "Ograniczona widoczność: komunikaty Autobahn GmbH są chwilowo nieczytelne"
-      },
-      "how": {
-        "head": "Jak ustalamy kolor świateł",
-        "red": "Czerwone przy całkowitym zamknięciu jezdni, kierowcy jadącym pod prąd, przedmiotach, ludziach lub zwierzętach na jezdni, wypadku z zamknięciem, ostrzeżeniu pogodowym stopnia {red} albo korku z opóźnieniem od {m} minut.",
-        "yellow": "Żółte przy krótszym korku, robotach drogowych ze zwężeniem, innym ostrzeżeniu drogowym, ostrzeżeniu pogodowym stopnia {yellow}, śliskiej nawierzchni według prognozy pogody drogowej, zamkniętym wjeździe lub zjeździe — albo gdy brakuje źródła lub jest nieaktualne."
       }
     },
     "timeline": {

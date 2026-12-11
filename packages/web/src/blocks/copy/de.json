@@ -299,11 +299,6 @@
       "sight": {
         "autobahnStale": "Sicht eingeschränkt: Meldungen der Autobahn GmbH möglicherweise veraltet (Stand {t})",
         "autobahnMissing": "Sicht eingeschränkt: Meldungen der Autobahn GmbH derzeit nicht lesbar"
-      },
-      "how": {
-        "head": "Wie die Ampel entsteht",
-        "red": "Rot bei einer Vollsperrung der Fahrbahn, einem Falschfahrer, Gegenständen, Personen oder Tieren auf der Fahrbahn, einem Unfall mit Sperrung, einer Wetterwarnung der Stufe {red} oder einem Stau ab {m} Minuten Verzögerung.",
-        "yellow": "Gelb bei einem kürzeren Stau, einer Baustelle mit Einengung, einer anderen Warnmeldung, einer Wetterwarnung der Stufe {yellow}, Glätte laut Straßenwetter-Prognose, einer gesperrten Auf- oder Abfahrt — oder wenn eine Quelle fehlt oder veraltet ist."
       }
     },
     "timeline": {
