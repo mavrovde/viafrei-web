@@ -396,6 +396,10 @@ describe("the motorways card's lamps and the first screen's road links (coordina
     expect(rows[0]).toContain('<a href="/de/autobahn/a3/exit-22-koeln-muelheim">');
     expect(rows[1]).toContain('<a href="/de/autobahn/a1/exit-kreuz-koeln-nord">');
     expect(rows[1]).toContain("mw-lamp--red");
+    // the lamp at the junction comes first: it is the one the page centred on that exit lights (0.11.7, #1000)
+    const local = lis(pageOf({ nearby: withMotorways([{ ...row("A3", "22", "Köln-Mülheim", 5200, "red"), lamp: "green" }, { ...row("A1", null, "Kreuz Köln-Nord", 8900, "amber"), lamp: null }]) }));
+    expect(local[0]).toContain("mw-lamp--green");
+    expect(local[1], "an unjudged junction falls back to the road's lamp").toContain("mw-lamp--yellow");
     // the junctions the answer also lists make no row of their own: the motorways are the card's rows
     for (const r of roads.filter((x) => x !== "A1" && x !== "A3")) expect(rows.some((x) => x.includes(`>${r}</a>`)), r).toBe(false);
   });

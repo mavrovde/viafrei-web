@@ -246,7 +246,8 @@ export function nearbyMotorwaysAt(at: { readonly lat: number; readonly lon: numb
       if (x === undefined) return [];
       const row = catalogue.find((m) => m["road"] === road);
       const junction = { code: Number(x.id.slice("lcl:".length)), number: x.number, name: x.name, location: { lat: x.lat, lon: x.lon }, distanceM: Math.round(metres(x, at)) };
-      return [{ road, junction, ...(row === undefined ? {} : { motorway: row }), sourceFamily: "bast_lcl" }];
+      // `lamp`: the road's lamp at that junction, as its page centred on the exit lights it
+      return [{ road, junction, lamp: lampAt(road, x), ...(row === undefined ? {} : { motorway: row }), sourceFamily: "bast_lcl" }];
     })
     .sort((a, b) => a.junction.distanceM - b.junction.distanceM)
     .slice(0, 3);
