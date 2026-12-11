@@ -95,7 +95,7 @@ export function nearby(q: URLSearchParams): { readonly data: Record<string, unkn
 type CarPark = { readonly id: string; readonly name: string; readonly kind: "garage" | "park_and_ride"; readonly lat: number; readonly lon: number; readonly metres: number; readonly present: readonly string[]; readonly absent: readonly string[]; readonly charger?: Readonly<Record<string, unknown>> };
 const CAR_PARKS: readonly CarPark[] = [
   { id: "p:fx-dom", name: "Parkhaus Dom", kind: "garage", lat: 50.9418, lon: 6.9571, metres: 600, present: [], absent: [] },
-  { id: "p:fx-messe", name: "P+R Köln-Messe", kind: "park_and_ride", lat: 50.9466, lon: 6.9822, metres: 2500, present: [], absent: [], charger: { name: "Ladepark Messe", operator: "RheinEnergie", maxPowerKw: 150, distanceM: 110, sourceFamily: "afir_chargecloud_stat" } },
+  { id: "p:fx-messe", name: "P+R Köln-Messe", kind: "park_and_ride", lat: 50.9466, lon: 6.9822, metres: 2500, present: [], absent: [], charger: { name: "Ladepark Messe", operator: "RheinEnergie", maxPowerKw: 150, distanceM: 110, sourceFamily: "afir_chargecloud_stat", location: { lat: 50.9475, lon: 6.9822 } } },
   { id: "p:fx-weiden", name: "P+R Weiden West", kind: "park_and_ride", lat: 50.9563, lon: 6.8562, metres: 4300, present: ["toilet", "accessible_toilet"], absent: ["shower"] },
 ];
 export const CAR_PARK_FAMILY = "park_koeln_static";

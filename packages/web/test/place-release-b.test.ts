@@ -19,7 +19,7 @@ const KOELN = "50.9413,6.9583";
 /** The release's required fields (viafrei-api release/b `api/openapi.json`), each part's. */
 const REQUIRED = {
   StopSurvey: ["source", "validated", "lifts", "ramps", "guidance", "stepFree"],
-  NearestCharging: ["name", "operator", "maxPowerKw", "distanceM", "sourceFamily"],
+  NearestCharging: ["name", "operator", "maxPowerKw", "distanceM", "sourceFamily", "location"],
   RoadLorry: ["networks", "longLorryRoads", "longCreditedFamilies", "note", "odblOffer"],
   RoadLorryNetwork: ["network", "covered", "coveredFamilies", "creditedFamilies", "groups", "kinds", "odblDatabases", "priority", "readDates", "restrictions"],
   RoadLorryRestriction: ["id", "kind", "group", "value", "unit", "sign", "publishedText", "additionalSigns", "street", "municipality", "direction", "days", "times", "distanceM", "location", "sourceFamily", "sourceFamilies"],
@@ -78,6 +78,9 @@ describe("the parking card's charger line (#891 C3)", () => {
     expect(textOf(placeChargerHtml("de", charger))).toBe("In der Nähe (Luftlinie): Ladesäule 150 kW, 110 m (RheinEnergie)");
     expect(textOf(placeChargerHtml("en", charger))).toBe("Nearby (straight line): EV charger 150 kW, 110 m (RheinEnergie)");
     expect(placeChargerHtml("de", charger)).toContain('<span translate="no">RheinEnergie</span>');
+    // linked to its point where the answer gives one (`nearestCharging.location`), unlinked where it does not
+    expect(placeChargerHtml("de", { ...charger, location: { lat: 50.9475, lon: 6.9822 } })).toMatch(/href="https:\/\/www\.openstreetmap\.org\/\?mlat=50\.9475\d*&amp;mlon=6\.9822/u);
+    expect(placeChargerHtml("de", charger)).not.toContain("openstreetmap.org");
   });
   it("credits the charger's family, and says nothing from an answer without one", () => {
     expect(nearChargerFamilies([{ nearestCharging: charger }, {}])).toEqual([{ sourceFamily: "afir_chargecloud_stat" }]);
