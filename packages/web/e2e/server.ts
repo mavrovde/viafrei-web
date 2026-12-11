@@ -8,6 +8,13 @@ const PKG = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** The built entry; `WEB_E2E_ENTRY` points the suites at a build made elsewhere (a scratch outDir), and nothing else sets it. */
 export const ENTRY = process.env["WEB_E2E_ENTRY"] ?? join(PKG, "dist", "server", "entry.mjs");
 
+/**
+ * The MCP endpoint a shell asks when its test names none: a closed loopback port, so a page's example answers are never
+ * asked of the public server (a test's shell made production MCP traffic and printed its live credits, #449); a test
+ * that wants answers starts `test/mcp-stub.ts` and passes its `WEB_MCP_URL`.
+ */
+const NO_MCP = "http://127.0.0.1:9/mcp";
+
 export async function startShell(port: number, env: Readonly<Record<string, string>>): Promise<ChildProcess> {
   if (!existsSync(ENTRY)) throw new Error(`${ENTRY} is missing — run \`npm run web:build\` first; this suite refuses to pass on nothing`);
   // A server already on the port answers /healthz for us while our own child dies of EADDRINUSE: on
@@ -15,7 +22,7 @@ export async function startShell(port: number, env: Readonly<Record<string, stri
   // Lighthouse gate pages with no CSS and the gate reported a11y 91 about a build it never loaded. Refuse.
   if (await answers(port)) throw new Error(`port ${port} is already in use by another process — stop it first; this suite will not judge a server it did not start`);
   const child = spawn(process.execPath, [ENTRY], {
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", ...env },
+    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", CLARITY_PROJECT_ID: "", CLARITY_ENABLED: "", WEB_MCP_URL: NO_MCP, ...env },
     stdio: "ignore",
   });
   const until = Date.now() + 10_000;

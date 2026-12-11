@@ -24,6 +24,7 @@ import { stationPath } from "../src/site/stations.js";
 import { COLLECT_JS, LATIN_COMMON, LATIN_PHRASES, judge, type PageText } from "./language-purity.js";
 import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { startMcpStub } from "../test/mcp-stub.js";
 import { readFileSync } from "node:fs";
 
 /** The stand-in's own credit texts: viafrei-api's synthetic example lines ("Synthetic data from family alpha, …"). */
@@ -64,10 +65,13 @@ const USED = new Set<string>();
 let browser: Browser;
 let shell: ChildProcess;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
+// the example answers the pages print, from the loopback MCP stub (never the public server)
+let asks: Awaited<ReturnType<typeof startMcpStub>>;
 
 beforeAll(async () => {
   api = await startApiStandIn();
-  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  asks = await startMcpStub();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_MCP_URL: asks.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 
@@ -75,6 +79,7 @@ afterAll(async () => {
   await browser?.close();
   shell?.kill();
   await api?.close();
+  await asks?.close();
 });
 
 describe("translated pages speak only their own language (#449)", () => {
@@ -220,6 +225,9 @@ describe("the check itself can say NO", () => {
     expect(on("ru", ["Спросите: «Свободна ли A8 в сторону Мюнхена?»"])).toEqual([]);
     expect(on("ru", ["Подключите ViaFrei в Claude: Connectors → Add custom connector, 3 min назад, 150 kW, A8, S1."])).toEqual([]);
     expect(on("bg", ["Попитайте: „Свободна ли е A8?“"])).toEqual([]);
+    // a platform's sector range and a pump's pressure are no words of any language
+    expect(on("ru", ["Путь 8 D-G (1)"])).toEqual([]);
+    expect(on("el", ["700 bar για φορτηγά"])).toEqual([]);
     expect(on("en", [], { otherLang: [{ lang: "de", text: MTSK_CONSUMER_NOTE }] })).toEqual([]);
   });
   it("leaves the German page alone", () => {

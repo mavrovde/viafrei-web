@@ -151,8 +151,8 @@ export const LATIN_PHRASES: readonly string[] = [
   "CC BY-SA 4.0",
   // 1.9 (#535): the home and connect privacy lines name the one third-party measurement by its product name
   "Google Analytics",
-  // 2.1.x: the transit card's licence line names the two DELFI data products by their own names
-  "DELFI GTFS-RT", "DELFI SIRI ET",
+  // 2.1.x: the transit card's licence line names the DELFI data product by its own name
+  "DELFI SIRI ET",
   // 2.1.0/2.1.3 News entries: operators named by their brands, which they write in Latin script everywhere
   "H2 Mobility", "EWE Go",
   // 2.2 News entries: the publishers named by their own names, which they write in Latin script
@@ -168,7 +168,7 @@ export const LATIN_PHRASES: readonly string[] = [
   // 2.6.16 News entry's example question: the Berlin coach station by its own name
   "Berlin ZOB",
   // 2.4.3 News entries and the motorway SID block (#707, #904): the operator, its service and the truck stop by their own names
-  "Toll Collect GmbH", "Toll Collect", "Stellplatz-Informationsdienst", "Autohof Thiersheim",
+  "Toll Collect GmbH", "Stellplatz-Informationsdienst", "Autohof Thiersheim",
   // #1106: the connect page's phone section names Microsoft's product by its own name (the capture's alt text names
   // the publisher's full name, "Autobahn GmbH des Bundes", above)
   "Copilot Studio",
@@ -192,7 +192,7 @@ export const LATIN_COMMON: readonly string[] = [
   "Wi-Fi",
   // #1106: the connect page's phone section names the two phone systems, the vendors and the assistants by their own
   // names, as #1003 names Copilot and Cursor below; #1118: the charging blocks lead a power band with its class's name
-  "Android", "iPhone", "Anthropic", "Mistral", "Perplexity", "Gemini", "Microsoft", "AC", "HPC",
+  "Android", "iPhone", "Anthropic", "Mistral", "Perplexity", "Gemini", "Microsoft", "AC",
   // #1112: the position bar's hint names the key by the label printed on it
   "Enter",
   "ViaFrei", "viafrei", "MCP", "Streamable", "HTTP", "SSE", "Claude", "claude.ai", "ChatGPT", "Connectors", "Create", "tools/list",
@@ -205,7 +205,7 @@ export const LATIN_COMMON: readonly string[] = [
   "Cursor",
   // #746: the train category the home's restored station question names, as Deutsche Bahn writes it everywhere
   "ICE",
-  // 2.5.4 (#746 re-ask): the charging example names the fast-charging plug by its standard's name, as AC and HPC above
+  // 2.5.4 (#746 re-ask): the charging example names the fast-charging plug by its standard's name, as AC above
   "CCS",
   // v1.8.2: the federal agency the tiles name as the source of a Land or a city (BKG), like DWD above
   "BKG",
@@ -219,8 +219,6 @@ export const LATIN_COMMON: readonly string[] = [
   "SID", "viafrei.de",
   // and the Greek News question names the town by its own name, as the motorway pages' junctions do (#904)
   "Thiersheim",
-  // and the SID block's no-script note names what the click needs by its product name
-  "JavaScript",
   // 2.0.2 (#43): the News entry names the federal agency BASt by its own acronym, like DWD and BKG above,
   // and the TMC location list by the protocol's name, like HTTP
   "BASt", "TMC",
@@ -256,7 +254,7 @@ export const LATIN_COMMON: readonly string[] = [
 ];
 
 /** International unit symbols, as on road signs and timetables (#235): neutral, and data-dependent, so not under the usage assertion. */
-const UNITS = new Set(["s", "min", "h", "d", "m", "cm", "km", "kW", "km/h", "kWh"]); // km/h and kWh since #766, cm since #1042 (a platform's height): SI symbols, like kW
+const UNITS = new Set(["s", "min", "h", "d", "m", "cm", "km", "kW", "km/h", "kWh", "bar"]); // km/h and kWh since #766, cm since #1042 (a platform's height): SI symbols, like kW; bar (a hydrogen pump's pressure, #449): the unit the SI admits beside its own
 const LATIN_OK: Readonly<Record<string, ReadonlySet<string>>> = {
   ru: new Set(LATIN_COMMON),
   uk: new Set(LATIN_COMMON),
@@ -265,8 +263,8 @@ const LATIN_OK: Readonly<Record<string, ReadonlySet<string>>> = {
   el: new Set(LATIN_COMMON),
 };
 
-/** A road, line or route number, or a figure with a unit: language-neutral. */
-const NEUTRAL_TOKEN = /^(?:[A-Z]{1,2}\d{1,4}[a-z]?|v?\d[\d.,:]*[A-Za-z%]{0,3}|[A-Z])$/u;
+/** A road, line or route number, a figure with a unit, or a platform's sector or sector range ("D", "D-G"): language-neutral. */
+const NEUTRAL_TOKEN = /^(?:[A-Z]{1,2}\d{1,4}[a-z]?|v?\d[\d.,:]*[A-Za-z%]{0,3}|[A-Z](?:-[A-Z])?)$/u;
 
 /** Common German words — function words and the road vocabulary of the feeds. Whole words, case-sensitive. */
 const STOP =
