@@ -28,6 +28,8 @@ export type LogFields = {
   readonly cache?: { readonly entries: number; readonly bytes: number; readonly budgetBytes: number; readonly oldSpaceBytes: number };
   /** The API's refusals a page met, by status and problem type (`lib/api-problems.ts`): only the fixed keys are written. */
   readonly problems?: Readonly<Record<string, number | undefined>>;
+  /** An API cache's pinned entries at a refused pin (`ApiCache.pin`): the bytes pinned and their cap, bytes. */
+  readonly pin?: { readonly pinnedBytes: number; readonly capBytes: number };
 };
 
 /** The bounded key of a line: a fragment key's own bound when it is one, null without a key. */
@@ -45,6 +47,7 @@ export function formatLogLine(level: LogLevel, fields: LogFields, message: strin
   if (typeof fields.ms === "number") out["ms"] = fields.ms;
   if (typeof fields.count === "number") out["count"] = fields.count;
   if (fields.cache !== undefined) out["cache"] = { entries: fields.cache.entries, bytes: fields.cache.bytes, budgetBytes: fields.cache.budgetBytes, oldSpaceBytes: fields.cache.oldSpaceBytes };
+  if (fields.pin !== undefined) out["pin"] = { pinnedBytes: fields.pin.pinnedBytes, capBytes: fields.pin.capBytes };
   if (fields.problems !== undefined) {
     const kept = Object.entries(fields.problems).filter((e): e is [string, number] => isApiProblemKey(e[0]) && typeof e[1] === "number");
     if (kept.length > 0) out["problems"] = Object.fromEntries(kept);
