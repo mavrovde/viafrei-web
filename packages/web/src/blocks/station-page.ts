@@ -614,7 +614,9 @@ export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null
   }
   const roads2 = nearbyRoadsHtml(lang, roads, now);
   if (roads2.foot !== "") feet.push(roads2.foot);
-  return card("nearby", k.title, stopsHtml + roads2.html, [...new Set(feet)].join(""), alerted || roads2.count > 0);
+  // the sign of the read it shows first: the stops' departures, else the roads around
+  const signOf = stops ?? roads;
+  return card("nearby", k.title, stopsHtml + roads2.html, [...new Set(feet)].join(""), alerted || roads2.count > 0, signOf === null ? "" : headSign(lang, signOf, now));
 }
 
 type Row = Readonly<Record<string, unknown>>;
@@ -641,7 +643,8 @@ export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charg
   };
   const parkingHtml = aroundHalf(lang, now, { title: c.title.parking, none: fill(k.noParking, { d }), r: parking, rows: parkRows }, parkingBody);
   const chargingHtml = aroundHalf(lang, now, { title: c.title.charging, none: fill(k.noCharging, { d }), r: charging, rows: chargeRows }, (rows) => chargingHalfHtml(lang, rows, charging, ev, now, filtered));
-  return card("around", k.title, leadP(fill(k.lead, { d })) + parkingHtml + chargingHtml);
+  const signOf = parking ?? charging;
+  return card("around", k.title, leadP(fill(k.lead, { d })) + parkingHtml + chargingHtml, "", false, signOf === null ? "" : headSign(lang, signOf, now));
 }
 
 type HalfBody = { readonly html: string; readonly shown: readonly Row[] };
