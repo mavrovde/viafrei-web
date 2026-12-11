@@ -203,8 +203,12 @@ export function hoursOf(states: unknown): [number, string][] {
 
 /** A frame of a cropped map, in the asset's units. */
 export type MapFrame = { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
-/** Where a figure stands: its id, its frame (null: the national map), its title, whether it carries its own heading. */
-export type LiveMapPlace = { readonly id: string; readonly frame: MapFrame | null; readonly title: string; readonly heading: boolean };
+/**
+ * Where a figure stands: its id, its frame (null: the national map), its title, whether it carries its own heading;
+ * `order`: the roads in the order of the list the figure stands beside (the index's rows), which its lines and so its
+ * Tab order follow, a road the list lacks after them by number.
+ */
+export type LiveMapPlace = { readonly id: string; readonly frame: MapFrame | null; readonly title: string; readonly heading: boolean; readonly order?: readonly string[] };
 
 /** Whether a road's path has a vertex inside the frame widened by the margin — the roads a cropped map draws. */
 export function pathInFrame(d: string, f: MapFrame): boolean {
@@ -276,7 +280,12 @@ export function liveMapHtml(lang: Lang, x: LiveMapReads, at: LiveMapPlace): stri
   const keys = [...paths.keys()].filter((r) => f === null || pathInFrame(paths.get(r)!, f));
   if (keys.length === 0) return "";
   const t = BLOCKS_COPY[lang].lmap;
-  const roads = roadsOnMap(lang, keys, x.states?.data);
+  const byNumber = roadsOnMap(lang, keys, x.states?.data);
+  const rank = (road: string): number => {
+    const i = at.order?.indexOf(road) ?? -1;
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  const roads = at.order === undefined ? byNumber : [...byNumber].sort((a, b) => rank(a.road) - rank(b.road));
   const lines = roads.map((r) => `<a href="${esc(motorwayPath(lang, r.road))}" aria-label="${esc(r.label)}"><path id="${roadPathId(r.road, at.id)}" d="${paths.get(r.road)!}"/></a>`).join("");
   const warm = roads
     .filter((r) => r.state === "closure" || r.state === "jam")
