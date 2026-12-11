@@ -40,6 +40,7 @@ import { readEnv } from "../lib/env.js";
 import { fuelHereFromApi } from "../blocks/place-fuel.js";
 import { fuelBoardFromApi } from "../blocks/fuel-board.js";
 import { siteApiCache } from "../home/from-api.js";
+import { nationalKeeperOf } from "../home/national-keeper.js";
 import { PANEL_DEADLINE_MS } from "../lib/fill.js";
 import { errorTile } from "../lib/tiles.js";
 import { boardWithheld, fuelBoardSectionHtml, fuelCitiesHtml, fuelHereHtml } from "../lib/fuel-index.js";
@@ -57,7 +58,7 @@ Astro.locals.perVisitor = true;
 const [board, here] = await Promise.all([
   withheld
     ? Promise.resolve(null)
-    : fuelBoardFromApi(siteApiCache(env.apiUrl), lang, { timeoutMs: env.tileTimeoutMs }).then((html) => (html === null ? null : { html })),
+    : fuelBoardFromApi(siteApiCache(env.apiUrl), lang, { timeoutMs: env.tileTimeoutMs, keeper: nationalKeeperOf(siteApiCache(env.apiUrl)) }).then((html) => (html === null ? null : { html })),
   fuelHereFromApi(Astro.request.headers, lang, { cache: siteApiCache(env.apiUrl), timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS), geoipFile: env.geoipFile }),
 ]);
 const fuelScript = PLACE_FUEL_FRAGMENT_ON && here !== null;

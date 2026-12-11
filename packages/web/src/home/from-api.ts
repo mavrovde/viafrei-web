@@ -8,8 +8,8 @@
  *    and main-station tiles (the punctuality fact is the punctuality tile's lead Land).
  * The transit slot is the site's own and, by today's rule, shown only when live: its one state, "arriving", carries no
  * figure, so it is not shown. The fuel tile reads GET /v1/fuel/national (Release A, owner 2026-12-10; site key only,
- * held only as the API's answer says, owner 2026-12-11: `ANSWER_HELD`): per grade the median and the cheapest with its
- * station, the MTS-K note in the tile; no answer is the tile's honest "not readable right now", never a kept figure. A tile of an answer that did not arrive is the home's kept last good one (`withKept`) and,
+ * never kept): per grade the median and the cheapest with its station, the MTS-K note in the tile; no answer is the
+ * tile's honest "not readable right now", never a kept figure. A tile of an answer that did not arrive is the home's kept last good one (`withKept`) and,
  * without one, the slot's error tile (no figure, no credit); a fact of a missing answer is the kept one or left out, as
  * on the digest path. Every other outcome is rendered by the part itself (`tiles-render.ts`).
  *
@@ -63,24 +63,20 @@ const result = (id: TileResult["id"], r: Rendered, cadenceSeconds: number | null
 /** What the home asks GET /v1/germany/now for: every live tile but fuel, which GET /v1/fuel/national answers. */
 export const NOW_NEEDS = HOME_NEEDS.filter((id) => id !== "fuel");
 
-export { FUEL_NATIONAL_PATH } from "./fuel-national-path.js";
-import { FUEL_NATIONAL_PATH } from "./fuel-national-path.js";
+/** The path of the national fuel figures (Release A, site key only). */
+export const FUEL_NATIONAL_PATH = "/v1/fuel/national" as const;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
 
-/**
- * GET /v1/fuel/national: the copy held while the API's answer allows it (`ANSWER_HELD`), else read on this view; null
- * when it did not answer or answered no list. The envelope is the API's own: its `generatedAt` and every price's
- * `observedAt` pass through as they came; an answer with no `generatedAt` is dated by its age, never by this view.
- */
+/** GET /v1/fuel/national, read per view (never kept: `NEVER_CACHED`); null when it did not answer or answered no list. */
 export async function readFuelNational(cache: ApiCache, o: { readonly timeoutMs?: number } = {}): Promise<FuelNational | null> {
   const a = await cache.get<unknown>(FUEL_NATIONAL_PATH, undefined, o);
-  return a.state !== "fresh" && a.state !== "stale" ? null : fuelNationalOf(a.envelope, new Date(Date.now() - a.ageMs).toISOString());
+  return a.state !== "fresh" && a.state !== "stale" ? null : fuelNationalOf(a.envelope);
 }
 
-/** GET /v1/fuel/national's envelope as the tile reads it; null when it holds no list of grades. `receivedAt`: when its answer arrived (default now). */
-export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: unknown }, receivedAt: string = new Date().toISOString()): FuelNational | null {
+/** GET /v1/fuel/national's envelope as the tile reads it; null when it holds no list of grades. */
+export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: unknown }): FuelNational | null {
   const data = isObj(env.data) ? env.data : null;
   const meta = isObj(env.meta) ? env.meta : {};
   if (data === null || !Array.isArray(data["grades"])) return null;
@@ -91,7 +87,7 @@ export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: un
   // each line's licence address: the credit row (`meta.credits`) whose text is that line
   const credits = Array.isArray(meta["credits"]) ? meta["credits"].filter(isObj) : [];
   const licenceUrls = attribution.map((line) => str(credits.find((c) => str(c["text"]) === line)?.["licenceUrl"]));
-  return { grades: data["grades"] as FuelNational["grades"], windowSeconds: typeof w === "number" && Number.isFinite(w) && w > 0 ? w : null, attribution, licenceUrls, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? receivedAt };
+  return { grades: data["grades"] as FuelNational["grades"], windowSeconds: typeof w === "number" && Number.isFinite(w) && w > 0 ? w : null, attribution, licenceUrls, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? new Date().toISOString() };
 }
 
 /** The fuel slot from GET /v1/fuel/national's answer: its tile, or the honest error tile when it did not answer. */

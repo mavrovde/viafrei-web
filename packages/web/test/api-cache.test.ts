@@ -381,10 +381,10 @@ describe("AC6: the built-in classes", () => {
   const CLASSES: Readonly<Record<ApiGetPath, "shared" | "never" | "answer">> = {
     "/v1/addresses": "shared",
     "/v1/pois/{poiId}": "shared",
-    // the home's national fuel figures: held only as the API's answer says (owner 2026-12-11, FB8 amended)
-    "/v1/fuel/national": "answer",
+    "/v1/fuel/national": "never",
     "/v1/affected-stations": "shared",
-    "/v1/fuel/board": "never",
+    // the fuel page's national board: held only as the API's answer says (owner 2026-12-11, FB8 amended)
+    "/v1/fuel/board": "answer",
     // the stations along a motorway with their prices: a person's view only, private, never kept
     "/v1/motorways/{road}/fuel-options": "never",
     "/v1/roads/{road}/situations": "shared",
@@ -463,7 +463,7 @@ describe("AC6: the built-in classes", () => {
   it("places every GET operation of the contract in a class", () => {
     expect(Object.keys(CLASSES).sort()).toEqual(Object.keys(API_GET_OPERATIONS).sort());
     for (const [p, c] of Object.entries(CLASSES) as [ApiGetPath, "shared" | "never" | "answer"][]) expect(cacheClassOf(p), p).toBe(c);
-    expect([...NEVER_CACHED].sort()).toEqual(["/v1/fuel/board", "/v1/key", "/v1/motorways/{road}/fuel-options", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
+    expect([...NEVER_CACHED].sort()).toEqual(["/v1/fuel/national", "/v1/key", "/v1/motorways/{road}/fuel-options", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
   });
 
   it("never keeps a never path, even when the caller's rules say otherwise", async () => {

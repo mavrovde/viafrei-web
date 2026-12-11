@@ -5,8 +5,10 @@
  * means what it meant. `test/fuel-board-parity.test.ts` renders the pinned digest over the same answer and holds the two
  * equal.
  *
- * The board is read on every view and never kept by the site (`NEVER_CACHED`, owner 2026-12-08): the API says no-store
- * and a copy would show a price past its time.
+ * The board is held only as the API's answer says (`ANSWER_HELD`, owner 2026-12-11, the data steward's FB8 amended):
+ * the one latest copy for its max-age minus its Age, kept ahead of its end by the keeper (`home/national-keeper.ts`
+ * `watchHeld`); under no-store (the API since 2026-12-08) it is read on every view and never kept. A held copy is the
+ * API's answer unchanged: its `generatedAt`, every row's `observedAt` and `current` as they came.
  *
  * What the data steward's rulings attach to the board arrives in the answer (its structured lines in `meta.credits`,
  * the MTS-K note in `meta.notes.purpose`), and no price stands without it:
@@ -24,7 +26,8 @@
 import { agePill, creditLine as creditFrame, esc, landNameOf, raw, tileNote, tileShell, type RenderedState } from "@viafrei/design";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import type { ApiCache } from "../api/cache.js";
-import { apiLangOf } from "../api/client.js";
+import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
+import type { NationalKeeper } from "../home/national-keeper.js";
 import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
 import { HOME_COPY, tt, type TileKey } from "../home/copy.js";
 import { metaOf, type Attribution, type NowMeta } from "../home/germany-now.js";
@@ -462,11 +465,13 @@ export function renderFuelBoardTile(lang: Lang, b: FuelBoard): string | null {
 }
 
 /**
- * The board read on this view (never kept: `NEVER_CACHED`) and rendered; null when the API did not answer it or its
- * answer does not hold, and the page then says the board is not available.
+ * The board, held while its answer allows it or read on this view, and rendered; null when the API did not answer it
+ * or its answer does not hold, and the page then says the board is not available. `keeper`: the one that keeps it
+ * ahead of its end (the page passes the site cache's).
  */
-export async function fuelBoardFromApi(cache: ApiCache, lang: Lang, o: { readonly timeoutMs?: number } = {}): Promise<string | null> {
-  const answer = await cache.get<unknown>(FUEL_BOARD_PATH, undefined, { apiLang: apiLangOf(lang), ...o });
+export async function fuelBoardFromApi(cache: ApiCache, lang: Lang, o: { readonly timeoutMs?: number; readonly keeper?: NationalKeeper | null } = {}): Promise<string | null> {
+  o.keeper?.watchHeld(FUEL_BOARD_PATH, o.timeoutMs ?? API_MAX_TIMEOUT_MS);
+  const answer = await cache.get<unknown>(FUEL_BOARD_PATH, undefined, { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const b = fuelBoardOf(answer.envelope);
   return b === null ? null : renderFuelBoardTile(lang, b);
