@@ -257,8 +257,10 @@ describe("the home's national reads in the site cache", () => {
     // the API back: the next ask past the back-off is fresh again, and the looks return to the steady state
     isDown = false;
     clock.t += FRESH;
+    const before = homeCalls(m);
     await keeper.tick();
     const back = homeCalls(m);
+    expect(back - before, "past the back-off each of the 3 keys is asked again").toBe(3);
     await keeper.tick();
     expect(homeCalls(m), "a fresh copy again: no ask at the next look").toBe(back);
   });
