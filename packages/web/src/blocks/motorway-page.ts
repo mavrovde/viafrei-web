@@ -26,13 +26,14 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { NO_CHARGING_FILTER, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { directionHtml, entryHtml, footnoteHtml, sourceNames, whereHtml, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
 import { readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
-import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
+import { chargingCard, type MotorwayChargingBar, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
@@ -563,6 +564,8 @@ export async function fetchMotorwayPageFromApi(
     readonly pages?: number;
     /** The charging filter's parameters (`chargingAskOf`); none by default. */
     readonly charging?: ChargingAsk;
+    /** #1081: the address's charging filter (`chargingFilterOf`), the bar's choice; none by default. */
+    readonly chargingFilter?: ChargingFilter;
     /** A render for the visitor's radius (the around block's main): the form's radius variant (`FormRadius`). */
     readonly radius?: FormRadius | null;
     /** The position of that render (the around answer's, `PageYou`): the cards keep its rows, the map draws it. */
@@ -600,7 +603,10 @@ export async function fetchMotorwayPageFromApi(
         });
   const pages = o.pages ?? 1;
   const condP = o.choice === undefined ? readConditionsPages(cache, lang, at, pages, own) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query }, pages, own)));
-  const [chosen, indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
+  const chargingFilter = o.chargingFilter ?? NO_CHARGING_FILTER;
+  // under a choice the bar still offers what the whole road holds: its unfiltered read beside the card's own
+  const circleP = isChargingFiltered(chargingFilter) ? readBlock(cache, lang, "/v1/motorways/{road}/charging", at, t) : Promise.resolve(null);
+  const [chosen, indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban, chargingCircle] = await Promise.all([
     chosenP,
     o.indexed ?? false,
     condP,
@@ -619,16 +625,17 @@ export async function fetchMotorwayPageFromApi(
     readBlock(cache, lang, "/v1/motorways/{road}/speed-cameras", at, t),
     exitP,
     banP,
+    circleP,
   ]);
   // the register answered and holds no such road (an address like /autobahn/a999): no page, the index (today's 301),
   // never the degraded page an unread source gets
   if (list !== null && junctionsOf(list, road) === null && cond === null) return { kind: "not-found" };
-  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null);
+  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban, chargingBar: { filter: chargingFilter, circle: chargingCircle } }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null);
   return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
 }
 
 /** The reads one page is written from; null where the API answered nothing usable (`lines`: the map's, absent: no map). */
-export type MotorwayReads = { readonly cond: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly ban?: BlockRead | null; readonly lines?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null };
+export type MotorwayReads = { readonly cond: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly ban?: BlockRead | null; readonly lines?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null; readonly chargingBar?: MotorwayChargingBar };
 
 type MotorwayWords = (typeof BLOCKS_COPY)[Lang]["mw"];
 
@@ -912,7 +919,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     ...(shown("roadWeather") ? [roadWeatherCard(lang, roadWeather, now)] : []),
     ...coursed([
       ...(shown("parking") ? [parkingCard(lang, road, parking, carParks, js, now, you)] : []),
-      ...(shown("charging") ? [chargingCard(lang, charging, now, you)] : []),
+      ...(shown("charging") ? [chargingCard(lang, charging, now, you, you === null ? (reads.chargingBar ?? { filter: NO_CHARGING_FILTER, circle: null }) : undefined)] : []),
       ...(shown("cameras") ? [by.cameras] : []),
       fuelCard(lang),
       citiesCard(lang, road, places, now),
