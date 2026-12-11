@@ -55,6 +55,9 @@ export type Situation = {
     /** The junctions' numbers in the BASt register. */
     readonly junctionFromNumber?: string | null;
     readonly junctionToNumber?: string | null;
+    /** What each junction is (interchange, triangle, junction): the API names it bare, its type word comes from here. */
+    readonly junctionFromKind?: string | null;
+    readonly junctionToKind?: string | null;
   } | null;
   readonly sourceFamily: string;
   /**
@@ -90,7 +93,7 @@ export type EntryInput = {
 };
 
 const name = (n: string): string => `<span translate="no">${esc(n)}</span>`;
-import { junctionNameHtml } from "./junction-name.js";
+import { junctionNameHtml, wholeJunction } from "./junction-name.js";
 
 /** A template with HTML slots: the template escaped, the slots put in as given. */
 function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
@@ -111,19 +114,23 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
   // two equal numbers say nothing (the register numbers an exit and its interchange alike): the pair is named bare
   const bare = (p?.junctionFromNumber ?? null) !== null && p?.junctionFromNumber === p?.junctionToNumber;
   // a junction named whole ("AS Köln-Mülheim") in the page's own words (#449): the type word never stands on a translated page
-  const plain = (n: string, no: string | null | undefined): string => (bare || no === null || no === undefined || no === "" ? junctionNameHtml(lang, n) : `${junctionNameHtml(lang, n)} (${name(no)})`);
+  // (0.11.7's `junctionNamed`): its type word from the kind the API states beside the bare name, then its number
+  const plain = (n: string, no: string | null | undefined, kind: string | null | undefined): string => {
+    const whole = junctionNameHtml(lang, wholeJunction({ name: n, kind: kind ?? null }));
+    return bare || no === null || no === undefined || no === "" ? whole : `${whole} (${name(no)})`;
+  };
   // on a road page, today's row links the junction to its exit page
-  const named = (n: string, no: string | null | undefined): string => {
+  const named = (n: string, no: string | null | undefined, kind: string | null | undefined): string => {
     const href = junctionHref?.(n, no) ?? null;
-    return href === null ? plain(n, no) : `<a href="${esc(href)}">${plain(n, no)}</a>`;
+    return href === null ? plain(n, no, kind) : `<a href="${esc(href)}">${plain(n, no, kind)}</a>`;
   };
   const head =
     a !== null && b !== null && a !== b
-      ? fillHtml(c.where.between, { a: named(a, p?.junctionFromNumber), b: named(b, p?.junctionToNumber) })
+      ? fillHtml(c.where.between, { a: named(a, p?.junctionFromNumber, p?.junctionFromKind), b: named(b, p?.junctionToNumber, p?.junctionToKind) })
       : a !== null
-        ? fillHtml(c.where.at, { a: named(a, p?.junctionFromNumber) })
+        ? fillHtml(c.where.at, { a: named(a, p?.junctionFromNumber, p?.junctionFromKind) })
         : b !== null
-          ? fillHtml(c.where.at, { a: named(b, p?.junctionToNumber) })
+          ? fillHtml(c.where.at, { a: named(b, p?.junctionToNumber, p?.junctionToKind) })
           : "";
   const town = s.town === null || s.town === undefined ? "" : fillHtml(c.where.near, { town: s.town.slug === null ? name(s.town.name) : `<a href="/${lang}/${ROUTE_WORDS.place}/${esc(s.town.slug)}">${name(s.town.name)}</a>` });
   const land = s.state === null || s.state === undefined ? "" : esc((c.lands as Readonly<Record<string, string>>)[s.state] ?? "");
