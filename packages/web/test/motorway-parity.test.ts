@@ -183,25 +183,30 @@ describe("the API path's road page has today's sections, in today's order", () =
     expect([at('id="motorway-ampel"'), at('id="motorway-now-t"'), at('id="mw-map-h"'), at('id="mw-lists"'), at('id="mw-route"'), at('id="mw-rules"'), at('id="mw-faq-h"'), at('id="motorway-ask-t"')].every((x, i, xs) => x > (xs[i - 1] ?? -1))).toBe(true);
   });
 
-  it("Release B: the closures card holds the closure listing's closures; a closure an event reports is on no card, as in 0.11.7", async () => {
+  it("Release B: the closures card holds the Autobahn closure list's closures; a closure of another list is on no card, as in 0.11.7", async () => {
     const recorded = conditions().data["situations"] as Record<string, unknown>[];
     const closed = recorded.filter((s) => s["kind"] === "closure").length;
     const blocked = recorded.filter((s) => s["kind"] === "roadworks" && s["blocked"] === true).length;
     expect(closed).toBeGreaterThan(0);
-    const page = async (origin: string | undefined): Promise<string> => {
+    const page = async (origin: string | null | undefined): Promise<string> => {
       const c = conditions();
-      c.data["situations"] = recorded.map((s) => (s["kind"] === "closure" && origin !== undefined ? { ...s, autobahnOrigin: origin } : s));
+      c.data["situations"] = recorded.map((s) => (s["kind"] === "closure" && origin !== undefined ? { ...s, autobahnList: origin } : s));
       const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(c) } });
       return htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW));
     };
     const rows = (html: string): number => new Set(html.match(/id="mw-c\d+"/gu) ?? []).size;
     // without the field (the API before Release B) every closure keeps its card, as before
     expect(rows(await page(undefined))).toBe(closed + blocked);
+    // another publisher's (no list): the old path
+    expect(rows(await page(null))).toBe(closed + blocked);
     expect(rows(await page("closure"))).toBe(closed + blocked);
-    // an event's closures leave the card, its rows and the map's links to them; the blocked works stay
-    const event = await page("event");
-    expect(rows(event)).toBe(blocked);
-    expect(event).not.toContain(`href="#mw-c${String(blocked)}"`);
+    // the warning list's closures, and the ramp closures 0.11.7 never read, leave the card, its rows and the map's
+    // links to them; the blocked works stay
+    for (const list of ["warning", "closure_entry_exit"]) {
+      const html = await page(list);
+      expect(rows(html), list).toBe(blocked);
+      expect(html, list).not.toContain(`href="#mw-c${String(blocked)}"`);
+    }
   });
 
   it("an exit page has today's sections but the road's questions, as today's exit page", async () => {

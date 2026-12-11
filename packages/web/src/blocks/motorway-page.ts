@@ -256,13 +256,17 @@ export function timelineHtml(lang: Lang, v: unknown, id = "mw-tl"): string {
 
 type SituationCard = "closures" | "jams" | "roadworks" | "warnings";
 /**
- * A report's card, or null for none (0.11.7's `listsOf`): the closures are the operator's closure listing's and its
- * blocked works; a closure an Autobahn GmbH event reports beside the listing is on no card, as 0.11.7 showed it nowhere.
- * A situation that does not state its Autobahn origin (Release B) keeps its closure on the card.
+ * A report's card, or null for none (0.11.7's `listsOf`): the closures are the Autobahn GmbH closure list's (the count
+ * `roadWide.closures` gives) and the blocked works; a closure from another of its lists is on no card, as 0.11.7 showed
+ * it nowhere. The ramp closures (`closure_entry_exit`) are on none either: 0.11.7 never read that list (it read the
+ * warning, roadworks and closure lists alone). A situation that states no list (another publisher, or an answer before
+ * Release B) keeps its closure on the card.
  */
-const SITUATION_CARD = (s: { readonly kind: string; readonly blocked: boolean; readonly autobahnOrigin?: string | null }): SituationCard | null =>
-  s.kind === "closure"
-    ? s.autobahnOrigin === undefined || s.autobahnOrigin === null || s.autobahnOrigin === "closure"
+const SITUATION_CARD = (s: { readonly kind: string; readonly blocked: boolean; readonly autobahnList?: string | null }): SituationCard | null =>
+  s.autobahnList === "closure_entry_exit"
+    ? null
+    : s.kind === "closure"
+    ? s.autobahnList === undefined || s.autobahnList === null || s.autobahnList === "closure"
       ? "closures"
       : null
     : s.kind === "jam"

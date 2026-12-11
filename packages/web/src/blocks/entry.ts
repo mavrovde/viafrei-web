@@ -61,10 +61,10 @@ export type Situation = {
   } | null;
   readonly sourceFamily: string;
   /**
-   * Release B: which Autobahn GmbH record a situation of that family comes from — "closure" for the road operator's
-   * closure listing, the event's own origin otherwise. Absent while the API does not state it.
+   * Release B: the Autobahn GmbH list a situation comes from — `warning`, `roadworks`, `closure`, `closure_entry_exit`
+   * (an open enumeration); null for another publisher, absent while the API does not state it.
    */
-  readonly autobahnOrigin?: string | null;
+  readonly autobahnList?: string | null;
   /** The Land's two-digit code. */
   readonly state?: string | null;
   /** The nearest town, with its slug for the place page. */
