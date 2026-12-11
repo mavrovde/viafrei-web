@@ -34,6 +34,7 @@ import { agsOfSlug } from "./place-catalogue.js";
 import { MOTORWAY_LAYERS } from "./motorway.js";
 import { budgetLeft } from "./page-budget.js";
 import { motorwayHeadOf } from "./motorway-head.js";
+import { filterCardsOf } from "./motorway-filter.js";
 import { SETTINGS } from "./settings.js";
 
 /** The radius chips (km) and the default, pinned by test/motorway-around.test.ts. */
@@ -162,7 +163,11 @@ export async function fetchMotorwayAround(road: string, at: string, r: string, h
           you: pageYouOf(a, found, label === "" ? null : label, dir),
         }).catch(() => null);
   const mainHtml = main !== null && main.kind === "page" ? motorwayHeadOf(road, main.html).html : null;
-  const html = renderMotorwayAround(lang, a, { ...v, chosen, mainFollows: mainHtml !== null, wholeShown: withMain && span === null, chosenInside: mainHtml !== null && chosenInside, reset: mainHtml !== null && reset, liveUnavailable: res.state === "stale" }, read, now);
+  // #901's one rule: the count line says what the cards below it say, kind by kind (the cards' own counts, the
+  // share-alike sites and the rows a card keeps out never counted), so the count and the filter summary agree
+  const cards = mainHtml === null ? [] : filterCardsOf(mainHtml).filter((c) => c.n !== null && c.n > 0);
+  const counted = cards.length === 0 ? a : { ...a, counts: new Map(cards.map((c) => [c.kind, c.n!] as const)) };
+  const html = renderMotorwayAround(lang, counted, { ...v, chosen, mainFollows: mainHtml !== null, wholeShown: withMain && span === null, chosenInside: mainHtml !== null && chosenInside, reset: mainHtml !== null && reset, liveUnavailable: res.state === "stale" }, read, now);
   return { html, main: mainHtml, key: at, label };
 }
 
