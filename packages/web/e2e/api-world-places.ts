@@ -46,7 +46,7 @@ const WEHLHEIDEN = {
 /** GET /v1/places/{slug}/overview: a catalogue place's (or Teststadt's) own name and point; 404 for a slug the API knows not; Köln's the mock's. */
 export function placeOverview(slug: string): { readonly status: 404 } | { readonly place: Record<string, unknown> } | undefined {
   if (slug === KOELN) return undefined;
-  const g = [...PLACES, TESTSTADT, KEHL, KITZINGEN].find((p) => p.slug === slug);
+  const g = [...PLACES, TESTSTADT, KEHL, KITZINGEN, ...KOELN_NEIGHBOURS].find((p) => p.slug === slug);
   if (g === undefined) return { status: 404 };
   return { place: { id: g.code, name: g.name, kind: "municipality", location: g.at, sourceFamily: "geonames" } };
 }
@@ -58,6 +58,12 @@ export function placeOverview(slug: string): { readonly status: 404 } | { readon
 const KEHL: Gemeinde = { name: "Kehl", slug: "kehl", code: "08317057", at: { lat: 48.5728, lon: 7.8156 } };
 /** #1188: Kitzingen, the town of the Autohof (`api-world-energy.ts`), a Gemeinde at the Autohof's point. */
 const KITZINGEN: Gemeinde = { name: "Kitzingen", slug: "kitzingen", code: "09675139", at: { lat: 49.7425, lon: 10.1467 } };
+/** Köln's neighbours the recorded answers link by slug (listNeighbouringPlaces' Leverkusen, Hürth and Frechen), at their points. */
+export const KOELN_NEIGHBOURS: readonly Gemeinde[] = [
+  { name: "Leverkusen", slug: "leverkusen", code: "05316000", at: { lat: 51.03245, lon: 6.98432 } },
+  { name: "Hürth", slug: "huerth", code: "05362028", at: { lat: 50.86948, lon: 6.864 } },
+  { name: "Frechen", slug: "frechen", code: "05362016", at: { lat: 50.90971, lon: 6.81232 } },
+];
 /** Strasbourg, across the Rhine from Kehl: the one foreign position inside Germany's box the world knows, and its reach. */
 const STRASBOURG = { lat: 48.5734, lon: 7.7521 };
 const STRASBOURG_REACH_M = 3_000;
