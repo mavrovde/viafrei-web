@@ -358,11 +358,23 @@ describe("parking and charging: today's card", () => {
 
 // ---------------------------------------------------------------- the sources
 
+/** An HTML fragment's words, as a person reads them: no tags, entities read, spaces folded. */
+const plainText = (h: string): string => h.replace(/<[^>]*>/gu, " ").replace(/&quot;/gu, '"').replace(/&#39;/gu, "'").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
+
 describe("the sources: today's card", () => {
   const c = BLOCKS_COPY.de.station;
-  it("every source the page's answers credit, once, with its Stand where the answer states one; never Tankerkönig", () => {
-    const html = outer(render("de"), "station-sources");
-    const fams = new Set((snap("getStationPage").meta["attribution"] as { family: string }[]).map((a) => a.family));
+  it("the station's record and its platform inventory, once, with its Stand where the answer states one; never Tankerkönig; every other source on its own card", () => {
+    // prod 0.11.7's digest credited here the record, the platform inventory, OpenStreetMap under the places around and
+    // BASt under the junctions (analysis/station-page.ts lines 130–145 at v2.6.65); the live parts credit on their cards
+    const page = render("de");
+    const html = outer(page, "station-sources");
+    const answer = snap("getStationPage") as unknown as { data: { sections: { id: string; sources?: string[] }[] }; meta: { attribution: { family: string; text: string }[] } };
+    const own = new Set(answer.data.sections.filter((x) => x.id === "header" || x.id === "platforms").flatMap((x) => x.sources ?? []));
+    const fams = new Set(answer.meta.attribution.map((a) => a.family).filter((f) => own.has(f)));
+    expect(fams.size).toBeGreaterThan(0);
+    // licence: a source this card leaves to a part still stands on the page with its own line
+    const rest = page.replace(html, "");
+    for (const a of answer.meta.attribution.filter((x) => !own.has(x.family))) expect(plainText(rest), a.family).toContain(plainText(a.text));
     const check = (h: string): void => {
       expect(text(one(h, "h2"))).toBe(c.sources.title);
       expect(text(one(h, ".stpage__lead"))).toBe(c.sources.lead);
