@@ -256,7 +256,7 @@
                         "metres": 1200,
                         "why": null,
                         "exitSlugs": [
-                          "allershausen"
+                          "exit-3-beispielort-ost-3"
                         ]
                       },
                       "direction": {
@@ -584,7 +584,7 @@
                 "publisher": "Fahrplandaten: DELFI e.V., CC BY 4.0, bearbeitet",
                 "text": "Fahrplandaten: DELFI e.V., CC BY 4.0, bearbeitet",
                 "licence": "CC BY 4.0",
-                "licenceUrl": "https://licences.example/cc-by-4-0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
                 "shareAlike": false,
                 "shareAlikeOffer": null,
                 "termsUrl": "https://www.opendata-oepnv.de",
