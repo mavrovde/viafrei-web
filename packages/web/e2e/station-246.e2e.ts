@@ -215,7 +215,9 @@ describe("2.4.6 P0 (a): a part past the page's deadline loads in place", () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     ctx.setDefaultTimeout(2000);
     const page = await ctx.newPage();
-    const res = await page.goto(`${SLOW}${stationPath("de", "koeln-hbf")}`, { waitUntil: "domcontentloaded" });
+    // the English page: the shell keeps the API's answers per language, and the German cards were read (and kept) by
+    // the test before, so only a page whose cards are not held yet asks the held read
+    const res = await page.goto(`${SLOW}${stationPath("en", "koeln-hbf")}`, { waitUntil: "domcontentloaded" });
     expect(res?.status()).toBe(200);
     expect(await page.locator("section#place-cards.stpart--loading").count()).toBe(1);
     await page.waitForSelector("section#place-cards article.pcard", WAIT);
