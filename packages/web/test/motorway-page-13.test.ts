@@ -291,7 +291,10 @@ describe("the motorway page from the API", () => {
     const card = first(html, "#mwk-planned");
     if (card === null) throw new Error("no planned card");
     const title = first(card, ".mwk__t");
-    expect(title === null ? "" : text(title)).toBe(fill(BLOCKS_COPY.en.mw.planned.head, { d: 14 }));
+    // 0.11.7's card: titled by its kind, the window (no end stated: fourteen days) a note inside it
+    expect(title === null ? "" : text(title)).toBe(BLOCKS_COPY.en.mw.cards.kind.planned);
+    const note = first(card, ".mwk__span");
+    expect(note === null ? "" : text(note)).toBe(fill(BLOCKS_COPY.en.mw.planned.head, { d: 14 }));
     const rows = all(card, "li").map((e) => text(e));
     expect(rows).toHaveLength(2);
     // the stretch's junctions by their names and the page's own type words, the window's start; the German

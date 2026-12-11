@@ -342,13 +342,16 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
   const days = d.roadStatus.windowEnd === null ? 14 : Math.max(1, Math.round((Date.parse(d.roadStatus.windowEnd) - at.getTime()) / 86_400_000));
   const rows = d.roadStatus.items.filter((x) => x.status === "planned");
   const t = berlinWhen(lang, at, now);
+  // 0.11.7's card: titled by its kind (a chip of the quiet line stays one short word), the window a note inside it
+  const headNote = `<p class="motorway__note mwk__span">${esc(fill(c.head, { d: days }))}</p>`;
   const body =
-    rows.length === 0
+    headNote +
+    (rows.length === 0
       ? `<p class="pcard__note">${esc(fill(c.none, { d: days, t }))}</p>`
       : `<p class="pcard__note">${esc(fill(c.intro, { t }))}</p>${listHtml(
           rows.map((x, i) => plannedRow(lang, x, i, now)),
-        )}`;
-  return cardHtml(lang, "planned", fill(c.head, { d: days }), rows.length, freshHtml(lang, r, now), body);
+        )}`);
+  return cardHtml(lang, "planned", BLOCKS_COPY[lang].mw.cards.kind.planned, rows.length, freshHtml(lang, r, now), body);
 }
 
 /** The other motorway's page at its own point of the interchange (today's `interchangePointPath`), or its whole page when that point is no named junction. */
