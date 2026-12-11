@@ -534,6 +534,13 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
   .fold > .fold__summary { display: none; }
   .fold::details-content { content-visibility: visible; display: block; }
 }
+/* owner 2026-12-11 ("Fold everything needed", `WEB_FOLD_CREDIT_LINES`): a card whose credit block is too long folds whole,
+   data and credits in one fold (FS1–FS4) that stays closed at every width on a screen, its summary the card's lead and
+   every publisher (FS3); open in print like every fold */
+@media screen and (min-width: 601px) {
+  .fold.fold--long > .fold__summary { display: list-item; }
+  .fold.fold--long:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
+}
 
 /* -------------------------------------------------------------- now --- */
 .reports { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }

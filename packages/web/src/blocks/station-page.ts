@@ -20,7 +20,7 @@ import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCredits, readBlock, showLabel, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stationLiveLoading } from "../lib/station-live.js";
 import { freshHtml } from "./motorway-card.js";
@@ -265,9 +265,9 @@ type StationCardId = "board" | "lifts" | "platforms" | "alerts" | "nearby" | "ar
  * A live card (today's `liveCard`: an article `pcard-station-<id>`). `fresh`: the freshness sign of the read it shows
  * (owner 2026-10-27: every block of the page says how fresh its data is), in its head after the title.
  */
-function card(id: StationCardId, title: string, body: string, foot = "", attention = false, fresh = ""): string {
+function card(lang: Lang, id: StationCardId, title: string, body: string, foot = "", attention = false, fresh = ""): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot" id="pcard-station-${id}-sources">${foot}</footer>`;
-  return `<article class="pcard stpage__card stlive__card pcard--${attention ? "attention" : "ok"}" id="pcard-station-${id}" aria-labelledby="pcard-station-${id}-t"><header class="pcard__head"><h2 class="pcard__title" id="pcard-station-${id}-t">${esc(title)}</h2>${fresh}</header>${body}${f}</article>`;
+  return `<article class="pcard stpage__card stlive__card pcard--${attention ? "attention" : "ok"}" id="pcard-station-${id}" aria-labelledby="pcard-station-${id}-t"><header class="pcard__head"><h2 class="pcard__title" id="pcard-station-${id}-t">${esc(title)}</h2>${fresh}</header>${foldLongCredits(lang, body + f, showLabel(lang, title))}</article>`;
 }
 const leadP = (text: string): string => `<p class="stpage__lead">${esc(text)}</p>`;
 const noteP = (text: string): string => `<p class="stpage__note">${esc(text)}</p>`;
@@ -425,7 +425,7 @@ export function boardCard(lang: Lang, r: BlockRead | null, now: Date, arrivals: 
   const foot = [r === null || dep.families === null ? "" : footOf(lang, r, dep.families), arrivals === null || arrPanel.families === null ? "" : footOf(lang, arrivals, arrPanel.families)];
   // the card is titled by the chosen side (prod 0.11.7's digest `boardCard`): "Ankunft" over the arrivals
   const shown = (f.side === "arr" ? arrivals : r) ?? r ?? arrivals;
-  return card("board", f.side === "arr" ? l.arrivalsTitle : l.boardTitle, body, foot[0] === foot[1] ? foot[0] ?? "" : foot.join(""), false, shown === null ? "" : headSign(lang, shown, now));
+  return card(lang, "board", f.side === "arr" ? l.arrivalsTitle : l.boardTitle, body, foot[0] === foot[1] ? foot[0] ?? "" : foot.join(""), false, shown === null ? "" : headSign(lang, shown, now));
 }
 
 /** A stop's family (the stop place, `de:05315:11211` of `de:05315:11211:1:11`): the station's own is left out, its key names its view. */
@@ -642,7 +642,7 @@ export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null
   if (roads2.foot !== "") feet.push(roads2.foot);
   // the sign of the read it shows first: the stops' departures, else the roads around
   const signOf = stops ?? roads;
-  return card("nearby", k.title, stopsHtml + roads2.html, [...new Set(feet)].join(""), alerted || roads2.count > 0, signOf === null ? "" : headSign(lang, signOf, now));
+  return card(lang, "nearby", k.title, stopsHtml + roads2.html, [...new Set(feet)].join(""), alerted || roads2.count > 0, signOf === null ? "" : headSign(lang, signOf, now));
 }
 
 type Row = Readonly<Record<string, unknown>>;
@@ -670,7 +670,7 @@ export function parkingChargingCard(lang: Lang, parking: BlockRead | null, charg
   const parkingHtml = aroundHalf(lang, now, { title: c.title.parking, none: fill(k.noParking, { d }), r: parking, rows: parkRows }, parkingBody);
   const chargingHtml = aroundHalf(lang, now, { title: c.title.charging, none: fill(k.noCharging, { d }), r: charging, rows: chargeRows }, (rows) => chargingHalfHtml(lang, rows, charging, ev, now, filtered));
   const signOf = parking ?? charging;
-  return card("around", k.title, leadP(fill(k.lead, { d })) + parkingHtml + chargingHtml, "", false, signOf === null ? "" : headSign(lang, signOf, now));
+  return card(lang, "around", k.title, leadP(fill(k.lead, { d })) + parkingHtml + chargingHtml, "", false, signOf === null ? "" : headSign(lang, signOf, now));
 }
 
 type HalfBody = { readonly html: string; readonly shown: readonly Row[] };
@@ -741,12 +741,12 @@ export function liftTracks(position: string): readonly string[] {
 /** The lifts and escalators (`listStationFacilities`): out of service first (the API's order), each with its state. */
 export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const l = BLOCKS_COPY[lang].station.live;
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["facilities"])) return card("lifts", l.liftsTitle, leadP(l.liftsError));
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["facilities"])) return card(lang, "lifts", l.liftsTitle, leadP(l.liftsError));
   const counts = isObj(r.data["counts"]) ? r.data["counts"] : {};
   const out = int(counts["inactive"]) ?? 0;
   const total = out + (int(counts["active"]) ?? 0) + (int(counts["unknown"]) ?? 0);
   const rows = r.data["facilities"].filter(isObj);
-  if (rows.length === 0) return card("lifts", l.liftsTitle, leadP(l.liftsNone) + staleHtml(lang, r, now), footOf(lang, r), false, headSign(lang, r, now));
+  if (rows.length === 0) return card(lang, "lifts", l.liftsTitle, leadP(l.liftsNone) + staleHtml(lang, r, now), footOf(lang, r), false, headSign(lang, r, now));
   const kinds = l.liftKind as Readonly<Record<string, string>>;
   const item = (x: Record<string, unknown>): string => {
     const kind = str(x["kind"]) ?? "other";
@@ -781,7 +781,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
       ? ""
       : `<details class="pcard__more"><summary class="pcard__moresum">${esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: `${String(working.length)} ${l.platformLift.ok}` }))}</summary><div class="pcard__morebody">${list(working)}</div></details>`;
   const body = leadP(fill(l.liftsLead, { n: total })) + (open.length === 0 ? "" : list(open)) + fold + staleHtml(lang, r, now);
-  return card("lifts", l.liftsTitle, body, footOf(lang, r, rows.map((x) => x["sourceFamily"])), out > 0, headSign(lang, r, now));
+  return card(lang, "lifts", l.liftsTitle, body, footOf(lang, r, rows.map((x) => x["sourceFamily"])), out > 0, headSign(lang, r, now));
 }
 
 /** A page section's credit lines: the families it was read from. */
@@ -805,7 +805,7 @@ export function platformsCard(lang: Lang, page: BlockRead, s: StationSections, n
   const p = BLOCKS_COPY[lang].station.platforms;
   const sec = s["platforms"];
   const list = platformsOf(s);
-  if (list.length === 0) return card("platforms", p.title, leadP(p.none), "", false, freshHtml(lang, page, now));
+  if (list.length === 0) return card(lang, "platforms", p.title, leadP(p.none), "", false, freshHtml(lang, page, now));
   const words = p.word as Readonly<Record<string, string>>;
   const fact = (v: unknown): string => {
     const k = typeof v === "string" && v in words ? v : "unknown";
@@ -821,18 +821,18 @@ export function platformsCard(lang: Lang, page: BlockRead, s: StationSections, n
     return `<tr><th scope="row">${esc(name)}</th><td>${esc(height)}</td>${FACTS.map((f) => fact(facts[f])).join("")}</tr>`;
   });
   const body = leadP(fill(p.lead, { n: list.length })) + `<div class="stpage__scroll"><table class="stpage__table">${head}${rows.join("")}</table></div>`;
-  return card("platforms", p.title, body, sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
+  return card(lang, "platforms", p.title, body, sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
 }
 
 /** The disruptions (`service_alerts` of the page): each publisher's headline, the lines it names, at the station or not. */
 export function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now: Date): string {
   const c = BLOCKS_COPY[lang].station;
   const sec = s["service_alerts"];
-  if (sec === undefined || !Array.isArray(sec["alerts"])) return card("alerts", c.live.alertsTitle, leadP(c.live.alertsError));
+  if (sec === undefined || !Array.isArray(sec["alerts"])) return card(lang, "alerts", c.live.alertsTitle, leadP(c.live.alertsError));
   const alerts = sec["alerts"].filter(isObj);
   const asOf = Date.parse(str(sec["asOf"]) ?? "");
   const t = berlinWhen(lang, Number.isNaN(asOf) ? atOf(page) : new Date(asOf), now);
-  if (alerts.length === 0) return card("alerts", c.live.alertsTitle, leadP(fill(c.live.alertsNone, { t })), sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
+  if (alerts.length === 0) return card(lang, "alerts", c.live.alertsTitle, leadP(fill(c.live.alertsNone, { t })), sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
   const items = alerts.map((a) => {
     const lines = arr(a["lines"]).filter((x): x is string => typeof x === "string");
     const where = [...(a["atStation"] === true ? [c.live.alertsAtStation] : []), ...(lines.length === 0 ? [] : [fill(c.alertLines, { lines: lines.join(", ") })])];
@@ -841,7 +841,7 @@ export function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now:
     const head = lang === "de" ? esc(str(a["header"]) ?? "") : esc(BLOCKS_COPY[lang].state.alert.alert);
     return `<li><strong>${head}</strong>${where.length === 0 ? "" : ` <span class="stpage__note">· ${esc(where.join(" · "))}</span>`}</li>`;
   });
-  return card("alerts", c.live.alertsTitle, `<ul class="stpage__list">${items.join("")}</ul>`, sectionFoot(lang, page, sec), true, freshHtml(lang, page, now));
+  return card(lang, "alerts", c.live.alertsTitle, `<ul class="stpage__list">${items.join("")}</ul>`, sectionFoot(lang, page, sec), true, freshHtml(lang, page, now));
 }
 
 const FLAG_SYM: Readonly<Record<string, string>> = {

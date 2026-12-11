@@ -7,7 +7,7 @@
  */
 import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, type BlockRead } from "./common.js";
+import { berlinWhen, foldLongCredits, showLabel, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 
 /** The freshness sign's shape by state (today's `FRESH_ICONS`): a symbol of the page's sprite (`iconSprite`). */
@@ -30,7 +30,7 @@ export function cardHtml(lang: Lang, kind: string, title: string, n: number | nu
   const count = n === null ? "" : `<data class="mwk__n" value="${String(n)}">${esc(plural(lang, c.cards.entries, n))}</data>`;
   const attrs = `id="mwk-${kind}" aria-labelledby="mwk-${kind}-t"${o.nosnippet === true ? " data-nosnippet" : ""}`;
   const cls = o.cls === undefined ? "pcard mwk" : `pcard mwk ${o.cls}`;
-  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${body}${o.foot ?? ""}</section>`;
+  return `<section class="${cls}" ${attrs}><header class="pcard__head mwk__head"><h3 class="pcard__title mwk__t" id="mwk-${kind}-t">${esc(title)}</h3>${count}${fresh}</header>${foldLongCredits(lang, body + (o.foot ?? ""), showLabel(lang, title))}</section>`;
 }
 
 export const listHtml = (rows: readonly string[]): string => `<ul class="pcard__list motorway__list">${rows.join("")}</ul>`;
