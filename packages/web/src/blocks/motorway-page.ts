@@ -938,15 +938,16 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const c = BLOCKS_COPY[lang].mw.page;
   const words = BLOCKS_COPY[lang].mw;
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
-  const nowKind = exit === null ? roadNowKind(d, cond.stale) : exitNowKind(d, cond.stale);
+  // an exit page's cards and map list the junction's own rows; its head and Ampel keep the road's read
+  const dRows = exit === null || junctions === null ? d : stretchConditionsOf(d, junctions, exit.id);
+  // the title's lead at an exit is what is reported AT it (0.11.7's `exitNowTitle`): the junction's own rows, never the road's
+  const nowKind = exit === null ? roadNowKind(d, cond.stale) : exitNowKind(dRows, cond.stale);
   // the title leads with what is reported now (the road's, or at the exit "A3 AS Passau-Nord"), else the evergreen one
   const title =
     nowKind !== null ? nowTitle(lang, exit === null ? road : `${road} ${exit.name}`, nowKind) : exit !== null ? fill(words.exitSeo.title, { road, exit: exit.name }) : fill(words.seo.title, { road });
   const description = motorwayDescription(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;
-  // an exit page's cards and map list the junction's own rows; its head and Ampel keep the road's read
-  const dRows = exit === null || junctions === null ? d : stretchConditionsOf(d, junctions, exit.id);
   const placed = placedOf(dRows);
   const junctionHref: JunctionHref = (name, no) => {
     const j = junctionOfName(junctions, name, no);
