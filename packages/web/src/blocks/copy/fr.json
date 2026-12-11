@@ -1580,6 +1580,7 @@
     "indexTitle": "Les 16 Länder allemands : autoroutes en ce moment",
     "indexDescription": "Les 16 Länder allemands avec les signalements sur leurs autoroutes, état au {stand}.",
     "indexLead": "Les 16 Länder allemands, chacun avec sa propre page : les autoroutes en ce moment, les plus grandes villes et les Länder voisins.",
+    "indexMap": "Carte des 16 Länder, chacun avec son feu",
     "indexNothing": "rien de signalé",
     "firstLine": "Autoroutes en {land} : {counts}",
     "roads": "Routes",

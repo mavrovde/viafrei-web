@@ -1626,6 +1626,7 @@
     "indexTitle": "16 německých spolkových zemí: dálnice teď",
     "indexDescription": "Všech 16 spolkových zemí s hlášeními na jejich dálnicích, stav k {stand}.",
     "indexLead": "16 německých spolkových zemí, každá s vlastní stránkou: dálnice teď, největší města a sousední spolkové země.",
+    "indexMap": "Mapa 16 spolkových zemí, každá se svým semaforem",
     "indexNothing": "nic hlášeno",
     "firstLine": "Dálnice v {land}: {counts}",
     "roads": "Silnice",

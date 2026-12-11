@@ -1580,6 +1580,7 @@
     "indexTitle": "I 16 Länder tedeschi: autostrade ora",
     "indexDescription": "Tutti i 16 Länder tedeschi con le segnalazioni sulle loro autostrade, aggiornato al {stand}.",
     "indexLead": "I 16 Länder tedeschi, ognuno con la sua pagina: le autostrade ora, le città più grandi e i Länder confinanti.",
+    "indexMap": "Mappa dei 16 Länder, ciascuno con il suo semaforo",
     "indexNothing": "nulla di segnalato",
     "firstLine": "Autostrade in {land}: {counts}",
     "roads": "Strade",

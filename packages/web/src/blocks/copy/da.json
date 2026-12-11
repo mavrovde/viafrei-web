@@ -1579,6 +1579,7 @@
     "indexTitle": "De 16 tyske delstater: motorveje nu",
     "indexDescription": "Alle 16 tyske delstater med meldingerne på deres motorveje, status {stand}.",
     "indexLead": "De 16 tyske delstater, hver med sin egen side: motorvejene nu, de største byer og nabodelstaterne.",
+    "indexMap": "Kort over de 16 delstater, hver med sin lampe",
     "indexNothing": "intet meldt",
     "firstLine": "Motorveje i {land}: {counts}",
     "roads": "Veje",

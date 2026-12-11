@@ -1579,6 +1579,7 @@
     "indexTitle": "Almanya'nın 16 eyaleti: otoyollar şimdi",
     "indexDescription": "Otoyollarındaki bildirimlerle 16 eyaletin tamamı, durum {stand}.",
     "indexLead": "Almanya'nın 16 eyaleti, her biri kendi sayfasıyla: şimdi otoyollar, en büyük şehirler ve komşu eyaletler.",
+    "indexMap": "16 eyaletin haritası, her biri kendi lambasıyla",
     "indexNothing": "bildirim yok",
     "firstLine": "{land} otoyolları: {counts}",
     "roads": "Yollar",

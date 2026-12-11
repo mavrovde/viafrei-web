@@ -1579,6 +1579,7 @@
     "indexTitle": "Die 16 Bundesländer: Autobahnen jetzt",
     "indexDescription": "Alle 16 Bundesländer mit den Meldungen auf ihren Autobahnen, Stand {stand}.",
     "indexLead": "Die 16 Bundesländer, jedes mit seiner eigenen Seite: die Autobahnen jetzt, die größten Städte und die Nachbarländer.",
+    "indexMap": "Karte der 16 Bundesländer, jedes mit seiner Ampel",
     "indexNothing": "nichts gemeldet",
     "firstLine": "Autobahnen in {land}: {counts}",
     "roads": "Straßen",

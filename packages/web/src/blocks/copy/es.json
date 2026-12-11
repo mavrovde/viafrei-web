@@ -1580,6 +1580,7 @@
     "indexTitle": "Los 16 Länder alemanes: autopistas ahora",
     "indexDescription": "Los 16 Länder alemanes con los avisos en sus autopistas, situación a {stand}.",
     "indexLead": "Los 16 Länder alemanes, cada uno con su propia página: las autopistas ahora, las ciudades más grandes y los Länder vecinos.",
+    "indexMap": "Mapa de los 16 estados federados, cada uno con su semáforo",
     "indexNothing": "nada notificado",
     "firstLine": "Autopistas en {land}: {counts}",
     "roads": "Carreteras",

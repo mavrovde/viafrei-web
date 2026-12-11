@@ -1659,6 +1659,7 @@
     "indexTitle": "16 krajów związkowych Niemiec: autostrady teraz",
     "indexDescription": "Wszystkie 16 krajów związkowych ze zgłoszeniami na ich autostradach, stan na {stand}.",
     "indexLead": "16 krajów związkowych Niemiec, każdy z własną stroną: autostrady teraz, największe miasta i sąsiednie kraje związkowe.",
+    "indexMap": "Mapa 16 krajów związkowych, każdy z własnym sygnalizatorem",
     "indexNothing": "nic nie zgłoszono",
     "firstLine": "Autostrady w {land}: {counts}",
     "roads": "Drogi",

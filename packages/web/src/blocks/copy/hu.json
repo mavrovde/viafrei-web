@@ -1579,6 +1579,7 @@
     "indexTitle": "A 16 német tartomány: autópályák most",
     "indexDescription": "Mind a 16 német tartomány az autópályáik bejelentéseivel, állapot: {stand}.",
     "indexLead": "A 16 német tartomány, mindegyik saját oldallal: az autópályák most, a legnagyobb városok és a szomszédos tartományok.",
+    "indexMap": "A 16 tartomány térképe, mindegyik a saját lámpájával",
     "indexNothing": "nincs bejelentés",
     "firstLine": "Autópályák itt: {land}: {counts}",
     "roads": "Utak",
