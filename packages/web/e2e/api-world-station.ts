@@ -329,6 +329,23 @@ const ATTRIBUTION: ReadonlyMap<string, unknown> = (() => {
   take(JSON.parse(readFileSync(new URL("../test/fixtures/api-unrecorded.json", import.meta.url), "utf8")));
   return out;
 })();
+/** A contract example's stand-in licence address (`https://licences.example/...`), never one the API serves. */
+const PLACEHOLDER_LICENCE = /^https:\/\/licences\.example\//u;
+
+/**
+ * An answer's credit rows as the API serves them: a row the contract's example writes with its stand-in licence address
+ * is the family's recorded row (the API's register: its real licence and terms), when one was recorded; every other row
+ * is kept as it came.
+ */
+export function servedCredits(rows: readonly unknown[]): readonly unknown[] {
+  return rows.map((r) => {
+    const row = r as Record<string, unknown>;
+    if (typeof row["licenceUrl"] !== "string" || !PLACEHOLDER_LICENCE.test(row["licenceUrl"])) return r;
+    const own = ATTRIBUTION.get(String(row["family"])) as Record<string, unknown> | undefined;
+    return own !== undefined && typeof own["licenceUrl"] === "string" && !PLACEHOLDER_LICENCE.test(own["licenceUrl"]) ? own : r;
+  });
+}
+
 /** The credit rows of the families an answer's rows name, for its `meta.attribution`. */
 export const attributionOf = (data: unknown): readonly unknown[] => stationFamilies(data).flatMap((f) => (ATTRIBUTION.has(f) ? [ATTRIBUTION.get(f)] : []));
 
