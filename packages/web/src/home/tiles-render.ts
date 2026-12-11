@@ -16,6 +16,7 @@
 import { agePill, creditLine as creditFrame, esc, landNameOf, motorwayBadge, raw, tileFigure, tileHead, tileNote, tileShell, type Html, type RenderedState } from "@viafrei/design";
 import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
+import { CLARITY_STOP_CLASS } from "../analytics/clarity.js";
 import { MOTORWAY_REGISTER, motorwayPath } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
 import { slugify } from "../site/slug.js";
@@ -278,6 +279,8 @@ type Piece = {
   /** Credit HTML written by the tile itself (a places tile's source rows); the families are still `credits`. */
   readonly creditHtml?: string;
   readonly note?: string;
+  /** Extra class tokens on the tile's root (#717 C-4: the fuel tile's Clarity stop marker). */
+  readonly marker?: string;
 };
 
 function section(id: string, c: RenderContext, p: Piece): Rendered {
@@ -291,6 +294,7 @@ function section(id: string, c: RenderContext, p: Piece): Rendered {
     body: raw(p.body),
     credits: (p.creditHtml ?? creditsHtml(c, p.credits)) === "" ? [] : [raw((p.creditHtml ?? creditsHtml(c, p.credits)) + looseNotes(c))],
     ...(p.outcome === "ok" ? {} : { attrs: { "data-outcome": p.outcome } }),
+    ...(p.marker === undefined ? {} : { marker: p.marker }),
   });
   return { html, credits: p.credits.map((a) => a.family), sourceUrls: sourceUrlsOf(p.credits), state: p.state, outcome: p.outcome };
 }
@@ -638,7 +642,7 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   const creditHtml = n.attribution
     .map((a, i) => String(creditFrame({ body: raw(link === null ? s(a) : `<a href="${s(link)}" rel="license noopener noreferrer">${s(a)}</a>`), after: raw(i === 0 ? note : ""), ...(i === 0 && note !== "" ? { modifier: "credit--fuel" } : {}) })))
     .join("");
-  const r = section("fuel", c, { title, outcome: "ok", state: "ok", seen: null, figure: { value: euro(lang, first.cheapestEur), unit: HOME_COPY[lang].fuelWords?.grades[first.grade] ?? first.grade }, body, credits: [], creditHtml });
+  const r = section("fuel", c, { title, outcome: "ok", state: "ok", seen: null, figure: { value: euro(lang, first.cheapestEur), unit: HOME_COPY[lang].fuelWords?.grades[first.grade] ?? first.grade }, body, credits: [], creditHtml, marker: CLARITY_STOP_CLASS });
   return { ...r, credits: ["tankerkoenig"] };
 }
 
