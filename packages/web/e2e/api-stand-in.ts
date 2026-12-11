@@ -156,6 +156,22 @@ const bodyOf = (req: IncomingMessage): Promise<string> =>
     req.on("error", reject);
   });
 
+/** GET /v1/germany/now with the named topics answered as a read that failed: `unavailable`, no figures, no sources. */
+function withUnanswered(body: unknown, topics: readonly string[]): unknown {
+  if (typeof body !== "object" || body === null) return body;
+  const data = (body as { readonly data?: { readonly topics?: Record<string, Record<string, unknown>> } }).data;
+  if (data?.topics === undefined) return body;
+  const all = { ...data.topics };
+  for (const k of topics) {
+    const t = all[k];
+    if (t === undefined) continue;
+    const rest: Record<string, unknown> = { ...t };
+    delete rest["figures"];
+    all[k] = { ...rest, outcome: "unavailable", sources: [] };
+  }
+  return { ...body, data: { ...data, topics: all } };
+}
+
 /** The road reads (#1027): the road catalogue and each road's situations, both answered with nothing (`empty`) or a 503 (`down`). */
 /** Every credit line of an answer (`meta.attribution`, `meta.credits`) a recorded line names, with its recorded licence address. */
 function withRecordedLicences(body: Envelope): Envelope {
@@ -175,7 +191,7 @@ function withRecordedLicences(body: Envelope): Envelope {
 
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly nowUnanswered?: readonly string[] } = {}): Promise<ApiStandIn> {
   // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
   setMotorwayScale(o.scale === "production");
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
@@ -251,7 +267,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const credits = body.meta?.["attribution"];
           const credited = Array.isArray(credits) ? { ...body, meta: { ...body.meta, attribution: servedCredits(credits) } } : body;
           // a German read: the API's own notes in German, as the contract's `lang` says (the recordings are English)
-          const served = url.searchParams.get("lang") === "de" ? inGerman(credited) : credited;
+          const german = url.searchParams.get("lang") === "de" ? inGerman(credited) : credited;
+          // `nowUnanswered`: the home's topics the API could not read this time (a failed read: `unavailable`, no figures)
+          const served = pathname === "/v1/germany/now" && o.nowUnanswered !== undefined ? withUnanswered(german, o.nowUnanswered) : german;
           res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" });
           // and a recorded line (in `meta.attribution` and `meta.credits`) carries its recorded licence address
           res.end(JSON.stringify(withRecordedLicences(served)));

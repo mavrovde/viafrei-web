@@ -83,11 +83,16 @@ function atJunctionHtml(lang: Lang, j: LayerJunction | null): string {
   return j === null ? esc(c.along) : esc(fill(c.at, { junction: "\u0000" })).replace("\u0000", () => junctionNameHtml(lang, j.name));
 }
 
-/** The answer's credit lines for the families of the rows shown, each family once. */
-export function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
+/** The answer's credit lines for the families of the rows shown, each family once, as plain lines (no disclosure). */
+export function creditLinesFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
   const ctx = contextOf(lang, r);
-  const lines = r.meta.attribution.filter((a, i, all) => families.has(a.family) && all.findIndex((b) => b.family === a.family) === i).map((a: Attribution) => creditLine(ctx, a));
-  return lines.length === 0 ? "" : sourcesFoot(lang, lines.join(""));
+  return r.meta.attribution.filter((a, i, all) => families.has(a.family) && all.findIndex((b) => b.family === a.family) === i).map((a: Attribution) => creditLine(ctx, a)).join("");
+}
+
+/** The answer's credit lines for the families of the rows shown, each family once, under the sources disclosure. */
+export function creditsFor(lang: Lang, r: BlockRead, families: ReadonlySet<string>): string {
+  const lines = creditLinesFor(lang, r, families);
+  return lines === "" ? "" : sourcesFoot(lang, lines);
 }
 
 /** The ODbL offer under a block of OpenStreetMap rows (today's `odbl.offer`, the Impressum linked). */
