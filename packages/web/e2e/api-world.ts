@@ -15,6 +15,7 @@ import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, m
 import { frameOf } from "../src/blocks/state-map.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
+import { autohofCharging, autohofFuel, ENERGY_REQUESTS } from "./api-world-energy.js";
 import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
 
@@ -134,6 +135,13 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const o = placeOverview(decodeURIComponent(ov[1]!));
     return o === undefined ? undefined : "status" in o ? { status: 404, data: null } : { merge: true, data: o };
   }
+  // #1188: the Autohof's charging site and fuel station by their page slugs
+  const en = /^\/v1\/(charging|fuel)-options\/([^/]+)$/.exec(path);
+  if (en !== null) {
+    const id = decodeURIComponent(en[2]!);
+    const data = en[1] === "charging" ? autohofCharging(id) : autohofFuel(id);
+    if (data !== undefined) return { merge: true, data };
+  }
   if (path === "/v1/location") {
     const outside = locationOutside(q.get("at"));
     if (outside !== undefined) return { merge: true, data: outside };
@@ -252,4 +260,5 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
   ...STATION_REQUESTS,
   ...PLACE_REQUESTS,
   ...PLACES_REQUESTS,
+  ...ENERGY_REQUESTS,
 ];

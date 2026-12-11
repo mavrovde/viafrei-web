@@ -46,7 +46,7 @@ const WEHLHEIDEN = {
 /** GET /v1/places/{slug}/overview: a catalogue place's (or Teststadt's) own name and point; 404 for a slug the API knows not; Köln's the mock's. */
 export function placeOverview(slug: string): { readonly status: 404 } | { readonly place: Record<string, unknown> } | undefined {
   if (slug === KOELN) return undefined;
-  const g = [...PLACES, TESTSTADT, KEHL].find((p) => p.slug === slug);
+  const g = [...PLACES, TESTSTADT, KEHL, KITZINGEN].find((p) => p.slug === slug);
   if (g === undefined) return { status: 404 };
   return { place: { id: g.code, name: g.name, kind: "municipality", location: g.at, sourceFamily: "geonames" } };
 }
@@ -56,6 +56,8 @@ export function placeOverview(slug: string): { readonly status: 404 } | { readon
  * a Gemeinde with its own page.
  */
 const KEHL: Gemeinde = { name: "Kehl", slug: "kehl", code: "08317057", at: { lat: 48.5728, lon: 7.8156 } };
+/** #1188: Kitzingen, the town of the Autohof (`api-world-energy.ts`), a Gemeinde at the Autohof's point. */
+const KITZINGEN: Gemeinde = { name: "Kitzingen", slug: "kitzingen", code: "09675139", at: { lat: 49.7425, lon: 10.1467 } };
 /** Strasbourg, across the Rhine from Kehl: the one foreign position inside Germany's box the world knows, and its reach. */
 const STRASBOURG = { lat: 48.5734, lon: 7.7521 };
 const STRASBOURG_REACH_M = 3_000;
@@ -87,6 +89,7 @@ export function locationGemeinde(at: string | null): Record<string, unknown> | u
   const [lat, lon] = (at ?? "").split(",").map(Number);
   if (lat === undefined || lon === undefined || Number.isNaN(lat) || Number.isNaN(lon)) return undefined;
   const here = { lat, lon };
+  if (metres(here, KITZINGEN.at) <= PLANTED_REACH_M) return { name: KITZINGEN.name, slug: KITZINGEN.slug, code: KITZINGEN.code, inside: true, kreis: "Kitzingen", bezirk: "Unterfranken", sourceFamily: "bkg_gvisys" };
   if (metres(here, KEHL.at) <= PLANTED_REACH_M) return { name: KEHL.name, slug: KEHL.slug, code: KEHL.code, inside: true, kreis: "Ortenaukreis", bezirk: "Freiburg", sourceFamily: "bkg_gvisys" };
   const near = PLACES.map((p) => ({ p, m: metres(here, p.at) })).sort((a, b) => a.m - b.m)[0];
   const koeln = PLACES.find((p) => p.slug === KOELN)!;
@@ -179,6 +182,7 @@ export const PLACES_REQUESTS: readonly { readonly template: string; readonly url
   { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210", only: "municipality" },
   { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210", only: "mayLieOutsideGermany" },
   { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210", only: "gemeinde" },
+  { template: "/v1/location", url: "/v1/location?at=49.74250,10.14670", only: "gemeinde" },
   { template: "/v1/location", url: "/v1/location?at=48.85660,2.35220", only: "municipality" },
   { template: "/v1/places", url: "/v1/places?geoname_id=2891122&limit=1" },
   { template: "/v1/places", url: "/v1/places?q=wehl&kind=locality&limit=5" },
