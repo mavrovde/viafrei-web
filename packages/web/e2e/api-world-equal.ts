@@ -282,5 +282,8 @@ export function equalOver(body: Envelope, path: string, q: URLSearchParams, now:
   if (path === "/v1/weather-risk") return weather(body, now);
   if (path === "/v1/speed-cameras") return speed(body);
   if (path === "/v1/stop-boards" && Number(q.get("radius_m") ?? "0") >= PLACE_STOPS_M) return stops(body, q);
+  // the stations near Köln Hbf: none, as the v0.11.7 fixture answered the station page's neighbour statement
+  // (`STATION_EMPTY`, line 1422: `STATION_NEIGHBOURS_SQL`); its connections card listed no station
+  if (path === "/v1/stations" && Array.isArray(body.data)) return { ...body, data: [] };
   return body;
 }
