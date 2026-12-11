@@ -1609,13 +1609,28 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date): string {
 }
 
 /** The planned speed enforcement: the official sites the city publishes and OpenStreetMap's, each with its kind and limit. */
+const squashed = (t: string): string => t.replace(/\s+/gu, " ").trim();
+/** ViaFrei's speed-camera notice as the API says it (German for a German read, else English). */
+const SPEED_NOTICES: ReadonlySet<string> = new Set([BLOCKS_COPY.de.place.speed.notice, BLOCKS_COPY.en.place.speed.notice].map(squashed));
+
+/**
+ * The speed card's read without its own notice among the answer's notes: the card prints the notice as its lead, so its
+ * foot does not say it a second time (prod 0.11.7's `speedPiece`: the notice once, as the intro; the credits without it).
+ */
+function withoutSpeedNotice(r: BlockRead): BlockRead {
+  const keep = (l: readonly string[]): string[] => l.filter((n) => !SPEED_NOTICES.has(squashed(n)));
+  const m = r.meta;
+  const byFamily = Object.fromEntries(Object.entries(m.notesByFamily).map(([f, n]) => [f, { condition: keep(n.condition), purpose: keep(n.purpose) }]));
+  return { ...r, meta: { ...m, notes: { ...m.notes, condition: keep(m.notes.condition), purpose: keep(m.notes.purpose) }, notesByFamily: byFamily } };
+}
+
 function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang].place;
   const s = c.speed;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return errorCard(lang, "speed", c.title.speed);
   const rows = [...speedRowsOn(arr(r.data["official"]), now), ...arr(r.data["osm"])].filter(isObj).slice(0, PLACE_LIMITS.speed);
   const d = ring(lang, PLACE_RINGS_M.speed);
-  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + staleHtml(lang, r, now), footOf(lang, r, rows));
+  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
   const items = rows.map((x) => {
     const kind = str(x["kind"]);
     const enforces = str(x["enforces"]);
@@ -1631,7 +1646,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
     ].filter((t) => t !== "");
     return `<li>${parts.join(" · ")}</li>`;
   });
-  return cardHtml("speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml("speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + list(items) + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
 }
 
 /**
