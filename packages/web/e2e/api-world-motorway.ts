@@ -198,7 +198,8 @@ const kmOf = (points: readonly PointRow[]): ReadonlyMap<number, number> => {
 /** A junction's kind as the LCL types it: an Autobahnkreuz (stcd 2) an interchange, every other junction a junction. */
 const kindOf = (p: PointRow): "interchange" | "junction" => (p.stcd === 2 ? "interchange" : "junction");
 /** Its name as the register signs it: the AK/AS prefix and the LCL name. */
-const signed = (p: PointRow): string => `${p.stcd === 2 ? "AK" : "AS"} ${p.name}`;
+/** A junction's name as the API answers it: the bare LCL name, its type a separate `kind` (the contract's examples: "Falkensee"). */
+const signed = (p: PointRow): string => p.name;
 /** The Land of a point: its Gemeinde key's first two digits, where the LCL names one. */
 const stateOf = (p: PointRow): string | null => p.gemeinde_ags?.slice(0, 2) ?? null;
 
