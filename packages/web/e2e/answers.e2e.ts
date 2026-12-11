@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { startMcpStub } from "../test/mcp-stub.js";
+import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 
 const PORT = 8807;
 let browser: Browser;
@@ -28,8 +28,10 @@ beforeAll(async () => {
   stub = await startApiStandIn();
   // #744: with production's live assistant answers, so the "Heute" pairs are held to the same rule as every question
   asks = await startMcpStub();
-  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, WEB_MCP_URL: asks.url });
-});
+  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, WEB_MCP_URL: asks.url, ...EXAMPLES_FIRST_PASS_ENV });
+  // the shell holds the examples from its first pass on, as a running site does
+  await examplesHeld(`http://127.0.0.1:${String(PORT)}`, asks);
+}, 30_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();

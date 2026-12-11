@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { connectMcp, type McpCallResult } from "../src/lib/mcp-client.js";
-import type { ExamplesDeps } from "../src/lib/site-examples.js";
+import { SITE_EXAMPLES, type ExamplesDeps } from "../src/lib/site-examples.js";
 
 type Held = { readonly tool: string; readonly args: Readonly<Record<string, unknown>>; readonly result?: McpCallResult; readonly resultFrom?: string; readonly _meta?: Readonly<Record<string, unknown>> };
 const read = (name: string): unknown => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
@@ -111,3 +111,24 @@ export async function startMcpStub(ageMinutes = 4, sourcesOf: Readonly<Record<st
 export function stubDeps(url: string, ageMinutes: number): ExamplesDeps {
   return { connect: () => connectMcp({ url, clientName: "viafrei-site-examples", clientVersion: "1.0.0", timeoutMs: 5_000 }), now: () => Date.now() - ageMinutes * 60_000 };
 }
+
+/**
+ * A built shell's example store, started and filled from the stub, for a browser suite that reads its examples: the
+ * shell holds no answer until its first pass, `WEB_EXAMPLES_FIRST_DELAY_MS` after the first page that shows one
+ * (`lib/site-examples.ts`). Start the shell with {@link EXAMPLES_FIRST_PASS_ENV}; this asks a page that shows the
+ * examples (so the store starts) and waits until the pass has asked the stub every question, and a moment more for the
+ * last answer to be held. Throws when the pass did not come — a suite then reads nothing, never passes on nothing.
+ */
+export async function examplesHeld(base: string, stub: McpStub, timeoutMs = 15_000): Promise<void> {
+  const before = stub.calls.length;
+  await (await fetch(`${base}/de/business`)).text();
+  const until = Date.now() + timeoutMs;
+  while (stub.calls.length - before < SITE_EXAMPLES.length) {
+    if (Date.now() > until) throw new Error(`the shell's example store asked ${String(stub.calls.length - before)} of ${String(SITE_EXAMPLES.length)} questions within ${String(timeoutMs)} ms`);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await new Promise((r) => setTimeout(r, 250));
+}
+
+/** The shell's first example pass at the soonest the settings allow (3 s), for {@link examplesHeld}. */
+export const EXAMPLES_FIRST_PASS_ENV = { WEB_EXAMPLES_FIRST_DELAY_MS: "3000" } as const;
