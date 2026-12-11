@@ -73,8 +73,11 @@ describe("2.5.8 (AC 4) the nearest spellings", () => {
 });
 
 describe("#1158 the header's station lines carry their point", () => {
-  it("pointKey: the island's key, six decimals at most; null out of range", () => {
-    expect(pointKey(50.9430312345, 6.9587)).toBe("pt:50.943031,6.9587");
+  it("pointKey: the island's key as 0.11.7's digest picked it, five decimals, off the cell grid; null out of range", () => {
+    expect(pointKey(50.9430312345, 6.9587)).toBe("pt:50.94303,6.9587");
+    expect(pointKey(50.94303, 6.958729)).toBe("pt:50.94303,6.95873");
+    // a point on a cell's centre is nudged off it, so it names itself
+    expect(pointKey(50.945, 6.9525)).toBe("pt:50.94501,6.9525");
     expect(pointKey(null, 6)).toBeNull();
     expect(pointKey(100, 6)).toBeNull();
   });
@@ -84,7 +87,7 @@ describe("#1158 the header's station lines carry their point", () => {
     const { cache } = apiOf({ listMotorways: motorways([]), listStations: () => ok({ ...list, data: [row] }) });
     const html = (await headerSuggest("de", "Köln Hbf", { cache })) ?? "";
     const line = all(html, "a.place-opt").find((x) => x.attrs.href === "/de/station/koeln-hbf");
-    expect(line?.attrs["data-at"]).toBe("pt:50.943029,6.958729");
+    expect(line?.attrs["data-at"]).toBe("pt:50.94303,6.95873");
     expect(line?.attrs["data-kind"]).toBe("station");
     const { cache: down } = apiOf({ listMotorways: motorways([]), listStations: () => ({ status: 503, body: { type: "about:blank", title: "down", status: 503 } }) });
     const plain = all((await headerSuggest("de", "Köln Hbf", { cache: down })) ?? "", "a.place-opt").find((x) => x.attrs.href === "/de/station/koeln-hbf");
