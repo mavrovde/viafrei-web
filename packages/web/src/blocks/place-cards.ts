@@ -1176,14 +1176,50 @@ type RoadRow = { readonly s: Situation; readonly anchor: string };
 /**
  * The road read's rows with their anchors, split between the roads card and the motorways card (#715), each card's
  * first `PLACE_LIMITS.roads`; none when the read failed. The anchors are the whole answer's, so a row keeps its anchor
- * whichever card lists it.
+ * whichever card lists it. `listed` is the roads card's rows as prod 0.11.7 listed them (`roadListedOf`); `roads` stays
+ * every row, for the counted line (#1310 B3: what the radius holds, never only the listed rows).
  */
-function roadRowsOf(r: BlockRead | null): { readonly roads: readonly RoadRow[]; readonly motorways: readonly RoadRow[] } | null {
+function roadRowsOf(r: BlockRead | null, at: Point | null = null): { readonly roads: readonly RoadRow[]; readonly listed: readonly RoadRow[]; readonly motorways: readonly RoadRow[] } | null {
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["situations"])) return null;
   const all = r.data["situations"].filter(isObj) as unknown as readonly Situation[];
   const anchors = roadAnchorsOf(all);
   const rows = all.map((s, i) => ({ s, anchor: anchors[i]! }));
-  return { roads: rows.filter((x) => !isAutobahnCardRow(x.s)).slice(0, PLACE_LIMITS.roads), motorways: rows.filter((x) => isAutobahnCardRow(x.s)).slice(0, PLACE_LIMITS.roads) };
+  const roads = rows.filter((x) => !isAutobahnCardRow(x.s)).slice(0, PLACE_LIMITS.roads);
+  return { roads, listed: roadListedOf(roads, at), motorways: rows.filter((x) => isAutobahnCardRow(x.s)).slice(0, PLACE_LIMITS.roads) };
+}
+
+/** The kinds that ask for attention (the main app's `ATTENTION_KINDS`): the nearest of them is listed even when it is not among the first rows. */
+const ROAD_ATTENTION_KINDS: ReadonlySet<Situation["kind"]> = new Set(["closure", "accident", "jam"]);
+/** A text that starts with a motorway number: `A1`, `A 3`, `BAB 7` (the main app's `MOTORWAY_WORDS`). */
+const MOTORWAY_WORDS = /^(?:BAB\s?|A\s?)\d{1,3}(?!\d)/u;
+/**
+ * A street message (#711 C2, the main app's `isStreetMessage`): one on no motorway — neither its road number nor, when
+ * the publisher gave none, its headline starts with an `A…` number.
+ */
+const isStreetRow = (s: Situation): boolean => ((s.road ?? null) !== null ? !MOTORWAY_WORDS.test(s.road ?? "") : !MOTORWAY_WORDS.test(s.headline.trim()));
+
+/**
+ * The roads card's rows as prod 0.11.7 listed them (the main app's `roadSelection`, #564, #711): the rows with a point,
+ * nearest first, inside the ring of the nearest (`PLACE_RINGS`); the first `PLACE_SHOWN`, then the nearest closure,
+ * accident or jam when none of those is one, and the nearest street message when none of them is one. A place whose
+ * point is not known keeps the API's order under the same rule.
+ */
+function roadListedOf(rows: readonly RoadRow[], at: Point | null): readonly RoadRow[] {
+  const placed = rows
+    .map((x, i) => ({ x, i, m: at === null ? 0 : x.s.location === null ? null : metresBetween(at, x.s.location) }))
+    .filter((y): y is { x: RoadRow; i: number; m: number } => y.m !== null)
+    .sort((a, b) => a.m - b.m || a.i - b.i);
+  const nearest = placed[0];
+  if (nearest === undefined) return [];
+  const ring = PLACE_RINGS.find((d) => nearest.m <= d) ?? PLACE_RINGS[2];
+  const inRing = placed.filter((y) => y.m <= ring).map((y) => y.x);
+  const listed = inRing.slice(0, PLACE_SHOWN);
+  for (const want of [(s: Situation): boolean => ROAD_ATTENTION_KINDS.has(s.kind), isStreetRow]) {
+    if (listed.some((x) => want(x.s))) continue;
+    const extra = inRing.find((x) => want(x.s));
+    if (extra !== undefined) listed.push(extra);
+  }
+  return listed;
 }
 
 /** A card's road rows as the place page lists them: the shared entry, each under its anchor. */
@@ -1207,9 +1243,9 @@ function roadItems(lang: Lang, r: BlockRead, rows: readonly RoadRow[], page: str
  * prod web 0.11.7 printed it (`messageTextHtml`): on another language's page linked to its row on the German page of
  * `page` (the same rows in the same order in every language), and the translation's note under the list.
  */
-function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | null): string {
+function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | null, at: Point | null): string {
   const c = BLOCKS_COPY[lang].place;
-  const split = roadRowsOf(r);
+  const split = roadRowsOf(r, at);
   if (r === null || split === null) return errorCard(lang, "roads", c.title.roads);
   const rows = split.roads.map((x) => x.s);
   const d = ring(lang, PLACE_RINGS_M.roads);
@@ -1218,8 +1254,8 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
   if (rows.length === 0) return cardHtml("roads", c.title.roads, lead(fill(c.roads.clear, { d })) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry));
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
   const counts = fill(c.roads.counts, { c: n((s) => s.kind === "closure"), j: n((s) => s.kind === "jam" || s.kind === "accident"), w: n((s) => s.kind === "roadworks"), d: fill(c.ring, { d }) });
-  const items = roadItems(lang, r, split.roads, page);
-  const note = translatedNoteHtml(lang, rows);
+  const items = roadItems(lang, r, split.listed, page);
+  const note = translatedNoteHtml(lang, split.listed.map((x) => x.s));
   return cardHtml("roads", c.title.roads, lead(counts) + list(items) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
 }
 
@@ -1780,7 +1816,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml("fuel", c.title.fuel, o.fuel)),
     parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null),
     // a point's rows are not its Gemeinde's: only a place's own cards link their rows to its German page
-    roads: () => roadsCard(lang, reads.roads, o.now, o.slug),
+    roads: () => roadsCard(lang, reads.roads, o.now, o.slug, reads.at ?? null),
     motorways: () => motorwaysCard(lang, reads.nearby, o.now, reads.roads, o.slug),
     lorry: () => parkingCard(lang, "lorry", reads.lorry, PLACE_RINGS_M.lorry, o.now, null, reads.at ?? null),
     charging: () => chargingCard(lang, reads.charging, o.now, o.ownCharging ?? null, o.chargingFilter),
@@ -1840,9 +1876,9 @@ function placeMapMarks(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions):
   const out: PlaceMapMark[] = [];
   const titled = (word: string, name: string | null): string => (name === null || name.trim() === "" ? esc(word) : `${esc(word)} · ${svgNameHtml(name)}`);
   const roads = reads.roads;
-  const split = roadRowsOf(roads);
+  const split = roadRowsOf(roads, reads.at ?? null);
   if (roads !== null && split !== null) {
-    for (const [card, rows] of [["roads", split.roads], ["motorways", split.motorways]] as const) {
+    for (const [card, rows] of [["roads", split.listed], ["motorways", split.motorways]] as const) {
       for (const x of rows) {
         const m = roadMark(lang, x.s, x.anchor, card, roads);
         if (m !== null) out.push(m);
