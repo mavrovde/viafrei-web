@@ -97,6 +97,15 @@ const cardPage = (rows: readonly unknown[], q: URLSearchParams): WorldAnswer => 
 const wrap = (data: unknown): WorldAnswer | undefined => (data === undefined ? undefined : { data });
 
 /** The keyed answer for a request, or undefined to leave it to the mock. */
+/**
+ * The time of a road read the world plants its rows for (parking, charging): read just now, as the conditions' Stand
+ * is, never the contract example's recorded day — whose six-month-old time would stand beside a "live" sign.
+ */
+const readNow = (): { readonly asOf: string; readonly generatedAt: string } => {
+  const t = new Date().toISOString();
+  return { asOf: t, generatedAt: t };
+};
+
 export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | undefined {
   const cat = /^\/v1\/catalogue\/([a-z]+)$/.exec(path);
   if (cat !== null) return catalogue(cat[1]!, q);
@@ -214,11 +223,11 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
       const data = motorwayParking(road);
       // OpenStreetMap is credited when a site names something it maps nearby (#891, as on the place read)
       const near = data.some((r) => ((r as { nearbyAmenities: readonly unknown[] }).nearbyAmenities ?? []).length > 0);
-      return { data, meta: { ...NO_NOTES, attribution: attributionOf([data, ...(near ? [{ sourceFamily: "osm" }] : [])]) } };
+      return { data, meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf([data, ...(near ? [{ sourceFamily: "osm" }] : [])]) } };
     }
     if (mw[2] === "charging" && road !== "A34" && !filtered) {
       const data = { road, sites: motorwayCharging(road) };
-      return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+      return { data, meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf(data) } };
     }
     if (mw[2] === "around") {
       const data = motorwayAround(road, q, frameOf);
