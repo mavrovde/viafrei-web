@@ -112,7 +112,7 @@ describe("the place cards from the API", () => {
     const q = (op: string) => m.calls.filter((c) => c.operationId === op).map((c) => Object.fromEntries(c.url.searchParams));
     expect(q("listRoadConditions")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.roads), limit: String(PLACE_LIMITS.roads), lang: "de" }]);
     expect(q("listParkingOptions").map((x) => x["kind"] ?? "")).toEqual(["", "truck", "rest_area"]);
-    expect(q("listNearby")[0]?.["categories"]).toBe(["junction", ...NEEDS].join(","));
+    expect(q("listNearby")[0]?.["categories"], "the junctions, the nearest motorways with their lamps, the needs").toBe(["junction", "motorways", ...NEEDS].join(","));
     expect(q("listStopBoards")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.stops), lang: "de" }]);
     expect(m.calls.map((c) => c.url.pathname)).toContain("/v1/places/koeln/neighbours");
   });

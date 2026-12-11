@@ -137,7 +137,8 @@ export type PlaceCardReads = {
 };
 
 /** The nearby read's query at `at`: the junctions and every need. The station page asks the very same (one cached answer). */
-export const nearbyQuery = (at: string) => ({ at, radius_m: PLACE_RINGS_M.nearby, categories: ["junction", ...NEEDS].join(",") });
+/** `motorways`: each nearest motorway with its catalogue row and its lamp, in the same read (the motorways card's lamps). */
+export const nearbyQuery = (at: string) => ({ at, radius_m: PLACE_RINGS_M.nearby, categories: ["junction", "motorways", ...NEEDS].join(",") });
 
 /** The neighbouring towns' operation: the towns around a place, its own Gemeinde left out. */
 export const NEIGHBOURS_PATH = "/v1/places/{placeId}/neighbours";
@@ -625,7 +626,7 @@ function rowsCountOf(html: string): number | null {
  * the cards shown. Built from the reads the cards already hold; a block resting on an `ALWAYS_SHOWN` source keeps its
  * register line beside it and stands in a `data-nosnippet` box (FS11d), so the head reads no "now" from it.
  */
-export function placeFirstHtml(lang: Lang, ampel: string, roads: BlockRead | null, cards: readonly { readonly id: PlaceCardId; readonly title: string; readonly html: string }[], now: Date): string {
+export function placeFirstHtml(lang: Lang, ampel: string, roads: BlockRead | null, cards: readonly { readonly id: PlaceCardId; readonly title: string; readonly html: string }[], now: Date, at: Point | null = null): string {
   const h = PAGE_HEAD_COPY[lang];
   const w = BLOCKS_COPY[lang].counts;
   const read = roads !== null && isObj(roads.data) && Array.isArray(roads.data["situations"]);
@@ -638,11 +639,13 @@ export function placeFirstHtml(lang: Lang, ampel: string, roads: BlockRead | nul
   const reason = /<li class="ampel__reason[^"]*">([\s\S]*?)<\/li>/u.exec(ampel)?.[1];
   const sentence = !read ? esc(h.error) : counted.length > 0 ? esc(counted.join(", ")) : lamp !== "green" && reason !== undefined ? reason.replace(/<[^>]+>/gu, "") : esc(h.nothing);
   const stand = read ? esc(fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, atOf(roads), now) })) : null;
-  const ids = new Set<string>();
+  // each item links to its row where a card lists it (the roads card's listed rows, the motorways card's Autobahn rows),
+  // else to the card that holds it: an anchor no listed row carries is never linked
+  const anchors = roadAnchorsOf(rows);
+  const split = roadRowsOf(roads, at);
+  const shown = new Set([...(split?.listed ?? []), ...(split?.motorways ?? [])].map((x) => x.anchor));
   const items: TopItem[] = rows.map((s, i) => {
-    const key = (s.eventKey ?? "") === "" ? null : messageAnchor(s.eventKey ?? "");
-    const id = key === null || ids.has(key) ? `pr-${String(i)}` : key;
-    ids.add(id);
+    const id = shown.has(anchors[i]!) ? anchors[i]! : isAutobahnCardRow(s) ? "pcard-motorways" : "pcard-roads";
     const card = cardOf(s);
     const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v.trim() !== "").join(" - ");
     const where = [s.road ? `<span translate="no">${esc(s.road)}</span>` : "", section === "" ? "" : sectionNameHtml(lang, section)].filter((x) => x !== "").join(" ");
@@ -1283,11 +1286,21 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
     if (had === undefined || dist < had.distanceM) nearest.set(road, { name, distanceM: dist });
   }
   const d = ring(lang, PLACE_RINGS_M.nearby);
+  // each row's lamp as 0.11.7's dot: the road's own (its catalogue row in the same answer, `motorways[].motorway.lamp`),
+  // not the junction-local one 0.11.7 judged; grey when the answer lists the road without a lamp; none from an answer
+  // that carries no `motorways` (a read that did not ask them)
+  const rowsOfMw = Array.isArray(r.data["motorways"]) ? r.data["motorways"].filter(isObj) : null;
+  const lampOf = (road: string): string => {
+    if (rowsOfMw === null) return "";
+    const row = rowsOfMw.find((m) => m["road"] === road);
+    const l = row !== undefined && isObj(row["motorway"]) ? row["motorway"]["lamp"] : null;
+    return ` · ${lampHtml(lang, isLamp(l) ? l : null)}`;
+  };
   const foot = (rows: readonly unknown[]): string => sourcesFoot(lang, footLines(lang, r, rows) + nearFoot);
   if (nearest.size === 0) return cardHtml("motorways", c.title.motorways, lead(fill(c.none, { d, list: c.title.motorways })) + nearHtml + staleHtml(lang, r, now), foot(r.data["junctions"]), urgent);
   const items = [...nearest.entries()]
     .sort((a, b) => a[1].distanceM - b[1].distanceM)
-    .map(([road, j]) => `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${nameHtml(j.name)} · ${esc(distanceText(lang, j.distanceM))}</li>`);
+    .map(([road, j]) => `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${nameHtml(j.name)} · ${esc(distanceText(lang, j.distanceM))}${lampOf(road)}</li>`);
   // prod 0.11.7's links line: all reports on the nearest motorway, then the index of every motorway
   const first = [...nearest.entries()].sort((a, b) => a[1].distanceM - b[1].distanceM)[0]?.[0];
   const index = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.motorways.indexLink)}</a>`;
@@ -1847,7 +1860,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     return foldCard(lang, id, c.title[id], html, outside);
   }).join("");
   return (
-    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reads.roads, jumps, o.now)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
+    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reads.roads, jumps, o.now, reads.at ?? null)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +
     (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
     placeZoneHtml(lang, reads, o, page) +

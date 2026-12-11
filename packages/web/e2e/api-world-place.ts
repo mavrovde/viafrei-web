@@ -6,6 +6,7 @@
  */
 import { readFileSync } from "node:fs";
 import { berlinCarParks } from "./api-world-berlin.js";
+import { listMotorways } from "./api-world-motorway.js";
 
 /** The OSM extract the fixture's needs were read from. */
 const OSM_FAMILY = "osm";
@@ -67,6 +68,23 @@ const familiesOf = (v: unknown, out: Set<string>): Set<string> => {
 };
 
 /**
+ * `NearbyData.motorways` (the recording predates it): one item a motorway the recorded junctions name, nearest first,
+ * three at most, at its nearest junction, with the world's catalogue row (`listMotorways`, its lamp) when it holds one.
+ */
+function nearbyMotorways(): readonly Record<string, unknown>[] {
+  const catalogue = new Map((listMotorways(new URLSearchParams()) as readonly Record<string, unknown>[]).map((m) => [m["road"], m]));
+  const junctions = ((RECORDED.data["junctions"] ?? []) as readonly Record<string, unknown>[]).filter((j) => typeof j["road"] === "string" && /^A\d{1,3}$/u.test(j["road"]));
+  const nearest = new Map<string, Record<string, unknown>>();
+  for (const j of [...junctions].sort((a, b) => Number(a["distanceM"]) - Number(b["distanceM"]))) if (!nearest.has(String(j["road"]))) nearest.set(String(j["road"]), j);
+  return [...nearest.entries()].slice(0, 3).map(([road, j], i) => ({
+    road,
+    junction: { code: 40000 + i, number: j["number"] ?? null, name: j["name"] ?? null, location: j["location"], distanceM: j["distanceM"] },
+    ...(catalogue.has(road) ? { motorway: catalogue.get(road) } : {}),
+    sourceFamily: "osm",
+  }));
+}
+
+/**
  * GET /v1/nearby, as the API answers the categories asked: the mock's recorded rows of those categories only (its
  * recording holds every default category, whatever was asked), the fixture's needs in the order asked, and the credit,
  * freshness, notes and parts of the families those rows name (a page that asks no fuel carries no MTS-K note).
@@ -76,6 +94,7 @@ export function nearby(q: URLSearchParams): { readonly data: Record<string, unkn
   const cats = asked.length === 0 ? DEFAULT_CATEGORIES : asked.flatMap((c) => (c === "safety" ? ["police", "toilets"] : [c]));
   const data: Record<string, unknown> = {};
   for (const [cat, fields] of Object.entries(FIELDS)) for (const f of fields) data[f] = cats.includes(cat) ? RECORDED.data[f] : undefined;
+  if (cats.includes("motorways")) data["motorways"] = nearbyMotorways();
   const needs = cats.filter((c) => POI.some((p) => p.need === c));
   data["needs"] = needs.length === 0 ? undefined : needs.map(needBlock);
   const fams = familiesOf(data, new Set());
