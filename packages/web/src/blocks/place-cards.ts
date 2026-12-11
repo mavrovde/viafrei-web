@@ -1360,16 +1360,13 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
     if (had === undefined || dist < had.distanceM) nearest.set(road, { name, no: str(j["number"]), distanceM: dist, centred: false });
   }
   const d = ring(lang, PLACE_RINGS_M.nearby);
-  // each row's lamp as 0.11.7's dot: the junction-local one 0.11.7 judged (`motorways[].lamp`), else the road's own
-  // (its catalogue row, `motorways[].motorway.lamp`); grey when the answer states neither; none from an answer that
-  // carries no `motorways` (a read that did not ask them)
+  // each row's lamp as 0.11.7's dot, the road's own (its catalogue row, `motorways[].motorway.lamp`): the contract
+  // states no junction-local lamp (0.11.7 judged one; a Release B row, dropped for its cost per bundle); grey when the
+  // answer states none; none from an answer that carries no `motorways` (a read that did not ask them)
   const lampOf = (road: string): string => {
     if (rowsOfMw === null) return "";
     const row = rowsOfMw.find((m) => m["road"] === road);
-    // the road's lamp at its junction nearest the place (`lamp`, as the page centred on that exit lights it), else
-    // the road's own (its catalogue row)
-    const own = row?.["lamp"];
-    const l = isLamp(own) ? own : row !== undefined && isObj(row["motorway"]) ? row["motorway"]["lamp"] : null;
+    const l = row !== undefined && isObj(row["motorway"]) ? row["motorway"]["lamp"] : null;
     return ` · ${lampHtml(lang, isLamp(l) ? l : null)}`;
   };
   const foot = (rows: readonly unknown[]): string => sourcesFoot(lang, footLines(lang, r, rows) + nearFoot);

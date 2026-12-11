@@ -122,13 +122,18 @@ describe("#1000: the owner's journey, one click a step, each target agreeing wit
       await oneLamp(page);
       expect(await hasStand(page)).toBe(true);
 
-      // 5. one click: back to a motorway — the A3 centred on Leverkusen's exit, its Ampel the row's lamp
+      // 5. one click: back to a motorway — the A3 centred on Leverkusen's exit. The row's lamp is the A3's own, road-wide
+      // (its catalogue row; the contract states no junction-local lamp), so it is the lamp the A3's page lights, not
+      // necessarily the exit-centred page's
       await deskOpen(page, "#pcard-motorways");
       const row = page.locator(`#pcard-motorways li:has(a[href^="${motorwayPath("de", "A3")}/"])`).first();
       const rowLamp = colourOf(await row.locator(".mw-lamp").first().getAttribute("class"));
+      expect(rowLamp).not.toBe("none");
       await Promise.all([page.waitForURL(/\/de\/autobahn\/a3\/.+/), row.locator(`a[href^="${motorwayPath("de", "A3")}/"]`).first().click()]);
-      expect(await litAmpel(page)).toBe(rowLamp);
+      expect(await litAmpel(page)).not.toBe("none");
       expect(await hasStand(page)).toBe(true);
+      await page.goto(`${BASE}${motorwayPath("de", "A3")}`, { waitUntil: "load" });
+      expect(await litAmpel(page), "the row's lamp is the A3's road-wide lamp").toBe(rowLamp);
     } finally {
       await page.close();
     }

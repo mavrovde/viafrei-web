@@ -51,7 +51,7 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
     expect(API_GET_OPERATIONS[API_PRESSURE_PATH].operationId).toBe("getPressure");
   });
 
-  // pin-skew: the client is generated from viafrei-api's release-B integration document (2.11.2-27-g96a85c80: release
+  // pin-skew: the client is generated from viafrei-api's release-B integration document (2.11.2-35-g987b47c1: release
   // A's reads off the digest, plus the crossings' related motorways, the situations' Autobahn list and the charging
   // sites' plugs; the contract copy the mock serves; re-pinned to the Release B tag before the web release); images.pin's `api` row is the deploy pin and still names
   // 0.3.2. The pin moves at the connect step (viafrei-web#13), to the release that carries group 1; the client is then
@@ -59,7 +59,7 @@ describe("the viafrei-api client (server side, the key kept inside)", () => {
   it("is generated from the viafrei-api release images.pin pins, once the pin moves (the known skew named)", () => {
     const pin = /^api ghcr\.io\/mavrovde\/viafrei-api:(\d+\.\d+\.\d+)@sha256:[0-9a-f]{64}$/mu.exec(readFileSync(fileURLToPath(new URL("../../../images.pin", import.meta.url)), "utf8"));
     expect(pin?.[1]).toBe("0.3.2");
-    expect(API_CONTRACT.version).toBe("2.11.2-27-g96a85c80");
+    expect(API_CONTRACT.version).toBe("2.11.2-35-g987b47c1");
   });
 
   it("answers the envelope on a 2xx JSON answer and null on anything else, capping the deadline", async () => {
