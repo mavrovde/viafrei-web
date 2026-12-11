@@ -208,18 +208,7 @@ const junctionOf = (p: PointRow) => ({ id: `lcl:${String(p.lcd)}`, number: p.jun
 const exitsOf = (road: string) => {
   const points = motorwayPoints(road);
   const km = kmOf(points);
-  // every junction lies in a Land (the API's `state`): where the fixture's point names no Gemeinde, the Land of the
-  // nearest point along the road that names one
-  const landOf = (p: PointRow): string | null => {
-    const i = points.indexOf(p);
-    let best: { d: number; s: string } | null = null;
-    points.forEach((q, k) => {
-      const s = stateOf(q);
-      if (s !== null && (best === null || Math.abs(k - i) < best.d)) best = { d: Math.abs(k - i), s };
-    });
-    return stateOf(p) ?? (best as { d: number; s: string } | null)?.s ?? null;
-  };
-  return points.filter((p) => p.tcd === 1).map((p, i) => ({ ...junctionOf(p), state: landOf(p), km: km.get(p.lcd) ?? null, order: i + 1 }));
+  return points.filter((p) => p.tcd === 1).map((p, i) => ({ ...junctionOf(p), km: km.get(p.lcd) ?? null, order: i + 1 }));
 };
 
 /** The junctions of a road at the fixture's e2e scale, as the exit pages slug them (number and LCL name). */
