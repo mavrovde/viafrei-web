@@ -326,6 +326,7 @@
       "note": "Il semaforo dell’altra autostrada è quello che la sua pagina mostra per questo svincolo, con la stessa regola; grigio significa che non l’abbiamo letto proprio ora.",
       "connects": "collegata con {roads}",
       "relatedHead": "Collegate senza svincolo",
+      "relatedRows": "Diramazioni e interruzioni",
       "relatedLink": "{road} in questo punto",
       "spur": "si dirama dalla {road} presso {junction}",
       "joins": "la {road} vi inizia o finisce presso {junction}",

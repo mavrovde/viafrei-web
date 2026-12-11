@@ -382,6 +382,32 @@ type CrossingJunction = ReturnType<typeof junctionOf>;
 type CrossingRow = { readonly junction: CrossingJunction; readonly roads: readonly { readonly road: string; readonly junction: CrossingJunction; readonly lamp: "red" | "amber" | "green" }[] };
 
 /** GET /v1/motorways/{road}/crossings: each interchange of the road with the roads it meets there. */
+/**
+ * `meta.related` of GET /v1/motorways/{road}/crossings (AroundRelated[], Release B): the fixture's roads all begin at
+ * the A7's first point, where the A7 leaves their line, so the A7 begins on each of them ("joins", on the A7's page)
+ * and each has the A7 branching off it there ("spur", on that road's page): the junction of this road nearest the
+ * contact, the other road's junction there, and the other road's lamp at it, judged as a crossing's. The A59 meets
+ * nothing; a road without a course (the A34) has no contact.
+ */
+export function relatedOf(road: string): readonly unknown[] {
+  const startOf = (r: string): PointRow | undefined => motorwayPoints(r)[0];
+  const a7 = startOf("A7");
+  if (a7 === undefined || road === A59) return [];
+  const exitAt = (r: string, at: { readonly lat: number; readonly lon: number }) => exitsOf(r).reduce<ReturnType<typeof exitsOf>[number] | undefined>((b, x) => (b === undefined || metres(x, at) < metres(b, at) ? x : b), undefined);
+  const contact = (other: string, kind: "spur" | "joins"): unknown[] => {
+    const here = exitAt(road, a7);
+    const there = exitAt(other, a7);
+    if (here === undefined || there === undefined) return [];
+    return [{ kind, road: other, exitId: here.id, lamp: lampAt(other, there), location: { lat: here.lat, lon: here.lon }, otherExit: { exitId: there.id, number: there.number, name: there.name }, lampStale: false }];
+  };
+  const shares = (r: string): boolean => {
+    const p = startOf(r);
+    return r !== A59 && p !== undefined && metres(p, a7) < 100;
+  };
+  if (road === "A7") return MOTORWAY_REGISTER.filter((r) => r !== "A7" && shares(r)).flatMap((r) => contact(r, "joins"));
+  return shares(road) ? contact("A7", "spur") : [];
+}
+
 export function crossings(road: string): readonly unknown[] {
   const points = motorwayPoints(road);
   const km = kmOf(points);

@@ -326,6 +326,7 @@
       "note": "The other motorway's traffic light is the one its own page shows for this interchange, by the same rule; grey means we have not read it just now.",
       "connects": "connects with {roads}",
       "relatedHead": "Connected without an interchange",
+      "relatedRows": "Spurs and interruptions",
       "relatedLink": "{road} at this point",
       "spur": "branches off the {road} at {junction}",
       "joins": "the {road} begins or ends on it at {junction}",

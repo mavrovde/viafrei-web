@@ -52,7 +52,9 @@ import { pathsOf } from "./live-map.js";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
 
 /** The around block's words the road page shares (the no-course note). */
-const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly noCourse: string }>>;
+const AROUND_WORDS = AROUND_COPY.langs as Readonly<Record<Lang, { readonly noCourse: string; readonly stale: string }>>;
+/** A related motorway's lamp whose reading is not fresh (0.11.7's `motorwayRelated.stale`). */
+const AROUND_STALE = Object.fromEntries(Object.entries(AROUND_WORDS).map(([l, w]) => [l, w.stale])) as Readonly<Record<Lang, string>>;
 
 export type Lamp = "red" | "amber" | "green";
 type Junction = RoadJunction;
@@ -383,13 +385,55 @@ function otherRoadHref(lang: Lang, y: { readonly road: string; readonly junction
   return j === null || j.name.trim() === "" ? motorwayPath(lang, y.road) : motorwayExitPath(lang, y.road, junctionSlug(j));
 }
 
-/** The interchanges and the motorways met there, each with that road's lamp. */
-export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now: Date, filtered = false): string {
+/** One related motorway of `meta.related` (AroundRelated): the contact's kind, the other road, this road's junction there, the other's, its lamp. */
+type Related = { readonly kind: "spur" | "joins" | "bridge" | "bridged"; readonly road: string; readonly exitId: string; readonly lamp: Lamp | null; readonly lampStale: boolean; readonly location: { readonly lat: number; readonly lon: number } | null; readonly otherExit: { readonly number: string | null; readonly name: string } | null };
+
+const RELATED_KINDS: readonly string[] = ["spur", "joins", "bridge", "bridged"];
+
+/** The answer's related motorways (`meta.related`); none when the answer carries none (an API before Release B). */
+export function relatedOf(r: BlockRead): readonly Related[] {
+  return (r.meta.related ?? []).filter(isObj).flatMap((x): Related[] => {
+    if (typeof x["kind"] !== "string" || !RELATED_KINDS.includes(x["kind"]) || typeof x["road"] !== "string" || typeof x["exitId"] !== "string") return [];
+    const lamp = x["lamp"] === "red" || x["lamp"] === "amber" || x["lamp"] === "green" ? x["lamp"] : null;
+    const loc = isObj(x["location"]) && typeof x["location"]["lat"] === "number" && typeof x["location"]["lon"] === "number" ? { lat: x["location"]["lat"], lon: x["location"]["lon"] } : null;
+    const o = isObj(x["otherExit"]) && typeof x["otherExit"]["name"] === "string" ? { number: typeof x["otherExit"]["number"] === "string" ? x["otherExit"]["number"] : null, name: x["otherExit"]["name"] } : null;
+    return [{ kind: x["kind"] as Related["kind"], road: x["road"], exitId: x["exitId"], lamp, lampStale: x["lampStale"] === true, location: loc, otherExit: o }];
+  });
+}
+
+/**
+ * 0.11.7's related block (#1032, `relatedHtml`) after the crossings: each motorway the road meets without a Kreuz or
+ * Dreieck, its badge linked to its page at its junction there, its lamp beside it, and the kind's sentence. A spur's or
+ * a beginning's sentence names this road's junction there; the two ends of an interruption (bridge, bridged) are not
+ * in the answer (AroundRelated names one junction), so such a row says only where its link leads.
+ */
+function relatedHtml(lang: Lang, road: string, rel: readonly Related[], junctions: readonly Junction[] | null): string {
+  if (rel.length === 0) return "";
+  const c = BLOCKS_COPY[lang].mw.crossings;
+  const lis = rel.map((e) => {
+    const href = otherRoadHref(lang, { road: e.road, junction: e.otherExit === null ? null : ({ ...e.otherExit } as Junction) });
+    const badge = `<a class="shield" href="${esc(href)}" aria-label="${esc(fill(c.relatedLink, { road: e.road }))}" translate="no">${esc(e.road)}</a>`;
+    const lamp = e.lampStale ? `<span class="mw-lamp mw-lamp--grey"><span class="mw-lamp__dot" aria-hidden="true"></span>${esc(fill(c.lamp, { lamp: AROUND_STALE[lang] }))}</span>` : lampHtml(lang, e.lamp);
+    const here = junctions?.find((j) => j.id === e.exitId) ?? null;
+    const text =
+      (e.kind === "spur" || e.kind === "joins") && here !== null
+        ? withHtml(c[e.kind], { road }, "junction", junctionNameHtml(lang, wholeJunction(here)))
+        : esc(fill(c.relatedLink, { road: e.road }));
+    const map = e.location === null ? "" : mapPart(lang, e.location.lat, e.location.lon);
+    return `<li class="mwrel__row mwrel--${e.kind}" id="mwrel-${esc(e.road.toLowerCase().replace(/[^a-z0-9]/gu, ""))}"><span class="mwc__other">${badge} ${lamp}</span> – ${text}${map}</li>`;
+  });
+  return `<h4 class="mwrel__h">${esc(c.relatedRows)}</h4><ul class="pcard__list motorway__list mwrel__list">${lis.join("")}</ul>`;
+}
+
+/** The interchanges and the motorways met there, each with that road's lamp; then the related motorways (`meta.related`). */
+export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now: Date, filtered = false, junctions: readonly Junction[] | null = null): string {
   if (r === null) return "";
   const c = BLOCKS_COPY[lang].mw;
   const rows = arr(r.data) as readonly Crossing[];
+  const related = relatedOf(r);
+  const rel = relatedHtml(lang, road, related, junctions);
   // a page cut to a stretch with none inside it is not "the road meets none": the card is only empty (today's #1049)
-  if (rows.length === 0) return cardHtml(lang, "crossings", c.cards.kind.crossings, 0, freshHtml(lang, r, now), filtered ? "" : `<p class="pcard__note">${esc(fill(c.crossings.none, { road }))}</p>`);
+  if (rows.length === 0) return cardHtml(lang, "crossings", c.cards.kind.crossings, related.length, freshHtml(lang, r, now), (filtered ? "" : `<p class="pcard__note">${esc(fill(c.crossings.none, { road }))}</p>`) + rel);
   const roads = new Set(rows.flatMap((x) => x.roads.map((y) => y.road)));
   const head = `<p class="motorway__counts mwc__head">${esc(plural(lang, c.crossings.interchanges, rows.length))} · ${esc(plural(lang, c.crossings.roads, roads.size))}</p>`;
   const items = rows.map((x) => {
@@ -401,7 +445,7 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
     const km = x.km === null ? "" : ` <span class="motorway__km">${esc(fill(c.km, { km: kmText(lang, x.km, 0) }))}</span>`;
     return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, wholeJunction(x.junction))}${km} → ${others}</li>`;
   });
-  return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>`, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
+  return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length + related.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>` + rel, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
 }
 
 const textOrNull = (v: unknown): string | null => (typeof v === "string" ? v : null);
@@ -1010,7 +1054,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const coursed = (xs: readonly string[]): readonly string[] => (noCourse ? [] : xs);
   const allCards = [
     ...(shown("live") ? live.cards : []),
-    ...(shown("crossings") ? [crossingsCard(lang, road, crossings, now, stretch !== null)] : []),
+    ...(shown("crossings") ? [crossingsCard(lang, road, crossings, now, stretch !== null, junctions)] : []),
     ...(shown("messages") ? by.messages : []),
     ...(shown("lorry") ? [by.lorry] : []),
     ...(shown("weather") ? [weatherCard(lang, weather, now)] : []),

@@ -326,6 +326,7 @@
       "note": "Den anden motorvejs trafiklys er det, dens egen side viser for dette kryds, efter samme regel; gråt betyder, at vi ikke har læst det lige nu.",
       "connects": "forbundet med {roads}",
       "relatedHead": "Forbundet uden motorvejskryds",
+      "relatedRows": "Afgreninger og afbrydelser",
       "relatedLink": "{road} på dette sted",
       "spur": "afgrener fra {road} ved {junction}",
       "joins": "{road} begynder eller ender på den ved {junction}",

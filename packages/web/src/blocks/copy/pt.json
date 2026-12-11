@@ -326,6 +326,7 @@
       "note": "O semáforo da outra autoestrada é o que a sua própria página mostra para este nó, segundo a mesma regra; cinzento significa que não o lemos agora mesmo.",
       "connects": "ligada a {roads}",
       "relatedHead": "Ligadas sem nó",
+      "relatedRows": "Ramais e interrupções",
       "relatedLink": "{road} neste ponto",
       "spur": "sai da {road} em {junction}",
       "joins": "a {road} começa ou termina nela em {junction}",

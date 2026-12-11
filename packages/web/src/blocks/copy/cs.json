@@ -341,6 +341,7 @@
       "note": "Semafor druhé dálnice je ten, který pro tuto křižovatku ukazuje její vlastní stránka, podle stejného pravidla; šedá znamená, že jsme ho právě nepřečetli.",
       "connects": "propojena s {roads}",
       "relatedHead": "Propojené bez křižovatky",
+      "relatedRows": "Odbočky a přerušení",
       "relatedLink": "{road} v tomto místě",
       "spur": "odbočuje z {road} u {junction}",
       "joins": "{road} na ní začíná nebo končí u {junction}",

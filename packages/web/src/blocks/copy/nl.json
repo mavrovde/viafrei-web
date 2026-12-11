@@ -326,6 +326,7 @@
       "note": "Het verkeerslicht van de andere autosnelweg is het licht dat zijn eigen pagina voor dit knooppunt toont, volgens dezelfde regel; grijs betekent dat we het zojuist niet hebben gelezen.",
       "connects": "verbonden met {roads}",
       "relatedHead": "Verbonden zonder knooppunt",
+      "relatedRows": "Aftakkingen en onderbrekingen",
       "relatedLink": "{road} op deze plek",
       "spur": "takt bij {junction} af van de {road}",
       "joins": "de {road} begint of eindigt erop bij {junction}",

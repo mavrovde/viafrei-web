@@ -326,6 +326,7 @@
       "note": "Diğer otobanın trafik ışığı, kendi sayfasının bu kavşak için aynı kurala göre gösterdiğidir; gri, onu şu anda okumadığımız anlamına gelir.",
       "connects": "bağlantılı: {roads}",
       "relatedHead": "Kavşaksız bağlantılı otoyollar",
+      "relatedRows": "Bağlantı kolları ve kesintiler",
       "relatedLink": "{road} bu noktada",
       "spur": "{junction} yakınında {road} otoyolundan ayrılır",
       "joins": "{road} burada, {junction} yakınında başlar veya biter",

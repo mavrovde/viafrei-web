@@ -350,6 +350,7 @@
       "note": "Semafor druhej diaľnice je ten, ktorý pre túto križovatku ukazuje jej vlastná stránka, podľa toho istého pravidla; sivá znamená, že sme ho práve neprečítali.",
       "connects": "prepojená s {roads}",
       "relatedHead": "Prepojené bez križovatky",
+      "relatedRows": "Odbočky a prerušenia",
       "relatedLink": "{road} na tomto mieste",
       "spur": "odbočuje z {road} pri {junction}",
       "joins": "{road} na nej začína alebo končí pri {junction}",

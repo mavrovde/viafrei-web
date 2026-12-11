@@ -326,6 +326,7 @@
       "note": "A másik autópálya jelzőlámpája az, amelyet a saját oldala mutat ehhez a csomóponthoz, ugyanazon szabály szerint; a szürke azt jelenti, hogy épp nem olvastuk be.",
       "connects": "kapcsolódik: {roads}",
       "relatedHead": "Csomópont nélkül kapcsolódó autópályák",
+      "relatedRows": "Leágazások és megszakítások",
       "relatedLink": "{road} ezen a helyen",
       "spur": "{junction} közelében ágazik le erről: {road}",
       "joins": "itt kezdődik vagy ér véget ezen: {road}, {junction} közelében",

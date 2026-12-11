@@ -326,6 +326,7 @@
       "note": "Die Ampel der anderen Autobahn ist die, die ihre eigene Seite für dieses Kreuz zeigt, nach derselben Regel; grau heißt, dass wir sie gerade nicht gelesen haben.",
       "connects": "verbunden mit {roads}",
       "relatedHead": "Verbunden ohne Kreuz oder Dreieck",
+      "relatedRows": "Abzweige und Unterbrechungen",
       "relatedLink": "{road} an dieser Stelle",
       "spur": "zweigt bei {junction} von der {road} ab",
       "joins": "die {road} beginnt oder endet bei {junction} an ihr",

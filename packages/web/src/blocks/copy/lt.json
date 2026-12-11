@@ -350,6 +350,7 @@
       "note": "Kito greitkelio šviesoforas yra tas, kurį šiai sankryžai rodo jo paties puslapis pagal tą pačią taisyklę; pilka reiškia, kad jo ką tik neperskaitėme.",
       "connects": "susijęs su {roads}",
       "relatedHead": "Sujungti be sankryžos",
+      "relatedRows": "Atšakos ir pertrūkiai",
       "relatedLink": "{road} šioje vietoje",
       "spur": "atsišakoja nuo {road} ties {junction}",
       "joins": "{road} prasideda arba baigiasi ant jo ties {junction}",

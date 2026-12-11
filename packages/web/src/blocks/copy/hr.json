@@ -338,6 +338,7 @@
       "note": "Semafor druge autoceste je onaj koji za ovo čvorište prikazuje njezina vlastita stranica, po istom pravilu; sivo znači da ga upravo nismo pročitali.",
       "connects": "povezana s {roads}",
       "relatedHead": "Povezane bez čvorišta",
+      "relatedRows": "Odvojci i prekidi",
       "relatedLink": "{road} na ovom mjestu",
       "spur": "odvaja se od {road} kod {junction}",
       "joins": "{road} počinje ili završava na njoj kod {junction}",

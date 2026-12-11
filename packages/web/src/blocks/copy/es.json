@@ -326,6 +326,7 @@
       "note": "El semáforo de la otra autopista es el que muestra su propia página para este enlace, con la misma regla; gris significa que no lo hemos leído justo ahora.",
       "connects": "conectada con {roads}",
       "relatedHead": "Conectadas sin enlace",
+      "relatedRows": "Ramales e interrupciones",
       "relatedLink": "{road} en este punto",
       "spur": "sale de la {road} en {junction}",
       "joins": "la {road} empieza o termina en ella en {junction}",

@@ -338,6 +338,7 @@
       "note": "Semaforul celeilalte autostrăzi este cel pe care îl arată propria ei pagină pentru acest nod, după aceeași regulă; gri înseamnă că nu l-am citit chiar acum.",
       "connects": "legată cu {roads}",
       "relatedHead": "Legate fără nod rutier",
+      "relatedRows": "Ramificații și întreruperi",
       "relatedLink": "{road} în acest loc",
       "spur": "se desprinde din {road} la {junction}",
       "joins": "{road} începe sau se termină pe ea la {junction}",

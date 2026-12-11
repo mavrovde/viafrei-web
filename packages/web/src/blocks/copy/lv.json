@@ -338,6 +338,7 @@
       "note": "Otra autobāņa luksofors ir tas, ko šim mezglam rāda tā paša lapa pēc tā paša noteikuma; pelēks nozīmē, ka mēs to tikko neesam nolasījuši.",
       "connects": "savienots ar {roads}",
       "relatedHead": "Savienoti bez mezgla",
+      "relatedRows": "Atzari un pārtraukumi",
       "relatedLink": "{road} šajā vietā",
       "spur": "atzarojas no {road} pie {junction}",
       "joins": "{road} sākas vai beidzas uz tā pie {junction}",

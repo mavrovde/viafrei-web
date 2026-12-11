@@ -350,6 +350,7 @@
       "note": "Sygnalizator drugiej autostrady to ten, który dla tego węzła pokazuje jej własna strona, według tej samej zasady; szary oznacza, że właśnie go nie odczytaliśmy.",
       "connects": "połączona z {roads}",
       "relatedHead": "Połączone bez węzła",
+      "relatedRows": "Odgałęzienia i przerwy",
       "relatedLink": "{road} w tym miejscu",
       "spur": "odgałęzia się od {road} przy {junction}",
       "joins": "{road} zaczyna się lub kończy na niej przy {junction}",

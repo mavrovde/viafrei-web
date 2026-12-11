@@ -326,6 +326,7 @@
       "note": "Le feu de l’autre autoroute est celui que sa propre page affiche pour cet échangeur, selon la même règle ; gris signifie que nous ne l’avons pas lu à l’instant.",
       "connects": "reliée à {roads}",
       "relatedHead": "Reliées sans échangeur",
+      "relatedRows": "Bretelles et interruptions",
       "relatedLink": "{road} à cet endroit",
       "spur": "se détache de la {road} à {junction}",
       "joins": "la {road} y commence ou s’y termine à {junction}",
