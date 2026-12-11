@@ -61,10 +61,10 @@ export function listMore(lang: Lang, lis: readonly string[], first = CARD_FIRST)
 }
 
 /** The junction nearest a point (a parking row names none): the road's own junction list, flat-earth distance. */
-export function nearestJunction(js: readonly LayerJunction[], at: { readonly lat: number; readonly lon: number } | null): LayerJunction | null {
+export function nearestJunction<J extends LayerJunction>(js: readonly J[], at: { readonly lat: number; readonly lon: number } | null): J | null {
   if (at === null) return null;
   const k = Math.cos((at.lat * Math.PI) / 180);
-  let best: LayerJunction | null = null;
+  let best: J | null = null;
   let d = Infinity;
   for (const j of js) {
     const e = (j.lat - at.lat) ** 2 + ((j.lon - at.lon) * k) ** 2;
@@ -422,6 +422,28 @@ export function youReadsOf(you: PageYou | null, parking: BlockRead | null, carPa
   const p = parking === null || !Array.isArray(parking.data) ? parking : { ...parking, data: keep(parking.data.filter(isObj), "parking", "id") };
   const cp = carParks === null || !isObj(carParks.data) || !Array.isArray(carParks.data["carParks"]) ? carParks : { ...carParks, data: { ...carParks.data, carParks: keep(carParks.data["carParks"].filter(isObj), null, "id") } };
   const ch = charging === null || !isObj(charging.data) || !Array.isArray(charging.data["sites"]) ? charging : { ...charging, data: { ...charging.data, sites: keep(charging.data["sites"].filter(isObj), "charging", "siteId") } };
+  return { parking: p, carParks: cp, charging: ch };
+}
+
+/**
+ * The layer reads of a page rendered for a stretch (an exit page's one junction, or the address's from/to): only the
+ * rows whose nearest junction lies inside it (today's `inStretch`, #901's one rule); unchanged for the whole road.
+ */
+export function stretchReadsOf(
+  ids: ReadonlySet<string> | null,
+  js: readonly (LayerJunction & { readonly id: string })[],
+  parking: BlockRead | null,
+  carParks: BlockRead | null,
+  charging: BlockRead | null,
+): { readonly parking: BlockRead | null; readonly carParks: BlockRead | null; readonly charging: BlockRead | null } {
+  if (ids === null || js.length === 0) return { parking, carParks, charging };
+  const inside = (x: Record<string, unknown>): boolean => {
+    const j = nearestJunction(js, pointOf(x["location"]));
+    return j !== null && ids.has(j.id);
+  };
+  const p = parking === null || !Array.isArray(parking.data) ? parking : { ...parking, data: parking.data.filter(isObj).filter(inside) };
+  const cp = carParks === null || !isObj(carParks.data) || !Array.isArray(carParks.data["carParks"]) ? carParks : { ...carParks, data: { ...carParks.data, carParks: carParks.data["carParks"].filter(isObj).filter(inside) } };
+  const ch = charging === null || !isObj(charging.data) || !Array.isArray(charging.data["sites"]) ? charging : { ...charging, data: { ...charging.data, sites: charging.data["sites"].filter(isObj).filter(inside) } };
   return { parking: p, carParks: cp, charging: ch };
 }
 

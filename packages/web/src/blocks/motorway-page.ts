@@ -32,7 +32,7 @@ import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
 import { readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
-import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
+import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
@@ -337,11 +337,12 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
 }
 
 /** The interchanges and the motorways met there, each with that road's lamp. */
-export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now: Date): string {
+export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now: Date, filtered = false): string {
   if (r === null) return "";
   const c = BLOCKS_COPY[lang].mw;
   const rows = arr(r.data) as readonly Crossing[];
-  if (rows.length === 0) return cardHtml(lang, "crossings", c.cards.kind.crossings, 0, freshHtml(lang, r, now), `<p class="pcard__note">${esc(fill(c.crossings.none, { road }))}</p>`);
+  // a page cut to a stretch with none inside it is not "the road meets none": the card is only empty (today's #1049)
+  if (rows.length === 0) return cardHtml(lang, "crossings", c.cards.kind.crossings, 0, freshHtml(lang, r, now), filtered ? "" : `<p class="pcard__note">${esc(fill(c.crossings.none, { road }))}</p>`);
   const roads = new Set(rows.flatMap((x) => x.roads.map((y) => y.road)));
   const head = `<p class="motorway__counts mwc__head">${esc(plural(lang, c.crossings.interchanges, rows.length))} · ${esc(plural(lang, c.crossings.roads, roads.size))}</p>`;
   const items = rows.map((x) => {
@@ -890,9 +891,9 @@ export function unlinkAbsentJunctions(html: string): string {
 }
 
 export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null, radius: FormRadius | null = null, you: PageYou | null = null): MotorwayApiAnswer {
-  const { cond: cond0, list, timeline, crossings, weather, roadWeather, places, along = null, exitWays = null, lines = null, speed = null } = reads;
+  const { cond: cond0, list, timeline, weather, roadWeather, places, along = null, exitWays = null, lines = null, speed = null } = reads;
   // a render for a radius: the parking and charging reads hold only the rows the around answer counts (#901)
-  const { parking, carParks, charging } = youReadsOf(you, reads.parking ?? null, reads.carParks ?? null, reads.charging ?? null);
+  const youReads = youReadsOf(you, reads.parking ?? null, reads.carParks ?? null, reads.charging ?? null);
   const d = cond0 === null ? null : conditionsOf(cond0.data);
   if (cond0 === null || d === null) return { kind: "unavailable" };
   const { cond, unread } = roadReadOf(cond0, d);
@@ -900,6 +901,11 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const found = exitOfSegment(junctions, segment);
   if ("answer" in found) return found.answer;
   const exit = found.exit;
+  // a page for a stretch (an exit page's junction, the address's from/to) lists only the rows inside it, as today's
+  // `motorwayCardSpecs` does (#901's one rule); a render for a position keeps the around answer's rows
+  const stretch = you !== null ? null : exit !== null ? new Set([exit.id]) : stretchIdsOf(list, road, chosen);
+  const { parking, carParks, charging } = you !== null ? youReads : stretchReadsOf(stretch, junctions ?? [], youReads.parking, youReads.carParks, youReads.charging);
+  const crossings = stretch === null || reads.crossings === null ? reads.crossings : { ...reads.crossings, data: (arr(reads.crossings.data) as readonly Crossing[]).filter((x) => stretch.has(x.junction.id)) };
   const c = BLOCKS_COPY[lang].mw.page;
   const words = BLOCKS_COPY[lang].mw;
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
@@ -928,7 +934,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const coursed = (xs: readonly string[]): readonly string[] => (noCourse ? [] : xs);
   const cards = [
     ...(shown("live") ? live.cards : []),
-    ...(shown("crossings") ? [crossingsCard(lang, road, crossings, now)] : []),
+    ...(shown("crossings") ? [crossingsCard(lang, road, crossings, now, stretch !== null)] : []),
     ...(shown("messages") ? by.messages : []),
     ...(shown("lorry") ? [by.lorry] : []),
     ...(shown("weather") ? [weatherCard(lang, weather, now)] : []),
@@ -965,7 +971,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
     (noCourse ? `<p class="motorway__note motorway__nocourse">${esc(AROUND_WORDS[lang].noCourse)}</p>` : "") +
     listsHtml(lang, road, cards, cond.stale ? null : atOf(cond), now) +
     live.foot +
-    routeHtml(lang, road, junctions, stretchIdsOf(list, road, chosen)) +
+    routeHtml(lang, road, junctions, you === null ? stretch : stretchIdsOf(list, road, chosen)) +
     rulesHtml(lang, cond, lorryBanHtml(lang, reads.ban, now)) +
     `<footer class="motorway__foot" id="mw-sources">${credits}</footer>` +
     (exit === null ? faqHtml(lang, road, countsOf(d), junctions, placed, cond, now) : "") +
