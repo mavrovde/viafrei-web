@@ -190,7 +190,8 @@ describe("the home", () => {
     const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, geolocation: { latitude: 50.9375, longitude: 6.9603, accuracy: 30 }, permissions: ["geolocation"] });
     const page = await ctx.newPage();
     await page.goto(`${BASE}/de?topics=parking`, { waitUntil: "networkidle" });
-    expect(await page.getAttribute('meta[name="robots"]', "content")).toBe("noindex, follow");
+    // the home prints the national fuel prices, so it is noarchive whether or not a filter is set (ruling condition 10)
+    expect(await page.getAttribute('meta[name="robots"]', "content")).toBe("noindex, follow, noarchive");
     expect(await page.getAttribute('link[rel="canonical"]', "href")).toMatch(/\/de$/);
     // the automatic reload (a script since 2026-12-02, `lib/auto-reload.ts`) keeps the choice in its marked address
     expect(await page.content()).toContain('"to":"?r=auto&topics=parking"');
@@ -207,11 +208,11 @@ describe("the home", () => {
     await ctx.close();
   });
 
-  it("the unfiltered home carries no robots line and the plain refresh", async () => {
+  it("the unfiltered home is indexed (its robots line says noarchive alone, ruling condition 10) and carries the plain refresh", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 } });
     const page = await ctx.newPage();
     await page.goto(`${BASE}/de`, { waitUntil: "networkidle" });
-    expect(await page.$('meta[name="robots"]')).toBeNull();
+    expect(await page.getAttribute('meta[name="robots"]', "content")).toBe("noarchive");
     expect(await page.content()).toContain('"to":"?r=auto"');
     await ctx.close();
   });
