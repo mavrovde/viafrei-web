@@ -122,6 +122,9 @@ describe("the motorway card pager (#1061, as prod 0.11.7)", () => {
     await page.goto(`${BASE}/de/autobahn/a7`);
     const rows = page.locator("#mwk-parking li[id^=mw-pk]");
     expect(await rows.count()).toBe(12);
+    // a wide window folds a long card behind its button (#1180): open the card first, as a reader does
+    const desk = page.locator('#mwk-parking .desk__more[aria-expanded="false"]');
+    if ((await desk.count()) > 0) await desk.click();
     await page.locator("#mwk-parking details.pager > summary").first().click();
     await page.waitForFunction(() => document.querySelectorAll("#mwk-parking li[id^=mw-pk]").length === 24);
     expect(await page.evaluate(() => document.activeElement?.id ?? "")).toBe(await rows.nth(12).getAttribute("id"));
