@@ -714,7 +714,8 @@ const GEMEINDE_CENTROIDS: Readonly<Record<string, { readonly name: string; reado
  * the API reads its own (#890): the anchor on the line within 2 km (else the junction to join), the radius as the
  * stretch of the junctions within it, the road's closures, roadworks, jams, parking sites and chargers by the API's rule (along the road from the anchor and
  * as the crow flies from the position, each at most the radius),
- * the junction nearest within 15 km, and a frame of the radius plus a tenth. undefined for a key it does not model.
+ * the junction nearest within 15 km (off the road the nearest Anschlussstelle, as the API joins it), the place named by
+ * its town, else its name, and a frame of the radius plus a tenth. undefined for a key it does not model.
  */
 export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: number, lon: number) => { readonly x: number; readonly y: number }): unknown {
   const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(q.get("at") ?? "");
@@ -733,8 +734,11 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
   // the distance from the LINE (its nearest segment), as the API spots a position on it, not from its nearest point
   const offM = Math.round(offLineM(points, at));
   const onRoad = offM <= 2000;
-  const nearestJ = byDist(exits, at)!;
-  const anchorP = onRoad ? nearestP : points.find((p) => `lcl:${String(p.lcd)}` === nearestJ.id)!;
+  // off the road the API joins at the nearest Anschlussstelle, never a Kreuz or Dreieck (its `NearestEntry`), and
+  // names the block by it; a road with none to join at has no answer
+  const nearestJ = byDist(exits.filter((x) => x.kind === "junction"), at);
+  if (!onRoad && nearestJ === undefined) return undefined;
+  const anchorP = onRoad ? nearestP : points.find((p) => `lcl:${String(p.lcd)}` === nearestJ!.id)!;
   const anchor = { lat: anchorP.lat, lon: anchorP.lon };
   const kmA = km.get(anchorP.lcd) ?? 0;
   const kmAt = (p: { lat: number; lon: number }): number => km.get(byDist(points, p)!.lcd) ?? 0;
@@ -802,18 +806,18 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
   const line = runsOf(points)
     .map((run) => run.filter(near15).map((pt) => ({ lat: pt.lat, lon: pt.lon, junction: pt.tcd === 1 })))
     .filter((run) => run.length > 0);
-  const named = onRoad ? exitNear(at) : nearestJ.id;
+  const named = onRoad ? exitNear(at) : nearestJ!.id;
   const nj = exits.find((x) => x.id === named);
   const town = nj === undefined ? null : (points.find((pt) => `lcl:${String(pt.lcd)}` === nj.id)?.town_name ?? null);
   const nextJ = byDist(exits, anchor)!;
   return {
-    place: centroid !== undefined ? { name: centroid.name, picked: true, outside: false } : { name: town ?? (nj === undefined ? "" : nj.name.replace(/^A[SKD] /u, "")), picked: false, outside: false },
+    place: centroid !== undefined ? { name: centroid.name, picked: true, outside: false } : { name: town ?? nj?.name ?? "", picked: false, outside: false },
     at,
     radiusM,
     onRoad,
     nearest: { lat: nearestP.lat, lon: nearestP.lon, offM },
     anchor,
-    entry: onRoad ? null : { exitId: nearestJ.id, metres: Math.round(metres(nearestJ, at)) },
+    entry: onRoad ? null : { exitId: nearestJ!.id, metres: Math.round(metres(nearestJ!, at)) },
     near: named === null ? null : { exitId: named },
     next: onRoad ? { exitId: nextJ.id, metres: Math.round(metres(nextJ, anchor)) } : null,
     piece: null,
