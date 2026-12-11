@@ -523,6 +523,22 @@ describe("the motorway page from the API", () => {
     // a released read that failed says so in its card, as today's towns card does
     expect(citiesCard("de", "A3", null, NOW)).toContain(BLOCKS_COPY.de.mw.cities.unread);
   });
+
+  it("names an interruption's two ends on a bridge or bridged row, as 0.11.7's related block did", () => {
+    const row = (kind: string, road: string, gap: unknown): Record<string, unknown> => ({ kind, road, exitId: "x1", lamp: null, lampStale: false, location: null, otherExit: null, gap });
+    const ends = [{ exitId: "g1", number: "12", name: "Kreuz Nord" }, { exitId: "g2", number: "13", name: "Süd" }];
+    const junctions = [{ id: "g2", name: "Süd", kind: "AS" }] as unknown as Parameters<typeof crossingsCard>[5];
+    const meta = { ...conditions().meta, related: [row("bridged", "A44", ends), row("bridge", "A45", null)] };
+    const html = crossingsCard("de", "A3", blockOf({ data: [], meta }), NOW, false, junctions);
+    const C = BLOCKS_COPY.de.mw.crossings;
+    // the bridged row: both ends named, the one on this road whole from its junction
+    expect(html).toContain(C.bridged.split("{a}")[0]);
+    expect(html).toContain('<span translate="no">Kreuz Nord</span>');
+    expect(html).toContain('<span translate="no">AS Süd</span>');
+    expect(html).toContain(fill(C.bridged.split("{b}")[1] ?? "", { road: "A3" }));
+    // a bridge row whose answer carries no ends says only where its link leads
+    expect(html).toContain(fill(C.relatedLink, { road: "A45" }));
+  });
 });
 
 describe("the exit page from the API", () => {

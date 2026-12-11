@@ -388,7 +388,10 @@ function otherRoadHref(lang: Lang, y: { readonly road: string; readonly junction
 }
 
 /** One related motorway of `meta.related` (AroundRelated): the contact's kind, the other road, this road's junction there, the other's, its lamp. */
-type Related = { readonly kind: "spur" | "joins" | "bridge" | "bridged"; readonly road: string; readonly exitId: string; readonly lamp: Lamp | null; readonly lampStale: boolean; readonly location: { readonly lat: number; readonly lon: number } | null; readonly otherExit: { readonly number: string | null; readonly name: string } | null };
+type Related = { readonly kind: "spur" | "joins" | "bridge" | "bridged"; readonly road: string; readonly exitId: string; readonly lamp: Lamp | null; readonly lampStale: boolean; readonly location: { readonly lat: number; readonly lon: number } | null; readonly otherExit: { readonly number: string | null; readonly name: string } | null; readonly gap: readonly [GapEnd, GapEnd] | null };
+
+/** One end of an interruption (AroundCrossingExit): the junction as the interrupted motorway names it. */
+type GapEnd = { readonly exitId: string; readonly name: string };
 
 const RELATED_KINDS: readonly string[] = ["spur", "joins", "bridge", "bridged"];
 
@@ -399,15 +402,18 @@ export function relatedOf(r: BlockRead): readonly Related[] {
     const lamp = x["lamp"] === "red" || x["lamp"] === "amber" || x["lamp"] === "green" ? x["lamp"] : null;
     const loc = isObj(x["location"]) && typeof x["location"]["lat"] === "number" && typeof x["location"]["lon"] === "number" ? { lat: x["location"]["lat"], lon: x["location"]["lon"] } : null;
     const o = isObj(x["otherExit"]) && typeof x["otherExit"]["name"] === "string" ? { number: typeof x["otherExit"]["number"] === "string" ? x["otherExit"]["number"] : null, name: x["otherExit"]["name"] } : null;
-    return [{ kind: x["kind"] as Related["kind"], road: x["road"], exitId: x["exitId"], lamp, lampStale: x["lampStale"] === true, location: loc, otherExit: o }];
+    const ends = Array.isArray(x["gap"]) ? x["gap"].filter(isObj).flatMap((g): GapEnd[] => (typeof g["exitId"] === "string" && typeof g["name"] === "string" ? [{ exitId: g["exitId"], name: g["name"] }] : [])) : [];
+    const gap = ends.length === 2 ? ([ends[0], ends[1]] as const) : null;
+    return [{ kind: x["kind"] as Related["kind"], road: x["road"], exitId: x["exitId"], lamp, lampStale: x["lampStale"] === true, location: loc, otherExit: o, gap }];
   });
 }
 
 /**
  * 0.11.7's related block (#1032, `relatedHtml`) after the crossings: each motorway the road meets without a Kreuz or
  * Dreieck, its badge linked to its page at its junction there, its lamp beside it, and the kind's sentence. A spur's or
- * a beginning's sentence names this road's junction there; the two ends of an interruption (bridge, bridged) are not
- * in the answer (AroundRelated names one junction), so such a row says only where its link leads.
+ * a beginning's sentence names this road's junction there; an interruption's (bridge, bridged) names its two ends
+ * (`gap`, as the interrupted motorway names them; whole from this road's junctions when they are this road's). A row
+ * whose junctions the answer does not carry says only where its link leads.
  */
 function relatedHtml(lang: Lang, road: string, rel: readonly Related[], junctions: readonly Junction[] | null): string {
   if (rel.length === 0) return "";
@@ -417,10 +423,16 @@ function relatedHtml(lang: Lang, road: string, rel: readonly Related[], junction
     const badge = `<a class="shield" href="${esc(href)}" aria-label="${esc(fill(c.relatedLink, { road: e.road }))}" translate="no">${esc(e.road)}</a>`;
     const lamp = e.lampStale ? `<span class="mw-lamp mw-lamp--grey"><span class="mw-lamp__dot" aria-hidden="true"></span>${esc(fill(c.lamp, { lamp: AROUND_STALE[lang] }))}</span>` : lampHtml(lang, e.lamp);
     const here = junctions?.find((j) => j.id === e.exitId) ?? null;
+    const end = (g: GapEnd): string => {
+      const own = junctions?.find((j) => j.id === g.exitId);
+      return junctionNameHtml(lang, own === undefined ? g.name : wholeJunction(own));
+    };
     const text =
       (e.kind === "spur" || e.kind === "joins") && here !== null
         ? withHtml(c[e.kind], { road }, "junction", junctionNameHtml(lang, wholeJunction(here)))
-        : esc(fill(c.relatedLink, { road: e.road }));
+        : (e.kind === "bridge" || e.kind === "bridged") && e.gap !== null
+          ? withSlots(c[e.kind], { road }, { a: end(e.gap[0]), b: end(e.gap[1]) })
+          : esc(fill(c.relatedLink, { road: e.road }));
     const map = e.location === null ? "" : mapPart(lang, e.location.lat, e.location.lon);
     return `<li class="mwrel__row mwrel--${e.kind}" id="mwrel-${esc(e.road.toLowerCase().replace(/[^a-z0-9]/gu, ""))}"><span class="mwc__other">${badge} ${lamp}</span> – ${text}${map}</li>`;
   });
@@ -829,7 +841,14 @@ function liveCountsText(lang: Lang, c: { readonly closures: number; readonly jam
 
 /** A copy line with one slot `{key}` filled by markup (a name), the rest escaped as text. */
 function withHtml(text: string, vars: Readonly<Record<string, string | number>>, key: string, html: string): string {
-  return esc(fill(text, { ...vars, [key]: "\u0000" })).replace("\u0000", html);
+  return withSlots(text, vars, { [key]: html });
+}
+
+/** `text` filled with `vars` escaped and each of `slots` put in as the markup it is (a junction's name: `translate="no"`). */
+function withSlots(text: string, vars: Readonly<Record<string, string | number>>, slots: Readonly<Record<string, string>>): string {
+  const keys = Object.keys(slots);
+  const marks = Object.fromEntries(keys.map((k, i) => [k, `\u0000${String(i)}\u0000`]));
+  return keys.reduce((out, k, i) => out.replace(`\u0000${String(i)}\u0000`, () => slots[k] ?? ""), esc(fill(text, { ...vars, ...marks })));
 }
 
 /**
