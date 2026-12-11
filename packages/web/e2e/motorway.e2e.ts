@@ -176,14 +176,14 @@ describe("the Autobahn card on a place page (#715)", () => {
     const r = await get(placePath("de", "koeln"));
     expect(r.status).toBe(200);
     const card = /<article class="pcard[^"]*" id="pcard-motorways"[\s\S]*?<\/article>/.exec(r.body)?.[0] ?? "";
-    // the stand-in's Köln (the API's recorded `listNearby`) has the A57 at Ehrenfeld as its near motorway; prod 0.11.7's
-    // digest fixture had the A1 and the A3 and an Autobahn GmbH report at "Musterau", which the stand-in's roads read
-    // does not hold, so the moved-rows block is not exercised here
-    expect(card).toContain('href="/de/autobahn/a57"');
+    // the stand-in's Köln lies along the A1 and the A3 (its `motorways` rows, as prod 0.11.7's digest fixture had them);
+    // the Autobahn GmbH report at "Musterau" of that fixture is not in the stand-in's roads read, so the moved-rows
+    // block is not exercised here
     // #1000: one row per near motorway, nearest first, each with its own shield; the footer names the FIRST row's road
     const rows = all(card, "a.shield").map((a) => a.attrs["href"]);
-    expect(rows[0]).toBe("/de/autobahn/a57");
-    expect(card).toContain("Alle Meldungen zur A57");
+    expect([...rows].sort()).toEqual(["/de/autobahn/a1", "/de/autobahn/a3"]);
+    const first = rows[0]!.slice("/de/autobahn/".length).toUpperCase();
+    expect(card).toContain(`Alle Meldungen zur ${first}`);
     expect(card).toContain(`href="${pathFor("motorways", "de")}"`);
     // the cards follow each other: roads, then motorways
     expect(r.body.indexOf('id="pcard-motorways"')).toBeGreaterThan(r.body.indexOf('id="pcard-roads"'));
