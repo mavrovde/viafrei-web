@@ -275,7 +275,8 @@ export type BoardTableOptions = {
   /** The rows past `shown` go in a second body (`tbody.pcard__rest#<id>`), the same columns, folded by the caller's toggle. */
   readonly fold?: { readonly shown: number; readonly id: string } | null;
   /**
-   * The station display's platform change (prod 0.11.7's station board): the platform it moved from, struck through,
+   * The station display's platform change (the digest's station board; v0.11.7's API renderer drew none, kept as an
+   * extra that asks no read): the platform it moved from, struck through,
    * an arrow and the platform now, and "Gleiswechsel: heute Gleis 5" in the note column; null shows no move.
    */
   readonly moved?: ((d: Departure) => string | null) | null;

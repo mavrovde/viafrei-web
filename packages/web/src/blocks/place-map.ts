@@ -14,15 +14,13 @@
  * Release B: the towns around the place (`getMapTowns`, M32) are not read, so the context draws no town. The station
  * page's lift marks (`liftMarks`) wait for a lift card among the place cards to link them.
  */
-import { creditLine as creditFrame, esc, raw } from "@viafrei/design";
+import { esc } from "@viafrei/design";
 import { VG2500_CREDIT_DE } from "../generated/vg2500.js";
 import type { Lang } from "../site/pages.js";
 import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { whatText, type Situation } from "./entry.js";
 import { contextSources, frameNum, renderContext } from "./map-context.js";
-import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
-import { alteredLineOf } from "./live-map.js";
 import { creditLinesFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { frameOf } from "./state-map.js";
@@ -89,28 +87,7 @@ const MARK_SHAPE: Readonly<Record<PlaceMapMark["kind"], (q: { readonly x: number
  * The map as a `<figure class="pam">`, or "" when the place's point is unknown. `marks` are the cards' rows with the
  * anchors those cards gave them. `radiusM` is the Ampel's radius. `asOf` is the road read's Stand, which the map says.
  */
-/** The DWD warning in force at the place's own point, as its Ampel reads it: the highest level, its lamp and its EVENT. */
-export type PlaceMapWarning = { readonly lamp: "red" | "yellow"; readonly level: number; readonly event: string | null };
-
-/** A DWD Warnstufe as M25 says it (prod's `levelHtml`): the German name exact; elsewhere with our gloss, marked as ours. */
-export function warnLevelHtml(lang: Lang, level: number): string {
-  const i = String(Math.min(4, Math.max(0, level))) as keyof typeof BLOCKS_COPY.de.place.warnings.level;
-  const de = BLOCKS_COPY.de.place.warnings.level[i];
-  if (lang === "de") return `<strong>${esc(de)}</strong>`;
-  const g = BLOCKS_COPY[lang].place.warnings.level[i];
-  return `<strong lang="de">${esc(de)}</strong> <span class="motorway__gloss">(${esc(fill(BLOCKS_COPY[lang].mw.weather.gloss, { g }))})</span>`;
-}
-
-/** HTML as SVG text (prod's `svgNameHtml` of `map-mark-links`): each element a `<tspan>` keeping only its translate and lang. */
-const svgTextOf = (html: string): string =>
-  html
-    .replace(/<([a-z]+)\b([^>]*)>/gu, (_m, _tag: string, attrs: string) => `<tspan${[...attrs.matchAll(/\s(translate|lang)="([^"]*)"/gu)].map((x) => ` ${x[1] ?? ""}="${x[2] ?? ""}"`).join("")}>`)
-    .replace(/<\/[a-z]+>/gu, "</tspan>");
-
-/** The register's line for our summary of the DWD warnings ("Datenbasis: …, zusammengefasst"): the warned centre's credit. */
-const DWD_SUMMARY = alteredLineOf("dwd_warnings");
-
-export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonly lon: number } | null, radiusM: number, marks0: readonly PlaceMapMark[], asOf: Date | null, now: Date, warn: PlaceMapWarning | null = null): string {
+export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonly lon: number } | null, radiusM: number, marks0: readonly PlaceMapMark[], asOf: Date | null, now: Date): string {
   if (centre === null) return "";
   const c = BLOCKS_COPY[lang].place.ampel.map;
   const mc = BLOCKS_COPY[lang].mw.ampel;
@@ -140,16 +117,7 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
     .join("");
   const cx = n2(ctr.x);
   const cy = n2(ctr.y);
-  // M35 DWD (prod 0.11.7's `placeMapHtml`): the place's own point takes the warning in force — the Warnstufe's name
-  // (German, exact, marked lang="de", with our gloss) and the EVENT as given, on the German page only (M25, #449) — and
-  // links the warnings card; no polygon is drawn
-  const centreDot = `<circle class="pam-centre" cx="${cx}" cy="${cy}" r="${n2(1.2 * u)}"/>`;
-  const warnName = warn === null ? "" : `${warnLevelHtml(lang, warn.level)}${lang !== "de" || warn.event === null || warn.event.trim() === "" ? "" : ` · <span lang="de">${esc(warn.event)}</span>`}`;
-  const centreMark =
-    warn === null
-      ? centreDot
-      : `<a class="map-link pam-mark--in-warnings" href="#pcard-warnings"><title>${svgTextOf(warnName)}</title><circle class="pam-warn pam-warn--${warn.lamp}" cx="${cx}" cy="${cy}" r="${n2(2.6 * u)}"/><path class="map-hit" d="M${cx} ${cy}h0"/></a>${centreDot}`;
-  const body = ctx.under + `<circle class="pam-radius" cx="${cx}" cy="${cy}" r="${n2(radiusM / 1000)}"/>` + ctx.over + `<g class="pam-marks">${dots}${centreMark}</g>`;
+  const body = ctx.under + `<circle class="pam-radius" cx="${cx}" cy="${cy}" r="${n2(radiusM / 1000)}"/>` + ctx.over + `<g class="pam-marks">${dots}<circle class="pam-centre" cx="${cx}" cy="${cy}" r="${n2(1.2 * u)}"/></g>`;
   const byKind = new Map<string, number>();
   for (const { m } of marks) byKind.set(m.word, (byKind.get(m.word) ?? 0) + 1);
   // the map's own Stand words (prod's `MAP_MARKS_COPY.stand`), a sentence of the twin in every language
@@ -157,7 +125,6 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
   const twin = [
     esc(fill(c.desc, { n: marks.length })),
     byKind.size === 0 ? "" : esc(`${[...byKind].map(([k, n]) => `${fill(mc.grouped, { n })} ${k}`).join(", ")}.`),
-    warn === null ? "" : `${svgTextOf(warnName)}.`,
     all.length > marks.length ? esc(fill(mc.more, { n: all.length - marks.length })) : "",
     // a sentence of its own: its first letter capitalised ("as of 19:10" → "As of 19:10.")
     stand === null ? "" : `${esc(stand.charAt(0).toLocaleUpperCase(lang) + stand.slice(1))}.`,
@@ -165,7 +132,7 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
     .filter((x) => x !== "")
     .join(" ");
   const svg =
-    `<svg class="pam__svg" viewBox="${n2(vb.x)} ${n2(vb.y)} ${n2(vb.w)} ${n2(vb.h)}" role="${(dots + centreMark).includes('<a class="map-link') ? "group" : "img"}" aria-labelledby="pampel-h pampel-mt pampel-md" preserveAspectRatio="xMidYMid meet">` +
+    `<svg class="pam__svg" viewBox="${n2(vb.x)} ${n2(vb.y)} ${n2(vb.w)} ${n2(vb.h)}" role="${dots.includes('<a class="map-link') ? "group" : "img"}" aria-labelledby="pampel-h pampel-mt pampel-md" preserveAspectRatio="xMidYMid meet">` +
     `<title id="pampel-mt">${esc(fill(c.title, { km: distanceText(lang, radiusM) }))}</title><desc id="pampel-md">${twin}</desc>` +
     body +
     `</svg>`;
@@ -175,12 +142,5 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
   const byRead = new Map<BlockRead, Set<string>>();
   for (const { m } of marks) byRead.set(m.read, (byRead.get(m.read) ?? new Set<string>()).add(m.family));
   const credits = (contextSources(ctx.drawn).includes("bkg_vg2500") ? VG2500_CREDIT_DE : "") + [...byRead].map(([r, f]) => creditLinesFor(lang, r, f)).join("");
-  // the DWD's summary line beside the warned centre (never the Quellenvermerk: the card keeps "Quelle: Deutscher Wetterdienst")
-  const dwd = warn === null || DWD_SUMMARY === null ? "" : creditFrame({ body: raw(`<span lang="${lang}">${esc(BLOCKS_COPY[lang].mw.map.marksCredit)}</span> ${esc(DWD_SUMMARY)}`) });
-  // prod 0.11.7's keys (`placeMapHtml`, #1099 and 2.4.8): the streets' key exactly when the map draws them; each kind's
-  // key exactly when a mark of it is drawn, a road row's mark excepted (its word is in its own link)
-  const streetsWord = (AROUND_COPY.langs as Readonly<Record<Lang, { readonly map: { readonly streets: string } }>>)[lang].map.streets;
-  const key = ctx.drawn.includes("mwc-streets") ? `<span class="pam__key"><span class="mw-key mw-key--streets" aria-hidden="true"></span>${esc(streetsWord)}</span>` : "";
-  const kinds = [...new Map(marks.filter(({ m }) => m.kind !== "road").map(({ m }) => [m.kind, m.word]))].map(([k, w]) => `<span class="pam__key"><span class="pam-key pam-key--${k}" aria-hidden="true"></span>${esc(w)}</span>`).join("");
-  return `<figure class="pam">${svg}<figcaption class="pam__cap"><span class="motorway__note">${esc(c.caption)}</span>${stand === null ? "" : `<span class="motorway__note">${esc(stand)}</span>`}${key}${kinds}${credits}${dwd}</figcaption></figure>`;
+  return `<figure class="pam">${svg}<figcaption class="pam__cap"><span class="motorway__note">${esc(c.caption)}</span>${stand === null ? "" : `<span class="motorway__note">${esc(stand)}</span>`}${credits}</figcaption></figure>`;
 }

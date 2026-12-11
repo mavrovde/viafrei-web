@@ -384,14 +384,7 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
   const matched = matchedOf(r.data, deps.length);
   if (deps.length === 0) {
     const none = filtered && choices.total > 0 ? l.filteredNone : fill(sw.none, { m: windowMinutes(r.data) });
-    // #1083 (prod 0.11.7's digest `emptyBoard`): an empty board is still the board — the lead with its time, the
-    // display's caption, and the sentence where its rows would be
-    const caption = boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now);
-    const html =
-      leadP(fill(sw.lead, { t: berlinWhen(lang, atOf(r), now) }) + startsAtText(lang, f, now)) +
-      `<div class="stlive__display stlive__display--empty"><p class="stlive__cap">${caption}</p><p class="stpage__note">${esc(none)}</p></div>` +
-      staleHtml(lang, r, now);
-    return { html, families, choices };
+    return { html: leadP(none) + staleHtml(lang, r, now), families, choices };
   }
   const more = matched - deps.length;
   const capId = `pcard-station-board-${side}-cap`;

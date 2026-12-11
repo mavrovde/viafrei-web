@@ -139,29 +139,6 @@ describe("the place cards from the API", () => {
     expect(all(noRoads, "#pampel-why li").map(text)).toEqual([BLOCKS_COPY.de.place.ampel.sightRoads]);
   });
 
-  it("draw a DWD warning in force at the place's own point, linked to the warnings card, credited by our summary line (0.11.7's M35)", () => {
-    const wx = snap("getWeatherRisk");
-    const warned = (lamp: string, warnings: readonly Record<string, unknown>[]): BlockRead => blockOf({ ...wx, data: { ...(wx.data as object), lamp, warnings } });
-    const reads = (weather: BlockRead): PlaceCardReads => ({ roads: blockOf(snap("listRoadConditions")), weather, parking: null, lorry: null, charging: null, nearby: null, stops: null, speed: null, at: { lat: 50.9384, lon: 6.9584 } });
-    const two = [{ level: 2, event: "STURMBÖEN", headline: "Amtliche WARNUNG vor STURMBÖEN" }, { level: 3, event: "ORKANBÖEN", headline: "Amtliche UNWETTERWARNUNG vor ORKANBÖEN" }];
-    const de = renderPlaceCards("de", reads(warned("red", two)), { label: "Köln", slug: "koeln", now: NOW });
-    const link = one(de, "#place-ampel a.map-link.pam-mark--in-warnings");
-    expect(link.attrs["href"]).toBe("#pcard-warnings");
-    // the highest level, its lamp red from level 3; the EVENT as given, on the German page
-    expect(all(de, "#place-ampel circle.pam-warn--red")).toHaveLength(1);
-    expect(text(one(de, "#place-ampel a.pam-mark--in-warnings title"))).toBe("Warnstufe 3 (Unwetter) · ORKANBÖEN");
-    expect(text(one(de, "#pampel-md"))).toContain("Warnstufe 3 (Unwetter) · ORKANBÖEN.");
-    expect(text(one(de, "#place-ampel .pam__cap"))).toContain("Markierungen der Warnungen: Datenbasis: Deutscher Wetterdienst, zusammengefasst");
-    // elsewhere the German level with our gloss and no EVENT; a level 2 alone is yellow
-    const en = renderPlaceCards("en", reads(warned("amber", [two[0]!])), { label: "Köln", slug: "koeln", now: NOW });
-    expect(all(en, "#place-ampel circle.pam-warn--yellow")).toHaveLength(1);
-    expect(text(one(en, "#place-ampel a.pam-mark--in-warnings title"))).toBe(`Warnstufe 2 (${fill(BLOCKS_COPY.en.mw.weather.gloss, { g: BLOCKS_COPY.en.place.warnings.level["2"] })})`);
-    // no warning in force (the recording): the plain centre, no ring, no summary line
-    const none = renderPlaceCards("de", reads(blockOf(wx)), { label: "Köln", slug: "koeln", now: NOW });
-    expect(all(none, "#place-ampel .pam-warn")).toHaveLength(0);
-    expect(text(one(none, "#place-ampel .pam__cap"))).not.toContain("zusammengefasst");
-  });
-
   it("say each card's error when the API fails, credit nothing, and never show a neighbour not asked", async () => {
     const fail = () => problem(500, "internal");
     const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras"].map((k) => [k, fail]));

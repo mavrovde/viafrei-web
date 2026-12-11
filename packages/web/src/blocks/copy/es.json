@@ -281,11 +281,6 @@
       "sight": {
         "autobahnStale": "Visibilidad limitada: los avisos de la Autobahn GmbH pueden estar desactualizados (actualizado: {t})",
         "autobahnMissing": "Visibilidad limitada: los avisos de la Autobahn GmbH no se pueden leer en este momento"
-      },
-      "how": {
-        "head": "Cómo se pone el semáforo",
-        "red": "Rojo por un corte total de la calzada, un conductor en sentido contrario, objetos, personas o animales en la calzada, un accidente con cierre, un aviso meteorológico de nivel {red} o un atasco con un retraso de {m} minutos o más.",
-        "yellow": "Ámbar por un atasco más corto, obras que estrechan la calzada, otro aviso de tráfico, un aviso meteorológico de nivel {yellow}, calzada deslizante en la previsión de meteorología vial, un acceso o una salida cerrados, o cuando falta una fuente o está desactualizada."
       }
     },
     "timeline": {
@@ -1076,11 +1071,6 @@
         "desc": "Motivos marcados en el mapa: {n}. La lista de motivos es el mapa en palabras.",
         "caption": "Mapa esquemático: no sirve para navegar.",
         "stand": "Estado {t}"
-      },
-      "how": {
-        "green": "Verde solo si no se informa nada de esto cerca y se pueden leer los avisos de tráfico y las alertas del Servicio Meteorológico Alemán para este lugar. El verde no garantiza vía libre.",
-        "read": "Leído: todos los avisos de tráfico de este lugar en un radio de {km} (Autobahn GmbH, policía, Land y ciudad) y el Servicio Meteorológico Alemán (alertas, tiempo en carretera).",
-        "notRead": "Sin color: aparcamiento, carga, combustible, transporte público."
       }
     },
     "motorways": {

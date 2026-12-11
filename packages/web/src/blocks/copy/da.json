@@ -281,11 +281,6 @@
       "sight": {
         "autobahnStale": "Begrænset sigt: meldingerne fra Autobahn GmbH er måske forældede (pr. {t})",
         "autobahnMissing": "Begrænset sigt: meldingerne fra Autobahn GmbH kan ikke læses lige nu"
-      },
-      "how": {
-        "head": "Sådan fastsættes trafiklyset",
-        "red": "Rød ved totalspærring af kørebanen, en spøgelsesbilist, genstande, personer eller dyr på vejen, en ulykke med spærring, en vejrvarsel på niveau {red} eller en kø med {m} minutters forsinkelse eller mere.",
-        "yellow": "Gul ved en kortere kø, vejarbejde med indsnævring, en anden trafikadvarsel, en vejrvarsel på niveau {yellow}, glat føre i vejvejrsprognosen, en spærret til- eller frakørsel — eller når en kilde mangler eller er forældet."
       }
     },
     "timeline": {
@@ -1075,11 +1070,6 @@
         "desc": "Grunde markeret på kortet: {n}. Listen over grunde er kortet i ord.",
         "caption": "Skematisk kort – ikke til navigation.",
         "stand": "Status {t}"
-      },
-      "how": {
-        "green": "Grøn kun når intet af dette er meldt i nærheden, og trafikmeldingerne og Den Tyske Vejrtjenestes varsler for stedet kan læses. Grøn er ingen garanti for fri vej.",
-        "read": "Læst: alle trafikmeldinger for dette sted inden for {km} (Autobahn GmbH, politi, delstat og by) og Den Tyske Vejrtjeneste (varsler, vejvejr).",
-        "notRead": "Uden farve: parkering, opladning, brændstof, offentlig transport."
       }
     },
     "motorways": {

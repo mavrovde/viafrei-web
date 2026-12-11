@@ -291,11 +291,6 @@
       "sight": {
         "autobahnStale": "Ierobežota redzamība: Autobahn GmbH ziņojumi var būt novecojuši (dati uz: {t})",
         "autobahnMissing": "Ierobežota redzamība: Autobahn GmbH ziņojumus pašlaik nevar nolasīt"
-      },
-      "how": {
-        "head": "Kā tiek iestatīts luksofors",
-        "red": "Sarkans – pilnīgas brauktuves slēgšanas, pretējā virzienā braucoša transportlīdzekļa, priekšmetu, cilvēku vai dzīvnieku uz ceļa, satiksmes negadījuma ar slēgšanu, {red}. līmeņa brīdinājuma par laikapstākļiem vai sastrēguma ar {m} min vai lielāku kavējumu dēļ.",
-        "yellow": "Dzeltens – īsāka sastrēguma, ceļu sašaurinošu ceļa darbu, cita satiksmes brīdinājuma, {yellow}. līmeņa brīdinājuma par laikapstākļiem, slidena ceļa pēc ceļu laikapstākļu prognozes, slēgtas uzbrauktuves vai nobrauktuves dēļ — vai ja avota trūkst vai tas ir novecojis."
       }
     },
     "timeline": {
@@ -1110,11 +1105,6 @@
         "desc": "Kartē atzīmētie iemesli: {n}. Iemeslu saraksts ir karte vārdos.",
         "caption": "Shematiska karte – nav paredzēta navigācijai.",
         "stand": "Stāvoklis {t}"
-      },
-      "how": {
-        "green": "Zaļš tikai tad, ja tuvumā nekas no tā nav ziņots un šīs vietas satiksmes ziņojumi un Vācijas Meteoroloģijas dienesta brīdinājumi ir nolasāmi. Zaļš negarantē brīvu ceļu.",
-        "read": "Nolasīts: visi šīs vietas satiksmes ziņojumi {km} rādiusā (Autobahn GmbH, policija, federālā zeme un pilsēta) un Vācijas Meteoroloģijas dienests (brīdinājumi, laiks uz ceļiem).",
-        "notRead": "Bez krāsas: stāvvietas, uzlāde, degviela, sabiedriskais transports."
       }
     },
     "motorways": {

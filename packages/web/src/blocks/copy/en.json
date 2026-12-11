@@ -281,11 +281,6 @@
       "sight": {
         "autobahnStale": "Limited sight: the Autobahn GmbH reports may be out of date (as of {t})",
         "autobahnMissing": "Limited sight: the Autobahn GmbH reports cannot be read right now"
-      },
-      "how": {
-        "head": "How the traffic light is set",
-        "red": "Red for a full closure of the carriageway, a wrong-way driver, objects, people or animals on the road, an accident with a closure, a weather warning of level {red} or a jam with a delay of {m} minutes or more.",
-        "yellow": "Yellow for a shorter jam, roadworks narrowing the road, another traffic warning, a weather warning of level {yellow}, slippery roads in the road-weather forecast, a closed entry or exit — or when a source is missing or out of date."
       }
     },
     "timeline": {
@@ -1075,11 +1070,6 @@
         "desc": "Reasons marked on the map: {n}. The list of reasons is the map in words.",
         "caption": "Schematic map – not for navigation.",
         "stand": "As of {t}"
-      },
-      "how": {
-        "green": "Green only when none of this is reported nearby and both the traffic messages and the German Weather Service's warnings for this place can be read. Green is no guarantee of a clear road.",
-        "read": "Read: every traffic message for this place within {km} (Autobahn GmbH, police, Land and city) and the German Weather Service (warnings, road weather).",
-        "notRead": "No colour from: parking, charging, fuel, public transport."
       }
     },
     "motorways": {

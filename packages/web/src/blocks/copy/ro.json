@@ -291,11 +291,6 @@
       "sight": {
         "autobahnStale": "Vizibilitate limitată: mesajele Autobahn GmbH pot fi depășite (la {t})",
         "autobahnMissing": "Vizibilitate limitată: mesajele Autobahn GmbH nu pot fi citite acum"
-      },
-      "how": {
-        "head": "Cum se stabilește semaforul",
-        "red": "Roșu la o închidere totală a carosabilului, un șofer pe contrasens, obiecte, persoane sau animale pe drum, un accident cu închidere, o avertizare meteo de nivel {red} sau un ambuteiaj cu o întârziere de {m} minute sau mai mult.",
-        "yellow": "Galben la un ambuteiaj mai scurt, lucrări cu îngustarea drumului, o altă avertizare de trafic, o avertizare meteo de nivel {yellow}, drum alunecos conform prognozei meteo rutiere, o intrare sau ieșire închisă — sau când o sursă lipsește ori este depășită."
       }
     },
     "timeline": {
@@ -1110,11 +1105,6 @@
         "desc": "Motive marcate pe hartă: {n}. Lista motivelor este harta în cuvinte.",
         "caption": "Hartă schematică – nu pentru navigare.",
         "stand": "Situația la {t}"
-      },
-      "how": {
-        "green": "Verde doar când nimic din acestea nu este raportat în apropiere și mesajele de trafic și avertizările Serviciului Meteorologic German pentru acest loc pot fi citite. Verdele nu garantează drum liber.",
-        "read": "Citite: toate mesajele de trafic pentru acest loc pe o rază de {km} (Autobahn GmbH, poliție, land și oraș) și Serviciul Meteorologic German (avertizări, vremea pe drum).",
-        "notRead": "Fără culoare: parcare, încărcare, carburant, transport public."
       }
     },
     "motorways": {

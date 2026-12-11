@@ -218,10 +218,7 @@ describe("the station page from the API", () => {
       board: blockOf({ ...b, data: { ...b.data, departures: [] } }),
       lifts: blockOf({ ...f, data: { ...f.data, facilities: [], counts: { active: 0, inactive: 0, unknown: 0 } } }),
     });
-    // #1083 (prod 0.11.7's `emptyBoard`): the empty board is still the display — its caption, the sentence where the rows would be
-    const empty = one(one(html, "#pcard-station-board"), ".stlive__display--empty");
-    expect(all(empty, ".stlive__cap")).toHaveLength(1);
-    expect(text(one(empty, ".stpage__note"))).toBe(fill(l.boardNone, { m: 60 }));
+    expect(text(one(one(html, "#pcard-station-board"), ".stpage__lead"))).toBe(fill(l.boardNone, { m: 60 }));
     expect(text(one(one(html, "#pcard-station-lifts"), ".stpage__lead"))).toBe(l.liftsNone);
     expect(text(one(html, ".statusline__text"))).toBe("Linie 5: Rot · Ausfälle: 3 von 38 · Stand 19:45");
     const stale = render("de", { board: blockOf(b, true), lifts: blockOf(f, true) });
@@ -426,7 +423,7 @@ describe("the station page's quieter states (SYNTHETIC rows)", () => {
     const platforms = { releasedOn: "2026-11-30", stations: [{ name: "Köln Hbf", station: null, stepFreeCounts: { yes: 0, partial: 0, no: 0, unknown: 1 }, total: 1, list: [{ name: "Gleis 9", tracks: ["9"], stated: true, facts: {}, heightCm: null }] }] };
     const html = render("de", { arrivals, board, page: blockOf(pageOf((x) => Object.assign(x.find((y) => y.id === "platforms")!, { asOf: "2026-11-30T01:46:39Z", sources: ["db_openstation"], platforms }))) });
     const arr = one(html, "#pcard-station-board-arr");
-    expect(text(one(arr, ".stlive__display--empty .stpage__note")).startsWith(W.live.arrivalsNone.split("{m}")[0] ?? "?")).toBe(true);
+    expect(text(one(arr, ".stpage__lead")).startsWith(W.live.arrivalsNone.split("{m}")[0] ?? "?")).toBe(true);
     expect(all(one(html, "#pcard-station-board-dep"), ".pcard__note").map(text).filter((x) => x.startsWith(W.live.boardMore.split("{n}")[0] ?? "?"))).toEqual([]);
     expect(all(one(html, "#pcard-station-platforms"), "tr").slice(1).map((r) => all(r, "td").map(text)[0])).toEqual([""]);
   });
