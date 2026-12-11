@@ -887,11 +887,15 @@ function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
     const note = unread ? c.liveError : fill(c.stale, { t: berlinWhen(lang, at, now) });
     return ampelHtml(lang, road, old, cond, now, scope, sight) + `${head}<p class="motorway__note">${esc(note)}</p>`;
   }
+  // quiet is the ROAD's (0.11.7's `live.state`): a chosen stretch with nothing on it still has the road-wide counts line,
+  // which no stretch splits; only a road with nothing reported anywhere says the quiet line
+  const w = d.roadWide;
+  const quiet = d.situations.length === 0 && (w === null || w.closures + w.jams + w.warnings + w.roadworks === 0);
   return (
-    ampelHtml(lang, road, d, cond, now, scope) +
+    ampelHtml(lang, road, i.ampel ?? d, cond, now, scope) +
     head +
-    (d.situations.length === 0 ? "" : liveHeadLine(lang, d, cond, now)) +
-    (d.situations.length === 0 ? `<p class="motorway__quiet">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
+    (quiet ? "" : liveHeadLine(lang, d, cond, now)) +
+    (quiet ? `<p class="motorway__quiet">${esc(fill(c.quiet, { t: berlinWhen(lang, atOf(cond), now) }))}</p>` : "") +
     (exit === null ? timelineHtml(lang, timeline?.data) : "")
   );
 }
