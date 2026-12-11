@@ -1186,7 +1186,8 @@
     },
     "offerOsm": "Ezek a bejegyzések az OpenStreetMapből származtatott adatbázisunkból származnak. Kérésre ingyenesen elküldjük teljes, géppel olvasható másolatát (CSV) az ODbL 1.0 alatt – elérhetőség: {link}.",
     "offerDb": "Ezek a bejegyzések a(z) „{db}” adatbázisból származtatott adatbázisunkból származnak. Az általunk nyilvánosan használt adatbázist – a kiadó által bizalmasnak jelölt bejegyzések nélkül – géppel olvasható másolatként (CSV) az ODbL 1.0 alatt kérésre ingyenesen elküldjük – elérhetőség: {link}.",
-    "offerLink": "impresszum"
+    "offerLink": "impresszum",
+    "shareAlike": "Ezek az adatok CC BY-SA (így add tovább) licenc alatt állnak, ahogy a forrás licencelte őket; a feldolgozásunkat {licence} licenccel adjuk tovább: aki továbbadja vagy valami újat származtat belőle, annak az eredményt ugyanezzel a licenccel és ezzel a forrásmegjelöléssel kell továbbadnia."
   },
   "connectNote": {
     "text": "Ezt a választ az MI-asszisztense csak akkor adja meg, ha a ViaFrei csatlakoztatva van.",

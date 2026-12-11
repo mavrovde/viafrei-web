@@ -1024,7 +1024,8 @@
       "map": {
         "title": "Kaart: {km} rond",
         "desc": "Redenen op de kaart: {n}. De lijst met redenen is de kaart in woorden.",
-        "caption": "Schematische kaart – niet voor navigatie."
+        "caption": "Schematische kaart – niet voor navigatie.",
+        "stand": "Bijgewerkt om {t}"
       }
     },
     "motorways": {

@@ -1024,7 +1024,8 @@
       "map": {
         "title": "Harita: {km} çevresi",
         "desc": "Haritada işaretli nedenler: {n}. Neden listesi haritanın sözle anlatımıdır.",
-        "caption": "Şematik harita – navigasyon için değildir."
+        "caption": "Şematik harita – navigasyon için değildir.",
+        "stand": "Durum {t}"
       }
     },
     "motorways": {

@@ -176,6 +176,9 @@ const squashed = (t: string): string => t.replace(/\s+/gu, " ").trim();
 /** ViaFrei's own speed-camera notice as the API says it (German, English): the site's copy says it in every language. */
 const SPEED_NOTICE: ReadonlySet<string> = new Set([BLOCKS_COPY.de.place.speed.notice, BLOCKS_COPY.en.place.speed.notice].map(squashed));
 
+/** The API's note on the Hamburg car parks: its German quote is the city's own words. */
+const HAMBURG_NOTE = /^Free spaces of the Hamburg car parks: the publisher states („[^“]*“) — these real-time figures are unverified\.$/u;
+
 const NOTE_GERMAN = /„[^“]*“|Rahmenrichtlinie für den Verkehrswarndienst|Landesmeldestelle Baden-Württemberg|Verkehrswarndienst|Kölner Verkehrs-Betriebe AG/gu;
 
 /**
@@ -188,6 +191,10 @@ export function noteHtml(c: Pick<RenderContext, "lang" | "meta">, note: string):
     return `<span class="credit__note" lang="${c.lang}">${s(BLOCKS_COPY[c.lang].place.speed.notice).replace("OLG Karlsruhe", () => nameHtml("OLG Karlsruhe"))}</span>`;
   }
   if (c.lang !== "de" && c.lang !== "en" && RVWD.test(note)) return `<span class="credit__note" lang="${c.lang}">${s(tt(c.lang, "jams.rvwd")).replace(RVWD_NAMES, (m) => nameHtml(m))}</span>`;
+  // the Hamburg car parks' condition (the API's English, the city's German words quoted): on a third language in the
+  // page's own words, the city's sentence kept verbatim as a quote a page does not translate (#449)
+  const hh = c.lang !== "de" && c.lang !== "en" ? HAMBURG_NOTE.exec(note) : null;
+  if (hh !== null) return `<span class="credit__note" lang="${c.lang}">${s(tt(c.lang, "parking.hamburgNote", { quote: "\u0000" })).replace("\u0000", () => `<span translate="no">${s(hh[1] ?? "")}</span>`)}</span>`;
   const text = c.lang === "de" ? s(note) : s(note).replace(NOTE_GERMAN, (m) => `<span translate="no">${m}</span>`);
   const lang = noteLang(note);
   return `<span class="credit__note"${lang === null ? "" : ` lang="${lang}"`}>${text}</span>`;

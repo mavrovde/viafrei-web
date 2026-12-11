@@ -1077,7 +1077,8 @@
       "map": {
         "title": "Žemėlapis: {km} spindulys",
         "desc": "Žemėlapyje pažymėtos priežastys: {n}. Priežasčių sąrašas yra žemėlapis žodžiais.",
-        "caption": "Schematinis žemėlapis – ne navigacijai."
+        "caption": "Schematinis žemėlapis – ne navigacijai.",
+        "stand": "Būklė {t}"
       }
     },
     "motorways": {

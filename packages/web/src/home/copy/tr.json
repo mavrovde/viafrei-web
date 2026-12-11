@@ -129,7 +129,8 @@
     "places.carparks": "Şehirlerde otoparklar ve P+R",
     "tile.withheld": "kullanılamıyor",
     "tile.withheldNote": "Bu kaynağın lisansı şu anda burada hiçbir şey göstermemize izin vermiyor, bu yüzden hiçbir şey göstermiyoruz.",
-    "tile.timeoutNote": "Bu kaynak zamanında yanıt vermedi. Eski bir rakamı yeniymiş gibi göstermektense hiçbir şey göstermemeyi tercih ediyoruz."
+    "tile.timeoutNote": "Bu kaynak zamanında yanıt vermedi. Eski bir rakamı yeniymiş gibi göstermektense hiçbir şey göstermemeyi tercih ediyoruz.",
+    "parking.hamburgNote": "Hamburg otoparklarındaki boş yerler: yayıncı şunu belirtiyor: {quote} — bu gerçek zamanlı veriler doğrulanmamıştır."
   },
   "cityNames": {
     "berlin": "Berlin",

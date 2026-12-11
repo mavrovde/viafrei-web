@@ -85,6 +85,7 @@ export type EntryInput = {
 };
 
 const name = (n: string): string => `<span translate="no">${esc(n)}</span>`;
+import { junctionNameHtml } from "./junction-name.js";
 
 /** A template with HTML slots: the template escaped, the slots put in as given. */
 function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
@@ -104,7 +105,8 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
   const b = p?.junctionTo ?? null;
   // two equal numbers say nothing (the register numbers an exit and its interchange alike): the pair is named bare
   const bare = (p?.junctionFromNumber ?? null) !== null && p?.junctionFromNumber === p?.junctionToNumber;
-  const plain = (n: string, no: string | null | undefined): string => (bare || no === null || no === undefined || no === "" ? name(n) : `${name(n)} (${name(no)})`);
+  // a junction named whole ("AS Köln-Mülheim") in the page's own words (#449): the type word never stands on a translated page
+  const plain = (n: string, no: string | null | undefined): string => (bare || no === null || no === undefined || no === "" ? junctionNameHtml(lang, n) : `${junctionNameHtml(lang, n)} (${name(no)})`);
   // on a road page, today's row links the junction to its exit page
   const named = (n: string, no: string | null | undefined): string => {
     const href = junctionHref?.(n, no) ?? null;

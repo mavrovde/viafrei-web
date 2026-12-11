@@ -31,6 +31,7 @@ import { cardHtml, freshHtml, freshIcon, listHtml } from "./motorway-card.js";
 import { sidRoadGateHtml } from "../lib/sid.js";
 import { keptOf, youListHtml, type PageYou } from "./motorway-you.js";
 import { junctionNameHtml } from "./junction-name.js";
+import { facilityName } from "./motorway-around.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 export type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
@@ -160,7 +161,9 @@ export function nearbyHtml(lang: Lang, v: unknown): string {
   const c = BLOCKS_COPY[lang].mw.amenity;
   const [before = "", after = ""] = c.nearRoad.split("{list}");
   const parts = near.map((n) => {
-    const words = `${esc(`${c.words[n.kind]} ${String(Math.max(10, Math.round(n.metres / 10) * 10))} m`)} (<span translate="no">${esc(n.name)}</span>)`;
+    // the name as a site name (#449): a German kind word ("WC Rastanlage 12") is no name on a translated page
+    const own = facilityName(lang, n.name);
+    const words = `${esc(`${c.words[n.kind]} ${String(Math.max(10, Math.round(n.metres / 10) * 10))} m`)}${own === null ? "" : ` (<span translate="no">${esc(own)}</span>)`}`;
     const p = mapPoint(n.lat, n.lon);
     return `<span class="nb-${n.kind.replaceAll("_", "-")}">${p === null ? words : String(osmMapLink({ kind: "point", ...p }, raw(words), 18))}</span>`;
   });
@@ -230,7 +233,8 @@ function readingHtml(lang: Lang, occ: unknown, now: Date): { readonly html: stri
 function parkingRow(lang: Lang, x: Record<string, unknown>, index: number, js: readonly LayerJunction[], now: Date): string {
   const p = BLOCKS_COPY[lang].place.parking;
   const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
-  const name = str(x["name"]);
+  // the site's own name (#449): on a translated page its German kind word goes ("Rastplatz X" → "X"), the kind says it
+  const name = facilityName(lang, str(x["name"]));
   const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
   const total = occ === null ? null : num(occ["total"]);
   const reading = readingHtml(lang, occ, now);
@@ -245,14 +249,14 @@ function parkingRow(lang: Lang, x: Record<string, unknown>, index: number, js: r
 
 /** One of OpenStreetMap's car parks: its name, its address, the junction, the distance, its map link. */
 function osmParkingRow(lang: Lang, o: Record<string, unknown>): string {
-  const name = str(o["name"]) ?? "";
+  const own = facilityName(lang, str(o["name"]));
   const street = [str(o["street"]), str(o["houseNumber"])].filter((t): t is string => t !== null).join(" ");
   const j = isObj(o["junction"]) ? (o["junction"] as unknown as LayerJunction) : null;
   const at = pointOf(o["location"]);
   const metres = num(o["distanceM"]);
   const addr = street === "" ? "" : ` <span class="pcard__addr">${nameHtml(street)}</span>`;
   const distance = metres === null ? "" : " · " + esc(distanceText(lang, metres));
-  return `<li>${nameHtml(name)}${addr} · ${atJunctionHtml(lang, j)}${distance}${mapPart(lang, at?.lat, at?.lon)}</li>`;
+  return `<li>${own === null ? esc(BLOCKS_COPY[lang].place.parking.kind.car_park) : nameHtml(own)}${addr} · ${atJunctionHtml(lang, j)}${distance}${mapPart(lang, at?.lat, at?.lon)}</li>`;
 }
 
 /** OpenStreetMap's car parks at the junctions (today's M12 block): its own list, its cap, its line and the ODbL offer. */
@@ -326,7 +330,7 @@ function shareAlikeBlockHtml(lang: Lang, r: BlockRead, db: "trucklounge" | "nrw_
   const p = c.place.parking;
   const items = rows.map((x) => {
     const kind = p.kind[PARKING_KIND[str(x["kind"]) ?? ""] ?? "other"];
-    const name = str(x["name"]);
+    const name = facilityName(lang, str(x["name"]));
     const occ = isObj(x["occupancy"]) ? x["occupancy"] : null;
     const total = occ === null ? null : num(occ["total"]);
     const truck = num(x["capacityTruck"]);

@@ -1082,7 +1082,8 @@
       "map": {
         "title": "Mapa: promień {km}",
         "desc": "Powody zaznaczone na mapie: {n}. Lista powodów to mapa w słowach.",
-        "caption": "Mapa schematyczna – nie do nawigacji."
+        "caption": "Mapa schematyczna – nie do nawigacji.",
+        "stand": "Stan {t}"
       }
     },
     "motorways": {

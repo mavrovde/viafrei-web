@@ -1186,7 +1186,8 @@
     },
     "offerOsm": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš OpenStreetMap. Paprašius nemokamai atsiunčiame visą mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
     "offerDb": "Šie įrašai gauti iš mūsų duomenų bazės, išvestos iš „{db}“. Mūsų viešai naudojamą duomenų bazę – be įrašų, kuriuos leidėjas pažymi kaip konfidencialius – paprašius nemokamai atsiunčiame kaip mašininio skaitymo kopiją (CSV) pagal ODbL 1.0 – kontaktai {link}.",
-    "offerLink": "rekvizituose"
+    "offerLink": "rekvizituose",
+    "shareAlike": "Šiems duomenims taikoma CC BY-SA (dalintis vienodomis sąlygomis), kaip juos licencijuoja šaltinis; savo apdorojimą teikiame pagal {licence}: kas jį platina toliau arba iš jo sukuria ką nors nauja, turi platinti rezultatą pagal tą pačią licenciją ir su šia šaltinio nuoroda."
   },
   "connectNote": {
     "text": "Šį atsakymą jūsų DI asistentas pateikia tik tada, kai ViaFrei prijungtas.",

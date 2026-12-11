@@ -1053,7 +1053,8 @@
       "map": {
         "title": "Hartă: rază {km}",
         "desc": "Motive marcate pe hartă: {n}. Lista motivelor este harta în cuvinte.",
-        "caption": "Hartă schematică – nu pentru navigare."
+        "caption": "Hartă schematică – nu pentru navigare.",
+        "stand": "Situația la {t}"
       }
     },
     "motorways": {

@@ -1186,7 +1186,8 @@
     },
     "offerOsm": "Tieto záznamy pochádzajú z našej databázy odvodenej z OpenStreetMap. Úplnú strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 pošleme na požiadanie bezplatne – kontakt nájdete v {link}.",
     "offerDb": "Tieto záznamy pochádzajú z našej databázy odvodenej z „{db}“. Databázu, ktorú verejne používame – bez záznamov, ktoré vydavateľ označuje ako dôverné –, pošleme ako strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 na požiadanie bezplatne – kontakt nájdete v {link}.",
-    "offerLink": "tiráži"
+    "offerLink": "tiráži",
+    "shareAlike": "Tieto údaje sú pod CC BY-SA (rovnaké šírenie), ako ich licencuje zdroj; naše spracovanie poskytujeme pod {licence}: kto ho šíri ďalej alebo z neho odvodí niečo nové, musí výsledok šíriť pod rovnakou licenciou a s týmto uvedením zdroja."
   },
   "connectNote": {
     "text": "Túto odpoveď vám AI asistent dá iba vtedy, keď je ViaFrei pripojený.",

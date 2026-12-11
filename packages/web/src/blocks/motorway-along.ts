@@ -448,8 +448,10 @@ export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string 
     return `<li id="mw-cam${String(k)}">${nameHtml(strOr(x["label"], ""))} · ${at}${mapOf(lang, x["location"])}</li>`;
   });
   const viewOn = str(p["viewOn"]);
-  const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${esc(c.cameras.viewOn)}</a>. `;
-  return cardHtml(lang, "cameras", c.cards.kind.cameras, rows.length, freshHtml(lang, r, now), listHtml(rows) + `<p class="motorway__note">${link}${esc(c.cameras.caveat)}</p>` + creditsFor(lang, r, new Set([CAMERA_FAMILY])));
+  // the portal's and the control centre's own names stay as their publisher writes them (#449): never translated
+  const named = (t: string): string => (lang === "de" ? esc(t) : esc(t).replace(/Verkehrsportal Hamburg|Verkehrsleitzentrale/gu, (m) => `<span translate="no">${m}</span>`));
+  const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${named(c.cameras.viewOn)}</a>. `;
+  return cardHtml(lang, "cameras", c.cards.kind.cameras, rows.length, freshHtml(lang, r, now), listHtml(rows) + `<p class="motorway__note">${link}${named(c.cameras.caveat)}</p>` + creditsFor(lang, r, new Set([CAMERA_FAMILY])));
 }
 
 /** Every card the along answer gives, in today's order: messages, bridges, detours, borders, then the lorry networks; the cameras stand with the layers. */

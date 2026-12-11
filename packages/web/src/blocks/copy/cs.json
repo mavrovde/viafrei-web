@@ -1060,7 +1060,8 @@
       "map": {
         "title": "Mapa: okruh {km}",
         "desc": "Důvody vyznačené na mapě: {n}. Seznam důvodů je mapa ve slovech.",
-        "caption": "Schematická mapa – ne pro navigaci."
+        "caption": "Schematická mapa – ne pro navigaci.",
+        "stand": "Stav {t}"
       }
     },
     "motorways": {

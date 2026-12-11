@@ -1186,7 +1186,8 @@
     },
     "offerOsm": "Deze gegevens komen uit onze database die is afgeleid van OpenStreetMap. Een volledige, machineleesbare kopie (CSV) onder de ODbL 1.0 sturen we op verzoek gratis – contactgegevens in het {link}.",
     "offerDb": "Deze gegevens komen uit onze database die is afgeleid van “{db}”. De database die we openbaar gebruiken – zonder de gegevens die de uitgever als vertrouwelijk markeert – sturen we als machineleesbare kopie (CSV) onder de ODbL 1.0 op verzoek gratis – contactgegevens in het {link}.",
-    "offerLink": "colofon"
+    "offerLink": "colofon",
+    "shareAlike": "Deze gegevens vallen onder CC BY-SA (gelijk delen), zoals de bron ze licentieert; onze bewerking geven we door onder {licence}: wie die doorgeeft of er iets nieuws van afleidt, moet het resultaat onder dezelfde licentie en met deze bronvermelding doorgeven."
   },
   "connectNote": {
     "text": "Uw AI-assistent geeft dit antwoord alleen als ViaFrei is verbonden.",

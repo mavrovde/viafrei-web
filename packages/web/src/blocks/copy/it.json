@@ -1025,7 +1025,8 @@
       "map": {
         "title": "Mappa: raggio {km}",
         "desc": "Motivi segnati sulla mappa: {n}. L'elenco dei motivi è la mappa a parole.",
-        "caption": "Mappa schematica – non per la navigazione."
+        "caption": "Mappa schematica – non per la navigazione.",
+        "stand": "Stato {t}"
       }
     },
     "motorways": {

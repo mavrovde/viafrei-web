@@ -786,7 +786,10 @@ export function alertsCard(lang: Lang, page: BlockRead, s: StationSections, now:
   const items = alerts.map((a) => {
     const lines = arr(a["lines"]).filter((x): x is string => typeof x === "string");
     const where = [...(a["atStation"] === true ? [c.live.alertsAtStation] : []), ...(lines.length === 0 ? [] : [fill(c.alertLines, { lines: lines.join(", ") })])];
-    return `<li><strong>${esc(str(a["header"]) ?? "")}</strong>${where.length === 0 ? "" : ` <span class="stpage__note">· ${esc(where.join(" · "))}</span>`}</li>`;
+    // the publisher's headline is German: the German page prints it, every other page the word for a disruption (#449,
+    // as a stop's alerts say it, `stopAlertsHtml`) with the lines it names
+    const head = lang === "de" ? esc(str(a["header"]) ?? "") : esc(BLOCKS_COPY[lang].state.alert.alert);
+    return `<li><strong>${head}</strong>${where.length === 0 ? "" : ` <span class="stpage__note">· ${esc(where.join(" · "))}</span>`}</li>`;
   });
   return card("alerts", c.live.alertsTitle, `<ul class="stpage__list">${items.join("")}</ul>`, sectionFoot(lang, page, sec), true);
 }

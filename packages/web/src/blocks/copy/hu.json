@@ -1024,7 +1024,8 @@
       "map": {
         "title": "Térkép: {km}-es körzet",
         "desc": "A térképen jelölt okok: {n}. Az okok listája a térkép szavakban.",
-        "caption": "Vázlatos térkép – navigációra nem alkalmas."
+        "caption": "Vázlatos térkép – navigációra nem alkalmas.",
+        "stand": "Állapot: {t}"
       }
     },
     "motorways": {

@@ -27,7 +27,7 @@ import { placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { entryHtml, footnoteHtml, sourceNames, type Situation } from "./entry.js";
+import { directionHtml, entryHtml, footnoteHtml, sourceNames, whereHtml, type Situation } from "./entry.js";
 import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
@@ -39,12 +39,12 @@ import { distanceText } from "./place-fuel.js";
 import { choiceJunctionsOf, choiceOf, type ChoiceAsk, type MotorwayChoice } from "../lib/motorway-choice.js";
 import { MOTORWAY_LAYERS } from "../lib/motorway.js";
 import { formJunctionsOf, motorwayFilterHtml, type FormRadius } from "./motorway-filter-form.js";
-import { askHtml, banStatesOf, faqHtml, lorryBanHtml, roadLengthKm, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
+import { askHtml, banStatesOf, faqHtml, lorryBanHtml, plannedSituation, roadLengthKm, roadMapHtml, rulesHtml, type PlacedReport, type RoadCounts } from "./motorway-sections.js";
 
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
 export const BAN_DAYS = 7;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
-import { junctionNameHtml } from "./junction-name.js";
+import { junctionNameHtml, sectionNameHtml } from "./junction-name.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
 import { pathsOf } from "./live-map.js";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
@@ -209,7 +209,7 @@ function jamLevel(n: number): number {
   return n <= 3 ? 2 : 3;
 }
 /** One hour of the strip: its bar, and its panel where it saw jams it can list. */
-function timelineHour(c: (typeof BLOCKS_COPY)[Lang]["mw"]["timeline"], h: TimelineHour, label: string, id: string): { readonly bar: string; readonly panel: string | null } {
+function timelineHour(lang: Lang, c: (typeof BLOCKS_COPY)[Lang]["mw"]["timeline"], h: TimelineHour, label: string, id: string): { readonly bar: string; readonly panel: string | null } {
   const span = `${two(h.hour)}:00–${two((h.hour + 1) % 24)}:00`;
   if (!h.reached || !h.observed) {
     const k = h.reached ? "gap" : "later";
@@ -221,7 +221,8 @@ function timelineHour(c: (typeof BLOCKS_COPY)[Lang]["mw"]["timeline"], h: Timeli
   if (n === 0 || h.items.length === 0) return { bar: `<li class="timeline__bar timeline__bar--l${String(level)}" aria-label="${esc(`${span}: ${count}`)}"><span>${label}</span></li>`, panel: null };
   const rows = h.items
     .slice(0, 6)
-    .map((j) => `<li>${nameHtml(j.headline)}${(j.subtitle ?? "").trim() === "" ? "" : ` <span translate="no">(${esc((j.subtitle ?? "").trim())})</span>`}</li>`)
+    // a translated page names the jam's stretch in its own words (#449): the publisher's title is "A7 | AS X - AS Y"
+    .map((j) => `<li>${lang === "de" ? nameHtml(j.headline) : sectionNameHtml(lang, j.headline.slice(j.headline.indexOf("|") + 1).trim())}${(j.subtitle ?? "").trim() === "" ? "" : ` <span translate="no">(${esc((j.subtitle ?? "").trim())})</span>`}</li>`)
     .join("");
   return {
     bar: `<li class="timeline__bar timeline__bar--l${String(level)}"><a href="#${id}-${label}" aria-label="${esc(`${span}: ${count}`)}">${label}</a></li>`,
@@ -242,7 +243,7 @@ export function timelineHtml(lang: Lang, v: unknown, id = "mw-tl"): string {
     let label = two(h.hour);
     if (seen.has(label)) label = `${label}b`;
     seen.add(label);
-    const one = timelineHour(c, h, label, id);
+    const one = timelineHour(lang, c, h, label, id);
     bars.push(one.bar);
     if (one.panel !== null) panels.push(one.panel);
     if (h.reached && h.observed) peak = Math.max(peak, h.jams);
@@ -302,8 +303,15 @@ function plannedWhat(lang: Lang, x: RoadStatusItem): string {
   return x.title === null || x.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(x.title);
 }
 
-/** One planned closure's row: its lead, then its subtitle and its start, each only when it has one. */
+
+/**
+ * One planned closure's row: the entry (where, direction, window, impact, what), as prod's v0.11.7 lists it on every
+ * page (#1061), the publisher's German title left out (#449); a title naming no stretch: its lead, then its subtitle
+ * and its start, each only when it has one.
+ */
 function plannedRow(lang: Lang, x: RoadStatusItem, i: number, now: Date): string {
+  const s = plannedSituation(x, i);
+  if (s.position?.junctionFrom != null) return `<li id="mw-p${String(i)}">${entryHtml(lang, { situation: s, sources: [], wordingHidden: true }, now)}</li>`;
   const parts = [plannedWhat(lang, x)];
   if ((x.subtitle ?? "") !== "") parts.push(nameHtml(x.subtitle ?? ""));
   if (x.from !== null) parts.push(esc(fill(BLOCKS_COPY[lang].mw.planned.from, { t: berlinWhen(lang, new Date(x.from), now) })));
@@ -382,7 +390,7 @@ export function weatherCard(lang: Lang, r: BlockRead | null, now: Date): string 
           .map((w, i) => {
             const level = c.warnLevel[w.level] ?? "";
             const until = w.until === null ? "" : ` · —${esc(berlinWhen(lang, new Date(w.until), now))}`;
-            const stretch = w.stretch === null ? "" : ` · ${esc(fill(c.weather.stretch, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => junctionNameHtml(lang, w.stretch!.from.name)).replace("\u0000b", nameHtml(w.stretch.to.name))}`;
+            const stretch = w.stretch === null ? "" : ` · ${esc(fill(c.weather.stretch, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => junctionNameHtml(lang, w.stretch!.from.name)).replace("\u0000b", () => junctionNameHtml(lang, w.stretch!.to.name))}`;
             const more = w.description === null ? "" : `<details class="pcard__more"><summary class="pcard__moresum">${esc(c.warnDetails)}</summary><div class="pcard__morebody"><p class="pcard__official" lang="de">${esc(w.description)}</p></div></details>`;
             return `<li id="mw-w${String(i)}"><span class="pcard__official" lang="de">${esc(w.headline)}</span>${level === "" ? "" : ` · <strong>${esc(level)}</strong>`}${until}${stretch}${more}</li>`;
           })
@@ -416,7 +424,7 @@ export function roadWeatherCard(lang: Lang, r: BlockRead | null, now: Date): str
     const air = h.airTempC === null ? "" : ` · ${esc(fill(c.air, { v: num(h.airTempC) }))}`;
     const seg = s.segmentType === 2 ? c.segment.bridge : c.segment.road;
     const at = s.junction === null ? "" : `, ${esc(BLOCKS_COPY[lang].mw.parking.at.replace("{junction}", "\u0000"))}`.replace("\u0000", () => junctionNameHtml(lang, s.junction!.name));
-    return `<li id="mw-rw${String(i)}">${nameHtml(s.name)} (${esc(seg)}${at}) · ${esc(fill(c.next, { t: berlinWhen(lang, new Date(h.validAt), now), cls, temp }))}${air}</li>`;
+    return `<li id="mw-rw${String(i)}">${junctionNameHtml(lang, s.name)} (${esc(seg)}${at}) · ${esc(fill(c.next, { t: berlinWhen(lang, new Date(h.validAt), now), cls, temp }))}${air}</li>`;
   });
   return cardHtml(lang, "roadweather", BLOCKS_COPY[lang].mw.cards.kind.roadweather, rows.length, freshHtml(lang, r, now), note + listHtml(items), { foot: `<p class="motorway__note">${esc(c.slipNote)} ${esc(c.point)}</p>` });
 }
@@ -727,8 +735,10 @@ function nextClosureHtml(lang: Lang, d: Conditions, now: Date): string {
     if (Number.isFinite(t) && t >= now.getTime() && (next === null || t < Date.parse(next.from ?? ""))) next = x;
   }
   if (next === null) return "";
+  // the closure named as its entry names it (#449): its stretch and direction in the page's words, never the German title
+  const s = plannedSituation(next, 0);
   const sub = (next.subtitle ?? "").trim();
-  const where = [plannedWhat(lang, next), ...(sub === "" ? [] : [nameHtml(sub)])].join(" · ");
+  const where = s.position?.junctionFrom == null ? [plannedWhat(lang, next), ...(sub === "" ? [] : [nameHtml(sub)])].join(" · ") : [whereHtml(lang, s), directionHtml(lang, s)].filter((x) => x !== "").join(" · ");
   return `<p class="motorway__next">${withHtml(c.nextClosure, { t: berlinWhen(lang, new Date(next.from ?? ""), now) }, "where", where)}</p>`;
 }
 

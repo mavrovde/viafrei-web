@@ -1053,7 +1053,8 @@
       "map": {
         "title": "Karta: polumjer {km}",
         "desc": "Razlozi označeni na karti: {n}. Popis razloga je karta u riječima.",
-        "caption": "Shematska karta – nije za navigaciju."
+        "caption": "Shematska karta – nije za navigaciju.",
+        "stand": "Stanje {t}"
       }
     },
     "motorways": {

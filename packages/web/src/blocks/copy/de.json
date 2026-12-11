@@ -1024,7 +1024,8 @@
       "map": {
         "title": "Karte: Umkreis {km}",
         "desc": "Auf der Karte markierte Gründe: {n}. Die Liste der Gründe ist die Karte in Worten.",
-        "caption": "Schematische Karte – keine Navigation."
+        "caption": "Schematische Karte – keine Navigation.",
+        "stand": "Stand {t}"
       }
     },
     "motorways": {

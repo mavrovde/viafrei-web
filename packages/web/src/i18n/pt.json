@@ -1186,7 +1186,8 @@
     },
     "offerOsm": "Estes registos vêm da nossa base de dados derivada do OpenStreetMap. Enviamos gratuitamente, a pedido, uma cópia completa legível por máquina (CSV) sob a ODbL 1.0 – contactos na {link}.",
     "offerDb": "Estes registos vêm da nossa base de dados derivada de «{db}». Enviamos gratuitamente, a pedido, a base de dados que usamos publicamente – sem os registos que o editor marca como confidenciais – como cópia legível por máquina (CSV) sob a ODbL 1.0 – contactos na {link}.",
-    "offerLink": "informação legal"
+    "offerLink": "informação legal",
+    "shareAlike": "Estes dados estão sob CC BY-SA (partilha nos mesmos termos), tal como a fonte os licencia; disponibilizamos a nossa adaptação sob {licence}: quem a divulgar ou dela derivar algo novo tem de divulgar o resultado sob a mesma licença e com esta atribuição."
   },
   "connectNote": {
     "text": "O seu assistente de IA só dá esta resposta quando o ViaFrei está ligado.",

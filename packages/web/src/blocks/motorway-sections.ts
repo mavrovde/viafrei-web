@@ -27,7 +27,7 @@ import { pathFor, type Lang } from "../site/pages.js";
 import { exitSlug } from "../site/slug.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { whereHtml, type Situation } from "./entry.js";
+import { directionHtml, whereHtml, type Situation } from "./entry.js";
 import { frameOf } from "./state-map.js";
 import { alteredLineOf, pathsOf } from "./live-map.js";
 import { amenityLabel, FAST_KW, type fastChargingOf, type truckSpaceOf } from "./motorway-layers.js";
@@ -167,6 +167,8 @@ function latLonOf(v: unknown): { readonly lat: number; readonly lon: number } | 
 function pointMarks(lang: Lang, i: RoadMapInput): { readonly parking: PointMark[]; readonly charging: PointMark[]; readonly weather: PointMark[] } {
   const c = BLOCKS_COPY[lang].mw.map;
   const named = (kind: string, n: string | null): string => (n === null ? esc(kind) : `${esc(kind)} · ${svgName(n)}`);
+  // a road-weather station named after its junction ("AK Regensburg") says the junction type in the page's words (#449)
+  const weatherName = (n: string | null): string => (n === null ? esc(c.weather) : `${esc(c.weather)} · ${svgJunction(lang, n)}`);
   const parking = listOf(i.parking?.data).flatMap((v, k) => {
     const o = objOf(v);
     const at = latLonOf(o?.["location"]);
@@ -190,7 +192,7 @@ function pointMarks(lang: Lang, i: RoadMapInput): { readonly parking: PointMark[
   const weather = stations.flatMap((v, k) => {
     const o = objOf(v);
     const at = latLonOf(o?.["location"]);
-    return o === null || at === null ? [] : [{ p: frameOf(at.lat, at.lon), anchor: `mw-rw${String(k)}`, label: named(c.weather, textOf(o["name"])), family: "" }];
+    return o === null || at === null ? [] : [{ p: frameOf(at.lat, at.lon), anchor: `mw-rw${String(k)}`, label: weatherName(textOf(o["name"])), family: "" }];
   });
   return { parking, charging, weather };
 }
@@ -369,11 +371,18 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     ...(delays.length === 0 ? [] : [`<g class="mw-delay">${delays.map((l) => `<text x="${r1(l.x)}" y="${r1(l.y)}" font-size="${r1(u * 1.9)}">${esc(l.text)}</text>`).join("")}</g>`]),
   ];
   const word: Readonly<Record<MarkKind, string>> = { closure: c.closure, roadworks: c.roadworks, jam: c.jam };
+  // a report's mark is named by its stretch in the page's words (#449), never by the publisher's German title; the German
+  // page keeps the title
+  const markWhere = (s: PlacedReport["s"]): string => {
+    if (lang === "de") return ` · ${svgName(s.headline)}`;
+    const ends = [s.position?.junctionFrom ?? null, s.position?.junctionTo ?? null].filter((n): n is string => n !== null && n.trim() !== "");
+    return ends.length === 0 ? "" : ` · ${[...new Set(ends)].map((n) => svgJunction(lang, n)).join(" – ")}`;
+  };
   const linkOf = (anchor: string, label: string, p: { readonly x: number; readonly y: number }): string => `<a class="map-link" href="#${esc(anchor)}"><title>${label}</title><path class="map-hit" d="${dot(p)}"/></a>`;
   // the reports' links last: an SVG has no z-index, and a report's target must lie above a site's at the same spot
   // 2.4.8 (#1085 AC 2): every mark whose row this render holds links to it; a row the page does not render, no link
   const linkable = i.linkable ?? ((): boolean => true);
-  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].filter((m) => linkable(m.anchor)).map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.map((m) => linkOf(m.r.anchor, `${esc(word[m.k])} · ${svgName(m.r.s.headline)}`, m.p))];
+  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].filter((m) => linkable(m.anchor)).map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.map((m) => linkOf(m.r.anchor, `${esc(word[m.k])}${markWhere(m.r.s)}`, m.p))];
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
   const counted = (t: string, n: number): string => `${t} (${String(n)})`;
   const kinds = (["closure", "roadworks", "jam"] as const).filter((k) => of(k).length > 0);
@@ -688,14 +697,55 @@ function liveExamples(lang: Lang, i: AskInput, now: Date): QA[] {
   return out;
 }
 
+/** What a planned closure states that its entry reads (`roadStatus.items`, the Q&A's `planned`). */
+export type PlannedTitled = { readonly title: string | null; readonly subtitle: string | null; readonly from: string | null; readonly to?: string | null; readonly lat?: number | null; readonly lon?: number | null };
+
+/**
+ * A planned closure as the situation an entry is written from (prod 0.11.7, #1061: "a planned closure is an entry"): its
+ * stretch read from the publisher's title ("A7 | AS X - AS Y"), its direction from the subtitle ("Flensburg -> Füssen"),
+ * its window from its start and end. The title itself is not printed: its words are German, and the entry says them in
+ * the page's own words.
+ */
+export function plannedSituation(x: PlannedTitled, i: number): Situation {
+  const title = (x.title ?? "").trim();
+  const bar = title.indexOf("|");
+  const section = (bar < 0 ? title : title.slice(bar + 1)).trim();
+  const ends = section.split(/\s+[–-]\s+/u).map((e) => e.trim()).filter((e) => e !== "");
+  const sub = (x.subtitle ?? "").trim();
+  const arrow = sub.lastIndexOf("->");
+  const toward = arrow < 0 ? null : sub.slice(arrow + 2).trim();
+  return {
+    id: `planned-${String(i)}`,
+    kind: "closure",
+    direction: "unknown",
+    directionText: toward === null || toward === "" ? null : toward,
+    location: typeof x.lat === "number" && typeof x.lon === "number" ? { lat: x.lat, lon: x.lon } : null,
+    validity: { from: x.from ?? "", until: x.to ?? null },
+    lanes: null,
+    delayMin: null,
+    headline: title,
+    description: null,
+    textLanguage: "de",
+    road: bar < 0 ? null : title.slice(0, bar).trim(),
+    blocked: true,
+    closureScope: null,
+    position: { junctionFrom: ends[0] ?? null, junctionTo: ends.length > 1 ? (ends[1] ?? null) : null },
+    sourceFamily: "autobahn",
+  };
+}
+
 /** The next planned closure. */
 function plannedExample(lang: Lang, i: AskInput, now: Date): QA[] {
   const p = i.planned?.[0];
   if (i.planned === null || p === undefined) return [];
   const c = BLOCKS_COPY[lang].mw.ask;
   const t = berlinWhen(lang, atOf(i.cond), now);
+  // the closure named by its stretch and direction in the page's words (#449), as its entry names it; a title without
+  // a stretch keeps today's words
+  const ps = plannedSituation(p, 0);
   const lead = p.title === null || p.title.trim() === "" ? esc(BLOCKS_COPY[lang].mw.kind.closure) : nameHtml(p.title);
-  const what = (p.subtitle ?? "") === "" ? lead : `${lead} · ${nameHtml(p.subtitle ?? "")}`;
+  const what =
+    ps.position?.junctionFrom == null ? ((p.subtitle ?? "") === "" ? lead : `${lead} · ${nameHtml(p.subtitle ?? "")}`) : [whereHtml(lang, ps), directionHtml(lang, ps)].filter((x) => x !== "").join(" · ");
   const s = p.from === null ? t : berlinWhen(lang, new Date(p.from), now);
   return [{ q: fillHtml(c.qPlanned, { road: nameHtml(i.road) }, { d: PLANNED_DAYS }), a: fillHtml(c.aPlanned, { where: what }, { planned: plural(lang, c.plannedN, i.planned.length), s, t }), source: sourceOf(i.cond, "autobahn") }];
 }

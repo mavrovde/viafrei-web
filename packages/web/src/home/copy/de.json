@@ -129,7 +129,8 @@
     "places.carparks": "Parkhäuser und P+R in Städten",
     "tile.withheld": "nicht verfügbar",
     "tile.withheldNote": "Die Lizenz dieser Quelle erlaubt hier gerade keine Angabe. Wir zeigen deshalb nichts.",
-    "tile.timeoutNote": "Diese Quelle hat nicht rechtzeitig geantwortet. Wir zeigen lieber nichts als eine alte Zahl als neue."
+    "tile.timeoutNote": "Diese Quelle hat nicht rechtzeitig geantwortet. Wir zeigen lieber nichts als eine alte Zahl als neue.",
+    "parking.hamburgNote": "Freie Plätze der Hamburger Parkhäuser: der Herausgeber sagt {quote}"
   },
   "cityNames": {
     "berlin": "Berlin",

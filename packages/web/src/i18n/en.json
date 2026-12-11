@@ -1186,7 +1186,8 @@
     },
     "offerOsm": "These entries come from our database derived from OpenStreetMap. We send a complete machine-readable copy (CSV) under the ODbL 1.0 free of charge on request – contact details in the {link}.",
     "offerDb": "These entries come from our database derived from “{db}”. We send the database we use publicly – without the entries the publisher marks confidential – as a machine-readable copy (CSV) under the ODbL 1.0, free of charge on request – contact details in the {link}.",
-    "offerLink": "imprint"
+    "offerLink": "imprint",
+    "shareAlike": "These figures are under CC BY-SA (share-alike), as their source licenses them; we pass on our adaptation under {licence}: whoever passes it on or derives something new from it must pass on the result under the same licence and with this attribution."
   },
   "connectNote": {
     "text": "Your AI assistant gives this answer only when ViaFrei is connected.",

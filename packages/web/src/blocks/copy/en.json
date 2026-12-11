@@ -1024,7 +1024,8 @@
       "map": {
         "title": "Map: {km} around",
         "desc": "Reasons marked on the map: {n}. The list of reasons is the map in words.",
-        "caption": "Schematic map – not for navigation."
+        "caption": "Schematic map – not for navigation.",
+        "stand": "As of {t}"
       }
     },
     "motorways": {

@@ -278,7 +278,7 @@ describe("the motorway page from the API", () => {
     expect(routeHtml("en", "A3", [])).toContain(BLOCKS_COPY.en.mw.page.noJunctions);
   });
 
-  it("the planned closures: each with its stretch and start where given; no road status, no card; no window end, fourteen days", () => {
+  it("the planned closures: each as an entry in the page's words (#449), never the German title; no road status, no card; no window end, fourteen days", () => {
     const base = conditions();
     const withStatus = (roadStatus: unknown): MotorwayReads => ({ cond: blockOf({ ...base, data: { ...(base.data as object), roadStatus } }), list: blockOf(motorways()), timeline: null, crossings: null, weather: null, roadWeather: null, places: null });
     const items = [
@@ -293,8 +293,13 @@ describe("the motorway page from the API", () => {
     expect(title === null ? "" : text(title)).toBe(fill(BLOCKS_COPY.en.mw.planned.head, { d: 14 }));
     const rows = all(card, "li").map((e) => text(e));
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toMatch(/^AS Beispielort - AS Musterstadt · Vollsperrung · /u);
-    expect(rows[1]).toBe("AK Beispielkreuz");
+    // the stretch's junctions by their names and the page's own type words, the window's start; the German
+    // title ("AS … - AS …") and its German subtitle are not printed
+    expect(rows[0]).toContain("Beispielort");
+    expect(rows[0]).toContain("Musterstadt");
+    expect(rows[0]).not.toMatch(/\bAS\b|Vollsperrung/u);
+    expect(rows[1]).toContain("Beispielkreuz");
+    expect(rows[1]).not.toMatch(/\bAK\b/u);
     expect(first(htmlOf(renderMotorwayPage("en", "A3", withStatus(null), undefined, NOW)), "#mwk-planned")).toBeNull();
   });
 
@@ -322,7 +327,9 @@ describe("the motorway page from the API", () => {
       expect(rows[0]?.split(" · ")).toHaveLength(2);
       expect(rows[1]).toBe(`${word} · Vollsperrung`);
       expect(rows[2]).toBe(word);
-      expect(rows[3]).toBe("AS Beispielort - AS Musterstadt");
+      // a stretch is an entry on every page (#1061, #449): its junctions by name, never the publisher's title
+      expect(rows[3]).toContain("Beispielort");
+      expect(rows[3]).not.toContain("AS Beispielort - AS Musterstadt");
     }
   });
 

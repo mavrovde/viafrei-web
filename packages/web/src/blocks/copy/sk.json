@@ -1077,7 +1077,8 @@
       "map": {
         "title": "Mapa: okruh {km}",
         "desc": "Dôvody vyznačené na mape: {n}. Zoznam dôvodov je mapa v slovách.",
-        "caption": "Schematická mapa – nie na navigáciu."
+        "caption": "Schematická mapa – nie na navigáciu.",
+        "stand": "Stav {t}"
       }
     },
     "motorways": {

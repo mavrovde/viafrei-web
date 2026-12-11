@@ -7,6 +7,7 @@
  * selects and copies the question alone.
  */
 import { t } from "../i18n/index.js";
+import { questionHtml } from "../lib/question-names.js";
 import type { Lang } from "../site/pages.js";
 
 interface Props {
@@ -16,4 +17,4 @@ interface Props {
 const { lang, text } = Astro.props;
 ---
 
-<p class="ask__q"><span class="ask__mark" aria-hidden="true">{t(lang, "quote.open")}</span><span class="ask__text">{text}</span><span class="ask__mark" aria-hidden="true">{t(lang, "quote.close")}</span></p>
+<p class="ask__q"><span class="ask__mark" aria-hidden="true">{t(lang, "quote.open")}</span><span class="ask__text" set:html={questionHtml(lang, text)} /><span class="ask__mark" aria-hidden="true">{t(lang, "quote.close")}</span></p>

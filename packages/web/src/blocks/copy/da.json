@@ -1024,7 +1024,8 @@
       "map": {
         "title": "Kort: {km} omkring",
         "desc": "Grunde markeret på kortet: {n}. Listen over grunde er kortet i ord.",
-        "caption": "Skematisk kort – ikke til navigation."
+        "caption": "Skematisk kort – ikke til navigation.",
+        "stand": "Status {t}"
       }
     },
     "motorways": {

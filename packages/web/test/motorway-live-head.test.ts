@@ -85,15 +85,16 @@ describe("the head line under 'reported now'", () => {
     expect(text(first(liveHeadLine("de", d, read(d), NOW), ".motorway__counts strong")!)).toBe("0 Sperrungen · 0 Staus · 1 Warnmeldung · 0 Baustellen");
   });
 
-  it("names the next planned full closure that has not begun, by its title and subtitle, never one already running", () => {
+  it("names the next planned full closure that has not begun, by its stretch and direction (#449), never one already running", () => {
     const items = [
       planned("2026-12-01T12:00:00Z", "begun", null),
       planned("2026-12-03T20:00:00Z", "later", null),
-      planned("2026-12-02T20:00:00Z", "AS Nord - AS Süd", "Richtung Hamburg"),
+      planned("2026-12-02T20:00:00Z", "AS Nord - AS Süd", "Füssen -> Hamburg"),
     ];
     const d = conditions(whole, { closures: 1, jams: 3, warnings: 0, roadworks: 1 }, items);
     const next = text(first(liveHeadLine("de", d, read(d), NOW), "p.motorway__next")!);
-    expect(next).toMatch(/^Nächste geplante Vollsperrung: AS Nord - AS Süd · Richtung Hamburg, ab /u);
+    expect(next).toMatch(/^Nächste geplante Vollsperrung: .*Nord.*Süd.* · .*Hamburg.*, ab /u);
+    expect(next).not.toContain("AS Nord - AS Süd");
     expect(next).not.toContain("begun");
     expect(next).not.toContain("later");
   });

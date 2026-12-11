@@ -1025,7 +1025,8 @@
       "map": {
         "title": "Carte : rayon {km}",
         "desc": "Raisons marquées sur la carte : {n}. La liste des raisons est la carte en mots.",
-        "caption": "Carte schématique – pas pour la navigation."
+        "caption": "Carte schématique – pas pour la navigation.",
+        "stand": "État {t}"
       }
     },
     "motorways": {

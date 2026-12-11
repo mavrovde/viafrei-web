@@ -80,7 +80,8 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
   const byKind = new Map<string, number>();
   for (const m of marks) byKind.set(whatText(lang, m.s), (byKind.get(whatText(lang, m.s)) ?? 0) + 1);
   const at = roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt);
-  const stand = at === null ? null : fill(BLOCKS_COPY[lang].mw.page.stand, { t: berlinWhen(lang, at, now) });
+  // the map's own Stand words (prod's `MAP_MARKS_COPY.stand`), a sentence of the twin in every language
+  const stand = at === null ? null : fill(c.stand, { t: berlinWhen(lang, at, now) });
   const twin = [
     esc(fill(c.desc, { n: marks.length })),
     byKind.size === 0 ? "" : esc(`${[...byKind].map(([k, n]) => `${fill(mc.grouped, { n })} ${k}`).join(", ")}.`),

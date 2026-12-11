@@ -1053,7 +1053,8 @@
       "map": {
         "title": "Karte: rādiuss {km}",
         "desc": "Kartē atzīmētie iemesli: {n}. Iemeslu saraksts ir karte vārdos.",
-        "caption": "Shematiska karte – nav paredzēta navigācijai."
+        "caption": "Shematiska karte – nav paredzēta navigācijai.",
+        "stand": "Stāvoklis {t}"
       }
     },
     "motorways": {

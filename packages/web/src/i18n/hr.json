@@ -1186,7 +1186,8 @@
     },
     "offerOsm": "Ovi unosi dolaze iz naše baze podataka izvedene iz OpenStreetMapa. Cjelovitu strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0 šaljemo besplatno na zahtjev – kontakt je u {link}.",
     "offerDb": "Ovi unosi dolaze iz naše baze podataka izvedene iz „{db}“. Bazu podataka koju javno koristimo – bez unosa koje izdavač označava kao povjerljive – šaljemo kao strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0, besplatno na zahtjev – kontakt je u {link}.",
-    "offerLink": "impresumu"
+    "offerLink": "impresumu",
+    "shareAlike": "Ovi podaci su pod CC BY-SA (dijeli pod istim uvjetima), kako ih licencira izvor; našu obradu dijelimo pod {licence}: tko je dijeli dalje ili iz nje izvede nešto novo, mora rezultat dijeliti pod istom licencom i s ovim navodom izvora."
   },
   "connectNote": {
     "text": "Ovaj odgovor vaš AI asistent daje samo kada je ViaFrei povezan.",

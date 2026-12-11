@@ -15,6 +15,7 @@
  * host (falling back to the § 5 address); with neither, the page points at the Impressum instead of printing an
  * empty link. No form, no backend. The CTAs carry `data-vf-cta`, the one listener's `cta_business_click`.
  */
+import { questionHtml } from "../lib/question-names.js";
 import Base from "./Base.astro";
 import PageHead from "../components/PageHead.astro";
 import EndpointCopy from "../components/EndpointCopy.astro";
@@ -80,7 +81,7 @@ const connect = pathFor("connect", lang);
           <ol class="biz-steps" aria-label={t(lang, "bizPage.heroSteps")}>
             <li class="biz-steps__step">
               <span class="muted">{t(lang, "ask.question")}</span>
-              <span>{t(lang, `ask.${heroEntry.key}.question` as MessageKey)}</span>
+              <span set:html={questionHtml(lang, t(lang, `ask.${heroEntry.key}.question` as MessageKey))} />
             </li>
             <li class="biz-steps__step">
               <span class="muted">{t(lang, "ask.tool")}</span>

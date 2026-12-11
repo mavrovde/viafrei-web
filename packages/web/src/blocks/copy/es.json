@@ -1025,7 +1025,8 @@
       "map": {
         "title": "Mapa: radio de {km}",
         "desc": "Motivos marcados en el mapa: {n}. La lista de motivos es el mapa en palabras.",
-        "caption": "Mapa esquemático: no sirve para navegar."
+        "caption": "Mapa esquemático: no sirve para navegar.",
+        "stand": "Estado {t}"
       }
     },
     "motorways": {
