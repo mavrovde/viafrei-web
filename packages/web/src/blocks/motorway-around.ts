@@ -242,7 +242,8 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
     const name = o === null ? null : str(o["name"]);
     if (r === null || j === null) return [];
     const lamp = LAMP3[str(x["lamp"]) ?? ""] ?? "grey";
-    return [{ road: r, j, segment: name === null ? null : exitSlug({ no: str(o?.["number"]) ?? null, name }), lamp, asOf: x["lampStale"] === true }];
+    // the other road's page there, by the segment its own junction list writes (the type word is not part of it)
+    return [{ road: r, j, segment: name === null ? null : exitSlug({ no: str(o?.["number"]) ?? null, name: typedJunction(name)?.name ?? name }), lamp, asOf: x["lampStale"] === true }];
   });
   const map = isObj(data["map"]) ? data["map"] : {};
   const fr = isObj(map["frame"]) ? map["frame"] : {};
