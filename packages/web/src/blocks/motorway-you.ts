@@ -16,7 +16,7 @@ import { esc } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, pluralWith } from "./copy.js";
 import { mapPart } from "./map-app.js";
-import { fillHtml, junctionHtml, metresBetween, youLegendHtml, youMarkSvg, IP_AREA_KM, type Around, type AroundHow, type AroundJunction } from "./motorway-around.js";
+import { fillHtml, junctionHtml, junctionNumberedHtml, metresBetween, youLegendHtml, youMarkSvg, IP_AREA_KM, type Around, type AroundHow, type AroundJunction } from "./motorway-around.js";
 import { distanceText } from "./place-fuel.js";
 
 type LL = { readonly lat: number; readonly lon: number };
@@ -150,12 +150,12 @@ function dividerHtml(lang: Lang, you: PageYou, hereList: string): string {
   if (off(you)) {
     const e = you.entry!;
     const named = you.picked && you.place !== null && you.place !== "";
-    const text = fillHtml(named ? c.youEntryPlace : c.youEntry, { km: distanceText(lang, e.metres), ...(named ? { place: you.place! } : {}) }, { junction: junctionHtml(lang, e.j) });
+    const text = fillHtml(named ? c.youEntryPlace : c.youEntry, { km: distanceText(lang, e.metres), ...(named ? { place: you.place! } : {}) }, { junction: junctionNumberedHtml(lang, e.j) });
     return `<li class="mwk__you mwk__you--entry"><span class="mw-key mw-key--entry" aria-hidden="true"></span> <strong>${text}</strong>${mapPart(lang, e.j.lat, e.j.lon)}${hereList}</li>`;
   }
   // with a direction the two junctions are named in the travel order
   const { a, b } = you.dir === "neg" ? { a: you.between.b, b: you.between.a } : you.between;
-  const where = a !== null && b !== null ? fillHtml(c.youBetween, {}, { a: junctionHtml(lang, a), b: junctionHtml(lang, b) }) : a !== null || b !== null ? fillHtml(c.youAt, {}, { a: junctionHtml(lang, (a ?? b)!) }) : "";
+  const where = a !== null && b !== null ? fillHtml(c.youBetween, {}, { a: junctionNumberedHtml(lang, a), b: junctionNumberedHtml(lang, b) }) : a !== null || b !== null ? fillHtml(c.youAt, {}, { a: junctionNumberedHtml(lang, (a ?? b)!) }) : "";
   return `<li class="mwk__you"><span class="mw-key mw-key--you" aria-hidden="true"></span> <strong>${esc(c.youLabel)}</strong>${where === "" ? "" : ` – ${where}`}${hereList}</li>`;
 }
 
