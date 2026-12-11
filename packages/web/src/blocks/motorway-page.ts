@@ -32,7 +32,7 @@ import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
 import { readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
-import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
+import { chargingCard, fastChargingOf, fuelCard, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
@@ -258,6 +258,21 @@ const SITUATION_CARD = (s: { readonly kind: string; readonly blocked: boolean })
 
 const CARD_ORDER = ["closures", "jams", "warnings", "roadworks"] as const;
 const ROW_PREFIX = { closures: "c", jams: "s", roadworks: "b", warnings: "w" } as const;
+
+/**
+ * An exit page's live rows (#901's one rule, 0.11.7's `inStretch` with lo = hi = the junction): the reports and the
+ * announced items whose nearest junction is the page's, the road-wide counts the kept rows' own; a row with no point
+ * is no row of any junction.
+ */
+function stretchConditionsOf(d: Conditions, js: readonly Junction[], id: string): Conditions {
+  const ours = (at: { readonly lat: number; readonly lon: number } | null): boolean => nearestJunction(js, at)?.id === id;
+  const situations = d.situations.filter((s) => ours(s.location));
+  const n = (card: ReturnType<typeof SITUATION_CARD>): number => situations.filter((s) => SITUATION_CARD(s) === card).length;
+  const roadWide = d.roadWide === null ? null : { closures: n("closures"), jams: n("jams"), warnings: n("warnings"), roadworks: n("roadworks") };
+  const point = (x: RoadStatusItem): { lat: number; lon: number } | null => (typeof x.lat === "number" && typeof x.lon === "number" ? { lat: x.lat, lon: x.lon } : null);
+  const roadStatus = d.roadStatus === null ? null : { ...d.roadStatus, items: d.roadStatus.items.filter((x) => ours(point(x))) };
+  return { ...d, situations, roadWide, roadStatus };
+}
 
 /** Every report with its card and its row's anchor, in the cards' order: the rows, the map's marks and the questions read one list. */
 function placedOf(d: Conditions): PlacedReport[] {
@@ -924,12 +939,14 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const description = motorwayDescription(lang, road, exit, junctions);
   const lead = pageLead(words, road, exit, countsText(lang, d), stand, cond.stale);
   const root = `<section class="motorway" id="motorway" data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${exit === null || indexed ? "index, follow" : "noindex, follow"}"${exitAttrsOf(lang, road, exit, exit === null ? null : interchangeOf(exitWays))} aria-labelledby="motorway-now-t">`;
-  const placed = placedOf(d);
+  // an exit page's cards and map list the junction's own rows; its head and Ampel keep the road's read
+  const dRows = exit === null || junctions === null ? d : stretchConditionsOf(d, junctions, exit.id);
+  const placed = placedOf(dRows);
   const junctionHref: JunctionHref = (name, no) => {
     const j = junctionOfName(junctions, name, no);
     return j === null ? null : motorwayExitPath(lang, road, junctionSlug(j));
   };
-  const live = liveCards(lang, d, placed, cond, now, junctionHref, you ?? null);
+  const live = liveCards(lang, dRows, placed, cond, now, junctionHref, you ?? null);
   const js = junctions ?? [];
   const alongShown = cond.stale ? null : along;
   const by = alongCards(lang, road, alongShown, new Map(js.map((j, k) => [j.id, k])), now);
