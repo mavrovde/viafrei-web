@@ -398,7 +398,7 @@ export function relatedOf(road: string): readonly unknown[] {
     const here = exitAt(road, a7);
     const there = exitAt(other, a7);
     if (here === undefined || there === undefined) return [];
-    return [{ kind, road: other, exitId: here.id, lamp: lampAt(other, there), location: { lat: here.lat, lon: here.lon }, otherExit: { exitId: there.id, number: there.number, name: there.name }, lampStale: false }];
+    return [{ kind, road: other, exitId: here.id, lamp: lampAt(other, there), location: { lat: here.lat, lon: here.lon }, otherExit: { exitId: there.id, number: there.number, name: there.name }, lampStale: false, gap: null }];
   };
   const shares = (r: string): boolean => {
     const p = startOf(r);
@@ -629,7 +629,7 @@ export function motorwayCharging(road: string): readonly unknown[] {
     return {
       siteId: `s${String(i)}`, name: `Ladepark Beispiel ${String(i)}`, operator: "Muster Energie",
       address: { street: "Raststätte", number: String(i), postcode: null, city: "Musterstadt" }, location: at, distanceM: 250 + i,
-      points: lsr ? 2 : 3, maxPowerKw: lsr ? 22 : 300,
+      points: lsr ? 2 : 3, maxPowerKw: lsr ? 22 : 300, plugs: lsr ? ["type2"] : ["ccs2", "type2"],
       status: lsr ? null : { free: i % 4 === 0 ? 1 : 2, occupied: i % 4 === 0 ? 1 : 0, outOfOrder: 0, total: 3, observedAt: ago(3), stale: false },
       sourceEnded: false, lastPublishedAt: null, sourceFamily: family, alsoFamilies: [],
       junction: j === undefined || metres(j, at) > 15_000 ? null : { id: j.id, number: j.number, name: j.name, kind: j.kind, state: j.state, lat: j.lat, lon: j.lon },
