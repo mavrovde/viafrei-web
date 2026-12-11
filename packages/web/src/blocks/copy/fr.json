@@ -1018,8 +1018,7 @@
         "travelator": "Trottoirs roulants",
         "other": "Autres équipements"
       },
-      "outOfService": "hors service",
-      "platform": "voie {p}"
+      "outOfService": "hors service"
     },
     "needs": {
       "lead": "Les plus proches dans un rayon de {d}, selon OpenStreetMap",
@@ -1320,36 +1319,6 @@
       "heavyTransportNote": "Le réseau des transports exceptionnels aide à préparer une demande dans VEMAGS et ne vaut pas autorisation : un transport exceptionnel nécessite sa propre autorisation ou dérogation (§ 29, al. 3, § 46, al. 1, StVO), et la signalisation sur place fait foi. Ce réseau est la compilation par le LBV des itinéraires les plus souvent demandés ; il n’indique aucune dimension, aucun poids ni aucune charge à l’essieu autorisés, et l’itinéraire qu’un transport peut emprunter est celui que fixe son autorisation.",
       "noneListed": "aucune restriction poids lourds répertoriée dans un rayon de {km} km ({who}) — ce n’est pas un feu vert, la signalisation sur place fait foi",
       "direction": "direction {dir}"
-    },
-    "sharing": {
-      "lead": "Vélos en libre-service dans un rayon de {d}",
-      "bikes": {
-        "one": "{n} vélo disponible",
-        "other": "{n} vélos disponibles"
-      },
-      "electric": {
-        "one": "dont {n} vélo électrique",
-        "other": "dont {n} vélos électriques"
-      },
-      "floating": {
-        "one": "En libre-service sans station : {n} vélo garé à proximité, à {d}",
-        "other": "En libre-service sans station : {n} vélos garés à proximité, le plus proche à {d}"
-      },
-      "atLeast": "au moins {n}",
-      "noneAvailable": {
-        "one": "{n} station de vélos en libre-service à proximité, sans vélo à louer selon le dernier décompte",
-        "other": "{n} stations de vélos en libre-service à proximité, aucune avec un vélo à louer selon le dernier décompte"
-      },
-      "at": "état : {t}"
-    },
-    "hydrogen": {
-      "head": "Stations d’hydrogène dans un rayon de {d}",
-      "solution": {
-        "gaseousHydrogen700barCar": "voiture 700 bar",
-        "gaseousHydrogen350barCar": "voiture 350 bar",
-        "gaseousHydrogen350barTruck": "camion/bus 350 bar",
-        "other": "hydrogène"
-      }
     }
   },
   "board": {
@@ -1504,14 +1473,7 @@
       "servedBy": "Desservie par",
       "linesHere": "Lignes ici",
       "moved": "Changement de voie",
-      "movedTo": "aujourd'hui voie {p}",
-      "platformLiftHead": "Ascenseur maintenant",
-      "accessLink": "Vue accessibilité",
-      "accessOff": "Tout afficher",
-      "accessTitle": "Accès de plain-pied – maintenant",
-      "accessOk": "Accès de plain-pied selon la DB : {list}",
-      "accessBlocked": "Pas de plain-pied en ce moment, car l'ascenseur est hors service : {list}",
-      "accessNone": "La DB n'indique d'accès de plain-pied pour aucun quai de cette gare."
+      "movedTo": "aujourd'hui voie {p}"
     },
     "rail": {
       "late": "Plus de {m} min de retard : {n} sur {of}",

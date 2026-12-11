@@ -1018,8 +1018,7 @@
         "travelator": "Tappeti mobili",
         "other": "Altri impianti"
       },
-      "outOfService": "fuori servizio",
-      "platform": "binario {p}"
+      "outOfService": "fuori servizio"
     },
     "needs": {
       "lead": "I più vicini entro {d}, secondo OpenStreetMap",
@@ -1320,36 +1319,6 @@
       "heavyTransportNote": "La rete per trasporti eccezionali e pesanti aiuta nella domanda su VEMAGS e non è un’autorizzazione: un trasporto eccezionale o pesante richiede una propria autorizzazione o un proprio permesso (§ 29, comma 3, § 46 Abs. 1 StVO), e vale la segnaletica sul posto. La rete è la raccolta dell’LBV dei percorsi più spesso richiesti; non indica dimensioni, pesi o carichi per asse ammessi, e il percorso che un trasporto può seguire è quello stabilito dalla sua autorizzazione.",
       "noneListed": "nessuna limitazione per mezzi pesanti registrata entro {km} km ({who}) — non è un via libera, vale la segnaletica sul posto",
       "direction": "direzione {dir}"
-    },
-    "sharing": {
-      "lead": "Bici condivise entro {d}",
-      "bikes": {
-        "one": "{n} bici disponibile",
-        "other": "{n} bici disponibili"
-      },
-      "electric": {
-        "one": "di cui {n} elettrica",
-        "other": "di cui {n} elettriche"
-      },
-      "floating": {
-        "one": "Senza postazione: {n} bici parcheggiata qui vicino, a {d}",
-        "other": "Senza postazione: {n} bici parcheggiate qui vicino, la più vicina a {d}"
-      },
-      "atLeast": "almeno {n}",
-      "noneAvailable": {
-        "one": "{n} postazione di bike sharing nelle vicinanze, secondo il conteggio attuale senza bici da noleggiare",
-        "other": "{n} postazioni di bike sharing nelle vicinanze, secondo il conteggio attuale nessuna con bici da noleggiare"
-      },
-      "at": "aggiornato alle {t}"
-    },
-    "hydrogen": {
-      "head": "Distributori di idrogeno entro {d}",
-      "solution": {
-        "gaseousHydrogen700barCar": "700 bar auto",
-        "gaseousHydrogen350barCar": "350 bar auto",
-        "gaseousHydrogen350barTruck": "350 bar camion/autobus",
-        "other": "idrogeno"
-      }
     }
   },
   "board": {
@@ -1504,14 +1473,7 @@
       "servedBy": "Servita da",
       "linesHere": "Linee qui",
       "moved": "Cambio di binario",
-      "movedTo": "oggi binario {p}",
-      "platformLiftHead": "Ascensore ora",
-      "accessLink": "Vista accessibile",
-      "accessOff": "Mostra tutto",
-      "accessTitle": "Accesso senza gradini – adesso",
-      "accessOk": "Accesso senza gradini secondo DB: {list}",
-      "accessBlocked": "Al momento non accessibile senza gradini perché l'ascensore è fuori servizio: {list}",
-      "accessNone": "DB non indica accesso senza gradini per nessun binario di questa stazione."
+      "movedTo": "oggi binario {p}"
     },
     "rail": {
       "late": "Ritardo oltre {m} min: {n} su {of}",

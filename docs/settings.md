@@ -90,10 +90,6 @@ in the scripts (`WEB_LIVE_MAX_FRACTION`, the heap load's bound, is the one made 
 | `WEB_PLACE_PAGE_CARDS_MS` | 1200 | 120–12000 | lib/place-page.ts `PLACE_PAGE_CARDS_MS` | How long a place page's first render waits for its cards before it renders them as loading (#1166). |
 | `WEB_PLACE_INDEX_RESERVE_MS` | 400 | 40–4000 | lib/place-page.ts `PLACE_INDEX_RESERVE_MS` | The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool). |
 | `WEB_PLACE_CARDS_BUNDLE` | 1 | 0–1 | blocks/place-cards.ts `PLACE_CARDS_BUNDLE` (on at 1) | 1: the place, charging and station pages read their cards in one bundled read (`listPlaceCards`, viafrei-api 2.9.0 or later); 0: one read per card, as before (the rollback, no release needed, and the setting for an API older than 2.9.0). |
-| `WEB_PLACE_SHARING_RADIUS_M` | 1000 | 100–5000 | blocks/place-cards.ts `PLACE_SHARING_RADIUS_M` | The ring the stations card's shared bikes are read in (`listSharingOptions` radius_m, beside the bundled read): prod 0.11.7's 1 km. |
-| `WEB_PLACE_SHARING_ROWS` | 3 | 1–20 | blocks/place-cards.ts `PLACE_SHARING_ROWS` | The bike-share stations with a bike to rent the stations card names (`listSharingOptions` limit): prod 0.11.7's three. |
-| `WEB_PLACE_HYDROGEN_RADIUS_M` | 25000 | 2500–150000 | blocks/place-cards.ts `PLACE_HYDROGEN_RADIUS_M` | The ring the fuel card's hydrogen stations are read in (`listHydrogenOptions` radius_m, beside the bundled read): prod 0.11.7's 25 km. |
-| `WEB_PLACE_HYDROGEN_ROWS` | 2 | 1–10 | blocks/place-cards.ts `PLACE_HYDROGEN_ROWS` | The hydrogen stations the fuel card names (`listHydrogenOptions` limit): prod 0.11.7's two. |
 | `WEB_CARDS_MIN_MS` | 250 | 25–2500 | lib/place-first.ts `CARDS_MIN_MS` | The least time the cards get, ms: a warm digest answers in well under 10. |
 | `WEB_PANEL_DEADLINE_MS` | 500 | 50–5000 | lib/fill.ts `PANEL_DEADLINE_MS` | A page panel's read deadline. |
 | `WEB_SEARCH_PAGE_TIMEOUT_MS` | 1500 | 150–15000 | lib/search-page.ts `SEARCH_PAGE_TIMEOUT_MS` | The search page's read deadline. |

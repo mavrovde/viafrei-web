@@ -1017,8 +1017,7 @@
         "travelator": "Fahrsteige",
         "other": "Weitere Anlagen"
       },
-      "outOfService": "außer Betrieb",
-      "platform": "Gleis {p}"
+      "outOfService": "außer Betrieb"
     },
     "needs": {
       "lead": "Die nächsten im Umkreis von {d}, laut OpenStreetMap",
@@ -1319,36 +1318,6 @@
       "heavyTransportNote": "Das Großraum- und Schwertransport-Netz hilft beim Antrag in VEMAGS und ist keine Erlaubnis: ein Großraum- oder Schwertransport braucht seine eigene Erlaubnis oder Genehmigung (§ 29 Abs. 3, § 46 Abs. 1 StVO), und es gilt die Beschilderung vor Ort. Das Netz ist die Zusammenstellung des LBV der am häufigsten benötigten Strecken; es nennt keine zulässigen Maße, Gewichte oder Achslasten, und welche Strecke ein Transport fahren darf, legt seine Erlaubnis fest.",
       "noneListed": "im Umkreis von {km} km keine Lkw-Beschränkung verzeichnet ({who}) — das ist keine Freigabe, es gilt die Beschilderung vor Ort",
       "direction": "Richtung {dir}"
-    },
-    "sharing": {
-      "lead": "Leihräder im Umkreis von {d}",
-      "bikes": {
-        "one": "{n} Rad frei",
-        "other": "{n} Räder frei"
-      },
-      "electric": {
-        "one": "davon {n} E-Rad",
-        "other": "davon {n} E-Räder"
-      },
-      "floating": {
-        "one": "Ohne Station: {n} frei abgestelltes Rad, {d} entfernt",
-        "other": "Ohne Station: {n} frei abgestellte Räder, das nächste {d} entfernt"
-      },
-      "atLeast": "mindestens {n}",
-      "noneAvailable": {
-        "one": "{n} Leihrad-Station im Umkreis, laut aktueller Zählung ohne ausleihbares Rad",
-        "other": "{n} Leihrad-Stationen im Umkreis, laut aktueller Zählung keine mit ausleihbarem Rad"
-      },
-      "at": "Stand {t}"
-    },
-    "hydrogen": {
-      "head": "Wasserstoff-Tankstellen im Umkreis von {d}",
-      "solution": {
-        "gaseousHydrogen700barCar": "700 bar Pkw",
-        "gaseousHydrogen350barCar": "350 bar Pkw",
-        "gaseousHydrogen350barTruck": "350 bar Lkw/Bus",
-        "other": "Wasserstoff"
-      }
     }
   },
   "board": {
@@ -1503,14 +1472,7 @@
       "servedBy": "Hier fahren",
       "linesHere": "Linien hier",
       "moved": "Gleiswechsel",
-      "movedTo": "heute Gleis {p}",
-      "platformLiftHead": "Aufzug jetzt",
-      "accessLink": "Barrierefrei-Ansicht",
-      "accessOff": "Alle Angaben zeigen",
-      "accessTitle": "Stufenfrei erreichbar – jetzt",
-      "accessOk": "Stufenfrei erreichbar laut DB: {list}",
-      "accessBlocked": "Zurzeit nicht stufenfrei erreichbar, weil der Aufzug außer Betrieb ist: {list}",
-      "accessNone": "Für keinen Bahnsteig dieses Bahnhofs meldet DB einen stufenfreien Zugang."
+      "movedTo": "heute Gleis {p}"
     },
     "rail": {
       "late": "Mehr als {m} Min. verspätet: {n} von {of}",

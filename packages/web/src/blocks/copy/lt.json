@@ -1082,8 +1082,7 @@
         "travelator": "Judantieji takai",
         "other": "Kiti įrenginiai"
       },
-      "outOfService": "neveikia",
-      "platform": "kelias {p}"
+      "outOfService": "neveikia"
     },
     "needs": {
       "lead": "Artimiausi {d} spinduliu, pagal OpenStreetMap",
@@ -1391,44 +1390,6 @@
       "heavyTransportNote": "Negabaritinių ir sunkiasvorių krovinių tinklas padeda teikiant paraišką VEMAGS sistemoje ir nėra leidimas: negabaritiniam ar sunkiasvoriam kroviniui reikia atskiro leidimo ar išimties (§ 29 Abs. 3, § 46 Abs. 1 StVO), ir galioja ženklai vietoje. Tinklas yra LBV dažniausiai reikalingų maršrutų rinkinys; jame nenurodyti leidžiami matmenys, masės ar ašių apkrovos, o maršrutą, kuriuo krovinys gali važiuoti, nustato jo leidimas.",
       "noneListed": "{km} km spinduliu ({who}) sunkvežimių ribojimų nenurodyta — tai nereiškia, kad jų nėra, galioja ženklai vietoje",
       "direction": "kryptis {dir}"
-    },
-    "sharing": {
-      "lead": "Bendrinami dviračiai {d} spinduliu",
-      "bikes": {
-        "one": "{n} laisvas dviratis",
-        "few": "{n} laisvi dviračiai",
-        "many": "{n} laisvo dviračio",
-        "other": "{n} laisvų dviračių"
-      },
-      "electric": {
-        "one": "iš jų {n} elektrinis",
-        "few": "iš jų {n} elektriniai",
-        "many": "iš jų {n} elektrinio",
-        "other": "iš jų {n} elektrinių"
-      },
-      "floating": {
-        "one": "Be stotelių: netoliese pastatytas {n} dviratis, už {d}",
-        "few": "Be stotelių: netoliese pastatyti {n} dviračiai, artimiausias už {d}",
-        "many": "Be stotelių: netoliese pastatyta {n} dviračio, artimiausias už {d}",
-        "other": "Be stotelių: netoliese pastatyta {n} dviračių, artimiausias už {d}"
-      },
-      "atLeast": "ne mažiau kaip {n}",
-      "noneAvailable": {
-        "one": "Netoliese {n} dviračių nuomos stotelė, pagal dabartinį skaičių be išnuomojamo dviračio",
-        "few": "Netoliese {n} dviračių nuomos stotelės, pagal dabartinį skaičių nė vienoje nėra išnuomojamo dviračio",
-        "many": "Netoliese {n} dviračių nuomos stotelės, pagal dabartinį skaičių nė vienoje nėra išnuomojamo dviračio",
-        "other": "Netoliese {n} dviračių nuomos stotelių, pagal dabartinį skaičių nė vienoje nėra išnuomojamo dviračio"
-      },
-      "at": "duomenys: {t}"
-    },
-    "hydrogen": {
-      "head": "Vandenilio stotelės {d} spinduliu",
-      "solution": {
-        "gaseousHydrogen700barCar": "700 bar, lengvasis automobilis",
-        "gaseousHydrogen350barCar": "350 bar, lengvasis automobilis",
-        "gaseousHydrogen350barTruck": "350 bar, sunkvežimis / autobusas",
-        "other": "vandenilis"
-      }
     }
   },
   "board": {
@@ -1583,14 +1544,7 @@
       "servedBy": "Čia važiuoja",
       "linesHere": "Linijos čia",
       "moved": "Kelio pakeitimas",
-      "movedTo": "šiandien {p} kelias",
-      "platformLiftHead": "Liftas dabar",
-      "accessLink": "Rodinys be kliūčių",
-      "accessOff": "Rodyti viską",
-      "accessTitle": "Prieiga be laiptų – dabar",
-      "accessOk": "Prieiga be laiptų pagal DB: {list}",
-      "accessBlocked": "Šiuo metu be prieigos be laiptų, nes neveikia liftas: {list}",
-      "accessNone": "DB nė vienam šios stoties peronui nenurodo prieigos be laiptų."
+      "movedTo": "šiandien {p} kelias"
     },
     "rail": {
       "late": "Vėluoja daugiau nei {m} min.: {n} iš {of}",

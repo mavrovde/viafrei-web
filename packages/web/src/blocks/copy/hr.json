@@ -1052,8 +1052,7 @@
         "travelator": "Pokretne trake",
         "other": "Ostali uređaji"
       },
-      "outOfService": "izvan pogona",
-      "platform": "kolosijek {p}"
+      "outOfService": "izvan pogona"
     },
     "needs": {
       "lead": "Najbliži u krugu od {d}, prema OpenStreetMapu",
@@ -1359,40 +1358,6 @@
       "heavyTransportNote": "Mreža za izvanredne i teške prijevoze pomaže pri zahtjevu u sustavu VEMAGS i nije dozvola: izvanredni ili teški prijevoz treba vlastitu dozvolu ili odobrenje (§ 29 Abs. 3, § 46 Abs. 1 StVO), a vrijedi signalizacija na licu mjesta. Mreža je kompilacija LBV-a najčešće potrebnih ruta; ne navodi dopuštene dimenzije, mase ni osovinska opterećenja, a rutu kojom prijevoz smije ići određuje njegova dozvola.",
       "noneListed": "u krugu od {km} km nije navedeno ograničenje za kamione ({who}) — to nije odobrenje, vrijedi signalizacija na licu mjesta",
       "direction": "smjer {dir}"
-    },
-    "sharing": {
-      "lead": "Bicikli za najam u krugu od {d}",
-      "bikes": {
-        "one": "{n} slobodan bicikl",
-        "few": "{n} slobodna bicikla",
-        "other": "{n} slobodnih bicikala"
-      },
-      "electric": {
-        "one": "od toga {n} električni",
-        "few": "od toga {n} električna",
-        "other": "od toga {n} električnih"
-      },
-      "floating": {
-        "one": "Bez stanice: {n} slobodno parkiran bicikl, udaljen {d}",
-        "few": "Bez stanice: {n} slobodno parkirana bicikla, najbliži udaljen {d}",
-        "other": "Bez stanice: {n} slobodno parkiranih bicikala, najbliži udaljen {d}"
-      },
-      "atLeast": "najmanje {n}",
-      "noneAvailable": {
-        "one": "{n} stanica bicikala za najam u blizini, prema trenutačnom brojanju bez bicikla za najam",
-        "few": "{n} stanice bicikala za najam u blizini, prema trenutačnom brojanju nijedna s biciklom za najam",
-        "other": "{n} stanica bicikala za najam u blizini, prema trenutačnom brojanju nijedna s biciklom za najam"
-      },
-      "at": "stanje {t}"
-    },
-    "hydrogen": {
-      "head": "Punionice vodika u krugu od {d}",
-      "solution": {
-        "gaseousHydrogen700barCar": "700 bar, osobni automobil",
-        "gaseousHydrogen350barCar": "350 bar, osobni automobil",
-        "gaseousHydrogen350barTruck": "350 bar, kamion/autobus",
-        "other": "vodik"
-      }
     }
   },
   "board": {
@@ -1547,14 +1512,7 @@
       "servedBy": "Prometuje",
       "linesHere": "Linije ovdje",
       "moved": "Promjena kolosijeka",
-      "movedTo": "danas kolosijek {p}",
-      "platformLiftHead": "Dizalo sada",
-      "accessLink": "Prikaz bez prepreka",
-      "accessOff": "Prikaži sve",
-      "accessTitle": "Pristup bez stepenica – sada",
-      "accessOk": "Pristup bez stepenica prema DB-u: {list}",
-      "accessBlocked": "Trenutačno bez pristupa bez stepenica jer dizalo ne radi: {list}",
-      "accessNone": "DB ne navodi pristup bez stepenica ni za jedan peron ovog kolodvora."
+      "movedTo": "danas kolosijek {p}"
     },
     "rail": {
       "late": "Kašnjenje veće od {m} min: {n} od {of}",

@@ -167,11 +167,6 @@ describe("parity: a page renders the same bundled and read card by card", () => 
   });
 });
 
-/**
- * The two reads beside the place page's bundle (it carries neither): the stations card's shared bikes and the fuel card's
- * hydrogen stations, the digest-era place page's blocks; the place page alone asks them.
- */
-const BESIDE_READS = { listSharingOptions: 1, listHydrogenOptions: 1 } as const;
 /** The held station catalogue's reads on a cold page: the mock's unrecorded catalogue, its first page and the second its cursor asks. */
 const CATALOGUE_READS = 2;
 
@@ -180,7 +175,7 @@ describe("the read count of a cold page", () => {
     const bundled = await placePage("de", true);
     // and the held station catalogue the stations card links its stops' pages against (its pages, held after); no
     // whereabouts read: the Gemeinde key it gave the digest's refresh is no longer asked (the fuel slot asks its point)
-    expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS, ...BESIDE_READS });
+    expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS });
     const single = await placePage("de", false);
     const cardReads = single.m.calls.filter((c) => c.operationId !== "getPlaceOverview" && c.operationId !== "describeLocation" && c.operationId !== "listCatalogue");
     expect(cardReads.length).toBeGreaterThanOrEqual(11);
@@ -567,10 +562,6 @@ describe("the bundle in the site cache", () => {
     expect(lanes[0]![1]).toBeLessThanOrEqual(1_200);
     expect(PLACE_CARDS_BUNDLE_PERMITS).toBe(4);
     expect(lanes[0]![2]).toBe(PLACE_CARDS_BUNDLE_PERMITS);
-    // the place page's bundle and the two reads beside it, each of those one permit in the card lane
-    lanes.length = 0;
-    await readPlaceCardsBundle(cache, "de", "3,4", { timeoutMs: 1_200, beside: true });
-    expect(lanes.map((l) => [l[0], l[2] ?? 1])).toEqual([["card", PLACE_CARDS_BUNDLE_PERMITS], ["card", 1], ["card", 1]]);
   });
 
   it("keeps of each card what the site keeps of its own operation's answer; a failed card as it came", () => {

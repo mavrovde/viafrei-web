@@ -112,12 +112,8 @@ const ICON: Readonly<Record<PlaceCardId, string>> = {
   money: "🏧", food: "☕", lodging: "🛏️", garage: "🔧", police: "🚓", toilets: "🚻", neighbours: "🏙", speed: "📷",
 };
 
-/**
- * The cards' own reads, without the point they were read at and without the two read beside them (the shared bikes, the
- * hydrogen stations): blocks inside a card, never a card of their own, so they neither open the area nor date the page.
- */
-const BESIDE: ReadonlySet<string> = new Set(["at", "sharing", "hydrogen"]);
-const blockReads = (reads: PlaceCardReads): readonly (BlockRead | null | undefined)[] => Object.entries(reads).flatMap(([k, v]) => (BESIDE.has(k) ? [] : [v as BlockRead | null | undefined]));
+/** The reads themselves, without the point they were read at. */
+const blockReads = (reads: PlaceCardReads): readonly (BlockRead | null | undefined)[] => Object.entries(reads).flatMap(([k, v]) => (k === "at" ? [] : [v as BlockRead | null | undefined]));
 
 /** The reads of one place's cards; `neighbours` undefined: not asked (a point that is no place, an exit). */
 export type PlaceCardReads = {
@@ -140,10 +136,6 @@ export type PlaceCardReads = {
    * list's entry for the point's Gemeinde. Undefined: not asked (a place page's cards).
    */
   readonly zone?: BlockRead | null;
-  /** The shared bikes around the point (`listSharingOptions`): the stations card's block of them. Undefined: not asked. */
-  readonly sharing?: BlockRead | null;
-  /** The hydrogen stations around the point (`listHydrogenOptions`): the fuel card's sub-list. Undefined: not asked. */
-  readonly hydrogen?: BlockRead | null;
 };
 
 /** The nearby read's query at `at`: the junctions and every need. The station page asks the very same (one cached answer). */
@@ -329,10 +321,10 @@ export function placeParam(name: string | null | undefined): { readonly place?: 
  * Every card's read, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks its neighbouring towns,
  * `placeName` names the place to the road read (`placeParam`).
  */
-export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string; readonly placeName?: string; readonly beside?: boolean } = {}): Promise<PlaceCardReads> {
+export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string; readonly placeName?: string } = {}): Promise<PlaceCardReads> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const r = PLACE_RINGS_M;
-  const [roads, weather, parking, lorry, charging, nearby, stops, speed, bays, neighbours, [sharing, hydrogen]] = await Promise.all([
+  const [roads, weather, parking, lorry, charging, nearby, stops, speed, bays, neighbours] = await Promise.all([
     readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: r.roads, limit: PLACE_LIMITS.roads, ...placeParam(o.placeName) }, t),
     readBlock(cache, lang, "/v1/weather-risk", { at }, t),
     readBlock(cache, lang, "/v1/parking-options", { at, radius_m: r.parking, limit: PLACE_LIMITS.parking }, t),
@@ -344,11 +336,10 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
     readSpeedCell(cache, lang, at, t),
     readBays(cache, lang, at, t),
     o.placeId === undefined ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: o.placeId }, t),
-    readExtras(cache, lang, at, t, o.beside === true),
   ]);
   const [lat, lon] = at.split(",").map(Number);
   const point = lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? {} : { at: { lat, lon } };
-  return { ...point, roads, weather, parking, lorry, charging, nearby, stops, speed, bays, ...(neighbours === undefined ? {} : { neighbours }), ...beside(sharing, hydrogen) };
+  return { ...point, roads, weather, parking, lorry, charging, nearby, stops, speed, bays, ...(neighbours === undefined ? {} : { neighbours }) };
 }
 
 /**
@@ -368,34 +359,6 @@ export const STOP_BOARD_INCLUDE = "facilities";
  * share (`VIAFREI_API_MAX_IN_FLIGHT`).
  */
 export const PLACE_CARDS_BUNDLE_PERMITS = SETTINGS.placeCardsBundlePermits;
-/** The ring of the stations card's shared bikes (`WEB_PLACE_SHARING_RADIUS_M`, prod 0.11.7's 1 km). */
-export const PLACE_SHARING_RADIUS_M = SETTINGS.placeSharingRadiusM;
-/** The bike-share stations with a bike the stations card names (`WEB_PLACE_SHARING_ROWS`, prod 0.11.7's three). */
-export const PLACE_SHARING_ROWS = SETTINGS.placeSharingRows;
-/** The ring of the fuel card's hydrogen stations (`WEB_PLACE_HYDROGEN_RADIUS_M`, prod 0.11.7's 25 km). */
-export const PLACE_HYDROGEN_RADIUS_M = SETTINGS.placeHydrogenRadiusM;
-/** The hydrogen stations the fuel card names (`WEB_PLACE_HYDROGEN_ROWS`, prod 0.11.7's two). */
-export const PLACE_HYDROGEN_ROWS = SETTINGS.placeHydrogenRows;
-
-/** The reads beside the cards as the reads' fields: none when not asked. */
-const beside = (sharing: BlockRead | null | undefined, hydrogen: BlockRead | null | undefined): Pick<PlaceCardReads, "sharing" | "hydrogen"> => ({
-  ...(sharing === undefined ? {} : { sharing }),
-  ...(hydrogen === undefined ? {} : { hydrogen }),
-});
-
-/**
- * The two reads beside the cards (the bundle carries neither): the shared bikes (`listSharingOptions`) and the hydrogen
- * stations (`listHydrogenOptions`) around the point, each a single read under the site's permits. Asked by the place
- * page alone (`beside`); every other page kind's reads stay as they were (prod's station and charging pages carry the
- * crawlers' load). Not asked: both undefined, no call.
- */
-function readExtras(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number }, asked: boolean): Promise<[BlockRead | null | undefined, BlockRead | null | undefined]> {
-  if (!asked) return Promise.resolve([undefined, undefined]);
-  return Promise.all([
-    readBlock(cache, lang, "/v1/sharing-options", { at, radius_m: PLACE_SHARING_RADIUS_M, limit: PLACE_SHARING_ROWS }, t),
-    readBlock(cache, lang, "/v1/hydrogen-options", { at, radius_m: PLACE_HYDROGEN_RADIUS_M, limit: PLACE_HYDROGEN_ROWS }, t),
-  ]);
-}
 
 /**
  * The town name the zone is asked with (`city`), as `zoneQuery` and the bundle pass it: 2 to 60 characters (code
@@ -422,18 +385,14 @@ export async function readPlaceCardsBundle(
   cache: ApiCache,
   lang: Lang,
   at: string,
-  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null; readonly beside?: boolean } = {},
+  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null } = {},
 ): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
   const city = cityOf(o.town);
-  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  const [answer, [sharing, hydrogen]] = await Promise.all([
-    cache.get<unknown, typeof PLACE_CARDS_PATH>(
-      PLACE_CARDS_PATH,
-      { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
-      { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...t },
-    ),
-    readExtras(cache, lang, at, t, o.beside === true),
-  ]);
+  const answer = await cache.get<unknown, typeof PLACE_CARDS_PATH>(
+    PLACE_CARDS_PATH,
+    { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
+    { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) },
+  );
   const read = answer.state === "fresh" || answer.state === "stale";
   const cardOf = (data: unknown, k: PlaceCardKey, heldMs: number, stale: boolean): BlockRead | null => {
     const c = isObj(data) ? data[k] : undefined;
@@ -466,7 +425,6 @@ export async function readPlaceCardsBundle(
     bays: card("bays"),
     ...(o.placeId === undefined ? {} : { neighbours: card("neighbours") }),
     zone: card("rules"),
-    ...beside(sharing, hydrogen),
   };
 }
 
@@ -717,8 +675,7 @@ const FIRST_LAMP: Readonly<Record<string, StatusLamp>> = { red: "red", yellow: "
  */
 function rowsCountOf(html: string): number | null {
   if (html.includes('id="pcard-stations"')) return null;
-  // the fuel card's hydrogen sub-list is no row of its own (the prices are the visitor's to ask)
-  const ul = /<ul class="pcard__list">([\s\S]*?)<\/ul>/u.exec(html.replace(/<div class="pcard__h2">[\s\S]*?<\/ul>/u, ""))?.[1];
+  const ul = /<ul class="pcard__list">([\s\S]*?)<\/ul>/u.exec(html)?.[1];
   return ul === undefined ? null : (ul.match(/<li\b/gu) ?? []).length;
 }
 
@@ -941,15 +898,13 @@ function stopSurveyLine(lang: Lang, survey: unknown): string {
  * chips over them when more than one mode leaves. A stop the API names a station page for (its `slug`) links
  * it. The credits are the families of the departures shown: the timetable's and each live feed that spoke for one.
  */
-function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: BlockRead | null | undefined, ownStation: string | null = null, sharing: BlockRead | null = null): string {
+function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: BlockRead | null | undefined, ownStation: string | null = null): string {
   const c = BLOCKS_COPY[lang].place;
   const s = c.stations;
-  // prod 0.11.7 (#711): the shared bikes keep the card open even with no stop near or the stops unread
-  const bikes = sharingHtml(lang, sharing, now);
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return bikes === "" ? errorCard(lang, "stations", c.title.stations, s.error) : cardHtml("stations", c.title.stations, lead(s.error) + bikes);
+  if (r === null || !isObj(r.data) || !Array.isArray(r.data["stops"])) return errorCard(lang, "stations", c.title.stations, s.error);
   const stops = r.data["stops"].filter(isObj).filter((x) => (num(x["distanceM"]) ?? Infinity) <= PLACE_RINGS_M.stops);
   const d = ring(lang, PLACE_RINGS_M.stops);
-  if (stops.length === 0) return cardHtml("stations", c.title.stations, lead(fill(s.none, { d })) + staleHtml(lang, r, now) + bikes, footOf(lang, r));
+  if (stops.length === 0) return cardHtml("stations", c.title.stations, lead(fill(s.none, { d })) + staleHtml(lang, r, now), footOf(lang, r));
   const shown = stops.map((st) => ({ st, deps: departuresOf(st["departures"]), raw: arr(st["departures"]).filter(isObj) }));
   // a stop's station page is linked only against the held catalogue — a page the OpenStreetMap match alone
   // decided brings the match's ODbL notice into the card's foot, once (the digest's place-tiles `card()`); with no
@@ -983,7 +938,7 @@ function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: Blo
   // a survey said on a stop is credited beside the departures (its family is the survey's `source`)
   const surveyed = shown.flatMap(({ st }) => [...(isObj(st["survey"]) && stopSurveyLine(lang, st["survey"]) !== "" ? [st["survey"]["source"]] : []), ...facilityFamiliesOf(st["facilities"])]);
   const families = [...shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])), ...surveyed].map((f) => ({ sourceFamily: f }));
-  const body = lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + list(items) + staleHtml(lang, r, now) + bikes;
+  const body = lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + list(items) + staleHtml(lang, r, now);
   const linksDecided = credit !== null && shown.some(({ st }) => { const s = str(st["slug"]); return links(s) && decided?.has(s) === true; });
   return cardHtml("stations", c.title.stations, body, footOf(lang, r, families) + (linksDecided ? osmStationNoticeHtml(lang, r.meta, credit) : ""));
 }
@@ -999,93 +954,16 @@ export async function stationLinksOf(cache: ApiCache, stops: BlockRead | null, t
 }
 
 /**
- * The shared bikes near the place (prod 0.11.7's `sharingHtml`, #711), `listSharingOptions` in the page's words: the
- * nearest stations with a bike to rent now and how many (the e-bikes among them), the free-floating bikes, or — stations
- * near and none with a bike — how many; the time of the answer; each publisher's line beside the list it sources.
- * "" when the read failed or found nothing in its ring.
- */
-export function sharingHtml(lang: Lang, r: BlockRead | null, now: Date): string {
-  if (r === null || !isObj(r.data)) return "";
-  const w = BLOCKS_COPY[lang].place.sharing;
-  const stations = arr(r.data["stations"])
-    .filter(isObj)
-    .filter((x) => x["available"] !== false && (num(x["bikes"]) ?? 0) > 0)
-    .slice(0, PLACE_SHARING_ROWS);
-  const inRadius = num(r.data["stationsInRadius"]) ?? 0;
-  const v = isObj(r.data["vehicles"]) ? r.data["vehicles"] : {};
-  const floating = arr(v["nearest"]).filter(isObj);
-  const count = num(v["count"]) ?? 0;
-  if (stations.length === 0 && count === 0 && inRadius === 0) return "";
-  const items = stations.map((x) => {
-    const system = str(x["systemLabel"]) ?? str(x["system"]);
-    const electric = num(x["electricBikes"]) ?? 0;
-    const at = isObj(x["location"]) ? x["location"] : {};
-    const m = num(x["distanceM"]);
-    const what = `${plural(lang, w.bikes, num(x["bikes"]) ?? 0)}${electric > 0 ? `, ${plural(lang, w.electric, electric)}` : ""}`;
-    const sys = system === null ? "" : ` <span class="pcard__sub">${nameHtml(system)}</span>`;
-    return `<li>${nameHtml(str(x["name"]) ?? str(x["id"]) ?? "")}${sys} · ${esc(what)}${m === null ? "" : ` · ${esc(distanceText(lang, m))}`}${mapPart(lang, num(at["lat"]), num(at["lon"]))}</li>`;
-  });
-  const notes: string[] = [];
-  if (stations.length === 0 && inRadius > 0) notes.push(plural(lang, w.noneAvailable, inRadius));
-  const nearestM = num(floating[0]?.["distanceM"]);
-  if (count > 0 && nearestM !== null) {
-    const n = v["atLeast"] === true ? fill(w.atLeast, { n: count }) : String(count);
-    const e = num(v["electric"]) ?? 0;
-    notes.push(`${pluralWith(lang, w.floating, count, { n, d: distanceText(lang, nearestM) })}${e > 0 ? ` (${plural(lang, w.electric, e)})` : ""}`);
-  }
-  const asOf = r.meta.asOf ?? null;
-  if (asOf !== null) notes.push(fill(w.at, { t: berlinWhen(lang, new Date(asOf), now) }));
-  // the families of what is said: the stations named, the vehicles counted; "none with a bike" is a fact of every station's feed
-  const said = [
-    ...stations.map((x) => x["sourceFamily"]),
-    ...(count > 0 ? floating.map((x) => x["sourceFamily"]) : []),
-    ...(stations.length === 0 && inRadius > 0 ? r.meta.attribution.map((a) => a.family) : []),
-  ];
-  const families = new Set(said.filter((f): f is string => typeof f === "string"));
-  return (
-    `<div class="pcard__sharing"><p class="pcard__note"><strong>${esc(fill(w.lead, { d: ring(lang, PLACE_SHARING_RADIUS_M) }))}</strong></p>` +
-    (items.length === 0 ? "" : `<ul class="pcard__list">${items.join("")}</ul>`) +
-    notes.map((n) => `<p class="pcard__note">${esc(n)}</p>`).join("") +
-    creditsFor(lang, r, families) +
-    `</div>`
-  );
-}
-
-/**
- * The hydrogen stations near the place (prod 0.11.7's fuel card, #645): a sub-list of their own under their publisher's
- * line — the refill points as published, no price and no state (the publication has none). "" when none is in the ring.
- */
-export function hydrogenHtml(lang: Lang, r: BlockRead | null, from: Point | null): string {
-  if (r === null || !isObj(r.data)) return "";
-  const h = BLOCKS_COPY[lang].place.hydrogen;
-  const words = h.solution as Readonly<Record<string, string>>;
-  const rows = arr(r.data["stations"]).filter(isObj).slice(0, PLACE_HYDROGEN_ROWS);
-  if (rows.length === 0) return "";
-  const items = rows.map((x) => {
-    const name = str(x["name"]);
-    const m = num(x["distanceM"]) ?? 0;
-    const at = isObj(x["location"]) ? x["location"] : {};
-    const lat = num(at["lat"]);
-    const lon = num(at["lon"]);
-    const to = lat === null || lon === null ? null : { lat, lon };
-    const what = [...new Set(arr(x["refill"]).filter(isObj).map((p) => words[str(p["solution"]) ?? ""] ?? h.solution.other))];
-    return `<li>${name === null ? "" : `${nameHtml(name)} · `}${esc(distanceText(lang, m) + compassOf(lang, from, to))} — ${esc((what.length === 0 ? [h.solution.other] : what).join(", "))}${mapPart(lang, lat, lon)}</li>`;
-  });
-  const families = new Set(rows.map((x) => str(x["sourceFamily"])).filter((f): f is string => f !== null));
-  return `<div class="pcard__h2"><p class="pcard__note"><strong>${esc(fill(h.head, { d: `${numberFormat(lang, { maximumFractionDigits: 0 }).format(PLACE_HYDROGEN_RADIUS_M / 1000)}\u00a0km` }))}</strong></p><ul class="pcard__list">${items.join("")}</ul>${creditsFor(lang, r, families)}</div>`;
-}
-
-/**
  * The fuel card's frame, as the main app writes it: the slot the page's one script fills from the person-gated
  * fragment (`/fragment/place-fuel`) — its no-script, loading and failed sentences, and its output. No price is here.
  */
-function fuelFrame(lang: Lang, h2 = ""): string {
+function fuelFrame(lang: Lang): string {
   const c = BLOCKS_COPY[lang].place;
   const f = c.fuelSlot;
   return cardHtml(
     "fuel",
     c.title.fuel,
-    `<div class="pcard__fuelslot"><p class="pcard__note pcard__fueljs">${esc(f.noScript)}</p><p class="pcard__note pcard__fuelloading" hidden>${esc(f.loading)}</p><p class="pcard__note pcard__fuelfailed" hidden>${esc(f.failed)}</p><div class="pcard__fuelout" aria-live="polite"></div></div>` + h2,
+    `<div class="pcard__fuelslot"><p class="pcard__note pcard__fueljs">${esc(f.noScript)}</p><p class="pcard__note pcard__fuelloading" hidden>${esc(f.loading)}</p><p class="pcard__note pcard__fuelfailed" hidden>${esc(f.failed)}</p><div class="pcard__fuelout" aria-live="polite"></div></div>`,
   );
 }
 
@@ -2071,12 +1949,10 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
   const share = page === null ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, page))}">${esc(c.pageLink)}</a></p>`;
   // #1088 AC 3: each card's head names the place it was read for (on a point's cards, the Gemeinde's page links it)
   const chipHref = o.slug !== null ? "#place" : o.pageSlug === undefined ? null : placePath(lang, o.pageSlug);
-  // prod 0.11.7 (#645): the hydrogen stations ride on the fuel card, beside its person-gated prices
-  const h2 = hydrogenHtml(lang, reads.hydrogen ?? null, reads.at ?? null);
   const cards: Record<PlaceCardId, () => string> = {
     warnings: () => warningsCard(lang, reads.weather, o.now),
-    stations: () => stationsCard(lang, reads.stops, o.now, o.stations, o.ownStation ?? null, reads.sharing ?? null),
-    fuel: () => (o.fuel === undefined ? fuelFrame(lang, h2) : o.fuel === "" ? "" : cardHtml("fuel", c.title.fuel, o.fuel + h2)),
+    stations: () => stationsCard(lang, reads.stops, o.now, o.stations, o.ownStation ?? null),
+    fuel: () => (o.fuel === undefined ? fuelFrame(lang) : o.fuel === "" ? "" : cardHtml("fuel", c.title.fuel, o.fuel)),
     parking: () => parkingCard(lang, "parking", reads.parking, PLACE_RINGS_M.parking, o.now, reads.nearby, reads.at ?? null, reads.bays ?? null),
     // a point's rows are not its Gemeinde's: only a place's own cards link their rows to its German page
     roads: () => roadsCard(lang, reads.roads, o.now, o.slug, reads.at ?? null),

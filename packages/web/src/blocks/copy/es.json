@@ -1018,8 +1018,7 @@
         "travelator": "Cintas transportadoras",
         "other": "Otras instalaciones"
       },
-      "outOfService": "fuera de servicio",
-      "platform": "vía {p}"
+      "outOfService": "fuera de servicio"
     },
     "needs": {
       "lead": "Los más cercanos en un radio de {d}, según OpenStreetMap",
@@ -1320,36 +1319,6 @@
       "heavyTransportNote": "La red de transportes especiales ayuda a preparar una solicitud en VEMAGS y no es un permiso: un transporte especial necesita su propio permiso o autorización (§ 29, apdo. 3, y § 46, apdo. 1, StVO), y prevalece la señalización en el lugar. La red es la recopilación del LBV de las rutas que más se necesitan; no indica dimensiones, pesos ni cargas por eje permitidos, y la ruta que puede seguir un transporte es la que fija su permiso.",
       "noneListed": "ninguna restricción para camiones en un radio de {km} km ({who}): esto no equivale a vía libre; prevalece la señalización en el lugar",
       "direction": "sentido {dir}"
-    },
-    "sharing": {
-      "lead": "Bicicletas compartidas en un radio de {d}",
-      "bikes": {
-        "one": "{n} bicicleta disponible",
-        "other": "{n} bicicletas disponibles"
-      },
-      "electric": {
-        "one": "de ellas, {n} eléctrica",
-        "other": "de ellas, {n} eléctricas"
-      },
-      "floating": {
-        "one": "Sin estación fija: {n} bicicleta aparcada cerca, a {d}",
-        "other": "Sin estación fija: {n} bicicletas aparcadas cerca, la más cercana a {d}"
-      },
-      "atLeast": "al menos {n}",
-      "noneAvailable": {
-        "one": "{n} estación de bicicletas compartidas cerca, sin bicicleta para alquilar según el recuento actual",
-        "other": "{n} estaciones de bicicletas compartidas cerca, ninguna con bicicleta para alquilar según el recuento actual"
-      },
-      "at": "actualizado: {t}"
-    },
-    "hydrogen": {
-      "head": "Hidrogeneras en un radio de {d}",
-      "solution": {
-        "gaseousHydrogen700barCar": "turismo 700 bar",
-        "gaseousHydrogen350barCar": "turismo 350 bar",
-        "gaseousHydrogen350barTruck": "camión/autobús 350 bar",
-        "other": "hidrógeno"
-      }
     }
   },
   "board": {
@@ -1504,14 +1473,7 @@
       "servedBy": "Servida por",
       "linesHere": "Líneas aquí",
       "moved": "Cambio de vía",
-      "movedTo": "hoy vía {p}",
-      "platformLiftHead": "Ascensor ahora",
-      "accessLink": "Vista accesible",
-      "accessOff": "Mostrar todo",
-      "accessTitle": "Acceso sin escalones – ahora",
-      "accessOk": "Acceso sin escalones según DB: {list}",
-      "accessBlocked": "Ahora sin acceso sin escalones porque el ascensor está fuera de servicio: {list}",
-      "accessNone": "DB no indica acceso sin escalones para ningún andén de esta estación."
+      "movedTo": "hoy vía {p}"
     },
     "rail": {
       "late": "Más de {m} min de retraso: {n} de {of}",

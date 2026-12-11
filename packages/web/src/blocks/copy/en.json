@@ -1017,8 +1017,7 @@
         "travelator": "Moving walkways",
         "other": "Other units"
       },
-      "outOfService": "out of service",
-      "platform": "platform {p}"
+      "outOfService": "out of service"
     },
     "needs": {
       "lead": "The nearest within {d}, according to OpenStreetMap",
@@ -1319,36 +1318,6 @@
       "heavyTransportNote": "The oversize and heavy transport network helps with an application in VEMAGS and is no permit: an oversize or heavy transport needs its own permit or authorisation (§ 29(3), § 46(1) StVO), and the signs on site apply. The network is the LBV's compilation of the routes most often needed; it names no permitted dimensions, weights or axle loads, and the route a transport may take is the one its permit sets.",
       "noneListed": "no lorry restriction listed within {km} km ({who}) — this is not an all-clear, the signs on site apply",
       "direction": "direction {dir}"
-    },
-    "sharing": {
-      "lead": "Shared bikes within {d}",
-      "bikes": {
-        "one": "{n} bike available",
-        "other": "{n} bikes available"
-      },
-      "electric": {
-        "one": "{n} of them an e-bike",
-        "other": "{n} of them e-bikes"
-      },
-      "floating": {
-        "one": "Free-floating: {n} bike parked nearby, {d} away",
-        "other": "Free-floating: {n} bikes parked nearby, the nearest {d} away"
-      },
-      "atLeast": "at least {n}",
-      "noneAvailable": {
-        "one": "{n} bike-share station nearby, with no bike to rent by the current count",
-        "other": "{n} bike-share stations nearby, none with a bike to rent by the current count"
-      },
-      "at": "as of {t}"
-    },
-    "hydrogen": {
-      "head": "Hydrogen stations within {d}",
-      "solution": {
-        "gaseousHydrogen700barCar": "700 bar car",
-        "gaseousHydrogen350barCar": "350 bar car",
-        "gaseousHydrogen350barTruck": "350 bar truck/bus",
-        "other": "hydrogen"
-      }
     }
   },
   "board": {
@@ -1503,14 +1472,7 @@
       "servedBy": "Served by",
       "linesHere": "Lines here",
       "moved": "Platform change",
-      "movedTo": "today platform {p}",
-      "platformLiftHead": "Lift now",
-      "accessLink": "Step-free view",
-      "accessOff": "Show everything",
-      "accessTitle": "Step-free access – now",
-      "accessOk": "Step-free access according to DB: {list}",
-      "accessBlocked": "Not step-free at the moment because the lift is out of service: {list}",
-      "accessNone": "DB reports step-free access for none of this station's platforms."
+      "movedTo": "today platform {p}"
     },
     "rail": {
       "late": "More than {m} min late: {n} of {of}",

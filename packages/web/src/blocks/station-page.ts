@@ -32,7 +32,7 @@ import { namesOsm, OSM_STATION_FAMILY, osmNoticeOf, osmStationNoticeHtml } from 
 import type { Attribution } from "../home/germany-now.js";
 import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingSummaryHtml, chargingViewOf, isChargingFiltered, NO_CHARGING_FILTER, type ChargingFilter } from "./charging-filter-bar.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
-import { boardChoicesOf, boardFilterForm, boardFilterQuery, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
+import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
 import { chargingItems, listedRoadSituations, nearbyQuery, parkingRow } from "./place-cards.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
@@ -810,117 +810,28 @@ function platformsOf(s: StationSections): readonly Readonly<Record<string, unkno
   return stations.flatMap((st) => arr(st["list"]).filter(isObj));
 }
 
-/** A lift the platforms card joins to a platform: its kind, its state and the tracks its German position names. */
-type PlatformLift = { readonly kind: string; readonly state: string; readonly tracks: readonly string[]; readonly family: string | null };
-
-/** The lifts of the lifts read (`listStationFacilities`), each with the tracks it serves; null when the read failed. */
-function platformLiftsOf(r: BlockRead | null): readonly PlatformLift[] | null {
-  if (r === null || !isObj(r.data) || !Array.isArray(r.data["facilities"])) return null;
-  return r.data["facilities"].filter(isObj).map((x) => {
-    const pos = str(x["position"]);
-    const tracks = pos === null || x["nameShared"] === true ? [] : liftTracks(pos).map((t) => t.toLowerCase());
-    return { kind: str(x["kind"]) ?? "other", state: str(x["state"]) ?? "unknown", tracks, family: str(x["sourceFamily"]) };
-  });
-}
-
-/** The lifts serving a platform's tracks. */
-function servingLifts(lifts: readonly PlatformLift[], tracks: readonly string[]): readonly PlatformLift[] {
-  const mine = new Set(tracks.map((t) => t.toLowerCase()));
-  return lifts.filter((u) => u.kind === "elevator" && u.tracks.some((t) => mine.has(t)));
-}
-
-/** A platform's lift now (prod's `platformLiftOf`): none serving it, one out of service, all in service, else unknown. */
-export function platformLiftOf(lifts: readonly PlatformLift[], tracks: readonly string[]): "none" | "out" | "ok" | "unknown" {
-  const serving = servingLifts(lifts, tracks);
-  if (serving.length === 0) return "none";
-  if (serving.some((u) => u.state === "inactive")) return "out";
-  return serving.every((u) => u.state === "active") ? "ok" : "unknown";
-}
-
-/** The station's address with the board's choices, the step-free view on or off, at the platforms card. */
-export const PLATFORMS_ANCHOR = "pcard-station-platforms";
-function accessHref(lang: Lang, v: PlatformsView, access: boolean): string {
-  const q = new URLSearchParams([...boardFilterQuery(v.filter), ...(access ? [["access", "1"] as [string, string]] : [])]).toString();
-  return `${stationPath(lang, v.slug)}${q === "" ? "" : `?${q}`}#${PLATFORMS_ANCHOR}`;
-}
-
-/** The platforms card's view: the station's slug, the board's choices (kept by the toggle) and the step-free view. */
-export type PlatformsView = { readonly slug: string; readonly filter: BoardFilter; readonly access: boolean };
-
-/**
- * The step-free view (prod 0.11.7's #1042 accessibility mode): the platforms DB's inventory calls step-free, minus every
- * one whose lift is out of service now — a broken lift takes its platform off until it works again; a failed lifts read
- * takes none off (nothing is known to be broken).
- */
-function accessViewHtml(lang: Lang, list: readonly Readonly<Record<string, unknown>>[], lifts: readonly PlatformLift[] | null): string {
-  const k = BLOCKS_COPY[lang].station.live;
-  const ok: string[] = [];
-  const blocked: string[] = [];
-  for (const x of list) {
-    const facts = isObj(x["facts"]) && x["stated"] !== false ? x["facts"] : {};
-    if (facts["stepFree"] !== "yes") continue;
-    const tracks = arr(x["tracks"]).filter((t): t is string => typeof t === "string");
-    const name = str(x["name"]);
-    const said = tracks.length > 0 ? esc(fill(BLOCKS_COPY[lang].place.stations.platform, { p: tracks.join(", ") })) : name === null ? "–" : `<span translate="no">${esc(name)}</span>`;
-    (lifts !== null && platformLiftOf(lifts, tracks) === "out" ? blocked : ok).push(said);
-  }
-  const listed = (t: string, items: readonly string[]): string => esc(fill(t, { list: "\u0000" })).replace("\u0000", items.join(", "));
-  const lines = [
-    ...(ok.length === 0 ? [] : [`<p class="stpage__block"><span class="stpage__sym" aria-hidden="true">♿</span>${listed(k.accessOk, ok)}</p>`]),
-    ...(blocked.length === 0 ? [] : [`<p class="stpage__block stlive__out"><span class="stpage__sym" aria-hidden="true">⛔</span>${listed(k.accessBlocked, blocked)}</p>`]),
-  ];
-  return `<section class="stlive__accessview" aria-label="${esc(k.accessTitle)}"><h3 class="stpage__h3">${esc(k.accessTitle)}</h3>${lines.length === 0 ? `<p class="stpage__note">${esc(k.accessNone)}</p>` : lines.join("")}</section>`;
-}
-
-/**
- * The platforms (`platforms` of the page: DB's station inventory): the station's own row, then each platform's, with the
- * lift serving it now (prod 0.11.7's `livePlatformsCard`, from the lifts read), the step-free view's toggle and, when on,
- * the view itself.
- */
-export function platformsCard(lang: Lang, page: BlockRead, s: StationSections, now: Date, liftsRead: BlockRead | null = null, view: PlatformsView | null = null): string {
+/** The platforms (`platforms` of the page: DB's station inventory): the station's own row, then each platform's. */
+export function platformsCard(lang: Lang, page: BlockRead, s: StationSections, now: Date): string {
   const p = BLOCKS_COPY[lang].station.platforms;
-  const k = BLOCKS_COPY[lang].station.live;
   const sec = s["platforms"];
   const list = platformsOf(s);
   if (list.length === 0) return card("platforms", p.title, leadP(p.none), "", false, freshHtml(lang, page, now));
-  const lifts = platformLiftsOf(liftsRead);
-  const liftCell = (tracks: readonly string[]): string => {
-    if (lifts === null) return `<td>${esc(k.liftUnknown)}</td>`;
-    const state = platformLiftOf(lifts, tracks);
-    return `<td class="stlive__pl stlive__pl--${state}">${state === "out" ? `<span class="stpage__sym" aria-hidden="true">⛔</span>` : ""}${esc(k.platformLift[state])}</td>`;
-  };
   const words = p.word as Readonly<Record<string, string>>;
   const fact = (v: unknown): string => {
     const k = typeof v === "string" && v in words ? v : "unknown";
     return `<td class="stpage__fact stpage__fact--${k}">${esc(words[k] ?? "")}</td>`;
   };
-  const head = `<tr><th scope="col">${esc(p.title)}</th><th scope="col">${esc(p.heightHead)}</th>${FACTS.map((f) => `<th scope="col">${esc(p.facts[FACT_HEAD[f]])}</th>`).join("")}<th scope="col">${esc(k.platformLiftHead)}</th></tr>`;
+  const head = `<tr><th scope="col">${esc(p.title)}</th><th scope="col">${esc(p.heightHead)}</th>${FACTS.map((f) => `<th scope="col">${esc(p.facts[FACT_HEAD[f]])}</th>`).join("")}</tr>`;
   const rows = list.map((x) => {
     const tracks = arr(x["tracks"]).filter((t): t is string => typeof t === "string");
     const name = str(x["name"]) ?? (tracks.length === 0 ? "" : fill(p.track, { t: tracks.join("/") }));
     const h = isObj(x["heightCm"]) ? x["heightCm"] : null;
     const height = h === null ? "" : int(h["min"]) === int(h["max"]) ? `${String(int(h["min"]))} cm` : `${String(int(h["min"]))}–${String(int(h["max"]))} cm`;
     const facts = isObj(x["facts"]) && x["stated"] !== false ? x["facts"] : {};
-    return `<tr><th scope="row">${esc(name)}</th><td>${esc(height)}</td>${FACTS.map((f) => fact(facts[f])).join("")}${liftCell(tracks)}</tr>`;
+    return `<tr><th scope="row">${esc(name)}</th><td>${esc(height)}</td>${FACTS.map((f) => fact(facts[f])).join("")}</tr>`;
   });
-  const toggle =
-    view === null
-      ? ""
-      : `<p class="stlive__access"><a href="${esc(accessHref(lang, view, !view.access))}"${view.access ? ' aria-current="true"' : ""}><span class="stpage__sym" aria-hidden="true">♿</span>${esc(view.access ? k.accessOff : k.accessLink)}</a></p>`;
-  const access = view?.access === true ? accessViewHtml(lang, list, lifts) : "";
-  const body = toggle + access + leadP(fill(p.lead, { n: list.length })) + `<div class="stpage__scroll"><table class="stpage__table">${head}${rows.join("")}</table></div>`;
-  // the inventory's own line, and the lifts' lines beside it when the lift column is theirs
-  const fams = arr(sec?.["sources"]);
-  const pageLines = fams.length === 0 ? "" : creditsOf(contextOf(lang, page), page.meta.attribution.filter((a) => fams.includes(a.family)));
-  // the lifts' publishers whose lift the column joins to a platform
-  const joined = new Set(lifts === null ? [] : list.flatMap((x) => servingLifts(lifts, arr(x["tracks"]).filter((t): t is string => typeof t === "string")).map((u) => u.family)));
-  const liftLines = lifts === null || liftsRead === null ? "" : creditsOf(contextOf(lang, liftsRead), liftsRead.meta.attribution.filter((a) => joined.has(a.family)));
-  const foot = pageLines + liftLines === "" ? "" : sourcesFoot(lang, pageLines + liftLines);
-  const blocked = lifts !== null && list.some((x) => {
-    const facts = isObj(x["facts"]) && x["stated"] !== false ? x["facts"] : {};
-    return facts["stepFree"] === "yes" && platformLiftOf(lifts, arr(x["tracks"]).filter((t): t is string => typeof t === "string")) === "out";
-  });
-  return card("platforms", p.title, body, foot, blocked, freshHtml(lang, page, now));
+  const body = leadP(fill(p.lead, { n: list.length })) + `<div class="stpage__scroll"><table class="stpage__table">${head}${rows.join("")}</table></div>`;
+  return card("platforms", p.title, body, sectionFoot(lang, page, sec), false, freshHtml(lang, page, now));
 }
 
 /** The disruptions (`service_alerts` of the page): each publisher's headline, the lines it names, at the station or not. */
@@ -1102,9 +1013,9 @@ export type StationReads = {
 };
 
 /** The station's fragment from its reads, in the main app's contract; null when the page's own answer does not hold. */
-export function renderStationPage(lang: Lang, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER, access = false): StationRender | null {
+export function renderStationPage(lang: Lang, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender | null {
   const s = sectionsOf(reads.page.data);
-  return s === null || stationOsmOf(reads.page) === "unshowable" ? null : renderStationSections(lang, s, reads, now, filter, ev, access);
+  return s === null || stationOsmOf(reads.page) === "unshowable" ? null : renderStationSections(lang, s, reads, now, filter, ev);
 }
 
 export type StationRender = { readonly html: string; readonly facts: StationFacts; readonly name: string; /** 2.4.6: the live part is its loading block. */ readonly liveLoading?: boolean };
@@ -1116,7 +1027,7 @@ export type StationRender = { readonly html: string; readonly facts: StationFact
 export const stationOsmOf = (page: BlockRead): Attribution | null | "unshowable" => osmNoticeOf(namesOsm(isObj(page.data) ? page.data["odblDatabases"] : undefined), page.meta);
 
 /** The station's fragment from the page answer's sections, already read (`sectionsOf(reads.page.data)`). */
-export function renderStationSections(lang: Lang, s: StationSections, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER, access = false): StationRender {
+export function renderStationSections(lang: Lang, s: StationSections, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender {
   const h = headerOf(s);
   // #1095: the town the station lies in (the point's Gemeinde, `describeLocation`), the trail's step before the station
   const town = reads.location === null || reads.location === undefined ? null : whereaboutsOf(reads.location.data).town;
@@ -1127,7 +1038,7 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
   if (osm === "unshowable") throw new Error("the page names the OpenStreetMap match without its credit");
   // today's order: the live cards (the stops nearby and the parking and charging only for a station with a point), then the static ones
   const cards = {
-    platforms: platformsCard(lang, reads.page, s, now, reads.lifts, h.slug === null ? null : { slug: h.slug, filter, access }),
+    platforms: platformsCard(lang, reads.page, s, now),
     facilities: facilitiesHtml(lang, reads.page, s),
     around: aroundCard(lang, reads.nearby ?? null, now),
     connections: connectionsCard(lang, h, reads.location ?? null, reads.nearby ?? null, reads.stations ?? null),

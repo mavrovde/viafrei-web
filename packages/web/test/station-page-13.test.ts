@@ -271,8 +271,8 @@ describe("the station page from the API", () => {
     const pl = one(withPl, "#pcard-station-platforms");
     expect(text(one(pl, ".stpage__lead"))).toBe("2 Bahnsteige");
     expect(all(pl, "tr").slice(1).map((r) => [...all(r, "th"), ...all(r, "td")].map(text))).toEqual([
-      ["Gleis 1", "76 cm", "ja", "ja", "teilweise", "nein", BLOCKS_COPY.de.station.live.platformLift.none],
-      ["Bahnsteig Gleis 2/3", "55–76 cm", "keine Angabe", "keine Angabe", "keine Angabe", "keine Angabe", BLOCKS_COPY.de.station.live.platformLift.none],
+      ["Gleis 1", "76 cm", "ja", "ja", "teilweise", "nein"],
+      ["Bahnsteig Gleis 2/3", "55–76 cm", "keine Angabe", "keine Angabe", "keine Angabe", "keine Angabe"],
     ]);
     // the alerts: each headline, at the station and its lines
     const alerts = [{ header: "Aufzug defekt", lines: [], atStation: true, until: null }, { header: "Bauarbeiten", lines: ["5", "16"], atStation: false, until: null }];
@@ -429,67 +429,5 @@ describe("the station page's quieter states (SYNTHETIC rows)", () => {
     expect(text(one(arr, ".stlive__display--empty .stpage__note")).startsWith(W.live.arrivalsNone.split("{m}")[0] ?? "?")).toBe(true);
     expect(all(one(html, "#pcard-station-board-dep"), ".pcard__note").map(text).filter((x) => x.startsWith(W.live.boardMore.split("{n}")[0] ?? "?"))).toEqual([]);
     expect(all(one(html, "#pcard-station-platforms"), "tr").slice(1).map((r) => all(r, "td").map(text)[0])).toEqual([""]);
-  });
-});
-
-describe("the platforms card's lift column and step-free view (prod 0.11.7's accessibility mode)", () => {
-  const platforms = { releasedOn: "2026-11-30", stations: [{ name: "Köln Hbf", station: null, stepFreeCounts: { yes: 2, partial: 0, no: 0, unknown: 0 }, total: 2, list: [
-    { name: null, tracks: ["1"], stated: true, facts: { stepFree: "yes", wheelchair: "yes", tactileGuidance: "yes", levelBoarding: "no" }, heightCm: { min: 76, max: 76 } },
-    { name: null, tracks: ["4"], stated: true, facts: { stepFree: "yes", wheelchair: "yes", tactileGuidance: "yes", levelBoarding: "no" }, heightCm: { min: 76, max: 76 } },
-  ] }] };
-  const page = () => blockOf(pageOf((s) => Object.assign(s.find((x) => x.id === "platforms")!, { asOf: "2026-11-30T01:46:39Z", sources: ["db_openstation"], platforms })));
-  const lifts = () => {
-    const l = snap("listStationFacilities") as Env & { data: { facilities: Record<string, unknown>[] } };
-    l.data.facilities = [
-      { ...l.data.facilities[0], kind: "elevator", state: "inactive", position: "zu Gleis 4", nameShared: false },
-      { ...l.data.facilities[1], kind: "elevator", state: "active", position: "zu Gleis 1", nameShared: false },
-    ];
-    return blockOf(l);
-  };
-  const view = (lang: Lang, access: boolean, o: Partial<StationReads> = {}) => {
-    const r = renderStationPage(lang, reads({ page: page(), lifts: lifts(), ...o }), NOW, undefined, undefined, access);
-    if (r === null) throw new Error("no page");
-    return one(r.html, "#pcard-station-platforms");
-  };
-
-  it("joins each platform to the lift its position names: working, out of service, none listed; unknown when the lifts did not read", () => {
-    const k = BLOCKS_COPY.de.station.live;
-    const pl = view("de", false);
-    expect(text(all(pl, "tr")[0]!).endsWith(k.platformLiftHead)).toBe(true);
-    expect(all(pl, "td.stlive__pl").map((td) => td.attrs["class"])).toEqual(["stlive__pl stlive__pl--ok", "stlive__pl stlive__pl--out"]);
-    expect(all(pl, "td.stlive__pl").map(text)).toEqual([k.platformLift.ok, `⛔${k.platformLift.out}`]);
-    expect(pl.attrs["class"]).toContain("pcard--attention");
-    const unread = view("de", false, { lifts: null });
-    expect(all(unread, "td.stlive__pl")).toHaveLength(0);
-    expect(all(unread, "tr").slice(1).map((r) => text(all(r, "td").at(-1)!))).toEqual([k.liftUnknown, k.liftUnknown]);
-    expect(unread.attrs["class"]).not.toContain("pcard--attention");
-  });
-
-  it("the toggle keeps the station's address and anchors the card; on, the view: step-free now, and the platform a broken lift takes off", () => {
-    const k = BLOCKS_COPY.de.station.live;
-    const off = view("de", false);
-    const a = one(off, ".stlive__access a");
-    expect(a.attrs["href"]).toMatch(/^\/de\/[^/]+\/[^?#]+\?access=1#pcard-station-platforms$/);
-    expect(text(a)).toContain(k.accessLink);
-    expect(all(off, ".stlive__accessview")).toHaveLength(0);
-    const on = view("de", true);
-    const b = one(on, ".stlive__access a");
-    expect(b.attrs["aria-current"]).toBe("true");
-    expect(b.attrs["href"]).toMatch(/^\/de\/[^/]+\/[^?#]+#pcard-station-platforms$/);
-    const v = one(on, ".stlive__accessview");
-    expect(text(one(v, "h3"))).toBe(k.accessTitle);
-    const gleis = (p: string) => fill(BLOCKS_COPY.de.place.stations.platform, { p });
-    expect(all(v, "p.stpage__block").map(text)).toEqual([`♿${fill(k.accessOk, { list: gleis("1") })}`, `⛔${fill(k.accessBlocked, { list: gleis("4") })}`]);
-  });
-
-  it("no platform step-free: the view says so; every language has the words", () => {
-    const none = { ...platforms, stations: [{ ...platforms.stations[0]!, list: platforms.stations[0]!.list.map((x) => ({ ...x, facts: { ...x.facts, stepFree: "no" } })) }] };
-    const r = renderStationPage("en", reads({ page: blockOf(pageOf((s) => Object.assign(s.find((x) => x.id === "platforms")!, { sources: ["db_openstation"], platforms: none }))), lifts: lifts() }), NOW, undefined, undefined, true);
-    expect(text(one(one(r!.html, "#pcard-station-platforms"), ".stlive__accessview .stpage__note"))).toBe(BLOCKS_COPY.en.station.live.accessNone);
-    for (const lang of LANGS) {
-      const k = BLOCKS_COPY[lang].station.live;
-      for (const w of [k.platformLiftHead, k.accessLink, k.accessOff, k.accessTitle, k.accessOk, k.accessBlocked, k.accessNone, BLOCKS_COPY[lang].place.stations.platform]) expect(w, lang).toMatch(/\S/);
-      expect(text(view(lang, true)), lang).not.toMatch(/[{}]/);
-    }
   });
 });

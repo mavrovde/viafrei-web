@@ -1017,8 +1017,7 @@
         "travelator": "Mozgójárdák",
         "other": "Egyéb berendezések"
       },
-      "outOfService": "üzemen kívül",
-      "platform": "vágány: {p}"
+      "outOfService": "üzemen kívül"
     },
     "needs": {
       "lead": "A legközelebbiek {d} sugarú körben, az OpenStreetMap szerint",
@@ -1319,36 +1318,6 @@
       "heavyTransportNote": "A túlméretes és nehéz szállítmányok hálózata a VEMAGS-ban benyújtott kérelemhez nyújt segítséget, és nem engedély: egy túlméretes vagy nehéz szállítmánynak saját engedély vagy felmentés kell (§ 29 Abs. 3, § 46 Abs. 1 StVO), és a helyszíni táblák érvényesek. A hálózat azoknak az útvonalaknak a gyűjteménye, amelyekre az LBV-nek a leggyakrabban van szüksége; nem ad meg megengedett méreteket, tömegeket vagy tengelyterheléseket, és azt az útvonalat, amelyen egy szállítmány haladhat, az engedélye határozza meg.",
       "noneListed": "{km} km-en belül nincs nyilvántartott tehergépjármű-korlátozás ({who}) — ez nem jelent veszélyelhárítást, a helyszíni táblák érvényesek",
       "direction": "irány: {dir}"
-    },
-    "sharing": {
-      "lead": "Közbringák {d} körzetben",
-      "bikes": {
-        "one": "{n} kerékpár elérhető",
-        "other": "{n} kerékpár elérhető"
-      },
-      "electric": {
-        "one": "ebből {n} elektromos kerékpár",
-        "other": "ebből {n} elektromos kerékpár"
-      },
-      "floating": {
-        "one": "Állomás nélkül: {n} szabadon leparkolt kerékpár a közelben, távolság: {d}",
-        "other": "Állomás nélkül: {n} szabadon leparkolt kerékpár a közelben, a legközelebbi távolsága: {d}"
-      },
-      "atLeast": "legalább {n}",
-      "noneAvailable": {
-        "one": "{n} kerékpár-kölcsönző állomás a közelben, a jelenlegi számlálás szerint kölcsönözhető kerékpár nélkül",
-        "other": "{n} kerékpár-kölcsönző állomás a közelben, a jelenlegi számlálás szerint egyiken sincs kölcsönözhető kerékpár"
-      },
-      "at": "állapot: {t}"
-    },
-    "hydrogen": {
-      "head": "Hidrogénkutak {d} körzetben",
-      "solution": {
-        "gaseousHydrogen700barCar": "700 bar, személyautó",
-        "gaseousHydrogen350barCar": "350 bar, személyautó",
-        "gaseousHydrogen350barTruck": "350 bar, teherautó/busz",
-        "other": "hidrogén"
-      }
     }
   },
   "board": {
@@ -1503,14 +1472,7 @@
       "servedBy": "Itt közlekedik",
       "linesHere": "Járatok itt",
       "moved": "Vágányváltozás",
-      "movedTo": "ma {p}. vágány",
-      "platformLiftHead": "Lift most",
-      "accessLink": "Akadálymentes nézet",
-      "accessOff": "Minden mutatása",
-      "accessTitle": "Lépcsőmentes elérés – most",
-      "accessOk": "Lépcsőmentes elérés a DB szerint: {list}",
-      "accessBlocked": "Jelenleg nem érhető el lépcső nélkül, mert a lift üzemen kívül van: {list}",
-      "accessNone": "A DB ennek az állomásnak egyetlen peronjához sem jelez lépcsőmentes elérést."
+      "movedTo": "ma {p}. vágány"
     },
     "rail": {
       "late": "{m} percnél többet késik: {n} / {of}",

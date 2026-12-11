@@ -189,9 +189,7 @@ describe("the station board under the choices, from the API", () => {
   it("says a chosen time in the lead, and that nothing matches when the API keeps no row of its window", async () => {
     const { card } = await pageUnder("time=60&stepfree=1", () => ok(boardOf({ departures: [] })));
     const l = BLOCKS_COPY.de.station.live;
-    // the empty board is still the board (prod 0.11.7's \`emptyBoard\`): the sentence stands where its rows would, under the board's lead
-    expect(text(one(card, "#pcard-station-board-dep .stlive__display--empty .stpage__note"))).toBe(l.filteredNone);
-    expect(text(one(card, "#pcard-station-board-dep .stpage__lead"))).toMatch(/ · ab 20:45$/u);
+    expect(text(one(card, "#pcard-station-board-dep .stpage__lead"))).toBe(l.filteredNone);
     expect(text(one(card, ".stlive__filter"))).toContain(l.f.stepFreeNote);
     const { card: c2 } = await pageUnder("time=60");
     expect(text(one(c2, "#pcard-station-board-dep .stpage__lead"))).toMatch(/ · ab 20:45$/u);

@@ -1017,8 +1017,7 @@
         "travelator": "Rolpaden",
         "other": "Andere installaties"
       },
-      "outOfService": "buiten gebruik",
-      "platform": "spoor {p}"
+      "outOfService": "buiten gebruik"
     },
     "needs": {
       "lead": "De dichtstbijzijnde binnen {d}, volgens OpenStreetMap",
@@ -1319,36 +1318,6 @@
       "heavyTransportNote": "Het net voor exceptioneel en zwaar transport helpt bij een aanvraag in VEMAGS en is geen vergunning: een exceptioneel of zwaar transport heeft een eigen vergunning of ontheffing nodig (§ 29 Abs. 3, § 46 Abs. 1 StVO), en de bebording ter plaatse geldt. Het net is de samenstelling door het LBV van de vaakst benodigde routes; het noemt geen toegestane afmetingen, gewichten of aslasten, en de route die een transport mag rijden, legt zijn vergunning vast.",
       "noneListed": "binnen {km} km geen beperking voor vrachtwagens vermeld ({who}) — dit is geen vrijgave, de bebording ter plaatse geldt",
       "direction": "richting {dir}"
-    },
-    "sharing": {
-      "lead": "Deelfietsen binnen {d}",
-      "bikes": {
-        "one": "{n} fiets beschikbaar",
-        "other": "{n} fietsen beschikbaar"
-      },
-      "electric": {
-        "one": "waarvan {n} e-bike",
-        "other": "waarvan {n} e-bikes"
-      },
-      "floating": {
-        "one": "Zonder station: {n} vrij geparkeerde fiets, op {d}",
-        "other": "Zonder station: {n} vrij geparkeerde fietsen, de dichtstbijzijnde op {d}"
-      },
-      "atLeast": "minstens {n}",
-      "noneAvailable": {
-        "one": "{n} deelfietsstation in de buurt, volgens de huidige telling zonder fiets om te huren",
-        "other": "{n} deelfietsstations in de buurt, volgens de huidige telling geen enkele met een fiets om te huren"
-      },
-      "at": "stand {t}"
-    },
-    "hydrogen": {
-      "head": "Waterstofstations binnen {d}",
-      "solution": {
-        "gaseousHydrogen700barCar": "700 bar personenauto",
-        "gaseousHydrogen350barCar": "350 bar personenauto",
-        "gaseousHydrogen350barTruck": "350 bar vrachtwagen/bus",
-        "other": "waterstof"
-      }
     }
   },
   "board": {
@@ -1503,14 +1472,7 @@
       "servedBy": "Bediend door",
       "linesHere": "Lijnen hier",
       "moved": "Spoorwijziging",
-      "movedTo": "vandaag spoor {p}",
-      "platformLiftHead": "Lift nu",
-      "accessLink": "Toegankelijke weergave",
-      "accessOff": "Alles tonen",
-      "accessTitle": "Drempelvrij bereikbaar – nu",
-      "accessOk": "Drempelvrij bereikbaar volgens DB: {list}",
-      "accessBlocked": "Op dit moment niet drempelvrij bereikbaar, omdat de lift buiten gebruik is: {list}",
-      "accessNone": "DB meldt voor geen enkel perron van dit station een drempelvrije toegang."
+      "movedTo": "vandaag spoor {p}"
     },
     "rail": {
       "late": "Meer dan {m} min vertraagd: {n} van {of}",
