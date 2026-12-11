@@ -10,6 +10,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { startApiStandIn } from "./api-stand-in.js";
 
+/** owner 2026-12-10 (390 px round): on a phone the topic boxes stand behind "+ Themen (n)"; the person opens it first. */
+async function unfold(page: Page): Promise<void> {
+  const line = page.locator(".tpf__fold:not([open]) > .fold__summary").first();
+  if ((await line.count()) > 0 && (await line.isVisible())) await line.click();
+}
+
 const PORT = 8913;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
@@ -58,6 +64,7 @@ describe("#1085: the topic filter and the place Ampel", () => {
   it("JavaScript on: unticking roads hides its mark and shows the note within 2 s; ticking it again undoes both", async () => {
     const page = await open(true, "/en/place/berlin");
     expect(await visible(page, "#tpf-ampel")).toBe(false);
+    await unfold(page);
     await page.uncheck("#tpf input[value=roads]");
     await page.waitForFunction(() => getComputedStyle(document.querySelector("#tpf-ampel")!).display !== "none", undefined, { timeout: 2000 });
     expect(await visible(page, ".pam-mark--in-roads")).toBe(false);

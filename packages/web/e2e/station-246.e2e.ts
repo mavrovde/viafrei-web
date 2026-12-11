@@ -30,16 +30,22 @@ let shell: ChildProcess;
 let slowShell: ChildProcess;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let proxy: Server;
-/** How many station live parts / area answers the proxy still holds past the shell's deadline. */
+/**
+ * How many reads of the station's live part (its departures, its arrivals, its lifts: viafrei-api's
+ * `listStationDepartures` twice and `listStationFacilities`) and of its place cards (`listPlaceCards`) the proxy still
+ * holds past the shell's deadline.
+ */
 let holdLive = 0;
 let holdArea = 0;
+const LIVE_READ = /^\/v1\/stations\/[a-z0-9-]+\/(departures|facilities)\?/u;
+const AREA_READ = /^\/v1\/place-cards\?/u;
 
 beforeAll(async () => {
   api = await startApiStandIn();
-  // a proxy in front of the digest that holds the next live part (or area) past the shell's deadline, then passes on
+  // a proxy in front of the API that holds the next live part's reads (or the area's) past the shell's deadline, then passes on
   proxy = createServer((req, res) => {
     const path = req.url ?? "";
-    const hold = (/\/internal\/station\/[a-z0-9-]+\/live/.test(path) && holdLive-- > 0) || (/\/internal\/station\/[a-z0-9-]+\/area\?/.test(path) && holdArea-- > 0);
+    const hold = (LIVE_READ.test(path) && holdLive-- > 0) || (AREA_READ.test(path) && holdArea-- > 0);
     const pass = (): void => {
       const up = request(`${api.url}${path}`, { method: req.method, headers: req.headers }, (r) => {
         res.writeHead(r.statusCode ?? 502, r.headers);
@@ -189,7 +195,8 @@ describe("2.4.6 items 2/5: type-ahead", () => {
 
 describe("2.4.6 P0 (a): a part past the page's deadline loads in place", () => {
   it("the live part held past the deadline: the page answers 200 with its loading block, then the board stands in its place", async () => {
-    holdLive = 1;
+    // every read of the live part: the departures, the arrivals and the lifts
+    holdLive = 3;
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     ctx.setDefaultTimeout(2000);
     const page = await ctx.newPage();
