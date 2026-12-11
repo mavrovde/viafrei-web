@@ -1300,6 +1300,8 @@ button.place-opt { font: inherit; color: var(--accent); background: none; border
 .pcard--attention { border: 2px solid var(--warn-rim); }
 .pcard--error { background: var(--error-bg); }
 .pcard__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
+/* a card's ↻ is a pointer target of its own: WCAG 2.5.8's 24 px, its glyph centred (it stands right above the card's fold summary) */
+.pcard__refresh { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; }
 .pcard__title { margin: 0; font-size: var(--fs-3); }
 .pcard__badge { padding: 0 var(--s-2); border-radius: var(--r-pill); background: var(--error-bg); color: var(--error); font-size: var(--fs-0); font-weight: var(--weight-strong); }
 .pcard__lead, .pcard__note, .pcard__ask { margin: 0; }
