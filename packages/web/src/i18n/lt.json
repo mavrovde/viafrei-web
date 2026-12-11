@@ -935,6 +935,7 @@
     },
     "germany": "Visa Vokietija",
     "outsideFar": "Jūsų buvimo vieta yra už Vokietijos ribų. Rodome visą Vokietiją – pasirinkite vietą, kad pamatytumėte jos korteles.",
+    "outsideLead": "Už Vokietijos ribų — artimiausia Vokietijos vietovė: {place}, {d}",
     "choose": "Pasirinkite vietą",
     "loaded": "Įkeltos kortelės: {place}",
     "failed": "Šios vietos ką tik nepavyko įkelti.",

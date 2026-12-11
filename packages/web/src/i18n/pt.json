@@ -935,6 +935,7 @@
     },
     "germany": "Toda a Alemanha",
     "outsideFar": "A sua posição está fora da Alemanha. Mostramos toda a Alemanha – escolha um local para ver os seus cartões.",
+    "outsideLead": "Fora da Alemanha — localidade alemã mais próxima: {place}, {d}",
     "choose": "Escolher um local",
     "loaded": "Cartões para {place} carregados",
     "failed": "Não foi possível carregar este local neste momento.",

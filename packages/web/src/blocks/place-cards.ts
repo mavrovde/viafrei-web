@@ -59,6 +59,7 @@ import { sidGateHtml } from "../lib/sid.js";
 import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
 import { placeMapHtml } from "./place-map.js";
 import { placeLorry, type PlaceLorry } from "./place-lorry.js";
+import { t } from "../i18n/index.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -1610,7 +1611,18 @@ export type PlaceCardsOptions = {
   readonly stations?: BlockRead | null;
   /** How many cards stand open before the rest fold on a phone: {@link CARDS_OPEN}, or a station page's {@link STATION_CARDS_OPEN}. */
   readonly open?: number;
+  /** #1070: the position lay outside Germany near its border; these are its nearest German town's cards, that far away. */
+  readonly outside?: PlaceOutside;
 };
+
+/** #1070: the nearest German town of a position outside Germany, and how far it lies. */
+export type PlaceOutside = { readonly place: string; readonly metres: number };
+
+/** #1070: the honest line over a border position's cards ("Außerhalb Deutschlands — nächster deutscher Ort: Kehl, 4 km"). */
+export function outsideHtml(lang: Lang, o: PlaceOutside): string {
+  const lead = esc(t(lang, "place.outsideLead", { place: "\u0000", d: distanceText(lang, o.metres) })).replace("\u0000", nameHtml(o.place));
+  return `<div class="place__outside"><p class="place__outside-lead"><strong>${lead}</strong></p></div>`;
+}
 
 /**
  * The whole set in the digest's root (`<section class="place" id="place-cards">`, the shape the place page and the
@@ -1661,7 +1673,7 @@ export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCard
     return foldCard(lang, id, c.title[id], html, outside);
   }).join("");
   return (
-    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reads.roads, jumps, o.now)}<h2 class="place__title" id="place-title">${heading}</h2>${share}` +
+    `<section class="place" id="place-cards" aria-labelledby="place-title">${o.slug === null ? "" : placeFirstHtml(lang, ampel, reads.roads, jumps, o.now)}<h2 class="place__title" id="place-title">${heading}</h2>${o.outside === undefined ? "" : outsideHtml(lang, o.outside)}${share}` +
     ampel +
     (body === "" ? "" : `<div class="place__cards">${body}</div>`) +
     placeZoneHtml(lang, reads, o, page) +
@@ -1733,6 +1745,8 @@ export async function placeCardsArea(
     readonly reads?: PlaceCardReads;
     /** How many cards stand open before the rest fold (`PlaceCardsOptions.open`). */
     readonly open?: number;
+    /** #1070: the position lay outside Germany; its nearest German town (`PlaceCardsOptions.outside`). */
+    readonly outside?: PlaceOutside;
   } = {},
 ): Promise<ObjectArea> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -1757,6 +1771,6 @@ export async function placeCardsArea(
   const stations = await stationLinksOf(cache, reads.stops, o.timeoutMs);
   return {
     kind: "ok",
-    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.open === undefined ? {} : { open: o.open }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }),
+    html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.open === undefined ? {} : { open: o.open }), ...(o.outside === undefined ? {} : { outside: o.outside }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }) }),
   };
 }

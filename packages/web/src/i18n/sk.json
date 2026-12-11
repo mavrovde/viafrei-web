@@ -935,6 +935,7 @@
     },
     "germany": "Celé Nemecko",
     "outsideFar": "Vaša poloha je mimo Nemecka. Zobrazujeme celé Nemecko – vyberte miesto a uvidíte jeho karty.",
+    "outsideLead": "Mimo Nemecka — najbližšie nemecké miesto: {place}, {d}",
     "choose": "Vybrať miesto",
     "loaded": "Karty pre miesto {place} sú načítané",
     "failed": "Toto miesto sa teraz nepodarilo načítať.",

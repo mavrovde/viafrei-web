@@ -935,6 +935,7 @@
     },
     "germany": "Ganz Deutschland",
     "outsideFar": "Ihr Standort liegt außerhalb Deutschlands. Wir zeigen ganz Deutschland – wählen Sie einen Ort, um seine Karten zu sehen.",
+    "outsideLead": "Außerhalb Deutschlands — nächster deutscher Ort: {place}, {d}",
     "choose": "Ort wählen",
     "loaded": "Karten für {place} geladen",
     "failed": "Dieser Ort ließ sich gerade nicht laden.",

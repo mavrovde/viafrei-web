@@ -14,7 +14,7 @@ import { exitSlug, slugify } from "../src/site/slug.js";
 import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, motorwayAround, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
 import { frameOf } from "../src/blocks/state-map.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
-import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
+import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
 import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
 
@@ -135,6 +135,8 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     return o === undefined ? undefined : "status" in o ? { status: 404, data: null } : { merge: true, data: o };
   }
   if (path === "/v1/location") {
+    const outside = locationOutside(q.get("at"));
+    if (outside !== undefined) return { merge: true, data: outside };
     const gemeinde = locationGemeinde(q.get("at"));
     return gemeinde === undefined ? undefined : { merge: true, data: { gemeinde } };
   }
