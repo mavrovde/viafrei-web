@@ -12,7 +12,8 @@
  */
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
-import { PLACE_CARDS_BUNDLE, placeCardsArea, type PlaceOutside, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, placeChargingFilter, placeChargingReads, type PlaceOutside, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { readBlock } from "../blocks/common.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pickCardsHtml, placePointOfPickFromApi } from "../blocks/place-pick.js";
@@ -41,6 +42,8 @@ export type PlaceApiOptions = {
   readonly snap?: boolean;
   /** How long a person's view waits for the live answers once the cards are in (default `PLACE_ASKS_SSR_MS`). */
   readonly asksMs?: number;
+  /** #1081: the address's charging filter as forwarded (`chargingFilterForward`: `ev_kw=fast&…`), "" or absent for none. */
+  readonly ev?: string;
 };
 
 export type PlaceApiAnswer =
@@ -85,12 +88,15 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   // cards with their questions alone
   const answers = asking(o) ? readPlaceAsks(o.cache, lang, at, cards, { ...left, placeName: name }) : null;
   const zoneRead = bundled === null ? readBlock(o.cache, lang, ZONE_PATH, zoneQuery(at, name), left) : bundled.then((r) => r.zone);
-  const [cardReads, zone] = await Promise.all([cards, zoneRead]);
+  // #1081: the charging card's filter over its circle, read once beside the cards (and, for a choice, narrowed by the API)
+  const filter = chargingFilterOf(new URLSearchParams(o.ev ?? ""));
+  const [cardReads, zone, ev] = await Promise.all([cards, zoneRead, placeChargingReads(o.cache, lang, at, filter, left)]);
+  const chargingFilter = placeChargingFilter(filter, cardReads.charging, ev);
   const reads = { ...cardReads, zone };
   const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const now = o.now?.() ?? new Date();
   const asks = answers === null ? EMPTY_ASKS : await withDeadline(answers, o.asksMs ?? PLACE_ASKS_SSR_MS, EMPTY_ASKS);
-  const cardsHtml = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now), ...(stations === undefined ? {} : { stations }), ...(outside === undefined ? {} : { outside }) }), lang, asks, now);
+  const cardsHtml = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now), chargingFilter, ...(stations === undefined ? {} : { stations }), ...(outside === undefined ? {} : { outside }) }), lang, asks, now);
   // rows #13: each card refreshes in place from the API (`/fragment/card`, its ↻ and its cadence)
   const html = withRefreshHooks(lang, cardsHtml, { place: slug });
   return { kind: "place", place: { html, at: `slug:${slug}`, label: name, point: false, slug } };

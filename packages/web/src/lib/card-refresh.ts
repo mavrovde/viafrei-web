@@ -97,7 +97,8 @@ export type CardRefreshOptions = { readonly cache: ApiCache; readonly timeoutMs:
 export async function refreshedCard(ask: CardRefreshAsk, o: CardRefreshOptions): Promise<string | null | undefined> {
   const { origin, card, lang } = ask;
   if ("place" in origin) {
-    const r = await slugCardsFromApi(lang, origin.place, { cache: o.cache, timeoutMs: o.timeoutMs, ...(o.now === undefined ? {} : { now: o.now }) });
+    const ev = ask.params.toString();
+    const r = await slugCardsFromApi(lang, origin.place, { cache: o.cache, timeoutMs: o.timeoutMs, ...(o.now === undefined ? {} : { now: o.now }), ...(ev === "" ? {} : { ev }) });
     if (r.kind === "missing") return null;
     if (r.kind !== "place") return undefined;
     return articleOf(r.place.html, cardAnchorOf("pcard-", card));

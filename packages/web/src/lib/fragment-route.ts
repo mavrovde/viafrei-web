@@ -16,6 +16,7 @@ import { askRefresh, fillCounter, FUEL_FILL_HEAD_STEPS, FUEL_FILL_POLLS_SEEN, FU
 import { FUEL_PRIVATE_HEADERS } from "./fuel-fragment.js";
 import { farPlaceHtml } from "./place.js";
 import { placeAnswerFromApi } from "./place-api.js";
+import { chargingFilterForward } from "./charging-filter.js";
 import { isPickKey } from "../location/ladder.js";
 import { placePointOfPickFromApi, type PickApiOptions } from "../blocks/place-pick.js";
 import { PLACE_ASKS_FILL_MS, PLACE_ASKS_SSR_MS } from "./place-asks.js";
@@ -144,7 +145,9 @@ export async function placeRoute(req: Request, o: RefreshOptions & { readonly ti
   // #745: the cards' live answers, for the same person's request only: a person's own request waits the first render's
   // short deadline; only the background fill (`how: "fill"`, which nobody is watching load) waits longer.
   const asksMs = how === "fill" ? PLACE_ASKS_FILL_MS : PLACE_ASKS_SSR_MS;
-  const a = await placeAnswerFromApi(at, lang, { ...api, request: req, view: "fragment", asksMs, ...(snap ? { snap: true } : {}) });
+  // #1081/#1166: the page's charging filter rides the fill, so the cards that arrive late are the filtered ones
+  const ev = typeof b["ev"] === "string" && b["ev"].length <= 2000 ? chargingFilterForward(new URLSearchParams(b["ev"])) : "";
+  const a = await placeAnswerFromApi(at, lang, { ...api, request: req, view: "fragment", asksMs, ...(snap ? { snap: true } : {}), ...(ev === "" ? {} : { ev }) });
   // #1070: a position far from Germany is answered with "all of Germany" — the island shows it and remembers nothing.
   if (a.kind === "far") return html(farPlaceHtml(lang), { "place-outside": "far", "place-label": encodeURIComponent(t(lang, "place.germany")) }, PLACE_FRAGMENT_HEADERS);
   // #1198: "no such place" is the 404 and nothing else.

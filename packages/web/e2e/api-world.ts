@@ -17,7 +17,7 @@ import { frameOf } from "../src/blocks/state-map.js";
 import { berlinRoads } from "./api-world-berlin.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
-import { autohofCharging, autohofFuel, ENERGY_REQUESTS } from "./api-world-energy.js";
+import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS } from "./api-world-energy.js";
 import { germanyNowTopics } from "./api-world-home.js";
 import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
@@ -148,6 +148,11 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   if (path === "/v1/fuel/national") return { merge: true, data: {}, meta: { credits: attributionOf({ sources: ["tankerkoenig"] }) } };
   // the home's national answer: the example's, its jams tile answered
   if (path === "/v1/germany/now") return { merge: true, data: { topics: germanyNowTopics() } };
+  // #1081: the place reads' charging world (`api-world-energy.ts`), the API's filter kept as it keeps it
+  if (path === "/v1/charging-options") {
+    const c = chargingOptions(q);
+    if (c !== undefined) return { data: c.rows, page: { limit: c.limit, hasMore: c.rows.length < c.total, total: c.total }, meta: { ...NO_NOTES, attribution: attributionOf(c.rows) } };
+  }
   // #1188: the Autohof's charging site and fuel station by their page slugs
   const en = /^\/v1\/(charging|fuel)-options\/([^/]+)$/.exec(path);
   if (en !== null) {
@@ -278,5 +283,6 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
   ...PLACE_REQUESTS,
   ...PLACES_REQUESTS,
   ...ENERGY_REQUESTS,
+  ...CHARGING_REQUESTS,
   { template: "/v1/germany/now", url: "/v1/germany/now?needs=reports,punctuality,jams,station", only: "topics" },
 ];
