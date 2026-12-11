@@ -1189,7 +1189,7 @@
     "offerOsm": "Aceste informații provin din baza noastră de date derivată din OpenStreetMap. Trimitem gratuit, la cerere, o copie completă, în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
     "offerDb": "Aceste informații provin din baza noastră de date derivată din „{db}”. Trimitem gratuit, la cerere, baza de date pe care o folosim public – fără înregistrările pe care editorul le marchează drept confidențiale – ca o copie în format citibil automat (CSV), sub licența ODbL 1.0 – date de contact în {link}.",
     "offerLink": "„Date legale”",
-    "shareAlike": "Aceste date sunt sub CC BY-SA (share-alike), așa cum le licențiază sursa; prelucrarea noastră o transmitem sub {licence}: cine o transmite mai departe sau derivă din ea ceva nou trebuie să transmită rezultatul sub aceeași licență și cu această mențiune a sursei."
+    "shareAlike": "Aceste date sunt sub {source} (share-alike), așa cum le licențiază sursa; prelucrarea noastră o transmitem sub {licence}: cine o transmite mai departe sau derivă din ea ceva nou trebuie să transmită rezultatul sub aceeași licență și cu această mențiune a sursei."
   },
   "connectNote": {
     "text": "Asistentul dumneavoastră AI dă acest răspuns doar când ViaFrei este conectat.",

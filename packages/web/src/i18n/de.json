@@ -1189,7 +1189,7 @@
     "offerOsm": "Diese Einträge stammen aus unserer von OpenStreetMap abgeleiteten Datenbank. Eine vollständige, maschinenlesbare Kopie (CSV) unter der ODbL 1.0 senden wir auf Anfrage kostenlos – Kontakt im {link}.",
     "offerDb": "Diese Einträge stammen aus unserer aus „{db}“ abgeleiteten Datenbank. Die Datenbank, die wir öffentlich nutzen – ohne die Einträge, die der Herausgeber als vertraulich kennzeichnet –, senden wir als maschinenlesbare Kopie (CSV) unter der ODbL 1.0 auf Anfrage kostenlos – Kontakt im {link}.",
     "offerLink": "Impressum",
-    "shareAlike": "Diese Angaben stehen unter CC BY-SA (Share-alike), so lizenziert sie die Quelle; unsere Bearbeitung geben wir unter {licence} weiter: wer sie weitergibt oder daraus etwas Neues ableitet, muss das Ergebnis unter derselben Lizenz und mit dieser Quellenangabe weitergeben."
+    "shareAlike": "Diese Angaben stehen unter {source} (Share-alike), so lizenziert sie die Quelle; unsere Bearbeitung geben wir unter {licence} weiter: wer sie weitergibt oder daraus etwas Neues ableitet, muss das Ergebnis unter derselben Lizenz und mit dieser Quellenangabe weitergeben."
   },
   "connectNote": {
     "text": "Diese Antwort gibt Ihr KI-Assistent nur, wenn ViaFrei verbunden ist.",

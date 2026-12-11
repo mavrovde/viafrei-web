@@ -1189,7 +1189,7 @@
     "offerOsm": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no OpenStreetMap. Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
     "offerDb": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no „{db}“. Mūsu publiski izmantoto datubāzi – bez ierakstiem, ko izdevējs atzīmē kā konfidenciālus – pēc pieprasījuma bez maksas nosūtām kā mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
     "offerLink": "rekvizītos",
-    "shareAlike": "Šie dati ir pieejami ar CC BY-SA (līdzīga koplietošana), kā tos licencē avots; mūsu apstrādi nododam tālāk ar {licence}: kas to nodod tālāk vai no tās atvasina ko jaunu, rezultāts jānodod ar to pašu licenci un ar šo avota norādi."
+    "shareAlike": "Šie dati ir pieejami ar {source} (līdzīga koplietošana), kā tos licencē avots; mūsu apstrādi nododam tālāk ar {licence}: kas to nodod tālāk vai no tās atvasina ko jaunu, rezultāts jānodod ar to pašu licenci un ar šo avota norādi."
   },
   "connectNote": {
     "text": "Šo atbildi jūsu MI asistents sniedz tikai tad, ja ViaFrei ir pievienots.",

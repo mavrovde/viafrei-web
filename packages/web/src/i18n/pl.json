@@ -1189,7 +1189,7 @@
     "offerOsm": "Te wpisy pochodzą z naszej bazy danych utworzonej na podstawie OpenStreetMap. Pełną kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0 wyślemy bezpłatnie na życzenie – kontakt: {link}.",
     "offerDb": "Te wpisy pochodzą z naszej bazy danych utworzonej na podstawie „{db}”. Bazę, której publicznie używamy – bez wpisów oznaczonych przez wydawcę jako poufne – wyślemy jako kopię do odczytu maszynowego (CSV) na licencji ODbL 1.0 bezpłatnie na życzenie – kontakt: {link}.",
     "offerLink": "nota prawna",
-    "shareAlike": "Te dane są objęte licencją CC BY-SA (na tych samych warunkach), tak jak licencjonuje je źródło; nasze opracowanie udostępniamy na licencji {licence}: kto je przekazuje dalej lub tworzy na jego podstawie coś nowego, musi przekazać wynik na tej samej licencji i z tym oznaczeniem źródła."
+    "shareAlike": "Te dane są objęte licencją {source} (na tych samych warunkach), tak jak licencjonuje je źródło; nasze opracowanie udostępniamy na licencji {licence}: kto je przekazuje dalej lub tworzy na jego podstawie coś nowego, musi przekazać wynik na tej samej licencji i z tym oznaczeniem źródła."
   },
   "connectNote": {
     "text": "Twój asystent AI udzieli tej odpowiedzi tylko wtedy, gdy ViaFrei jest połączony.",

@@ -1189,7 +1189,7 @@
     "offerOsm": "Bu bilgiler, OpenStreetMap'ten türetilmiş veritabanımızdan gelir. ODbL 1.0 lisansıyla tam, makinece okunabilir bir kopyayı (CSV) istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
     "offerDb": "Bu bilgiler, “{db}”tan türetilmiş veritabanımızdan gelir. Herkese açık kullandığımız veritabanını – yayıncının gizli olarak işaretlediği kayıtlar hariç – ODbL 1.0 lisansıyla makinece okunabilir bir kopya (CSV) olarak istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
     "offerLink": "Künye",
-    "shareAlike": "Bu veriler, kaynağın lisansladığı gibi CC BY-SA (share-alike) kapsamındadır; işlenmiş halini {licence} ile paylaşıyoruz: onu paylaşan ya da ondan yeni bir şey türeten herkes, sonucu aynı lisansla ve bu kaynak belirtimiyle paylaşmalıdır."
+    "shareAlike": "Bu veriler, kaynağın lisansladığı gibi {source} (share-alike) kapsamındadır; işlenmiş halini {licence} ile paylaşıyoruz: onu paylaşan ya da ondan yeni bir şey türeten herkes, sonucu aynı lisansla ve bu kaynak belirtimiyle paylaşmalıdır."
   },
   "connectNote": {
     "text": "Yapay zekâ asistanınız bu yanıtı yalnızca ViaFrei bağlıyken verir.",

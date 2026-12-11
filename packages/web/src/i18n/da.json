@@ -1189,7 +1189,7 @@
     "offerOsm": "Disse poster stammer fra vores database, der er afledt af OpenStreetMap. En fuldstændig, maskinlæsbar kopi (CSV) under ODbL 1.0 sender vi gratis på forespørgsel – kontaktoplysninger i {link}.",
     "offerDb": "Disse poster stammer fra vores database, der er afledt af „{db}“. Den database, vi bruger offentligt – uden de poster, udgiveren markerer som fortrolige – sender vi som maskinlæsbar kopi (CSV) under ODbL 1.0 gratis på forespørgsel – kontaktoplysninger i {link}.",
     "offerLink": "kolofonen",
-    "shareAlike": "Disse data er under CC BY-SA (del på samme vilkår), som kilden licenserer dem; vores bearbejdning videregiver vi under {licence}: den, der videregiver den eller afleder noget nyt af den, skal videregive resultatet under samme licens og med denne kildeangivelse."
+    "shareAlike": "Disse data er under {source} (del på samme vilkår), som kilden licenserer dem; vores bearbejdning videregiver vi under {licence}: den, der videregiver den eller afleder noget nyt af den, skal videregive resultatet under samme licens og med denne kildeangivelse."
   },
   "connectNote": {
     "text": "Din AI-assistent giver kun dette svar, når ViaFrei er forbundet.",
