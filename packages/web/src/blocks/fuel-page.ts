@@ -14,6 +14,7 @@
  * The page itself shows no price: the prices are a person's request (`fuelStationApiRoute`), behind the same gate.
  */
 import { esc, landNameOf } from "@viafrei/design";
+import { mapSearchLink } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import { apiLangOf } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
@@ -107,7 +108,7 @@ const addressOf = (s: FuelPageStation): string | null => {
 function factsOf(lang: Lang, s: FuelPageStation, w: Whereabouts): { readonly facts: readonly string[]; readonly used: readonly (string | null)[] } {
   const e = BLOCKS_COPY[lang].energy;
   const address = addressOf(s);
-  const facts = [`<li>${esc(e.address)}: ${address === null ? "–" : noTranslate(address)}</li>`, ...(s.wholeDay ? [`<li>${esc(e.wholeDay)}</li>`] : [])];
+  const facts = [`<li>${esc(e.address)}: ${address === null ? "–" : `${noTranslate(address)} · ${mapSearchLink(lang, address)}`}</li>`, ...(s.wholeDay ? [`<li>${esc(e.wholeDay)}</li>`] : [])];
   const used: (string | null)[] = [];
   if (w.town !== null) {
     facts.push(`<li>${esc(e.town)}: ${w.town.slug === null ? noTranslate(w.town.name) : link(placePath(lang, w.town.slug), w.town.name)}</li>`);
@@ -156,8 +157,12 @@ export function renderFuelPage(lang: Lang, slug: string, station: BlockRead, s: 
     dataAttr("street", s.street) +
     dataAttr("postcode", s.postcode) +
     dataAttr("city", s.city);
+  // 0.11.7's first block: the address with its map search and "open around the clock", before the prices
+  const own = addressOf(s);
+  const first = [own === null ? null : `${noTranslate(own)} · ${mapSearchLink(lang, own)}`, s.wholeDay ? esc(e.wholeDay) : null].filter((x): x is string => x !== null);
   return (
     `<section class="energypage energypage--fuel" id="energypage"${head}>` +
+    (first.length === 0 ? "" : `<div class="pagefirst" id="page-first"><p class="energypage__first">${first.join(" · ")}</p></div><!--/page-first-->`) +
     slot +
     `<p class="lead">${esc(e.fuelLead)}</p>` +
     `<ul class="energypage__facts">${facts.join("")}</ul>` +

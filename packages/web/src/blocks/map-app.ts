@@ -61,6 +61,16 @@ export function mapLink(lang: Lang, lat: number | null | undefined, lon: number 
   return `${String(osmMapLink(t, raw(esc(BLOCKS_COPY[lang].entries.map))))}${mapAppSlot(t, lang)}`;
 }
 
+/**
+ * The main app's `mapSearchLink`: openstreetmap.org searching an address (the page's "Karte") and the slot of its
+ * platform link; empty for no address.
+ */
+export function mapSearchLink(lang: Lang, address: string | null): string {
+  if (address === null || address.trim() === "") return "";
+  const t: MapTarget = { kind: "search", query: address.trim() };
+  return `${String(osmMapLink(t, raw(esc(BLOCKS_COPY[lang].entries.map))))}${mapAppSlot(t, lang)}`;
+}
+
 /** {@link mapLink} as the last part of a row's line: " · Karte", or nothing. */
 export function mapPart(lang: Lang, lat: number | null | undefined, lon: number | null | undefined): string {
   const a = mapLink(lang, lat, lon);
