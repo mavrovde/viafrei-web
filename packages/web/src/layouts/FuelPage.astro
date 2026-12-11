@@ -41,6 +41,7 @@ import { fuelHereFromApi } from "../blocks/place-fuel.js";
 import { fuelBoardFromApi } from "../blocks/fuel-board.js";
 import { siteApiCache } from "../home/from-api.js";
 import { PANEL_DEADLINE_MS } from "../lib/fill.js";
+import { errorTile } from "../lib/tiles.js";
 import { boardWithheld, fuelBoardSectionHtml, fuelCitiesHtml, fuelHereHtml } from "../lib/fuel-index.js";
 import { PLACE_FUEL_FRAGMENT_ON, placeFuelScript } from "../lib/place-fuel.js";
 import type { Lang } from "../site/pages.js";
@@ -56,7 +57,8 @@ Astro.locals.perVisitor = true;
 const [board, here] = await Promise.all([
   withheld
     ? Promise.resolve(null)
-    : fuelBoardFromApi(siteApiCache(env.apiUrl), lang, { timeoutMs: env.tileTimeoutMs }).then((html) => (html === null ? null : { html })),
+    : // no board read (the API down, late or answering none): the fuel tile's error state stands in its place, as 0.11.7's did (review N5)
+      fuelBoardFromApi(siteApiCache(env.apiUrl), lang, { timeoutMs: env.tileTimeoutMs }).then((html) => ({ html: html ?? errorTile("fuel", lang) })),
   fuelHereFromApi(Astro.request.headers, lang, { cache: siteApiCache(env.apiUrl), timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS), geoipFile: env.geoipFile }),
 ]);
 const fuelScript = PLACE_FUEL_FRAGMENT_ON && here !== null;
