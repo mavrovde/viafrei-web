@@ -9,7 +9,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
+import { NEEDS, PLACE_CARD_ORDER, PLACE_HYDROGEN_RADIUS_M, PLACE_HYDROGEN_ROWS, PLACE_LIMITS, PLACE_SHARING_RADIUS_M, PLACE_SHARING_ROWS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { t } from "../src/i18n/index.js";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
@@ -164,7 +164,7 @@ describe("the place cards from the API", () => {
 
   it("say each card's error when the API fails, credit nothing, and never show a neighbour not asked", async () => {
     const fail = () => problem(500, "internal");
-    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras"].map((k) => [k, fail]));
+    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listSharingOptions", "listHydrogenOptions"].map((k) => [k, fail]));
     const { html } = await cards("en", { respond }, null);
     for (const id of PLACE_CARD_ORDER.filter((x) => x !== "fuel" && x !== "neighbours")) {
       expect(failed("en", card(html, id)), id).toBe(true);
@@ -489,7 +489,7 @@ describe("the exit page's place cards", () => {
 
   it("are the area's loading state when no card's read answered — the error sentence without script, asked again with it (2.4.6)", async () => {
     const fail = () => problem(503, "unavailable");
-    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules"].map((k) => [k, fail]));
+    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules", "listSharingOptions", "listHydrogenOptions"].map((k) => [k, fail]));
     const { cache } = cacheOf({ respond });
     const area = await placeCardsArea(cache, "de", AT, "A3 AS Passau-Nord");
     expect(area.kind).toBe("loading");
@@ -633,5 +633,63 @@ describe("a point's low-emission zone block, today's rules", () => {
     const h = zoneOf("de", zoneRead({ zones: [ROW], zoneVerdict: VERDICT }), { town: "Köln" });
     expect(all(h, "q").map((q) => text(q))).toEqual([fill(z.ask, { place: "Köln" })]);
     expect(all(h, "footer").map((f) => text(f)).join(" ")).toContain("Verkehrsregeln: ViaFrei");
+  });
+});
+
+describe("the reads beside the cards: the shared bikes and the hydrogen stations (prod 0.11.7's blocks)", () => {
+  it("asks listSharingOptions and listHydrogenOptions once each at the point, with the settings' rings and rows", async () => {
+    const { m } = await cards("de");
+    const q = (op: string) => m.calls.filter((c) => c.operationId === op).map((c) => Object.fromEntries(c.url.searchParams));
+    expect(q("listSharingOptions")).toEqual([expect.objectContaining({ at: AT, radius_m: String(PLACE_SHARING_RADIUS_M), limit: String(PLACE_SHARING_ROWS) })]);
+    expect(q("listHydrogenOptions")).toEqual([expect.objectContaining({ at: AT, radius_m: String(PLACE_HYDROGEN_RADIUS_M), limit: String(PLACE_HYDROGEN_ROWS) })]);
+    expect([PLACE_SHARING_RADIUS_M, PLACE_SHARING_ROWS, PLACE_HYDROGEN_RADIUS_M, PLACE_HYDROGEN_ROWS]).toEqual([1000, 3, 25_000, 2]);
+  });
+
+  it("the stations card names the nearest bike-share stations with a bike, the free-floating bikes and the time, under nextbike's line", async () => {
+    const { html } = await cards("de");
+    const b = one(card(html, "stations"), ".pcard__sharing");
+    const w = BLOCKS_COPY.de.place.sharing;
+    expect(text(one(b, "strong"))).toBe(fill(w.lead, { d: distanceText("de", PLACE_SHARING_RADIUS_M) }));
+    const rows = all(b, "li").map(text);
+    expect(rows).toHaveLength(PLACE_SHARING_ROWS);
+    expect(rows[0]).toContain("Domprobst-Ketzer-Straße (R)");
+    expect(rows[0]).toContain("KVB Rad");
+    expect(rows[0]).toContain(distanceText("de", 146));
+    const notes = all(b, "p.pcard__note").map(text);
+    expect(notes.some((n) => n.includes("88"))).toBe(true);
+    expect(all(b, "p.credit").map(text).join(" ")).toContain((snap("listSharingOptions").meta as unknown as { attribution: { text: string }[] }).attribution[0]!.text.slice(0, 20));
+  });
+
+  it("the shared bikes keep the stations card open when the stops fail; nothing read beside: the card's error as before", async () => {
+    const fail = () => problem(500, "internal");
+    const open = card((await cards("en", { respond: { listStopBoards: fail } })).html, "stations");
+    expect(text(one(open, ".pcard__lead"))).toBe(BLOCKS_COPY.en.place.stations.error);
+    expect(all(open, ".pcard__sharing li").length).toBeGreaterThan(0);
+    const closed = card((await cards("en", { respond: { listStopBoards: fail, listSharingOptions: fail } })).html, "stations");
+    expect(failed("en", closed)).toBe(true);
+    expect(all(closed, ".pcard__sharing")).toHaveLength(0);
+  });
+
+  it("the fuel card's hydrogen sub-list: the nearest within the ring, the refill points in the page's words, under H2 MOBILITY's line", async () => {
+    const { html } = await cards("en");
+    const h = one(card(html, "fuel"), ".pcard__h2");
+    const w = BLOCKS_COPY.en.place.hydrogen;
+    expect(text(one(h, "strong"))).toBe(fill(w.head, { d: "25 km" }));
+    const rows = all(h, "li").map(text);
+    expect(rows).toHaveLength(PLACE_HYDROGEN_ROWS);
+    expect(rows[0]).toContain("Hürth - Air Products");
+    expect(rows[0]).toContain(w.solution.gaseousHydrogen350barTruck);
+    expect(rows[0]).toContain(w.solution.gaseousHydrogen700barCar);
+    expect(all(h, "p.credit").map(text).join(" ")).toContain((snap("listHydrogenOptions").meta as unknown as { attribution: { text: string }[] }).attribution[0]!.text.slice(0, 20));
+    // none in the ring, or the read failed: no sub-list, the fuel card as before
+    const none = await cards("en", { respond: { listHydrogenOptions: () => ok({ ...snap("listHydrogenOptions"), data: { stations: [], nearest: null } }) } });
+    expect(all(card(none.html, "fuel"), ".pcard__h2")).toHaveLength(0);
+  });
+
+  it("every language says both blocks with no placeholder left", async () => {
+    for (const lang of LANGS) {
+      const { html } = await cards(lang);
+      for (const sel of [".pcard__sharing", ".pcard__h2"]) expect(text(one(html, sel)), `${lang} ${sel}`).not.toMatch(/[{}]/);
+    }
   });
 });

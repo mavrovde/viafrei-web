@@ -93,14 +93,14 @@ const run = async (cardsBundle: boolean, respond: Readonly<Record<string, (url: 
 const CARD_OPS = ["getWeatherRisk", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules", "listNearby"];
 
 describe("one station page's reads and permits", () => {
-  it("bundled: 12 calls, one of them the cards' bundle, no single card read and no listNearby of its own", async () => {
+  it("bundled: 14 calls, one of them the cards' bundle and two beside it, no single card read and no listNearby of its own", async () => {
     const { m, ops, count, spy } = await run(true);
     expect(count("listPlaceCards")).toBe(1);
     for (const id of CARD_OPS) expect(count(id), id).toBe(0);
     // the page, its two boards, the lifts, the point's description, the stations near it, its stops, roads, parking,
-    // charging, DB's train board and the cards' bundle
+    // charging, DB's train board, the cards' bundle and the two reads beside it (the shared bikes, the hydrogen stations)
     expect([...ops].sort()).toEqual(
-      ["getStationPage", "listStationDepartures", "listStationDepartures", "listStationFacilities", "describeLocation", "listStations", "listStopBoards", "listRoadConditions", "listParkingOptions", "listChargingOptions", "getTrainBoard", "listPlaceCards"].sort(),
+      ["getStationPage", "listStationDepartures", "listStationDepartures", "listStationFacilities", "describeLocation", "listStations", "listStopBoards", "listRoadConditions", "listParkingOptions", "listChargingOptions", "getTrainBoard", "listPlaceCards", "listSharingOptions", "listHydrogenOptions"].sort(),
     );
     // the bundle asked for the point's Gemeinde, the one description of it
     const bundle = m.calls.find((c) => c.operationId === "listPlaceCards")!.url.searchParams;
@@ -108,7 +108,7 @@ describe("one station page's reads and permits", () => {
     // the bundle holds its permits, every other read one; the page's own read and the point's description are the first lane
     expect(spy.asks.filter((x) => x.permits === PLACE_CARDS_BUNDLE_PERMITS && x.lane === "card")).toHaveLength(1);
     expect(spy.asks.filter((x) => x.lane === "first")).toHaveLength(2);
-    expect(spy.asks.filter((x) => x.lane !== "background").reduce((n, x) => n + x.permits, 0)).toBe(11 + PLACE_CARDS_BUNDLE_PERMITS + count("listCatalogue"));
+    expect(spy.asks.filter((x) => x.lane !== "background").reduce((n, x) => n + x.permits, 0)).toBe(13 + PLACE_CARDS_BUNDLE_PERMITS + count("listCatalogue"));
   });
 
   it("one read per card (the rollback): the cards' single reads, the point still described once", async () => {
@@ -126,7 +126,7 @@ describe("one station page's reads and permits", () => {
   it("the bundle halves the calls and wants fewer permits at once than the single reads", async () => {
     const bundled = await run(true);
     const single = await run(false);
-    expect(bundled.ops.length).toBe(12);
+    expect(bundled.ops.length).toBe(14);
     expect(single.ops.length - bundled.ops.length).toBeGreaterThanOrEqual(11);
     // at most the station's nine card-lane reads and the bundle's permits; the single reads want 20 at once
     expect(bundled.spy.peak()).toBeLessThanOrEqual(9 + PLACE_CARDS_BUNDLE_PERMITS);

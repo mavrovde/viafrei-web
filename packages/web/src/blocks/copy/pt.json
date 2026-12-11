@@ -1018,7 +1018,8 @@
         "travelator": "Tapetes rolantes",
         "other": "Outros equipamentos"
       },
-      "outOfService": "fora de serviço"
+      "outOfService": "fora de serviço",
+      "platform": "linha {p}"
     },
     "needs": {
       "lead": "Os mais próximos num raio de {d}, segundo o OpenStreetMap",
@@ -1319,6 +1320,36 @@
       "heavyTransportNote": "A rede para transportes especiais e pesados ajuda no pedido no VEMAGS e não é uma autorização: um transporte especial ou pesado precisa da sua própria autorização ou licença (§ 29 Abs. 3, § 46 Abs. 1 StVO), e aplica-se a sinalização no local. A rede é a compilação do LBV dos percursos mais frequentemente necessários; não indica dimensões, pesos ou cargas por eixo admitidos, e o percurso que um transporte pode fazer é o fixado na sua autorização.",
       "noneListed": "nenhuma restrição a pesados registada num raio de {km} km ({who}) — isto não é uma autorização, aplica-se a sinalização no local",
       "direction": "sentido {dir}"
+    },
+    "sharing": {
+      "lead": "Bicicletas partilhadas num raio de {d}",
+      "bikes": {
+        "one": "{n} bicicleta disponível",
+        "other": "{n} bicicletas disponíveis"
+      },
+      "electric": {
+        "one": "das quais {n} elétrica",
+        "other": "das quais {n} elétricas"
+      },
+      "floating": {
+        "one": "Sem estação: {n} bicicleta estacionada aqui perto, a {d}",
+        "other": "Sem estação: {n} bicicletas estacionadas aqui perto, a mais próxima a {d}"
+      },
+      "atLeast": "pelo menos {n}",
+      "noneAvailable": {
+        "one": "{n} estação de bicicletas partilhadas nas proximidades, segundo a contagem atual sem bicicleta para alugar",
+        "other": "{n} estações de bicicletas partilhadas nas proximidades, segundo a contagem atual nenhuma com bicicleta para alugar"
+      },
+      "at": "dados das {t}"
+    },
+    "hydrogen": {
+      "head": "Postos de hidrogénio num raio de {d}",
+      "solution": {
+        "gaseousHydrogen700barCar": "700 bar ligeiros",
+        "gaseousHydrogen350barCar": "350 bar ligeiros",
+        "gaseousHydrogen350barTruck": "350 bar pesados/autocarros",
+        "other": "hidrogénio"
+      }
     }
   },
   "board": {
@@ -1473,7 +1504,14 @@
       "servedBy": "Servida por",
       "linesHere": "Linhas aqui",
       "moved": "Mudança de linha",
-      "movedTo": "hoje linha {p}"
+      "movedTo": "hoje linha {p}",
+      "platformLiftHead": "Elevador agora",
+      "accessLink": "Vista acessível",
+      "accessOff": "Mostrar tudo",
+      "accessTitle": "Acesso sem degraus – agora",
+      "accessOk": "Acesso sem degraus segundo a DB: {list}",
+      "accessBlocked": "De momento sem acesso sem degraus, porque o elevador está fora de serviço: {list}",
+      "accessNone": "A DB não indica acesso sem degraus a nenhuma plataforma desta estação."
     },
     "rail": {
       "late": "Mais de {m} min de atraso: {n} de {of}",

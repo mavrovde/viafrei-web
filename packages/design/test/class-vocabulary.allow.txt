@@ -1036,3 +1036,9 @@ pam-warn
 stlive__arrow
 stlive__display--empty
 stlive__moved
+# prod 0.11.7's shared bikes, hydrogen sub-list, the platforms' lift column and the step-free view
+pcard__h2
+pcard__sharing
+stlive__access
+stlive__accessview
+stlive__pl

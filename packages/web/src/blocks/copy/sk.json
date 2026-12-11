@@ -1082,7 +1082,8 @@
         "travelator": "Pohyblivé chodníky",
         "other": "Ďalšie zariadenia"
       },
-      "outOfService": "mimo prevádzky"
+      "outOfService": "mimo prevádzky",
+      "platform": "koľaj {p}"
     },
     "needs": {
       "lead": "Najbližšie v okruhu {d}, podľa OpenStreetMap",
@@ -1390,6 +1391,44 @@
       "heavyTransportNote": "Sieť pre nadrozmernú a ťažkú prepravu pomáha pri žiadosti vo VEMAGS a nie je povolením: nadrozmerná alebo ťažká preprava potrebuje vlastné povolenie alebo výnimku (§ 29 Abs. 3, § 46 Abs. 1 StVO) a platí značenie na mieste. Sieť je súhrn trás, ktoré LBV najčastejšie potrebuje; neuvádza prípustné rozmery, hmotnosti ani zaťaženia náprav a trasu, po ktorej smie preprava ísť, určuje jej povolenie.",
       "noneListed": "do {km} km nie je uvedené žiadne obmedzenie pre kamióny ({who}) – to nie je uvoľnenie, platí značenie na mieste",
       "direction": "smer {dir}"
+    },
+    "sharing": {
+      "lead": "Zdieľané bicykle do {d}",
+      "bikes": {
+        "one": "{n} voľný bicykel",
+        "few": "{n} voľné bicykle",
+        "many": "{n} voľného bicykla",
+        "other": "{n} voľných bicyklov"
+      },
+      "electric": {
+        "one": "z toho {n} elektrobicykel",
+        "few": "z toho {n} elektrobicykle",
+        "many": "z toho {n} elektrobicykla",
+        "other": "z toho {n} elektrobicyklov"
+      },
+      "floating": {
+        "one": "Bez stanice: {n} voľne odstavený bicykel, {d} odtiaľto",
+        "few": "Bez stanice: {n} voľne odstavené bicykle, najbližší {d} odtiaľto",
+        "many": "Bez stanice: {n} voľne odstaveného bicykla, najbližší {d} odtiaľto",
+        "other": "Bez stanice: {n} voľne odstavených bicyklov, najbližší {d} odtiaľto"
+      },
+      "atLeast": "najmenej {n}",
+      "noneAvailable": {
+        "one": "{n} stanica požičovne bicyklov v okolí, podľa aktuálneho stavu bez bicykla na požičanie",
+        "few": "{n} stanice požičovne bicyklov v okolí, podľa aktuálneho stavu žiadna s bicyklom na požičanie",
+        "many": "{n} stanice požičovne bicyklov v okolí, podľa aktuálneho stavu žiadna s bicyklom na požičanie",
+        "other": "{n} staníc požičovne bicyklov v okolí, podľa aktuálneho stavu žiadna s bicyklom na požičanie"
+      },
+      "at": "stav {t}"
+    },
+    "hydrogen": {
+      "head": "Vodíkové čerpacie stanice do {d}",
+      "solution": {
+        "gaseousHydrogen700barCar": "700 bar osobné auto",
+        "gaseousHydrogen350barCar": "350 bar osobné auto",
+        "gaseousHydrogen350barTruck": "350 bar nákladné auto/autobus",
+        "other": "vodík"
+      }
     }
   },
   "board": {
@@ -1544,7 +1583,14 @@
       "servedBy": "Obsluhované",
       "linesHere": "Linky tu",
       "moved": "Zmena koľaje",
-      "movedTo": "dnes koľaj {p}"
+      "movedTo": "dnes koľaj {p}",
+      "platformLiftHead": "Výťah teraz",
+      "accessLink": "Bezbariérové zobrazenie",
+      "accessOff": "Zobraziť všetko",
+      "accessTitle": "Bezbariérový prístup – teraz",
+      "accessOk": "Bezbariérový prístup podľa DB: {list}",
+      "accessBlocked": "Momentálne bez bezbariérového prístupu, lebo výťah je mimo prevádzky: {list}",
+      "accessNone": "DB neuvádza bezbariérový prístup k žiadnemu nástupišťu tejto stanice."
     },
     "rail": {
       "late": "Meškanie viac ako {m} min: {n} z {of}",

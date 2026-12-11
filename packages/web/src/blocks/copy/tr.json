@@ -1017,7 +1017,8 @@
         "travelator": "Yürüyen bantlar",
         "other": "Diğer tesisler"
       },
-      "outOfService": "arızalı"
+      "outOfService": "arızalı",
+      "platform": "peron {p}"
     },
     "needs": {
       "lead": "{d} yarıçap içindeki en yakınlar, OpenStreetMap'e göre",
@@ -1318,6 +1319,36 @@
       "heavyTransportNote": "Ağır ve gabari dışı taşıma ağı VEMAGS'taki başvuruya yardımcı olur ve bir izin değildir: ağır veya gabari dışı bir taşıma kendi iznine ihtiyaç duyar (§ 29 f. 3, § 46 f. 1 StVO) ve yerindeki işaretler geçerlidir. Ağ, LBV'nin en sık ihtiyaç duyulan güzergâhlardan oluşan derlemesidir; izin verilen ölçüleri, ağırlıkları veya dingil yüklerini belirtmez ve bir taşımanın hangi güzergâhı kullanabileceğini izni belirler.",
       "noneListed": "{km} km içinde kamyon kısıtlaması kayıtlı değil ({who}) — bu bir izin değildir, yerindeki işaretler geçerlidir",
       "direction": "{dir} yönü"
+    },
+    "sharing": {
+      "lead": "{d} çevresinde kiralık bisikletler",
+      "bikes": {
+        "one": "{n} bisiklet müsait",
+        "other": "{n} bisiklet müsait"
+      },
+      "electric": {
+        "one": "{n} tanesi elektrikli",
+        "other": "{n} tanesi elektrikli"
+      },
+      "floating": {
+        "one": "İstasyon dışında: çevrede {n} bisiklet, {d} uzaklıkta",
+        "other": "İstasyon dışında: çevrede {n} bisiklet, en yakını {d} uzaklıkta"
+      },
+      "atLeast": "en az {n}",
+      "noneAvailable": {
+        "one": "Çevrede {n} bisiklet istasyonu var, ancak güncel sayıma göre kiralanabilir bisiklet yok",
+        "other": "Çevrede {n} bisiklet istasyonu var, ancak güncel sayıma göre kiralanabilir bisiklet yok"
+      },
+      "at": "{t} itibarıyla"
+    },
+    "hydrogen": {
+      "head": "{d} çevresindeki hidrojen istasyonları",
+      "solution": {
+        "gaseousHydrogen700barCar": "700 bar otomobil",
+        "gaseousHydrogen350barCar": "350 bar otomobil",
+        "gaseousHydrogen350barTruck": "350 bar kamyon/otobüs",
+        "other": "hidrojen"
+      }
     }
   },
   "board": {
@@ -1472,7 +1503,14 @@
       "servedBy": "Buradan geçenler",
       "linesHere": "Buradaki hatlar",
       "moved": "Peron hattı değişikliği",
-      "movedTo": "bugün {p}. hat"
+      "movedTo": "bugün {p}. hat",
+      "platformLiftHead": "Asansör şimdi",
+      "accessLink": "Engelsiz görünüm",
+      "accessOff": "Tümünü göster",
+      "accessTitle": "Basamaksız erişim – şimdi",
+      "accessOk": "DB'ye göre basamaksız erişim: {list}",
+      "accessBlocked": "Asansör arızalı olduğu için şu anda basamaksız erişim yok: {list}",
+      "accessNone": "DB bu istasyonun hiçbir peronu için basamaksız erişim bildirmiyor."
     },
     "rail": {
       "late": "{m} dakikadan fazla gecikme: {of} seferden {n}",

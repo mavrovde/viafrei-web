@@ -107,7 +107,7 @@ export async function resolveStationPageFromApi(lang: Lang, raw: string, api: St
   const areaOf = (point: string, reads?: PlaceCardReads): Promise<ObjectArea> => placeCardsArea(api.cache, lang, point, h.name, { ...t, place, open: STATION_CARDS_OPEN, ownStation: a.slug, chargingFilter: chargingFilterOf(params), ...(reads === undefined ? {} : { reads }), ...(api.now === undefined ? {} : { now: api.now() }) });
   const area = at === null ? Promise.resolve<ObjectArea>({ kind: "none" }) : cards === undefined ? areaOf(at) : cards.then((reads) => areaOf(at, reads));
   const [parts, placeArea] = await Promise.all([reading, area]);
-  const out = renderStationSections(lang, s, { page, ...parts }, now, filter, chargingFilterOf(params));
+  const out = renderStationSections(lang, s, { page, ...parts }, now, filter, chargingFilterOf(params), params.get("access") === "1");
   // a neighbour linked whose page only the OpenStreetMap match decided brings the notice: which one is, and the
   // match's credit, the held catalogue says; unread, the page cannot tell it owes none, so it is not shown
   let html = out.html;

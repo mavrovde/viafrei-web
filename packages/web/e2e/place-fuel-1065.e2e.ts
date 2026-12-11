@@ -44,6 +44,23 @@ async function startMcp(): Promise<typeof mcp> {
 
 /** The fuel card's article out of a page. */
 const fuelCard = (html: string): string => /<article class="pcard[^"]*" id="pcard-fuel"[\s\S]*?<\/article>/.exec(html)?.[0] ?? "";
+/**
+ * The fuel card's hydrogen sub-list (prod 0.11.7's, #645: H2 MOBILITY's published stations, no price and no state) and the
+ * card without it: the whole `<div class="pcard__h2">` element, its nested elements counted.
+ */
+const splitHydrogen = (card: string): { readonly h2: string; readonly rest: string } => {
+  const start = card.indexOf('<div class="pcard__h2">');
+  if (start < 0) return { h2: "", rest: card };
+  let depth = 0;
+  for (const m of card.slice(start).matchAll(/<(\/?)div\b[^>]*>/g)) {
+    depth += m[1] === "/" ? -1 : 1;
+    if (depth === 0) {
+      const end = start + m.index + m[0].length;
+      return { h2: card.slice(start, end), rest: card.slice(0, start) + card.slice(end) };
+    }
+  }
+  return { h2: card.slice(start), rest: card.slice(0, start) };
+};
 
 beforeAll(async () => {
   mcp = await startMcp();
@@ -254,7 +271,10 @@ describe("#1065 steward C3: no place page, in any live language, carries a fuel 
         // (38df48a: only the cards that read a ring of their own carry one); the digest's chip gave the nearest station's.
         const chip = /<a class="pcard__at"[\s\S]*?<\/a>/.exec(card)?.[0] ?? "";
         expect(chip.replace(/<[^>]+>/g, ""), `${lang}: the place chip`).toBe("Köln");
-        expect(card.replace(chip, "").replace(/<[^>]+>/g, ""), `${lang}: the fuel card holds no figure`).not.toMatch(/\d/);
+        // the hydrogen sub-list beside it is H2 MOBILITY's stations (distances, pressures), never a fuel price
+        const { h2, rest } = splitHydrogen(card);
+        expect(rest.replace(chip, "").replace(/<[^>]+>/g, ""), `${lang}: the fuel card holds no figure`).not.toMatch(/\d/);
+        expect(h2.replace(/<[^>]+>/g, ""), `${lang}: the hydrogen sub-list names no price`).not.toMatch(/€|EUR|\/kg/i);
         expect(html, lang).not.toMatch(PRICE);
         expect(html, lang).not.toMatch(FIGURE);
         expect(html, lang).not.toMatch(STATION);

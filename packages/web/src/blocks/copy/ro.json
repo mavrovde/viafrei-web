@@ -1052,7 +1052,8 @@
         "travelator": "Benzi rulante",
         "other": "Alte instalații"
       },
-      "outOfService": "scos din funcțiune"
+      "outOfService": "scos din funcțiune",
+      "platform": "peronul {p}"
     },
     "needs": {
       "lead": "Cele mai apropiate pe o rază de {d}, conform OpenStreetMap",
@@ -1358,6 +1359,40 @@
       "heavyTransportNote": "Rețeaua pentru transporturi agabaritice și grele ajută la cererea din VEMAGS și nu este o autorizație: un transport agabaritic sau greu are nevoie de propria autorizație (§ 29 alin. 3, § 46 alin. 1 StVO), iar indicatoarele de pe teren se aplică. Rețeaua este compilația LBV a rutelor cel mai des necesare; ea nu indică dimensiuni, mase sau sarcini pe osie admise, iar ruta pe care o poate urma un transport este stabilită de autorizația sa.",
       "noneListed": "nicio restricție pentru camioane înregistrată pe o rază de {km} km ({who}) — aceasta nu este o autorizare, se aplică indicatoarele de pe teren",
       "direction": "direcția {dir}"
+    },
+    "sharing": {
+      "lead": "Biciclete de închiriat pe o rază de {d}",
+      "bikes": {
+        "one": "{n} bicicletă liberă",
+        "few": "{n} biciclete libere",
+        "other": "{n} de biciclete libere"
+      },
+      "electric": {
+        "one": "dintre care {n} electrică",
+        "few": "dintre care {n} electrice",
+        "other": "dintre care {n} electrice"
+      },
+      "floating": {
+        "one": "Fără stație: {n} bicicletă parcată în apropiere, la {d}",
+        "few": "Fără stație: {n} biciclete parcate în apropiere, cea mai apropiată la {d}",
+        "other": "Fără stație: {n} de biciclete parcate în apropiere, cea mai apropiată la {d}"
+      },
+      "atLeast": "cel puțin {n}",
+      "noneAvailable": {
+        "one": "{n} stație de închiriere biciclete în apropiere, fără bicicletă disponibilă conform numărării actuale",
+        "few": "{n} stații de închiriere biciclete în apropiere, niciuna cu bicicletă disponibilă conform numărării actuale",
+        "other": "{n} de stații de închiriere biciclete în apropiere, niciuna cu bicicletă disponibilă conform numărării actuale"
+      },
+      "at": "la {t}"
+    },
+    "hydrogen": {
+      "head": "Stații de hidrogen pe o rază de {d}",
+      "solution": {
+        "gaseousHydrogen700barCar": "700 bar autoturisme",
+        "gaseousHydrogen350barCar": "350 bar autoturisme",
+        "gaseousHydrogen350barTruck": "350 bar camioane/autobuze",
+        "other": "hidrogen"
+      }
     }
   },
   "board": {
@@ -1512,7 +1547,14 @@
       "servedBy": "Deservită de",
       "linesHere": "Linii aici",
       "moved": "Schimbare de linie",
-      "movedTo": "azi linia {p}"
+      "movedTo": "azi linia {p}",
+      "platformLiftHead": "Liftul acum",
+      "accessLink": "Vizualizare accesibilă",
+      "accessOff": "Afișează tot",
+      "accessTitle": "Acces fără trepte – acum",
+      "accessOk": "Acces fără trepte conform DB: {list}",
+      "accessBlocked": "Momentan fără acces fără trepte, deoarece liftul este scos din funcțiune: {list}",
+      "accessNone": "DB nu indică acces fără trepte pentru niciun peron al acestei gări."
     },
     "rail": {
       "late": "Întârziere de peste {m} min: {n} din {of}",

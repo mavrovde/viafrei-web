@@ -63,7 +63,7 @@ const counts = (m: ApiMock): Record<string, number> => {
 };
 
 describe("the API reads of one charging page", () => {
-  it("a cold page asks 14 reads, each operation pinned (one fewer than before: the sites nearby are the charging card's rows)", async () => {
+  it("a cold page asks 16 reads, each operation pinned (the sites nearby are the charging card's rows; the shared bikes and the hydrogen stations beside the cards)", async () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
     const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
@@ -81,8 +81,11 @@ describe("the API reads of one charging page", () => {
       listParkingBays: 1,
       listNeighbouringPlaces: 1,
       getDrivingRules: 1,
+      // the two reads beside the cards (the shared bikes, the hydrogen stations)
+      listSharingOptions: 1,
+      listHydrogenOptions: 1,
     });
-    expect(m.calls).toHaveLength(14);
+    expect(m.calls).toHaveLength(16);
   });
 
   it("a crawler's sweep of one page in the 22 site languages asks 48 reads, not 22 x 14: the 21 that ask lang=en share theirs but the message read, the whereabouts too", async () => {
@@ -92,8 +95,8 @@ describe("the API reads of one charging page", () => {
     for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW, cardsBundle: false })).kind, l).toBe("page");
     // German 14; English 14 shared by 21 languages, the whereabouts (`/v1/location` at the site's own point) too; the
     // one message read (Release A: its texts in the page's own language, translated in the API) once more for each of
-    // the 20 other languages: 14 + 14 + 20
-    expect(m.calls).toHaveLength(48);
+    // the 20 other languages: 16 + 16 + 20 (each page's 16 with the two reads beside the cards (the shared bikes, the hydrogen stations))
+    expect(m.calls).toHaveLength(52);
     expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(2);
     // every other URL is asked at most twice, once with lang=de and once with lang=en; the message read once per language
     const message = new Set(m.calls.filter((c) => String(c.url).includes("lang=ru")).map((c) => c.operationId));
@@ -121,7 +124,7 @@ describe("the API reads of one charging page", () => {
     expect(again).not.toContain("describeLocation");
     // the default rule's life (30 s) is past: the live reads are asked again
     expect(again).toContain("getChargingSite");
-    expect(again).toHaveLength(14 - 3);
+    expect(again).toHaveLength(16 - 3);
   });
 
   it("a neighbouring site of the same speed cell, its page read next, does not ask the speed cameras again", async () => {

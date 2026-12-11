@@ -37,7 +37,7 @@ describe("the parking card's OpenStreetMap car parks: the card's own read", () =
     expect(params).not.toHaveProperty("kind");
     const b = createApiMock({});
     const reads = await readPlaceCardsBundle(createApiCache({ baseUrl: API_BASE, fetchImpl: b.fetch, env: {} }), "de", "50.9413,6.9583");
-    expect(b.calls.map((c) => c.operationId)).toEqual(["listPlaceCards"]);
+    expect(b.calls.map((c) => c.operationId).filter((x) => x !== "listSharingOptions" && x !== "listHydrogenOptions")).toEqual(["listPlaceCards"]);
     expect(osmNames(cardOf(reads))).toEqual(expect.arrayContaining(recordedNames.slice(0, 2)));
   });
 

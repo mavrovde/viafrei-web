@@ -1087,7 +1087,8 @@
         "travelator": "Chodniki ruchome",
         "other": "Inne urządzenia"
       },
-      "outOfService": "nieczynne"
+      "outOfService": "nieczynne",
+      "platform": "tor {p}"
     },
     "needs": {
       "lead": "Najbliższe w promieniu {d}, według OpenStreetMap",
@@ -1398,6 +1399,44 @@
       "heavyTransportNote": "Sieć dla transportów ponadgabarytowych i ciężkich pomaga przy wniosku w VEMAGS i nie jest zezwoleniem: transport ponadgabarytowy lub ciężki potrzebuje własnego zezwolenia lub pozwolenia (§ 29 Abs. 3, § 46 Abs. 1 StVO), a obowiązują znaki na miejscu. Sieć to zestawienie LBV najczęściej potrzebnych tras; nie podaje dopuszczalnych wymiarów, mas ani nacisków osi, a trasę, którą transport może jechać, wyznacza jego zezwolenie.",
       "noneListed": "w promieniu {km} km brak zarejestrowanego ograniczenia dla ciężarówek ({who}) — to nie jest zgoda na przejazd, obowiązują znaki na miejscu",
       "direction": "kierunek {dir}"
+    },
+    "sharing": {
+      "lead": "Rowery miejskie w promieniu {d}",
+      "bikes": {
+        "one": "{n} wolny rower",
+        "few": "{n} wolne rowery",
+        "many": "{n} wolnych rowerów",
+        "other": "{n} wolnego roweru"
+      },
+      "electric": {
+        "one": "w tym {n} rower elektryczny",
+        "few": "w tym {n} rowery elektryczne",
+        "many": "w tym {n} rowerów elektrycznych",
+        "other": "w tym {n} roweru elektrycznego"
+      },
+      "floating": {
+        "one": "Bez stacji: {n} rower zaparkowany w pobliżu, {d} stąd",
+        "few": "Bez stacji: {n} rowery zaparkowane w pobliżu, najbliższy {d} stąd",
+        "many": "Bez stacji: {n} rowerów zaparkowanych w pobliżu, najbliższy {d} stąd",
+        "other": "Bez stacji: {n} roweru zaparkowanego w pobliżu, najbliższy {d} stąd"
+      },
+      "atLeast": "co najmniej {n}",
+      "noneAvailable": {
+        "one": "{n} stacja rowerowa w pobliżu, według bieżącego stanu bez roweru do wypożyczenia",
+        "few": "{n} stacje rowerowe w pobliżu, według bieżącego stanu żadna z rowerem do wypożyczenia",
+        "many": "{n} stacji rowerowych w pobliżu, według bieżącego stanu żadna z rowerem do wypożyczenia",
+        "other": "{n} stacji rowerowej w pobliżu, według bieżącego stanu żadna z rowerem do wypożyczenia"
+      },
+      "at": "stan {t}"
+    },
+    "hydrogen": {
+      "head": "Stacje wodorowe w promieniu {d}",
+      "solution": {
+        "gaseousHydrogen700barCar": "700 bar, samochód osobowy",
+        "gaseousHydrogen350barCar": "350 bar, samochód osobowy",
+        "gaseousHydrogen350barTruck": "350 bar, ciężarówka/autobus",
+        "other": "wodór"
+      }
     }
   },
   "board": {
@@ -1552,7 +1591,14 @@
       "servedBy": "Obsługiwana przez",
       "linesHere": "Linie tutaj",
       "moved": "Zmiana toru",
-      "movedTo": "dziś tor {p}"
+      "movedTo": "dziś tor {p}",
+      "platformLiftHead": "Winda teraz",
+      "accessLink": "Widok bez barier",
+      "accessOff": "Pokaż wszystko",
+      "accessTitle": "Dostęp bez schodów – teraz",
+      "accessOk": "Dostęp bez schodów według DB: {list}",
+      "accessBlocked": "Obecnie bez dostępu bez schodów, bo winda jest nieczynna: {list}",
+      "accessNone": "DB nie podaje dostępu bez schodów do żadnego peronu tej stacji."
     },
     "rail": {
       "late": "Opóźnienie ponad {m} min: {n} z {of}",
