@@ -80,6 +80,15 @@ describe("each home tile in its ok shape: the recorded /v1/germany and the propo
     expect(page.fuel.html).toMatch(/Tankerk/u);
     expect(page.fuel.html).toMatch(/<p class="credit credit--fuel" lang="de">[\s\S]*?<span class="credit__note">Hinweis zu den Kraftstoffpreisdaten \(MTS-K\)/u);
     expect(page.fuel.html).not.toContain("data-vf-fill");
+    // the Clarity stop marker (#717 C-4); the example names no credit rows, so no line carries a licence text
+    expect(page.fuel.html).toMatch(/^<section class="tile is-ok vf-noclarity" id="tile-fuel"/u);
+    expect(page.fuel.html).not.toContain("credit__licence");
+    // owner 2026-10-05: beside a line whose credit row (`meta.credits`, by its text) names a licence address, the licence text
+    const ex = exampleOf<{ data: unknown; meta: { attribution: readonly string[] } & Record<string, unknown> }>("getFuelNational");
+    const credited = { ...ex, meta: { ...ex.meta, credits: [{ text: ex.meta.attribution[0], licenceUrl: "https://creativecommons.org/licenses/by/4.0/" }, { text: "another line", licenceUrl: "https://example.org/x" }] } };
+    const licensed = pageFromApi("de", null, { now, heldMs: 0 }, null, fuelNationalOf(credited)).fuel.html;
+    expect(licensed).toContain(' · <a class="credit__licence" href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener noreferrer" lang="de">Lizenztext</a>');
+    expect(licensed.match(/credit__licence/gu)).toHaveLength(1);
     // no answer: the honest "not readable right now", no figure
     const none = pageFromApi("de", null, { now, heldMs: 0 }, null, null);
     expect(none.fuel.fetched).toBe("error");

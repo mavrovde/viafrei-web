@@ -220,6 +220,10 @@ export function noteLang(note: string): "de" | "en" | null {
 
 const https = (u: string | null | undefined): u is string => typeof u === "string" && u.startsWith("https://");
 
+/** owner 2026-10-05: the licence text beside a credit line that owes it, in the page's language; "" without an https address. */
+const licenceLink = (lang: Lang, url: string | null): string =>
+  url !== null && https(url) ? ` · <a class="credit__licence" href="${s(url)}" rel="license noopener noreferrer" lang="${lang}">${s(tt(lang, "tile.licenceText"))}</a>` : "";
+
 /** One credit line: the attribution text linked to its source, the licence text, and the family's notes. */
 export function creditLine(c: RenderContext, a: Attribution): string {
   const body = https(a.sourceUrl) ? `<a href="${s(a.sourceUrl)}" rel="license noopener noreferrer">${s(a.text)}</a>` : s(a.text);
@@ -604,6 +608,8 @@ export type FuelNational = {
   /** The window the prices are from, in seconds (`data.windowSeconds`); null: the first grade's observed span. */
   readonly windowSeconds: number | null;
   readonly attribution: readonly string[];
+  /** By line of `attribution`: the licence address its credit row names (`meta.credits`), null when none. */
+  readonly licenceUrls?: readonly (string | null)[];
   readonly attributionUrl: string | null;
   readonly purpose: string | null;
   readonly generatedAt: string;
@@ -640,7 +646,7 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   // so the tile never folds away from its source (FS5)
   const note = n.purpose === null ? "" : ` <span class="credit__note">${s(n.purpose)}</span>`;
   const creditHtml = n.attribution
-    .map((a, i) => String(creditFrame({ body: raw(link === null ? s(a) : `<a href="${s(link)}" rel="license noopener noreferrer">${s(a)}</a>`), after: raw(i === 0 ? note : ""), ...(i === 0 && note !== "" ? { modifier: "credit--fuel" } : {}) })))
+    .map((a, i) => String(creditFrame({ body: raw((link === null ? s(a) : `<a href="${s(link)}" rel="license noopener noreferrer">${s(a)}</a>`) + licenceLink(lang, n.licenceUrls?.[i] ?? null)), after: raw(i === 0 ? note : ""), ...(i === 0 && note !== "" ? { modifier: "credit--fuel" } : {}) })))
     .join("");
   const r = section("fuel", c, { title, outcome: "ok", state: "ok", seen: null, figure: { value: euro(lang, first.cheapestEur), unit: HOME_COPY[lang].fuelWords?.grades[first.grade] ?? first.grade }, body, credits: [], creditHtml, marker: CLARITY_STOP_CLASS });
   return { ...r, credits: ["tankerkoenig"] };
