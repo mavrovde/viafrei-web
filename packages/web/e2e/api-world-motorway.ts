@@ -288,6 +288,9 @@ export function mapMotorways(): unknown {
   };
 }
 
+type CrossingJunction = ReturnType<typeof junctionOf>;
+type CrossingRow = { readonly junction: CrossingJunction; readonly roads: readonly { readonly road: string; readonly junction: CrossingJunction; readonly lamp: "red" | "amber" | "green" }[] };
+
 /** GET /v1/motorways/{road}/crossings: each interchange of the road with the roads it meets there. */
 export function crossings(road: string): readonly unknown[] {
   const points = motorwayPoints(road);
@@ -468,8 +471,9 @@ export function motorwayParking(road: string): readonly unknown[] {
       occupancy: live ? { free: 4 + (i % 9), total: 40, state: "free", observedAt: ago(4) } : null,
       termsRequired: false, sourceFamily: family,
       amenities: { present: shower ? ["shower"] : full ? ["toilet", "restaurant", "fuel"] : wc ? ["charging", "toilet"] : [], absent: shower ? ["toilet"] : [] },
-      // #901 D7: OpenStreetMap names a WC and a café near every fourth site (each a site stating "kein WC"), nearest first
-      nearbyAmenities: car || i % 4 !== 0 ? [] : nearSite(p.lat + 0.004, p.lon + 0.003, i),
+      // #901 D7: OpenStreetMap names a WC and a café near every fourth site (each a site stating "kein WC"), nearest first;
+      // #891 O8/O9: the same near every fourth of the sites whose publisher states a WC, the API leaving OpenStreetMap's WC out there
+      nearbyAmenities: car || (i % 4 !== 0 && !(wc && i % 4 === 3)) ? [] : nearSite(p.lat + 0.004, p.lon + 0.003, i).filter((o) => !(wc && (o as { kind: string }).kind === "toilet")),
       alsoSourceFamilies: [], road: family === "autobahn" ? road : null, capacityTruck: car ? null : 10 + (i % 30),
     };
   }), ...shareAlike];
@@ -649,7 +653,10 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
     // at most the list's cap (roads.around_list_max, 30 by default); the counts count every one
     items: items.slice(0, 30),
     counts,
-    crossings: [],
+    // the API's `AroundCrossingOut`: each interchange of the road inside the radius, one per motorway met there
+    crossings: (crossings(road) as readonly CrossingRow[])
+      .filter((c) => metres(anchor, c.junction) <= radiusM)
+      .flatMap((c) => c.roads.map((o) => ({ road: o.road, exitId: c.junction.id, lamp: o.lamp, lampStale: false, location: { lat: c.junction.lat, lon: c.junction.lon }, otherExit: { exitId: o.junction.id, number: o.junction.number, name: o.junction.name } }))),
     related: [],
     map: { frame, line, context: { towns: [], network: [], streets: null }, vg250: [] },
   };
