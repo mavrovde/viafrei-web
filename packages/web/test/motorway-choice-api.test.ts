@@ -90,7 +90,8 @@ describe("the stretch page's pager, search and filters from the API", () => {
     expect(a).toMatchObject({ kind: "page", variant: true, path: "/de/autobahn/a3/mittelort-to-kreuzfeld" });
     expect(condCalls(m).map((q) => q["cursor"] ?? "")).toEqual(["", "1"]);
     expect(await resolveMotorwayPage("de", "a3", "mittelort-to-kreuzfeld", new URLSearchParams("show=jams&junk=1"), api)).toEqual({ kind: "redirect", to: "/de/autobahn/a3/mittelort-to-kreuzfeld?show=jams", status: 301 });
-    expect(await resolveMotorwayPage("de", "a3", "exit-2-mittelort", new URLSearchParams("junk=1"), api)).toEqual({ kind: "redirect", to: "/de/autobahn/a3/exit-2-mittelort", status: 301 });
+    // an exit page with a query is still its junction's page, as a variant (0.11.7: noindex, the bare exit page its canonical)
+    expect(await resolveMotorwayPage("de", "a3", "exit-2-mittelort", new URLSearchParams("junk=1"), api)).toMatchObject({ kind: "page", variant: true, path: "/de/autobahn/a3/exit-2-mittelort" });
   });
 
   it("the charging filter asks listMotorwayCharging with its proposed parameters, values of no meaning dropped", async () => {

@@ -31,8 +31,6 @@ import { segmentsAsk } from "./motorway-choice.js";
 import type { ObjectArea } from "./object-area.js";
 import { exitListed } from "./sitemap-api.js";
 
-/** #1188: the query the around block's topic form writes (`topicsOf`): an exit page with it is still its junction's. */
-const AROUND_TOPIC_KEYS: ReadonlySet<string> = new Set(["topics", "f"]);
 
 export type MotorwayPageAnswer =
   | { readonly kind: "unavailable" }
@@ -101,10 +99,13 @@ function exitArea(lang: Lang, at: string, label: string, api: MotorwayApiPath, t
   return reads.then((r) => placeCardsArea(api.cache, lang, at, label, { ...t, place, reads: r }));
 }
 
-/** The exit page's segment: one `exit-…` segment and no query but the block's own topic choice (#1188); null otherwise. */
-function exitSegmentOf(segments: readonly string[], params: URLSearchParams): string | null {
+/**
+ * The exit page's segment: one `exit-…` segment; null otherwise. Any query on it (the block's own topic choice, #1188,
+ * or another) leaves it the junction's page, answered as a variant (noindex, the bare exit page its canonical), as 0.11.7.
+ */
+function exitSegmentOf(segments: readonly string[]): string | null {
   const one = segments.length === 1 ? (segments[0] ?? "") : "";
-  return EXIT_SEGMENT.test(one) && [...params.keys()].every((k) => AROUND_TOPIC_KEYS.has(k)) ? one : null;
+  return EXIT_SEGMENT.test(one) ? one : null;
 }
 
 /** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
@@ -165,15 +166,12 @@ export async function resolveMotorwayPage(lang: Lang, raw: string, rest: string 
   const segments = rest === undefined || rest === "" ? [] : rest.split("/");
   if (segments.length > 2) return { kind: "redirect", to: motorwayPath(lang, a.road) };
   const keys = [...params.keys()];
-  // an exit page asks its junction's cards beside the page, under the same deadline; its around block's topic choice
-  // (#1188) is a variant of it, any other query a 301 to the exit's own address
-  const exit = exitSegmentOf(segments, params);
+  // an exit page asks its junction's cards beside the page, under the same deadline; with a query it is a variant of it
+  const exit = exitSegmentOf(segments);
   if (exit !== null) {
     const p = await apiMotorwayPage(lang, a.road, exit, api);
     return p.kind === "page" && keys.length > 0 ? { ...p, variant: true } : p;
   }
-  const one = segments.length === 1 ? (segments[0] ?? "") : "";
-  if (EXIT_SEGMENT.test(one)) return { kind: "redirect", to: motorwayExitPath(lang, a.road, one), status: 301 };
   // the road page's search (`?find=`, today's box) is the bare page's own
   const searchOnly = segments.length === 0 && keys.length > 0 && keys.every((k) => k === "find");
   if (segments.length === 0 && (keys.length === 0 || searchOnly)) return apiMotorwayPage(lang, a.road, null, api, searchOnly ? motorwaySearchText(params) : null);
