@@ -95,7 +95,8 @@ export const contextOf = (lang: Lang, r: BlockRead): RenderContext => ({ lang, m
  */
 export function creditsOf(c: RenderContext, list: readonly Attribution[] = c.meta.attribution): string {
   const sa = list.find((a) => a.shareAlike);
-  return list.map((a) => creditLine(c, a)).join("") + looseNotes(c) + (sa === undefined ? "" : adapterLine(c, sa));
+  // one line once: two families of one publisher under one licence (KVB's lift and escalator files) say the same line
+  return [...new Set(list.map((a) => creditLine(c, a)))].join("") + looseNotes(c) + (sa === undefined ? "" : adapterLine(c, sa));
 }
 
 const BLOCK = /<(p|div)\b[^>]*>[\s\S]*?<\/\1>/gu;
@@ -105,12 +106,18 @@ export const mustShow = (block: string): boolean => {
   return /class="credit credit--/u.test(open) || block.includes("credit__note") || alwaysShownText(textOf(block));
 };
 
+/**
+ * The home's credits (prod 0.11.7's home layout): one "Daten:" line naming the publishers, every line under "Quellen
+ * und Lizenzen", its notes too: each stays on the page, folded. A Tankerkönig price line never folds (FS5).
+ */
+export const homeSourcesFoot = (lang: Lang, credits: string): string => (credits.includes("credit--fuel") ? credits : sourcesFoot(lang, credits, "", { foldNotes: true }));
+
 /** The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and the fold. */
-export function sourcesFoot(lang: Lang, credits: string, also = ""): string {
+export function sourcesFoot(lang: Lang, credits: string, also = "", o: { readonly foldNotes?: boolean } = {}): string {
   const blocks = credits.match(BLOCK) ?? [];
   if (blocks.length === 0 || credits.replace(BLOCK, "").trim() !== "") return credits;
   const isCredit = (b: string): boolean => /^<p class="credit[ "]/u.test(b);
-  const shown = blocks.filter((b) => isCredit(b) && mustShow(b));
+  const shown = o.foldNotes === true ? [] : blocks.filter((b) => isCredit(b) && mustShow(b));
   const folded = blocks.filter((b) => !shown.includes(b));
   if (folded.length === 0) return credits;
   const c = BLOCKS_COPY[lang].sources;

@@ -1024,7 +1024,14 @@
         "stepFreeYes": "trinfri",
         "stepFreePartial": "delvist trinfri"
       },
-      "facilities": "Faciliteter"
+      "facilities": "Faciliteter",
+      "facility": {
+        "elevator": "Elevatorer",
+        "escalator": "Rulletrapper",
+        "travelator": "Rullefortove",
+        "other": "Andre anlæg"
+      },
+      "outOfService": "ude af drift"
     },
     "needs": {
       "lead": "De nærmeste inden for {d} ifølge OpenStreetMap",

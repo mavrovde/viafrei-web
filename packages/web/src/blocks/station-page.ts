@@ -34,8 +34,9 @@ import { chargingApiQueryOf, chargingFilterBarHtml, chargingFilterSummaryHtml, c
 import { chipsHtml, lineGroupsOf, linesHereHtml, nearbyMapSvg, servedHtml, servedOf, stationFirstHtml, type LineGroup, type StationChips } from "./station-first.js";
 import { boardChoicesOf, boardFilterForm, boardParams, boardStartOf, isFiltered, NO_FILTER, type BoardChoices, type BoardFilter, type BoardSide } from "./station-board-filter.js";
 import { LOCATION_PATH, whereaboutsOf } from "./charging-page.js";
-import { chargingItems, nearbyQuery, parkingRow } from "./place-cards.js";
+import { chargingItems, listedRoadSituations, nearbyQuery, parkingRow } from "./place-cards.js";
 import { entryHtml, sourceNames, type Situation } from "./entry.js";
+import { isKvbUnit, kvbUnitLabel } from "../lib/kvb-units.js";
 import { distanceText } from "./place-fuel.js";
 import { motorwayPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import { placePath } from "../site/places.js";
@@ -218,6 +219,10 @@ function landOf(lang: Lang, name: string | null): { readonly land: string | null
 
 const STEPLESS = new Set(["yes", "partial", "no"]);
 
+const standOf = (v: unknown): Date | null => {
+  const ms = typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/u.test(v) ? Date.parse(v) : Number.NaN;
+  return Number.isFinite(ms) ? new Date(ms) : null;
+};
 /** The facts the title, the description and the structured data say (`StationFacts`), from the register's record. */
 export function factsOf(lang: Lang, s: StationSections): StationFacts {
   const h = headerOf(s);
@@ -235,7 +240,8 @@ export function factsOf(lang: Lang, s: StationSections): StationFacts {
     source: h.stationNo === null ? "delfi_zhv" : "db_stada",
     ...landOf(lang, h.land),
     place: null,
-    stand: null,
+    // #1095: the record's Stand (the register's header section stands at it), the WebPage's `dateModified`
+    stand: standOf(s["header"]?.["asOf"]),
   };
 }
 
@@ -569,14 +575,21 @@ export function stopViewHtml(lang: Lang, station: { readonly slug: string; reado
 
 type RoadRow = Situation & { readonly distanceM?: unknown };
 /** The traffic around the station: the inner ring, then the outer one, each message the shared entry; its credits. */
-function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date): { readonly html: string; readonly foot: string; readonly count: number } {
+function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date, point: { readonly lat: number; readonly lon: number } | null = null): { readonly html: string; readonly foot: string; readonly count: number } {
   const k = BLOCKS_COPY[lang].station.nearby;
   const head = `<h3 class="stlive__subhead">${esc(k.roadsTitle)}</h3>`;
-  const rows = roads === null || !isObj(roads.data) || !Array.isArray(roads.data["situations"]) ? null : (roads.data["situations"].filter(isObj) as unknown as readonly RoadRow[]).filter((x) => (num(x.distanceM) ?? Infinity) <= STATION_NEARBY.roadsOutM);
+  // within the outer ring, listed as the place card lists (0.11.7's `roadListing`): one row per site, nearest first
+  const within = roads === null || !isObj(roads.data) || !Array.isArray(roads.data["situations"]) ? null : (roads.data["situations"].filter(isObj) as unknown as readonly RoadRow[]).filter((x) => (num(x.distanceM) ?? Infinity) <= STATION_NEARBY.roadsOutM);
+  const rows = within === null ? null : (listedRoadSituations(within, point) as readonly RoadRow[]);
   if (roads === null || rows === null) return { html: `<section class="stlive__roads">${head}${noteP(k.roadsError)}</section>`, foot: "", count: 0 };
   if (rows.length === 0) return { html: `<section class="stlive__roads">${head}${noteP(fill(k.roadsNone, { d: distanceText(lang, STATION_NEARBY.roadsOutM) }))}${staleHtml(lang, roads, now)}</section>`, foot: "", count: 0 };
   const at = atOf(roads);
-  const item = (x: RoadRow): string => "<li>" + entryHtml(lang, { situation: x, sources: sourceNames(roads.meta.attribution, x.sourceFamily) }, at) + "</li>";
+  // each message with its Stand (the publisher's last update of it, `updatedAt`), as 0.11.7's rows said it
+  const standOfRow = (x: RoadRow): string => {
+    const u = standOf((x as unknown as Record<string, unknown>)["updatedAt"]);
+    return u === null ? "" : ` <span class="pcard__sub stpage__stand">${esc(BLOCKS_COPY[lang].road.stand).replace("{t}", `<time datetime="${u.toISOString()}">${esc(berlinWhen(lang, u, now))}</time>`)}</span>`;
+  };
+  const item = (x: RoadRow): string => "<li>" + entryHtml(lang, { situation: x, sources: sourceNames(roads.meta.attribution, x.sourceFamily) }, at) + standOfRow(x) + "</li>";
   const ring = (title: string, xs: readonly RoadRow[]): string => (xs.length === 0 ? "" : `<h4 class="stlive__ring">${esc(title)}</h4><ul class="pcard__list stlive__roadlist">${xs.map(item).join("")}</ul>`);
   const inner = rows.filter((x) => (num(x.distanceM) ?? Infinity) <= STATION_NEARBY.roadsInM);
   const outer = rows.filter((x) => !inner.includes(x));
@@ -586,7 +599,8 @@ function nearbyRoadsHtml(lang: Lang, roads: BlockRead | null, now: Date): { read
     ring(fill(k.roadsOuter, { a: distanceText(lang, STATION_NEARBY.roadsInM), b: distanceText(lang, STATION_NEARBY.roadsOutM) }), outer) +
     staleHtml(lang, roads, now) +
     `</section>`;
-  return { html, foot: footOf(lang, roads, rows.map((x) => x.sourceFamily)), count: rows.length };
+  // every family that carries a listed site is credited, its folded members' too
+  return { html, foot: footOf(lang, roads, (within ?? rows).map((x) => x.sourceFamily)), count: rows.length };
 }
 
 /**
@@ -612,7 +626,7 @@ export function nearbyCard(lang: Lang, h: StationHeader, stops: BlockRead | null
     // an alert names no family of its own: shown, every source of the answer is credited
     feet.push(footOf(lang, stops, alerted ? [] : list.flatMap((x) => x.raw.slice(0, STATION_NEARBY.shown).flatMap((y) => [y["sourceFamily"], y["realtimeSource"]]))));
   }
-  const roads2 = nearbyRoadsHtml(lang, roads, now);
+  const roads2 = nearbyRoadsHtml(lang, roads, now, at);
   if (roads2.foot !== "") feet.push(roads2.foot);
   // the sign of the read it shows first: the stops' departures, else the roads around
   const signOf = stops ?? roads;
@@ -725,14 +739,16 @@ export function liftsCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const item = (x: Record<string, unknown>): string => {
     const kind = str(x["kind"]) ?? "other";
     const state = str(x["state"]) ?? "unknown";
-    const no = str(x["equipmentNo"]);
+    // #1147b, #487: a Köln Stadtbahn unit is shown by its Kennung (stop area and unit, "011-51"), never by KVB's own
+    // description (its marks condition: the publisher is named by its credit line alone)
+    const kvb = isKvbUnit(str(x["sourceFamily"]));
+    const no = kvb ? (kvbUnitLabel(str(x["id"]) ?? "", str(x["position"])) ?? str(x["equipmentNo"])) : str(x["equipmentNo"]);
     const pos = str(x["position"]);
-    // today's `placeOf`: the publisher's German words on the German page; its tracks (or its number) on every other page
+    // today's `placeOf`: the publisher's German words on the German page (never KVB's: its tracks, else its number);
+    // its tracks (or its number) on every other page
     const tracks = pos === null || x["nameShared"] === true ? [] : liftTracks(pos);
-    const where =
-      lang === "de"
-        ? pos !== null && x["nameShared"] !== true ? pos : no !== null ? fill(l.liftNumber, { n: no }) : (pos ?? "")
-        : tracks.length > 0 ? fill(l.liftPlatform, { p: tracks.join("/") }) : no !== null ? fill(l.liftNumber, { n: no }) : "";
+    const byTracks = tracks.length > 0 ? fill(l.liftPlatform, { p: tracks.join("/") }) : no !== null ? fill(l.liftNumber, { n: no }) : "";
+    const where = lang === "de" && !kvb ? (pos !== null && x["nameShared"] !== true ? pos : no !== null ? fill(l.liftNumber, { n: no }) : (pos ?? "")) : byTracks;
     const word =
       state === "inactive"
         ? `<strong class="stlive__out"><span class="stpage__sym" aria-hidden="true">⛔</span>${esc(l.platformLift.out)}</strong>`
@@ -991,7 +1007,9 @@ export const stationOsmOf = (page: BlockRead): Attribution | null | "unshowable"
 /** The station's fragment from the page answer's sections, already read (`sectionsOf(reads.page.data)`). */
 export function renderStationSections(lang: Lang, s: StationSections, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender {
   const h = headerOf(s);
-  const facts = factsOf(lang, s);
+  // #1095: the town the station lies in (the point's Gemeinde, `describeLocation`), the trail's step before the station
+  const town = reads.location === null || reads.location === undefined ? null : whereaboutsOf(reads.location.data).town;
+  const facts: StationFacts = { ...factsOf(lang, s), place: town === null || town.slug === null ? null : { slug: town.slug, name: town.name } };
   const point = pointOf(s) !== null;
   const osm = stationOsmOf(reads.page);
   // the callers leave such a page out (`renderStationPage`, the resolver): never a page without its notice
@@ -1083,7 +1101,9 @@ export async function readStationParts(
     live(readBlock(cache, lang, "/v1/stations/{stationId}/facilities", { stationId: slug, limit: STATION_LIMITS.lifts }, t)),
     at === null ? Promise.resolve(null) : (o.nearby ?? readBlock(cache, lang, "/v1/nearby", nearbyQuery(at), t)),
     at === null ? Promise.resolve(null) : (o.location ?? readBlock(cache, lang, LOCATION_PATH, { at }, t)),
-    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stations", { at, radius_m: STATION_NEAR_M, limit: STATION_NEIGHBOURS + 1, railway: true }, t),
+    // the register's stations around (the neighbours, and this station's own modes): a station of the DB register only
+    // its kind (`railway`); a U-Bahn or Stadtbahn station carries no EVA number, so `railway` would leave its own record out
+    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stations", { at, radius_m: STATION_NEAR_M, limit: STATION_NEIGHBOURS + 1, ...(eva === null ? {} : { railway: true }) }, t),
     // one more stop than shown, and one more departure than shown: the station's own stop may be among the nearest, and the fourth says "more leave"
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: n.shown + 1, modes: n.modes.join(",") }, t),
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: n.roadsOutM, limit: n.roads }, t),

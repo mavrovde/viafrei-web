@@ -159,7 +159,9 @@ describe("the station page from the API", () => {
     expect(lifts.attrs["class"]).toContain("pcard--attention");
     expect(text(one(lifts, ".stpage__lead"))).toBe("Anlagen an diesem Bahnhof: 4");
     expect(all(lifts, ".stlive__lift").map((x) => (x.attrs["class"] ?? "").split(" ")[1])).toEqual(["stlive__lift--inactive", "stlive__lift--active", "stlive__lift--active", "stlive__lift--active"]);
-    expect(text(one(lifts, ".stlive__lift"))).toBe("🛗Aufzug Aufzug 04 - HÜ 011 (Dom/HBf.): ⛔außer Betrieb");
+    // a KVB unit by its Kennung, never KVB's own description (#487, 0.11.7's `kvbUnitLabel`)
+    expect(text(one(lifts, ".stlive__lift"))).toBe("🛗Aufzug Anlage Nr. 011-04: ⛔außer Betrieb");
+    expect(text(lifts)).not.toContain("HÜ 011");
     // the recorded answer holds no platforms and no alert: each says so
     expect(text(one(one(a.html, "#pcard-station-platforms"), ".stpage__lead"))).toBe(BLOCKS_COPY.de.station.platforms.none);
     expect(text(one(one(a.html, "#pcard-station-alerts"), ".stpage__lead"))).toBe(fill(BLOCKS_COPY.de.station.live.alertsNone, { t: "19:45" }));

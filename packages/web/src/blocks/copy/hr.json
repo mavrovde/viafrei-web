@@ -1059,7 +1059,14 @@
         "stepFreeYes": "bez stuba",
         "stepFreePartial": "djelomično bez stuba"
       },
-      "facilities": "Oprema"
+      "facilities": "Oprema",
+      "facility": {
+        "elevator": "Dizala",
+        "escalator": "Pokretne stepenice",
+        "travelator": "Pokretne trake",
+        "other": "Ostali uređaji"
+      },
+      "outOfService": "izvan pogona"
     },
     "needs": {
       "lead": "Najbliži u krugu od {d}, prema OpenStreetMapu",

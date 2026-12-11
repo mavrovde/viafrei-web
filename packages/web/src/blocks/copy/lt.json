@@ -1089,7 +1089,14 @@
         "stepFreeYes": "be laiptų",
         "stepFreePartial": "iš dalies be laiptų"
       },
-      "facilities": "Įranga"
+      "facilities": "Įranga",
+      "facility": {
+        "elevator": "Liftai",
+        "escalator": "Eskalatoriai",
+        "travelator": "Judantieji takai",
+        "other": "Kiti įrenginiai"
+      },
+      "outOfService": "neveikia"
     },
     "needs": {
       "lead": "Artimiausi {d} spinduliu, pagal OpenStreetMap",

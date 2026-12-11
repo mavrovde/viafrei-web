@@ -1024,7 +1024,14 @@
         "stepFreeYes": "безбариерна",
         "stepFreePartial": "частично безбариерна"
       },
-      "facilities": "Съоръжения"
+      "facilities": "Съоръжения",
+      "facility": {
+        "elevator": "Асансьори",
+        "escalator": "Ескалатори",
+        "travelator": "Движещи се пътеки",
+        "other": "Други съоръжения"
+      },
+      "outOfService": "не работи"
     },
     "needs": {
       "lead": "Най-близките в радиус от {d}, според OpenStreetMap",

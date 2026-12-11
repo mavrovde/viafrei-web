@@ -1094,7 +1094,14 @@
         "stepFreeYes": "bez barier",
         "stepFreePartial": "częściowo bez barier"
       },
-      "facilities": "Wyposażenie"
+      "facilities": "Wyposażenie",
+      "facility": {
+        "elevator": "Windy",
+        "escalator": "Schody ruchome",
+        "travelator": "Chodniki ruchome",
+        "other": "Inne urządzenia"
+      },
+      "outOfService": "nieczynne"
     },
     "needs": {
       "lead": "Najbliższe w promieniu {d}, według OpenStreetMap",

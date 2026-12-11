@@ -1024,7 +1024,14 @@
         "stepFreeYes": "barrierefrei",
         "stepFreePartial": "eingeschränkt barrierefrei"
       },
-      "facilities": "Ausstattung"
+      "facilities": "Ausstattung",
+      "facility": {
+        "elevator": "Aufzüge",
+        "escalator": "Fahrtreppen",
+        "travelator": "Fahrsteige",
+        "other": "Weitere Anlagen"
+      },
+      "outOfService": "außer Betrieb"
     },
     "needs": {
       "lead": "Die nächsten im Umkreis von {d}, laut OpenStreetMap",

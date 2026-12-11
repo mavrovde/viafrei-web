@@ -1059,7 +1059,14 @@
         "stepFreeYes": "accesibilă fără trepte",
         "stepFreePartial": "parțial accesibilă"
       },
-      "facilities": "Dotări"
+      "facilities": "Dotări",
+      "facility": {
+        "elevator": "Lifturi",
+        "escalator": "Scări rulante",
+        "travelator": "Benzi rulante",
+        "other": "Alte instalații"
+      },
+      "outOfService": "scos din funcțiune"
     },
     "needs": {
       "lead": "Cele mai apropiate pe o rază de {d}, conform OpenStreetMap",

@@ -1025,7 +1025,14 @@
         "stepFreeYes": "sem barreiras",
         "stepFreePartial": "parcialmente sem barreiras"
       },
-      "facilities": "Instalações"
+      "facilities": "Instalações",
+      "facility": {
+        "elevator": "Elevadores",
+        "escalator": "Escadas rolantes",
+        "travelator": "Tapetes rolantes",
+        "other": "Outros equipamentos"
+      },
+      "outOfService": "fora de serviço"
     },
     "needs": {
       "lead": "Os mais próximos num raio de {d}, segundo o OpenStreetMap",

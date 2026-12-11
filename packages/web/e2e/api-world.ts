@@ -106,6 +106,48 @@ const wrap = (data: unknown): WorldAnswer | undefined => (data === undefined ? u
 /** GET /v1/fuel/board as the site reads it (the unit suites' fixture, `_about` there). */
 const FUEL_BOARD = JSON.parse(readFileSync(new URL("../test/fixtures/fuel-board.json", import.meta.url), "utf8")) as { readonly data: unknown; readonly meta: Record<string, unknown> };
 
+type Recorded = { readonly meta: { readonly attribution: readonly { readonly family: string }[]; readonly notes: { readonly condition: readonly string[] } } };
+const recorded = (op: string): Recorded => JSON.parse(readFileSync(new URL(`../test/fixtures/api-snapshots/${op}.json`, import.meta.url), "utf8")) as Recorded;
+/**
+ * The family each recorded licence note belongs to (the register's rows: the Hamburg car parks, KVB, the short-duration
+ * roadworks, Saxony's closures, Baden-Württemberg's RVWD). The recording (API 2.1.4) predates `meta.notesByFamily`,
+ * which the API fills on every data answer; the world gives it, each note beside its own family's credit line.
+ */
+const NOTE_OWNERS: readonly (readonly [string, string])[] = [
+  ["hh_parkhaeuser", "Free spaces of the Hamburg car parks"],
+  ["kvb_aufzugsstoerung", "Kölner Verkehrs-Betriebe AG provides"],
+  ["roadworks_akd", "Planned short-duration roadworks"],
+  ["sperrinfosys_sn", "The connected traffic authorities"],
+  ["traffic_bw", "Official traffic-warning-service"],
+];
+/** `meta.notesByFamily` of a recorded answer: each of its notes under its family, when the answer credits that family. */
+export function notesByFamilyOf(r: Recorded): Record<string, { condition: string[]; purpose: string[] }> {
+  const credited = new Set(r.meta.attribution.map((a) => a.family));
+  const out: Record<string, { condition: string[]; purpose: string[] }> = {};
+  for (const n of r.meta.notes.condition) {
+    const family = NOTE_OWNERS.find(([, head]) => n.startsWith(head))?.[0];
+    if (family === undefined) throw new Error(`the world knows no family of the recorded note "${n.slice(0, 40)}…"`);
+    if (credited.has(family)) (out[family] ??= { condition: [], purpose: [] }).condition.push(n);
+  }
+  return out;
+}
+const GERMANY_NOTES = { notesByFamily: notesByFamilyOf(recorded("getNationalSummary")) };
+/** The register's note of a family (KVB's covers both its fault files), or none. */
+const noteOf = (family: string): string | undefined => {
+  const owner = family.startsWith("kvb_") ? "kvb_aufzugsstoerung" : family;
+  return GERMANY_NOTES.notesByFamily[owner]?.condition[0];
+};
+/**
+ * The notes of an answer the world credits itself (its own `attribution`): each credited family's note under it, and
+ * `meta.notes` the same notes, never a recorded answer's notes of families this answer does not credit.
+ */
+function ownNotes(attribution: readonly unknown[]): { notesByFamily: Record<string, { condition: string[]; purpose: string[] }>; notes: { condition: string[]; purpose: string[] } } {
+  const families = attribution.flatMap((a) => (typeof a === "object" && a !== null && typeof (a as { family?: unknown }).family === "string" ? [(a as { family: string }).family] : []));
+  const byFamily = Object.fromEntries(families.flatMap((f) => { const n = noteOf(f); return n === undefined ? [] : [[f, { condition: [n], purpose: [] as string[] }]]; }));
+  return { notesByFamily: byFamily, notes: { condition: [...new Set(Object.values(byFamily).flatMap((n) => n.condition))], purpose: [] } };
+}
+const MOTORWAYS_NOTES = { notesByFamily: notesByFamilyOf(recorded("listMotorways")) };
+
 /** The keyed answer for a request, or undefined to leave it to the mock. */
 /**
  * The time of a road read the world plants its rows for (parking, charging): read just now, as the conditions' Stand
@@ -162,7 +204,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   if (cat !== null) return catalogue(cat[1]!, q);
   if (path === "/v1/motorways") {
     const rows = listMotorways(q);
-    return rows === undefined ? undefined : { data: rows, meta: NO_NOTES };
+    return rows === undefined ? undefined : { data: rows, meta: MOTORWAYS_NOTES };
   }
   if (path === "/v1/map/layers/motorways") return wrap(mapMotorways());
   if (path === "/v1/map/layers/rail-stations") return { data: RAIL_STATIONS, meta: { attribution: attributionOf({ sources: ["db_stada"] }) } };
@@ -182,7 +224,9 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   if (st !== null) {
     const id = decodeURIComponent(st[1]!);
     const data = st[2] === "page" ? stationPage(id) : st[2] === "facilities" ? stationFacilities(id, q) : stationDepartures(id, q);
-    return data === null ? { status: 404, data: null } : { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+    if (data === null) return { status: 404, data: null };
+    const attribution = attributionOf(data);
+    return { data, meta: { ...ownNotes(attribution), attribution } };
   }
   if (path === "/v1/parking-options") {
     const rows = parkingOptions(q);
@@ -213,6 +257,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   if (path === "/v1/fuel/national") return { merge: true, data: {}, meta: { credits: attributionOf({ sources: ["tankerkoenig"] }) } };
   // the home's national answer: the example's, its jams tile answered
   if (path === "/v1/germany/now") return { merge: true, data: { topics: germanyNowTopics() } };
+  if (path === "/v1/germany") return { merge: true, data: {}, meta: GERMANY_NOTES };
   // #1081: the place reads' charging world (`api-world-energy.ts`), the API's filter kept as it keeps it
   if (path === "/v1/charging-options") {
     const c = chargingOptions(q);
@@ -256,13 +301,22 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   if (path === "/v1/stations") {
     const data = stationsNear(q);
-    if (data !== undefined) return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+    if (data !== undefined) {
+      const attribution = attributionOf(data);
+      return { data, meta: { ...ownNotes(attribution), attribution } };
+    }
   }
   if (path === "/v1/stop-boards") {
     const data = stopBoards(q);
     // Release B: a stop's survey is credited by its source family (`include=survey`, `stops[].survey.source`)
-    const surveyed = ((data?.["stops"] ?? []) as readonly Record<string, unknown>[]).flatMap((s) => (typeof s["survey"] === "object" && s["survey"] !== null ? [(s["survey"] as Record<string, unknown>)["source"]] : []));
-    return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf([data, { sources: surveyed }]) } };
+    const surveyed = ((data?.["stops"] ?? []) as readonly Record<string, unknown>[]).flatMap((s) => [
+      ...(typeof s["survey"] === "object" && s["survey"] !== null ? [(s["survey"] as Record<string, unknown>)["source"]] : []),
+      // Release B: a stop's units by their families (`include=facilities`, `stops[].facilities.facilities[].sourceFamily`)
+      ...(typeof s["facilities"] === "object" && s["facilities"] !== null ? ((s["facilities"] as { facilities?: readonly Record<string, unknown>[] }).facilities ?? []).map((u) => u["sourceFamily"]) : []),
+    ]);
+    if (data === undefined) return undefined;
+    const attribution = attributionOf([data, { sources: surveyed }]);
+    return { data, meta: { ...ownNotes(attribution), attribution } };
   }
   // Release B: the road card's lorry networks (`include=lorry`) over the mock's recorded road answer, credited beside it;
   // #1085 AC 2: at Berlin's point its own rows (a city row, an Autobahn GmbH row), credited by their families

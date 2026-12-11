@@ -19,6 +19,7 @@ let shell: ChildProcess;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
+  // the API's Release B: each departure row with its route's colours (`lineColor`, `lineTextColor`)
   api = await startApiStandIn();
   shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();

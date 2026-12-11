@@ -9,7 +9,7 @@ import { all, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
-import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
+import { NEEDS, PLACE_CARD_ORDER, PLACE_LIMITS, PLACE_RINGS_M, PLACE_SHOWN, placeCardsArea, placeCardsNow, readPlaceCards, renderPlaceCards, type PlaceCardReads, STOP_BOARD_INCLUDE } from "../src/blocks/place-cards.js";
 import { distanceText } from "../src/blocks/place-fuel.js";
 import { t } from "../src/i18n/index.js";
 import { placeFuelScript } from "../src/lib/place-fuel.js";
@@ -113,7 +113,8 @@ describe("the place cards from the API", () => {
     expect(q("listRoadConditions")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.roads), limit: String(PLACE_LIMITS.roads), lang: "de" }]);
     expect(q("listParkingOptions").map((x) => x["kind"] ?? "")).toEqual(["", "truck", "rest_area"]);
     expect(q("listNearby")[0]?.["categories"], "the junctions, the nearest motorways with their lamps, the needs").toBe(["junction", "motorways", ...NEEDS].join(","));
-    expect(q("listStopBoards")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.stops), lang: "de" }]);
+    // #1147: with each stop's lifts and escalators, for its "Ausstattung" disclosure
+    expect(q("listStopBoards")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.stops), include: STOP_BOARD_INCLUDE, lang: "de" }]);
     expect(m.calls.map((c) => c.url.pathname)).toContain("/v1/places/koeln/neighbours");
   });
 

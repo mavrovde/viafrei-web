@@ -19,7 +19,7 @@ import { stationPath } from "../site/stations.js";
 import { t } from "../i18n/index.js";
 import { searchForm, stationTopError } from "../lib/station-top.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { atOf, berlinWhen, contextOf, creditsOf, readBlock, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, homeSourcesFoot, readBlock, type BlockRead } from "./common.js";
 import type { BlockHtml } from "./motorway-top.js";
 
 export const STATION_TOP_MAX = 5;
@@ -86,8 +86,8 @@ export function renderStationTop(lang: Lang, r: BlockRead | null, total: number 
   const all = `<p class="station-top__cta"><a class="btn btn--primary" href="${esc(pathFor("stations", lang))}">${esc(ctaText)} →</a></p>`;
   if (r === null) return { html: stationTopError(lang), state: "error" };
   const search = searchForm(lang);
-  // prod 0.11.7 (the digest's station-top) writes every credit line in the foot, none folded under "Quellen und Lizenzen"
-  const foot = `<footer class="station-top__foot">${creditsOf(contextOf(lang, r))}</footer>`;
+  // the home's credit layout (0.11.7): the "Daten:" line, every line and note under "Quellen und Lizenzen"
+  const foot = `<footer class="station-top__foot">${homeSourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
   const stand = standOf(lang, r);
   if (rows.length === 0) {
     const quiet = stand === null ? c.noneNoLive : fill(c.none, { t: stand });

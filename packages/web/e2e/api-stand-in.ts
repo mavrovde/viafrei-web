@@ -19,7 +19,7 @@ import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
-import { attributionOf, recordedLicenceUrl, servedCredits } from "./api-world-station.js";
+import { attributionOf, recordedLicenceUrl, servedCredits, withRouteColours } from "./api-world-station.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
 export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
@@ -237,7 +237,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           const mocked = (await r.json()) as Envelope;
           const url = new URL(req.url ?? "/", API_BASE);
           const world = r.status !== 200 ? mocked : url.pathname === "/v1/place-cards" ? bundleWithWorld(mocked, url.searchParams) : withWorld(mocked, url.pathname, url.searchParams);
-          const spotted = world === null || r.status !== 200 ? world : withSpots(world, url.pathname, url.searchParams, o.spots ?? []);
+          const spotted0 = world === null || r.status !== 200 ? world : withSpots(world, url.pathname, url.searchParams, o.spots ?? []);
+          // Release B (96a85c80): each departure row with its route's colours
+          const spotted = spotted0 === null ? spotted0 : { ...spotted0, data: withRouteColours(spotted0.data) };
           // `roads: "empty"`: the API holds no road — an empty catalogue, and every road's situations an empty list
           const body = spotted === null || !roadRead || o.roads !== "empty" || typeof spotted.data !== "object" || spotted.data === null ? spotted : { ...spotted, data: { ...(spotted.data as object), items: [], ...("total" in (spotted.data as object) ? { total: 0 } : {}) } };
           if (body === null) {

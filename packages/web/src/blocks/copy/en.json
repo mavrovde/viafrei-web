@@ -1024,7 +1024,14 @@
         "stepFreeYes": "step-free",
         "stepFreePartial": "partly step-free"
       },
-      "facilities": "Facilities"
+      "facilities": "Facilities",
+      "facility": {
+        "elevator": "Lifts",
+        "escalator": "Escalators",
+        "travelator": "Moving walkways",
+        "other": "Other units"
+      },
+      "outOfService": "out of service"
     },
     "needs": {
       "lead": "The nearest within {d}, according to OpenStreetMap",
