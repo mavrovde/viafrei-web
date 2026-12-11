@@ -679,6 +679,8 @@ function senseOfCompass(js: readonly { readonly lat: number; readonly lon: numbe
 const GEMEINDE_CENTROIDS: Readonly<Record<string, { readonly name: string; readonly lat: number; readonly lon: number }>> = {
   "06611000": { name: "Kassel", lat: 51.315, lon: 9.4875 },
   "14612000": { name: "Dresden", lat: 51.05, lon: 13.74 },
+  // the header's chosen place on a motorway page (#1153: "Köln" picked on the A7), at the world's Köln point
+  "05315000": { name: "Köln", lat: 50.96, lon: 6.98 },
 };
 
 /**
