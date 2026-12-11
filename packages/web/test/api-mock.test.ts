@@ -252,7 +252,7 @@ describe("the site's client against the API's document", () => {
   });
 
   it("adds a field the contract serves and the recording predates: declared by the contract, never proposed", () => {
-    expect(Object.keys(UNRECORDED.fields).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "BoardWindow.choices", "ChargingSite.bay", "ChargingSite.sourceEnded", "ChargingSite.terms", "Departure.origin", "FuelStation.address", "FuelStation.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "RoadSituation.state", "RoadSituation.town", "StateConditionsData.roads", "Station.slug", "StopBoard.alerts", "StopBoard.lines", "StopBoard.slug", "SummaryCount.spaces"]);
+    expect(Object.keys(UNRECORDED.fields).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "BoardWindow.choices", "ChargingFamilySummary.register", "ChargingSite.bay", "ChargingSite.sourceEnded", "ChargingSite.terms", "Departure.origin", "FuelStation.address", "FuelStation.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "RoadSituation.state", "RoadSituation.town", "StateConditionsData.roads", "Station.slug", "StopBoard.alerts", "StopBoard.lines", "StopBoard.slug", "SummaryCount.spaces"]);
     const schemas = (RELEASED.components?.schemas ?? {}) as Readonly<Record<string, Schema>>;
     for (const k of Object.keys(UNRECORDED.fields)) {
       const [schema, field] = k.split(".");

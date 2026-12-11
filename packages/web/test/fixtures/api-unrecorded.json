@@ -3222,6 +3222,19 @@
         "values": {},
         "otherwise": null
       }
+    },
+    "ChargingFamilySummary.register": {
+      "description": "True for a periodic register (the Bundesnetzagentur's Ladesäulenregister, a monthly file) rather than a live source: the site's home leaves it out of its charging count, as one freshness window would show it stale most of every month.",
+      "x-example": {
+        "summary": "SYNTHETIC: the recorded register row (the Bundesnetzagentur's monthly file) marked as the contract marks it; every live source false",
+        "operationId": "getNationalSummary",
+        "rows": "data.charging",
+        "by": "sourceFamily",
+        "values": {
+          "bnetza_lsr": true
+        },
+        "otherwise": false
+      }
     }
   },
   "keys": {
