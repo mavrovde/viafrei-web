@@ -44,8 +44,17 @@ function withWorld(body: Envelope, path: string, q: URLSearchParams): Envelope |
  */
 function roadReadNow(body: Envelope, path: string): Envelope {
   if (!/^\/v1\/motorways\/A\d+\/[a-z-]+$/u.test(path) || body.meta === undefined) return body;
-  const t = new Date().toISOString();
-  return { ...body, meta: { ...body.meta, asOf: t, generatedAt: t } };
+  const now = Date.now();
+  const t = new Date(now).toISOString();
+  // the announced closures' window moves with it, as long after the read as it was in the example (its days unchanged)
+  const was = Date.parse(String(body.meta.asOf ?? body.meta.generatedAt ?? ""));
+  const data = body.data as { roadStatus?: { windowEnd?: string | null } | null } | null;
+  const end = data?.roadStatus?.windowEnd;
+  const shifted =
+    typeof end === "string" && Number.isFinite(was) && data !== null && data.roadStatus
+      ? { ...data, roadStatus: { ...data.roadStatus, windowEnd: new Date(now + (Date.parse(end) - was)).toISOString() } }
+      : body.data;
+  return { ...body, data: shifted, meta: { ...body.meta, asOf: t, generatedAt: t } };
 }
 
 function worldOver(body: Envelope, keyed: NonNullable<ReturnType<typeof worldAnswer>>): Envelope {
