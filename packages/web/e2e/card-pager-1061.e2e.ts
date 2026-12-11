@@ -1,8 +1,12 @@
 /**
  * #1061 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (no database,
- * no network). The card pager itself is gone: the API's cards carry their whole list (the motorway cards fold every
- * row in place, `motorway-layers.ts`), as prod's v0.11.7 rendered them, and 0efe9a4 retired the `/fragment/more` card
- * route; a stop's departures fold is the one pager left (`place-departures-938.e2e.ts`).
+ * no network), at production scale (#1064).
+ *
+ *  - the motorway card pager (`motorway-card-pager.ts`), as prod's v0.11.7 paged the motorway cards: a card shows its
+ *    first 12 rows and the fold; the fold's steps from `/fragment/more`, chained, give every row once, in the order the
+ *    no-script `?<card>=N` page lists them; opening the fold in a browser loads the next rows and moves focus there; the
+ *    no-script page is a variant (noindex). A place card carries no pager (row #14); a stop's departures fold is
+ *    `place-departures-938.e2e.ts`'s.
  *
  *  - the page-wide sweep (`entry-sweep.ts`): every entry says where, a placed entry carries its map links — over the
  *    motorway pages and the Köln place page, and over a planted page with one where line removed, which it refuses.
@@ -64,4 +68,63 @@ describe("the page-wide entry sweep (#1061)", () => {
     const noMap = html.replace(placed!, placed!.replace(/<span class="entry__l entry__src">[\s\S]*?<\/span>$/u, '<span class="entry__l entry__src">x</span>'));
     expect(sweepEntries(noMap).placedNoMap.length).toBeGreaterThan(0);
   }, 30_000);
+});
+
+describe("the motorway card pager (#1061, as prod 0.11.7)", () => {
+  const get = async (path: string): Promise<string> => (await fetch(`${BASE}${path}`)).text();
+  const card = (html: string, kind: string): string => {
+    const at = html.indexOf(`id="mwk-${kind}"`);
+    return at < 0 ? "" : html.slice(at, html.indexOf("</section>", at));
+  };
+  const rowIds = (html: string): string[] => [...html.matchAll(/<li id="(mw-pk\d+)"/gu)].map((m) => m[1]!);
+  const unesc = (s: string): string => s.replace(/&amp;/gu, "&");
+
+  it("the A7's parking card shows its first 12 rows and the fold; the steps, chained, give every row once, as the no-script page lists them", async () => {
+    const html = await get("/de/autobahn/a7");
+    const parking = card(html, "parking");
+    expect(rowIds(parking).length).toBe(12);
+    const more = /<details class="pcard__more pager" data-more="([^"]+)"/u.exec(parking)?.[1];
+    expect(more, "the parking card's fold").toBeDefined();
+    const n = Number(/[?&]n=(\d+)/u.exec(unesc(more!))?.[1]);
+    expect(n).toBeGreaterThan(24);
+    expect(parking).toContain(`Nächste 12 (13–24 von ${String(n)})`);
+    expect(parking).toContain('<a href="?parking=2" rel="nofollow">');
+    const seen = [...rowIds(parking)];
+    let next: string | undefined = unesc(more!);
+    for (let step = 0; next !== undefined && step < 20; step += 1) {
+      const r = await fetch(`${BASE}${next}`);
+      expect([r.status, r.headers.get("cache-control"), r.headers.get("x-robots-tag")], next).toEqual([200, "no-store", "noindex, nofollow"]);
+      const body = await r.text();
+      seen.push(...rowIds(body));
+      const m = /<details class="pcard__more pager" data-more="([^"]+)"/u.exec(body)?.[1];
+      next = m === undefined ? undefined : unesc(m);
+      if (next === undefined) expect(body).toContain(`Ende der Liste (${String(n)} Einträge)`);
+    }
+    expect(seen.length).toBe(n);
+    expect(new Set(seen).size).toBe(n);
+    const all = await fetch(`${BASE}/de/autobahn/a7?parking=${String(Math.ceil(n / 12))}`);
+    const allHtml = await all.text();
+    expect(all.status).toBe(200);
+    expect(rowIds(card(allHtml, "parking"))).toEqual(seen);
+    expect(/<meta name="robots" content="([^"]+)"/u.exec(allHtml)?.[1]).toContain("noindex");
+    // the other cards of the no-script page stay paged
+    expect([...card(allHtml, "charging").matchAll(/<li id="mw-ch\d+"/gu)].length).toBeLessThanOrEqual(12);
+  }, 60_000);
+
+  it("a step for a list whose length changed is a 409; a malformed one a 400", async () => {
+    expect((await fetch(`${BASE}/fragment/more?card=parking&lang=de&road=A7&n=9999&from=13`)).status).toBe(409);
+    expect((await fetch(`${BASE}/fragment/more?card=parking&lang=de&road=A7&n=53&from=14`)).status).toBe(400);
+  });
+
+  it("opening the fold in a browser loads the next 12 rows and moves focus to the first of them", async () => {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/de/autobahn/a7`);
+    const rows = page.locator("#mwk-parking li[id^=mw-pk]");
+    expect(await rows.count()).toBe(12);
+    await page.locator("#mwk-parking details.pager > summary").first().click();
+    await page.waitForFunction(() => document.querySelectorAll("#mwk-parking li[id^=mw-pk]").length === 24);
+    expect(await page.evaluate(() => document.activeElement?.id ?? "")).toBe(await rows.nth(12).getAttribute("id"));
+    await ctx.close();
+  }, 60_000);
 });

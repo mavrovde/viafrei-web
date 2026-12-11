@@ -1799,7 +1799,11 @@
     "end": "Tarifeye göre {t} saatine kadar başka kalkış yok",
     "limit": "Sonraki kalkışları ViaFrei ile yapay zekâ asistanınıza sorun",
     "refreshed": "Veriler güncellendi, liste yeniden yüklendi",
-    "failed": "Yüklenemedi – yeniden denemek için tekrar açın"
+    "failed": "Yüklenemedi – yeniden denemek için tekrar açın",
+    "listNext": "Sonraki {k} ({n} içinden {a}–{b})",
+    "listShow": "{a}–{b} arası kayıtları göster",
+    "listEnd": "Listenin sonu ({n} kayıt)",
+    "listLoaded": "{k} kayıt daha yüklendi"
   },
   "fuelRefresh": {
     "refreshed": "Fiyatlar az önce yeniden soruldu.",

@@ -1873,7 +1873,11 @@
     "end": "Pagal tvarkaraštį iki {t} daugiau išvykimų nėra",
     "limit": "Apie kitus išvykimus klauskite savo DI asistento su ViaFrei",
     "refreshed": "Duomenys atnaujinti, sąrašas įkeltas iš naujo",
-    "failed": "Nepavyko įkelti – atidarykite dar kartą ir bandykite iš naujo"
+    "failed": "Nepavyko įkelti – atidarykite dar kartą ir bandykite iš naujo",
+    "listNext": "Kiti {k} ({a}–{b} iš {n})",
+    "listShow": "Rodyti įrašus {a}–{b}",
+    "listEnd": "Sąrašo pabaiga (įrašų: {n})",
+    "listLoaded": "Įkelta dar įrašų: {k}"
   },
   "fuelRefresh": {
     "refreshed": "Kainų ką tik paklausta iš naujo.",

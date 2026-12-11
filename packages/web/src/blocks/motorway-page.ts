@@ -32,6 +32,7 @@ import type { BlockState } from "./motorway-top.js";
 import { mapPart } from "./map-app.js";
 import { cardHtml, freshHtml, layoutCardsHtml, listHtml } from "./motorway-card.js";
 import { readConditionsPages, type ChargingAsk } from "./motorway-pager.js";
+import { pageCard, type CardPaging } from "./motorway-card-pager.js";
 import { chargingCard, fastChargingOf, fuelCard, listMore, nearestJunction, parkingCard, speedCard, stretchReadsOf, truckSpaceOf, youReadsOf } from "./motorway-layers.js";
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
@@ -612,6 +613,8 @@ export async function fetchMotorwayPageFromApi(
     readonly radius?: FormRadius | null;
     /** The position of that render (the around answer's, `PageYou`): the cards keep its rows, the map draws it. */
     readonly you?: PageYou | null;
+    /** The card pager (#1061, `motorway-card-pager.ts`): the cards' first rows and their folds, a `?<card>=N` card opened; absent: every row. */
+    readonly paging?: { readonly open: CardPaging["open"] };
   } = {},
   nowOf: () => Date = () => new Date(),
 ): Promise<MotorwayApiAnswer> {
@@ -668,7 +671,7 @@ export async function fetchMotorwayPageFromApi(
   // the register answered and holds no such road (an address like /autobahn/a999): no page, the index (today's 301),
   // never the degraded page an unread source gets
   if (list !== null && junctionsOf(list, road) === null && cond === null) return { kind: "not-found" };
-  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null);
+  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null, o.paging === undefined ? null : { lang, road, exit: o.segment ?? null, open: o.paging.open });
   return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
 }
 
@@ -916,7 +919,7 @@ export function unlinkAbsentJunctions(html: string): string {
   return html.replace(/<a(?: class="mw-in")? href="#(mw-j-[^"]+)">(.*?)<\/a>/gsu, (all, id: string, inner: string) => (ids.has(id) ? all : inner));
 }
 
-export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null, radius: FormRadius | null = null, you: PageYou | null = null): MotorwayApiAnswer {
+export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayReads, segment: string | undefined, now: Date, indexed = false, find = "", layers: ReadonlySet<string> | null = null, chosen: MotorwayChoice | null = null, radius: FormRadius | null = null, you: PageYou | null = null, paging: CardPaging | null = null): MotorwayApiAnswer {
   const { cond: cond0, list, timeline, weather, roadWeather, places, along = null, exitWays = null, lines = null, speed = null } = reads;
   // a render for a radius: the parking and charging reads hold only the rows the around answer counts (#901)
   const youReads = youReadsOf(you, reads.parking ?? null, reads.carParks ?? null, reads.charging ?? null);
@@ -960,7 +963,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // no corridor — said once, plainly, and no card placed along it (parking, charging, cameras, speed, fuel, towns)
   const noCourse = junctions !== null && junctions.length === 0 && (lines === null || (pathsOf(lines.data).get(road) ?? "") === "");
   const coursed = (xs: readonly string[]): readonly string[] => (noCourse ? [] : xs);
-  const cards = [
+  const allCards = [
     ...(shown("live") ? live.cards : []),
     ...(shown("crossings") ? [crossingsCard(lang, road, crossings, now, stretch !== null)] : []),
     ...(shown("messages") ? by.messages : []),
@@ -976,12 +979,15 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
       speedCard(lang, speed, now),
     ]),
   ];
+  // #1061: each card's first rows and its pager's fold; a render for a position (the around block's) keeps every row
+  const cards = paging === null || you !== null ? allCards : allCards.map((x) => pageCard(x, paging));
   // the page's sources: only the publishers whose rows it shows (today's `#mw-sources`), never every family an answer lists
   const used = usedAttributions({ cond, placed, list, route: js.length > 0, reads: [...(exit === null ? [timeline] : []), ...(ways === "" ? [] : [exitWays]), crossings, weather, roadWeather, places, parking, carParks, charging, speed] });
   const credits = sourcesFoot(lang, creditsOf(contextOf(lang, cond), used));
   const planned = d.roadStatus === null ? null : d.roadStatus.items.filter((x) => x.status === "planned");
-  // the rows the cards render, by their anchors: the map links a mark only to one of them (a capped card's rest has no row)
-  const rendered = new Set([...cards.join("").matchAll(/ id="(mw-(?:pk|ch|rw)\d+)"/gu)].map((m) => m[1]!));
+  // the rows the cards render, by their anchors: the map links a mark only to one of them (a capped card's rest, and the
+  // rows behind a card's pager fold, have no row on the page)
+  const rendered = new Set([...cards.join("").matchAll(/<li id="(mw-[a-z]+\d+)"/gu)].map((m) => m[1]!));
   const map = roadMapHtml(lang, road, { lines, junctions, reports: cond.stale ? [] : placed, cond, parking, charging, roadWeather, warnings: shown("weather") ? weather : null, you, linkable: (anchor) => rendered.has(anchor) }, now);
   // the stretch-and-direction form (#892): an exit page's choice is its own junction, a choice page's the address's
   const formJs = formJunctionsOf(list, road);

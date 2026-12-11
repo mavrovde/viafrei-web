@@ -1799,7 +1799,11 @@
     "end": "Ingen flere afgange før {t} ifølge køreplanen",
     "limit": "Spørg din AI-assistent med ViaFrei om flere afgange",
     "refreshed": "Data opdateret, listen genindlæst",
-    "failed": "Kunne ikke indlæses – åbn igen for at prøve igen"
+    "failed": "Kunne ikke indlæses – åbn igen for at prøve igen",
+    "listNext": "Næste {k} ({a}–{b} af {n})",
+    "listShow": "Vis meddelelser {a}–{b}",
+    "listEnd": "Slut på listen ({n} meddelelser)",
+    "listLoaded": "{k} meddelelser mere indlæst"
   },
   "fuelRefresh": {
     "refreshed": "Priserne er netop blevet hentet på ny.",

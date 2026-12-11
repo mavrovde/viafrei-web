@@ -1799,7 +1799,11 @@
     "end": "No further departures until {t} in the timetable",
     "limit": "Ask your AI assistant with ViaFrei for further departures",
     "refreshed": "Data updated, list reloaded",
-    "failed": "Could not be loaded – open again to retry"
+    "failed": "Could not be loaded – open again to retry",
+    "listNext": "Next {k} ({a}–{b} of {n})",
+    "listShow": "Show entries {a}–{b}",
+    "listEnd": "End of the list ({n} entries)",
+    "listLoaded": "{k} more entries loaded"
   },
   "fuelRefresh": {
     "refreshed": "The prices were just asked for again.",

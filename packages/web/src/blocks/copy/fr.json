@@ -1800,7 +1800,11 @@
     "end": "Aucun autre départ avant {t} selon l’horaire",
     "limit": "Demandez les départs suivants à votre assistant IA avec ViaFrei",
     "refreshed": "Données mises à jour, liste rechargée",
-    "failed": "Chargement impossible – rouvrez pour réessayer"
+    "failed": "Chargement impossible – rouvrez pour réessayer",
+    "listNext": "{k} suivants ({a}–{b} sur {n})",
+    "listShow": "Afficher les entrées {a}–{b}",
+    "listEnd": "Fin de la liste ({n} entrées)",
+    "listLoaded": "{k} entrées supplémentaires chargées"
   },
   "fuelRefresh": {
     "refreshed": "Les prix viennent d’être redemandés.",

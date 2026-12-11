@@ -410,7 +410,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   // the reports' links last: an SVG has no z-index, and a report's target must lie above a site's at the same spot
   // 2.4.8 (#1085 AC 2): every mark whose row this render holds links to it; a row the page does not render, no link
   const linkable = i.linkable ?? ((): boolean => true);
-  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].filter((m) => linkable(m.anchor)).map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.map((m) => linkOf(m.r.anchor, `${esc(word[m.k])}${markWhere(m.r.s)}`, m.p))];
+  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].filter((m) => linkable(m.anchor)).map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.filter((m) => linkable(m.r.anchor)).map((m) => linkOf(m.r.anchor, `${esc(word[m.k])}${markWhere(m.r.s)}`, m.p))];
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
   const counted = (t: string, n: number): string => `${t} (${String(n)})`;
   const kinds = (["closure", "roadworks", "jam"] as const).filter((k) => of(k).length > 0);

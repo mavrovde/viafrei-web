@@ -1840,7 +1840,11 @@
     "end": "Conform orarului, nicio altă plecare până la {t}",
     "limit": "Întrebați asistentul AI cu ViaFrei despre următoarele plecări",
     "refreshed": "Date actualizate, listă reîncărcată",
-    "failed": "Nu s-a putut încărca – deschideți din nou pentru a reîncerca"
+    "failed": "Nu s-a putut încărca – deschideți din nou pentru a reîncerca",
+    "listNext": "Următoarele {k} ({a}–{b} din {n})",
+    "listShow": "Arată intrările {a}–{b}",
+    "listEnd": "Sfârșitul listei ({n} intrări)",
+    "listLoaded": "Încă {k} intrări încărcate"
   },
   "fuelRefresh": {
     "refreshed": "Prețurile tocmai au fost cerute din nou.",

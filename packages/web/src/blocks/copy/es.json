@@ -1800,7 +1800,11 @@
     "end": "No hay más salidas hasta las {t} según el horario",
     "limit": "Pregunte a su asistente de IA con ViaFrei por más salidas",
     "refreshed": "Datos actualizados, lista recargada",
-    "failed": "No se pudo cargar – ábralo de nuevo para reintentar"
+    "failed": "No se pudo cargar – ábralo de nuevo para reintentar",
+    "listNext": "Siguientes {k} ({a}–{b} de {n})",
+    "listShow": "Mostrar entradas {a}–{b}",
+    "listEnd": "Fin de la lista ({n} entradas)",
+    "listLoaded": "{k} entradas más cargadas"
   },
   "fuelRefresh": {
     "refreshed": "Los precios se acaban de volver a consultar.",

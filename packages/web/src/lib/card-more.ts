@@ -5,9 +5,13 @@
  * after it, then the next fold, or the end of the timetable's window, or, after `DEPARTURES_STEPS_MAX` steps, the
  * pointer to the assistant. A step is live and one person's: never kept (no-store), never indexed.
  *
- * Rows #14 (a card's pages) and #21 (a motorway card's pages): the API-rendered cards carry their whole list (the
- * motorway cards fold every row in place) or the main app's first rows, so no page carries a card's pager fold any
- * more and `/fragment/more` answers any other card with a 404.
+ * Row #21, a motorway card's pages (#1061, as prod 0.11.7 paged them): a card on the road page or an exit page shows its
+ * first rows and the pager's fold (`blocks/motorway-card-pager.ts`); opening it asks `/fragment/more?card=<kind>` with
+ * the road, the exit, the list's length and the first row wanted. The route writes the page's cards from the same API
+ * answers the page is written from (`fetchMotorwayPageFromApi`, the site's API cache) and answers that card's next rows
+ * and the next fold, or the end line; 409 when the list's length changed since the page was written (the script reloads
+ * the page). Row #14, a place card's pages: the API-rendered place cards carry the main app's first rows and no fold.
+ * Any other card is no request (400).
  */
 import { esc } from "@viafrei/design";
 import { isLang } from "../i18n/index.js";
@@ -17,6 +21,10 @@ import type { Lang } from "../site/pages.js";
 import { berlinWhen, readBlock } from "../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../blocks/copy.js";
 import { departuresOf, departuresTable } from "../blocks/departures.js";
+import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
+import { cardRowsOf, cardStepHtml, MOTORWAY_CARD_PAGE_SIZE } from "../blocks/motorway-card-pager.js";
+import { MOTORWAY_FILTER_KINDS, type MotorwayFilterKind } from "./motorway-filter.js";
+import { EXIT_SEGMENT } from "./motorway.js";
 
 /** The public route. */
 export const CARD_MORE_ROUTE = "/fragment/more";
@@ -170,10 +178,52 @@ export async function departuresStep(ask: DeparturesAsk, o: CardMoreOptions): Pr
   return table + after;
 }
 
-/** The public route's answer: 200 with the step, 400 for a malformed request (any other card too), 404 for a stop no longer listed, 502 for a failed read. */
+/** A motorway card's step asked for (#1061): the page (its road, its exit), the card, the list's length, the first row wanted. */
+export type MotorwayMoreAsk = { readonly lang: Lang; readonly road: string; readonly exit: string | null; readonly kind: MotorwayFilterKind; readonly n: number; readonly from: number };
+
+/**
+ * The motorway step's request read, or null when it is malformed: `from` is a row a fold asks, one past a whole page
+ * (13, 25, …), so no other value makes a distinct request for a step no fold links (the digest's `pageFromOf`).
+ */
+export function motorwayMoreAskOf(params: URLSearchParams, size: number = MOTORWAY_CARD_PAGE_SIZE): MotorwayMoreAsk | null {
+  const lang = params.get("lang") ?? "";
+  const kind = params.get("card") ?? "";
+  const road = params.get("road") ?? "";
+  const exit = params.get("exit");
+  const n = params.get("n") ?? "";
+  const from = params.get("from") ?? "";
+  if (!isLang(lang) || !(MOTORWAY_FILTER_KINDS as readonly string[]).includes(kind) || !/^A[1-9][0-9]{0,2}$/u.test(road)) return null;
+  if ((exit !== null && !EXIT_SEGMENT.test(exit)) || !/^[1-9][0-9]{0,3}$/u.test(n) || !/^[1-9][0-9]{0,4}$/u.test(from)) return null;
+  const f = Number(from);
+  if (f <= size || (f - 1) % size !== 0 || f > Number(n)) return null;
+  return { lang, road, exit, kind: kind as MotorwayFilterKind, n: Number(n), from: f };
+}
+
+/**
+ * A motorway card's step: the page's cards written from the API's answers (every row), that card's rows from `from`, and
+ * the next fold or the end line. 502 for a page the API did not answer, 404 for a road, exit or card it does not hold,
+ * 409 for a list whose length is no longer the one the page was written with.
+ */
+export async function motorwayStep(ask: MotorwayMoreAsk, o: CardMoreOptions): Promise<{ readonly status: number; readonly html: string }> {
+  const r = await fetchMotorwayPageFromApi(ask.lang, ask.road, o.cache, { timeoutMs: o.timeoutMs, ...(ask.exit === null ? {} : { segment: ask.exit }) }, o.now);
+  if (r.kind === "unavailable") return { status: 502, html: "" };
+  if (r.kind !== "page") return { status: 404, html: "" };
+  const list = cardRowsOf(r.html, ask.kind);
+  if (list === null) return { status: 404, html: "" };
+  if (list.rows.length !== ask.n) return { status: 409, html: "" };
+  return { status: 200, html: cardStepHtml(ask, ask.kind, list, ask.from) };
+}
+
+/** The public route's answer: 200 with the step, 400 for a malformed request (any other card too), 404 for a stop, road or card no longer listed, 409 for a changed list, 502 for a failed read. */
 export async function cardMoreRoute(request: Request, o: CardMoreOptions): Promise<Response> {
   const refuse = (status: number): Response => new Response("", { status, headers: CARD_MORE_HEADERS });
-  const ask = departuresAskOf(new URL(request.url).searchParams);
+  const params = new URL(request.url).searchParams;
+  const mw = motorwayMoreAskOf(params);
+  if (mw !== null) {
+    const step = await motorwayStep(mw, o);
+    return step.status === 200 ? new Response(step.html, { status: 200, headers: CARD_MORE_HEADERS }) : refuse(step.status);
+  }
+  const ask = departuresAskOf(params);
   if (ask === null) return refuse(400);
   const html = await departuresStep(ask, o);
   if (html === null) return refuse(502);

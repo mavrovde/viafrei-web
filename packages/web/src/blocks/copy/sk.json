@@ -1873,7 +1873,11 @@
     "end": "Podľa cestovného poriadku žiadne ďalšie odchody do {t}",
     "limit": "Na ďalšie odchody sa opýtajte svojho AI asistenta s ViaFrei",
     "refreshed": "Údaje aktualizované, zoznam znova načítaný",
-    "failed": "Nepodarilo sa načítať – pre nový pokus otvorte znova"
+    "failed": "Nepodarilo sa načítať – pre nový pokus otvorte znova",
+    "listNext": "Ďalších {k} ({a}–{b} z {n})",
+    "listShow": "Zobraziť záznamy {a}–{b}",
+    "listEnd": "Koniec zoznamu (záznamov: {n})",
+    "listLoaded": "Načítané ďalšie záznamy: {k}"
   },
   "fuelRefresh": {
     "refreshed": "Ceny sa práve znova zistili.",

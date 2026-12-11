@@ -1,0 +1,147 @@
+/**
+ * THE MOTORWAY CARD PAGER (#1061, as prod 0.11.7's digest paged the motorway cards: `pagedListHtml`, `foldAfter`,
+ * `pageFragmentHtml`), from viafrei-api. A card's list on the road page or an exit page shows its first
+ * `MOTORWAY_CARD_PAGE_SIZE` rows; the rest stay out of the first HTML, behind the pager's fold
+ * (`details.pcard__more.pager`, "Nächste 12 (13–24 von N)"). Opening it asks `/fragment/more` for the next rows, which the
+ * site reads from the same API answers the page is written from (`motorwayMoreRoute`), and the next fold inside them,
+ * chained, until "Ende der Liste (N Einträge)". Without a script the fold's body holds a `rel="nofollow"` link to the
+ * page with `?<card>=N`, which renders that card's first N pages in place (a variant: noindex, the bare page its
+ * canonical).
+ *
+ * The page, the fragments and the no-script pages cut one list by one rule: the card's rows as the page's full render
+ * writes them (`cardRowsOf`), sliced by `MOTORWAY_CARD_PAGE_SIZE`, so there is no duplicate and no gap. A step asked for
+ * a list whose length changed since the page was written answers 409: the pager's script says the list was refreshed
+ * and reloads the page.
+ */
+import { esc } from "@viafrei/design";
+import type { Lang } from "../site/pages.js";
+import { SETTINGS } from "../lib/settings.js";
+import { MOTORWAY_FILTER_KINDS, type MotorwayFilterKind } from "../lib/motorway-filter.js";
+import { BLOCKS_COPY, fill } from "./copy.js";
+
+/** Rows a card shows before its fold, and rows a step of the fold loads (`WEB_MOTORWAY_CARD_PAGE_SIZE`). */
+export const MOTORWAY_CARD_PAGE_SIZE = SETTINGS.motorwayCardPageSize;
+/** The pager's route (`/fragment/more`, the one the stop's departures fold asks too). */
+const MORE_ROUTE = "/fragment/more";
+
+/** Where a card's fold asks its next rows: the page's language, road and exit (null on the road's page). */
+export type CardPaging = {
+  readonly lang: Lang;
+  readonly road: string;
+  readonly exit: string | null;
+  /** A no-script `?<card>=N`: that card opened to its first N pages. */
+  readonly open: { readonly kind: MotorwayFilterKind; readonly pages: number } | null;
+};
+
+/** A no-script pager key on a page's address (`?<card>=N`, the first such key, N 2..99), or null. */
+export function cardOpenOf(params: URLSearchParams): CardPaging["open"] {
+  for (const kind of MOTORWAY_FILTER_KINDS) {
+    const v = params.get(kind);
+    if (v !== null && /^(?:[2-9]|[1-9][0-9])$/u.test(v)) return { kind, pages: Number(v) };
+  }
+  return null;
+}
+
+/** The card's list: where it stands in the card (its first `<ul>` to the end of the fold that holds its rest), its class, its rows. */
+export type CardList = { readonly start: number; readonly end: number; readonly cls: string; readonly rows: readonly string[] };
+
+const LIST_OPEN = /<ul class="(pcard__list motorway__list[^"]*)">/u;
+const REST_OPEN = '<details class="pcard__more mwk__more">';
+
+/** The index just past the element of `tag` opening at `at`: its matching close, nested ones counted. */
+function closeOf(html: string, at: number, tag: string): number {
+  const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, "gu");
+  re.lastIndex = at;
+  let depth = 0;
+  for (let m = re.exec(html); m !== null; m = re.exec(html)) {
+    depth += m[1] === "/" ? -1 : 1;
+    if (depth === 0) return m.index + m[0].length;
+  }
+  throw new Error(`an unclosed <${tag}> in a motorway card`);
+}
+
+/** The `<li>` items directly inside `html[from, to)`. */
+function itemsOf(html: string, from: number, to: number): string[] {
+  const out: string[] = [];
+  const re = /<li\b[^>]*>/gu;
+  re.lastIndex = from;
+  for (let m = re.exec(html); m !== null && m.index < to; m = re.exec(html)) {
+    const end = closeOf(html, m.index, "li");
+    out.push(html.slice(m.index, end));
+    re.lastIndex = end;
+  }
+  return out;
+}
+
+/**
+ * A card's list (its first `ul.pcard__list.motorway__list`) and, when the list's rest stands right after it in the
+ * in-place fold (`listMore`), that fold's rows after it: null for a card with no list.
+ */
+export function cardListOf(card: string): CardList | null {
+  const m = LIST_OPEN.exec(card);
+  if (m === null) return null;
+  const start = m.index;
+  let end = closeOf(card, start, "ul");
+  const rows = itemsOf(card, start + m[0].length, end);
+  if (card.startsWith(REST_OPEN, end)) {
+    const restEnd = closeOf(card, end, "details");
+    const inner = LIST_OPEN.exec(card.slice(end, restEnd));
+    if (inner !== null) {
+      const at = end + inner.index;
+      rows.push(...itemsOf(card, at + inner[0].length, closeOf(card, at, "ul")));
+    }
+    end = restEnd;
+  }
+  return { start, end, cls: m[1]!, rows };
+}
+
+const CARD_KIND = /^<section class="pcard mwk[^"]*" id="mwk-([a-z]+)"/u;
+
+/** The rows of the card of `kind` in a page's HTML (its full render), or null when the page holds no such card or list. */
+export function cardRowsOf(page: string, kind: MotorwayFilterKind): CardList | null {
+  const at = page.search(new RegExp(`<section class="pcard mwk[^"]*" id="mwk-${kind}"`, "u"));
+  if (at < 0) return null;
+  return cardListOf(page.slice(at, closeOf(page, at, "section")));
+}
+
+/** The fold's step address: the card's next rows from `from`, for a list of `n` rows. */
+export const cardMoreOf = (p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, from: number, n: number): string =>
+  `${MORE_ROUTE}?card=${kind}&lang=${p.lang}&road=${encodeURIComponent(p.road)}${p.exit === null ? "" : `&exit=${encodeURIComponent(p.exit)}`}&n=${String(n)}&from=${String(from)}`;
+
+/**
+ * The fold after `shown` rows of `total` (the digest's `foldAfter`): the next step's summary and its no-script link; or,
+ * when the list went past one page, its end line; or nothing for a list that fits one page.
+ */
+export function foldAfter(p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, shown: number, total: number, size: number = MOTORWAY_CARD_PAGE_SIZE): string {
+  const c = BLOCKS_COPY[p.lang].pager;
+  if (shown >= total) return total > size ? `<p class="pcard__note pager__end">${esc(fill(c.listEnd, { n: total }))}</p>` : "";
+  const a = shown + 1;
+  const b = Math.min(total, shown + size);
+  const k = b - a + 1;
+  // the page that holds row `a`, which the no-script link opens the card to
+  const page = Math.floor(shown / size) + 1;
+  return (
+    `<details class="pcard__more pager" data-more="${esc(cardMoreOf(p, kind, a, total))}" data-loaded="${esc(fill(c.listLoaded, { k }))}" data-refreshed="${esc(c.refreshed)}" data-failed="${esc(c.failed)}">` +
+    `<summary class="pcard__moresum">${esc(fill(c.listNext, { k, a, b, n: total }))}</summary>` +
+    `<div class="pcard__morebody"><a href="?${kind}=${String(page)}" rel="nofollow">${esc(fill(c.listShow, { a, b }))}</a></div></details>`
+  );
+}
+
+/** One card with its list paged: its first page (or the pages a `?<card>=N` opened) and the fold; a card with no longer list as it was. */
+export function pageCard(card: string, p: CardPaging, size: number = MOTORWAY_CARD_PAGE_SIZE): string {
+  const kind = CARD_KIND.exec(card)?.[1] as MotorwayFilterKind | undefined;
+  if (kind === undefined || !(MOTORWAY_FILTER_KINDS as readonly string[]).includes(kind)) return card;
+  const list = cardListOf(card);
+  if (list === null || list.rows.length <= size) return card;
+  const pages = p.open?.kind === kind ? p.open.pages : 1;
+  const shown = Math.min(list.rows.length, size * pages);
+  const paged = `<ul class="${list.cls}">${list.rows.slice(0, shown).join("")}</ul>${foldAfter(p, kind, shown, list.rows.length, size)}`;
+  return card.slice(0, list.start) + paged + card.slice(list.end);
+}
+
+/** A step of the fold: rows `from`..`from + size - 1` of the list, then the next fold or the end line ("" past the end). */
+export function cardStepHtml(p: Pick<CardPaging, "lang" | "road" | "exit">, kind: MotorwayFilterKind, list: CardList, from: number, size: number = MOTORWAY_CARD_PAGE_SIZE): string {
+  const page = list.rows.slice(from - 1, from - 1 + size);
+  if (page.length === 0) return "";
+  return `<ul class="${list.cls}">${page.join("")}</ul>${foldAfter(p, kind, from - 1 + page.length, list.rows.length, size)}`;
+}

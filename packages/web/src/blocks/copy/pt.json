@@ -1800,7 +1800,11 @@
     "end": "Sem mais partidas até às {t} segundo o horário",
     "limit": "Pergunte ao seu assistente de IA com o ViaFrei pelas partidas seguintes",
     "refreshed": "Dados atualizados, lista recarregada",
-    "failed": "Não foi possível carregar – abra de novo para tentar outra vez"
+    "failed": "Não foi possível carregar – abra de novo para tentar outra vez",
+    "listNext": "Próximas {k} ({a}–{b} de {n})",
+    "listShow": "Mostrar entradas {a}–{b}",
+    "listEnd": "Fim da lista ({n} entradas)",
+    "listLoaded": "Mais {k} entradas carregadas"
   },
   "fuelRefresh": {
     "refreshed": "Os preços acabaram de ser consultados de novo.",

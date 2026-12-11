@@ -1847,7 +1847,11 @@
     "end": "Podle jízdního řádu žádné další odjezdy do {t}",
     "limit": "Na další odjezdy se zeptejte svého AI asistenta s ViaFrei",
     "refreshed": "Data aktualizována, seznam znovu načten",
-    "failed": "Nepodařilo se načíst – pro nový pokus otevřete znovu"
+    "failed": "Nepodařilo se načíst – pro nový pokus otevřete znovu",
+    "listNext": "Dalších {k} ({a}–{b} z {n})",
+    "listShow": "Zobrazit záznamy {a}–{b}",
+    "listEnd": "Konec seznamu (záznamů: {n})",
+    "listLoaded": "Načteno dalších záznamů: {k}"
   },
   "fuelRefresh": {
     "refreshed": "Ceny byly právě znovu zjištěny.",

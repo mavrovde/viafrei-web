@@ -1799,7 +1799,11 @@
     "end": "Keine weiteren Abfahrten bis {t} laut Fahrplan",
     "limit": "Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen",
     "refreshed": "Daten aktualisiert, Liste neu geladen",
-    "failed": "Konnte nicht geladen werden – zum erneuten Versuch noch einmal öffnen"
+    "failed": "Konnte nicht geladen werden – zum erneuten Versuch noch einmal öffnen",
+    "listNext": "Nächste {k} ({a}–{b} von {n})",
+    "listShow": "Einträge {a}–{b} anzeigen",
+    "listEnd": "Ende der Liste ({n} Einträge)",
+    "listLoaded": "{k} weitere Einträge geladen"
   },
   "fuelRefresh": {
     "refreshed": "Die Preise wurden eben neu abgefragt.",

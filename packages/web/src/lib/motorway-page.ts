@@ -24,6 +24,7 @@ import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "../blo
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";
 import { chargingAskOf, pagerPagesOf } from "../blocks/motorway-pager.js";
+import { cardOpenOf, type CardPaging } from "../blocks/motorway-card-pager.js";
 import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
 import { MOTORWAY_FILTER_KINDS } from "./motorway-filter.js";
 import { EXIT_SEGMENT, MOTORWAY_LAYERS, motorwayIndexChoice, motorwaySearchText, motorwayViewQuery } from "./motorway.js";
@@ -109,10 +110,11 @@ function exitSegmentOf(segments: readonly string[]): string | null {
 }
 
 /** The bare road page or an exit page from the API, with the exit's place cards read at its junction's point. */
-async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null): Promise<MotorwayPageAnswer> {
+async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, api: MotorwayApiPath, find: string | null = null, open: CardPaging["open"] = null): Promise<MotorwayPageAnswer> {
   const timeout = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
   // an exit page's robots: index exactly when the API's exit catalogue lists it (the exit file's list), read beside the page
-  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
+  // the cards' pager (#1061): their first rows, a `?<card>=N` card opened to its first N pages
+  const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, paging: { open }, ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   // an exit the road does not hold is the road's page; a road the register does not hold is the index
   if (r.kind === "not-found") return { kind: "redirect", to: exit === null ? pathFor("motorways", lang) : motorwayPath(lang, road) };
@@ -141,13 +143,18 @@ async function apiChoicePage(lang: Lang, road: string, segments: readonly string
   const choice = { ...segmentsAsk(segments), from: params.get("from"), to: params.get("to"), dir: params.get("dir") };
   const layers = params.get("f") === "1" ? new Set<string>(MOTORWAY_LAYERS.filter((l) => params.getAll("layer").includes(l))) : null;
   const find = motorwaySearchText(params);
+  const charging = chargingAskOf(params);
+  // the road's own rows (no stretch, no charging filter) are paged as the bare page's (#1061): its fold's steps read that page
+  const paged = segments.length === 0 && Object.keys(charging).length === 0;
   const r = await fetchMotorwayPageFromApi(lang, road, api.cache, {
+    ...(paged ? { paging: { open: cardOpenOf(params) } } : {}),
     ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }),
     choice,
     layers,
     ...(find === "" ? {} : { find }),
-    pages: pagerPagesOf(params),
-    charging: chargingAskOf(params),
+    // a paged page's `?<card>=N` opens its card's rows; a stretch's reads the conditions' further pages by the API's cursor
+    pages: paged ? 1 : pagerPagesOf(params),
+    charging,
   });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   if (r.kind === "not-found") return { kind: "redirect", to: pathFor("motorways", lang) };
@@ -169,7 +176,7 @@ export async function resolveMotorwayPage(lang: Lang, raw: string, rest: string 
   // an exit page asks its junction's cards beside the page, under the same deadline; with a query it is a variant of it
   const exit = exitSegmentOf(segments);
   if (exit !== null) {
-    const p = await apiMotorwayPage(lang, a.road, exit, api);
+    const p = await apiMotorwayPage(lang, a.road, exit, api, null, cardOpenOf(params));
     return p.kind === "page" && keys.length > 0 ? { ...p, variant: true } : p;
   }
   // the road page's search (`?find=`, today's box) is the bare page's own

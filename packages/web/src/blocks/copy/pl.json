@@ -1881,7 +1881,11 @@
     "end": "Według rozkładu brak kolejnych odjazdów do {t}",
     "limit": "O kolejne odjazdy zapytaj swojego asystenta AI z ViaFrei",
     "refreshed": "Dane zaktualizowane, lista wczytana ponownie",
-    "failed": "Nie udało się wczytać – otwórz ponownie, aby spróbować jeszcze raz"
+    "failed": "Nie udało się wczytać – otwórz ponownie, aby spróbować jeszcze raz",
+    "listNext": "Następne {k} ({a}–{b} z {n})",
+    "listShow": "Pokaż wpisy {a}–{b}",
+    "listEnd": "Koniec listy (wpisów: {n})",
+    "listLoaded": "Wczytano kolejne wpisy: {k}"
   },
   "fuelRefresh": {
     "refreshed": "Ceny zostały właśnie pobrane ponownie.",

@@ -1840,7 +1840,11 @@
     "end": "Prema voznom redu nema daljnjih polazaka do {t}",
     "limit": "Za daljnje polaske pitajte svog AI asistenta s ViaFrei",
     "refreshed": "Podaci ažurirani, popis ponovno učitan",
-    "failed": "Nije se moglo učitati – otvorite ponovno za novi pokušaj"
+    "failed": "Nije se moglo učitati – otvorite ponovno za novi pokušaj",
+    "listNext": "Sljedećih {k} ({a}–{b} od {n})",
+    "listShow": "Prikaži unose {a}–{b}",
+    "listEnd": "Kraj popisa (unosa: {n})",
+    "listLoaded": "Učitano još unosa: {k}"
   },
   "fuelRefresh": {
     "refreshed": "Cijene su upravo ponovno zatražene.",
