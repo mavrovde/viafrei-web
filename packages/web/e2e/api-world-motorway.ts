@@ -341,9 +341,10 @@ const positionOf = (road: string, at: { lat: number; lon: number }) => {
 };
 /**
  * RoadSituation of an event or listing row, as the platform states the Autobahn GmbH's records: a warning (it carries a
- * congestion type) a jam, a closure a road closed, roadworks a closed lane; the record's title its headline.
+ * congestion type) a jam, a closure a road closed, roadworks a closed lane; the record's title its headline. Release B:
+ * its Autobahn origin, "closure" for a row of the operator's closure listing, "event" for an event's.
  */
-const situationOf = (r: EventRow | ListingRow, from: string) => {
+const situationOf = (r: EventRow | ListingRow, from: string, autobahnOrigin: "closure" | "event") => {
   const jam = r.kind === "warning";
   const updated = summaryOf(r.road).refreshed_at;
   return {
@@ -351,7 +352,7 @@ const situationOf = (r: EventRow | ListingRow, from: string) => {
     direction: "unknown", directionText: null, location: { lat: r.lat, lon: r.lon }, validity: { from, fromLocal: berlin(from), until: null, untilLocal: null }, lanes: null,
     delayMin: "delay_s" in r && r.delay_s !== null ? Math.round(r.delay_s / 60) : null, lengthM: null, headline: r.title, description: "", textLanguage: "de", subtitle: trim(r.subtitle),
     blocked: r.kind === "closure", closureScope: r.kind === "closure" ? "carriageway" : null, updatedAt: updated, updatedAtLocal: berlin(updated), position: positionOf(r.road, r),
-    sourceFamily: "autobahn", eventKey: `autobahn:${r.ext_id}`, jamEnd: null, town: null, state: null,
+    sourceFamily: "autobahn", autobahnOrigin, eventKey: `autobahn:${r.ext_id}`, jamEnd: null, town: null, state: null,
   };
 };
 /** RoadStatusItem of a listing row: a closure closed, roadworks current, an announced closure planned. */
@@ -388,7 +389,7 @@ export function conditions(road: string): unknown {
     counts: situationsOf(s) === 0 ? [] : [{ sourceFamily: "autobahn", situations: situationsOf(s) }],
     sourceStamps: [{ family: "autobahn", lastCheckedAt: asOf, unchangedSince: asOf, possiblyStale: false }],
     coverage: null,
-    situations: [...events.map((e) => situationOf(e, asOf)), ...listing.map((r) => situationOf(r, r.start_ts))],
+    situations: [...events.map((e) => situationOf(e, asOf, "event")), ...listing.map((r) => situationOf(r, r.start_ts, "closure"))],
     // the fixture had no police or Land message and no counting site on any motorway
     roadWide: { asOf, ...roadWide, police: { jams: 0, closures: 0, restrictions: 0, roadworks: 0, reports: 0 }, measured: null },
     motorway: {
