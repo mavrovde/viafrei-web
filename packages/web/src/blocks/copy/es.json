@@ -973,7 +973,39 @@
         "stand": "andén {p}",
         "noForecast": "sin previsión"
       },
-      "timetable": "horario"
+      "timetable": "horario",
+      "survey": {
+        "label": "Estudio BFRK, sin verificar",
+        "labelChecked": "Estudio BFRK",
+        "labelBy": "estudio de {by}",
+        "lifts": {
+          "one": "{n} ascensor",
+          "other": "{n} ascensores"
+        },
+        "ramps": {
+          "one": "{n} rampa",
+          "other": "{n} rampas"
+        },
+        "guidance": {
+          "one": "{n} andén con franja guía táctil",
+          "other": "{n} andenes con franjas guía táctiles"
+        },
+        "boardingLevel": {
+          "one": "{n} andén con acceso a nivel",
+          "other": "{n} andenes con acceso a nivel"
+        },
+        "boardingLimited": {
+          "one": "{n} andén parcialmente sin escalones",
+          "other": "{n} andenes parcialmente sin escalones"
+        },
+        "boardingNone": {
+          "one": "{n} andén con escalones",
+          "other": "{n} andenes con escalones"
+        },
+        "stepFreeYes": "sin escalones",
+        "stepFreePartial": "parcialmente sin escalones"
+      },
+      "facilities": "Instalaciones"
     },
     "needs": {
       "lead": "Los más cercanos en un radio de {d}, según OpenStreetMap",
@@ -1247,6 +1279,27 @@
         "noOccupancy": "la ciudad no publica la ocupación: no se sabe si hay una plaza libre",
         "onSite": "prevalece la señalización en el lugar"
       }
+    },
+    "lorry": {
+      "head": "Para camiones",
+      "block": "Restricciones para camiones en un radio de {km} km ({who}):",
+      "odblHeld": "base de datos gestionada por separado bajo ODbL 1.0",
+      "more": "Más entradas en el radio: {n}",
+      "moreUnnamed": "de ellas sin calle indicada: {m}",
+      "unnamedOnly": "Entradas en el radio, todas sin calle indicada: {n}",
+      "notAllClear": "Esto no equivale a vía libre: prevalece la señalización in situ.",
+      "priority": "Red prioritaria para camiones: tramo más cercano {d}",
+      "priorityRoads": "Rutas preferentes para camiones en el radio: {roads} (tramo más cercano {d})",
+      "long": "Red autorizada para camiones largos cerca: {roads}",
+      "hamburg2015": "Hamburgo, estado de 2015",
+      "binding": "Lo vinculante es el anexo al § 2, apdo. 1, de la LKWÜberlStVAusnV.",
+      "notice": "El editor indica que los datos no pretenden ser completos ni correctos, no tienen valor jurídico ni oficial y no son aptos para la navegación ni usos similares.",
+      "hbCondition": "Las alturas y pesos de la VMZ Bremen se muestran tal como se publican (leídos el {date}). Solo la señalización en el lugar es vinculante; los datos no sirven para el guiado de rutas. Que falte una entrada no significa que no haya restricción.",
+      "banNote": "Las prohibiciones para camiones se muestran aquí como información, no como asesoramiento jurídico: solo la señalización en el lugar dice a quién y cuándo obliga una prohibición.",
+      "heavyTransport": "Red de transportes especiales: tramo más cercano {d}",
+      "heavyTransportNote": "La red de transportes especiales ayuda a preparar una solicitud en VEMAGS y no es un permiso: un transporte especial necesita su propio permiso o autorización (§ 29, apdo. 3, y § 46, apdo. 1, StVO), y prevalece la señalización en el lugar. La red es la recopilación del LBV de las rutas que más se necesitan; no indica dimensiones, pesos ni cargas por eje permitidos, y la ruta que puede seguir un transporte es la que fija su permiso.",
+      "noneListed": "ninguna restricción para camiones en un radio de {km} km ({who}): esto no equivale a vía libre; prevalece la señalización en el lugar",
+      "direction": "sentido {dir}"
     }
   },
   "board": {

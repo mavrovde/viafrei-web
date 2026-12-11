@@ -254,7 +254,7 @@ export const LATIN_COMMON: readonly string[] = [
 ];
 
 /** International unit symbols, as on road signs and timetables (#235): neutral, and data-dependent, so not under the usage assertion. */
-const UNITS = new Set(["s", "min", "h", "d", "m", "cm", "km", "kW", "km/h", "kWh", "bar"]); // km/h and kWh since #766, cm since #1042 (a platform's height): SI symbols, like kW; bar (a hydrogen pump's pressure, #449): the unit the SI admits beside its own
+const UNITS = new Set(["s", "min", "h", "d", "m", "cm", "km", "kW", "km/h", "kWh", "bar", "t"]); // km/h and kWh since #766, cm since #1042 (a platform's height): SI symbols, like kW; bar (a hydrogen pump's pressure, #449): the unit the SI admits beside its own; t (a lorry weight limit, Release B): the tonne, the same
 const LATIN_OK: Readonly<Record<string, ReadonlySet<string>>> = {
   ru: new Set(LATIN_COMMON),
   uk: new Set(LATIN_COMMON),

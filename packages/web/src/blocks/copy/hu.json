@@ -972,7 +972,39 @@
         "stand": "{p}. kocsiállás",
         "noForecast": "nincs előrejelzés"
       },
-      "timetable": "menetrend"
+      "timetable": "menetrend",
+      "survey": {
+        "label": "BFRK-felmérés, ellenőrizetlen",
+        "labelChecked": "BFRK-felmérés",
+        "labelBy": "felmérte: {by}",
+        "lifts": {
+          "one": "{n} lift",
+          "other": "{n} lift"
+        },
+        "ramps": {
+          "one": "{n} rámpa",
+          "other": "{n} rámpa"
+        },
+        "guidance": {
+          "one": "{n} peron taktilis vezetősávval",
+          "other": "{n} peron taktilis vezetősávval"
+        },
+        "boardingLevel": {
+          "one": "{n} peron szintbeli beszállással",
+          "other": "{n} peron szintbeli beszállással"
+        },
+        "boardingLimited": {
+          "one": "{n} peron részben akadálymentes",
+          "other": "{n} peron részben akadálymentes"
+        },
+        "boardingNone": {
+          "one": "{n} peron nem akadálymentes",
+          "other": "{n} peron nem akadálymentes"
+        },
+        "stepFreeYes": "akadálymentes",
+        "stepFreePartial": "részben akadálymentes"
+      },
+      "facilities": "Felszereltség"
     },
     "needs": {
       "lead": "A legközelebbiek {d} sugarú körben, az OpenStreetMap szerint",
@@ -1246,6 +1278,27 @@
         "noOccupancy": "a város nem tesz közzé foglaltságot — nem ismert, szabad-e egy hely",
         "onSite": "a helyszíni táblák érvényesek"
       }
+    },
+    "lorry": {
+      "head": "Tehergépjárműveknek",
+      "block": "Tehergépjármű-korlátozások {km} km-en belül ({who}):",
+      "odblHeld": "külön vezetett adatbázis, ODbL 1.0 alatt",
+      "more": "További bejegyzések a körzetben: {n}",
+      "moreUnnamed": "ebből utca megadása nélkül: {m}",
+      "unnamedOnly": "Bejegyzések a körzetben, mind utca megadása nélkül: {n}",
+      "notAllClear": "Ez nem jelent szabad utat: a helyszíni jelzések az irányadók.",
+      "priority": "Tehergépjármű-elsőbbségi hálózat: legközelebbi szakasz {d}",
+      "priorityRoads": "Tehergépjármű-elsőbbségi útvonalak a körzetben: {roads} (legközelebbi szakasz {d})",
+      "long": "Hosszú tehergépjárművek pozitív hálózata a közelben: {roads}",
+      "hamburg2015": "Hamburg, 2015-ös állapot",
+      "binding": "A kötelező érvényű a § 2 Abs. 1 LKWÜberlStVAusnV melléklete.",
+      "notice": "A kiadó közli, hogy az adatok nem tartanak igényt teljességre vagy helyességre, nincs jogi vagy hatósági jelentőségük, és nem alkalmasak navigációra vagy hasonló célokra.",
+      "hbCondition": "A VMZ Bremen magasságait és tömegeit közzétett formájukban mutatjuk (beolvasva: {date}). Csak a helyszíni táblák kötelezőek; az adatok nem útvonalvezetésre valók. Egy hiányzó bejegyzés nem jelenti, hogy nincs korlátozás.",
+      "banNote": "A tehergépjármű-tilalmakat itt tájékoztatásként mutatjuk, nem jogi tanácsként: csak a helyszíni táblák mondják meg, kire és mikor vonatkozik egy tilalom.",
+      "heavyTransport": "Túlméretes és nehéz szállítmányok hálózata: legközelebbi szakasz {d}",
+      "heavyTransportNote": "A túlméretes és nehéz szállítmányok hálózata a VEMAGS-ban benyújtott kérelemhez nyújt segítséget, és nem engedély: egy túlméretes vagy nehéz szállítmánynak saját engedély vagy felmentés kell (§ 29 Abs. 3, § 46 Abs. 1 StVO), és a helyszíni táblák érvényesek. A hálózat azoknak az útvonalaknak a gyűjteménye, amelyekre az LBV-nek a leggyakrabban van szüksége; nem ad meg megengedett méreteket, tömegeket vagy tengelyterheléseket, és azt az útvonalat, amelyen egy szállítmány haladhat, az engedélye határozza meg.",
+      "noneListed": "{km} km-en belül nincs nyilvántartott tehergépjármű-korlátozás ({who}) — ez nem jelent veszélyelhárítást, a helyszíni táblák érvényesek",
+      "direction": "irány: {dir}"
     }
   },
   "board": {

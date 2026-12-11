@@ -1001,7 +1001,45 @@
         "stand": "perons {p}",
         "noForecast": "nav prognozes"
       },
-      "timetable": "saraksts"
+      "timetable": "saraksts",
+      "survey": {
+        "label": "BFRK apsekojums, nepārbaudīts",
+        "labelChecked": "BFRK apsekojums",
+        "labelBy": "apsekoja: {by}",
+        "lifts": {
+          "zero": "{n} lifti",
+          "one": "{n} lifts",
+          "other": "{n} lifti"
+        },
+        "ramps": {
+          "zero": "{n} uzbrauktuves",
+          "one": "{n} uzbrauktuve",
+          "other": "{n} uzbrauktuves"
+        },
+        "guidance": {
+          "zero": "{n} peroni ar taktilajām vadlīnijām",
+          "one": "{n} perons ar taktilo vadlīniju",
+          "other": "{n} peroni ar taktilajām vadlīnijām"
+        },
+        "boardingLevel": {
+          "zero": "{n} peroni ar iekāpšanu vienā līmenī",
+          "one": "{n} perons ar iekāpšanu vienā līmenī",
+          "other": "{n} peroni ar iekāpšanu vienā līmenī"
+        },
+        "boardingLimited": {
+          "zero": "{n} peroni daļēji bez pakāpieniem",
+          "one": "{n} perons daļēji bez pakāpieniem",
+          "other": "{n} peroni daļēji bez pakāpieniem"
+        },
+        "boardingNone": {
+          "zero": "{n} peroni ar pakāpieniem",
+          "one": "{n} perons ar pakāpieniem",
+          "other": "{n} peroni ar pakāpieniem"
+        },
+        "stepFreeYes": "bez pakāpieniem",
+        "stepFreePartial": "daļēji bez pakāpieniem"
+      },
+      "facilities": "Aprīkojums"
     },
     "needs": {
       "lead": "Tuvākie {d} rādiusā, pēc OpenStreetMap datiem",
@@ -1280,6 +1318,27 @@
         "noOccupancy": "pilsēta noslogojumu nepublicē — vai vieta ir brīva, nav zināms",
         "onSite": "spēkā ir zīmes uz vietas"
       }
+    },
+    "lorry": {
+      "head": "Kravas automašīnām",
+      "block": "Kravas automašīnu ierobežojumi {km} km rādiusā ({who}):",
+      "odblHeld": "atsevišķi uzturēta datubāze saskaņā ar ODbL 1.0",
+      "more": "Vēl ieraksti rādiusā: {n}",
+      "moreUnnamed": "no tiem bez norādītas ielas: {m}",
+      "unnamedOnly": "Ieraksti rādiusā, visi bez norādītas ielas: {n}",
+      "notAllClear": "Tā nav atļauja: spēkā ir zīmes uz vietas.",
+      "priority": "Kravas automašīnu prioritārais tīkls: tuvākais posms {d}",
+      "priorityRoads": "Kravas automašīnu prioritārie maršruti rādiusā: {roads} (tuvākais posms {d})",
+      "long": "Garo kravas automašīnu atļauto ceļu tīkls tuvumā: {roads}",
+      "hamburg2015": "Hamburga, 2015. gada dati",
+      "binding": "Saistošs ir LKWÜberlStVAusnV § 2 Abs. 1 pielikums.",
+      "notice": "Izdevējs norāda, ka dati nepretendē uz pilnīgumu vai pareizību, tiem nav juridiskas vai oficiālas nozīmes un tie nav piemēroti navigācijai vai līdzīgiem mērķiem.",
+      "hbCondition": "VMZ Bremen augstumi un masas ir parādīti, kā publicēts (nolasīts {date}). Saistošas ir tikai zīmes uz vietas; dati nav paredzēti maršruta vadībai. Ieraksta trūkums nenozīmē, ka ierobežojuma nav.",
+      "banNote": "Kravas automašīnu satiksmes aizliegumi šeit ir parādīti kā informācija, nevis juridiska konsultācija: tikai zīmes uz vietas nosaka, kam un kad aizliegums ir saistošs.",
+      "heavyTransport": "Lielgabarīta un smagsvara pārvadājumu tīkls: tuvākais posms {d}",
+      "heavyTransportNote": "Lielgabarīta un smagsvara pārvadājumu tīkls palīdz ar pieteikumu sistēmā VEMAGS un nav atļauja: lielgabarīta vai smagsvara pārvadājumam vajadzīga sava atļauja vai izņēmuma atļauja (§ 29 Abs. 3, § 46 Abs. 1 StVO), un spēkā ir zīmes uz vietas. Tīkls ir LBV apkopojums ar biežāk vajadzīgajiem maršrutiem; tajā nav norādīti atļautie izmēri, masas vai asu slodzes, un maršrutu, pa kuru pārvadājums drīkst braukt, nosaka tā atļauja.",
+      "noneListed": "{km} km rādiusā ({who}) nav norādīts neviens kravas automašīnu ierobežojums — tas nenozīmē, ka to nav, spēkā ir zīmes uz vietas",
+      "direction": "virziens {dir}"
     }
   },
   "board": {

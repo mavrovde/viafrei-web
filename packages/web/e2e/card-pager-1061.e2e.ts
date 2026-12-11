@@ -22,7 +22,8 @@ let shell: ChildProcess;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  api = await startApiStandIn();
+  // the sweep judges production's heaviest motorway pages: the A1 and the A7 at production scale (#1064)
+  api = await startApiStandIn({ scale: "production" });
   shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);

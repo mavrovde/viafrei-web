@@ -1008,7 +1008,45 @@
         "stand": "nást. {p}",
         "noForecast": "bez prognózy"
       },
-      "timetable": "jízdní řád"
+      "timetable": "jízdní řád",
+      "survey": {
+        "label": "Průzkum BFRK, neověřený",
+        "labelChecked": "Průzkum BFRK",
+        "labelBy": "průzkum: {by}",
+        "lifts": {
+          "one": "{n} výtah",
+          "few": "{n} výtahy",
+          "other": "{n} výtahů"
+        },
+        "ramps": {
+          "one": "{n} rampa",
+          "few": "{n} rampy",
+          "other": "{n} ramp"
+        },
+        "guidance": {
+          "one": "{n} nástupiště s hmatovou vodicí linií",
+          "few": "{n} nástupiště s hmatovou vodicí linií",
+          "other": "{n} nástupišť s hmatovou vodicí linií"
+        },
+        "boardingLevel": {
+          "one": "{n} nástupiště s bezbariérovým nástupem",
+          "few": "{n} nástupiště s bezbariérovým nástupem",
+          "other": "{n} nástupišť s bezbariérovým nástupem"
+        },
+        "boardingLimited": {
+          "one": "{n} nástupiště částečně bezbariérové",
+          "few": "{n} nástupiště částečně bezbariérová",
+          "other": "{n} nástupišť částečně bezbariérových"
+        },
+        "boardingNone": {
+          "one": "{n} nástupiště bez bezbariérového nástupu",
+          "few": "{n} nástupiště bez bezbariérového nástupu",
+          "other": "{n} nástupišť bez bezbariérového nástupu"
+        },
+        "stepFreeYes": "bezbariérové",
+        "stepFreePartial": "částečně bezbariérové"
+      },
+      "facilities": "Vybavení"
     },
     "needs": {
       "lead": "Nejbližší v okruhu {d}, podle OpenStreetMap",
@@ -1287,6 +1325,27 @@
         "noOccupancy": "město nezveřejňuje obsazenost — není známo, zda je místo volné",
         "onSite": "platí značky na místě"
       }
+    },
+    "lorry": {
+      "head": "Pro kamiony",
+      "block": "Omezení pro kamiony v okruhu {km} km ({who}):",
+      "odblHeld": "samostatně vedená databáze pod ODbL 1.0",
+      "more": "Další záznamy v okruhu: {n}",
+      "moreUnnamed": "z toho bez uvedení ulice: {m}",
+      "unnamedOnly": "Záznamy v okruhu, všechny bez uvedení ulice: {n}",
+      "notAllClear": "To není povolení: platí značení na místě.",
+      "priority": "Prioritní síť pro kamiony: nejbližší úsek {d}",
+      "priorityRoads": "Přednostní trasy pro kamiony v okruhu: {roads} (nejbližší úsek {d})",
+      "long": "Síť povolená pro dlouhé kamiony poblíž: {roads}",
+      "hamburg2015": "Hamburk, stav z roku 2015",
+      "binding": "Závazná je příloha k § 2 Abs. 1 LKWÜberlStVAusnV.",
+      "notice": "Vydavatel uvádí, že data si nečiní nárok na úplnost ani správnost, nemají žádný právní ani úřední význam a nejsou vhodná pro navigaci ani podobné účely.",
+      "hbCondition": "Výšky a hmotnosti od VMZ Bremen jsou uvedeny tak, jak byly zveřejněny (načteno {date}). Závazné je jen dopravní značení na místě; data nejsou určena k navádění po trase. Chybějící údaj neznamená, že omezení neexistuje.",
+      "banNote": "Zákazy jízdy kamionů jsou zde jako informace, ne právní poradenství: koho a kdy zákaz zavazuje, říká jen značení na místě.",
+      "heavyTransport": "Síť pro nadrozměrnou a těžkou přepravu: nejbližší úsek {d}",
+      "heavyTransportNote": "Síť pro nadrozměrnou a těžkou přepravu pomáhá při žádosti ve VEMAGS a není povolením: nadrozměrná nebo těžká přeprava potřebuje vlastní povolení či výjimku (§ 29 Abs. 3, § 46 Abs. 1 StVO) a platí značení na místě. Síť je souhrn tras, které LBV nejčastěji potřebuje; neuvádí přípustné rozměry, hmotnosti ani zatížení náprav a trasu, po které smí přeprava jet, určuje její povolení.",
+      "noneListed": "v okruhu {km} km není evidováno žádné omezení pro kamiony ({who}) — to není povolení, platí značení na místě",
+      "direction": "směr {dir}"
     }
   },
   "board": {

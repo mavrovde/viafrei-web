@@ -973,7 +973,39 @@
         "stand": "quai {p}",
         "noForecast": "sans prévision"
       },
-      "timetable": "horaire"
+      "timetable": "horaire",
+      "survey": {
+        "label": "Relevé BFRK, non vérifié",
+        "labelChecked": "Relevé BFRK",
+        "labelBy": "relevé par {by}",
+        "lifts": {
+          "one": "{n} ascenseur",
+          "other": "{n} ascenseurs"
+        },
+        "ramps": {
+          "one": "{n} rampe",
+          "other": "{n} rampes"
+        },
+        "guidance": {
+          "one": "{n} quai avec bande de guidage podotactile",
+          "other": "{n} quais avec bandes de guidage podotactiles"
+        },
+        "boardingLevel": {
+          "one": "{n} quai avec accès de plain-pied",
+          "other": "{n} quais avec accès de plain-pied"
+        },
+        "boardingLimited": {
+          "one": "{n} quai partiellement de plain-pied",
+          "other": "{n} quais partiellement de plain-pied"
+        },
+        "boardingNone": {
+          "one": "{n} quai sans accès de plain-pied",
+          "other": "{n} quais sans accès de plain-pied"
+        },
+        "stepFreeYes": "de plain-pied",
+        "stepFreePartial": "partiellement de plain-pied"
+      },
+      "facilities": "Équipements"
     },
     "needs": {
       "lead": "Les plus proches dans un rayon de {d}, selon OpenStreetMap",
@@ -1247,6 +1279,27 @@
         "noOccupancy": "la ville ne publie aucune occupation — on ne sait pas si une place est libre",
         "onSite": "la signalisation sur place fait foi"
       }
+    },
+    "lorry": {
+      "head": "Pour les poids lourds",
+      "block": "Restrictions poids lourds dans un rayon de {km} km ({who}) :",
+      "odblHeld": "base de données tenue séparément sous ODbL 1.0",
+      "more": "Autres entrées dans le rayon : {n}",
+      "moreUnnamed": "dont sans rue indiquée : {m}",
+      "unnamedOnly": "Entrées dans le rayon, toutes sans rue indiquée : {n}",
+      "notAllClear": "Ce n’est pas un feu vert : la signalisation sur place s’applique.",
+      "priority": "Réseau prioritaire poids lourds : tronçon le plus proche {d}",
+      "priorityRoads": "Itinéraires prioritaires poids lourds dans le rayon : {roads} (tronçon le plus proche {d})",
+      "long": "Réseau autorisé aux camions longs à proximité : {roads}",
+      "hamburg2015": "Hambourg, état 2015",
+      "binding": "Ce qui fait foi est l’annexe au § 2, al. 1, de la LKWÜberlStVAusnV.",
+      "notice": "L’éditeur indique que les données ne prétendent être ni complètes ni exactes, n’ont aucune valeur juridique ou officielle et ne conviennent pas à la navigation ou à des usages similaires.",
+      "hbCondition": "Les hauteurs et poids de la VMZ Bremen sont affichés tels que publiés (lus le {date}). Seule la signalisation sur place est contraignante ; les données ne servent pas au guidage. L’absence d’entrée ne signifie pas l’absence de restriction.",
+      "banNote": "Les interdictions poids lourds sont affichées ici à titre d’information, pas de conseil juridique : seule la signalisation sur place indique qui est concerné par une interdiction et quand.",
+      "heavyTransport": "Réseau des transports exceptionnels : tronçon le plus proche {d}",
+      "heavyTransportNote": "Le réseau des transports exceptionnels aide à préparer une demande dans VEMAGS et ne vaut pas autorisation : un transport exceptionnel nécessite sa propre autorisation ou dérogation (§ 29, al. 3, § 46, al. 1, StVO), et la signalisation sur place fait foi. Ce réseau est la compilation par le LBV des itinéraires les plus souvent demandés ; il n’indique aucune dimension, aucun poids ni aucune charge à l’essieu autorisés, et l’itinéraire qu’un transport peut emprunter est celui que fixe son autorisation.",
+      "noneListed": "aucune restriction poids lourds répertoriée dans un rayon de {km} km ({who}) — ce n’est pas un feu vert, la signalisation sur place fait foi",
+      "direction": "direction {dir}"
     }
   },
   "board": {

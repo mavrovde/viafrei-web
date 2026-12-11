@@ -1025,7 +1025,51 @@
         "stand": "peronas {p}",
         "noForecast": "nėra prognozės"
       },
-      "timetable": "tvarkaraštis"
+      "timetable": "tvarkaraštis",
+      "survey": {
+        "label": "BFRK apžiūra, nepatikrinta",
+        "labelChecked": "BFRK apžiūra",
+        "labelBy": "apžiūrėjo: {by}",
+        "lifts": {
+          "one": "{n} liftas",
+          "few": "{n} liftai",
+          "many": "{n} lifto",
+          "other": "{n} liftų"
+        },
+        "ramps": {
+          "one": "{n} pandusas",
+          "few": "{n} pandusai",
+          "many": "{n} panduso",
+          "other": "{n} pandusų"
+        },
+        "guidance": {
+          "one": "{n} peronas su taktiline orientavimo juosta",
+          "few": "{n} peronai su taktilinėmis orientavimo juostomis",
+          "many": "{n} perono su taktilinėmis orientavimo juostomis",
+          "other": "{n} peronų su taktilinėmis orientavimo juostomis"
+        },
+        "boardingLevel": {
+          "one": "{n} peronas su įlipimu be pakopos",
+          "few": "{n} peronai su įlipimu be pakopos",
+          "many": "{n} perono su įlipimu be pakopos",
+          "other": "{n} peronų su įlipimu be pakopos"
+        },
+        "boardingLimited": {
+          "one": "{n} peronas iš dalies be laiptų",
+          "few": "{n} peronai iš dalies be laiptų",
+          "many": "{n} perono iš dalies be laiptų",
+          "other": "{n} peronų iš dalies be laiptų"
+        },
+        "boardingNone": {
+          "one": "{n} peronas nepasiekiamas be laiptų",
+          "few": "{n} peronai nepasiekiami be laiptų",
+          "many": "{n} perono nepasiekiama be laiptų",
+          "other": "{n} peronų nepasiekiama be laiptų"
+        },
+        "stepFreeYes": "be laiptų",
+        "stepFreePartial": "iš dalies be laiptų"
+      },
+      "facilities": "Įranga"
     },
     "needs": {
       "lead": "Artimiausi {d} spinduliu, pagal OpenStreetMap",
@@ -1306,6 +1350,27 @@
         "noOccupancy": "miestas užimtumo neskelbia — ar vieta laisva, nežinoma",
         "onSite": "galioja ženklai vietoje"
       }
+    },
+    "lorry": {
+      "head": "Sunkvežimiams",
+      "block": "Sunkvežimių ribojimai {km} km spinduliu ({who}):",
+      "odblHeld": "atskirai tvarkoma duomenų bazė pagal ODbL 1.0",
+      "more": "Daugiau įrašų spinduliu: {n}",
+      "moreUnnamed": "iš jų be nurodytos gatvės: {m}",
+      "unnamedOnly": "Įrašai spinduliu, visi be nurodytos gatvės: {n}",
+      "notAllClear": "Tai nėra leidimas: galioja ženklai vietoje.",
+      "priority": "Sunkvežimių prioritetinis tinklas: artimiausia atkarpa {d}",
+      "priorityRoads": "Sunkvežimių prioritetiniai maršrutai spinduliu: {roads} (artimiausia atkarpa {d})",
+      "long": "Ilgųjų sunkvežimių leidžiamų kelių tinklas netoliese: {roads}",
+      "hamburg2015": "Hamburgas, 2015 m. duomenys",
+      "binding": "Privalomas yra LKWÜberlStVAusnV § 2 Abs. 1 priedas.",
+      "notice": "Leidėjas nurodo, kad duomenys nepretenduoja į išsamumą ar teisingumą, neturi teisinės ar oficialios reikšmės ir netinka navigacijai ar panašiems tikslams.",
+      "hbCondition": "VMZ Bremen aukščiai ir masės rodomi taip, kaip paskelbta (nuskaityta {date}). Privalomi tik ženklai vietoje; duomenys neskirti maršrutui nurodyti. Įrašo nebuvimas nereiškia, kad apribojimo nėra.",
+      "banNote": "Sunkvežimių eismo draudimai čia rodomi kaip informacija, o ne teisinė konsultacija: tik ženklai vietoje nurodo, kam ir kada draudimas galioja.",
+      "heavyTransport": "Negabaritinių ir sunkiasvorių krovinių tinklas: artimiausia atkarpa {d}",
+      "heavyTransportNote": "Negabaritinių ir sunkiasvorių krovinių tinklas padeda teikiant paraišką VEMAGS sistemoje ir nėra leidimas: negabaritiniam ar sunkiasvoriam kroviniui reikia atskiro leidimo ar išimties (§ 29 Abs. 3, § 46 Abs. 1 StVO), ir galioja ženklai vietoje. Tinklas yra LBV dažniausiai reikalingų maršrutų rinkinys; jame nenurodyti leidžiami matmenys, masės ar ašių apkrovos, o maršrutą, kuriuo krovinys gali važiuoti, nustato jo leidimas.",
+      "noneListed": "{km} km spinduliu ({who}) sunkvežimių ribojimų nenurodyta — tai nereiškia, kad jų nėra, galioja ženklai vietoje",
+      "direction": "kryptis {dir}"
     }
   },
   "board": {

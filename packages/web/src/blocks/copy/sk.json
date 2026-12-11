@@ -1025,7 +1025,51 @@
         "stand": "nást. {p}",
         "noForecast": "bez prognózy"
       },
-      "timetable": "cestovný poriadok"
+      "timetable": "cestovný poriadok",
+      "survey": {
+        "label": "Prieskum BFRK, neoverený",
+        "labelChecked": "Prieskum BFRK",
+        "labelBy": "prieskum: {by}",
+        "lifts": {
+          "one": "{n} výťah",
+          "few": "{n} výťahy",
+          "many": "{n} výťahu",
+          "other": "{n} výťahov"
+        },
+        "ramps": {
+          "one": "{n} rampa",
+          "few": "{n} rampy",
+          "many": "{n} rampy",
+          "other": "{n} rámp"
+        },
+        "guidance": {
+          "one": "{n} nástupište s vodiacim pásom pre nevidiacich",
+          "few": "{n} nástupištia s vodiacim pásom pre nevidiacich",
+          "many": "{n} nástupišťa s vodiacim pásom pre nevidiacich",
+          "other": "{n} nástupíšť s vodiacim pásom pre nevidiacich"
+        },
+        "boardingLevel": {
+          "one": "{n} nástupište s bezbariérovým nástupom",
+          "few": "{n} nástupištia s bezbariérovým nástupom",
+          "many": "{n} nástupišťa s bezbariérovým nástupom",
+          "other": "{n} nástupíšť s bezbariérovým nástupom"
+        },
+        "boardingLimited": {
+          "one": "{n} nástupište čiastočne bezbariérové",
+          "few": "{n} nástupištia čiastočne bezbariérové",
+          "many": "{n} nástupišťa čiastočne bezbariérového",
+          "other": "{n} nástupíšť čiastočne bezbariérových"
+        },
+        "boardingNone": {
+          "one": "{n} nástupište bez bezbariérového nástupu",
+          "few": "{n} nástupištia bez bezbariérového nástupu",
+          "many": "{n} nástupišťa bez bezbariérového nástupu",
+          "other": "{n} nástupíšť bez bezbariérového nástupu"
+        },
+        "stepFreeYes": "bezbariérové",
+        "stepFreePartial": "čiastočne bezbariérové"
+      },
+      "facilities": "Vybavenie"
     },
     "needs": {
       "lead": "Najbližšie v okruhu {d}, podľa OpenStreetMap",
@@ -1306,6 +1350,27 @@
         "noOccupancy": "mesto nezverejňuje obsadenosť – či je miesto voľné, nie je známe",
         "onSite": "platí značenie na mieste"
       }
+    },
+    "lorry": {
+      "head": "Pre kamióny",
+      "block": "Obmedzenia pre kamióny do {km} km ({who}):",
+      "odblHeld": "samostatne vedená databáza pod ODbL 1.0",
+      "more": "Ďalšie záznamy v okruhu: {n}",
+      "moreUnnamed": "z toho bez uvedenej ulice: {m}",
+      "unnamedOnly": "Záznamy v okruhu, všetky bez uvedenej ulice: {n}",
+      "notAllClear": "To nie je uvoľnenie: platí značenie na mieste.",
+      "priority": "Prednostná sieť pre kamióny: najbližší úsek {d}",
+      "priorityRoads": "Prednostné trasy pre kamióny v okruhu: {roads} (najbližší úsek {d})",
+      "long": "Pozitívna sieť pre dlhé kamióny v okolí: {roads}",
+      "hamburg2015": "Hamburg, stav 2015",
+      "binding": "Záväzná je príloha k § 2 Abs. 1 LKWÜberlStVAusnV.",
+      "notice": "Vydavateľ uvádza, že dáta si nenárokujú úplnosť ani správnosť, nemajú právny ani úradný význam a nie sú vhodné na navigáciu ani podobné účely.",
+      "hbCondition": "Výšky a hmotnosti od VMZ Bremen sú uvedené tak, ako boli zverejnené (načítané {date}). Záväzné je len dopravné značenie na mieste; dáta nie sú určené na navádzanie po trase. Chýbajúci údaj neznamená, že obmedzenie neexistuje.",
+      "banNote": "Zákazy jazdy nákladných vozidiel sú tu ako informácia, nie právne poradenstvo: koho a kedy zákaz viaže, určuje len značenie na mieste.",
+      "heavyTransport": "Sieť pre nadrozmernú a ťažkú prepravu: najbližší úsek {d}",
+      "heavyTransportNote": "Sieť pre nadrozmernú a ťažkú prepravu pomáha pri žiadosti vo VEMAGS a nie je povolením: nadrozmerná alebo ťažká preprava potrebuje vlastné povolenie alebo výnimku (§ 29 Abs. 3, § 46 Abs. 1 StVO) a platí značenie na mieste. Sieť je súhrn trás, ktoré LBV najčastejšie potrebuje; neuvádza prípustné rozmery, hmotnosti ani zaťaženia náprav a trasu, po ktorej smie preprava ísť, určuje jej povolenie.",
+      "noneListed": "do {km} km nie je uvedené žiadne obmedzenie pre kamióny ({who}) – to nie je uvoľnenie, platí značenie na mieste",
+      "direction": "smer {dir}"
     }
   },
   "board": {

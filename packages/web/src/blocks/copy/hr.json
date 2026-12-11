@@ -1001,7 +1001,45 @@
         "stand": "peron {p}",
         "noForecast": "bez prognoze"
       },
-      "timetable": "vozni red"
+      "timetable": "vozni red",
+      "survey": {
+        "label": "Istraživanje BFRK, neprovjereno",
+        "labelChecked": "Istraživanje BFRK",
+        "labelBy": "istraživanje: {by}",
+        "lifts": {
+          "one": "{n} dizalo",
+          "few": "{n} dizala",
+          "other": "{n} dizala"
+        },
+        "ramps": {
+          "one": "{n} rampa",
+          "few": "{n} rampe",
+          "other": "{n} rampi"
+        },
+        "guidance": {
+          "one": "{n} peron s taktilnom crtom vođenja",
+          "few": "{n} perona s taktilnom crtom vođenja",
+          "other": "{n} perona s taktilnom crtom vođenja"
+        },
+        "boardingLevel": {
+          "one": "{n} peron s ulaskom bez stuba",
+          "few": "{n} perona s ulaskom bez stuba",
+          "other": "{n} perona s ulaskom bez stuba"
+        },
+        "boardingLimited": {
+          "one": "{n} peron djelomično bez stuba",
+          "few": "{n} perona djelomično bez stuba",
+          "other": "{n} perona djelomično bez stuba"
+        },
+        "boardingNone": {
+          "one": "{n} peron bez pristupa bez stuba",
+          "few": "{n} perona bez pristupa bez stuba",
+          "other": "{n} perona bez pristupa bez stuba"
+        },
+        "stepFreeYes": "bez stuba",
+        "stepFreePartial": "djelomično bez stuba"
+      },
+      "facilities": "Oprema"
     },
     "needs": {
       "lead": "Najbliži u krugu od {d}, prema OpenStreetMapu",
@@ -1280,6 +1318,27 @@
         "noOccupancy": "grad ne objavljuje zauzetost – nije poznato je li mjesto slobodno",
         "onSite": "vrijedi signalizacija na licu mjesta"
       }
+    },
+    "lorry": {
+      "head": "Za kamione",
+      "block": "Ograničenja za kamione u krugu od {km} km ({who}):",
+      "odblHeld": "zasebno vođena baza podataka pod ODbL 1.0",
+      "more": "Daljnji unosi u krugu: {n}",
+      "moreUnnamed": "od toga bez navedene ulice: {m}",
+      "unnamedOnly": "Unosi u krugu, svi bez navedene ulice: {n}",
+      "notAllClear": "To nije odobrenje: vrijedi signalizacija na licu mjesta.",
+      "priority": "Prednosna mreža za kamione: najbliža dionica {d}",
+      "priorityRoads": "Prioritetne rute za kamione u krugu: {roads} (najbliža dionica {d})",
+      "long": "Pozitivna mreža za duge kamione u blizini: {roads}",
+      "hamburg2015": "Hamburg, stanje 2015.",
+      "binding": "Obvezujući je Prilog uz § 2 Abs. 1 LKWÜberlStVAusnV.",
+      "notice": "Izdavač navodi da podaci ne tvrde da su potpuni ni točni, da nemaju pravno ni službeno značenje te da nisu prikladni za navigaciju ni slične svrhe.",
+      "hbCondition": "Visine i mase VMZ Bremen prikazane su onako kako su objavljene (pročitano {date}). Obvezujuća je samo signalizacija na licu mjesta; podaci nisu namijenjeni vođenju rute. Ako podatak nedostaje, to ne znači da ograničenja nema.",
+      "banNote": "Zabrane za kamione ovdje su prikazane kao informacija, a ne pravni savjet: na koga se i kada zabrana odnosi, kaže samo signalizacija na licu mjesta.",
+      "heavyTransport": "Mreža za izvanredne i teške prijevoze: najbliža dionica {d}",
+      "heavyTransportNote": "Mreža za izvanredne i teške prijevoze pomaže pri zahtjevu u sustavu VEMAGS i nije dozvola: izvanredni ili teški prijevoz treba vlastitu dozvolu ili odobrenje (§ 29 Abs. 3, § 46 Abs. 1 StVO), a vrijedi signalizacija na licu mjesta. Mreža je kompilacija LBV-a najčešće potrebnih ruta; ne navodi dopuštene dimenzije, mase ni osovinska opterećenja, a rutu kojom prijevoz smije ići određuje njegova dozvola.",
+      "noneListed": "u krugu od {km} km nije navedeno ograničenje za kamione ({who}) — to nije odobrenje, vrijedi signalizacija na licu mjesta",
+      "direction": "smjer {dir}"
     }
   },
   "board": {

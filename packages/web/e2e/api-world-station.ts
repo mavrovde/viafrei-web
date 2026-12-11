@@ -283,6 +283,7 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
   if (!own && metresBetween(asked, KOELN) > WALK_REACH_M) return undefined;
   const radius = Number(q.get("radius_m") ?? "1000");
   const per = Number(q.get("per_stop") ?? "5");
+  const survey = (q.get("include") ?? "").split(",").includes("survey");
   // the window: from the asked instant (a step's cursor) for the asked minutes
   const from = q.get("from") === null ? 0 : Math.round((new Date(q.get("from")!).getTime() - NOW.getTime()) / 60_000);
   const duration = Number(q.get("duration_min") ?? "60");
@@ -300,9 +301,14 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
       departures: plansOf(s).filter((x) => own || (x.aimed >= from && x.aimed <= from + duration)).sort((x, y) => x.aimed - y.aimed).slice(0, per).map(departure),
       lines: s.lines,
       alerts: s.id === "de:05315:12001" ? [{ header: BRESLAUER_ALERT, lines: ["132"], until: iso(inMin(3 * 1440)) }] : [],
+      // Release B (`include=survey`): the step-free survey's counts at the stop; absent when not asked or none lists it
+      ...(survey && s.id === "de:05315:11111" ? { survey: DOM_SURVEY } : {}),
     })),
   };
 }
+
+/** #1075: the VBB station-entrance row the old fixture rode on a Köln stop: a city survey's lift count, no data status (`StopSurvey`). */
+const DOM_SURVEY = { source: "vbb_haltestellenzugaenge", validated: null, lifts: 3, ramps: 0, guidance: 0, stepFree: null };
 
 /**
  * The credit rows (`Attribution`) by family, as the recorded answers carry them (`test/fixtures/api-snapshots`, then

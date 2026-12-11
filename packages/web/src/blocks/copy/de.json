@@ -972,7 +972,39 @@
         "stand": "Steig {p}",
         "noForecast": "keine Prognose"
       },
-      "timetable": "Fahrplan"
+      "timetable": "Fahrplan",
+      "survey": {
+        "label": "BFRK-Erhebung, ungeprüft",
+        "labelChecked": "BFRK-Erhebung",
+        "labelBy": "Erhebung {by}",
+        "lifts": {
+          "one": "{n} Aufzug",
+          "other": "{n} Aufzüge"
+        },
+        "ramps": {
+          "one": "{n} Rampe",
+          "other": "{n} Rampen"
+        },
+        "guidance": {
+          "one": "{n} Steig mit Blindenleitstreifen",
+          "other": "{n} Steige mit Blindenleitstreifen"
+        },
+        "boardingLevel": {
+          "one": "{n} Steig mit stufenlosem Einstieg",
+          "other": "{n} Steige mit stufenlosem Einstieg"
+        },
+        "boardingLimited": {
+          "one": "{n} Steig eingeschränkt barrierefrei",
+          "other": "{n} Steige eingeschränkt barrierefrei"
+        },
+        "boardingNone": {
+          "one": "{n} Steig ohne barrierefreien Einstieg",
+          "other": "{n} Steige ohne barrierefreien Einstieg"
+        },
+        "stepFreeYes": "barrierefrei",
+        "stepFreePartial": "eingeschränkt barrierefrei"
+      },
+      "facilities": "Ausstattung"
     },
     "needs": {
       "lead": "Die nächsten im Umkreis von {d}, laut OpenStreetMap",
@@ -1246,6 +1278,27 @@
         "noOccupancy": "die Stadt veröffentlicht keine Belegung — ob ein Platz frei ist, ist nicht bekannt",
         "onSite": "es gilt die Beschilderung vor Ort"
       }
+    },
+    "lorry": {
+      "head": "Für Lkw",
+      "block": "Lkw-Beschränkungen im Umkreis von {km} km ({who}):",
+      "odblHeld": "gesondert geführte Datenbank unter ODbL 1.0",
+      "more": "Weitere Einträge im Umkreis: {n}",
+      "moreUnnamed": "davon ohne Straßenangabe: {m}",
+      "unnamedOnly": "Einträge im Umkreis, alle ohne Straßenangabe: {n}",
+      "notAllClear": "Das ist keine Freigabe: es gilt die Beschilderung vor Ort.",
+      "priority": "Lkw-Vorrangnetz: nächster Abschnitt {d}",
+      "priorityRoads": "Lkw-Vorrangrouten im Umkreis: {roads} (nächster Abschnitt {d})",
+      "long": "Lang-Lkw-Positivnetz in der Nähe: {roads}",
+      "hamburg2015": "Hamburg, Stand 2015",
+      "binding": "Verbindlich ist die Anlage zu § 2 Abs. 1 der LKWÜberlStVAusnV.",
+      "notice": "Die hier vorliegenden Daten erheben keinen Anspruch auf Vollständigkeit oder Richtigkeit. Sie sind auch von keiner rechtlichen oder amtlichen Bedeutung. Die Daten sind weder für Navigation noch für ähnliche Zwecke geeignet.",
+      "hbCondition": "Höhen und Gewichte der VMZ Bremen stehen hier so, wie sie veröffentlicht sind (gelesen am {date}). Verbindlich ist allein die Beschilderung vor Ort; die Daten sind nicht für die Routenführung bestimmt. Fehlt eine Angabe, heißt das nicht, dass keine Beschränkung besteht.",
+      "banNote": "Lkw-Verbote stehen hier als Information, nicht als Rechtsberatung: wen und wann ein Verbot bindet, sagt allein die Beschilderung vor Ort.",
+      "heavyTransport": "Großraum- und Schwertransport-Netz: nächster Abschnitt {d}",
+      "heavyTransportNote": "Das Großraum- und Schwertransport-Netz hilft beim Antrag in VEMAGS und ist keine Erlaubnis: ein Großraum- oder Schwertransport braucht seine eigene Erlaubnis oder Genehmigung (§ 29 Abs. 3, § 46 Abs. 1 StVO), und es gilt die Beschilderung vor Ort. Das Netz ist die Zusammenstellung des LBV der am häufigsten benötigten Strecken; es nennt keine zulässigen Maße, Gewichte oder Achslasten, und welche Strecke ein Transport fahren darf, legt seine Erlaubnis fest.",
+      "noneListed": "im Umkreis von {km} km keine Lkw-Beschränkung verzeichnet ({who}) — das ist keine Freigabe, es gilt die Beschilderung vor Ort",
+      "direction": "Richtung {dir}"
     }
   },
   "board": {

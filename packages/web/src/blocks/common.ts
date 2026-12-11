@@ -98,7 +98,7 @@ export const mustShow = (block: string): boolean => {
 };
 
 /** The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and the fold. */
-export function sourcesFoot(lang: Lang, credits: string): string {
+export function sourcesFoot(lang: Lang, credits: string, also = ""): string {
   const blocks = credits.match(BLOCK) ?? [];
   if (blocks.length === 0 || credits.replace(BLOCK, "").trim() !== "") return credits;
   const isCredit = (b: string): boolean => /^<p class="credit[ "]/u.test(b);
@@ -108,7 +108,10 @@ export function sourcesFoot(lang: Lang, credits: string): string {
   const c = BLOCKS_COPY[lang].sources;
   // a line that is only the answer's notes (`looseNotes`) names no publisher
   const notesOnly = (b: string): boolean => b.startsWith('<p class="credit credit--note"><span class="credit__note"');
-  const names = [...new Set(blocks.filter((b) => isCredit(b) && !notesOnly(b)).map((b) => shortSource(textOf(b))).filter((n) => n !== ""))];
+  // `also`: the credit lines that stand ABOVE the footer, inside a block of the card (#1193: the lorry block's ODbL
+  // line, K7.1): the short line names every provider of the card's lines (#1120), theirs first, as their lines stand
+  const inside = also.match(BLOCK) ?? [];
+  const names = [...new Set([...inside, ...blocks].filter((b) => isCredit(b) && !notesOnly(b)).map((b) => shortSource(textOf(b))).filter((n) => n !== ""))];
   const list = names.map((n) => `<span translate="no">${esc(n)}</span>`).join(", ");
   const line = names.length === 0 ? "" : `<p class="sources__line">${fill(esc(c.credits), { list })}</p>`;
   return `${line}${shown.join("")}<details class="sources"><summary>${esc(c.creditsMore)}</summary>${folded.join("")}</details>`;

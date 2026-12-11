@@ -92,10 +92,10 @@ export function nearby(q: URLSearchParams): { readonly data: Record<string, unkn
 }
 
 /** The old fixture's car parks (`parkingNearSql`): Köln's own table, no occupancy published (#864), Weiden West stating amenities (#891). */
-type CarPark = { readonly id: string; readonly name: string; readonly kind: "garage" | "park_and_ride"; readonly lat: number; readonly lon: number; readonly metres: number; readonly present: readonly string[]; readonly absent: readonly string[] };
+type CarPark = { readonly id: string; readonly name: string; readonly kind: "garage" | "park_and_ride"; readonly lat: number; readonly lon: number; readonly metres: number; readonly present: readonly string[]; readonly absent: readonly string[]; readonly charger?: Readonly<Record<string, unknown>> };
 const CAR_PARKS: readonly CarPark[] = [
   { id: "p:fx-dom", name: "Parkhaus Dom", kind: "garage", lat: 50.9418, lon: 6.9571, metres: 600, present: [], absent: [] },
-  { id: "p:fx-messe", name: "P+R Köln-Messe", kind: "park_and_ride", lat: 50.9466, lon: 6.9822, metres: 2500, present: [], absent: [] },
+  { id: "p:fx-messe", name: "P+R Köln-Messe", kind: "park_and_ride", lat: 50.9466, lon: 6.9822, metres: 2500, present: [], absent: [], charger: { name: "Ladepark Messe", operator: "RheinEnergie", maxPowerKw: 150, distanceM: 110, sourceFamily: "afir_chargecloud_stat" } },
   { id: "p:fx-weiden", name: "P+R Weiden West", kind: "park_and_ride", lat: 50.9563, lon: 6.8562, metres: 4300, present: ["toilet", "accessible_toilet"], absent: ["shower"] },
 ];
 export const CAR_PARK_FAMILY = "park_koeln_static";
@@ -134,6 +134,7 @@ export function parkingOptions(q: URLSearchParams): readonly Record<string, unkn
   if (q.get("free_min") !== null) return [];
   const radius = Number(q.get("radius_m") ?? "2000");
   const limit = Number(q.get("limit") ?? "20");
+  const charging = (q.get("include") ?? "").split(",").includes("nearest_charging");
   return CAR_PARKS.filter((p) => p.metres <= radius)
     .sort((a, b) => a.metres - b.metres)
     .slice(0, limit)
@@ -152,7 +153,52 @@ export function parkingOptions(q: URLSearchParams): readonly Record<string, unkn
       alsoSourceFamilies: [],
       road: null,
       capacityTruck: null,
+      // Release B (`include=nearest_charging`): the charging site nearest the site; absent when none is in reach
+      ...(charging && p.charger !== undefined ? { nearestCharging: p.charger } : {}),
     }));
+}
+
+/** The point the road card's lorry networks answer around: Köln, inside SEVAS's NRW (any other point: the mock's). */
+const LORRY_AT = { lat: 50.9413, lon: 6.9583 };
+/** SEVAS's register row family, credited inside its block (ODbL, K7.1). */
+const SEVAS = "lorry_sevas_nrw";
+const sevasRestriction = (id: string, kind: string, value: number, unit: string, sign: string, street: string, m: number, lat: number, lon: number) => ({
+  id, kind, group: "dimensions", value, unit, sign, publishedText: null, additionalSigns: [], street, municipality: "Köln", direction: null, days: null, times: null,
+  distanceM: m, location: { lat, lon }, sourceFamily: SEVAS, sourceFamilies: [SEVAS],
+});
+
+/**
+ * Release B: `listRoadConditions` include=lorry around Köln (`RoadLorry`): SEVAS's network covers the point with two
+ * named height and weight limits and one restriction naming no street, and its priority routes' streets; the other
+ * networks cover nothing here. Undefined elsewhere (the recorded answer stands).
+ */
+export function roadLorry(at: string | null) {
+  const [lat, lon] = (at ?? "").split(",").map(Number);
+  if (lat === undefined || lon === undefined || Math.abs(lat - LORRY_AT.lat) > 0.1 || Math.abs(lon - LORRY_AT.lon) > 0.15) return undefined;
+  const idle = (network: string) => ({ network, covered: false, coveredFamilies: [], creditedFamilies: [], groups: [], kinds: [], odblDatabases: [], priority: [], readDates: [], restrictions: [] });
+  return {
+    networks: [
+      {
+        network: "sevas", covered: true, coveredFamilies: [], creditedFamilies: [SEVAS],
+        groups: [{ group: "dimensions", count: 3, sourceFamilies: [SEVAS], unnamed: 1 }],
+        kinds: [{ kind: "max_height", count: 2, nearestM: 820 }, { kind: "max_weight", count: 1, nearestM: 1900 }],
+        odblDatabases: ["SEVAS (NRW.Mobidrom)"],
+        priority: [{ category: "priority", nearestM: 1400, routes: 2, segments: 5, sourceFamily: SEVAS, streets: ["Rheinuferstraße", "Severinsbrücke"], versionDate: "2026-11-28" }],
+        readDates: [{ sourceFamily: SEVAS, readAt: "2026-12-10T04:00:00Z" }],
+        restrictions: [
+          sevasRestriction("sevas:fx-1", "max_height", 3.8, "m", "265", "Trankgasse", 820, 50.9436, 6.9566),
+          sevasRestriction("sevas:fx-2", "max_weight", 7.5, "t", "262", "Severinstraße", 1900, 50.9262, 6.9601),
+        ],
+      },
+      idle("ivm"),
+      idle("hb"),
+      idle("city"),
+    ],
+    longLorryRoads: [],
+    longCreditedFamilies: [],
+    note: "Die Angaben dienen der Information; verbindlich ist die Beschilderung vor Ort. Nicht zur Routenführung.",
+    odblOffer: null,
+  };
 }
 
 /** Every place request the world answers, for the contract test. */

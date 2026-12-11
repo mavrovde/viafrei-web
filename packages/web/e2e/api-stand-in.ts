@@ -16,6 +16,7 @@ import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
+import { setMotorwayScale } from "./api-world-motorway.js";
 import { attributionOf } from "./api-world-station.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
@@ -37,6 +38,11 @@ function withWorld(body: Envelope, path: string, q: URLSearchParams): Envelope |
   out.data = keyed.merge === true && typeof body.data === "object" && body.data !== null ? { ...(body.data as object), ...(keyed.data as object) } : keyed.data;
   if (keyed.page !== undefined && out.meta !== undefined) out.meta = { ...out.meta, page: keyed.page };
   if (keyed.meta !== undefined) out.meta = { ...out.meta, ...keyed.meta };
+  if (keyed.credit !== undefined) {
+    const had = (out.meta?.["attribution"] ?? []) as readonly Record<string, unknown>[];
+    const add = (keyed.credit as readonly Record<string, unknown>[]).filter((a) => !had.some((b) => b["family"] === a["family"]));
+    out.meta = { ...out.meta, attribution: [...had, ...add] };
+  }
   return out;
 }
 
@@ -53,12 +59,20 @@ function bundleWithWorld(body: Envelope, q: URLSearchParams): Envelope {
     const card = c as { readonly status: number; readonly answer: Envelope };
     if (ask === undefined || card.status !== 200) continue;
     const [path, params] = ask(q.get("at") ?? "", q.get("place") ?? "", q.get("city"));
-    const own = withWorld(card.answer, path, new URLSearchParams(params));
+    const include = RELEASE_B_INCLUDE[name];
+    const own = withWorld(card.answer, path, new URLSearchParams(include === undefined ? params : { ...params, include }));
     cards[name] = own === null ? { status: 404, answer: { type: "about:blank", title: "not found", status: 404 } } : { status: 200, answer: own };
     for (const a of (own?.meta?.["attribution"] ?? []) as readonly Record<string, unknown>[]) if (!credits.has(String(a["family"]))) credits.set(String(a["family"]), a);
   }
   return { ...body, data: cards, meta: { ...body.meta, attribution: [...credits.values()] } };
 }
+
+/**
+ * Release B (viafrei-api release/b, `cards.go`): the bundle's road card asks the lorry networks, its parking card each
+ * site's nearest charging site, its stops card each stop's step-free survey. The single operations' contract mock
+ * (`PLACE_CARD_QUERIES`) is the released one; the stand-in's world answers the includes the API's next release adds.
+ */
+const RELEASE_B_INCLUDE: Readonly<Record<string, string>> = { roads: "lorry", parking: "nearest_charging", stops: "survey" };
 
 /**
  * A planted station spot is also a station of the catalogue and of `listStations` `q` (#1158, #1186 AC 3): the search
@@ -95,7 +109,9 @@ const bodyOf = (req: IncomingMessage): Promise<string> =>
 /** The road reads (#1027): the road catalogue and each road's situations, both answered with nothing (`empty`) or a 503 (`down`). */
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down" } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production" } = {}): Promise<ApiStandIn> {
+  // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
+  setMotorwayScale(o.scale === "production");
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
   const hits: string[] = [];
   const spotBodies: string[] = [];

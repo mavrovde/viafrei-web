@@ -972,7 +972,39 @@
         "stand": "Bay {p}",
         "noForecast": "no forecast"
       },
-      "timetable": "timetable"
+      "timetable": "timetable",
+      "survey": {
+        "label": "BFRK survey, unchecked",
+        "labelChecked": "BFRK survey",
+        "labelBy": "survey by {by}",
+        "lifts": {
+          "one": "{n} lift",
+          "other": "{n} lifts"
+        },
+        "ramps": {
+          "one": "{n} ramp",
+          "other": "{n} ramps"
+        },
+        "guidance": {
+          "one": "{n} platform with a tactile guidance strip",
+          "other": "{n} platforms with tactile guidance strips"
+        },
+        "boardingLevel": {
+          "one": "{n} platform with level boarding",
+          "other": "{n} platforms with level boarding"
+        },
+        "boardingLimited": {
+          "one": "{n} platform partly step-free",
+          "other": "{n} platforms partly step-free"
+        },
+        "boardingNone": {
+          "one": "{n} platform not step-free",
+          "other": "{n} platforms not step-free"
+        },
+        "stepFreeYes": "step-free",
+        "stepFreePartial": "partly step-free"
+      },
+      "facilities": "Facilities"
     },
     "needs": {
       "lead": "The nearest within {d}, according to OpenStreetMap",
@@ -1246,6 +1278,27 @@
         "noOccupancy": "the city publishes no occupancy — whether a bay is free is not known",
         "onSite": "the signs on site apply"
       }
+    },
+    "lorry": {
+      "head": "For lorries",
+      "block": "Lorry restrictions within {km} km ({who}):",
+      "odblHeld": "a separate database under ODbL 1.0",
+      "more": "More entries in range: {n}",
+      "moreUnnamed": "of them with no street given: {m}",
+      "unnamedOnly": "Entries in range, none with a street given: {n}",
+      "notAllClear": "This is not an all-clear: the signs on site apply.",
+      "priority": "Lorry priority network: nearest section {d}",
+      "priorityRoads": "Lorry priority routes in range: {roads} (nearest section {d})",
+      "long": "Long-lorry positive network nearby: {roads}",
+      "hamburg2015": "Hamburg, as of 2015",
+      "binding": "What binds is the Annex to § 2(1) of the LKWÜberlStVAusnV.",
+      "notice": "The publisher states that the data make no claim to be complete or correct, have no legal or official meaning, and are not suitable for navigation or similar purposes.",
+      "hbCondition": "VMZ Bremen's heights and weights are shown as published (read on {date}). Only the signs on site are binding; the data is not for route guidance. A missing entry does not mean there is no restriction.",
+      "banNote": "Lorry bans are shown here as information, not legal advice: only the signs on site say whom and when a ban binds.",
+      "heavyTransport": "Oversize and heavy transport network: nearest section {d}",
+      "heavyTransportNote": "The oversize and heavy transport network helps with an application in VEMAGS and is no permit: an oversize or heavy transport needs its own permit or authorisation (§ 29(3), § 46(1) StVO), and the signs on site apply. The network is the LBV's compilation of the routes most often needed; it names no permitted dimensions, weights or axle loads, and the route a transport may take is the one its permit sets.",
+      "noneListed": "no lorry restriction listed within {km} km ({who}) — this is not an all-clear, the signs on site apply",
+      "direction": "direction {dir}"
     }
   },
   "board": {

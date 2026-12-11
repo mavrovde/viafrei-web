@@ -13,13 +13,13 @@ import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
 import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, motorwayAround, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
 import { frameOf } from "../src/blocks/state-map.js";
-import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS } from "./api-world-place.js";
+import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
 import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
 
 /** A keyed answer: the body's `data`, and its `meta.page` when the operation pages; `status` 404: the API knows no such key. */
-export type WorldAnswer = { readonly status?: 404; /** `data`'s fields go over the mock's answer instead of replacing it. */ readonly merge?: true; readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore?: boolean; readonly nextCursor?: string | null; readonly total?: number }; readonly meta?: Readonly<Record<string, unknown>> };
+export type WorldAnswer = { readonly status?: 404; /** `data`'s fields go over the mock's answer instead of replacing it. */ readonly merge?: true; readonly data: unknown; readonly page?: { readonly limit: number; readonly hasMore?: boolean; readonly nextCursor?: string | null; readonly total?: number }; readonly meta?: Readonly<Record<string, unknown>>; /** Credit rows added beside the answer's own (a merged part's families). */ readonly credit?: readonly unknown[] };
 
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 
@@ -116,7 +116,9 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const rows = parkingOptions(q);
     if (rows === undefined) return undefined;
     // an empty answer (a free-spaces read) still credits the car parks' source it searched
-    const fams = new Set(rows.length === 0 ? [CAR_PARK_FAMILY] : rows.flatMap((r) => [r["sourceFamily"], ...((r["nearbyAmenities"] as readonly unknown[]).length > 0 ? ["osm"] : [])]));
+    // Release B: a site's nearest charging site is credited by its own family (`include=nearest_charging`)
+    const charger = (r: Record<string, unknown>): readonly unknown[] => (typeof r["nearestCharging"] === "object" && r["nearestCharging"] !== null ? [(r["nearestCharging"] as Record<string, unknown>)["sourceFamily"]] : []);
+    const fams = new Set(rows.length === 0 ? [CAR_PARK_FAMILY] : rows.flatMap((r) => [r["sourceFamily"], ...((r["nearbyAmenities"] as readonly unknown[]).length > 0 ? ["osm"] : []), ...charger(r)]));
     // OpenStreetMap's car parks and the share-alike blocks are not the fixture's car-park read: none around
     const around = { osmCarParks: [], osmDataAsOf: null, roadContext: [], shareAlike: null };
     return { data: rows, page: { limit: Number(q.get("limit") ?? "20"), hasMore: false }, meta: { ...NO_NOTES, around, attribution: attributionOf({ sources: [...fams] }) } };
@@ -165,7 +167,14 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   if (path === "/v1/stop-boards") {
     const data = stopBoards(q);
-    return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+    // Release B: a stop's survey is credited by its source family (`include=survey`, `stops[].survey.source`)
+    const surveyed = ((data?.["stops"] ?? []) as readonly Record<string, unknown>[]).flatMap((s) => (typeof s["survey"] === "object" && s["survey"] !== null ? [(s["survey"] as Record<string, unknown>)["source"]] : []));
+    return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf([data, { sources: surveyed }]) } };
+  }
+  // Release B: the road card's lorry networks (`include=lorry`) over the mock's recorded road answer, credited beside it
+  if (path === "/v1/road-conditions" && (q.get("include") ?? "").split(",").includes("lorry")) {
+    const lorry = roadLorry(q.get("at"));
+    return lorry === undefined ? undefined : { merge: true, data: { lorry }, credit: attributionOf({ sources: lorry.networks.flatMap((n) => n.creditedFamilies) }) };
   }
   // #1027: every road answers its own situations, as the API does for any B, L or S road: the recorded B 51 rows, keyed
   // to the road asked

@@ -973,7 +973,39 @@
         "stand": "plataforma {p}",
         "noForecast": "sem previsão"
       },
-      "timetable": "horário"
+      "timetable": "horário",
+      "survey": {
+        "label": "Levantamento BFRK, não verificado",
+        "labelChecked": "Levantamento BFRK",
+        "labelBy": "levantamento de {by}",
+        "lifts": {
+          "one": "{n} elevador",
+          "other": "{n} elevadores"
+        },
+        "ramps": {
+          "one": "{n} rampa",
+          "other": "{n} rampas"
+        },
+        "guidance": {
+          "one": "{n} plataforma com piso tátil para cegos",
+          "other": "{n} plataformas com piso tátil para cegos"
+        },
+        "boardingLevel": {
+          "one": "{n} plataforma com entrada ao mesmo nível",
+          "other": "{n} plataformas com entrada ao mesmo nível"
+        },
+        "boardingLimited": {
+          "one": "{n} plataforma parcialmente sem degraus",
+          "other": "{n} plataformas parcialmente sem degraus"
+        },
+        "boardingNone": {
+          "one": "{n} plataforma com degraus",
+          "other": "{n} plataformas com degraus"
+        },
+        "stepFreeYes": "sem barreiras",
+        "stepFreePartial": "parcialmente sem barreiras"
+      },
+      "facilities": "Instalações"
     },
     "needs": {
       "lead": "Os mais próximos num raio de {d}, segundo o OpenStreetMap",
@@ -1247,6 +1279,27 @@
         "noOccupancy": "a cidade não publica a ocupação — não se sabe se um lugar está livre",
         "onSite": "aplica-se a sinalização no local"
       }
+    },
+    "lorry": {
+      "head": "Para pesados",
+      "block": "Restrições a pesados num raio de {km} km ({who}):",
+      "odblHeld": "base de dados mantida em separado sob ODbL 1.0",
+      "more": "Mais registos no raio: {n}",
+      "moreUnnamed": "dos quais sem rua indicada: {m}",
+      "unnamedOnly": "Registos no raio, todos sem rua indicada: {n}",
+      "notAllClear": "Isto não é uma autorização: aplica-se a sinalização no local.",
+      "priority": "Rede prioritária para pesados: troço mais próximo {d}",
+      "priorityRoads": "Rotas prioritárias para pesados no raio: {roads} (troço mais próximo {d})",
+      "long": "Rede autorizada para pesados longos nas proximidades: {roads}",
+      "hamburg2015": "Hamburgo, dados de 2015",
+      "binding": "Vinculativo é o anexo ao § 2 Abs. 1 do LKWÜberlStVAusnV.",
+      "notice": "O editor declara que os dados não pretendem ser completos nem corretos, não têm qualquer valor jurídico ou oficial e não são adequados para navegação ou fins semelhantes.",
+      "hbCondition": "As alturas e os pesos da VMZ Bremen são mostrados tal como publicados (lidos em {date}). Só a sinalização no local é vinculativa; os dados não se destinam à orientação de rotas. A falta de uma indicação não significa que não exista restrição.",
+      "banNote": "As proibições para pesados são mostradas aqui como informação, não como aconselhamento jurídico: a quem e quando uma proibição se aplica, só a sinalização no local o diz.",
+      "heavyTransport": "Rede para transportes especiais e pesados: troço mais próximo {d}",
+      "heavyTransportNote": "A rede para transportes especiais e pesados ajuda no pedido no VEMAGS e não é uma autorização: um transporte especial ou pesado precisa da sua própria autorização ou licença (§ 29 Abs. 3, § 46 Abs. 1 StVO), e aplica-se a sinalização no local. A rede é a compilação do LBV dos percursos mais frequentemente necessários; não indica dimensões, pesos ou cargas por eixo admitidos, e o percurso que um transporte pode fazer é o fixado na sua autorização.",
+      "noneListed": "nenhuma restrição a pesados registada num raio de {km} km ({who}) — isto não é uma autorização, aplica-se a sinalização no local",
+      "direction": "sentido {dir}"
     }
   },
   "board": {

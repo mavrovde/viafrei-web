@@ -346,7 +346,7 @@ function lorryRowHtml(lang: Lang, where: string, what: string, hours: string, pu
 }
 
 /** The ODbL offer of the networks' derived databases (today's `lorryOfferHtml`), the Impressum linked. */
-function lorryOfferHtml(lang: Lang, dbs: readonly string[]): string {
+export function lorryOfferHtml(lang: Lang, dbs: readonly string[]): string {
   if (dbs.length === 0) return "";
   const l = BLOCKS_COPY[lang].mw.lorry;
   const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(BLOCKS_COPY[lang].mw.parking.offerLink)}</a>`;

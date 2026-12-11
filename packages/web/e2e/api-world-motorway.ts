@@ -15,8 +15,17 @@ export const MOTORWAY_REGISTER = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"
 const A10 = "A10";
 /** The fixture's roads with nothing reported (an empty listing, no event, zero counts). */
 const QUIET_ROADS: readonly string[] = ["A34", "A61"];
-/** The fixture's heavy motorway at the e2e scale: the A7. */
-const heavy = (road: string): boolean => road === "A7";
+/**
+ * Production scale (#1061, #1064): the A1 is heavy as well, as production's heaviest motorway page carried it — the
+ * scale the card pager's page-wide sweep was written against (`startRealDigest({ scale: "production" })` until the
+ * browser suites moved to the stand-in, b4f680c). Set by `startApiStandIn({ scale })`, once per suite's process.
+ */
+let PRODUCTION_SCALE = false;
+export function setMotorwayScale(production: boolean): void {
+  PRODUCTION_SCALE = production;
+}
+/** The fixture's heavy motorways: the A7 always, the A1 too at production scale. */
+const heavy = (road: string): boolean => road === "A7" || (PRODUCTION_SCALE && road === "A1");
 
 // ---------------------------------------------------------------------------------------------------------------
 // The fixture's rows (verbatim at the e2e scale: `PRODUCTION_SCALE` false)
@@ -102,10 +111,13 @@ export function motorwayListing(road: string): readonly ListingRow[] {
   const big = heavy(road);
   const rows: ListingRow[] = [];
   const at0 = road === "A1" ? motorwayPoints("A1")[0]! : null;
+  // at production scale a heavy road's sites lie ON its line, as the API's rows do (each at the point it is reported
+  // at), so the page places every one at its junction (#1061); the e2e scale keeps the fixture's own positions
+  const placed = (k: number, at: { readonly lat: number; readonly lon: number }): { readonly lat: number; readonly lon: number } => (PRODUCTION_SCALE && big ? onLine(road, k) : at);
   const closures = big ? 6 : 1;
   const works = big ? 40 : 4;
-  for (let i = 0; i < closures; i++) rows.push({ road, kind: "closure", ext_id: `${road}-c${String(i)}`, title: `${road} | AS Musterstadt-Nord ${String(i * 3)} - AS Musterstadt-Süd ${String(i * 3 + 1)}`, subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", lat: at0 !== null && i === 0 ? at0.lat : 53 - i * 0.3, lon: at0 !== null && i === 0 ? at0.lon : 9.8, is_blocked: "true", start_ts: ago(600 + i * 30), segments: 1 });
-  for (let i = 0; i < works; i++) rows.push({ road, kind: "roadworks", ext_id: `${road}-w${String(i)}`, title: `${road} | AS Beispielort-West ${String(i)} - AS Beispielort-Ost ${String(i + 1)}`, subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", lat: 54 - i * 0.15, lon: 9.6, is_blocked: "false", start_ts: ago(20_000 + i * 60), segments: 1 });
+  for (let i = 0; i < closures; i++) rows.push({ road, kind: "closure", ext_id: `${road}-c${String(i)}`, title: `${road} | AS Musterstadt-Nord ${String(i * 3)} - AS Musterstadt-Süd ${String(i * 3 + 1)}`, subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", ...(at0 !== null && i === 0 ? { lat: at0.lat, lon: at0.lon } : placed(i * 11 + 5, { lat: 53 - i * 0.3, lon: 9.8 })), is_blocked: "true", start_ts: ago(600 + i * 30), segments: 1 });
+  for (let i = 0; i < works; i++) rows.push({ road, kind: "roadworks", ext_id: `${road}-w${String(i)}`, title: `${road} | AS Beispielort-West ${String(i)} - AS Beispielort-Ost ${String(i + 1)}`, subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", ...placed(i * 7 + 3, { lat: 54 - i * 0.15, lon: 9.6 }), is_blocked: "false", start_ts: ago(20_000 + i * 60), segments: 1 });
   return rows;
 }
 
@@ -116,7 +128,7 @@ export function motorwayEvents(road: string): readonly EventRow[] {
   if (QUIET_ROADS.includes(road) || road === "A4") return [];
   if (road === A10)
     return [0, 1].map((i) => ({ road, kind: "warning", ext_id: `A10-e${String(i)}`, title: `A10 | AS Beispielort-Nord ${String(5 + i * 10)} - AS Beispielort-Süd ${String(6 + i * 10)}`, subtitle: " Berliner Ring", abnormal_traffic_type: i === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC", delay_s: 600 + i * 300, ...onLine(road, 5 + i * 10), avg_speed: "20", segments: 1 }));
-  const n = road === "A7" ? 10 : 2;
+  const n = heavy(road) ? 10 : 2;
   const jams = 2;
   return Array.from({ length: n }, (_, i) => ({ road, kind: i < jams ? "warning" : "closure", ext_id: `${road}-e${String(i)}`, title: `${road} | AS Musterstadt-Mitte ${String(i)} - AS Musterstadt-Süd ${String(i + 1)}`, subtitle: " Flensburg -> Füssen", abnormal_traffic_type: i < jams ? (i % 2 === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC") : null, delay_s: i < jams ? 900 + i * 300 : null, ...onLine(road, 30 + i * 9), avg_speed: i < jams ? "15" : null, segments: 1 }));
 }

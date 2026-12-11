@@ -23,7 +23,7 @@ import { ADAPTER_LICENCE, creditLine } from "../home/tiles-render.js";
 import { atOf, berlinWhen, contextOf, sourcesFoot, speedRowsOn, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, pluralWith, type Plural } from "./copy.js";
 import { TAGS } from "../lib/dates.js";
-import { pluralRules } from "../lib/intl-formats.js";
+import { numberFormat, pluralRules } from "../lib/intl-formats.js";
 import { chargingBlockHtml, type Point, type PointState, type Site } from "./charging-page.js";
 import { mapPart } from "./map-app.js";
 import { distanceText } from "./place-fuel.js";
@@ -186,6 +186,31 @@ export function placeNearHtml(lang: Lang, v: unknown): string {
     return p === null ? text : String(osmMapLink({ kind: "point", ...p }, raw(text), 18));
   });
   return `<span class="pcard__sub pcard__near">${before === "" ? "" : esc(before)}${parts.join(esc(" · "))}${after === "" ? "" : esc(after)}</span>`;
+}
+
+/**
+ * #891 (steward O3, C1, C3): the charging site nearest a site of a place's parking card (`listParkingOptions`
+ * include=nearest_charging, `nearestCharging`), a line of its own under OpenStreetMap's: "In der Nähe (Luftlinie):
+ * Ladesäule 150 kW, 110 m (RheinEnergie)", the operator a proper name; linked to its point where the answer gives one.
+ * Credited by its own family's line in the card's foot (`nearChargerFamilies`). Nothing when the answer names none (an
+ * API before Release B, or no charging site in reach).
+ */
+export function placeChargerHtml(lang: Lang, v: unknown): string {
+  if (!isObj(v)) return "";
+  const m = num(v["distanceM"]);
+  if (m === null) return "";
+  const kw = num(v["maxPowerKw"]);
+  const op = typeof v["operator"] === "string" && v["operator"].trim() !== "" ? v["operator"].trim() : null;
+  const text = `${BLOCKS_COPY[lang].mw.amenity.words.charging}${kw === null ? "" : ` ${numberFormat(TAGS[lang], { maximumFractionDigits: 1 }).format(kw)} kW`}, ${String(Math.max(10, Math.round(m / 10) * 10))} m`;
+  const words = `${esc(text)}${op === null ? "" : ` (<span translate="no">${esc(op)}</span>)`}`;
+  const at = isObj(v["location"]) ? mapPoint(num(v["location"]["lat"]), num(v["location"]["lon"])) : null;
+  const [before = "", after = ""] = BLOCKS_COPY[lang].place.parking.near.charger.split("{list}");
+  return `<span class="pcard__sub pcard__near">${before === "" ? "" : esc(before)}${at === null ? words : String(osmMapLink({ kind: "point", ...at }, raw(words), 18))}${after === "" ? "" : esc(after)}</span>`;
+}
+
+/** The families of the charging sites a parking card names near its sites (`placeChargerHtml`), each credited by its own line (C3). */
+export function nearChargerFamilies(rows: readonly unknown[]): readonly { readonly sourceFamily: string }[] {
+  return rows.flatMap((x) => (isObj(x) && isObj(x["nearestCharging"]) && placeChargerHtml("de", x["nearestCharging"]) !== "" && typeof x["nearestCharging"]["sourceFamily"] === "string" ? [{ sourceFamily: x["nearestCharging"]["sourceFamily"] }] : []));
 }
 
 /** O3/O4 under a card whose sites name what OpenStreetMap maps near them: OpenStreetMap's line and the § 4.6 offer. */

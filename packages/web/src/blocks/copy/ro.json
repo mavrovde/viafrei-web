@@ -1001,7 +1001,45 @@
         "stand": "peron {p}",
         "noForecast": "fără prognoză"
       },
-      "timetable": "conform orarului"
+      "timetable": "conform orarului",
+      "survey": {
+        "label": "studiu BFRK, neverificat",
+        "labelChecked": "studiu BFRK",
+        "labelBy": "studiu: {by}",
+        "lifts": {
+          "one": "{n} lift",
+          "few": "{n} lifturi",
+          "other": "{n} de lifturi"
+        },
+        "ramps": {
+          "one": "{n} rampă",
+          "few": "{n} rampe",
+          "other": "{n} de rampe"
+        },
+        "guidance": {
+          "one": "{n} peron cu bandă tactilă",
+          "few": "{n} peroane cu bandă tactilă",
+          "other": "{n} de peroane cu bandă tactilă"
+        },
+        "boardingLevel": {
+          "one": "{n} peron cu urcare fără trepte",
+          "few": "{n} peroane cu urcare fără trepte",
+          "other": "{n} de peroane cu urcare fără trepte"
+        },
+        "boardingLimited": {
+          "one": "{n} peron parțial accesibil",
+          "few": "{n} peroane parțial accesibile",
+          "other": "{n} de peroane parțial accesibile"
+        },
+        "boardingNone": {
+          "one": "{n} peron fără acces fără trepte",
+          "few": "{n} peroane fără acces fără trepte",
+          "other": "{n} de peroane fără acces fără trepte"
+        },
+        "stepFreeYes": "accesibilă fără trepte",
+        "stepFreePartial": "parțial accesibilă"
+      },
+      "facilities": "Dotări"
     },
     "needs": {
       "lead": "Cele mai apropiate pe o rază de {d}, conform OpenStreetMap",
@@ -1280,6 +1318,27 @@
         "noOccupancy": "orașul nu publică gradul de ocupare — nu se știe dacă un loc este liber",
         "onSite": "se aplică indicatoarele de la fața locului"
       }
+    },
+    "lorry": {
+      "head": "Pentru camioane",
+      "block": "Restricții pentru camioane pe o rază de {km} km ({who}):",
+      "odblHeld": "bază de date ținută separat sub ODbL 1.0",
+      "more": "Alte înregistrări pe rază: {n}",
+      "moreUnnamed": "dintre care fără stradă indicată: {m}",
+      "unnamedOnly": "Înregistrări pe rază, toate fără stradă indicată: {n}",
+      "notAllClear": "Aceasta nu este o autorizare: se aplică indicatoarele de pe teren.",
+      "priority": "Rețeaua prioritară pentru camioane: cel mai apropiat tronson {d}",
+      "priorityRoads": "Rute prioritare pentru camioane pe rază: {roads} (cel mai apropiat tronson {d})",
+      "long": "Rețeaua pentru camioane lungi în apropiere: {roads}",
+      "hamburg2015": "Hamburg, situația din 2015",
+      "binding": "Obligatorie este anexa la § 2 alin. 1 din LKWÜberlStVAusnV.",
+      "notice": "Potrivit editorului, datele nu pretind a fi complete sau corecte, nu au semnificație juridică sau oficială și nu sunt potrivite pentru navigație sau scopuri similare.",
+      "hbCondition": "Înălțimile și masele VMZ Bremen sunt redate așa cum au fost publicate (date citite la {date}). Obligatorii sunt doar indicatoarele de pe teren; datele nu sunt destinate ghidării pe traseu. Lipsa unei înregistrări nu înseamnă că nu există o restricție.",
+      "banNote": "Interdicțiile pentru camioane sunt prezentate aici ca informație, nu ca sfat juridic: pe cine și când privește o interdicție spun doar indicatoarele de pe teren.",
+      "heavyTransport": "Rețeaua pentru transporturi agabaritice și grele: cel mai apropiat tronson {d}",
+      "heavyTransportNote": "Rețeaua pentru transporturi agabaritice și grele ajută la cererea din VEMAGS și nu este o autorizație: un transport agabaritic sau greu are nevoie de propria autorizație (§ 29 alin. 3, § 46 alin. 1 StVO), iar indicatoarele de pe teren se aplică. Rețeaua este compilația LBV a rutelor cel mai des necesare; ea nu indică dimensiuni, mase sau sarcini pe osie admise, iar ruta pe care o poate urma un transport este stabilită de autorizația sa.",
+      "noneListed": "nicio restricție pentru camioane înregistrată pe o rază de {km} km ({who}) — aceasta nu este o autorizare, se aplică indicatoarele de pe teren",
+      "direction": "direcția {dir}"
     }
   },
   "board": {

@@ -3200,6 +3200,28 @@
           "public": true
         }
       }
+    },
+    "RoadSituation.state": {
+      "description": "The two-digit key of the Land the situation lies in (served since the town/state release; the recorded listRoadConditions answer predates it).",
+      "x-example": {
+        "summary": "SYNTHETIC: the recorded Köln rows lie in North Rhine-Westphalia, as the API places them from their point",
+        "operationId": "listRoadConditions",
+        "rows": "data.situations",
+        "by": "id",
+        "values": {},
+        "otherwise": "05"
+      }
+    },
+    "RoadSituation.town": {
+      "description": "The town of the stretch the situation is placed on (served since the town/state release; the recorded listRoadConditions answer predates it).",
+      "x-example": {
+        "summary": "SYNTHETIC: the recorded Köln rows are city messages placed on no junction's stretch: no town",
+        "operationId": "listRoadConditions",
+        "rows": "data.situations",
+        "by": "id",
+        "values": {},
+        "otherwise": null
+      }
     }
   },
   "keys": {

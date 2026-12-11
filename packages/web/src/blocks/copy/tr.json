@@ -972,7 +972,39 @@
         "stand": "durak {p}",
         "noForecast": "tahmin yok"
       },
-      "timetable": "tarife"
+      "timetable": "tarife",
+      "survey": {
+        "label": "BFRK araştırması, doğrulanmamış",
+        "labelChecked": "BFRK araştırması",
+        "labelBy": "araştırma: {by}",
+        "lifts": {
+          "one": "{n} asansör",
+          "other": "{n} asansör"
+        },
+        "ramps": {
+          "one": "{n} rampa",
+          "other": "{n} rampa"
+        },
+        "guidance": {
+          "one": "{n} hissedilebilir yüzeyli peron",
+          "other": "{n} hissedilebilir yüzeyli peron"
+        },
+        "boardingLevel": {
+          "one": "{n} basamaksız binişli peron",
+          "other": "{n} basamaksız binişli peron"
+        },
+        "boardingLimited": {
+          "one": "{n} kısmen engelsiz peron",
+          "other": "{n} kısmen engelsiz peron"
+        },
+        "boardingNone": {
+          "one": "{n} engelsiz olmayan peron",
+          "other": "{n} engelsiz olmayan peron"
+        },
+        "stepFreeYes": "engelsiz",
+        "stepFreePartial": "kısmen engelsiz"
+      },
+      "facilities": "Olanaklar"
     },
     "needs": {
       "lead": "{d} yarıçap içindeki en yakınlar, OpenStreetMap'e göre",
@@ -1246,6 +1278,27 @@
         "noOccupancy": "şehir doluluk yayımlamıyor — bir yerin boş olup olmadığı bilinmiyor",
         "onSite": "yerindeki levhalar geçerlidir"
       }
+    },
+    "lorry": {
+      "head": "Kamyonlar için",
+      "block": "{km} km çevresinde kamyon kısıtlamaları ({who}):",
+      "odblHeld": "ODbL 1.0 kapsamında ayrı tutulan veritabanı",
+      "more": "Çevrede diğer kayıtlar: {n}",
+      "moreUnnamed": "bunlardan sokak belirtilmeyen: {m}",
+      "unnamedOnly": "Çevredeki kayıtlar, hiçbirinde sokak belirtilmemiş: {n}",
+      "notAllClear": "Bu bir izin değildir: yerindeki işaretler geçerlidir.",
+      "priority": "Kamyon öncelikli ağı: en yakın kesim {d}",
+      "priorityRoads": "Çevredeki kamyon öncelikli güzergâhları: {roads} (en yakın kesim {d})",
+      "long": "Yakındaki uzun kamyon ağı: {roads}",
+      "hamburg2015": "Hamburg, 2015 itibarıyla",
+      "binding": "Bağlayıcı olan LKWÜberlStVAusnV § 2 f. 1'in ekidir.",
+      "notice": "Yayıncıya göre veriler eksiksiz veya doğru olma iddiası taşımaz, hukuki veya resmî bir anlamı yoktur ve navigasyon ya da benzeri amaçlar için uygun değildir.",
+      "hbCondition": "VMZ Bremen'in yükseklik ve ağırlık bilgileri yayımlandığı şekliyle gösterilir (veriler {date} tarihinde okundu). Yalnızca yerindeki trafik işaretleri bağlayıcıdır; veriler rota yönlendirmesi için değildir. Bir kaydın bulunmaması kısıtlama olmadığı anlamına gelmez.",
+      "banNote": "Kamyon yasakları burada hukuki tavsiye olarak değil, bilgi olarak gösterilir: bir yasağın kimi ve ne zaman bağladığını yalnızca yerindeki işaretler söyler.",
+      "heavyTransport": "Ağır ve gabari dışı taşıma ağı: en yakın kesim {d}",
+      "heavyTransportNote": "Ağır ve gabari dışı taşıma ağı VEMAGS'taki başvuruya yardımcı olur ve bir izin değildir: ağır veya gabari dışı bir taşıma kendi iznine ihtiyaç duyar (§ 29 f. 3, § 46 f. 1 StVO) ve yerindeki işaretler geçerlidir. Ağ, LBV'nin en sık ihtiyaç duyulan güzergâhlardan oluşan derlemesidir; izin verilen ölçüleri, ağırlıkları veya dingil yüklerini belirtmez ve bir taşımanın hangi güzergâhı kullanabileceğini izni belirler.",
+      "noneListed": "{km} km içinde kamyon kısıtlaması kayıtlı değil ({who}) — bu bir izin değildir, yerindeki işaretler geçerlidir",
+      "direction": "{dir} yönü"
     }
   },
   "board": {

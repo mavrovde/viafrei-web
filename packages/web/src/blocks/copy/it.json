@@ -973,7 +973,39 @@
         "stand": "banchina {p}",
         "noForecast": "nessuna previsione"
       },
-      "timetable": "orario"
+      "timetable": "orario",
+      "survey": {
+        "label": "Rilevamento BFRK, non verificato",
+        "labelChecked": "Rilevamento BFRK",
+        "labelBy": "rilevamento di {by}",
+        "lifts": {
+          "one": "{n} ascensore",
+          "other": "{n} ascensori"
+        },
+        "ramps": {
+          "one": "{n} rampa",
+          "other": "{n} rampe"
+        },
+        "guidance": {
+          "one": "{n} marciapiede con percorso tattile per non vedenti",
+          "other": "{n} marciapiedi con percorso tattile per non vedenti"
+        },
+        "boardingLevel": {
+          "one": "{n} marciapiede con salita a raso",
+          "other": "{n} marciapiedi con salita a raso"
+        },
+        "boardingLimited": {
+          "one": "{n} marciapiede in parte senza gradini",
+          "other": "{n} marciapiedi in parte senza gradini"
+        },
+        "boardingNone": {
+          "one": "{n} marciapiede con gradini",
+          "other": "{n} marciapiedi con gradini"
+        },
+        "stepFreeYes": "senza barriere",
+        "stepFreePartial": "in parte senza barriere"
+      },
+      "facilities": "Dotazioni"
     },
     "needs": {
       "lead": "I più vicini entro {d}, secondo OpenStreetMap",
@@ -1247,6 +1279,27 @@
         "noOccupancy": "la città non pubblica l’occupazione — non si sa se un posto è libero",
         "onSite": "vale la segnaletica sul posto"
       }
+    },
+    "lorry": {
+      "head": "Per i mezzi pesanti",
+      "block": "Limitazioni per mezzi pesanti entro {km} km ({who}):",
+      "odblHeld": "banca dati tenuta separatamente sotto ODbL 1.0",
+      "more": "Altre voci nel raggio: {n}",
+      "moreUnnamed": "di cui senza via indicata: {m}",
+      "unnamedOnly": "Voci nel raggio, tutte senza via indicata: {n}",
+      "notAllClear": "Non è un via libera: vale la segnaletica sul posto.",
+      "priority": "Rete prioritaria per mezzi pesanti: tratto più vicino {d}",
+      "priorityRoads": "Percorsi prioritari per mezzi pesanti nel raggio: {roads} (tratto più vicino {d})",
+      "long": "Rete autorizzata per autoarticolati lunghi nelle vicinanze: {roads}",
+      "hamburg2015": "Amburgo, dati del 2015",
+      "binding": "Vincolante è l’allegato al § 2, comma 1, della LKWÜberlStVAusnV.",
+      "notice": "L’editore dichiara che i dati non hanno pretesa di completezza o correttezza, non hanno alcun valore giuridico o ufficiale e non sono adatti alla navigazione o a scopi simili.",
+      "hbCondition": "Altezze e pesi della VMZ Bremen sono riportati così come pubblicati (letti il {date}). È vincolante soltanto la segnaletica sul posto; i dati non sono destinati alla guida di percorso. Se manca un’indicazione, non significa che non ci sia alcuna limitazione.",
+      "banNote": "I divieti per i mezzi pesanti sono riportati qui a titolo informativo, non come consulenza legale: chi e quando un divieto vincoli lo dice soltanto la segnaletica sul posto.",
+      "heavyTransport": "Rete per trasporti eccezionali e pesanti: tratto più vicino {d}",
+      "heavyTransportNote": "La rete per trasporti eccezionali e pesanti aiuta nella domanda su VEMAGS e non è un’autorizzazione: un trasporto eccezionale o pesante richiede una propria autorizzazione o un proprio permesso (§ 29, comma 3, § 46 Abs. 1 StVO), e vale la segnaletica sul posto. La rete è la raccolta dell’LBV dei percorsi più spesso richiesti; non indica dimensioni, pesi o carichi per asse ammessi, e il percorso che un trasporto può seguire è quello stabilito dalla sua autorizzazione.",
+      "noneListed": "nessuna limitazione per mezzi pesanti registrata entro {km} km ({who}) — non è un via libera, vale la segnaletica sul posto",
+      "direction": "direzione {dir}"
     }
   },
   "board": {

@@ -37,7 +37,7 @@ import { motorwayPath } from "../site/motorways.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, readBlock, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
-import { BLOCKS_COPY, fill, plural, pluralWith } from "./copy.js";
+import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
 import { entryHtml, messageAnchor, messageTextHtml, sourceNames, translatedNoteHtml, whatText, type Situation } from "./entry.js";
 import { distanceText, gemeindeOfPoint } from "./place-fuel.js";
@@ -48,7 +48,7 @@ import { connectNoteLineHtml } from "../lib/connect-note.js";
 import { calendarDay } from "../lib/dates.js";
 import { mapPart } from "./map-app.js";
 import { numberFormat } from "../lib/intl-formats.js";
-import { creditsFor, nearSourceHtml, offerHtml, placeNearHtml } from "./motorway-layers.js";
+import { creditsFor, nearChargerFamilies, nearSourceHtml, offerHtml, placeChargerHtml, placeNearHtml } from "./motorway-layers.js";
 import { ADAPTER_LICENCE } from "../home/tiles-render.js";
 import { coachParkingFactsOf, parkingTimesText, streetParkingFactsOf } from "../lib/parking-context.js";
 import { OSM_NAMED_TWIN_M, OSM_SAME_SITE_M, OSM_TWIN_M, sameParkingName } from "../lib/parking-names.js";
@@ -58,6 +58,7 @@ import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
 import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
 import { placeMapHtml } from "./place-map.js";
+import { placeLorry, type PlaceLorry } from "./place-lorry.js";
 
 /** The radius each card is asked in, metres (the main app's rings: 5 km near, 15 km for motorways and lorry parking). */
 export const PLACE_RINGS_M = { roads: 5_000, stops: 5_000, parking: 5_000, lorry: 15_000, charging: CHARGING_CARD_RADIUS_M, nearby: 15_000, speed: 5_000 } as const;
@@ -506,12 +507,15 @@ const NEVER_CREDITED = new Set(["tankerkoenig"]);
  * shows none, every family the answer names. One answer can feed several cards (`listNearby`: stations, junctions,
  * needs), so a card credits its own rows' sources, never another card's.
  */
-function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true): string {
+function footOf(lang: Lang, r: BlockRead, rows: readonly unknown[] = [], emptyCreditsAll = true, lorry: PlaceLorry | null = null): string {
   const families = new Set(rows.map((x) => (isObj(x) ? str(x["sourceFamily"]) : null)).filter((x): x is string => x !== null));
-  // P+R NRW is credited in its own block (`prBlock`), never in the card foot; so are the city's coach places and bays
+  for (const f of lorry?.foot ?? []) families.add(f);
+  // P+R NRW is credited in its own block (`prBlock`), never in the card foot; so are the city's coach places and bays;
+  // and a lorry block's ODbL lines, which stand inside their block (#1193: each register line once per card)
   const aside = new Set(arr(r.meta.around?.["roadContext"]).map((x) => (isObj(x) ? x["sourceFamily"] : null)));
-  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && a.family !== PR_FAMILY && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
-  return sourcesFoot(lang, creditsOf(contextOf(lang, r), list));
+  const inBlock = lorry?.inBlock ?? new Set<string>();
+  const list = r.meta.attribution.filter((a) => !NEVER_CREDITED.has(a.family) && a.family !== PR_FAMILY && !inBlock.has(a.family) && ((emptyCreditsAll && families.size === 0 && !aside.has(a.family)) || families.has(a.family)));
+  return sourcesFoot(lang, creditsOf(contextOf(lang, r), list), lorry?.inBlockCredits ?? "");
 }
 
 // ---------------------------------------------------------------- the Ampel
@@ -730,6 +734,36 @@ function windowMinutes(data: Record<string, unknown>): number {
   return Number.isNaN(from) || Number.isNaN(until) || until <= from ? 60 : Math.round((until - from) / 60_000);
 }
 
+/** The city survey publishers, named on the card as their own credit lines name them (prod 0.11.7's `SURVEY_PUBLISHER`, #586, #612). */
+const SURVEY_PUBLISHER: Readonly<Record<string, string>> = { dresden_bf_haltestellen: "Landeshauptstadt Dresden", muenster_bf_haltestellen: "Stadtwerke Münster", vbb_haltestellenzugaenge: "VBB" };
+
+/**
+ * What a step-free survey counted at a stop (`listStopBoards` include=survey, `stops[].survey`), as prod 0.11.7's
+ * stations card said it: a survey, never a working lift — "Erhebung VBB: 3 Aufzüge" behind the stop's one closed
+ * "Ausstattung" disclosure under its departures. A city publisher states no data status, so it is named, never called
+ * checked. Nothing when the answer carries no survey (an API before Release B, or a stop no survey lists).
+ */
+export function stopSurveyHtml(lang: Lang, survey: unknown): string {
+  if (!isObj(survey) || typeof survey["source"] !== "string") return "";
+  const s = BLOCKS_COPY[lang].place.stations;
+  const v = s.survey;
+  const count = (word: Plural, n: number | null): string | null => (n === null || n <= 0 ? null : pluralWith(lang, word, n, { n }));
+  const b = isObj(survey["boarding"]) ? survey["boarding"] : null;
+  const counted = [
+    survey["stepFree"] === "yes" ? v.stepFreeYes : survey["stepFree"] === "partial" ? v.stepFreePartial : null,
+    count(v.boardingLevel, b === null ? null : num(b["level"])),
+    count(v.boardingLimited, b === null ? null : num(b["limited"])),
+    count(v.boardingNone, b === null ? null : num(b["none"])),
+    count(v.lifts, num(survey["lifts"])),
+    count(v.ramps, num(survey["ramps"])),
+    count(v.guidance, num(survey["guidance"])),
+  ].filter((t): t is string => t !== null);
+  if (counted.length === 0) return "";
+  const by = SURVEY_PUBLISHER[survey["source"]];
+  const label = by !== undefined ? fill(v.labelBy, { by }) : survey["validated"] === true ? v.labelChecked : v.label;
+  return `<details class="pcard__more"><summary class="pcard__moresum">${esc(s.facilities)}</summary><div class="pcard__morebody"><span class="pcard__sub pcard__fac">${esc(`${label}: ${counted.join(", ")}`)}</span></div></details>`;
+}
+
 /**
  * The nearest stops and what leaves there (`listStopBoards`, the main app's transit card): each stop with its modes (the
  * modes its listed departures carry), its walk, and its departures as the station page's board writes them; the mode
@@ -765,9 +799,11 @@ function stationsCard(lang: Lang, r: BlockRead | null, now: Date, catalogue: Blo
     const stopId = str(st["stopId"]);
     const last = lastPlannedOf(raw);
     const fold = deps.length === 0 || lat === null || lon === null || stopId === null || last === null ? "" : departuresFold(lang, `${lat.toFixed(6)},${lon.toFixed(6)}`, stopId, last, 1);
-    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now) + fold}</li>`;
+    return `<li><span id="stations-r${String(k)}" class="pcard__stop">${head}</span>${sub}${deps.length === 0 ? "" : departuresTable(lang, deps, now) + fold}${stopSurveyHtml(lang, st["survey"])}</li>`;
   });
-  const families = shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])).map((f) => ({ sourceFamily: f }));
+  // a survey said on a stop is credited beside the departures (its family is the survey's `source`)
+  const surveyed = shown.flatMap(({ st }) => (isObj(st["survey"]) && stopSurveyHtml(lang, st["survey"]) !== "" ? [st["survey"]["source"]] : []));
+  const families = [...shown.flatMap(({ raw }) => raw.flatMap((x) => [x["sourceFamily"], x["realtimeSource"]])), ...surveyed].map((f) => ({ sourceFamily: f }));
   const body = lead(fill(s.lead, { d, m: windowMinutes(r.data) })) + modeChipsHtml(lang, "stations", shown.flatMap((x) => x.deps)) + list(items) + staleHtml(lang, r, now);
   const linksDecided = credit !== null && shown.some(({ st }) => { const s = str(st["slug"]); return links(s) && decided?.has(s) === true; });
   return cardHtml("stations", c.title.stations, body, footOf(lang, r, families) + (linksDecided ? osmStationNoticeHtml(lang, r.meta, credit) : ""));
@@ -849,7 +885,8 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   // and what OpenStreetMap maps near it, a line of its own under the publisher's (#891 O3), credited once under the list;
   // never without that credit (ODbL § 4.3): an answer that does not credit OpenStreetMap shows no near line
   const nearsrc = nearSourceHtml(lang, r, rows);
-  const items = rows.map((x) => parkingRow(lang, id, x).replace(/<\/li>$/u, `${amenitiesHtml(lang, x["amenities"])}${nearsrc === "" ? "" : placeNearHtml(lang, x["nearbyAmenities"])}</li>`));
+  // and the charging site nearest it (Release B, `nearestCharging`), on a line of its own, credited by its own family's line (C3)
+  const items = rows.map((x) => parkingRow(lang, id, x).replace(/<\/li>$/u, `${amenitiesHtml(lang, x["amenities"])}${nearsrc === "" ? "" : placeNearHtml(lang, x["nearbyAmenities"])}${placeChargerHtml(lang, x["nearestCharging"])}</li>`));
   const chips = amenityChipsHtml(lang, rows.map((x) => x["amenities"]));
   // occupancy the terms gate (`termsRequired`) is withheld: the row stands without it, and the line says where to ask
   const live = withheld || id === "lorry" ? note(p.noLive) : "";
@@ -857,7 +894,7 @@ function parkingCard(lang: Lang, id: "parking" | "lorry", r: BlockRead | null, r
   const gateAt = from === null ? "" : `${from.lat.toFixed(6)},${from.lon.toFixed(6)}`;
   const gate = id === "lorry" && withheld ? sidGateHtml(lang, gateAt, rows.filter((x) => x["termsRequired"] === true).flatMap((x) => (typeof x["id"] === "string" ? [x["id"]] : []))) : "";
   const main = shown === null ? "" : lead(fill(c.ring, { d: ring(lang, shown.ringM) })) + chips + list(items) + (gate === "" ? live : gate) + nearsrc;
-  return cardHtml(id, title, main + pr.html + osm + bayBlock + context + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml(id, title, main + pr.html + osm + bayBlock + context + staleHtml(lang, r, now), footOf(lang, r, [...rows, ...nearChargerFamilies(rows)]));
 }
 
 type Point = { readonly lat: number; readonly lon: number };
@@ -1104,7 +1141,9 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["situations"])) return errorCard(lang, "roads", c.title.roads);
   const rows = (r.data["situations"].filter(isObj) as unknown as readonly Situation[]).slice(0, PLACE_LIMITS.roads);
   const d = ring(lang, PLACE_RINGS_M.roads);
-  if (rows.length === 0) return cardHtml("roads", c.title.roads, lead(fill(c.roads.clear, { d })) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  // Release B: the lorry networks' block (`include=lorry`), under the messages; none from an answer without it
+  const lorry = placeLorry(lang, r);
+  if (rows.length === 0) return cardHtml("roads", c.title.roads, lead(fill(c.roads.clear, { d })) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry));
   const n = (k: (s: Situation) => boolean): number => rows.filter(k).length;
   const counts = fill(c.roads.counts, { c: n((s) => s.kind === "closure"), j: n((s) => s.kind === "jam" || s.kind === "accident"), w: n((s) => s.kind === "roadworks"), d: fill(c.ring, { d }) });
   const at = atOf(r);
@@ -1122,7 +1161,7 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
     return `<li id="${id}">${entryHtml(lang, entry, at)}</li>`;
   });
   const note = translatedNoteHtml(lang, rows);
-  return cardHtml("roads", c.title.roads, lead(counts) + list(items) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + staleHtml(lang, r, now), footOf(lang, r, rows), rows.some((s) => s.kind === "closure" || s.blocked));
+  return cardHtml("roads", c.title.roads, lead(counts) + list(items) + (note === null ? "" : `<p class="pcard__note">${note}</p>`) + lorry.html + staleHtml(lang, r, now), footOf(lang, r, rows, true, lorry), rows.some((s) => s.kind === "closure" || s.blocked));
 }
 
 /** The motorways near the point, nearest first, each at its nearest junction (`listNearby`'s junctions). */

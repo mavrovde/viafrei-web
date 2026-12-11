@@ -1030,7 +1030,51 @@
         "stand": "stanowisko {p}",
         "noForecast": "brak prognozy"
       },
-      "timetable": "rozkład"
+      "timetable": "rozkład",
+      "survey": {
+        "label": "Badanie BFRK, niezweryfikowane",
+        "labelChecked": "Badanie BFRK",
+        "labelBy": "badanie: {by}",
+        "lifts": {
+          "one": "{n} winda",
+          "few": "{n} windy",
+          "many": "{n} wind",
+          "other": "{n} windy"
+        },
+        "ramps": {
+          "one": "{n} rampa",
+          "few": "{n} rampy",
+          "many": "{n} ramp",
+          "other": "{n} rampy"
+        },
+        "guidance": {
+          "one": "{n} peron ze ścieżką dotykową",
+          "few": "{n} perony ze ścieżkami dotykowymi",
+          "many": "{n} peronów ze ścieżkami dotykowymi",
+          "other": "{n} peronu ze ścieżką dotykową"
+        },
+        "boardingLevel": {
+          "one": "{n} peron z wejściem bez stopni",
+          "few": "{n} perony z wejściem bez stopni",
+          "many": "{n} peronów z wejściem bez stopni",
+          "other": "{n} peronu z wejściem bez stopni"
+        },
+        "boardingLimited": {
+          "one": "{n} peron częściowo bez barier",
+          "few": "{n} perony częściowo bez barier",
+          "many": "{n} peronów częściowo bez barier",
+          "other": "{n} peronu częściowo bez barier"
+        },
+        "boardingNone": {
+          "one": "{n} peron z barierami przy wsiadaniu",
+          "few": "{n} perony z barierami przy wsiadaniu",
+          "many": "{n} peronów z barierami przy wsiadaniu",
+          "other": "{n} peronu z barierami przy wsiadaniu"
+        },
+        "stepFreeYes": "bez barier",
+        "stepFreePartial": "częściowo bez barier"
+      },
+      "facilities": "Wyposażenie"
     },
     "needs": {
       "lead": "Najbliższe w promieniu {d}, według OpenStreetMap",
@@ -1314,6 +1358,27 @@
         "noOccupancy": "miasto nie publikuje zajętości — nie wiadomo, czy miejsce jest wolne",
         "onSite": "obowiązują znaki na miejscu"
       }
+    },
+    "lorry": {
+      "head": "Dla ciężarówek",
+      "block": "Ograniczenia dla ciężarówek w promieniu {km} km ({who}):",
+      "odblHeld": "osobno prowadzona baza danych na licencji ODbL 1.0",
+      "more": "Dalsze wpisy w promieniu: {n}",
+      "moreUnnamed": "w tym bez podanej ulicy: {m}",
+      "unnamedOnly": "Wpisy w promieniu, wszystkie bez podanej ulicy: {n}",
+      "notAllClear": "To nie jest zgoda na przejazd: obowiązuje oznakowanie na miejscu.",
+      "priority": "Sieć priorytetowa dla ciężarówek: najbliższy odcinek {d}",
+      "priorityRoads": "Priorytetowe trasy dla ciężarówek w promieniu: {roads} (najbliższy odcinek {d})",
+      "long": "Sieć dopuszczona dla długich ciężarówek w pobliżu: {roads}",
+      "hamburg2015": "Hamburg, stan z 2015",
+      "binding": "Wiążący jest załącznik do § 2 Abs. 1 LKWÜberlStVAusnV.",
+      "notice": "Wydawca zaznacza, że dane nie roszczą sobie prawa do kompletności ani poprawności, nie mają znaczenia prawnego ani urzędowego i nie nadają się do nawigacji ani podobnych celów.",
+      "hbCondition": "Wysokości i masy od VMZ Bremen są pokazane tak, jak zostały opublikowane (odczyt {date}). Wiążące są wyłącznie znaki na miejscu; dane nie służą do prowadzenia po trasie. Brak wpisu nie oznacza braku ograniczenia.",
+      "banNote": "Zakazy ruchu ciężarówek są tu informacją, a nie poradą prawną: kogo i kiedy zakaz obowiązuje, mówią wyłącznie znaki na miejscu.",
+      "heavyTransport": "Sieć dla transportów ponadgabarytowych i ciężkich: najbliższy odcinek {d}",
+      "heavyTransportNote": "Sieć dla transportów ponadgabarytowych i ciężkich pomaga przy wniosku w VEMAGS i nie jest zezwoleniem: transport ponadgabarytowy lub ciężki potrzebuje własnego zezwolenia lub pozwolenia (§ 29 Abs. 3, § 46 Abs. 1 StVO), a obowiązują znaki na miejscu. Sieć to zestawienie LBV najczęściej potrzebnych tras; nie podaje dopuszczalnych wymiarów, mas ani nacisków osi, a trasę, którą transport może jechać, wyznacza jego zezwolenie.",
+      "noneListed": "w promieniu {km} km brak zarejestrowanego ograniczenia dla ciężarówek ({who}) — to nie jest zgoda na przejazd, obowiązują znaki na miejscu",
+      "direction": "kierunek {dir}"
     }
   },
   "board": {
