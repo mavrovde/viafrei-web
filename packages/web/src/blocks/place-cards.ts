@@ -61,7 +61,7 @@ import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./o
 import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
 import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
-import { JAM_RED_MIN, placeMapHtml, roadMark, svgNameHtml, type PlaceMapMark } from "./place-map.js";
+import { JAM_RED_MIN, placeMapHtml, roadMark, svgNameHtml, type PlaceMapMark, type PlaceMapWarning } from "./place-map.js";
 import { placeLorry, type PlaceLorry } from "./place-lorry.js";
 import { t } from "../i18n/index.js";
 
@@ -568,6 +568,22 @@ function weatherAmpel(lang: Lang, weather: BlockRead | null): AmpelPart {
 const AMPEL_KIND: Readonly<Record<Lamp, string>> = { red: "attention", amber: "info", green: "clear" };
 
 /**
+ * The warning the place map draws at the place's own point (prod's `centreWarning`): of the DWD warnings the Ampel reads
+ * as a reason (level 1 and above), the highest level, the first of equals; red from level 3. None when the answer's lamp
+ * is green or the read failed.
+ */
+function centreWarning(weather: BlockRead | null): PlaceMapWarning | null {
+  if (!isObj(weather?.data) || !isLamp(weather.data["lamp"]) || weather.data["lamp"] === "green") return null;
+  let best: PlaceMapWarning | null = null;
+  for (const w of arr(weather.data["warnings"]).filter(isObj)) {
+    const level = num(w["level"]);
+    if (level === null || level < AMPEL_DWD_YELLOW_LEVEL) continue;
+    if (best === null || level > best.level) best = { lamp: level >= AMPEL_DWD_RED_LEVEL ? "red" : "yellow", level, event: str(w["event"]) };
+  }
+  return best;
+}
+
+/**
  * The inline traffic light (the digest's `ampelSvg`): three lamps in a vertical housing, the lit one filled, each with
  * its word; `p` keeps the ids unique, `line` is the id of the sentence that says why.
  */
@@ -605,7 +621,7 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.join("")}</ol>`;
-  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt), now))}${ampelHowHtml(lang)}</div>`;
+  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt), now, centreWarning(weather)))}${ampelHowHtml(lang)}</div>`;
 }
 
 /**
