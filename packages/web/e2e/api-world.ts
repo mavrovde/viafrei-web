@@ -103,8 +103,32 @@ const NO_NOTES = { notesByFamily: {} };
 const cardPage = (rows: readonly unknown[], q: URLSearchParams): WorldAnswer => ({ data: rows, page: { limit: Number(q.get("limit") ?? String(rows.length)), hasMore: false, nextCursor: null, total: rows.length } });
 const wrap = (data: unknown): WorldAnswer | undefined => (data === undefined ? undefined : { data });
 
-/** GET /v1/fuel/board as the site reads it (the unit suites' fixture, `_about` there). */
-const FUEL_BOARD = JSON.parse(readFileSync(new URL("../test/fixtures/fuel-board.json", import.meta.url), "utf8")) as { readonly data: unknown; readonly meta: Record<string, unknown> };
+/**
+ * GET /v1/fuel/board as the site reads it: the unit suites' fixture (`_about` there), each town it names (a Land's
+ * stations, the summary's cheapest) one of the world's places (`POPULAR_PLACES`, one per fixture town, the same town
+ * the same place), so the board's town link opens a place page this world answers. The fixture's towns ("Beispielstadt
+ * 4") are no place here: their links answered 404 in the site crawl.
+ */
+const FUEL_BOARD = ((): { readonly data: unknown; readonly meta: Record<string, unknown> } => {
+  const board = JSON.parse(readFileSync(new URL("../test/fixtures/fuel-board.json", import.meta.url), "utf8")) as { readonly data: unknown; readonly meta: Record<string, unknown> };
+  const placed = new Map<string, Record<string, string>>();
+  const townOf = (t: Record<string, unknown>): Record<string, string> => {
+    const key = String(t["slug"] ?? t["name"]);
+    const known = placed.get(key);
+    if (known !== undefined) return known;
+    const p = POPULAR_PLACES[placed.size % POPULAR_PLACES.length]!;
+    const town = { ags: p.ags, name: p.name, slug: slugify(p.name) };
+    placed.set(key, town);
+    return town;
+  };
+  const walk = (x: unknown): unknown =>
+    Array.isArray(x)
+      ? x.map(walk)
+      : x !== null && typeof x === "object"
+        ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === "town" && v !== null && typeof v === "object" ? townOf(v as Record<string, unknown>) : walk(v)]))
+        : x;
+  return { data: walk(board.data), meta: board.meta };
+})();
 
 type Recorded = { readonly meta: { readonly attribution: readonly { readonly family: string }[]; readonly notes: { readonly condition: readonly string[] } } };
 const recorded = (op: string): Recorded => JSON.parse(readFileSync(new URL(`../test/fixtures/api-snapshots/${op}.json`, import.meta.url), "utf8")) as Recorded;
