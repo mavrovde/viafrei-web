@@ -46,7 +46,7 @@
  * unchanged content keeps its date, a changed page moves alone.
  */
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, type Hash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -249,26 +249,44 @@ export function pageHash(page: PageId | "place" | "motorway", lang: Lang, read: 
 type HashedPage = Exclude<PageId, "404" | "news"> | "place" | "motorway";
 
 /** A page's file closure and each file's hashed content — the same for every language. */
-function pageFiles(page: HashedPage, read: Reader): { readonly files: readonly string[]; readonly texts: readonly string[] } {
+function pageFiles(page: HashedPage, read: Reader): PageFiles {
   const files = closure(ENTRY[page], read);
   return { files, texts: files.map((f) => contentOf(f, read(f)!)) };
 }
 
-function hashOf(page: HashedPage, { files, texts }: { readonly files: readonly string[]; readonly texts: readonly string[] }, deck: Readonly<Record<string, string>>): string {
+type PageFiles = { readonly files: readonly string[]; readonly texts: readonly string[] };
+
+/** The running hash over a page's files, before any deck line: the same for every language, so `allHashes` makes it once. */
+function filesHash({ files, texts }: PageFiles): Hash {
   const h = createHash("sha256");
   for (let i = 0; i < files.length; i++) h.update(`\0file ${files[i]}\0${texts[i]}`);
-  for (const line of deckLines(texts, deck, META_KEYS[page])) h.update(`\0deck ${line}`);
+  return h;
+}
+
+/** A page's hash in one language: its files' running hash (a copy, so the caller's stays unfinished) and the deck lines. */
+function hashOf(page: HashedPage, files: PageFiles, deck: Readonly<Record<string, string>>, head: Hash = filesHash(files)): string {
+  const h = head.copy();
+  for (const line of deckLines(files.texts, deck, META_KEYS[page])) h.update(`\0deck ${line}`);
   return h.digest("hex");
 }
 
 /** Every row's hash, in a fixed order — each page's closure and each language's deck read once, not once per row. */
-export function allHashes(read: Reader = diskReader): Record<LastmodKey, string> {
+export function allHashes(from: Reader = diskReader): Record<LastmodKey, string> {
+  // one run reads each file once: the pages' closures share most of their files (about 3 000 reads of under 900)
+  const memo = new Map<string, string | null>();
+  const read: Reader = (rel) => {
+    if (!memo.has(rel)) memo.set(rel, from(rel));
+    return memo.get(rel) ?? null;
+  };
   const out: Partial<Record<LastmodKey, string>> = {};
   const ids: HashedPage[] = [...PAGES.map((p) => p.id).filter((id): id is Exclude<PageId, "404" | "news"> => id !== "404" && id !== "news"), "place", "motorway"];
   const decks = new Map(LIVE_LANGS.map((lang) => [lang, deckOf(lang, read)] as const));
   for (const id of ids) {
     const page = pageFiles(id, read);
-    for (const lang of LIVE_LANGS) out[`${id}:${lang}`] = hashOf(id, page, decks.get(lang)!);
+    // the files are hashed once per page, not once per language (22 times the same megabytes); each language's hash
+    // continues a copy of that state with its deck lines, byte for byte the hash `pageHash` gives (a test holds the two equal)
+    const head = filesHash(page);
+    for (const lang of LIVE_LANGS) out[`${id}:${lang}`] = hashOf(id, page, decks.get(lang)!, head);
   }
   return out as Record<LastmodKey, string>;
 }
