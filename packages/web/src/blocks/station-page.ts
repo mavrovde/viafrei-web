@@ -115,11 +115,18 @@ export function aroundItemsOf(data: unknown): readonly AroundItem[] | null {
   });
 }
 
+/** The family the places around a station come from (OpenStreetMap's extract). */
+const AROUND_FAMILY = "osm";
+
 /** Around the station: the pharmacies, food, supermarkets, police, cash machines and hotels within a walk, by kind. */
 export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const k = BLOCKS_COPY[lang].station.around;
   const items = r === null ? null : aroundItemsOf(r.data);
   if (r === null || items === null) return staticCard("around", k.title, leadP(k.error));
+  // no OpenStreetMap data read around the point: no card, as prod 0.11.7's digest wrote none for an extract not loaded
+  // (station-page-html.ts line 167 at v2.6.65, `around.state` "absent": analysis/station-page.ts lines 110 and 173);
+  // with the extract read and nothing within the walk, the card says so (line 171)
+  if (items.length === 0 && !r.meta.attribution.some((a) => a.family === AROUND_FAMILY)) return "";
   if (items.length === 0) return staticCard("around", k.title, leadP(fill(k.none, { m: STATION_AROUND_M })) + staleHtml(lang, r, now), footOf(lang, r, ["osm"]));
   const groups = STATION_POI_ORDER.flatMap((kind) => {
     const xs = items.filter((x) => x.kind === kind);
@@ -131,6 +138,16 @@ export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
     return [`<h3 class="stpage__h3">${esc(k.kinds[kind])}</h3><ul class="stpage__list">${li.join("")}</ul>`];
   });
   return staticCard("around", k.title, leadP(fill(k.lead, { m: STATION_AROUND_M })) + groups.join("") + staleHtml(lang, r, now), footOf(lang, r, items.map((x) => x.family)));
+}
+
+/** The motorway junctions the connections card lists: the nearby read's, a numbered motorway's only, nearest first. */
+function junctionsOf(nearby: BlockRead | null): readonly { readonly road: string; readonly name: string; readonly no: string | null; readonly metres: number; readonly family: string | null }[] {
+  return nearby === null || !isObj(nearby.data) ? [] : arr(nearby.data["junctions"]).filter(isObj).flatMap((j) => {
+    const road = str(j["road"]);
+    const name = str(j["name"]);
+    const metres = num(j["distanceM"]);
+    return road === null || name === null || metres === null || !MOTORWAY_NUMBER.test(road) ? [] : [{ road, name, no: str(j["number"]), metres, family: str(j["sourceFamily"]) }];
+  }).sort((a, b) => a.metres - b.metres).slice(0, STATION_JUNCTIONS);
 }
 
 /**
@@ -146,12 +163,7 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
     parts.push(`<p class="stpage__block"><strong>${esc(k.place)}</strong>: <a href="${esc(placePath(lang, town.slug))}" translate="no">${esc(town.name)}</a></p>`);
     feet.push(footOf(lang, location, [town.family]));
   }
-  const junctions = nearby === null || !isObj(nearby.data) ? [] : arr(nearby.data["junctions"]).filter(isObj).flatMap((j) => {
-    const road = str(j["road"]);
-    const name = str(j["name"]);
-    const metres = num(j["distanceM"]);
-    return road === null || name === null || metres === null || !MOTORWAY_NUMBER.test(road) ? [] : [{ road, name, no: str(j["number"]), metres, family: str(j["sourceFamily"]) }];
-  }).sort((a, b) => a.metres - b.metres).slice(0, STATION_JUNCTIONS);
+  const junctions = junctionsOf(nearby);
   if (nearby !== null && junctions.length > 0) {
     const li = junctions.map((x) => `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${x.no === null ? "" : ` (${esc(x.no)})`}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}</span></li>`);
     parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3><ul class="stpage__list">${li.join("")}</ul>`);
@@ -699,14 +711,14 @@ function chargingHalfHtml(lang: Lang, rows: readonly Row[], r: BlockRead | null,
  * The sources (today's `sourcesCard`): every source the page's answers credit, each with its licence line and, where
  * the answer states its data instant, its Stand (the calendar day). Only the families of the reads that answered.
  */
-export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | undefined)[], osm: Attribution | null = null): string {
+export function sourcesCard(lang: Lang, reads: readonly (BlockRead | null | undefined)[], osm: Attribution | null = null, only: ReadonlySet<string> | null = null): string {
   const c = BLOCKS_COPY[lang].station;
   // the match's family is credited once, as its notice with the offer, last (today's order)
   const seen = new Set<string>(osm === null ? [] : [OSM_STATION_FAMILY]);
   const li = reads.flatMap((r) => {
     if (r === null || r === undefined) return [];
     return r.meta.attribution.flatMap((a) => {
-      if (seen.has(a.family) || a.family === "tankerkoenig") return [];
+      if (seen.has(a.family) || a.family === "tankerkoenig" || (only !== null && !only.has(a.family))) return [];
       seen.add(a.family);
       const day = r.meta.freshness?.find((f) => f.family === a.family)?.dataAsOf ?? null;
       const t = day === null || Number.isNaN(Date.parse(day)) ? "" : `<span class="stpage__stand">${esc(fill(c.page.stand, { t: calendarDay(berlinDayOf(new Date(day)), lang) }))}</span>`;
@@ -1004,6 +1016,20 @@ export type StationRender = { readonly html: string; readonly facts: StationFact
  */
 export const stationOsmOf = (page: BlockRead): Attribution | null | "unshowable" => osmNoticeOf(namesOsm(isObj(page.data) ? page.data["odblDatabases"] : undefined), page.meta);
 
+/**
+ * The families the sources card credits, as prod 0.11.7's digest chose them (analysis/station-page.ts lines 130–145 at
+ * v2.6.65): the station's record (the header's sources: DB StaDa, or the timetable's for a station StaDa does not
+ * list), the platform inventory when its section answered, OpenStreetMap when the around card stands on its extract,
+ * and the BASt location codes when the connections card lists a junction. Every other part credits its own sources on
+ * its own card (the board, the lifts, the alerts, the stops, the town), as there.
+ */
+function staticSources(s: StationSections, around: string, nearby: BlockRead | null): ReadonlySet<string> {
+  const of = (id: string): string[] => arr(s[id]?.["sources"]).filter((x): x is string => typeof x === "string");
+  return new Set([...of("header"), ...of("platforms"), ...(around === "" ? [] : [AROUND_FAMILY]), ...(junctionsOf(nearby).length > 0 ? [JUNCTION_FAMILY] : [])]);
+}
+/** The family of the junctions' location codes (BASt's TMC list). */
+const JUNCTION_FAMILY = "bast_lcl";
+
 /** The station's fragment from the page answer's sections, already read (`sectionsOf(reads.page.data)`). */
 export function renderStationSections(lang: Lang, s: StationSections, reads: StationReads, now: Date, filter: BoardFilter = NO_FILTER, ev: ChargingFilter = NO_CHARGING_FILTER): StationRender {
   const h = headerOf(s);
@@ -1020,8 +1046,9 @@ export function renderStationSections(lang: Lang, s: StationSections, reads: Sta
     facilities: facilitiesHtml(lang, reads.page, s),
     around: aroundCard(lang, reads.nearby ?? null, now),
     connections: connectionsCard(lang, h, reads.location ?? null, reads.nearby ?? null, reads.stations ?? null),
-    sources: sourcesCard(lang, [reads.page, reads.nearby, reads.location, reads.stations], osm),
+    sources: "",
   };
+  cards.sources = sourcesCard(lang, [reads.page, reads.nearby, reads.location, reads.stations], osm, staticSources(s, cards.around, reads.nearby ?? null));
   const live = {
     board: boardCard(lang, reads.board, now, reads.arrivals ?? null, h.slug === null ? null : { slug: h.slug, filter }),
     lifts: liftsCard(lang, reads.lifts, now),

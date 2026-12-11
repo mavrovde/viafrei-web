@@ -1619,8 +1619,9 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const s = c.speed;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return errorCard(lang, "speed", c.title.speed);
   const rows = [...speedRowsOn(arr(r.data["official"]), now), ...arr(r.data["osm"])].filter(isObj).slice(0, PLACE_LIMITS.speed);
-  const d = ring(lang, PLACE_RINGS_M.speed);
-  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
+  // no site in the ring: no card, as prod 0.11.7's digest judged it (its speed judge `speedCardOf`, line 91 at the
+  // digest release web 0.11.7 pinned: no official and no OpenStreetMap row is null, the card not written)
+  if (rows.length === 0) return "";
   const items = rows.map((x) => {
     const kind = str(x["kind"]);
     const enforces = str(x["enforces"]);

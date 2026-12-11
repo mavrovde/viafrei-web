@@ -11,6 +11,8 @@
  * `hits` lists every request line it was asked (path and query), in order, so a suite can say what the shell read.
  * `spots` (#1171) plants the objects `POST /v1/spot` finds at their point (within ~50 m): a hit answers
  * `{ data: { kind, slug, label } }`, anything else 204; `spotBodies` keeps each body that endpoint was sent.
+ * `equalData` (owner 2026-12-11): Köln's road messages, warnings, speed sites, stops, live answers and their freshness
+ * as web 0.11.7's desktop cap suites measured them (`api-world-equal.ts`), for those suites alone.
  * `refreshAuth` (#1065) answers `POST /v1/refreshes` as viafrei-api does: 201 for a request carrying exactly that
  * `authorization`, 401 for any other (the site key is required); `refreshes` keeps each accepted body.
  */
@@ -18,6 +20,7 @@ import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
+import { equalOver } from "./api-world-equal.js";
 import { inGerman } from "./api-world-german.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
 import { attributionOf, recordedLicenceUrl, servedCredits, withRouteColours } from "./api-world-station.js";
@@ -91,11 +94,17 @@ function worldOver(body: Envelope, keyed: NonNullable<ReturnType<typeof worldAns
   return out;
 }
 
+/** The world's answer (`withWorld`), and under `equalData` the v0.11.7 harness's Köln over it (`api-world-equal.ts`). */
+function answerOf(body: Envelope, path: string, q: URLSearchParams, equal: boolean): Envelope | null {
+  const own = withWorld(body, path, q);
+  return own === null || !equal ? own : equalOver(own, path, q, new Date());
+}
+
 /**
  * `listPlaceCards`: each answered card is the world's answer to the card's own query (`PLACE_CARD_QUERIES`, the
  * mock's), as the API builds the bundle from its own operations; the bundle credits every family its answered cards do.
  */
-function bundleWithWorld(body: Envelope, q: URLSearchParams): Envelope {
+function bundleWithWorld(body: Envelope, q: URLSearchParams, equal: boolean): Envelope {
   if (typeof body.data !== "object" || body.data === null) return body;
   const cards: Record<string, unknown> = { ...(body.data as Record<string, unknown>) };
   const credits = new Map<string, unknown>();
@@ -104,7 +113,7 @@ function bundleWithWorld(body: Envelope, q: URLSearchParams): Envelope {
     const card = c as { readonly status: number; readonly answer: Envelope };
     if (ask === undefined || card.status !== 200) continue;
     const [path, params] = ask(q.get("at") ?? "", q.get("place") ?? "", q.get("city"));
-    const own = withWorld(card.answer, path, new URLSearchParams({ ...params, ...RELEASE_B_QUERY[name] }));
+    const own = answerOf(card.answer, path, new URLSearchParams({ ...params, ...RELEASE_B_QUERY[name] }), equal);
     cards[name] = own === null ? { status: 404, answer: { type: "about:blank", title: "not found", status: 404 } } : { status: 200, answer: own };
     for (const a of (own?.meta?.["attribution"] ?? []) as readonly Record<string, unknown>[]) if (!credits.has(String(a["family"]))) credits.set(String(a["family"]), a);
   }
@@ -191,7 +200,7 @@ function withRecordedLicences(body: Envelope): Envelope {
 
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly nowUnanswered?: readonly string[] } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp; readonly nowUnanswered?: readonly string[]; readonly equalData?: boolean } = {}): Promise<ApiStandIn> {
   // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
   setMotorwayScale(o.scale === "production");
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
@@ -253,7 +262,7 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
         async (r) => {
           const mocked = (await r.json()) as Envelope;
           const url = new URL(req.url ?? "/", API_BASE);
-          const world = r.status !== 200 ? mocked : url.pathname === "/v1/place-cards" ? bundleWithWorld(mocked, url.searchParams) : withWorld(mocked, url.pathname, url.searchParams);
+          const world = r.status !== 200 ? mocked : url.pathname === "/v1/place-cards" ? bundleWithWorld(mocked, url.searchParams, o.equalData === true) : answerOf(mocked, url.pathname, url.searchParams, o.equalData === true);
           const spotted0 = world === null || r.status !== 200 ? world : withSpots(world, url.pathname, url.searchParams, o.spots ?? []);
           // Release B (96a85c80): each departure row with its route's colours
           const spotted = spotted0 === null ? spotted0 : { ...spotted0, data: withRouteColours(spotted0.data) };

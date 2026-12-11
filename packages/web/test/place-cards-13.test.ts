@@ -179,7 +179,9 @@ describe("the place cards from the API", () => {
     expect(lead("parking")).toBe(fill(c.none, { d: distanceText("de", PLACE_RINGS_M.parking), list: c.title.parking }));
     expect(lead("groceries")).toBe(fill(c.needs.none.groceries, { d: "5,0 km" }));
     expect(lead("neighbours")).toBe(fill(c.neighbours.none, { d: "60 km" }));
-    for (const id of PLACE_CARD_ORDER.filter((x) => x !== "fuel" && x !== "warnings")) expect(failed("de", card(html, id)), id).toBe(false);
+    // no speed site in the ring: no speed card, as prod 0.11.7's digest wrote none (never "no checks here")
+    expect(all(html, "#pcard-speed")).toEqual([]);
+    for (const id of PLACE_CARD_ORDER.filter((x) => x !== "fuel" && x !== "warnings" && x !== "speed")) expect(failed("de", card(html, id)), id).toBe(false);
   });
 
   it("mark a kept answer past its life as stale on its card, with the time it was read", () => {
