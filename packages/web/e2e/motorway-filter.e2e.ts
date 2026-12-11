@@ -127,6 +127,25 @@ describe("D3/D4/D10: one checkbox per card, the whole page follows, nothing sent
       await ctx.close();
     });
 
+  // the stand-in's A7 holds what prod 0.11.7's fixture held for it (no towns, no speed-camera site, no border crossing):
+  // the reference block and those cards are filtered on the A9, which carries them
+  it("#1049 on the A9: the towns, the speed cameras and the border crossings (the reference block) have their box, and it hides them", async () => {
+    const { ctx, page } = await open(motorwayPath("de", "A9"), { width: 1200 });
+    await page.waitForSelector("#mwf:not([hidden])");
+    const cards = await page.$$eval("#motorway-main .mwk", (cs) => cs.map((c) => c.id.slice(4)));
+    const offered = await page.$$eval("#mwf input[name=show]", (bs) => bs.map((b) => (b as HTMLInputElement).value));
+    expect(offered).toEqual(cards);
+    for (const k of ["cities", "speed", "borders"]) expect(offered, k).toContain(k);
+    expect(await page.$eval("#mw-ref", (r) => r.querySelector("#mwk-borders") !== null)).toBe(true);
+    for (const k of ["cities", "speed", "borders"]) {
+      await page.uncheck(box(k));
+      expect(await page.$eval(`#mwk-${k}`, (c) => (c as HTMLElement).hidden), k).toBe(true);
+      expect(await kindsShown(page)).not.toContain(k);
+    }
+    expect(new URL(page.url()).searchParams.get("show")).toBe(offered.filter((k) => !["cities", "speed", "borders"].includes(k)).join(","));
+    await ctx.close();
+  });
+
   it("the keyboard: Tab reaches the boxes, Space toggles one, the summary is a polite live region", async () => {
     const { ctx, page } = await open(motorwayPath("de", "A7"));
     await page.waitForSelector("#mwf:not([hidden])");

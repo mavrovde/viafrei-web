@@ -248,14 +248,19 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     // never the contract example's A101 rows
     if (mw[2] === "along" && road === "A10") return { merge: true, data: { detours: { outcome: "ok", standing: [], items: [] } } };
     if (mw[2] === "crossings") return cardPage(crossings(road), q);
+    // the A7 holds what prod 0.11.7's browser fixture held for it (the world #1180 AC 5's eight screens were set and met
+    // on): no town along it, no speed-camera site, no border crossing; the other roads keep the contract's examples
+    if (mw[2] === "places" && road === "A7") return cardPage([], q);
+    if (mw[2] === "speed-cameras" && road === "A7") return { merge: true, data: { official: [], officialTotal: 0, osm: [], osmTotal: 0 } };
     // the along answer's webcams part, as the API answers it for a road through Hamburg (the A7): the contract's own
     // example cameras, credited to Hamburg's camera list beside the parts the mock's first example credits
     if (mw[2] === "along" && road === "A7") {
       const base = exampleOf<{ data: unknown; meta: { attribution: readonly { family: string }[] } }>("listMotorwayAlong");
       const cams = exampleOf<{ data: { webcams: unknown }; meta: { attribution: readonly { family: string }[] } }>("listMotorwayAlong", "example");
-      const rows = [...base.meta.attribution, ...cams.meta.attribution];
+      const borders = exampleOf<{ data: { borders: { items: readonly { sourceFamily: string }[] } } }>("listMotorwayAlong").data.borders.items.map((b) => b.sourceFamily);
+      const rows = [...base.meta.attribution, ...cams.meta.attribution].filter((a) => !borders.includes(a.family));
       const attribution = rows.filter((a, k) => rows.findIndex((b) => b.family === a.family) === k);
-      return { merge: true, data: { webcams: cams.data.webcams }, meta: { attribution } };
+      return { merge: true, data: { webcams: cams.data.webcams, borders: { outcome: "ok", items: [], borderLand: false } }, meta: { attribution } };
     }
     // the road's parking sites and chargers, so the around answer can name them by id (#901); none for a road with no chain
     // a filtered read stays the mock's: the world models no filter
