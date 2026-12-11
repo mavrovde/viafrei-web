@@ -110,7 +110,7 @@ const WHY_CARD: Readonly<Record<string, string>> = { road_closed: "#mwk-closures
 
 function conditionsOf(v: unknown): Conditions | null {
   if (!isObj(v) || (v["lamp"] !== "red" && v["lamp"] !== "amber" && v["lamp"] !== "green") || !(isObj(v["roadWide"]) || v["roadWide"] === null)) return null;
-  return quietOf(v as unknown as Conditions);
+  return quietOf(cardedOf(v as unknown as Conditions));
 }
 
 /**
@@ -254,8 +254,26 @@ export function timelineHtml(lang: Lang, v: unknown, id = "mw-tl"): string {
   return `<section class="timeline" id="${id}" aria-labelledby="${id}-h"><h3 class="timeline__head" id="${id}-h">${esc(c.timelineHead)}</h3><ol class="timeline__bars">${bars.join("")}</ol>${quiet}${panels.join("")}</section>`;
 }
 
-const SITUATION_CARD = (s: { readonly kind: string; readonly blocked: boolean }): "closures" | "jams" | "roadworks" | "warnings" =>
-  s.kind === "closure" ? "closures" : s.kind === "jam" ? "jams" : s.kind === "roadworks" ? (s.blocked ? "closures" : "roadworks") : "warnings";
+type SituationCard = "closures" | "jams" | "roadworks" | "warnings";
+/**
+ * A report's card, or null for none (0.11.7's `listsOf`): the closures are the operator's closure listing's and its
+ * blocked works; a closure an Autobahn GmbH event reports beside the listing is on no card, as 0.11.7 showed it nowhere.
+ * A situation that does not state its Autobahn origin (Release B) keeps its closure on the card.
+ */
+const SITUATION_CARD = (s: { readonly kind: string; readonly blocked: boolean; readonly autobahnOrigin?: string | null }): SituationCard | null =>
+  s.kind === "closure"
+    ? s.autobahnOrigin === undefined || s.autobahnOrigin === null || s.autobahnOrigin === "closure"
+      ? "closures"
+      : null
+    : s.kind === "jam"
+      ? "jams"
+      : s.kind === "roadworks"
+        ? s.blocked
+          ? "closures"
+          : "roadworks"
+        : "warnings";
+/** The read's situations a card holds: a closure on no card is dropped on admission, before anything counts, places or maps it. */
+const cardedOf = (d: Conditions): Conditions => (d.situations.every((s) => SITUATION_CARD(s) !== null) ? d : { ...d, situations: d.situations.filter((s) => SITUATION_CARD(s) !== null) });
 
 const CARD_ORDER = ["closures", "jams", "warnings", "roadworks"] as const;
 const ROW_PREFIX = { closures: "c", jams: "j", roadworks: "r", warnings: "x" } as const;
@@ -268,7 +286,7 @@ const ROW_PREFIX = { closures: "c", jams: "j", roadworks: "r", warnings: "x" } a
 function stretchConditionsOf(d: Conditions, js: readonly Junction[], id: string): Conditions {
   const ours = (at: { readonly lat: number; readonly lon: number } | null): boolean => nearestJunction(js, at)?.id === id;
   const situations = d.situations.filter((s) => ours(s.location));
-  const n = (card: ReturnType<typeof SITUATION_CARD>): number => situations.filter((s) => SITUATION_CARD(s) === card).length;
+  const n = (card: SituationCard): number => situations.filter((s) => SITUATION_CARD(s) === card).length;
   const roadWide = d.roadWide === null ? null : { closures: n("closures"), jams: n("jams"), warnings: n("warnings"), roadworks: n("roadworks") };
   const point = (x: RoadStatusItem): { lat: number; lon: number } | null => (typeof x.lat === "number" && typeof x.lon === "number" ? { lat: x.lat, lon: x.lon } : null);
   const roadStatus = d.roadStatus === null ? null : { ...d.roadStatus, items: d.roadStatus.items.filter((x) => ours(point(x))) };
@@ -752,7 +770,10 @@ export function liveHeadLine(lang: Lang, d: Conditions, cond: BlockRead, now: Da
   const c = BLOCKS_COPY[lang].mw.page;
   const head = `<p class="motorway__counts"><strong>${esc(liveCountsText(lang, w))}</strong> ${freshHtml(lang, cond, now)}</p>`;
   const byCard = { closures: 0, jams: 0, warnings: 0, roadworks: 0 };
-  for (const s of d.situations) byCard[SITUATION_CARD(s)] += 1;
+  for (const s of d.situations) {
+    const k = SITUATION_CARD(s);
+    if (k !== null) byCard[k] += 1;
+  }
   const whole = byCard.closures === w.closures && byCard.jams === w.jams && byCard.roadworks === w.roadworks;
   const dirOf = (s: Situation): string | null => (s.directionText === null || s.directionText.trim() === "" ? null : s.directionText.trim());
   return head + (whole ? byDirectionHtml(lang, d, dirOf) : "") + nextClosureHtml(lang, d, now) + (byCard.jams > 0 && byCard.jams === w.jams ? jamTotalsHtml(lang, d, dirOf) : "");
@@ -764,7 +785,7 @@ function byDirectionHtml(lang: Lang, d: Conditions, dirOf: (s: Situation) => str
   const by = new Map<string | null, { closures: number; jams: number; roadworks: number }>();
   for (const s of d.situations) {
     const k = SITUATION_CARD(s);
-    if (k === "warnings") continue;
+    if (k === null || k === "warnings") continue;
     const key = dirOf(s);
     const e = by.get(key) ?? { closures: 0, jams: 0, roadworks: 0 };
     e[k] += 1;

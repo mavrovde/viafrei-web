@@ -57,6 +57,11 @@ export type Situation = {
     readonly junctionToNumber?: string | null;
   } | null;
   readonly sourceFamily: string;
+  /**
+   * Release B: which Autobahn GmbH record a situation of that family comes from — "closure" for the road operator's
+   * closure listing, the event's own origin otherwise. Absent while the API does not state it.
+   */
+  readonly autobahnOrigin?: string | null;
   /** The Land's two-digit code. */
   readonly state?: string | null;
   /** The nearest town, with its slug for the place page. */
