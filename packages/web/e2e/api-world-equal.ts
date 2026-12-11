@@ -13,6 +13,8 @@
  *   stations  the place's stops `STOP_ROWS` (594–606, eight stops) with their plan `PLAN_ROWS` (657–672), the SIRI ET
  *             calls `CALL_ROWS` (622–631) and the Trip Updates `TU_ROWS` (700–703); the station's board inside its
  *             hour (`planAnswer`, 678–695: the window `[$4, $5)`)
+ *   motorways the motorway list's credits: the Autobahn GmbH and the BASt (`MOTORWAY_SUMMARY`, 866; `motorwayPoints`,
+ *             882–892), its rows the world's
  *   freshness the road and warning reads stamped at the fixture's offsets (`last_seen_at: ago(4)`, `checked_at:
  *             ago(4)`) from the read's own instant, as the v0.11.7 place page printed them current ("Stand 10:00");
  *             the station family keeps the world's clock (`fixture-world.ts` NOW, the fixture's own), its reads
@@ -295,6 +297,10 @@ function stationNearby(body: Envelope): Envelope {
  */
 export function equalOver(body: Envelope, path: string, q: URLSearchParams, now: Date): Envelope {
   if (typeof body.data !== "object" || body.data === null) return body;
+  // the motorway list credits the two families that fed it at v0.11.7: the Autobahn GmbH's counts
+  // (`MOTORWAY_SUMMARY`, line 866) on the BASt location code list's roads (`motorwayPoints`, 882–892), its footer
+  // "Daten: Autobahn GmbH des Bundes, Bundesanstalt für Straßenwesen"; its rows stay the world's
+  if (path === "/v1/motorways") return { ...body, meta: { ...body.meta, attribution: attributionOf({ sources: ["autobahn", "bast_lcl"] }) } };
   const st = /^\/v1\/stations\/([^/]+)\/departures$/u.exec(path);
   if (st !== null) {
     const data = stationDepartures(decodeURIComponent(st[1]!), q, { windowed: true });
