@@ -541,6 +541,12 @@ function senseOfCompass(js: readonly { readonly lat: number; readonly lon: numbe
   return compass === pos ? "pos" : compass === opposite[pos] ? "neg" : null;
 }
 
+/** The Gemeinden an address may name for the around read (`?at=ags:…`), at their centroid (rounded): the world's few. */
+const GEMEINDE_CENTROIDS: Readonly<Record<string, { readonly name: string; readonly lat: number; readonly lon: number }>> = {
+  "06611000": { name: "Kassel", lat: 51.315, lon: 9.4875 },
+  "14612000": { name: "Dresden", lat: 51.05, lon: 13.74 },
+};
+
 /**
  * GET /v1/motorways/{road}/around for a cell (`at=lat,lon`): the API's answer computed from the fixture's chain, as
  * the API reads its own (#890): the anchor on the line within 2 km (else the junction to join), the radius as the
@@ -550,9 +556,12 @@ function senseOfCompass(js: readonly { readonly lat: number; readonly lon: numbe
  */
 export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: number, lon: number) => { readonly x: number; readonly y: number }): unknown {
   const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(q.get("at") ?? "");
+  // a chosen Gemeinde by its AGS (`ags:<8 digits>`) is answered around its centroid, picked, named by it
+  const chosen = /^ags:(\d{8})$/u.exec(q.get("at") ?? "")?.[1];
+  const centroid = chosen === undefined ? undefined : GEMEINDE_CENTROIDS[chosen];
   const points = motorwayPoints(road);
-  if (m === null || points.length === 0) return undefined;
-  const at = { lat: Number(m[1]), lon: Number(m[2]) };
+  if ((m === null && centroid === undefined) || points.length === 0) return undefined;
+  const at = centroid !== undefined ? { lat: centroid.lat, lon: centroid.lon } : { lat: Number(m![1]), lon: Number(m![2]) };
   const radiusM = Number(q.get("radius_m") ?? "25000");
   const km = kmOf(points);
   const exits = exitsOf(road);
@@ -636,7 +645,7 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
   const town = nj === undefined ? null : (points.find((pt) => `lcl:${String(pt.lcd)}` === nj.id)?.town_name ?? null);
   const nextJ = byDist(exits, anchor)!;
   return {
-    place: { name: town ?? (nj === undefined ? "" : nj.name.replace(/^A[SKD] /u, "")), picked: false, outside: false },
+    place: centroid !== undefined ? { name: centroid.name, picked: true, outside: false } : { name: town ?? (nj === undefined ? "" : nj.name.replace(/^A[SKD] /u, "")), picked: false, outside: false },
     at,
     radiusM,
     onRoad,
