@@ -814,19 +814,26 @@ describe("licence: every family whose data the station page shows has its credit
     // district are its only GeoNames rows, and no part of the page reads them.
     const town = (h: string): boolean => /<section[^>]*id="station-connections"[\s\S]*?href="\/de\/place\/koeln"/u.test(h);
     const zoneShown = (h: string): boolean => /<aside class="place__rules"/u.test(h);
+    // the lifts: a row of the lifts card is a facility of the facilities answer, each its family's (sourceFamily); its
+    // position is the publisher's own wording, so it is followed by where it stands, as the town and the zone
+    const liftFamilies = [...new Set(answers.flatMap((x) => (typeof x.data === "object" && x.data !== null && Array.isArray((x.data as { facilities?: unknown }).facilities) ? (x.data as { facilities: { sourceFamily?: unknown }[] }).facilities.map((f) => f.sourceFamily).filter((f): f is string => typeof f === "string") : [])))];
+    const liftShown = (h: string): boolean => /<li class="stlive__lift/u.test(h);
+    expect(liftShown(html)).toBe(true);
+    expect(liftFamilies).toContain("kvb_aufzugsstoerung");
     expect(town(html)).toBe(true);
     expect(zoneShown(html)).toBe(true);
     expect(rendered.has("geonames"), `GeoNames shown: ${rendered.get("geonames") ?? ""}`).toBe(false);
     expect(dataText(html)).not.toMatch(/Altstadt Nord|Kreisfreie Stadt/u);
     const check = (h: string): void => {
       const text = plainText(h);
-      const shownFamilies = new Map([...renderedFamilies(h, answers), ...(town(h) ? [["bkg_gvisys", "the town"] as const] : []), ...(zoneShown(h) ? [["uba_umweltzonen", "the zone"] as const] : [])]);
+      const shownFamilies = new Map([...renderedFamilies(h, answers), ...(town(h) ? [["bkg_gvisys", "the town"] as const] : []), ...(zoneShown(h) ? [["uba_umweltzonen", "the zone"] as const] : []), ...(liftShown(h) ? liftFamilies.map((f) => [f, "a lift"] as const) : [])]);
       for (const [f, v] of shownFamilies) expect(text, `${f} shows "${v}" without its credit`).toContain(plainText(credits.get(f) ?? f));
     };
-    // mutants: the town's credit and the zone's credit taken off the page
+    // mutants: the town's credit, the zone's and the lifts' taken off the page
     const without = (h: string, f: string): string => h.replaceAll(/<p class="credit"[\s\S]*?<\/p>/gu, (p) => (plainText(p).includes(plainText(credits.get(f) ?? "\u0000")) ? "" : p));
     turnsRed(check, html, without(html, "bkg_gvisys"));
     turnsRed(check, html, without(html, "uba_umweltzonen"));
+    turnsRed(check, html, without(html, "kvb_aufzugsstoerung"));
     // and every family the page shows by value (the board's, the lifts', the places around): each one's credit taken off
     for (const f of rendered.keys()) turnsRed(check, html, without(html, f));
   });
