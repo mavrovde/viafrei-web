@@ -1132,7 +1132,7 @@
     "weatherLand": {
       "question": "Bavyera'da (Bayern) şu anda resmî bir hava durumu uyarısı yürürlükte mi?",
       "none": "{place}: Yürürlükte resmî DWD uyarısı yok; şimdi ve sonraki {hours} saat için kontrol edildi.",
-      "warn": "{place}: Yürürlükte {count} resmî uyarı var, en yüksek seviye 4 üzerinden {level}, aralarında „{event}“."
+      "warn": "{place}: Yürürlükte {count} resmî uyarı var, en yüksek seviye 4 üzerinden {level}, aralarında “{event}”."
     },
     "transit": {
       "question": "Kuzey Ren-Vestfalya'da (Nordrhein-Westfalen) otobüs ve trenler şu anda ne kadar dakik?",
@@ -1162,7 +1162,7 @@
     "weather": {
       "question": "Burada resmî bir hava durumu uyarısı var mı?",
       "none": "Yürürlükte resmî DWD uyarısı yok; şimdi ve sonraki {hours} saat için kontrol edildi.",
-      "warn": "Yürürlükte {count} resmî uyarı var, en yüksek seviye 4 üzerinden {level}, aralarında „{event}“."
+      "warn": "Yürürlükte {count} resmî uyarı var, en yüksek seviye 4 üzerinden {level}, aralarında “{event}”."
     },
     "nearby": {
       "question": "Buraya yakın neler var?",

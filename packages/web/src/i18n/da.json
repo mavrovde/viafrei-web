@@ -1217,7 +1217,7 @@
     "next": "Næste",
     "pageOf": "Side {page} af {pages}",
     "pager": "Resultatsider",
-    "none": "Vi fandt intet for “{q}”.",
+    "none": "Vi fandt intet for „{q}“.",
     "nearest": "Stavet lignende:",
     "motorwayIndex": "Alle motorveje",
     "kind": {

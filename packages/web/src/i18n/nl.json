@@ -1217,7 +1217,7 @@
     "next": "Volgende",
     "pageOf": "Pagina {page} van {pages}",
     "pager": "Resultaatpagina's",
-    "none": "We vonden niets voor ‘{q}’.",
+    "none": "We vonden niets voor “{q}”.",
     "nearest": "Vergelijkbaar gespeld:",
     "motorwayIndex": "Alle snelwegen",
     "kind": {

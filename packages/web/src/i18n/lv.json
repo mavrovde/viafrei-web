@@ -1217,7 +1217,7 @@
     "next": "Tālāk",
     "pageOf": "Lapa {page} no {pages}",
     "pager": "Rezultātu lapas",
-    "none": "Par “{q}” neko neatradām.",
+    "none": "Par „{q}“ neko neatradām.",
     "nearest": "Līdzīga rakstība:",
     "motorwayIndex": "Visas automaģistrāles",
     "kind": {

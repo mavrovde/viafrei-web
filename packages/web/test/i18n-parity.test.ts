@@ -59,6 +59,27 @@ describe("the copy deck (src/i18n/*.json)", () => {
     }
   });
 
+  it("quotes a filled-in name with the pack's own marks (quote.open/quote.close) — never another language's (#449)", () => {
+    const QUOTED = /([„“”«»‘’‚‹›"])[  ]?\{\w+\}[  ]?([„“”«»‘’‚‹›"])/gu;
+    const found: string[] = [];
+    let quoted = 0;
+    for (const lang of langs) {
+      const cat = cats[lang] ?? {};
+      const open = cat["quote.open"];
+      const close = cat["quote.close"];
+      for (const [k, v] of Object.entries(cat)) {
+        if (k.startsWith("quote.")) continue;
+        for (const m of v.matchAll(QUOTED)) {
+          quoted++;
+          if (m[1] !== open || m[2] !== close) found.push(`${lang}:${k} quotes with ${m[1] ?? ""}…${m[2] ?? ""}, the pack says ${open ?? "?"}…${close ?? "?"}`);
+        }
+      }
+    }
+    // the sweep judges something: every pack quotes the weather warnings' event, the ODbL database and the search's query
+    expect(quoted).toBeGreaterThanOrEqual(langs.length * 4);
+    expect(found).toEqual([]);
+  });
+
   it("has no empty value and no value padded with whitespace", () => {
     for (const lang of langs) {
       for (const [k, v] of Object.entries(cats[lang] ?? {})) {
