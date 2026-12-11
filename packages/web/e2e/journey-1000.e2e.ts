@@ -6,7 +6,8 @@
  * missing or empty page, and no page is a dead end.
  *
  * The fixture's world: the A7 meets the A1 at its first junction, where the A1's one
- * closure lies (a red lamp); Köln lies along the A1 and the A3, Düsseldorf along the A3, Essen along none.
+ * closure lies (a red lamp); Köln lies along the A1 and the A3, its neighbour Leverkusen along the A3, the A1 and the
+ * A59, Essen along none.
  */
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
@@ -74,7 +75,7 @@ async function deskOpen(page: Page, sel: string): Promise<void> {
 }
 
 describe("#1000: the owner's journey, one click a step, each target agreeing with the link that led there", () => {
-  it("A7 → the A1 at the crossing (red) → Köln along the A1 → Düsseldorf next door → the A3 at Düsseldorf's exit", async () => {
+  it("A7 → the A1 at the crossing (red) → Köln along the A1 → Leverkusen next door → the A3 at Leverkusen's exit", async () => {
     const page = await browser.newPage();
     try {
       // 1. the A7: its crossings card names the A1 at the AD, with the A1's own lamp there — red, the A1 is closed there
@@ -112,16 +113,16 @@ describe("#1000: the owner's journey, one click a step, each target agreeing wit
       expect(rows.join("")).toMatch(/\/de\/autobahn\/a1\//);
       expect(rows.join("")).toMatch(/\/de\/autobahn\/a3\//);
 
-      // 4. one click: Düsseldorf from the Nachbarorte card — the line's state is the state Düsseldorf's page shows
+      // 4. one click: Leverkusen from the Nachbarorte card — the line's state is the state Leverkusen's page shows
       await deskOpen(page, "#pcard-neighbours");
-      const nb = page.locator(`#pcard-neighbours li:has(a[href="${placePath("de", "duesseldorf")}"])`).first();
+      const nb = page.locator(`#pcard-neighbours li:has(a[href="${placePath("de", "leverkusen")}"])`).first();
       const nbState = colourOf(await nb.locator(".mw-lamp").getAttribute("class"));
       expect(nbState).not.toBe("none");
-      await Promise.all([page.waitForURL(new RegExp(`${placePath("de", "duesseldorf")}$`)), nb.locator(`a[href="${placePath("de", "duesseldorf")}"]`).click()]);
+      await Promise.all([page.waitForURL(new RegExp(`${placePath("de", "leverkusen")}$`)), nb.locator(`a[href="${placePath("de", "leverkusen")}"]`).click()]);
       await oneLamp(page);
       expect(await hasStand(page)).toBe(true);
 
-      // 5. one click: back to a motorway — the A3 centred on Düsseldorf's exit, its Ampel the row's lamp
+      // 5. one click: back to a motorway — the A3 centred on Leverkusen's exit, its Ampel the row's lamp
       await deskOpen(page, "#pcard-motorways");
       const row = page.locator(`#pcard-motorways li:has(a[href^="${motorwayPath("de", "A3")}/"])`).first();
       const rowLamp = colourOf(await row.locator(".mw-lamp").first().getAttribute("class"));
