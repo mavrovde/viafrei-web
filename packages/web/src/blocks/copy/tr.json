@@ -1068,7 +1068,8 @@
     "motorways": {
       "lead": "{d} içindeki otoyollar, en yakını önce",
       "pageLink": "{road} için tüm bildirimler →",
-      "indexLink": "Tüm otoyollar"
+      "indexLink": "Tüm otoyollar",
+      "near": "Yakında"
     },
     "neighbours": {
       "lead": "{d} çevresindeki en yakın büyük ve orta ölçekli şehirler, her biri otoyollarının ışığıyla:",

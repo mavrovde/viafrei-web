@@ -1069,7 +1069,8 @@
     "motorways": {
       "lead": "Autoroutes dans un rayon de {d}, de la plus proche à la plus éloignée",
       "pageLink": "Tous les signalements sur l’{road} →",
-      "indexLink": "Toutes les autoroutes"
+      "indexLink": "Toutes les autoroutes",
+      "near": "À proximité"
     },
     "neighbours": {
       "lead": "Les grandes et moyennes villes les plus proches dans un rayon de {d}, chacune avec le feu de ses autoroutes :",

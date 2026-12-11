@@ -123,7 +123,7 @@ describe("the place cards from the API", () => {
     expect(a.attrs["class"]).toContain("ampel--red");
     expect(text(one(html, "#pampel-h"))).toBe("Ampel für Köln");
     const reasons = all(html, "#pampel-why li");
-    expect(reasons.map((r) => r.attrs["class"])).toEqual(["ampel__reason ampel__reason--red", "ampel__reason ampel__reason--yellow"]);
+    expect(reasons.map((r) => r.attrs["class"])).toEqual(["ampel__reason ampel__reason--red ampel__reason--in-roads", "ampel__reason ampel__reason--yellow ampel__reason--in-roads"]);
     expect(text(reasons[0] ?? a)).toBe("Vollsperrung · 2 ×");
     expect(one(html, "#pampel-why a").attrs["href"]).toBe("#pcard-roads");
   });

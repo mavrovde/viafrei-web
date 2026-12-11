@@ -1103,7 +1103,8 @@
     "motorways": {
       "lead": "Autobāni {d} rādiusā, tuvākie vispirms",
       "pageLink": "Visi ziņojumi par {road} →",
-      "indexLink": "Visi autobāni"
+      "indexLink": "Visi autobāni",
+      "near": "Tuvumā"
     },
     "neighbours": {
       "lead": "Tuvākās lielās un vidējās pilsētas {d} rādiusā, katra ar savu automaģistrāļu luksoforu:",

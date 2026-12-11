@@ -1068,7 +1068,8 @@
     "motorways": {
       "lead": "Snelwegen binnen {d}, de dichtstbijzijnde eerst",
       "pageLink": "Alle meldingen op de {road} →",
-      "indexLink": "Alle snelwegen"
+      "indexLink": "Alle snelwegen",
+      "near": "In de buurt"
     },
     "neighbours": {
       "lead": "De dichtstbijzijnde grote en middelgrote steden binnen {d}, elk met het stoplicht van zijn snelwegen:",

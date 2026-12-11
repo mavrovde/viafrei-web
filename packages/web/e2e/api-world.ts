@@ -13,6 +13,7 @@ import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
 import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, motorwayAround, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
 import { frameOf } from "../src/blocks/state-map.js";
+import { berlinRoads } from "./api-world-berlin.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
 import { autohofCharging, autohofFuel, ENERGY_REQUESTS } from "./api-world-energy.js";
@@ -186,10 +187,14 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const surveyed = ((data?.["stops"] ?? []) as readonly Record<string, unknown>[]).flatMap((s) => (typeof s["survey"] === "object" && s["survey"] !== null ? [(s["survey"] as Record<string, unknown>)["source"]] : []));
     return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf([data, { sources: surveyed }]) } };
   }
-  // Release B: the road card's lorry networks (`include=lorry`) over the mock's recorded road answer, credited beside it
-  if (path === "/v1/road-conditions" && (q.get("include") ?? "").split(",").includes("lorry")) {
-    const lorry = roadLorry(q.get("at"));
-    return lorry === undefined ? undefined : { merge: true, data: { lorry }, credit: attributionOf({ sources: lorry.networks.flatMap((n) => n.creditedFamilies) }) };
+  // Release B: the road card's lorry networks (`include=lorry`) over the mock's recorded road answer, credited beside it;
+  // #1085 AC 2: at Berlin's point its own rows (a city row, an Autobahn GmbH row), credited by their families
+  if (path === "/v1/road-conditions") {
+    const lorry = (q.get("include") ?? "").split(",").includes("lorry") ? roadLorry(q.get("at")) : undefined;
+    const rows = berlinRoads(q.get("at"));
+    if (lorry === undefined && rows === undefined) return undefined;
+    const families = [...(lorry?.networks.flatMap((n) => n.creditedFamilies) ?? []), ...(rows ?? []).map((r) => r["sourceFamily"])];
+    return { merge: true, data: { ...(lorry === undefined ? {} : { lorry }), ...(rows === undefined ? {} : { situations: rows }) }, credit: attributionOf({ sources: families }) };
   }
   // #1027: every road answers its own situations, as the API does for any B, L or S road: the recorded B 51 rows, keyed
   // to the road asked

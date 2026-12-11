@@ -1133,7 +1133,8 @@
     "motorways": {
       "lead": "Diaľnice do {d}, najbližšia najprv",
       "pageLink": "Všetky hlásenia na diaľnici {road} →",
-      "indexLink": "Všetky diaľnice"
+      "indexLink": "Všetky diaľnice",
+      "near": "V okolí"
     },
     "neighbours": {
       "lead": "Najbližšie veľké a stredne veľké mestá do {d}, každé so semaforom svojich diaľnic:",

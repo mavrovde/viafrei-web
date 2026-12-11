@@ -1069,7 +1069,8 @@
     "motorways": {
       "lead": "Autopistas en un radio de {d}, primero las más cercanas",
       "pageLink": "Todos los avisos de la {road} →",
-      "indexLink": "Todas las autopistas"
+      "indexLink": "Todas las autopistas",
+      "near": "Cerca"
     },
     "neighbours": {
       "lead": "Las ciudades grandes y medianas más cercanas en {d}, cada una con el semáforo de sus autopistas:",

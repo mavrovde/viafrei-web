@@ -5,6 +5,7 @@
  * named merged in, credited from the recorded attribution rows.
  */
 import { readFileSync } from "node:fs";
+import { berlinCarParks } from "./api-world-berlin.js";
 
 /** The OSM extract the fixture's needs were read from. */
 const OSM_FAMILY = "osm";
@@ -135,9 +136,10 @@ export function parkingOptions(q: URLSearchParams): readonly Record<string, unkn
   const radius = Number(q.get("radius_m") ?? "2000");
   const limit = Number(q.get("limit") ?? "20");
   const charging = (q.get("include") ?? "").split(",").includes("nearest_charging");
-  return CAR_PARKS.filter((p) => p.metres <= radius)
+  // #1085 AC 2: at Berlin's point, its own car park first (`api-world-berlin.ts`)
+  const berlin = berlinCarParks(q.get("at"), CAR_PARK_FAMILY).filter((p) => Number(p["distanceM"]) <= radius);
+  return [...berlin, ...CAR_PARKS.filter((p) => p.metres <= radius)
     .sort((a, b) => a.metres - b.metres)
-    .slice(0, limit)
     .map((p) => ({
       id: p.id,
       name: p.name,
@@ -155,7 +157,7 @@ export function parkingOptions(q: URLSearchParams): readonly Record<string, unkn
       capacityTruck: null,
       // Release B (`include=nearest_charging`): the charging site nearest the site; absent when none is in reach
       ...(charging && p.charger !== undefined ? { nearestCharging: p.charger } : {}),
-    }));
+    }))].slice(0, limit);
 }
 
 /** The point the road card's lorry networks answer around: Köln, inside SEVAS's NRW (any other point: the mock's). */

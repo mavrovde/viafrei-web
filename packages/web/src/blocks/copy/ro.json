@@ -1103,7 +1103,8 @@
     "motorways": {
       "lead": "Autostrăzi pe o rază de {d}, cea mai apropiată prima",
       "pageLink": "Toate mesajele despre {road} →",
-      "indexLink": "Toate autostrăzile"
+      "indexLink": "Toate autostrăzile",
+      "near": "În apropiere"
     },
     "neighbours": {
       "lead": "Cele mai apropiate orașe mari și mijlocii pe o rază de {d}, fiecare cu semaforul autostrăzilor sale:",

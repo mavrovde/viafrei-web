@@ -1110,7 +1110,8 @@
     "motorways": {
       "lead": "Dálnice v okruhu {d}, nejbližší nahoře",
       "pageLink": "Všechna hlášení pro {road} →",
-      "indexLink": "Všechny dálnice"
+      "indexLink": "Všechny dálnice",
+      "near": "Poblíž"
     },
     "neighbours": {
       "lead": "Nejbližší velká a středně velká města do {d}, každé se semaforem svých dálnic:",

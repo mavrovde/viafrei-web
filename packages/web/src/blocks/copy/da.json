@@ -1068,7 +1068,8 @@
     "motorways": {
       "lead": "Motorveje inden for {d}, nærmeste først",
       "pageLink": "Alle meldinger om {road} →",
-      "indexLink": "Alle motorveje"
+      "indexLink": "Alle motorveje",
+      "near": "I nærheden"
     },
     "neighbours": {
       "lead": "De nærmeste store og mellemstore byer inden for {d}, hver med lyset for sine motorveje:",

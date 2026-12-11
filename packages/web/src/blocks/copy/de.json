@@ -1068,7 +1068,8 @@
     "motorways": {
       "lead": "Autobahnen im Umkreis von {d}, die nächste zuerst",
       "pageLink": "Alle Meldungen zur {road} →",
-      "indexLink": "Alle Autobahnen"
+      "indexLink": "Alle Autobahnen",
+      "near": "In der Nähe"
     },
     "neighbours": {
       "lead": "Die nächsten Groß- und Mittelstädte im Umkreis von {d}, jede mit der Ampel ihrer Autobahnen:",

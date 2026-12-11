@@ -1133,7 +1133,8 @@
     "motorways": {
       "lead": "Greitkeliai {d} spinduliu, artimiausi pirmiau",
       "pageLink": "Visi greitkelio {road} pranešimai →",
-      "indexLink": "Visi greitkeliai"
+      "indexLink": "Visi greitkeliai",
+      "near": "Netoliese"
     },
     "neighbours": {
       "lead": "Artimiausi dideli ir vidutiniai miestai {d} spinduliu, kiekvienas su savo greitkelių šviesoforu:",
