@@ -17,7 +17,7 @@ import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
-import { attributionOf } from "./api-world-station.js";
+import { attributionOf, recordedLicenceUrl } from "./api-world-station.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
 export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
@@ -131,6 +131,22 @@ const bodyOf = (req: IncomingMessage): Promise<string> =>
   });
 
 /** The road reads (#1027): the road catalogue and each road's situations, both answered with nothing (`empty`) or a 503 (`down`). */
+/** Every credit line of an answer (`meta.attribution`, `meta.credits`) a recorded line names, with its recorded licence address. */
+function withRecordedLicences(body: Envelope): Envelope {
+  const meta = body.meta;
+  if (meta === undefined || meta === null) return body;
+  const fix = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map((a) => {
+          if (typeof a !== "object" || a === null) return a;
+          const o = a as Record<string, unknown>;
+          const u = recordedLicenceUrl(o["family"] ?? o["licenceId"] ?? o["id"], o["text"]);
+          return u === undefined || u === o["licenceUrl"] ? a : { ...o, licenceUrl: u };
+        })
+      : v;
+  return { ...body, meta: { ...meta, ...("attribution" in meta ? { attribution: fix(meta["attribution"]) } : {}), ...("credits" in meta ? { credits: fix(meta["credits"]) } : {}) } };
+}
+
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
 export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down" } = {}): Promise<ApiStandIn> {
@@ -195,7 +211,7 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
             return;
           }
           res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" });
-          res.end(JSON.stringify(body));
+          res.end(JSON.stringify(withRecordedLicences(body)));
         },
         () => res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 })),
       );
