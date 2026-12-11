@@ -34,7 +34,7 @@ import { amenityLabel, FAST_KW, type fastChargingOf, type truckSpaceOf } from ".
 import { distanceText } from "./place-fuel.js";
 import { aheadBehind, youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
 import { roadGaps } from "./motorway-first.js";
-import { junctionLinkHtml, junctionNameHtml } from "./junction-name.js";
+import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
 import { facilityName } from "./motorway-around.js";
 
 /** A junction of the road, as `listMotorways` states it. */
@@ -460,7 +460,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     .join("");
   // F4b (today's `gapsHtml`): each break of the line, named from the junctions on either side of it
   const gaps = roadGaps(lines, road, js);
-  const gapName = (j: RoadJunction): string => junctionNameHtml(lang, j.name);
+  const gapName = (j: RoadJunction): string => junctionNameHtml(lang, wholeJunction(j));
   const gapsHtml = gaps.length === 0 ? "" : `<ul class="motorway__gaps">${gaps.map((g) => `<li>${esc(fill(c.gap, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => gapName(g.a)).replace("\u0000b", () => gapName(g.b))}</li>`).join("")}</ul>`;
   return (
     `<figure class="motorway__map" aria-labelledby="mw-map-h">` +
@@ -646,7 +646,7 @@ export function faqHtml(lang: Lang, road: string, counts: RoadCounts, junctions:
     if (x.count === 0) return `${dt}<dd>${fillHtml(x.no, { road: nameHtml(road) }, { stand })}</dd>`;
     const at = junctionsOf(junctions ?? [], reports, x.card)
       .slice(0, FAQ_JUNCTIONS_MAX)
-      .map((j) => junctionLinkHtml(lang, j.name, exitHref(lang, road, j)));
+      .map((j) => junctionLinkHtml(lang, wholeJunction(j), exitHref(lang, road, j)));
     const where = at.length === 0 ? "" : ` ${fillHtml(c.at, { list: at.join(", ") })}`;
     return `${dt}<dd>${fillHtml(x.yes, { road: nameHtml(road) }, { stand, counts: plural(lang, x.word, x.count) })}${where}</dd>`;
   });
@@ -807,7 +807,7 @@ function routeExample(lang: Lang, i: AskInput): QA[] {
   const road = nameHtml(i.road);
   const km = roadLengthKm(js);
   const along = km === null ? "" : ` ${esc(fill(c.aRouteKm, { km: distanceText(lang, km * 1000) }))}`;
-  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: junctionNameHtml(lang, a.name), b: junctionNameHtml(lang, b.name) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, source: sourceOf(i.list, "bast_lcl") }];
+  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: junctionNameHtml(lang, wholeJunction(a)), b: junctionNameHtml(lang, wholeJunction(b)) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, source: sourceOf(i.list, "bast_lcl") }];
 }
 
 /** One example: the question, the answer, its source line, and the connect note. */

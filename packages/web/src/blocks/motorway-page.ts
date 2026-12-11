@@ -46,7 +46,7 @@ import { askHtml, banStatesOf, faqHtml, lorryBanHtml, plannedSituation, roadLeng
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
 export const BAN_DAYS = 7;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
-import { junctionLinkHtml, junctionNameHtml, sectionNameHtml } from "./junction-name.js";
+import { junctionLinkHtml, junctionNameHtml, sectionNameHtml, wholeJunction } from "./junction-name.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
 import { pathsOf } from "./live-map.js";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
@@ -376,7 +376,7 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
       .join(" ");
     const no = x.junction.number === null ? "" : `<span class="motorway__no">${esc(x.junction.number)}</span> `;
     const km = x.km === null ? "" : ` <span class="motorway__km">${esc(fill(c.km, { km: kmText(lang, x.km, 0) }))}</span>`;
-    return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, x.junction.name)}${km} → <span class="mwc__other">${others}</span></li>`;
+    return `<li id="mwc-${esc(x.junction.id.replace(/[^A-Za-z0-9_-]/g, "-"))}">${no}${junctionNameHtml(lang, wholeJunction(x.junction))}${km} → <span class="mwc__other">${others}</span></li>`;
   });
   return cardHtml(lang, "crossings", c.cards.kind.crossings, rows.length, freshHtml(lang, r, now), head + `<ul class="pcard__list motorway__list mwc__list">${items.join("")}</ul>`, { foot: `<p class="motorway__note">${esc(c.crossings.note)}</p>` });
 }
@@ -478,7 +478,7 @@ export function citiesCard(lang: Lang, road: string, r: BlockRead | null, now: D
     const cls = t["class"] === "big" ? ` <span class="mwcity__cls mwcity__cls--big">${esc(c.cities.big)}</span>` : t["class"] === "mid" ? ` <span class="mwcity__cls">${esc(c.cities.mid)}</span>` : "";
     const j = isObj(t["exit"]) && typeof t["exit"]["id"] === "string" && typeof t["exit"]["name"] === "string" ? { id: t["exit"]["id"], name: t["exit"]["name"], number: typeof t["exit"]["number"] === "string" ? t["exit"]["number"] : null } : null;
     const exitM = typeof t["exitM"] === "number" ? t["exitM"] : null;
-    const junction = j === null ? "" : `<a href="#${esc(junctionAnchor(j))}">${junctionNameHtml(lang, j.name)}${j.number === null ? "" : ` (${nameHtml(j.number)})`}</a>`;
+    const junction = j === null ? "" : `<a href="#${esc(junctionAnchor(j))}">${junctionNameHtml(lang, wholeJunction(j))}${j.number === null ? "" : ` (${nameHtml(j.number)})`}</a>`;
     const exit = j === null || exitM === null ? "" : ` · ${esc(fill(c.cities.exit, { junction: "\u0000", km: distanceText(lang, exitM) })).replace("\u0000", junction)}`;
     const website = typeof t["website"] === "string" ? t["website"] : null;
     const web = website === null ? "" : ` · <a href="${esc(website)}" target="_blank" rel="noopener noreferrer external" class="mw-ext" aria-label="${esc(`${c.cities.website} ${name}, ${c.cities.external}`)}">${esc(c.cities.website)}<span class="mw-ext__mark" aria-hidden="true"> ↗</span></a>`;
@@ -506,14 +506,14 @@ export function routeHtml(lang: Lang, road: string, junctions: readonly Junction
   if (junctions.length === 0) return `${h}<p class="pcard__note">${esc(c.noJunctions)}</p>`;
   const first = junctions[0];
   const last = junctions[junctions.length - 1];
-  const ends = first === undefined || last === undefined ? "" : esc(fill(c.ends, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => junctionNameHtml(lang, first.name)).replace("\u0000b", () => junctionNameHtml(lang, last.name));
+  const ends = first === undefined || last === undefined ? "" : esc(fill(c.ends, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => junctionNameHtml(lang, wholeJunction(first))).replace("\u0000b", () => junctionNameHtml(lang, wholeJunction(last)));
   const lands = landsOf(lang, junctions);
   const landsLine = lands.length === 0 ? "" : `<p>${esc(fill(c.lands, { list: lands.join(", ") }))} <span class="motorway__note">(${esc(c.landsNote)})</span></p>`;
   const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
   const marked = new Set<string>();
   const rows = (keep === null ? junctions : junctions.filter((j) => keep.has(j.id))).map((j) => {
     const no = j.number === null ? "" : `<span class="motorway__no">${esc(j.number)}</span> `;
-    const label = `${no}${junctionNameHtml(lang, j.name)}`;
+    const label = `${no}${junctionNameHtml(lang, wholeJunction(j))}`;
     // today's landmark: the first junction of each Land says "from here <Land>", the Land's anchor for the intro and the search
     const land = j.state !== null && names[j.state] !== undefined && !marked.has(j.state) ? j.state : null;
     if (land !== null) marked.add(land);
@@ -549,7 +549,7 @@ function exitNavHtml(lang: Lang, road: string, junctions: readonly Junction[], e
   const slot = (tpl: string, html: string): string => esc(fill(tpl, { junction: "\u0000", road: "\u0001" })).replace("\u0000", () => html).replace("\u0001", () => `<span translate="no">${esc(road)}</span>`);
   const step = (k: number, tpl: string): string | null => {
     const y = at < 0 ? undefined : ordered[k];
-    return y === undefined || y.name.trim() === "" ? null : `<li>${slot(tpl, junctionLinkHtml(lang, y.name, motorwayExitPath(lang, road, junctionSlug(y))))}</li>`;
+    return y === undefined || y.name.trim() === "" ? null : `<li>${slot(tpl, junctionLinkHtml(lang, wholeJunction(y), motorwayExitPath(lang, road, junctionSlug(y))))}</li>`;
   };
   const items = [step(at - 1, c.prev), step(at + 1, c.next), `<li><a href="${esc(motorwayPath(lang, road))}">${slot(c.whole, "")}</a></li>`].filter((y): y is string => y !== null);
   return `<nav class="motorway__exitnav" aria-label="${esc(fill(c.nav, { road }))}"><ul>${items.join("")}</ul></nav>`;

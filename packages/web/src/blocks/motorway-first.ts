@@ -23,7 +23,7 @@ import type { Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
 import { metresBetween } from "./site-search.js";
 import type { PlacedReport } from "./motorway-sections.js";
-import { junctionLinkHtml, junctionNameHtml } from "./junction-name.js";
+import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
 
 /** A junction of the road as viafrei-api lists it (`/v1/motorways`, `exits`); since 2.7.1 with its schematic kilometre and its place in the road's order (null where the register holds none). */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -301,7 +301,7 @@ export function happeningHtml(lang: Lang, i: Pick<IntroInput, "road" | "junction
     .slice(0, INTRO_JUNCTIONS_MAX)
     .map((k) => {
       const j = js[k]!;
-      return junctionLinkHtml(lang, j.name, motorwayExitPath(lang, i.road, i.slug(j)));
+      return junctionLinkHtml(lang, wholeJunction(j), motorwayExitPath(lang, i.road, i.slug(j)));
     });
   return at.length === 0 ? "" : fillHtml(BLOCKS_COPY[lang].mw.faq.at, { list: at.join(", ") });
 }
@@ -321,7 +321,7 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
     const after = happening === "" ? "" : " " + happening;
     return `<p class="lead motorway__intro">${thumb}${esc(i.fallback)}${after}</p>`;
   }
-  const parts = [fillHtml(c.route, { road: nameHtml(i.road), a: link(junctionAnchor(first), junctionNameHtml(lang, first.name)), b: link(junctionAnchor(last), junctionNameHtml(lang, last.name)) })];
+  const parts = [fillHtml(c.route, { road: nameHtml(i.road), a: link(junctionAnchor(first), junctionNameHtml(lang, wholeJunction(first))), b: link(junctionAnchor(last), junctionNameHtml(lang, wholeJunction(last))) })];
   const km = roadKm(i.lines, i.road);
   if (km !== null) parts.push(fillHtml(c.km, { km: link("mw-route", esc(distanceText(lang, km * 1000))) }));
   const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
@@ -339,7 +339,7 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
   if (k > 0) parts.push(linkFigure(plural(lang, c.interchanges, k), "mwk-crossings", link));
   // F4b: where the road's line breaks, named by the junctions on either side (three or more: counted)
   const gaps = roadGaps(i.lines, i.road, js);
-  const jn = (j: RoadJunction): string => link(junctionAnchor(j), junctionNameHtml(lang, j.name));
+  const jn = (j: RoadJunction): string => link(junctionAnchor(j), junctionNameHtml(lang, wholeJunction(j)));
   if (gaps.length === 1) parts.push(fillHtml(c.gap, { a: jn(gaps[0]!.a), b: jn(gaps[0]!.b) }));
   else if (gaps.length === 2) parts.push(fillHtml(c.gaps2, { a: jn(gaps[0]!.a), b: jn(gaps[0]!.b), c: jn(gaps[1]!.a), d: jn(gaps[1]!.b) }));
   else if (gaps.length > 2) parts.push(esc(plural(lang, c.gapsN, gaps.length)));
