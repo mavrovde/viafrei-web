@@ -1460,9 +1460,7 @@
       "chipLive": "As of {t}",
       "now": "Now",
       "servedBy": "Served by",
-      "linesHere": "Lines here",
-      "moved": "Platform change",
-      "movedTo": "today platform {p}"
+      "linesHere": "Lines here"
     },
     "rail": {
       "late": "More than {m} min late: {n} of {of}",

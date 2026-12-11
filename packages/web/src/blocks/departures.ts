@@ -87,8 +87,6 @@ export type Departure = {
   readonly line: string | null;
   readonly destination: string | null;
   readonly platform: string | null;
-  /** The platform it was planned at, when the answer says it moved (`platformChanged`) and both are known and differ. */
-  readonly movedFrom?: string | null;
   readonly travel: TravelMode;
   /** The route's own colour when the answer carries one that a badge's text reaches 4.5:1 on (`lineColourOf`); else null. */
   readonly colour?: LineColour | null;
@@ -143,13 +141,6 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 const int = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) ? v : null);
 
-/** The planned platform a departure moved away from (prod's board rule): the answer says it changed, both known, not the same. */
-function movedFromOf(x: Readonly<Record<string, unknown>>): string | null {
-  const platform = str(x["platform"]);
-  const planned = str(x["plannedPlatform"]);
-  return x["platformChanged"] === true && platform !== null && planned !== null && platform !== planned ? planned : null;
-}
-
 /** A departure of the API's answer (`Departure` of the contract), or null when it names no planned time. */
 export function departureOf(x: unknown): Departure | null {
   if (!isObj(x)) return null;
@@ -167,7 +158,6 @@ export function departureOf(x: unknown): Departure | null {
     line,
     destination: str(x["destination"]),
     platform: str(x["platform"]),
-    movedFrom: movedFromOf(x),
     travel: travelModeOf({ routeType: int(x["routeType"]), line, category }),
     colour: lineColourOf(x[LINE_COLOUR_FIELD], x[LINE_TEXT_COLOUR_FIELD]),
   };
@@ -274,16 +264,10 @@ export type BoardTableOptions = {
   readonly place?: ((d: Departure) => string | null) | null;
   /** The rows past `shown` go in a second body (`tbody.pcard__rest#<id>`), the same columns, folded by the caller's toggle. */
   readonly fold?: { readonly shown: number; readonly id: string } | null;
-  /**
-   * The station display's platform change (the digest's station board; v0.11.7's API renderer drew none, kept as an
-   * extra that asks no read): the platform it moved from, struck through,
-   * an arrow and the platform now, and "Gleiswechsel: heute Gleis 5" in the note column; null shows no move.
-   */
-  readonly moved?: ((d: Departure) => string | null) | null;
 };
 
 /** One row of the board; `place` words the place column as the station display says it. */
-export function departureRow(lang: Lang, d: Departure, now: Date, place: BoardTableOptions["place"] = null, moved: BoardTableOptions["moved"] = null): string {
+export function departureRow(lang: Lang, d: Departure, now: Date, place: BoardTableOptions["place"] = null): string {
   const s = BLOCKS_COPY[lang].place.stations;
   const line = d.line === null ? "–" : lineBadge(d.line, d.travel, d.colour ?? null);
   const pf = d.platform ?? "";
@@ -297,20 +281,10 @@ export function departureRow(lang: Lang, d: Departure, now: Date, place: BoardTa
         ? `<span class="pcard__dest">${esc(fill(s.toReplacement, { d: "\u0000" })).replace("\u0000", titled(dest))}</span>`
         : `<span class="pcard__dest" translate="no" title="${esc(dest)}">${esc(dest)}</span>`;
   const said = pf === "" || place === null ? null : place(d);
-  const was = pf === "" || moved === null ? null : moved(d);
-  const platform =
-    pf === ""
-      ? "–"
-      : was !== null
-        ? `<del translate="no">${esc(was)}</del> <span class="stlive__arrow" aria-hidden="true">→</span> <ins class="stlive__gleis" translate="no"><strong>${esc(said ?? platformText(lang, d.travel, pf))}</strong></ins>`
-        : said === null
-          ? `<span translate="no">${esc(platformText(lang, d.travel, pf))}</span>`
-          : `<span class="stlive__gleis" translate="no">${esc(said)}</span>`;
-  const l = BLOCKS_COPY[lang].station.live;
-  const movedNote = was === null ? "" : ` <span class="stlive__moved"><span class="stpage__sym" aria-hidden="true">⇄</span>${esc(l.moved)}: ${esc(fill(l.movedTo, { p: pf }))}</span>`;
+  const platform = pf === "" ? "–" : said === null ? `<span translate="no">${esc(platformText(lang, d.travel, pf))}</span>` : `<span class="stlive__gleis" translate="no">${esc(said)}</span>`;
   return (
     `<tr class="pcard__dep${d.cancelled ? " pcard__dep--cancelled" : ""}" data-mode="${d.travel}"><td class="pcard__when">${departureWhenHtml(lang, d, now)}</td><td class="pcard__lc">${line}</td>` +
-    `<td class="pcard__to">${sev}${destHtml}</td><td class="pcard__pf">${platform}</td><td class="pcard__st">${departureStateHtml(lang, d)}${movedNote}</td></tr>`
+    `<td class="pcard__to">${sev}${destHtml}</td><td class="pcard__pf">${platform}</td><td class="pcard__st">${departureStateHtml(lang, d)}</td></tr>`
   );
 }
 
@@ -322,7 +296,7 @@ export function departuresTable(lang: Lang, deps: readonly Departure[], now: Dat
     `<th scope="col">${esc(fromWord ?? k.colTo)}</th><th scope="col">${esc(k.colPlatform)}</th><th scope="col">${esc(k.colNote)}</th></tr></thead>`;
   const cap = opts.caption ?? null;
   const caption = cap === null ? "" : `<caption class="stlive__cap" id="${cap.id}">${cap.html}</caption>`;
-  const row = (d: Departure): string => departureRow(lang, d, now, opts.place ?? null, opts.moved ?? null);
+  const row = (d: Departure): string => departureRow(lang, d, now, opts.place ?? null);
   const fold = opts.fold ?? null;
   const shown = fold === null ? deps : deps.slice(0, fold.shown);
   const rest = fold === null ? [] : deps.slice(fold.shown);

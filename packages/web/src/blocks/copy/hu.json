@@ -1460,9 +1460,7 @@
       "chipLive": "Állapot: {t}",
       "now": "Most",
       "servedBy": "Itt közlekedik",
-      "linesHere": "Járatok itt",
-      "moved": "Vágányváltozás",
-      "movedTo": "ma {p}. vágány"
+      "linesHere": "Járatok itt"
     },
     "rail": {
       "late": "{m} percnél többet késik: {n} / {of}",

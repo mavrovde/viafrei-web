@@ -1461,9 +1461,7 @@
       "chipLive": "Aggiornato {t}",
       "now": "Adesso",
       "servedBy": "Servita da",
-      "linesHere": "Linee qui",
-      "moved": "Cambio di binario",
-      "movedTo": "oggi binario {p}"
+      "linesHere": "Linee qui"
     },
     "rail": {
       "late": "Ritardo oltre {m} min: {n} su {of}",

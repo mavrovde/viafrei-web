@@ -338,26 +338,11 @@ const PLACE_BY_TRAVEL: Readonly<Record<TravelMode, "track" | "stop" | "stand">> 
  * "Steig 11" for a tram or U-Bahn platform, "Bussteig 85 (Ersatzverkehr)" for the stand a replacement bus leaves from,
  * a plain value verbatim. The kind is the answer's (`PlaceChoice.kind`, by its value or its key), else the mode's.
  */
-/** The kind of place a platform value names: the answer's choices first, else the mode's (`PLACE_BY_TRAVEL`). */
-const placeKindOf = (choices: BoardChoices | null, pf: string, travel: Departure["travel"]) => {
-  const head = pf.split(/\s/u)[0] ?? pf;
-  return choices?.places.find((p) => p.value === pf || p.key === pf)?.kind ?? choices?.places.find((p) => p.key === head)?.kind ?? PLACE_BY_TRAVEL[travel];
-};
-
-/**
- * The platform a row moved from, as the display strikes it through (prod's `placeRow`): none when a bus stand's
- * planned value would stand against a track now (a stop's two numbering schemes, no move a person makes).
- */
-export function movedWords(choices: BoardChoices | null, d: Departure): string | null {
-  const was = d.movedFrom ?? null;
-  if (was === null || d.platform === null) return null;
-  return placeKindOf(choices, was, d.travel) === "stand" && placeKindOf(choices, d.platform, d.travel) === "track" ? null : was;
-}
-
 export function placeWords(lang: Lang, choices: BoardChoices | null, d: Departure): string | null {
   const pf = d.platform;
   if (pf === null) return null;
-  const kind = placeKindOf(choices, pf, d.travel);
+  const head = pf.split(/\s/u)[0] ?? pf;
+  const kind = choices?.places.find((p) => p.value === pf || p.key === pf)?.kind ?? choices?.places.find((p) => p.key === head)?.kind ?? PLACE_BY_TRAVEL[d.travel];
   const f = BLOCKS_COPY[lang].station.live.f;
   if (kind === "track") return fill(f.track, { p: pf });
   if (kind === "stop") return fill(f.stop, { p: pf });
@@ -398,7 +383,7 @@ function boardPanel(lang: Lang, side: Side, r: BlockRead | null, now: Date, f: B
     (choices === null ? modeChipsHtml(lang, sw.chipsId, deps) : "") +
     // the station's display (#1083, #1180; prod 0.11.7's digest board): a dark panel whose wide table scrolls inside it
     // its caption the display's head line (#1083): the side word, the station's name and the Stand, naming the region
-    `<div class="stpage__scroll stlive__display" tabindex="0" role="region" aria-labelledby="${capId}">${departuresTable(lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", caption: { id: capId, html: boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now) }, place: (d) => placeWords(lang, choices, d), moved: (d) => movedWords(choices, d), fold: { shown: BOARD_SHOWN, id: restId } })}</div>` +
+    `<div class="stpage__scroll stlive__display" tabindex="0" role="region" aria-labelledby="${capId}">${departuresTable(lang, deps, now, sw.col, { tableClass: "stpage__table pcard__board stlive__board", caption: { id: capId, html: boardCaption(lang, side === "arr" ? l.arrivalsTitle : l.boardTitle, atOf(r), stationNameOf(r.data), now) }, place: (d) => placeWords(lang, choices, d), fold: { shown: BOARD_SHOWN, id: restId } })}</div>` +
     toggle +
     (more > 0 ? `<p class="pcard__note">${esc(fill(sw.more, { n: more }))}</p>` : "") +
     staleHtml(lang, r, now);

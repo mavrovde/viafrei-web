@@ -1500,9 +1500,7 @@
       "chipLive": "Dati {t}",
       "now": "Tagad",
       "servedBy": "Šeit kursē",
-      "linesHere": "Līnijas šeit",
-      "moved": "Ceļa maiņa",
-      "movedTo": "šodien {p}. ceļš"
+      "linesHere": "Līnijas šeit"
     },
     "rail": {
       "late": "Kavējas vairāk nekā {m} min: {n} no {of}",

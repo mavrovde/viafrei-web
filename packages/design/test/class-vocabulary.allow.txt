@@ -1028,6 +1028,3 @@ sid-gate__accept
 sid-gate__btn
 sid-gate__out
 place-sug--exit
-# the station display's platform change (struck-through planned platform, the arrow, the note)
-stlive__arrow
-stlive__moved

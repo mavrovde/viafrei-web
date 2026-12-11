@@ -1532,9 +1532,7 @@
       "chipLive": "Stav {t}",
       "now": "Teraz",
       "servedBy": "Obsluhované",
-      "linesHere": "Linky tu",
-      "moved": "Zmena koľaje",
-      "movedTo": "dnes koľaj {p}"
+      "linesHere": "Linky tu"
     },
     "rail": {
       "late": "Meškanie viac ako {m} min: {n} z {of}",

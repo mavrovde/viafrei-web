@@ -1500,9 +1500,7 @@
       "chipLive": "Stanje {t}",
       "now": "Sada",
       "servedBy": "Prometuje",
-      "linesHere": "Linije ovdje",
-      "moved": "Promjena kolosijeka",
-      "movedTo": "danas kolosijek {p}"
+      "linesHere": "Linije ovdje"
     },
     "rail": {
       "late": "Kašnjenje veće od {m} min: {n} od {of}",

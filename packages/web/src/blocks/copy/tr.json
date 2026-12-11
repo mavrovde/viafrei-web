@@ -1460,9 +1460,7 @@
       "chipLive": "Güncelleme {t}",
       "now": "Şimdi",
       "servedBy": "Buradan geçenler",
-      "linesHere": "Buradaki hatlar",
-      "moved": "Peron hattı değişikliği",
-      "movedTo": "bugün {p}. hat"
+      "linesHere": "Buradaki hatlar"
     },
     "rail": {
       "late": "{m} dakikadan fazla gecikme: {of} seferden {n}",

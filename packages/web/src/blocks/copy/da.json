@@ -1460,9 +1460,7 @@
       "chipLive": "Opdateret {t}",
       "now": "Nu",
       "servedBy": "Betjenes af",
-      "linesHere": "Linjer her",
-      "moved": "Sporskifte",
-      "movedTo": "i dag spor {p}"
+      "linesHere": "Linjer her"
     },
     "rail": {
       "late": "Mere end {m} min forsinket: {n} af {of}",
