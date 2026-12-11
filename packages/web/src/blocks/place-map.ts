@@ -21,7 +21,7 @@ import { berlinWhen, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { whatText, type Situation } from "./entry.js";
 import { contextSources, frameNum, renderContext } from "./map-context.js";
-import { creditsFor } from "./motorway-layers.js";
+import { creditLinesFor } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { frameOf } from "./state-map.js";
 
@@ -136,9 +136,11 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
     `<title id="pampel-mt">${esc(fill(c.title, { km: distanceText(lang, radiusM) }))}</title><desc id="pampel-md">${twin}</desc>` +
     body +
     `</svg>`;
-  // each read credits the families of its marks shown, by its own lines (R3), each read once, in the order first drawn
+  // each read credits the families of its marks shown, by its own lines (R3), each read once, in the order first drawn;
+  // plain lines in the caption, as prod 0.11.7's place map (`mapCredit`): the map already sits in its own fold, so a
+  // sources disclosure inside it would be a second fold a person must find
   const byRead = new Map<BlockRead, Set<string>>();
   for (const { m } of marks) byRead.set(m.read, (byRead.get(m.read) ?? new Set<string>()).add(m.family));
-  const credits = (contextSources(ctx.drawn).includes("bkg_vg2500") ? VG2500_CREDIT_DE : "") + [...byRead].map(([r, f]) => creditsFor(lang, r, f)).join("");
+  const credits = (contextSources(ctx.drawn).includes("bkg_vg2500") ? VG2500_CREDIT_DE : "") + [...byRead].map(([r, f]) => creditLinesFor(lang, r, f)).join("");
   return `<figure class="pam">${svg}<figcaption class="pam__cap"><span class="motorway__note">${esc(c.caption)}</span>${stand === null ? "" : `<span class="motorway__note">${esc(stand)}</span>`}${credits}</figcaption></figure>`;
 }

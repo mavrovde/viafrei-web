@@ -161,7 +161,9 @@ describe("the topics stand behind a fold on a phone (390 px)", () => {
         const { ctx, page } = await open(placePath(lang, "koeln"), { js });
         try {
           const opts = page.locator(".tpf__opts").first();
-          const n = await page.locator(".tpf__opt").count();
+          // the topic boxes the line counts: those inside its fold (a card's own filter boxes, such as the charging
+          // card's bands, wear the same chip class and are not topics)
+          const n = await page.locator(".tpf__fold .tpf__opt").count();
           expect(n).toBeGreaterThan(0);
           expect(await opts.evaluate((e) => e.checkVisibility())).toBe(false);
           const line = page.locator(".tpf__fold > .fold__summary").first();

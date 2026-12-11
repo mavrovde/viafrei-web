@@ -192,7 +192,7 @@ export const LATIN_COMMON: readonly string[] = [
   "Wi-Fi",
   // #1106: the connect page's phone section names the two phone systems, the vendors and the assistants by their own
   // names, as #1003 names Copilot and Cursor below; #1118: the charging blocks lead a power band with its class's name
-  "Android", "iPhone", "Anthropic", "Mistral", "Perplexity", "Gemini", "Microsoft", "AC",
+  "Android", "iPhone", "Anthropic", "Mistral", "Perplexity", "Gemini", "Microsoft", "AC", "HPC",
   // #1112: the position bar's hint names the key by the label printed on it
   "Enter",
   "ViaFrei", "viafrei", "MCP", "Streamable", "HTTP", "SSE", "Claude", "claude.ai", "ChatGPT", "Connectors", "Create", "tools/list",
@@ -205,7 +205,7 @@ export const LATIN_COMMON: readonly string[] = [
   "Cursor",
   // #746: the train category the home's restored station question names, as Deutsche Bahn writes it everywhere
   "ICE",
-  // 2.5.4 (#746 re-ask): the charging example names the fast-charging plug by its standard's name, as AC above
+  // 2.5.4 (#746 re-ask): the charging example names the fast-charging plug by its standard's name, as AC and HPC above
   "CCS",
   // v1.8.2: the federal agency the tiles name as the source of a Land or a city (BKG), like DWD above
   "BKG",
