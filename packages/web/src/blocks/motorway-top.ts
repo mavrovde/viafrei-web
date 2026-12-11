@@ -99,7 +99,7 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   // owner 2026-12-11: a credit block longer than `WEB_FOLD_CREDIT_LINES` folds whole with the list (FS1–FS4), the heading
   // standing and the lead the fold's summary (it carries the time only, no figure: FS4), the call to every motorway after
   // it; at or under the limit the block stands as prod 0.11.7 showed it
-  const folded = foldLongCredits(lang, list + foot, lead);
+  const folded = foldLongCredits(lang, list + foot, `<span class="motorway-top__lead">${lead}</span>`);
   if (folded !== list + foot) return { html: `${open}${folded}${all}</section>`, state: "ok" };
   return { html: `${open}<p class="motorway-top__lead">${lead}</p>${list}${all}${foot}</section>`, state: "ok" };
 }

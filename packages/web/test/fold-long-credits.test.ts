@@ -17,11 +17,11 @@ const lines = (n: number): string => Array.from({ length: n }, (_, i) => line(`H
 const DATA = '<ul class="pcard__list"><li>A1: 2 Sperrungen</li></ul>';
 
 describe("the setting", () => {
-  it("is WEB_FOLD_CREDIT_LINES, 8 by default, refused out of its range", () => {
-    expect(SETTING_SPECS.foldCreditLines).toMatchObject({ env: "WEB_FOLD_CREDIT_LINES", def: 8, kind: "int" });
-    expect(FOLD_CREDIT_LINES).toBe(8);
+  it("is WEB_FOLD_CREDIT_LINES, 10 by default, refused out of its range", () => {
+    expect(SETTING_SPECS.foldCreditLines).toMatchObject({ env: "WEB_FOLD_CREDIT_LINES", def: 10, kind: "int" });
+    expect(FOLD_CREDIT_LINES).toBe(10);
     expect(readSettings({ WEB_FOLD_CREDIT_LINES: "3" }).foldCreditLines).toBe(3);
-    expect(() => readSettings({ WEB_FOLD_CREDIT_LINES: "1" })).toThrow(/WEB_FOLD_CREDIT_LINES/u);
+    expect(() => readSettings({ WEB_FOLD_CREDIT_LINES: "0" })).toThrow(/WEB_FOLD_CREDIT_LINES/u);
     expect(() => readSettings({ WEB_FOLD_CREDIT_LINES: "many" })).toThrow(/WEB_FOLD_CREDIT_LINES/u);
   });
 });
@@ -90,7 +90,7 @@ describe("the home's motorway block on a long credit block (the rich world, prod
     const fold = html.indexOf('<details class="fold fold--long">');
     expect(fold).toBeGreaterThan(html.indexOf(`>${c.head}</h2>`));
     const summary = /<summary class="fold__summary">([\s\S]*?)<\/summary>/u.exec(html)?.[1] ?? "";
-    expect(summary).toMatch(/<span class="fold__label">Die Autobahnen mit den meisten Sperrungen und Staus gerade, die meisten zuerst \(Stand \d\d:\d\d\)\.<\/span>/u);
+    expect(summary).toMatch(/<span class="fold__label"><span class="motorway-top__lead">Die Autobahnen mit den meisten Sperrungen und Staus gerade, die meisten zuerst \(Stand \d\d:\d\d\)\.<\/span><\/span>/u);
     expect(summary).toContain("Die Autobahn GmbH des Bundes");
     const end = html.indexOf("</details>");
     expect(html.indexOf('<ol class="motorway-top__list"')).toBeGreaterThan(fold);

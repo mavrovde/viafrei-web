@@ -535,10 +535,15 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
   .fold::details-content { content-visibility: visible; display: block; }
 }
 /* owner 2026-12-11 ("Fold everything needed", `WEB_FOLD_CREDIT_LINES`): a card whose credit block is too long folds whole,
-   data and credits in one fold (FS1–FS4) that stays closed at every width on a screen, its summary the card's lead and
-   every publisher (FS3); open in print like every fold */
+   data and credits in one fold (FS1–FS4), its summary the card's lead and every publisher (FS3). On a phone the card
+   already stands whole inside its own fold (the band's "… anzeigen", a place's card fold), so this one stands open there:
+   one level, no second click to a line that stays in view (FS2, FS6). From 601 px, where those open, it is closed. */
+.fold.fold--long > .fold__summary::before { content: none; }
+.fold.fold--long::details-content { content-visibility: visible; display: block; }
 @media screen and (min-width: 601px) {
   .fold.fold--long > .fold__summary { display: list-item; }
+  .fold.fold--long > .fold__summary::before { content: "+ "; }
+  .fold.fold--long[open] > .fold__summary::before { content: "− "; }
   .fold.fold--long:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
 }
 
