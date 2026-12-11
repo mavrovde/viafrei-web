@@ -965,6 +965,7 @@
       }
     },
     "stations": {
+      "here": "ez az állomás",
       "none": "A menetrendben nincs megálló {d} körzetben.",
       "error": "A közeli megállókat és indulásaikat most nem tudjuk megnevezni.",
       "mode": {
@@ -1086,7 +1087,8 @@
     "motorways": {
       "lead": "Autópályák {d} körzetben, a legközelebbivel kezdve",
       "pageLink": "Minden bejelentés – {road} →",
-      "indexLink": "Minden autópálya"
+      "indexLink": "Minden autópálya",
+      "near": "A közelben"
     },
     "neighbours": {
       "lead": "A legközelebbi nagy- és középvárosok {d} távolságon belül, mindegyik az autópályái lámpájával:",

@@ -6,6 +6,7 @@
  * A keyed answer replaces the mock's `data` (and `meta.page` where the operation pages); the mock's `meta` stays, so
  * the answer keeps the contract's frame. `test/api-world.test.ts` holds every keyed answer to `api-openapi.json`.
  */
+import { readFileSync } from "node:fs";
 import { NOW } from "./fixture-world.js";
 import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
@@ -13,8 +14,11 @@ import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
 import { catalogueJunctions, conditions, crossings, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, relatedOf } from "./api-world-motorway.js";
 import { frameOf } from "../src/blocks/state-map.js";
+import { berlinRoads } from "./api-world-berlin.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
-import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
+import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
+import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS } from "./api-world-energy.js";
+import { germanyNowTopics } from "./api-world-home.js";
 import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
 
@@ -98,6 +102,9 @@ const NO_NOTES = { notesByFamily: {} };
 /** A card's list on one page (CardPage): the limit applied is the entries on it when none was asked. */
 const cardPage = (rows: readonly unknown[], q: URLSearchParams): WorldAnswer => ({ data: rows, page: { limit: Number(q.get("limit") ?? String(rows.length)), hasMore: false, nextCursor: null, total: rows.length } });
 const wrap = (data: unknown): WorldAnswer | undefined => (data === undefined ? undefined : { data });
+
+/** GET /v1/fuel/board as the site reads it (the unit suites' fixture, `_about` there). */
+const FUEL_BOARD = JSON.parse(readFileSync(new URL("../test/fixtures/fuel-board.json", import.meta.url), "utf8")) as { readonly data: unknown; readonly meta: Record<string, unknown> };
 
 /** The keyed answer for a request, or undefined to leave it to the mock. */
 /**
@@ -199,7 +206,28 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const o = placeOverview(decodeURIComponent(ov[1]!));
     return o === undefined ? undefined : "status" in o ? { status: 404, data: null } : { merge: true, data: o };
   }
+  // the fuel page's per-Land board: the recorded frame of the released answer (`test/fixtures/fuel-board.json`, its rows
+  // synthetic), as the API serves it to the site key; the contract's example names no Tankerkönig credit row
+  if (path === "/v1/fuel/board") return { data: FUEL_BOARD.data, meta: FUEL_BOARD.meta };
+  // the national fuel tile: the mock's prices, credited by the register's Tankerkönig row (its text is the answer's fuel line)
+  if (path === "/v1/fuel/national") return { merge: true, data: {}, meta: { credits: attributionOf({ sources: ["tankerkoenig"] }) } };
+  // the home's national answer: the example's, its jams tile answered
+  if (path === "/v1/germany/now") return { merge: true, data: { topics: germanyNowTopics() } };
+  // #1081: the place reads' charging world (`api-world-energy.ts`), the API's filter kept as it keeps it
+  if (path === "/v1/charging-options") {
+    const c = chargingOptions(q);
+    if (c !== undefined) return { data: c.rows, page: { limit: c.limit, hasMore: c.rows.length < c.total, total: c.total }, meta: { ...NO_NOTES, attribution: attributionOf(c.rows) } };
+  }
+  // #1188: the Autohof's charging site and fuel station by their page slugs
+  const en = /^\/v1\/(charging|fuel)-options\/([^/]+)$/.exec(path);
+  if (en !== null) {
+    const id = decodeURIComponent(en[2]!);
+    const data = en[1] === "charging" ? autohofCharging(id) : autohofFuel(id);
+    if (data !== undefined) return { merge: true, data };
+  }
   if (path === "/v1/location") {
+    const outside = locationOutside(q.get("at"));
+    if (outside !== undefined) return { merge: true, data: outside };
     const gemeinde = locationGemeinde(q.get("at"));
     return gemeinde === undefined ? undefined : { merge: true, data: { gemeinde } };
   }
@@ -236,10 +264,14 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const surveyed = ((data?.["stops"] ?? []) as readonly Record<string, unknown>[]).flatMap((s) => (typeof s["survey"] === "object" && s["survey"] !== null ? [(s["survey"] as Record<string, unknown>)["source"]] : []));
     return data === undefined ? undefined : { data, meta: { ...NO_NOTES, attribution: attributionOf([data, { sources: surveyed }]) } };
   }
-  // Release B: the road card's lorry networks (`include=lorry`) over the mock's recorded road answer, credited beside it
-  if (path === "/v1/road-conditions" && (q.get("include") ?? "").split(",").includes("lorry")) {
-    const lorry = roadLorry(q.get("at"));
-    return lorry === undefined ? undefined : { merge: true, data: { lorry }, credit: attributionOf({ sources: lorry.networks.flatMap((n) => n.creditedFamilies) }) };
+  // Release B: the road card's lorry networks (`include=lorry`) over the mock's recorded road answer, credited beside it;
+  // #1085 AC 2: at Berlin's point its own rows (a city row, an Autobahn GmbH row), credited by their families
+  if (path === "/v1/road-conditions") {
+    const lorry = (q.get("include") ?? "").split(",").includes("lorry") ? roadLorry(q.get("at")) : undefined;
+    const rows = berlinRoads(q.get("at"));
+    if (lorry === undefined && rows === undefined) return undefined;
+    const families = [...(lorry?.networks.flatMap((n) => n.creditedFamilies) ?? []), ...(rows ?? []).map((r) => r["sourceFamily"])];
+    return { merge: true, data: { ...(lorry === undefined ? {} : { lorry }), ...(rows === undefined ? {} : { situations: rows }) }, credit: attributionOf({ sources: families }) };
   }
   // #1027: every road answers its own situations, as the API does for any B, L or S road: the suites' road rows (prod
   // 0.11.7's browser fixture: the B 51 in Köln and Dortmund, one ended two days ago; the L 249 closed in Essen), in the
@@ -321,4 +353,7 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
   ...STATION_REQUESTS,
   ...PLACE_REQUESTS,
   ...PLACES_REQUESTS,
+  ...ENERGY_REQUESTS,
+  ...CHARGING_REQUESTS,
+  { template: "/v1/germany/now", url: "/v1/germany/now?needs=reports,punctuality,jams,station", only: "topics" },
 ];

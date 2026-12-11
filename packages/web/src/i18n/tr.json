@@ -935,6 +935,7 @@
     },
     "germany": "Tüm Almanya",
     "outsideFar": "Konumunuz Almanya dışında. Tüm Almanya'yı gösteriyoruz – kartlarını görmek için bir yer seçin.",
+    "outsideLead": "Almanya dışında — en yakın Alman yerleşimi: {place}, {d}",
     "choose": "Bir yer seçin",
     "loaded": "{place} için kartlar yüklendi",
     "failed": "Bu yer şu anda yüklenemedi.",

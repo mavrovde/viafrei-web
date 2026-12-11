@@ -32,6 +32,7 @@ import { sidRoadGateHtml } from "../lib/sid.js";
 import { keptOf, youListHtml, type PageYou } from "./motorway-you.js";
 import { junctionNameHtml } from "./junction-name.js";
 import { facilityName } from "./motorway-around.js";
+import { chargingFilterBarHtml, chargingFilterSummaryHtml, chargingNoMatchHtml, chargingViewOf, isChargingFiltered, type ChargingFilter } from "./charging-filter-bar.js";
 
 /** A junction of the road (`listMotorways`), the one an API row names or the nearest to it. */
 export type LayerJunction = { readonly number: string | null; readonly name: string; readonly lat: number; readonly lon: number };
@@ -499,7 +500,39 @@ export function chargingSiteOf(v: Record<string, unknown>): Site | null {
 }
 
 /** The charging card: the read's time, each site the shared block with its junction, the free ones first over the cap. */
-export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: PageYou | null = null): string {
+/** How far from a junction or service area a charger is "at" it: the radius the filter's lines name (the main app's `CHARGING_ANCHOR_M`). */
+export const MOTORWAY_CHARGING_ANCHOR_M = 600;
+
+/**
+ * #1081 on a road (prod 0.11.7's motorway charging card): the filter bar over the road's chargers. `circle` is the
+ * road's unfiltered read when a choice narrowed the card's own (null: the card's read is the circle).
+ */
+export type MotorwayChargingBar = { readonly filter: ChargingFilter; readonly circle: BlockRead | null };
+
+/**
+ * The road's chargers as the filter bar reads a site (`chargingViewOf`, the charging-options shape): the road's answer
+ * states each site's points, their most power and the status counts, so every point carries that power and a state
+ * from the counts; the answer names no plugs, so the bar offers none.
+ */
+function barRowOf(x: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
+  const st = isObj(x["status"]) ? x["status"] : null;
+  const total = num(x["points"]) ?? num(st?.["total"]) ?? 0;
+  const observedAt = str(st?.["observedAt"]);
+  const stale = st?.["stale"] === true;
+  const states: string[] = st === null ? [] : [
+    ...Array<string>(num(st["free"]) ?? 0).fill(stale ? "stale" : "available"),
+    ...Array<string>(num(st["occupied"]) ?? 0).fill(stale ? "stale" : "occupied"),
+    ...Array<string>(num(st["outOfOrder"]) ?? 0).fill(stale ? "stale" : "out_of_order"),
+  ];
+  const chargePoints = Array.from({ length: Math.max(total, states.length) }, (_, k) => ({
+    maxPowerKw: num(x["maxPowerKw"]),
+    connectors: [],
+    availability: states[k] === undefined ? null : { state: states[k], observedAt },
+  }));
+  return { operator: x["operator"] ?? null, chargePoints };
+}
+
+export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: PageYou | null = null, bar?: MotorwayChargingBar): string {
   const c = BLOCKS_COPY[lang].mw;
   const title = c.cards.kind.charging;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["sites"])) return cardHtml(lang, "charging", title, null, r === null ? "" : freshHtml(lang, r, now), `<p class="motorway__error">${esc(c.charging.error)}</p>`);
@@ -510,8 +543,15 @@ export function chargingCard(lang: Lang, r: BlockRead | null, now: Date, you: Pa
   const free = (s: Site): number => Number(s.points.some((p) => p.state === "available"));
   const kept = new Set(you === null && all.length > CHARGING_SHOWN ? [...all].sort((a, b) => free(b.s) - free(a.s)).slice(0, CHARGING_SHOWN) : all);
   const shown = all.filter((x) => kept.has(x));
-  const lead = `<p class="motorway__note">${esc(fill(c.charging.read, { t: berlinWhen(lang, atOf(r), now) }))}</p>`;
-  if (shown.length === 0) return cardHtml(lang, "charging", title, 0, freshHtml(lang, r, now), `${lead}<p class="motorway__none">${esc(c.charging.none)}</p>`);
+  const circle = bar === undefined ? null : (bar.circle ?? r);
+  const view = bar === undefined || circle === null || !isObj(circle.data) ? null : chargingViewOf(arr(circle.data["sites"]).filter(isObj).map(barRowOf), bar.filter, MOTORWAY_CHARGING_ANCHOR_M);
+  // the bar submits to this page (the filtered page is a person's choice, kept by nobody), over the road's read note
+  const barHtml = view === null ? "" : chargingFilterBarHtml(lang, view, "mwk-charging") + chargingFilterSummaryHtml(lang, view, now);
+  const lead = `${barHtml}<p class="motorway__note">${esc(fill(c.charging.read, { t: berlinWhen(lang, atOf(r), now) }))}</p>`;
+  if (shown.length === 0) {
+    const none = view !== null && isChargingFiltered(view.filter) ? chargingNoMatchHtml(lang, view, "mwk-charging") : `<p class="motorway__none">${esc(c.charging.none)}</p>`;
+    return cardHtml(lang, "charging", title, 0, freshHtml(lang, r, now), `${lead}${none}`);
+  }
   const rows = shown.map(({ s, x, i }) => {
     const j = isObj(x["junction"]) ? (x["junction"] as unknown as LayerJunction) : null;
     return `<li id="mw-ch${String(i)}">${chargingBlockHtml(lang, s, now, atJunctionHtml(lang, j) + mapPart(lang, s.lat, s.lon))}</li>`;

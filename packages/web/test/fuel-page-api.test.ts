@@ -37,12 +37,13 @@ const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.
 const frag = (q: string, headers: Record<string, string> = PERSON): Request => new Request(`http://site.test/fragment/fuel-station?${q}`, { headers });
 
 describe("the fuel station page from the API", () => {
-  it("asks the station by its slug and the place at its point; writes the head and no price", async () => {
+  it("asks the station by its slug, the place at its point and the cards around it in one read (#1188); writes the head and no price", async () => {
     const { m, cache } = api();
-    const a = await resolveFuelPageFromApi("de", SLUG, { cache });
+    const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: true });
     expect(m.calls.map((c) => [c.operationId, c.url.pathname])).toEqual([
       ["getFuelStation", `/v1/fuel-options/${SLUG}`],
       ["describeLocation", "/v1/location"],
+      ["listPlaceCards", "/v1/place-cards"],
     ]);
     expect(a.kind).toBe("page");
     if (a.kind !== "page") return;

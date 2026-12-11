@@ -41,6 +41,7 @@ import { fuelHereFromApi } from "../blocks/place-fuel.js";
 import { fuelBoardFromApi } from "../blocks/fuel-board.js";
 import { siteApiCache } from "../home/from-api.js";
 import { PANEL_DEADLINE_MS } from "../lib/fill.js";
+import { errorTile } from "../lib/tiles.js";
 import { boardWithheld, fuelBoardSectionHtml, fuelCitiesHtml, fuelHereHtml } from "../lib/fuel-index.js";
 import { PLACE_FUEL_FRAGMENT_ON, placeFuelScript } from "../lib/place-fuel.js";
 import type { Lang } from "../site/pages.js";
@@ -79,6 +80,7 @@ Astro.response.headers.set("Vary", "Accept-Language, X-Forwarded-For");
     </div>
   </div>
 
-  <Fragment set:html={fuelBoardSectionHtml(lang, board === null ? null : board.html)} />
+  {/* no board read (the API down, late or answering none): the fuel tile's error state stands in its place, as 0.11.7's did (review N5); a withheld board is the not-available line alone */}
+  <Fragment set:html={fuelBoardSectionHtml(lang, board !== null ? board.html : withheld ? null : errorTile("fuel", lang))} />
   {fuelScript && <script is:inline set:html={placeFuelScript()} />}
 </Base>

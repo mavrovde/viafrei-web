@@ -966,6 +966,7 @@
       }
     },
     "stations": {
+      "here": "esta estação",
       "none": "Segundo o horário, não há nenhuma paragem num raio de {d}.",
       "error": "Neste momento não podemos indicar as paragens próximas e as suas partidas.",
       "mode": {
@@ -1087,7 +1088,8 @@
     "motorways": {
       "lead": "Autoestradas num raio de {d}, a mais próxima primeiro",
       "pageLink": "Todas as ocorrências na {road} →",
-      "indexLink": "Todas as autoestradas"
+      "indexLink": "Todas as autoestradas",
+      "near": "Nas proximidades"
     },
     "neighbours": {
       "lead": "As cidades grandes e médias mais próximas num raio de {d}, cada uma com o semáforo das suas autoestradas:",

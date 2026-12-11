@@ -994,6 +994,7 @@
       }
     },
     "stations": {
+      "here": "šī stacija",
       "none": "Sarakstā {d} rādiusā nav nevienas pieturas.",
       "error": "Pašlaik nevaram nosaukt tuvumā esošās pieturas un to atiešanas.",
       "mode": {
@@ -1121,7 +1122,8 @@
     "motorways": {
       "lead": "Autobāni {d} rādiusā, tuvākie vispirms",
       "pageLink": "Visi ziņojumi par {road} →",
-      "indexLink": "Visi autobāni"
+      "indexLink": "Visi autobāni",
+      "near": "Tuvumā"
     },
     "neighbours": {
       "lead": "Tuvākās lielās un vidējās pilsētas {d} rādiusā, katra ar savu automaģistrāļu luksoforu:",

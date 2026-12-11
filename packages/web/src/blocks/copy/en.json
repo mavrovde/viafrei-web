@@ -965,6 +965,7 @@
       }
     },
     "stations": {
+      "here": "this station",
       "none": "The timetable has no stop within {d}.",
       "error": "We cannot name the nearby stops and their departures right now.",
       "mode": {
@@ -1086,7 +1087,8 @@
     "motorways": {
       "lead": "Motorways within {d}, nearest first",
       "pageLink": "All reports on the {road} →",
-      "indexLink": "All motorways"
+      "indexLink": "All motorways",
+      "near": "Nearby"
     },
     "neighbours": {
       "lead": "The nearest large and medium-sized towns within {d}, each with the lamp of its motorways:",

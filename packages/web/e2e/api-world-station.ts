@@ -63,6 +63,20 @@ const RECORDS: Readonly<Record<string, StationRecord>> = {
   "aachen-hbf": { ...KOELN, station_no: "1", slug: "aachen-hbf", name: "Aachen Hbf", eva_nos: ["8000001"], ds100: "KA", ifopt: null, category: 2, street: "Bahnhofplatz 2a", zipcode: "52064", city: "Aachen", lat: 50.7678, lon: 6.0911 },
   "berlin-u-hermannplatz": timetableRecord({ station_no: HERMANN, slug: "berlin-u-hermannplatz", name: "U Hermannplatz", ifopt: HERMANN, federal_state: "Berlin", city: "Berlin", lat: 52.48685, lon: 13.42478 }),
   "koeln-neumarkt": timetableRecord({ station_no: NEUMARKT, slug: "koeln-neumarkt", name: "Neumarkt", ifopt: NEUMARKT, federal_state: "Nordrhein-Westfalen", city: "Köln", lat: 50.93594, lon: 6.94738 }),
+  // the stations the fixture's answers link by slug: the home's main-station rows (getGermanyNow's Berlin and Hamburg
+  // Hbf) and the Köln stop boards' stations (StopBoard.slug); timetable records, named as those answers name them
+  ...Object.fromEntries(
+    (
+      [
+        ["berlin-hbf", "de:11000:900003201", "Berlin Hbf", "Berlin", "Berlin", 52.52508, 13.36938],
+        ["hamburg-hbf", "de:02000:10950", "Hamburg Hbf", "Hamburg", "Hamburg", 53.55292, 10.00649],
+        ["koeln-rathaus", "de:05315:11114", "Köln Rathaus", "Nordrhein-Westfalen", "Köln", 50.93816, 6.95885],
+        ["koeln-hansaring", "de:05315:11801", "Köln Hansaring", "Nordrhein-Westfalen", "Köln", 50.94811, 6.94388],
+        ["koeln-messe-deutz", "de:05315:11901", "Köln Messe/Deutz Bf", "Nordrhein-Westfalen", "Köln", 50.94087, 6.97466],
+        ["koeln-west", "de:05315:11701", "Köln West Bf", "Nordrhein-Westfalen", "Köln", 50.94371, 6.92544],
+      ] as const
+    ).map(([slug, ifopt, name, land, city, lat, lon]) => [slug, timetableRecord({ station_no: ifopt, slug, name, ifopt, federal_state: land, city, lat, lon })]),
+  ),
 };
 const OLD_SLUGS: Readonly<Record<string, string>> = { "koeln-alt": "koeln-hbf" };
 
@@ -329,6 +343,23 @@ const ATTRIBUTION: ReadonlyMap<string, unknown> = (() => {
   take(JSON.parse(readFileSync(new URL("../test/fixtures/api-unrecorded.json", import.meta.url), "utf8")));
   return out;
 })();
+/** A contract example's stand-in licence address (`https://licences.example/...`), never one the API serves. */
+const PLACEHOLDER_LICENCE = /^https:\/\/licences\.example\//u;
+
+/**
+ * An answer's credit rows as the API serves them: a row the contract's example writes with its stand-in licence address
+ * is the family's recorded row (the API's register: its real licence and terms), when one was recorded; every other row
+ * is kept as it came.
+ */
+export function servedCredits(rows: readonly unknown[]): readonly unknown[] {
+  return rows.map((r) => {
+    const row = r as Record<string, unknown>;
+    if (typeof row["licenceUrl"] !== "string" || !PLACEHOLDER_LICENCE.test(row["licenceUrl"])) return r;
+    const own = ATTRIBUTION.get(String(row["family"])) as Record<string, unknown> | undefined;
+    return own !== undefined && typeof own["licenceUrl"] === "string" && !PLACEHOLDER_LICENCE.test(own["licenceUrl"]) ? own : r;
+  });
+}
+
 /** The credit rows of the families an answer's rows name, for its `meta.attribution`. */
 /**
  * A credit line as the recorded answers carry it (its family and text the same): the contract's examples pair the

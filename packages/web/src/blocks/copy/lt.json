@@ -1018,6 +1018,7 @@
       }
     },
     "stations": {
+      "here": "ši stotis",
       "none": "Tvarkaraštyje {d} spinduliu nėra jokios stotelės.",
       "error": "Šiuo metu negalime nurodyti netoliese esančių stotelių ir jų išvykimų.",
       "mode": {
@@ -1151,7 +1152,8 @@
     "motorways": {
       "lead": "Greitkeliai {d} spinduliu, artimiausi pirmiau",
       "pageLink": "Visi greitkelio {road} pranešimai →",
-      "indexLink": "Visi greitkeliai"
+      "indexLink": "Visi greitkeliai",
+      "near": "Netoliese"
     },
     "neighbours": {
       "lead": "Artimiausi dideli ir vidutiniai miestai {d} spinduliu, kiekvienas su savo greitkelių šviesoforu:",

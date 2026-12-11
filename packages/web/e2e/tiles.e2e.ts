@@ -1,9 +1,10 @@
 /**
  * #378 web-side criteria against the BUILT shell and an API stand-in (`api-stand-in.ts`):
  *
- * - tile-embedding: a digest answering 500 for one tile gives an `is-error`
- *   tile and a 200 page; a digest that HANGS 5 s gives the same within 2.5 s
- *   — the isolation claim, measured with a clock;
+ * - tile-embedding: viafrei-api answering 500 for one operation gives an `is-error`
+ *   tile for each tile that operation feeds and a 200 page; an operation that HANGS
+ *   gives the same within the 500 ms panel deadline — the isolation claim, measured
+ *   with a clock;
  * - shell: one <h1>, `lang`, the four anchors, one filled action, the language
  *   list in each language's own script with the current one marked;
  * - no-js: with JavaScript disabled the page renders the same tiles and
@@ -28,10 +29,17 @@ import { gotoSettled } from "./settle.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 import { TILE_SHOW_BY_MS } from "../src/lib/fill.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { startMcpStub } from "../test/mcp-stub.js";
+import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 import { HOME_RAW_MAX, LIMITS } from "../scripts/budget.js";
 
+/** A person's browser (the fuel tile is withheld from a declared automation client, condition 10 of the ruling). */
+const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const PORT = 8793;
+/** viafrei-api's national summary (getNationalSummary): it feeds the charging, lorry, car-park and lifts tiles and the charging and lorry facts. */
+const NATIONAL = /^\/v1\/germany$/u;
+const NATIONAL_FED: readonly string[] = ["charging", "lorry", "carparks", "lifts"];
+/** viafrei-api's "Germany now" (getGermanyNow): the reports, punctuality, jams and station tiles and the punctuality fact. */
+const NOW = /^\/v1\/germany\/now$/u;
 let browser: Browser;
 let shell: ChildProcess | undefined;
 let stub: Awaited<ReturnType<typeof startApiStandIn>> | undefined;
@@ -72,34 +80,48 @@ describe("tile embedding and isolation", () => {
     // the "Heute" strip carries all four facts, each with its credit line
     for (const id of FACTS) expect(html, id).toMatch(new RegExp(`<section class="tile tile--fact is-ok" id="fact-${id}">[\\s\\S]*?class="credit"`));
     // FS-2026-11-06: a credit line sits inside a <details> only WITH its data, in a tile's fold whose summary names its
-    // publishers (FS3) — never in any other disclosure
+    // publishers (FS3) — or, in a block's own foot (the motorway and station tops the home reads from the API since it
+    // left the digest), in #1120's sources fold right after the line that names every publisher; never in any other disclosure
+    let sourceFolds = 0;
     for (const d of all(html, "details")) {
       if (all(d, 'p.credit[lang="de"]').length === 0) continue;
+      if (/^sources$/u.test(d.attrs["class"] ?? "")) {
+        sourceFolds++;
+        continue;
+      }
       expect(d.attrs["class"] ?? "", "a credit line folds only in a tile's fold").toMatch(/\bfold\b/u);
       expect(all(d, "summary .fold__sources").length, "its summary names the publishers").toBeGreaterThan(0);
     }
+    const named = html.match(/<p class="sources__line">(?:(?!<\/p>)[\s\S])*?<span translate="no">[\s\S]*?<\/p>(?:<p class="credit[^"]*"[^>]*>[\s\S]*?<\/p>)*<details class="sources">/gu) ?? [];
+    expect(named.length, "every sources fold follows the line naming its publishers (#1120)").toBe(sourceFolds);
   });
 
   it("renders a 500 tile as is-error and the page as 200, the other tiles untouched", async () => {
-    await withApi({});
+    // the API's national summary answers 500: the tiles it feeds are the shell's error tiles, every other tile is read
+    await withApi({ fail: NATIONAL });
     const res = await fetch(`http://127.0.0.1:${PORT}/en`);
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(all(html, "section.tile.is-error[id=\"tile-charging\"]").length).toBeGreaterThan(0);
-    for (const id of EMBEDDED_TILES) if (id !== "charging") expect(all(html, `section.tile.is-ok[id="tile-${id}"]`).length, id).toBeGreaterThan(0);
+    for (const id of NATIONAL_FED) expect(all(html, `section.tile.is-error[id="tile-${id}"]`).length, id).toBeGreaterThan(0);
+    for (const id of EMBEDDED_TILES) if (!NATIONAL_FED.includes(id)) expect(all(html, `section.tile.is-ok[id="tile-${id}"]`).length, id).toBeGreaterThan(0);
     // the shell's own error tile has no figure and no credit line
-    const charging = /<section class="tile is-error" id="tile-charging"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
-    expect([...classesIn(charging)].filter((c) => c.startsWith("credit"))).toEqual([]);
-    expect(charging).not.toMatch(/tile__num num">[0-9]/);
-    // a fact that failed is simply absent from the strip; the other two stay
-    expect(html).not.toContain('id="fact-punctuality"');
+    for (const id of NATIONAL_FED) {
+      const tile = new RegExp(`<section class="tile is-error" id="tile-${id}"[\\s\\S]*?</section>`).exec(html)?.[0] ?? "";
+      expect(tile, id).not.toBe("");
+      expect([...classesIn(tile)].filter((c) => c.startsWith("credit")), id).toEqual([]);
+      expect(tile, id).not.toMatch(/tile__num num">[0-9]/);
+    }
+    // a fact that failed is simply absent from the strip; the facts of the other answers stay
+    expect(html).not.toContain('id="fact-charging"');
     expect(html).toContain('id="fact-roads"');
-    expect(html).toContain('id="fact-charging"');
+    expect(html).toContain('id="fact-punctuality"');
   });
 
   it("says the fuel list is not available, in the page's language, when no board renders — never the lead's promise (review N5)", async () => {
-    // a fuel tile with no board (the stub's fragment), and the shell's error tile for a 500
-    for (const behaviour of [{}, { hang: true }]) {
+    // no board renders: the board's read answers a 500, or an answer that holds no board, or the API never answers
+    // (the stand-in otherwise serves the recorded board, which renders)
+    const BOARD = /^\/v1\/fuel\/board$/u;
+    for (const behaviour of [{ fail: BOARD }, { garble: BOARD }, { hang: true }]) {
       await withApi(behaviour);
       for (const lang of LIVE_LANGS) {
         const res = await fetch(`http://127.0.0.1:${PORT}/${lang}/fuel`);
@@ -113,8 +135,9 @@ describe("tile embedding and isolation", () => {
     }
   });
 
-  it("answers within the panel deadline when one tile hangs 5 s — that tile a loading placeholder, the others is-ok — and its background fill is refused, never a hang (#564)", async () => {
-    await withApi({ hang: true });
+  it("answers within the panel deadline when one tile's read hangs — that tile its error state, the others is-ok — and nothing is left to fill, never a hang (#564)", async () => {
+    // the API's national summary never answers; the page waits the 500 ms panel deadline, not the 2 s tile deadline
+    await withApi({ hangOn: NATIONAL });
     const t0 = performance.now();
     const res = await fetch(`http://127.0.0.1:${PORT}/de`);
     const html = await res.text();
@@ -123,13 +146,10 @@ describe("tile embedding and isolation", () => {
     // render-then-fill (owner 2026-10-12): the first HTML waits the 500 ms panel deadline, no longer the 2 s tile deadline
     expect(took, `page took ${took.toFixed(0)} ms`).toBeLessThan(900);
     expect(took).toBeGreaterThanOrEqual(450); // it really did wait for the deadline, not skip the tile
-    expect(all(html, "section.tile.is-loading[id=\"tile-lifts\"]").length).toBeGreaterThan(0);
-    expect(html).toContain('data-vf-fill="/fragment/tile?id=lifts&amp;lang=de"');
-    for (const id of EMBEDDED_TILES) if (id !== "lifts") expect(all(html, `section.tile.is-ok[id="tile-${id}"]`).length, id).toBeGreaterThan(0);
-    const f0 = performance.now();
-    const fill = await fetch(`http://127.0.0.1:${PORT}/fragment/tile?id=lifts&lang=de`);
-    expect(fill.status).toBe(502);
-    expect(performance.now() - f0).toBeLessThan(2500);
+    // the site reads viafrei-api alone: the tile is its error state at once, never a placeholder a fragment fills later
+    expect(all(html, "section.tile.is-error[id=\"tile-lifts\"]").length).toBeGreaterThan(0);
+    expect(html).not.toContain('data-vf-fill="/fragment/tile');
+    for (const id of EMBEDDED_TILES) if (!NATIONAL_FED.includes(id)) expect(all(html, `section.tile.is-ok[id="tile-${id}"]`).length, id).toBeGreaterThan(0);
   });
 
   it("in a browser: a slow tile is filled in the background, a dead one turns into its error state with its sentence — never blank (#564)", async () => {
@@ -137,7 +157,9 @@ describe("tile embedding and isolation", () => {
     // to keep the tile "loading" for 1 + 3 deadlines plus RETRY_WAITS_MS (~14 s); now the tile says its error at
     // TILE_SHOW_BY_MS after the page is shown — inside the owner's 2 s ceiling — and its asks go on behind it (#1224's
     // retry is kept: a busy read is never final while asks remain). The slow tile (1 s) still fills, never an error.
-    await withApi({ hang: true }, "2000");
+    // API era: the read that hangs is the national summary's; the home waits its panel deadline and paints that tile's
+    // error state with its sentence in the first HTML (no fragment fills it later), so the visitor never reads "loading"
+    await withApi({ hangOn: NATIONAL }, "2000");
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     const fills: string[] = [];
@@ -147,26 +169,21 @@ describe("tile embedding and isolation", () => {
     });
     await page.goto(`http://127.0.0.1:${PORT}/de`, { waitUntil: "commit" });
     await page.waitForSelector("#tile-lifts", { state: "attached", timeout: 2_000 });
-    const shown = performance.now();
-    // the first HTML holds the placeholder: the same box as the tile that arrives
-    expect(await page.$eval("#tile-lifts", (e: Element) => e.className)).toBe("tile is-loading");
-    await page.waitForSelector("#tile-lifts.is-error", { timeout: 2_000 });
-    const waited = performance.now() - shown;
-    expect(waited, `the visitor looked at "loading" for ${waited.toFixed(0)} ms`).toBeLessThan(2_000);
-    expect(waited, "it waited for the show-by mark, not an instant error").toBeGreaterThanOrEqual(TILE_SHOW_BY_MS - 300);
+    // the first HTML holds the error state with its sentence — never blank, never a "loading" box
+    expect(await page.$eval("#tile-lifts", (e: Element) => e.className)).toBe("tile is-error");
     expect(await page.$eval("#tile-lifts .tile__note", (e) => e.textContent)).toBe(t("de", "tile.errorNote"));
     expect(await page.$eval("#tile-lifts .age__state", (e) => e.textContent)).toBe(t("de", "tile.error"));
     await page.waitForSelector("#tile-reports.is-ok", { timeout: 2_000 });
-    // asked on behind the error: a second ask goes out after the shell's deadline and the first wait (2 s + 400 ms after
-    // the first ask), while the visitor already reads the error
-    await expect.poll(() => fills.filter((f) => f === "/fragment/tile?id=lifts&lang=de").length, { timeout: 2_000, interval: 25 }).toBe(2);
-    expect(RETRY_WAITS_MS[0]).toBeLessThan(2_000);
-    expect(fills.filter((f) => f === "/fragment/tile?id=reports&lang=de")).toHaveLength(1);
+    // nothing was left to fill: no tile fragment is asked, now or after the show-by mark and the first retry wait
+    await page.waitForTimeout(Math.max(TILE_SHOW_BY_MS, RETRY_WAITS_MS[0] ?? 0) + 200);
+    expect(fills.filter((f) => f.startsWith("/fragment/tile"))).toEqual([]);
+    expect(await page.$eval("#tile-lifts", (e: Element) => e.className)).toBe("tile is-error");
     await ctx.close();
   });
 
   it("refuses an answer that is not a tile fragment and renders the error state instead", async () => {
-    await withApi({});
+    // "Germany now" answers 200 with a body that is not its shape (`garble`): the tiles it feeds are error tiles
+    await withApi({ garble: NOW });
     const html = await (await fetch(`http://127.0.0.1:${PORT}/de`)).text();
     expect(all(html, "section.tile.is-error[id=\"tile-reports\"]").length).toBeGreaterThan(0);
     expect(all(html, "div").map(nodeText)).not.toContain("not a tile");
@@ -188,8 +205,10 @@ describe("tile embedding and isolation", () => {
   it("fills the bus and tram slot only when the digest answers the transit board live", async () => {
     await withApi({});
     const html = await (await fetch(`http://127.0.0.1:${PORT}/de`)).text();
-    // #990: in the rail group of "Deutschland jetzt", not in the moment
-    expect(all(html, "#now-rail section.tile.is-ok[id=\"tile-transit\"]").length).toBeGreaterThan(0);
+    // viafrei-api answers no live bus and tram board (its one state is "arriving"), so by the rule "only when live" the
+    // slot is not shown at all — neither in the rail group of "Deutschland jetzt" (#990) nor in the moment
+    expect(html).not.toContain('id="tile-transit"');
+    expect(all(html, "#now-rail section.tile").length).toBeGreaterThan(0);
     expect(all(html, "#day section.tile").length).toBe(0);
   });
 });
@@ -271,7 +290,8 @@ describe("the shell", () => {
   });
 
   it("renders the same tiles with JavaScript disabled and carries the home refresh (D3)", async () => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    // a person's browser: a declared automation client (HeadlessChrome) is shown the withheld fuel tile (condition 10)
+    const ctx = await browser.newContext({ javaScriptEnabled: false, userAgent: PERSON_UA });
     const page = await ctx.newPage();
     await gotoSettled(page, `http://127.0.0.1:${PORT}/de`);
     for (const id of EMBEDDED_TILES) expect(await page.$(`#tile-${id}.tile.is-ok`), id).not.toBeNull();
@@ -446,15 +466,17 @@ describe("the shell", () => {
     if (stub) await stub.close();
     stub = undefined;
     const real = await startApiStandIn();
-    // #744: production's live assistant answers beside the facts — a home measured without them stands shorter.
+    // #744: production's live assistant answers beside the facts — a home measured without them stands shorter. The
+    // answers are held from the shell's first example pass on (`examplesHeld`), as on a site that has been up a while.
     const asks = await startMcpStub();
-    shell = await startShell(PORT, { VIAFREI_API_URL: real.url, WEB_MCP_URL: asks.url });
+    shell = await startShell(PORT, { VIAFREI_API_URL: real.url, WEB_MCP_URL: asks.url, ...EXAMPLES_FIRST_PASS_ENV });
+    await examplesHeld(`http://127.0.0.1:${PORT}`, asks);
     try {
       const heights: Record<string, number> = {};
       // the narrower phones first: the home's answers are open at every width (owner 2026-10-05), so 375 and 320 are measured too
       for (const width of [375, 320] as const) {
         for (const lang of ["de", "en"] as const) {
-          const ctx = await browser.newContext({ viewport: { width, height: 844 } });
+          const ctx = await browser.newContext({ viewport: { width, height: 844 }, userAgent: PERSON_UA });
           const page = await ctx.newPage();
           await gotoSettled(page, `http://127.0.0.1:${PORT}/${lang}`);
           await settled(page, `${lang}@${width}`);
@@ -463,7 +485,7 @@ describe("the shell", () => {
         }
       }
       for (const lang of ["de", "en"] as const) {
-        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: PERSON_UA });
         const page = await ctx.newPage();
         await gotoSettled(page, `http://127.0.0.1:${PORT}/${lang}`);
         await settled(page, `${lang}@390`);
@@ -804,23 +826,28 @@ describe("the shell", () => {
     stub = undefined;
     const real = await startApiStandIn();
     shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
+    // the stations the API's national answer names as each grade's cheapest (its brand, else its name)
+    const national = (await (await fetch(`${real.url}/v1/fuel/national`)).json()) as { data: { grades: readonly { cheapest: { brand: string | null; name: string | null } }[] } };
+    const cheapest = [...new Set(national.data.grades.map((g) => g.cheapest.brand ?? g.cheapest.name).filter((x): x is string => x !== null && x.trim() !== ""))];
+    expect(cheapest.length).toBeGreaterThan(0);
     try {
       for (const lang of LIVE_LANGS) {
         const html = await (await fetch(`http://127.0.0.1:${PORT}/${lang}`)).text();
         const fuel = /<section class="tile is-(?:ok|stale) vf-noclarity" id="tile-fuel"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
-        // a stacked list, never a table (owner 2026-10-05: the table ran out of the card)
-        expect(all(fuel, "ul.fuel").length, lang).toBeGreaterThan(0);
+        // a stacked list, never a table (owner 2026-10-05: the table ran out of the card); the national tile's rows
+        // (GET /v1/fuel/national, owner 2026-12-10) in place of the digest's board summary
+        expect(all(fuel, "ul.fuel-nat li").length, lang).toBeGreaterThan(0);
         expect(all(fuel, "table"), lang).toEqual([]);
         // ruling condition 5: the credit element exactly as the digest emits it — German, the line, the MTS-K note in the SAME element
         const credit = /<p class="credit credit--fuel" lang="de">([\s\S]*?)<\/p>/.exec(fuel)?.[1] ?? "";
         expect(credit, lang).toContain("Tankerkönig");
         expect(all(credit, "span.credit__note").map(nodeText), lang).toContain(`${MTSK_CONSUMER_NOTE}`);
-        // ruling condition 3: N, the window and the sample qualifier stay visible
-        const subs = [...fuel.matchAll(/<p class="tile__sub">([\s\S]*?)<\/p>/g)].map((m) => m[1] ?? "");
-        expect(subs.length, lang).toBe(2);
-        expect(subs[0], lang).toMatch(/318/);
-        expect(subs[0], lang).toMatch(/\d{2}:\d{2}/);
-        expect((subs[1] ?? "").length, lang).toBeGreaterThan(40);
+        // ruling condition 3: N, the window and the sample qualifier stay visible — N is the first grade's sample of the
+        // API's answer (12 873 stations), the window its sixty minutes (condition 10: the window, not a clock time)
+        const windowLine = /<p class="fuel-nat__window">([\s\S]*?)<\/p>/.exec(fuel)?.[1] ?? "";
+        expect(windowLine.replace(/\D/g, ""), lang).toContain("12873");
+        expect(windowLine, lang).toMatch(/60/);
+        expect((/<p class="fuel-nat__qualifier">([\s\S]*?)<\/p>/.exec(fuel)?.[1] ?? "").length, lang).toBeGreaterThan(40);
         // the unit and the decimal in the page's language (#449; owner 2026-10-05: German "1,739 €/l", never "1.739 EUR/l")
         // the Cyrillic languages and Greek write the litre in their own script (Serbian and Greek since #753)
         const unit = ({ ru: "€/л", uk: "€/л", bg: "€/л", sr: "€/л", el: "€/λ" } as Readonly<Record<string, string>>)[lang] ?? "€/l";
@@ -834,11 +861,11 @@ describe("the shell", () => {
         expect(/<article class="moment[\s\S]*?<\/article>/.exec(html)?.[0] ?? "", lang).not.toContain('id="tile-fuel"');
         // the cheapest price names its station so it can be found (data-steward ruling
         // cdc75d3b, 2026-10-05, superseding #176 (iv)) — on the fuel tile and nowhere else
-        expect(fuel, lang).toContain("Musterhof");
+        for (const name of cheapest) expect(fuel, lang).toContain(name);
         // no OTHER tile prints a price or the station (R6); the questions' dated example answers are not tiles
         const others = [...html.matchAll(/<section class="tile[^"]*"[\s\S]*?<\/section>/g)].map((m) => m[0]).filter((x) => x !== fuel).join("");
         expect(others.length, lang).toBeGreaterThan(1000);
-        expect(others, lang).not.toContain("Musterhof");
+        for (const name of cheapest) expect(others, lang).not.toContain(name);
         expect(others, lang).not.toContain(unit);
       }
     } finally {
@@ -853,23 +880,29 @@ describe("the shell", () => {
     stub = undefined;
     const real = await startApiStandIn();
     shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
+    // the board the API answers (GET /v1/fuel/board): its Länder, its stations and its summary's grades
+    const answer = (await (await fetch(`${real.url}/v1/fuel/board`)).json()) as { data: { lands: readonly { stations: readonly unknown[] }[]; summary: { grades: readonly unknown[] } } };
+    const lands = answer.data.lands.length;
+    const stations = answer.data.lands.reduce((n, l) => n + l.stations.length, 0);
+    expect(lands).toBe(16);
+    expect(stations).toBeGreaterThan(0);
     try {
       for (const lang of LIVE_LANGS) {
         const home = await (await fetch(`http://127.0.0.1:${PORT}/${lang}`)).text();
         const homeFuel = /<section class="tile is-(?:ok|stale) vf-noclarity" id="tile-fuel"[\s\S]*?<\/section>/.exec(home)?.[0] ?? "";
-        expect(all(homeFuel, "ul.fuel").length, lang).toBeGreaterThan(0);
+        expect(all(homeFuel, "ul.fuel-nat li").length, lang).toBeGreaterThan(0);
         expect(home, `${lang}: no board on the home`).not.toContain("fuel-board");
         expect(all(home, `a[href="/${lang}/fuel"]`).length, `${lang}: the home links to its fuel page`).toBeGreaterThan(0);
         const res = await fetch(`http://127.0.0.1:${PORT}/${lang}/fuel`);
         expect(res.status, lang).toBe(200);
         const page = await res.text();
         const tile = /<section class="tile is-(?:ok|stale) vf-noclarity" id="tile-fuel"[\s\S]*?<\/section>/.exec(page)?.[0] ?? "";
-        // the fixture holds all sixteen Länder at three stations each, as production does
-        expect((tile.match(/<li class="fuel-board__land[ "]/g) ?? []).length, lang).toBe(16);
-        expect((tile.match(/<li class="fuel-board__station[ "]/g) ?? []).length, lang).toBe(48);
-        // the summary rows are the home's, unchanged
-        const rows = (h: string): string => h.slice(h.indexOf('<p class="fuel__legend">'), h.indexOf("</ul>", h.indexOf('<ul class="fuel">')));
-        expect(rows(tile), lang).toBe(rows(homeFuel));
+        // every Land of the answer (all sixteen, a Land with no station held among them) and every station it names
+        expect((tile.match(/<li class="fuel-board__land[ "]/g) ?? []).length, lang).toBe(lands);
+        expect((tile.match(/<li class="fuel-board__station[ "]/g) ?? []).length, lang).toBe(stations);
+        // the board's own summary over it: a row per grade of the answer's summary (the home's national tile is
+        // GET /v1/fuel/national's, owner 2026-12-10, so the two are not one read)
+        expect((tile.match(/<li class="fuel__row"/g) ?? []).length, lang).toBe(answer.data.summary.grades.length);
         // ruling cdc75d3b condition 6: the CC BY line and the MTS-K note, German, in one element, wherever the board renders
         const credit = /<p class="credit credit--fuel" lang="de">([\s\S]*?)<\/p>/.exec(tile)?.[1] ?? "";
         expect(credit, lang).toContain("Tankerkönig");
@@ -892,9 +925,10 @@ describe("the shell", () => {
         const lead = page.indexOf('<p class="lead">');
         expect(lead, `${lang}: the lead is on the page`).toBeGreaterThan(-1);
         expect(lead, `${lang}: the lead precedes the board`).toBeLessThan(page.indexOf('id="tile-fuel"'));
-        // C5: no search engine keeps a cached copy of the board — on the fuel page, and only there
+        // C5: no search engine keeps a cached copy of the board; since ruling condition 10 the home, which prints the
+        // national prices, is noarchive too — and nothing more (it stays indexed)
         expect(all(page, "meta[name=\"robots\"][content=\"noarchive\"]").length, `${lang}: noarchive on the fuel page`).toBeGreaterThan(0);
-        expect(home, `${lang}: the home carries no robots directive`).not.toContain('name="robots"');
+        expect(all(home, "meta[name=\"robots\"]").map((m) => m.attrs["content"]), `${lang}: the home is noarchive alone`).toEqual(["noarchive"]);
       }
     } finally {
       shell.kill();

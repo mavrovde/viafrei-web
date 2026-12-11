@@ -133,7 +133,8 @@ const topAmpel = aroundLift?.ampel ?? lifted.ampel;
 // hidden and shown by the script right after it, which runs before the cards below are parsed (no shift, D10).
 const filterBar = motorwayFilterHtml(lang, filterCardsOf(html), showOf(Astro.url.searchParams));
 // the icons' sprite, unless the body already carries one: the symbols the filter bar and the cards use
-const sprite = html.includes('class="mwi-sprite"') ? "" : iconSprite(`${filterBar}${html}`);
+// (and the freshness signs of the around block's cards)
+const sprite = html.includes('class="mwi-sprite"') ? "" : iconSprite(`${filterBar}${html}${aroundHtml ?? ""}${aroundArea?.kind === "ok" ? aroundArea.html : ""}`);
 // #901: the cards' and the filter's rules ride on this page only (the shared stylesheet is the home's budget too);
 // the middleware writes the request's nonce onto this <style> like onto every other.
 // 2.4.4 review B2: the charging block's filter sends itself on change (its Apply is in <noscript>); this page carries no

@@ -1,13 +1,18 @@
 /**
- * The place Ampel's map (prod 0.11.7's `placeMapHtml`, #1085 AC 2, steward ruling M35), drawn from the road read
- * that the Ampel and the roads card already hold. No new read is made. The frame is the Ampel's radius around the
- * place. Each road row whose point lies in the frame is a mark: a round dot in its lamp's colour, linked to its row
- * in the roads card (`markLinkSvg`'s rule: our own anchor only, a 24 px tap target, named by its `<title>`). The
- * place's own point and the radius ring are drawn as well. The text twin counts the marks by kind, and the caption
- * credits the publishers of the marks shown.
+ * The place Ampel's map (prod 0.11.7's `placeMapHtml`, #1085 AC 2, steward ruling M35), drawn from the reads the
+ * Ampel and the place's cards already hold. No new read is made. The frame is the Ampel's radius around the place.
+ * Each row of the place's own cards whose point lies in the frame is a mark, linked to its row in its card
+ * (`markLinkSvg`'s rule: our own anchor only, a 24 px tap target, named by its `<title>`) and named for that card
+ * (`pam-mark--in-<card>`), so the topic filter hides a hidden card's marks with it, by the stylesheet alone:
+ * - a road row of the roads card, or an Autobahn GmbH row of the motorways card: a round dot in its lamp's colour;
+ * - a parking or lorry site: a square; a charger: a diamond; a stop: a ring. These are drawn in their presence only
+ *   (neutral): a row's figure stays in its row (R6).
+ * Only a row the ruling lets the map draw: never OpenStreetMap's, never a share-alike database's, never a reading the
+ * terms withhold (R1, R2, R5). The place's own point and the radius ring are drawn as well. The text twin counts the
+ * marks by kind, and the caption credits the publishers of the marks shown, each by the read it came from (R3).
  *
- * Release B: the towns around the place (`getMapTowns`, M32) are not read, so the context draws no town. The marks
- * of the parking, charging and stop rows wait for the cards' rows to carry their points to this map.
+ * Release B: the towns around the place (`getMapTowns`, M32) are not read, so the context draws no town. The station
+ * page's lift marks (`liftMarks`) wait for a lift card among the place cards to link them.
  */
 import { esc } from "@viafrei/design";
 import { VG2500_CREDIT_DE } from "../generated/vg2500.js";
@@ -27,8 +32,26 @@ const JAM_RED_MIN = 30;
 /** An anchor a mark may link to: our own ids only, never a scheme, a path or a coordinate. */
 const OWN_ANCHOR = /^[a-z][a-z0-9-]{0,40}$/u;
 
-/** One road row on the map: its point, its lamp, its row's anchor and its words. */
-export type PlaceMapRow = { readonly s: Situation; readonly anchor: string };
+/**
+ * One mark of the place map (prod 0.11.7's `PlaceMapMark`): a row of the page's own cards at the point it states, in
+ * the state it states (`neutral` where the ruling lets no state colour it), linked to its row, credited by its family
+ * in the read it came from.
+ */
+export type PlaceMapMark = {
+  readonly kind: "road" | "parking" | "charging" | "station";
+  /** The card the row is listed in: its mark follows that card's topic box (`pam-mark--in-<card>`). */
+  readonly card: string;
+  readonly state: "red" | "yellow" | "neutral";
+  readonly at: { readonly lat: number; readonly lon: number };
+  readonly anchor: string;
+  /** The link's name as SVG text: the row's kind and its own words, a name kept untranslated (#449). */
+  readonly titleHtml: string;
+  /** The text twin's word for the kind ("Baustelle", "Parken"). */
+  readonly word: string;
+  /** The family the mark's position came from, and the read whose lines credit it. */
+  readonly family: string;
+  readonly read: BlockRead;
+};
 
 /** A row's lamp, as the Ampel reads it: a closure, or a jam of 30 minutes or more, is red; every other row is yellow. */
 function rowLamp(s: Situation): "red" | "yellow" {
@@ -37,17 +60,34 @@ function rowLamp(s: Situation): "red" | "yellow" {
   return "yellow";
 }
 
-/** A row's words, as an SVG `<title>` holds them: its kind, and its road kept untranslated. */
-function rowTitle(lang: Lang, s: Situation): string {
+/** A name as an SVG `<title>` holds it: kept untranslated (#449). */
+export const svgNameHtml = (name: string): string => `<tspan translate="no">${esc(name)}</tspan>`;
+
+/** A road row's mark: its kind, and its road kept untranslated; listed in `card` (the roads card, or the motorways card's Autobahn GmbH rows). */
+export function roadMark(lang: Lang, s: Situation, anchor: string, card: "roads" | "motorways", read: BlockRead): PlaceMapMark | null {
+  if (s.location === null) return null;
   const road = (s.road ?? "").trim();
-  return `${esc(whatText(lang, s))}${road === "" ? "" : ` <tspan translate="no">${esc(road)}</tspan>`}`;
+  const word = whatText(lang, s);
+  return { kind: "road", card, state: rowLamp(s), at: s.location, anchor, titleHtml: `${esc(word)}${road === "" ? "" : ` ${svgNameHtml(road)}`}`, word, family: s.sourceFamily, read };
 }
 
+/** The order a mark is drawn and capped in (R8): a red road row, a yellow one, then every other mark. */
+const severity = (m: PlaceMapMark): number => (m.kind !== "road" ? 2 : m.state === "red" ? 0 : 1);
+
+type Num = (v: number) => string;
+const MARK_SHAPE: Readonly<Record<PlaceMapMark["kind"], (q: { readonly x: number; readonly y: number }, r: number, n: Num, cls: string) => string>> = {
+  // a road row a round dot (M34), a site a square, a charger a diamond, a stop a ring: the kind is never the colour alone
+  road: (q, r, n, cls) => `<circle class="pam-mark ${cls}" cx="${n(q.x)}" cy="${n(q.y)}" r="${n(r)}"/>`,
+  parking: (q, r, n, cls) => `<rect class="pam-mark ${cls}" x="${n(q.x - r)}" y="${n(q.y - r)}" width="${n(2 * r)}" height="${n(2 * r)}"/>`,
+  charging: (q, r, n, cls) => `<path class="pam-mark ${cls}" d="M${n(q.x)} ${n(q.y - r)}L${n(q.x + r)} ${n(q.y)}L${n(q.x)} ${n(q.y + r)}L${n(q.x - r)} ${n(q.y)}Z"/>`,
+  station: (q, r, n, cls) => `<circle class="pam-mark ${cls} pam-mark--ring" cx="${n(q.x)}" cy="${n(q.y)}" r="${n(r)}"/>`,
+};
+
 /**
- * The map as a `<figure class="pam">`, or "" when the place's point is unknown. `rows` are the roads card's rows with
- * the anchors that card gave them. `radiusM` is the Ampel's radius. `roads` is the read the rows came from, for the credit.
+ * The map as a `<figure class="pam">`, or "" when the place's point is unknown. `marks` are the cards' rows with the
+ * anchors those cards gave them. `radiusM` is the Ampel's radius. `asOf` is the road read's Stand, which the map says.
  */
-export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonly lon: number } | null, radiusM: number, rows: readonly PlaceMapRow[], roads: BlockRead | null, now: Date): string {
+export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonly lon: number } | null, radiusM: number, marks0: readonly PlaceMapMark[], asOf: Date | null, now: Date): string {
   if (centre === null) return "";
   const c = BLOCKS_COPY[lang].place.ampel.map;
   const mc = BLOCKS_COPY[lang].mw.ampel;
@@ -57,31 +97,31 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
   const u = vb.w / 110;
   const n2 = frameNum(u);
   const inFrame = (q: { readonly x: number; readonly y: number }): boolean => q.x >= vb.x && q.x <= vb.x + vb.w && q.y >= vb.y && q.y <= vb.y + vb.h;
-  const all = rows
-    .filter((r) => r.s.location !== null)
-    .map((r, i) => ({ ...r, q: frameOf(r.s.location!.lat, r.s.location!.lon), lamp: rowLamp(r.s), i }))
-    .filter((m) => inFrame(m.q))
-    .sort((a, b) => (a.lamp === b.lamp ? a.i - b.i : a.lamp === "red" ? -1 : 1));
+  // the stated order (R8): by severity, then nearest the place's centre first, then the cards' own order
+  const all = marks0
+    .map((m, i) => ({ m, q: frameOf(m.at.lat, m.at.lon), i }))
+    .filter((x) => inFrame(x.q))
+    .map((x) => ({ ...x, d: Math.hypot(x.q.x - ctr.x, x.q.y - ctr.y) }))
+    .sort((a, b) => severity(a.m) - severity(b.m) || a.d - b.d || a.i - b.i);
   const marks = all.slice(0, PLACE_MAP_MARKS_MAX);
   const avoid = marks.map((m) => ({ x0: m.q.x - 2 * u, y0: m.q.y - 2 * u, x1: m.q.x + 2 * u, y1: m.q.y + 2 * u }));
   const ctx = renderContext({ vb, u, mode: "zoomed", radiusKm: radiusM / 1000, road: "", context: null, avoid });
   const dots = marks
-    .map((m) => {
-      const x = n2(m.q.x);
-      const y = n2(m.q.y);
-      const dot = `<circle class="pam-mark pam-mark--road pam-mark--${m.lamp}" cx="${x}" cy="${y}" r="${n2(1.6 * u)}"/>`;
-      if (!OWN_ANCHOR.test(m.anchor)) return dot;
-      return `<a class="map-link pam-mark--in-roads" href="#${m.anchor}"><title>${rowTitle(lang, m.s)}</title>${dot}<path class="map-hit" d="M${x} ${y}h0"/></a>`;
+    .map(({ m, q }) => {
+      const x = n2(q.x);
+      const y = n2(q.y);
+      const shape = MARK_SHAPE[m.kind](q, 1.6 * u, n2, `pam-mark--${m.kind} pam-mark--${m.state}`);
+      if (!OWN_ANCHOR.test(m.anchor)) return shape;
+      return `<a class="map-link pam-mark--in-${m.card}" href="#${m.anchor}"><title>${m.titleHtml}</title>${shape}<path class="map-hit" d="M${x} ${y}h0"/></a>`;
     })
     .join("");
   const cx = n2(ctr.x);
   const cy = n2(ctr.y);
   const body = ctx.under + `<circle class="pam-radius" cx="${cx}" cy="${cy}" r="${n2(radiusM / 1000)}"/>` + ctx.over + `<g class="pam-marks">${dots}<circle class="pam-centre" cx="${cx}" cy="${cy}" r="${n2(1.2 * u)}"/></g>`;
   const byKind = new Map<string, number>();
-  for (const m of marks) byKind.set(whatText(lang, m.s), (byKind.get(whatText(lang, m.s)) ?? 0) + 1);
-  const at = roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt);
+  for (const { m } of marks) byKind.set(m.word, (byKind.get(m.word) ?? 0) + 1);
   // the map's own Stand words (prod's `MAP_MARKS_COPY.stand`), a sentence of the twin in every language
-  const stand = at === null ? null : fill(c.stand, { t: berlinWhen(lang, at, now) });
+  const stand = asOf === null ? null : fill(c.stand, { t: berlinWhen(lang, asOf, now) });
   const twin = [
     esc(fill(c.desc, { n: marks.length })),
     byKind.size === 0 ? "" : esc(`${[...byKind].map(([k, n]) => `${fill(mc.grouped, { n })} ${k}`).join(", ")}.`),
@@ -96,7 +136,9 @@ export function placeMapHtml(lang: Lang, centre: { readonly lat: number; readonl
     `<title id="pampel-mt">${esc(fill(c.title, { km: distanceText(lang, radiusM) }))}</title><desc id="pampel-md">${twin}</desc>` +
     body +
     `</svg>`;
-  const families = new Set(marks.map((m) => m.s.sourceFamily));
-  const credits = (contextSources(ctx.drawn).includes("bkg_vg2500") ? VG2500_CREDIT_DE : "") + (roads === null || families.size === 0 ? "" : creditsFor(lang, roads, families));
+  // each read credits the families of its marks shown, by its own lines (R3), each read once, in the order first drawn
+  const byRead = new Map<BlockRead, Set<string>>();
+  for (const { m } of marks) byRead.set(m.read, (byRead.get(m.read) ?? new Set<string>()).add(m.family));
+  const credits = (contextSources(ctx.drawn).includes("bkg_vg2500") ? VG2500_CREDIT_DE : "") + [...byRead].map(([r, f]) => creditsFor(lang, r, f)).join("");
   return `<figure class="pam">${svg}<figcaption class="pam__cap"><span class="motorway__note">${esc(c.caption)}</span>${stand === null ? "" : `<span class="motorway__note">${esc(stand)}</span>`}${credits}</figcaption></figure>`;
 }

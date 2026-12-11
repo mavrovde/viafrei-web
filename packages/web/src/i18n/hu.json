@@ -935,6 +935,7 @@
     },
     "germany": "Egész Németország",
     "outsideFar": "A tartózkodási helye Németországon kívül van. Egész Németországot mutatjuk – válasszon egy helyet a kártyái megtekintéséhez.",
+    "outsideLead": "Németországon kívül — a legközelebbi német település: {place}, {d}",
     "choose": "Hely kiválasztása",
     "loaded": "Kártyák betöltve, hely: {place}",
     "failed": "Ezt a helyet most nem sikerült betölteni.",

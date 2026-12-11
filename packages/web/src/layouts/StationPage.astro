@@ -25,6 +25,7 @@ import AroundBlock from "../components/AroundBlock.astro";
 import type { PlaceCardId } from "../lib/topic-filter.js";
 import stationPageCss from "../styles/station-page.css?raw";
 import freshnessCss from "../styles/freshness.css?raw";
+import { iconSprite } from "../lib/motorway-icons.js";
 import { freshAgesScript } from "../lib/motorway-filter.js";
 import { carriesSuggest } from "../lib/suggest.js";
 import { deskScript, stationDesk } from "../lib/desk.js";
@@ -88,6 +89,8 @@ const suggests = carriesSuggest(head.html);
 if (suggests) Astro.locals.hasScript = true;
 // #1180: the desktop dashboard's one script
 Astro.locals.hasScript = true;
+// the symbols the cards' freshness signs point at (`<use href="#mwi-f-…">`), one inline sprite, as the motorway pages
+const sprite = iconSprite(head.html + (area.kind === "ok" ? area.html : ""));
 const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
@@ -112,4 +115,5 @@ const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "")
   {refreshes && <script is:inline set:html={cardRefreshScript()} />}
   {evSubmit && <script is:inline set:html={chargingSubmitScript()} />}
   {hasAges && <script is:inline set:html={freshAgesScript(lang)} />}
+  {sprite !== "" && <Fragment set:html={sprite} />}
 </Base>

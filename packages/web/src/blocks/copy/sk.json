@@ -1018,6 +1018,7 @@
       }
     },
     "stations": {
+      "here": "táto stanica",
       "none": "Podľa cestovného poriadku nie je do {d} žiadna zastávka.",
       "error": "Zastávky v okolí a ich odchody teraz nevieme uviesť.",
       "mode": {
@@ -1151,7 +1152,8 @@
     "motorways": {
       "lead": "Diaľnice do {d}, najbližšia najprv",
       "pageLink": "Všetky hlásenia na diaľnici {road} →",
-      "indexLink": "Všetky diaľnice"
+      "indexLink": "Všetky diaľnice",
+      "near": "V okolí"
     },
     "neighbours": {
       "lead": "Najbližšie veľké a stredne veľké mestá do {d}, každé so semaforom svojich diaľnic:",

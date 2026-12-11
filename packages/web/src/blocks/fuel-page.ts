@@ -31,8 +31,10 @@ import { STATES, statePath } from "../site/states.js";
 import { isLang } from "../i18n/index.js";
 import { berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
-import { LOCATION_PATH, whereaboutsOf, type Whereabouts } from "./charging-page.js";
-import { addressText, distanceText, priceText, rulingLinesOf } from "./place-fuel.js";
+import { areaLabelOf, LOCATION_PATH, whereaboutsOf, type Whereabouts } from "./charging-page.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "./place-cards.js";
+import type { ObjectArea } from "../lib/object-area.js";
+import { addressText, distanceText, gemeindeOf, priceText, rulingLinesOf } from "./place-fuel.js";
 
 /** The pump's rows (the main app's `FUEL_GRADE_ORDER`, as the place card's columns). */
 const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
@@ -186,8 +188,8 @@ export async function readFuelStation(cache: ApiCache, lang: Lang, slug: string,
   return { kind: "ok", read, station };
 }
 
-/** The fuel station's page from the API: the same answers as the digest's (404, 301, 503), the around block left to the page's own read. */
-export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { readonly cache: ApiCache; readonly timeoutMs?: number }): Promise<EnergyPageAnswer> {
+/** The fuel station's page from the API: the same answers as the digest's (404, 301, 503), with its around block (#1188). */
+export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { readonly cache: ApiCache; readonly timeoutMs?: number; readonly cardsBundle?: boolean }): Promise<EnergyPageAnswer> {
   const r = await readFuelStation(api.cache, lang, raw, api);
   if (r.kind === "missing") return { kind: "missing" };
   if (r.kind === "failed") return { kind: "unavailable" };
@@ -195,7 +197,16 @@ export async function resolveFuelPageFromApi(lang: Lang, raw: string, api: { rea
   const at = r.station.lat === null || r.station.lon === null ? null : `${r.station.lat.toFixed(5)},${r.station.lon.toFixed(5)}`;
   const location = at === null ? null : blockOf(await api.cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at }, { apiLang: apiLangOf(lang), ...(api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs }) }));
   const html = renderFuelPage(lang, raw, r.read, r.station, location);
-  return { kind: "page", slug: raw, path: energyPath("fuel", lang, raw), head: energyHeadOf(html, "fuel", raw), area: { kind: "none" } };
+  // #1188: the around block — the place cards of the station's point, headed by its brand (else name), street and town,
+  // as the charging page heads its own; the point's Gemeinde is the whereabouts already read, never asked twice
+  const town = location === null ? null : (whereaboutsOf(location.data).town?.name ?? null);
+  const place = location === null ? null : gemeindeOf(location.data, { nearest: true });
+  const label = areaLabelOf({ operator: r.station.brand, name: r.station.name, street: r.station.street }, town, raw);
+  const t = api.timeoutMs === undefined ? {} : { timeoutMs: api.timeoutMs };
+  // bundled (`cardsBundle`), the cards are one read for the point's Gemeinde, as the exit and station pages ask them
+  const reads = at === null || !(api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? undefined : await readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(place === null ? {} : { placeId: place.slug, town: place.label }) });
+  const area: ObjectArea = at === null ? { kind: "none" } : await placeCardsArea(api.cache, lang, at, label, { place, ...t, ...(reads === undefined ? {} : { reads }) });
+  return { kind: "page", slug: raw, path: energyPath("fuel", lang, raw), head: energyHeadOf(html, "fuel", raw), area };
 }
 
 /** The price block (the main app's `renderFuelPrices`): one row per grade, its price and when it was reported, and the ruling's line with its note. */

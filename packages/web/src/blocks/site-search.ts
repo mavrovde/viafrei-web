@@ -134,10 +134,21 @@ export function within<T>(p: Promise<T>, ms: number): Promise<T | typeof LATE> {
   });
 }
 
-/** A point as the location island keys it (`pt:<lat>,<lon>`, at most six decimals); null for no position in range. */
+/** The location island's ~500 m cell grid (degrees): a picked point is keyed off it, as 0.11.7's digest keyed it. */
+const PICK_CELL_DEG = { lat: 0.005, lon: 0.0075 } as const;
+const snapTo = (v: number, step: number): number => Number((Math.round(v / step) * step).toFixed(4));
+
+/**
+ * A picked point as the location island keys it (0.11.7's digest `pickKey`): `pt:<lat>,<lon>` at five decimals, nudged
+ * off the cell grid by 0.00001° of latitude when it falls on a cell's centre, so the pick names itself and not "near"
+ * it; null for no position in range.
+ */
 export function pointKey(lat: number | null, lon: number | null): string | null {
   if (lat === null || lon === null || Math.abs(lat) >= 100 || Math.abs(lon) >= 1000) return null;
-  return `pt:${String(Number(lat.toFixed(6)))},${String(Number(lon.toFixed(6)))}`;
+  let la = Number(lat.toFixed(5));
+  const lo = Number(lon.toFixed(5));
+  if (snapTo(la, PICK_CELL_DEG.lat) === la && snapTo(lo, PICK_CELL_DEG.lon) === lo) la = Number((la + 0.00001).toFixed(5));
+  return `pt:${String(la)},${String(lo)}`;
 }
 
 /**

@@ -38,7 +38,7 @@ import { motorwayPath } from "../src/site/motorways.js";
 import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { startApiStandIn } from "./api-stand-in.js";
-import { startMcpStub } from "../test/mcp-stub.js";
+import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
 
@@ -58,10 +58,13 @@ let mcp: Awaited<ReturnType<typeof startMcpStub>>;
 beforeAll(async () => {
   api = await startApiStandIn();
   mcp = await startMcpStub();
-  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000" }));
-  shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", GOOGLE_TAG: "G-0" }));
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", ...EXAMPLES_FIRST_PASS_ENV }));
+  shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", GOOGLE_TAG: "G-0", ...EXAMPLES_FIRST_PASS_ENV }));
+  // each shell holds the examples from its first pass on, as a running site does
+  await examplesHeld(BASE, mcp);
+  await examplesHeld(TAGGED, mcp);
   browser = await chromium.launch();
-});
+}, 40_000);
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();

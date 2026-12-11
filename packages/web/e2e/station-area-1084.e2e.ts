@@ -35,14 +35,16 @@ let shell: ChildProcess;
 let proxiedShell: ChildProcess;
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let proxy: Server;
-/** How the proxy answers the station area: as the digest does, a 503, or later than the shell waits. */
+/** How the proxy answers the station area: as the API does, a 503, or later than the shell waits. */
 let areaMode: "pass" | "dead" | "slow" = "pass";
+/** The area's read: the place cards of the station's point, viafrei-api's one bundled read (`listPlaceCards`). */
+const isAreaRead = (url: string): boolean => url.startsWith("/v1/place-cards?");
 
 beforeAll(async () => {
   api = await startApiStandIn();
   proxy = createServer((req, res) => {
     const url = req.url ?? "/";
-    if (url.includes("/area") && areaMode === "dead") {
+    if (isAreaRead(url) && areaMode === "dead") {
       res.writeHead(503).end();
       return;
     }
@@ -54,7 +56,7 @@ beforeAll(async () => {
       });
       res.writeHead(r.status, headers).end(Buffer.from(await r.arrayBuffer()));
     };
-    if (url.includes("/area") && areaMode === "slow") setTimeout(() => void forward().catch(() => res.destroy()), 1500);
+    if (isAreaRead(url) && areaMode === "slow") setTimeout(() => void forward().catch(() => res.destroy()), 1500);
     else void forward().catch(() => res.destroy());
   });
   await new Promise<void>((r) => proxy.listen(0, "127.0.0.1", () => r()));
@@ -79,6 +81,12 @@ async function open(o: { readonly width?: number; readonly js?: boolean; readonl
   if (o.clockAt !== undefined) await page.clock.install({ time: o.clockAt });
   await page.goto(`${o.base ?? BASE}${o.path ?? KOELN}`, { waitUntil: o.js === false ? "domcontentloaded" : "networkidle" });
   return { ctx, page };
+}
+
+/** owner 2026-12-10 (390 px round): on a phone the topic boxes stand behind "+ Themen (n)"; the person opens it first. */
+async function unfold(page: Page): Promise<void> {
+  const line = page.locator(".tpf__fold:not([open]) > .fold__summary").first();
+  if ((await line.count()) > 0 && (await line.isVisible())) await line.click();
 }
 
 /** The area's cards a visitor sees. */
@@ -124,6 +132,7 @@ describe("#1084: the place cards of the station's position", () => {
     const { ctx, page } = await open();
     const before = await shownArea(page);
     expect(before).toContain("parking");
+    await unfold(page);
     await page.uncheck("#tpf input[value=parking]");
     await expect.poll(() => shownArea(page)).toEqual(before.filter((x) => x !== "parking"));
     await ctx.close();

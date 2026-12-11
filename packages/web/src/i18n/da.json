@@ -935,6 +935,7 @@
     },
     "germany": "Hele Tyskland",
     "outsideFar": "Din position er uden for Tyskland. Vi viser hele Tyskland – vælg et sted for at se dets kort.",
+    "outsideLead": "Uden for Tyskland — nærmeste tyske by: {place}, {d}",
     "choose": "Vælg et sted",
     "loaded": "Kort for {place} indlæst",
     "failed": "Dette sted kunne ikke indlæses lige nu.",

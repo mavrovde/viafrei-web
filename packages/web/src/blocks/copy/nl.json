@@ -965,6 +965,7 @@
       }
     },
     "stations": {
+      "here": "dit station",
       "none": "Volgens de dienstregeling ligt er binnen {d} geen halte.",
       "error": "De haltes in de buurt en hun vertrekken kunnen we nu niet noemen.",
       "mode": {
@@ -1086,7 +1087,8 @@
     "motorways": {
       "lead": "Snelwegen binnen {d}, de dichtstbijzijnde eerst",
       "pageLink": "Alle meldingen op de {road} →",
-      "indexLink": "Alle snelwegen"
+      "indexLink": "Alle snelwegen",
+      "near": "In de buurt"
     },
     "neighbours": {
       "lead": "De dichtstbijzijnde grote en middelgrote steden binnen {d}, elk met het stoplicht van zijn snelwegen:",

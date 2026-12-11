@@ -1001,6 +1001,7 @@
       }
     },
     "stations": {
+      "here": "toto nádraží",
       "none": "Podle jízdního řádu není v okruhu {d} žádná zastávka.",
       "error": "Zastávky poblíž a jejich odjezdy teď nemůžeme uvést.",
       "mode": {
@@ -1128,7 +1129,8 @@
     "motorways": {
       "lead": "Dálnice v okruhu {d}, nejbližší nahoře",
       "pageLink": "Všechna hlášení pro {road} →",
-      "indexLink": "Všechny dálnice"
+      "indexLink": "Všechny dálnice",
+      "near": "Poblíž"
     },
     "neighbours": {
       "lead": "Nejbližší velká a středně velká města do {d}, každé se semaforem svých dálnic:",

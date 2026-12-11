@@ -25,6 +25,7 @@ import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";
 import { chargingAskOf, pagerPagesOf } from "../blocks/motorway-pager.js";
 import { cardOpenOf, type CardPaging } from "../blocks/motorway-card-pager.js";
+import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
 import { MOTORWAY_FILTER_KINDS } from "./motorway-filter.js";
 import { EXIT_SEGMENT, MOTORWAY_LAYERS, motorwayIndexChoice, motorwaySearchText, motorwayViewQuery } from "./motorway.js";
@@ -155,6 +156,7 @@ async function apiChoicePage(lang: Lang, road: string, segments: readonly string
     // a paged page's `?<card>=N` opens its card's rows; a stretch's reads the conditions' further pages by the API's cursor
     pages: paged ? 1 : pagerPagesOf(params),
     charging,
+    chargingFilter: chargingFilterOf(params),
   });
   if (r.kind === "unavailable") return { kind: "unavailable" };
   if (r.kind === "not-found") return { kind: "redirect", to: pathFor("motorways", lang) };

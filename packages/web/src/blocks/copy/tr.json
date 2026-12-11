@@ -965,6 +965,7 @@
       }
     },
     "stations": {
+      "here": "bu istasyon",
       "none": "Tarifeye göre {d} yarıçapında durak yok.",
       "error": "Yakındaki durakları ve kalkışlarını şu anda veremiyoruz.",
       "mode": {
@@ -1086,7 +1087,8 @@
     "motorways": {
       "lead": "{d} içindeki otoyollar, en yakını önce",
       "pageLink": "{road} için tüm bildirimler →",
-      "indexLink": "Tüm otoyollar"
+      "indexLink": "Tüm otoyollar",
+      "near": "Yakında"
     },
     "neighbours": {
       "lead": "{d} çevresindeki en yakın büyük ve orta ölçekli şehirler, her biri otoyollarının ışığıyla:",

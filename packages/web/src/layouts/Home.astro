@@ -20,6 +20,7 @@ import Start from "../components/Start.astro";
 import Sources from "../components/Sources.astro";
 import Audience from "../components/Audience.astro";
 import PlaceBlock from "../components/PlaceBlock.astro";
+import { iconSprite } from "../lib/motorway-icons.js";
 import NewsTeaser from "../components/NewsTeaser.astro";
 import NationalBand from "../components/NationalBand.astro";
 import { PANEL_DEADLINE_MS, fillScript } from "../lib/fill.js";
@@ -76,6 +77,8 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
 Astro.response.headers.set("Vary", "Accept-Language, X-Forwarded-For");
 // #1153: the header's place row says what the place block found.
 const headerPlace = blockHeaderPlace(lang, { source: here.source, place: here.place, deferred: here.deferred ?? null, path: pathFor("start", lang) });
+// the symbols the place cards' freshness signs point at (`<use href="#mwi-f-…">`), one inline sprite, as the place page
+const sprite = here.place === null ? "" : iconSprite(here.place.html);
 ---
 
 <Base lang={lang} page="start" place={headerPlace} refresh={HOME_REFRESH_S} refreshTo={refreshTo} robots={filtered ? "noindex, follow, noarchive" : "noarchive"}>
@@ -121,4 +124,5 @@ const headerPlace = blockHeaderPlace(lang, { source: here.source, place: here.pl
   {top.kind === "ok" && <script is:inline set:html={liveMapLoaderScript(lang)} />}
   {/* #1003: the endpoint chip's copy script, once for every chip on the page */}
   <EndpointCopy />
+  {sprite !== "" && <Fragment set:html={sprite} />}
 </Base>

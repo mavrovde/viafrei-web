@@ -117,7 +117,7 @@ export async function placeFirstRender(
   // person's view asks the cards' live answers beside the cards' reads (`placeAnswerFromApi`); the answers still out
   // when the page's budget ends are left out — the cards with their questions alone, never a later page.
   const asksMs = o.endsAt === undefined ? undefined : Math.max(0, budgetLeft(o.endsAt));
-  const read = placeAnswerFromApi(at, lang, { cache: o.api, timeoutMs: o.timeoutMs, request: o.request, ...(o.snap === true ? { snap: true } : {}), ...(asks && asksMs !== undefined ? { asksMs } : {}) });
+  const read = placeAnswerFromApi(at, lang, { cache: o.api, timeoutMs: o.timeoutMs, request: o.request, ...(o.snap === true ? { snap: true } : {}), ...(asks && asksMs !== undefined ? { asksMs } : {}), ...(typeof o.ev === "string" && o.ev !== "" ? { ev: o.ev } : {}) });
   // #1166: the floor is the cards' own; the page's budget (`endsAt`) caps it.
   const cardsMs = Math.min(Math.max(CARDS_MIN_MS, deadline - (Date.now() - t0)), budgetLeft(o.endsAt));
   const r = await withDeadline(read, cardsMs, "late" as const);

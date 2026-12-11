@@ -966,6 +966,7 @@
       }
     },
     "stations": {
+      "here": "questa stazione",
       "none": "Secondo l’orario non c’è alcuna fermata entro {d}.",
       "error": "Al momento non possiamo indicare le fermate vicine e le loro partenze.",
       "mode": {
@@ -1087,7 +1088,8 @@
     "motorways": {
       "lead": "Autostrade entro {d}, prima la più vicina",
       "pageLink": "Tutte le segnalazioni sulla {road} →",
-      "indexLink": "Tutte le autostrade"
+      "indexLink": "Tutte le autostrade",
+      "near": "Nelle vicinanze"
     },
     "neighbours": {
       "lead": "Le grandi e medie città più vicine entro {d}, ognuna con il semaforo delle sue autostrade:",

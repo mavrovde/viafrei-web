@@ -1,7 +1,9 @@
 /**
  * viafrei-api over HTTP for a harness that boots the BUILT shell (`VIAFREI_API_URL`): the unit suites' contract mock
  * (`test/api-mock.ts`: the recorded answers, the contract's examples, every proposed operation and field offered),
- * each answer `delayMs` late, or never (`hang`: the request is held until the client gives up). Loopback only.
+ * each answer `delayMs` late, or never (`hang`: the request is held until the client gives up; `hangOn`: only the
+ * paths it matches), or a 500 for the paths `fail` matches, or a 200 whose body is not the operation's shape for the
+ * paths `garble` matches. Loopback only.
  *
  * The suites' world (`api-world.ts`) answers the requests it keys with the digest fixture's values in the contract's
  * shape, inside the mock's frame; every other request gets the mock's answer.
@@ -17,7 +19,7 @@ import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
-import { attributionOf, recordedLicenceUrl } from "./api-world-station.js";
+import { attributionOf, recordedLicenceUrl, servedCredits } from "./api-world-station.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
 export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
@@ -167,7 +169,7 @@ function withRecordedLicences(body: Envelope): Envelope {
 
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down" } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down"; readonly fail?: RegExp; readonly hangOn?: RegExp; readonly garble?: RegExp } = {}): Promise<ApiStandIn> {
   // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
   setMotorwayScale(o.scale === "production");
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
@@ -176,8 +178,17 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
   const refreshes: string[] = [];
   const server = createServer((req, res) => {
     hits.push(req.url ?? "/");
-    if (o.hang === true) {
+    const pathname = (req.url ?? "/").split("?")[0] ?? "/";
+    if (o.hang === true || o.hangOn?.test(pathname) === true) {
       req.on("close", () => res.destroy());
+      return;
+    }
+    if (o.fail?.test(pathname) === true) {
+      res.writeHead(500, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "internal error", status: 500 }));
+      return;
+    }
+    if (o.garble?.test(pathname) === true) {
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ data: "not a tile", meta: { attribution: [] } }));
       return;
     }
     if (req.method === "POST" && (req.url ?? "").split("?")[0] === "/v1/spot") {
@@ -228,8 +239,12 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
             res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 }));
             return;
           }
+          // the contract's examples credit with a stand-in licence address; the API serves its register's (`servedCredits`)
+          const credits = body.meta?.["attribution"];
+          const served = Array.isArray(credits) ? { ...body, meta: { ...body.meta, attribution: servedCredits(credits) } } : body;
           res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" });
-          res.end(JSON.stringify(withRecordedLicences(body)));
+          // and a recorded line (in `meta.attribution` and `meta.credits`) carries its recorded licence address
+          res.end(JSON.stringify(withRecordedLicences(served)));
         },
         () => res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 })),
       );

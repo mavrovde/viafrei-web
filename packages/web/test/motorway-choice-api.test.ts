@@ -101,7 +101,11 @@ describe("the stretch page's pager, search and filters from the API", () => {
     const a = await resolveMotorwayPage("de", "a3", undefined, new URLSearchParams("ev_kw=hpc&ev_free=1"), api);
     expect(a.kind).toBe("page");
     const asked = m.calls.filter((c) => c.operationId === "listMotorwayCharging").map((c) => Object.fromEntries(c.url.searchParams));
-    expect(asked).toEqual([{ power_bands: "hpc", only_available: "true", lang: "de" }]);
+    // the card's read carries the filter; beside it, under a choice, the road's unfiltered read is the bar's circle
+    // (prod 0.11.7's bar offered what the whole road held), and no other charging read is made
+    expect(asked).toHaveLength(2);
+    expect(asked).toContainEqual({ power_bands: "hpc", only_available: "true", lang: "de" });
+    expect(asked).toContainEqual({ lang: "de" });
   });
 });
 

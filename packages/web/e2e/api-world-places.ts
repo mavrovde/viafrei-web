@@ -46,9 +46,48 @@ const WEHLHEIDEN = {
 /** GET /v1/places/{slug}/overview: a catalogue place's (or Teststadt's) own name and point; 404 for a slug the API knows not; Köln's the mock's. */
 export function placeOverview(slug: string): { readonly status: 404 } | { readonly place: Record<string, unknown> } | undefined {
   if (slug === KOELN) return undefined;
-  const g = [...PLACES, TESTSTADT].find((p) => p.slug === slug);
+  const g = [...PLACES, TESTSTADT, KEHL, KITZINGEN, ...KOELN_NEIGHBOURS].find((p) => p.slug === slug);
   if (g === undefined) return { status: 404 };
   return { place: { id: g.code, name: g.name, kind: "municipality", location: g.at, sourceFamily: "geonames" } };
+}
+
+/**
+ * #1070: the world's border town, Kehl, the nearest German town to Strasbourg (the browser suites' border position),
+ * a Gemeinde with its own page.
+ */
+const KEHL: Gemeinde = { name: "Kehl", slug: "kehl", code: "08317057", at: { lat: 48.5728, lon: 7.8156 } };
+/** #1188: Kitzingen, the town of the Autohof (`api-world-energy.ts`), a Gemeinde at the Autohof's point. */
+const KITZINGEN: Gemeinde = { name: "Kitzingen", slug: "kitzingen", code: "09675139", at: { lat: 49.7425, lon: 10.1467 } };
+/** Köln's neighbours the recorded answers link by slug (listNeighbouringPlaces' Leverkusen, Hürth and Frechen), at their points. */
+export const KOELN_NEIGHBOURS: readonly Gemeinde[] = [
+  { name: "Leverkusen", slug: "leverkusen", code: "05316000", at: { lat: 51.03245, lon: 6.98432 } },
+  { name: "Hürth", slug: "huerth", code: "05362028", at: { lat: 50.86948, lon: 6.864 } },
+  { name: "Frechen", slug: "frechen", code: "05362016", at: { lat: 50.90971, lon: 6.81232 } },
+];
+/** Strasbourg, across the Rhine from Kehl: the one foreign position inside Germany's box the world knows, and its reach. */
+const STRASBOURG = { lat: 48.5734, lon: 7.7521 };
+const STRASBOURG_REACH_M = 3_000;
+/** A point this near Kehl's or Kitzingen's own point is that town's. */
+const PLANTED_REACH_M = 3_000;
+/** Germany's box: a point outside it lies outside Germany. */
+const BOX = { south: 47.27, north: 55.06, west: 5.87, east: 15.04 };
+/** The farthest a foreign point's nearest German municipality is named, as `describeLocation`'s `municipality` (50 km). */
+const MUNICIPALITY_REACH_M = 50_000;
+
+/**
+ * GET /v1/location's facts for a point outside Germany (Strasbourg, or anything outside Germany's box), as viafrei-api
+ * answers one (#1070): it may lie outside Germany, no Gemeinde is named, and the nearest German municipality within
+ * its reach (Kehl from Strasbourg; none from Paris or Reykjavik) is; undefined for a point in Germany.
+ */
+export function locationOutside(at: string | null): Record<string, unknown> | undefined {
+  const [lat, lon] = (at ?? "").split(",").map(Number);
+  if (lat === undefined || lon === undefined || Number.isNaN(lat) || Number.isNaN(lon)) return undefined;
+  const here = { lat, lon };
+  const outBox = lat < BOX.south || lat > BOX.north || lon < BOX.west || lon > BOX.east;
+  if (!outBox && metres(here, STRASBOURG) > STRASBOURG_REACH_M) return undefined;
+  const near = [...PLACES, KEHL].map((p) => ({ p, m: metres(here, p.at) })).sort((a, b) => a.m - b.m)[0];
+  const municipality = near === undefined || near.m > MUNICIPALITY_REACH_M ? null : { id: near.p.code, name: near.p.name, location: near.p.at, distanceM: Math.round(near.m / 100) * 100, sourceFamily: "bkg_gvisys" };
+  return { gemeinde: null, mayLieOutsideGermany: true, municipality };
 }
 
 /** GET /v1/location: the Gemeinde a point lies in — a catalogue place inside its reach, Köln near Köln (over its recorded answer), else Teststadt. */
@@ -56,6 +95,8 @@ export function locationGemeinde(at: string | null): Record<string, unknown> | u
   const [lat, lon] = (at ?? "").split(",").map(Number);
   if (lat === undefined || lon === undefined || Number.isNaN(lat) || Number.isNaN(lon)) return undefined;
   const here = { lat, lon };
+  if (metres(here, KITZINGEN.at) <= PLANTED_REACH_M) return { name: KITZINGEN.name, slug: KITZINGEN.slug, code: KITZINGEN.code, inside: true, kreis: "Kitzingen", bezirk: "Unterfranken", sourceFamily: "bkg_gvisys" };
+  if (metres(here, KEHL.at) <= PLANTED_REACH_M) return { name: KEHL.name, slug: KEHL.slug, code: KEHL.code, inside: true, kreis: "Ortenaukreis", bezirk: "Freiburg", sourceFamily: "bkg_gvisys" };
   const near = PLACES.map((p) => ({ p, m: metres(here, p.at) })).sort((a, b) => a.m - b.m)[0];
   const koeln = PLACES.find((p) => p.slug === KOELN)!;
   // near Köln the recorded answer, its Gemeinde with the page's slug the contract requires (recorded before the field)
@@ -143,6 +184,12 @@ export const PLACES_REQUESTS: readonly { readonly template: string; readonly url
   { template: "/v1/location", url: "/v1/location?at=52,9", only: "gemeinde" },
   { template: "/v1/location", url: "/v1/location?at=48.14,11.58", only: "gemeinde" },
   { template: "/v1/location", url: "/v1/location?at=50.94,6.96", only: "gemeinde" },
+  { template: "/v1/location", url: "/v1/location?at=48.57280,7.81560", only: "gemeinde" },
+  { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210", only: "municipality" },
+  { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210", only: "mayLieOutsideGermany" },
+  { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210", only: "gemeinde" },
+  { template: "/v1/location", url: "/v1/location?at=49.74250,10.14670", only: "gemeinde" },
+  { template: "/v1/location", url: "/v1/location?at=48.85660,2.35220", only: "municipality" },
   { template: "/v1/places", url: "/v1/places?geoname_id=2891122&limit=1" },
   { template: "/v1/places", url: "/v1/places?q=wehl&kind=locality&limit=5" },
   { template: "/v1/places", url: "/v1/places?q=34121&kind=postcode&limit=1" },

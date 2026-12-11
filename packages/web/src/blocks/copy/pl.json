@@ -1023,6 +1023,7 @@
       }
     },
     "stations": {
+      "here": "ten dworzec",
       "none": "Według rozkładu w promieniu {d} nie ma przystanku.",
       "error": "Nie możemy teraz podać przystanków w pobliżu i ich odjazdów.",
       "mode": {
@@ -1156,7 +1157,8 @@
     "motorways": {
       "lead": "Autostrady w promieniu {d}, najbliższa najpierw",
       "pageLink": "Wszystkie komunikaty dla {road} →",
-      "indexLink": "Wszystkie autostrady"
+      "indexLink": "Wszystkie autostrady",
+      "near": "W pobliżu"
     },
     "neighbours": {
       "lead": "Najbliższe duże i średnie miasta w promieniu {d}, każde ze światłem swoich autostrad:",

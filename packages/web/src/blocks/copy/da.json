@@ -965,6 +965,7 @@
       }
     },
     "stations": {
+      "here": "denne station",
       "none": "Ifølge køreplanen er der intet stoppested inden for {d}.",
       "error": "Stoppestederne i nærheden og deres afgange kan vi ikke oplyse lige nu.",
       "mode": {
@@ -1086,7 +1087,8 @@
     "motorways": {
       "lead": "Motorveje inden for {d}, nærmeste først",
       "pageLink": "Alle meldinger om {road} →",
-      "indexLink": "Alle motorveje"
+      "indexLink": "Alle motorveje",
+      "near": "I nærheden"
     },
     "neighbours": {
       "lead": "De nærmeste store og mellemstore byer inden for {d}, hver med lyset for sine motorveje:",

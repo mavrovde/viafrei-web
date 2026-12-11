@@ -994,6 +994,7 @@
       }
     },
     "stations": {
+      "here": "ovaj kolodvor",
       "none": "Prema voznom redu u krugu od {d} nema stanice.",
       "error": "Stanice u blizini i njihove polaske trenutačno ne možemo navesti.",
       "mode": {
@@ -1121,7 +1122,8 @@
     "motorways": {
       "lead": "Autoceste u krugu od {d}, najbliža prva",
       "pageLink": "Sve obavijesti za {road} →",
-      "indexLink": "Sve autoceste"
+      "indexLink": "Sve autoceste",
+      "near": "U blizini"
     },
     "neighbours": {
       "lead": "Najbliži veliki i srednji gradovi unutar {d}, svaki sa semaforom svojih autocesta:",
