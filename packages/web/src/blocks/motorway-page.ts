@@ -77,7 +77,7 @@ type Conditions = {
 };
 type SourceStamp = { readonly family: string; readonly lastCheckedAt: string | null; readonly possiblyStale: boolean };
 type TimelineHour = { readonly hour: number; readonly observed: boolean; readonly reached: boolean; readonly jams: number; readonly items: readonly { readonly headline: string; readonly subtitle: string | null }[] };
-type Crossing = { readonly junction: Junction; readonly km: number | null; readonly roads: readonly { readonly road: string; readonly lamp: Lamp | null }[] };
+type Crossing = { readonly junction: Junction; readonly km: number | null; readonly roads: readonly { readonly road: string; readonly junction?: Junction | null; readonly lamp: Lamp | null }[] };
 type Warning = { readonly headline: string; readonly description: string | null; readonly level: number; readonly until: string | null; readonly stretch: { readonly from: { readonly name: string }; readonly to: { readonly name: string } } | null };
 type RoadWeather = { readonly name: string; readonly segmentType: number | null; readonly junction: { readonly name: string } | null; readonly hours: readonly { readonly validAt: string; readonly runAt: string; readonly surfaceTempC: number | null; readonly airTempC: number | null; readonly roadCondition: number | null }[] };
 
@@ -336,6 +336,12 @@ function plannedCard(lang: Lang, d: Conditions, r: BlockRead, now: Date): string
   return cardHtml(lang, "planned", fill(c.head, { d: days }), rows.length, freshHtml(lang, r, now), body);
 }
 
+/** The other motorway's page at its own point of the interchange (today's `interchangePointPath`), or its whole page when that point is no named junction. */
+function otherRoadHref(lang: Lang, y: { readonly road: string; readonly junction?: Junction | null }): string {
+  const j = y.junction ?? null;
+  return j === null || j.name.trim() === "" ? motorwayPath(lang, y.road) : motorwayExitPath(lang, y.road, junctionSlug(j));
+}
+
 /** The interchanges and the motorways met there, each with that road's lamp. */
 export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now: Date, filtered = false): string {
   if (r === null) return "";
@@ -347,7 +353,7 @@ export function crossingsCard(lang: Lang, road: string, r: BlockRead | null, now
   const head = `<p class="motorway__counts mwc__head">${esc(plural(lang, c.crossings.interchanges, rows.length))} · ${esc(plural(lang, c.crossings.roads, roads.size))}</p>`;
   const items = rows.map((x) => {
     const others = x.roads
-      .map((y) => `<a class="shield" href="${esc(motorwayPath(lang, y.road))}" aria-label="${esc(fill(c.crossings.atJunction, { road: y.road }))}" translate="no">${esc(y.road)}</a> ${lampHtml(lang, y.lamp)}`)
+      .map((y) => `<a class="shield" href="${esc(otherRoadHref(lang, y))}" aria-label="${esc(fill(c.crossings.atJunction, { road: y.road }))}" translate="no">${esc(y.road)}</a> ${lampHtml(lang, y.lamp)}`)
       .join(" ");
     const no = x.junction.number === null ? "" : `<span class="motorway__no">${esc(x.junction.number)}</span> `;
     const km = x.km === null ? "" : ` <span class="motorway__km">${esc(fill(c.km, { km: kmText(lang, x.km, 0) }))}</span>`;
