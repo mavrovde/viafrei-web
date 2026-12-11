@@ -32,6 +32,8 @@ import { startApiStandIn } from "./api-stand-in.js";
 import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 import { HOME_RAW_MAX, LIMITS } from "../scripts/budget.js";
 
+/** A person's browser (the fuel tile is withheld from a declared automation client, condition 10 of the ruling). */
+const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const PORT = 8793;
 /** viafrei-api's national summary (getNationalSummary): it feeds the charging, lorry, car-park and lifts tiles and the charging and lorry facts. */
 const NATIONAL = /^\/v1\/germany$/u;
@@ -78,12 +80,20 @@ describe("tile embedding and isolation", () => {
     // the "Heute" strip carries all four facts, each with its credit line
     for (const id of FACTS) expect(html, id).toMatch(new RegExp(`<section class="tile tile--fact is-ok" id="fact-${id}">[\\s\\S]*?class="credit"`));
     // FS-2026-11-06: a credit line sits inside a <details> only WITH its data, in a tile's fold whose summary names its
-    // publishers (FS3) — never in any other disclosure
+    // publishers (FS3) — or, in a block's own foot (the motorway and station tops the home reads from the API since it
+    // left the digest), in #1120's sources fold right after the line that names every publisher; never in any other disclosure
+    let sourceFolds = 0;
     for (const d of all(html, "details")) {
       if (all(d, 'p.credit[lang="de"]').length === 0) continue;
+      if (/^sources$/u.test(d.attrs["class"] ?? "")) {
+        sourceFolds++;
+        continue;
+      }
       expect(d.attrs["class"] ?? "", "a credit line folds only in a tile's fold").toMatch(/\bfold\b/u);
       expect(all(d, "summary .fold__sources").length, "its summary names the publishers").toBeGreaterThan(0);
     }
+    const named = html.match(/<p class="sources__line">(?:(?!<\/p>)[\s\S])*?<span translate="no">[\s\S]*?<\/p>(?:<p class="credit[^"]*"[^>]*>[\s\S]*?<\/p>)*<details class="sources">/gu) ?? [];
+    expect(named.length, "every sources fold follows the line naming its publishers (#1120)").toBe(sourceFolds);
   });
 
   it("renders a 500 tile as is-error and the page as 200, the other tiles untouched", async () => {
@@ -278,7 +288,8 @@ describe("the shell", () => {
   });
 
   it("renders the same tiles with JavaScript disabled and carries the home refresh (D3)", async () => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    // a person's browser: a declared automation client (HeadlessChrome) is shown the withheld fuel tile (condition 10)
+    const ctx = await browser.newContext({ javaScriptEnabled: false, userAgent: PERSON_UA });
     const page = await ctx.newPage();
     await gotoSettled(page, `http://127.0.0.1:${PORT}/de`);
     for (const id of EMBEDDED_TILES) expect(await page.$(`#tile-${id}.tile.is-ok`), id).not.toBeNull();
@@ -463,7 +474,7 @@ describe("the shell", () => {
       // the narrower phones first: the home's answers are open at every width (owner 2026-10-05), so 375 and 320 are measured too
       for (const width of [375, 320] as const) {
         for (const lang of ["de", "en"] as const) {
-          const ctx = await browser.newContext({ viewport: { width, height: 844 } });
+          const ctx = await browser.newContext({ viewport: { width, height: 844 }, userAgent: PERSON_UA });
           const page = await ctx.newPage();
           await gotoSettled(page, `http://127.0.0.1:${PORT}/${lang}`);
           await settled(page, `${lang}@${width}`);
@@ -472,7 +483,7 @@ describe("the shell", () => {
         }
       }
       for (const lang of ["de", "en"] as const) {
-        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: PERSON_UA });
         const page = await ctx.newPage();
         await gotoSettled(page, `http://127.0.0.1:${PORT}/${lang}`);
         await settled(page, `${lang}@390`);
@@ -817,19 +828,20 @@ describe("the shell", () => {
       for (const lang of LIVE_LANGS) {
         const html = await (await fetch(`http://127.0.0.1:${PORT}/${lang}`)).text();
         const fuel = /<section class="tile is-(?:ok|stale) vf-noclarity" id="tile-fuel"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
-        // a stacked list, never a table (owner 2026-10-05: the table ran out of the card)
-        expect(all(fuel, "ul.fuel").length, lang).toBeGreaterThan(0);
+        // a stacked list, never a table (owner 2026-10-05: the table ran out of the card); the national tile's rows
+        // (GET /v1/fuel/national, owner 2026-12-10) in place of the digest's board summary
+        expect(all(fuel, "ul.fuel-nat li").length, lang).toBeGreaterThan(0);
         expect(all(fuel, "table"), lang).toEqual([]);
         // ruling condition 5: the credit element exactly as the digest emits it — German, the line, the MTS-K note in the SAME element
         const credit = /<p class="credit credit--fuel" lang="de">([\s\S]*?)<\/p>/.exec(fuel)?.[1] ?? "";
         expect(credit, lang).toContain("Tankerkönig");
         expect(all(credit, "span.credit__note").map(nodeText), lang).toContain(`${MTSK_CONSUMER_NOTE}`);
-        // ruling condition 3: N, the window and the sample qualifier stay visible
-        const subs = [...fuel.matchAll(/<p class="tile__sub">([\s\S]*?)<\/p>/g)].map((m) => m[1] ?? "");
-        expect(subs.length, lang).toBe(2);
-        expect(subs[0], lang).toMatch(/318/);
-        expect(subs[0], lang).toMatch(/\d{2}:\d{2}/);
-        expect((subs[1] ?? "").length, lang).toBeGreaterThan(40);
+        // ruling condition 3: N, the window and the sample qualifier stay visible — N is the first grade's sample of the
+        // API's answer (12 873 stations), the window its sixty minutes (condition 10: the window, not a clock time)
+        const windowLine = /<p class="fuel-nat__window">([\s\S]*?)<\/p>/.exec(fuel)?.[1] ?? "";
+        expect(windowLine.replace(/\D/g, ""), lang).toContain("12873");
+        expect(windowLine, lang).toMatch(/60/);
+        expect((/<p class="fuel-nat__qualifier">([\s\S]*?)<\/p>/.exec(fuel)?.[1] ?? "").length, lang).toBeGreaterThan(40);
         // the unit and the decimal in the page's language (#449; owner 2026-10-05: German "1,739 €/l", never "1.739 EUR/l")
         // the Cyrillic languages and Greek write the litre in their own script (Serbian and Greek since #753)
         const unit = ({ ru: "€/л", uk: "€/л", bg: "€/л", sr: "€/л", el: "€/λ" } as Readonly<Record<string, string>>)[lang] ?? "€/l";
@@ -866,7 +878,7 @@ describe("the shell", () => {
       for (const lang of LIVE_LANGS) {
         const home = await (await fetch(`http://127.0.0.1:${PORT}/${lang}`)).text();
         const homeFuel = /<section class="tile is-(?:ok|stale) vf-noclarity" id="tile-fuel"[\s\S]*?<\/section>/.exec(home)?.[0] ?? "";
-        expect(all(homeFuel, "ul.fuel").length, lang).toBeGreaterThan(0);
+        expect(all(homeFuel, "ul.fuel-nat li").length, lang).toBeGreaterThan(0);
         expect(home, `${lang}: no board on the home`).not.toContain("fuel-board");
         expect(all(home, `a[href="/${lang}/fuel"]`).length, `${lang}: the home links to its fuel page`).toBeGreaterThan(0);
         const res = await fetch(`http://127.0.0.1:${PORT}/${lang}/fuel`);

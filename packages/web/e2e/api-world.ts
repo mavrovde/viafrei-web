@@ -136,6 +136,8 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const o = placeOverview(decodeURIComponent(ov[1]!));
     return o === undefined ? undefined : "status" in o ? { status: 404, data: null } : { merge: true, data: o };
   }
+  // the national fuel tile: the mock's prices, credited by the register's Tankerkönig row (its text is the answer's fuel line)
+  if (path === "/v1/fuel/national") return { merge: true, data: {}, meta: { credits: attributionOf({ sources: ["tankerkoenig"] }) } };
   // the home's national answer: the example's, its jams tile answered
   if (path === "/v1/germany/now") return { merge: true, data: { topics: germanyNowTopics() } };
   // #1188: the Autohof's charging site and fuel station by their page slugs
