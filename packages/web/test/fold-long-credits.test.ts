@@ -6,7 +6,7 @@
  * is never split; the setting is read and validated. (FS8's lift is `foldWhole`'s own, tested with it in the design leaf.)
  */
 import { describe, expect, it } from "vitest";
-import { creditLineCount, FOLD_CREDIT_LINES, foldLongCredits, showLabel, type BlockRead } from "../src/blocks/common.js";
+import { creditLineCount, FOLD_CARD_ROWS, FOLD_CREDIT_LINES, foldLongCard, foldLongCredits, listRowCount, showLabel, type BlockRead } from "../src/blocks/common.js";
 import { renderMotorwayTop } from "../src/blocks/motorway-top.js";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { readSettings, SETTING_SPECS } from "../src/lib/settings.js";
@@ -110,5 +110,69 @@ describe("the home's motorway block on a long credit block (the rich world, prod
     expect(html).not.toContain("fold--long");
     expect(html).toContain('<p class="motorway-top__lead">');
     expect(html.indexOf('class="motorway-top__cta"')).toBeLessThan(html.indexOf('<footer class="motorway__foot">'));
+  });
+});
+
+/**
+ * Owner 2026-12-11, "Fold everything needed", the long DATA cards: a card listing more rows than `WEB_FOLD_CARD_ROWS`
+ * folds whole on a desktop, its lead the summary (FS1–FS3), the lines kept in view beside data after the fold (FS4),
+ * never a fuel card (FS5); at or under the limit only the credit-line rule applies.
+ */
+describe("a long data card", () => {
+  const rows = (n: number): string => `<ul class="pcard__list">${Array.from({ length: n }, (_, i) => `<li id="r${String(i)}">Meldung ${String(i + 1)}</li>`).join("")}</ul>`;
+  const LEAD = '<p class="pcard__lead">4 Meldungen: 1 Sperrung</p>';
+  const DWD = '<p class="credit">Quelle: Deutscher Wetterdienst</p>';
+
+  it("is WEB_FOLD_CARD_ROWS, 5 by default, refused out of its range", () => {
+    expect(SETTING_SPECS.foldCardRows).toMatchObject({ env: "WEB_FOLD_CARD_ROWS", def: 5, kind: "int" });
+    expect(FOLD_CARD_ROWS).toBe(5);
+    expect(readSettings({ WEB_FOLD_CARD_ROWS: "3" }).foldCardRows).toBe(3);
+    expect(() => readSettings({ WEB_FOLD_CARD_ROWS: "0" })).toThrow(/WEB_FOLD_CARD_ROWS/u);
+    expect(() => readSettings({ WEB_FOLD_CARD_ROWS: "many" })).toThrow(/WEB_FOLD_CARD_ROWS/u);
+  });
+
+  it("counts each list row, a nested one too, and nothing that only starts with li", () => {
+    expect(listRowCount(`${rows(3)}<ol><li>a<ul><li>b</li></ul></li></ol>`)).toBe(5);
+    expect(listRowCount("<link><lin></lin>")).toBe(0);
+  });
+
+  it("at or under the limit, stands as the credit-line rule leaves it", () => {
+    const body = LEAD + rows(3) + lines(2);
+    expect(foldLongCard("de", body, "Straßen", 3)).toBe(body);
+  });
+
+  it("over the limit, folds whole and closed: the lead the summary, every row and the folded lines inside, each publisher named (FS1–FS3)", () => {
+    const body = LEAD + rows(4) + lines(2);
+    const html = foldLongCard("de", body, "Straßen", 3);
+    expect(html.startsWith('<details class="fold fold--long fold--rows">')).toBe(true);
+    expect(html).not.toMatch(/<details[^>]* open/u);
+    const summary = /<summary class="fold__summary">([\s\S]*?)<\/summary>/u.exec(html)?.[1] ?? "";
+    expect(summary).toContain('<span class="fold__label"><span class="pcard__lead">4 Meldungen: 1 Sperrung</span></span>');
+    for (const who of ["A", "B"]) expect(summary, who).toContain(`Herausgeber ${who}`);
+    expect(summary).not.toMatch(/weitere|more/u);
+    // the lead stands once, in the summary; the rows and lines in the fold
+    expect(html.split("4 Meldungen").length).toBe(2);
+    const inside = html.slice(html.indexOf("</summary>"), html.indexOf("</details>"));
+    expect(listRowCount(inside)).toBe(4);
+    expect(creditLineCount(inside)).toBe(2);
+  });
+
+  it("FS4: with its lead in view, a line kept in view beside data stands after the fold, unchanged", () => {
+    const html = foldLongCard("de", LEAD + rows(4) + DWD + lines(1), "Warnungen", 3);
+    const after = html.slice(html.indexOf("</details>"));
+    expect(after).toBe(`</details>${DWD}`);
+    expect(creditLineCount(html.slice(0, html.indexOf("</details>")))).toBe(1);
+  });
+
+  it("with no lead of its own, folds under its \"… anzeigen\" (fold--bare, not shown on a phone where the fold stands open)", () => {
+    const html = foldLongCard("en", '<p class="pcard__note">Notice</p>' + rows(4) + lines(1), "Speed limits", 3);
+    expect(html.startsWith('<details class="fold fold--long fold--rows fold--bare">')).toBe(true);
+    expect(html).toContain(`<span class="fold__label">${showLabel("en", "Speed limits")}</span>`);
+    expect(html.indexOf("Notice")).toBeGreaterThan(html.indexOf("</summary>"));
+  });
+
+  it("FS5: a card crediting Tankerkönig never folds, however many rows", () => {
+    const body = LEAD + rows(20) + line("Tankerkönig", " credit--fuel");
+    expect(foldLongCard("de", body, "Kraftstoff", 3)).toBe(body);
   });
 });

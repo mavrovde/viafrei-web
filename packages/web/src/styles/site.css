@@ -546,6 +546,17 @@ ul.fuel { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; m
   .fold.fold--long[open] > .fold__summary::before { content: "− "; }
   .fold.fold--long:not([open])::details-content { content-visibility: hidden; display: block; height: 0; }
 }
+/* owner 2026-12-11 (`WEB_FOLD_CARD_ROWS`): a long data card with no lead of its own folds under its "… anzeigen"; on a
+   phone, where the fold stands open, that line would be a dead label above the rows, so it is not shown there */
+@media screen and (max-width: 600px) {
+  .fold.fold--bare > .fold__summary { display: none; }
+}
+/* one level (FS6): a card the desk already folds on its own fold (`data-desk="native"`, its summary the FS3 line) keeps
+   its long-card fold open inside, so opening the card is the one click to its rows and credit lines */
+@media screen and (min-width: 601px) {
+  .desk [data-desk="native"] .fold.fold--long > .fold__summary { display: none; }
+  .desk [data-desk="native"] .fold.fold--long::details-content { content-visibility: visible; display: block; height: auto; }
+}
 
 /* -------------------------------------------------------------- now --- */
 .reports { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }

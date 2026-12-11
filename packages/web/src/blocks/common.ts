@@ -130,6 +130,34 @@ export function foldLongCredits(lang: Lang, body: string, labelHtml: string, lim
 }
 
 /** A card's "… anzeigen" summary label from its title (escaped). */
+/** The most list rows a long data card shows open on a desktop (`WEB_FOLD_CARD_ROWS`, owner 2026-12-11 "Fold everything needed"). */
+export const FOLD_CARD_ROWS = SETTINGS.foldCardRows;
+
+/** How many list rows a card's HTML holds: each `<li>`, nested ones too (a row's own sub-list is still that row's length). */
+export const listRowCount = (html: string): number => (html.match(/<li[\s>]/gu) ?? []).length;
+
+/** A card body's own lead (`<p class="pcard__lead">` on a place, `<p class="stpage__lead">` on a station) at its start. */
+const LEAD = /^<p class="(pcard__lead|stpage__lead)">([\s\S]*?)<\/p>/u;
+
+/**
+ * Owner 2026-12-11 ("Fold everything needed"): a long data card — one listing more than `limit` rows — folds WHOLE on a
+ * desktop, as a card with too many credit lines does (`foldLongCredits`, the same `fold--long`): its rows and its credit
+ * lines in one closed native `<details>` (FS1–FS3), its summary the card's lead, moved out of the body unchanged (else its
+ * "<title> anzeigen", `fold--bare`), with the FS3 line naming every publisher inside. The lead is data in view, so the
+ * lines the sources component keeps in view (`mustShow`: ALWAYS_SHOWN, `credit--…`, `credit__note`) stand right after
+ * the fold (FS4), as a place card's phone fold keeps them beside its lamp (`foldCard`). Fuel never folds (FS5). The rows
+ * are not split (the first ones open, the rest behind "alle n anzeigen"): measured, a split at any row count from 2 left
+ * the rich world's place page 9.2 screens high at 1280 px, its road rows ~250 px each. At or under the limit the credit-
+ * line rule alone applies.
+ */
+export function foldLongCard(lang: Lang, body: string, title: string, limit: number = FOLD_CARD_ROWS): string {
+  if (listRowCount(body) <= limit || FUEL_CREDIT.test(body)) return foldLongCredits(lang, body, showLabel(lang, title));
+  const m = LEAD.exec(body);
+  if (m === null) return foldWhole(lang, body, showLabel(lang, title), "fold--long fold--rows fold--bare");
+  // the lead is data standing in view, in the summary: the lines kept in view beside data (FS4, `mustShow`) stand after the fold
+  return foldWhole(lang, body.slice(m[0].length), `<span class="${m[1] ?? ""}">${m[2] ?? ""}</span>`, "fold--long fold--rows", mustShow);
+}
+
 export const showLabel = (lang: Lang, title: string): string => esc(PAGE_HEAD_COPY[lang].showCounted.replace("{x}", title));
 
 /** The main app's `sourcesFootHtml`: the credits as they are when nothing may be folded, else the line, the kept lines and the fold. */

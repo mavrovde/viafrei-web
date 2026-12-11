@@ -140,11 +140,17 @@ describe("row ↔ marker on a place (#1180 AC 3)", () => {
     const lit = (): Promise<readonly string[]> => page.evaluate(() => [...document.querySelectorAll(".desk .is-hot")].filter((e) => !e.closest("svg")).map((r) => r.id));
     await page.locator(`${MAP} a.map-link[href="#${row}"]`).first().focus();
     expect(await lit(), "the mark's focus lights its row alone").toEqual([row]);
-    // and the pointer on a row in view (a folded card's rows are not) lights its mark
+    // and the pointer on a row in view (a folded card's rows are not) lights its mark; a long data card folded whole on a
+    // desktop (`WEB_FOLD_CARD_ROWS`, owner 2026-12-11) holds its rows behind its lead: the reader opens it first, by its summary
+    if (!(await page.evaluate((xs) => xs.some((id) => { const e = document.getElementById(id); return e?.matches(".pcard") === false && e.checkVisibility(); }), hrefs))) {
+      await page.locator(`details.fold--long:not([open]):has([id="${row}"]) > summary`).first().click();
+    }
     const shown = await page.evaluate((xs) => xs.find((id) => { const e = document.getElementById(id); return e?.matches(".pcard") === false && e.checkVisibility(); }) ?? "", hrefs);
     expect(shown, "a mark of the fixture names a row in view").not.toBe("");
     await page.locator(`[id="${shown}"]`).first().hover();
     expect(await page.evaluate(() => [...document.querySelectorAll(".desk svg .is-hot")].map((a) => a.getAttribute("href"))), "the row lights its mark").toContain(`#${shown}`);
+    // the long-card fold opened above closes again: Enter on the mark must open it (fragment navigation into <details>)
+    await page.evaluate((id) => { for (const d of document.querySelectorAll("details.fold--long[open]")) if (d.querySelector(`[id="${id}"]`) !== null) (d as HTMLDetailsElement).open = false; }, row);
     await page.locator(`${MAP} a.map-link[href="#${row}"]`).first().focus();
     await page.keyboard.press("Enter");
     await expect.poll(() => page.locator(`[id="${row}"]`).first().isVisible(), { timeout: 1_500 }).toBe(true);

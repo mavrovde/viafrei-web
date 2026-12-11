@@ -20,7 +20,7 @@ import { mapPart } from "./map-app.js";
 import type { ApiCache } from "../api/cache.js";
 import type { StationFacts } from "../lib/station.js";
 import type { Lang } from "../site/pages.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCredits, readBlock, showLabel, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, readBlock, showLabel, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { stationLiveLoading } from "../lib/station-live.js";
 import { freshHtml } from "./motorway-card.js";
@@ -137,7 +137,7 @@ export function aroundCard(lang: Lang, r: BlockRead | null, now: Date): string {
     });
     return [`<h3 class="stpage__h3">${esc(k.kinds[kind])}</h3><ul class="stpage__list">${li.join("")}</ul>`];
   });
-  return staticCard("around", k.title, leadP(fill(k.lead, { m: STATION_AROUND_M })) + groups.join("") + staleHtml(lang, r, now), footOf(lang, r, items.map((x) => x.family)));
+  return staticCard("around", k.title, leadP(fill(k.lead, { m: STATION_AROUND_M })) + groups.join("") + staleHtml(lang, r, now), footOf(lang, r, items.map((x) => x.family)), lang);
 }
 
 /** The motorway junctions the connections card lists: the nearby read's, a numbered motorway's only, nearest first. */
@@ -181,7 +181,7 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
     feet.push(footOf(lang, stations, near.map((x) => x.family)));
   }
   if (parts.length === 0) return "";
-  return staticCard("connections", k.title, parts.join(""), [...new Set(feet)].join(""));
+  return staticCard("connections", k.title, parts.join(""), [...new Set(feet)].join(""), lang);
 }
 
 /** The page's answer by section id (`getStationPage`: header, rail_ampel, …, each present). */
@@ -276,9 +276,11 @@ const noteP = (text: string): string => `<p class="stpage__note">${esc(text)}</p
 export const STATIC_CARDS = ["facilities", "around", "connections", "sources"] as const;
 type StaticCardId = (typeof STATIC_CARDS)[number];
 /** A static card (today's `card`: a section `station-<id>`, its heading `station-<id>-h`). */
-function staticCard(id: StaticCardId, title: string, body: string, foot = ""): string {
+function staticCard(id: StaticCardId, title: string, body: string, foot = "", lang: Lang | null = null): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot">${foot}</footer>`;
-  return `<section class="pcard stpage__card" id="station-${id}" aria-labelledby="station-${id}-h"><h2 class="pcard__title" id="station-${id}-h">${esc(title)}</h2>${body}${f}</section>`;
+  // the around and connections cards are long data cards (owner 2026-12-11): past `WEB_FOLD_CARD_ROWS` rows they fold whole
+  const inner = lang === null ? body + f : foldLongCard(lang, body + f, title);
+  return `<section class="pcard stpage__card" id="station-${id}" aria-labelledby="station-${id}-h"><h2 class="pcard__title" id="station-${id}-h">${esc(title)}</h2>${inner}</section>`;
 }
 
 /** The stale line: the site's copy of the answer was kept past its life because the API did not answer again. */

@@ -39,7 +39,7 @@ import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
-import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
+import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, foldLongCard, foldLongCredits, mustShow, readBlock, showLabel, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural, pluralWith, type Plural } from "./copy.js";
 import { freshHtml } from "./motorway-card.js";
 import { departuresOf, departuresTable, modeChipsHtml } from "./departures.js";
@@ -470,9 +470,12 @@ function lampHtml(lang: Lang, lamp: Lamp | null): string {
 const ASK_SLOT = "<!--pcard-ask-->";
 
 /** The card's frame: its head (icon, title), its body, its question lines' slot, the sources beside the rows. */
+/** The long data cards that fold whole past `WEB_FOLD_CARD_ROWS` rows on a desktop (owner 2026-12-11, `foldLongCard`). */
+const LONG_CARDS: ReadonlySet<PlaceCardId> = new Set(["roads", "warnings", "speed", "neighbours"]);
+
 function cardHtml(lang: Lang, id: PlaceCardId, title: string, body: string, foot = "", attention = false): string {
   const f = foot === "" ? "" : `<footer class="pcard__foot" id="pcard-${id}-sources">${foot}</footer>`;
-  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3></header>${foldLongCredits(lang, `${body}${ASK_SLOT}${f}`, showLabel(lang, title))}</article>`;
+  return `<article class="pcard pcard--${attention ? "attention" : "info"}" id="pcard-${id}" aria-labelledby="pcard-${id}-t"><header class="pcard__head"><h3 class="pcard__title" id="pcard-${id}-t"><span class="pcard__icon" aria-hidden="true">${ICON[id]}</span> ${esc(title)}</h3></header>${LONG_CARDS.has(id) ? foldLongCard(lang, `${body}${ASK_SLOT}${f}`, title) : foldLongCredits(lang, `${body}${ASK_SLOT}${f}`, showLabel(lang, title))}</article>`;
 }
 
 /** The cards an assistant can also watch for the reader (the digest's `words.watch`, `watch_situation`): their second line. */
