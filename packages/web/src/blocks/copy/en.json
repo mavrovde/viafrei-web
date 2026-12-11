@@ -278,6 +278,20 @@
       "more": "{n} more reasons in the lists below.",
       "grouped": "{n} ×",
       "reasonsLabel": "Reasons",
+      "how": {
+        "head": "How the traffic light is set",
+        "red": "Red for a full closure of the carriageway, a wrong-way driver, objects, people or animals on the road, an accident with a closure, a weather warning of level {red} or a jam with a delay of {m} minutes or more.",
+        "yellow": "Yellow for a shorter jam, roadworks narrowing the road, another traffic warning, a weather warning of level {yellow}, slippery roads in the road-weather forecast, a closed entry or exit — or when a source is missing or out of date.",
+        "green": "Green only when none of this is reported and the Autobahn GmbH reports, the Deutscher Wetterdienst warnings and, for every state in the area, a police source of its own are current. Green is no guarantee of a clear road.",
+        "position": "With your position, everything within the chosen radius along the motorway that lies ahead of you in the chosen direction counts; what lies behind you or on the other carriageway does not. More than {km} away from the motorway, it is counted from the nearest junction.",
+        "read": "Read: the Autobahn GmbH (closures, jams, traffic warnings, roadworks), police and state traffic messages (for the states we hold a source of their own for), the bridge states in Schleswig-Holstein and the Deutscher Wetterdienst (warnings, road weather).",
+        "notRead": "No colour from: detours, border crossings, lorry networks, parking and charging. A state with no current police source of its own keeps the light at yellow."
+      },
+      "pos": {
+        "here": "at your position",
+        "ahead": "{km} ahead of you",
+        "away": "{km} away"
+      },
       "sight": {
         "autobahnStale": "Limited sight: the Autobahn GmbH reports may be out of date (as of {t})",
         "autobahnMissing": "Limited sight: the Autobahn GmbH reports cannot be read right now"

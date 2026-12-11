@@ -594,6 +594,10 @@ ampel__text
 ampel__title
 ampel__why
 ampel__word
+ampel__how
+ampel__housing
+ampel__lamp
+ampel__svg
 fresh
 fresh__t
 fresh__w

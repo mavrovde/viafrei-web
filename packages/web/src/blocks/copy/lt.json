@@ -298,6 +298,20 @@
       "more": "Kitos priežastys žemiau esančiuose sąrašuose: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Priežastys",
+      "how": {
+        "head": "Kaip nustatomas šviesoforas",
+        "red": "Raudona – dėl visiško važiuojamosios dalies uždarymo, priešinga kryptimi važiuojančios transporto priemonės, daiktų, žmonių ar gyvūnų kelyje, eismo įvykio su uždarymu, {red} lygio įspėjimo dėl orų arba spūsties su {m} min. ar didesniu vėlavimu.",
+        "yellow": "Geltona – dėl trumpesnės spūsties, kelią siaurinančių kelio darbų, kito eismo įspėjimo, {yellow} lygio įspėjimo dėl orų, slidžios kelio dangos pagal kelių orų prognozę, uždaryto įvažiavimo ar išvažiavimo — arba kai šaltinio trūksta ar jis pasenęs.",
+        "green": "Žalia – tik kai nieko iš to nepranešta ir aktualūs Autobahn GmbH pranešimai, Deutscher Wetterdienst įspėjimai ir kiekvienos teritorijos žemės savas policijos šaltinis. Žalia negarantuoja laisvo kelio.",
+        "position": "Nurodžius padėtį, skaičiuojama viskas, kas pasirinktu spinduliu palei greitkelį yra priekyje pasirinkta kryptimi; tai, kas už jūsų ar kitoje važiuojamojoje dalyje, neskaičiuojama. Daugiau nei {km} nuo greitkelio skaičiuojama nuo artimiausios sankryžos.",
+        "read": "Skaitoma: Autobahn GmbH (uždarymai, spūstys, eismo įspėjimai, kelio darbai), policijos ir žemių eismo pranešimai (toms žemėms, kurių savą šaltinį turime), tiltų būklė Šlėzvige-Holšteine ir Deutscher Wetterdienst (įspėjimai, kelių orai).",
+        "notRead": "Spalvos nelemia: apvažiavimai, pasienio perėjos, sunkvežimių tinklai, parkavimas ir įkrovimas. Žemė be dabartinio savo policijos šaltinio palieka šviesoforą geltoną."
+      },
+      "pos": {
+        "here": "jūsų padėtyje",
+        "ahead": "{km} priekyje",
+        "away": "už {km}"
+      },
       "sight": {
         "autobahnStale": "Ribotas matomumas: Autobahn GmbH pranešimai gali būti pasenę (duomenys: {t})",
         "autobahnMissing": "Ribotas matomumas: Autobahn GmbH pranešimų šiuo metu nuskaityti negalima"

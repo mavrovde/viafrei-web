@@ -298,6 +298,20 @@
       "more": "Ďalšie dôvody v zoznamoch nižšie: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Dôvody",
+      "how": {
+        "head": "Ako sa určuje semafor",
+        "red": "Červená pri úplnej uzávierke vozovky, vodičovi v protismere, predmetoch, osobách alebo zvieratách na vozovke, nehode s uzávierkou, varovaní pred počasím stupňa {red} alebo kolóne so zdržaním {m} minút a viac.",
+        "yellow": "Žltá pri kratšej kolóne, prácach na ceste so zúžením, inom dopravnom varovaní, varovaní pred počasím stupňa {yellow}, šmykľavej vozovke podľa predpovede stavu vozovky, uzavretom nájazde alebo zjazde – alebo keď zdroj chýba či je zastaraný.",
+        "green": "Zelená, len keď nič z toho nie je hlásené a hlásenia Autobahn GmbH, varovania Deutscher Wetterdienst a pre každú krajinu v oblasti vlastný zdroj polície sú aktuálne. Zelená nie je zárukou voľnej cesty.",
+        "position": "S vašou polohou sa počíta všetko vo zvolenom okruhu pozdĺž diaľnice, čo je pred vami vo zvolenom smere jazdy; čo je za vami alebo v protismere, sa nepočíta. Ak ste viac ako {km} od diaľnice, počíta sa od najbližšej križovatky.",
+        "read": "Čítame: Autobahn GmbH (uzávierky, kolóny, dopravné varovania, práce na ceste), dopravné hlásenia polície a krajín (pre krajiny, pre ktoré máme vlastný zdroj), stav mostov v Šlezvicku-Holštajnsku a Deutscher Wetterdienst (varovania, počasie na ceste).",
+        "notRead": "Bez vplyvu na farbu: obchádzky, hraničné priechody, siete pre kamióny, parkovanie a nabíjanie. Krajina bez aktuálneho vlastného zdroja polície drží semafor na žltej."
+      },
+      "pos": {
+        "here": "na vašej polohe",
+        "ahead": "{km} pred vami",
+        "away": "vo vzdialenosti {km}"
+      },
       "sight": {
         "autobahnStale": "Obmedzený výhľad: hlásenia Autobahn GmbH môžu byť zastarané (stav {t})",
         "autobahnMissing": "Obmedzený výhľad: hlásenia Autobahn GmbH sa teraz nedajú načítať"

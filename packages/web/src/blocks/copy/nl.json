@@ -278,6 +278,20 @@
       "more": "Meer redenen in de lijsten hieronder: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Redenen",
+      "how": {
+        "head": "Hoe het verkeerslicht wordt bepaald",
+        "red": "Rood bij een volledige afsluiting van de rijbaan, een spookrijder, voorwerpen, personen of dieren op de weg, een ongeval met afsluiting, een weerwaarschuwing van niveau {red} of een file met {m} minuten vertraging of meer.",
+        "yellow": "Geel bij een kortere file, wegwerkzaamheden met versmalling, een andere verkeerswaarschuwing, een weerwaarschuwing van niveau {yellow}, gladheid in de wegweerverwachting, een afgesloten op- of afrit — of als een bron ontbreekt of verouderd is.",
+        "green": "Groen alleen als niets daarvan gemeld is en de meldingen van Autobahn GmbH, de waarschuwingen van de Deutscher Wetterdienst en, voor elke deelstaat in het gebied, een eigen bron van de politie actueel zijn. Groen is geen garantie voor een vrije weg.",
+        "position": "Met je positie telt alles binnen de gekozen straal langs de snelweg dat in de gekozen rijrichting voor je ligt; wat achter je of op de andere rijbaan ligt, telt niet. Ben je meer dan {km} van de snelweg, dan wordt gerekend vanaf de dichtstbijzijnde aansluiting.",
+        "read": "Gelezen: Autobahn GmbH (afsluitingen, files, verkeerswaarschuwingen, wegwerkzaamheden), verkeersmeldingen van politie en deelstaten (voor de deelstaten waarvoor we een eigen bron hebben), de toestand van de bruggen in Sleeswijk-Holstein en de Deutscher Wetterdienst (waarschuwingen, wegweer).",
+        "notRead": "Geen kleur door: omleidingen, grensovergangen, vrachtwagennetten, parkeren en laden. Een deelstaat zonder actuele eigen bron van de politie houdt het licht op geel."
+      },
+      "pos": {
+        "here": "op je positie",
+        "ahead": "{km} voor je",
+        "away": "op {km}"
+      },
       "sight": {
         "autobahnStale": "Beperkt zicht: de meldingen van Autobahn GmbH zijn mogelijk verouderd (stand {t})",
         "autobahnMissing": "Beperkt zicht: de meldingen van Autobahn GmbH zijn nu niet leesbaar"

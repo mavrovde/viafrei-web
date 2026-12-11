@@ -278,6 +278,20 @@
       "more": "Flere grunde i listerne nedenfor: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Grunde",
+      "how": {
+        "head": "Sådan fastsættes trafiklyset",
+        "red": "Rød ved totalspærring af kørebanen, en spøgelsesbilist, genstande, personer eller dyr på vejen, en ulykke med spærring, en vejrvarsel på niveau {red} eller en kø med {m} minutters forsinkelse eller mere.",
+        "yellow": "Gul ved en kortere kø, vejarbejde med indsnævring, en anden trafikadvarsel, en vejrvarsel på niveau {yellow}, glat føre i vejvejrsprognosen, en spærret til- eller frakørsel — eller når en kilde mangler eller er forældet.",
+        "green": "Grøn kun, når intet af dette er meldt, og meldingerne fra Autobahn GmbH, varslerne fra Deutscher Wetterdienst og, for hver delstat i området, en egen kilde fra politiet er aktuelle. Grøn er ingen garanti for fri vej.",
+        "position": "Med din position tæller alt inden for den valgte radius langs motorvejen, der ligger foran dig i den valgte kørselsretning; det, der ligger bag dig eller på den modsatte kørebane, tæller ikke. Er du mere end {km} fra motorvejen, regnes der fra det nærmeste tilslutningsanlæg.",
+        "read": "Læst: Autobahn GmbH (spærringer, køer, trafikadvarsler, vejarbejde), trafikmeldinger fra politi og delstater (for de delstater, vi har en egen kilde for), broernes tilstand i Slesvig-Holsten og Deutscher Wetterdienst (varsler, vejvejr).",
+        "notRead": "Ingen farve fra: omkørsler, grænseovergange, lastbilnet, parkering og opladning. En delstat uden aktuel egen kilde fra politiet holder lyset på gul."
+      },
+      "pos": {
+        "here": "ved din position",
+        "ahead": "{km} foran dig",
+        "away": "{km} væk"
+      },
       "sight": {
         "autobahnStale": "Begrænset sigt: meldingerne fra Autobahn GmbH er måske forældede (pr. {t})",
         "autobahnMissing": "Begrænset sigt: meldingerne fra Autobahn GmbH kan ikke læses lige nu"

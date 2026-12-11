@@ -36,6 +36,7 @@ import { chargingCard, fastChargingOf, fuelCard, listMore, parkingCard, speedCar
 import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
+import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { choiceJunctionsOf, choiceOf, type ChoiceAsk, type MotorwayChoice } from "../lib/motorway-choice.js";
 import { MOTORWAY_LAYERS } from "../lib/motorway.js";
 import { formJunctionsOf, motorwayFilterHtml, type FormRadius } from "./motorway-filter-form.js";
@@ -198,7 +199,7 @@ export function ampelHtml(lang: Lang, road: string, d: Conditions, r: BlockRead,
       : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${rows[0]?.head ?? ""}`;
   const reason = (x: Row): string => `<li class="ampel__reason ampel__reason--${LAMP_WORD[x.lamp]}">${x.html}</li>`;
   const why = rows.length === 0 ? "" : `<ol class="ampel__why" id="ampel-why" aria-label="${esc(c.reasonsLabel)}">${rows.map(reason).join("")}</ol>`;
-  return `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}</div></div></section>`;
+  return `<section class="pcard pcard--${LAMP_CARD[lamp]} ampel ampel--${w}" id="motorway-ampel" aria-labelledby="ampel-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampel-h">${esc(fill(c.head, { road }))}</h2></header><div class="ampel__body">${ampelSvgHtml(lang, w, "ampel", why === "" ? "ampel-line" : "ampel-why")}<div class="ampel__text"><p class="ampel__line" id="ampel-line">${line}</p><p class="motorway__note ampel__scope">${esc(fill(c.scope[scope], { road }))}</p>${why}</div></div>${ampelHowHtml(lang)}</section>`;
 }
 
 const two = (n: number): string => String(n).padStart(2, "0");
@@ -677,6 +678,8 @@ type LiveHeadInput = {
   readonly unread: boolean;
   /** The answer is a kept one past its life. */
   readonly kept: boolean;
+  /** A stretch or a direction the address chose: the Ampel judges that choice (the digest's `pageAmpel` scope). */
+  readonly chosen: boolean;
 };
 
 /** The main app's `motorwayCountsText`: "2 Sperrungen · 1 Stau · 4 Baustellen", the warnings only when there are some. */
@@ -773,7 +776,10 @@ export function linkAmpelRows(html: string): string {
   const linked = why.replace(/href="#(mwk-[a-z]+)"/gu, (m, card: string) => {
     const at = html.indexOf(` id="${card}"`);
     if (at < 0) return m;
-    const next = html.indexOf(' id="mwk-', at + card.length + 6);
+    // the next card's own id (` id="mwk-jams"`), never one of this card's inner ids (` id="mwk-closures-t"`)
+    const after = / id="mwk-[a-z]+"/gu;
+    after.lastIndex = at + card.length + 6;
+    const next = after.exec(html)?.index ?? -1;
     const row = /<li id="(mw-[a-z]+\d+)"/u.exec(html.slice(at, next < 0 ? undefined : next))?.[1];
     return row === undefined ? m : `href="#${row}"`;
   });
@@ -781,9 +787,9 @@ export function linkAmpelRows(html: string): string {
 }
 
 function liveHead(lang: Lang, i: LiveHeadInput, now: Date): string {
-  const { road, d, cond, timeline, exit, search, unread, kept } = i;
+  const { road, d, cond, timeline, exit, search, unread, kept, chosen } = i;
   const c = BLOCKS_COPY[lang].mw.page;
-  const scope = exit === null ? "road" : "choice";
+  const scope = exit === null && !chosen ? "road" : "choice";
   const head = `${search}<h2 class="motorway__h2" id="motorway-now-t">${esc(c.now)}</h2>`;
   // today's page keeps its Ampel whatever the live state (its sight says the Autobahn GmbH is not read or old) and
   // only says so under "reported now"; a kept answer past its life states no lamp or reason of its own as current
@@ -933,7 +939,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const form = motorwayFilterHtml(lang, road, formJs, formChoice, layers, fewerLayers || (formChoice !== null && (formChoice.stretch !== null || formChoice.dir !== null)), radius);
   const SEARCH = "\u0000mws\u0000";
   const body =
-    liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale }, now) +
+    liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale, chosen: chosen !== null && (chosen.stretch !== null || chosen.dir !== null) }, now) +
     form +
     map +
     (noCourse ? `<p class="motorway__note motorway__nocourse">${esc(AROUND_WORDS[lang].noCourse)}</p>` : "") +

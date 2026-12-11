@@ -278,6 +278,20 @@
       "more": "További okok az alábbi listákban: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Okok",
+      "how": {
+        "head": "Hogyan áll be a lámpa",
+        "red": "Piros az úttest teljes lezárásakor, forgalommal szemben haladó jármű, tárgyak, emberek vagy állatok esetén az úttesten, lezárással járó balesetnél, {red}. fokozatú időjárási figyelmeztetésnél vagy legalább {m} perc késést okozó dugónál.",
+        "yellow": "Sárga rövidebb dugónál, útszűkületet okozó útépítésnél, egyéb forgalmi figyelmeztetésnél, {yellow}. fokozatú időjárási figyelmeztetésnél, csúszós útburkolatnál az útidőjárás-előrejelzésben, lezárt fel- vagy lehajtónál — vagy ha egy forrás hiányzik vagy elavult.",
+        "green": "Zöld csak akkor, ha ezek közül semmit sem jelentenek, és az Autobahn GmbH bejelentései, a Deutscher Wetterdienst figyelmeztetései és – a térség minden tartományára – egy saját rendőrségi forrás aktuális. A zöld nem garancia a szabad útra.",
+        "position": "Az Ön helyzetével minden számít, ami a választott sugáron belül az autópálya mentén, a választott irányban Ön előtt van; ami Ön mögött vagy a másik úttesten van, az nem. Ha {km}-nél messzebb van az autópályától, a legközelebbi csomóponttól számolunk.",
+        "read": "Beolvasva: az Autobahn GmbH (lezárások, dugók, forgalmi figyelmeztetések, útépítések), rendőrségi és tartományi forgalmi bejelentések (azokra a tartományokra, amelyekhez saját forrásunk van), a schleswig-holsteini hidak állapota és a Deutscher Wetterdienst (figyelmeztetések, útidőjárás).",
+        "notRead": "Nem ad színt: terelőutak, határátkelők, tehergépjármű-hálózatok, parkolás és töltés. Egy tartomány saját aktuális rendőrségi forrás nélkül sárgán tartja a lámpát."
+      },
+      "pos": {
+        "here": "az Ön helyzeténél",
+        "ahead": "Ön előtt, {km} távolságra",
+        "away": "{km} távolságra"
+      },
       "sight": {
         "autobahnStale": "Korlátozott rálátás: az Autobahn GmbH bejelentései elavultak lehetnek (állapot: {t})",
         "autobahnMissing": "Korlátozott rálátás: az Autobahn GmbH bejelentései most nem olvashatók"

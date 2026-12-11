@@ -288,6 +288,20 @@
       "more": "Citi iemesli zemāk esošajos sarakstos: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Iemesli",
+      "how": {
+        "head": "Kā tiek iestatīts luksofors",
+        "red": "Sarkans – pilnīgas brauktuves slēgšanas, pretējā virzienā braucoša transportlīdzekļa, priekšmetu, cilvēku vai dzīvnieku uz ceļa, satiksmes negadījuma ar slēgšanu, {red}. līmeņa brīdinājuma par laikapstākļiem vai sastrēguma ar {m} min vai lielāku kavējumu dēļ.",
+        "yellow": "Dzeltens – īsāka sastrēguma, ceļu sašaurinošu ceļa darbu, cita satiksmes brīdinājuma, {yellow}. līmeņa brīdinājuma par laikapstākļiem, slidena ceļa pēc ceļu laikapstākļu prognozes, slēgtas uzbrauktuves vai nobrauktuves dēļ — vai ja avota trūkst vai tas ir novecojis.",
+        "green": "Zaļš – tikai tad, ja nekas no tā nav ziņots un ir aktuāli Autobahn GmbH ziņojumi, Deutscher Wetterdienst brīdinājumi un katrai apvidus federālajai zemei savs policijas avots. Zaļš negarantē brīvu ceļu.",
+        "position": "Ar jūsu atrašanās vietu skaitās viss, kas izvēlētajā rādiusā gar autobānu ir priekšā izvēlētajā virzienā; tas, kas ir aiz jums vai otrā brauktuvē, neskaitās. Vairāk nekā {km} no autobāna skaita no tuvākā mezgla.",
+        "read": "Tiek nolasīts: Autobahn GmbH (slēgšanas, sastrēgumi, satiksmes brīdinājumi, ceļa darbi), policijas un federālo zemju satiksmes ziņojumi (tām zemēm, kurām mums ir savs avots), tiltu stāvoklis Šlēsvigā-Holšteinā un Deutscher Wetterdienst (brīdinājumi, ceļu laikapstākļi).",
+        "notRead": "Krāsu nenosaka: apbraucamie ceļi, robežšķērsošanas vietas, kravas automašīnu tīkli, stāvvietas un uzlāde. Federālā zeme bez pašreizēja sava policijas avota atstāj luksoforu dzeltenu."
+      },
+      "pos": {
+        "here": "jūsu atrašanās vietā",
+        "ahead": "{km} priekšā",
+        "away": "{km} attālumā"
+      },
       "sight": {
         "autobahnStale": "Ierobežota redzamība: Autobahn GmbH ziņojumi var būt novecojuši (dati uz: {t})",
         "autobahnMissing": "Ierobežota redzamība: Autobahn GmbH ziņojumus pašlaik nevar nolasīt"

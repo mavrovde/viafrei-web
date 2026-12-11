@@ -288,6 +288,20 @@
       "more": "Još razloga u popisima ispod: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Razlozi",
+      "how": {
+        "head": "Kako se postavlja semafor",
+        "red": "Crveno za potpuno zatvaranje kolnika, vozača u suprotnom smjeru, predmete, osobe ili životinje na kolniku, prometnu nesreću sa zatvaranjem, upozorenje na vremenske uvjete stupnja {red} ili zastoj s kašnjenjem od {m} minuta ili više.",
+        "yellow": "Žuto za kraći zastoj, radove na cesti sa suženjem, drugo prometno upozorenje, upozorenje na vremenske uvjete stupnja {yellow}, sklizak kolnik prema cestovnoj vremenskoj prognozi, zatvoren ulaz ili izlaz — ili kad izvor nedostaje ili je zastario.",
+        "green": "Zeleno samo kad ništa od toga nije prijavljeno, a obavijesti Autobahn GmbH, upozorenja Deutscher Wetterdienst i, za svaku saveznu zemlju u području, vlastiti izvor policije ažurni su. Zeleno nije jamstvo da je cesta prohodna.",
+        "position": "S vašim položajem računa se sve u odabranom krugu uz autocestu što je ispred vas u odabranom smjeru; ono što je iza vas ili na suprotnom kolniku ne računa se. Više od {km} od autoceste računa se od najbližeg čvora.",
+        "read": "Čitamo: Autobahn GmbH (zatvaranja, zastoji, prometna upozorenja, radovi na cesti), prometne obavijesti policije i saveznih zemalja (za savezne zemlje za koje imamo vlastiti izvor), stanje mostova u Schleswig-Holsteinu i Deutscher Wetterdienst (upozorenja, vrijeme na cesti).",
+        "notRead": "Bez utjecaja na boju: obilaznice, granični prijelazi, mreže za kamione, parkiranje i punjenje. Savezna zemlja bez ažurnog vlastitog izvora policije drži semafor na žutom."
+      },
+      "pos": {
+        "here": "na vašem položaju",
+        "ahead": "{km} ispred vas",
+        "away": "udaljeno {km}"
+      },
       "sight": {
         "autobahnStale": "Ograničen pregled: obavijesti Autobahn GmbH možda su zastarjele (stanje {t})",
         "autobahnMissing": "Ograničen pregled: obavijesti Autobahn GmbH trenutačno nisu čitljive"

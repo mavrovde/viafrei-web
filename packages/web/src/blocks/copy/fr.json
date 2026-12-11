@@ -278,6 +278,20 @@
       "more": "Autres raisons dans les listes ci-dessous : {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Raisons",
+      "how": {
+        "head": "Comment le feu est réglé",
+        "red": "Rouge en cas de fermeture totale de la chaussée, de conducteur à contresens, d’objets, de personnes ou d’animaux sur la chaussée, d’accident avec fermeture, d’alerte météo de niveau {red} ou de bouchon avec un retard de {m} minutes ou plus.",
+        "yellow": "Orange en cas de bouchon plus court, de travaux rétrécissant la chaussée, d’une autre alerte trafic, d’alerte météo de niveau {yellow}, de chaussée glissante selon la prévision météo routière, d’entrée ou de sortie fermée — ou lorsqu’une source manque ou n’est plus à jour.",
+        "green": "Vert seulement si rien de tout cela n’est signalé et que les signalements de l’Autobahn GmbH, les alertes du Deutscher Wetterdienst et, pour chaque Land de la zone, une source de police propre sont à jour. Le vert ne garantit pas une route dégagée.",
+        "position": "Avec votre position, tout ce qui se trouve dans le rayon choisi le long de l’autoroute devant vous dans le sens choisi compte ; ce qui est derrière vous ou sur l’autre chaussée ne compte pas. À plus de {km} de l’autoroute, le calcul part de la sortie la plus proche.",
+        "read": "Sources lues : l’Autobahn GmbH (fermetures, bouchons, alertes trafic, travaux), les messages de trafic de la police et des Länder (pour les Länder dont nous avons une source propre), l’état des ponts du Schleswig-Holstein et le Deutscher Wetterdienst (alertes, météo routière).",
+        "notRead": "N’influencent pas la couleur : déviations, passages de frontière, réseaux poids lourds, stationnement et recharge. Un Land sans source de police propre et à jour maintient le feu à l’orange."
+      },
+      "pos": {
+        "here": "à votre position",
+        "ahead": "à {km} devant vous",
+        "away": "à {km}"
+      },
       "sight": {
         "autobahnStale": "Visibilité limitée : les signalements de l’Autobahn GmbH ne sont peut-être plus à jour (état : {t})",
         "autobahnMissing": "Visibilité limitée : les signalements de l’Autobahn GmbH ne peuvent pas être lus pour le moment"

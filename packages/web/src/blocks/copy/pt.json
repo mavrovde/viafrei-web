@@ -278,6 +278,20 @@
       "more": "Mais motivos nas listas abaixo: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Motivos",
+      "how": {
+        "head": "Como é definido o semáforo",
+        "red": "Vermelho em caso de corte total da faixa de rodagem, condutor em contramão, objetos, pessoas ou animais na faixa de rodagem, acidente com corte, aviso meteorológico de nível {red} ou fila com atraso de {m} minutos ou mais.",
+        "yellow": "Amarelo em caso de fila mais curta, obras com estreitamento da via, outro aviso de trânsito, aviso meteorológico de nível {yellow}, piso escorregadio segundo a previsão meteorológica rodoviária, entrada ou saída cortada — ou quando uma fonte falta ou está desatualizada.",
+        "green": "Verde só quando nada disto é comunicado e estão atualizadas as ocorrências da Autobahn GmbH, os avisos do Deutscher Wetterdienst e, para cada estado federado da zona, uma fonte própria da polícia. O verde não é garantia de estrada livre.",
+        "position": "Com a sua posição, conta tudo o que, no raio escolhido ao longo da autoestrada, está à sua frente no sentido escolhido; o que está atrás de si ou na faixa contrária não conta. A mais de {km} da autoestrada, o cálculo começa no nó mais próximo.",
+        "read": "Fontes lidas: a Autobahn GmbH (cortes, filas, avisos de trânsito, obras), as comunicações da polícia e dos estados federados (para os estados de que temos fonte própria), o estado das pontes em Schleswig-Holstein e o Deutscher Wetterdienst (avisos, meteorologia rodoviária).",
+        "notRead": "Sem cor: desvios, passagens de fronteira, redes para pesados, estacionamento e carregamento. Um estado federado sem fonte atual própria da polícia mantém o semáforo no amarelo."
+      },
+      "pos": {
+        "here": "na sua posição",
+        "ahead": "{km} à sua frente",
+        "away": "a {km}"
+      },
       "sight": {
         "autobahnStale": "Visibilidade limitada: as ocorrências da Autobahn GmbH podem estar desatualizadas (dados das {t})",
         "autobahnMissing": "Visibilidade limitada: as ocorrências da Autobahn GmbH não estão legíveis neste momento"

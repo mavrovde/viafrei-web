@@ -288,6 +288,20 @@
       "more": "Încă {n} motive în listele de mai jos.",
       "grouped": "{n} ×",
       "reasonsLabel": "Motive",
+      "how": {
+        "head": "Cum se stabilește semaforul",
+        "red": "Roșu la o închidere totală a carosabilului, un șofer pe contrasens, obiecte, persoane sau animale pe drum, un accident cu închidere, o avertizare meteo de nivel {red} sau un ambuteiaj cu o întârziere de {m} minute sau mai mult.",
+        "yellow": "Galben la un ambuteiaj mai scurt, lucrări cu îngustarea drumului, o altă avertizare de trafic, o avertizare meteo de nivel {yellow}, drum alunecos conform prognozei meteo rutiere, o intrare sau ieșire închisă — sau când o sursă lipsește ori este depășită.",
+        "green": "Verde doar când nu este semnalat nimic din toate acestea, iar mesajele Autobahn GmbH, avertizările Deutscher Wetterdienst și, pentru fiecare land din zonă, o sursă proprie a poliției sunt actuale. Verdele nu este o garanție că drumul este liber.",
+        "position": "Cu poziția dumneavoastră contează tot ce se află pe raza aleasă de-a lungul autostrăzii, în fața dumneavoastră, în sensul ales; ce se află în urmă sau pe contrasens nu contează. La mai mult de {km} de autostradă, calculul pornește de la cel mai apropiat nod.",
+        "read": "Citite: Autobahn GmbH (închideri, ambuteiaje, avertizări, lucrări), mesajele poliției și ale landurilor (pentru landurile pentru care avem o sursă proprie), starea podurilor din Schleswig-Holstein și Deutscher Wetterdienst (avertizări, vremea pe drum).",
+        "notRead": "Fără culoare: ocoliri, puncte de trecere a frontierei, rețele pentru camioane, parcare și încărcare. Un land fără o sursă proprie actuală a poliției ține semaforul pe galben."
+      },
+      "pos": {
+        "here": "la poziția dumneavoastră",
+        "ahead": "la {km} în fața dumneavoastră",
+        "away": "la {km}"
+      },
       "sight": {
         "autobahnStale": "Vizibilitate limitată: mesajele Autobahn GmbH pot fi depășite (la {t})",
         "autobahnMissing": "Vizibilitate limitată: mesajele Autobahn GmbH nu pot fi citite acum"

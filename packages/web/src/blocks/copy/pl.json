@@ -298,6 +298,20 @@
       "more": "Kolejne powody na listach poniżej: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Powody",
+      "how": {
+        "head": "Jak ustalamy kolor świateł",
+        "red": "Czerwone przy całkowitym zamknięciu jezdni, kierowcy jadącym pod prąd, przedmiotach, ludziach lub zwierzętach na jezdni, wypadku z zamknięciem, ostrzeżeniu pogodowym stopnia {red} albo korku z opóźnieniem od {m} minut.",
+        "yellow": "Żółte przy krótszym korku, robotach drogowych ze zwężeniem, innym ostrzeżeniu drogowym, ostrzeżeniu pogodowym stopnia {yellow}, śliskiej nawierzchni według prognozy pogody drogowej, zamkniętym wjeździe lub zjeździe — albo gdy brakuje źródła lub jest nieaktualne.",
+        "green": "Zielone tylko wtedy, gdy nic z tego nie zgłoszono, a komunikaty Autobahn GmbH, ostrzeżenia Deutscher Wetterdienst i dla każdego kraju związkowego w obszarze własne źródło policji są aktualne. Zielone nie jest gwarancją przejezdnej drogi.",
+        "position": "Przy Twojej pozycji liczy się wszystko w wybranym promieniu wzdłuż autostrady, co leży przed Tobą w wybranym kierunku jazdy; to, co jest za Tobą lub na przeciwnej jezdni, się nie liczy. W odległości ponad {km} od autostrady liczymy od najbliższego węzła.",
+        "read": "Odczytujemy: Autobahn GmbH (zamknięcia, korki, ostrzeżenia drogowe, roboty drogowe), komunikaty policji i krajów związkowych (dla krajów, dla których mamy własne źródło), stan mostów w Szlezwiku-Holsztynie oraz Deutscher Wetterdienst (ostrzeżenia, pogoda drogowa).",
+        "notRead": "Bez wpływu na kolor: objazdy, przejścia graniczne, sieci dla ciężarówek, parkowanie i ładowanie. Kraj związkowy bez aktualnego własnego źródła policji utrzymuje światło na żółtym."
+      },
+      "pos": {
+        "here": "w Twoim położeniu",
+        "ahead": "{km} przed Tobą",
+        "away": "{km} stąd"
+      },
       "sight": {
         "autobahnStale": "Ograniczona widoczność: komunikaty Autobahn GmbH mogą być nieaktualne (stan {t})",
         "autobahnMissing": "Ograniczona widoczność: komunikaty Autobahn GmbH są chwilowo nieczytelne"

@@ -155,7 +155,8 @@ describe("the junction strip on a stretch's page", () => {
 
 describe("the Ampel's reasons on the page", () => {
   const why = (a: string, b: string): string => `<ol class="ampel__why" id="ampel-why" aria-label="Gründe"><li><a href="#${a}">x</a></li><li><a href="#${b}">y</a></li></ol>`;
-  const cards = `<section class="pcard mwk" id="mwk-closures"><ul><li id="mw-c0">a</li><li id="mw-c1">b</li></ul></section><section class="pcard mwk" id="mwk-jams"><p>none</p></section>`;
+  // each card carries its heading's id (`mwk-closures-t`), as the page's cards do: the row is looked for up to the next CARD
+  const cards = `<section class="pcard mwk" id="mwk-closures" aria-labelledby="mwk-closures-t"><h3 id="mwk-closures-t">Sperrungen</h3><ul><li id="mw-c0">a</li><li id="mw-c1">b</li></ul></section><section class="pcard mwk" id="mwk-jams" aria-labelledby="mwk-jams-t"><h3 id="mwk-jams-t">Stau</h3><p>none</p></section>`;
 
   it("link the first row of their kind the page renders; a card with no row keeps its own link", () => {
     const out = linkAmpelRows(why("mwk-closures", "mwk-jams") + cards);

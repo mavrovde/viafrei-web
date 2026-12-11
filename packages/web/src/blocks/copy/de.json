@@ -278,6 +278,20 @@
       "more": "{n} weitere Gründe in den Listen unten.",
       "grouped": "{n} ×",
       "reasonsLabel": "Gründe",
+      "how": {
+        "head": "Wie die Ampel entsteht",
+        "red": "Rot bei einer Vollsperrung der Fahrbahn, einem Falschfahrer, Gegenständen, Personen oder Tieren auf der Fahrbahn, einem Unfall mit Sperrung, einer Wetterwarnung der Stufe {red} oder einem Stau ab {m} Minuten Verzögerung.",
+        "yellow": "Gelb bei einem kürzeren Stau, einer Baustelle mit Einengung, einer anderen Warnmeldung, einer Wetterwarnung der Stufe {yellow}, Glätte laut Straßenwetter-Prognose, einer gesperrten Auf- oder Abfahrt — oder wenn eine Quelle fehlt oder veraltet ist.",
+        "green": "Grün nur, wenn nichts davon gemeldet ist und die Meldungen der Autobahn GmbH, die Warnungen des Deutschen Wetterdienstes und für jedes Land im Bereich eine eigene Quelle der Polizei aktuell sind. Grün ist keine Garantie für freie Fahrt.",
+        "position": "Mit Ihrer Position zählt alles im gewählten Umkreis entlang der Autobahn, das in der gewählten Fahrtrichtung vor Ihnen liegt; was hinter Ihnen oder auf der Gegenfahrbahn liegt, zählt nicht. Mehr als {km} neben der Autobahn wird ab der nächsten Anschlussstelle gerechnet.",
+        "read": "Gelesen: die Autobahn GmbH (Sperrungen, Staus, Warnmeldungen, Baustellen), Polizei- und Landesmeldungen (für die Länder mit eigener Quelle bei uns), die Brückenzustände in Schleswig-Holstein und der Deutsche Wetterdienst (Warnungen, Straßenwetter).",
+        "notRead": "Ohne Farbe: Umleitungen, Grenzübergänge, Lkw-Netze, Parken und Laden. Ein Land ohne aktuelle eigene Quelle der Polizei hält die Ampel auf Gelb."
+      },
+      "pos": {
+        "here": "an Ihrer Position",
+        "ahead": "{km} vor Ihnen",
+        "away": "{km} entfernt"
+      },
       "sight": {
         "autobahnStale": "Sicht eingeschränkt: Meldungen der Autobahn GmbH möglicherweise veraltet (Stand {t})",
         "autobahnMissing": "Sicht eingeschränkt: Meldungen der Autobahn GmbH derzeit nicht lesbar"
