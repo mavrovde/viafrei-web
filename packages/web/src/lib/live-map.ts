@@ -395,6 +395,8 @@ export const LIVE_MAP_SCRIPT_ROUTE = "/fragment/live-map.js";
  * by `liveMapScriptFile`. Nothing happens without fetch; a figure that does not arrive leaves the slot empty and hidden.
  */
 export const LIVE_MAP_LOADER_JS = `var slot = document.getElementById("${HOME_LIVE_MAP_SLOT}");
+// the file it adds carries the page's nonce, as every script of the page does ('strict-dynamic' trusts it either way)
+var nonce = document.currentScript ? document.currentScript.nonce : "";
 if (!slot || typeof fetch !== "function") return;
 fetch("${LIVE_MAP_FIGURE_ROUTE}?lang=" + C.lang, { credentials: "omit", headers: { accept: "text/html" } })
   .then(function (r) { return r.status === 200 ? r.text() : null; })
@@ -404,6 +406,7 @@ fetch("${LIVE_MAP_FIGURE_ROUTE}?lang=" + C.lang, { credentials: "omit", headers:
     slot.hidden = false;
     var s = document.createElement("script");
     s.src = "${LIVE_MAP_SCRIPT_ROUTE}?lang=" + C.lang + "&v=" + C.v;
+    if (nonce) s.nonce = nonce;
     document.head.appendChild(s);
   })
   .catch(function () {});`;
