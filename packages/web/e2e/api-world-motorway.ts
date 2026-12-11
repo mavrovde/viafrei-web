@@ -469,6 +469,44 @@ export function motorwayCharging(road: string): readonly unknown[] {
   });
 }
 
+/** A point's distance from the road's line (its nearest segment, on a local plane), in metres. */
+function offLineM(points: readonly { readonly lat: number; readonly lon: number }[], p: { readonly lat: number; readonly lon: number }): number {
+  const k = Math.cos((p.lat * Math.PI) / 180);
+  const xy = (q: { readonly lat: number; readonly lon: number }): [number, number] => [((q.lon - p.lon) * k * Math.PI * 6371000) / 180, ((q.lat - p.lat) * Math.PI * 6371000) / 180];
+  let best = Infinity;
+  for (let i = 0; i < points.length; i++) {
+    const [ax, ay] = xy(points[i]!);
+    const [bx, by] = xy(points[Math.min(i + 1, points.length - 1)]!);
+    const dx = bx - ax;
+    const dy = by - ay;
+    const t = dx === 0 && dy === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy)));
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}
+
+/** The compass a fixture row's publisher direction (" Flensburg -> Füssen") runs to, as the API's rows carry it; null unknown. */
+function towardsOf(subtitle: string): string | null {
+  const to = /->\s*(.+)$/u.exec(subtitle)?.[1]?.trim();
+  const COMPASS: Readonly<Record<string, string>> = { Füssen: "south", Flensburg: "north", Köln: "east", Aachen: "west" };
+  return to === undefined ? null : (COMPASS[to] ?? null);
+}
+
+/**
+ * The sense of a compass word on a road (the API's `SenseOfCompass`): `pos` towards its last junction is the compass of
+ * the line from its first junction to its last, by the larger difference; its opposite `neg`; any other word null.
+ */
+function senseOfCompass(js: readonly { readonly lat: number; readonly lon: number }[], compass: string): "pos" | "neg" | null {
+  const a = js[0];
+  const b = js[js.length - 1];
+  if (js.length < 2 || a === undefined || b === undefined) return null;
+  const dLat = b.lat - a.lat;
+  const dLon = (b.lon - a.lon) * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180);
+  const pos = Math.abs(dLat) >= Math.abs(dLon) ? (dLat >= 0 ? "north" : "south") : dLon < 0 ? "west" : "east";
+  const opposite: Readonly<Record<string, string>> = { north: "south", south: "north", east: "west", west: "east" };
+  return compass === pos ? "pos" : compass === opposite[pos] ? "neg" : null;
+}
+
 /**
  * GET /v1/motorways/{road}/around for a cell (`at=lat,lon`): the API's answer computed from the fixture's chain, as
  * the API reads its own (#890): the anchor on the line within 2 km (else the junction to join), the radius as the
@@ -487,7 +525,8 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
   const byDist = <T extends { lat: number; lon: number }>(xs: readonly T[], p: { lat: number; lon: number }): T | undefined =>
     xs.reduce<T | undefined>((b, x) => (b === undefined || metres(x, p) < metres(b, p) ? x : b), undefined);
   const nearestP = byDist(points, at)!;
-  const offM = Math.round(metres(nearestP, at));
+  // the distance from the LINE (its nearest segment), as the API spots a position on it, not from its nearest point
+  const offM = Math.round(offLineM(points, at));
   const onRoad = offM <= 2000;
   const nearestJ = byDist(exits, at)!;
   const anchorP = onRoad ? nearestP : points.find((p) => `lcl:${String(p.lcd)}` === nearestJ.id)!;
@@ -507,7 +546,7 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
   };
   const rows = [
     ...motorwayEvents(road).filter((e) => e.kind === "warning").map((e) => ({ kind: "jam" as const, id: e.ext_id, lat: e.lat, lon: e.lon })),
-    ...motorwayListing(road).map((r) => ({ kind: r.kind, id: r.ext_id, lat: r.lat, lon: r.lon })),
+    ...motorwayListing(road).map((r) => ({ kind: r.kind, id: r.ext_id, lat: r.lat, lon: r.lon, towards: towardsOf(r.subtitle) })),
     // the parking sites and chargers of the road's own reads, by their ids (the API's `AroundStops`)
     ...motorwayParking(road).map(site("parking", "id")),
     ...motorwayCharging(road).map(site("charging", "siteId")),
@@ -515,18 +554,33 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
   const items = rows
     .map((r) => {
       const along = Math.round((kmAt(r) - kmA) * 1000);
-      return { kind: r.kind, id: r.id, name: null, along, distanceM: Math.round(metres(at, r)), side: along === 0 ? null : along > 0 ? "pos" : "neg", exitId: exitNear(r), location: { lat: r.lat, lon: r.lon }, jam: null, situation: null };
+      // the API's `distanceM` is the item's distance ALONG the road from the anchor (its `Metres`), not as the crow flies
+      return { kind: r.kind, id: r.id, name: null, along, distanceM: Math.abs(along), crowM: Math.round(metres(at, r)), side: along === 0 ? null : along > 0 ? "pos" : "neg", exitId: exitNear(r), location: { lat: r.lat, lon: r.lon }, jam: null, situation: null };
     })
-    // the API's rule (viafrei-api `roads/around.go`): along the road from the anchor at most r, and as the crow flies at most r
-    .filter((i) => Math.abs(i.along) <= radiusM && i.distanceM <= radiusM)
-    .sort((a, b) => (a.kind === "jam" ? 0 : 1) - (b.kind === "jam" ? 0 : 1) || a.distanceM - b.distanceM);
+    // the API's rule (viafrei-api `roads/around.go`): a row placed on the line (at most roads.around_reach_m, 5 km, off
+    // it), along the road from the anchor at most r, and as the crow flies at most r
+    .filter((i) => offLineM(points, i.location) <= 5000 && Math.abs(i.along) <= radiusM && i.crowM <= radiusM)
+    // its order: jams first (the fixture's jams carry no place of their own), then by the distance along, then by `along`
+    .sort((a, b) => (a.kind === "jam" ? 0 : 1) - (b.kind === "jam" ? 0 : 1) || a.distanceM - b.distanceM || a.along - b.along)
+    .map(({ crowM: _crow, ...i }) => i);
   const counts: Record<string, number> = {};
   for (const i of items) counts[i.kind] = (counts[i.kind] ?? 0) + 1;
+  // the lamp counts the items ahead in the asked carriageway (the API's `AheadOf`): with a direction, a row on the
+  // other side of the anchor is behind and gives no colour; a perpendicular word, both or none counts both sides
+  const sense = senseOfCompass(exits, q.get("direction") ?? "");
+  const lit: Record<string, number> = {};
+  // a closure's or roadworks' publisher direction that runs the other way gives no colour either (its row's directions)
+  const towards = new Map(rows.map((r) => [r.id, "towards" in r ? r.towards : null]));
+  const runs = (i: (typeof items)[number]): boolean => {
+    const t = towards.get(i.id) ?? null;
+    return t === null || senseOfCompass(exits, t) === null || senseOfCompass(exits, t) === sense;
+  };
+  for (const i of items) if (sense === null || ((i.side === null || i.side === sense) && runs(i))) lit[i.kind] = (lit[i.kind] ?? 0) + 1;
   const reasons = [
-    ...(counts["closure"] !== undefined ? [{ reason: "road_closed", lamp: "red", count: counts["closure"] }] : []),
-    ...(counts["jam"] !== undefined ? [{ reason: "jam", lamp: "amber", count: counts["jam"] }] : []),
+    ...(lit["closure"] !== undefined ? [{ reason: "road_closed", lamp: "red", count: lit["closure"] }] : []),
+    ...(lit["jam"] !== undefined ? [{ reason: "jam", lamp: "amber", count: lit["jam"] }] : []),
   ];
-  const lamp = counts["closure"] !== undefined ? "red" : counts["jam"] !== undefined ? "amber" : "green";
+  const lamp = lit["closure"] !== undefined ? "red" : lit["jam"] !== undefined ? "amber" : "green";
   // the frame: the radius around the anchor plus a tenth, grown off the road to hold the position plus a tenth
   const half = (radiusM / 1000) * 1.1;
   const a = frameOf(anchor.lat, anchor.lon);
@@ -562,7 +616,8 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
     stretch: within.length === 0 ? null : { fromExit: within[0]!.id, toExit: within[within.length - 1]!.id },
     trip: null,
     lamp: { lamp, reasons },
-    items,
+    // at most the list's cap (roads.around_list_max, 30 by default); the counts count every one
+    items: items.slice(0, 30),
     counts,
     crossings: [],
     related: [],
