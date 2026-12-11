@@ -185,8 +185,7 @@ describe("the limiter", () => {
     expect(slow).toBe(1);
     expect(page.kind).toBe("page");
     if (page.kind !== "page" || page.area.kind !== "ok") throw new Error("no cards");
-    // the 14 single card reads and the two beside them (the shared bikes, the hydrogen stations)
-    expect(m.calls.length).toBe(16);
+    expect(m.calls.length).toBe(14);
     expect(await Promise.all(held)).toEqual(held.map(() => ({ state: "error" })));
   });
 
@@ -367,12 +366,10 @@ describe("the limiter counts API permits: a bundled read holds the API's cards s
       expect(Date.now() - t0).toBeGreaterThanOrEqual(400 - LIMITER_MIN_START_MS - 20);
       expect(Date.now() - t0).toBeLessThan(400);
       expect(cards.weather).toBeNull();
-      // the bundle failed by the limiter; the two reads beside it, one permit each, fit the three left and were asked
-      expect(apiProblemsNow()).toMatchObject({ limiter: 1, limiter_in_flight: 3, limiter_queued: 0 });
+      expect(apiProblemsNow()).toMatchObject({ limiter: 1, limiter_in_flight: 1, limiter_queued: 0 });
     });
     held!();
-    // no bundle call: the only calls are the two reads beside it (the shared bikes, the hydrogen stations)
-    expect(calls).toBe(2);
+    expect(calls).toBe(0);
     expect(limiter.stats()).toMatchObject({ inFlight: 0, queued: 0 });
   });
 

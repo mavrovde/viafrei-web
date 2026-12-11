@@ -167,7 +167,10 @@ describe("parity: a page renders the same bundled and read card by card", () => 
   });
 });
 
-/** The two reads beside the bundle (it carries neither): the stations card's shared bikes and the fuel card's hydrogen stations. */
+/**
+ * The two reads beside the place page's bundle (it carries neither): the stations card's shared bikes and the fuel card's
+ * hydrogen stations, the digest-era place page's blocks; the place page alone asks them.
+ */
 const BESIDE_READS = { listSharingOptions: 1, listHydrogenOptions: 1 } as const;
 /** The held station catalogue's reads on a cold page: the mock's unrecorded catalogue, its first page and the second its cursor asks. */
 const CATALOGUE_READS = 2;
@@ -177,7 +180,6 @@ describe("the read count of a cold page", () => {
     const bundled = await placePage("de", true);
     // and the held station catalogue the stations card links its stops' pages against (its pages, held after); no
     // whereabouts read: the Gemeinde key it gave the digest's refresh is no longer asked (the fuel slot asks its point)
-    // and the two reads beside the bundle, which carries neither: the shared bikes and the hydrogen stations (0.11.7's blocks)
     expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS, ...BESIDE_READS });
     const single = await placePage("de", false);
     const cardReads = single.m.calls.filter((c) => c.operationId !== "getPlaceOverview" && c.operationId !== "describeLocation" && c.operationId !== "listCatalogue");
@@ -187,11 +189,11 @@ describe("the read count of a cold page", () => {
 
   it("the charging page: the site, its whereabouts and ONE card read, whose charging card is also its sites nearby, where the single reads are 14 in all", async () => {
     const bundled = await chargingPage("de", true);
-    expect(counts(bundled.m)).toEqual({ getChargingSite: 1, describeLocation: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS, ...BESIDE_READS });
-    expect(bundled.m.calls.map((c) => c.operationId).filter((x) => x !== "listCatalogue" && !(x in BESIDE_READS))).toEqual(["getChargingSite", "describeLocation", "listPlaceCards"]);
+    expect(counts(bundled.m)).toEqual({ getChargingSite: 1, describeLocation: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS });
+    expect(bundled.m.calls.map((c) => c.operationId).filter((x) => x !== "listCatalogue")).toEqual(["getChargingSite", "describeLocation", "listPlaceCards"]);
     expect(bundled.html).toBe((await chargingPage("de", false)).html);
     const single = await chargingPage("de", false);
-    expect(single.m.calls.filter((c) => c.operationId !== "listCatalogue" && !(c.operationId in BESIDE_READS))).toHaveLength(14);
+    expect(single.m.calls.filter((c) => c.operationId !== "listCatalogue")).toHaveLength(14);
   });
 });
 
@@ -561,12 +563,14 @@ describe("the bundle in the site cache", () => {
     const limiter: ApiLimiter = { acquire: (lane, waitMs, permits) => (lanes.push([lane, waitMs, permits]), Promise.resolve(() => undefined)), stats: () => ({ max: 4, inFlight: 0, background: 0, queued: 0 }) };
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: fakeFetch("max-age=10", []), env: {}, rules: SITE_CACHE_RULES, limiter });
     await readPlaceCardsBundle(cache, "de", "1,2", { timeoutMs: 1_200 });
-    // the bundle, then the two reads beside it (the shared bikes, the hydrogen stations), each one permit in the card lane
-    expect(lanes.map((l) => l[0])).toEqual(["card", "card", "card"]);
-    expect(lanes.map((l) => l[2] ?? 1)).toEqual([PLACE_CARDS_BUNDLE_PERMITS, 1, 1]);
+    expect(lanes.map((l) => l[0])).toEqual(["card"]);
     expect(lanes[0]![1]).toBeLessThanOrEqual(1_200);
     expect(PLACE_CARDS_BUNDLE_PERMITS).toBe(4);
     expect(lanes[0]![2]).toBe(PLACE_CARDS_BUNDLE_PERMITS);
+    // the place page's bundle and the two reads beside it, each of those one permit in the card lane
+    lanes.length = 0;
+    await readPlaceCardsBundle(cache, "de", "3,4", { timeoutMs: 1_200, beside: true });
+    expect(lanes.map((l) => [l[0], l[2] ?? 1])).toEqual([["card", PLACE_CARDS_BUNDLE_PERMITS], ["card", 1], ["card", 1]]);
   });
 
   it("keeps of each card what the site keeps of its own operation's answer; a failed card as it came", () => {

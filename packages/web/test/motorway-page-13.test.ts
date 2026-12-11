@@ -679,20 +679,20 @@ describe("an exit page's API reads", () => {
   /** The page's own reads (the road's), each once; the area's after them. */
   const PAGE = ["/v1/motorways", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/weather", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/places", "/v1/motorways/A3/along", "/v1/map/layers/motorways", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/exits/lcl%3A115", "/v1/lorry-rules/outlook"];
 
-  it("bundled (the default), the area is the point then its cards and the two reads beside them: 18 reads, where the page asked 27 with its hours and one read per card", async () => {
+  it("bundled (the default), the area is two reads, the point then its cards: 16 reads, where the page asked 27 with its hours and one read per card", async () => {
     const { r, paths } = await exitPage(true);
     expect(r.area?.kind).toBe("ok");
     expect(paths.slice(0, PAGE.length).sort()).toEqual([...PAGE].sort());
-    expect(paths.slice(PAGE.length)).toEqual(["/v1/location", "/v1/place-cards", "/v1/sharing-options", "/v1/hydrogen-options"]);
-    expect(paths).toHaveLength(18);
+    expect(paths.slice(PAGE.length)).toEqual(["/v1/location", "/v1/place-cards"]);
+    expect(paths).toHaveLength(16);
   });
 
-  it("one read per card (WEB_PLACE_CARDS_BUNDLE=0, the rollback) keeps the area's single reads: 28 reads", async () => {
+  it("one read per card (WEB_PLACE_CARDS_BUNDLE=0, the rollback) keeps the area's single reads: 26 reads", async () => {
     const { r, paths } = await exitPage(false);
     expect(r.area?.kind).toBe("ok");
     expect(paths).not.toContain("/v1/place-cards");
     expect(paths.filter((p) => p === "/v1/location")).toHaveLength(1);
-    expect(paths).toHaveLength(28);
+    expect(paths).toHaveLength(26);
   });
 
   it("the conditions and the junctions, which decide the page, start before a card read queued ahead of them (the first lane)", async () => {

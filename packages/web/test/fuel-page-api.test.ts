@@ -40,13 +40,10 @@ describe("the fuel station page from the API", () => {
   it("asks the station by its slug, the place at its point and the cards around it in one read (#1188); writes the head and no price", async () => {
     const { m, cache } = api();
     const a = await resolveFuelPageFromApi("de", SLUG, { cache, cardsBundle: true });
-    // and the two reads beside the cards (the shared bikes, the hydrogen stations), asked with the bundle
     expect(m.calls.map((c) => [c.operationId, c.url.pathname])).toEqual([
       ["getFuelStation", `/v1/fuel-options/${SLUG}`],
       ["describeLocation", "/v1/location"],
       ["listPlaceCards", "/v1/place-cards"],
-      ["listSharingOptions", "/v1/sharing-options"],
-      ["listHydrogenOptions", "/v1/hydrogen-options"],
     ]);
     expect(a.kind).toBe("page");
     if (a.kind !== "page") return;

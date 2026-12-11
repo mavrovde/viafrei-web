@@ -329,7 +329,7 @@ export function placeParam(name: string | null | undefined): { readonly place?: 
  * Every card's read, in parallel, at `at` ("lat,lon"); `placeId` (a place's id or slug) also asks its neighbouring towns,
  * `placeName` names the place to the road read (`placeParam`).
  */
-export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string; readonly placeName?: string } = {}): Promise<PlaceCardReads> {
+export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly placeId?: string; readonly placeName?: string; readonly beside?: boolean } = {}): Promise<PlaceCardReads> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const r = PLACE_RINGS_M;
   const [roads, weather, parking, lorry, charging, nearby, stops, speed, bays, neighbours, [sharing, hydrogen]] = await Promise.all([
@@ -344,11 +344,11 @@ export async function readPlaceCards(cache: ApiCache, lang: Lang, at: string, o:
     readSpeedCell(cache, lang, at, t),
     readBays(cache, lang, at, t),
     o.placeId === undefined ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: o.placeId }, t),
-    readExtras(cache, lang, at, t),
+    readExtras(cache, lang, at, t, o.beside === true),
   ]);
   const [lat, lon] = at.split(",").map(Number);
   const point = lat === undefined || lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) ? {} : { at: { lat, lon } };
-  return { ...point, roads, weather, parking, lorry, charging, nearby, stops, speed, bays, ...(neighbours === undefined ? {} : { neighbours }), sharing, hydrogen };
+  return { ...point, roads, weather, parking, lorry, charging, nearby, stops, speed, bays, ...(neighbours === undefined ? {} : { neighbours }), ...beside(sharing, hydrogen) };
 }
 
 /**
@@ -377,11 +377,20 @@ export const PLACE_HYDROGEN_RADIUS_M = SETTINGS.placeHydrogenRadiusM;
 /** The hydrogen stations the fuel card names (`WEB_PLACE_HYDROGEN_ROWS`, prod 0.11.7's two). */
 export const PLACE_HYDROGEN_ROWS = SETTINGS.placeHydrogenRows;
 
+/** The reads beside the cards as the reads' fields: none when not asked. */
+const beside = (sharing: BlockRead | null | undefined, hydrogen: BlockRead | null | undefined): Pick<PlaceCardReads, "sharing" | "hydrogen"> => ({
+  ...(sharing === undefined ? {} : { sharing }),
+  ...(hydrogen === undefined ? {} : { hydrogen }),
+});
+
 /**
  * The two reads beside the cards (the bundle carries neither): the shared bikes (`listSharingOptions`) and the hydrogen
- * stations (`listHydrogenOptions`) around the point, each a single read under the site's permits.
+ * stations (`listHydrogenOptions`) around the point, each a single read under the site's permits. Asked by the place
+ * page alone (`beside`); every other page kind's reads stay as they were (prod's station and charging pages carry the
+ * crawlers' load). Not asked: both undefined, no call.
  */
-function readExtras(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number }): Promise<[BlockRead | null, BlockRead | null]> {
+function readExtras(cache: ApiCache, lang: Lang, at: string, t: { readonly timeoutMs?: number }, asked: boolean): Promise<[BlockRead | null | undefined, BlockRead | null | undefined]> {
+  if (!asked) return Promise.resolve([undefined, undefined]);
   return Promise.all([
     readBlock(cache, lang, "/v1/sharing-options", { at, radius_m: PLACE_SHARING_RADIUS_M, limit: PLACE_SHARING_ROWS }, t),
     readBlock(cache, lang, "/v1/hydrogen-options", { at, radius_m: PLACE_HYDROGEN_RADIUS_M, limit: PLACE_HYDROGEN_ROWS }, t),
@@ -413,7 +422,7 @@ export async function readPlaceCardsBundle(
   cache: ApiCache,
   lang: Lang,
   at: string,
-  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null } = {},
+  o: { readonly timeoutMs?: number; readonly placeId?: string; readonly town?: string | null; readonly beside?: boolean } = {},
 ): Promise<PlaceCardReads & { readonly zone: BlockRead | null }> {
   const city = cityOf(o.town);
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -423,7 +432,7 @@ export async function readPlaceCardsBundle(
       { at, ...(o.placeId === undefined ? {} : { place: o.placeId }), ...(city === null ? {} : { city }) },
       { apiLang: apiTextLangOf(lang), permits: PLACE_CARDS_BUNDLE_PERMITS, ...t },
     ),
-    readExtras(cache, lang, at, t),
+    readExtras(cache, lang, at, t, o.beside === true),
   ]);
   const read = answer.state === "fresh" || answer.state === "stale";
   const cardOf = (data: unknown, k: PlaceCardKey, heldMs: number, stale: boolean): BlockRead | null => {
@@ -457,8 +466,7 @@ export async function readPlaceCardsBundle(
     bays: card("bays"),
     ...(o.placeId === undefined ? {} : { neighbours: card("neighbours") }),
     zone: card("rules"),
-    sharing,
-    hydrogen,
+    ...beside(sharing, hydrogen),
   };
 }
 

@@ -82,8 +82,9 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   if (named === null) return { kind: "failed" };
   const { name, at } = named;
   const left = { timeoutMs: Math.max(1, endsAt - Date.now()) };
-  const bundled = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? readPlaceCardsBundle(o.cache, lang, at, { ...left, placeId: slug, town: name }) : null;
-  const cards = bundled ?? readPlaceCards(o.cache, lang, at, { ...left, placeId: slug, placeName: name });
+  const bundled = (o.cardsBundle ?? PLACE_CARDS_BUNDLE) ? readPlaceCardsBundle(o.cache, lang, at, { ...left, placeId: slug, town: name, beside: true }) : null;
+  // the place page alone asks the shared bikes and the hydrogen stations beside its cards (`readExtras`)
+  const cards = bundled ?? readPlaceCards(o.cache, lang, at, { ...left, placeId: slug, placeName: name, beside: true });
   // a person's view asks the cards' live answers beside the cards' reads; a crawler, a prefetch or a HEAD gets the
   // cards with their questions alone
   const answers = asking(o) ? readPlaceAsks(o.cache, lang, at, cards, { ...left, placeName: name }) : null;

@@ -70,7 +70,8 @@ const cacheOf = (o: Parameters<typeof createApiMock>[0] = {}) => {
 const SLUG = ["StopBoard.slug"];
 const cards = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, placeId: string | null = "koeln") => {
   const { m, cache } = cacheOf(o);
-  const reads = await readPlaceCards(cache, lang, AT, placeId === null ? {} : { placeId });
+  // the place page's reads: the cards and the two beside them (the shared bikes, the hydrogen stations)
+  const reads = await readPlaceCards(cache, lang, AT, placeId === null ? { beside: true } : { placeId, beside: true });
   return { m, reads, html: renderPlaceCards(lang, reads, { label: "Köln", slug: "koeln", now: NOW, stations: HELD_STATIONS }) };
 };
 /** A held station catalogue that decides none of the stops' pages: each stop's page is linked, no notice. */
@@ -489,7 +490,7 @@ describe("the exit page's place cards", () => {
 
   it("are the area's loading state when no card's read answered — the error sentence without script, asked again with it (2.4.6)", async () => {
     const fail = () => problem(503, "unavailable");
-    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules", "listSharingOptions", "listHydrogenOptions"].map((k) => [k, fail]));
+    const respond = Object.fromEntries(["listRoadConditions", "getWeatherRisk", "listParkingOptions", "listChargingOptions", "listNearby", "listStopBoards", "listSpeedCameras", "listParkingBays", "listNeighbouringPlaces", "getDrivingRules"].map((k) => [k, fail]));
     const { cache } = cacheOf({ respond });
     const area = await placeCardsArea(cache, "de", AT, "A3 AS Passau-Nord");
     expect(area.kind).toBe("loading");
