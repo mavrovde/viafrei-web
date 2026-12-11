@@ -33,6 +33,8 @@ export const SETTING_SPECS = {
   essentialRetryPauseMs: { env: "WEB_ESSENTIAL_RETRY_PAUSE_MS", def: 250, kind: "int", min: 25, max: 2500, usedIn: "api/cache.ts `ESSENTIAL_RETRY_PAUSE_MS`", doc: "Pause before essential attempt n is n times this, or the refusal's Retry-After when longer." },
   essentialMinAttemptMs: { env: "WEB_ESSENTIAL_MIN_ATTEMPT_MS", def: 250, kind: "int", min: 25, max: 2500, usedIn: "api/cache.ts `ESSENTIAL_MIN_ATTEMPT_MS`", doc: "The least time an essential read's next attempt is given: with less left of the caller's deadline, none is made." },
   apiCacheCeilingBytes: { env: "WEB_API_CACHE_CEILING_BYTES", def: 67_108_864, kind: "int", min: 6_710_887, max: 671_088_640, usedIn: "api/cache.ts `DEFAULT_BUDGET_BYTES`", doc: "The most held heap a cache may have, whatever the heap limit: the fixed budget before viafrei-web#116." },
+  apiCachePinPercent: { env: "WEB_API_CACHE_PIN_PERCENT", def: 5, kind: "int", min: 1, max: 25, usedIn: "api/cache.ts `PIN_SHARE_PERCENT`", doc: "The share of a cache's heap budget, percent, its pinned entries (the home's national reads) may hold together; an answer past it is kept evictable. The cache's total can pass its budget by at most this cap." },
+  homeKeepAheadMs: { env: "WEB_HOME_KEEP_AHEAD_MS", def: 10_000, kind: "int", min: 1000, max: 60_000, usedIn: "home/national-keeper.ts `KEEP_AHEAD_MS`", doc: "The home's national reads are asked again when their copy has this much or less of its fresh time left; the keeper looks every half of it. Below WEB_API_DEFAULT_FRESH_MS." },
   evictionLogIntervalMs: { env: "WEB_EVICTION_LOG_INTERVAL_MS", def: 60_000, kind: "int", min: 6000, max: 600_000, usedIn: "api/cache.ts `EVICTION_LOG_INTERVAL_MS`", doc: "At most one eviction line a minute per cache; each counts the evictions since the last." },
   apiDefaultFreshMs: { env: "WEB_API_DEFAULT_FRESH_MS", def: 30_000, kind: "int", min: 3000, max: 300_000, usedIn: "api/cache.ts `DEFAULT_RULE`", doc: "An API answer is served without asking for this long (the default rule)." },
   apiDefaultMaxStaleMs: { env: "WEB_API_DEFAULT_MAX_STALE_MS", def: 600_000, kind: "int", min: 60_000, max: 6_000_000, usedIn: "api/cache.ts `DEFAULT_RULE`", doc: "The last good copy is served this long when the API fails (the default rule)." },
@@ -205,6 +207,7 @@ export const HEAP_SHARE_KEYS = ["heapShareApi", "heapShareSearch", "heapShareSit
 /** The settings that must fit together; each failure names the variables. */
 function crossChecks(s: Settings): void {
   const name = (k: SettingKey): string => SETTING_SPECS[k].env;
+  if (s.homeKeepAheadMs >= s.apiDefaultFreshMs) throw new Error(`${name("homeKeepAheadMs")} (${String(s.homeKeepAheadMs)}) must be below ${name("apiDefaultFreshMs")} (${String(s.apiDefaultFreshMs)}): the home's reads would be asked at every look`);
   for (const k of READ_DEADLINES) {
     if (s[k] <= s.limiterMinStartMs) throw new Error(`${name(k)} (${String(s[k])}) must be above ${name("limiterMinStartMs")} (${String(s.limiterMinStartMs)}): the limiter starts no read with that little left`);
   }
