@@ -386,6 +386,20 @@ describe("the motorways card's lamps and the first screen's road links (coordina
     for (const r of rest) expect(lis(html).find((x) => x.includes(`>${r}</a>`)), `${r}: no catalogue row, the grey lamp`).toContain("mw-lamp--grey");
   });
 
+  it("Release B's motorways are the rows, nearest first, each junction a link to the road's page centred on it (#1000)", () => {
+    const row = (road: string, no: string | null, name: string, distanceM: number, lamp: string) => ({
+      road, junction: { code: 1, number: no, name, location: { lat: 50.9, lon: 6.9 }, distanceM }, motorway: { road, lamp }, sourceFamily: "bast_lcl",
+    });
+    const html = pageOf({ nearby: withMotorways([row("A3", "22", "Köln-Mülheim", 5200, "green"), row("A1", null, "Kreuz Köln-Nord", 8900, "red")]) });
+    const rows = lis(html);
+    expect(rows.map((x) => /class="shield"[^>]*>(A\d+)</u.exec(x)?.[1])).toEqual(["A3", "A1"]);
+    expect(rows[0]).toContain('<a href="/de/autobahn/a3/exit-22-koeln-muelheim">');
+    expect(rows[1]).toContain('<a href="/de/autobahn/a1/exit-kreuz-koeln-nord">');
+    expect(rows[1]).toContain("mw-lamp--red");
+    // the junctions the answer also lists make no row of their own: the motorways are the card's rows
+    for (const r of roads.filter((x) => x !== "A1" && x !== "A3")) expect(rows.some((x) => x.includes(`>${r}</a>`)), r).toBe(false);
+  });
+
   it("an answer that carries no motorways (a read that did not ask them) draws no lamp", () => {
     expect(cardIn(pageOf({ nearby: read("listNearby", nearbyEnv.data) }), "motorways")).not.toContain("mw-lamp");
   });

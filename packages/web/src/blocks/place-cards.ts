@@ -33,7 +33,8 @@ import { whenOf } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { ApiCache } from "../api/cache.js";
 import { pathFor, type Lang } from "../site/pages.js";
-import { motorwayPath } from "../site/motorways.js";
+import { motorwayExitPath, motorwayPath } from "../site/motorways.js";
+import { exitSlug } from "../site/slug.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { isStationSlug, stationPath } from "../site/stations.js";
 import { atOf, berlinDayOf, berlinWhen, contextOf, creditsOf, mustShow, readBlock, sourcesFoot, speedRowsOn, withRows, type BlockRead } from "./common.js";
@@ -1263,7 +1264,9 @@ function roadsCard(lang: Lang, r: BlockRead | null, now: Date, page: string | nu
 }
 
 /**
- * The motorways near the point, nearest first, each at its nearest junction (`listNearby`'s junctions), and under
+ * The motorways near the point, nearest first, each at its nearest junction (Release B's `motorways`, the three
+ * nearest with their lamp; else `listNearby`'s junctions), the junction a link to the motorway's page centred on it
+ * (prod 0.11.7, #1000), and under
  * them Autobahn GmbH's rows near the place, moved here from the roads card (prod 0.11.7, #715), credited beside the
  * junctions' lines by the road read's own.
  */
@@ -1276,20 +1279,31 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   const nearFoot = roads === null || near.length === 0 ? "" : footLines(lang, roads, near.map((x) => x.s), false);
   const urgent = near.some((x) => x.s.kind === "closure" || x.s.blocked);
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["junctions"])) return errorCard(lang, "motorways", c.title.motorways);
-  const nearest = new Map<string, { readonly name: string; readonly distanceM: number }>();
-  for (const j of r.data["junctions"].filter(isObj)) {
+  // `centred`: the junction is the location code list's (Release B's motorways), whose exits the motorway pages are;
+  // a junction of the nearby answer's own list is named, not linked
+  const nearest = new Map<string, { readonly name: string; readonly no: string | null; readonly distanceM: number; readonly centred: boolean }>();
+  const rowsOfMw = Array.isArray(r.data["motorways"]) ? r.data["motorways"].filter(isObj) : null;
+  // Release B answers the nearest motorways themselves, each at its nearest junction; an answer without them is
+  // judged from the junctions it lists
+  for (const m of rowsOfMw ?? []) {
+    const road = str(m["road"]);
+    const j = isObj(m["junction"]) ? m["junction"] : null;
+    const name = j === null ? null : str(j["name"]);
+    const dist = j === null ? null : num(j["distanceM"]);
+    if (road !== null && name !== null && dist !== null && /^A\d{1,3}$/u.test(road) && !nearest.has(road)) nearest.set(road, { name, no: j === null ? null : str(j["number"]), distanceM: dist, centred: true });
+  }
+  if (nearest.size === 0) for (const j of r.data["junctions"].filter(isObj)) {
     const road = str(j["road"]);
     const name = str(j["name"]);
     const dist = num(j["distanceM"]);
     if (road === null || name === null || dist === null || !/^A\d{1,3}$/u.test(road)) continue;
     const had = nearest.get(road);
-    if (had === undefined || dist < had.distanceM) nearest.set(road, { name, distanceM: dist });
+    if (had === undefined || dist < had.distanceM) nearest.set(road, { name, no: str(j["number"]), distanceM: dist, centred: false });
   }
   const d = ring(lang, PLACE_RINGS_M.nearby);
   // each row's lamp as 0.11.7's dot: the road's own (its catalogue row in the same answer, `motorways[].motorway.lamp`),
   // not the junction-local one 0.11.7 judged; grey when the answer lists the road without a lamp; none from an answer
   // that carries no `motorways` (a read that did not ask them)
-  const rowsOfMw = Array.isArray(r.data["motorways"]) ? r.data["motorways"].filter(isObj) : null;
   const lampOf = (road: string): string => {
     if (rowsOfMw === null) return "";
     const row = rowsOfMw.find((m) => m["road"] === road);
@@ -1300,7 +1314,7 @@ function motorwaysCard(lang: Lang, r: BlockRead | null, now: Date, roads: BlockR
   if (nearest.size === 0) return cardHtml("motorways", c.title.motorways, lead(fill(c.none, { d, list: c.title.motorways })) + nearHtml + staleHtml(lang, r, now), foot(r.data["junctions"]), urgent);
   const items = [...nearest.entries()]
     .sort((a, b) => a[1].distanceM - b[1].distanceM)
-    .map(([road, j]) => `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${nameHtml(j.name)} · ${esc(distanceText(lang, j.distanceM))}${lampOf(road)}</li>`);
+    .map(([road, j]) => `<li><a class="shield" href="${esc(motorwayPath(lang, road))}" translate="no">${esc(road)}</a> · ${j.centred ? `<a href="${esc(motorwayExitPath(lang, road, exitSlug({ no: j.no, name: j.name })))}">${nameHtml(j.name)}</a>` : nameHtml(j.name)} · ${esc(distanceText(lang, j.distanceM))}${lampOf(road)}</li>`);
   // prod 0.11.7's links line: all reports on the nearest motorway, then the index of every motorway
   const first = [...nearest.entries()].sort((a, b) => a[1].distanceM - b[1].distanceM)[0]?.[0];
   const index = `<a href="${esc(pathFor("motorways", lang))}">${esc(c.motorways.indexLink)}</a>`;

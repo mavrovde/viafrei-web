@@ -226,6 +226,32 @@ const exitsOf = (road: string) => {
   return points.filter((p) => p.tcd === 1).map((p, i) => ({ ...junctionOf(p), km: km.get(p.lcd) ?? null, order: i + 1 }));
 };
 
+/**
+ * #1000's world: the towns the fixture's motorways pass, by the roads they lie along (the journey's Köln, and its
+ * neighbour Leverkusen along the roads its neighbours row names).
+ */
+const ALONG: Readonly<Record<string, readonly string[]>> = { Köln: ["A1", "A3"], Leverkusen: ["A3", "A1", "A59"] };
+
+/**
+ * Release B's `NearbyData.motorways`: the register's roads at their junction nearest the point (the location code
+ * list's, as the exit pages are), nearest first, three at most, with no radius, each with its catalogue row (its lamp).
+ * Within 15 km of a town the fixture's roads pass, the nearest such town's roads it lies along (#1000's journey).
+ */
+export function nearbyMotorwaysAt(at: { readonly lat: number; readonly lon: number }): readonly Record<string, unknown>[] {
+  const town = MAP_TOWNS.filter((t) => ALONG[t.name] !== undefined && metres(t, at) <= 15_000).sort((a, b) => metres(a, at) - metres(b, at))[0];
+  const catalogue = listMotorways(new URLSearchParams()) as readonly Record<string, unknown>[];
+  return (town === undefined ? MOTORWAY_REGISTER : (ALONG[town.name] ?? []))
+    .flatMap((road) => {
+      const x = exitsOf(road).reduce<ReturnType<typeof exitsOf>[number] | undefined>((b, e) => (b === undefined || metres(e, at) < metres(b, at) ? e : b), undefined);
+      if (x === undefined) return [];
+      const row = catalogue.find((m) => m["road"] === road);
+      const junction = { code: Number(x.id.slice("lcl:".length)), number: x.number, name: x.name, location: { lat: x.lat, lon: x.lon }, distanceM: Math.round(metres(x, at)) };
+      return [{ road, junction, ...(row === undefined ? {} : { motorway: row }), sourceFamily: "bast_lcl" }];
+    })
+    .sort((a, b) => a.junction.distanceM - b.junction.distanceM)
+    .slice(0, 3);
+}
+
 /** The junctions of a road at the fixture's e2e scale, as the exit pages slug them (number and LCL name). */
 export const fixtureJunctions = (road: string): readonly { readonly no: string; readonly name: string }[] =>
   motorwayPoints(road).flatMap((p) => (p.tcd === 1 && p.junction_no !== null ? [{ no: p.junction_no, name: p.name }] : []));
