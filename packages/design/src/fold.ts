@@ -8,7 +8,7 @@
  *
  * `liftCredits` is FS4's tool: when a card keeps some data in view outside its fold (a lamp, a badge), the lines the
  * sources component keeps in view (`mustShow`, #1120) are taken out, in their order and unchanged, and printed beside
- * that data instead of inside the fold.
+ * that data instead of inside the fold. A line inside a legal notice block stays in its notice, whole.
  */
 import type { PageHeadLang } from "./page-head-copy.js";
 import { replaceCreditBlocks } from "./scan.js";
@@ -16,10 +16,35 @@ import { foldSummaryHtml, unruledCredit } from "./sources-names.js";
 
 export type LiftedCredits = { readonly rest: string; readonly lifted: string };
 
+const NOTICE_OPEN = '<div class="credit-';
+
+/**
+ * The `[start, end)` spans of the legal notice blocks in `html` (`<div class="credit-…">` up to its first `</div>`: the
+ * OSM station notice, its credit line with its offer). A notice is never split: `liftCredits` leaves a line inside one
+ * where it stands, with its notice (owner 2026-12-11, as prod 0.11.7 kept it whole in the card's foot).
+ */
+function noticeSpans(html: string): readonly (readonly [number, number])[] {
+  const out: (readonly [number, number])[] = [];
+  let i = 0;
+  for (;;) {
+    const a = html.indexOf(NOTICE_OPEN, i);
+    if (a < 0) return out;
+    const end = html.indexOf("</div>", a + NOTICE_OPEN.length);
+    if (end < 0) return out;
+    out.push([a, end + 6]);
+    i = end + 6;
+  }
+}
+
 export function liftCredits(html: string, keep: (block: string) => boolean = () => true): LiftedCredits {
   const lifted: string[] = [];
+  const notices = noticeSpans(html);
+  let at = 0;
   const rest = replaceCreditBlocks(html, (b) => {
-    if (!keep(b)) return b;
+    // replaceCreditBlocks hands the blocks over in order: each one's place is found from the last
+    const a = html.indexOf(b, at);
+    at = a + b.length;
+    if (!keep(b) || notices.some(([s, e]) => a >= s && a < e)) return b;
     lifted.push(b);
     return "";
   });

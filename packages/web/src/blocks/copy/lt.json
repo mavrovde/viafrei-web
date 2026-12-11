@@ -319,6 +319,11 @@
       "sight": {
         "autobahnStale": "Ribotas matomumas: Autobahn GmbH pranešimai gali būti pasenę (duomenys: {t})",
         "autobahnMissing": "Ribotas matomumas: Autobahn GmbH pranešimų šiuo metu nuskaityti negalima"
+      },
+      "how": {
+        "head": "Kaip nustatomas šviesoforas",
+        "red": "Raudona – dėl visiško važiuojamosios dalies uždarymo, priešinga kryptimi važiuojančios transporto priemonės, daiktų, žmonių ar gyvūnų kelyje, eismo įvykio su uždarymu, {red} lygio įspėjimo dėl orų arba spūsties su {m} min. ar didesniu vėlavimu.",
+        "yellow": "Geltona – dėl trumpesnės spūsties, kelią siaurinančių kelio darbų, kito eismo įspėjimo, {yellow} lygio įspėjimo dėl orų, slidžios kelio dangos pagal kelių orų prognozę, uždaryto įvažiavimo ar išvažiavimo — arba kai šaltinio trūksta ar jis pasenęs."
       }
     },
     "timeline": {
@@ -1154,6 +1159,11 @@
         "desc": "Žemėlapyje pažymėtos priežastys: {n}. Priežasčių sąrašas yra žemėlapis žodžiais.",
         "caption": "Schematinis žemėlapis – ne navigacijai.",
         "stand": "Būklė {t}"
+      },
+      "how": {
+        "green": "Žalia tik tada, kai netoliese nieko iš to nepranešta ir šios vietos eismo pranešimai bei Vokietijos meteorologijos tarnybos įspėjimai yra perskaitomi. Žalia negarantuoja laisvo kelio.",
+        "read": "Perskaityta: visi šios vietos eismo pranešimai {km} spinduliu (Autobahn GmbH, policija, žemė ir miestas) ir Vokietijos meteorologijos tarnyba (įspėjimai, orai keliuose).",
+        "notRead": "Be spalvos: stovėjimas, įkrovimas, degalai, viešasis transportas."
       }
     },
     "motorways": {

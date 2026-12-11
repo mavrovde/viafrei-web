@@ -18,6 +18,7 @@ import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
+import { inGerman } from "./api-world-german.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
 import { attributionOf, recordedLicenceUrl, servedCredits, withRouteColours } from "./api-world-station.js";
 
@@ -248,7 +249,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
           }
           // the contract's examples credit with a stand-in licence address; the API serves its register's (`servedCredits`)
           const credits = body.meta?.["attribution"];
-          const served = Array.isArray(credits) ? { ...body, meta: { ...body.meta, attribution: servedCredits(credits) } } : body;
+          const credited = Array.isArray(credits) ? { ...body, meta: { ...body.meta, attribution: servedCredits(credits) } } : body;
+          // a German read: the API's own notes in German, as the contract's `lang` says (the recordings are English)
+          const served = url.searchParams.get("lang") === "de" ? inGerman(credited) : credited;
           res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" });
           // and a recorded line (in `meta.attribution` and `meta.credits`) carries its recorded licence address
           res.end(JSON.stringify(withRecordedLicences(served)));

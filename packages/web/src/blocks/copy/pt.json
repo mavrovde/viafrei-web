@@ -299,6 +299,11 @@
       "sight": {
         "autobahnStale": "Visibilidade limitada: as ocorrências da Autobahn GmbH podem estar desatualizadas (dados das {t})",
         "autobahnMissing": "Visibilidade limitada: as ocorrências da Autobahn GmbH não estão legíveis neste momento"
+      },
+      "how": {
+        "head": "Como é definido o semáforo",
+        "red": "Vermelho em caso de corte total da faixa de rodagem, condutor em contramão, objetos, pessoas ou animais na faixa de rodagem, acidente com corte, aviso meteorológico de nível {red} ou fila com atraso de {m} minutos ou mais.",
+        "yellow": "Amarelo em caso de fila mais curta, obras com estreitamento da via, outro aviso de trânsito, aviso meteorológico de nível {yellow}, piso escorregadio segundo a previsão meteorológica rodoviária, entrada ou saída cortada — ou quando uma fonte falta ou está desatualizada."
       }
     },
     "timeline": {
@@ -1090,6 +1095,11 @@
         "desc": "Motivos marcados no mapa: {n}. A lista de motivos é o mapa em palavras.",
         "caption": "Mapa esquemático – não serve para navegação.",
         "stand": "Situação às {t}"
+      },
+      "how": {
+        "green": "Verde só quando nada disto é comunicado nas proximidades e as mensagens de trânsito e os avisos do Serviço Meteorológico Alemão para este local podem ser lidos. Verde não garante estrada livre.",
+        "read": "Lido: todas as mensagens de trânsito deste local num raio de {km} (Autobahn GmbH, polícia, Land e cidade) e o Serviço Meteorológico Alemão (avisos, tempo na estrada).",
+        "notRead": "Sem cor: estacionamento, carregamento, combustível, transportes públicos."
       }
     },
     "motorways": {

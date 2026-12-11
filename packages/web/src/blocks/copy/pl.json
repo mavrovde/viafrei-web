@@ -319,6 +319,11 @@
       "sight": {
         "autobahnStale": "Ograniczona widoczność: komunikaty Autobahn GmbH mogą być nieaktualne (stan {t})",
         "autobahnMissing": "Ograniczona widoczność: komunikaty Autobahn GmbH są chwilowo nieczytelne"
+      },
+      "how": {
+        "head": "Jak ustalamy kolor świateł",
+        "red": "Czerwone przy całkowitym zamknięciu jezdni, kierowcy jadącym pod prąd, przedmiotach, ludziach lub zwierzętach na jezdni, wypadku z zamknięciem, ostrzeżeniu pogodowym stopnia {red} albo korku z opóźnieniem od {m} minut.",
+        "yellow": "Żółte przy krótszym korku, robotach drogowych ze zwężeniem, innym ostrzeżeniu drogowym, ostrzeżeniu pogodowym stopnia {yellow}, śliskiej nawierzchni według prognozy pogody drogowej, zamkniętym wjeździe lub zjeździe — albo gdy brakuje źródła lub jest nieaktualne."
       }
     },
     "timeline": {
@@ -1159,6 +1164,11 @@
         "desc": "Powody zaznaczone na mapie: {n}. Lista powodów to mapa w słowach.",
         "caption": "Mapa schematyczna – nie do nawigacji.",
         "stand": "Stan {t}"
+      },
+      "how": {
+        "green": "Zielony tylko wtedy, gdy w pobliżu nic z tego nie zgłoszono, a komunikaty drogowe i ostrzeżenia Niemieckiej Służby Meteorologicznej dla tego miejsca są czytelne. Zielony nie gwarantuje wolnej drogi.",
+        "read": "Odczytano: wszystkie komunikaty drogowe dla tego miejsca w promieniu {km} (Autobahn GmbH, policja, land i miasto) oraz Niemiecką Służbę Meteorologiczną (ostrzeżenia, pogoda drogowa).",
+        "notRead": "Bez koloru: parkowanie, ładowanie, paliwo, transport publiczny."
       }
     },
     "motorways": {

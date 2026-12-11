@@ -30,7 +30,7 @@ import { ROAD_FORECAST_READ } from "../api/trim.js";
 import { PLACE_CARDS_PATH, type PlaceCardKey } from "../api/place-cards.js";
 import { metaOf } from "../home/germany-now.js";
 import { SETTINGS } from "../lib/settings.js";
-import { alwaysShownText, esc, foldSummaryHtml, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
+import { alwaysShownText, esc, foldSummaryHtml, foldWhole, jumpLinks, liftCredits, PAGE_HEAD_COPY, pageLinesHtml, pageSourcesHtml, raw, sourcesOfTexts, statusLine, topItems, unruledCredit, type JumpLink, type StatusLamp, type TopItem } from "@viafrei/design";
 import { whenOf } from "./motorway-first.js";
 import { sectionNameHtml } from "./junction-name.js";
 import type { ApiCache } from "../api/cache.js";
@@ -62,7 +62,7 @@ import { OSM_STATION_FAMILY, osmDecidedSlugsOf, osmStationNoticeHtml } from "./o
 import { readStationIndex } from "./station-index.js";
 import { sidGateHtml } from "../lib/sid.js";
 import { departuresFold, lastPlannedOf } from "../lib/card-more.js";
-import { placeMapHtml, roadMark, svgNameHtml, type PlaceMapMark } from "./place-map.js";
+import { JAM_RED_MIN, placeMapHtml, roadMark, svgNameHtml, type PlaceMapMark } from "./place-map.js";
 import { placeLorry, type PlaceLorry } from "./place-lorry.js";
 import { t } from "../i18n/index.js";
 
@@ -606,7 +606,43 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
   const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", nameHtml(label));
   const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.join("")}</ol>`;
-  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt), now)}</div>`;
+  return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt), now))}${ampelHowHtml(lang)}</div>`;
+}
+
+/**
+ * The DWD warning levels and the jam the API's place Ampel reads as red or yellow (the main app's motorway Ampel rule,
+ * one rule: `AMPEL_DWD_RED_LEVEL` 3, `AMPEL_DWD_YELLOW_LEVEL` 1, `AMPEL_JAM_RED_S` 30 minutes), said in its "how" fold.
+ */
+const AMPEL_DWD_RED_LEVEL = 3;
+const AMPEL_DWD_YELLOW_LEVEL = 1;
+const AMPEL_DWD_TOP_LEVEL = 4;
+
+/**
+ * Prod 0.11.7's place Ampel (`renderPlaceAmpel`, #1176/#1177): the map folded WHOLE behind its own "Karte anzeigen" line
+ * (data-steward ruling FS-2026-11-06: its credit lines inside with it, FS1; the summary naming every publisher, FS3; a line
+ * of a class the ruling did not read lifted out right after the fold, FS8). From 601 px the stylesheet opens it, but the
+ * desktop home and a station's desktop keep it closed (`site.css`, `ampel__mapfold`): the lamp, its reasons and its line
+ * are the first screen. "" stays "".
+ */
+function placeMapFold(lang: Lang, map: string): string {
+  return map === "" ? "" : foldWhole(lang, map, esc(fill(PAGE_HEAD_COPY[lang].showCounted, { x: PAGE_HEAD_COPY[lang].map })), "ampel__mapfold");
+}
+
+/** Prod 0.11.7's "Wie die Ampel entsteht" fold under the place Ampel (`renderPlaceAmpel`'s `how`), closed at every width. */
+function ampelHowHtml(lang: Lang): string {
+  const mw = BLOCKS_COPY[lang].mw.ampel.how;
+  const pl = BLOCKS_COPY[lang].place.ampel.how;
+  const levels = (from: number, to: number): string => (from === to ? String(from) : `${String(from)}–${String(to)}`);
+  const li = (t: string): string => `<li>${esc(t)}</li>`;
+  return (
+    `<details class="ampel__how"><summary>${esc(mw.head)}</summary><ul>` +
+    li(fill(mw.red, { red: levels(AMPEL_DWD_RED_LEVEL, AMPEL_DWD_TOP_LEVEL), m: JAM_RED_MIN })) +
+    li(fill(mw.yellow, { yellow: levels(AMPEL_DWD_YELLOW_LEVEL, AMPEL_DWD_RED_LEVEL - 1) })) +
+    li(pl.green) +
+    li(fill(pl.read, { km: ring(lang, PLACE_RINGS_M.roads) })) +
+    li(pl.notRead) +
+    `</ul></details>`
+  );
 }
 
 // ---------------------------------------------------------------- the first block
@@ -1587,13 +1623,28 @@ function neighboursCard(lang: Lang, r: BlockRead | null, now: Date): string {
 }
 
 /** The planned speed enforcement: the official sites the city publishes and OpenStreetMap's, each with its kind and limit. */
+const squashed = (t: string): string => t.replace(/\s+/gu, " ").trim();
+/** ViaFrei's speed-camera notice as the API says it (German for a German read, else English). */
+const SPEED_NOTICES: ReadonlySet<string> = new Set([BLOCKS_COPY.de.place.speed.notice, BLOCKS_COPY.en.place.speed.notice].map(squashed));
+
+/**
+ * The speed card's read without its own notice among the answer's notes: the card prints the notice as its lead, so its
+ * foot does not say it a second time (prod 0.11.7's `speedPiece`: the notice once, as the intro; the credits without it).
+ */
+function withoutSpeedNotice(r: BlockRead): BlockRead {
+  const keep = (l: readonly string[]): string[] => l.filter((n) => !SPEED_NOTICES.has(squashed(n)));
+  const m = r.meta;
+  const byFamily = Object.fromEntries(Object.entries(m.notesByFamily).map(([f, n]) => [f, { condition: keep(n.condition), purpose: keep(n.purpose) }]));
+  return { ...r, meta: { ...m, notes: { ...m.notes, condition: keep(m.notes.condition), purpose: keep(m.notes.purpose) }, notesByFamily: byFamily } };
+}
+
 function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
   const c = BLOCKS_COPY[lang].place;
   const s = c.speed;
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["official"]) || !Array.isArray(r.data["osm"])) return errorCard(lang, "speed", c.title.speed);
   const rows = [...speedRowsOn(arr(r.data["official"]), now), ...arr(r.data["osm"])].filter(isObj).slice(0, PLACE_LIMITS.speed);
   const d = ring(lang, PLACE_RINGS_M.speed);
-  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + staleHtml(lang, r, now), footOf(lang, r, rows));
+  if (rows.length === 0) return cardHtml("speed", c.title.speed, lead(fill(c.none, { d, list: c.title.speed })) + `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
   const items = rows.map((x) => {
     const kind = str(x["kind"]);
     const enforces = str(x["enforces"]);
@@ -1609,7 +1660,7 @@ function speedCard(lang: Lang, r: BlockRead | null, now: Date): string {
     ].filter((t) => t !== "");
     return `<li>${parts.join(" · ")}</li>`;
   });
-  return cardHtml("speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + list(items) + staleHtml(lang, r, now), footOf(lang, r, rows));
+  return cardHtml("speed", c.title.speed, `<p class="pcard__note pcard__notice">${speedNoticeHtml(s.notice)}</p>` + list(items) + staleHtml(lang, r, now), footOf(lang, withoutSpeedNotice(r), rows));
 }
 
 /**
