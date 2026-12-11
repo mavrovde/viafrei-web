@@ -11,7 +11,7 @@ import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
-import { catalogueJunctions, conditions, crossings, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+import { catalogueJunctions, conditions, crossings, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER } from "./api-world-motorway.js";
 import { frameOf } from "../src/blocks/state-map.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
@@ -258,7 +258,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const road = mw[1]!;
     // the read is the half-hourly check's, made just now as prod's is: its Stand is the request's own time, never the
     // contract example's recorded day (the shell renders on the real clock)
-    if (mw[2] === "conditions") return { data: conditions(road), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: { ...NO_NOTES, asOf: new Date().toISOString(), generatedAt: new Date().toISOString() } };
+    if (mw[2] === "conditions") return { data: conditions(road, q), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: { ...NO_NOTES, asOf: new Date().toISOString(), generatedAt: new Date().toISOString() } };
     // the A10 (Brandenburg) has no Baden-Württemberg standing detour and no Hamburg one: its detours part answers empty,
     // never the contract example's A101 rows
     if (mw[2] === "along" && road === "A10") return { merge: true, data: { detours: { outcome: "ok", standing: [], items: [] } } };
@@ -266,6 +266,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     // the A7 holds what prod 0.11.7's browser fixture held for it (the world #1180 AC 5's eight screens were set and met
     // on): no town along it, no speed-camera site, no border crossing; the other roads keep the contract's examples
     if (mw[2] === "places" && road === "A7") return cardPage([], q);
+    if (mw[2] === "places" && motorwayPlaces(road) !== undefined) return { data: motorwayPlaces(road), meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf({ sources: ["bkg_gvisys"] }) } };
     if (mw[2] === "speed-cameras" && road === "A7") return { merge: true, data: { official: [], officialTotal: 0, osm: [], osmTotal: 0 } };
     // the along answer's webcams part, as the API answers it for a road through Hamburg (the A7): the contract's own
     // example cameras, credited to Hamburg's camera list beside the parts the mock's first example credits

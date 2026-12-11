@@ -132,7 +132,7 @@ describe("a motorway page (#715)", () => {
       // a row's own road is its first link; the links after it are the motorways it connects to (#998, #1049)
       return list.split("<li").slice(1).map((li) => /href="(\/de\/autobahn\/a\d+)"/.exec(li)?.[1]);
     };
-    const natural = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A34", "A57", "A61"].map((x) => `/de/autobahn/${x.toLowerCase()}`);
+    const natural = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A34", "A57", "A59", "A61"].map((x) => `/de/autobahn/${x.toLowerCase()}`);
     const r = await get(`${pathFor("motorways", "de")}?sort=number`);
     expect(r.status).toBe(200);
     // the A10 of #1051 (D3) in its natural place
@@ -162,9 +162,9 @@ describe("sitemaps and robots (#715)", () => {
     expect(places).toBeGreaterThan(2);
     for (const l of ["de", "en"] as const) {
       const xml = (await get(`/sitemap-motorways-${l}.xml`)).body;
-      // the fixture's register: twelve roads, and the A10 of #1051 (D3)
-      expect(xml.match(/<url>/g)?.length, l).toBe(13);
-      expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, l).toBe(13);
+      // the fixture's register: twelve roads, the A10 of #1051 (D3) and the A59 the recorded Köln answers name
+      expect(xml.match(/<url>/g)?.length, l).toBe(14);
+      expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, l).toBe(14);
       expect((await get(`/sitemap-places-${l}.xml`)).body.match(/<url>/g)?.length, l).toBe(places);
     }
     expect((await get("/sitemap-motorways-xx.xml")).status).toBe(404);
