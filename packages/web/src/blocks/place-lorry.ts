@@ -8,7 +8,7 @@
 import { esc } from "@viafrei/design";
 import type { Attribution } from "../home/germany-now.js";
 import { creditLine } from "../home/tiles-render.js";
-import { numberFormat } from "../lib/intl-formats.js";
+import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { contextOf, type BlockRead } from "./common.js";
@@ -46,7 +46,7 @@ function fillHtml(template: string, slots: Readonly<Record<string, string>>): st
 
 /** The day VMZ Bremen's files were read, as the condition states it: "18.10.2026" on the German page, ISO elsewhere. */
 function readDate(lang: Lang, at: string): string {
-  const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(at));
+  const iso = dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(at));
   if (lang !== "de") return iso;
   const [y, m, d] = iso.split("-");
   return `${d ?? ""}.${m ?? ""}.${y ?? ""}`;
