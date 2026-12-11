@@ -151,7 +151,8 @@ describe("an exit page's head (#1025), German and English", () => {
     const path = await liveExit("de");
     const v = await get(`${path}?layers=events`);
     expect(v.status).toBe(200);
-    expect(one(v.body, /<meta name="robots" content="([^"]+)"/)).toBe("noindex, follow");
+    // noindex, follow — with `noarchive` exactly when the junction's block carries the fuel card (#1188)
+    expect(robotsOf(v.body)).toBe(exitRobots(false, v.body));
     expect(one(v.body, /<link rel="canonical" href="([^"]+)"/)).toBe(`${ORIGIN}${path}`);
     for (const p of ["/de/autobahn/a7/", `${path}/`]) {
       const r = await get(p);
