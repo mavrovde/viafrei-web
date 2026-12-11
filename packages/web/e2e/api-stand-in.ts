@@ -109,7 +109,7 @@ const bodyOf = (req: IncomingMessage): Promise<string> =>
 /** The road reads (#1027): the road catalogue and each road's situations, both answered with nothing (`empty`) or a 503 (`down`). */
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production" } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down" } = {}): Promise<ApiStandIn> {
   // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
   setMotorwayScale(o.scale === "production");
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
@@ -149,7 +149,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
       return;
     }
     const roadRead = ROAD_READ.test((req.url ?? "").split("?")[0] ?? "");
-    if (roadRead && o.roads === "down") {
+    // `exits: "down"`: the exit catalogue cannot answer (a fresh API whose live read of the location code list fails)
+    const exitRead = (req.url ?? "").split("?")[0] === "/v1/catalogue/exits";
+    if ((roadRead && o.roads === "down") || (exitRead && o.exits === "down")) {
       res.writeHead(503, { "content-type": "application/problem+json", "retry-after": "60" }).end(JSON.stringify({ type: "about:blank", title: "unavailable", status: 503 }));
       return;
     }

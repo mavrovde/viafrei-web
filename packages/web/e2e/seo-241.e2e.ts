@@ -175,8 +175,9 @@ describe("the exit sitemaps (#1025)", () => {
     }
     expect((await get("/sitemap-exits-xx.xml")).status).toBe(404);
   });
-  it("answer 503 with a Retry-After while the digest's register has not completed a lap — never an empty urlset", async () => {
-    const early = await startApiStandIn();
+  it("answer 503 with a Retry-After while the API's exit catalogue cannot answer — never an empty urlset", async () => {
+    // the digest era's "register has not completed a lap" is, with the API, an exit catalogue that does not answer
+    const early = await startApiStandIn({ exits: "down" });
     const s = await startShell(PORT + 1, { VIAFREI_API_URL: early.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
     try {
       for (const l of ["de", "en"]) {

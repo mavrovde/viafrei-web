@@ -11,7 +11,7 @@ import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
-import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, motorwayAround, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+import { catalogueJunctions, conditions, crossings, listMotorways, mapMotorways, motorwayAround, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
 import { frameOf } from "../src/blocks/state-map.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
@@ -58,10 +58,10 @@ const ROAD_ENTRIES = [entry("b51", { lastModified: ago(3 * 1440 - 5) }), entry("
 /** The Land catalogue: the sixteen, in their official order. */
 const STATE_ENTRIES = STATES.map((s) => entry(s.slug));
 
-/** The exit catalogue: every fixture junction's page (`<motorway>/<exit segment>`), by motorway number, then in road order. */
+/** The exit catalogue: the junctions the API's exit rule lists (`catalogueJunctions`), by motorway number, then in road order. */
 const EXIT_ENTRIES = [...MOTORWAY_REGISTER]
   .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
-  .flatMap((road) => fixtureJunctions(road).map((j) => entry(`${road.toLowerCase()}/${exitSlug(j)}`)));
+  .flatMap((road) => catalogueJunctions(road).map((j) => entry(`${road.toLowerCase()}/${exitSlug(j)}`)));
 
 const CATALOGUES: Readonly<Record<string, readonly ReturnType<typeof entry>[]>> = {
   stations: STATION_ENTRIES,

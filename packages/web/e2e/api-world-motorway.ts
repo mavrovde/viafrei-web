@@ -208,12 +208,42 @@ const junctionOf = (p: PointRow) => ({ id: `lcl:${String(p.lcd)}`, number: p.jun
 const exitsOf = (road: string) => {
   const points = motorwayPoints(road);
   const km = kmOf(points);
-  return points.filter((p) => p.tcd === 1).map((p, i) => ({ ...junctionOf(p), km: km.get(p.lcd) ?? null, order: i + 1 }));
+  // every junction lies in a Land (the API's `state`): where the fixture's point names no Gemeinde, the Land of the
+  // nearest point along the road that names one
+  const landOf = (p: PointRow): string | null => {
+    const i = points.indexOf(p);
+    let best: { d: number; s: string } | null = null;
+    points.forEach((q, k) => {
+      const s = stateOf(q);
+      if (s !== null && (best === null || Math.abs(k - i) < best.d)) best = { d: Math.abs(k - i), s };
+    });
+    return stateOf(p) ?? (best as { d: number; s: string } | null)?.s ?? null;
+  };
+  return points.filter((p) => p.tcd === 1).map((p, i) => ({ ...junctionOf(p), state: landOf(p), km: km.get(p.lcd) ?? null, order: i + 1 }));
 };
 
 /** The junctions of a road at the fixture's e2e scale, as the exit pages slug them (number and LCL name). */
 export const fixtureJunctions = (road: string): readonly { readonly no: string; readonly name: string }[] =>
   motorwayPoints(road).flatMap((p) => (p.tcd === 1 && p.junction_no !== null ? [{ no: p.junction_no, name: p.name }] : []));
+
+/**
+ * The junctions the API's exit catalogue lists (`GET /v1/catalogue/exits`): those with a parking facility of a family
+ * that is not share-alike, or a closure or roadworks site begun, placed at them (each site at its nearest junction).
+ */
+export function catalogueJunctions(road: string): readonly { readonly no: string; readonly name: string }[] {
+  const js = motorwayPoints(road).filter((p) => p.tcd === 1 && p.junction_no !== null);
+  const near = (at: { readonly lat: number; readonly lon: number }): PointRow | undefined => js.reduce<PointRow | undefined>((b, x) => (b === undefined || metres(x, at) < metres(b, at) ? x : b), undefined);
+  const SHARE_ALIKE = new Set(["park_trucklounge_static", "park_nrw_pr"]);
+  const sites = [
+    ...motorwayParking(road).flatMap((x) => {
+      const o = x as { readonly location: { readonly lat: number; readonly lon: number }; readonly sourceFamily: string };
+      return SHARE_ALIKE.has(o.sourceFamily) ? [] : [o.location];
+    }),
+    ...motorwayListing(road).filter((r) => r.kind === "closure" || r.kind === "roadworks"),
+  ];
+  const at = new Set(sites.map((s) => near(s)?.lcd));
+  return js.filter((p) => at.has(p.lcd)).map((p) => ({ no: p.junction_no!, name: p.name }));
+}
 
 const summaryOf = (road: string): SummaryRow => MOTORWAY_SUMMARY.find((s) => s.road === road) ?? summaryRow(road, 0, 0, 0, 0);
 /** A road's Ampel from its summary: red with a closure, amber with a jam or warning, green otherwise. */
