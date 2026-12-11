@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { all, text as nodeText } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { PLACE_CARD_IDS as DIGEST_IDS } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
-import { PLACE_CARD_IDS, RETIRED_BOARD_KEY, TOPICS_JS, TOPICS_STORE, applyTopics, barAfterFirst, isFilteredView, topicBarHtml, topicCardsOf, topicSumHtml, topicsOf, topicsQuery, topicsScript } from "../src/lib/topic-filter.js";
+import { PLACE_CARD_IDS, RETIRED_BOARD_KEY, TOPICS_JS, TOPICS_STORE, applyTopics, barAfterFirst, isFilteredView, retiredBoardCleanupScript, topicBarHtml, topicCardsOf, topicSumHtml, topicsOf, topicsQuery, topicsScript } from "../src/lib/topic-filter.js";
 import { filterCopy } from "../src/lib/motorway-filter.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
@@ -70,6 +70,10 @@ describe("the choice is the address", () => {
     expect(place).toContain('robots={opened || filtered ? "noindex, noarchive" : "noarchive"}');
     // the canonical is `dynamic.path`, the page's own path, never the filtered address
     expect(place).toContain("path: placePath(lang, slug)");
+    // owner redesign, 2026-12-06: the home drops the "Topics" checkbox form (the jump chips stay its one overview);
+    // a place page keeps it, where it is the one way to narrow the cards shown, so it passes no override
+    expect(home).toContain("showTopicsFilter={false}");
+    expect(place).not.toContain("showTopicsFilter");
     // #1081 D2: a charging filter (`ev_*`) is a filtered view too
     expect(src("pages", "[lang]", "place", "[slug].astro")).toContain("filtered={isFilteredView(Astro.url.searchParams) || hasChargingFilter(Astro.url.searchParams)}");
   });
@@ -117,11 +121,13 @@ describe("the control, the same as the motorway pages' (#983)", () => {
   });
   it("PlaceBlock prints the bar after the fragment's first block when it carries one (#1194), else before the slot; the hidden cards in the slot and the count right after it", () => {
     const block = src("components", "PlaceBlock.astro").replace(/\s+/g, " ");
-    expect(block).toContain("const bar = topicBarHtml(lang, cards, topics, path);");
+    // owner redesign, 2026-12-06: `showTopicsFilter` (off on the home) keeps the bar, its splice and its live count out
+    // of the output together — the URL's own `?topics=`/`?f=1` choice still hides cards either way (`applyTopics`)
+    expect(block).toContain("const bar = showTopicsFilter ? topicBarHtml(lang, cards, topics, path) : \"\";");
     expect(block).toContain("const cardsHtml = place === null ? \"\" : keepChoicesInChargingForm(applyTopics(place.html, topics), Astro.url.searchParams);");
-    expect(block).toContain("const firstBar = place === null ? null : barAfterFirst(cardsHtml, bar);");
+    expect(block).toContain("const firstBar = place === null || bar === \"\" ? null : barAfterFirst(cardsHtml, bar);");
     expect(block).toMatch(/\{firstBar === null && <Fragment set:html=\{bar\} \/>\} <div class="place-slot" id="place-slot"[^>]*>\{place !== null \? <Fragment set:html=\{firstBar \?\? cardsHtml\} \/>/);
-    expect(block).toMatch(/<\/div> <Fragment set:html=\{topicSumHtml\(lang, cards, topics\)\} \/>/);
+    expect(block).toMatch(/<\/div> \{showTopicsFilter && <Fragment set:html=\{topicSumHtml\(lang, cards, topics\)\} \/>\}/);
     expect(block).not.toMatch(/mday|Mein Tag/);
   });
 });
@@ -156,6 +162,16 @@ describe("the script stores nothing before the click", () => {
   it("the address follows the choice with pushState, and the back button applies the one before (popstate)", () => {
     expect(TOPICS_JS).toContain("window.history.pushState({ topics: chosen }");
     expect(TOPICS_JS).toContain('window.addEventListener("popstate"');
+  });
+  it("owner redesign, 2026-12-06: the retired key's cleanup alone runs where the bar does not (the home), so the " +
+    "Datenschutz promise holds there too — it writes nothing, sends nothing, and names only the retired key", () => {
+    const js = retiredBoardCleanupScript();
+    expect(js).toContain(`localStorage.removeItem(${JSON.stringify(RETIRED_BOARD_KEY)})`);
+    expect(js).not.toContain("setItem");
+    expect(js).not.toMatch(/fetch\(|sendBeacon|XMLHttpRequest|href="/);
+    expect(js).not.toContain(TOPICS_STORE);
+    const block = src("components", "PlaceBlock.astro").replace(/\s+/g, " ");
+    expect(block).toContain("{showTopicsFilter ? <script is:inline set:html={topicsScript(lang)} /> : <script is:inline set:html={retiredBoardCleanupScript()} />}");
   });
 });
 

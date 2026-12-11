@@ -101,7 +101,9 @@ describe("the home's first viewport on a desktop (#1180 AC 1)", () => {
         const heat = await box(page, "#desk-heat");
         const fifth = (await page.locator("#desk-heat .motorway-top__list > li").nth(4).boundingBox())!;
         expect(fifth, "the fifth motorway is shown").not.toBeNull();
-        expect(await page.locator("#desk-heat .motorway-top__list > li:visible").count(), "ten motorways on a desktop").toBe(10);
+        // owner redesign, 2026-12-06 (#716): the list keeps to its top 5 on every screen now, desktop included — the
+        // rest is the Autobahn directory's, not a second "show more" for the same ten rows
+        expect(await page.locator("#desk-heat .motorway-top__list > li:visible").count(), "five motorways on a desktop").toBe(5);
         const ask = await box(page, "#start");
         measured[`${lang} ${String(v.width)}`] = { h1Top: Math.round(h1.y), statusEnd: Math.round(status.y + status.height), itemEnd: Math.round(last.y + last.height), heatFifthEnd: Math.round(fifth.y + fifth.height), askTop: Math.round(ask.y) };
         expect(h1.y, "the H1's top").toBeLessThanOrEqual(H1_TOP_MAX);

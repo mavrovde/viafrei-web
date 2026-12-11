@@ -236,14 +236,18 @@ describe("the one-line bar (#1174 AC 2)", () => {
   });
 });
 
-describe("the beta line, every language (#1174 AC 3)", () => {
+describe("the beta line, every language (#1174 AC 3, compacted to a pill 2026-12-06)", () => {
   for (const lang of LIVE_LANGS) {
-    it(`${lang}: one line at 375 px, with the link to the explanation`, async () => {
+    it(`${lang}: a closed one-line pill beside the brand, opening to the line and the link to the explanation`, async () => {
       const { ctx, page } = await open(`${base(PORT)}/${lang}`);
-      const box = (await page.locator(".site-head .beta__text").boundingBox())!;
-      expect(box.height, "one line, at 0.75rem and a line height of 1.3").toBeLessThanOrEqual(17);
-      expect(await page.locator(".site-head .beta a").getAttribute("href")).toBe(`${pathFor("connect", lang)}#beta`);
-      expect(await page.locator(".site-head .beta").innerText()).toContain(t(lang, "beta.line"));
+      const pill = page.locator(".site-head .beta-pop__pill");
+      const closedBox = (await pill.boundingBox())!;
+      expect(closedBox.height, "the closed pill is a single short line").toBeLessThanOrEqual(28);
+      expect(await page.locator(".site-head .beta-pop__panel").isVisible()).toBe(false);
+      await pill.click();
+      expect(await page.locator(".site-head .beta-pop__panel").isVisible()).toBe(true);
+      expect(await page.locator(".site-head .beta-pop .beta__text a").getAttribute("href")).toBe(`${pathFor("connect", lang)}#beta`);
+      expect(await page.locator(".site-head .beta-pop .beta__text").innerText()).toContain(t(lang, "beta.line"));
       await ctx.close();
     });
   }

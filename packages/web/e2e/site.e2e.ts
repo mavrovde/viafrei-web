@@ -320,7 +320,7 @@ describe("connect page questions, rendered (#449)", () => {
 
 describe("the beta notice on every page (#471)", () => {
   const unescape = (x: string): string => x.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-  const notice = (body: string): string | null => /<div class="beta" role="note" id="beta-notice">([\s\S]*?)<\/div>/.exec(body)?.[1] ?? null;
+  const notice = (body: string): string | null => /<details class="beta-pop" id="beta-notice">([\s\S]*?)<\/details>/.exec(body)?.[1] ?? null;
   it("read every page of the map in every live language — not nothing", () => {
     expect(html.size).toBe(PAGES.length * LIVE_LANGS.length);
   });

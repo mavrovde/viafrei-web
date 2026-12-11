@@ -84,21 +84,25 @@ const ownIsland = scripts && !place.island ? islandScript({ lang, server: { sour
       <span>{t(lang, "nav.brand")}</span>
       <span class="brand__claim">{t(lang, "nav.claim")}</span>
     </a>
+    {/*
+      The beta notice (#471), compacted to a pill beside the brand (owner redesign, 2026-12-06): the full sentence
+      moves into the disclosure's panel, `<details>` so it opens on tap or Enter with no script; the long paragraph
+      the full-width banner used to print stands here only while opened.
+    */}
+    <details class="beta-pop" id="beta-notice">
+      <summary class="beta-pop__pill" aria-label={t(lang, "beta.label")}>
+        <RoadSign kind="warning" label={t(lang, "beta.sign")} class="beta__sign" />
+        <span class="beta__label">{t(lang, "beta.label")}</span>
+      </summary>
+      <div class="beta-pop__panel" role="note">
+        <p class="beta__text">{t(lang, "beta.line")} <span aria-hidden="true">·</span> <a href={`${pathFor("connect", lang)}#beta`}>{t(lang, "beta.more")}</a></p>
+      </div>
+    </details>
     <nav class="site-nav" aria-label={t(lang, "a11y.mainNav")}>
       {HOME_ANCHORS.map((a) => <a href={onHome || (a === "start" && page === "start") ? `#${a}` : `${home}#${a}`}>{anchorLabel[a]}</a>)}
     </nav>
     <a class="btn btn--primary btn--sm site-head__cta" href={connect} aria-describedby="site-head-cta-desc"><span class="site-head__cta-long">{t(lang, "nav.cta")}</span><span class="site-head__cta-short">{t(lang, "nav.ctaShort")}</span></a><span id="site-head-cta-desc" hidden>{ctaLabel}</span>
     <LanguageList lang={lang} page={page} variant="menu" hrefs={hrefs} />
-  </div>
-  {/*
-    The beta notice (#471), in the page's own language, on every page — since #1153 in the header, once, never in
-    <main>; since #1174 one line, the full text behind the link (the connect page's #beta paragraph, same language). Owner 2026-10-05: drawn as
-    a temporary (yellow) Autobahn sign panel carrying VZ 101 "Gefahrstelle".
-  */}
-  <div class="beta" role="note" id="beta-notice">
-    <div class="wrap"><div class="band band--temporary band--slim"><div class="sign__row"><RoadSign kind="warning" label={t(lang, "beta.sign")} class="beta__sign" /><p class="beta__text">
-      <strong class="beta__label">{t(lang, "beta.label")}</strong> <span class="beta__line">{t(lang, "beta.line")}</span> <span aria-hidden="true">·</span> <a href={`${pathFor("connect", lang)}#beta`}>{t(lang, "beta.more")}</a>
-    </p></div></div></div>
   </div>
   <PlaceBar lang={lang} place={place} q={q} scripts={scripts} fold={fold} closed={foldClosed} />
   {scripts && <script is:inline set:html={headScript} />}{ownIsland !== null && <script is:inline set:html={ownIsland} />}
