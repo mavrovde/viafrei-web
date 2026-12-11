@@ -14,6 +14,9 @@
  *   permit.
  * - Steady state, defaults (fresh 30 s, ahead 10 s, a look every 5 s): each key is asked once its copy is 20–25 s old,
  *   2.4 to 3 calls a minute; 3 keys, so at most 9 calls a minute per API language, in the limiter's `first` lane.
+ * - Failure mode (the API down or refusing): while a key's copy is not fresh, the keeper asks it at most once per fresh
+ *   time (`backoffMs`, default the default rule's 30 s), not at every look: at most 2 calls a minute per key, 6 per
+ *   API language. (Before its copy expires, an ask that failed is made again at the next look: at most 2 more.)
  *
  * Freshness stays the API's: a failed ask leaves the copy as it was, so it goes stale and then to error by the cache's
  * rule (`DEFAULT_RULE.maxStaleMs`) when the API does not answer; nothing is made fresh that the API did not say. A
@@ -56,8 +59,12 @@ const homeReads = (w: { readonly needs: string }): readonly { readonly path: Api
  * left before it is asked again; the keeper looks every `aheadMs / 2`. `forgetMs` (default the default rule's
  * `maxStaleMs`) is how long a language is kept after its last home view. `timer: false` leaves the looks to the caller.
  */
-export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: number; readonly forgetMs?: number; readonly now?: () => number; readonly timer?: boolean } = {}): NationalKeeper {
+export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: number; readonly forgetMs?: number; readonly backoffMs?: number; readonly now?: () => number; readonly timer?: boolean } = {}): NationalKeeper {
   const aheadMs = o.aheadMs ?? KEEP_AHEAD_MS;
+  const backoffMs = o.backoffMs ?? DEFAULT_RULE.freshMs;
+  if (!(backoffMs > 0)) throw new Error("national keeper: the back-off must be above zero");
+  // a key whose last ask left no fresh copy, and when it was asked: not asked again before `backoffMs` has passed
+  const failedAt = new Map<string, number>();
   const forgetMs = o.forgetMs ?? DEFAULT_RULE.maxStaleMs;
   if (!(aheadMs > 0) || !(forgetMs > 0)) throw new Error("national keeper: the ahead time and the forget time must be above zero");
   const now = o.now ?? Date.now;
@@ -69,7 +76,19 @@ export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: nu
     rounds++;
     const t = now();
     for (const [k, w] of watched) if (t - w.seenAt > forgetMs) watched.delete(k);
-    await Promise.all([...watched.values()].flatMap((w) => homeReads(w).map((r) => cache.get(r.path, r.params, { apiLang: w.apiLang, timeoutMs: w.timeoutMs, aheadMs }))));
+    await Promise.all(
+      [...watched.values()].flatMap((w) =>
+        homeReads(w).map(async (r) => {
+          const k = `${w.apiLang}|${r.path}|${JSON.stringify(r.params ?? null)}`;
+          const at = failedAt.get(k);
+          if (at !== undefined && now() - at < backoffMs) return;
+          const asked = now();
+          const a = await cache.get(r.path, r.params, { apiLang: w.apiLang, timeoutMs: w.timeoutMs, aheadMs });
+          if (a.state === "fresh") failedAt.delete(k);
+          else failedAt.set(k, asked);
+        }),
+      ),
+    );
   };
   // one look at a time: a tick while one runs is that look
   const tick = (): Promise<void> => {
@@ -101,6 +120,7 @@ export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: nu
       if (timer !== null) clearInterval(timer);
       timer = null;
       watched.clear();
+      failedAt.clear();
     },
   };
 }

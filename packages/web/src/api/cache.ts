@@ -319,7 +319,10 @@ export const SITE_CACHE_RULES: Readonly<Partial<Record<ApiGetPath, CacheRule>>> 
 export const DEFAULT_BUDGET_BYTES = SETTINGS.apiCacheCeilingBytes;
 /** At most one eviction line a minute per cache; each counts the evictions since the last. */
 export const EVICTION_LOG_INTERVAL_MS = SETTINGS.evictionLogIntervalMs;
-/** The share of a cache's heap budget, percent, its pinned entries may hold together (`ApiCache.pin`). */
+/**
+ * The share of a cache's heap budget, percent, its pinned entries may hold together (`ApiCache.pin`). Pinned entries are
+ * never evicted, so the cache's total held heap can pass its budget by at most this cap.
+ */
 export const PIN_SHARE_PERCENT = SETTINGS.apiCachePinPercent;
 
 /**
@@ -515,7 +518,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       if (pinnedBytes + e.bytes <= pinCapBytes) e.pinned = true;
       else if (o.name !== undefined && now() - pinRefusedLoggedAt >= EVICTION_LOG_INTERVAL_MS) {
         pinRefusedLoggedAt = now();
-        logLine(40, { kind: "api_cache_pin_refused", key: o.name, count: pinnedBytes, cache: cacheFields() }, `api cache: a pinned answer past the pinned share (${String(pinCapBytes)} bytes; count: the bytes pinned), kept evictable`);
+        logLine(40, { kind: "api_cache_pin_refused", key: o.name, pin: { pinnedBytes, capBytes: pinCapBytes }, cache: cacheFields() }, "api cache: a pinned answer past the pinned share, kept evictable");
       }
     }
     let n = 0;

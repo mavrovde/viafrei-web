@@ -13,6 +13,7 @@ import { createNationalKeeper, type NationalKeeper } from "../src/home/national-
 import { readNational } from "../src/home/national.js";
 import { readNow } from "../src/home/germany-now.js";
 import { clearHomeKept } from "../src/lib/home-kept.js";
+import { setLogSink } from "../src/lib/log.js";
 import { EMBEDDED_TILES } from "../src/lib/tiles.js";
 import { API_BASE, createApiMock, exampleOf } from "./api-mock.js";
 
@@ -32,7 +33,7 @@ const keepers: NationalKeeper[] = [];
  * A site cache over the mock, its clock `clock.t`, and a keeper of it with no timer. `/v1/location` and a motorway
  * page's `/v1/motorways?road=…` answer a large body (a crawler's page reads); the home's own reads go to the mock.
  */
-function siteOf(o: { readonly down?: () => boolean; readonly limiter?: ApiLimiter; readonly pinPercent?: number } = {}) {
+function siteOf(o: { readonly down?: () => boolean; readonly limiter?: ApiLimiter; readonly pinPercent?: number; readonly name?: string } = {}) {
   const fail = () => ({ status: 503, body: { type: "about:blank", title: "Service Unavailable", status: 503 } });
   const down = o.down ?? (() => false);
   const m = createApiMock({
@@ -48,7 +49,7 @@ function siteOf(o: { readonly down?: () => boolean; readonly limiter?: ApiLimite
     return m.fetch(url, init);
   };
   const clock = { t: Date.parse("2026-12-11T03:00:00Z") };
-  const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, budgetBytes: BUDGET, now: () => clock.t, ...(o.limiter === undefined ? {} : { limiter: o.limiter }), pinPercent: o.pinPercent ?? PIN_PERCENT });
+  const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, budgetBytes: BUDGET, now: () => clock.t, ...(o.limiter === undefined ? {} : { limiter: o.limiter }), pinPercent: o.pinPercent ?? PIN_PERCENT, ...(o.name === undefined ? {} : { name: o.name }) });
   const keeper = createNationalKeeper(cache, { timer: false, aheadMs: AHEAD, now: () => clock.t, forgetMs: 10 * DEFAULT_RULE.maxStaleMs });
   keepers.push(keeper);
   return { m, cache, clock, keeper };
@@ -112,13 +113,24 @@ describe("the home's national reads in the site cache", () => {
 
   it("caps the pinned entries at their share of the budget: past it an answer is kept evictable", async () => {
     // 1 % of 1 MB = 10 kB: room for some of the home's answers, not all six
-    const { cache, keeper } = siteOf({ pinPercent: 1 });
-    keeper.watch("en", NOW_NEEDS, 2_000);
-    keeper.watch("de", NOW_NEEDS, 2_000);
-    await keeper.tick();
-    expect(cache.stats().entries).toBe(6);
-    expect(cache.stats().pinned).toBeLessThan(6);
-    expect(cache.stats().pinnedBytes).toBeLessThanOrEqual(BUDGET / 100);
+    const lines: string[] = [];
+    const restore = setLogSink((l) => lines.push(l));
+    try {
+      const { cache, keeper } = siteOf({ pinPercent: 1, name: "site" });
+      keeper.watch("en", NOW_NEEDS, 2_000);
+      keeper.watch("de", NOW_NEEDS, 2_000);
+      await keeper.tick();
+      expect(cache.stats().entries).toBe(6);
+      expect(cache.stats().pinned).toBeGreaterThanOrEqual(1);
+      expect(cache.stats().pinned).toBeLessThan(6);
+      expect(cache.stats().pinnedBytes).toBeLessThanOrEqual(BUDGET / 100);
+      // the refused pin is said, with the bytes pinned and the cap
+      const refused = lines.map((l) => JSON.parse(l) as { kind: string; key?: string; pin?: { pinnedBytes: number; capBytes: number } }).filter((l) => l.kind === "api_cache_pin_refused");
+      expect(refused).toHaveLength(1);
+      expect(refused[0]).toMatchObject({ key: "site", pin: { pinnedBytes: cache.stats().pinnedBytes, capBytes: BUDGET / 100 } });
+    } finally {
+      restore();
+    }
   });
 
   it("asks only for a copy near the end of its fresh time: none while it has more than the ahead time left", async () => {
@@ -222,6 +234,33 @@ describe("the home's national reads in the site cache", () => {
     await keeper.tick();
     expect(await readNational(cache, "en", { timeoutMs: 2_000 })).toBeNull();
     expect(await readNow(cache, "en", NOW_NEEDS, { timeoutMs: 2_000 })).toBeNull();
+  });
+
+  it("backs off while the API is down: at most one ask per fresh time per key once its copy is not fresh", async () => {
+    let isDown = false;
+    const { m, clock, keeper } = siteOf({ down: () => isDown });
+    keeper.watch("en", NOW_NEEDS, 2_000);
+    await keeper.tick();
+    isDown = true;
+    // past the copies' fresh time: from here no copy is fresh
+    clock.t += FRESH + 1;
+    const start = homeCalls(m);
+    const minutes = 3;
+    for (let t = 0; t < (minutes * 60_000) / (AHEAD / 2); t++) {
+      await keeper.tick();
+      clock.t += AHEAD / 2;
+    }
+    const perKey = (homeCalls(m) - start) / 3;
+    // one ask per fresh time, the first at once: 180 s / 30 s = 6
+    expect(perKey).toBeLessThanOrEqual((minutes * 60_000) / FRESH);
+    expect(perKey).toBeGreaterThanOrEqual((minutes * 60_000) / FRESH - 1);
+    // the API back: the next ask past the back-off is fresh again, and the looks return to the steady state
+    isDown = false;
+    clock.t += FRESH;
+    await keeper.tick();
+    const back = homeCalls(m);
+    await keeper.tick();
+    expect(homeCalls(m), "a fresh copy again: no ask at the next look").toBe(back);
   });
 
   it("one look at a time: a tick while one runs is that look", async () => {
