@@ -512,7 +512,8 @@ export type MotorwayChargingBar = { readonly filter: ChargingFilter; readonly ci
 /**
  * The road's chargers as the filter bar reads a site (`chargingViewOf`, the charging-options shape): the road's answer
  * states each site's points, their most power and the status counts, so every point carries that power and a state
- * from the counts; the answer names no plugs, so the bar offers none.
+ * from the counts; it names the site's plugs (`plugs`, not each point's), so every point carries them and the bar
+ * offers the plug boxes the road's sites hold.
  */
 function barRowOf(x: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> {
   const st = isObj(x["status"]) ? x["status"] : null;
@@ -524,9 +525,10 @@ function barRowOf(x: Readonly<Record<string, unknown>>): Readonly<Record<string,
     ...Array<string>(num(st["occupied"]) ?? 0).fill(stale ? "stale" : "occupied"),
     ...Array<string>(num(st["outOfOrder"]) ?? 0).fill(stale ? "stale" : "out_of_order"),
   ];
+  const connectors = arr(x["plugs"]).flatMap((p) => (typeof p === "string" ? [{ type: p }] : []));
   const chargePoints = Array.from({ length: Math.max(total, states.length) }, (_, k) => ({
     maxPowerKw: num(x["maxPowerKw"]),
-    connectors: [],
+    connectors,
     availability: states[k] === undefined ? null : { state: states[k], observedAt },
   }));
   return { operator: x["operator"] ?? null, chargePoints };
