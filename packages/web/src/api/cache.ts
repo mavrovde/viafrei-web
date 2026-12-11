@@ -78,6 +78,14 @@ export type CacheRule = {
    * from, a revalidation (304) or a newer copy does not restart it, so it ages out at `maxStaleMs` and is dropped.
    */
   readonly partsOf?: (envelope: ApiEnvelope<unknown>) => Readonly<Record<string, unknown>>;
+  /**
+   * Held only as long as the answer itself says, counted from its generation (`ANSWER_HELD`): its max-age minus its
+   * Age header (the time it has already spent in a cache between the API and the site), never a time of the site's
+   * own on top. An answer that says no-store, names no max-age, or whose Age has reached its max-age is handed on and
+   * not kept, and it ends any copy held before it (the newest replaces the old, never the other way round). A held
+   * copy past its time is never served: no stale copy (`freshMs` and `maxStaleMs` are 0), a failed ask is an error.
+   */
+  readonly holdByAnswer?: true;
 };
 /** A part's last good answer (`CacheRule.partsOf`) and its age. */
 export type HeldPart = { readonly value: unknown; readonly ageMs: number };
@@ -88,6 +96,18 @@ export function cacheControlOf(v: string | null): { readonly noStore: boolean; r
   if (parts.includes("no-store")) return { noStore: true };
   const m = parts.map((x) => /^max-age=(\d+)$/u.exec(x)).find((x) => x !== null);
   return m === undefined || m === null ? { noStore: false } : { noStore: false, maxAgeMs: Number(m[1]) * 1000 };
+}
+/**
+ * The time an answer of a `holdByAnswer` path may be held, ms, from its Cache-Control and Age headers: max-age minus
+ * Age; null (not kept) for no-store, no max-age, or an Age at or past the max-age. An Age that is no whole number of
+ * seconds is read as unknown, so as at the max-age: not kept.
+ */
+export function answerHoldMs(cacheControl: string | null, age: string | null): number | null {
+  const c = cacheControlOf(cacheControl);
+  if (c.noStore || c.maxAgeMs === undefined) return null;
+  const a = age === null ? 0 : /^\d+$/u.test(age.trim()) ? Number(age.trim()) * 1000 : c.maxAgeMs;
+  const hold = c.maxAgeMs - a;
+  return hold > 0 ? hold : null;
 }
 /** A path whose answers are never kept: per visitor, or consent-gated. */
 export type CachePolicy = CacheRule | "never";
@@ -347,16 +367,26 @@ export const ENTRY_OVERHEAD_BYTES = 256;
  * - a visitor's watch (`/v1/watch`) and a visitor's refresh (`/v1/refreshes/{id}`);
  * - the API's live pressure word (`/v1/pressure`), which a copy would hide;
  * - the national fuel board (`/v1/fuel/board`), read on every view of the fuel page (owner 2026-12-08): the API says
- *   private, no-store, and a kept copy would show a price past its time;
+ *   private, no-store, and a kept copy would show a price past its time (the home's national fuel figures,
+ *   `/v1/fuel/national`, are held only as the API's answer says: `ANSWER_HELD`);
  * - the fuel stations along a motorway (`/v1/motorways/{road}/fuel-options`), read for a person's view only: the same.
  */
-export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/board", "/v1/fuel/national", "/v1/motorways/{road}/fuel-options"]);
+export const NEVER_CACHED: ReadonlySet<ApiGetPath> = new Set<ApiGetPath>(["/v1/key", "/v1/watch", "/v1/refreshes/{id}", "/v1/pressure", "/v1/fuel/board", "/v1/motorways/{road}/fuel-options"]);
+/**
+ * Paths held only as long as the API's answer says (`CacheRule.holdByAnswer`), whatever the caller's rules say: the
+ * home's national fuel figures (`/v1/fuel/national`; owner 2026-12-11, the data steward's FB8 amended the same day).
+ * The API answers them no-store today, so today none is kept; once it says `max-age`, the one latest copy is held for
+ * that max-age minus the answer's Age, and the home's keeper refreshes it ahead of its end (`home/national-keeper.ts`).
+ */
+export const ANSWER_HELD: Readonly<Partial<Record<ApiGetPath, CacheRule>>> = {
+  "/v1/fuel/national": { freshMs: 0, maxStaleMs: 0, holdByAnswer: true },
+};
 /** The query parameter that carries a visitor's acceptance of the terms: a read with it is the visitor's own. */
 export const CONSENT_PARAM = "accept_terms";
 
-/** A path's cache class: `never` when no read of it is ever kept, `shared` when its reads may be. */
-export function cacheClassOf(path: ApiGetPath): "shared" | "never" {
-  return NEVER_CACHED.has(path) ? "never" : "shared";
+/** A path's cache class: `never` when no read of it is ever kept, `answer` when only as its answer says, `shared` when its reads may be. */
+export function cacheClassOf(path: ApiGetPath): "shared" | "never" | "answer" {
+  return NEVER_CACHED.has(path) ? "never" : ANSWER_HELD[path] !== undefined ? "answer" : "shared";
 }
 
 export type CachedAnswer<T> =
@@ -440,14 +470,16 @@ export type ApiCache = {
    * per read and API language (`home/national-keeper.ts`); no other key is pinned, so a crawler's never are.
    */
   readonly pin: <P extends ApiGetPath>(path: P, params: ApiParams<P> | undefined, o: { readonly apiLang?: ApiLang }) => void;
+  /** Whether a copy of this exact key is held and still inside its fresh time (the keeper's test for a `holdByAnswer` read). */
+  readonly holds: <P extends ApiGetPath>(path: P, params: ApiParams<P> | undefined, o: { readonly apiLang?: ApiLang }) => boolean;
 };
 
 /** A part's last good answer and when it was read (`CacheRule.partsOf`). */
 type Part = { readonly value: unknown; readonly at: number };
 type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number; readonly parts?: ReadonlyMap<string, Part>; pinned?: true };
 type Read =
-  | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null }
-  | { readonly kind: "not-modified"; readonly cacheControl: string | null }
+  | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null; readonly age: string | null }
+  | { readonly kind: "not-modified"; readonly cacheControl: string | null; readonly age: string | null }
   | { readonly kind: "fail"; readonly refused?: true; readonly retryAfterMs?: number }
   | { readonly kind: "gone"; readonly notFound: boolean };
 
@@ -570,7 +602,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     try {
       const res = await fetchImpl(url, { headers, signal: deadline.signal });
       if (res.status === 429 || res.status === 503) noteApiProblem(`${res.status} ${problemTypeOf(await res.json().catch(() => null))}`);
-      if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", cacheControl: res.headers.get("cache-control") };
+      if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
       if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
       if (res.status === 429) {
         const retryAfterMs = retryAfterMsOf(res.headers.get("retry-after"));
@@ -581,7 +613,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const body: unknown = await res.json();
       if (body === null || typeof body !== "object" || !("data" in body)) return { kind: "fail" };
       const kept = trim(path, body);
-      return { kind: "ok", envelope: kept, etag: res.headers.get("etag"), bytes: Buffer.byteLength(JSON.stringify(kept)), cacheControl: res.headers.get("cache-control") };
+      return { kind: "ok", envelope: kept, etag: res.headers.get("etag"), bytes: Buffer.byteLength(JSON.stringify(kept)), cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
     } catch {
       return { kind: "fail" };
     } finally {
@@ -638,6 +670,16 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const m = rule.honourCacheControl === true ? cacheControlOf(cc).maxAgeMs : undefined;
       return m === undefined ? rule.freshMs : Math.min(rule.freshMs, m);
     };
+    if (r.kind === "ok" && rule.holdByAnswer === true) {
+      // held only as the answer says, from its generation; an answer that may not be held ends the copy before it
+      const hold = answerHoldMs(r.cacheControl, r.age);
+      if (hold === null) {
+        drop(key);
+        return { state: "fresh", envelope: r.envelope, ageMs: 0 };
+      }
+      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes: Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES, freshMs: hold });
+      return { state: "fresh", envelope: r.envelope, ageMs: 0 };
+    }
     if (r.kind === "ok") {
       const before = entries.get(key);
       const after = partsAfter(rule, r.envelope, now(), before?.parts);
@@ -655,6 +697,17 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     }
     const last = entries.get(key);
     if (last === undefined) return { state: "error" };
+    if (r.kind === "not-modified" && rule.holdByAnswer === true) {
+      // the same answer, newly dated by the API: held for what this one says, or no longer
+      const hold = answerHoldMs(r.cacheControl, r.age);
+      if (hold === null) drop(key);
+      else {
+        last.storedAt = now();
+        last.freshMs = hold;
+        touch(key, last);
+      }
+      return { state: "fresh", envelope: last.envelope, ageMs: 0 };
+    }
     if (r.kind === "not-modified") {
       last.storedAt = now();
       last.freshMs = freshOf(r.cacheControl);
@@ -672,7 +725,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     get: async <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, opt: CachedReadOptions): Promise<CachedAnswer<T>> => {
       const url = apiUrlOf(o.baseUrl, path, params, opt.apiLang);
       const timeoutMs = Math.min(opt.timeoutMs ?? maxTimeoutMs, maxTimeoutMs);
-      const policy = o.rules?.[path] ?? defaultRule;
+      const policy = ANSWER_HELD[path] ?? o.rules?.[path] ?? defaultRule;
       const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
       if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
         // a per-visitor read is never the background's: a visitor waits on it
@@ -700,6 +753,10 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     stats: () => ({ entries: entries.size, bytes, budgetBytes, apiCalls, pinned: [...entries.values()].filter((e) => e.pinned === true).length, pinnedBytes }),
     pin: (path, params, opt) => {
       pinnedKeys.add(cacheKey(apiUrlOf(o.baseUrl, path, params, opt.apiLang)));
+    },
+    holds: (path, params, opt) => {
+      const held = entries.get(cacheKey(apiUrlOf(o.baseUrl, path, params, opt.apiLang)));
+      return held !== undefined && now() - held.storedAt <= held.freshMs;
     },
   };
 }

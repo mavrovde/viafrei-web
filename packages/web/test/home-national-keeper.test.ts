@@ -6,9 +6,9 @@
  * does not answer the reads still go stale and then to error by the cache's rule.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_RULE, createApiCache, createApiLimiter, type ApiCache, type ApiLimiter } from "../src/api/cache.js";
+import { DEFAULT_RULE, answerHoldMs, cacheClassOf, createApiCache, createApiLimiter, type ApiCache, type ApiLimiter } from "../src/api/cache.js";
 import type { ApiFetch } from "../src/api/client.js";
-import { NOW_NEEDS, fetchTilesFromApi } from "../src/home/from-api.js";
+import { FUEL_NATIONAL_PATH, NOW_NEEDS, fetchTilesFromApi, readFuelNational } from "../src/home/from-api.js";
 import { createNationalKeeper, type NationalKeeper } from "../src/home/national-keeper.js";
 import { readNational } from "../src/home/national.js";
 import { readNow } from "../src/home/germany-now.js";
@@ -276,5 +276,115 @@ describe("the home's national reads in the site cache", () => {
     await Promise.all([a, b]);
     expect(keeper.rounds()).toBe(1);
     expect(homeCalls(m)).toBe(3);
+  });
+});
+
+/**
+ * The national fuel figures (owner 2026-12-11, FB8 amended): held only as the API's answer says, from its generation
+ * (max-age minus Age), the one latest copy, refreshed ahead of its end by the keeper; under no-store (the API today)
+ * nothing is held and the keeper asks nothing.
+ */
+describe("the national fuel figures, held only as the API's answer says", () => {
+  const FUEL = exampleOf<{ data: unknown; meta: Record<string, unknown> }>("getFuelNational");
+  /** A site cache whose `/v1/fuel/national` answers with `headers()` (body: `body()`), its calls counted; the rest the mock. */
+  function fuelSite(headers: () => Readonly<Record<string, string>>, body: () => unknown = () => FUEL) {
+    const m = createApiMock();
+    let fuelCalls = 0;
+    const fetchImpl: ApiFetch = async (url, init) => {
+      if (new URL(url).pathname !== FUEL_NATIONAL_PATH) return m.fetch(url, init);
+      fuelCalls++;
+      return new Response(JSON.stringify(body()), { status: 200, headers: { "content-type": "application/json", ...headers() } });
+    };
+    const clock = { t: Date.parse("2026-12-11T09:00:00Z") };
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, budgetBytes: BUDGET, now: () => clock.t, pinPercent: PIN_PERCENT });
+    const keeper = createNationalKeeper(cache, { timer: false, aheadMs: AHEAD, now: () => clock.t, forgetMs: 10 * DEFAULT_RULE.maxStaleMs });
+    keepers.push(keeper);
+    return { cache, clock, keeper, calls: () => fuelCalls };
+  }
+  const read = (cache: ApiCache) => readFuelNational(cache, { timeoutMs: 2_000 });
+
+  it("reads the hold from the headers: max-age minus Age; none for no-store, no max-age or an Age at its max-age", () => {
+    expect(answerHoldMs("private, max-age=60", "20")).toBe(40_000);
+    expect(answerHoldMs("private, max-age=60", null)).toBe(60_000);
+    expect(answerHoldMs("private, no-store", null)).toBeNull();
+    expect(answerHoldMs("private", null)).toBeNull();
+    expect(answerHoldMs(null, null)).toBeNull();
+    expect(answerHoldMs("private, max-age=60", "60")).toBeNull();
+    expect(answerHoldMs("private, max-age=60", "61")).toBeNull();
+    expect(answerHoldMs("private, max-age=60", "soon"), "an Age that is no number of seconds: not held").toBeNull();
+    expect(cacheClassOf(FUEL_NATIONAL_PATH)).toBe("answer");
+  });
+
+  it("no-store, as the API answers today: nothing held, every view reads, the keeper asks nothing", async () => {
+    const { cache, clock, keeper, calls } = fuelSite(() => ({ "cache-control": "private, no-store" }));
+    keeper.watch("de", NOW_NEEDS, 2_000);
+    expect((await read(cache))?.grades.length).toBeGreaterThan(0);
+    expect(cache.holds(FUEL_NATIONAL_PATH, undefined, {})).toBe(false);
+    expect((await read(cache))?.grades.length).toBeGreaterThan(0);
+    expect(calls(), "each view asked").toBe(2);
+    for (let i = 0; i < 4; i++) {
+      clock.t += AHEAD / 2;
+      await keeper.tick();
+    }
+    expect(calls(), "the keeper asked nothing").toBe(2);
+  });
+
+  it("the hold ends at max-age minus Age, never later; the held copy's dates pass through unchanged", async () => {
+    const { cache, clock, calls } = fuelSite(() => ({ "cache-control": "private, max-age=60", age: "20" }));
+    const first = await read(cache);
+    const t0 = clock.t;
+    expect(calls()).toBe(1);
+    clock.t = t0 + 40_000;
+    const held = await read(cache);
+    expect(calls(), "held through max-age minus Age").toBe(1);
+    expect(held?.generatedAt).toBe(FUEL.meta["generatedAt"]);
+    expect(held?.grades, "observedAt and every figure as the API gave them").toEqual(first?.grades);
+    clock.t = t0 + 40_001;
+    expect(cache.holds(FUEL_NATIONAL_PATH, undefined, {})).toBe(false);
+    await read(cache);
+    expect(calls(), "past it, asked again: never N on top").toBe(2);
+  });
+
+  it("one copy for every language, the newest replacing the old; a later no-store ends it", async () => {
+    let n = 0;
+    let cc = "private, max-age=60";
+    const { cache, clock, calls } = fuelSite(
+      () => ({ "cache-control": cc }),
+      () => ({ ...FUEL, meta: { ...FUEL.meta, generatedAt: `2026-12-11T09:0${String(n++)}:00Z` } }),
+    );
+    const entries = cache.stats().entries;
+    for (const lang of ["de", "en", "tr"] as const) {
+      clearHomeKept();
+      await fetchTilesFromApi(lang, { cache, keeper: null, timeoutMs: 2_000 });
+    }
+    expect(calls(), "one read for de, en and tr").toBe(1);
+    for (const apiLang of ["de", "en"] as const) expect(cache.holds(FUEL_NATIONAL_PATH, undefined, { apiLang })).toBe(true);
+    // the home's three other reads per API language (de, en) beside the one fuel copy
+    expect(cache.stats().entries - entries).toBe(3 * 2 + 1);
+    clock.t += 61_000;
+    expect((await read(cache))?.generatedAt, "the newer answer replaced the old").toBe("2026-12-11T09:01:00Z");
+    expect(cache.stats().entries - entries, "still one copy").toBe(3 * 2 + 1);
+    cc = "private, no-store";
+    clock.t += 61_000;
+    expect((await read(cache))?.generatedAt).toBe("2026-12-11T09:02:00Z");
+    expect(cache.holds(FUEL_NATIONAL_PATH, undefined, {}), "a no-store answer ends the held copy").toBe(false);
+    expect(cache.stats().entries - entries).toBe(3 * 2);
+  });
+
+  it("the keeper refreshes a held copy ahead of its end; a visitor meanwhile gets the held copy", async () => {
+    const { cache, clock, keeper, calls } = fuelSite(() => ({ "cache-control": "private, max-age=60", age: "0" }));
+    keeper.watch("de", NOW_NEEDS, 2_000);
+    await read(cache);
+    const t0 = clock.t;
+    clock.t = t0 + 60_000 - AHEAD - 1;
+    await keeper.tick();
+    expect(calls(), "more than the ahead time left: not asked").toBe(1);
+    clock.t = t0 + 60_000 - AHEAD + 1;
+    await keeper.tick();
+    expect(calls(), "within the ahead time: asked once").toBe(2);
+    clock.t = t0 + 60_000 + 30_000;
+    expect(cache.holds(FUEL_NATIONAL_PATH, undefined, {}), "the refreshed copy holds past the first one's end").toBe(true);
+    await read(cache);
+    expect(calls(), "the view read the held copy").toBe(2);
   });
 });

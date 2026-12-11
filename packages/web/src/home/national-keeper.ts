@@ -5,7 +5,7 @@
  * waited on a full limiter for them and was refused).
  *
  * - The keeper pins its own keys in the site cache (`ApiCache.pin`): the home's three reads, each with the home's own
- *   query, per API language (de, en) — six keys at most, never a motorway page's `/v1/motorways?road=…` or any
+ *   query, per API language (de, en), and the fuel figures' one key (it takes no `lang`) — seven keys at most, never a motorway page's `/v1/motorways?road=…` or any
  *   other page's. The pinned entries are capped at their share of the budget (`PIN_SHARE_PERCENT`).
  * - Every half of `KEEP_AHEAD_MS` it looks at each key, and asks the API only for a copy with `KEEP_AHEAD_MS` or less
  *   of its fresh time left (`CachedReadOptions.aheadMs`), in the page's own lane, through the cache's single flight.
@@ -18,9 +18,16 @@
  *   time (`backoffMs`, default the default rule's 30 s), not at every look: at most 2 calls a minute per key, 6 per
  *   API language. (Before its copy expires, an ask that failed is made again at the next look: at most 2 more.)
  *
+ * - The national fuel figures (`/v1/fuel/national`, owner 2026-12-11) are the fourth read, held only as the API's
+ *   answer says (`ANSWER_HELD`): for its max-age minus its Age, the one latest copy, the newest replacing the old. The
+ *   keeper asks it only while a copy is held (`ApiCache.holds`), ahead of that copy's end like the others; an answer
+ *   that may not be held (no-store, as the API answers today) leaves none, so the keeper asks nothing and every home
+ *   view reads the figures itself, as before. The path takes no `lang`: one copy serves every language. At a max-age of
+ *   60 s, asked once its copy has 10 s or less left: about one call a minute, while held.
+ *
  * Freshness stays the API's: a failed ask leaves the copy as it was, so it goes stale and then to error by the cache's
  * rule (`DEFAULT_RULE.maxStaleMs`) when the API does not answer; nothing is made fresh that the API did not say. A
- * language no home was rendered in for `maxStaleMs` is no longer asked (its pins stay: six keys at most).
+ * language no home was rendered in for `maxStaleMs` is no longer asked (its pins stay: seven keys at most).
  */
 import { DEFAULT_RULE, type ApiCache } from "../api/cache.js";
 import type { ApiGetPath, ApiLang } from "../api/client.js";
@@ -28,6 +35,7 @@ import { apiLangOf } from "../api/client.js";
 import { SETTINGS } from "../lib/settings.js";
 import type { Lang } from "../site/pages.js";
 import { NOW_PATH } from "./germany-now.js";
+import { FUEL_NATIONAL_PATH } from "./fuel-national-path.js";
 import { MOTORWAYS_PATH, NATIONAL_PATH } from "./national.js";
 
 /** A copy with this much or less of its fresh time left is asked again; the keeper looks every half of it. */
@@ -47,11 +55,15 @@ export type NationalKeeper = {
 
 type Watched = { readonly apiLang: ApiLang; readonly needs: string; readonly timeoutMs: number; seenAt: number };
 
-/** The home's three reads of one API language, as `fetchTilesFromApi` reads them (the same keys). */
-const homeReads = (w: { readonly needs: string }): readonly { readonly path: ApiGetPath; readonly params: never }[] => [
+/**
+ * The home's reads of one API language, as `fetchTilesFromApi` reads them (the same keys). `whileHeld`: asked only
+ * while a copy is held (a read held only as its answer says; never one that answered no-store).
+ */
+const homeReads = (w: { readonly needs: string }): readonly { readonly path: ApiGetPath; readonly params: never; readonly whileHeld?: true }[] => [
   { path: NATIONAL_PATH as ApiGetPath, params: undefined as never },
   { path: NOW_PATH as ApiGetPath, params: { needs: w.needs } as never },
   { path: MOTORWAYS_PATH as ApiGetPath, params: undefined as never },
+  { path: FUEL_NATIONAL_PATH as ApiGetPath, params: undefined as never, whileHeld: true },
 ];
 
 /**
@@ -80,6 +92,7 @@ export function createNationalKeeper(cache: ApiCache, o: { readonly aheadMs?: nu
       [...watched.values()].flatMap((w) =>
         homeReads(w).map(async (r) => {
           const k = `${w.apiLang}|${r.path}|${JSON.stringify(r.params ?? null)}`;
+          if (r.whileHeld === true && !cache.holds(r.path, r.params, { apiLang: w.apiLang })) return;
           const at = failedAt.get(k);
           if (at !== undefined && now() - at < backoffMs) return;
           const asked = now();
