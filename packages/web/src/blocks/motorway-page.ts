@@ -671,7 +671,19 @@ export async function fetchMotorwayPageFromApi(
         });
   const pages = o.pages ?? 1;
   const condP = o.choice === undefined ? readConditionsPages(cache, lang, at, pages, own) : chosenP.then((c) => (c === null ? null : readConditionsPages(cache, lang, { road, ...c.query }, pages, own)));
-  const [chosen, indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
+  // an exit page's Ampel is its one junction's (0.11.7's exit page drew it under the `exit-…` stretch filter, the scope
+  // a crossing's lamp is judged for), so it is the lamp the link to it showed: the API judges that junction's lamp over
+  // all its situations, one row asked; the page's lists stay the road's
+  const exitLampP =
+    o.choice !== undefined || segment === undefined
+      ? Promise.resolve(null)
+      : listP.then((list) => {
+          const js = list === null ? null : choiceJunctionsOf(list.data, road);
+          const c = js === null ? null : choiceOf(js, { stretch: segment });
+          return c === null || c.stretch === null || c.stretch.lo !== c.stretch.hi ? null : readBlock(cache, lang, "/v1/motorways/{road}/conditions", { road, ...c.query, limit: 1 }, t);
+        });
+  const [exitLamp, chosen, indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
+    exitLampP,
     chosenP,
     o.indexed ?? false,
     condP,
@@ -694,12 +706,12 @@ export async function fetchMotorwayPageFromApi(
   // the register answered and holds no such road (an address like /autobahn/a999): no page, the index (today's 301),
   // never the degraded page an unread source gets
   if (list !== null && junctionsOf(list, road) === null && cond === null) return { kind: "not-found" };
-  const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null, o.paging === undefined ? null : { lang, road, exit: o.segment ?? null, open: o.paging.open });
+  const page = renderMotorwayPage(lang, road, { cond, exitLamp, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null, o.paging === undefined ? null : { lang, road, exit: o.segment ?? null, open: o.paging.open });
   return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
 }
 
 /** The reads one page is written from; null where the API answered nothing usable (`lines`: the map's, absent: no map). */
-export type MotorwayReads = { readonly cond: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly ban?: BlockRead | null; readonly lines?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null };
+export type MotorwayReads = { readonly cond: BlockRead | null; /** An exit page's own junction's conditions (its Ampel's scope), one row. */ readonly exitLamp?: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly ban?: BlockRead | null; readonly lines?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null };
 
 type MotorwayWords = (typeof BLOCKS_COPY)[Lang]["mw"];
 
@@ -750,6 +762,8 @@ type LiveHeadInput = {
   readonly kept: boolean;
   /** A stretch or a direction the address chose: the Ampel judges that choice (the digest's `pageAmpel` scope). */
   readonly chosen: boolean;
+  /** An exit page's junction's conditions: its Ampel's lamp and reasons. */
+  readonly ampel?: Conditions | null;
 };
 
 /** The main app's `motorwayCountsText`: "2 Sperrungen · 1 Stau · 4 Baustellen", the warnings only when there are some. */
@@ -1022,7 +1036,8 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const fewerLayers = layers !== null && layers.size < MOTORWAY_LAYERS.length;
   const form = motorwayFilterHtml(lang, road, formJs, formChoice, layers, fewerLayers || (formChoice !== null && (formChoice.stretch !== null || formChoice.dir !== null)), radius);
   const SEARCH = "\u0000mws\u0000";
-  const head = liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale, chosen: chosen !== null && (chosen.stretch !== null || chosen.dir !== null) }, now);
+  const exitAmpel = reads.exitLamp === undefined || reads.exitLamp === null || reads.exitLamp.stale ? null : conditionsOf(reads.exitLamp.data);
+  const head = liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale, chosen: chosen !== null && (chosen.stretch !== null || chosen.dir !== null), ampel: exitAmpel }, now);
   // an exit page's way along the road stands right after the Ampel, which leads the head (today's order)
   const ampelEnd = head.startsWith('<section class="pcard') ? head.indexOf("</section>") + "</section>".length : 0;
   const body =
