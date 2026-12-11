@@ -81,8 +81,8 @@ const RECORDS: Readonly<Record<string, StationRecord>> = {
 const OLD_SLUGS: Readonly<Record<string, string>> = { "koeln-alt": "koeln-hbf" };
 
 /** A planned call (`ScheduledRow` of the fixture's `plan`): its stop group, trip, line, destination, minutes from now, route type, platform, trip number. */
-type Plan = { readonly grp: string; readonly trip: string; readonly line: string; readonly destination: string; readonly aimed: number; readonly routeType: number; readonly platform: string | null; readonly tripShortName: string | null };
-const plan = (grp: string, trip: string, line: string, destination: string, aimed: number, routeType: number, platform: string | null = null, tripShortName: string | null = null): Plan =>
+export type Plan = { readonly grp: string; readonly trip: string; readonly line: string; readonly destination: string; readonly aimed: number; readonly routeType: number; readonly platform: string | null; readonly tripShortName: string | null };
+export const plan = (grp: string, trip: string, line: string, destination: string, aimed: number, routeType: number, platform: string | null = null, tripShortName: string | null = null): Plan =>
   ({ grp, trip, line, destination, aimed, routeType, platform, tripShortName });
 const HBF = "de:05315:11201";
 const BONN_HBF = "de:05314:61101";
@@ -164,7 +164,7 @@ export function withRouteColours(v: unknown): unknown {
   return { ...o, lineColor: c?.lineColor ?? null, lineTextColor: c?.lineTextColor ?? null };
 }
 /** One planned call as a `Departure`: the plan, with the Trip Update its trip has; an arrival names its origin, not a destination. */
-function departure(p: Plan, arrival = false): Record<string, unknown> {
+export function departure(p: Plan, arrival = false): Record<string, unknown> {
   const at = inMin(p.aimed);
   const tu = TRIP_UPDATES[p.trip];
   const rail = p.routeType >= 100 && p.routeType < 200;
@@ -268,12 +268,18 @@ function unitsData(name: string, all: readonly { readonly state: string }[], lim
   return { station: { name }, facilities: all.slice(0, limit), counts: { active: n("active"), inactive: n("inactive"), unknown: n("unknown") }, platforms: null };
 }
 
-/** GET /v1/stations/{stationId}/departures: the record's board (or its arrivals), its choices, narrowed by the person's choices; null for no record. */
-export function stationDepartures(id: string, q: URLSearchParams): Record<string, unknown> | null {
+/**
+ * GET /v1/stations/{stationId}/departures: the record's board (or its arrivals), its choices, narrowed by the person's
+ * choices; null for no record. `windowed`: only the calls inside the asked window (`duration_min`, 60 by default), as
+ * the digest's board statement read them (`real-digest.ts` at v0.11.7, `planAnswer`: the window `[$4, $5)`); the rich
+ * world lists the whole plan.
+ */
+export function stationDepartures(id: string, q: URLSearchParams, o: { readonly windowed?: boolean } = {}): Record<string, unknown> | null {
   const r = recordOf(id);
   if (r === null) return null;
   const b = BOARDS[r.slug] ?? { dep: [], arr: [], stop: r.ifopt ?? r.station_no };
-  const rows = [...(q.get("direction") === "arrivals" ? b.arr : b.dep)].sort((x, y) => x.aimed - y.aimed || x.line.localeCompare(y.line));
+  const span = Number(q.get("duration_min") ?? "60");
+  const rows = [...(q.get("direction") === "arrivals" ? b.arr : b.dep)].filter((p) => o.windowed !== true || (p.aimed >= 0 && p.aimed < span)).sort((x, y) => x.aimed - y.aimed || x.line.localeCompare(y.line));
   const keep = (p: Plan): boolean =>
     (q.get("platform") === null || p.platform === q.get("platform")) &&
     (q.get("line") === null || p.line === q.get("line")) &&
@@ -305,7 +311,7 @@ export function stationDepartures(id: string, q: URLSearchParams): Record<string
           travel: [...count(rows, (p) => travelOf(p.routeType))].map(([mode, n]) => ({ mode, n })),
         };
   const from = NOW;
-  const until = inMin(Number(q.get("duration_min") ?? "60"));
+  const until = inMin(span);
   return {
     station: { id: `1:${b.stop}`, name: r.name, location: { lat: r.lat, lon: r.lon }, stopCode: b.stop, stopIds: [`${b.stop}:1:1`], slug: r.slug },
     window: { from: iso(from), fromLocal: berlin(from), until: iso(until), untilLocal: berlin(until), matched: kept.length, matchedAll: rows.length, dropped: [], timetableUntil: iso(inMin(3 * 1440)), timetableLoadedAt: ago(8 * 60), choices },
