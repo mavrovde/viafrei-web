@@ -150,8 +150,8 @@ const placeKindOf = (rt: number): string => (rt === 3 || rt === 700 || rt === 71
 /**
  * Release B (96a85c80): every departure row carries its route's GTFS colours, "#RRGGBB" upper case or null, the key
  * always present. BVG's U7 states its blue with white text (the VBB timetable's route_color); the world's other routes
- * state none. Every answer the stand-in serves carries them (`withRouteColours`); a row that already states its
- * colours (the world's Köln trams and buses) keeps them.
+ * state none. Every answer the stand-in serves carries them (`withRouteColours`); a row that already states a colour
+ * (the world's Köln trams and buses) keeps it, a row whose recording says none (null) is given its route's.
  */
 const ROUTE_COLOURS: Readonly<Record<string, { readonly lineColor: string; readonly lineTextColor: string }>> = { U7: { lineColor: "#0065AE", lineTextColor: "#FFFFFF" } };
 /** Every departure row of an answer (an object with `plannedAt` and `line`) with Release B's route colours. */
@@ -159,7 +159,7 @@ export function withRouteColours(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(withRouteColours);
   if (typeof v !== "object" || v === null) return v;
   const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withRouteColours(x)]));
-  if (typeof o["plannedAt"] !== "string" || !("line" in o) || "lineColor" in o) return o;
+  if (typeof o["plannedAt"] !== "string" || !("line" in o) || typeof o["lineColor"] === "string") return o;
   const c = typeof o["line"] === "string" ? ROUTE_COLOURS[o["line"]] : undefined;
   return { ...o, lineColor: c?.lineColor ?? null, lineTextColor: c?.lineTextColor ?? null };
 }
