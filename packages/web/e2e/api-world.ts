@@ -184,7 +184,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const road = mw[1]!;
     // the read is the half-hourly check's, made just now as prod's is: its Stand is the request's own time, never the
     // contract example's recorded day (the shell renders on the real clock)
-    if (mw[2] === "conditions") return { data: conditions(road), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: { ...NO_NOTES, asOf: new Date().toISOString() } };
+    if (mw[2] === "conditions") return { data: conditions(road), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: { ...NO_NOTES, asOf: new Date().toISOString(), generatedAt: new Date().toISOString() } };
     // the A10 (Brandenburg) has no Baden-Württemberg standing detour and no Hamburg one: its detours part answers empty,
     // never the contract example's A101 rows
     if (mw[2] === "along" && road === "A10") return { merge: true, data: { detours: { outcome: "ok", standing: [], items: [] } } };

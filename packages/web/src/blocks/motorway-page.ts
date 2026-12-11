@@ -612,6 +612,9 @@ export async function fetchMotorwayPageFromApi(
     exitP,
     banP,
   ]);
+  // the register answered and holds no such road (an address like /autobahn/a999): no page, the index (today's 301),
+  // never the degraded page an unread source gets
+  if (list !== null && junctionsOf(list, road) === null && cond === null) return { kind: "not-found" };
   const page = renderMotorwayPage(lang, road, { cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null);
   return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
 }

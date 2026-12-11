@@ -113,7 +113,8 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
   // an exit page's robots: index exactly when the API's exit catalogue lists it (the exit file's list), read beside the page
   const r = await fetchMotorwayPageFromApi(lang, road, api.cache, { ...timeout, ...(find === null || find === "" ? {} : { find }), ...(exit === null ? {} : { segment: exit, indexed: exitListed(api.catalogue, road, exit, api.timeoutMs) }) });
   if (r.kind === "unavailable") return { kind: "unavailable" };
-  if (r.kind === "not-found") return { kind: "redirect", to: motorwayPath(lang, road) };
+  // an exit the road does not hold is the road's page; a road the register does not hold is the index
+  if (r.kind === "not-found") return { kind: "redirect", to: exit === null ? pathFor("motorways", lang) : motorwayPath(lang, road) };
   // the exit's place cards from the API too, read at its junction's point once the page named it
   const area = r.exit === undefined ? undefined : await exitArea(lang, `${r.exit.lat.toFixed(5)},${r.exit.lon.toFixed(5)}`, `${road} ${r.exit.name}`, api, timeout);
   const path = exit === null ? motorwayPath(lang, road) : motorwayExitPath(lang, road, exit);
