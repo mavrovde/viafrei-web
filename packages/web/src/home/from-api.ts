@@ -15,6 +15,7 @@
  *
  * The home's only source (the site reads no digest).
  */
+import { HOME_PINNED, nationalKeeperOf } from "./national-keeper.js";
 import { createApiCache, SITE_CACHE_RULES, siteApiLimiter, type ApiCache } from "../api/cache.js";
 import { trimSiteAnswer } from "../api/trim.js";
 import { EMBEDDED_TILES, FACTS, errorTile, withKept, type EmbeddedTileId, type FactId, type PageTiles, type TileResult } from "../lib/tiles.js";
@@ -27,7 +28,7 @@ let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
 /** The one site cache per API origin, for the life of the process. */
 export function siteApiCache(apiUrl: string): ApiCache {
-  if (shared?.url !== apiUrl) shared = { url: apiUrl, cache: createApiCache({ baseUrl: apiUrl, name: "site", rules: SITE_CACHE_RULES, limiter: siteApiLimiter(), trim: trimSiteAnswer }) };
+  if (shared?.url !== apiUrl) shared = { url: apiUrl, cache: createApiCache({ baseUrl: apiUrl, name: "site", rules: SITE_CACHE_RULES, limiter: siteApiLimiter(), trim: trimSiteAnswer, pinned: HOME_PINNED }) };
   return shared.cache;
 }
 
@@ -93,6 +94,8 @@ export function fuelFromApi(lang: Lang, n: FuelNational | null): TileResult {
 /** Every home tile, fact and the transit slot from the API's answers, a missing one answered from the kept copy. */
 export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<PageTiles> {
   const t = { timeoutMs: o.timeoutMs };
+  // the national reads are kept fresh ahead of expiry from now on (`home/national-keeper.ts`): a later view finds them held
+  nationalKeeperOf(o.cache).watch(lang, NOW_NEEDS, o.timeoutMs);
   const [national, now, motorways, fuel] = await Promise.all([
     readNational(o.cache, lang, t),
     readNow(o.cache, lang, NOW_NEEDS, t),

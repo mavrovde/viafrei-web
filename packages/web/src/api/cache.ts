@@ -378,6 +378,11 @@ export type CachedReadOptions = {
   readonly first?: boolean;
   /** The API permits the read costs at the key's admission (`ApiLimiter`; default 1): the bundled cards' share. */
   readonly permits?: number;
+  /**
+   * A refresh ahead of expiry (the home's national reads, `home/national-keeper.ts`): the API is asked even while the
+   * held copy is fresh (with its ETag), in the page's own lane; a failed ask leaves the held copy as it was.
+   */
+  readonly ahead?: boolean;
 };
 
 export type ApiCacheOptions = {
@@ -411,6 +416,11 @@ export type ApiCacheOptions = {
   readonly background?: boolean;
   /** The calls in flight of the cache's own limiter, when it is handed none (default `API_MAX_IN_FLIGHT`). */
   readonly maxInFlight?: number;
+  /**
+   * The paths whose answers the heap budget never evicts (the home's national reads): a crawler's burst of other pages
+   * fills the budget with its own entries, which then go first. Their few keys (one per language) are counted in the budget.
+   */
+  readonly pinned?: ReadonlySet<ApiGetPath>;
   /** What of an answer of `path` is kept and handed on (default: all of it). It must keep what every reader of `path` reads. */
   readonly trim?: (path: ApiGetPath, envelope: ApiEnvelope<unknown>) => ApiEnvelope<unknown>;
 };
@@ -422,7 +432,7 @@ export type ApiCache = {
 
 /** A part's last good answer and when it was read (`CacheRule.partsOf`). */
 type Part = { readonly value: unknown; readonly at: number };
-type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number; readonly parts?: ReadonlyMap<string, Part> };
+type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number; readonly parts?: ReadonlyMap<string, Part>; readonly pinned?: true };
 type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null }
   | { readonly kind: "not-modified"; readonly cacheControl: string | null }
@@ -485,8 +495,10 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     drop(key);
     if (e.bytes > budgetBytes) return;
     let n = 0;
-    for (const oldest of entries.keys()) {
+    // least recently used first; a pinned entry (`ApiCacheOptions.pinned`) is never evicted
+    for (const [oldest, held] of entries) {
       if (bytes + e.bytes <= budgetBytes) break;
+      if (held.pinned === true) continue;
       drop(oldest);
       n++;
     }
@@ -571,9 +583,9 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     return { parts: out };
   };
 
-  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, essential: boolean, first: boolean, permits: number): Promise<CachedAnswer<unknown>> => {
+  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, essential: boolean, first: boolean, permits: number, ahead = false): Promise<CachedAnswer<unknown>> => {
     const held = entries.get(key);
-    if (held !== undefined && now() - held.storedAt <= held.freshMs) {
+    if (!ahead && held !== undefined && now() - held.storedAt <= held.freshMs) {
       touch(key, held);
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt, ...partsNow(rule, held.parts) };
     }
@@ -604,7 +616,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const ownParts = rule.partsOf === undefined ? 0 : Object.keys(rule.partsOf(r.envelope)).length;
       if (rule.honourCacheControl === true && cacheControlOf(r.cacheControl).noStore && ownParts === 0) return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
       const bytes = Math.ceil(r.bytes * HEAP_FACTOR) + key.length * 2 + ENTRY_OVERHEAD_BYTES + (after?.bytes ?? 0);
-      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes, freshMs: freshOf(r.cacheControl), ...(after === undefined ? {} : { parts: after.parts }) });
+      store(key, { envelope: r.envelope, etag: r.etag, storedAt: now(), bytes, freshMs: freshOf(r.cacheControl), ...(after === undefined ? {} : { parts: after.parts }), ...(o.pinned?.has(path) === true ? { pinned: true as const } : {}) });
       return { state: "fresh", envelope: r.envelope, ageMs: 0, ...partsNow(rule, after?.parts) };
     }
     if (r.kind === "gone") {
@@ -621,6 +633,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return { state: "fresh", envelope: last.envelope, ageMs: 0, ...partsNow(rule, last.parts) };
     }
     const age = now() - last.storedAt;
+    // an ahead refresh that failed leaves a copy still inside its fresh time fresh (a visitor who joined it gets that copy)
+    if (ahead && age <= last.freshMs) return { state: "fresh", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) };
     return age <= rule.maxStaleMs ? { state: "stale", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) } : { state: "error" };
   };
 
@@ -639,7 +653,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       const key = cacheKey(url);
       const running = inflight.get(key);
       if (running !== undefined) return (await running) as CachedAnswer<T>;
-      const p = answer(key, url, path, policy, timeoutMs, opt.essential === true, opt.first === true, opt.permits ?? 1).finally(() => inflight.delete(key));
+      // an ahead refresh is the page's own read, so it starts before the cards' when calls queue
+      const p = answer(key, url, path, policy, timeoutMs, opt.essential === true, opt.first === true || opt.ahead === true, opt.permits ?? 1, opt.ahead === true).finally(() => inflight.delete(key));
       inflight.set(key, p);
       return (await p) as CachedAnswer<T>;
     },
