@@ -110,7 +110,7 @@ describe("#1187 the place pill stays the visitor's place on every page type", ()
     // a position is no choice: on the motorway its "around you" names the stretch by the nearest junction's town (#1198),
     // the API's around answer for this position names it (the stand-in's world: the A7's nearest junction to it), asked
     // as the page asks it; the pill says that name, never one of its own
-    const around = (await (await fetch(`${api.url}/v1/motorways/A7/around?at=${String(STREET.lat)},${String(STREET.lon)}&radius_m=25000&how=gps`)).json()) as { data: { place: { name: string } } };
+    const around = (await (await fetch(`${api.url}/v1/motorways/A7/around?at=${String(STREET.lat)},${String(STREET.lon)}&radius_m=25000&how=browser`)).json()) as { data: { place: { name: string } } };
     expect(around.data.place.name).not.toBe("");
     await sameEverywhere(page, label, how, around.data.place.name);
     await ctx.close();
