@@ -1,7 +1,8 @@
 /**
  * The fuel board from viafrei-api (`blocks/fuel-board.ts`): the answer's shape is checked before anything of it is
  * shown, no price stands without the Tankerkönig line and the MTS-K note, the BKG line keeps its prescribed links, a town
- * is linked only by the page the answer names, and the board is read on every view and never kept by the site.
+ * is linked only by the page the answer names, and the board is held only as the API's answer says (under no-store,
+ * read on every view and never kept by the site).
  * FIXTURE: `fixtures/fuel-board.json` (its `_about`), each case with its one SYNTHETIC change named.
  */
 import { all, first, text, type El } from "@viafrei/design/testing";
@@ -324,10 +325,10 @@ describe("the tile", () => {
   });
 });
 
-describe("read on every view, never kept", () => {
-  it("the board is a never-kept path", () => {
-    expect(NEVER_CACHED.has(FUEL_BOARD_PATH)).toBe(true);
-    expect(cacheClassOf(FUEL_BOARD_PATH)).toBe("never");
+describe("held only as its answer says; under no-store read on every view, never kept", () => {
+  it("the board is held only as its answer says (owner 2026-12-11, FB8 amended): no longer a never-kept path", () => {
+    expect(NEVER_CACHED.has(FUEL_BOARD_PATH)).toBe(false);
+    expect(cacheClassOf(FUEL_BOARD_PATH)).toBe("answer");
   });
 
   it("the stale time is the setting, today's 3600 s", () => {
@@ -340,8 +341,8 @@ describe("read on every view, never kept", () => {
     return { m, cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) };
   };
 
-  it("two views, two reads; the board takes no parameter, the language is the site's own words", async () => {
-    const { m, cache } = reading(() => ({ status: 200, body: FIXTURE }));
+  it("no-store: two views, two reads; the board takes no parameter, the language is the site's own words", async () => {
+    const { m, cache } = reading(() => ({ status: 200, body: FIXTURE, headers: { "cache-control": "private, no-store" } }));
     const one = await fuelBoardFromApi(cache, "de", { timeoutMs: 1000 });
     const two = await fuelBoardFromApi(cache, "fr", { timeoutMs: 1000 });
     expect(one).toContain('id="tile-fuel"');

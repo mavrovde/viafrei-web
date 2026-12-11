@@ -369,3 +369,31 @@ describe("the coach places' and bays' facts: today's reading of the publisher's 
     expect(streetParkingFactsOf(null, { vehicles: "", max_minutes: 1.5 }, 2)).toEqual({ rules: [], maxMinutes: null, vehicles: null, bays: 2 });
   });
 });
+
+describe("the motorways card's lamps and the first screen's road links (coordinator 2026-12-11)", () => {
+  const nearbyEnv = envOf("listNearby");
+  const junctions = (nearbyEnv.data as { junctions: readonly { road: string | null }[] }).junctions;
+  const roads = [...new Set(junctions.flatMap((j) => (j.road !== null && /^A\d{1,3}$/u.test(j.road) ? [j.road] : [])))];
+  const withMotorways = (motorways: unknown) => read("listNearby", { ...(nearbyEnv.data as object), motorways });
+  const lis = (html: string): readonly string[] => cardIn(html, "motorways").split("<li>").slice(1);
+
+  it("each listed motorway carries its road's lamp as the 0.11.7 dot, grey when the answer lists the road without one", () => {
+    expect(roads.length).toBeGreaterThan(0);
+    const [first, ...rest] = roads;
+    const html = pageOf({ nearby: withMotorways([{ road: first, junction: {}, motorway: { road: first, lamp: "red" }, sourceFamily: "osm" }, ...rest.map((r) => ({ road: r, junction: {}, sourceFamily: "osm" }))]) });
+    const firstRow = lis(html).find((x) => x.includes(`>${first!}</a>`))!;
+    expect(firstRow).toContain('class="mw-lamp mw-lamp--red"><span class="mw-lamp__dot" aria-hidden="true">');
+    for (const r of rest) expect(lis(html).find((x) => x.includes(`>${r}</a>`)), `${r}: no catalogue row, the grey lamp`).toContain("mw-lamp--grey");
+  });
+
+  it("an answer that carries no motorways (a read that did not ask them) draws no lamp", () => {
+    expect(cardIn(pageOf({ nearby: read("listNearby", nearbyEnv.data) }), "motorways")).not.toContain("mw-lamp");
+  });
+
+  it("every first-screen road link names an anchor the page carries", () => {
+    const html = pageOf({ at: DOM, roads: read("listRoadConditions", envOf("listRoadConditions").data), nearby: read("listNearby", nearbyEnv.data) });
+    const hrefs = [...html.matchAll(/class="mw-in" href="#([^"]+)"/gu)].map((m) => m[1]!);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const id of hrefs) expect(html, `#${id}`).toContain(`id="${id}"`);
+  });
+});

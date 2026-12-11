@@ -118,7 +118,7 @@ describe("#1153 the markup: one search, in the header, on every page of the map 
   });
   it("one combobox with one label", () => {
     for (const s of pages()) {
-      for (const c of all(s.html, '[role="combobox"]')) expect(["place-hq", "station-top-q", "station-q"], s.path).toContain(c.attrs.id);
+      for (const c of all(s.html, '[role="combobox"]')) expect(["place-hq", "station-top-q", "station-q", "pcard-station-board-to"], s.path).toContain(c.attrs.id);
       expect(all(s.html, 'header [role="combobox"]#place-hq').length, s.path).toBe(1);
       expect(all(s.html, 'label[for="place-hq"]').length, s.path).toBe(1);
     }

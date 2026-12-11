@@ -6,7 +6,9 @@
  * does not answer the reads still go stale and then to error by the cache's rule.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_RULE, createApiCache, createApiLimiter, type ApiCache, type ApiLimiter } from "../src/api/cache.js";
+import { DEFAULT_RULE, answerHoldMs, cacheClassOf, createApiCache, createApiLimiter, type ApiCache, type ApiLimiter } from "../src/api/cache.js";
+import { FUEL_BOARD_PATH, fuelBoardFromApi } from "../src/blocks/fuel-board.js";
+import { FIXTURE } from "./fuel-board-report.js";
 import type { ApiFetch } from "../src/api/client.js";
 import { NOW_NEEDS, fetchTilesFromApi } from "../src/home/from-api.js";
 import { createNationalKeeper, type NationalKeeper } from "../src/home/national-keeper.js";
@@ -276,5 +278,117 @@ describe("the home's national reads in the site cache", () => {
     await Promise.all([a, b]);
     expect(keeper.rounds()).toBe(1);
     expect(homeCalls(m)).toBe(3);
+  });
+});
+
+/**
+ * The fuel page's national board (owner 2026-12-11, FB8 amended): held only as the API's answer says, from its
+ * generation (max-age minus Age), the one latest copy, refreshed ahead of its end by the keeper; under no-store (the
+ * API today) nothing is held and the keeper asks nothing.
+ */
+describe("the fuel board, held only as the API's answer says", () => {
+  // the fuel board's own fixture (`fixtures/fuel-board.json`), whose ruling lines let the page render it
+  const BOARD = structuredClone(FIXTURE) as { data: unknown; meta: Record<string, unknown> };
+  /** A site cache whose `/v1/fuel/board` answers with `headers()` (body: `body()`), its calls counted; the rest the mock. */
+  function boardSite(headers: () => Readonly<Record<string, string>>, body: () => unknown = () => BOARD) {
+    const m = createApiMock();
+    let boardCalls = 0;
+    const fetchImpl: ApiFetch = async (url, init) => {
+      if (new URL(url).pathname !== FUEL_BOARD_PATH) return m.fetch(url, init);
+      boardCalls++;
+      return new Response(JSON.stringify(body()), { status: 200, headers: { "content-type": "application/json", ...headers() } });
+    };
+    const clock = { t: Date.parse("2026-12-11T09:00:00Z") };
+    const cache = createApiCache({ baseUrl: API_BASE, fetchImpl, env: {}, budgetBytes: BUDGET, now: () => clock.t, pinPercent: PIN_PERCENT });
+    const keeper = createNationalKeeper(cache, { timer: false, aheadMs: AHEAD, now: () => clock.t, forgetMs: 10 * DEFAULT_RULE.maxStaleMs });
+    keepers.push(keeper);
+    return { cache, clock, keeper, calls: () => boardCalls };
+  }
+  const view = (cache: ApiCache, keeper: NationalKeeper | null, lang: "de" | "en" | "tr" = "de") => fuelBoardFromApi(cache, lang, { timeoutMs: 2_000, keeper });
+  const held = (cache: ApiCache) => cache.holds(FUEL_BOARD_PATH, undefined, {});
+
+  it("reads the hold from the headers: max-age minus Age; none for no-store, no max-age or an Age at its max-age", () => {
+    expect(answerHoldMs("private, max-age=60", "20")).toBe(40_000);
+    expect(answerHoldMs("private, max-age=60", null)).toBe(60_000);
+    expect(answerHoldMs("private, no-store", null)).toBeNull();
+    expect(answerHoldMs("private", null)).toBeNull();
+    expect(answerHoldMs(null, null)).toBeNull();
+    expect(answerHoldMs("private, max-age=60", "60")).toBeNull();
+    expect(answerHoldMs("private, max-age=60", "61")).toBeNull();
+    expect(answerHoldMs("private, max-age=60", "soon"), "an Age that is no number of seconds: not held").toBeNull();
+    expect(cacheClassOf(FUEL_BOARD_PATH)).toBe("answer");
+    expect(cacheClassOf("/v1/fuel/national"), "the home's fuel figures stay never kept").toBe("never");
+  });
+
+  it("no-store, as the API answers today: nothing held, every view reads, the keeper asks nothing", async () => {
+    const { cache, clock, keeper, calls } = boardSite(() => ({ "cache-control": "private, no-store" }));
+    expect(await view(cache, keeper)).toContain('id="tile-fuel"');
+    expect(held(cache)).toBe(false);
+    expect(await view(cache, keeper)).toContain('id="tile-fuel"');
+    expect(calls(), "each view asked").toBe(2);
+    for (let i = 0; i < 4; i++) {
+      clock.t += AHEAD / 2;
+      await keeper.tick();
+    }
+    expect(calls(), "the keeper asked nothing").toBe(2);
+  });
+
+  it("the hold ends at max-age minus Age, never later; the held copy is the API's answer unchanged", async () => {
+    const { cache, clock, calls } = boardSite(() => ({ "cache-control": "private, max-age=60", age: "20" }));
+    const first = await view(cache, null);
+    const t0 = clock.t;
+    expect(calls()).toBe(1);
+    clock.t = t0 + 40_000;
+    expect(await view(cache, null), "the same board, its rows' times and current as they came").toBe(first);
+    const env = await cache.get<unknown>(FUEL_BOARD_PATH, undefined, { timeoutMs: 2_000 });
+    expect(env.state === "fresh" ? env.envelope : null, "generatedAt, observedAt and current unchanged").toEqual(BOARD);
+    expect(calls(), "held through max-age minus Age").toBe(1);
+    clock.t = t0 + 40_001;
+    expect(held(cache)).toBe(false);
+    await view(cache, null);
+    expect(calls(), "past it, asked again: never N on top").toBe(2);
+  });
+
+  it("one copy for every language, the newest replacing the old; a later no-store ends it", async () => {
+    let n = 0;
+    let cc = "private, max-age=60";
+    const { cache, clock, calls } = boardSite(
+      () => ({ "cache-control": cc }),
+      () => ({ ...BOARD, meta: { ...BOARD.meta, generatedAt: `2026-12-11T09:0${String(n++)}:00Z` } }),
+    );
+    const generatedAt = async (): Promise<unknown> => {
+      const a = await cache.get<unknown>(FUEL_BOARD_PATH, undefined, { timeoutMs: 2_000 });
+      return a.state === "fresh" ? a.envelope.meta?.["generatedAt"] : null;
+    };
+    for (const lang of ["de", "en", "tr"] as const) await view(cache, null, lang);
+    expect(calls(), "one read for de, en and tr").toBe(1);
+    expect(cache.stats().entries, "one copy").toBe(1);
+    clock.t += 61_000;
+    await view(cache, null, "en");
+    expect(await generatedAt(), "the newer answer replaced the old").toBe("2026-12-11T09:01:00Z");
+    expect(cache.stats().entries, "still one copy").toBe(1);
+    cc = "private, no-store";
+    clock.t += 61_000;
+    await view(cache, null);
+    expect(held(cache), "a no-store answer ends the held copy").toBe(false);
+    expect(cache.stats().entries).toBe(0);
+  });
+
+  it("the keeper refreshes a held copy ahead of its end; a view meanwhile gets the held copy", async () => {
+    const { cache, clock, keeper, calls } = boardSite(() => ({ "cache-control": "private, max-age=60", age: "0" }));
+    await view(cache, keeper);
+    expect(keeper.kept()).toContain(`held|${FUEL_BOARD_PATH}`);
+    const t0 = clock.t;
+    clock.t = t0 + 60_000 - AHEAD - 1;
+    await keeper.tick();
+    expect(calls(), "more than the ahead time left: not asked").toBe(1);
+    clock.t = t0 + 60_000 - AHEAD + 1;
+    await keeper.tick();
+    expect(calls(), "within the ahead time: asked once").toBe(2);
+    clock.t = t0 + 60_000 + 30_000;
+    expect(held(cache), "the refreshed copy holds past the first one's end").toBe(true);
+    await view(cache, keeper);
+    expect(calls(), "the view read the held copy").toBe(2);
+    expect(cache.stats().pinned, "the board's one key pinned").toBe(1);
   });
 });
