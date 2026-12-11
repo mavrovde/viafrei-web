@@ -18,7 +18,7 @@ import { EMBEDDED_TILES, type TileFetchOptions } from "../src/lib/tiles.js";
 import { API_BASE, createApiMock, exampleOf } from "./api-mock.js";
 
 /** 0.11.10 reads the fuel tile from the digest: here none answers, so that tile is its error state (not judged below). */
-const NO_DIGEST: TileFetchOptions = { baseUrl: "http://digest.test", timeoutMs: 200, fetchImpl: (async () => { throw new Error("no digest in this test"); }) as never };
+const NO_DIGEST: TileFetchOptions = { baseUrl: "http://digest.test", timeoutMs: 200, fetchImpl: (() => Promise.reject(new Error("no digest in this test"))) as never };
 const HOME_OPS = ["getGermanyNow", "getNationalSummary", "listMotorways"];
 const BUDGET = 1_000_000;
 /** The pinned share the tests' small budget needs for the home's six answers (production's budget is ~64 MB at 5 %). */

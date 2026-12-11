@@ -49,9 +49,9 @@ type Watched = { readonly apiLang: ApiLang; readonly needs: string; readonly tim
 
 /** The home's three reads of one API language, as `fetchTilesFromApi` reads them (the same keys). */
 const homeReads = (w: { readonly needs: string }): readonly { readonly path: ApiGetPath; readonly params: never }[] => [
-  { path: NATIONAL_PATH as ApiGetPath, params: undefined as never },
-  { path: NOW_PATH as ApiGetPath, params: { needs: w.needs } as never },
-  { path: MOTORWAYS_PATH as ApiGetPath, params: undefined as never },
+  { path: NATIONAL_PATH, params: undefined as never },
+  { path: NOW_PATH, params: { needs: w.needs } as never },
+  { path: MOTORWAYS_PATH, params: undefined as never },
 ];
 
 /**
