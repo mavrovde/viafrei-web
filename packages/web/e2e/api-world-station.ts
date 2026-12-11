@@ -187,7 +187,7 @@ export function stationPage(id: string): Record<string, unknown> | null {
   const at = ago(1);
   const register = r.timetable ? ["delfi_static"] : ["db_stada"];
   const units = r.slug === "koeln-hbf" ? KOELN_LIFTS.map(fastaUnit) : r.slug === "koeln-neumarkt" ? NEUMARKT_KVB.map(kvbUnit) : [];
-  const board = (BOARDS[r.slug]?.dep ?? []).slice(0, 1).map(departure);
+  const board = (BOARDS[r.slug]?.dep ?? []).slice(0, 1).map((p) => departure(p));
   return {
     pageUrl: null,
     odblOffer: null,
@@ -366,7 +366,7 @@ export function stopBoards(q: URLSearchParams): Record<string, unknown> | undefi
     stops: placed.map(({ s, m }) => ({
       id: `1:${s.id}:1:1`, name: s.name, stopId: `${s.id}:1:1`, distanceM: m, slug: s.slug,
       location: stopPoint(s),
-      departures: plansOf(s).filter((x) => own || (x.aimed >= from && x.aimed <= from + duration)).sort((x, y) => x.aimed - y.aimed).slice(0, per).map(departure),
+      departures: plansOf(s).filter((x) => own || (x.aimed >= from && x.aimed <= from + duration)).sort((x, y) => x.aimed - y.aimed).slice(0, per).map((p) => departure(p)),
       lines: s.lines,
       alerts: s.id === "de:05315:12001" ? [{ header: BRESLAUER_ALERT, lines: ["132"], until: iso(inMin(3 * 1440)) }] : [],
       // Release B (`include=survey`): the step-free survey's counts at the stop; absent when not asked or none lists it

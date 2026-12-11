@@ -57,27 +57,35 @@ function pointOf(at: string | null): Point | null {
 // ------------------------------------------------------------------------------------------------- roads
 
 /** One v0.11.7 road row (`roadRow`, lines 755–768): since 300 min ago (`ago(300)`), until in four days (`inMin(4 * 1440)`), last seen 4 min ago. */
-type RoadRow = { readonly key: string; readonly family: string; readonly kind: "closure" | "roadworks"; readonly headline: string; readonly subtitle: string | null; readonly road: string | null; readonly lat: number; readonly lon: number };
+/**
+ * A row's kind and severity as the API classes the publisher's record type (viafrei-api's traffic relation,
+ * `relTrafficEvent`): Autobahn GmbH's closure is a closure, road closed; its roadworks and a DATEX `constructionWorks`
+ * are roadworks, lane closed; a DATEX `roadOrCarriagewayOrLaneManagement` is a restriction, minor.
+ */
+type Kind = "closure" | "roadworks" | "restriction";
+const SEVERITY: Readonly<Record<Kind, string>> = { closure: "road_closed", roadworks: "lane_closed", restriction: "minor" };
+type RoadRow = { readonly key: string; readonly family: string; readonly kind: Kind; readonly headline: string; readonly subtitle: string | null; readonly road: string | null; readonly lat: number; readonly lon: number };
 const SINCE_MIN = 300;
 const UNTIL_MIN = 4 * 1440;
 const SEEN_MIN = 4;
 /**
- * `ROAD_NOW_ROWS` (v0.11.7 lines 769–775), each as the page printed it: the A3 closure and roadworks (Autobahn GmbH),
- * the A4 roadworks between Köln-Poll and Köln-Gremberg (BAB messages), the roadworks the NMS names "A1 Köln-Niehl" (no
- * road number), and the Köln lane management on the Dürener Straße — a `roadOrCarriagewayOrLaneManagement` the
- * v0.11.7 roads card counted among its roadworks ("0 Sperrungen · 0 Staus und Unfälle · 2 Baustellen").
+ * `ROAD_NOW_ROWS` (v0.11.7 lines 769–775): the A3 closure and roadworks (Autobahn GmbH, `closure`, `roadworks`), the A4
+ * roadworks between Köln-Poll and Köln-Gremberg (BAB messages, `constructionWorks`), the roadworks the NMS names "A1
+ * Köln-Niehl" (no road number, `constructionWorks`), and the Köln lane management on the Dürener Straße
+ * (`roadOrCarriagewayOrLaneManagement`): a restriction as the API classes it, which the digest's roads card of v0.11.7
+ * counted among its roadworks.
  */
 const PLACE_ROADS: readonly RoadRow[] = [
   { key: "fx-r1", family: "autobahn", kind: "closure", headline: "A3 | Musterau - Musterfeld", subtitle: "Musterstadt -> Beispielstadt", road: "A3", lat: 50.955, lon: 7.0 },
   { key: "fx-r2", family: "autobahn", kind: "roadworks", headline: "A3", subtitle: "Oberhausen -> Frankfurt", road: "A3", lat: 50.945, lon: 6.975 },
   { key: "fx-r3", family: "bab_messages", kind: "roadworks", headline: "A4 Köln-Poll – Köln-Gremberg", subtitle: null, road: "A4", lat: 50.9221, lon: 7.0024 },
   { key: "fx-r4", family: "nms_events", kind: "roadworks", headline: "A1 Köln-Niehl", subtitle: null, road: null, lat: 50.962, lon: 6.985 },
-  { key: "fx-r5", family: "traffic_koeln_events", kind: "roadworks", headline: "Sperrung Dürener Straße", subtitle: null, road: null, lat: 50.9289, lon: 6.9101 },
+  { key: "fx-r5", family: "traffic_koeln_events", kind: "restriction", headline: "Sperrung Dürener Straße", subtitle: null, road: null, lat: 50.9289, lon: 6.9101 },
 ];
-/** `KOELN_ROADS` (v0.11.7 lines 1395–1398): the Trankgasse 150 m north of the station, a narrowing 450 m south. */
+/** `KOELN_ROADS` (v0.11.7 lines 1395–1398): the Trankgasse 150 m north of the station, a narrowing 450 m south, both `roadOrCarriagewayOrLaneManagement`. */
 const STATION_ROADS: readonly RoadRow[] = [
-  { key: "fx-st1", family: "traffic_koeln_events", kind: "roadworks", headline: "Sperrung Trankgasse", subtitle: null, road: null, lat: KOELN_HBF.lat + 150 / 110_540, lon: KOELN_HBF.lon },
-  { key: "fx-st2", family: "traffic_koeln_events", kind: "roadworks", headline: "Fahrbahnverengung", subtitle: null, road: null, lat: KOELN_HBF.lat - 450 / 110_540, lon: KOELN_HBF.lon },
+  { key: "fx-st1", family: "traffic_koeln_events", kind: "restriction", headline: "Sperrung Trankgasse", subtitle: null, road: null, lat: KOELN_HBF.lat + 150 / 110_540, lon: KOELN_HBF.lon },
+  { key: "fx-st2", family: "traffic_koeln_events", kind: "restriction", headline: "Fahrbahnverengung", subtitle: null, road: null, lat: KOELN_HBF.lat - 450 / 110_540, lon: KOELN_HBF.lon },
 ];
 
 function situation(r: RoadRow, at: Point, now: Date): Record<string, unknown> {
@@ -85,7 +93,7 @@ function situation(r: RoadRow, at: Point, now: Date): Record<string, unknown> {
   const until = new Date(now.getTime() + UNTIL_MIN * MIN_MS);
   const seen = new Date(now.getTime() - SEEN_MIN * MIN_MS);
   return {
-    id: `fx:${r.key}`, kind: r.kind, severity: r.kind === "closure" ? "road_closed" : "other", road: r.road, roadType: r.road === null ? "other" : "motorway",
+    id: `fx:${r.key}`, kind: r.kind, severity: SEVERITY[r.kind], road: r.road, roadType: r.road === null ? "other" : "motorway",
     direction: "unknown", directionText: null, location: { lat: r.lat, lon: r.lon }, validity: { from: iso(from), fromLocal: berlin(from), until: iso(until), untilLocal: berlin(until) },
     lanes: null, delayMin: null, lengthM: null, headline: r.headline, description: null, textLanguage: "de", subtitle: r.subtitle, blocked: false, closureScope: null,
     updatedAt: iso(seen), updatedAtLocal: berlin(seen), position: null, distanceM: metres(at, r), sourceFamily: r.family,
@@ -199,7 +207,11 @@ const SIRI: Readonly<Record<string, { readonly delayMin: number | null; readonly
   "fx-s19": { delayMin: 0, cancelled: false },
   "fx-s6": { delayMin: 4, cancelled: false },
 };
-/** A planned call with its SIRI ET figure (the Trip Updates of the bus trips are `departure`'s own, `TU_ROWS`). */
+/**
+ * A planned call with its SIRI ET figure, credited as the API credits DELFI's national SIRI ET feed (`delfi_siri_et`,
+ * the family production's Köln stop boards carry: `api-snapshots/listStopBoards.json`); the Trip Updates of the bus
+ * trips are `departure`'s own (`TU_ROWS`).
+ */
 function call(p: Plan): Record<string, unknown> {
   const d = departure(p);
   const s = SIRI[p.trip];
@@ -238,7 +250,7 @@ function stops(body: Envelope, q: URLSearchParams): Envelope {
         ...(extra?.["facilities"] === undefined ? {} : { facilities: extra["facilities"] }),
       };
     });
-  return { ...body, data: { ...data, stops: out }, meta: { ...stationStamps(body.meta), attribution: recredit(body.meta, ["delfi_static", "tripupdates"], new Set()) } };
+  return { ...body, data: { ...data, stops: out }, meta: { ...stationStamps(body.meta), attribution: recredit(body.meta, ["delfi_static", "delfi_siri_et", "tripupdates"], new Set()) } };
 }
 
 /**

@@ -163,7 +163,10 @@ describe("parity: a page renders the same bundled and read card by card", () => 
     const odbl = (h: string): number => h.match(/ODbL/gu)?.length ?? 0;
     expect(odbl(bundled.html + bundled.area)).toBe(odbl(single.html + single.area));
     expect(odbl(bundled.area)).toBeGreaterThan(0);
-    expect(bundled.area).toContain('id="pcard-speed"');
+    // the speed read is asked at the exit and answers no site within its ring there: no speed card on either path, as
+    // prod 0.11.7's digest wrote none for an empty answer (the place page's own case above keeps its card with rows)
+    expect(counts(single.m)["listSpeedCameras"]).toBe(1);
+    expect(bundled.area).not.toContain('id="pcard-speed"');
   });
 });
 
