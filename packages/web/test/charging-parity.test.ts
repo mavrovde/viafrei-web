@@ -286,10 +286,18 @@ describe("the around block's cards against today's", () => {
 
   it("the neighbouring towns are those of the site's Gemeinde; the zone is asked at the site's point, with that Gemeinde for its entry", async () => {
     const { m, cache } = cacheOf();
-    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW, cardsBundle: false });
     if (a.kind !== "page" || a.area.kind !== "ok") throw new Error("no area");
     expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
     expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => Object.fromEntries(c.url.searchParams))).toEqual([{ topic: "lez", at: "50.93836,6.95513", city: "Köln", lang: "de" }]);
+  });
+
+  it("the bundled read asks the cards at the site's point with its Gemeinde's slug and name, and no neighbours or zone read of its own", async () => {
+    const { m, cache } = cacheOf();
+    const a = await resolveChargingPageFromApi("de", SLUG, { cache, now: () => NOW });
+    if (a.kind !== "page" || a.area.kind !== "ok") throw new Error("no area");
+    expect(m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => Object.fromEntries(c.url.searchParams))).toEqual([{ at: "50.93836,6.95513", place: "koeln", city: "Köln", lang: "de" }]);
+    expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces" || c.operationId === "getDrivingRules")).toEqual([]);
   });
 
   it("the zone block says what the answer says: the point inside the named zone with the data's date, the entry's plaque, the question, the answer's credits", async () => {

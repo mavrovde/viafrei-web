@@ -24,11 +24,12 @@ import { unescapeAttr } from "./motorway-head.js";
 import type { ApiCache } from "../api/cache.js";
 import { readStateParts, readStateRoads, readStateRow, renderStateFragment, renderStateIndex, stateCodeOf } from "../blocks/state-page.js";
 import { LAND_KEYS } from "@viafrei/design";
+import { SETTINGS } from "./settings.js";
 
 export const STATE_HEAD_TITLE_LIMIT = 100;
 export const STATE_HEAD_DESCRIPTION_LIMIT = 240;
 /** The sitemap's read of the Land list: sixteen lines. */
-export const STATE_LIST_TIMEOUT_MS = 2_000;
+export const STATE_LIST_TIMEOUT_MS = SETTINGS.stateListTimeoutMs;
 
 export const STATE_PAGE_SHAPE = /^<section class="statepage" id="statepage"([^>]*)>/;
 export const STATE_INDEX_SHAPE = /^<section class="stateindex" id="stateindex"([^>]*)>/;

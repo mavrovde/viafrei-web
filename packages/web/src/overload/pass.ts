@@ -19,25 +19,26 @@
  * carry a walk of thousands of pages (`PASS_MAX_USES`). Nothing here is persisted or logged.
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { SETTINGS } from "../lib/settings.js";
 
 export const PASS_COOKIE = "__Host-vf_pass";
 export const PASS_VERSION = "1";
 /** P3: the most a pass is accepted after its signed issue time — twelve hours. */
-export const PASS_MAX_AGE_S = 12 * 3_600;
+export const PASS_MAX_AGE_S = SETTINGS.passMaxAgeS;
 /** P3: the cookie's attributes, exactly. A browser-session cookie. */
 export const PASS_COOKIE_ATTRIBUTES = "Secure; HttpOnly; SameSite=Lax; Path=/";
 /** P5: how many pages one pass may carry while the overload lasts; a person reads far fewer in twelve hours. */
-export const PASS_MAX_USES = 600;
+export const PASS_MAX_USES = SETTINGS.passMaxUses;
 /** How long a challenge may be solved after it was issued. */
-export const CHALLENGE_TTL_S = 600;
+export const CHALLENGE_TTL_S = SETTINGS.challengeTtlS;
 /**
  * The proof-of-work: 12 leading zero bits, about 4 096 SHA-256 digests on average — well under a second on a phone
  * (the ruling: "in der Regel weniger als eine Sekunde"). It does not stop a scraper that runs a browser; it makes a
  * client that runs no script, or one that will not spend the work per pass, read nothing while the pool is full.
  */
-export const POW_BITS = 12;
+export const POW_BITS = SETTINGS.powBits;
 /** Bounds of the two in-memory maps (P5, P9's bound). */
-export const PASS_MEMORY_MAX = 50_000;
+export const PASS_MEMORY_MAX = SETTINGS.passMemoryMax;
 
 const b64url = (b: Buffer): string => b.toString("base64url");
 

@@ -14,6 +14,7 @@
  */
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
+import { apiLangOf } from "../api/client.js";
 
 export const NOW_PATH = "/v1/germany/now";
 
@@ -252,7 +253,7 @@ export type NowRead = { readonly now: GermanyNow; readonly heldMs: number };
  * notes are then printed in German or English, as every other attribution line is). `null`: no answer to render.
  */
 export async function readNow(cache: ApiCache, lang: Lang, needs: readonly string[], o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<NowRead | null> {
-  const answer = await cache.get<unknown>(NOW_PATH, { needs: needs.join(",") }, { apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>(NOW_PATH, { needs: needs.join(",") }, { apiLang: apiLangOf(lang), ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const now = asGermanyNow(answer.envelope);
   return now === null ? null : { now, heldMs: answer.ageMs };

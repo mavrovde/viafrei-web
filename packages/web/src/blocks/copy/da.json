@@ -1319,7 +1319,8 @@
       "roadsOuter": "{a} til {b}",
       "roadsNone": "Ingen trafikmelding inden for {d}.",
       "roadsError": "Trafikmeldingerne kan ikke læses lige nu.",
-      "map": "Kort: stationen i midten, stoppestederne med deres bogstaver"
+      "map": "Kort: stationen i midten, stoppestederne med deres bogstaver",
+      "alerts": "Meddelelser ved dette stoppested"
     },
     "parkingCharging": {
       "title": "Parkering og opladning",
@@ -1330,6 +1331,20 @@
     "sources": {
       "title": "Kilder",
       "lead": "Denne side bruger åbne data; hver kilde med licens og dato:"
+    },
+    "osm": {
+      "line": "Genkendt som metro- eller letbanestation med data fra OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Vi tilbyder gratis på forespørgsel tilknytningen af stoppesteder til underjordiske stationer fra OpenStreetMap som en komplet maskinlæsbar kopi (CSV) under ODbL 1.0; kontakt i {link}.",
+      "link": "kolofonen"
+    },
+    "index": {
+      "lead": "Jernbanestationer i Tyskland: {n} – med afgange, perroner og omgivelser.",
+      "largest": "De store stationer",
+      "search": "Søg efter station",
+      "found": "{n} resultater for “{q}”",
+      "none": "Ingen station passer til “{q}”.",
+      "allIn": "Alle stationer i {land}",
+      "count": "{n} stationer"
     }
   },
   "state": {

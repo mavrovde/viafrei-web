@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { HOME_REFRESH_CONTENT, HOME_REFRESH_S, HOME_REFRESH_URL, LIVE_LANGS } from "../src/site/pages.js";
 import { autoReloadScript, homeReload } from "../src/lib/auto-reload.js";
-import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
+import { FLOORS, PAGES, RUNS, acceptLanguageOf, assertJudgedPage, attemptScores, incompleteReason, judge, CHROME_FLAGS, chromeLaunch, lighthouseConfig, measureOnce, median, runWith, type Launch, type Scores } from "../scripts/lighthouse.js";
 
 const ok: Scores = { performance: 98, accessibility: 100, seo: 100, "best-practices": 100 };
 const runsOf = (s: Scores): Scores[] => Array.from({ length: RUNS }, () => s);
@@ -143,5 +143,42 @@ describe("the adapters the gate runs with", () => {
     expect(await run("http://127.0.0.1:1/en", 9101, "/en")).toBe("lhr");
     expect(calls).toEqual([["http://127.0.0.1:1/en", { port: 9101, output: "json", logLevel: "error" }, lighthouseConfig("/en")]]);
     expect(lighthouseConfig("/en").settings.extraHeaders["Accept-Language"]).toBe("en");
+  });
+});
+
+describe("an incomplete Lighthouse run says why it is retried", () => {
+  const full = { performance: 99, accessibility: 100, seo: 100, "best-practices": 100 } as const;
+  it("a run with every category scored and no runtime error is complete", () => {
+    expect(incompleteReason(full)).toBeNull();
+  });
+  it("names each category without a score", () => {
+    expect(incompleteReason({ ...full, performance: Number.NaN, seo: Number.NaN })).toBe("no score for performance, seo");
+  });
+  it("names Lighthouse's runtime error beside the missing categories; a scored run stays complete", () => {
+    expect(incompleteReason({ ...full, performance: Number.NaN }, { code: "NO_FCP", message: "no paint" })).toBe("no score for performance; runtime error NO_FCP: no paint");
+    expect(incompleteReason(full, { code: "PROTOCOL_TIMEOUT" })).toBeNull();
+  });
+});
+
+describe("one Lighthouse attempt, as the gate's loop reads it", () => {
+  const scored = { performance: { score: 0.99 }, accessibility: { score: 1 }, seo: { score: 1 }, "best-practices": { score: 1 } };
+  const run = (r: Parameters<typeof attemptScores>[2]): { s: Scores | null; lines: string[] } => {
+    const lines: string[] = [];
+    return { s: attemptScores("/de", 3, r, (l) => lines.push(l)), lines };
+  };
+  it("a category without a score: one line naming the page, the attempt and the category, and no scores", () => {
+    const r = run({ lhr: { categories: { ...scored, seo: { score: null } }, runtimeError: { code: "NO_FCP", message: "x" } } });
+    expect(r.s).toBeNull();
+    expect(r.lines).toEqual(["  (/de: attempt 3 incomplete — no score for seo; runtime error NO_FCP: x)"]);
+  });
+  it("no result at all says so", () => {
+    const r = run(undefined);
+    expect(r.s).toBeNull();
+    expect(r.lines).toEqual(["  (/de: attempt 3 incomplete — Lighthouse returned no result)"]);
+  });
+  it("a fully scored run logs nothing and returns its scores", () => {
+    const r = run({ lhr: { categories: scored } });
+    expect(r.lines).toEqual([]);
+    expect(r.s).toEqual({ performance: 99, accessibility: 100, seo: 100, "best-practices": 100 });
   });
 });

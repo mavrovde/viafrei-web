@@ -1,0 +1,385 @@
+{
+  "_about": "GET /v1/fuel/board as the site reads it from release 4 of viafrei-api on: the board of the released contract plus data.summary, town.slug and meta.credits, in the final shape of that release (2026-12-08): meta.attribution the two plain lines and meta.notes.purpose the MTS-K note as in 2.9.0, meta.credits the structured lines (tankerkoenig, bkg_gvisys). The frame is RECORDED: meta (requestId, generatedAt, freshness, the Tankerkoenig credit, the note) is the recorded listFuelOptions answer of 2026-12-01 (api-snapshots, RECORDED.json), the BKG credit and freshness the recorded describeLocation answer's. Every MTS-K row is SYNTHETIC, as in the snapshots (data-steward ruling of 2026-12-02): names Beispiel-Tankstelle N, towns Beispielstadt N, made-up prices; the Laender are the contract example's. town.slug (null when none) links a town, as the digest's stored slug did. Written by a script, never by hand. The summary carries the API's additive fields: per grade label, unit and newestPriceAt, the cheapest station's brand and address, the sample's sampleFrom and sampleTo.",
+  "data": {
+    "lands": [
+      {
+        "ags": "01",
+        "name": "Schleswig-Holstein",
+        "nameEn": "Schleswig-Holstein",
+        "heldCount": 41,
+        "stations": [
+          {
+            "brand": "Beispiel",
+            "name": "Beispiel-Tankstelle 1",
+            "street": "Beispielweg 1",
+            "houseNo": "1",
+            "postcode": "50000",
+            "city": "Beispielstadt 1",
+            "town": {
+              "ags": "05000001",
+              "name": "Beispielstadt 1",
+              "slug": "beispielstadt-1"
+            },
+            "prices": {
+              "e5": "1.799",
+              "e10": "1.739",
+              "diesel": "1.659"
+            },
+            "observedAt": "2026-12-01T18:40:00Z",
+            "current": true
+          },
+          {
+            "brand": null,
+            "name": "Beispiel-Tankstelle 2",
+            "street": "Beispielweg 2",
+            "houseNo": "2",
+            "postcode": "50000",
+            "city": "Beispielstadt 2",
+            "town": {
+              "ags": "05000002",
+              "name": "Beispielstadt 2",
+              "slug": "beispielstadt-2"
+            },
+            "prices": {
+              "e5": "1.809",
+              "e10": "1.749",
+              "diesel": null
+            },
+            "observedAt": "2026-12-01T18:30:00Z",
+            "current": true
+          },
+          {
+            "brand": "Beispiel",
+            "name": "Beispiel-Tankstelle 3",
+            "street": null,
+            "houseNo": null,
+            "postcode": null,
+            "city": "Beispielstadt 3",
+            "town": {
+              "ags": "05000003",
+              "name": "Beispielstadt 3",
+              "slug": "beispielstadt-3"
+            },
+            "prices": {
+              "e5": "1.899",
+              "e10": "1.839",
+              "diesel": "1.759"
+            },
+            "observedAt": "2026-11-30T21:05:00Z",
+            "current": false
+          }
+        ]
+      },
+      {
+        "ags": "02",
+        "name": "Hamburg",
+        "nameEn": "Hamburg",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "03",
+        "name": "Niedersachsen",
+        "nameEn": "Lower Saxony",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "04",
+        "name": "Bremen",
+        "nameEn": "Bremen",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "05",
+        "name": "Nordrhein-Westfalen",
+        "nameEn": "North Rhine-Westphalia",
+        "heldCount": 2,
+        "stations": [
+          {
+            "brand": "Beispiel",
+            "name": "Beispiel-Tankstelle 4",
+            "street": "Beispielweg 4",
+            "houseNo": "4",
+            "postcode": "50000",
+            "city": "Beispielstadt 4",
+            "town": {
+              "ags": "05000004",
+              "name": "Beispielstadt 4",
+              "slug": "beispielstadt-4"
+            },
+            "prices": {
+              "e5": "1.789",
+              "e10": "1.729",
+              "diesel": "1.649"
+            },
+            "observedAt": "2026-12-01T18:20:00Z",
+            "current": true
+          },
+          {
+            "brand": "Beispiel",
+            "name": "Beispiel-Tankstelle 5",
+            "street": "Beispielweg 5",
+            "houseNo": "5",
+            "postcode": "50000",
+            "city": "Beispielstadt 5",
+            "town": {
+              "ags": "05000005",
+              "name": "Beispielstadt 5",
+              "slug": "beispielstadt-5"
+            },
+            "prices": {
+              "e5": null,
+              "e10": "1.759",
+              "diesel": "1.679"
+            },
+            "observedAt": "2026-12-01T17:30:00Z",
+            "current": false
+          }
+        ]
+      },
+      {
+        "ags": "06",
+        "name": "Hessen",
+        "nameEn": "Hesse",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "07",
+        "name": "Rheinland-Pfalz",
+        "nameEn": "Rhineland-Palatinate",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "08",
+        "name": "Baden-Württemberg",
+        "nameEn": "Baden-Württemberg",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "09",
+        "name": "Bayern",
+        "nameEn": "Bavaria",
+        "heldCount": 1,
+        "stations": [
+          {
+            "brand": "Beispiel",
+            "name": "Beispiel-Tankstelle 6",
+            "street": "Beispielweg 6",
+            "houseNo": "6",
+            "postcode": "50000",
+            "city": "Beispielstadt 6",
+            "town": {
+              "ags": "05000006",
+              "name": "Beispielstadt 6",
+              "slug": "beispielstadt-6"
+            },
+            "prices": {
+              "e5": "1.819",
+              "e10": "1.769",
+              "diesel": "1.699"
+            },
+            "observedAt": "2026-11-28T19:10:00Z",
+            "current": false
+          }
+        ]
+      },
+      {
+        "ags": "10",
+        "name": "Saarland",
+        "nameEn": "Saarland",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "11",
+        "name": "Berlin",
+        "nameEn": "Berlin",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "12",
+        "name": "Brandenburg",
+        "nameEn": "Brandenburg",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "13",
+        "name": "Mecklenburg-Vorpommern",
+        "nameEn": "Mecklenburg-Western Pomerania",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "14",
+        "name": "Sachsen",
+        "nameEn": "Saxony",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "15",
+        "name": "Sachsen-Anhalt",
+        "nameEn": "Saxony-Anhalt",
+        "heldCount": 0,
+        "stations": []
+      },
+      {
+        "ags": "16",
+        "name": "Thüringen",
+        "nameEn": "Thuringia",
+        "heldCount": 0,
+        "stations": []
+      }
+    ],
+    "unplacedCount": 2,
+    "windowSeconds": 1800,
+    "heldSeconds": 259200,
+    "summary": {
+      "grades": [
+        {
+          "grade": "e5",
+          "label": "Super E5",
+          "unit": "EUR/l",
+          "cheapest": {
+            "price": "1.789",
+            "stationName": "Beispiel-Tankstelle 4",
+            "brand": "Beispiel",
+            "street": "Beispielweg 4",
+            "houseNo": "4",
+            "postcode": "50000",
+            "city": "Beispielstadt 4",
+            "town": {
+              "ags": "05000004",
+              "name": "Beispielstadt 4",
+              "slug": "beispielstadt-4"
+            },
+            "land": "05",
+            "observedAt": "2026-12-01T18:20:00Z"
+          },
+          "median": null,
+          "newestPriceAt": "2026-12-01T18:20:00Z"
+        },
+        {
+          "grade": "e10",
+          "label": "Super E10",
+          "unit": "EUR/l",
+          "cheapest": {
+            "price": "1.729",
+            "stationName": "Beispiel-Tankstelle 4",
+            "brand": "Beispiel",
+            "street": "Beispielweg 4",
+            "houseNo": "4",
+            "postcode": "50000",
+            "city": "Beispielstadt 4",
+            "town": {
+              "ags": "05000004",
+              "name": "Beispielstadt 4",
+              "slug": "beispielstadt-4"
+            },
+            "land": "05",
+            "observedAt": "2026-12-01T18:20:00Z"
+          },
+          "median": "1.749",
+          "newestPriceAt": "2026-12-01T18:20:00Z"
+        },
+        {
+          "grade": "diesel",
+          "label": "Diesel",
+          "unit": "EUR/l",
+          "cheapest": {
+            "price": "1.649",
+            "stationName": "Beispiel-Tankstelle 4",
+            "brand": "Beispiel",
+            "street": "Beispielweg 4",
+            "houseNo": "4",
+            "postcode": "50000",
+            "city": "Beispielstadt 4",
+            "town": {
+              "ags": "05000004",
+              "name": "Beispielstadt 4",
+              "slug": "beispielstadt-4"
+            },
+            "land": "05",
+            "observedAt": "2026-12-01T18:20:00Z"
+          },
+          "median": "1.669",
+          "newestPriceAt": "2026-12-01T18:20:00Z"
+        }
+      ],
+      "sampleStations": 44,
+      "sampleFrom": "2026-12-01T18:14:46Z",
+      "sampleTo": "2026-12-01T18:20:00Z",
+      "windowSeconds": 1800,
+      "qualifier": "Diese Zahlen beschreiben die von ViaFrei beobachteten Tankstellen — eine Stichprobe, nicht jede Tankstelle in Deutschland. Jeder Preis ist unsere letzte Beobachtung, mit dem Zeitpunkt der Beobachtung."
+    }
+  },
+  "meta": {
+    "requestId": "01a232ec-73b9-7102-bfd5-90f3f6177fbe",
+    "generatedAt": "2026-12-01T18:44:46Z",
+    "language": "de",
+    "asOf": "2026-12-01T18:44:41.298767Z",
+    "freshness": [
+      {
+        "family": "tankerkoenig",
+        "dataAsOf": "2026-12-01T18:44:41.298767Z",
+        "ageS": 5,
+        "staleAfterS": 900,
+        "stale": false,
+        "lastCheckedAt": "2026-12-01T18:44:41.298767Z"
+      },
+      {
+        "family": "bkg_gvisys",
+        "dataAsOf": "2026-12-01T01:06:43.784953Z",
+        "ageS": 63475,
+        "staleAfterS": 9007199254740991,
+        "stale": false,
+        "lastCheckedAt": "2026-12-01T01:06:43.784953Z"
+      }
+    ],
+    "attribution": [
+      "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet",
+      "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)"
+    ],
+    "attributionUrl": "https://creativecommons.tankerkoenig.de",
+    "notes": {
+      "purpose": "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt."
+    },
+    "warnings": [],
+    "credits": [
+      {
+        "family": "tankerkoenig",
+        "domain": "energy",
+        "publisher": "Tankerkönig fuel prices (MTS-K) — fetched on a person's request",
+        "text": "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet",
+        "licence": "CC BY 4.0 plus the MTS-K purpose limitation",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "shareAlike": false,
+        "shareAlikeOffer": null,
+        "termsUrl": "https://creativecommons.tankerkoenig.de",
+        "sourceUrl": "https://creativecommons.tankerkoenig.de"
+      },
+      {
+        "family": "bkg_gvisys",
+        "domain": "places",
+        "publisher": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+        "text": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+        "licence": "dl-de/by-2-0",
+        "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+        "shareAlike": false,
+        "shareAlikeOffer": null,
+        "termsUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html",
+        "sourceUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html"
+      }
+    ]
+  },
+  "links": {
+    "self": "https://api.viafrei.de/v1/fuel/board"
+  }
+}

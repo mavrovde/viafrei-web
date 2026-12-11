@@ -1319,7 +1319,8 @@
       "roadsOuter": "{a} tot {b}",
       "roadsNone": "Geen verkeersmelding binnen {d}.",
       "roadsError": "De verkeersmeldingen zijn nu niet leesbaar.",
-      "map": "Kaart: het station in het midden, de haltes met hun letters"
+      "map": "Kaart: het station in het midden, de haltes met hun letters",
+      "alerts": "Meldingen bij deze halte"
     },
     "parkingCharging": {
       "title": "Parkeren en opladen",
@@ -1330,6 +1331,20 @@
     "sources": {
       "title": "Bronnen",
       "lead": "Deze pagina gebruikt open data; elke bron met licentie en datum:"
+    },
+    "osm": {
+      "line": "Herkend als metro- of sneltramstation met gegevens van OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "De koppeling van haltes aan ondergrondse stations uit OpenStreetMap bieden we op verzoek gratis aan als volledige machineleesbare kopie (CSV) onder ODbL 1.0; contact via het {link}.",
+      "link": "colofon"
+    },
+    "index": {
+      "lead": "Treinstations in Duitsland: {n} – met vertrekken, perrons en omgeving.",
+      "largest": "De grote stations",
+      "search": "Station zoeken",
+      "found": "{n} resultaten voor ‘{q}’",
+      "none": "Geen station past bij ‘{q}’.",
+      "allIn": "Alle stations in {land}",
+      "count": "{n} stations"
     }
   },
   "state": {

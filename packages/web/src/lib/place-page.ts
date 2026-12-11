@@ -16,10 +16,11 @@ import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js
 import { esc } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import type { ApiCache } from "../api/cache.js";
-import { API_MAX_TIMEOUT_MS } from "../api/client.js";
+import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { keyNotFound } from "../api/pending-operations.js";
-import { placeCardsNow, readPlaceCards, renderPlaceCards, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
+import { PLACE_CARDS_BUNDLE, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { readBlock } from "../blocks/common.js";
+import { SETTINGS } from "./settings.js";
 
 export type PlacePageAnswer =
   | { readonly kind: "missing" }
@@ -40,11 +41,11 @@ export type PlacePageAnswer =
  * the slug's key, the cards, and when the cards are late the place index's name. A late digest is a page whose
  * cards load in the browser, never a page that waits; only a place that cannot be identified in time is a 503.
  */
-export const PLACE_PAGE_BUDGET_MS = 2_000;
+export const PLACE_PAGE_BUDGET_MS = SETTINGS.placePageBudgetMs;
 /** How long a place page's first render waits for its cards before it renders them as loading (#1166). */
-export const PLACE_PAGE_CARDS_MS = 1_200;
+export const PLACE_PAGE_CARDS_MS = SETTINGS.placePageCardsMs;
 /** The part of the budget kept for the name index when the cards are late (the digest holds it in memory: no pool). */
-const PLACE_INDEX_RESERVE_MS = 400;
+const PLACE_INDEX_RESERVE_MS = SETTINGS.placeIndexReserveMs;
 
 export async function resolvePlacePage(
   lang: Lang,
@@ -92,6 +93,8 @@ export type PlaceApiPath = {
   readonly now?: () => Date;
   /** #110: the page's request; a person's view (`personAsks`, as the digest's path) gets the cards' live answers. */
   readonly request?: AskingRequest;
+  /** The cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
+  readonly cardsBundle?: boolean;
 };
 
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -123,7 +126,7 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   // one deadline for the page: the reads after the place's own lookup are given what is left of it, so a card read
   // queued at the limiter waits within the page's time, as on the charging page
   const endsAt = Date.now() + (api.timeoutMs ?? API_MAX_TIMEOUT_MS);
-  const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: lang === "de" ? "de" : "en", first: true, ...t0 });
+  const o = await api.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), first: true, ...t0 });
   // the API takes the slug, so its 404 is the 404 page (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (o.state === "not-found") return { kind: keyNotFound("getPlaceOverview") };
   if (o.state !== "fresh" && o.state !== "stale") return { kind: "unavailable" };
@@ -131,19 +134,23 @@ export async function resolvePlacePageFromApi(lang: Lang, slug: string, api: Pla
   if (named === null) return { kind: "unavailable" };
   const { name, at } = named;
   const left = { timeoutMs: Math.max(1, endsAt - Date.now()) };
-  const cards = readPlaceCards(api.cache, lang, at, { ...left, placeId: slug });
+  // the cards, the neighbouring towns and the zone: one bundled read (`listPlaceCards`), or one read each
+  const bundled = (api.cardsBundle ?? PLACE_CARDS_BUNDLE) ? readPlaceCardsBundle(api.cache, lang, at, { ...left, placeId: slug, town: name }) : null;
+  const cards = bundled ?? readPlaceCards(api.cache, lang, at, { ...left, placeId: slug });
   // #110: a person's view asks the cards' live answers beside the cards' reads, through the API (never the MCP); a
   // crawler, a prefetch or a HEAD gets the cards with their questions alone, as on the digest's path
   const asking = api.request !== undefined && personAsks(api.request, "document") ? readPlaceAsks(api.cache, lang, at, cards, left) : null;
   // today's low-emission-zone block: the published boundary at the place's point, the curated entry of the place
-  const zoneRead = readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), left);
-  const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { apiLang: lang === "de" ? "de" : "en", first: true, ...left }), zoneRead]);
+  const zoneRead = bundled === null ? readBlock(api.cache, lang, ZONE_PATH, zoneQuery(at, name), left) : bundled.then((r) => r.zone);
+  const [cardReads, where, zone] = await Promise.all([cards, api.cache.get<unknown>("/v1/location", { at }, { apiLang: apiLangOf(lang), first: true, ...left }), zoneRead]);
   const reads = { ...cardReads, zone };
+  // the stations card links a stop's page against the held station catalogue (the OpenStreetMap match's notice), within the page's time
+  const stations = await stationLinksOf(api.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const ags = agsOf(where.state === "fresh" || where.state === "stale" ? where.envelope.data : null);
   const now = api.now?.() ?? new Date();
   // answers still out once the cards are in wait the digest path's first-render deadline, no longer
   const asks = asking === null ? EMPTY_ASKS : await withDeadline(asking, PLACE_ASKS_SSR_MS, EMPTY_ASKS);
-  const html = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now) }), lang, asks, now);
+  const html = spliceAnswers(renderPlaceCards(lang, reads, { label: name, slug, now: placeCardsNow(reads, now), ...(stations === undefined ? {} : { stations }) }), lang, asks, now);
   return { kind: "page", place: { html, at: ags === null ? "" : `ags:${ags}`, label: name, point: false, slug }, slug };
 }
 
@@ -183,7 +190,7 @@ async function deferredPage(lang: Lang, slug: string, ags: string, placeholder: 
  * year; ten minutes bounds a burst of guessed addresses to one digest read and
  * puts a reload on the site within ten minutes.
  */
-export const PLACE_NAME_INDEX_TTL_MS = 10 * 60_000;
+export const PLACE_NAME_INDEX_TTL_MS = SETTINGS.placeNameIndexTtlMs;
 
 let indexCache: { readonly at: number; readonly entries: readonly PlaceIndexEntry[] } | null = null;
 

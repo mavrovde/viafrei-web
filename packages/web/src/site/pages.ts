@@ -10,6 +10,7 @@
  * shape this comment promises — the nine ids, both paths per id, no two
  * paths equal, the nine home blocks in order.
  */
+import { SETTINGS } from "../lib/settings.js";
 
 /**
  * The languages that are LIVE: listed, linked, in the sitemap (D6). The five
@@ -203,7 +204,7 @@ export function pageAt(path: string): { readonly id: PageId; readonly lang: Lang
  * own age between reloads. `e2e/a11y.e2e.ts` excepts meta-refresh on the home
  * ONLY at exactly this value, so a change here is a change to that exception.
  */
-export const HOME_REFRESH_S = 1200;
+export const HOME_REFRESH_S = SETTINGS.homeRefreshS;
 /**
  * Where the home's automatic reload goes: the same page, MARKED (#564 review).
  * A reload is a navigation like a person's, and a marked render — and the

@@ -278,9 +278,13 @@ describe("crawlers by address, not by user agent (P7, P8, P9)", () => {
     const imports = [...text.matchAll(/^import[^"]*"([^"]+)"/gm)].map((m) => m[1]);
     // `../site/crawlers.js` (#1290, the one list of the AI assistants) is constants with no import of its own;
     // `../lib/read-deadline.js` (viafrei-web#116, a read's cleared deadline) imports nothing either
-    expect(imports.sort()).toEqual(["../lib/read-deadline.js", "../site/crawlers.js", "node:dns/promises", "node:net"]);
+    // `../lib/settings.js` (its TTLs, cap and lookup deadline, read from the environment once) persists nothing either
+    expect(imports.sort()).toEqual(["../lib/read-deadline.js", "../lib/settings.js", "../site/crawlers.js", "node:dns/promises", "node:net"]);
     expect([...read("packages/web/src/site/crawlers.ts").matchAll(/^import /gm)]).toEqual([]);
     expect([...read("packages/web/src/lib/read-deadline.ts").matchAll(/^import /gm)]).toEqual([]);
+    // and the settings import only the design leaf's idle timeouts, which import nothing
+    expect([...read("packages/web/src/lib/settings.ts").matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1])).toEqual(["@viafrei/design/http-idle"]);
+    expect([...read("packages/design/src/http-idle.ts").matchAll(/^import /gm)]).toEqual([]);
     expect(text).not.toMatch(/writeFile|appendFile|createWriteStream|logLine|console\.|pino/);
   });
 

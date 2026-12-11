@@ -2,6 +2,120 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.11.10](https://github.com/mavrovde/viafrei-web/compare/v0.11.9...v0.11.10) (2026-12-10)
+
+
+### Fixed
+
+* the station live board stays a table, its destination at least 9em wide ([#173](https://github.com/mavrovde/viafrei-web/issues/173)) ([7004b03](https://github.com/mavrovde/viafrei-web/commit/7004b03e012b2ef9abc2992efd37db24bdc5c6af))
+
+## [0.11.9](https://github.com/mavrovde/viafrei-web/compare/v0.11.8...v0.11.9) (2026-12-10)
+
+
+### Fixed
+
+* the station page's live board takes the two-line layout on a phone ([#171](https://github.com/mavrovde/viafrei-web/issues/171)) ([b8b5654](https://github.com/mavrovde/viafrei-web/commit/b8b56542d7f3c14db1946166273d51acc951ece6))
+
+## [0.11.8](https://github.com/mavrovde/viafrei-web/compare/v0.11.7...v0.11.8) (2026-12-10)
+
+
+### Fixed
+
+* **release:** the repository variable SNYK_DISABLED switches Snyk off, weekly and per release ([#168](https://github.com/mavrovde/viafrei-web/issues/168)) ([79f4515](https://github.com/mavrovde/viafrei-web/commit/79f45153933a8bef8d26f145b35d52fb2fefb5a1))
+* **station:** the station section no longer takes the main-stations row's grid, so the page is one column on a phone ([#170](https://github.com/mavrovde/viafrei-web/issues/170)) ([297dc01](https://github.com/mavrovde/viafrei-web/commit/297dc017760a4714ca51c586c45de7cb1f951cfb))
+
+## [0.11.7](https://github.com/mavrovde/viafrei-web/compare/v0.11.6...v0.11.7) (2026-12-10)
+
+
+### Fixed
+
+* **place:** the place keys take a byte share of the heap ([#167](https://github.com/mavrovde/viafrei-web/issues/167)) ([bbb41c2](https://github.com/mavrovde/viafrei-web/commit/bbb41c2ba5c85e98bfae1ce44f0299890f829a69))
+
+
+### Changed
+
+* **station:** keep the stations near a station page for an hour, not 30 s ([#165](https://github.com/mavrovde/viafrei-web/issues/165)) ([624f5ed](https://github.com/mavrovde/viafrei-web/commit/624f5ed6a4c51758bae4163a5a7ee200a8948b4b))
+
+## [0.11.6](https://github.com/mavrovde/viafrei-web/compare/v0.11.5...v0.11.6) (2026-12-09)
+
+
+### Fixed
+
+* **limiter:** refuse a queued read only after the turn's I/O; state what the limiter held at each refusal ([#163](https://github.com/mavrovde/viafrei-web/issues/163)) ([887f942](https://github.com/mavrovde/viafrei-web/commit/887f942bd3dea59dc96458216b0348b5ab9b8922))
+
+## [0.11.5](https://github.com/mavrovde/viafrei-web/compare/v0.11.4...v0.11.5) (2026-12-09)
+
+
+### Fixed
+
+* **release:** a maintainer's dispatch may publish without the Snyk job when Snyk itself cannot run ([#161](https://github.com/mavrovde/viafrei-web/issues/161)) ([b6c47f4](https://github.com/mavrovde/viafrei-web/commit/b6c47f4ec4e591a6f7b1ac1a918448d1d2a419d2))
+
+## [0.11.4](https://github.com/mavrovde/viafrei-web/compare/v0.11.3...v0.11.4) (2026-12-09)
+
+
+### Fixed
+
+* **lighthouse:** an incomplete run says why it is retried ([#159](https://github.com/mavrovde/viafrei-web/issues/159)) ([abb8c4f](https://github.com/mavrovde/viafrei-web/commit/abb8c4f674b3bfa687135f51d1f091fc5197c63d))
+* **limiter:** share the card lane fairly between pages ([#160](https://github.com/mavrovde/viafrei-web/issues/160)) ([e19b806](https://github.com/mavrovde/viafrei-web/commit/e19b8067a0828818a0a8caccc3e396167a6ae998))
+* **release:** read a new tag back with bounded retries ([#157](https://github.com/mavrovde/viafrei-web/issues/157)) ([876d492](https://github.com/mavrovde/viafrei-web/commit/876d4924d8b5e63ab2d694757c029997176a9cfe))
+
+## [0.11.3](https://github.com/mavrovde/viafrei-web/compare/v0.11.2...v0.11.3) (2026-12-09)
+
+
+### Fixed
+
+* keep /v1/location at a page's own point ([#155](https://github.com/mavrovde/viafrei-web/issues/155)) ([53949e3](https://github.com/mavrovde/viafrei-web/commit/53949e3951c0da60116a4607954e881cce33b9fa))
+
+## [0.11.2](https://github.com/mavrovde/viafrei-web/compare/v0.11.1...v0.11.2) (2026-12-09)
+
+
+### Fixed
+
+* **motorway:** an exit page reads its area in one bundle and its deciding reads first ([#152](https://github.com/mavrovde/viafrei-web/issues/152)) ([fa6746e](https://github.com/mavrovde/viafrei-web/commit/fa6746e4cf03ef8ec70c9c14b5c410e9a823bfc5))
+
+## [0.11.1](https://github.com/mavrovde/viafrei-web/compare/v0.11.0...v0.11.1) (2026-12-08)
+
+
+### Fixed
+
+* **station:** the station page reads its place cards in one bundled read, its own page read first ([#150](https://github.com/mavrovde/viafrei-web/issues/150)) ([c53790c](https://github.com/mavrovde/viafrei-web/commit/c53790c20695db6be17337b7ea7ec4876a4f5a79))
+
+## [0.11.0](https://github.com/mavrovde/viafrei-web/compare/v0.10.2...v0.11.0) (2026-12-08)
+
+
+### Added
+
+* **fuel-board:** the fuel page's national board reads the API, rendered as today's tile ([#147](https://github.com/mavrovde/viafrei-web/issues/147)) ([5a3b820](https://github.com/mavrovde/viafrei-web/commit/5a3b82071989b2cbdd4df083a57f8d2a02cc3da4))
+* **station:** station pages from the API at today's parity, and the OSM station notice wherever a matched station is linked ([#149](https://github.com/mavrovde/viafrei-web/issues/149)) ([889686d](https://github.com/mavrovde/viafrei-web/commit/889686d0175cdbc31f7889a144320ebf48765673))
+
+## [0.10.2](https://github.com/mavrovde/viafrei-web/compare/v0.10.1...v0.10.2) (2026-12-08)
+
+
+### Fixed
+
+* **api:** the site limiter counts the API's permits, a bundled card read holds the cards share ([#145](https://github.com/mavrovde/viafrei-web/issues/145)) ([e922902](https://github.com/mavrovde/viafrei-web/commit/e922902f00a7b3f4892f22692b07d8129e2859e5))
+
+## [0.10.1](https://github.com/mavrovde/viafrei-web/compare/v0.10.0...v0.10.1) (2026-12-08)
+
+The first published release of 0.10.0's changes: the place page and the charging page read their cards in one bundled read ([#141](https://github.com/mavrovde/viafrei-web/issues/141)) and every operational limit, timeout and cap is a validated setting ([#139](https://github.com/mavrovde/viafrei-web/issues/139)), plus the browser-suite fix that stopped v0.10.0's release ([#142](https://github.com/mavrovde/viafrei-web/issues/142)); v0.10.0 was never published.
+
+
+### Chores
+
+* **release:** ship [#141](https://github.com/mavrovde/viafrei-web/issues/141) and the e2e fix as 0.10.1 ([#143](https://github.com/mavrovde/viafrei-web/issues/143)) ([62518ea](https://github.com/mavrovde/viafrei-web/commit/62518ea8cb921759f3a7d4c334323032d0886fdc))
+
+## [0.10.0](https://github.com/mavrovde/viafrei-web/compare/v0.9.2...v0.10.0) (2026-12-08)
+
+
+### Added
+
+* **api:** the place page and the charging page read their cards in one bundled read (viafrei-api 2.9.0) ([#141](https://github.com/mavrovde/viafrei-web/issues/141)) ([9d341cc](https://github.com/mavrovde/viafrei-web/commit/9d341cce892f08691d4cc28d1d5dde804602f668))
+
+
+### Fixed
+
+* **settings:** every operational limit, timeout and cap is a validated setting ([#139](https://github.com/mavrovde/viafrei-web/issues/139)) ([fd0cffd](https://github.com/mavrovde/viafrei-web/commit/fd0cffd9cfdb5b9fc8428aa24d19eaeb03bb49c9))
+
 ## [0.9.2](https://github.com/mavrovde/viafrei-web/compare/v0.9.1...v0.9.2) (2026-12-07)
 
 

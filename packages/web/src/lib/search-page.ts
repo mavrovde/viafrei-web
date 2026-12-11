@@ -10,6 +10,7 @@ import { esc } from "./answer-html.js";
 import { isKind, renderNone, renderResults, siteSearch, type Kind } from "./site-search.js";
 import type { TileFetchOptions } from "./tiles.js";
 import type { ApiSearchOptions } from "../blocks/site-search.js";
+import { SETTINGS } from "./settings.js";
 
 export type SearchPageAnswer = { readonly q: string; readonly html: string };
 
@@ -18,7 +19,7 @@ export type SearchPageAnswer = { readonly q: string; readonly html: string };
  * (`SEARCH_RESULTS_DEADLINE_MS`), so 1 500 ms leaves the render inside the two-second ceiling of a cold page even
  * when the digest does not answer at all. The 2 s a tile may take would put a hanging digest's page past it.
  */
-export const SEARCH_PAGE_TIMEOUT_MS = 1_500;
+export const SEARCH_PAGE_TIMEOUT_MS = SETTINGS.searchPageTimeoutMs;
 
 /** `api`: viafrei-web#13 (`WEB_API_SOURCES` `search`), the digest's kinds written from viafrei-api (`blocks/site-search.ts`). */
 export async function resolveSearchPage(lang: Lang, params: URLSearchParams, o: TileFetchOptions, api?: ApiSearchOptions): Promise<SearchPageAnswer> {

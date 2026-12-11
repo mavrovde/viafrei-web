@@ -13,6 +13,11 @@
 .stpage__lead, .stpage__block { margin: 0 0 var(--s-2); }
 .stpage__h3 { font-size: var(--fs-1); margin: var(--s-3) 0 var(--s-1); }
 .stpage__scroll { position: relative; overflow-x: auto; max-width: 100%; }
+/* The live board stays the one-line table, scrolled in its own box (#1150), so the rows below its fold keep every
+   column at the x of the same column above it (#1091). `.pcard__to` takes the width the other columns leave
+   (width 100%, max-width 0), and on a phone that was 31 px: one letter a line, a card 2 487 px tall (prod 2026-12-10,
+   390 px). The destination keeps at least 9em; the table then scrolls in the box instead of squeezing it. */
+.stpage__scroll .pcard__board td.pcard__to { min-width: 9em; }
 .stpage__table { border-collapse: collapse; width: 100%; font-size: var(--fs-0); }
 .stpage__table th, .stpage__table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 1px solid var(--line); vertical-align: top; }
 .stpage__fact--yes { font-weight: var(--weight-strong); }

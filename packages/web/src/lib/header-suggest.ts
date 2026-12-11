@@ -21,6 +21,7 @@ import { t } from "../i18n/index.js";
 import { esc } from "./answer-html.js";
 import { renderNone, renderResults, score, siteSearch, type Group, type Kind, type Results } from "./site-search.js";
 import type { ApiSearchOptions } from "../blocks/site-search.js";
+import { SETTINGS } from "./settings.js";
 
 /** The site search's kinds the header lists beside the places (the places, areas and POIs are the place list's). */
 export const HEADER_SITE_KINDS: readonly Kind[] = ["motorway", "road", "station", "exit", "page", "news"];
@@ -65,7 +66,7 @@ export function oneCreditEach(...parts: readonly string[]): string {
  * #1111 AC 7 (2.5.8): how long the header's suggestions wait for the digest — a suggestion at p95 within 300 ms. The
  * 2 s a tile may take is a page's deadline, and the header used to wait for it on every keystroke.
  */
-export const HEADER_SUGGEST_TIMEOUT_MS = 300;
+export const HEADER_SUGGEST_TIMEOUT_MS = SETTINGS.headerSuggestTimeoutMs;
 
 /** The place list's mark that a stage of the digest's place read missed its deadline (`renderSuggestions`). */
 const PLACE_PARTIAL = /^<div class="place-suggest[^"]* place-suggest--partial[ "]/;

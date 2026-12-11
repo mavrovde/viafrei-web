@@ -195,12 +195,10 @@ describe("the filler, as shipped (src/lib/fill.ts → the page's inline script)"
     expect(s.length).toBeLessThan(6_000);
   });
 
-  it("#712: its literal bounds are the fill rule's own (it runs alone in the page, so it cannot import them)", () => {
+  it("#712: its bounds are the fill rule's own settings, rendered into the call (it runs alone in the page, so it cannot import them)", () => {
     const s = fillScript();
-    const read = (name: string): number => Number((new RegExp(`${name}\\s*=\\s*([0-9_.e]+)`).exec(s)?.[1] ?? "NaN").replace(/_/g, ""));
-    expect(read("MIN_DELAY_MS")).toBe(FUEL_FILL_MIN_MS);
-    expect(read("MAX_DELAY_MS")).toBe(FUEL_FILL_MAX_MS);
-    expect(read("RETRY_MS")).toBe(FUEL_FILL_RETRY_MS);
+    expect(s.endsWith(`, ${JSON.stringify({ minMs: FUEL_FILL_MIN_MS, maxMs: FUEL_FILL_MAX_MS, retryMs: FUEL_FILL_RETRY_MS })});`)).toBe(true);
+    expect(s).not.toMatch(/(?:MIN_DELAY_MS|MAX_DELAY_MS|RETRY_MS)\s*=\s*\d/u);
   });
 
   it("fills a slow tile from this origin and fades it in", async () => {
@@ -445,7 +443,7 @@ describe("#1239: a tile the digest does not answer stops making the visitor wait
 
   it("is inside the owner's two-second ceiling, and shipped in the page's script", () => {
     expect(TILE_SHOW_BY_MS).toBeLessThanOrEqual(2_000);
-    expect(fillScript().endsWith(`, ${String(TILE_SHOW_BY_MS)});`)).toBe(true);
+    expect(fillScript()).toContain(`, ${String(TILE_SHOW_BY_MS)}, {"minMs":`);
   });
 
   it("a hanging ask: still loading just before the mark, the error state with its sentence AT the mark, the ask still out", async () => {

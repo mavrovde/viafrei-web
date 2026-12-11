@@ -24,8 +24,9 @@ import { fetchStationSuggest } from "./suggest.js";
 import { renderResults, siteSearch } from "./site-search.js";
 import { headerSuggest } from "./header-suggest.js";
 import type { ApiSearchOptions } from "../blocks/site-search.js";
+import { SETTINGS } from "./settings.js";
 
-const MAX_BODY = 512;
+const MAX_BODY = SETTINGS.fragmentMaxBodyBytes;
 
 /**
  * At most `MAX_BODY` BYTES of the body, read from the stream and no further:
@@ -97,7 +98,7 @@ export type RefreshOptions = {
 };
 
 /** #1184: how long the placeholder of a refused fill waits before it asks again (the filler's own floor). */
-export const PLACE_BUSY_REFILL_MS = 2_000;
+export const PLACE_BUSY_REFILL_MS = SETTINGS.placeBusyRefillMs;
 
 /**
  * #1198 review: a read that did not ARRIVE (the deadline, a refused connection, a 5xx other than the 503 refusal) is the

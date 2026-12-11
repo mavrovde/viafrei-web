@@ -8,10 +8,11 @@
  */
 import StationsPage from "../../layouts/StationsPage.astro";
 import { isLang } from "../../i18n/index.js";
-import { readEnv } from "../../lib/env.js";
+import { fromApi, readEnv } from "../../lib/env.js";
 import { withinBudget } from "../../lib/page-budget.js";
 import { unavailableAnswer } from "../../lib/degraded.js";
-import { resolveStationIndex } from "../../lib/station-page.js";
+import { resolveStationIndex, resolveStationIndexFromApi } from "../../lib/station-page.js";
+import { siteApiCache } from "../../home/from-api.js";
 import { fetchStationTop, withStationTop } from "../../lib/station-top.js";
 import { stationNearIp, stationNearSlotHtml, withStationNear } from "../../lib/station-near.js";
 import { PANEL_DEADLINE_MS } from "../../lib/fill.js";
@@ -25,7 +26,8 @@ const panel = { ...o, timeoutMs: Math.min(o.timeoutMs, PANEL_DEADLINE_MS) };
 // the blocks are asked only for the bare catalogue: a search or a Land's list is the person's own question
 const bare = !params.has("q") && !params.has("land");
 const [a, top, near] = await Promise.all([
-  resolveStationIndex(lang, o, params),
+  // viafrei-web#13: behind `WEB_API_SOURCES=station` the catalogue is the API's, as the station page is
+  fromApi(env, "station") ? resolveStationIndexFromApi(lang, { cache: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs }, params) : resolveStationIndex(lang, o, params),
   bare ? fetchStationTop(lang, panel) : Promise.resolve(null),
   bare ? stationNearIp(Astro.request.headers, lang, { ...panel, geoipFile: env.geoipFile }) : Promise.resolve(null),
 ]);

@@ -44,6 +44,8 @@ import { junctionSlug } from "./motorway-page.js";
 import { junctionWordAsks, matchScore, matchScoreOfKey, parseSearchQuery, ROAD_PAGE_KEY, roadRefKey, searchKey, type MatchScore, type SearchQuery } from "../lib/search-query.js";
 import type { BlockRead } from "./common.js";
 import { heapShareBytes } from "../lib/heap-budget.js";
+import { SETTINGS } from "../lib/settings.js";
+import { apiLangOf } from "../api/client.js";
 
 /** The digest's kinds, in the order a tie is broken by (`lib/site-search.ts` `DIGEST_KINDS`). */
 export const API_SEARCH_KINDS = ["motorway", "road", "place", "station", "exit", "area", "poi"] as const;
@@ -52,14 +54,14 @@ export type ApiSearchKind = (typeof API_SEARCH_KINDS)[number];
 export const MOTORWAYS_PATH = "/v1/motorways" as const;
 export const CATALOGUE_PATH = "/v1/catalogue/{kind}" as const;
 /** The held lists: asked at most hourly (the digest's junction index and register), the last good list kept a day. */
-export const SEARCH_HELD_RULE: CacheRule = { freshMs: 60 * 60_000, maxStaleMs: 24 * 60 * 60_000 };
+export const SEARCH_HELD_RULE: CacheRule = { freshMs: SETTINGS.searchHeldFreshMs, maxStaleMs: SETTINGS.searchHeldMaxStaleMs };
 /** A held list's own read deadline: the station list is ~8,500 records; the page never waits this long (`within`). */
-export const SEARCH_HELD_TIMEOUT_MS = 8_000;
+export const SEARCH_HELD_TIMEOUT_MS = SETTINGS.searchHeldTimeoutMs;
 /** The held lists' heap: the station and junction lists of one language with room, at most; a share of the old space (viafrei-web#116). */
-export const SEARCH_API_BUDGET_BYTES = heapShareBytes("search", 24 * 1024 * 1024);
+export const SEARCH_API_BUDGET_BYTES = heapShareBytes("search", SETTINGS.searchStoreCeilingBytes);
 /** The digest's deadlines per kind: a suggestion list 250 ms, a results page 1 200 ms. */
-export const SEARCH_SUGGEST_DEADLINE_MS = 250;
-export const SEARCH_RESULTS_DEADLINE_MS = 1_200;
+export const SEARCH_SUGGEST_DEADLINE_MS = SETTINGS.searchSuggestDeadlineMs;
+export const SEARCH_RESULTS_DEADLINE_MS = SETTINGS.searchResultsDeadlineMs;
 /** The LCL's interchanges: an Autobahnkreuz or an Autobahndreieck; two of one name this close are one (the digest's `SAME_INTERCHANGE_M`). */
 const INTERCHANGE_KINDS: ReadonlySet<string> = new Set(["interchange", "triangle"]);
 export const SAME_INTERCHANGE_M = 3_000;
@@ -135,7 +137,7 @@ async function readHeld<P extends ApiGetPath>(cache: ApiCache, path: P, params: 
 
 /** A per-query read: what was typed is the visitor's, so the answer is never stored. */
 async function readTyped<P extends ApiGetPath>(cache: ApiCache, lang: Lang, path: P, params: ApiParams<P>, timeoutMs: number): Promise<BlockRead | null> {
-  const a = await cache.get<unknown>(path, params, { apiLang: lang === "de" ? "de" : "en", timeoutMs, visitor: true });
+  const a = await cache.get<unknown>(path, params, { apiLang: apiLangOf(lang), timeoutMs, visitor: true });
   return frameOf(a);
 }
 
@@ -489,14 +491,15 @@ async function exitHitsOf(lang: Lang, q: SearchQuery, o: ApiSearchOptions, ms: n
  * Null (the kind missing, never a cut list) when a page is not given or not a catalogue page, when the pages state
  * different totals, or when they do not add up to the stated total. The frame (meta, age) is the first page's.
  */
-export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roads"): Promise<BlockRead | null> {
+export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roads", o: { readonly timeoutMs?: number } = {}): Promise<BlockRead | null> {
   const items: unknown[] = [];
+  const credits: Attribution[] = [];
   let first: BlockRead | null = null;
   let total: number | null = null;
   let cursor: string | undefined;
   for (let page = 0; page < CATALOGUE_MAX_PAGES; page++) {
     const params = { kind, limit: CATALOGUE_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }) };
-    const a = await cache.get<unknown>(CATALOGUE_PATH, params, { apiLang: "de", timeoutMs: SEARCH_HELD_TIMEOUT_MS });
+    const a = await cache.get<unknown>(CATALOGUE_PATH, params, { apiLang: "de", timeoutMs: o.timeoutMs ?? SEARCH_HELD_TIMEOUT_MS });
     const r = frameOf(a);
     if (r === null || (a.state !== "fresh" && a.state !== "stale")) return null;
     const d = r.data;
@@ -507,7 +510,9 @@ export async function readHeldCatalogue(cache: ApiCache, kind: "stations" | "roa
     items.push(...page);
     const e = a.envelope;
     const next = nextCursorOf(isObj(e) && isObj(e["meta"]) ? e["meta"]["page"] : undefined);
-    if (next === null) return items.length === total ? { ...first, data: { ...(first.data as Record<string, unknown>), items } } : null;
+    // each page credits the families of its own entries: the list credits every page's, once each
+    for (const x of r.meta.attribution) if (!credits.some((y) => y.family === x.family)) credits.push(x);
+    if (next === null) return items.length === total ? { ...first, meta: { ...first.meta, attribution: credits }, data: { ...(first.data as Record<string, unknown>), items } } : null;
     cursor = next;
   }
   return null;

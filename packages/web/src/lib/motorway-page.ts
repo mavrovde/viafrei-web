@@ -15,7 +15,10 @@ import type { Lang } from "../site/pages.js";
 import { canonicalMotorway, motorwayExitPath, motorwayPath, motorwaySlug } from "../site/motorways.js";
 import type { ApiCache } from "../api/cache.js";
 import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
-import { placeCardsArea } from "../blocks/place-cards.js";
+import { readBlock } from "../blocks/common.js";
+import { LOCATION_PATH } from "../blocks/charging-page.js";
+import { PLACE_CARDS_BUNDLE, placeCardsArea, readPlaceCardsBundle } from "../blocks/place-cards.js";
+import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pathFor } from "../site/pages.js";
 import { fetchMotorwayIndex, fetchMotorwayPage, motorwayChoice, motorwayIndexChoice, motorwaySearchText, motorwayViewQuery } from "./motorway.js";
 import type { TileFetchOptions } from "./tiles.js";
@@ -72,7 +75,28 @@ export function motorwayAddress(lang: Lang, raw: string): { readonly kind: "cano
  * `catalogue`: the sitemaps' cache (`sitemapApiCache`), from which an exit page reads whether the API's exit catalogue
  * lists it (`exitListed`): its robots are `index` exactly then, so the page and the exit file answer from one list.
  */
-export type MotorwayApiPath = { readonly cache: ApiCache; readonly catalogue: ApiCache; readonly motorway: boolean; readonly exit: boolean; readonly timeoutMs?: number };
+export type MotorwayApiPath = {
+  readonly cache: ApiCache;
+  readonly catalogue: ApiCache;
+  readonly motorway: boolean;
+  readonly exit: boolean;
+  readonly timeoutMs?: number;
+  /** An exit page's place cards in one bundled read, or one read each (default `PLACE_CARDS_BUNDLE`, `WEB_PLACE_CARDS_BUNDLE`). */
+  readonly cardsBundle?: boolean;
+};
+
+/**
+ * An exit page's "In der Nähe": the place cards at its junction's point, as the station page reads them. The point is
+ * described once, as the page's own read (`first`); bundled (`cardsBundle`), the cards are one read
+ * (`readPlaceCardsBundle`) asked for the point's Gemeinde as soon as that is known, with its neighbouring towns and
+ * zone in it, so the area asks the API twice, not once per card; else one read per card (`placeCardsArea`'s own).
+ */
+function exitArea(lang: Lang, at: string, label: string, api: MotorwayApiPath, t: { readonly timeoutMs?: number }): Promise<ObjectArea> {
+  if (!(api.cardsBundle ?? PLACE_CARDS_BUNDLE)) return placeCardsArea(api.cache, lang, at, label, t);
+  const place = readBlock(api.cache, lang, LOCATION_PATH, { at }, { ...t, first: true }).then((x) => gemeindeOf(x?.data, { nearest: true }));
+  const reads = place.then((g) => readPlaceCardsBundle(api.cache, lang, at, { ...t, ...(g === null ? {} : { placeId: g.slug, town: g.label }) }));
+  return reads.then((r) => placeCardsArea(api.cache, lang, at, label, { ...t, place, reads: r }));
+}
 
 /** The exit page's segment: one `exit-…` segment and no query but the block's own topic choice (#1188); null otherwise. */
 function exitSegmentOf(segments: readonly string[], params: URLSearchParams): string | null {
@@ -88,7 +112,7 @@ async function apiMotorwayPage(lang: Lang, road: string, exit: string | null, ap
   if (r.kind === "unavailable") return { kind: "unavailable" };
   if (r.kind === "not-found") return { kind: "redirect", to: motorwayPath(lang, road) };
   // the exit's place cards from the API too, read at its junction's point once the page named it
-  const area = r.exit === undefined ? undefined : await placeCardsArea(api.cache, lang, `${r.exit.lat.toFixed(5)},${r.exit.lon.toFixed(5)}`, `${road} ${r.exit.name}`, timeout);
+  const area = r.exit === undefined ? undefined : await exitArea(lang, `${r.exit.lat.toFixed(5)},${r.exit.lon.toFixed(5)}`, `${road} ${r.exit.name}`, api, timeout);
   const path = exit === null ? motorwayPath(lang, road) : motorwayExitPath(lang, road, exit);
   // a search is a variant: an ordinary, shareable page, never indexed, whatever its text (a bare or junk `?find=` too)
   return { kind: "page", road, html: r.html, variant: find !== null, path, ...(area === undefined ? {} : { area }) };

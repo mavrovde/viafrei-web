@@ -40,13 +40,14 @@
  * Then: a message is cut to `MESSAGE_MAX_CHARS` characters and a stack to
  * `STACK_MAX_BYTES` bytes of UTF-8.
  */
+import { SETTINGS } from "./settings.js";
 
 /** T3: a stored message is at most this many characters. */
-export const MESSAGE_MAX_CHARS = 300;
+export const MESSAGE_MAX_CHARS = SETTINGS.logMessageMaxChars;
 /** T3: a stored stack sample is at most this many bytes of UTF-8. */
-export const STACK_MAX_BYTES = 2048;
+export const STACK_MAX_BYTES = SETTINGS.logStackMaxBytes;
 /** T2: a key is at most this many characters. */
-export const KEY_MAX_CHARS = 64;
+export const KEY_MAX_CHARS = SETTINGS.logKeyMaxChars;
 
 const IPV6_CANDIDATE = /[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*(?:%[A-Za-z0-9_.-]+)?/g;
 const IPV4 = /\d{1,3}(?:\.\d{1,3}){3}/g;

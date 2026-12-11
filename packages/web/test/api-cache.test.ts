@@ -5,9 +5,10 @@
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
-import { createApiCache, cacheClassOf, cacheKey, isDefinitive4xx, CONSENT_PARAM, ESSENTIAL_MIN_ATTEMPT_MS, ESSENTIAL_RETRY_PAUSE_MS, DEFAULT_BUDGET_BYTES, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, NEVER_CACHED, type ApiCacheOptions } from "../src/api/cache.js";
+import { createApiCache, cacheClassOf, cacheKey, isDefinitive4xx, CONSENT_PARAM, ESSENTIAL_MIN_ATTEMPT_MS, ESSENTIAL_RETRY_PAUSE_MS, DEFAULT_BUDGET_BYTES, ENTRY_OVERHEAD_BYTES, HEAP_FACTOR, NEVER_CACHED, SITE_CACHE_RULES, type ApiCacheOptions } from "../src/api/cache.js";
 import { API_GET_OPERATIONS, API_MAX_TIMEOUT_MS, type ApiFetch, type ApiGetPath } from "../src/api/client.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
+import { SETTINGS } from "../src/lib/settings.js";
 
 type Call = { readonly url: string; readonly headers: Record<string, string>; readonly signal: AbortSignal };
 type Reply = { status: number; body?: unknown; etag?: string; type?: string } | "throw" | "hang";
@@ -380,6 +381,8 @@ describe("AC6: the built-in classes", () => {
   const CLASSES: Readonly<Record<ApiGetPath, "shared" | "never">> = {
     "/v1/addresses": "shared",
     "/v1/affected-stations": "shared",
+    "/v1/fuel/board": "never",
+    "/v1/place-cards": "shared",
     "/v1/charging-options": "shared",
     "/v1/catalogue/{kind}": "shared",
     "/v1/motorways/{road}/timeline": "shared",
@@ -409,7 +412,7 @@ describe("AC6: the built-in classes", () => {
     "/v1/germany/now": "shared",
     "/v1/hydrogen-options": "shared",
     "/v1/key": "never",
-    "/v1/location": "never",
+    "/v1/location": "shared",
     "/v1/lorry-rules": "shared",
     "/v1/meta": "shared",
     "/v1/motorways": "shared",
@@ -451,7 +454,7 @@ describe("AC6: the built-in classes", () => {
   it("places every GET operation of the contract in a class", () => {
     expect(Object.keys(CLASSES).sort()).toEqual(Object.keys(API_GET_OPERATIONS).sort());
     for (const [p, c] of Object.entries(CLASSES) as [ApiGetPath, "shared" | "never"][]) expect(cacheClassOf(p), p).toBe(c);
-    expect([...NEVER_CACHED].sort()).toEqual(["/v1/key", "/v1/location", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
+    expect([...NEVER_CACHED].sort()).toEqual(["/v1/fuel/board", "/v1/key", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
   });
 
   it("never keeps a never path, even when the caller's rules say otherwise", async () => {
@@ -462,9 +465,19 @@ describe("AC6: the built-in classes", () => {
       await cache.get(p, undefined, {});
     }
     await cache.get("/v1/refreshes/{id}", { id: "r1" }, {});
-    await cache.get("/v1/location", { at: "52.5,13.4" }, {});
-    expect(api.calls).toHaveLength(8);
+    expect(api.calls).toHaveLength(7);
     expect(cache.stats().entries).toBe(0);
+  });
+
+  it("keeps a page's own point (/v1/location by SITE_CACHE_RULES) and never a visitor's point (prod 2026-12-09: 1 670 reads in 5 min)", async () => {
+    const api = fakeApi((_c, n) => ({ status: 200, body: env1(n) }));
+    const cache = createApiCache(base({ fetchImpl: api.fetchImpl, rules: SITE_CACHE_RULES }));
+    expect(SITE_CACHE_RULES["/v1/location"]).toEqual({ freshMs: SETTINGS.locationFreshMs, maxStaleMs: SETTINGS.locationMaxStaleMs });
+    for (let i = 0; i < 3; i++) await cache.get("/v1/location", { at: "50.94,6.96" }, {});
+    expect(api.calls).toHaveLength(1);
+    for (let i = 0; i < 3; i++) await cache.get("/v1/location", { at: "52.5,13.4" }, { visitor: true });
+    expect(api.calls).toHaveLength(4);
+    expect(cache.stats().entries).toBe(1);
   });
 
   it("never keeps a read that carries the visitor's acceptance of the terms", async () => {

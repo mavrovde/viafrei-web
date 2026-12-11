@@ -21,10 +21,12 @@
 import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import type { Lang } from "../site/pages.js";
 import { metaOf, type NowFact, type NowFacts, type NowLifts, type NowMeta, type NowSeen, type NowSourceCount, type NowTiles, type Part } from "./germany-now.js";
+import { SETTINGS } from "../lib/settings.js";
+import { apiLangOf } from "../api/client.js";
 
 export const NATIONAL_PATH = "/v1/germany";
 /** How often the digest rendered these tiles (its tile cadence); the API's answer does not name one. */
-const CADENCE_S = 60;
+const CADENCE_S = SETTINGS.nationalCadenceS;
 /** A family the answer names no freshness for is a figure of unknown age: shown as never seen, and stale. */
 const UNSEEN: NowSeen = { at: null, ageS: null, staleAfterS: 0, stale: true };
 
@@ -130,7 +132,7 @@ export function asNational(envelope: unknown): National | null {
 
 /** GET /v1/germany through the site cache, in German on a German page and in English on every other. */
 export async function readNational(cache: ApiCache, lang: Lang, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<NationalRead | null> {
-  const answer = await cache.get<unknown>(NATIONAL_PATH, undefined, { apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>(NATIONAL_PATH, undefined, { apiLang: apiLangOf(lang), ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const national = asNational(answer.envelope);
   return national === null ? null : { national, heldMs: answer.ageMs };
@@ -153,7 +155,7 @@ export function asMotorwayReports(envelope: unknown): { readonly roads: Part<Now
 
 /** GET /v1/motorways through the site cache. */
 export async function readMotorwayReports(cache: ApiCache, lang: Lang, o: Pick<CachedReadOptions, "timeoutMs"> = {}): Promise<MotorwaysRead | null> {
-  const answer = await cache.get<unknown>(MOTORWAYS_PATH, undefined, { apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>(MOTORWAYS_PATH, undefined, { apiLang: apiLangOf(lang), ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const r = asMotorwayReports(answer.envelope);
   return r === null ? null : { ...r, heldMs: answer.ageMs };

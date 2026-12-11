@@ -22,9 +22,20 @@ export const API_PROBLEM_STATUSES = [429, 503] as const;
 /** A queued read the limiter failed at its deadline, counted beside the API's refusals. */
 export const LIMITER_PROBLEM = "limiter";
 
-/** The key of one count: `"429 overloaded"`, `"503 other"`, or `limiter`. */
-export type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM;
-const KEYS: ReadonlySet<string> = new Set<string>([LIMITER_PROBLEM, ...API_PROBLEM_STATUSES.flatMap((s) => API_PROBLEM_TYPES.map((t) => `${String(s)} ${t}`))]);
+/**
+ * What the limiter held when it failed a read, beside its `limiter` count (the most of each over the request's
+ * failed reads): `limiter_no_time`, the failed reads that came with no wait left (refused at once, never queued: the
+ * page's deadline was spent before them); `limiter_in_flight` and `limiter_queued`, the permits in flight and the reads
+ * queued; `limiter_oldest_ms`, how long the oldest permit in flight had been held (an API call's whole time in this
+ * process, from its start to its release: far above the API's own answer times, the permits are held here, not
+ * there); `limiter_late_ms`, how much later than its deadline a queued read was failed (the process's event loop lag).
+ */
+export const LIMITER_DIAGNOSTICS = ["limiter_no_time", "limiter_in_flight", "limiter_queued", "limiter_oldest_ms", "limiter_late_ms"] as const;
+export type LimiterDiagnostic = (typeof LIMITER_DIAGNOSTICS)[number];
+
+/** The key of one count: `"429 overloaded"`, `"503 other"`, `limiter`, or one of the limiter's diagnostics. */
+export type ApiProblemKey = `${(typeof API_PROBLEM_STATUSES)[number]} ${ApiProblemType}` | typeof LIMITER_PROBLEM | LimiterDiagnostic;
+const KEYS: ReadonlySet<string> = new Set<string>([LIMITER_PROBLEM, ...LIMITER_DIAGNOSTICS, ...API_PROBLEM_STATUSES.flatMap((s) => API_PROBLEM_TYPES.map((t) => `${String(s)} ${t}`))]);
 /** A key the log line may carry: one of the fixed vocabulary, nothing the API's body chose. */
 export const isApiProblemKey = (k: string): k is ApiProblemKey => KEYS.has(k);
 
@@ -61,6 +72,15 @@ export function noteApiProblem(key: ApiProblemKey): void {
   const m = scope.getStore();
   if (m !== undefined) m.set(key, (m.get(key) ?? 0) + 1);
 }
+
+/** Keeps the most `value` of a limiter diagnostic for the request this code runs for; nothing outside a request. */
+export function noteApiMost(key: Exclude<LimiterDiagnostic, "limiter_no_time">, value: number): void {
+  const m = scope.getStore();
+  if (m !== undefined) m.set(key, Math.max(m.get(key) ?? 0, Math.round(value)));
+}
+
+/** The request this code runs for (its count, one object per request), or undefined outside one: the limiter's page (`createApiLimiter`). */
+export const apiRequestNow = (): object | undefined => scope.getStore();
 
 /** A count's refusals, or undefined for none. */
 export function apiProblemsOf(count: ApiProblemCount | undefined): Readonly<Partial<Record<ApiProblemKey, number>>> | undefined {

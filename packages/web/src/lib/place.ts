@@ -18,6 +18,9 @@ import { viaFragmentCache } from "./fragment-cache.js";
 import { CHARGING_FILTER_KEYS } from "./charging-filter.js";
 import { digestFetch } from "./agent-class.js";
 import { didNotAnswer } from "./fragment-retry.js";
+import { SETTINGS } from "./settings.js";
+import { heapShareBytes } from "./heap-budget.js";
+import { heapBytesOf } from "./motorway.js";
 
 export type PlaceFragment = {
   readonly html: string;
@@ -148,7 +151,7 @@ export async function fetchPlaceIndex(o: TileFetchOptions): Promise<readonly Pla
  * The Gemeinde key a place-page slug names (#892), through the digest's
  * `/internal/place/key`: `ags:…`, or null when no Gemeinde holds the slug
  * ("missing") — `undefined` when the digest did not answer. Kept per slug in
- * this process (a slug never moves, `place_slugs`), bounded by `SLUG_KEYS_MAX`.
+ * this process (a slug never moves, `place_slugs`), within `PLACE_KEYS_BYTES`.
  */
 export async function placeKeyOfSlug(slug: string, o: TileFetchOptions): Promise<string | null | undefined> {
   if (!isPlaceSlug(slug)) return null;
@@ -161,28 +164,25 @@ export async function placeKeyOfSlug(slug: string, o: TileFetchOptions): Promise
   const m = r.ok ? /^<p class="place-key">(ags:\d{8})<\/p>$/.exec(r.html.trim()) : null;
   if (!r.ok || m === null) {
     if (held !== undefined) {
-      nameAskedAt.set(slug, Date.now());
+      // (it may have been given back while the digest was asked: then nothing is kept for it)
+      if (slugKeys.has(slug)) keepSlug(slug, () => nameAskedAt.set(slug, Date.now()));
       return held;
     }
     return !r.ok && r.status === 404 ? null : undefined;
   }
-  if (held === undefined && slugKeys.size >= SLUG_KEYS_MAX) {
-    const oldest = slugKeys.keys().next().value!;
-    slugKeys.delete(oldest);
-    slugNames.delete(oldest);
-    nameAskedAt.delete(oldest);
-  }
-  slugKeys.set(slug, m[1]!);
   const name = placeLabelOf(r.headers.get("place-label"));
-  if (name !== null) {
-    slugNames.set(slug, name);
-    nameAskedAt.delete(slug);
-  } else nameAskedAt.set(slug, Date.now());
+  keepSlug(slug, () => {
+    slugKeys.set(slug, m[1]!);
+    if (name !== null) {
+      slugNames.set(slug, name);
+      nameAskedAt.delete(slug);
+    } else nameAskedAt.set(slug, Date.now());
+  });
   return m[1]!;
 }
 
 /** #1279 review: how soon a slug whose key came without a name asks the digest for it again. */
-export const SLUG_NAME_RETRY_MS = 60_000;
+export const SLUG_NAME_RETRY_MS = SETTINGS.slugNameRetryMs;
 const nameAskedAt = new Map<string, number>();
 
 /** #1279: the name the digest gave beside a slug's key (`Place-Label`), kept with the key; null when none came. */
@@ -203,22 +203,124 @@ function placeLabelOf(raw: string | null): string | null {
   return name === "" || name.length > 120 || /[\u0000-\u001f\u007f]/.test(name) ? null : name;
 }
 
-/** How many slug → key answers the shell keeps (every Gemeinde, ~11 000, fits; the bound stops a walk over invented slugs). */
-export const SLUG_KEYS_MAX = 12_000;
 const slugKeys = new Map<string, string>();
+
+/**
+ * The most heap the kept place keys may hold, bytes: the slugs' keys, names and re-ask instants and the picks' points
+ * together, a share of the old space (`lib/heap-budget.ts` `place`), at most 8 MiB. 12 000 slugs with key and name
+ * measured 2.75 MiB live, 12 000 picks 1.95 MiB; over the bound the oldest kept answer is asked of the digest again,
+ * so a walk over invented slugs or picks never holds more.
+ */
+export const PLACE_KEYS_BYTES = heapShareBytes("place", SETTINGS.placeStoreCeilingBytes);
+/**
+ * What V8 holds for a kept string beyond its characters (its header, rounded up), and for one entry of a kept Map (its
+ * slots, the hash chain, the table's room to grow and the holes a given-back entry leaves until the table is rebuilt),
+ * bytes. Measured with the production flags: 12 000 slugs with key and name took 240 B each live, 12 000 picks 171 B
+ * each; counted with these they come to ~390 B and ~210 B, and a walk of 12 000 of each through the 96 MiB share held
+ * 1.8 MiB live against 1.92 MiB counted, so the count is not below what the heap holds (`test/place-keys-heap.test.ts`).
+ */
+const STRING_HEAD_BYTES = 24;
+const MAP_ENTRY_BYTES = 128;
+/** A Date.now() instant is not a small integer, so V8 boxes it. */
+const NUMBER_BYTES = 16;
+const stringBytes = (s: string): number => STRING_HEAD_BYTES + heapBytesOf(s);
+let slugBytesKept = 0;
+let pickBytesKept = 0;
+
+/** What a slug's kept answer holds: its key, its name and its re-ask instant, each where kept; 0 when none. */
+function slugBytesOf(slug: string): number {
+  const key = slugKeys.get(slug);
+  if (key === undefined) return 0;
+  const name = slugNames.get(slug);
+  const asked = nameAskedAt.has(slug) ? MAP_ENTRY_BYTES + NUMBER_BYTES : 0;
+  return stringBytes(slug) + MAP_ENTRY_BYTES + stringBytes(key) + (name === undefined ? 0 : MAP_ENTRY_BYTES + stringBytes(name)) + asked;
+}
+
+/** What a pick's kept point holds; 0 when none. */
+function pickBytesOf(pick: string): number {
+  const point = pickPoints.get(pick);
+  return point === undefined ? 0 : stringBytes(pick) + MAP_ENTRY_BYTES + stringBytes(point);
+}
+
+function forgetSlug(slug: string): void {
+  slugBytesKept -= slugBytesOf(slug);
+  slugKeys.delete(slug);
+  slugNames.delete(slug);
+  nameAskedAt.delete(slug);
+}
+
+function forgetPick(pick: string): void {
+  pickBytesKept -= pickBytesOf(pick);
+  pickPoints.delete(pick);
+}
+
+/** Apply `change` to a slug's kept answer, counting what it holds before and after, then fit the kept keys. */
+function keepSlug(slug: string, change: () => void): void {
+  slugBytesKept -= slugBytesOf(slug);
+  change();
+  slugBytesKept += slugBytesOf(slug);
+  fitPlaceKeys(slug);
+}
+
+/**
+ * Give back the oldest kept answers until the slugs and picks together fit `PLACE_KEYS_BYTES`, from whichever of the
+ * two holds more; the answer just kept (`spare`) goes last, and only when it alone is over the bound.
+ */
+function fitPlaceKeys(spare: string): void {
+  while (slugBytesKept + pickBytesKept > PLACE_KEYS_BYTES) {
+    const slug = oldestBut(slugKeys, spare);
+    const pick = oldestBut(pickPoints, spare);
+    if (slug !== undefined && (pick === undefined || slugBytesKept >= pickBytesKept)) forgetSlug(slug);
+    else if (pick !== undefined) forgetPick(pick);
+    else {
+      // only the answer just kept is left, and it alone is over the bound (a slug and a pick never share a key);
+      // nothing is left to give back after it, so the loop ends here even if the count were ever over with none kept
+      forgetSlug(spare);
+      forgetPick(spare);
+      break;
+    }
+  }
+}
+
+/** The oldest key of `kept` other than `spare`, or undefined. */
+function oldestBut(kept: ReadonlyMap<string, unknown>, spare: string): string | undefined {
+  for (const k of kept.keys()) if (k !== spare) return k;
+  return undefined;
+}
+
+/** The kept place keys: how many slugs and picks, and what they hold, bytes (tests, measurements). */
+export function placeKeysKept(): { readonly slugs: number; readonly picks: number; readonly bytes: number } {
+  return { slugs: slugKeys.size, picks: pickPoints.size, bytes: slugBytesKept + pickBytesKept };
+}
+
+/** The names and re-ask instants kept for a slug whose key is not kept: always 0 (tests; it reads every kept slug). */
+export function placeKeyOrphans(): number {
+  let n = 0;
+  for (const slug of slugNames.keys()) if (!slugKeys.has(slug)) n++;
+  for (const slug of nameAskedAt.keys()) if (!slugKeys.has(slug)) n++;
+  return n;
+}
+
+/** For tests: move the kept slugs' count by `bytes` without keeping anything, as a drifted count would. */
+export function driftPlaceKeysCount(bytes: number): void {
+  slugBytesKept += bytes;
+}
+
 /** For tests: forget the kept slug keys (and the kept pick points). */
 export function resetSlugKeys(): void {
   slugKeys.clear();
   slugNames.clear();
   nameAskedAt.clear();
   pickPoints.clear();
+  slugBytesKept = 0;
+  pickBytesKept = 0;
 }
 
 /**
  * #1088: the point a picked district or postcode (`dst:`/`plz:`) stands for, through the digest's
  * `/internal/place/key?pick=`: `pt:…`, or null when none such ("missing") — `undefined` when the digest did not
  * answer. The fuel refresh and the live answers take points; the cards take the pick key itself (its label).
- * Kept per key in this process, bounded like the slugs.
+ * Kept per key in this process, within `PLACE_KEYS_BYTES` with the slugs.
  */
 export async function placePointOfPick(pick: string, o: TileFetchOptions): Promise<string | null | undefined> {
   if (!isPickKey(pick)) return null;
@@ -228,8 +330,11 @@ export async function placePointOfPick(pick: string, o: TileFetchOptions): Promi
   if (!r.ok) return r.status === 404 ? null : undefined;
   const m = /^<p class="place-key">(pt:-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?)<\/p>$/.exec(r.html.trim());
   if (m === null) return undefined;
-  if (pickPoints.size >= SLUG_KEYS_MAX) pickPoints.delete(pickPoints.keys().next().value!);
+  // (two asks of one pick can both arrive: the second replaces the first, counted once)
+  pickBytesKept -= pickBytesOf(pick);
   pickPoints.set(pick, m[1]!);
+  pickBytesKept += pickBytesOf(pick);
+  fitPlaceKeys(pick);
   return m[1]!;
 }
 const pickPoints = new Map<string, string>();

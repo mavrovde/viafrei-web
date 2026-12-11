@@ -63,10 +63,10 @@ afterEach(() => {
   for (const m of mocks) m.assertClean();
   mocks = [];
 });
-const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
+const page = async (lang: Lang, respond: Readonly<Record<string, (url: URL) => MockReply>> = {}, cardsBundle?: boolean) => {
   const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: () => ok(pageOf()), listNearby: () => ok(nearby()), ...respond } });
   mocks.push(m);
-  const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
+  const a = await resolveStationPageFromApi(lang, "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW, ...(cardsBundle === undefined ? {} : { cardsBundle }) });
   if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
   return { m, a };
 };
@@ -290,6 +290,38 @@ describe("the stops nearby: today's card", () => {
   });
 });
 
+// ---------------------------------------------------------------- the page section's class
+
+describe("the station section is styled only as the station page", () => {
+  // Prod 2026-12-10: the section carried the class `station`, which site.css's global `.station`
+  // (the #519 main-stations row, a two-column grid) also styles. Below 1024 px nothing switched it
+  // off, so the page split into a 0 px and a 350 px column and the live cards wrapped one letter a line.
+  it("names no class another component styles", () => {
+    const css = readFileSync(new URL("../src/styles/site.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const cls = (first(render("de"), "section#station")?.attrs.class ?? "").split(/\s+/).filter(Boolean);
+    expect(cls).toContain("stpage");
+    // Any selector naming the class (`.c {`, `li.c`, `.c > x`, `.c:hover`), but not `.c__part` or `.c-x`.
+    const esc = (c: string): string => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    for (const c of cls.filter((x) => x !== "stpage")) expect(css).not.toMatch(new RegExp(`\\.${esc(c)}(?![-\\w])`));
+    expect(cls).not.toContain("station");
+  });
+
+  // Prod 2026-12-10, 0.11.8: with the section fixed, the live board's destination still got only what the other
+  // columns left (`.pcard__to` is width 100%, max-width 0): 31 px at 390 px, one letter a line. The board stays the
+  // one-line table (#1150, and #1091's columns at the same x below the fold, which a per-row grid would break), so
+  // its destination has a floor and the table scrolls in its own box. The box must stay no container, or the phone
+  // layout of site.css would turn the board into per-row grids again.
+  it("keeps the live board a table in its scroll box, its destination at least 9em wide", () => {
+    const css = readFileSync(new URL("../src/styles/station-page.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(css).toMatch(/\.stpage__scroll\s+\.pcard__board\s+td\.pcard__to\s*\{[^}]*min-width:\s*9em/);
+    const scrollRule = /\.stpage__scroll\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(scrollRule).toContain("overflow-x: auto");
+    expect(scrollRule).not.toContain("container-type");
+    const board = first(render("de"), "#pcard-station-board table.pcard__board");
+    expect(board?.parent?.attrs.class ?? "").toContain("stpage__scroll");
+  });
+});
+
 // ---------------------------------------------------------------- parking and charging
 
 describe("parking and charging: today's card", () => {
@@ -352,7 +384,7 @@ describe("the sources: today's card", () => {
     turnsRed(check, html, sourcesCard("de", [{ ...late, meta: { ...late.meta, freshness: late.meta.freshness.map((f) => ({ ...f, dataAsOf: "2026-11-30T22:30:00Z" })) } }]));
   });
 
-  it("no ODbL notice for a station known only through the OpenStreetMap match: no answer marks it (a switch blocker)", () => {
+  it("a station the register knows carries no ODbL notice (a matched one: station-api-gaps.test.ts)", () => {
     expect(outer(render("de"), "station-sources")).not.toMatch(/OpenStreetMap|ODbL/u);
   });
 
@@ -661,6 +693,21 @@ describe("the station's around block carries today's neighbouring towns and low-
     const h3 = all(a.area.html, "h3").map((h) => text(h));
     expect(h3).toContain(`🏙 ${BLOCKS_COPY[lang].place.title.neighbours}`);
     expect(h3.at(-1)).toBe(BLOCKS_COPY[lang].place.zone.head);
+    // the cards' bundled read asks for the station's Gemeinde: its neighbouring towns and its zone entry ride on it
+    const bundle = m.calls.filter((c) => c.operationId === "listPlaceCards").map((c) => [c.url.searchParams.get("place"), c.url.searchParams.get("city")]);
+    expect(bundle).toEqual([["koeln", "Köln"]]);
+    expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces" || c.operationId === "getDrivingRules")).toEqual([]);
+  });
+
+  it("one read per card (the rollback): the neighbouring towns of the station's Gemeinde and its zone entry, each its own read", async () => {
+    const location = (): MockReply => {
+      const s = snap("describeLocation");
+      const d = s.data as Record<string, unknown>;
+      return ok({ ...s, data: { ...d, gemeinde: { ...(d["gemeinde"] as object), slug: "koeln" } } });
+    };
+    const { m, a } = await page("de", { getDrivingRules: zone, describeLocation: location }, false);
+    if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
+    expect(all(a.area.html, "h3").map((h) => text(h)).at(-1)).toBe(BLOCKS_COPY.de.place.zone.head);
     expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
     expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => c.url.searchParams.get("city"))).toEqual(["Köln"]);
   });

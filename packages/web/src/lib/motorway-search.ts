@@ -22,12 +22,13 @@
  * Idempotent (`window.vfSearch`), delegated (one `input` listener), so a page
  * that swaps its main block keeps it working.
  */
+import { SETTINGS } from "./settings.js";
 
 /** The box the digest renders (`motorway-search-html.ts`): its input and its section. */
 export const SEARCH_INPUT_ID = "mws-q";
 export const SEARCH_SECTION_ID = "mw-search";
 /** The quiet time after the last key before the page is asked (ms). */
-export const SEARCH_DEBOUNCE_MS = 250;
+export const SEARCH_DEBOUNCE_MS = SETTINGS.searchDebounceMs;
 /** The status region the script keeps (`role="status"`), the one that announces the count. */
 export const SEARCH_LIVE_CLASS = "mws__live";
 

@@ -14,11 +14,12 @@
 import { DEGRADED_HEADER } from "./degraded.js";
 import { HeldStore } from "./held-store.js";
 import { XML_HEADERS } from "../site/sitemaps.js";
+import { SETTINGS } from "./settings.js";
 
 /** Bound of the held bodies: every sitemap address of every language and part, with room to spare. */
-export const SITEMAP_HELD_MAX = 2_000;
-export const SITEMAP_HELD_MAX_BYTES = 4 * 1024 * 1024;
-export const SITEMAP_HELD_ENTRY_MAX_BYTES = 1024 * 1024;
+export const SITEMAP_HELD_MAX = SETTINGS.sitemapHeldMax;
+export const SITEMAP_HELD_MAX_BYTES = SETTINGS.sitemapHeldMaxBytes;
+export const SITEMAP_HELD_ENTRY_MAX_BYTES = SETTINGS.sitemapHeldEntryMaxBytes;
 
 const store = new HeldStore<null>(SITEMAP_HELD_MAX_BYTES, SITEMAP_HELD_ENTRY_MAX_BYTES, SITEMAP_HELD_MAX);
 

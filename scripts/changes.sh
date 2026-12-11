@@ -19,7 +19,7 @@ HERE="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="${CHANGES_ROOT:-$(cd "$HERE/.." && pwd -P)}"
 
 # The prose the suites read: a change to one of these is a change to what a test asserts.
-TESTED_PROSE="docs/RELEASING.md docs/moved-from-viafrei.md packages/web/PRIVACY-overload.md"
+TESTED_PROSE="docs/RELEASING.md docs/moved-from-viafrei.md docs/settings.md packages/web/PRIVACY-overload.md"
 
 [ $# -eq 2 ] || { echo "usage: changes.sh <base> <head>" >&2; exit 64; }
 base="$1"; head="$2"

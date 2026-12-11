@@ -20,6 +20,7 @@ import type { FetchLike, TileFetchOptions } from "./tiles.js";
 import { logLine } from "./log.js";
 import { readEnv } from "./env.js";
 import { digestFetch } from "./agent-class.js";
+import { SETTINGS } from "./settings.js";
 
 /** The options of a fetch that may go through the fragment cache (`fragmentUrl`: the cache's origin). */
 export type CachedFetchOptions = TileFetchOptions;
@@ -74,7 +75,7 @@ const GATEWAY = new Set([502, 504]);
 export const CACHE_OUTCOMES = ["HIT", "STALE", "UPDATING", "MISS", "EXPIRED", "BYPASS", "REVALIDATED"] as const;
 type Outcome = (typeof CACHE_OUTCOMES)[number] | "other" | "fallback";
 
-const FLUSH_MS = 300_000;
+const FLUSH_MS = SETTINGS.fragmentCacheFlushMs;
 const counts = new Map<Outcome, number>();
 let since = Date.now();
 

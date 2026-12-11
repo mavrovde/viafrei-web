@@ -30,6 +30,8 @@ import { stationPath } from "../site/stations.js";
 import { contextOf, readBlock, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { frameOf } from "./state-map.js";
+import { SETTINGS } from "../lib/settings.js";
+import { apiLangOf } from "../api/client.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -49,7 +51,7 @@ export const STATE_LIVE_MAP_ID = "lmap-land";
 /** How far outside its frame a cropped map still draws a road (km). */
 export const LIVE_MAP_FRAME_MARGIN_KM = 15;
 /** How long a Land page waits for the live map's reads before it draws the base map instead (the main app's `LIVE_MAP_READ_MS`). */
-export const LIVE_MAP_READ_MS = 600;
+export const LIVE_MAP_READ_MS = SETTINGS.liveMapReadMs;
 
 type Pt = { readonly x: number; readonly y: number };
 
@@ -485,7 +487,7 @@ export async function readOverlay(cache: ApiCache, lang: Lang, hour: number | nu
   const hp = hour === null ? undefined : { hour };
   const [lines, statesAnswer, stations, warn] = await Promise.all([
     readBlock(cache, lang, "/v1/map/layers/motorways", undefined, o),
-    cache.get<unknown>("/v1/map/motorway-states", hp, { apiLang: lang === "de" ? "de" : "en", ...o }),
+    cache.get<unknown>("/v1/map/motorway-states", hp, { apiLang: apiLangOf(lang), ...o }),
     readBlock(cache, lang, "/v1/map/layers/rail-stations", undefined, o),
     hour === null ? readBlock(cache, lang, "/v1/map/layers/weather-districts", undefined, o) : Promise.resolve(null),
   ]);

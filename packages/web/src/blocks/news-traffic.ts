@@ -32,6 +32,8 @@ import type { Lang } from "../site/pages.js";
 import { contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY } from "./copy.js";
 import { codeUnitOrder, isDash, isDigit, isSpace, runStart, trimEndWhere } from "../lib/text-scan.js";
+import { SETTINGS } from "../lib/settings.js";
+import { apiLangOf } from "../api/client.js";
 
 export const ROADS_PATH = "/v1/states/{state}/road-conditions" as const;
 /** A closure is "long" from one day of planned duration (the main app's `ANNOUNCE_MIN_S`). */
@@ -41,8 +43,8 @@ export const ANNOUNCE_LIMIT = 8;
 /** The publishers' open-ended sentinel year. */
 const OPEN_ENDED_YEAR = 2099;
 /** The most the API gives a page, and the pages read: the long closures are a few dozen; a longer list is cut and said so in the log. */
-export const NEWS_PAGE_LIMIT = 100;
-export const NEWS_MAX_PAGES = 3;
+export const NEWS_PAGE_LIMIT = SETTINGS.newsPageLimit;
+export const NEWS_MAX_PAGES = SETTINGS.newsMaxPages;
 /** The main app's `SAME_EVENT_START_TOLERANCE_MS`, `SAME_EVENT_DISTANCE_M` and `ROAD_NOW_SOURCE_PRECEDENCE`. */
 export const SAME_EVENT_START_TOLERANCE_MS = 10 * 60_000;
 export const SAME_EVENT_DISTANCE_M = 1000;
@@ -257,7 +259,7 @@ export async function readNewsTraffic(cache: ApiCache, lang: Lang, o: { readonly
   let cursor: string | undefined;
   for (let i = 0; i < NEWS_MAX_PAGES; i++) {
     const params = { state: "de", kinds: "closure", min_duration_h: ANNOUNCE_MIN_S / 3600, limit: NEWS_PAGE_LIMIT, ...(cursor === undefined ? {} : { cursor }) };
-    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { apiLang: lang === "de" ? "de" : "en", ...o }));
+    const page = pageOf(await cache.get<unknown, typeof ROADS_PATH>(ROADS_PATH, params, { apiLang: apiLangOf(lang), ...o }));
     // a first page not given is no answer; a later one leaves the pages read (the longest are judged among them)
     if (page === null) return { pages: pages.length === 0 ? null : pages };
     pages.push(page.read);

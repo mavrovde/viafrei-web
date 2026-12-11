@@ -43,6 +43,7 @@ import { fetchPlaceAnswer, type PlaceFragment } from "./place.js";
 import { fetchLocalAsks, PLACE_ASKS_SSR_MS, spliceAnswers } from "./place-asks.js";
 import type { FetchLike, TileFetchOptions } from "./tiles.js";
 import { budgetLeft } from "./page-budget.js";
+import { SETTINGS } from "./settings.js";
 
 export type FirstRenderOptions = {
   /** The MCP internal listener, for the cards' live answers (#745); undefined: the cards as the digest made them. */
@@ -69,7 +70,7 @@ export type FirstRender =
   | { readonly kind: "failed" };
 
 /** The least time the cards get, ms: a warm digest answers in well under 10. */
-export const CARDS_MIN_MS = 250;
+export const CARDS_MIN_MS = SETTINGS.cardsMinMs;
 
 /** What a place's cards are asked with — the placeholder's fill body; the first render's and the deferred page's. */
 type CardsAsk = { readonly snap?: boolean; readonly how: How; readonly request: AskingRequest; readonly ev?: string };

@@ -10,14 +10,15 @@
  * a small heap gets small stores and a large heap never gets more than before. The shares together leave at least
  * `HEAP_HEADROOM_FRACTION` of the old space to everything else: the modules, the catalogues and copy the site loads
  * (35.4 MiB live in the built server once ten routes are loaded, 11.8 MiB at boot), and the pages being rendered. On
- * the production flags that is 36.48 MiB for the stores (0.38 × 96) and 59.52 MiB of headroom (0.62 × 96), of which
- * 40.32 MiB are under the live bound (0.8 × 96 − 36.48). The load test, `scripts/place-heap-load-run.mjs`
+ * a 96 MiB old space that is 38.4 MiB for the stores (0.40 × 96) and 57.6 MiB of headroom (0.6 × 96), of which
+ * 38.4 MiB are under the live bound (0.8 × 96 − 38.4). The load test, `scripts/place-heap-load-run.mjs`
  * (`npm run web:heap-load`), fills every store in a bundled run and holds the live heap to 0.8 of the old space.
  *
  * Off the V8 heap, and so not counted here: the held pages and sitemaps (`page-held.ts`, `sitemap-held.ts`), kept
  * as gzip in Buffers of their own.
  */
 import { getHeapStatistics } from "node:v8";
+import { SETTINGS } from "./settings.js";
 
 const MiB = 1024 * 1024;
 /** V8's young generation is three semi-spaces; without the flag, the default this Node's V8 sizes (measured: 32 MiB). */
@@ -67,13 +68,16 @@ export const OLD_SPACE_BYTES: number = oldSpaceOf(HEAP_LIMIT_BYTES, process.exec
  * - `search` (5.76 MiB): the site search's held lists (`blocks/site-search.ts`), one German copy;
  * - `sitemap` (5.76 MiB): the sitemaps' lists of every kind (`lib/sitemap-api.ts`), one German copy;
  * - `motorway` (6.72 MiB), `station` (2.88 MiB): the digest fragments kept for revalidation (`lib/motorway.ts`,
- *   `lib/station.ts`).
+ *   `lib/station.ts`);
+ * - `place` (1.92 MiB): the place keys kept per slug and per picked district or postcode (`lib/place.ts`), counted by
+ *   what each answer holds. 12 000 slugs with key and name measured 2.75 MiB live and 12 000 picks 1.95 MiB, so
+ *   on a small heap the oldest kept are asked of the digest again.
  */
-export const HEAP_SHARES = { api: 0.16, search: 0.06, sitemap: 0.06, motorway: 0.07, station: 0.03 } as const;
+export const HEAP_SHARES = { api: SETTINGS.heapShareApi, search: SETTINGS.heapShareSearch, sitemap: SETTINGS.heapShareSitemap, motorway: SETTINGS.heapShareMotorway, station: SETTINGS.heapShareStation, place: SETTINGS.heapSharePlace } as const;
 export type HeapStore = keyof typeof HEAP_SHARES;
 
 /** The least part of the old space the stores together leave to everything else. */
-export const HEAP_HEADROOM_FRACTION = 0.6;
+export const HEAP_HEADROOM_FRACTION = SETTINGS.heapHeadroomFraction;
 
 /** Refuses shares that are not each above zero, or that together leave less than `HEAP_HEADROOM_FRACTION`. */
 export function checkHeapShares(shares: Readonly<Record<string, number>>): void {

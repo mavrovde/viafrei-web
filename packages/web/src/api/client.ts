@@ -21,6 +21,8 @@ import { API_GET_OPERATIONS as RELEASED_GET_OPERATIONS } from "../generated/api-
 import { PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS } from "./pending-operations.js";
 import type { RefreshTarget } from "../lib/fuel-refresh.js";
 import { readDeadline } from "../lib/read-deadline.js";
+import { SETTINGS } from "../lib/settings.js";
+import type { Lang } from "../site/pages.js";
 
 export { readDeadline };
 
@@ -33,7 +35,7 @@ export type ApiGetPath = keyof typeof API_GET_OPERATIONS;
 
 export const API_KEY_ENV = "VIAFREI_API_KEY";
 /** The site's two-second ceiling (#1166), the API's own hard deadline as well. */
-export const API_MAX_TIMEOUT_MS = 2_000;
+export const API_MAX_TIMEOUT_MS = SETTINGS.apiMaxTimeoutMs;
 
 /** The API's success envelope: `data`, plus `meta` (attribution, freshness, notes) and `links`. */
 export type ApiEnvelope<T> = {
@@ -49,6 +51,12 @@ type ApiOperation<P extends ApiGetPath> = (typeof API_GET_OPERATIONS)[P];
 /** The parameters one operation takes, by the contract: its path parameters and its query parameters but `lang`. */
 export type ApiParams<P extends ApiGetPath> = Readonly<Partial<Record<Exclude<ApiOperation<P>["path"][number] | ApiOperation<P>["query"][number], "lang">, string | number | boolean | undefined>>>;
 export type ApiLang = "de" | "en";
+/**
+ * The API language a page in the site language `lang` asks in: German for German, English for every other of the
+ * site's languages (the API answers de and en). Every read of the site asks through it, a single read and the bundled
+ * card read alike, so one page's reads never ask in two languages.
+ */
+export const apiLangOf = (lang: Lang): ApiLang => (lang === "de" ? "de" : "en");
 
 export type ApiClientOptions = {
   readonly baseUrl: string;

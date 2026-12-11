@@ -1346,7 +1346,8 @@
       "roadsOuter": "Od {a} do {b}",
       "roadsNone": "Nema prometne obavijesti unutar {d}.",
       "roadsError": "Prometne obavijesti trenutačno se ne mogu pročitati.",
-      "map": "Karta: kolodvor u sredini, stajališta sa svojim slovima"
+      "map": "Karta: kolodvor u sredini, stajališta sa svojim slovima",
+      "alerts": "Obavijesti na ovom stajalištu"
     },
     "parkingCharging": {
       "title": "Parkiranje i punjenje",
@@ -1357,6 +1358,20 @@
     "sources": {
       "title": "Izvori",
       "lead": "Ova stranica koristi otvorene podatke; svaki izvor s licencijom i datumom:"
+    },
+    "osm": {
+      "line": "Prepoznato kao stanica podzemne željeznice ili lakog tramvaja s podacima iz OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0",
+      "offer": "Pridruživanje stajališta podzemnim stanicama iz OpenStreetMap nudimo besplatno na zahtjev kao potpunu strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0; kontakt u {link}.",
+      "link": "impresumu"
+    },
+    "index": {
+      "lead": "Željeznički kolodvori u Njemačkoj: {n} – s polascima, peronima i okolicom.",
+      "largest": "Veliki kolodvori",
+      "search": "Traži kolodvor",
+      "found": "Rezultati za „{q}”: {n}",
+      "none": "Nijedan kolodvor ne odgovara „{q}”.",
+      "allIn": "Svi kolodvori: {land}",
+      "count": "Kolodvora: {n}"
     }
   },
   "state": {

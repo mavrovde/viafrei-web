@@ -34,6 +34,8 @@ import { metaOf, type Attribution } from "../home/germany-now.js";
 import type { RenderContext } from "../home/tiles-render.js";
 import { atOf, berlinWhen, contextOf, creditsOf, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
+import { SETTINGS } from "../lib/settings.js";
+import { apiLangOf } from "../api/client.js";
 
 /** The ruling's credit line, verbatim: the answer must carry exactly this text, linked to `TANKERKOENIG_URL`. */
 export const TANKERKOENIG_CREDIT = "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet";
@@ -57,7 +59,7 @@ export const FUEL_CARD_NEAREST = 3;
  * above 10 only to a key with the scope `site`, within a radius of at most 10 km (both rings here are), so the site's
  * key must hold that scope; a key without it is answered 400 and the card shows no price.
  */
-export const FUEL_STATIONS_READ = 25;
+export const FUEL_STATIONS_READ = SETTINGS.fuelStationsRead;
 /** The pump's column order (the main app's `FUEL_GRADE_ORDER`). */
 const GRADE_ORDER = ["e5", "e10", "diesel"] as const;
 type Grade = (typeof GRADE_ORDER)[number];
@@ -290,7 +292,7 @@ export async function readPlaceFuel(cache: ApiCache, lang: Lang, at: string, o: 
 /** One read through the site cache, with the envelope's `osmWithoutPrice` kept beside the data; null when it did not hold. */
 async function readFuelEnvelope(cache: ApiCache, lang: Lang, at: string, radiusM: number, o: { readonly timeoutMs?: number }): Promise<FuelBlock | null> {
   const params = { at, radius_m: radiusM, limit: FUEL_STATIONS_READ, sort: "distance" } as const;
-  const answer = await cache.get<unknown>("/v1/fuel-options", params, { apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>("/v1/fuel-options", params, { apiLang: apiLangOf(lang), ...o });
   if (answer.state !== "fresh" && answer.state !== "stale") return null;
   const e = answer.envelope as unknown as Record<string, unknown>;
   const meta = metaOf(e["meta"]);
@@ -303,7 +305,7 @@ async function readFuelEnvelope(cache: ApiCache, lang: Lang, at: string, radiusM
  */
 export async function placePointOf(cache: ApiCache, lang: Lang, slug: string, o: { readonly timeoutMs?: number } = {}): Promise<string | null | undefined> {
   if (!isPlaceSlug(slug)) return null;
-  const answer = await cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: lang === "de" ? "de" : "en", ...o });
+  const answer = await cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), ...o });
   // the API takes the slug, so its 404 is no place (keyNotFound: the operation takes the slug since the contract at ecee25e5)
   if (answer.state === "not-found") return keyNotFound("getPlaceOverview") === "missing" ? null : undefined;
   if (answer.state !== "fresh" && answer.state !== "stale") return undefined;
@@ -352,13 +354,13 @@ export async function fuelHereFromApi(
 
 /**
  * The Gemeinde a point lies in, by `describeLocation` (`LocationData.gemeinde`): its name and its place page's slug;
- * null outside Germany, for a slug that is no place page, or when the read did not answer. `/v1/location` is never kept
- * (`NEVER_CACHED`, api/cache.ts): every call is one read of the API. `visitor`: the point is a visitor's own cell (the
- * fuel index's IP cell), marked as the visitor's read. `nearest`: also the Gemeinde that is only the nearest one
+ * null outside Germany, for a slug that is no place page, or when the read did not answer. A page's own point is kept
+ * (`SITE_CACHE_RULES["/v1/location"]`, api/cache.ts). `visitor`: the point is a visitor's own cell (the fuel index's IP
+ * cell), marked as the visitor's read and never kept. `nearest`: also the Gemeinde that is only the nearest one
  * (`inside` false), see `gemeindeOf`.
  */
 export async function gemeindeOfPoint(cache: ApiCache, lang: Lang, at: string, o: { readonly timeoutMs?: number; readonly visitor?: boolean; readonly nearest?: boolean } = {}): Promise<{ readonly label: string; readonly slug: string } | null> {
-  const answer = await cache.get<unknown>("/v1/location", { at }, { apiLang: lang === "de" ? "de" : "en", ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.visitor === true ? { visitor: true } : {}) });
+  const answer = await cache.get<unknown>("/v1/location", { at }, { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }), ...(o.visitor === true ? { visitor: true } : {}) });
   return answer.state !== "fresh" && answer.state !== "stale" ? null : gemeindeOf(answer.envelope.data, o.nearest === true ? { nearest: true } : {});
 }
 

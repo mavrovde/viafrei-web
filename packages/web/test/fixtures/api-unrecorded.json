@@ -2398,6 +2398,71 @@
         },
         "summary": "SYNTHETIC, a proposed field has no real value yet: every recorded window gets the same choices."
       }
+    },
+    "StopBoard.lines": {
+      "description": "The lines that call at the stop, as the timetable's stop index lists them (StopLine: line, mode); whatever the window and modes asked.",
+      "x-example": {
+        "operationId": "listStopBoards",
+        "rows": "data.stops",
+        "by": "id",
+        "values": {
+          "1:de:05315:11212:2": [
+            {
+              "line": "16",
+              "mode": "tram"
+            },
+            {
+              "line": "18",
+              "mode": "tram"
+            },
+            {
+              "line": "N26",
+              "mode": "bus"
+            }
+          ],
+          "1:de:05315:11114:1:12": [
+            {
+              "line": "5",
+              "mode": "tram"
+            },
+            {
+              "line": "250",
+              "mode": "other"
+            }
+          ]
+        },
+        "otherwise": [],
+        "summary": "SYNTHETIC, the recording predates the field: the two stops the Köln Hbf page lists get lines (one a mode no departure shows, one the open enumeration's other); every other stop none."
+      }
+    },
+    "StopBoard.alerts": {
+      "description": "The service alerts in force that name one of the stop's own stops (StopAlert: header, lines, until); empty when none.",
+      "x-example": {
+        "operationId": "listStopBoards",
+        "rows": "data.stops",
+        "by": "id",
+        "values": {
+          "1:de:05315:11212:2": [
+            {
+              "header": "Köln Breslauer Platz/Hbf: Bauarbeiten, die Linien 16 und 18 halten am Ersatzbahnsteig",
+              "lines": [
+                "16",
+                "18"
+              ],
+              "until": "2026-12-03T22:00:00Z"
+            }
+          ],
+          "1:de:05315:11114:1:12": [
+            {
+              "header": "Köln Rathaus: Aufzug zur Bahnsteigebene außer Betrieb",
+              "lines": [],
+              "until": null
+            }
+          ]
+        },
+        "otherwise": [],
+        "summary": "SYNTHETIC, the recording predates the field: an alert with its end at one listed stop, an open-ended one at the other; every other stop none."
+      }
     }
   },
   "keys": {
@@ -2410,6 +2475,8 @@
           "name": "Köln Hbf",
           "stationNo": "3320",
           "eva": "8000207",
+          "ds100": "KK",
+          "ifopt": "de:05315:11201",
           "evaNumbers": [
             "8000207"
           ],
