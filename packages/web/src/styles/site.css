@@ -2014,7 +2014,8 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
 .timeline__bar--l2 > * { border-bottom-width: 20px; border-bottom-color: var(--lamp-wait); }
 .timeline__bar--l3 > * { border-bottom-width: 28px; border-bottom-color: var(--lamp-stop); }
 .timeline__bar--gap > * { border-bottom: 4px dashed var(--stale); }
-.timeline__bar--later > * { border-bottom: 1px solid var(--stale); opacity: .6; }
+/* the hours still to come: a thin line, the hour in the muted ink at full strength (an opacity on it failed axe's colour contrast, #1180 AC 6) */
+.timeline__bar--later > * { border-bottom: 1px solid var(--stale); }
 .timeline__quiet { margin: var(--s-1) 0 0; font-size: var(--fs-0); color: var(--fg-muted); }
 .timeline__panel { display: none; margin-top: var(--s-2); font-size: var(--fs-0); }
 .timeline__panel:target { display: block; }
