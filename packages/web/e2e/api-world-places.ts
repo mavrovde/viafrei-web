@@ -67,6 +67,10 @@ export const KOELN_NEIGHBOURS: readonly Gemeinde[] = [
 /** Strasbourg, across the Rhine from Kehl: the one foreign position inside Germany's box the world knows, and its reach. */
 const STRASBOURG = { lat: 48.5734, lon: 7.7521 };
 const STRASBOURG_REACH_M = 3_000;
+/** #1070: the motorway border crossing near Strasbourg the world's location code list holds (`borderCrossings`). */
+const STRASBOURG_CROSSINGS = [{ road: "A5", name: "", distanceM: 12_400 }] as const;
+/** The farthest a foreign point's nearest German Gemeinde is named, as `describeLocation`'s `borderGemeinde` (30 km). */
+const BORDER_GEMEINDE_M = 30_000;
 /** A point this near Kehl's or Kitzingen's own point is that town's. */
 const PLANTED_REACH_M = 3_000;
 /** Germany's box: a point outside it lies outside Germany. */
@@ -77,9 +81,11 @@ const MUNICIPALITY_REACH_M = 50_000;
 /**
  * GET /v1/location's facts for a point outside Germany (Strasbourg, or anything outside Germany's box), as viafrei-api
  * answers one (#1070): it may lie outside Germany, no Gemeinde is named, and the nearest German municipality within
- * its reach (Kehl from Strasbourg; none from Paris or Reykjavik) is; undefined for a point in Germany.
+ * its reach (Kehl from Strasbourg; none from Paris or Reykjavik) is, as `municipality` and, within 30 km, as
+ * Release B's `borderGemeinde`; asked with `include=border_crossings`, the motorway crossings near it (Strasbourg's
+ * A5; none elsewhere). Undefined for a point in Germany.
  */
-export function locationOutside(at: string | null): Record<string, unknown> | undefined {
+export function locationOutside(at: string | null, include: string | null = null): Record<string, unknown> | undefined {
   const [lat, lon] = (at ?? "").split(",").map(Number);
   if (lat === undefined || lon === undefined || Number.isNaN(lat) || Number.isNaN(lon)) return undefined;
   const here = { lat, lon };
@@ -87,7 +93,10 @@ export function locationOutside(at: string | null): Record<string, unknown> | un
   if (!outBox && metres(here, STRASBOURG) > STRASBOURG_REACH_M) return undefined;
   const near = [...PLACES, KEHL].map((p) => ({ p, m: metres(here, p.at) })).sort((a, b) => a.m - b.m)[0];
   const municipality = near === undefined || near.m > MUNICIPALITY_REACH_M ? null : { id: near.p.code, name: near.p.name, location: near.p.at, distanceM: Math.round(near.m / 100) * 100, sourceFamily: "bkg_gvisys" };
-  return { gemeinde: null, mayLieOutsideGermany: true, municipality };
+  const borderGemeinde = near === undefined || near.m > BORDER_GEMEINDE_M ? null : { name: near.p.name, code: near.p.code, slug: near.p.slug, location: near.p.at, distanceM: Math.round(near.m / 100) * 100, sourceFamily: "bkg_gvisys" };
+  const asked = (include ?? "").split(",").includes("border_crossings");
+  const crossings = asked ? { borderCrossings: !outBox ? STRASBOURG_CROSSINGS.map((c) => ({ ...c })) : [] } : {};
+  return { gemeinde: null, mayLieOutsideGermany: true, municipality, borderGemeinde, ...crossings };
 }
 
 /** GET /v1/location: the Gemeinde a point lies in — a catalogue place inside its reach, Köln near Köln (over its recorded answer), else Teststadt. */
@@ -190,6 +199,8 @@ export const PLACES_REQUESTS: readonly { readonly template: string; readonly url
   { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210", only: "gemeinde" },
   { template: "/v1/location", url: "/v1/location?at=49.74250,10.14670", only: "gemeinde" },
   { template: "/v1/location", url: "/v1/location?at=48.85660,2.35220", only: "municipality" },
+  { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210", only: "borderGemeinde" },
+  { template: "/v1/location", url: "/v1/location?at=48.57340,7.75210&include=border_crossings", only: "borderCrossings" },
   { template: "/v1/places", url: "/v1/places?geoname_id=2891122&limit=1" },
   { template: "/v1/places", url: "/v1/places?q=wehl&kind=locality&limit=5" },
   { template: "/v1/places", url: "/v1/places?q=34121&kind=postcode&limit=1" },

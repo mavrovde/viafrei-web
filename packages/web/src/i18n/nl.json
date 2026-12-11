@@ -936,6 +936,7 @@
     "germany": "Heel Duitsland",
     "outsideFar": "Uw positie ligt buiten Duitsland. We tonen heel Duitsland – kies een plaats om de kaarten ervan te zien.",
     "outsideLead": "Buiten Duitsland — dichtstbijzijnde Duitse plaats: {place}, {d}",
+    "outsideCrossings": "Grensovergangen op de snelweg naar Duitsland in de buurt",
     "choose": "Plaats kiezen",
     "loaded": "Kaarten voor {place} geladen",
     "failed": "Deze plaats kon nu niet worden geladen.",

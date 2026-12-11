@@ -936,6 +936,7 @@
     "germany": "Toată Germania",
     "outsideFar": "Poziția dvs. este în afara Germaniei. Afișăm întreaga Germanie – alegeți un loc pentru a-i vedea cardurile.",
     "outsideLead": "În afara Germaniei — cea mai apropiată localitate germană: {place}, {d}",
+    "outsideCrossings": "Puncte de trecere a frontierei spre Germania pe autostradă, în apropiere",
     "choose": "Alegeți un loc",
     "loaded": "Cardurile pentru {place} au fost încărcate",
     "failed": "Acest loc nu a putut fi încărcat acum.",

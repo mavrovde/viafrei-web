@@ -936,6 +936,7 @@
     "germany": "Tutta la Germania",
     "outsideFar": "La sua posizione è fuori dalla Germania. Mostriamo tutta la Germania: scelga un luogo per vederne le schede.",
     "outsideLead": "Fuori dalla Germania — località tedesca più vicina: {place}, {d}",
+    "outsideCrossings": "Valichi di frontiera autostradali verso la Germania nelle vicinanze",
     "choose": "Scegli un luogo",
     "loaded": "Schede per {place} caricate",
     "failed": "Al momento non è stato possibile caricare questo luogo.",

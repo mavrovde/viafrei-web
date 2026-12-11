@@ -14,7 +14,7 @@ import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, placeChargingFilter, placeChargingReads, type PlaceOutside, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
-import { readBlock } from "../blocks/common.js";
+import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
 import { gemeindeOf } from "../blocks/place-fuel.js";
 import { pickCardsHtml, placePointOfPickFromApi } from "../blocks/place-pick.js";
 import { isPickKey } from "../location/ladder.js";
@@ -109,10 +109,14 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
  */
 export const BORDER_NEAR_M = 30_000;
 
-/** #1070: the nearest German town of a position that may lie outside Germany, within {@link BORDER_NEAR_M}; null otherwise. */
+/**
+ * #1070: the nearest German town of a position that may lie outside Germany, within {@link BORDER_NEAR_M}; null
+ * otherwise. Release B names it `borderGemeinde` (the nearest Gemeinde by its centroid); an answer without that field
+ * (an API before Release B) names it as `municipality`.
+ */
 export function borderTownOf(data: unknown): { readonly name: string; readonly metres: number; readonly at: string } | null {
   if (!isRec(data) || data["mayLieOutsideGermany"] !== true) return null;
-  const m = data["municipality"];
+  const m = "borderGemeinde" in data ? data["borderGemeinde"] : data["municipality"];
   const loc = isRec(m) ? m["location"] : null;
   if (!isRec(m) || !isRec(loc) || typeof m["name"] !== "string" || typeof m["distanceM"] !== "number" || typeof loc["lat"] !== "number" || typeof loc["lon"] !== "number") return null;
   if (m["distanceM"] > BORDER_NEAR_M || m["name"].trim() === "") return null;
@@ -123,14 +127,28 @@ export function borderTownOf(data: unknown): { readonly name: string; readonly m
  * #1070: a border position's cards — its nearest German town's own page cards, under the line that says the position
  * lies outside Germany and how far that town is. The town's point is described once more to find its Gemeinde's page.
  */
-async function borderCardsFromApi(lang: Lang, town: { readonly name: string; readonly metres: number; readonly at: string }, o: PlaceApiOptions): Promise<PlaceApiAnswer> {
+async function borderCardsFromApi(lang: Lang, town: { readonly name: string; readonly metres: number; readonly at: string }, o: PlaceApiOptions, near: Pick<PlaceOutside, "crossings" | "credit"> = {}): Promise<PlaceApiAnswer> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const there = await o.cache.get<unknown>("/v1/location", { at: town.at }, { apiLang: apiLangOf(lang), ...t });
   if (there.state !== "fresh" && there.state !== "stale") return { kind: "failed" };
   const g = gemeindeOf(there.envelope.data, { nearest: true });
   if (g === null) return { kind: "far" };
-  const r = await slugCardsFromApi(lang, g.slug, o, { place: g.label, metres: town.metres });
+  const r = await slugCardsFromApi(lang, g.slug, o, { place: g.label, metres: town.metres, ...near });
   return r.kind === "place" ? { kind: "place", place: { ...r.place, outside: "border" } } : r;
+}
+
+/**
+ * #1070: the motorway border crossings near a border position (`include=border_crossings`, asked only once the
+ * position's own answer says it may lie outside Germany, so a point in Germany's read stays as it was), and the credit
+ * of their register; none when the read fails or names none.
+ */
+async function borderCrossingsAt(lang: Lang, point: string, o: PlaceApiOptions): Promise<Pick<PlaceOutside, "crossings" | "credit">> {
+  const r = await readBlock(o.cache, lang, "/v1/location", { at: point, include: "border_crossings" }, o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs });
+  const rows = r === null || !isRec(r.data) || !Array.isArray(r.data["borderCrossings"]) ? [] : r.data["borderCrossings"];
+  const crossings = rows.filter(isRec).flatMap((c) => (typeof c["road"] === "string" && typeof c["distanceM"] === "number" ? [{ road: c["road"], name: typeof c["name"] === "string" ? c["name"] : "", metres: c["distanceM"] }] : []));
+  if (r === null || crossings.length === 0) return {};
+  const lcl = r.meta.attribution.filter((a) => a.family === "bast_lcl");
+  return { crossings, credit: lcl.length === 0 ? "" : creditsOf(contextOf(lang, r), lcl) };
 }
 
 /** The cards around a point: its nearest Gemeinde's (`snap`: that Gemeinde's own page cards), `far` for none near. */
@@ -141,7 +159,7 @@ async function pointCardsFromApi(lang: Lang, point: string, o: PlaceApiOptions):
   const g = gemeindeOf(where.envelope.data, { nearest: true });
   if (g === null) {
     const town = borderTownOf(where.envelope.data);
-    return town === null ? { kind: "far" } : borderCardsFromApi(lang, town, o);
+    return town === null ? { kind: "far" } : borderCardsFromApi(lang, town, o, await borderCrossingsAt(lang, point, o));
   }
   const gem = isRec(where.envelope.data) ? where.envelope.data["gemeinde"] : null;
   const outside = isRec(gem) && gem["inside"] === false ? ({ outside: "border" } as const) : {};

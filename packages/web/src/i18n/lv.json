@@ -936,6 +936,7 @@
     "germany": "Visa Vācija",
     "outsideFar": "Jūsu atrašanās vieta ir ārpus Vācijas. Rādām visu Vāciju – izvēlieties vietu, lai redzētu tās kartītes.",
     "outsideLead": "Ārpus Vācijas — tuvākā Vācijas apdzīvotā vieta: {place}, {d}",
+    "outsideCrossings": "Tuvākās automaģistrāļu robežšķērsošanas vietas uz Vāciju",
     "choose": "Izvēlieties vietu",
     "loaded": "Ielādētas kartītes: {place}",
     "failed": "Šo vietu tikko neizdevās ielādēt.",

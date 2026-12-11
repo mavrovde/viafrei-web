@@ -1802,13 +1802,29 @@ export type PlaceCardsOptions = {
   readonly outside?: PlaceOutside;
 };
 
-/** #1070: the nearest German town of a position outside Germany, and how far it lies. */
-export type PlaceOutside = { readonly place: string; readonly metres: number };
+/** #1070: one motorway border crossing near a position outside Germany (`describeLocation`'s `borderCrossings`). */
+export type BorderCrossing = { readonly road: string; readonly name: string; readonly metres: number };
 
-/** #1070: the honest line over a border position's cards ("Außerhalb Deutschlands — nächster deutscher Ort: Kehl, 4 km"). */
+/**
+ * #1070: the nearest German town of a position outside Germany, and how far it lies; the motorway border crossings
+ * near the position, and the credit line of the register they come from (HTML; empty when the answer credits none).
+ */
+export type PlaceOutside = { readonly place: string; readonly metres: number; readonly crossings?: readonly BorderCrossing[]; readonly credit?: string };
+
+/**
+ * #1070 (0.11.7's `outsideHtml`): the honest line over a border position's cards ("Außerhalb Deutschlands — nächster
+ * deutscher Ort: Kehl, 4 km") and the nearest motorway border crossings, each linking its motorway page, under the
+ * credit of the location code list they come from.
+ */
 export function outsideHtml(lang: Lang, o: PlaceOutside): string {
-  const lead = esc(t(lang, "place.outsideLead", { place: "\u0000", d: distanceText(lang, o.metres) })).replace("\u0000", nameHtml(o.place));
-  return `<div class="place__outside"><p class="place__outside-lead"><strong>${lead}</strong></p></div>`;
+  const lead = `<p class="place__outside-lead"><strong>${esc(t(lang, "place.outsideLead", { place: "\u0000", d: distanceText(lang, o.metres) })).replace("\u0000", nameHtml(o.place))}</strong></p>`;
+  const crossings = o.crossings ?? [];
+  if (crossings.length === 0) return `<div class="place__outside">${lead}</div>`;
+  const items = crossings
+    .map((c) => `<li><a href="${esc(motorwayPath(lang, c.road))}" translate="no">${esc(c.road)}</a>${c.name === "" ? "" : ` · <span translate="no">${esc(c.name)}</span>`} · ${esc(distanceText(lang, c.metres))}</li>`)
+    .join("");
+  const foot = o.credit === undefined || o.credit === "" ? "" : `<footer class="place__outside-src">${o.credit}</footer>`;
+  return `<div class="place__outside">${lead}<p class="place__outside-cross">${esc(t(lang, "place.outsideCrossings"))}</p><ul class="place__outside-list">${items}</ul>${foot}</div>`;
 }
 
 /**

@@ -936,6 +936,7 @@
     "germany": "Celé Německo",
     "outsideFar": "Vaše poloha je mimo Německo. Zobrazujeme celé Německo – vyberte místo a uvidíte jeho karty.",
     "outsideLead": "Mimo Německo — nejbližší německé místo: {place}, {d}",
+    "outsideCrossings": "Dálniční hraniční přechody do Německa v okolí",
     "choose": "Vybrat místo",
     "loaded": "Karty pro místo {place} načteny",
     "failed": "Toto místo se teď nepodařilo načíst.",

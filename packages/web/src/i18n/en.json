@@ -936,6 +936,7 @@
     "germany": "All of Germany",
     "outsideFar": "Your position is outside Germany. We show all of Germany – choose a place to see its cards.",
     "outsideLead": "Outside Germany — nearest German town: {place}, {d}",
+    "outsideCrossings": "Motorway border crossings into Germany nearby",
     "choose": "Choose a place",
     "loaded": "Cards for {place} loaded",
     "failed": "This place could not be loaded just now.",

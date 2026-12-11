@@ -936,6 +936,7 @@
     "germany": "Toda Alemania",
     "outsideFar": "Su posición está fuera de Alemania. Mostramos toda Alemania: elija un lugar para ver sus tarjetas.",
     "outsideLead": "Fuera de Alemania — localidad alemana más cercana: {place}, {d}",
+    "outsideCrossings": "Pasos fronterizos de autopista hacia Alemania cercanos",
     "choose": "Elegir un lugar",
     "loaded": "Fichas cargadas para {place}",
     "failed": "Este lugar no se ha podido cargar en este momento.",

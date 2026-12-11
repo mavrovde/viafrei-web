@@ -936,6 +936,7 @@
     "germany": "Całe Niemcy",
     "outsideFar": "Twoja pozycja jest poza Niemcami. Pokazujemy całe Niemcy – wybierz miejsce, aby zobaczyć jego karty.",
     "outsideLead": "Poza Niemcami — najbliższa niemiecka miejscowość: {place}, {d}",
+    "outsideCrossings": "Pobliskie autostradowe przejścia graniczne do Niemiec",
     "choose": "Wybierz miejsce",
     "loaded": "Wczytano karty dla: {place}",
     "failed": "Nie udało się teraz wczytać tego miejsca.",

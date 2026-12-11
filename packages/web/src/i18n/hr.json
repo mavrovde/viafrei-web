@@ -936,6 +936,7 @@
     "germany": "Cijela Njemačka",
     "outsideFar": "Vaš je položaj izvan Njemačke. Prikazujemo cijelu Njemačku – odaberite mjesto da biste vidjeli njegove kartice.",
     "outsideLead": "Izvan Njemačke — najbliže njemačko mjesto: {place}, {d}",
+    "outsideCrossings": "Granični prijelazi na autocesti prema Njemačkoj u blizini",
     "choose": "Odaberite mjesto",
     "loaded": "Kartice za {place} su učitane",
     "failed": "Ovo mjesto trenutačno se nije moglo učitati.",

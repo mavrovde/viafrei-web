@@ -226,7 +226,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     if (data !== undefined) return { merge: true, data };
   }
   if (path === "/v1/location") {
-    const outside = locationOutside(q.get("at"));
+    const outside = locationOutside(q.get("at"), q.get("include"));
     if (outside !== undefined) return { merge: true, data: outside };
     const gemeinde = locationGemeinde(q.get("at"));
     return gemeinde === undefined ? undefined : { merge: true, data: { gemeinde } };
