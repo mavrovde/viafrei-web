@@ -195,7 +195,11 @@
       "title": "{road} {exit}: traffic jams, roadworks, closures now – ViaFrei",
       "plain": "{road} {exit}: closures, jams and roadworks at this junction, live from the motorway operator.",
       "introNow": "At {junction} on the {road}, reported now: {counts} ({stand}).",
-      "introQuiet": "At {junction} on the {road}, nothing is reported at the moment ({stand})."
+      "introQuiet": "At {junction} on the {road}, nothing is reported at the moment ({stand}).",
+      "nav": "Along the {road}",
+      "prev": "Previous: {junction}",
+      "next": "Next: {junction}",
+      "whole": "The whole {road}"
     },
     "cards": {
       "kind": {

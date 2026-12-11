@@ -213,7 +213,11 @@
       "title": "{road} {exit}: korki, roboty, zamknięcia teraz – ViaFrei",
       "plain": "{road} {exit}: zamknięcia, korki i roboty drogowe przy tym węźle, na żywo od operatora autostrad.",
       "introNow": "{junction} ({road}) – teraz zgłoszono: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – obecnie brak zgłoszeń ({stand})."
+      "introQuiet": "{junction} ({road}) – obecnie brak zgłoszeń ({stand}).",
+      "nav": "Wzdłuż autostrady {road}",
+      "prev": "Poprzedni: {junction}",
+      "next": "Następny: {junction}",
+      "whole": "Cała autostrada {road}"
     },
     "cards": {
       "kind": {

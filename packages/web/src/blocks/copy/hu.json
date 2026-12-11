@@ -195,7 +195,11 @@
       "title": "{road} {exit}: dugó, útfelújítás, lezárás most – ViaFrei",
       "plain": "{road} {exit}: lezárások, dugók és útfelújítások ennél a csomópontnál, élőben az autópálya-üzemeltetőtől.",
       "introNow": "{junction} ({road}) – most bejelentve: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – jelenleg nincs bejelentés ({stand})."
+      "introQuiet": "{junction} ({road}) – jelenleg nincs bejelentés ({stand}).",
+      "nav": "A(z) {road} mentén",
+      "prev": "Előző: {junction}",
+      "next": "Következő: {junction}",
+      "whole": "A teljes {road} autópálya"
     },
     "cards": {
       "kind": {

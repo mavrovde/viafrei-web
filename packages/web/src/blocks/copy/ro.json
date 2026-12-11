@@ -204,7 +204,11 @@
       "title": "{road} {exit}: ambuteiaje, lucrări, închideri acum – ViaFrei",
       "plain": "{road} {exit}: închideri, ambuteiaje și lucrări la acest nod, în timp real de la operatorul autostrăzilor.",
       "introNow": "{junction} ({road}) – raportat acum: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentan nu se raportează nimic ({stand})."
+      "introQuiet": "{junction} ({road}) – momentan nu se raportează nimic ({stand}).",
+      "nav": "De-a lungul autostrăzii {road}",
+      "prev": "Anterioară: {junction}",
+      "next": "Următoarea: {junction}",
+      "whole": "Întreaga autostradă {road}"
     },
     "cards": {
       "kind": {

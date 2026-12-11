@@ -195,7 +195,11 @@
       "title": "{road} {exit}: задръствания, ремонти, затваряния сега – ViaFrei",
       "plain": "{road} {exit}: затваряния, задръствания и ремонти при този възел, на живо по данни на оператора на магистралите.",
       "introNow": "{junction} ({road}) – в момента се съобщава: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – в момента няма съобщения ({stand})."
+      "introQuiet": "{junction} ({road}) – в момента няма съобщения ({stand}).",
+      "nav": "По магистрала {road}",
+      "prev": "Предишен: {junction}",
+      "next": "Следващ: {junction}",
+      "whole": "Цялата магистрала {road}"
     },
     "cards": {
       "kind": {

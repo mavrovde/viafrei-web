@@ -195,7 +195,11 @@
       "title": "{road} {exit}: files, werkzaamheden, afsluitingen nu – ViaFrei",
       "plain": "{road} {exit}: afsluitingen, files en werkzaamheden bij deze aansluiting, live van de Autobahn-beheerder.",
       "introNow": "{junction} ({road}) – nu gemeld: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – op dit moment niets gemeld ({stand})."
+      "introQuiet": "{junction} ({road}) – op dit moment niets gemeld ({stand}).",
+      "nav": "Langs de {road}",
+      "prev": "Vorige: {junction}",
+      "next": "Volgende: {junction}",
+      "whole": "De hele {road}"
     },
     "cards": {
       "kind": {

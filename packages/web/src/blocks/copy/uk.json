@@ -213,7 +213,11 @@
       "title": "{road} {exit}: затори, ремонт, перекриття зараз – ViaFrei",
       "plain": "{road} {exit}: перекриття, затори й ремонт біля цієї розв’язки, наживо за даними оператора автобанів.",
       "introNow": "{junction} ({road}) – зараз повідомляється: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – зараз нічого не повідомляється ({stand})."
+      "introQuiet": "{junction} ({road}) – зараз нічого не повідомляється ({stand}).",
+      "nav": "Автобаном {road}",
+      "prev": "Попередній: {junction}",
+      "next": "Наступний: {junction}",
+      "whole": "Увесь автобан {road}"
     },
     "cards": {
       "kind": {

@@ -204,7 +204,11 @@
       "title": "{road} {exit}: sastrēgumi, ceļa darbi, slēgšana tagad – ViaFrei",
       "plain": "{road} {exit}: slēgšana, sastrēgumi un ceļa darbi pie šī mezgla, tiešsaistē no autobāņu operatora.",
       "introNow": "{junction} ({road}) – tagad ziņots: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – pašlaik nekas nav ziņots ({stand})."
+      "introQuiet": "{junction} ({road}) – pašlaik nekas nav ziņots ({stand}).",
+      "nav": "Pa autobāni {road}",
+      "prev": "Iepriekšējā: {junction}",
+      "next": "Nākamā: {junction}",
+      "whole": "Viss autobānis {road}"
     },
     "cards": {
       "kind": {

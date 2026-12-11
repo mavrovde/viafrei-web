@@ -195,7 +195,11 @@
       "title": "{road} {exit}: κίνηση, έργα, κλεισίματα τώρα – ViaFrei",
       "plain": "{road} {exit}: κλεισίματα, μποτιλιαρίσματα και έργα σε αυτόν τον κόμβο, ζωντανά από τον διαχειριστή των αυτοκινητοδρόμων.",
       "introNow": "{junction} ({road}) – αναφέρεται τώρα: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – αυτή τη στιγμή δεν αναφέρεται τίποτα ({stand})."
+      "introQuiet": "{junction} ({road}) – αυτή τη στιγμή δεν αναφέρεται τίποτα ({stand}).",
+      "nav": "Κατά μήκος του {road}",
+      "prev": "Προηγούμενη: {junction}",
+      "next": "Επόμενη: {junction}",
+      "whole": "Ολόκληρος ο {road}"
     },
     "cards": {
       "kind": {

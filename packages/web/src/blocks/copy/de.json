@@ -195,7 +195,11 @@
       "title": "{road} {exit}: Stau, Baustelle, Sperrung aktuell – ViaFrei",
       "plain": "{road} {exit}: Sperrungen, Staus und Baustellen an dieser Anschlussstelle, live von der Autobahn GmbH.",
       "introNow": "Bei {junction} auf der {road} jetzt gemeldet: {counts} ({stand}).",
-      "introQuiet": "Bei {junction} auf der {road} ist derzeit nichts gemeldet ({stand})."
+      "introQuiet": "Bei {junction} auf der {road} ist derzeit nichts gemeldet ({stand}).",
+      "nav": "Weiter auf der {road}",
+      "prev": "Vorherige: {junction}",
+      "next": "Nächste: {junction}",
+      "whole": "Die ganze {road}"
     },
     "cards": {
       "kind": {

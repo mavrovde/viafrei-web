@@ -195,7 +195,11 @@
       "title": "{road} {exit} : bouchons, travaux, fermetures en direct – ViaFrei",
       "plain": "{road} {exit} : fermetures, bouchons et travaux à cet échangeur, en direct de l’exploitant des autoroutes.",
       "introNow": "{junction} ({road}) – signalé maintenant : {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – rien n’est signalé pour le moment ({stand})."
+      "introQuiet": "{junction} ({road}) – rien n’est signalé pour le moment ({stand}).",
+      "nav": "Le long de l’autoroute {road}",
+      "prev": "Précédente : {junction}",
+      "next": "Suivante : {junction}",
+      "whole": "Toute l’autoroute {road}"
     },
     "cards": {
       "kind": {

@@ -195,7 +195,11 @@
       "title": "{road} {exit}: atascos, obras y cortes ahora – ViaFrei",
       "plain": "{road} {exit}: cortes, atascos y obras en este enlace, en directo del operador de autopistas.",
       "introNow": "{junction} ({road}) – informado ahora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – ahora no se informa de nada ({stand})."
+      "introQuiet": "{junction} ({road}) – ahora no se informa de nada ({stand}).",
+      "nav": "A lo largo de la {road}",
+      "prev": "Anterior: {junction}",
+      "next": "Siguiente: {junction}",
+      "whole": "Toda la {road}"
     },
     "cards": {
       "kind": {

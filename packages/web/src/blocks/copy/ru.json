@@ -213,7 +213,11 @@
       "title": "{road} {exit}: пробки, ремонт, перекрытия сейчас – ViaFrei",
       "plain": "{road} {exit}: перекрытия, пробки и ремонт у этой развязки, онлайн по данным оператора автобанов.",
       "introNow": "{junction} ({road}) – сейчас сообщается: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – сейчас ничего не сообщается ({stand})."
+      "introQuiet": "{junction} ({road}) – сейчас ничего не сообщается ({stand}).",
+      "nav": "По автобану {road}",
+      "prev": "Предыдущий: {junction}",
+      "next": "Следующий: {junction}",
+      "whole": "Весь автобан {road}"
     },
     "cards": {
       "kind": {

@@ -195,7 +195,11 @@
       "title": "{road} {exit}: trafik, yol çalışması, kapanma şimdi – ViaFrei",
       "plain": "{road} {exit}: bu kavşaktaki kapanmalar, sıkışıklıklar ve yol çalışmaları, otoyol işletmecisinden canlı.",
       "introNow": "{junction} ({road}) – şu an bildirilen: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – şu an bildirilen bir şey yok ({stand})."
+      "introQuiet": "{junction} ({road}) – şu an bildirilen bir şey yok ({stand}).",
+      "nav": "{road} boyunca",
+      "prev": "Önceki: {junction}",
+      "next": "Sonraki: {junction}",
+      "whole": "Tüm {road} otoyolu"
     },
     "cards": {
       "kind": {

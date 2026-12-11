@@ -45,7 +45,7 @@ import { askHtml, banStatesOf, faqHtml, lorryBanHtml, plannedSituation, roadLeng
 /** How many days after today the lorry ban's outlook looks ahead (today's `lorryBanOutlook` default, the API's too). */
 export const BAN_DAYS = 7;
 import { junctionAnchor, junctionOfName, landAnchor, motorwayFirstHtml, motorwayIntroHtml, usedAttributions, type RoadJunction } from "./motorway-first.js";
-import { junctionNameHtml, sectionNameHtml } from "./junction-name.js";
+import { junctionLinkHtml, junctionNameHtml, sectionNameHtml } from "./junction-name.js";
 import { motorwaySearchHtml } from "./motorway-search.js";
 import { pathsOf } from "./live-map.js";
 import AROUND_COPY from "./copy/motorway-around.json" with { type: "json" };
@@ -510,6 +510,23 @@ export function stretchIdsOf(list: BlockRead | null, road: string, chosen: Motor
 /** An exit's path segment as the main app writes it: `exit-115-passau-nord` (the type prefix "AS " is not part of it). */
 export const junctionSlug = (j: Pick<Junction, "number" | "name">): string => exitSlug({ no: j.number, name: j.name.replace(/^(?:AS|AK|AD|AD\.|AK\.)\s+/u, "") });
 
+/**
+ * An exit page's way along the motorway (today's `exitNavHtml`): the previous and the next junction in road order,
+ * each linked to its own page, and the whole motorway.
+ */
+function exitNavHtml(lang: Lang, road: string, junctions: readonly Junction[], exit: Junction): string {
+  const c = BLOCKS_COPY[lang].mw.exitSeo;
+  const ordered = [...junctions].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const at = ordered.findIndex((j) => j.id === exit.id);
+  const slot = (tpl: string, html: string): string => esc(fill(tpl, { junction: "\u0000", road: "\u0001" })).replace("\u0000", () => html).replace("\u0001", () => `<span translate="no">${esc(road)}</span>`);
+  const step = (k: number, tpl: string): string | null => {
+    const y = at < 0 ? undefined : ordered[k];
+    return y === undefined || y.name.trim() === "" ? null : `<li>${slot(tpl, junctionLinkHtml(lang, y.name, motorwayExitPath(lang, road, junctionSlug(y))))}</li>`;
+  };
+  const items = [step(at - 1, c.prev), step(at + 1, c.next), `<li><a href="${esc(motorwayPath(lang, road))}">${slot(c.whole, "")}</a></li>`].filter((y): y is string => y !== null);
+  return `<nav class="motorway__exitnav" aria-label="${esc(fill(c.nav, { road }))}"><ul>${items.join("")}</ul></nav>`;
+}
+
 function junctionsOf(r: BlockRead | null, road: string): readonly Junction[] | null {
   if (r === null) return null;
   const row = (arr(r.data) as readonly Record<string, unknown>[]).find((x) => x["road"] === road);
@@ -938,8 +955,11 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const fewerLayers = layers !== null && layers.size < MOTORWAY_LAYERS.length;
   const form = motorwayFilterHtml(lang, road, formJs, formChoice, layers, fewerLayers || (formChoice !== null && (formChoice.stretch !== null || formChoice.dir !== null)), radius);
   const SEARCH = "\u0000mws\u0000";
+  const head = liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale, chosen: chosen !== null && (chosen.stretch !== null || chosen.dir !== null) }, now);
+  // an exit page's way along the road stands right after the Ampel, which leads the head (today's order)
+  const ampelEnd = head.startsWith('<section class="pcard') ? head.indexOf("</section>") + "</section>".length : 0;
   const body =
-    liveHead(lang, { road, d, cond, timeline, exit, search: SEARCH, unread, kept: cond0.stale, chosen: chosen !== null && (chosen.stretch !== null || chosen.dir !== null) }, now) +
+    (exit === null ? head : head.slice(0, ampelEnd) + exitNavHtml(lang, road, junctions ?? [], exit) + head.slice(ampelEnd)) +
     form +
     map +
     (noCourse ? `<p class="motorway__note motorway__nocourse">${esc(AROUND_WORDS[lang].noCourse)}</p>` : "") +
@@ -954,7 +974,10 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   const page = body.replace(SEARCH, () => motorwaySearchHtml(lang, { road, junctions, find, page: body, slug: junctionSlug }, now));
   const first = motorwayFirstHtml(lang, { road, lamp: d.lamp, cond, counts: countsOf(d), countsLine: countsText(lang, d), placed, junctions, list, map: map !== "", unread, ways }, now);
   // the road's page: today's course sentence (the read stands in the first block); an exit page keeps its own read as its lead
-  const intro = exit === null ? motorwayIntroHtml(lang, { road, junctions, lines, placed, page, fallback: lead, stale: cond.stale, slug: junctionSlug }) : `<p class="lead motorway__intro">${esc(lead)}</p>`;
+  const intro =
+    exit === null
+      ? motorwayIntroHtml(lang, { road, junctions, lines, placed, page, fallback: lead, stale: cond.stale, slug: junctionSlug })
+      : `<p class="lead motorway__intro">${esc(lead)}</p>`;
   const html = linkAmpelRows(unlinkAbsentJunctions(root + `<div class="pagefirst" id="page-first">${first}</div><!--/page-first-->` + intro + page + `</section>`));
   const state: BlockState = unread ? "error" : pageState(cond, d);
   return { kind: "page", road, html, state, ...(exit === null ? {} : { exit: { name: exit.name, lat: exit.lat, lon: exit.lon } }) };

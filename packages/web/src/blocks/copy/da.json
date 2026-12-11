@@ -195,7 +195,11 @@
       "title": "{road} {exit}: kø, vejarbejde, spærringer nu – ViaFrei",
       "plain": "{road} {exit}: spærringer, kø og vejarbejde ved dette tilslutningsanlæg, live fra motorvejsoperatøren.",
       "introNow": "{junction} ({road}) – meldt nu: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand})."
+      "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand}).",
+      "nav": "Langs {road}",
+      "prev": "Forrige: {junction}",
+      "next": "Næste: {junction}",
+      "whole": "Hele {road}"
     },
     "cards": {
       "kind": {

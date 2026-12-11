@@ -204,7 +204,11 @@
       "title": "{road} {exit}: гужве, радови, затварања сада – ViaFrei",
       "plain": "{road} {exit}: затварања, гужве и радови на овој петљи, уживо од оператера аутопутева.",
       "introNow": "{junction} ({road}) – сада пријављено: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – тренутно ништа није пријављено ({stand})."
+      "introQuiet": "{junction} ({road}) – тренутно ништа није пријављено ({stand}).",
+      "nav": "Дуж аутопута {road}",
+      "prev": "Претходни: {junction}",
+      "next": "Следећи: {junction}",
+      "whole": "Цео аутопут {road}"
     },
     "cards": {
       "kind": {

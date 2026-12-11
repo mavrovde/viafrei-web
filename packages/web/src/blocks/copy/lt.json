@@ -213,7 +213,11 @@
       "title": "{road} {exit}: spūstys, kelio darbai, uždarymai dabar – ViaFrei",
       "plain": "{road} {exit}: uždarymai, spūstys ir kelio darbai prie šios sankryžos, gyvai iš greitkelių operatoriaus.",
       "introNow": "{junction} ({road}) – dabar pranešta: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand})."
+      "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand}).",
+      "nav": "Palei greitkelį {road}",
+      "prev": "Ankstesnė: {junction}",
+      "next": "Kita: {junction}",
+      "whole": "Visas greitkelis {road}"
     },
     "cards": {
       "kind": {

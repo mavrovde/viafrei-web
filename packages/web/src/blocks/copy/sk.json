@@ -213,7 +213,11 @@
       "title": "{road} {exit}: kolóny, práce, uzávierky teraz – ViaFrei",
       "plain": "{road} {exit}: uzávierky, kolóny a práce na ceste pri tejto križovatke, naživo od prevádzkovateľa diaľnic.",
       "introNow": "{junction} ({road}) – teraz hlásené: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentálne nič nie je hlásené ({stand})."
+      "introQuiet": "{junction} ({road}) – momentálne nič nie je hlásené ({stand}).",
+      "nav": "Po diaľnici {road}",
+      "prev": "Predchádzajúci: {junction}",
+      "next": "Ďalší: {junction}",
+      "whole": "Celá diaľnica {road}"
     },
     "cards": {
       "kind": {

@@ -195,7 +195,11 @@
       "title": "{road} {exit}: code, cantieri, chiusure ora – ViaFrei",
       "plain": "{road} {exit}: chiusure, code e cantieri a questo svincolo, in diretta dal gestore delle autostrade.",
       "introNow": "{junction} ({road}) – segnalato ora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – al momento nulla di segnalato ({stand})."
+      "introQuiet": "{junction} ({road}) – al momento nulla di segnalato ({stand}).",
+      "nav": "Lungo la {road}",
+      "prev": "Precedente: {junction}",
+      "next": "Successiva: {junction}",
+      "whole": "Tutta la {road}"
     },
     "cards": {
       "kind": {

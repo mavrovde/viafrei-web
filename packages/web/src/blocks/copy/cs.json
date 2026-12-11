@@ -204,7 +204,11 @@
       "title": "{road} {exit}: kolony, stavby, uzavírky teď – ViaFrei",
       "plain": "{road} {exit}: uzavírky, kolony a stavby u této křižovatky, živě od provozovatele dálnic.",
       "introNow": "{junction} ({road}) – teď hlášeno: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentálně nic nehlášeno ({stand})."
+      "introQuiet": "{junction} ({road}) – momentálně nic nehlášeno ({stand}).",
+      "nav": "Po dálnici {road}",
+      "prev": "Předchozí: {junction}",
+      "next": "Další: {junction}",
+      "whole": "Celá dálnice {road}"
     },
     "cards": {
       "kind": {

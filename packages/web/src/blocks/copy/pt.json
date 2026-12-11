@@ -195,7 +195,11 @@
       "title": "{road} {exit}: filas, obras, cortes agora – ViaFrei",
       "plain": "{road} {exit}: cortes, filas e obras neste nó, em direto do operador das autoestradas.",
       "introNow": "{junction} ({road}) – comunicado agora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – neste momento nada comunicado ({stand})."
+      "introQuiet": "{junction} ({road}) – neste momento nada comunicado ({stand}).",
+      "nav": "Ao longo da {road}",
+      "prev": "Anterior: {junction}",
+      "next": "Seguinte: {junction}",
+      "whole": "Toda a {road}"
     },
     "cards": {
       "kind": {
