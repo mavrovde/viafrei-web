@@ -968,7 +968,11 @@
       "free": "{n} libere",
       "pct": "ocupat {p} %",
       "full": "plin",
-      "closed": "închis"
+      "closed": "închis",
+      "near": {
+        "osm": "În apropiere, potrivit OpenStreetMap (în linie dreaptă): {list}",
+        "charger": "În apropiere (în linie dreaptă): {list}"
+      }
     },
     "stations": {
       "none": "Conform orarului, pe o rază de {d} nu există nicio stație.",

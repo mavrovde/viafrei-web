@@ -992,7 +992,11 @@
       "free": "voľné: {n}",
       "pct": "obsadené na {p} %",
       "full": "plné",
-      "closed": "zatvorené"
+      "closed": "zatvorené",
+      "near": {
+        "osm": "Neďaleko podľa OpenStreetMap (vzdušnou čiarou): {list}",
+        "charger": "Neďaleko (vzdušnou čiarou): {list}"
+      }
     },
     "stations": {
       "none": "Podľa cestovného poriadku nie je do {d} žiadna zastávka.",

@@ -940,7 +940,11 @@
       "free": "libres : {n}",
       "pct": "occupé à {p} %",
       "full": "complet",
-      "closed": "fermé"
+      "closed": "fermé",
+      "near": {
+        "osm": "À proximité selon OpenStreetMap (à vol d’oiseau) : {list}",
+        "charger": "À proximité (à vol d’oiseau) : {list}"
+      }
     },
     "stations": {
       "none": "L’horaire ne comporte aucun arrêt dans un rayon de {d}.",

@@ -992,7 +992,11 @@
       "free": "laisva: {n}",
       "pct": "užimta {p} %",
       "full": "pilna",
-      "closed": "uždaryta"
+      "closed": "uždaryta",
+      "near": {
+        "osm": "Netoliese pagal OpenStreetMap (tiesiąja linija): {list}",
+        "charger": "Netoliese (tiesiąja linija): {list}"
+      }
     },
     "stations": {
       "none": "Tvarkaraštyje {d} spinduliu nėra jokios stotelės.",

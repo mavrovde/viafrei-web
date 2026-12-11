@@ -939,7 +939,11 @@
       "free": "{n} frei",
       "pct": "zu {p} % belegt",
       "full": "voll",
-      "closed": "geschlossen"
+      "closed": "geschlossen",
+      "near": {
+        "osm": "In der Nähe laut OpenStreetMap (Luftlinie): {list}",
+        "charger": "In der Nähe (Luftlinie): {list}"
+      }
     },
     "stations": {
       "none": "Im Umkreis von {d} liegt laut Fahrplan keine Haltestelle.",

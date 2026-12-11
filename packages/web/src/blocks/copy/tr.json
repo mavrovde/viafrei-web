@@ -939,7 +939,11 @@
       "free": "{n} boş",
       "pct": "%{p} dolu",
       "full": "dolu",
-      "closed": "kapalı"
+      "closed": "kapalı",
+      "near": {
+        "osm": "OpenStreetMap'e göre yakında (kuş uçuşu): {list}",
+        "charger": "Yakında (kuş uçuşu): {list}"
+      }
     },
     "stations": {
       "none": "Tarifeye göre {d} yarıçapında durak yok.",

@@ -939,7 +939,11 @@
       "free": "ledige: {n}",
       "pct": "{p} % optaget",
       "full": "fuldt",
-      "closed": "lukket"
+      "closed": "lukket",
+      "near": {
+        "osm": "I nærheden ifølge OpenStreetMap (i luftlinje): {list}",
+        "charger": "I nærheden (i luftlinje): {list}"
+      }
     },
     "stations": {
       "none": "Ifølge køreplanen er der intet stoppested inden for {d}.",

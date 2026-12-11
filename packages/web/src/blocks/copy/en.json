@@ -939,7 +939,11 @@
       "free": "{n} free",
       "pct": "{p} % occupied",
       "full": "full",
-      "closed": "closed"
+      "closed": "closed",
+      "near": {
+        "osm": "Nearby per OpenStreetMap (straight line): {list}",
+        "charger": "Nearby (straight line): {list}"
+      }
     },
     "stations": {
       "none": "The timetable has no stop within {d}.",

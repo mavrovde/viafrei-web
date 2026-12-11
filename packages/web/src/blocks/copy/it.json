@@ -940,7 +940,11 @@
       "free": "liberi: {n}",
       "pct": "occupato al {p}%",
       "full": "pieno",
-      "closed": "chiuso"
+      "closed": "chiuso",
+      "near": {
+        "osm": "Nelle vicinanze secondo OpenStreetMap (in linea d’aria): {list}",
+        "charger": "Nelle vicinanze (in linea d’aria): {list}"
+      }
     },
     "stations": {
       "none": "Secondo l’orario non c’è alcuna fermata entro {d}.",

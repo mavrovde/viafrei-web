@@ -968,7 +968,11 @@
       "free": "slobodno: {n}",
       "pct": "popunjeno {p} %",
       "full": "puno",
-      "closed": "zatvoreno"
+      "closed": "zatvoreno",
+      "near": {
+        "osm": "U blizini prema OpenStreetMapu (zračnom linijom): {list}",
+        "charger": "U blizini (zračnom linijom): {list}"
+      }
     },
     "stations": {
       "none": "Prema voznom redu u krugu od {d} nema stanice.",

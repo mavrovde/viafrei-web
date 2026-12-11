@@ -940,7 +940,11 @@
       "free": "libres: {n}",
       "pct": "ocupado al {p} %",
       "full": "completo",
-      "closed": "cerrado"
+      "closed": "cerrado",
+      "near": {
+        "osm": "Cerca, según OpenStreetMap (en línea recta): {list}",
+        "charger": "Cerca (en línea recta): {list}"
+      }
     },
     "stations": {
       "none": "El horario no tiene ninguna parada en un radio de {d}.",

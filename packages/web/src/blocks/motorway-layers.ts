@@ -170,6 +170,31 @@ export function nearbyHtml(lang: Lang, v: unknown): string {
   return `<span class="pcard__sub pcard__near">${before === "" ? "" : esc(before)}${parts.join(esc(" · "))}${after === "" ? "" : esc(after)}</span>`;
 }
 
+/**
+ * #891 (steward O3, O5, O8): what OpenStreetMap maps near a site of a place's parking card, a line of its own under the
+ * publisher's: "In der Nähe laut OpenStreetMap (Luftlinie): WC 80 m · Restaurant 180 m", each part linked to its own
+ * point; no amenity class, so no chip is satisfied by it (O5, C6); nothing when nothing is named (O8).
+ */
+export function placeNearHtml(lang: Lang, v: unknown): string {
+  const near = nearOf(v);
+  if (near.length === 0) return "";
+  const words = BLOCKS_COPY[lang].mw.amenity.words;
+  const [before = "", after = ""] = BLOCKS_COPY[lang].place.parking.near.osm.split("{list}");
+  const parts = near.map((n) => {
+    const text = esc(`${words[n.kind]} ${String(Math.max(10, Math.round(n.metres / 10) * 10))} m`);
+    const p = mapPoint(n.lat, n.lon);
+    return p === null ? text : String(osmMapLink({ kind: "point", ...p }, raw(text), 18));
+  });
+  return `<span class="pcard__sub pcard__near">${before === "" ? "" : esc(before)}${parts.join(esc(" · "))}${after === "" ? "" : esc(after)}</span>`;
+}
+
+/** O3/O4 under a card whose sites name what OpenStreetMap maps near them: OpenStreetMap's line and the § 4.6 offer. */
+export function nearSourceHtml(lang: Lang, r: BlockRead, rows: readonly unknown[]): string {
+  if (!rows.some((x) => isObj(x) && nearOf(x["nearbyAmenities"]).length > 0)) return "";
+  const credit = creditsFor(lang, r, OSM_FAMILIES);
+  return credit === "" ? "" : `<div class="pcard__nearsrc">${credit}${offerHtml(lang)}</div>`;
+}
+
 /** A site's publisher states lorry spaces (`capacityTruck`). */
 const statesTruck = (x: Record<string, unknown>): boolean => (num(x["capacityTruck"]) ?? 0) > 0;
 /** A site's publisher states any amenity, present or absent (`find_parking`'s `amenity_stated`). */

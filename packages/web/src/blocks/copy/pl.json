@@ -997,7 +997,11 @@
       "free": "wolne: {n}",
       "pct": "zajęte w {p}%",
       "full": "pełny",
-      "closed": "zamknięty"
+      "closed": "zamknięty",
+      "near": {
+        "osm": "W pobliżu według OpenStreetMap (w linii prostej): {list}",
+        "charger": "W pobliżu (w linii prostej): {list}"
+      }
     },
     "stations": {
       "none": "Według rozkładu w promieniu {d} nie ma przystanku.",

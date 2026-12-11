@@ -939,7 +939,11 @@
       "free": "{n} vrij",
       "pct": "{p}% bezet",
       "full": "vol",
-      "closed": "gesloten"
+      "closed": "gesloten",
+      "near": {
+        "osm": "In de buurt volgens OpenStreetMap (hemelsbreed): {list}",
+        "charger": "In de buurt (hemelsbreed): {list}"
+      }
     },
     "stations": {
       "none": "Volgens de dienstregeling ligt er binnen {d} geen halte.",

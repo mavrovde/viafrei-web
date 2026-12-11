@@ -968,7 +968,11 @@
       "free": "brīvas: {n}",
       "pct": "aizņemts {p} %",
       "full": "pilna",
-      "closed": "slēgta"
+      "closed": "slēgta",
+      "near": {
+        "osm": "Tuvumā pēc OpenStreetMap datiem (taisnā līnijā): {list}",
+        "charger": "Tuvumā (taisnā līnijā): {list}"
+      }
     },
     "stations": {
       "none": "Sarakstā {d} rādiusā nav nevienas pieturas.",

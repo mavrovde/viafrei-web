@@ -940,7 +940,11 @@
       "free": "livres: {n}",
       "pct": "ocupação de {p}%",
       "full": "cheio",
-      "closed": "fechado"
+      "closed": "fechado",
+      "near": {
+        "osm": "Nas proximidades, segundo o OpenStreetMap (em linha reta): {list}",
+        "charger": "Nas proximidades (em linha reta): {list}"
+      }
     },
     "stations": {
       "none": "Segundo o horário, não há nenhuma paragem num raio de {d}.",

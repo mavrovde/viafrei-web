@@ -975,7 +975,11 @@
       "free": "volno: {n}",
       "pct": "obsazeno na {p} %",
       "full": "plno",
-      "closed": "zavřeno"
+      "closed": "zavřeno",
+      "near": {
+        "osm": "Poblíž podle OpenStreetMap (vzdušnou čarou): {list}",
+        "charger": "Poblíž (vzdušnou čarou): {list}"
+      }
     },
     "stations": {
       "none": "Podle jízdního řádu není v okruhu {d} žádná zastávka.",

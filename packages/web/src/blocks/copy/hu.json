@@ -939,7 +939,11 @@
       "free": "{n} szabad",
       "pct": "{p} % foglalt",
       "full": "tele",
-      "closed": "zárva"
+      "closed": "zárva",
+      "near": {
+        "osm": "A közelben az OpenStreetMap szerint (légvonalban): {list}",
+        "charger": "A közelben (légvonalban): {list}"
+      }
     },
     "stations": {
       "none": "A menetrendben nincs megálló {d} körzetben.",
