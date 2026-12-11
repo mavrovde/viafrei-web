@@ -21,7 +21,7 @@ import { EMBEDDED_TILES, FACTS, errorTile, withKept, type EmbeddedTileId, type F
 import type { Lang } from "../site/pages.js";
 import { readNow, type NowFacts, type NowRead, type NowTiles } from "./germany-now.js";
 import { readMotorwayReports, readNational, type MotorwaysRead, type NationalRead } from "./national.js";
-import { HOME_NEEDS, TRANSIT_ARRIVING, fuelNationalTile, renderFact, renderTile, type FuelNational, type RenderContext, type Rendered } from "./tiles-render.js";
+import { HOME_NEEDS, TRANSIT_ARRIVING, fuelNationalTile, fuelWithheldTile, renderFact, renderTile, type FuelNational, type RenderContext, type Rendered } from "./tiles-render.js";
 
 let shared: { readonly url: string; readonly cache: ApiCache } | null = null;
 
@@ -34,8 +34,11 @@ export function siteApiCache(apiUrl: string): ApiCache {
 export type ApiTileOptions = {
   readonly cache: ApiCache;
   readonly timeoutMs: number;
-  /** false: no national fuel read (a page that shows no fuel tile, the business page); its slot is the error tile. */
-  readonly fuel?: boolean;
+  /**
+   * false: no national fuel read (a page that shows no fuel tile, the business page); its slot is the error tile.
+   * "withheld": no read either, and the slot is the withheld tile (an agent the fuel board is withheld from, condition 10).
+   */
+  readonly fuel?: boolean | "withheld";
 };
 
 const NATIONAL_TILES: ReadonlySet<EmbeddedTileId> = new Set<EmbeddedTileId>(["charging", "lorry", "carparks", "lifts"]);
@@ -74,7 +77,8 @@ export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: un
   const notes = isObj(meta["notes"]) ? meta["notes"] : {};
   const purpose = Array.isArray(notes["purpose"]) ? notes["purpose"].map(str).filter((x): x is string => x !== null).join(" ") || null : str(notes["purpose"]);
   const attribution = Array.isArray(meta["attribution"]) ? meta["attribution"].map((x) => (isObj(x) ? str(x["text"]) : str(x))).filter((x): x is string => x !== null) : [];
-  return { grades: data["grades"] as FuelNational["grades"], attribution, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? new Date().toISOString() };
+  const w = data["windowSeconds"];
+  return { grades: data["grades"] as FuelNational["grades"], windowSeconds: typeof w === "number" && Number.isFinite(w) && w > 0 ? w : null, attribution, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? new Date().toISOString() };
 }
 
 /** The fuel slot from GET /v1/fuel/national's answer: its tile, or the honest error tile when it did not answer. */
@@ -90,9 +94,9 @@ export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<
     readNational(o.cache, lang, t),
     readNow(o.cache, lang, NOW_NEEDS, t),
     readMotorwayReports(o.cache, lang, t),
-    o.fuel === false ? Promise.resolve(null) : readFuelNational(o.cache, t),
+    o.fuel === false || o.fuel === "withheld" ? Promise.resolve(null) : readFuelNational(o.cache, t),
   ]);
-  const page = pageFromApi(lang, national, now, motorways, fuel);
+  const page = pageFromApi(lang, national, now, motorways, fuel, o.fuel === "withheld");
   // #992: every fact, in strip order; one the API did not answer (and no kept copy stands in for) is its error result,
   // which the business page shows as its error state and the home leaves out (`NationalBand.astro`)
   const facts = FACTS.map((id): TileResult => {
@@ -109,12 +113,12 @@ export async function fetchTilesFromApi(lang: Lang, o: ApiTileOptions): Promise<
 const ctxOf = (lang: Lang, meta: RenderContext["meta"], heldMs: number): RenderContext => ({ lang, meta, heldS: Math.floor(heldMs / 1000) });
 
 /** The page's tiles from the two reads; null where a read gave nothing (its tiles are then error tiles, its facts left out). */
-export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowRead | null, motorways: MotorwaysRead | null, fuel: FuelNational | null = null): PageTiles {
+export function pageFromApi(lang: Lang, national: NationalRead | null, now: NowRead | null, motorways: MotorwaysRead | null, fuel: FuelNational | null = null, fuelWithheld = false): PageTiles {
   const nCtx = national === null ? null : ctxOf(lang, national.national.meta, national.heldMs);
   const wCtx = now === null ? null : ctxOf(lang, now.now.meta, now.heldMs);
   const nowTiles: NowTiles = { ...now?.now.data.tiles };
   const embedded = EMBEDDED_TILES.map((id): TileResult => {
-    if (id === "fuel") return fuelFromApi(lang, fuel);
+    if (id === "fuel") return fuelWithheld ? { id, fetched: "ok", html: fuelWithheldTile(lang).html, cadenceSeconds: null, credits: [] } : fuelFromApi(lang, fuel);
     const fromNational = NATIONAL_TILES.has(id);
     const ctx = fromNational ? nCtx : wCtx;
     if (ctx === null) return { id, fetched: "error", html: errorTile(id, lang), cadenceSeconds: null, reason: NO_ANSWER };

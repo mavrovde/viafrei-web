@@ -24,6 +24,7 @@ import NewsTeaser from "../components/NewsTeaser.astro";
 import NationalBand from "../components/NationalBand.astro";
 import { PANEL_DEADLINE_MS, fillScript } from "../lib/fill.js";
 import { readEnv } from "../lib/env.js";
+import { boardWithheld } from "../lib/fuel-index.js";
 import { fetchTilesFromApi, siteApiCache } from "../home/from-api.js";
 import { fetchAsks } from "../lib/ask.js";
 import { fetchMotorwayTopFromApi, motorwayTopForHome } from "../blocks/motorway-top.js";
@@ -59,8 +60,11 @@ const env = readEnv();
 // The tiles, the fuel tile (GET /v1/fuel/national) and both blocks from viafrei-api's answers (the site reads no digest).
 const panelMs = Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS);
 const api = { cache: siteApiCache(env.apiUrl), timeoutMs: panelMs };
+// condition 10 of the national fuel ruling (viafrei-api#345, 2026-12-10): the agents the fuel board is withheld from get
+// the withheld fuel tile, and the national read is not made for them
+const fuelWithheld = boardWithheld(Astro.request.headers.get("user-agent") ?? "");
 const [tiles, here, top, asks, stationTop] = await Promise.all([
-  fetchTilesFromApi(lang, api),
+  fetchTilesFromApi(lang, { ...api, fuel: fuelWithheld ? "withheld" : true }),
   homePlace(Astro.request.headers, lang, { api: api.cache, timeoutMs: env.tileTimeoutMs, geoipFile: env.geoipFile, method: Astro.request.method, url: Astro.request.url, ev }),
   fetchMotorwayTopFromApi(lang, api.cache, api).then(motorwayTopForHome),
   fetchAsks(),
@@ -74,7 +78,7 @@ Astro.response.headers.set("Vary", "Accept-Language, X-Forwarded-For");
 const headerPlace = blockHeaderPlace(lang, { source: here.source, place: here.place, deferred: here.deferred ?? null, path: pathFor("start", lang) });
 ---
 
-<Base lang={lang} page="start" place={headerPlace} refresh={HOME_REFRESH_S} refreshTo={refreshTo} robots={filtered ? "noindex, follow" : undefined}>
+<Base lang={lang} page="start" place={headerPlace} refresh={HOME_REFRESH_S} refreshTo={refreshTo} robots={filtered ? "noindex, follow, noarchive" : "noarchive"}>
   {/* #990: the h1 first, then the visitor's place ("Für <Ort>", local), then every national figure in one band ("Deutschland jetzt"), the questions, the news, and one "Loslegen" block */}
   {/* #1088: the place block in the first screen — the hero's head (tagline, pitch, connect), the place, then the hero's rest */}
   {/* #1180: from 1024 px a dashboard of three columns — the hero's head and the place on the left, the heat strip in the

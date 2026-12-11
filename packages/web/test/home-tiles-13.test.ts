@@ -78,7 +78,7 @@ describe("each home tile in its ok shape: the recorded /v1/germany and the propo
     const page = pageFromApi("de", null, { now, heldMs: 0 }, null, fuelNationalOf(exampleOf("getFuelNational")));
     expect(page.fuel.fetched).toBe("ok");
     expect(page.fuel.html).toMatch(/Tankerk/u);
-    expect(page.fuel.html).toContain('class="fuel-nat__purpose" lang="de"');
+    expect(page.fuel.html).toMatch(/<p class="credit credit--fuel" lang="de">[\s\S]*?<span class="credit__note">Hinweis zu den Kraftstoffpreisdaten \(MTS-K\)/u);
     expect(page.fuel.html).not.toContain("data-vf-fill");
     // no answer: the honest "not readable right now", no figure
     const none = pageFromApi("de", null, { now, heldMs: 0 }, null, null);
@@ -417,7 +417,7 @@ describe("the home from the API through the site cache, a missing answer from th
     for (const id of EMBEDDED_TILES) expect(page[id].fetched, id).toBe("ok");
     // the fuel tile is GET /v1/fuel/national's (Release A): its grades, the Tankerkönig credit and the MTS-K note
     expect(page.fuel).toMatchObject({ fetched: "ok", cadenceSeconds: null, credits: ["tankerkoenig"] });
-    expect(page.fuel.html).toContain("fuel-nat__purpose");
+    expect(page.fuel.html).toContain('<span class="credit__note">Hinweis zu den Kraftstoffpreisdaten (MTS-K)');
     expect(page.fuel.html).toContain("Tankerkönig");
     // #992: every fact in strip order; the lorry fact the recorded answers do not carry is its error result
     expect(page.facts.map((f) => [f.id, f.fetched])).toEqual([["fact-roads", "ok"], ["fact-punctuality", "ok"], ["fact-charging", "ok"], ["fact-lorry", "error"]]);

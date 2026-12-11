@@ -85,14 +85,14 @@ async function apiAt(respond: Readonly<Record<string, (url: URL) => MockReply>> 
 
 const SWITCHES = ["VIAFREI_API_URL", "VIAFREI_API_KEY"] as const;
 /** The home in `lang`: from the API at `api` (null: no API address, the harness's own). */
-async function home(lang: Lang, api: string | null): Promise<string> {
+async function home(lang: Lang, api: string | null, ua?: string): Promise<string> {
   // each render starts from nothing kept, so a render shows its own reads only
   const kept = await pages.load("/src/lib/home-kept.ts");
   (kept["clearHomeKept"] as () => void)();
   for (const k of SWITCHES) delete process.env[k];
   if (api !== null) Object.assign(process.env, { VIAFREI_API_URL: api });
   try {
-    return await pages.render(HOME, lang);
+    return await pages.render(HOME, lang, ua === undefined ? {} : { ua });
   } finally {
     for (const k of SWITCHES) delete process.env[k];
   }
@@ -143,7 +143,7 @@ describe("the fuel tile: GET /v1/fuel/national", () => {
       const tile = sectionById(ours, "tile-fuel") ?? "";
       expect(tile, lang).toMatch(/^<section class="tile is-ok/u);
       expect(tile, lang).toMatch(/Tankerk/u);
-      expect(tile, lang).toContain('class="fuel-nat__purpose" lang="de"');
+      expect(tile, lang).toContain('<p class="credit credit--fuel" lang="de">');
       expect(first(sectionById(ours, "now-energy") ?? "", `a[href="${pathFor("fuel", lang)}"]`), lang).not.toBeNull();
     }
     expect(mock.calls.map((c) => c.url.pathname).filter((p) => /fuel/u.test(p))).toEqual(["/v1/fuel/national", "/v1/fuel/national", "/v1/fuel/national"]);
@@ -154,6 +154,59 @@ describe("the fuel tile: GET /v1/fuel/national", () => {
     const tile = sectionById(await home("de", url), "tile-fuel") ?? "";
     expect(tile).toMatch(/^<section class="tile is-error"/u);
     expect(textOf(tile)).not.toMatch(/\d,\d{3}/u);
+  });
+
+  // condition 10 of the national fuel ruling (data-steward, viafrei-api#345, 2026-12-10)
+  describe("condition 10 of the ruling", () => {
+    /** The register's credit line and the MTS-K consumer note, word for word (data-sources, `tankerkoenig`). */
+    const CREDIT = "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet";
+    const MTSK =
+      "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt.";
+    const PRICE = /\d[,.]\d{3}/u;
+    const plain = (html: string): string => html.replace(/<[^>]+>/gu, "").replace(/&quot;/gu, '"').replace(/&#39;/gu, "'").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
+
+    it("a person sees the prices, the credit line and the MTS-K note verbatim, and the window they come from", async () => {
+      const { url } = await apiAt();
+      const tile = sectionById(await home("de", url), "tile-fuel") ?? "";
+      expect(tile).toMatch(PRICE);
+      // one credit element: the register's line, linked, and the MTS-K note in it (R6), each word for word
+      const credits = [...tile.matchAll(/<p class="credit[^"]*"[^>]*>[\s\S]*?<\/p>/gu)].map((m) => m[0]);
+      expect(credits).toHaveLength(1);
+      expect(credits[0]).toMatch(/^<p class="credit credit--fuel" lang="de">/u);
+      expect(plain(/<a [^>]*>([\s\S]*?)<\/a>/u.exec(credits[0]!)?.[1] ?? "")).toBe(CREDIT);
+      expect(plain(/<span class="credit__note">([\s\S]*?)<\/span>/u.exec(credits[0]!)?.[1] ?? "")).toBe(MTSK);
+      expect(plain(/<p class="fuel-nat__window">[\s\S]*?<\/p>/u.exec(tile)?.[0] ?? "")).toBe("12.873 mit Preis aus den letzten 60 min");
+    });
+
+    it.each([
+      ["a corpus crawler", "CCBot/2.0 (https://commoncrawl.org/faq/)"],
+      ["an SEO-tool crawler", "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)"],
+      ["a declared automation client", "python-requests/2.31.0"],
+    ])("%s gets the withheld tile, no price, and the national read is not made", async (_, ua) => {
+      const { url, mock } = await apiAt();
+      const html = await home("de", url, ua);
+      const tile = sectionById(html, "tile-fuel") ?? "";
+      // the withheld state is an error-styled tile marked withheld, its word and note the board's (`quietTile`)
+      expect(tile).toMatch(/^<section class="tile is-error"[^>]*data-outcome="withheld"/u);
+      expect(tile).not.toMatch(PRICE);
+      expect(html).not.toContain("fuel-nat");
+      expect(mock.calls.map((c) => c.url.pathname)).not.toContain("/v1/fuel/national");
+    });
+
+    it("the home carries noarchive, a filtered view too", async () => {
+      const html = await home("de", api);
+      expect(/<meta name="robots" content="([^"]*)"/u.exec(html)?.[1]?.split(/,\s*/u)).toContain("noarchive");
+    });
+
+    it("no price stands in a data-* attribute or in JSON-LD, and no API answer is handed to the browser", async () => {
+      const { url } = await apiAt();
+      const html = await home("de", url);
+      const attrs = [...html.matchAll(/\sdata-[a-z0-9-]+="([^"]*)"/gu)].map((m) => m[1] ?? "");
+      expect(attrs.filter((v) => /\d[,.]\d{3}/u.test(v) && /€|eur|1[.,][3-9]\d{2}/iu.test(v))).toEqual([]);
+      const ld = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gu)].map((m) => m[1] ?? "").join("");
+      expect(ld).not.toMatch(/1[.,](?:589|529|479|769|709|659)/u);
+      for (const k of ["medianEur", "cheapestEur", "windowSeconds", "observedFrom"]) expect(html, k).not.toContain(k);
+    });
   });
 });
 

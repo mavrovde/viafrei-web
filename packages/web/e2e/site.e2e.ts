@@ -489,7 +489,13 @@ describe("at most three Tankerkönig examples on the whole site (data-steward Ve
       const tile = /<section[^>]*id="tile-fuel"[\s\S]*?<\/section>/u;
       for (const path of new Set(PAGES.map((p) => pathFor(p.id, l)))) expect(PRICE.test(html.get(path)!.replace(tile, "")), `${path}: a fuel price in the document`).toBe(false);
       const fuelTile = tile.exec(home)?.[0] ?? "";
-      if (PRICE.test(fuelTile)) expect([fuelTile.includes("MTS-K"), fuelTile.includes("Tankerkönig")], `${l}: the national tile's note and credit`).toEqual([true, true]);
+      // condition 10 (data-steward, viafrei-api#345): the register's credit line and the MTS-K note, word for word
+      const words = (h: string | undefined): string => (h ?? "").replace(/<[^>]+>/gu, "").replace(/&quot;/gu, '"').replace(/&#39;/gu, "'").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
+      if (PRICE.test(fuelTile))
+        expect([[...fuelTile.matchAll(/<p class="credit credit--fuel"[^>]*>\s*<a [^>]*>([\s\S]*?)<\/a>/gu)].map((m) => words(m[1])), words(/<span class="credit__note">([\s\S]*?)<\/span>/u.exec(fuelTile)?.[1])], `${l}: the national tile's credit and note`).toEqual([
+          ["Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet"],
+          "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt.",
+        ]);
     });
   }
 });

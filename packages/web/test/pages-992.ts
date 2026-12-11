@@ -121,7 +121,7 @@ export type Pages = {
    * fixture stub, four minutes old; null: no pass, nothing held). `env.api`: the API origin this render reads
    * (default: the API mock of the run).
    */
-  render(file: string, lang: Lang, env?: { readonly mcp?: string | null; readonly api?: string }): Promise<string>;
+  render(file: string, lang: Lang, env?: { readonly mcp?: string | null; readonly api?: string; readonly ua?: string }): Promise<string>;
   /** The default MCP stub's endpoint. */
   readonly asksUrl: string;
   /** An MCP stub whose answers (and so the held call and answers) are `minutes` old. */
@@ -187,7 +187,7 @@ export async function startPages(): Promise<Pages> {
         const page = file === DEVELOPERS ? "developers" : file === HOME ? "" : "business";
         return await container.renderToString(mod.default, {
           params: { lang },
-          request: new Request(`https://viafrei.de/${lang}/${page}`, { headers: { "accept-language": lang, "user-agent": "Mozilla/5.0" } }),
+          request: new Request(`https://viafrei.de/${lang}/${page}`, { headers: { "accept-language": lang, "user-agent": env.ua ?? "Mozilla/5.0" } }),
           locals: { nonce: "n", googleTag: undefined, clarityId: undefined, mapPlatform: "other" },
         });
       } finally {

@@ -564,12 +564,17 @@ function liftsTile(c: RenderContext, part: NowTiles["lifts"]): Rendered {
 // ---------------------------------------------------------------------------
 
 /**
- * The home's fuel tile: national Tankerkönig data is withheld for good (data-steward's ruling, viafrei-api#345), so the
- * tile is only ever its withheld state, whatever an answer carries: the site never prints a national price. Fuel is
- * area-bounded only (the place's fuel card, the live example cards).
+ * The fuel tile's withheld state: no price, no credit. GET /v1/germany/now never answers fuel (`NOW_NEEDS`), so a part
+ * named fuel renders this; the home shows it to the agents the fuel board is withheld from (`boardWithheld`, condition
+ * 10 of the viafrei-api#345 ruling, 2026-12-10), and to everyone else the national tile (`fuelNationalTile`).
  */
 function fuelTile(c: RenderContext): Rendered {
   return quietTile("fuel", c, tt(c.lang, "fuel.heading"), "withheld", null);
+}
+
+/** The home's fuel tile for an agent the fuel board is withheld from: the withheld state, read from nothing. */
+export function fuelWithheldTile(lang: Lang): Rendered {
+  return fuelTile({ lang, meta: EMPTY_CONTEXT_META, heldS: 0 });
 }
 
 /** One grade of GET /v1/fuel/national (Release A, owner 2026-12-10): median, cheapest with its station, sample, window. */
@@ -585,6 +590,8 @@ export type FuelNationalGrade = {
 /** GET /v1/fuel/national's answer, site key only: its grades, its credit lines and the MTS-K consumer note. */
 export type FuelNational = {
   readonly grades: readonly FuelNationalGrade[];
+  /** The window the prices are from, in seconds (`data.windowSeconds`); null: the first grade's observed span. */
+  readonly windowSeconds: number | null;
   readonly attribution: readonly string[];
   readonly attributionUrl: string | null;
   readonly purpose: string | null;
@@ -607,18 +614,23 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   const grades = n === null ? [] : FUEL_GRADES.flatMap((g) => n.grades.filter((x) => x.grade === g && Number.isFinite(Number(x.medianEur)) && Number.isFinite(Number(x.cheapestEur))));
   if (n === null || n.attribution.length === 0) return quietTile("fuel", c, title, "unavailable", null);
   if (grades.length === 0) return quietTile("fuel", c, title, "empty", null);
-  const ref = new Date(Date.parse(n.generatedAt));
   const rows = grades.map((g) => {
     const where = [g.cheapest.brand ?? g.cheapest.name, g.cheapest.town ?? g.cheapest.city].filter((x): x is string => x !== null && x.trim() !== "").map((x) => nameHtml(x)).join(", ");
     const name = HOME_COPY[lang].fuelWords?.grades[g.grade] ?? g.grade;
     return `<li class="fuel-nat__row"><span class="fuel-nat__grade">${s(name)}</span> <span class="fuel-nat__cheap">${s(tt(lang, "fuel.cheapest"))}: <strong>${s(euro(lang, g.cheapestEur))}</strong>${where === "" ? "" : ` (${where})`}</span> · <span class="fuel-nat__median">${s(tt(lang, "fuel.medianOf", { p: euro(lang, g.medianEur) }))}</span> · <span class="fuel-nat__sample">${s(tt(lang, "fuel.sample", { n: intl(lang, g.sample) }))}</span></li>`;
   });
   const first = grades[0]!;
-  const window = s(tt(lang, "fuel.window", { to: berlinClock(lang, new Date(Date.parse(first.observedTo)), ref), from: berlinClock(lang, new Date(Date.parse(first.observedFrom)), ref) }));
-  const purpose = n.purpose === null ? "" : `<p class="fuel-nat__purpose" lang="de">${s(n.purpose)}</p>`;
-  const body = `<ul class="fuel-nat">${rows.join("")}</ul><p class="fuel-nat__window">${window}</p><p class="fuel-nat__qualifier">${s(tt(lang, "fuel.qualifier"))}</p>${purpose}`;
+  // condition 10: the tile says the window its prices come from ("1 234 with a price from the last 30 min"), the board's words
+  const spanS = n.windowSeconds ?? Math.max(0, Math.round((Date.parse(first.observedTo) - Date.parse(first.observedFrom)) / 1000));
+  const window = s(tt(lang, "fuel.board.landCount", { n: intl(lang, first.sample), w: duration(lang, spanS) }));
+  const body = `<ul class="fuel-nat">${rows.join("")}</ul><p class="fuel-nat__window">${window}</p><p class="fuel-nat__qualifier">${s(tt(lang, "fuel.qualifier"))}</p>`;
   const link = n.attributionUrl !== null && n.attributionUrl.startsWith("https://") ? n.attributionUrl : null;
-  const creditHtml = n.attribution.map((a) => `<p class="tile__credit">${link === null ? s(a) : `<a href="${s(link)}" rel="noopener">${s(a)}</a>`}</p>`).join("");
+  // the board's credit (R6, today's `creditLine`): each line linked, the MTS-K note in the same element, `credit--fuel`,
+  // so the tile never folds away from its source (FS5)
+  const note = n.purpose === null ? "" : ` <span class="credit__note">${s(n.purpose)}</span>`;
+  const creditHtml = n.attribution
+    .map((a, i) => String(creditFrame({ body: raw(link === null ? s(a) : `<a href="${s(link)}" rel="license noopener noreferrer">${s(a)}</a>`), after: raw(i === 0 ? note : ""), ...(i === 0 && note !== "" ? { modifier: "credit--fuel" } : {}) })))
+    .join("");
   const r = section("fuel", c, { title, outcome: "ok", state: "ok", seen: null, figure: { value: euro(lang, first.cheapestEur), unit: HOME_COPY[lang].fuelWords?.grades[first.grade] ?? first.grade }, body, credits: [], creditHtml });
   return { ...r, credits: ["tankerkoenig"] };
 }

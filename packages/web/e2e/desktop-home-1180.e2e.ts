@@ -67,8 +67,14 @@ afterAll(async () => {
   await api?.close();
 });
 
+/**
+ * A person's desktop browser. Headless Chromium names itself an automation client, and the home withholds the national
+ * fuel tile from those, as the fuel board does (condition 10 of the viafrei-api#345 ruling): the desk is a person's.
+ */
+const DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
 async function open(path: string, viewport: { readonly width: number; readonly height: number }, scheme: "light" | "dark" = "light"): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
-  const ctx = await browser.newContext({ viewport, colorScheme: scheme });
+  const ctx = await browser.newContext({ viewport, colorScheme: scheme, userAgent: DESKTOP_UA });
   ctx.setDefaultTimeout(2_000);
   await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
   const page = await ctx.newPage();
