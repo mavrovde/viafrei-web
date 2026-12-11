@@ -61,6 +61,9 @@
   "/v1/map/layers/rail-stations": {
     "statements": {}
   },
+  "/v1/map/layers/towns": {
+    "statements": {}
+  },
   "/v1/map/layers/weather-districts": {
     "statements": {}
   },
