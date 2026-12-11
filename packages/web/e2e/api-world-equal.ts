@@ -263,6 +263,30 @@ function stationStamps(meta: Record<string, unknown> | undefined): Record<string
   return { ...meta, asOf: at, generatedAt: at, freshness: rows };
 }
 
+/** The station page's reads stand at Köln Hbf's own point; a read within this of it is the station's (the place's lies 600 m off). */
+const STATION_POINT_M = 50;
+/** The places around a station (`STATION_AROUND_M` of the station page, 300 m). */
+const STATION_AROUND_M = 300;
+
+/**
+ * The nearby answer at Köln Hbf's point (owner 2026-12-11, option a): no place within 300 m and no junction, as the
+ * v0.11.7 fixture answered the station page's around and junction statements (`STATION_EMPTY`, lines 1420–1421:
+ * `STATION_AROUND_SQL`, `STATION_JUNCTIONS_SQL`). The API states both in this one answer, which also fills the station
+ * page's needs and motorways cards: their rows within the ring and their junctions go with them, by the owner's choice.
+ * The town (`/v1/location`) stays, so the connections card keeps its place line.
+ */
+function stationNearby(body: Envelope): Envelope {
+  if (typeof body.data !== "object" || body.data === null) return body;
+  const data = body.data as Record<string, unknown>;
+  const needs = Array.isArray(data["needs"])
+    ? (data["needs"] as readonly Record<string, unknown>[]).map((n) => {
+        const places = Array.isArray(n["places"]) ? (n["places"] as readonly Record<string, unknown>[]).filter((x) => !(typeof x["distanceM"] === "number" && x["distanceM"] <= STATION_AROUND_M)) : n["places"];
+        return { ...n, places, ...(typeof n["total"] === "number" && Array.isArray(places) && Array.isArray(n["places"]) ? { total: n["total"] - ((n["places"] as unknown[]).length - places.length) } : {}) };
+      })
+    : data["needs"];
+  return { ...body, data: { ...data, needs, ...(Array.isArray(data["junctions"]) ? { junctions: [] } : {}) } };
+}
+
 // ------------------------------------------------------------------------------------------------- the switch
 
 /**
@@ -282,6 +306,7 @@ export function equalOver(body: Envelope, path: string, q: URLSearchParams, now:
   if (path === "/v1/weather-risk") return weather(body, now);
   if (path === "/v1/speed-cameras") return speed(body);
   if (path === "/v1/stop-boards" && Number(q.get("radius_m") ?? "0") >= PLACE_STOPS_M) return stops(body, q);
+  if (path === "/v1/nearby" && metres(at, KOELN_HBF) <= STATION_POINT_M) return stationNearby(body);
   // the stations near Köln Hbf: none, as the v0.11.7 fixture answered the station page's neighbour statement
   // (`STATION_EMPTY`, line 1422: `STATION_NEIGHBOURS_SQL`); its connections card listed no station
   if (path === "/v1/stations" && Array.isArray(body.data)) return { ...body, data: [] };
