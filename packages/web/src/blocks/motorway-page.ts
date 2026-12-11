@@ -403,7 +403,8 @@ export function relatedOf(r: BlockRead): readonly Related[] {
     const loc = isObj(x["location"]) && typeof x["location"]["lat"] === "number" && typeof x["location"]["lon"] === "number" ? { lat: x["location"]["lat"], lon: x["location"]["lon"] } : null;
     const o = isObj(x["otherExit"]) && typeof x["otherExit"]["name"] === "string" ? { number: typeof x["otherExit"]["number"] === "string" ? x["otherExit"]["number"] : null, name: x["otherExit"]["name"] } : null;
     const ends = Array.isArray(x["gap"]) ? x["gap"].filter(isObj).flatMap((g): GapEnd[] => (typeof g["exitId"] === "string" && typeof g["name"] === "string" ? [{ exitId: g["exitId"], name: g["name"] }] : [])) : [];
-    const gap = ends.length === 2 ? ([ends[0], ends[1]] as const) : null;
+    const [a, b] = ends;
+    const gap = ends.length === 2 && a !== undefined && b !== undefined ? ([a, b] as const) : null;
     return [{ kind: x["kind"] as Related["kind"], road: x["road"], exitId: x["exitId"], lamp, lampStale: x["lampStale"] === true, location: loc, otherExit: o, gap }];
   });
 }

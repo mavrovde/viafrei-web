@@ -527,7 +527,7 @@ describe("the motorway page from the API", () => {
   it("names an interruption's two ends on a bridge or bridged row, as 0.11.7's related block did", () => {
     const row = (kind: string, road: string, gap: unknown): Record<string, unknown> => ({ kind, road, exitId: "x1", lamp: null, lampStale: false, location: null, otherExit: null, gap });
     const ends = [{ exitId: "g1", number: "12", name: "Kreuz Nord" }, { exitId: "g2", number: "13", name: "Süd" }];
-    const junctions = [{ id: "g2", name: "Süd", kind: "AS" }] as unknown as Parameters<typeof crossingsCard>[5];
+    const junctions = [{ id: "g2", name: "Süd", kind: "junction" }] as unknown as Parameters<typeof crossingsCard>[5];
     const meta = { ...conditions().meta, related: [row("bridged", "A44", ends), row("bridge", "A45", null)] };
     const html = crossingsCard("de", "A3", blockOf({ data: [], meta }), NOW, false, junctions);
     const C = BLOCKS_COPY.de.mw.crossings;
