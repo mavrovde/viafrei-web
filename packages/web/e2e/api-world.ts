@@ -106,6 +106,47 @@ const readNow = (): { readonly asOf: string; readonly generatedAt: string } => {
   return { asOf: t, generatedAt: t };
 };
 
+/** One road row in the contract's shape (`listRoadSituations` items), its times `now`-relative as the fixture's were. */
+function roadRow(now: Date, o: { readonly id: string; readonly ags: string; readonly name: string; readonly slug: string; readonly lat: number; readonly lon: number; readonly place: string | null; readonly detail: string | null; readonly closes?: boolean; readonly kind?: string; readonly ended?: boolean }): Record<string, unknown> {
+  const ago = (min: number): string => new Date(now.getTime() - min * 60_000).toISOString();
+  const ended = o.ended === true;
+  return {
+    publicationId: o.id,
+    sourceFamily: "nrw_strassen",
+    sourceId: o.id,
+    eventType: o.kind === "closure" ? "roadOrCarriagewayOrLaneManagement" : "roadworks",
+    kind: o.kind ?? "roadworks",
+    closes: o.closes === true,
+    closedAt: ended ? ago(2 * 1440) : null,
+    start: ended ? ago(9 * 1440) : ago(3 * 1440),
+    end: ended ? ago(2 * 1440) : new Date(now.getTime() + 14 * 86_400_000).toISOString(),
+    firstSeen: ended ? ago(9 * 1440 - 5) : ago(3 * 1440 - 5),
+    lastSeen: ended ? ago(2 * 1440) : ago(4),
+    endedAt: ended ? ago(2 * 1440) : null,
+    inForce: !ended,
+    fresh: !ended,
+    group: ended ? "ended" : "now",
+    gemeinde: { ags: o.ags, name: o.name, slug: o.slug },
+    lat: o.lat,
+    lon: o.lon,
+    place: o.place,
+    detail: o.detail,
+    detourVia: null,
+  };
+}
+
+const KOELN = { ags: "05315000", name: "Köln", slug: "koeln", lat: 50.96, lon: 6.98 } as const;
+
+/** The suites' road rows of a road (prod 0.11.7's browser fixture's road rows). */
+function roadRows(road: "B51" | "L249", now: Date): readonly Record<string, unknown>[] {
+  if (road === "L249") return [roadRow(now, { id: "nrw-l249-1", ags: "05113000", name: "Essen", slug: "essen", lat: 51.45, lon: 7.01, place: "zwischen Essen-Kettwig und Essen-Werden", detail: "Vollsperrung", closes: true, kind: "closure" })];
+  return [
+    roadRow(now, { id: "nrw-b51-1", ...KOELN, place: "zwischen Köln-Mülheim und Köln-Dellbrück", detail: "Fahrbahnerneuerung, eine Fahrspur je Richtung" }),
+    roadRow(now, { id: "nrw-b51-2", ags: "05913000", name: "Dortmund", slug: "dortmund", lat: 51.51, lon: 7.47, place: "Höhe Dortmund-Brackel", detail: "Leitungsarbeiten" }),
+    roadRow(now, { id: "nrw-b51-3", ...KOELN, place: null, detail: null, ended: true }),
+  ];
+}
+
 export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | undefined {
   const cat = /^\/v1\/catalogue\/([a-z]+)$/.exec(path);
   if (cat !== null) return catalogue(cat[1]!, q);
@@ -185,14 +226,14 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const lorry = roadLorry(q.get("at"));
     return lorry === undefined ? undefined : { merge: true, data: { lorry }, credit: attributionOf({ sources: lorry.networks.flatMap((n) => n.creditedFamilies) }) };
   }
-  // #1027: every road answers its own situations, as the API does for any B, L or S road: the recorded B 51 rows, keyed
-  // to the road asked
+  // #1027: every road answers its own situations, as the API does for any B, L or S road: the suites' road rows (prod
+  // 0.11.7's browser fixture: the B 51 in Köln and Dortmund, one ended two days ago; the L 249 closed in Essen), in the
+  // contract's shape, read on the request's clock; a road the rows do not name gets the B 51's, keyed to it
   const rd = /^\/v1\/roads\/([^/]+)\/situations$/.exec(path);
   if (rd !== null) {
     const road = decodeURIComponent(rd[1]!);
     const state = q.get("state");
-    const b51 = exampleOf<{ data: { items: readonly Record<string, unknown>[] } }>("listRoadSituations");
-    const items = b51.data.items.map((i) => ({ ...i, publicationId: `${road}-${String(i["publicationId"])}` }));
+    const items = roadRows(road === "L249" ? "L249" : "B51", new Date()).map((i) => ({ ...i, publicationId: `${road}-${String(i["publicationId"])}` }));
     return { merge: true, data: { road, state, more: false, items } };
   }
   const mw = /^\/v1\/motorways\/(A\d+)\/([a-z-]+)$/.exec(path);
