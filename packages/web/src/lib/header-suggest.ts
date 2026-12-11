@@ -46,13 +46,33 @@ export const HEADER_SUGGEST_TIMEOUT_MS = SETTINGS.headerSuggestTimeoutMs;
  * a 502 for a query it accepted.
  */
 export function mergeSuggest(lang: Lang, q: string, site: Results | null): string {
-  const groups: Group[] = site === null ? [] : site.groups.filter((g) => HEADER_SITE_KINDS.includes(g.kind));
+  const groups: Group[] = stationPlaceLines(site === null ? [] : site.groups.filter((g) => HEADER_SITE_KINDS.includes(g.kind)));
   const partial = site === null ? [] : site.partial.filter((k) => HEADER_SITE_KINDS.includes(k));
   if (groups.length === 0) {
     const said = site === null || partial.length > 0 ? `<p class="ss-partial">${esc(t(lang, "search.partial"))}</p>` : "";
     return renderNone(lang, q, site?.nearest ?? null).replace(/<\/div>$/, `${said}</div>`);
   }
   return renderResults(lang, q, { groups, partial, credits: oneCreditEach(site?.credits ?? "") }, { mode: "suggest" });
+}
+
+const STATION_POINT = / data-at="pt:[-\d.,]+" data-kind="station"/;
+const ITEM = /<li class="place-sug[ "][\s\S]*?<\/li>/g;
+
+/**
+ * #1153 with #1158, as 0.11.7's header listed a station: its line in the stations' group is an ordinary link to its
+ * page (followed: "Köln Hbf" opens the station page), and its point (`data-at`, `data-kind="station"`) rides in the
+ * places' group (0.11.7's "Orte", the place list's station line), which the location island keeps as a station with
+ * that page. The places' group keeps its own rank (its places' best), so a station named exactly leads with its page.
+ */
+export function stationPlaceLines(groups: readonly Group[]): Group[] {
+  const st = groups.find((g) => g.kind === "station");
+  const lines = st === undefined ? [] : [...st.items.matchAll(ITEM)].map((m) => m[0]).filter((li) => STATION_POINT.test(li));
+  if (st === undefined || lines.length === 0) return [...groups];
+  const plain: Group = { ...st, items: st.items.replace(new RegExp(STATION_POINT.source, "g"), "") };
+  const place = groups.find((g) => g.kind === "place");
+  const withPoints: Group = place === undefined ? { kind: "place", best: 0, total: lines.length, items: lines.join("") } : { ...place, total: place.total + lines.length, items: place.items + lines.join("") };
+  const out = groups.map((g) => (g === st ? plain : g === place ? withPoints : g));
+  return place === undefined ? [...out, withPoints] : out;
 }
 
 /** The site search under the header's deadline. Null only for what is no question (fewer than 2 or more than 80 characters). */

@@ -69,6 +69,19 @@ describe("#1153 the header's merged suggestions", () => {
     expect(await res.text()).toContain(t("de", "search.partial"));
     expect((await suggestRoute(post("K"), a)).status).toBe(400);
   });
+  it("#1158 as 0.11.7: a station's line is a plain link in the stations' group, its point a station line of the places'", () => {
+    const pt = '<li class="place-sug place-sug--station"><a class="place-opt" href="/de/station/koeln-hbf" data-at="pt:50.94303,6.95873" data-kind="station"><span class="place-opt__name" translate="no">Köln Hbf</span></a></li>';
+    const html = mergeSuggest("de", "Köln Hbf", site([group("place", 1, [sug("/de/place/koeln", "Köln", "Gemeinde")]), { kind: "station", best: 3, total: 1, items: pt }]));
+    // the station named exactly leads, with its page as an ordinary link (followed, nothing kept)
+    expect(kinds(html)).toEqual(["station", "place"]);
+    const first = all(html, "a.place-opt")[0];
+    expect(first?.attrs.href).toBe("/de/station/koeln-hbf");
+    expect(first?.attrs["data-at"]).toBeUndefined();
+    // the places' group carries the station's point, which the island keeps as a station with that page
+    const kept = all(html, 'a.place-opt[data-kind="station"]');
+    expect(kept.map((a) => [a.attrs.href, a.attrs["data-at"]])).toEqual([["/de/station/koeln-hbf", "pt:50.94303,6.95873"]]);
+  });
+
   it("prints each credit line once, in the order first met", () => {
     expect(oneCreditEach(`${GZ}${STADA}`, `${STADA}<p>OSM</p>`)).toBe(`${GZ}${STADA}<p>OSM</p>`);
     expect(oneCreditEach("", "")).toBe("");

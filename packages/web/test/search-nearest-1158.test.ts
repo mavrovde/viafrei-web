@@ -86,9 +86,10 @@ describe("#1158 the header's station lines carry their point", () => {
     const row = { ...(list.data as Record<string, unknown>[])[0], name: "Köln Hbf", slug: "koeln-hbf", location: { lat: 50.943029, lon: 6.958729 } };
     const { cache } = apiOf({ listMotorways: motorways([]), listStations: () => ok({ ...list, data: [row] }) });
     const html = (await headerSuggest("de", "Köln Hbf", { cache })) ?? "";
-    const line = all(html, "a.place-opt").find((x) => x.attrs.href === "/de/station/koeln-hbf");
-    expect(line?.attrs["data-at"]).toBe("pt:50.94303,6.95873");
-    expect(line?.attrs["data-kind"]).toBe("station");
+    // as 0.11.7's header: the stations' group links the page plainly, the places' group carries the station's point
+    const lines = all(html, "a.place-opt").filter((x) => x.attrs.href === "/de/station/koeln-hbf");
+    expect(lines.map((x) => x.attrs["data-at"] ?? null)).toEqual([null, "pt:50.94303,6.95873"]);
+    expect(lines[1]?.attrs["data-kind"]).toBe("station");
     const { cache: down } = apiOf({ listMotorways: motorways([]), listStations: () => ({ status: 503, body: { type: "about:blank", title: "down", status: 503 } }) });
     const plain = all((await headerSuggest("de", "Köln Hbf", { cache: down })) ?? "", "a.place-opt").find((x) => x.attrs.href === "/de/station/koeln-hbf");
     expect(plain).toBeDefined();
