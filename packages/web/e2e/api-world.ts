@@ -6,6 +6,7 @@
  * A keyed answer replaces the mock's `data` (and `meta.page` where the operation pages); the mock's `meta` stays, so
  * the answer keeps the contract's frame. `test/api-world.test.ts` holds every keyed answer to `api-openapi.json`.
  */
+import { readFileSync } from "node:fs";
 import { NOW } from "./fixture-world.js";
 import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
@@ -99,6 +100,9 @@ const NO_NOTES = { notesByFamily: {} };
 const cardPage = (rows: readonly unknown[], q: URLSearchParams): WorldAnswer => ({ data: rows, page: { limit: Number(q.get("limit") ?? String(rows.length)), hasMore: false, nextCursor: null, total: rows.length } });
 const wrap = (data: unknown): WorldAnswer | undefined => (data === undefined ? undefined : { data });
 
+/** GET /v1/fuel/board as the site reads it (the unit suites' fixture, `_about` there). */
+const FUEL_BOARD = JSON.parse(readFileSync(new URL("../test/fixtures/fuel-board.json", import.meta.url), "utf8")) as { readonly data: unknown; readonly meta: Record<string, unknown> };
+
 /** The keyed answer for a request, or undefined to leave it to the mock. */
 export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | undefined {
   const cat = /^\/v1\/catalogue\/([a-z]+)$/.exec(path);
@@ -137,6 +141,9 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const o = placeOverview(decodeURIComponent(ov[1]!));
     return o === undefined ? undefined : "status" in o ? { status: 404, data: null } : { merge: true, data: o };
   }
+  // the fuel page's per-Land board: the recorded frame of the released answer (`test/fixtures/fuel-board.json`, its rows
+  // synthetic), as the API serves it to the site key; the contract's example names no Tankerkönig credit row
+  if (path === "/v1/fuel/board") return { data: FUEL_BOARD.data, meta: FUEL_BOARD.meta };
   // the national fuel tile: the mock's prices, credited by the register's Tankerkönig row (its text is the answer's fuel line)
   if (path === "/v1/fuel/national") return { merge: true, data: {}, meta: { credits: attributionOf({ sources: ["tankerkoenig"] }) } };
   // the home's national answer: the example's, its jams tile answered

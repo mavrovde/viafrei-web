@@ -118,8 +118,10 @@ describe("tile embedding and isolation", () => {
   });
 
   it("says the fuel list is not available, in the page's language, when no board renders — never the lead's promise (review N5)", async () => {
-    // a fuel tile with no board (the stub's fragment), and the shell's error tile for a 500
-    for (const behaviour of [{}, { hang: true }]) {
+    // no board renders: the board's read answers a 500, or an answer that holds no board, or the API never answers
+    // (the stand-in otherwise serves the recorded board, which renders)
+    const BOARD = /^\/v1\/fuel\/board$/u;
+    for (const behaviour of [{ fail: BOARD }, { garble: BOARD }, { hang: true }]) {
       await withApi(behaviour);
       for (const lang of LIVE_LANGS) {
         const res = await fetch(`http://127.0.0.1:${PORT}/${lang}/fuel`);
@@ -824,6 +826,10 @@ describe("the shell", () => {
     stub = undefined;
     const real = await startApiStandIn();
     shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
+    // the stations the API's national answer names as each grade's cheapest (its brand, else its name)
+    const national = (await (await fetch(`${real.url}/v1/fuel/national`)).json()) as { data: { grades: readonly { cheapest: { brand: string | null; name: string | null } }[] } };
+    const cheapest = [...new Set(national.data.grades.map((g) => g.cheapest.brand ?? g.cheapest.name).filter((x): x is string => x !== null && x.trim() !== ""))];
+    expect(cheapest.length).toBeGreaterThan(0);
     try {
       for (const lang of LIVE_LANGS) {
         const html = await (await fetch(`http://127.0.0.1:${PORT}/${lang}`)).text();
@@ -855,11 +861,11 @@ describe("the shell", () => {
         expect(/<article class="moment[\s\S]*?<\/article>/.exec(html)?.[0] ?? "", lang).not.toContain('id="tile-fuel"');
         // the cheapest price names its station so it can be found (data-steward ruling
         // cdc75d3b, 2026-10-05, superseding #176 (iv)) — on the fuel tile and nowhere else
-        expect(fuel, lang).toContain("Musterhof");
+        for (const name of cheapest) expect(fuel, lang).toContain(name);
         // no OTHER tile prints a price or the station (R6); the questions' dated example answers are not tiles
         const others = [...html.matchAll(/<section class="tile[^"]*"[\s\S]*?<\/section>/g)].map((m) => m[0]).filter((x) => x !== fuel).join("");
         expect(others.length, lang).toBeGreaterThan(1000);
-        expect(others, lang).not.toContain("Musterhof");
+        for (const name of cheapest) expect(others, lang).not.toContain(name);
         expect(others, lang).not.toContain(unit);
       }
     } finally {
@@ -874,6 +880,12 @@ describe("the shell", () => {
     stub = undefined;
     const real = await startApiStandIn();
     shell = await startShell(PORT, { VIAFREI_API_URL: real.url });
+    // the board the API answers (GET /v1/fuel/board): its Länder, its stations and its summary's grades
+    const answer = (await (await fetch(`${real.url}/v1/fuel/board`)).json()) as { data: { lands: readonly { stations: readonly unknown[] }[]; summary: { grades: readonly unknown[] } } };
+    const lands = answer.data.lands.length;
+    const stations = answer.data.lands.reduce((n, l) => n + l.stations.length, 0);
+    expect(lands).toBe(16);
+    expect(stations).toBeGreaterThan(0);
     try {
       for (const lang of LIVE_LANGS) {
         const home = await (await fetch(`http://127.0.0.1:${PORT}/${lang}`)).text();
@@ -885,12 +897,12 @@ describe("the shell", () => {
         expect(res.status, lang).toBe(200);
         const page = await res.text();
         const tile = /<section class="tile is-(?:ok|stale) vf-noclarity" id="tile-fuel"[\s\S]*?<\/section>/.exec(page)?.[0] ?? "";
-        // the fixture holds all sixteen Länder at three stations each, as production does
-        expect((tile.match(/<li class="fuel-board__land[ "]/g) ?? []).length, lang).toBe(16);
-        expect((tile.match(/<li class="fuel-board__station[ "]/g) ?? []).length, lang).toBe(48);
-        // the summary rows are the home's, unchanged
-        const rows = (h: string): string => h.slice(h.indexOf('<p class="fuel__legend">'), h.indexOf("</ul>", h.indexOf('<ul class="fuel">')));
-        expect(rows(tile), lang).toBe(rows(homeFuel));
+        // every Land of the answer (all sixteen, a Land with no station held among them) and every station it names
+        expect((tile.match(/<li class="fuel-board__land[ "]/g) ?? []).length, lang).toBe(lands);
+        expect((tile.match(/<li class="fuel-board__station[ "]/g) ?? []).length, lang).toBe(stations);
+        // the board's own summary over it: a row per grade of the answer's summary (the home's national tile is
+        // GET /v1/fuel/national's, owner 2026-12-10, so the two are not one read)
+        expect((tile.match(/<li class="fuel__row"/g) ?? []).length, lang).toBe(answer.data.summary.grades.length);
         // ruling cdc75d3b condition 6: the CC BY line and the MTS-K note, German, in one element, wherever the board renders
         const credit = /<p class="credit credit--fuel" lang="de">([\s\S]*?)<\/p>/.exec(tile)?.[1] ?? "";
         expect(credit, lang).toContain("Tankerkönig");
@@ -913,9 +925,10 @@ describe("the shell", () => {
         const lead = page.indexOf('<p class="lead">');
         expect(lead, `${lang}: the lead is on the page`).toBeGreaterThan(-1);
         expect(lead, `${lang}: the lead precedes the board`).toBeLessThan(page.indexOf('id="tile-fuel"'));
-        // C5: no search engine keeps a cached copy of the board — on the fuel page, and only there
+        // C5: no search engine keeps a cached copy of the board; since ruling condition 10 the home, which prints the
+        // national prices, is noarchive too — and nothing more (it stays indexed)
         expect(all(page, "meta[name=\"robots\"][content=\"noarchive\"]").length, `${lang}: noarchive on the fuel page`).toBeGreaterThan(0);
-        expect(home, `${lang}: the home carries no robots directive`).not.toContain('name="robots"');
+        expect(all(home, "meta[name=\"robots\"]").map((m) => m.attrs["content"]), `${lang}: the home is noarchive alone`).toEqual(["noarchive"]);
       }
     } finally {
       shell.kill();
