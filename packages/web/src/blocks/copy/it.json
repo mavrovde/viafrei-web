@@ -281,6 +281,11 @@
       "sight": {
         "autobahnStale": "Visibilità limitata: le segnalazioni della Autobahn GmbH potrebbero non essere aggiornate (aggiornato alle {t})",
         "autobahnMissing": "Visibilità limitata: le segnalazioni della Autobahn GmbH al momento non sono leggibili"
+      },
+      "how": {
+        "head": "Come viene impostato il semaforo",
+        "red": "Rosso in caso di chiusura totale della carreggiata, veicolo contromano, oggetti, persone o animali sulla carreggiata, incidente con chiusura, allerta meteo di livello {red} o coda con un ritardo di {m} minuti o più.",
+        "yellow": "Giallo in caso di coda più breve, lavori con restringimento della carreggiata, un altro avviso sul traffico, allerta meteo di livello {yellow}, strada scivolosa secondo la previsione meteo stradale, entrata o uscita chiusa — oppure quando una fonte manca o non è aggiornata."
       }
     },
     "timeline": {
@@ -1071,6 +1076,11 @@
         "desc": "Motivi segnati sulla mappa: {n}. L'elenco dei motivi è la mappa a parole.",
         "caption": "Mappa schematica – non per la navigazione.",
         "stand": "Stato {t}"
+      },
+      "how": {
+        "green": "Verde solo se nulla di tutto ciò è segnalato nei dintorni e se i messaggi sul traffico e gli avvisi del Servizio meteorologico tedesco per questo luogo sono leggibili. Il verde non garantisce strada libera.",
+        "read": "Letti: tutti i messaggi sul traffico di questo luogo entro {km} (Autobahn GmbH, polizia, Land e città) e il Servizio meteorologico tedesco (avvisi, meteo stradale).",
+        "notRead": "Senza colore: parcheggi, ricarica, carburante, trasporto pubblico."
       }
     },
     "motorways": {

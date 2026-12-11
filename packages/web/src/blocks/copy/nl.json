@@ -281,6 +281,11 @@
       "sight": {
         "autobahnStale": "Beperkt zicht: de meldingen van Autobahn GmbH zijn mogelijk verouderd (stand {t})",
         "autobahnMissing": "Beperkt zicht: de meldingen van Autobahn GmbH zijn nu niet leesbaar"
+      },
+      "how": {
+        "head": "Hoe het verkeerslicht wordt bepaald",
+        "red": "Rood bij een volledige afsluiting van de rijbaan, een spookrijder, voorwerpen, personen of dieren op de weg, een ongeval met afsluiting, een weerwaarschuwing van niveau {red} of een file met {m} minuten vertraging of meer.",
+        "yellow": "Geel bij een kortere file, wegwerkzaamheden met versmalling, een andere verkeerswaarschuwing, een weerwaarschuwing van niveau {yellow}, gladheid in de wegweerverwachting, een afgesloten op- of afrit — of als een bron ontbreekt of verouderd is."
       }
     },
     "timeline": {
@@ -1070,6 +1075,11 @@
         "desc": "Redenen op de kaart: {n}. De lijst met redenen is de kaart in woorden.",
         "caption": "Schematische kaart – niet voor navigatie.",
         "stand": "Bijgewerkt om {t}"
+      },
+      "how": {
+        "green": "Groen alleen als niets hiervan in de buurt is gemeld en de verkeersberichten en de waarschuwingen van de Duitse weerdienst voor deze plaats leesbaar zijn. Groen is geen garantie voor een vrije weg.",
+        "read": "Gelezen: alle verkeersberichten voor deze plaats binnen {km} (Autobahn GmbH, politie, deelstaat en stad) en de Duitse weerdienst (waarschuwingen, wegweer).",
+        "notRead": "Zonder kleur: parkeren, laden, tanken, openbaar vervoer."
       }
     },
     "motorways": {

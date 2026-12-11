@@ -587,6 +587,7 @@ entry__src
 entry__wording
 entry__footnote
 ampel__body
+ampel__how
 ampel__line
 ampel__reason
 ampel__scope

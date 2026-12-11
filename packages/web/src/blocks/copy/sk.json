@@ -301,6 +301,11 @@
       "sight": {
         "autobahnStale": "Obmedzený výhľad: hlásenia Autobahn GmbH môžu byť zastarané (stav {t})",
         "autobahnMissing": "Obmedzený výhľad: hlásenia Autobahn GmbH sa teraz nedajú načítať"
+      },
+      "how": {
+        "head": "Ako sa určuje semafor",
+        "red": "Červená pri úplnej uzávierke vozovky, vodičovi v protismere, predmetoch, osobách alebo zvieratách na vozovke, nehode s uzávierkou, varovaní pred počasím stupňa {red} alebo kolóne so zdržaním {m} minút a viac.",
+        "yellow": "Žltá pri kratšej kolóne, prácach na ceste so zúžením, inom dopravnom varovaní, varovaní pred počasím stupňa {yellow}, šmykľavej vozovke podľa predpovede stavu vozovky, uzavretom nájazde alebo zjazde – alebo keď zdroj chýba či je zastaraný."
       }
     },
     "timeline": {
@@ -1135,6 +1140,11 @@
         "desc": "Dôvody vyznačené na mape: {n}. Zoznam dôvodov je mapa v slovách.",
         "caption": "Schematická mapa – nie na navigáciu.",
         "stand": "Stav {t}"
+      },
+      "how": {
+        "green": "Zelená len vtedy, keď v okolí nie je nič z toho hlásené a dopravné hlásenia aj výstrahy Nemeckej meteorologickej služby pre toto miesto sú čitateľné. Zelená nezaručuje voľnú cestu.",
+        "read": "Prečítané: všetky dopravné hlásenia pre toto miesto do {km} (Autobahn GmbH, polícia, spolková krajina a mesto) a Nemecká meteorologická služba (výstrahy, počasie na ceste).",
+        "notRead": "Bez farby: parkovanie, nabíjanie, palivo, verejná doprava."
       }
     },
     "motorways": {
