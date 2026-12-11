@@ -467,11 +467,38 @@ describe("the map's layers from released routes", () => {
     const lands = /<g class="mwc-lands" translate="no">([\s\S]*?)<\/g>/u.exec(fig)?.[1] ?? "";
     const names = [...lands.matchAll(/>([^<]+)<\/text>/gu)].map((x) => x[1]);
     expect(names.length).toBeGreaterThanOrEqual(2);
-    expect(names).toEqual(["Niedersachsen", "Hessen"]);
+    // 0.11.7's frame of a road from Flensburg to Füssen (`viewBoxOf`: its extent, 3:4 at the least) holds nearly all
+    // Germany, and its overview names every Land whose label fits; Hamburg's would sit on the line and is left out
+    expect(names).toEqual(["Schleswig-Holstein", "Niedersachsen", "Bremen", "Nordrhein-Westfalen", "Hessen", "Rheinland-Pfalz", "Baden-Württemberg", "Bayern", "Saarland", "Berlin", "Brandenburg", "Mecklenburg-Vorpommern", "Sachsen", "Sachsen-Anhalt", "Thüringen"]);
     expect(names.length).toBeLessThanOrEqual(MAP_LABELS_MAX);
     expect(scaleKm(1000)).toBe(200);
     expect(scaleKm(70)).toBe(10);
     expect(scaleKm(240)).toBe(20);
+  });
+});
+
+describe("the road map's Großstädte (0.11.7's overview context, #984)", () => {
+  const towns = (): BlockRead => blockOf(exampleOf("getMapTowns"));
+  const lineRead = (): BlockRead => {
+    const road = (r: string, pts: readonly (readonly [number, number])[]): unknown => ({ type: "Feature", geometry: { type: "MultiLineString", coordinates: [pts] }, properties: { road: r } });
+    return blockOf({ ...(lines() as object), data: { type: "FeatureCollection", features: [road(ROAD, [[9.3, 54.8], [9.9, 53.6], [9.95, 52.15], [10.69, 47.57]])] } });
+  };
+  const js = [
+    { id: "a", number: "1", name: "AS Nord", kind: "junction", state: "01", lat: 54.8, lon: 9.3 },
+    { id: "b", number: "2", name: "AS Süd", kind: "junction", state: "09", lat: 47.57, lon: 10.69 },
+  ];
+  it("names the towns of getMapTowns in the frame, untranslated, and credits their GN250 line; none without the read", () => {
+    const fig = roadMapHtml("de", ROAD, { lines: lineRead(), towns: towns(), junctions: js, reports: [], cond: blockOf(conditions()) }, NOW);
+    const g = /<g class="mwc-towns" translate="no">([\s\S]*?)<\/g>/u.exec(fig)?.[1] ?? "";
+    const names = [...g.matchAll(/>([^<]+)<\/text>/gu)].map((x) => x[1]);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((n) => ["Berlin", "Hamburg", "München"].includes(n ?? ""))).toBe(true);
+    const credit = (towns().meta.attribution[0]?.publisher ?? "").trim();
+    expect(credit).not.toBe("");
+    expect(fig).toContain(credit);
+    const bare = roadMapHtml("de", ROAD, { lines: lineRead(), junctions: js, reports: [], cond: blockOf(conditions()) }, NOW);
+    expect(bare).not.toContain('class="mwc-towns"');
+    expect(bare).not.toContain(credit);
   });
 });
 

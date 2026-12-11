@@ -38,6 +38,7 @@ import { eventAlong, youListHtml, type PageYou } from "./motorway-you.js";
 import { alongCards, exitWaysHtml } from "./motorway-along.js";
 import { distanceText } from "./place-fuel.js";
 import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
+import { OVERVIEW_MIN_POPULATION } from "./map-context.js";
 import { choiceJunctionsOf, choiceOf, type ChoiceAsk, type MotorwayChoice } from "../lib/motorway-choice.js";
 import { MOTORWAY_LAYERS } from "../lib/motorway.js";
 import { formJunctionsOf, motorwayFilterHtml, type FormRadius } from "./motorway-filter-form.js";
@@ -726,7 +727,7 @@ export async function fetchMotorwayPageFromApi(
           const c = js === null ? null : choiceOf(js, { stretch: segment });
           return c === null || c.stretch === null || c.stretch.lo !== c.stretch.hi ? null : readBlock(cache, lang, "/v1/motorways/{road}/conditions", { road, ...c.query, limit: 1 }, t);
         });
-  const [exitLamp, chosen, indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
+  const [exitLamp, chosen, indexed, cond, list, timeline, crossings, weather, roadWeather, places, along, lines, towns, parking, carParks, charging, speed, exitWays, ban] = await Promise.all([
     exitLampP,
     chosenP,
     o.indexed ?? false,
@@ -740,6 +741,9 @@ export async function fetchMotorwayPageFromApi(
     readBlock(cache, lang, "/v1/motorways/{road}/places", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/along", at, t),
     readBlock(cache, lang, "/v1/map/layers/motorways", undefined, t),
+    // the road map's Großstädte (0.11.7's held context, #984): one national read, the same key for every road's map,
+    // which the cache holds for all of them; an exit page's map is its junction's and asks none
+    segment === undefined ? readBlock(cache, lang, "/v1/map/layers/towns", { min_population: OVERVIEW_MIN_POPULATION }, t) : Promise.resolve(null),
     readBlock(cache, lang, "/v1/motorways/{road}/parking-options", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/car-parks", at, t),
     readBlock(cache, lang, "/v1/motorways/{road}/charging", { ...at, ...o.charging }, t),
@@ -750,12 +754,12 @@ export async function fetchMotorwayPageFromApi(
   // the register answered and holds no such road (an address like /autobahn/a999): no page, the index (today's 301),
   // never the degraded page an unread source gets
   if (list !== null && junctionsOf(list, road) === null && cond === null) return { kind: "not-found" };
-  const page = renderMotorwayPage(lang, road, { cond, exitLamp, list, timeline, crossings, weather, roadWeather, places, along, lines, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null, o.paging === undefined ? null : { lang, road, exit: o.segment ?? null, open: o.paging.open });
+  const page = renderMotorwayPage(lang, road, { cond, exitLamp, list, timeline, crossings, weather, roadWeather, places, along, lines, towns, parking, carParks, charging, speed, exitWays, ban }, o.segment, nowOf(), indexed, o.find ?? "", o.layers ?? null, chosen, o.radius ?? null, o.you ?? null, o.paging === undefined ? null : { lang, road, exit: o.segment ?? null, open: o.paging.open });
   return page.kind === "page" && chosen !== null ? { ...page, choicePath: chosen.path } : page;
 }
 
 /** The reads one page is written from; null where the API answered nothing usable (`lines`: the map's, absent: no map). */
-export type MotorwayReads = { readonly cond: BlockRead | null; /** An exit page's own junction's conditions (its Ampel's scope), one row. */ readonly exitLamp?: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly ban?: BlockRead | null; readonly lines?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null };
+export type MotorwayReads = { readonly cond: BlockRead | null; /** An exit page's own junction's conditions (its Ampel's scope), one row. */ readonly exitLamp?: BlockRead | null; readonly list: BlockRead | null; readonly timeline: BlockRead | null; readonly crossings: BlockRead | null; readonly weather: BlockRead | null; readonly roadWeather: BlockRead | null; readonly places: BlockRead | null; readonly along?: BlockRead | null; readonly exitWays?: BlockRead | null; readonly ban?: BlockRead | null; readonly lines?: BlockRead | null; /** The map's towns (`getMapTowns`). */ readonly towns?: BlockRead | null; readonly parking?: BlockRead | null; readonly carParks?: BlockRead | null; readonly charging?: BlockRead | null; readonly speed?: BlockRead | null };
 
 type MotorwayWords = (typeof BLOCKS_COPY)[Lang]["mw"];
 
@@ -1077,7 +1081,7 @@ export function renderMotorwayPage(lang: Lang, road: string, reads: MotorwayRead
   // the rows the cards render, by their anchors: the map links a mark only to one of them (a capped card's rest, and the
   // rows behind a card's pager fold, have no row on the page)
   const rendered = new Set([...cards.join("").matchAll(/<li id="(mw-[a-z]+\d+)"/gu)].map((m) => m[1]!));
-  const map = roadMapHtml(lang, road, { lines, junctions, reports: cond.stale ? [] : placed, cond, parking, charging, roadWeather, warnings: shown("weather") ? weather : null, you, linkable: (anchor) => rendered.has(anchor) }, now);
+  const map = roadMapHtml(lang, road, { lines, towns: reads.towns ?? null, junctions, reports: cond.stale ? [] : placed, cond, parking, charging, roadWeather, warnings: shown("weather") ? weather : null, you, linkable: (anchor) => rendered.has(anchor) }, now);
   // the stretch-and-direction form (#892): an exit page's choice is its own junction, a choice page's the address's
   const formJs = formJunctionsOf(list, road);
   const formChoice = chosen ?? (segment === undefined || formJs === null ? null : choiceOf(formJs, { stretch: segment }));
