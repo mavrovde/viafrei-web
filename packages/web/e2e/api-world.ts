@@ -11,7 +11,7 @@ import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
-import { conditions, crossings, fixtureJunctions, listMotorways, mapMotorways, motorwayAround, motorwayCharging, motorwayParking, MOTORWAY_REGISTER } from "./api-world-motorway.js";
+import { catalogueJunctions, conditions, crossings, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, relatedOf } from "./api-world-motorway.js";
 import { frameOf } from "../src/blocks/state-map.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
 import { addressesList, locationGemeinde, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
@@ -58,10 +58,10 @@ const ROAD_ENTRIES = [entry("b51", { lastModified: ago(3 * 1440 - 5) }), entry("
 /** The Land catalogue: the sixteen, in their official order. */
 const STATE_ENTRIES = STATES.map((s) => entry(s.slug));
 
-/** The exit catalogue: every fixture junction's page (`<motorway>/<exit segment>`), by motorway number, then in road order. */
+/** The exit catalogue: the junctions the API's exit rule lists (`catalogueJunctions`), by motorway number, then in road order. */
 const EXIT_ENTRIES = [...MOTORWAY_REGISTER]
   .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
-  .flatMap((road) => fixtureJunctions(road).map((j) => entry(`${road.toLowerCase()}/${exitSlug(j)}`)));
+  .flatMap((road) => catalogueJunctions(road).map((j) => entry(`${road.toLowerCase()}/${exitSlug(j)}`)));
 
 const CATALOGUES: Readonly<Record<string, readonly ReturnType<typeof entry>[]>> = {
   stations: STATION_ENTRIES,
@@ -90,6 +90,9 @@ const RAIL_STATIONS = {
   ],
 };
 
+/** The live map's warned Kreis: Köln (05315), storm gusts at level 2 (#1183 LM). */
+const KOELN_STORM = { type: "Feature", id: "05315", geometry: null, properties: { level: 2, events: ["STURMBÖEN"] } };
+
 /** The fixture's motorway rows carry no source's note (the Autobahn GmbH's register states none). */
 const NO_NOTES = { notesByFamily: {} };
 /** A card's list on one page (CardPage): the limit applied is the entries on it when none was asked. */
@@ -97,6 +100,56 @@ const cardPage = (rows: readonly unknown[], q: URLSearchParams): WorldAnswer => 
 const wrap = (data: unknown): WorldAnswer | undefined => (data === undefined ? undefined : { data });
 
 /** The keyed answer for a request, or undefined to leave it to the mock. */
+/**
+ * The time of a road read the world plants its rows for (parking, charging): read just now, as the conditions' Stand
+ * is, never the contract example's recorded day — whose six-month-old time would stand beside a "live" sign.
+ */
+const readNow = (): { readonly asOf: string; readonly generatedAt: string } => {
+  const t = new Date().toISOString();
+  return { asOf: t, generatedAt: t };
+};
+
+/** One road row in the contract's shape (`listRoadSituations` items), its times `now`-relative as the fixture's were. */
+function roadRow(now: Date, o: { readonly id: string; readonly ags: string; readonly name: string; readonly slug: string; readonly lat: number; readonly lon: number; readonly place: string | null; readonly detail: string | null; readonly closes?: boolean; readonly kind?: string; readonly ended?: boolean }): Record<string, unknown> {
+  const ago = (min: number): string => new Date(now.getTime() - min * 60_000).toISOString();
+  const ended = o.ended === true;
+  return {
+    publicationId: o.id,
+    sourceFamily: "nrw_strassen",
+    sourceId: o.id,
+    eventType: o.kind === "closure" ? "roadOrCarriagewayOrLaneManagement" : "roadworks",
+    kind: o.kind ?? "roadworks",
+    closes: o.closes === true,
+    closedAt: ended ? ago(2 * 1440) : null,
+    start: ended ? ago(9 * 1440) : ago(3 * 1440),
+    end: ended ? ago(2 * 1440) : new Date(now.getTime() + 14 * 86_400_000).toISOString(),
+    firstSeen: ended ? ago(9 * 1440 - 5) : ago(3 * 1440 - 5),
+    lastSeen: ended ? ago(2 * 1440) : ago(4),
+    endedAt: ended ? ago(2 * 1440) : null,
+    inForce: !ended,
+    fresh: !ended,
+    group: ended ? "ended" : "now",
+    gemeinde: { ags: o.ags, name: o.name, slug: o.slug },
+    lat: o.lat,
+    lon: o.lon,
+    place: o.place,
+    detail: o.detail,
+    detourVia: null,
+  };
+}
+
+const KOELN = { ags: "05315000", name: "Köln", slug: "koeln", lat: 50.96, lon: 6.98 } as const;
+
+/** The suites' road rows of a road (prod 0.11.7's browser fixture's road rows). */
+function roadRows(road: "B51" | "L249", now: Date): readonly Record<string, unknown>[] {
+  if (road === "L249") return [roadRow(now, { id: "nrw-l249-1", ags: "05113000", name: "Essen", slug: "essen", lat: 51.45, lon: 7.01, place: "zwischen Essen-Kettwig und Essen-Werden", detail: "Vollsperrung", closes: true, kind: "closure" })];
+  return [
+    roadRow(now, { id: "nrw-b51-1", ...KOELN, place: "zwischen Köln-Mülheim und Köln-Dellbrück", detail: "Fahrbahnerneuerung, eine Fahrspur je Richtung" }),
+    roadRow(now, { id: "nrw-b51-2", ags: "05913000", name: "Dortmund", slug: "dortmund", lat: 51.51, lon: 7.47, place: "Höhe Dortmund-Brackel", detail: "Leitungsarbeiten" }),
+    roadRow(now, { id: "nrw-b51-3", ...KOELN, place: null, detail: null, ended: true }),
+  ];
+}
+
 export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | undefined {
   const cat = /^\/v1\/catalogue\/([a-z]+)$/.exec(path);
   if (cat !== null) return catalogue(cat[1]!, q);
@@ -106,6 +159,18 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   if (path === "/v1/map/layers/motorways") return wrap(mapMotorways());
   if (path === "/v1/map/layers/rail-stations") return { data: RAIL_STATIONS, meta: { attribution: attributionOf({ sources: ["db_stada"] }) } };
+  if (path === "/v1/map/motorway-states") {
+    const h = q.get("hour");
+    const data = motorwayStates(h === null ? null : Number(h));
+    return data === null ? { status: 404, data: null } : { data, meta: { attribution: attributionOf({ sources: ["bast_lcl", "autobahn"] }) } };
+  }
+  // the fixture's warned Kreis (Köln, storm gusts, level 2) now; the map replays no warning at a past hour
+  if (path === "/v1/map/layers/weather-districts") {
+    if (q.get("hour") !== null) return { data: { type: "FeatureCollection", at: null, features: [] }, meta: { attribution: [] } };
+    return { data: { type: "FeatureCollection", at: null, features: [KOELN_STORM] }, meta: { attribution: attributionOf({ sources: ["dwd_warnings"] }) } };
+  }
+  // the fixture's late station: Köln Hbf bad, under its share-alike credits
+  if (path === "/v1/map/layers/rail-delays") return { merge: true, data: { items: [{ slug: "koeln-hbf", state: "bad", label: "Köln Hbf" }] }, meta: { attribution: attributionOf({ sources: ["delfi_siri_et", "db_stada"] }) } };
   const st = /^\/v1\/stations\/([^/]+)\/(page|facilities|departures)$/.exec(path);
   if (st !== null) {
     const id = decodeURIComponent(st[1]!);
@@ -176,14 +241,14 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const lorry = roadLorry(q.get("at"));
     return lorry === undefined ? undefined : { merge: true, data: { lorry }, credit: attributionOf({ sources: lorry.networks.flatMap((n) => n.creditedFamilies) }) };
   }
-  // #1027: every road answers its own situations, as the API does for any B, L or S road: the recorded B 51 rows, keyed
-  // to the road asked
+  // #1027: every road answers its own situations, as the API does for any B, L or S road: the suites' road rows (prod
+  // 0.11.7's browser fixture: the B 51 in Köln and Dortmund, one ended two days ago; the L 249 closed in Essen), in the
+  // contract's shape, read on the request's clock; a road the rows do not name gets the B 51's, keyed to it
   const rd = /^\/v1\/roads\/([^/]+)\/situations$/.exec(path);
   if (rd !== null) {
     const road = decodeURIComponent(rd[1]!);
     const state = q.get("state");
-    const b51 = exampleOf<{ data: { items: readonly Record<string, unknown>[] } }>("listRoadSituations");
-    const items = b51.data.items.map((i) => ({ ...i, publicationId: `${road}-${String(i["publicationId"])}` }));
+    const items = roadRows(road === "L249" ? "L249" : "B51", new Date()).map((i) => ({ ...i, publicationId: `${road}-${String(i["publicationId"])}` }));
     return { merge: true, data: { road, state, more: false, items } };
   }
   const mw = /^\/v1\/motorways\/(A\d+)\/([a-z-]+)$/.exec(path);
@@ -193,19 +258,25 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const road = mw[1]!;
     // the read is the half-hourly check's, made just now as prod's is: its Stand is the request's own time, never the
     // contract example's recorded day (the shell renders on the real clock)
-    if (mw[2] === "conditions") return { data: conditions(road), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: { ...NO_NOTES, asOf: new Date().toISOString(), generatedAt: new Date().toISOString() } };
+    if (mw[2] === "conditions") return { data: conditions(road, q), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: { ...NO_NOTES, asOf: new Date().toISOString(), generatedAt: new Date().toISOString() } };
     // the A10 (Brandenburg) has no Baden-Württemberg standing detour and no Hamburg one: its detours part answers empty,
     // never the contract example's A101 rows
     if (mw[2] === "along" && road === "A10") return { merge: true, data: { detours: { outcome: "ok", standing: [], items: [] } } };
-    if (mw[2] === "crossings") return cardPage(crossings(road), q);
+    if (mw[2] === "crossings") return { ...cardPage(crossings(road), q), meta: { related: relatedOf(road) } };
+    // the A7 holds what prod 0.11.7's browser fixture held for it (the world #1180 AC 5's eight screens were set and met
+    // on): no town along it, no speed-camera site, no border crossing; the other roads keep the contract's examples
+    if (mw[2] === "places" && road === "A7") return cardPage([], q);
+    if (mw[2] === "places" && motorwayPlaces(road) !== undefined) return { data: motorwayPlaces(road), meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf({ sources: ["bkg_gvisys"] }) } };
+    if (mw[2] === "speed-cameras" && road === "A7") return { merge: true, data: { official: [], officialTotal: 0, osm: [], osmTotal: 0 } };
     // the along answer's webcams part, as the API answers it for a road through Hamburg (the A7): the contract's own
     // example cameras, credited to Hamburg's camera list beside the parts the mock's first example credits
     if (mw[2] === "along" && road === "A7") {
       const base = exampleOf<{ data: unknown; meta: { attribution: readonly { family: string }[] } }>("listMotorwayAlong");
       const cams = exampleOf<{ data: { webcams: unknown }; meta: { attribution: readonly { family: string }[] } }>("listMotorwayAlong", "example");
-      const rows = [...base.meta.attribution, ...cams.meta.attribution];
+      const borders = exampleOf<{ data: { borders: { items: readonly { sourceFamily: string }[] } } }>("listMotorwayAlong").data.borders.items.map((b) => b.sourceFamily);
+      const rows = [...base.meta.attribution, ...cams.meta.attribution].filter((a) => !borders.includes(a.family));
       const attribution = rows.filter((a, k) => rows.findIndex((b) => b.family === a.family) === k);
-      return { merge: true, data: { webcams: cams.data.webcams }, meta: { attribution } };
+      return { merge: true, data: { webcams: cams.data.webcams, borders: { outcome: "ok", items: [], borderLand: false } }, meta: { attribution } };
     }
     // the road's parking sites and chargers, so the around answer can name them by id (#901); none for a road with no chain
     // a filtered read stays the mock's: the world models no filter
@@ -214,11 +285,11 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
       const data = motorwayParking(road);
       // OpenStreetMap is credited when a site names something it maps nearby (#891, as on the place read)
       const near = data.some((r) => ((r as { nearbyAmenities: readonly unknown[] }).nearbyAmenities ?? []).length > 0);
-      return { data, meta: { ...NO_NOTES, attribution: attributionOf([data, ...(near ? [{ sourceFamily: "osm" }] : [])]) } };
+      return { data, meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf([data, ...(near ? [{ sourceFamily: "osm" }] : [])]) } };
     }
     if (mw[2] === "charging" && road !== "A34" && !filtered) {
       const data = { road, sites: motorwayCharging(road) };
-      return { data, meta: { ...NO_NOTES, attribution: attributionOf(data) } };
+      return { data, meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf(data) } };
     }
     if (mw[2] === "around") {
       const data = motorwayAround(road, q, frameOf);

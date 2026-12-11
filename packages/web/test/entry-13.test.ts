@@ -55,6 +55,19 @@ describe("the shared entry from the API's road situation", () => {
     expect(same).not.toContain("52");
   });
 
+  it("a junction the API names bare gets its type word from the kind beside it, then its number (0.11.7's junctionNamed)", () => {
+    const pair = { junctionFrom: "Nürnberg-Nord", junctionTo: "Nürnberg", junctionFromNumber: "85", junctionToNumber: "86", junctionFromKind: "junction", junctionToKind: "interchange" };
+    const de = whereHtml("de", with_({ position: pair, town: null, state: null }));
+    expect(de.replace(/<[^>]+>/gu, "")).toBe(fill(BLOCKS_COPY.de.entries.where.between, { a: "AS Nürnberg-Nord (85)", b: "AK Nürnberg (86)" }));
+    // on a translated page the type stands in the page's words, never the German abbreviation
+    const en = whereHtml("en", with_({ position: pair, town: null, state: null })).replace(/<[^>]+>/gu, "");
+    expect(en).not.toMatch(/\bA[SKD] /u);
+    expect(en).toContain("Nürnberg-Nord");
+    // no kind: the name as the API gives it
+    const bare = whereHtml("de", with_({ position: { junctionFrom: "Idstein", junctionTo: null }, town: null, state: null }));
+    expect(bare.replace(/<[^>]+>/gu, "")).toBe(fill(BLOCKS_COPY.de.entries.where.at, { a: "Idstein" }));
+  });
+
   it("at the to-junction alone when the answer names only it; a town without a page named, not linked", () => {
     const W = BLOCKS_COPY.en.entries.where;
     const to = whereHtml("en", with_({ position: { junctionFrom: null, junctionTo: "Beispielkreuz", junctionFromNumber: null, junctionToNumber: "12" }, town: null, state: null }));

@@ -217,10 +217,11 @@ describe("the motorway page from the API", () => {
     // the along answer (its contract example) holds Hamburg's detours and a border crossing: their cards stand in their tiers
     expect(filterCardsOf(lifted.html).map((c) => c.kind)).toEqual(["closures", "jams", "warnings", "weather", "roadweather", "roadworks", "crossings", "detours", "parking", "charging", "fuel", "cities", "speed", "borders", "planned"]);
     expect(html).toContain('id="mw-tl"');
-    expect(html).toContain('href="/de/autobahn/a3/exit-115-passau-nord"');
+    // the strip links each exit page relative to the road's own page (0.11.7's `a3/exit-…`), resolving to /de/autobahn/a3/exit-…
+    expect(html).toContain('href="a3/exit-115-passau-nord"');
     expect(html).toContain("Durch Bayern, Hessen, Nordrhein-Westfalen");
     expect(html).toContain("Autobahn GmbH");
-    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/lorry-rules/outlook", "/v1/map/layers/motorways", "/v1/motorways", "/v1/motorways/A3/along", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
+    expect(m.calls.map((c) => c.url.pathname).sort()).toEqual(["/v1/lorry-rules/outlook", "/v1/map/layers/motorways", "/v1/map/layers/towns", "/v1/motorways", "/v1/motorways/A3/along", "/v1/motorways/A3/car-parks", "/v1/motorways/A3/charging", "/v1/motorways/A3/conditions", "/v1/motorways/A3/crossings", "/v1/motorways/A3/parking-options", "/v1/motorways/A3/places", "/v1/motorways/A3/road-weather", "/v1/motorways/A3/speed-cameras", "/v1/motorways/A3/timeline", "/v1/motorways/A3/weather"]);
   });
 
   it("asks no fuel operation and writes no fuel datum; the fuel card stays the person-gated fragment", async () => {
@@ -290,7 +291,10 @@ describe("the motorway page from the API", () => {
     const card = first(html, "#mwk-planned");
     if (card === null) throw new Error("no planned card");
     const title = first(card, ".mwk__t");
-    expect(title === null ? "" : text(title)).toBe(fill(BLOCKS_COPY.en.mw.planned.head, { d: 14 }));
+    // 0.11.7's card: titled by its kind, the window (no end stated: fourteen days) a note inside it
+    expect(title === null ? "" : text(title)).toBe(BLOCKS_COPY.en.mw.cards.kind.planned);
+    const note = first(card, ".mwk__span");
+    expect(note === null ? "" : text(note)).toBe(fill(BLOCKS_COPY.en.mw.planned.head, { d: 14 }));
     const rows = all(card, "li").map((e) => text(e));
     expect(rows).toHaveLength(2);
     // the stretch's junctions by their names and the page's own type words, the window's start; the German
@@ -396,9 +400,10 @@ describe("the motorway page from the API", () => {
     const html = htmlOf(renderMotorwayPage("en", "A3", { cond: blockOf(base), list: blockOf(motorways()), timeline: null, crossings: null, weather: null, roadWeather: null, places: null }, undefined, NOW));
     const ids = (sel: string): string[] => all(html, `${sel} li[id]`).map((e) => e.attrs["id"] ?? "");
     expect(ids("#mwk-closures")).toEqual(["mw-c0"]);
-    expect(ids("#mwk-roadworks")).toEqual(["mw-b0"]);
-    expect(ids("#mwk-warnings")).toEqual(["mw-w0"]);
-    expect(text(first(html, "#mw-w0") ?? { text: "" })).toContain(BLOCKS_COPY.en.entries.kinds.other);
+    // 0.11.7's anchors (`liveAnchors`): roadworks `mw-r`, a live warning `mw-x` (`mw-b` is a bridge's, `mw-w` a DWD warning's)
+    expect(ids("#mwk-roadworks")).toEqual(["mw-r0"]);
+    expect(ids("#mwk-warnings")).toEqual(["mw-x0"]);
+    expect(text(first(html, "#mw-x0") ?? { text: "" })).toContain(BLOCKS_COPY.en.entries.kinds.other);
     // no jam row, but the road-wide count says six: the card stands with "and 6 more", never "none"
     expect(all(html, "#mwk-jams li")).toHaveLength(0);
     expect(text(first(html, "#mwk-jams .motorway__more") ?? { text: "" })).toBe(fill(BLOCKS_COPY.en.mw.page.more, { n: 6 }));

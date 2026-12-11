@@ -256,7 +256,7 @@
                         "metres": 1200,
                         "why": null,
                         "exitSlugs": [
-                          "allershausen"
+                          "exit-3-beispielort-ost-3"
                         ]
                       },
                       "direction": {
@@ -560,7 +560,7 @@
                 "publisher": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
                 "text": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
                 "licence": "dl-de/by-2-0",
-                "licenceUrl": "https://licences.example/dl-de-by-2-0",
+                "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
                 "shareAlike": false,
                 "shareAlikeOffer": null,
                 "termsUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html",
@@ -584,7 +584,7 @@
                 "publisher": "Fahrplandaten: DELFI e.V., CC BY 4.0, bearbeitet",
                 "text": "Fahrplandaten: DELFI e.V., CC BY 4.0, bearbeitet",
                 "licence": "CC BY 4.0",
-                "licenceUrl": "https://licences.example/cc-by-4-0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
                 "shareAlike": false,
                 "shareAlikeOffer": null,
                 "termsUrl": "https://www.opendata-oepnv.de",
@@ -2257,9 +2257,36 @@
             "generatedAt": "2026-03-30T00:00:00Z",
             "language": "de",
             "attribution": [
-              "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet"
+              "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet",
+              "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)"
             ],
             "attributionUrl": "https://creativecommons.tankerkoenig.de",
+            "credits": [
+              {
+                "family": "tankerkoenig",
+                "domain": "energy",
+                "publisher": "Tankerkönig.de — MTS-K",
+                "text": "Tankstellenpreise: Tankerkönig.de — MTS-K, CC BY 4.0, bearbeitet",
+                "licence": "CC BY 4.0",
+                "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://creativecommons.tankerkoenig.de",
+                "sourceUrl": "https://creativecommons.tankerkoenig.de"
+              },
+              {
+                "family": "bkg_gvisys",
+                "domain": "places",
+                "publisher": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "text": "Verwaltungseinheiten: © BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_gn250.pdf (Daten verändert)",
+                "licence": "dl-de/by-2-0",
+                "licenceUrl": "https://www.govdata.de/dl-de/by-2-0",
+                "shareAlike": false,
+                "shareAlikeOffer": null,
+                "termsUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html",
+                "sourceUrl": "https://gdz.bkg.bund.de/index.php/default/open-data/geographische-namen-1-250-000-gn250.html"
+              }
+            ],
             "notes": {
               "purpose": "Hinweis zu den Kraftstoffpreisdaten (MTS-K): Diese Daten dürfen ausschließlich zum Zweck der Verbraucherinformation verwendet werden; daher ist insbesondere eine Verwendung der Daten zur Information der Mineralölwirtschaft und/oder ihrer IT-Dienstleister nicht erlaubt."
             }

@@ -195,7 +195,11 @@
       "title": "{road} {exit}: filas, obras, cortes agora – ViaFrei",
       "plain": "{road} {exit}: cortes, filas e obras neste nó, em direto do operador das autoestradas.",
       "introNow": "{junction} ({road}) – comunicado agora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – neste momento nada comunicado ({stand})."
+      "introQuiet": "{junction} ({road}) – neste momento nada comunicado ({stand}).",
+      "nav": "Ao longo da {road}",
+      "prev": "Anterior: {junction}",
+      "next": "Seguinte: {junction}",
+      "whole": "Toda a {road}"
     },
     "cards": {
       "kind": {
@@ -278,6 +282,20 @@
       "more": "Mais motivos nas listas abaixo: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Motivos",
+      "how": {
+        "head": "Como é definido o semáforo",
+        "red": "Vermelho em caso de corte total da faixa de rodagem, condutor em contramão, objetos, pessoas ou animais na faixa de rodagem, acidente com corte, aviso meteorológico de nível {red} ou fila com atraso de {m} minutos ou mais.",
+        "yellow": "Amarelo em caso de fila mais curta, obras com estreitamento da via, outro aviso de trânsito, aviso meteorológico de nível {yellow}, piso escorregadio segundo a previsão meteorológica rodoviária, entrada ou saída cortada — ou quando uma fonte falta ou está desatualizada.",
+        "green": "Verde só quando nada disto é comunicado e estão atualizadas as ocorrências da Autobahn GmbH, os avisos do Deutscher Wetterdienst e, para cada estado federado da zona, uma fonte própria da polícia. O verde não é garantia de estrada livre.",
+        "position": "Com a sua posição, conta tudo o que, no raio escolhido ao longo da autoestrada, está à sua frente no sentido escolhido; o que está atrás de si ou na faixa contrária não conta. A mais de {km} da autoestrada, o cálculo começa no nó mais próximo.",
+        "read": "Fontes lidas: a Autobahn GmbH (cortes, filas, avisos de trânsito, obras), as comunicações da polícia e dos estados federados (para os estados de que temos fonte própria), o estado das pontes em Schleswig-Holstein e o Deutscher Wetterdienst (avisos, meteorologia rodoviária).",
+        "notRead": "Sem cor: desvios, passagens de fronteira, redes para pesados, estacionamento e carregamento. Um estado federado sem fonte atual própria da polícia mantém o semáforo no amarelo."
+      },
+      "pos": {
+        "here": "na sua posição",
+        "ahead": "{km} à sua frente",
+        "away": "a {km}"
+      },
       "sight": {
         "autobahnStale": "Visibilidade limitada: as ocorrências da Autobahn GmbH podem estar desatualizadas (dados das {t})",
         "autobahnMissing": "Visibilidade limitada: as ocorrências da Autobahn GmbH não estão legíveis neste momento"
@@ -308,6 +326,7 @@
       "note": "O semáforo da outra autoestrada é o que a sua própria página mostra para este nó, segundo a mesma regra; cinzento significa que não o lemos agora mesmo.",
       "connects": "ligada a {roads}",
       "relatedHead": "Ligadas sem nó",
+      "relatedRows": "Ramais e interrupções",
       "relatedLink": "{road} neste ponto",
       "spur": "sai da {road} em {junction}",
       "joins": "a {road} começa ou termina nela em {junction}",
@@ -1562,6 +1581,7 @@
     "indexTitle": "Os 16 Länder alemães: autoestradas agora",
     "indexDescription": "Os 16 Länder alemães com os avisos nas suas autoestradas, situação em {stand}.",
     "indexLead": "Os 16 Länder alemães, cada um com a sua página: as autoestradas agora, as maiores cidades e os Länder vizinhos.",
+    "indexMap": "Mapa dos 16 estados federados, cada um com o seu semáforo",
     "indexNothing": "nada comunicado",
     "firstLine": "Autoestradas em {land}: {counts}",
     "roads": "Estradas",
@@ -1782,7 +1802,11 @@
     "end": "Sem mais partidas até às {t} segundo o horário",
     "limit": "Pergunte ao seu assistente de IA com o ViaFrei pelas partidas seguintes",
     "refreshed": "Dados atualizados, lista recarregada",
-    "failed": "Não foi possível carregar – abra de novo para tentar outra vez"
+    "failed": "Não foi possível carregar – abra de novo para tentar outra vez",
+    "listNext": "Próximas {k} ({a}–{b} de {n})",
+    "listShow": "Mostrar entradas {a}–{b}",
+    "listEnd": "Fim da lista ({n} entradas)",
+    "listLoaded": "Mais {k} entradas carregadas"
   },
   "fuelRefresh": {
     "refreshed": "Os preços acabaram de ser consultados de novo.",

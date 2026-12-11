@@ -304,7 +304,7 @@ export function motorwaySearchHtml(lang: Lang, i: SearchInput, now: Date): strin
   const road = `<span translate="no">${esc(i.road)}</span>`;
   const label = esc(fill(c.label, { road: "\u0000" })).replace("\u0000", road);
   const js = i.junctions ?? [];
-  const example = js.find((j) => /^AS\b/u.test(j.name) || j.kind === "AS") ?? js.find((j) => j.name !== "");
+  const example = js.find((j) => /^AS\b/u.test(j.name) || j.kind === "AS" || j.kind === "junction") ?? js.find((j) => j.name !== "");
   const exampleName = (example?.name ?? i.road).replace(/^AS\s+/u, "");
   const hint = esc(fill(c.hint, { junction: "\u0000" })).replace("\u0000", `<span translate="no">${esc(exampleName)}</span>`);
   const action = motorwayPath(lang, i.road);

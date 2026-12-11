@@ -204,7 +204,11 @@
       "title": "{road} {exit}: ambuteiaje, lucrări, închideri acum – ViaFrei",
       "plain": "{road} {exit}: închideri, ambuteiaje și lucrări la acest nod, în timp real de la operatorul autostrăzilor.",
       "introNow": "{junction} ({road}) – raportat acum: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentan nu se raportează nimic ({stand})."
+      "introQuiet": "{junction} ({road}) – momentan nu se raportează nimic ({stand}).",
+      "nav": "De-a lungul autostrăzii {road}",
+      "prev": "Anterioară: {junction}",
+      "next": "Următoarea: {junction}",
+      "whole": "Întreaga autostradă {road}"
     },
     "cards": {
       "kind": {
@@ -288,6 +292,20 @@
       "more": "Încă {n} motive în listele de mai jos.",
       "grouped": "{n} ×",
       "reasonsLabel": "Motive",
+      "how": {
+        "head": "Cum se stabilește semaforul",
+        "red": "Roșu la o închidere totală a carosabilului, un șofer pe contrasens, obiecte, persoane sau animale pe drum, un accident cu închidere, o avertizare meteo de nivel {red} sau un ambuteiaj cu o întârziere de {m} minute sau mai mult.",
+        "yellow": "Galben la un ambuteiaj mai scurt, lucrări cu îngustarea drumului, o altă avertizare de trafic, o avertizare meteo de nivel {yellow}, drum alunecos conform prognozei meteo rutiere, o intrare sau ieșire închisă — sau când o sursă lipsește ori este depășită.",
+        "green": "Verde doar când nu este semnalat nimic din toate acestea, iar mesajele Autobahn GmbH, avertizările Deutscher Wetterdienst și, pentru fiecare land din zonă, o sursă proprie a poliției sunt actuale. Verdele nu este o garanție că drumul este liber.",
+        "position": "Cu poziția dumneavoastră contează tot ce se află pe raza aleasă de-a lungul autostrăzii, în fața dumneavoastră, în sensul ales; ce se află în urmă sau pe contrasens nu contează. La mai mult de {km} de autostradă, calculul pornește de la cel mai apropiat nod.",
+        "read": "Citite: Autobahn GmbH (închideri, ambuteiaje, avertizări, lucrări), mesajele poliției și ale landurilor (pentru landurile pentru care avem o sursă proprie), starea podurilor din Schleswig-Holstein și Deutscher Wetterdienst (avertizări, vremea pe drum).",
+        "notRead": "Fără culoare: ocoliri, puncte de trecere a frontierei, rețele pentru camioane, parcare și încărcare. Un land fără o sursă proprie actuală a poliției ține semaforul pe galben."
+      },
+      "pos": {
+        "here": "la poziția dumneavoastră",
+        "ahead": "la {km} în fața dumneavoastră",
+        "away": "la {km}"
+      },
       "sight": {
         "autobahnStale": "Vizibilitate limitată: mesajele Autobahn GmbH pot fi depășite (la {t})",
         "autobahnMissing": "Vizibilitate limitată: mesajele Autobahn GmbH nu pot fi citite acum"
@@ -320,6 +338,7 @@
       "note": "Semaforul celeilalte autostrăzi este cel pe care îl arată propria ei pagină pentru acest nod, după aceeași regulă; gri înseamnă că nu l-am citit chiar acum.",
       "connects": "legată cu {roads}",
       "relatedHead": "Legate fără nod rutier",
+      "relatedRows": "Ramificații și întreruperi",
       "relatedLink": "{road} în acest loc",
       "spur": "se desprinde din {road} la {junction}",
       "joins": "{road} începe sau se termină pe ea la {junction}",
@@ -1601,6 +1620,7 @@
     "indexTitle": "Cele 16 landuri germane: autostrăzi acum",
     "indexDescription": "Toate cele 16 landuri germane cu semnalările de pe autostrăzile lor, situația la {stand}.",
     "indexLead": "Cele 16 landuri germane, fiecare cu propria pagină: autostrăzile acum, cele mai mari orașe și landurile vecine.",
+    "indexMap": "Harta celor 16 landuri, fiecare cu semaforul său",
     "indexNothing": "nimic semnalat",
     "firstLine": "Autostrăzi în {land}: {counts}",
     "roads": "Drumuri",
@@ -1822,7 +1842,11 @@
     "end": "Conform orarului, nicio altă plecare până la {t}",
     "limit": "Întrebați asistentul AI cu ViaFrei despre următoarele plecări",
     "refreshed": "Date actualizate, listă reîncărcată",
-    "failed": "Nu s-a putut încărca – deschideți din nou pentru a reîncerca"
+    "failed": "Nu s-a putut încărca – deschideți din nou pentru a reîncerca",
+    "listNext": "Următoarele {k} ({a}–{b} din {n})",
+    "listShow": "Arată intrările {a}–{b}",
+    "listEnd": "Sfârșitul listei ({n} intrări)",
+    "listLoaded": "Încă {k} intrări încărcate"
   },
   "fuelRefresh": {
     "refreshed": "Prețurile tocmai au fost cerute din nou.",

@@ -213,7 +213,11 @@
       "title": "{road} {exit}: spūstys, kelio darbai, uždarymai dabar – ViaFrei",
       "plain": "{road} {exit}: uždarymai, spūstys ir kelio darbai prie šios sankryžos, gyvai iš greitkelių operatoriaus.",
       "introNow": "{junction} ({road}) – dabar pranešta: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand})."
+      "introQuiet": "{junction} ({road}) – šiuo metu nieko nepranešta ({stand}).",
+      "nav": "Palei greitkelį {road}",
+      "prev": "Ankstesnė: {junction}",
+      "next": "Kita: {junction}",
+      "whole": "Visas greitkelis {road}"
     },
     "cards": {
       "kind": {
@@ -298,6 +302,20 @@
       "more": "Kitos priežastys žemiau esančiuose sąrašuose: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Priežastys",
+      "how": {
+        "head": "Kaip nustatomas šviesoforas",
+        "red": "Raudona – dėl visiško važiuojamosios dalies uždarymo, priešinga kryptimi važiuojančios transporto priemonės, daiktų, žmonių ar gyvūnų kelyje, eismo įvykio su uždarymu, {red} lygio įspėjimo dėl orų arba spūsties su {m} min. ar didesniu vėlavimu.",
+        "yellow": "Geltona – dėl trumpesnės spūsties, kelią siaurinančių kelio darbų, kito eismo įspėjimo, {yellow} lygio įspėjimo dėl orų, slidžios kelio dangos pagal kelių orų prognozę, uždaryto įvažiavimo ar išvažiavimo — arba kai šaltinio trūksta ar jis pasenęs.",
+        "green": "Žalia – tik kai nieko iš to nepranešta ir aktualūs Autobahn GmbH pranešimai, Deutscher Wetterdienst įspėjimai ir kiekvienos teritorijos žemės savas policijos šaltinis. Žalia negarantuoja laisvo kelio.",
+        "position": "Nurodžius padėtį, skaičiuojama viskas, kas pasirinktu spinduliu palei greitkelį yra priekyje pasirinkta kryptimi; tai, kas už jūsų ar kitoje važiuojamojoje dalyje, neskaičiuojama. Daugiau nei {km} nuo greitkelio skaičiuojama nuo artimiausios sankryžos.",
+        "read": "Skaitoma: Autobahn GmbH (uždarymai, spūstys, eismo įspėjimai, kelio darbai), policijos ir žemių eismo pranešimai (toms žemėms, kurių savą šaltinį turime), tiltų būklė Šlėzvige-Holšteine ir Deutscher Wetterdienst (įspėjimai, kelių orai).",
+        "notRead": "Spalvos nelemia: apvažiavimai, pasienio perėjos, sunkvežimių tinklai, parkavimas ir įkrovimas. Žemė be dabartinio savo policijos šaltinio palieka šviesoforą geltoną."
+      },
+      "pos": {
+        "here": "jūsų padėtyje",
+        "ahead": "{km} priekyje",
+        "away": "už {km}"
+      },
       "sight": {
         "autobahnStale": "Ribotas matomumas: Autobahn GmbH pranešimai gali būti pasenę (duomenys: {t})",
         "autobahnMissing": "Ribotas matomumas: Autobahn GmbH pranešimų šiuo metu nuskaityti negalima"
@@ -332,6 +350,7 @@
       "note": "Kito greitkelio šviesoforas yra tas, kurį šiai sankryžai rodo jo paties puslapis pagal tą pačią taisyklę; pilka reiškia, kad jo ką tik neperskaitėme.",
       "connects": "susijęs su {roads}",
       "relatedHead": "Sujungti be sankryžos",
+      "relatedRows": "Atšakos ir pertrūkiai",
       "relatedLink": "{road} šioje vietoje",
       "spur": "atsišakoja nuo {road} ties {junction}",
       "joins": "{road} prasideda arba baigiasi ant jo ties {junction}",
@@ -1633,6 +1652,7 @@
     "indexTitle": "16 Vokietijos žemių: greitkeliai dabar",
     "indexDescription": "Visos 16 Vokietijos žemių su pranešimais jų greitkeliuose, būklė {stand}.",
     "indexLead": "16 Vokietijos žemių, kiekviena su savo puslapiu: greitkeliai dabar, didžiausi miestai ir kaimyninės žemės.",
+    "indexMap": "16 federalinių žemių žemėlapis, kiekviena su savo šviesoforu",
     "indexNothing": "nieko nepranešta",
     "firstLine": "Greitkeliai: {land}: {counts}",
     "roads": "Keliai",
@@ -1855,7 +1875,11 @@
     "end": "Pagal tvarkaraštį iki {t} daugiau išvykimų nėra",
     "limit": "Apie kitus išvykimus klauskite savo DI asistento su ViaFrei",
     "refreshed": "Duomenys atnaujinti, sąrašas įkeltas iš naujo",
-    "failed": "Nepavyko įkelti – atidarykite dar kartą ir bandykite iš naujo"
+    "failed": "Nepavyko įkelti – atidarykite dar kartą ir bandykite iš naujo",
+    "listNext": "Kiti {k} ({a}–{b} iš {n})",
+    "listShow": "Rodyti įrašus {a}–{b}",
+    "listEnd": "Sąrašo pabaiga (įrašų: {n})",
+    "listLoaded": "Įkelta dar įrašų: {k}"
   },
   "fuelRefresh": {
     "refreshed": "Kainų ką tik paklausta iš naujo.",

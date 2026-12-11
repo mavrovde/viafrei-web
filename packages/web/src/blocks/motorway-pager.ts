@@ -1,9 +1,11 @@
 /**
  * The stretch page's no-script card pager and charging filter, from viafrei-api, where the
  * main app's digest answered them:
- *  - `?<card>=N` (#1061, a card's first N pages): the conditions read follows the API's own paging (`limit`, `cursor`
- *    from `meta.page.nextCursor`, released) for up to N pages, at most `MOTORWAY_PAGER_PAGES_MAX`, the situations of
- *    every page in one list, so the cards list them all (each card's "show all" holds the rows past its first ones);
+ *  - `?<card>=N` (#1061, a card's first N pages) on a stretch or a direction: the conditions read follows the API's own
+ *    paging (`limit`, `cursor` from `meta.page.nextCursor`, released) for up to N pages, at most
+ *    `MOTORWAY_PAGER_PAGES_MAX`, the situations of every page in one list, so the cards list them all (each card's "show
+ *    all" holds the rows past its first ones); on the road page and an exit page the key opens the card's own pager
+ *    instead (`motorway-card-pager.ts`);
  *  - `ev_op`, `ev_kw`, `ev_plug`, `ev_free`, `ev_term` (#1081): the charging read asked with `listMotorwayCharging`'s
  *    filter parameters (proposed: `operator`, `power_bands`, `connector`, `only_available`, `conditions`).
  */

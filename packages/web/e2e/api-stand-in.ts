@@ -17,7 +17,7 @@ import type { AddressInfo } from "node:net";
 import { API_BASE, PLACE_CARD_QUERIES, RELEASE_A, createApiMock } from "../test/api-mock.js";
 import { worldAnswer } from "./api-world.js";
 import { setMotorwayScale } from "./api-world-motorway.js";
-import { attributionOf } from "./api-world-station.js";
+import { attributionOf, recordedLicenceUrl } from "./api-world-station.js";
 
 /** An object the stand-in's `POST /v1/spot` finds at its point, and its page path under the language (`<kind>/<slug>`). */
 export type StandInSpot = { readonly lat: number; readonly lon: number; readonly path: string; readonly label: string };
@@ -33,7 +33,49 @@ type Envelope = { data?: unknown; meta?: Record<string, unknown> };
 function withWorld(body: Envelope, path: string, q: URLSearchParams): Envelope | null {
   const keyed = worldAnswer(path, q);
   if (keyed?.status === 404) return null;
-  if (keyed === undefined) return body;
+  if (keyed === undefined) return roadReadNow(body, path);
+  return roadReadNow(worldOver(body, keyed), path);
+}
+
+/**
+ * A road's read (`/v1/motorways/{road}/…`) is the API's answer of now, as the half-hourly check's is on prod: its
+ * `asOf` and `generatedAt` are the request's time, never the contract example's recorded day (which would stand,
+ * six months old, beside a "live" sign).
+ */
+function roadReadNow(body: Envelope, path: string): Envelope {
+  if (!/^\/v1\/motorways\/A\d+\/[a-z-]+$/u.test(path) || body.meta === undefined) return body;
+  const now = Date.now();
+  const t = new Date(now).toISOString();
+  // the announced closures' window moves with it, as long after the read as it was in the example (its days unchanged)
+  const was = Date.parse(String(body.meta.asOf ?? body.meta.generatedAt ?? ""));
+  const data = body.data as { roadStatus?: { windowEnd?: string | null } | null } | null;
+  const end = data?.roadStatus?.windowEnd;
+  const shifted =
+    typeof end === "string" && Number.isFinite(was) && data !== null && data.roadStatus
+      ? { ...data, roadStatus: { ...data.roadStatus, windowEnd: new Date(now + (Date.parse(end) - was)).toISOString() } }
+      : body.data;
+  return { ...body, data: pricesNow(shifted, now, was), meta: { ...body.meta, asOf: t, generatedAt: t } };
+}
+
+/**
+ * The fuel options' prices move with the read, as long before it as they were in the example (on prod a station's
+ * current price is minutes old when the API answers, never the recorded day's).
+ */
+function pricesNow(data: unknown, now: number, was: number): unknown {
+  const d = data as { stations?: unknown } | null;
+  if (d === null || typeof d !== "object" || !Array.isArray(d.stations) || !Number.isFinite(was)) return data;
+  const moved = (p: unknown): unknown => {
+    const at = (p as { reportedAt?: unknown } | null)?.reportedAt;
+    return typeof at === "string" && Number.isFinite(Date.parse(at)) ? { ...(p as object), reportedAt: new Date(now + (Date.parse(at) - was)).toISOString() } : p;
+  };
+  const stations = d.stations.map((st: unknown) => {
+    const prices = (st as { prices?: unknown } | null)?.prices;
+    return Array.isArray(prices) ? { ...(st as object), prices: prices.map(moved) } : st;
+  });
+  return { ...d, stations };
+}
+
+function worldOver(body: Envelope, keyed: NonNullable<ReturnType<typeof worldAnswer>>): Envelope {
   const out: Envelope = { ...body };
   out.data = keyed.merge === true && typeof body.data === "object" && body.data !== null ? { ...(body.data as object), ...(keyed.data as object) } : keyed.data;
   if (keyed.page !== undefined && out.meta !== undefined) out.meta = { ...out.meta, page: keyed.page };
@@ -107,9 +149,25 @@ const bodyOf = (req: IncomingMessage): Promise<string> =>
   });
 
 /** The road reads (#1027): the road catalogue and each road's situations, both answered with nothing (`empty`) or a 503 (`down`). */
+/** Every credit line of an answer (`meta.attribution`, `meta.credits`) a recorded line names, with its recorded licence address. */
+function withRecordedLicences(body: Envelope): Envelope {
+  const meta = body.meta;
+  if (meta === undefined || meta === null) return body;
+  const fix = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map((a) => {
+          if (typeof a !== "object" || a === null) return a;
+          const o = a as Record<string, unknown>;
+          const u = recordedLicenceUrl(o["family"] ?? o["licenceId"] ?? o["id"], o["text"]);
+          return u === undefined || u === o["licenceUrl"] ? a : { ...o, licenceUrl: u };
+        })
+      : v;
+  return { ...body, meta: { ...meta, ...("attribution" in meta ? { attribution: fix(meta["attribution"]) } : {}), ...("credits" in meta ? { credits: fix(meta["credits"]) } : {}) } };
+}
+
 const ROAD_READ = /^\/v1\/(catalogue\/roads|roads\/[^/]+\/situations)$/u;
 
-export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production" } = {}): Promise<ApiStandIn> {
+export async function startApiStandIn(o: { readonly delayMs?: number; readonly hang?: boolean; readonly spots?: readonly StandInSpot[]; readonly refreshAuth?: string; readonly roads?: "empty" | "down"; readonly scale?: "e2e" | "production"; readonly exits?: "down" } = {}): Promise<ApiStandIn> {
   // the world's size: production's heaviest motorway pages (#1061, #1064), or the e2e scale every other suite reads
   setMotorwayScale(o.scale === "production");
   const m = createApiMock({ offered: RELEASE_A, fields: "all" });
@@ -149,7 +207,9 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
       return;
     }
     const roadRead = ROAD_READ.test((req.url ?? "").split("?")[0] ?? "");
-    if (roadRead && o.roads === "down") {
+    // `exits: "down"`: the exit catalogue cannot answer (a fresh API whose live read of the location code list fails)
+    const exitRead = (req.url ?? "").split("?")[0] === "/v1/catalogue/exits";
+    if ((roadRead && o.roads === "down") || (exitRead && o.exits === "down")) {
       res.writeHead(503, { "content-type": "application/problem+json", "retry-after": "60" }).end(JSON.stringify({ type: "about:blank", title: "unavailable", status: 503 }));
       return;
     }
@@ -169,7 +229,7 @@ export async function startApiStandIn(o: { readonly delayMs?: number; readonly h
             return;
           }
           res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" });
-          res.end(JSON.stringify(body));
+          res.end(JSON.stringify(withRecordedLicences(body)));
         },
         () => res.writeHead(404, { "content-type": "application/problem+json" }).end(JSON.stringify({ type: "about:blank", title: "not found", status: 404 })),
       );

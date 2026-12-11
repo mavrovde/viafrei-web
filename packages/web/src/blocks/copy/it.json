@@ -195,7 +195,11 @@
       "title": "{road} {exit}: code, cantieri, chiusure ora – ViaFrei",
       "plain": "{road} {exit}: chiusure, code e cantieri a questo svincolo, in diretta dal gestore delle autostrade.",
       "introNow": "{junction} ({road}) – segnalato ora: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – al momento nulla di segnalato ({stand})."
+      "introQuiet": "{junction} ({road}) – al momento nulla di segnalato ({stand}).",
+      "nav": "Lungo la {road}",
+      "prev": "Precedente: {junction}",
+      "next": "Successiva: {junction}",
+      "whole": "Tutta la {road}"
     },
     "cards": {
       "kind": {
@@ -278,6 +282,20 @@
       "more": "Altri motivi negli elenchi qui sotto: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Motivi",
+      "how": {
+        "head": "Come viene impostato il semaforo",
+        "red": "Rosso in caso di chiusura totale della carreggiata, veicolo contromano, oggetti, persone o animali sulla carreggiata, incidente con chiusura, allerta meteo di livello {red} o coda con un ritardo di {m} minuti o più.",
+        "yellow": "Giallo in caso di coda più breve, lavori con restringimento della carreggiata, un altro avviso sul traffico, allerta meteo di livello {yellow}, strada scivolosa secondo la previsione meteo stradale, entrata o uscita chiusa — oppure quando una fonte manca o non è aggiornata.",
+        "green": "Verde solo quando non è segnalato nulla di tutto ciò e sono aggiornate le segnalazioni della Autobahn GmbH, le allerte del Deutscher Wetterdienst e, per ogni Land dell’area, una fonte propria della polizia. Il verde non è una garanzia di strada libera.",
+        "position": "Con la sua posizione conta tutto ciò che, entro il raggio scelto lungo l’autostrada, si trova davanti a lei nella direzione scelta; ciò che sta dietro di lei o sulla carreggiata opposta non conta. A più di {km} dall’autostrada, il calcolo parte dallo svincolo più vicino.",
+        "read": "Fonti lette: la Autobahn GmbH (chiusure, code, avvisi sul traffico, lavori), le segnalazioni della polizia e dei Länder (per i Länder di cui abbiamo una fonte propria), lo stato dei ponti nello Schleswig-Holstein e il Deutscher Wetterdienst (allerte, meteo stradale).",
+        "notRead": "Senza colore: deviazioni, valichi di frontiera, reti per mezzi pesanti, parcheggio e ricarica. Un Land senza una fonte attuale propria della polizia mantiene il semaforo sul giallo."
+      },
+      "pos": {
+        "here": "nella sua posizione",
+        "ahead": "{km} davanti a lei",
+        "away": "a {km}"
+      },
       "sight": {
         "autobahnStale": "Visibilità limitata: le segnalazioni della Autobahn GmbH potrebbero non essere aggiornate (aggiornato alle {t})",
         "autobahnMissing": "Visibilità limitata: le segnalazioni della Autobahn GmbH al momento non sono leggibili"
@@ -308,6 +326,7 @@
       "note": "Il semaforo dell’altra autostrada è quello che la sua pagina mostra per questo svincolo, con la stessa regola; grigio significa che non l’abbiamo letto proprio ora.",
       "connects": "collegata con {roads}",
       "relatedHead": "Collegate senza svincolo",
+      "relatedRows": "Diramazioni e interruzioni",
       "relatedLink": "{road} in questo punto",
       "spur": "si dirama dalla {road} presso {junction}",
       "joins": "la {road} vi inizia o finisce presso {junction}",
@@ -1562,6 +1581,7 @@
     "indexTitle": "I 16 Länder tedeschi: autostrade ora",
     "indexDescription": "Tutti i 16 Länder tedeschi con le segnalazioni sulle loro autostrade, aggiornato al {stand}.",
     "indexLead": "I 16 Länder tedeschi, ognuno con la sua pagina: le autostrade ora, le città più grandi e i Länder confinanti.",
+    "indexMap": "Mappa dei 16 Länder, ciascuno con il suo semaforo",
     "indexNothing": "nulla di segnalato",
     "firstLine": "Autostrade in {land}: {counts}",
     "roads": "Strade",
@@ -1782,7 +1802,11 @@
     "end": "Nessun’altra partenza fino alle {t} secondo l’orario",
     "limit": "Chieda le partenze successive al suo assistente IA con ViaFrei",
     "refreshed": "Dati aggiornati, elenco ricaricato",
-    "failed": "Impossibile caricare – riapra per riprovare"
+    "failed": "Impossibile caricare – riapra per riprovare",
+    "listNext": "Prossime {k} ({a}–{b} di {n})",
+    "listShow": "Mostra le voci {a}–{b}",
+    "listEnd": "Fine dell’elenco ({n} voci)",
+    "listLoaded": "{k} voci in più caricate"
   },
   "fuelRefresh": {
     "refreshed": "I prezzi sono appena stati richiesti di nuovo.",

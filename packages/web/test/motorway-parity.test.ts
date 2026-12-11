@@ -183,6 +183,32 @@ describe("the API path's road page has today's sections, in today's order", () =
     expect([at('id="motorway-ampel"'), at('id="motorway-now-t"'), at('id="mw-map-h"'), at('id="mw-lists"'), at('id="mw-route"'), at('id="mw-rules"'), at('id="mw-faq-h"'), at('id="motorway-ask-t"')].every((x, i, xs) => x > (xs[i - 1] ?? -1))).toBe(true);
   });
 
+  it("Release B: the closures card holds the Autobahn closure list's closures; a closure of another list is on no card, as in 0.11.7", async () => {
+    const recorded = conditions().data["situations"] as Record<string, unknown>[];
+    const closed = recorded.filter((s) => s["kind"] === "closure").length;
+    const blocked = recorded.filter((s) => s["kind"] === "roadworks" && s["blocked"] === true).length;
+    expect(closed).toBeGreaterThan(0);
+    const page = async (origin: string | null | undefined): Promise<string> => {
+      const c = conditions();
+      c.data["situations"] = recorded.map((s) => (s["kind"] === "closure" && origin !== undefined ? { ...s, autobahnList: origin } : s));
+      const { cache } = cacheOf({ respond: { getMotorwayConditions: () => ok(c) } });
+      return htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, {}, () => NOW));
+    };
+    const rows = (html: string): number => new Set(html.match(/id="mw-c\d+"/gu) ?? []).size;
+    // without the field (the API before Release B) every closure keeps its card, as before
+    expect(rows(await page(undefined))).toBe(closed + blocked);
+    // another publisher's (no list): the old path
+    expect(rows(await page(null))).toBe(closed + blocked);
+    expect(rows(await page("closure"))).toBe(closed + blocked);
+    // the warning list's closures, and the ramp closures 0.11.7 never read, leave the card, its rows and the map's
+    // links to them; the blocked works stay
+    for (const list of ["warning", "closure_entry_exit"]) {
+      const html = await page(list);
+      expect(rows(html), list).toBe(blocked);
+      expect(html, list).not.toContain(`href="#mw-c${String(blocked)}"`);
+    }
+  });
+
   it("an exit page has today's sections but the road's questions, as today's exit page", async () => {
     const { cache } = cacheOf();
     const html = htmlOf(await fetchMotorwayPageFromApi("de", ROAD, cache, { segment: "exit-21-probeort-20", indexed: true }, () => NOW));
@@ -235,12 +261,12 @@ describe("conditions without the road's Autobahn GmbH reading (roadWide and moto
         expect(first(html, `#mw-quiet #mwk-${k}`)?.tag, `${lang} ${k}`).toBe("details");
         expect(text(first(html, `#mwk-${k} .motorway__none`) ?? { text: "" }), `${lang} ${k}`).toBe(BLOCKS_COPY[lang].mw.page.noneHere);
       }
-      expect(html.match(/id="mwk-warnings"|<li id="mw-[cjb]\d[^>]*>.{0,200}/u)?.[0], lang).toBeUndefined();
+      expect(html.match(/id="mwk-warnings"|<li id="mw-[cjrx]\d[^>]*>.{0,200}/u)?.[0], lang).toBeUndefined();
       // no reason drawn from a row; the limited-sight reason the answer states stays (it keeps today's lamp from green)
       expect(all(html, "#ampel-why li").length, lang).toBe(1);
       expect(html, lang).not.toMatch(/<a href="#mwk-/u);
       expect(html, lang).toContain(BLOCKS_COPY[lang].mw.page.quiet.split("{t}")[0] ?? "?");
-      expect(html, lang).not.toMatch(/<a class="map-link" href="#mw-[cjb]\d/u);
+      expect(html, lang).not.toMatch(/<a class="map-link" href="#mw-[cjrx]\d/u);
       expect(outlineOf(html).map((h) => h.id), lang).toEqual(["ampel-h", "motorway-now-t", "mw-map-h", "mw-lists", "mw-route", "mw-rules-t", "mw-faq-h", "motorway-ask-t"]);
       const no = (k: "closedNo" | "worksNo" | "jamNo"): string => BLOCKS_COPY[lang].mw.faq[k].split("{road}")[0] ?? "?";
       for (const k of ["closedNo", "worksNo", "jamNo"] as const) expect(html, `${lang} ${k}`).toContain(no(k));
@@ -441,11 +467,38 @@ describe("the map's layers from released routes", () => {
     const lands = /<g class="mwc-lands" translate="no">([\s\S]*?)<\/g>/u.exec(fig)?.[1] ?? "";
     const names = [...lands.matchAll(/>([^<]+)<\/text>/gu)].map((x) => x[1]);
     expect(names.length).toBeGreaterThanOrEqual(2);
-    expect(names).toEqual(["Niedersachsen", "Hessen"]);
+    // 0.11.7's frame of a road from Flensburg to Füssen (`viewBoxOf`: its extent, 3:4 at the least) holds nearly all
+    // Germany, and its overview names every Land whose label fits; Hamburg's would sit on the line and is left out
+    expect(names).toEqual(["Schleswig-Holstein", "Niedersachsen", "Bremen", "Nordrhein-Westfalen", "Hessen", "Rheinland-Pfalz", "Baden-Württemberg", "Bayern", "Saarland", "Berlin", "Brandenburg", "Mecklenburg-Vorpommern", "Sachsen", "Sachsen-Anhalt", "Thüringen"]);
     expect(names.length).toBeLessThanOrEqual(MAP_LABELS_MAX);
     expect(scaleKm(1000)).toBe(200);
     expect(scaleKm(70)).toBe(10);
     expect(scaleKm(240)).toBe(20);
+  });
+});
+
+describe("the road map's Großstädte (0.11.7's overview context, #984)", () => {
+  const towns = (): BlockRead => blockOf(exampleOf("getMapTowns"));
+  const lineRead = (): BlockRead => {
+    const road = (r: string, pts: readonly (readonly [number, number])[]): unknown => ({ type: "Feature", geometry: { type: "MultiLineString", coordinates: [pts] }, properties: { road: r } });
+    return blockOf({ ...(lines() as object), data: { type: "FeatureCollection", features: [road(ROAD, [[9.3, 54.8], [9.9, 53.6], [9.95, 52.15], [10.69, 47.57]])] } });
+  };
+  const js = [
+    { id: "a", number: "1", name: "AS Nord", kind: "junction", state: "01", lat: 54.8, lon: 9.3 },
+    { id: "b", number: "2", name: "AS Süd", kind: "junction", state: "09", lat: 47.57, lon: 10.69 },
+  ];
+  it("names the towns of getMapTowns in the frame, untranslated, and credits their GN250 line; none without the read", () => {
+    const fig = roadMapHtml("de", ROAD, { lines: lineRead(), towns: towns(), junctions: js, reports: [], cond: blockOf(conditions()) }, NOW);
+    const g = /<g class="mwc-towns" translate="no">([\s\S]*?)<\/g>/u.exec(fig)?.[1] ?? "";
+    const names = [...g.matchAll(/>([^<]+)<\/text>/gu)].map((x) => x[1]);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((n) => ["Berlin", "Hamburg", "München"].includes(n ?? ""))).toBe(true);
+    const credit = (towns().meta.attribution[0]?.publisher ?? "").trim();
+    expect(credit).not.toBe("");
+    expect(fig).toContain(credit);
+    const bare = roadMapHtml("de", ROAD, { lines: lineRead(), junctions: js, reports: [], cond: blockOf(conditions()) }, NOW);
+    expect(bare).not.toContain('class="mwc-towns"');
+    expect(bare).not.toContain(credit);
   });
 });
 

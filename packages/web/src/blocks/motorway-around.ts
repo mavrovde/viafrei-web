@@ -18,12 +18,14 @@ import { creditLine } from "../home/tiles-render.js";
 import { MOTORWAY_REGISTER, motorwayExitPath, motorwayPath } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { exitSlug } from "../site/slug.js";
+import { typedJunction } from "./junction-name.js";
 import { atOf, berlinWhen, contextOf, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { whatText, whereHtml, type Situation } from "./entry.js";
 import { mapLink } from "./map-app.js";
 import { clipPolyline, contextSources, frameNum, pointBox, renderContext, safe, type MapContext, type Pt, type Rect, type ShieldLink } from "./map-context.js";
 import { distanceText } from "./place-fuel.js";
+import { ampelHowHtml, ampelSvgHtml } from "./motorway-ampel-parts.js";
 import { frameOf } from "./state-map.js";
 
 type Copy = (typeof AROUND_COPY.langs)["de"];
@@ -240,7 +242,8 @@ export function aroundOf(road: string, data: unknown, junctions: readonly Around
     const name = o === null ? null : str(o["name"]);
     if (r === null || j === null) return [];
     const lamp = LAMP3[str(x["lamp"]) ?? ""] ?? "grey";
-    return [{ road: r, j, segment: name === null ? null : exitSlug({ no: str(o?.["number"]) ?? null, name }), lamp, asOf: x["lampStale"] === true }];
+    // the other road's page there, by the segment its own junction list writes (the type word is not part of it)
+    return [{ road: r, j, segment: name === null ? null : exitSlug({ no: str(o?.["number"]) ?? null, name: typedJunction(name)?.name ?? name }), lamp, asOf: x["lampStale"] === true }];
   });
   const map = isObj(data["map"]) ? data["map"] : {};
   const fr = isObj(map["frame"]) ? map["frame"] : {};
@@ -313,10 +316,15 @@ export const fillHtml = (t: string, vars: Record<string, string | number>, html:
 const nameHtml = (n: string): string => `<span translate="no">${safe(n)}</span>`;
 /** A junction as the page names it: "AS Kassel-Nord" on the German page, the junction word in the page's language elsewhere. */
 export function junctionHtml(lang: Lang, j: Pick<AroundJunction, "type" | "name">): string {
-  if (lang === "de") return nameHtml(`${j.type} ${j.name}`);
+  // the API names a junction whole, as the LCL signs it ("AS Düren"): the type is said once, never "AS AS Düren"
+  const name = typedJunction(j.name)?.name ?? j.name;
+  if (lang === "de") return nameHtml(`${j.type} ${name}`);
   const c = COPY[lang];
-  return safe(j.type === "AS" ? c.exit : c.interchange).replace("{n}", nameHtml(j.name));
+  return safe(j.type === "AS" ? c.exit : c.interchange).replace("{n}", nameHtml(name));
 }
+/** A junction with its number, as the position's divider names it (today's `junctionNamed`): "AS Düren (5)". */
+export const junctionNumberedHtml = (lang: Lang, j: Pick<AroundJunction, "type" | "name" | "no">): string =>
+  `${junctionHtml(lang, j)}${j.no === null || j.no === "" ? "" : ` (${nameHtml(j.no)})`}`;
 const svgText = (html: string): string => html.replace(/<[^>]*>/g, "");
 const r2 = (v: number): string => (Math.round(v * 100) / 100).toFixed(2).replace(/\.?0+$/, "");
 /** A circle as two exact half arcs (the platform's `circlePath`). */
@@ -646,13 +654,16 @@ export function aroundAmpelHtml(lang: Lang, a: Around, dir: Sense | null, now: D
       const what = `<strong>${esc(c.why[(why[x.reason] ?? "warning") as keyof typeof c.why])}</strong>`;
       const first = a.items.findIndex((i) => reasonOf(i) === x.reason);
       const text = `${what} · ${esc(fill(c.grouped, { n: x.count }))}`;
-      return { lamp: x.lamp, head: what, html: first >= 0 && first < AROUND_LIST_MAX ? `<a href="#${aroundAnchor(first)}">${text}</a>` : text };
+      // the line says how far the reason's nearest row lies from the position (the API's `distanceM`, along the road)
+      const at = a.items[first];
+      const pos = at === undefined ? "" : ` · ${esc(at.metres < 500 ? c.pos.here : fill(dir !== null ? c.pos.ahead : c.pos.away, { km: distanceText(lang, at.metres) }))}`;
+      return { lamp: x.lamp, head: `${what}${pos}`, html: first >= 0 && first < AROUND_LIST_MAX ? `<a href="#${aroundAnchor(first)}">${text}</a>` : text };
     });
   const line = rows.length === 0 ? `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${esc(fill(c.green, { t: berlinWhen(lang, asOf, now) }))}` : `<strong class="ampel__word">${esc(c.lamp[w])}</strong> — ${rows[0]?.head ?? ""}`;
   const scope = `${fill(dir !== null ? c.scope.aroundDir : c.scope.aroundBoth, { r: a.radiusKm })}${a.onRoad ? "" : ` ${c.scope.offRoad}`}`;
   const list = rows.length === 0 ? "" : `<ol class="ampel__why" id="ampela-why" aria-label="${esc(c.reasonsLabel)}">${rows.map((x) => `<li class="ampel__reason ampel__reason--${word[x.lamp]}">${x.html}</li>`).join("")}</ol>`;
   const twin = rows.length === 0 ? "ampela-why" : "ampela-line";
-  return `<section class="pcard pcard--${card[a.lamp.lamp]} ampel ampel--${w}" id="motorway-ampel-around" aria-labelledby="ampela-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampela-h">${esc(fill(c.head, { road: a.road }))}</h2></header><div class="ampel__body"><div class="ampel__text"><p class="ampel__line" id="${twin}">${line}</p><p class="motorway__note ampel__scope">${esc(scope)}</p>${list}</div></div></section>`;
+  return `<section class="pcard pcard--${card[a.lamp.lamp]} ampel ampel--${w}" id="motorway-ampel-around" aria-labelledby="ampela-h"><header class="pcard__head"><h2 class="pcard__title ampel__title" id="ampela-h">${esc(fill(c.head, { road: a.road }))}</h2></header><div class="ampel__body">${ampelSvgHtml(lang, w, "ampela", "ampela-why")}<div class="ampel__text"><p class="ampel__line" id="${twin}">${line}</p><p class="motorway__note ampel__scope">${esc(scope)}</p>${list}</div></div>${ampelHowHtml(lang)}</section>`;
 }
 /** The Ampel reason code an item stands for (the conditions' codes), or null. */
 function reasonOf(i: AroundItem): string | null {

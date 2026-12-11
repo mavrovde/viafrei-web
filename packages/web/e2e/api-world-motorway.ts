@@ -7,14 +7,20 @@
  */
 import { NOW } from "./fixture-world.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
+import { MAP_TOWNS } from "./real-towns.js";
 
 const ago = (m: number): string => new Date(NOW.getTime() - m * 60_000).toISOString();
 
 /** The fixture's motorway register (`MOTORWAY_REGISTER`), by number. */
-export const MOTORWAY_REGISTER = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A34", "A57", "A61"] as const;
+export const MOTORWAY_REGISTER = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A34", "A57", "A59", "A61"] as const;
+/**
+ * The A59: a short quiet road the recorded Köln answers name (its neighbours' motorways), so the link they make has its
+ * page; it meets no road of the fixture, so the other roads' crossings stay as they were.
+ */
+const A59 = "A59";
 const A10 = "A10";
 /** The fixture's roads with nothing reported (an empty listing, no event, zero counts). */
-const QUIET_ROADS: readonly string[] = ["A34", "A61"];
+const QUIET_ROADS: readonly string[] = ["A34", A59, "A61"];
 /**
  * Production scale (#1061, #1064): the A1 is heavy as well, as production's heaviest motorway page carried it — the
  * scale the card pager's page-wide sweep was written against (`startRealDigest({ scale: "production" })` until the
@@ -60,7 +66,7 @@ const A4_POINTS: readonly { readonly name: string; readonly no: string | null; r
   { name: "Frechen", no: "7", kind: "junction", lat: 50.92, lon: 6.8 },
   { name: "Köln-Lövenich", no: "8", kind: "junction", lat: 50.94, lon: 6.86 },
 ];
-const pointCount = (road: string): number => (heavy(road) ? 320 : road === "A34" ? 0 : road === "A4" ? A4_POINTS.length : 36);
+const pointCount = (road: string): number => (heavy(road) ? 320 : road === "A34" ? 0 : road === "A4" ? A4_POINTS.length : road === A59 ? 9 : 36);
 /** A fixture road's i-th of n points: one north–south course for every road. */
 const courseAt = (i: number, n: number): { readonly lat: number; readonly lon: number } => ({ lat: 54.8 - (i * 7.2) / n, lon: 9.4 + (i % 9) * 0.05 });
 const townOf = (i: number): { readonly ags: string; readonly name: string } => POPULAR_PLACES[Math.floor(i / 12) % POPULAR_PLACES.length]!;
@@ -130,7 +136,14 @@ export function motorwayEvents(road: string): readonly EventRow[] {
     return [0, 1].map((i) => ({ road, kind: "warning", ext_id: `A10-e${String(i)}`, title: `A10 | AS Beispielort-Nord ${String(5 + i * 10)} - AS Beispielort-Süd ${String(6 + i * 10)}`, subtitle: " Berliner Ring", abnormal_traffic_type: i === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC", delay_s: 600 + i * 300, ...onLine(road, 5 + i * 10), avg_speed: "20", segments: 1 }));
   const n = heavy(road) ? 10 : 2;
   const jams = 2;
-  return Array.from({ length: n }, (_, i) => ({ road, kind: i < jams ? "warning" : "closure", ext_id: `${road}-e${String(i)}`, title: `${road} | AS Musterstadt-Mitte ${String(i)} - AS Musterstadt-Süd ${String(i + 1)}`, subtitle: " Flensburg -> Füssen", abnormal_traffic_type: i < jams ? (i % 2 === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC") : null, delay_s: i < jams ? 900 + i * 300 : null, ...onLine(road, 30 + i * 9), avg_speed: i < jams ? "15" : null, segments: 1 }));
+  // the A1 closed at the interchange it shares with the A7 (an event of the Autobahn GmbH, not its closure list, so
+  // the road-wide summary keeps the A1 at no closure): the A7's crossings card and the A1's page there both judge it red
+  const atA7 = road === "A1" ? interchangesOf("A7").find((x) => x.meets === "A1" && x.other !== undefined)?.other : undefined;
+  const closedAtA7: readonly EventRow[] =
+    atA7 === undefined
+      ? []
+      : [{ road, kind: "closure", ext_id: "A1-eA7", title: "A1 | AK A1/A7 - Vollsperrung", subtitle: " Flensburg -> Füssen", abnormal_traffic_type: null, delay_s: null, lat: atA7.lat + 0.001, lon: atA7.lon + 0.001, avg_speed: null, segments: 1 }];
+  return [...closedAtA7, ...Array.from({ length: n }, (_, i) => ({ road, kind: i < jams ? "warning" : "closure", ext_id: `${road}-e${String(i)}`, title: `${road} | AS Musterstadt-Mitte ${String(i)} - AS Musterstadt-Süd ${String(i + 1)}`, subtitle: " Flensburg -> Füssen", abnormal_traffic_type: i < jams ? (i % 2 === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC") : null, delay_s: i < jams ? 900 + i * 300 : null, ...onLine(road, 30 + i * 9), avg_speed: i < jams ? "15" : null, segments: 1 }))];
 }
 
 /** `motorwayPlanned`: the A7's six closures announced over the next days; every other road none. */
@@ -150,8 +163,9 @@ const MOTORWAY_DETOURS = [{ autobahn: "A7", u_number: "U 12", direction: "Füsse
 const WORLD_MEETS: readonly (readonly [string, string])[] = [["A1", "A7"]];
 /** `meetsOf`: the register neighbours, then the named meetings. */
 const meetsOf = (road: string): readonly string[] => {
-  const i = (MOTORWAY_REGISTER as readonly string[]).indexOf(road);
-  const neighbours = i < 0 ? [] : [MOTORWAY_REGISTER[i - 1], MOTORWAY_REGISTER[i + 1]].filter((x): x is (typeof MOTORWAY_REGISTER)[number] => x !== undefined);
+  const meeting = MOTORWAY_REGISTER.filter((r) => r !== A59);
+  const i = meeting.indexOf(road as (typeof meeting)[number]);
+  const neighbours = i < 0 ? [] : [meeting[i - 1], meeting[i + 1]].filter((x): x is (typeof MOTORWAY_REGISTER)[number] => x !== undefined);
   const named = WORLD_MEETS.flatMap(([a, b]) => (a === road ? [b] : b === road ? [a] : []));
   return [...neighbours, ...named.filter((x) => !(neighbours as readonly string[]).includes(x))];
 };
@@ -198,7 +212,8 @@ const kmOf = (points: readonly PointRow[]): ReadonlyMap<number, number> => {
 /** A junction's kind as the LCL types it: an Autobahnkreuz (stcd 2) an interchange, every other junction a junction. */
 const kindOf = (p: PointRow): "interchange" | "junction" => (p.stcd === 2 ? "interchange" : "junction");
 /** Its name as the register signs it: the AK/AS prefix and the LCL name. */
-const signed = (p: PointRow): string => `${p.stcd === 2 ? "AK" : "AS"} ${p.name}`;
+/** A junction's name as the API answers it: the bare LCL name, its type a separate `kind` (the contract's examples: "Falkensee"). */
+const signed = (p: PointRow): string => p.name;
 /** The Land of a point: its Gemeinde key's first two digits, where the LCL names one. */
 const stateOf = (p: PointRow): string | null => p.gemeinde_ags?.slice(0, 2) ?? null;
 
@@ -215,10 +230,88 @@ const exitsOf = (road: string) => {
 export const fixtureJunctions = (road: string): readonly { readonly no: string; readonly name: string }[] =>
   motorwayPoints(road).flatMap((p) => (p.tcd === 1 && p.junction_no !== null ? [{ no: p.junction_no, name: p.name }] : []));
 
+/**
+ * The junctions the API's exit catalogue lists (`GET /v1/catalogue/exits`): those with a parking facility of a family
+ * that is not share-alike, or a closure or roadworks site begun, placed at them (each site at its nearest junction).
+ */
+export function catalogueJunctions(road: string): readonly { readonly no: string; readonly name: string }[] {
+  const js = motorwayPoints(road).filter((p) => p.tcd === 1 && p.junction_no !== null);
+  const near = (at: { readonly lat: number; readonly lon: number }): PointRow | undefined => js.reduce<PointRow | undefined>((b, x) => (b === undefined || metres(x, at) < metres(b, at) ? x : b), undefined);
+  const SHARE_ALIKE = new Set(["park_trucklounge_static", "park_nrw_pr"]);
+  const sites = [
+    ...motorwayParking(road).flatMap((x) => {
+      const o = x as { readonly location: { readonly lat: number; readonly lon: number }; readonly sourceFamily: string };
+      return SHARE_ALIKE.has(o.sourceFamily) ? [] : [o.location];
+    }),
+    ...motorwayListing(road).filter((r) => r.kind === "closure" || r.kind === "roadworks"),
+  ];
+  const at = new Set(sites.map((s) => near(s)?.lcd));
+  return js.filter((p) => at.has(p.lcd)).map((p) => ({ no: p.junction_no!, name: p.name }));
+}
+
 const summaryOf = (road: string): SummaryRow => MOTORWAY_SUMMARY.find((s) => s.road === road) ?? summaryRow(road, 0, 0, 0, 0);
 /** A road's Ampel from its summary: red with a closure, amber with a jam or warning, green otherwise. */
 const lampOf = (s: SummaryRow): "red" | "amber" | "green" => (s.closures > 0 ? "red" : s.jams + s.warnings > 0 ? "amber" : "green");
 const situationsOf = (s: SummaryRow): number => s.closures + s.jams + s.warnings + s.roadworks;
+/** A road's reports in force (its events and its listing's sites) with the junction of the road each lies nearest. */
+const reportsNear = (road: string) => {
+  const exits = exitsOf(road);
+  return [...motorwayEvents(road), ...motorwayListing(road)].flatMap((r) => {
+    let best = -1;
+    let bestM = Infinity;
+    exits.forEach((x, i) => {
+      const m = metres(x, r);
+      if (m < bestM) [best, bestM] = [i, m];
+    });
+    return best < 0 ? [] : [{ r, at: best, m: bestM }];
+  });
+};
+/** The contract's reach of a junction's lamp: the reports lying nearest it within 15 km. */
+const LAMP_REACH_M = 15_000;
+/** The lamp and its reasons over some reports, by listRoadConditions' rules: a closure red, a jam amber, else green. */
+const lampOver = (rows: readonly (EventRow | ListingRow)[]) => {
+  const closures = rows.filter((r) => r.kind === "closure").length;
+  const jams = rows.filter((r) => r.kind === "warning").length;
+  const lamp: "red" | "amber" | "green" = closures > 0 ? "red" : jams > 0 ? "amber" : "green";
+  const reasons = [...(closures > 0 ? [{ reason: "road_closed", lamp: "red", count: closures }] : []), ...(jams > 0 ? [{ reason: "jam", lamp: "amber", count: jams }] : [])];
+  return { lamp, reasons };
+};
+/** The road's junctions from `lo` to `hi` (indexes of exitsOf): the reports lying nearest one of them, within the reach. */
+const reportsBetween = (road: string, lo: number, hi: number): readonly (EventRow | ListingRow)[] =>
+  reportsNear(road).filter((x) => x.at >= lo && x.at <= hi && x.m <= LAMP_REACH_M).map((x) => x.r);
+/** A road's lamp at the junction nearest a point (the contract's crossing lamp), or green without a junction. */
+const lampAt = (road: string, at: { readonly lat: number; readonly lon: number }): "red" | "amber" | "green" => {
+  const exits = exitsOf(road);
+  let k = -1;
+  let km = Infinity;
+  exits.forEach((x, i) => {
+    const m = metres(x, at);
+    if (m < km) [k, km] = [i, m];
+  });
+  return k < 0 ? "green" : lampOver(reportsBetween(road, k, k)).lamp;
+};
+/**
+ * GET /v1/motorways/{road}/places (AlongPlace[]): the A1 passes Köln (prod 0.11.7's journey of #1000 went from the A1's
+ * cities card to Köln's page), the Großstadt with its nearest junction of the road and its lamp there, along every
+ * fixture road that reaches Köln; every other road keeps the contract's example (undefined).
+ */
+export function motorwayPlaces(road: string): readonly unknown[] | undefined {
+  if (road !== "A1") return undefined;
+  const town = MAP_TOWNS.find((t) => t.name === "Köln")!;
+  const at = { lat: town.lat, lon: town.lon };
+  const nearest = (r: string) => exitsOf(r).reduce<ReturnType<typeof exitsOf>[number] | undefined>((b, x) => (b === undefined || metres(x, at) < metres(b, at) ? x : b), undefined);
+  const exit = nearest(road)!;
+  const motorways = ["A1", "A4"].map((r) => ({ road: r, lamp: lampAt(r, at) }));
+  const rank = { red: 2, amber: 1, green: 0 } as const;
+  const lamp = motorways.reduce<"red" | "amber" | "green">((w, m) => (rank[m.lamp] > rank[w] ? m.lamp : w), "green");
+  return [
+    {
+      id: "05315000", name: "Köln", slug: "koeln", kind: "municipality", location: at, sourceFamily: "bkg_gvisys", districtCode: "05315", ags: "05315000", class: "big",
+      exit: { id: exit.id, number: exit.number, name: exit.name, kind: exit.kind, state: exit.state, lat: exit.lat, lon: exit.lon, km: exit.km, order: exit.order },
+      exitM: Math.round(metres(exit, at)), website: null, motorways, lamp,
+    },
+  ];
+}
 /** The longest delay a jam of the road states now (`delay_s`), or null. */
 const worstDelayOf = (road: string): number | null => motorwayEvents(road).reduce<number | null>((m, e) => (e.delay_s === null ? m : Math.max(m ?? 0, e.delay_s)), null);
 
@@ -247,6 +340,33 @@ export function listMotorways(q: URLSearchParams): unknown {
   });
 }
 
+/** The Berlin clock's hour of an instant. */
+const berlinHour = (d: Date): number =>
+  Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hourCycle: "h23" }).format(d));
+/** The A1's sweep at 08:00 of the fixture's day (prod 0.11.7's browser fixture's past hour: the A1 closed then). */
+const A1_AT_EIGHT = summaryRow("A1", 1, 0, 0, 5);
+/**
+ * GET /v1/map/motorway-states[?hour]: every road of the map layer in its order with its state (a closure over a jam
+ * over roadworks, else free). Now, by the summary's counts; at a past full hour of NOW's Berlin day (`hours`), by the
+ * sweeps of that hour: the fixture swept the A1 alone each hour (closed at 08:00, its roadworks alone at the other
+ * hours), the other roads then free. Null for an hour not offered (the API's 404).
+ */
+export function motorwayStates(hour: number | null): unknown {
+  const nowHour = berlinHour(NOW);
+  const top = new Date(Math.floor(NOW.getTime() / 3_600_000) * 3_600_000);
+  const hours = Array.from({ length: nowHour }, (_, h) => ({ hour: h, at: new Date(top.getTime() - (nowHour - h) * 3_600_000).toISOString() }));
+  const stateOf = (s: SummaryRow | null) => {
+    if (s === null) return { state: null, works: false, counts: null };
+    const counts = { closures: s.closures, jams: s.jams, warnings: s.warnings, roadworks: s.roadworks };
+    return { state: s.closures > 0 ? "closure" : s.jams > 0 ? "jam" : s.roadworks > 0 ? "roadworks" : "free", works: s.roadworks > 0, counts };
+  };
+  if (hour === null) return { at: null, hours, roads: MOTORWAY_REGISTER.map((road) => ({ road, ...stateOf(summaryOf(road)) })) };
+  const at = hours.find((h) => h.hour === hour);
+  if (at === undefined) return null;
+  const a1 = hour === 8 ? A1_AT_EIGHT : summaryRow("A1", 0, 0, 0, A1_AT_EIGHT.roadworks);
+  return { at: at.at, hours, roads: MOTORWAY_REGISTER.map((road) => ({ road, ...stateOf(road === "A1" ? a1 : summaryRow(road, 0, 0, 0, 0)) })) };
+}
+
 /** GET /v1/map/layers/motorways: each register road's chain as a MultiLineString of its runs ([lon, lat]). */
 export function mapMotorways(): unknown {
   return {
@@ -258,14 +378,45 @@ export function mapMotorways(): unknown {
   };
 }
 
+type CrossingJunction = ReturnType<typeof junctionOf>;
+type CrossingRow = { readonly junction: CrossingJunction; readonly roads: readonly { readonly road: string; readonly junction: CrossingJunction; readonly lamp: "red" | "amber" | "green" }[] };
+
 /** GET /v1/motorways/{road}/crossings: each interchange of the road with the roads it meets there. */
+/**
+ * `meta.related` of GET /v1/motorways/{road}/crossings (AroundRelated[], Release B): the fixture's roads all begin at
+ * the A7's first point, where the A7 leaves their line, so the A7 begins on each of them ("joins", on the A7's page)
+ * and each has the A7 branching off it there ("spur", on that road's page): the junction of this road nearest the
+ * contact, the other road's junction there, and the other road's lamp at it, judged as a crossing's. The A59 meets
+ * nothing; a road without a course (the A34) has no contact.
+ */
+export function relatedOf(road: string): readonly unknown[] {
+  const startOf = (r: string): PointRow | undefined => motorwayPoints(r)[0];
+  const a7 = startOf("A7");
+  if (a7 === undefined || road === A59) return [];
+  const exitAt = (r: string, at: { readonly lat: number; readonly lon: number }) => exitsOf(r).reduce<ReturnType<typeof exitsOf>[number] | undefined>((b, x) => (b === undefined || metres(x, at) < metres(b, at) ? x : b), undefined);
+  const contact = (other: string, kind: "spur" | "joins"): unknown[] => {
+    const here = exitAt(road, a7);
+    const there = exitAt(other, a7);
+    if (here === undefined || there === undefined) return [];
+    return [{ kind, road: other, exitId: here.id, lamp: lampAt(other, there), location: { lat: here.lat, lon: here.lon }, otherExit: { exitId: there.id, number: there.number, name: there.name }, lampStale: false }];
+  };
+  const shares = (r: string): boolean => {
+    const p = startOf(r);
+    return r !== A59 && p !== undefined && metres(p, a7) < 100;
+  };
+  if (road === "A7") return MOTORWAY_REGISTER.filter((r) => r !== "A7" && shares(r)).flatMap((r) => contact(r, "joins"));
+  return shares(road) ? contact("A7", "spur") : [];
+}
+
 export function crossings(road: string): readonly unknown[] {
   const points = motorwayPoints(road);
   const km = kmOf(points);
   const at = new Map<number, { p: PointRow; roads: { road: string; junction: ReturnType<typeof junctionOf>; lamp: "red" | "amber" | "green" }[] }>();
   for (const x of interchangesOf(road)) {
     const entry = at.get(x.p.lcd) ?? { p: x.p, roads: [] };
-    entry.roads.push({ road: x.meets, junction: junctionOf(x.other ?? x.p), lamp: lampOf(summaryOf(x.meets)) });
+    // a road whose own point of it the chain does not hold: the list names it not (the contract's empty name), never
+    // this road's junction under the other road's name
+    entry.roads.push({ road: x.meets, junction: x.other === undefined ? { ...junctionOf(x.p), number: null, name: "" } : junctionOf(x.other), lamp: lampAt(x.meets, x.other ?? x.p) });
     at.set(x.p.lcd, entry);
   }
   return [...at.values()].map(({ p, roads }) => ({ junction: junctionOf(p), km: km.get(p.lcd) ?? null, roads }));
@@ -318,9 +469,12 @@ const positionOf = (road: string, at: { lat: number; lon: number }) => {
 };
 /**
  * RoadSituation of an event or listing row, as the platform states the Autobahn GmbH's records: a warning (it carries a
- * congestion type) a jam, a closure a road closed, roadworks a closed lane; the record's title its headline.
+ * congestion type) a jam, a closure a road closed, roadworks a closed lane; the record's title its headline. Release B:
+ * the Autobahn GmbH list it comes from (`autobahnList`): a listing row its own list (closure or roadworks), an event
+ * the warning list's.
  */
-const situationOf = (r: EventRow | ListingRow, from: string) => {
+const situationOf = (r: EventRow | ListingRow, from: string, from_: "listing" | "event") => {
+  const autobahnList = from_ === "event" ? "warning" : r.kind;
   const jam = r.kind === "warning";
   const updated = summaryOf(r.road).refreshed_at;
   return {
@@ -328,7 +482,7 @@ const situationOf = (r: EventRow | ListingRow, from: string) => {
     direction: "unknown", directionText: null, location: { lat: r.lat, lon: r.lon }, validity: { from, fromLocal: berlin(from), until: null, untilLocal: null }, lanes: null,
     delayMin: "delay_s" in r && r.delay_s !== null ? Math.round(r.delay_s / 60) : null, lengthM: null, headline: r.title, description: "", textLanguage: "de", subtitle: trim(r.subtitle),
     blocked: r.kind === "closure", closureScope: r.kind === "closure" ? "carriageway" : null, updatedAt: updated, updatedAtLocal: berlin(updated), position: positionOf(r.road, r),
-    sourceFamily: "autobahn", eventKey: `autobahn:${r.ext_id}`, jamEnd: null, town: null, state: null,
+    sourceFamily: "autobahn", autobahnList, eventKey: `autobahn:${r.ext_id}`, jamEnd: null, town: null, state: null,
   };
 };
 /** RoadStatusItem of a listing row: a closure closed, roadworks current, an announced closure planned. */
@@ -340,15 +494,28 @@ const statusItemOf = (r: ListingRow, status: "closed" | "current" | "planned") =
 });
 
 /** GET /v1/motorways/{road}/conditions (MotorwayData): the summary's lamp and counts, the events and listing as entries, the announced closures and the signed detour. */
-export function conditions(road: string): unknown {
+export function conditions(road: string, q: URLSearchParams = new URLSearchParams()): unknown {
   const s = summaryOf(road);
-  const events = motorwayEvents(road);
-  const listing = motorwayListing(road);
-  const planned = motorwayPlanned(road);
   const exits = exitsOf(road);
+  // a stretch (from_exit, to_exit, either alone to the road's end): the reports lying nearest its junctions, judged
+  // there (the contract's stretch, and the lamp of one junction a crossing states)
+  const ix = (k: string): number | null => {
+    const v = q.get(k);
+    if (v === null) return null;
+    const i = exits.findIndex((x) => x.id === v);
+    return i < 0 ? null : i;
+  };
+  const [a, b] = [ix("from_exit"), ix("to_exit")];
+  const stretch = a === null && b === null ? null : { lo: Math.min(a ?? b!, b ?? exits.length - 1), hi: Math.max(a ?? b!, b ?? exits.length - 1) };
+  const near = stretch === null ? null : reportsBetween(road, stretch.lo, stretch.hi);
+  const kept = near === null ? null : new Set(near.map((r) => r.ext_id));
+  const events = motorwayEvents(road).filter((r) => kept === null || kept.has(r.ext_id));
+  const listing = motorwayListing(road).filter((r) => kept === null || kept.has(r.ext_id));
+  const planned = motorwayPlanned(road);
   const asOf = s.refreshed_at;
-  const lamp = lampOf(s);
-  const reasons = [
+  const local = near === null ? null : lampOver(near);
+  const lamp = local === null ? lampOf(s) : local.lamp;
+  const reasons = local !== null ? local.reasons : [
     ...(s.closures > 0 ? [{ reason: "road_closed", lamp: "red", count: s.closures }] : []),
     ...(s.jams > 0 ? [{ reason: "jam", lamp: "amber", count: s.jams }] : []),
     ...(s.warnings > 0 ? [{ reason: "warning", lamp: "amber", count: s.warnings }] : []),
@@ -365,7 +532,7 @@ export function conditions(road: string): unknown {
     counts: situationsOf(s) === 0 ? [] : [{ sourceFamily: "autobahn", situations: situationsOf(s) }],
     sourceStamps: [{ family: "autobahn", lastCheckedAt: asOf, unchangedSince: asOf, possiblyStale: false }],
     coverage: null,
-    situations: [...events.map((e) => situationOf(e, asOf)), ...listing.map((r) => situationOf(r, r.start_ts))],
+    situations: [...events.map((e) => situationOf(e, asOf, "event")), ...listing.map((r) => situationOf(r, r.start_ts, "listing"))],
     // the fixture had no police or Land message and no counting site on any motorway
     roadWide: { asOf, ...roadWide, police: { jams: 0, closures: 0, restrictions: 0, roadworks: 0, reports: 0 }, measured: null },
     motorway: {
@@ -438,8 +605,9 @@ export function motorwayParking(road: string): readonly unknown[] {
       occupancy: live ? { free: 4 + (i % 9), total: 40, state: "free", observedAt: ago(4) } : null,
       termsRequired: false, sourceFamily: family,
       amenities: { present: shower ? ["shower"] : full ? ["toilet", "restaurant", "fuel"] : wc ? ["charging", "toilet"] : [], absent: shower ? ["toilet"] : [] },
-      // #901 D7: OpenStreetMap names a WC and a café near every fourth site (each a site stating "kein WC"), nearest first
-      nearbyAmenities: car || i % 4 !== 0 ? [] : nearSite(p.lat + 0.004, p.lon + 0.003, i),
+      // #901 D7: OpenStreetMap names a WC and a café near every fourth site (each a site stating "kein WC"), nearest first;
+      // #891 O8/O9: the same near every fourth of the sites whose publisher states a WC, the API leaving OpenStreetMap's WC out there
+      nearbyAmenities: car || (i % 4 !== 0 && !(wc && i % 4 === 3)) ? [] : nearSite(p.lat + 0.004, p.lon + 0.003, i).filter((o) => !(wc && (o as { kind: string }).kind === "toilet")),
       alsoSourceFamilies: [], road: family === "autobahn" ? road : null, capacityTruck: car ? null : 10 + (i % 30),
     };
   }), ...shareAlike];
@@ -469,6 +637,50 @@ export function motorwayCharging(road: string): readonly unknown[] {
   });
 }
 
+/** A point's distance from the road's line (its nearest segment, on a local plane), in metres. */
+function offLineM(points: readonly { readonly lat: number; readonly lon: number }[], p: { readonly lat: number; readonly lon: number }): number {
+  const k = Math.cos((p.lat * Math.PI) / 180);
+  const xy = (q: { readonly lat: number; readonly lon: number }): [number, number] => [((q.lon - p.lon) * k * Math.PI * 6371000) / 180, ((q.lat - p.lat) * Math.PI * 6371000) / 180];
+  let best = Infinity;
+  for (let i = 0; i < points.length; i++) {
+    const [ax, ay] = xy(points[i]!);
+    const [bx, by] = xy(points[Math.min(i + 1, points.length - 1)]!);
+    const dx = bx - ax;
+    const dy = by - ay;
+    const t = dx === 0 && dy === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy)));
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}
+
+/** The compass a fixture row's publisher direction (" Flensburg -> Füssen") runs to, as the API's rows carry it; null unknown. */
+function towardsOf(subtitle: string): string | null {
+  const to = /->\s*(.+)$/u.exec(subtitle)?.[1]?.trim();
+  const COMPASS: Readonly<Record<string, string>> = { Füssen: "south", Flensburg: "north", Köln: "east", Aachen: "west" };
+  return to === undefined ? null : (COMPASS[to] ?? null);
+}
+
+/**
+ * The sense of a compass word on a road (the API's `SenseOfCompass`): `pos` towards its last junction is the compass of
+ * the line from its first junction to its last, by the larger difference; its opposite `neg`; any other word null.
+ */
+function senseOfCompass(js: readonly { readonly lat: number; readonly lon: number }[], compass: string): "pos" | "neg" | null {
+  const a = js[0];
+  const b = js[js.length - 1];
+  if (js.length < 2 || a === undefined || b === undefined) return null;
+  const dLat = b.lat - a.lat;
+  const dLon = (b.lon - a.lon) * Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180);
+  const pos = Math.abs(dLat) >= Math.abs(dLon) ? (dLat >= 0 ? "north" : "south") : dLon < 0 ? "west" : "east";
+  const opposite: Readonly<Record<string, string>> = { north: "south", south: "north", east: "west", west: "east" };
+  return compass === pos ? "pos" : compass === opposite[pos] ? "neg" : null;
+}
+
+/** The Gemeinden an address may name for the around read (`?at=ags:…`), at their centroid (rounded): the world's few. */
+const GEMEINDE_CENTROIDS: Readonly<Record<string, { readonly name: string; readonly lat: number; readonly lon: number }>> = {
+  "06611000": { name: "Kassel", lat: 51.315, lon: 9.4875 },
+  "14612000": { name: "Dresden", lat: 51.05, lon: 13.74 },
+};
+
 /**
  * GET /v1/motorways/{road}/around for a cell (`at=lat,lon`): the API's answer computed from the fixture's chain, as
  * the API reads its own (#890): the anchor on the line within 2 km (else the junction to join), the radius as the
@@ -478,16 +690,20 @@ export function motorwayCharging(road: string): readonly unknown[] {
  */
 export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: number, lon: number) => { readonly x: number; readonly y: number }): unknown {
   const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(q.get("at") ?? "");
+  // a chosen Gemeinde by its AGS (`ags:<8 digits>`) is answered around its centroid, picked, named by it
+  const chosen = /^ags:(\d{8})$/u.exec(q.get("at") ?? "")?.[1];
+  const centroid = chosen === undefined ? undefined : GEMEINDE_CENTROIDS[chosen];
   const points = motorwayPoints(road);
-  if (m === null || points.length === 0) return undefined;
-  const at = { lat: Number(m[1]), lon: Number(m[2]) };
+  if ((m === null && centroid === undefined) || points.length === 0) return undefined;
+  const at = centroid !== undefined ? { lat: centroid.lat, lon: centroid.lon } : { lat: Number(m![1]), lon: Number(m![2]) };
   const radiusM = Number(q.get("radius_m") ?? "25000");
   const km = kmOf(points);
   const exits = exitsOf(road);
   const byDist = <T extends { lat: number; lon: number }>(xs: readonly T[], p: { lat: number; lon: number }): T | undefined =>
     xs.reduce<T | undefined>((b, x) => (b === undefined || metres(x, p) < metres(b, p) ? x : b), undefined);
   const nearestP = byDist(points, at)!;
-  const offM = Math.round(metres(nearestP, at));
+  // the distance from the LINE (its nearest segment), as the API spots a position on it, not from its nearest point
+  const offM = Math.round(offLineM(points, at));
   const onRoad = offM <= 2000;
   const nearestJ = byDist(exits, at)!;
   const anchorP = onRoad ? nearestP : points.find((p) => `lcl:${String(p.lcd)}` === nearestJ.id)!;
@@ -507,7 +723,7 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
   };
   const rows = [
     ...motorwayEvents(road).filter((e) => e.kind === "warning").map((e) => ({ kind: "jam" as const, id: e.ext_id, lat: e.lat, lon: e.lon })),
-    ...motorwayListing(road).map((r) => ({ kind: r.kind, id: r.ext_id, lat: r.lat, lon: r.lon })),
+    ...motorwayListing(road).map((r) => ({ kind: r.kind, id: r.ext_id, lat: r.lat, lon: r.lon, towards: towardsOf(r.subtitle) })),
     // the parking sites and chargers of the road's own reads, by their ids (the API's `AroundStops`)
     ...motorwayParking(road).map(site("parking", "id")),
     ...motorwayCharging(road).map(site("charging", "siteId")),
@@ -515,18 +731,33 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
   const items = rows
     .map((r) => {
       const along = Math.round((kmAt(r) - kmA) * 1000);
-      return { kind: r.kind, id: r.id, name: null, along, distanceM: Math.round(metres(at, r)), side: along === 0 ? null : along > 0 ? "pos" : "neg", exitId: exitNear(r), location: { lat: r.lat, lon: r.lon }, jam: null, situation: null };
+      // the API's `distanceM` is the item's distance ALONG the road from the anchor (its `Metres`), not as the crow flies
+      return { kind: r.kind, id: r.id, name: null, along, distanceM: Math.abs(along), crowM: Math.round(metres(at, r)), side: along === 0 ? null : along > 0 ? "pos" : "neg", exitId: exitNear(r), location: { lat: r.lat, lon: r.lon }, jam: null, situation: null };
     })
-    // the API's rule (viafrei-api `roads/around.go`): along the road from the anchor at most r, and as the crow flies at most r
-    .filter((i) => Math.abs(i.along) <= radiusM && i.distanceM <= radiusM)
-    .sort((a, b) => (a.kind === "jam" ? 0 : 1) - (b.kind === "jam" ? 0 : 1) || a.distanceM - b.distanceM);
+    // the API's rule (viafrei-api `roads/around.go`): a row placed on the line (at most roads.around_reach_m, 5 km, off
+    // it), along the road from the anchor at most r, and as the crow flies at most r
+    .filter((i) => offLineM(points, i.location) <= 5000 && Math.abs(i.along) <= radiusM && i.crowM <= radiusM)
+    // its order: jams first (the fixture's jams carry no place of their own), then by the distance along, then by `along`
+    .sort((a, b) => (a.kind === "jam" ? 0 : 1) - (b.kind === "jam" ? 0 : 1) || a.distanceM - b.distanceM || a.along - b.along)
+    .map(({ crowM: _crow, ...i }) => i);
   const counts: Record<string, number> = {};
   for (const i of items) counts[i.kind] = (counts[i.kind] ?? 0) + 1;
+  // the lamp counts the items ahead in the asked carriageway (the API's `AheadOf`): with a direction, a row on the
+  // other side of the anchor is behind and gives no colour; a perpendicular word, both or none counts both sides
+  const sense = senseOfCompass(exits, q.get("direction") ?? "");
+  const lit: Record<string, number> = {};
+  // a closure's or roadworks' publisher direction that runs the other way gives no colour either (its row's directions)
+  const towards = new Map(rows.map((r) => [r.id, "towards" in r ? r.towards : null]));
+  const runs = (i: (typeof items)[number]): boolean => {
+    const t = towards.get(i.id) ?? null;
+    return t === null || senseOfCompass(exits, t) === null || senseOfCompass(exits, t) === sense;
+  };
+  for (const i of items) if (sense === null || ((i.side === null || i.side === sense) && runs(i))) lit[i.kind] = (lit[i.kind] ?? 0) + 1;
   const reasons = [
-    ...(counts["closure"] !== undefined ? [{ reason: "road_closed", lamp: "red", count: counts["closure"] }] : []),
-    ...(counts["jam"] !== undefined ? [{ reason: "jam", lamp: "amber", count: counts["jam"] }] : []),
+    ...(lit["closure"] !== undefined ? [{ reason: "road_closed", lamp: "red", count: lit["closure"] }] : []),
+    ...(lit["jam"] !== undefined ? [{ reason: "jam", lamp: "amber", count: lit["jam"] }] : []),
   ];
-  const lamp = counts["closure"] !== undefined ? "red" : counts["jam"] !== undefined ? "amber" : "green";
+  const lamp = lit["closure"] !== undefined ? "red" : lit["jam"] !== undefined ? "amber" : "green";
   // the frame: the radius around the anchor plus a tenth, grown off the road to hold the position plus a tenth
   const half = (radiusM / 1000) * 1.1;
   const a = frameOf(anchor.lat, anchor.lon);
@@ -548,7 +779,7 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
   const town = nj === undefined ? null : (points.find((pt) => `lcl:${String(pt.lcd)}` === nj.id)?.town_name ?? null);
   const nextJ = byDist(exits, anchor)!;
   return {
-    place: { name: town ?? (nj === undefined ? "" : nj.name.replace(/^A[SKD] /u, "")), picked: false, outside: false },
+    place: centroid !== undefined ? { name: centroid.name, picked: true, outside: false } : { name: town ?? (nj === undefined ? "" : nj.name.replace(/^A[SKD] /u, "")), picked: false, outside: false },
     at,
     radiusM,
     onRoad,
@@ -562,9 +793,13 @@ export function motorwayAround(road: string, q: URLSearchParams, frameOf: (lat: 
     stretch: within.length === 0 ? null : { fromExit: within[0]!.id, toExit: within[within.length - 1]!.id },
     trip: null,
     lamp: { lamp, reasons },
-    items,
+    // at most the list's cap (roads.around_list_max, 30 by default); the counts count every one
+    items: items.slice(0, 30),
     counts,
-    crossings: [],
+    // the API's `AroundCrossingOut`: each interchange of the road inside the radius, one per motorway met there
+    crossings: (crossings(road) as readonly CrossingRow[])
+      .filter((c) => metres(anchor, c.junction) <= radiusM)
+      .flatMap((c) => c.roads.map((o) => ({ road: o.road, exitId: c.junction.id, lamp: o.lamp, lampStale: false, location: { lat: c.junction.lat, lon: c.junction.lon }, otherExit: { exitId: o.junction.id, number: o.junction.number, name: o.junction.name } }))),
     related: [],
     map: { frame, line, context: { towns: [], network: [], streets: null }, vg250: [] },
   };

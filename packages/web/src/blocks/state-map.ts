@@ -115,3 +115,32 @@ export function mapCard(lang: Lang, land: string, extent: LandExtent | null, poi
     `<figure class="stmap">${svg}<figcaption><p class="statepage__method">${esc(t.mapNote)}</p><div class="statepage__src">${VG2500_CREDIT_DE}</div></figcaption></figure>${roads}${points.length === 0 ? "" : credits}</section>`
   );
 }
+
+/** One Land on the index's map: its page, its name in the page's language, its name in the asset (German), its lamp. */
+export type IndexLand = { readonly href: string; readonly name: string; readonly assetName: string; readonly lamp: "green" | "amber" | "red" | "unknown" };
+
+/**
+ * #1182 AC 5 (prod 0.11.7's `stateIndexMapHtml`): the index's map: one link at each Land's label point, its lamp's colour
+ * on the dot AND its lamp's word in the link's name, so the map is usable by keyboard (each link is a tab stop) and
+ * readable without colour; the list under it says the same in text.
+ */
+export function stateIndexMapHtml(lang: Lang, lands: readonly IndexLand[]): string {
+  const words = PAGE_HEAD_COPY[lang].lamp;
+  const links = lands
+    .map((l) => {
+      const at = VG2500.lands.find((x) => x.name === l.assetName);
+      if (at === undefined) return "";
+      return (
+        `<a href="${esc(l.href)}" aria-label="${esc(`${l.name}: ${words[l.lamp]}`)}">` +
+        `<circle class="stmap-lamp stmap-lamp--${l.lamp}" cx="${r1(at.x)}" cy="${r1(at.y)}" r="9"/>` +
+        `<text class="stmap-label" x="${r1(at.x)}" y="${r1(at.y + 22)}" text-anchor="middle" translate="no">${esc(l.name)}</text></a>`
+      );
+    })
+    .join("");
+  return (
+    `<figure class="stmap stmap--index">` +
+    `<svg class="stmap__svg" viewBox="0 0 ${String(VG2500.width)} ${String(VG2500.height)}" role="group" aria-label="${esc(BLOCKS_COPY[lang].state.indexMap)}" preserveAspectRatio="xMidYMid meet">` +
+    `<path class="mw-land" d="${VG2500.outline}"/><path class="mw-borders" d="${VG2500.borders}"/>${links}</svg>` +
+    `<figcaption><div class="statepage__src">${VG2500_CREDIT_DE}</div></figcaption></figure>`
+  );
+}

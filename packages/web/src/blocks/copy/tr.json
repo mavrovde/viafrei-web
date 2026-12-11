@@ -195,7 +195,11 @@
       "title": "{road} {exit}: trafik, yol çalışması, kapanma şimdi – ViaFrei",
       "plain": "{road} {exit}: bu kavşaktaki kapanmalar, sıkışıklıklar ve yol çalışmaları, otoyol işletmecisinden canlı.",
       "introNow": "{junction} ({road}) – şu an bildirilen: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – şu an bildirilen bir şey yok ({stand})."
+      "introQuiet": "{junction} ({road}) – şu an bildirilen bir şey yok ({stand}).",
+      "nav": "{road} boyunca",
+      "prev": "Önceki: {junction}",
+      "next": "Sonraki: {junction}",
+      "whole": "Tüm {road} otoyolu"
     },
     "cards": {
       "kind": {
@@ -278,6 +282,20 @@
       "more": "Aşağıdaki listelerde {n} neden daha.",
       "grouped": "{n} ×",
       "reasonsLabel": "Nedenler",
+      "how": {
+        "head": "Trafik ışığı nasıl belirlenir",
+        "red": "Şeritlerin tamamen kapanmasında, ters yönde giden bir araçta, yolda cisim, insan veya hayvan olduğunda, kapanışlı bir kazada, {red}. seviye bir hava uyarısında veya {m} dakika ve üzeri gecikmeli bir sıkışıklıkta kırmızı.",
+        "yellow": "Daha kısa bir sıkışıklıkta, yolu daraltan bir çalışmada, başka bir trafik uyarısında, {yellow}. seviye bir hava uyarısında, yol hava durumu tahminine göre kaygan yolda, kapalı bir giriş veya çıkışta — ya da bir kaynak eksik veya eski olduğunda sarı.",
+        "green": "Yeşil yalnızca bunların hiçbiri bildirilmediğinde ve Autobahn GmbH bildirimleri, Deutscher Wetterdienst uyarıları ve bölgedeki her eyalet için kendi polis kaynağı güncel olduğunda yanar. Yeşil, yolun açık olduğunun garantisi değildir.",
+        "position": "Konumunuzla, otoyol boyunca seçilen yarıçapta ve seçilen yönde önünüzde olan her şey sayılır; arkanızda veya karşı şeritte olanlar sayılmaz. Otoyoldan {km} uzaklıktan fazlasında hesap en yakın kavşaktan başlar.",
+        "read": "Okunanlar: Autobahn GmbH (kapanışlar, sıkışıklıklar, uyarılar, yol çalışmaları), polis ve eyalet bildirimleri (kendi kaynağını tuttuğumuz eyaletler için), Schleswig-Holstein'daki köprü durumları ve Deutscher Wetterdienst (uyarılar, yol hava durumu).",
+        "notRead": "Renk vermeyenler: sapma güzergâhları, sınır geçişleri, kamyon ağları, park ve şarj. Kendi güncel polis kaynağı olmayan bir eyalet trafik ışığını sarıda tutar."
+      },
+      "pos": {
+        "here": "konumunuzda",
+        "ahead": "{km} önünüzde",
+        "away": "{km} uzakta"
+      },
       "sight": {
         "autobahnStale": "Görüş kısıtlı: Autobahn GmbH bildirimleri güncel olmayabilir ({t} itibarıyla)",
         "autobahnMissing": "Görüş kısıtlı: Autobahn GmbH bildirimleri şu anda okunamıyor"
@@ -308,6 +326,7 @@
       "note": "Diğer otobanın trafik ışığı, kendi sayfasının bu kavşak için aynı kurala göre gösterdiğidir; gri, onu şu anda okumadığımız anlamına gelir.",
       "connects": "bağlantılı: {roads}",
       "relatedHead": "Kavşaksız bağlantılı otoyollar",
+      "relatedRows": "Bağlantı kolları ve kesintiler",
       "relatedLink": "{road} bu noktada",
       "spur": "{junction} yakınında {road} otoyolundan ayrılır",
       "joins": "{road} burada, {junction} yakınında başlar veya biter",
@@ -1561,6 +1580,7 @@
     "indexTitle": "Almanya'nın 16 eyaleti: otoyollar şimdi",
     "indexDescription": "Otoyollarındaki bildirimlerle 16 eyaletin tamamı, durum {stand}.",
     "indexLead": "Almanya'nın 16 eyaleti, her biri kendi sayfasıyla: şimdi otoyollar, en büyük şehirler ve komşu eyaletler.",
+    "indexMap": "16 eyaletin haritası, her biri kendi lambasıyla",
     "indexNothing": "bildirim yok",
     "firstLine": "{land} otoyolları: {counts}",
     "roads": "Yollar",
@@ -1781,7 +1801,11 @@
     "end": "Tarifeye göre {t} saatine kadar başka kalkış yok",
     "limit": "Sonraki kalkışları ViaFrei ile yapay zekâ asistanınıza sorun",
     "refreshed": "Veriler güncellendi, liste yeniden yüklendi",
-    "failed": "Yüklenemedi – yeniden denemek için tekrar açın"
+    "failed": "Yüklenemedi – yeniden denemek için tekrar açın",
+    "listNext": "Sonraki {k} ({n} içinden {a}–{b})",
+    "listShow": "{a}–{b} arası kayıtları göster",
+    "listEnd": "Listenin sonu ({n} kayıt)",
+    "listLoaded": "{k} kayıt daha yüklendi"
   },
   "fuelRefresh": {
     "refreshed": "Fiyatlar az önce yeniden soruldu.",

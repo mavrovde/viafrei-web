@@ -195,7 +195,11 @@
       "title": "{road} {exit}: traffic jams, roadworks, closures now – ViaFrei",
       "plain": "{road} {exit}: closures, jams and roadworks at this junction, live from the motorway operator.",
       "introNow": "At {junction} on the {road}, reported now: {counts} ({stand}).",
-      "introQuiet": "At {junction} on the {road}, nothing is reported at the moment ({stand})."
+      "introQuiet": "At {junction} on the {road}, nothing is reported at the moment ({stand}).",
+      "nav": "Along the {road}",
+      "prev": "Previous: {junction}",
+      "next": "Next: {junction}",
+      "whole": "The whole {road}"
     },
     "cards": {
       "kind": {
@@ -278,6 +282,20 @@
       "more": "{n} more reasons in the lists below.",
       "grouped": "{n} ×",
       "reasonsLabel": "Reasons",
+      "how": {
+        "head": "How the traffic light is set",
+        "red": "Red for a full closure of the carriageway, a wrong-way driver, objects, people or animals on the road, an accident with a closure, a weather warning of level {red} or a jam with a delay of {m} minutes or more.",
+        "yellow": "Yellow for a shorter jam, roadworks narrowing the road, another traffic warning, a weather warning of level {yellow}, slippery roads in the road-weather forecast, a closed entry or exit — or when a source is missing or out of date.",
+        "green": "Green only when none of this is reported and the Autobahn GmbH reports, the Deutscher Wetterdienst warnings and, for every state in the area, a police source of its own are current. Green is no guarantee of a clear road.",
+        "position": "With your position, everything within the chosen radius along the motorway that lies ahead of you in the chosen direction counts; what lies behind you or on the other carriageway does not. More than {km} away from the motorway, it is counted from the nearest junction.",
+        "read": "Read: the Autobahn GmbH (closures, jams, traffic warnings, roadworks), police and state traffic messages (for the states we hold a source of their own for), the bridge states in Schleswig-Holstein and the Deutscher Wetterdienst (warnings, road weather).",
+        "notRead": "No colour from: detours, border crossings, lorry networks, parking and charging. A state with no current police source of its own keeps the light at yellow."
+      },
+      "pos": {
+        "here": "at your position",
+        "ahead": "{km} ahead of you",
+        "away": "{km} away"
+      },
       "sight": {
         "autobahnStale": "Limited sight: the Autobahn GmbH reports may be out of date (as of {t})",
         "autobahnMissing": "Limited sight: the Autobahn GmbH reports cannot be read right now"
@@ -308,6 +326,7 @@
       "note": "The other motorway's traffic light is the one its own page shows for this interchange, by the same rule; grey means we have not read it just now.",
       "connects": "connects with {roads}",
       "relatedHead": "Connected without an interchange",
+      "relatedRows": "Spurs and interruptions",
       "relatedLink": "{road} at this point",
       "spur": "branches off the {road} at {junction}",
       "joins": "the {road} begins or ends on it at {junction}",
@@ -1561,6 +1580,7 @@
     "indexTitle": "The 16 German Länder: motorways now",
     "indexDescription": "All 16 German Länder with the reports on their motorways, as of {stand}.",
     "indexLead": "The 16 German Länder, each with its own page: the motorways now, the largest towns and the neighbouring Länder.",
+    "indexMap": "Map of the 16 Länder, each with its lamp",
     "indexNothing": "nothing reported",
     "firstLine": "Motorways in {land}: {counts}",
     "roads": "Roads",
@@ -1781,7 +1801,11 @@
     "end": "No further departures until {t} in the timetable",
     "limit": "Ask your AI assistant with ViaFrei for further departures",
     "refreshed": "Data updated, list reloaded",
-    "failed": "Could not be loaded – open again to retry"
+    "failed": "Could not be loaded – open again to retry",
+    "listNext": "Next {k} ({a}–{b} of {n})",
+    "listShow": "Show entries {a}–{b}",
+    "listEnd": "End of the list ({n} entries)",
+    "listLoaded": "{k} more entries loaded"
   },
   "fuelRefresh": {
     "refreshed": "The prices were just asked for again.",

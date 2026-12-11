@@ -330,6 +330,18 @@ const ATTRIBUTION: ReadonlyMap<string, unknown> = (() => {
   return out;
 })();
 /** The credit rows of the families an answer's rows name, for its `meta.attribution`. */
+/**
+ * A credit line as the recorded answers carry it (its family and text the same): the contract's examples pair the
+ * register's real lines with a placeholder licence address (`licences.example`), which viafrei-api never answers; the
+ * stand-in answers such a line with its recorded licence address. A synthetic line ("Synthetic data …") has no record.
+ */
+export function recordedLicenceUrl(family: unknown, text: unknown): string | null | undefined {
+  const r = typeof family === "string" ? (ATTRIBUTION.get(family) as Record<string, unknown> | undefined) : undefined;
+  if (r === undefined || r["text"] !== text) return undefined;
+  const u = r["licenceUrl"];
+  return typeof u === "string" ? u : null;
+}
+
 export const attributionOf = (data: unknown): readonly unknown[] => stationFamilies(data).flatMap((f) => (ATTRIBUTION.has(f) ? [ATTRIBUTION.get(f)] : []));
 
 /** The families an answer of the station family credits, for `meta.attribution` (the families its rows name). */

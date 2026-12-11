@@ -77,8 +77,14 @@ export function fuelNationalOf(env: { readonly data: unknown; readonly meta?: un
   const notes = isObj(meta["notes"]) ? meta["notes"] : {};
   const purpose = Array.isArray(notes["purpose"]) ? notes["purpose"].map(str).filter((x): x is string => x !== null).join(" ") || null : str(notes["purpose"]);
   const attribution = Array.isArray(meta["attribution"]) ? meta["attribution"].map((x) => (isObj(x) ? str(x["text"]) : str(x))).filter((x): x is string => x !== null) : [];
+  // each line's own licence text and source, from the structured credit of the same text (`meta.credits`)
+  const credits = (Array.isArray(meta["credits"]) ? meta["credits"] : []).filter(isObj);
+  const lines = attribution.map((text) => {
+    const c = credits.find((x) => str(x["text"]) === text);
+    return { text, licenceUrl: c === undefined ? null : str(c["licenceUrl"]), sourceUrl: c === undefined ? null : str(c["sourceUrl"]) };
+  });
   const w = data["windowSeconds"];
-  return { grades: data["grades"] as FuelNational["grades"], windowSeconds: typeof w === "number" && Number.isFinite(w) && w > 0 ? w : null, attribution, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? new Date().toISOString() };
+  return { grades: data["grades"] as FuelNational["grades"], windowSeconds: typeof w === "number" && Number.isFinite(w) && w > 0 ? w : null, attribution: lines, attributionUrl: str(meta["attributionUrl"]), purpose, generatedAt: str(meta["generatedAt"]) ?? new Date().toISOString() };
 }
 
 /** The fuel slot from GET /v1/fuel/national's answer: its tile, or the honest error tile when it did not answer. */

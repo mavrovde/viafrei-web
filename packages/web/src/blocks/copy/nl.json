@@ -195,7 +195,11 @@
       "title": "{road} {exit}: files, werkzaamheden, afsluitingen nu – ViaFrei",
       "plain": "{road} {exit}: afsluitingen, files en werkzaamheden bij deze aansluiting, live van de Autobahn-beheerder.",
       "introNow": "{junction} ({road}) – nu gemeld: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – op dit moment niets gemeld ({stand})."
+      "introQuiet": "{junction} ({road}) – op dit moment niets gemeld ({stand}).",
+      "nav": "Langs de {road}",
+      "prev": "Vorige: {junction}",
+      "next": "Volgende: {junction}",
+      "whole": "De hele {road}"
     },
     "cards": {
       "kind": {
@@ -278,6 +282,20 @@
       "more": "Meer redenen in de lijsten hieronder: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Redenen",
+      "how": {
+        "head": "Hoe het verkeerslicht wordt bepaald",
+        "red": "Rood bij een volledige afsluiting van de rijbaan, een spookrijder, voorwerpen, personen of dieren op de weg, een ongeval met afsluiting, een weerwaarschuwing van niveau {red} of een file met {m} minuten vertraging of meer.",
+        "yellow": "Geel bij een kortere file, wegwerkzaamheden met versmalling, een andere verkeerswaarschuwing, een weerwaarschuwing van niveau {yellow}, gladheid in de wegweerverwachting, een afgesloten op- of afrit — of als een bron ontbreekt of verouderd is.",
+        "green": "Groen alleen als niets daarvan gemeld is en de meldingen van Autobahn GmbH, de waarschuwingen van de Deutscher Wetterdienst en, voor elke deelstaat in het gebied, een eigen bron van de politie actueel zijn. Groen is geen garantie voor een vrije weg.",
+        "position": "Met je positie telt alles binnen de gekozen straal langs de snelweg dat in de gekozen rijrichting voor je ligt; wat achter je of op de andere rijbaan ligt, telt niet. Ben je meer dan {km} van de snelweg, dan wordt gerekend vanaf de dichtstbijzijnde aansluiting.",
+        "read": "Gelezen: Autobahn GmbH (afsluitingen, files, verkeerswaarschuwingen, wegwerkzaamheden), verkeersmeldingen van politie en deelstaten (voor de deelstaten waarvoor we een eigen bron hebben), de toestand van de bruggen in Sleeswijk-Holstein en de Deutscher Wetterdienst (waarschuwingen, wegweer).",
+        "notRead": "Geen kleur door: omleidingen, grensovergangen, vrachtwagennetten, parkeren en laden. Een deelstaat zonder actuele eigen bron van de politie houdt het licht op geel."
+      },
+      "pos": {
+        "here": "op je positie",
+        "ahead": "{km} voor je",
+        "away": "op {km}"
+      },
       "sight": {
         "autobahnStale": "Beperkt zicht: de meldingen van Autobahn GmbH zijn mogelijk verouderd (stand {t})",
         "autobahnMissing": "Beperkt zicht: de meldingen van Autobahn GmbH zijn nu niet leesbaar"
@@ -308,6 +326,7 @@
       "note": "Het verkeerslicht van de andere autosnelweg is het licht dat zijn eigen pagina voor dit knooppunt toont, volgens dezelfde regel; grijs betekent dat we het zojuist niet hebben gelezen.",
       "connects": "verbonden met {roads}",
       "relatedHead": "Verbonden zonder knooppunt",
+      "relatedRows": "Aftakkingen en onderbrekingen",
       "relatedLink": "{road} op deze plek",
       "spur": "takt bij {junction} af van de {road}",
       "joins": "de {road} begint of eindigt erop bij {junction}",
@@ -1561,6 +1580,7 @@
     "indexTitle": "De 16 Duitse deelstaten: snelwegen nu",
     "indexDescription": "Alle 16 Duitse deelstaten met de meldingen op hun snelwegen, stand {stand}.",
     "indexLead": "De 16 Duitse deelstaten, elk met een eigen pagina: de snelwegen nu, de grootste steden en de buurdeelstaten.",
+    "indexMap": "Kaart van de 16 deelstaten, elk met zijn stoplicht",
     "indexNothing": "niets gemeld",
     "firstLine": "Snelwegen in {land}: {counts}",
     "roads": "Wegen",
@@ -1781,7 +1801,11 @@
     "end": "Volgens de dienstregeling geen vertrekken meer tot {t}",
     "limit": "Vraag uw AI-assistent met ViaFrei naar verdere vertrektijden",
     "refreshed": "Gegevens bijgewerkt, lijst opnieuw geladen",
-    "failed": "Kon niet worden geladen – open opnieuw om het nog eens te proberen"
+    "failed": "Kon niet worden geladen – open opnieuw om het nog eens te proberen",
+    "listNext": "Volgende {k} ({a}–{b} van {n})",
+    "listShow": "Toon meldingen {a}–{b}",
+    "listEnd": "Einde van de lijst ({n} meldingen)",
+    "listLoaded": "{k} meldingen extra geladen"
   },
   "fuelRefresh": {
     "refreshed": "De prijzen zijn zojuist opnieuw opgevraagd.",

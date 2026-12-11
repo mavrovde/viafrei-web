@@ -9,7 +9,7 @@ import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import type { ApiGetPath, ApiParams } from "../api/client.js";
 import { metaOf, type Attribution, type NowMeta } from "../home/germany-now.js";
 import { adapterLine, creditLine, looseNotes, type RenderContext } from "../home/tiles-render.js";
-import { dateTimeFormat } from "../lib/intl-formats.js";
+import { dateTimeFormat, relativeTimeFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
 import type { Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
@@ -76,6 +76,14 @@ export function berlinWhen(lang: Lang, d: Date, now: Date): string {
       ? { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }
       : { timeZone: "Europe/Berlin", day: "numeric", month: "short", ...(day(d).slice(0, 4) === day(now).slice(0, 4) ? {} : { year: "numeric" }), hour: "2-digit", minute: "2-digit" };
   return dateTimeFormat(TAGS[lang], opts).format(d);
+}
+
+/** The main app's `berlinWhenDay`: yesterday by its word, else `berlinWhen`. */
+export function berlinWhenDay(lang: Lang, d: Date, now: Date): string {
+  const day = (x: Date): number => Date.parse(`${dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(x)}T00:00:00Z`);
+  if ((day(d) - day(now)) / 86_400_000 !== -1) return berlinWhen(lang, d, now);
+  const word = relativeTimeFormat(TAGS[lang], { numeric: "auto" }).format(-1, "day");
+  return `${word}, ${dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(d)}`;
 }
 
 /** The context the home's credit lines are written in (`tiles-render.ts`), for a block's answer. */

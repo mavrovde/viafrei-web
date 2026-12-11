@@ -195,7 +195,11 @@
       "title": "{road} {exit}: kø, vejarbejde, spærringer nu – ViaFrei",
       "plain": "{road} {exit}: spærringer, kø og vejarbejde ved dette tilslutningsanlæg, live fra motorvejsoperatøren.",
       "introNow": "{junction} ({road}) – meldt nu: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand})."
+      "introQuiet": "{junction} ({road}) – lige nu er intet meldt ({stand}).",
+      "nav": "Langs {road}",
+      "prev": "Forrige: {junction}",
+      "next": "Næste: {junction}",
+      "whole": "Hele {road}"
     },
     "cards": {
       "kind": {
@@ -278,6 +282,20 @@
       "more": "Flere grunde i listerne nedenfor: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Grunde",
+      "how": {
+        "head": "Sådan fastsættes trafiklyset",
+        "red": "Rød ved totalspærring af kørebanen, en spøgelsesbilist, genstande, personer eller dyr på vejen, en ulykke med spærring, en vejrvarsel på niveau {red} eller en kø med {m} minutters forsinkelse eller mere.",
+        "yellow": "Gul ved en kortere kø, vejarbejde med indsnævring, en anden trafikadvarsel, en vejrvarsel på niveau {yellow}, glat føre i vejvejrsprognosen, en spærret til- eller frakørsel — eller når en kilde mangler eller er forældet.",
+        "green": "Grøn kun, når intet af dette er meldt, og meldingerne fra Autobahn GmbH, varslerne fra Deutscher Wetterdienst og, for hver delstat i området, en egen kilde fra politiet er aktuelle. Grøn er ingen garanti for fri vej.",
+        "position": "Med din position tæller alt inden for den valgte radius langs motorvejen, der ligger foran dig i den valgte kørselsretning; det, der ligger bag dig eller på den modsatte kørebane, tæller ikke. Er du mere end {km} fra motorvejen, regnes der fra det nærmeste tilslutningsanlæg.",
+        "read": "Læst: Autobahn GmbH (spærringer, køer, trafikadvarsler, vejarbejde), trafikmeldinger fra politi og delstater (for de delstater, vi har en egen kilde for), broernes tilstand i Slesvig-Holsten og Deutscher Wetterdienst (varsler, vejvejr).",
+        "notRead": "Ingen farve fra: omkørsler, grænseovergange, lastbilnet, parkering og opladning. En delstat uden aktuel egen kilde fra politiet holder lyset på gul."
+      },
+      "pos": {
+        "here": "ved din position",
+        "ahead": "{km} foran dig",
+        "away": "{km} væk"
+      },
       "sight": {
         "autobahnStale": "Begrænset sigt: meldingerne fra Autobahn GmbH er måske forældede (pr. {t})",
         "autobahnMissing": "Begrænset sigt: meldingerne fra Autobahn GmbH kan ikke læses lige nu"
@@ -308,6 +326,7 @@
       "note": "Den anden motorvejs trafiklys er det, dens egen side viser for dette kryds, efter samme regel; gråt betyder, at vi ikke har læst det lige nu.",
       "connects": "forbundet med {roads}",
       "relatedHead": "Forbundet uden motorvejskryds",
+      "relatedRows": "Afgreninger og afbrydelser",
       "relatedLink": "{road} på dette sted",
       "spur": "afgrener fra {road} ved {junction}",
       "joins": "{road} begynder eller ender på den ved {junction}",
@@ -1561,6 +1580,7 @@
     "indexTitle": "De 16 tyske delstater: motorveje nu",
     "indexDescription": "Alle 16 tyske delstater med meldingerne på deres motorveje, status {stand}.",
     "indexLead": "De 16 tyske delstater, hver med sin egen side: motorvejene nu, de største byer og nabodelstaterne.",
+    "indexMap": "Kort over de 16 delstater, hver med sin lampe",
     "indexNothing": "intet meldt",
     "firstLine": "Motorveje i {land}: {counts}",
     "roads": "Veje",
@@ -1781,7 +1801,11 @@
     "end": "Ingen flere afgange før {t} ifølge køreplanen",
     "limit": "Spørg din AI-assistent med ViaFrei om flere afgange",
     "refreshed": "Data opdateret, listen genindlæst",
-    "failed": "Kunne ikke indlæses – åbn igen for at prøve igen"
+    "failed": "Kunne ikke indlæses – åbn igen for at prøve igen",
+    "listNext": "Næste {k} ({a}–{b} af {n})",
+    "listShow": "Vis meddelelser {a}–{b}",
+    "listEnd": "Slut på listen ({n} meddelelser)",
+    "listLoaded": "{k} meddelelser mere indlæst"
   },
   "fuelRefresh": {
     "refreshed": "Priserne er netop blevet hentet på ny.",

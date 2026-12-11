@@ -599,7 +599,9 @@ export type FuelNational = {
   readonly grades: readonly FuelNationalGrade[];
   /** The window the prices are from, in seconds (`data.windowSeconds`); null: the first grade's observed span. */
   readonly windowSeconds: number | null;
-  readonly attribution: readonly string[];
+  /** The credit lines in the answer's order (`meta.attribution`), each with its licence text and source from `meta.credits`. */
+  readonly attribution: readonly { readonly text: string; readonly licenceUrl: string | null; readonly sourceUrl: string | null }[];
+  /** Where the prices' line links (`meta.attributionUrl`). */
   readonly attributionUrl: string | null;
   readonly purpose: string | null;
   readonly generatedAt: string;
@@ -635,8 +637,13 @@ export function fuelNationalTile(lang: Lang, n: FuelNational | null): Rendered {
   // the board's credit (R6, today's `creditLine`): each line linked, the MTS-K note in the same element, `credit--fuel`,
   // so the tile never folds away from its source (FS5)
   const note = n.purpose === null ? "" : ` <span class="credit__note">${s(n.purpose)}</span>`;
+  // each line links its source (the prices' line the answer's `attributionUrl`) and, when its licence owes one, the licence text
   const creditHtml = n.attribution
-    .map((a, i) => String(creditFrame({ body: raw(link === null ? s(a) : `<a href="${s(link)}" rel="license noopener noreferrer">${s(a)}</a>`), after: raw(i === 0 ? note : ""), ...(i === 0 && note !== "" ? { modifier: "credit--fuel" } : {}) })))
+    .map((a, i) => {
+      const href = i === 0 ? link : https(a.sourceUrl) ? a.sourceUrl : null;
+      const licence = https(a.licenceUrl) ? ` · <a class="credit__licence" href="${s(a.licenceUrl)}" rel="license noopener noreferrer" lang="${lang}">${s(tt(lang, "tile.licenceText"))}</a>` : "";
+      return String(creditFrame({ body: raw(href === null ? s(a.text) : `<a href="${s(href)}" rel="license noopener noreferrer">${s(a.text)}</a>`), after: raw(licence + (i === 0 ? note : "")), ...(i === 0 && note !== "" ? { modifier: "credit--fuel" } : {}) }));
+    })
     .join("");
   const r = section("fuel", c, { title, outcome: "ok", state: "ok", seen: null, figure: { value: euro(lang, first.cheapestEur), unit: HOME_COPY[lang].fuelWords?.grades[first.grade] ?? first.grade }, body, credits: [], creditHtml });
   return { ...r, credits: ["tankerkoenig"] };

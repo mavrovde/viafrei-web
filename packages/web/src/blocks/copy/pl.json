@@ -213,7 +213,11 @@
       "title": "{road} {exit}: korki, roboty, zamknięcia teraz – ViaFrei",
       "plain": "{road} {exit}: zamknięcia, korki i roboty drogowe przy tym węźle, na żywo od operatora autostrad.",
       "introNow": "{junction} ({road}) – teraz zgłoszono: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – obecnie brak zgłoszeń ({stand})."
+      "introQuiet": "{junction} ({road}) – obecnie brak zgłoszeń ({stand}).",
+      "nav": "Wzdłuż autostrady {road}",
+      "prev": "Poprzedni: {junction}",
+      "next": "Następny: {junction}",
+      "whole": "Cała autostrada {road}"
     },
     "cards": {
       "kind": {
@@ -298,6 +302,20 @@
       "more": "Kolejne powody na listach poniżej: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Powody",
+      "how": {
+        "head": "Jak ustalamy kolor świateł",
+        "red": "Czerwone przy całkowitym zamknięciu jezdni, kierowcy jadącym pod prąd, przedmiotach, ludziach lub zwierzętach na jezdni, wypadku z zamknięciem, ostrzeżeniu pogodowym stopnia {red} albo korku z opóźnieniem od {m} minut.",
+        "yellow": "Żółte przy krótszym korku, robotach drogowych ze zwężeniem, innym ostrzeżeniu drogowym, ostrzeżeniu pogodowym stopnia {yellow}, śliskiej nawierzchni według prognozy pogody drogowej, zamkniętym wjeździe lub zjeździe — albo gdy brakuje źródła lub jest nieaktualne.",
+        "green": "Zielone tylko wtedy, gdy nic z tego nie zgłoszono, a komunikaty Autobahn GmbH, ostrzeżenia Deutscher Wetterdienst i dla każdego kraju związkowego w obszarze własne źródło policji są aktualne. Zielone nie jest gwarancją przejezdnej drogi.",
+        "position": "Przy Twojej pozycji liczy się wszystko w wybranym promieniu wzdłuż autostrady, co leży przed Tobą w wybranym kierunku jazdy; to, co jest za Tobą lub na przeciwnej jezdni, się nie liczy. W odległości ponad {km} od autostrady liczymy od najbliższego węzła.",
+        "read": "Odczytujemy: Autobahn GmbH (zamknięcia, korki, ostrzeżenia drogowe, roboty drogowe), komunikaty policji i krajów związkowych (dla krajów, dla których mamy własne źródło), stan mostów w Szlezwiku-Holsztynie oraz Deutscher Wetterdienst (ostrzeżenia, pogoda drogowa).",
+        "notRead": "Bez wpływu na kolor: objazdy, przejścia graniczne, sieci dla ciężarówek, parkowanie i ładowanie. Kraj związkowy bez aktualnego własnego źródła policji utrzymuje światło na żółtym."
+      },
+      "pos": {
+        "here": "w Twoim położeniu",
+        "ahead": "{km} przed Tobą",
+        "away": "{km} stąd"
+      },
       "sight": {
         "autobahnStale": "Ograniczona widoczność: komunikaty Autobahn GmbH mogą być nieaktualne (stan {t})",
         "autobahnMissing": "Ograniczona widoczność: komunikaty Autobahn GmbH są chwilowo nieczytelne"
@@ -332,6 +350,7 @@
       "note": "Sygnalizator drugiej autostrady to ten, który dla tego węzła pokazuje jej własna strona, według tej samej zasady; szary oznacza, że właśnie go nie odczytaliśmy.",
       "connects": "połączona z {roads}",
       "relatedHead": "Połączone bez węzła",
+      "relatedRows": "Odgałęzienia i przerwy",
       "relatedLink": "{road} w tym miejscu",
       "spur": "odgałęzia się od {road} przy {junction}",
       "joins": "{road} zaczyna się lub kończy na niej przy {junction}",
@@ -1641,6 +1660,7 @@
     "indexTitle": "16 krajów związkowych Niemiec: autostrady teraz",
     "indexDescription": "Wszystkie 16 krajów związkowych ze zgłoszeniami na ich autostradach, stan na {stand}.",
     "indexLead": "16 krajów związkowych Niemiec, każdy z własną stroną: autostrady teraz, największe miasta i sąsiednie kraje związkowe.",
+    "indexMap": "Mapa 16 krajów związkowych, każdy z własnym sygnalizatorem",
     "indexNothing": "nic nie zgłoszono",
     "firstLine": "Autostrady w {land}: {counts}",
     "roads": "Drogi",
@@ -1863,7 +1883,11 @@
     "end": "Według rozkładu brak kolejnych odjazdów do {t}",
     "limit": "O kolejne odjazdy zapytaj swojego asystenta AI z ViaFrei",
     "refreshed": "Dane zaktualizowane, lista wczytana ponownie",
-    "failed": "Nie udało się wczytać – otwórz ponownie, aby spróbować jeszcze raz"
+    "failed": "Nie udało się wczytać – otwórz ponownie, aby spróbować jeszcze raz",
+    "listNext": "Następne {k} ({a}–{b} z {n})",
+    "listShow": "Pokaż wpisy {a}–{b}",
+    "listEnd": "Koniec listy (wpisów: {n})",
+    "listLoaded": "Wczytano kolejne wpisy: {k}"
   },
   "fuelRefresh": {
     "refreshed": "Ceny zostały właśnie pobrane ponownie.",

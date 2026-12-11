@@ -169,12 +169,16 @@ describe("the fuel tile: GET /v1/fuel/national", () => {
       const { url } = await apiAt();
       const tile = sectionById(await home("de", url), "tile-fuel") ?? "";
       expect(tile).toMatch(PRICE);
-      // one credit element: the register's line, linked, and the MTS-K note in it (R6), each word for word
+      // the prices' credit element: the register's line, linked, its licence text, and the MTS-K note in it (R6), each
+      // word for word; then the gazetteer's line for the towns (the answer's `meta.attribution`, prices first)
       const credits = [...tile.matchAll(/<p class="credit[^"]*"[^>]*>[\s\S]*?<\/p>/gu)].map((m) => m[0]);
-      expect(credits).toHaveLength(1);
+      expect(credits).toHaveLength(2);
       expect(credits[0]).toMatch(/^<p class="credit credit--fuel" lang="de">/u);
       expect(plain(/<a [^>]*>([\s\S]*?)<\/a>/u.exec(credits[0]!)?.[1] ?? "")).toBe(CREDIT);
+      expect(credits[0]).toContain('class="credit__licence" href="https://creativecommons.org/licenses/by/4.0/"');
       expect(plain(/<span class="credit__note">([\s\S]*?)<\/span>/u.exec(credits[0]!)?.[1] ?? "")).toBe(MTSK);
+      expect(plain(credits[1]!)).toMatch(/^Verwaltungseinheiten: © BKG/u);
+      expect(credits[1]).toContain('class="credit__licence" href="https://www.govdata.de/dl-de/by-2-0"');
       expect(plain(/<p class="fuel-nat__window">[\s\S]*?<\/p>/u.exec(tile)?.[0] ?? "")).toBe("12.873 mit Preis aus den letzten 60 min");
     });
 

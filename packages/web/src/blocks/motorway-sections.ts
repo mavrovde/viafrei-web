@@ -34,8 +34,9 @@ import { amenityLabel, FAST_KW, type fastChargingOf, type truckSpaceOf } from ".
 import { distanceText } from "./place-fuel.js";
 import { aheadBehind, youMapLegendHtml, youMapSvg, type PageYou } from "./motorway-you.js";
 import { roadGaps } from "./motorway-first.js";
-import { junctionLinkHtml, junctionNameHtml } from "./junction-name.js";
+import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
 import { facilityName } from "./motorway-around.js";
+import { contextSources, OVERVIEW_LABELS_MAX, OVERVIEW_MIN_POPULATION, renderContext, type MapTown } from "./map-context.js";
 
 /** A junction of the road, as `listMotorways` states it. */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -71,10 +72,6 @@ const exitHref = (lang: Lang, road: string, j: RoadJunction): string => motorway
 // The map
 // ---------------------------------------------------------------------------
 
-/** The frame's margin around the road's points, as a share of its larger side. */
-const MAP_PAD = 0.06;
-/** The smallest side of the frame, km: a short road still shows its surroundings. */
-const MAP_MIN_KM = 40;
 
 type MarkKind = "closure" | "roadworks" | "jam";
 const MARK_OF: Readonly<Record<PlacedReport["card"], MarkKind | null>> = { closures: "closure", roadworks: "roadworks", jams: "jam", warnings: null };
@@ -93,6 +90,8 @@ export type RoadMapInput = {
   readonly roadWeather?: BlockRead | null;
   /** The DWD warnings on the road (`listMotorwayWeatherWarnings`): those in force are a mark on the line (M25). */
   readonly warnings?: BlockRead | null;
+  /** The towns of the map's context (`getMapTowns`, the overview's): named on the map, credited when drawn. */
+  readonly towns?: BlockRead | null;
 };
 
 type FramePoint = { readonly x: number; readonly y: number };
@@ -105,7 +104,7 @@ const DWD_SUMMARY = alteredLineOf("dwd_warnings");
  * names (each end the line's point nearest its junction), as runs of the line's points — a single point a dot. The
  * warning's own point stands in for a warning with no stretch. Only the line's points are marked: never a warn cell.
  */
-export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings: BlockRead | null | undefined): string {
+export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings: BlockRead | null | undefined, shown: (p: FramePoint) => boolean = () => true): string {
   if (warnings === null || warnings === undefined || !isObj(warnings.data) || !Array.isArray(warnings.data["warnings"])) return "";
   const flat = chains.flat();
   if (flat.length === 0) return "";
@@ -141,7 +140,8 @@ export function warnedPath(chains: readonly (readonly FramePoint[])[], warnings:
       run = [];
     };
     for (const q of chain) {
-      if (warned.has(k)) run.push(q);
+      // in a radius's frame only the points it shows (today's `shown`), so the legend keys no mark off the map
+      if (warned.has(k) && shown(q)) run.push(q);
       else flush();
       k += 1;
     }
@@ -207,13 +207,9 @@ export function scaleKm(widthKm: number): number {
 }
 
 /** At most this many context labels on the road's map (today's `OVERVIEW_LABELS_MAX`). */
-export const MAP_LABELS_MAX = 40;
-/** A label's width per character and its padding, as a share of its font size (today's `CTX_CHAR_EM`, `CTX_PAD_EM`). */
-const CHAR_EM = 0.6;
-const PAD_EM = 0.3;
+export const MAP_LABELS_MAX = OVERVIEW_LABELS_MAX;
 type Rect = { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number };
 const overlaps = (a: Rect, b: Rect): boolean => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-const within = (a: Rect, f: Rect): boolean => a.x0 >= f.x0 && a.x1 <= f.x1 && a.y0 >= f.y0 && a.y1 <= f.y1;
 const pointBox = (p: { readonly x: number; readonly y: number }, half: number): Rect => ({ x0: p.x - half, y0: p.y - half, x1: p.x + half, y1: p.y + half });
 
 /**
@@ -242,48 +238,44 @@ export function placeDelayLabels(marks: readonly { readonly x: number; readonly 
   return taken;
 }
 
-/** The other motorways of the lines answer as one path (the road's own left out). */
-function otherRoads(lines: BlockRead, road: string): string {
-  const features = listOf(objOf(lines.data)?.["features"]).filter((f) => objOf(objOf(f)?.["properties"])?.["road"] !== road);
-  return [...pathsOf({ features }).values()].join("");
+/** The other motorways' runs (the lines read), by road, this road left out: the context's network. */
+function networkOf(lines: BlockRead, road: string): ReadonlyMap<string, readonly (readonly FramePoint[])[]> {
+  const out = new Map<string, readonly (readonly FramePoint[])[]>();
+  for (const [r, d] of pathsOf(lines.data)) if (r !== road && d !== "") out.set(r, chainsOfPath(d));
+  return out;
 }
 
 /**
- * The map's context, as today's overview draws it (its `renderContext`, overview mode): the other motorways thin under
- * the line, the scale bar and the north arrow (our own drawing), and each Land's name inside the frame (VG2500), kept
- * clear of the line, the marks, the scale and the arrow, at most `MAP_LABELS_MAX`.
+ * The towns of `getMapTowns` (GN250 Gemeinden, the largest first, as GeoJSON points) in the map's frame. The answer
+ * ranks by population without stating it, and it was asked for the overview's towns alone (`min_population`), so each
+ * keeps its rank as a figure at or above `OVERVIEW_MIN_POPULATION` (the context draws them in that order). None when
+ * the read failed or holds no feature collection.
  */
-function mapContextOf(vb: { readonly x: number; readonly y: number; readonly w: number; readonly h: number }, u: number, roads: string, avoid: readonly Rect[]): { readonly under: string; readonly over: string } {
-  const under = roads === "" ? "" : `<g class="mwc-roads" aria-hidden="true"><path d="${roads}" stroke-width="${r1(u * 0.35)}"/></g>`;
-  const taken: Rect[] = [...avoid];
-  const km = scaleKm(vb.w);
-  const sx = vb.x + u * 2.5;
-  const sy = vb.y + vb.h - u * 2.5;
-  const tick = u * 0.9;
-  const fs = u * 1.6;
-  const kmText = km >= 1 ? String(km) : String(Math.round(km * 10) / 10);
-  const scale = `<g class="mwc-scale" aria-hidden="true"><path d="M${r1(sx)} ${r1(sy - tick)}v${r1(tick)}h${r1(km)}v${r1(-tick)}"/><text x="${r1(sx)}" y="${r1(sy - tick - u * 0.5)}" font-size="${r1(fs)}">${kmText} km</text></g>`;
-  taken.push({ x0: sx - u, y0: sy - tick - u * 0.5 - fs * 1.3, x1: sx + Math.max(km, 6 * fs * CHAR_EM) + u, y1: sy + u });
-  const nx = vb.x + u * 3;
-  const ny = vb.y + u * 3.5;
-  const north = `<g class="mwc-north" aria-hidden="true"><path d="M${r1(nx)} ${r1(ny - u * 2)}L${r1(nx + u)} ${r1(ny + u)}L${r1(nx)} ${r1(ny + u * 0.3)}L${r1(nx - u)} ${r1(ny + u)}Z"/></g>`;
-  taken.push({ x0: nx - u * 1.5, y0: ny - u * 2.5, x1: nx + u * 1.5, y1: ny + u * 1.5 });
-  const size = u * 1.7;
-  const frame: Rect = { x0: vb.x + u * 0.5, y0: vb.y + u * 0.5, x1: vb.x + vb.w - u * 0.5, y1: vb.y + vb.h - u * 0.5 };
-  const placed: string[] = [];
-  for (const l of VG2500.lands) {
-    if (placed.length >= MAP_LABELS_MAX) break;
-    if (l.x < vb.x || l.x > vb.x + vb.w || l.y < vb.y || l.y > vb.y + vb.h) continue;
-    const y = l.y + size * 0.35;
-    const half = ([...l.name].length * size * CHAR_EM) / 2;
-    const pad = size * PAD_EM;
-    const box: Rect = { x0: l.x - half - pad, y0: y - size - pad, x1: l.x + half + pad, y1: y + size * 0.25 + pad };
-    if (!within(box, frame) || taken.some((t) => overlaps(t, box))) continue;
-    taken.push(box);
-    placed.push(`<text x="${r1(l.x)}" y="${r1(y)}" font-size="${r1(size)}">${esc(l.name)}</text>`);
-  }
-  const lands = placed.length === 0 ? "" : `<g class="mwc-lands" translate="no">${placed.join("")}</g>`;
-  return { under, over: scale + north + lands };
+export function townsOf(r: BlockRead | null | undefined): readonly MapTown[] {
+  const features = listOf(objOf(r?.data)?.["features"]);
+  return features.flatMap((f, i): MapTown[] => {
+    const g = objOf(objOf(f)?.["geometry"]);
+    const c = listOf(g?.["coordinates"]);
+    const name = objOf(objOf(f)?.["properties"])?.["name"];
+    if (typeof name !== "string" || name.trim() === "" || typeof c[0] !== "number" || typeof c[1] !== "number") return [];
+    return [{ name: name.trim(), ...frameOf(c[1], c[0]), pop: OVERVIEW_MIN_POPULATION + features.length - i }];
+  });
+}
+
+/**
+ * The road's own frame (0.11.7's `viewBoxOf`): its line's extent with a margin, at least 60 km across; a north-south
+ * road a portrait box, an east-west one a landscape box (never thinner than 3:4). Germany whole when nothing is drawn.
+ */
+function roadFrame(pts: readonly FramePoint[]): { readonly x: number; readonly y: number; readonly w: number; readonly h: number } {
+  if (pts.length === 0) return { x: 0, y: 0, w: VG2500.width, h: VG2500.height };
+  const x0 = Math.min(...pts.map((p) => p.x));
+  const x1 = Math.max(...pts.map((p) => p.x));
+  const y0 = Math.min(...pts.map((p) => p.y));
+  const y1 = Math.max(...pts.map((p) => p.y));
+  const size = Math.max(60, x1 - x0, y1 - y0) * 1.12;
+  const w = Math.max(size * (x1 - x0 >= y1 - y0 ? 1 : 0.75), x1 - x0 + 20);
+  const h = Math.max(size * (y1 - y0 > x1 - x0 ? 1 : 0.75), y1 - y0 + 20);
+  return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
 }
 
 /**
@@ -306,6 +298,26 @@ function chainsOfPath(d: string): FramePoint[][] {
     .filter((run) => run.length > 0);
 }
 
+/** The around block's margin round its radius (0.11.7's `AROUND_MARGIN`). */
+const RADIUS_MARGIN = 0.1;
+
+/**
+ * The radius's frame (0.11.7's `aroundBox`): a square round the anchor, the radius plus its margin each way; off the
+ * road widened to hold the position too. Frame units (km).
+ */
+function radiusFrame(you: PageYou): { readonly x: number; readonly y: number; readonly w: number; readonly h: number } {
+  const c = frameOf(you.anchor.lat, you.anchor.lon);
+  const km = you.radiusM / 1000;
+  const half = km * (1 + RADIUS_MARGIN);
+  let [x0, y0, x1, y1] = [c.x - half, c.y - half, c.x + half, c.y + half];
+  if (!you.onRoad) {
+    const y = frameOf(you.at.lat, you.at.lon);
+    const pad = km * RADIUS_MARGIN;
+    [x0, y0, x1, y1] = [Math.min(x0, y.x - pad), Math.min(y0, y.y - pad), Math.max(x1, y.x + pad), Math.max(y1, y.y + pad)];
+  }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
 export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date): string {
   const { lines, junctions, reports, cond } = i;
   if (lines === null) return "";
@@ -316,27 +328,25 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const chains = chainsOfPath(d);
   const pts = chains.flat();
   const jp = js.map((j) => frameOf(j.lat, j.lon));
-  const all = [...pts, ...jp];
-  const x0 = Math.min(...all.map((p) => p.x));
-  const x1 = Math.max(...all.map((p) => p.x));
-  const y0 = Math.min(...all.map((p) => p.y));
-  const y1 = Math.max(...all.map((p) => p.y));
-  const side = Math.max(x1 - x0, y1 - y0, MAP_MIN_KM);
-  const pad = side * MAP_PAD;
-  const w = Math.max(x1 - x0, MAP_MIN_KM) + 2 * pad;
-  const h = Math.max(y1 - y0, MAP_MIN_KM) + 2 * pad;
-  const vb = { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
-  const u = Math.max(w, h) / 110;
+  // with a position the map is drawn in the radius's frame (0.11.7's `aroundBox`), else the road's own box
+  const zoom = i.you == null ? null : radiusFrame(i.you);
+  const vb = zoom ?? roadFrame(pts.length === 0 ? jp : pts);
+  const u = Math.max(vb.w, vb.h) / 110;
+  // in the radius's frame a point is drawn (and keyed in the legend) only where the frame shows it
+  const shown = (p: FramePoint): boolean => zoom === null || (p.x >= zoom.x && p.x <= zoom.x + zoom.w && p.y >= zoom.y && p.y <= zoom.y + zoom.h);
   const marks = reports.flatMap((r) => {
     const k = MARK_OF[r.card];
-    return k === null || r.s.location === null ? [] : [{ r, k, p: frameOf(r.s.location.lat, r.s.location.lon) }];
+    if (k === null || r.s.location === null) return [];
+    const p = frameOf(r.s.location.lat, r.s.location.lon);
+    return shown(p) ? [{ r, k, p }] : [];
   });
   const of = (k: MarkKind): typeof marks => marks.filter((m) => m.k === k);
   const dot = (p: { readonly x: number; readonly y: number }): string => `M${r1(p.x)} ${r1(p.y)}h0`;
   const first = jp[0];
   const last = jp.at(-1);
-  const layer = pointMarks(lang, i);
-  const warnD = warnedPath(chains, i.warnings);
+  const all0 = pointMarks(lang, i);
+  const layer = { parking: all0.parking.filter((m) => shown(m.p)), charging: all0.charging.filter((m) => shown(m.p)), weather: all0.weather.filter((m) => shown(m.p)) };
+  const warnD = warnedPath(chains, i.warnings, shown);
   // D13: with a direction the stretch ahead of the person and behind them shaded (off the road, cut at the entry)
   const cut = i.you == null ? null : i.you.entry !== null && !i.you.onRoad ? i.you.entry.j : i.you.anchor;
   const sides = i.you == null || cut === null ? null : aheadBehind(chains, frameOf(cut.lat, cut.lon), i.you.dir);
@@ -347,7 +357,9 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     u,
   );
   const avoid = [...pts.map((p) => pointBox(p, u * 0.6)), ...marks.map((m) => pointBox(m.p, u * 1.2)), ...delays.map((l) => l.box)];
-  const ctx = mapContextOf(vb, u, otherRoads(lines, road), avoid);
+  // #984: the context (the Land names, the Großstädte of `getMapTowns`, the other motorways, the scale and the north
+  // arrow), as 0.11.7's overview draws it (`renderContext`), its labels kept clear of the line and the marks
+  const ctx = renderContext({ vb, u, mode: "overview", road, context: { towns: townsOf(i.towns), network: networkOf(lines, road) }, avoid });
   const dots = (cls: string, ms: readonly PointMark[], size: number): string[] => (ms.length === 0 ? [] : [`<path class="${cls}" d="${ms.map((m) => dot(m.p)).join("")}" stroke-width="${r1(u * size)}"/>`]);
   const parts = [
     `<path class="mw-land" d="${VG2500.outline}"/>`,
@@ -382,7 +394,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   // the reports' links last: an SVG has no z-index, and a report's target must lie above a site's at the same spot
   // 2.4.8 (#1085 AC 2): every mark whose row this render holds links to it; a row the page does not render, no link
   const linkable = i.linkable ?? ((): boolean => true);
-  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].filter((m) => linkable(m.anchor)).map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.map((m) => linkOf(m.r.anchor, `${esc(word[m.k])}${markWhere(m.r.s)}`, m.p))];
+  const links = [...[...layer.parking, ...layer.charging, ...layer.weather].filter((m) => linkable(m.anchor)).map((m) => linkOf(m.anchor, m.label, m.p)), ...marks.filter((m) => linkable(m.r.anchor)).map((m) => linkOf(m.r.anchor, `${esc(word[m.k])}${markWhere(m.r.s)}`, m.p))];
   const stand = fill(c.stand, { t: berlinWhen(lang, atOf(cond), now) });
   const counted = (t: string, n: number): string => `${t} (${String(n)})`;
   const kinds = (["closure", "roadworks", "jam"] as const).filter((k) => of(k).length > 0);
@@ -421,6 +433,8 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
   const layerCredits = (r: BlockRead | null | undefined, ms: readonly PointMark[], all = false): string[] => (r === undefined || r === null || ms.length === 0 ? [] : creditsOf(lang, r, (a) => all || ms.some((m) => m.family === a.family)));
   const credits = [
     ...creditsOf(lang, lines, () => true),
+    // the towns' GN250 line exactly when towns are drawn (M32)
+    ...(i.towns == null || !ctx.drawn.includes("mwc-towns") ? [] : creditsOf(lang, i.towns, (a) => contextSources(ctx.drawn).includes(a.family))),
     ...creditsOf(lang, cond, (a) => drawnFamilies.has(a.family)),
     ...layerCredits(i.parking, layer.parking),
     ...layerCredits(i.charging, layer.charging),
@@ -432,7 +446,7 @@ export function roadMapHtml(lang: Lang, road: string, i: RoadMapInput, now: Date
     .join("");
   // F4b (today's `gapsHtml`): each break of the line, named from the junctions on either side of it
   const gaps = roadGaps(lines, road, js);
-  const gapName = (j: RoadJunction): string => junctionNameHtml(lang, j.name);
+  const gapName = (j: RoadJunction): string => junctionNameHtml(lang, wholeJunction(j));
   const gapsHtml = gaps.length === 0 ? "" : `<ul class="motorway__gaps">${gaps.map((g) => `<li>${esc(fill(c.gap, { a: "\u0000a", b: "\u0000b" })).replace("\u0000a", () => gapName(g.a)).replace("\u0000b", () => gapName(g.b))}</li>`).join("")}</ul>`;
   return (
     `<figure class="motorway__map" aria-labelledby="mw-map-h">` +
@@ -618,7 +632,7 @@ export function faqHtml(lang: Lang, road: string, counts: RoadCounts, junctions:
     if (x.count === 0) return `${dt}<dd>${fillHtml(x.no, { road: nameHtml(road) }, { stand })}</dd>`;
     const at = junctionsOf(junctions ?? [], reports, x.card)
       .slice(0, FAQ_JUNCTIONS_MAX)
-      .map((j) => junctionLinkHtml(lang, j.name, exitHref(lang, road, j)));
+      .map((j) => junctionLinkHtml(lang, wholeJunction(j), exitHref(lang, road, j)));
     const where = at.length === 0 ? "" : ` ${fillHtml(c.at, { list: at.join(", ") })}`;
     return `${dt}<dd>${fillHtml(x.yes, { road: nameHtml(road) }, { stand, counts: plural(lang, x.word, x.count) })}${where}</dd>`;
   });
@@ -779,7 +793,7 @@ function routeExample(lang: Lang, i: AskInput): QA[] {
   const road = nameHtml(i.road);
   const km = roadLengthKm(js);
   const along = km === null ? "" : ` ${esc(fill(c.aRouteKm, { km: distanceText(lang, km * 1000) }))}`;
-  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: junctionNameHtml(lang, a.name), b: junctionNameHtml(lang, b.name) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, source: sourceOf(i.list, "bast_lcl") }];
+  return [{ q: fillHtml(c.qRoute, { road }), a: fillHtml(c.aRoute, { road, a: junctionNameHtml(lang, wholeJunction(a)), b: junctionNameHtml(lang, wholeJunction(b)) }, { n: plural(lang, BLOCKS_COPY[lang].mw.page.n.junctions, js.length) }) + along, source: sourceOf(i.list, "bast_lcl") }];
 }
 
 /** One example: the question, the answer, its source line, and the connect note. */

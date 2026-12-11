@@ -376,7 +376,30 @@ describe("the index of the sixteen from the API", () => {
     expect(text(at(rows, 8))).toBe(`Bayern · Rot · ${BLOCKS_COPY.de.state.indexNothing}`);
     expect(one(at(rows, 4), "a").attrs["href"]).toBe("/de/state/nordrhein-westfalen");
     expect(a.html).not.toMatch(/data-title|data-description|data-robots|data-path/u);
-    expect(text(one(a.html, ".statepage__src"))).toMatch(/Autobahn GmbH/u);
+    // the page's sources: the map's (the BKG's VG2500), then the rows' (Autobahn GmbH)
+    const srcs = all(a.html, ".statepage__src").map((x) => text(x));
+    expect(srcs).toHaveLength(2);
+    expect(srcs[0]).toMatch(/BKG/u);
+    expect(srcs[1]).toMatch(/Autobahn GmbH/u);
+  });
+
+  it("#1182 AC 5: the map of the sixteen is sixteen links at their Länder, each named with its lamp in words", async () => {
+    for (const lang of LANGS) {
+      const a = await resolveStateIndexFromApi(lang, apiOf().api);
+      if (a.kind !== "page") throw new Error(a.kind);
+      const fig = one(a.html, "figure.stmap--index");
+      expect(one(fig, "svg").attrs["aria-label"], lang).toBe(BLOCKS_COPY[lang].state.indexMap);
+      const links = all(fig, "svg a");
+      expect(links.length, lang).toBe(16);
+      const rows = all(a.html, ".stateindex__row");
+      links.forEach((l, i) => {
+        // the same Land, page and lamp as its row in the list under the map
+        expect(l.attrs["href"], lang).toBe(one(at(rows, i), "a").attrs["href"]);
+        const lamp = /stateindex__row--([a-z]+)/u.exec(at(rows, i).attrs["class"] ?? "")?.[1] as keyof (typeof PAGE_HEAD_COPY)["de"]["lamp"];
+        expect(l.attrs["aria-label"], lang).toBe(`${text(one(at(rows, i), "a"))}: ${PAGE_HEAD_COPY[lang].lamp[lamp]}`);
+        expect(one(l, "circle").attrs["class"]).toBe(`stmap-lamp stmap-lamp--${lamp}`);
+      });
+    }
   });
 
   it("writes a Land that does not answer as unknown, today's API without counts, and 503 when none answers", async () => {

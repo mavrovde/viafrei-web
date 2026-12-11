@@ -204,7 +204,11 @@
       "title": "{road} {exit}: kolony, stavby, uzavírky teď – ViaFrei",
       "plain": "{road} {exit}: uzavírky, kolony a stavby u této křižovatky, živě od provozovatele dálnic.",
       "introNow": "{junction} ({road}) – teď hlášeno: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentálně nic nehlášeno ({stand})."
+      "introQuiet": "{junction} ({road}) – momentálně nic nehlášeno ({stand}).",
+      "nav": "Po dálnici {road}",
+      "prev": "Předchozí: {junction}",
+      "next": "Další: {junction}",
+      "whole": "Celá dálnice {road}"
     },
     "cards": {
       "kind": {
@@ -289,6 +293,20 @@
       "more": "Další důvody v seznamech níže: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Důvody",
+      "how": {
+        "head": "Jak určujeme barvu semaforu",
+        "red": "Červená při úplné uzavírce vozovky, řidiči jedoucím v protisměru, předmětech, lidech nebo zvířatech na vozovce, nehodě s uzavírkou, výstraze před počasím stupně {red} nebo koloně se zdržením od {m} minut.",
+        "yellow": "Žlutá při kratší koloně, pracích na silnici se zúžením, jiné dopravní výstraze, výstraze před počasím stupně {yellow}, kluzké vozovce podle předpovědi silničního počasí, uzavřeném nájezdu nebo sjezdu — nebo když zdroj chybí či je zastaralý.",
+        "green": "Zelená jen tehdy, když nic z toho není hlášeno a hlášení Autobahn GmbH, výstrahy Deutscher Wetterdienst a pro každou spolkovou zemi v oblasti vlastní zdroj policie jsou aktuální. Zelená není zárukou volné cesty.",
+        "position": "S vaší polohou se počítá vše ve zvoleném okruhu podél dálnice, co leží před vámi ve zvoleném směru jízdy; co je za vámi nebo na protější vozovce, se nepočítá. Ve vzdálenosti přes {km} od dálnice počítáme od nejbližší křižovatky.",
+        "read": "Načítáme: Autobahn GmbH (uzavírky, kolony, dopravní výstrahy, práce na silnici), dopravní hlášení policie a spolkových zemí (pro země, pro které máme vlastní zdroj), stav mostů ve Šlesvicku-Holštýnsku a Deutscher Wetterdienst (výstrahy, silniční počasí).",
+        "notRead": "Bez vlivu na barvu: objížďky, hraniční přechody, sítě pro nákladní vozidla, parkování a nabíjení. Spolková země bez aktuálního vlastního zdroje policie drží semafor na žluté."
+      },
+      "pos": {
+        "here": "ve vaší poloze",
+        "ahead": "{km} před vámi",
+        "away": "{km} odsud"
+      },
       "sight": {
         "autobahnStale": "Omezený přehled: hlášení Autobahn GmbH mohou být zastaralá (stav {t})",
         "autobahnMissing": "Omezený přehled: hlášení Autobahn GmbH teď nelze načíst"
@@ -323,6 +341,7 @@
       "note": "Semafor druhé dálnice je ten, který pro tuto křižovatku ukazuje její vlastní stránka, podle stejného pravidla; šedá znamená, že jsme ho právě nepřečetli.",
       "connects": "propojena s {roads}",
       "relatedHead": "Propojené bez křižovatky",
+      "relatedRows": "Odbočky a přerušení",
       "relatedLink": "{road} v tomto místě",
       "spur": "odbočuje z {road} u {junction}",
       "joins": "{road} na ní začíná nebo končí u {junction}",
@@ -1608,6 +1627,7 @@
     "indexTitle": "16 německých spolkových zemí: dálnice teď",
     "indexDescription": "Všech 16 spolkových zemí s hlášeními na jejich dálnicích, stav k {stand}.",
     "indexLead": "16 německých spolkových zemí, každá s vlastní stránkou: dálnice teď, největší města a sousední spolkové země.",
+    "indexMap": "Mapa 16 spolkových zemí, každá se svým semaforem",
     "indexNothing": "nic hlášeno",
     "firstLine": "Dálnice v {land}: {counts}",
     "roads": "Silnice",
@@ -1829,7 +1849,11 @@
     "end": "Podle jízdního řádu žádné další odjezdy do {t}",
     "limit": "Na další odjezdy se zeptejte svého AI asistenta s ViaFrei",
     "refreshed": "Data aktualizována, seznam znovu načten",
-    "failed": "Nepodařilo se načíst – pro nový pokus otevřete znovu"
+    "failed": "Nepodařilo se načíst – pro nový pokus otevřete znovu",
+    "listNext": "Dalších {k} ({a}–{b} z {n})",
+    "listShow": "Zobrazit záznamy {a}–{b}",
+    "listEnd": "Konec seznamu (záznamů: {n})",
+    "listLoaded": "Načteno dalších záznamů: {k}"
   },
   "fuelRefresh": {
     "refreshed": "Ceny byly právě znovu zjištěny.",

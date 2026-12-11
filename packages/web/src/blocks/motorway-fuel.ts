@@ -24,7 +24,7 @@ import { SETTINGS } from "../lib/settings.js";
 import { energyPath, isEnergySlug } from "../site/energy.js";
 import { MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
-import { berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhenDay, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill } from "./copy.js";
 import { addressText, fuelNoteHtml, priceText, rulingLinesOf } from "./place-fuel.js";
 
@@ -92,7 +92,7 @@ function stationRow(lang: Lang, s: MotorwayFuelStation, now: Date): string {
   if (s.prices.length === 0) return head + `<span class="pcard__fuelstate">${esc(f.noPrice)}</span>`;
   const rows = GRADE_ORDER.flatMap((g) => {
     const p = s.prices.find((x) => x.fuel === g);
-    return p === undefined ? [] : [`<tr><th scope="row">${esc(f.grades[g])}</th><td><span class="fuelst__price num">${esc(priceText(lang, p.priceEur))}</span> <span class="fuelst__seen">${esc(fill(c.priceAt, { t: berlinWhen(lang, p.reportedAt, now) }))}</span></td></tr>`];
+    return p === undefined ? [] : [`<tr><th scope="row">${esc(f.grades[g])}</th><td><span class="fuelst__price num">${esc(priceText(lang, p.priceEur))}</span> <span class="fuelst__seen">${esc(fill(c.priceAt, { t: berlinWhenDay(lang, p.reportedAt, now) }))}</span></td></tr>`];
   });
   return head + `<div class="fuelst__wrap"><table class="fuelst"><caption>${esc(fill(f.caption, { u: f.unit }))}</caption><tbody>${rows.join("")}</tbody></table></div>`;
 }
@@ -190,7 +190,10 @@ export async function motorwayFuelApiRoute(req: Request, o: MotorwayFuelApiOptio
     if (answer.state !== "fresh" && answer.state !== "stale") return null;
     const meta = metaOf(answer.envelope.meta);
     if (meta === null) return null;
-    return { data: answer.envelope.data, html: renderMotorwayFuelFromApi(lang, road, { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" }, o.now?.() ?? new Date()) };
+    const block: BlockRead = { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
+    // each price's time is told against the answer's own instant (as every block's, `atOf`): today's a clock time,
+    // yesterday's by its word, an older one with its day (0.11.7's `berlinWhenDay`)
+    return { data: answer.envelope.data, html: renderMotorwayFuelFromApi(lang, road, block, o.now?.() ?? atOf(block)) };
   };
   const first = await read();
   if (first?.html == null) return fuelAnswer(502, "");

@@ -25,6 +25,7 @@ import { BLOCKS_COPY, fill } from "./copy.js";
 import { mapLink } from "./map-app.js";
 import { apiLangOf } from "../api/client.js";
 import { metaOf } from "../home/germany-now.js";
+import { LIVE_MAP_READ_MS, ROAD_LIVE_MAP_ID, liveFrameOf, liveMapHtml, readLiveMapWithin, type LiveMapReads } from "./live-map.js";
 
 export const ROAD_SITUATIONS_PATH = "/v1/roads/{road}/situations" as const;
 /** Rows a road page reads, newest first (the main app's page bound). */
@@ -293,8 +294,22 @@ const PAGE_FIRST_CLOSE = "</div><!--/page-first-->";
 
 const day = (d: Date): string => d.toISOString().slice(0, 10);
 
+/**
+ * #1183 part 5: the live map cropped to the road's items (`liveFrameOf` their points): the motorways around it by their
+ * state now, with the toggles, the slider and the layers (the main app's `roadMapHtml`). "" with no item placed, no
+ * live map read or no motorway in the frame — no map and no heading.
+ */
+export function roadMapHtml(lang: Lang, m: Pick<RoadPageModel, "road" | "items">, live: LiveMapReads | null): string {
+  if (live === null) return "";
+  const frame = liveFrameOf(m.items.flatMap((i) => (i.lat === null || i.lon === null ? [] : [{ lat: i.lat, lon: i.lon }])));
+  if (frame === null) return "";
+  const title = `${m.road}: ${BLOCKS_COPY[lang].lmap.mapTitle}`;
+  const fig = liveMapHtml(lang, live, { id: ROAD_LIVE_MAP_ID, frame, title, heading: false });
+  return fig === "" ? "" : `<h2 class="roadpage__group" id="road-map">${esc(PAGE_HEAD_COPY[lang].map)}</h2>${fig}`;
+}
+
 /** The page's fragment, its head on the root (the main app's `renderRoadPage` contract). */
-export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel): string {
+export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, live: LiveMapReads | null = null): string {
   const c = BLOCKS_COPY[lang].road;
   const land = m.land === null ? null : landNameOf(lang, m.land);
   const now = m.at;
@@ -328,7 +343,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel): s
     ` data-title="${esc(title)}" data-description="${esc(description)}" data-robots="${robots}" data-road="${esc(m.road)}"` +
     (m.lastmod === null ? "" : ` data-lastmod="${day(m.lastmod)}"`) +
     (m.mainPlace === null || mainPath === null ? "" : ` data-place="${esc(m.mainPlace.name)}" data-place-path="${esc(mainPath)}"`);
-  return `<section class="roadpage" id="roadpage"${head}>${roadFirstHtml(lang, m)}<p class="lead roadpage__intro">${lead}</p>${summary}${groups}${more}${places}${sources}</section>`;
+  return `<section class="roadpage" id="roadpage"${head}>${roadFirstHtml(lang, m)}<p class="lead roadpage__intro">${lead}</p>${summary}${roadMapHtml(lang, m, live)}${groups}${more}${places}${sources}</section>`;
 }
 
 export type RoadRead = { readonly kind: "ok"; readonly html: string } | { readonly kind: "missing" } | { readonly kind: "failed" };
@@ -338,7 +353,12 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: {
   const q = roadQueryOf(id);
   if (q === null) return { kind: "missing" };
   const params = { road: q.road, limit: ROAD_SITUATIONS_READ, ...(q.state === null ? {} : { state: q.state }) };
-  const answer = await cache.get<unknown>(ROAD_SITUATIONS_PATH, params, { apiLang: apiLangOf(lang), ...(o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs }) });
+  const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  const answerP = cache.get<unknown>(ROAD_SITUATIONS_PATH, params, { apiLang: apiLangOf(lang), ...t });
+  // the live map's two reads, the index's, the Land's and the home's (kept and shared): asked after the road's own and
+  // beside it, dropped past the map's budget, never waited for by a page whose road read failed
+  const liveP = readLiveMapWithin(cache, lang, LIVE_MAP_READ_MS, t);
+  const answer = await answerP;
   // the API's 404 is no such road (the 404 page); a road no reading names is a 200 with an empty list, its page
   if (answer.state === "not-found") return { kind: "missing" };
   if (answer.state !== "fresh" && answer.state !== "stale") return { kind: "failed" };
@@ -346,7 +366,7 @@ export async function readRoadPage(cache: ApiCache, lang: Lang, id: string, o: {
   if (meta === null) return { kind: "failed" };
   const read: BlockRead = { data: answer.envelope.data, meta, heldMs: answer.ageMs, stale: answer.state === "stale" };
   const m = roadPageModel(read, o.now?.() ?? new Date(Date.parse(meta.generatedAt) + answer.ageMs));
-  return m === null ? { kind: "failed" } : { kind: "ok", html: renderRoadPage(lang, read, m) };
+  return m === null ? { kind: "failed" } : { kind: "ok", html: renderRoadPage(lang, read, m, await liveP) };
 }
 
 /**

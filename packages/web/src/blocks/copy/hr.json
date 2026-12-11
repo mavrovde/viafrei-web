@@ -204,7 +204,11 @@
       "title": "{road} {exit}: gužve, radovi, zatvaranja sada – ViaFrei",
       "plain": "{road} {exit}: zatvaranja, gužve i radovi na ovom čvoru, uživo od upravitelja autocesta.",
       "introNow": "{junction} ({road}) – sada prijavljeno: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – trenutačno ništa nije prijavljeno ({stand})."
+      "introQuiet": "{junction} ({road}) – trenutačno ništa nije prijavljeno ({stand}).",
+      "nav": "Duž autoceste {road}",
+      "prev": "Prethodni: {junction}",
+      "next": "Sljedeći: {junction}",
+      "whole": "Cijela autocesta {road}"
     },
     "cards": {
       "kind": {
@@ -288,6 +292,20 @@
       "more": "Još razloga u popisima ispod: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Razlozi",
+      "how": {
+        "head": "Kako se postavlja semafor",
+        "red": "Crveno za potpuno zatvaranje kolnika, vozača u suprotnom smjeru, predmete, osobe ili životinje na kolniku, prometnu nesreću sa zatvaranjem, upozorenje na vremenske uvjete stupnja {red} ili zastoj s kašnjenjem od {m} minuta ili više.",
+        "yellow": "Žuto za kraći zastoj, radove na cesti sa suženjem, drugo prometno upozorenje, upozorenje na vremenske uvjete stupnja {yellow}, sklizak kolnik prema cestovnoj vremenskoj prognozi, zatvoren ulaz ili izlaz — ili kad izvor nedostaje ili je zastario.",
+        "green": "Zeleno samo kad ništa od toga nije prijavljeno, a obavijesti Autobahn GmbH, upozorenja Deutscher Wetterdienst i, za svaku saveznu zemlju u području, vlastiti izvor policije ažurni su. Zeleno nije jamstvo da je cesta prohodna.",
+        "position": "S vašim položajem računa se sve u odabranom krugu uz autocestu što je ispred vas u odabranom smjeru; ono što je iza vas ili na suprotnom kolniku ne računa se. Više od {km} od autoceste računa se od najbližeg čvora.",
+        "read": "Čitamo: Autobahn GmbH (zatvaranja, zastoji, prometna upozorenja, radovi na cesti), prometne obavijesti policije i saveznih zemalja (za savezne zemlje za koje imamo vlastiti izvor), stanje mostova u Schleswig-Holsteinu i Deutscher Wetterdienst (upozorenja, vrijeme na cesti).",
+        "notRead": "Bez utjecaja na boju: obilaznice, granični prijelazi, mreže za kamione, parkiranje i punjenje. Savezna zemlja bez ažurnog vlastitog izvora policije drži semafor na žutom."
+      },
+      "pos": {
+        "here": "na vašem položaju",
+        "ahead": "{km} ispred vas",
+        "away": "udaljeno {km}"
+      },
       "sight": {
         "autobahnStale": "Ograničen pregled: obavijesti Autobahn GmbH možda su zastarjele (stanje {t})",
         "autobahnMissing": "Ograničen pregled: obavijesti Autobahn GmbH trenutačno nisu čitljive"
@@ -320,6 +338,7 @@
       "note": "Semafor druge autoceste je onaj koji za ovo čvorište prikazuje njezina vlastita stranica, po istom pravilu; sivo znači da ga upravo nismo pročitali.",
       "connects": "povezana s {roads}",
       "relatedHead": "Povezane bez čvorišta",
+      "relatedRows": "Odvojci i prekidi",
       "relatedLink": "{road} na ovom mjestu",
       "spur": "odvaja se od {road} kod {junction}",
       "joins": "{road} počinje ili završava na njoj kod {junction}",
@@ -1601,6 +1620,7 @@
     "indexTitle": "16 njemačkih saveznih zemalja: autoceste sada",
     "indexDescription": "Svih 16 njemačkih saveznih zemalja s prijavama na njihovim autocestama, stanje {stand}.",
     "indexLead": "16 njemačkih saveznih zemalja, svaka sa svojom stranicom: autoceste sada, najveći gradovi i susjedne savezne zemlje.",
+    "indexMap": "Karta 16 saveznih zemalja, svaka sa svojim semaforom",
     "indexNothing": "ništa prijavljeno",
     "firstLine": "Autoceste u {land}: {counts}",
     "roads": "Ceste",
@@ -1822,7 +1842,11 @@
     "end": "Prema voznom redu nema daljnjih polazaka do {t}",
     "limit": "Za daljnje polaske pitajte svog AI asistenta s ViaFrei",
     "refreshed": "Podaci ažurirani, popis ponovno učitan",
-    "failed": "Nije se moglo učitati – otvorite ponovno za novi pokušaj"
+    "failed": "Nije se moglo učitati – otvorite ponovno za novi pokušaj",
+    "listNext": "Sljedećih {k} ({a}–{b} od {n})",
+    "listShow": "Prikaži unose {a}–{b}",
+    "listEnd": "Kraj popisa (unosa: {n})",
+    "listLoaded": "Učitano još unosa: {k}"
   },
   "fuelRefresh": {
     "refreshed": "Cijene su upravo ponovno zatražene.",
