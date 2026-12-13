@@ -143,7 +143,7 @@ export function motorwayEvents(road: string): readonly EventRow[] {
     atA7 === undefined
       ? []
       : [{ road, kind: "closure", ext_id: "A1-eA7", title: "A1 | AK A1/A7 - Vollsperrung", subtitle: " Flensburg -> Füssen", abnormal_traffic_type: null, delay_s: null, lat: atA7.lat + 0.001, lon: atA7.lon + 0.001, avg_speed: null, segments: 1 }];
-  return [...closedAtA7, ...Array.from({ length: n }, (_, i) => ({ road, kind: i < jams ? "warning" : "closure", ext_id: `${road}-e${String(i)}`, title: `${road} | AS Musterstadt-Mitte ${String(i)} - AS Musterstadt-Süd ${String(i + 1)}`, subtitle: " Flensburg -> Füssen", abnormal_traffic_type: i < jams ? (i % 2 === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC") : null, delay_s: i < jams ? 900 + i * 300 : null, ...onLine(road, 30 + i * 9), avg_speed: i < jams ? "15" : null, segments: 1 }))];
+  return [...closedAtA7, ...Array.from({ length: n }, (_, i): EventRow => ({ road, kind: i < jams ? "warning" : "closure", ext_id: `${road}-e${String(i)}`, title: `${road} | AS Musterstadt-Mitte ${String(i)} - AS Musterstadt-Süd ${String(i + 1)}`, subtitle: " Flensburg -> Füssen", abnormal_traffic_type: i < jams ? (i % 2 === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC") : null, delay_s: i < jams ? 900 + i * 300 : null, ...onLine(road, 30 + i * 9), avg_speed: i < jams ? "15" : null, segments: 1 }))];
 }
 
 /** `motorwayPlanned`: the A7's six closures announced over the next days; every other road none. */
@@ -165,7 +165,7 @@ const WORLD_MEETS: readonly (readonly [string, string])[] = [["A1", "A7"]];
 const meetsOf = (road: string): readonly string[] => {
   const meeting = MOTORWAY_REGISTER.filter((r) => r !== A59);
   const i = meeting.indexOf(road as (typeof meeting)[number]);
-  const neighbours = i < 0 ? [] : [meeting[i - 1], meeting[i + 1]].filter((x): x is (typeof MOTORWAY_REGISTER)[number] => x !== undefined);
+  const neighbours = i < 0 ? [] : [meeting[i - 1], meeting[i + 1]].filter((x): x is (typeof meeting)[number] => x !== undefined);
   const named = WORLD_MEETS.flatMap(([a, b]) => (a === road ? [b] : b === road ? [a] : []));
   return [...neighbours, ...named.filter((x) => !(neighbours as readonly string[]).includes(x))];
 };

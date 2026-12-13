@@ -124,7 +124,7 @@ describe("#938 E1: a stop's next departures through /fragment/more, from viafrei
   it("without a script: the window's end closes the list; a read that fails leaves the fold and its link", async () => {
     const end = await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:6@${STOP}`, api(boards([AFTER])).o);
     expect(end).toContain('<p class="pcard__note pager__end">Keine weiteren Abfahrten bis 20:50 laut Fahrplan</p>');
-    const failed = api(() => problem(500));
+    const failed = api(() => problem(500, "internal"));
     const fold = departuresFold("de", AT, STOP, AFTER, 1);
     expect(await openDeparturesSteps(fold, `departures:2@${STOP}`, failed.o)).toBe(fold);
   });

@@ -166,8 +166,7 @@ const bodyOf = (req: IncomingMessage): Promise<string> =>
   });
 
 /** GET /v1/germany/now with the named topics answered as a read that failed: `unavailable`, no figures, no sources. */
-function withUnanswered(body: unknown, topics: readonly string[]): unknown {
-  if (typeof body !== "object" || body === null) return body;
+function withUnanswered(body: Envelope, topics: readonly string[]): Envelope {
   const data = (body as { readonly data?: { readonly topics?: Record<string, Record<string, unknown>> } }).data;
   if (data?.topics === undefined) return body;
   const all = { ...data.topics };

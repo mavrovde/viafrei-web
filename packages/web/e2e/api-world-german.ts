@@ -49,7 +49,8 @@ function notesInGerman(n: unknown): unknown {
   return out;
 }
 
-/** Every `meta.notes` and `meta.notesByFamily` of an answer (a bundle's cards too), its notes in German. */
+/** Every `meta.notes` and `meta.notesByFamily` of an answer (a bundle's cards too), its notes in German: the same shape, only note texts change. */
+export function inGerman<T>(body: T): T;
 export function inGerman(body: unknown): unknown {
   if (Array.isArray(body)) return body.map(inGerman);
   if (typeof body !== "object" || body === null) return body;

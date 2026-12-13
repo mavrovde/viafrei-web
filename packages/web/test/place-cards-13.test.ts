@@ -76,7 +76,7 @@ const cards = async (lang: Lang, o: Parameters<typeof createApiMock>[0] = {}, pl
 /** A held station catalogue that decides none of the stops' pages: each stop's page is linked, no notice. */
 const HELD_STATIONS: BlockRead = { data: { items: [] }, meta: { ...(snap("listStopBoards") as unknown as { meta: BlockRead["meta"] }).meta, attribution: [], notesByFamily: {} }, heldMs: 0, stale: false };
 /** A recorded parking answer listing no OpenStreetMap car park: a test of its own rows (the recording lists five around the Dom). */
-const noOsm = (e: Env): Env => ({ ...e, meta: { ...e.meta, around: { ...e.meta.around, osmCarParks: [] } } });
+const noOsm = (e: Env): Env => ({ ...e, meta: { ...e.meta, around: { ...(e.meta["around"] as Record<string, unknown>), osmCarParks: [] } } });
 const blockOf = (body: unknown, stale = false): BlockRead => {
   const e = body as { data: unknown; meta: BlockRead["meta"] };
   return { data: e.data, meta: { ...e.meta, notesByFamily: {} }, heldMs: 0, stale };
