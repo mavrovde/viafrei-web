@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { esc } from "@viafrei/design";
-import { aroundJunctionsOf, aroundMapSvg, aroundOf, junctionHtml, junctionText, type Around } from "../src/blocks/motorway-around.js";
+import { aroundJunctionsOf, aroundMapSvg, aroundOf, junctionHtml, junctionText, renderMotorwayAround, type Around, type AroundItem } from "../src/blocks/motorway-around.js";
 import { placeAmpelHtml, placeAmpelReason, placeFirstHtml } from "../src/blocks/place-cards.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { exampleOf } from "./api-mock.js";
@@ -38,6 +38,23 @@ describe("a junction's words: from its values, escaped once where written", () =
   it("a name holding a replacement pattern ($&) is written as given, never expanded", () => {
     expect(junctionHtml("en", { type: "AS", name: "Nord$&Süd" })).toContain("Nord$&amp;Süd");
     expect(junctionText("en", { type: "AS", name: "Nord$&Süd" })).toContain("Nord$&Süd");
+  });
+  it("the jam's last exit line keeps a name holding $& as given, never expanded", () => {
+    const a0 = aroundOf("A3", exampleOf("getMotorwayAround", "a3").data, aroundJunctionsOf(exampleOf("listMotorways").data, "A3"));
+    expect(a0).not.toBeNull();
+    const base = a0 as Around;
+    const j = { id: "j-1", type: "AS" as const, no: "5", name: "Nord$&Süd", lat: base.nearest.lat, lon: base.nearest.lon };
+    const item: AroundItem = {
+      kind: "jam", id: null, along: 0, name: null, metres: 500, side: null, j: null, lat: base.nearest.lat, lon: base.nearest.lon, situation: null,
+      jam: { where: "ahead", lastExit: 0, lastRest: null, toEndM: 1000, toEndMin: 2, weather: null, dark: false },
+    };
+    const a: Around = { ...base, junctions: [j], items: [item] };
+    const read = { data: null, meta: { requestId: "t", generatedAt: "2026-12-13T12:00:00Z", language: "en", asOf: "2026-12-13T12:00:00Z", attribution: [], notes: { condition: [], purpose: [] }, warnings: [], notesByFamily: {} }, heldMs: 0, stale: false } as unknown as BlockRead;
+    const html = renderMotorwayAround("en", a, { how: "manual", radius: { km: 5, fallback: false } }, read, new Date("2026-12-13T12:00:00Z"));
+    const jam = /<span class="mwa__jam">([\s\S]*?)<\/span>/u.exec(html)?.[1] ?? "";
+    expect(jam).toContain("Nord$&amp;Süd");
+    // the old plain-string replacement wrote the marker's own text where $& stood
+    expect(jam).not.toContain("Nord\u0000");
   });
 
   for (const name of TRICKY) {

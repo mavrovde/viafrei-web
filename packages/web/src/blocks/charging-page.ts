@@ -387,7 +387,7 @@ function chargingPowerLine(lang: Lang, s: Site): string {
   const power: string[] = [];
   if (maxKw !== null && cls !== null) {
     const kw = `<span class="evst__kw num">${esc(numberFormat(TAGS[lang], { maximumFractionDigits: 0 }).format(maxKw))}</span>`;
-    const upTo = esc(fill(k.upTo, { kw: "\u0000" })).replace("\u0000", kw);
+    const upTo = esc(fill(k.upTo, { kw: "\u0000" })).replace("\u0000", () => kw);
     power.push(`<span class="evst__max">${upTo}</span>`, `<span class="evst__class" translate="no">${POWER_CLASS_NAME[cls]}</span>`);
   }
   if (s.points.length > 0) power.push(`<span class="evst__pts">${esc(plural(lang, k.points, s.points.length))}</span>`);

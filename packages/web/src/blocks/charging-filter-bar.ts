@@ -337,6 +337,6 @@ function activeFiltersHtml(lang: Lang, v: ChargingView): string {
 /** No site of the circle matches (today's `chargingNoMatchHtml`): the sentence naming the filters, and the way back. */
 export function chargingNoMatchHtml(lang: Lang, v: ChargingView, anchor: string): string {
   const w = BLOCKS_COPY[lang].place.chargingFilter;
-  const sentence = esc(fill(w.noMatch, { d: distanceText(lang, v.radiusM), filters: "\u0000" })).replace("\u0000", activeFiltersHtml(lang, v));
+  const sentence = esc(fill(w.noMatch, { d: distanceText(lang, v.radiusM), filters: "\u0000" })).replace("\u0000", () => activeFiltersHtml(lang, v));
   return `<p class="pcard__note evf__none">${sentence} <a class="evf__reset" href="?#${esc(anchor)}" rel="nofollow">${esc(w.reset)}</a></p>`;
 }

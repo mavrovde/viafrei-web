@@ -271,7 +271,7 @@ function hitHtml(lang: Lang, road: string, h: Hit, slug: (j: RoadJunction) => st
   if (h.stand !== null) parts.push(`<span class="mws__stand">${esc(fill(c.stand, { t: berlinWhen(lang, h.stand, now) }))}</span>`);
   if (j !== undefined) {
     const name = `<span translate="no">${esc(j.name)}</span>`;
-    parts.push(`<a href="${esc(motorwayExitPath(lang, road, slug(j)))}">${esc(fill(c.stretch, { junction: "\u0000" })).replace("\u0000", name)}</a>`);
+    parts.push(`<a href="${esc(motorwayExitPath(lang, road, slug(j)))}">${esc(fill(c.stretch, { junction: "\u0000" })).replace("\u0000", () => name)}</a>`);
   }
   const map = h.at === null ? "" : mapLink(lang, h.at.lat, h.at.lon);
   if (map !== "") parts.push(map.replace(/^\s*·\s*/u, ""));
@@ -302,11 +302,11 @@ export function motorwaySearchHtml(lang: Lang, i: SearchInput, now: Date): strin
   const c = BLOCKS_COPY[lang].mw.search;
   const q = queryOf(i.find);
   const road = `<span translate="no">${esc(i.road)}</span>`;
-  const label = esc(fill(c.label, { road: "\u0000" })).replace("\u0000", road);
+  const label = esc(fill(c.label, { road: "\u0000" })).replace("\u0000", () => road);
   const js = i.junctions ?? [];
   const example = js.find((j) => /^AS\b/u.test(j.name) || j.kind === "AS" || j.kind === "junction") ?? js.find((j) => j.name !== "");
   const exampleName = (example?.name ?? i.road).replace(/^AS\s+/u, "");
-  const hint = esc(fill(c.hint, { junction: "\u0000" })).replace("\u0000", `<span translate="no">${esc(exampleName)}</span>`);
+  const hint = esc(fill(c.hint, { junction: "\u0000" })).replace("\u0000", () => `<span translate="no">${esc(exampleName)}</span>`);
   const action = motorwayPath(lang, i.road);
   const form =
     `<form class="mws__form" method="get" action="${esc(action)}#mw-search" role="search">` +

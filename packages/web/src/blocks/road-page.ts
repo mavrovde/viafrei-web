@@ -197,7 +197,7 @@ export function roadPageModel(read: BlockRead, at: Date): RoadPageModel | null {
 }
 
 const name = (s: string): string => `<span translate="no">${esc(s)}</span>`;
-const hole = (text: string, html: string): string => esc(text).replace("\u0000", html);
+const hole = (text: string, html: string): string => esc(text).replace("\u0000", () => html);
 const placeLink = (lang: Lang, p: RoadPlace): string => (p.slug === null ? name(p.name) : `<a href="${esc(placePath(lang, p.slug))}" translate="no">${esc(p.name)}</a>`);
 
 /** The sixteen Länder's ISO codes by key, for a Land's road's title. */
@@ -319,7 +319,7 @@ export function renderRoadPage(lang: Lang, read: BlockRead, m: RoadPageModel, li
   const title = roadPageTitle(lang, m);
   const description = pageDescription(lang, { kind: "road", name: m.road, land });
   const robots = m.indexable ? "index, follow" : "noindex, follow";
-  const lead = land === null ? hole(fill(c.lead, { road: "\u0000" }), name(m.road)) : esc(fill(c.leadLand, { road: "\u0000", land: "\u0001" })).replace("\u0000", name(m.road)).replace("\u0001", name(land));
+  const lead = land === null ? hole(fill(c.lead, { road: "\u0000" }), name(m.road)) : esc(fill(c.leadLand, { road: "\u0000", land: "\u0001" })).replace("\u0000", () => name(m.road)).replace("\u0001", name(land));
   const counts = roadPageCounts(lang, m.counts);
   const stand = `<span class="roadpage__stand">${esc(fill(c.stand, { t: berlinWhen(lang, now, now) }))}</span>`;
   const summary = counts === "" ? `<p class="roadpage__none">${hole(fill(c.none, { road: "\u0000" }), name(m.road))} ${stand}</p>` : `<p class="roadpage__counts">${esc(counts)} · ${stand}</p>`;

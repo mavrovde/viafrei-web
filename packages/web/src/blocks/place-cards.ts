@@ -488,7 +488,7 @@ const WATCHED: ReadonlySet<PlaceCardId> = new Set(["warnings", "stations", "road
 export function cardAskHtml(lang: Lang, id: PlaceCardId, place: string): string {
   const a = BLOCKS_COPY[lang].place.ask;
   const line = (q: string, modifier: string): string =>
-    `<p class="pcard__ask${modifier}"><span class="pcard__asklabel">${esc(a.label)}:</span> <q class="pcard__q">${esc(fill(q, { place: "\u0000" })).replace("\u0000", nameHtml(place))}</q></p>`;
+    `<p class="pcard__ask${modifier}"><span class="pcard__asklabel">${esc(a.label)}:</span> <q class="pcard__q">${esc(fill(q, { place: "\u0000" })).replace("\u0000", () => nameHtml(place))}</q></p>`;
   const watch = WATCHED.has(id) ? line(a.watch[id as keyof typeof a.watch], " pcard__ask--watch") : "";
   return line(a.q[id], "") + watch + connectNoteLineHtml(lang, "place");
 }
@@ -619,8 +619,8 @@ export function placeAmpelHtml(lang: Lang, label: string, roads: BlockRead | nul
     reasons.length === 0
       ? `<strong class="ampel__word">${esc(mw.lamp[w])}</strong> — ${esc(fill(mw.green, { t: berlinWhen(lang, at, now) }))}`
       : `<strong class="ampel__word">${esc(mw.lamp[w])}</strong>`;
-  const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", nameHtml(label));
-  const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", nameHtml(label));
+  const head = esc(fill(c.ampel.head, { place: "\u0000" })).replace("\u0000", () => nameHtml(label));
+  const scope = esc(fill(c.ampel.scope, { km: ring(lang, PLACE_RINGS_M.roads), place: "\u0000" })).replace("\u0000", () => nameHtml(label));
   const why = reasons.length === 0 ? "" : `<ol class="ampel__why" id="pampel-why" aria-label="${esc(mw.reasonsLabel)}">${reasons.map((x) => x.html).join("")}</ol>`;
   return `<div role="region" class="pcard pcard--${AMPEL_KIND[lamp]} ampel ampel--${w} place-ampel" id="place-ampel" aria-labelledby="pampel-h"><header class="pcard__head"><h3 class="pcard__title ampel__title" id="pampel-h">${head}</h3></header><div class="ampel__body">${ampelSvg(lang, lamp, "pampel", "pampel-line")}<div class="ampel__text"><p class="ampel__line" id="pampel-line">${line}</p><p class="motorway__note ampel__scope">${scope}</p>${why}</div></div>${placeMapFold(lang, placeMapHtml(lang, point, PLACE_RINGS_M.roads, marks, roads === null ? null : new Date(roads.meta.asOf ?? roads.meta.generatedAt), now))}</div>`;
 }
@@ -1574,7 +1574,7 @@ function neighbourState(lang: Lang, roads: readonly string[] | null, lamp: Lamp 
   if (roads === null) return "";
   if (roads.length === 0) return `<span class="pcard__sub mwp-state">${esc(fill(n.alongNone, { d: distanceText(lang, motorwayReachM(population)) }))}</span>`;
   const links = roads.map((x) => `<a href="${esc(motorwayPath(lang, x))}" translate="no">${esc(x)}</a>`).join(", ");
-  return `<span class="pcard__sub mwp-state">${esc(fill(n.along, { roads: "\u0000" })).replace("\u0000", links)} · ${lampHtml(lang, lamp)}</span>`;
+  return `<span class="pcard__sub mwp-state">${esc(fill(n.along, { roads: "\u0000" })).replace("\u0000", () => links)} · ${lampHtml(lang, lamp)}</span>`;
 }
 
 /** A neighbour's motorways; null when the answer holds no list of them (they were not read). */
@@ -1720,7 +1720,7 @@ function toolZoneSentence(lang: "de" | "en", e: ZoneEntry): string | null {
 }
 
 /** `copy` filled with the entry's name (as a name) and `d`, escaped. */
-const withName = (copy: string, name: string, d = ""): string => esc(fill(copy, { name: "\u0000", d })).replace("\u0000", nameHtml(name));
+const withName = (copy: string, name: string, d = ""): string => esc(fill(copy, { name: "\u0000", d })).replace("\u0000", () => nameHtml(name));
 
 /**
  * The entry's sentence (today's `rulesHtml`): a lifted zone says so and when, a zone whose data may not be passed on
@@ -1733,12 +1733,13 @@ function zoneEntryHtml(lang: Lang, e: ZoneEntry, liftedOn: string | null, pageSl
   const tool = lang === "de" || lang === "en" ? toolZoneSentence(lang, e) : null;
   if (tool !== null) return tool;
   // beyond German and English: the operative fact in the page's words, that a detail is open, and the source by name
-  const tail = (e.unconfirmed === null ? "" : ` ${esc(z.doubt)}`) + (e.source === null ? "" : ` ${esc(fill(z.source, { s: "\u0000" })).replace("\u0000", nameHtml(e.source))}`);
+  const source = e.source;
+  const tail = (e.unconfirmed === null ? "" : ` ${esc(z.doubt)}`) + (source === null ? "" : ` ${esc(fill(z.source, { s: "\u0000" })).replace("\u0000", () => nameHtml(source))}`);
   if (liftedOn !== null) return withName(z.lifted, e.name, zoneDay(lang, liftedOn)) + tail;
   if (!e.covered) return withName(z.excluded, e.name) + tail;
   if (e.plakette !== "green") return "";
   const link = pageSlug === null ? "" : `<a href="${esc(placePath("de", pageSlug))}" hreflang="de">${esc(z.extentLink)}</a>`;
-  const extent = lang === "de" || lang === "en" || link === "" ? "" : ` ${esc(fill(z.extent, { link: "\u0000" })).replace("\u0000", link)}`;
+  const extent = lang === "de" || lang === "en" || link === "" ? "" : ` ${esc(fill(z.extent, { link: "\u0000" })).replace("\u0000", () => link)}`;
   return withName(z.green, e.name) + extent + tail;
 }
 
@@ -1802,7 +1803,7 @@ function zoneSentencesOf(lang: Lang, data: Readonly<Record<string, unknown>>, at
 /** The zone block's question to an assistant, naming the place (or the entry's town), with the note on connecting one. */
 function zoneAskHtml(lang: Lang, asked: string | null): string {
   if (asked === null) return "";
-  const q = esc(fill(BLOCKS_COPY[lang].place.zone.ask, { place: "\u0000" })).replace("\u0000", nameHtml(asked));
+  const q = esc(fill(BLOCKS_COPY[lang].place.zone.ask, { place: "\u0000" })).replace("\u0000", () => nameHtml(asked));
   return `<p class="pcard__ask"><span class="pcard__asklabel">${esc(BLOCKS_COPY[lang].place.ask.label)}:</span> <q class="pcard__q">${q}</q></p>${connectNoteLineHtml(lang, "place")}`;
 }
 
@@ -1933,7 +1934,7 @@ export type PlaceOutside = { readonly place: string; readonly metres: number; re
  * credit of the location code list they come from.
  */
 export function outsideHtml(lang: Lang, o: PlaceOutside): string {
-  const lead = `<p class="place__outside-lead"><strong>${esc(t(lang, "place.outsideLead", { place: "\u0000", d: distanceText(lang, o.metres) })).replace("\u0000", nameHtml(o.place))}</strong></p>`;
+  const lead = `<p class="place__outside-lead"><strong>${esc(t(lang, "place.outsideLead", { place: "\u0000", d: distanceText(lang, o.metres) })).replace("\u0000", () => nameHtml(o.place))}</strong></p>`;
   const crossings = o.crossings ?? [];
   if (crossings.length === 0) return `<div class="place__outside">${lead}</div>`;
   const items = crossings
@@ -1950,7 +1951,7 @@ export function outsideHtml(lang: Lang, o: PlaceOutside): string {
 export function renderPlaceCards(lang: Lang, reads: PlaceCardReads, o: PlaceCardsOptions): string {
   const c = BLOCKS_COPY[lang].place;
   // the main app's two headings: a place's own cards ("Für Köln"), or the cards near a point ("In der Nähe von A2 …")
-  const heading = esc(fill(o.slug === null ? c.headingNear : c.heading, { place: "\u0000" })).replace("\u0000", nameHtml(o.label));
+  const heading = esc(fill(o.slug === null ? c.headingNear : c.heading, { place: "\u0000" })).replace("\u0000", () => nameHtml(o.label));
   const page = o.slug ?? o.pageSlug ?? null;
   const share = page === null ? "" : `<p class="place__share"><a class="place__page" href="${esc(placePath(lang, page))}">${esc(c.pageLink)}</a></p>`;
   // #1088 AC 3: each card's head names the place it was read for (on a point's cards, the Gemeinde's page links it)

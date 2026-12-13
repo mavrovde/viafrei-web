@@ -561,7 +561,7 @@ export function citiesCard(lang: Lang, road: string, r: BlockRead | null, now: D
     const j = isObj(t["exit"]) && typeof t["exit"]["id"] === "string" && typeof t["exit"]["name"] === "string" ? { id: t["exit"]["id"], name: t["exit"]["name"], number: typeof t["exit"]["number"] === "string" ? t["exit"]["number"] : null } : null;
     const exitM = typeof t["exitM"] === "number" ? t["exitM"] : null;
     const junction = j === null ? "" : `<a href="#${esc(junctionAnchor(j))}">${junctionNameHtml(lang, wholeJunction(j))}${j.number === null ? "" : ` (${nameHtml(j.number)})`}</a>`;
-    const exit = j === null || exitM === null ? "" : ` · ${esc(fill(c.cities.exit, { junction: "\u0000", km: distanceText(lang, exitM) })).replace("\u0000", junction)}`;
+    const exit = j === null || exitM === null ? "" : ` · ${esc(fill(c.cities.exit, { junction: "\u0000", km: distanceText(lang, exitM) })).replace("\u0000", () => junction)}`;
     const website = typeof t["website"] === "string" ? t["website"] : null;
     const web = website === null ? "" : ` · <a href="${esc(website)}" target="_blank" rel="noopener noreferrer external" class="mw-ext" aria-label="${esc(`${c.cities.website} ${name}, ${c.cities.external}`)}">${esc(c.cities.website)}<span class="mw-ext__mark" aria-hidden="true"> ↗</span></a>`;
     const at = isObj(t["location"]) ? t["location"] : null;
@@ -989,7 +989,7 @@ function liveCards(lang: Lang, d: Conditions, placed: readonly PlacedReport[], c
 function listsHtml(lang: Lang, road: string, cards: readonly string[], checkedAt: Date | null, now: Date): string {
   const laid = layoutCardsHtml(lang, cards, checkedAt, now);
   if (laid.html === "") return "";
-  return `<h2 class="motorway__h2" id="mw-lists">${esc(fill(BLOCKS_COPY[lang].mw.page.listsHead, { road: "\u0000" })).replace("\u0000", nameHtml(road))}</h2>${laid.html}`;
+  return `<h2 class="motorway__h2" id="mw-lists">${esc(fill(BLOCKS_COPY[lang].mw.page.listsHead, { road: "\u0000" })).replace("\u0000", () => nameHtml(road))}</h2>${laid.html}`;
 }
 
 /** An interchange's one address (#1110 item 1): the point GET /v1/motorways/{road}/exits/{exitId} names first, and the interchange's name. */

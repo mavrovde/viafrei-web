@@ -180,7 +180,7 @@ function hitHtml(lang: Lang, road: string, h: IndexHit): string {
   const href = esc(motorwayExitPath(lang, road, exitSlug({ no: h.number, name: h.name })));
   const name = `<span translate="no">${esc(h.name)}</span>`;
   const type = h.kind === "interchange" ? "AK" : h.kind === "triangle" ? "AD" : "AS";
-  const text = lang === "de" ? `<span translate="no">${esc(`${type} ${h.name}`)}</span>` : esc(tt(lang, type === "AS" ? "where.exit" : "where.interchange", { n: "\u0000" })).replace("\u0000", name);
+  const text = lang === "de" ? `<span translate="no">${esc(`${type} ${h.name}`)}</span>` : esc(tt(lang, type === "AS" ? "where.exit" : "where.interchange", { n: "\u0000" })).replace("\u0000", () => name);
   return `<a href="${href}">${text}</a>`;
 }
 

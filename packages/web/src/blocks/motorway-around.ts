@@ -310,7 +310,7 @@ function fillCopy(template: string, vars: Readonly<Record<string, string | numbe
 /** A template with HTML slots: the words escaped, the slots put in as given. */
 export const fillHtml = (t: string, vars: Record<string, string | number>, html: Record<string, string>): string => {
   let s = safe(fillCopy(t, { ...vars, ...Object.fromEntries(Object.keys(html).map((k, n) => [k, `\u0000${String(n)}`])) }));
-  Object.values(html).forEach((h, n) => (s = s.replace(`\u0000${String(n)}`, h)));
+  Object.values(html).forEach((h, n) => (s = s.replace(`\u0000${String(n)}`, () => h)));
   return s;
 };
 const nameHtml = (n: string): string => `<span translate="no">${safe(n)}</span>`;
@@ -613,7 +613,7 @@ function itemHtml(lang: Lang, a: Around, i: AroundItem, n: number): string {
     else if (x.where === "other") jam = safe(c.jamOther);
     else {
       const lj = x.lastExit === null ? undefined : a.junctions[x.lastExit];
-      const exit = lj === undefined ? safe(c.noExit) : safe(fillCopy(c.lastExit, { junction: "\u0000" })).replace("\u0000", junctionHtml(lang, lj));
+      const exit = lj === undefined ? safe(c.noExit) : safe(fillCopy(c.lastExit, { junction: "\u0000" })).replace("\u0000", () => junctionHtml(lang, lj));
       const rest = x.lastRest === null ? null : facilityName(lang, x.lastRest);
       jam = `${safe(fillCopy(c.jamAhead, { km: distanceText(lang, x.toEndM ?? 0), min: x.toEndMin ?? 0, v: REFERENCE_KMH }))} · ${exit}${rest === null ? "" : ` · ${safe(fillCopy(c.lastRest, { name: rest }))}`}`;
     }

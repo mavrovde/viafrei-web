@@ -278,7 +278,7 @@ export function departureRow(lang: Lang, d: Departure, now: Date, place: BoardTa
     dest === null
       ? `<span class="pcard__dest">–</span>`
       : isReplacementStopCode(dest)
-        ? `<span class="pcard__dest">${esc(fill(s.toReplacement, { d: "\u0000" })).replace("\u0000", titled(dest))}</span>`
+        ? `<span class="pcard__dest">${esc(fill(s.toReplacement, { d: "\u0000" })).replace("\u0000", () => titled(dest))}</span>`
         : `<span class="pcard__dest" translate="no" title="${esc(dest)}">${esc(dest)}</span>`;
   const said = pf === "" || place === null ? null : place(d);
   const platform = pf === "" ? "–" : said === null ? `<span translate="no">${esc(platformText(lang, d.travel, pf))}</span>` : `<span class="stlive__gleis" translate="no">${esc(said)}</span>`;

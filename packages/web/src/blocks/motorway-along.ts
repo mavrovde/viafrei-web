@@ -355,7 +355,7 @@ export function lorryOfferHtml(lang: Lang, dbs: readonly string[]): string {
     dbs.length === 1
       ? fill(l.odblOffer, { db: dbs.join(""), link: "\u0000" })
       : fill(l.odblOfferMany, { dbs: `${dbs.slice(0, -1).map(q).join(", ")} ${l.and} ${dbs.slice(-1).map(q).join("")}`, link: "\u0000" });
-  return `<p class="tile__licence">${esc(text).replace("\u0000", link)}</p>`;
+  return `<p class="tile__licence">${esc(text).replace("\u0000", () => link)}</p>`;
 }
 
 /**
