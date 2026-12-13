@@ -12,7 +12,8 @@ import { exampleOf } from "../test/api-mock.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { STATES } from "../src/site/states.js";
 import { exitSlug, slugify } from "../src/site/slug.js";
-import { catalogueJunctions, conditions, crossings, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, relatedOf } from "./api-world-motorway.js";
+import { catalogueJunctions, conditions, crossings, heavy, listMotorways, mapMotorways, motorwayAround, motorwayStates, motorwayCharging, motorwayParking, motorwayPlaces, MOTORWAY_REGISTER, productionScale, relatedOf } from "./api-world-motorway.js";
+import { scaledAlong, scaledBoard, scaledCarParks, scaledPlaces, scaledRoadWeather, scaledWeather } from "./api-world-scale.js";
 import { frameOf } from "../src/blocks/state-map.js";
 import { berlinRoads } from "./api-world-berlin.js";
 import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } from "./api-world-place.js";
@@ -129,6 +130,14 @@ const FUEL_BOARD = ((): { readonly data: unknown; readonly meta: Record<string, 
         : x;
   return { data: walk(board.data), meta: board.meta };
 })();
+
+/** The board at production scale (`scaledBoard`): each added station's town one of the world's places, as `FUEL_BOARD`'s are. */
+let fullBoard: { readonly data: unknown; readonly meta: Record<string, unknown> } | undefined;
+const FULL_BOARD = (): { readonly data: unknown; readonly meta: Record<string, unknown> } =>
+  (fullBoard ??= scaledBoard(FUEL_BOARD as { readonly data: unknown; readonly meta: Record<string, unknown> }, (k) => {
+    const p = POPULAR_PLACES[k % POPULAR_PLACES.length]!;
+    return { ags: p.ags, name: p.name, slug: slugify(p.name) };
+  }));
 
 type Recorded = { readonly meta: { readonly attribution: readonly { readonly family: string }[]; readonly notes: { readonly condition: readonly string[] } } };
 const recorded = (op: string): Recorded => JSON.parse(readFileSync(new URL(`../test/fixtures/api-snapshots/${op}.json`, import.meta.url), "utf8")) as Recorded;
@@ -276,7 +285,8 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   }
   // the fuel page's per-Land board: the recorded frame of the released answer (`test/fixtures/fuel-board.json`, its rows
   // synthetic), as the API serves it to the site key; the contract's example names no Tankerkönig credit row
-  if (path === "/v1/fuel/board") return { data: FUEL_BOARD.data, meta: FUEL_BOARD.meta };
+  // #1064: at production scale every Land holds its three stations, as production's board does
+  if (path === "/v1/fuel/board") return productionScale() ? { data: FULL_BOARD().data, meta: FULL_BOARD().meta } : { data: FUEL_BOARD.data, meta: FUEL_BOARD.meta };
   // the national fuel tile: the mock's prices, credited by the register's Tankerkönig row (its text is the answer's fuel line)
   if (path === "/v1/fuel/national") return { merge: true, data: {}, meta: { credits: attributionOf({ sources: ["tankerkoenig"] }) } };
   // the home's national answer: the example's, its jams tile answered
@@ -366,6 +376,18 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   if (mw !== null && !(MOTORWAY_REGISTER as readonly string[]).includes(mw[1]!)) return { status: 404, data: null };
   if (mw !== null && (MOTORWAY_REGISTER as readonly string[]).includes(mw[1]!)) {
     const road = mw[1]!;
+    // #1064: at production scale a heavy road's messages, detours, cameras, weather warnings, road-weather stations,
+    // OpenStreetMap car parks and towns are as many as production's cards held (`api-world-scale.ts`)
+    if (productionScale() && heavy(road)) {
+      if (mw[2] === "along") {
+        const a = scaledAlong(road, road !== "A7");
+        return { merge: true, data: a.data, meta: { attribution: a.attribution } };
+      }
+      if (mw[2] === "weather") return { merge: true, data: scaledWeather(road) };
+      if (mw[2] === "road-weather") return { merge: true, data: scaledRoadWeather(road) };
+      if (mw[2] === "car-parks") return { merge: true, data: scaledCarParks(road) };
+      if (mw[2] === "places") return { data: scaledPlaces(road, motorwayPlaces(road) ?? []), meta: { ...NO_NOTES, ...readNow(), attribution: attributionOf({ sources: ["bkg_gvisys"] }) } };
+    }
     // the read is the half-hourly check's, made just now as prod's is: its Stand is the request's own time, never the
     // contract example's recorded day (the shell renders on the real clock)
     if (mw[2] === "conditions") return { data: conditions(road, q), page: { limit: Number(q.get("limit") ?? "20"), hasMore: false, nextCursor: null }, meta: { ...NO_NOTES, asOf: new Date().toISOString(), generatedAt: new Date().toISOString() } };

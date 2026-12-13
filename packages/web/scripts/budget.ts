@@ -53,7 +53,7 @@
  *     shell started without production's `VF_MOTORWAY_AROUND`), and the A1,
  *     production's heaviest, was never measured. The motorway pages are now
  *     the A1 and the A7 at the fixture's PRODUCTION scale
- *     (the digest's fixture at production scale until the site left it; the API stand-in has no production scale yet),
+ *     (the API stand-in's world at production scale, `e2e/api-world-scale.ts`: each card's rows as many as the profile's),
  *     each without and with the
  *     IP rung, in every language (`motorwayPlan`).
  * And one defect (exit 1): a fuel page carrying an analytics script or the
@@ -373,8 +373,9 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = 18_900 + randomInt(90); // spreads parallel runs over ports; not a secret
-  // the site reads viafrei-api alone: its contract mock over HTTP
-  const api = await startApiStandIn();
+  // the site reads viafrei-api alone: its contract mock over HTTP, the world at production scale (#1064: the A1's and the
+  // A7's cards as full as production's profile, every Land of the fuel board with its three stations)
+  const api = await startApiStandIn({ scale: "production" });
   // the example answers the home carries (#744): the shell asks them of viafrei-mcp itself, here of the stub
   const mcp = await startMcpStub();
   const geoDir = mkdtempSync(join(tmpdir(), "vf-budget-geo-"));

@@ -5,6 +5,7 @@
  * operation that turns those rows into the contract's shape. The rows are the fixture's own; the converters add
  * nothing but what the contract derives from them (a junction's kind and kilometre, a road's lamp and counts).
  */
+import { readFileSync } from "node:fs";
 import { NOW } from "./fixture-world.js";
 import { POPULAR_PLACES } from "../src/site/places.js";
 import { MAP_TOWNS } from "./real-towns.js";
@@ -30,8 +31,23 @@ let PRODUCTION_SCALE = false;
 export function setMotorwayScale(production: boolean): void {
   PRODUCTION_SCALE = production;
 }
+/** Whether the world answers at production scale (`setMotorwayScale`): the motorway pages and the national fuel board. */
+export const productionScale = (): boolean => PRODUCTION_SCALE;
 /** The fixture's heavy motorways: the A7 always, the A1 too at production scale. */
-const heavy = (road: string): boolean => road === "A7" || (PRODUCTION_SCALE && road === "A1");
+export const heavy = (road: string): boolean => road === "A7" || (PRODUCTION_SCALE && road === "A1");
+/**
+ * #1064: production's per-card entry counts on its heaviest motorway pages (`test/fixtures/motorway-profile.json`, the
+ * page budget's floor): at production scale a heavy road's generated rows are this many per card, read there, never typed.
+ */
+export const MOTORWAY_PROFILE_CARDS: Readonly<Record<string, number>> = (JSON.parse(readFileSync(new URL("../test/fixtures/motorway-profile.json", import.meta.url), "utf8")) as { readonly cards: Record<string, number> }).cards;
+/**
+ * The motorway parking card's own caps (`PARKING_SHOWN` listed sites, `OSM_PARKING_SHOWN` OpenStreetMap car parks, in
+ * `src/blocks/motorway-layers.ts`), mirrored because the world must not load the site's blocks before the site does (their
+ * module cycle); `test/api-world.test.ts` holds them equal.
+ */
+export const PARKING_CARD_CAPS = { listed: 50, osm: 24 } as const;
+/** A road's count of a card: production's (the profile's) for a heavy road at production scale, else the e2e scale's `e2e`. */
+export const scaledCount = (road: string, card: string, e2e: number): number => (PRODUCTION_SCALE && heavy(road) ? (MOTORWAY_PROFILE_CARDS[card] ?? e2e) : e2e);
 
 // ---------------------------------------------------------------------------------------------------------------
 // The fixture's rows (verbatim at the e2e scale: `PRODUCTION_SCALE` false)
@@ -82,9 +98,11 @@ export function motorwayPoints(road: string): readonly PointRow[] {
     }));
   const n = pointCount(road);
   const gap = road === "A7" ? 160 : road === "A61" ? 18 : -1;
+  // at production scale a heavy road meets other motorways as often as production's does (its crossings card, #1061)
+  const dense = PRODUCTION_SCALE && heavy(road);
   const kindOf = (i: number): "junction" | "service" | "other" => ([0, 2, 4, 6].includes(i % 9) ? "junction" : i % 13 === 1 || i % 13 === 5 ? "service" : "other");
   return Array.from({ length: n }, (_, i) => ({
-    lcd: 20000 + i, tcd: kindOf(i) === "junction" ? 1 : 3, stcd: kindOf(i) === "service" ? 3 : kindOf(i) === "other" ? 8 : i % 7 === 0 ? 2 : 3, junction_no: kindOf(i) === "junction" ? String(i + 1) : null,
+    lcd: 20000 + i, tcd: kindOf(i) === "junction" ? 1 : 3, stcd: kindOf(i) === "service" ? 3 : kindOf(i) === "other" ? 8 : i % 7 === 0 || (dense && i % 5 === 0) ? 2 : 3, junction_no: kindOf(i) === "junction" ? String(i + 1) : null,
     name: kindOf(i) === "service" ? `Rastanlage Beispielwald ${String(i + 1)}` : kindOf(i) === "other" ? `Beispielfeld ${String(i + 1)}` : `${road === "A7" ? "Musterstadt" : "Beispielort"}-${["Nord", "Süd", "Ost", "West", "Mitte"][i % 5]!} ${String(i + 1)}`,
     neg_off_lcd: i === 0 || i === gap + 1 ? null : 20000 + i - 1, pos_off_lcd: i === n - 1 || i === gap ? null : 20000 + i + 1, ...courseAt(i, n),
     gemeinde_ags: i % 6 === 0 ? `0${String(1001000 + i)}` : null, town_ags: i % 12 === 0 ? townOf(i).ags : null, town_name: i % 12 === 0 ? townOf(i).name : null,
@@ -120,8 +138,8 @@ export function motorwayListing(road: string): readonly ListingRow[] {
   // at production scale a heavy road's sites lie ON its line, as the API's rows do (each at the point it is reported
   // at), so the page places every one at its junction (#1061); the e2e scale keeps the fixture's own positions
   const placed = (k: number, at: { readonly lat: number; readonly lon: number }): { readonly lat: number; readonly lon: number } => (PRODUCTION_SCALE && big ? onLine(road, k) : at);
-  const closures = big ? 6 : 1;
-  const works = big ? 40 : 4;
+  const closures = big ? scaledCount(road, "closures", 6) : 1;
+  const works = big ? scaledCount(road, "roadworks", 40) : 4;
   for (let i = 0; i < closures; i++) rows.push({ road, kind: "closure", ext_id: `${road}-c${String(i)}`, title: `${road} | AS Musterstadt-Nord ${String(i * 3)} - AS Musterstadt-Süd ${String(i * 3 + 1)}`, subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", ...(at0 !== null && i === 0 ? { lat: at0.lat, lon: at0.lon } : placed(i * 11 + 5, { lat: 53 - i * 0.3, lon: 9.8 })), is_blocked: "true", start_ts: ago(600 + i * 30), segments: 1 });
   for (let i = 0; i < works; i++) rows.push({ road, kind: "roadworks", ext_id: `${road}-w${String(i)}`, title: `${road} | AS Beispielort-West ${String(i)} - AS Beispielort-Ost ${String(i + 1)}`, subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", ...placed(i * 7 + 3, { lat: 54 - i * 0.15, lon: 9.6 }), is_blocked: "false", start_ts: ago(20_000 + i * 60), segments: 1 });
   return rows;
@@ -134,8 +152,8 @@ export function motorwayEvents(road: string): readonly EventRow[] {
   if (QUIET_ROADS.includes(road) || road === "A4") return [];
   if (road === A10)
     return [0, 1].map((i) => ({ road, kind: "warning", ext_id: `A10-e${String(i)}`, title: `A10 | AS Beispielort-Nord ${String(5 + i * 10)} - AS Beispielort-Süd ${String(6 + i * 10)}`, subtitle: " Berliner Ring", abnormal_traffic_type: i === 0 ? "STATIONARY_TRAFFIC" : "QUEUING_TRAFFIC", delay_s: 600 + i * 300, ...onLine(road, 5 + i * 10), avg_speed: "20", segments: 1 }));
-  const n = heavy(road) ? 10 : 2;
-  const jams = 2;
+  const jams = scaledCount(road, "jams", 2);
+  const n = heavy(road) ? jams + 8 : 2;
   // the A1 closed at the interchange it shares with the A7 (an event of the Autobahn GmbH, not its closure list, so
   // the road-wide summary keeps the A1 at no closure): the A7's crossings card and the A1's page there both judge it red
   const atA7 = road === "A1" ? interchangesOf("A7").find((x) => x.meets === "A1" && x.other !== undefined)?.other : undefined;
@@ -149,7 +167,7 @@ export function motorwayEvents(road: string): readonly EventRow[] {
 /** `motorwayPlanned`: the A7's six closures announced over the next days; every other road none. */
 export function motorwayPlanned(road: string): readonly ListingRow[] {
   if (!heavy(road)) return [];
-  return Array.from({ length: 6 }, (_, i) => ({
+  return Array.from({ length: scaledCount(road, "planned", 6) }, (_, i) => ({
     road, kind: "closure", ext_id: `${road}-p${String(i)}`, title: `${road} | AS Musterstadt-Nord ${String(40 + i * 7)} - AS Musterstadt-Süd ${String(41 + i * 7)}`,
     subtitle: i % 2 === 0 ? " Flensburg -> Füssen" : " Füssen -> Flensburg", lat: 52 - (i % 6) * 0.4, lon: 9.7, is_blocked: "false",
     start_ts: new Date(NOW.getTime() + (i + 1) * 20 * 3_600_000).toISOString(), segments: 1,
@@ -220,7 +238,7 @@ const stateOf = (p: PointRow): string | null => p.gemeinde_ags?.slice(0, 2) ?? n
 /** MotorwayJunction of a junction point. */
 const junctionOf = (p: PointRow) => ({ id: `lcl:${String(p.lcd)}`, number: p.junction_no, name: signed(p), kind: kindOf(p), state: stateOf(p), lat: p.lat, lon: p.lon });
 /** MotorwayExit: the junction with its kilometre and its order among the road's junctions. */
-const exitsOf = (road: string) => {
+export const exitsOf = (road: string) => {
   const points = motorwayPoints(road);
   const km = kmOf(points);
   return points.filter((p) => p.tcd === 1).map((p, i) => ({ ...junctionOf(p), km: km.get(p.lcd) ?? null, order: i + 1 }));
@@ -275,7 +293,13 @@ export function catalogueJunctions(road: string): readonly { readonly no: string
   return js.filter((p) => at.has(p.lcd)).map((p) => ({ no: p.junction_no!, name: p.name }));
 }
 
-const summaryOf = (road: string): SummaryRow => MOTORWAY_SUMMARY.find((s) => s.road === road) ?? summaryRow(road, 0, 0, 0, 0);
+/** A road's summary; at production scale a heavy road's counts are its generated rows' (the listing's, the events' jams). */
+const summaryOf = (road: string): SummaryRow => {
+  const row = MOTORWAY_SUMMARY.find((s) => s.road === road) ?? summaryRow(road, 0, 0, 0, 0);
+  if (!(PRODUCTION_SCALE && heavy(road))) return row;
+  const listing = motorwayListing(road);
+  return { ...row, closures: listing.filter((r) => r.kind === "closure").length, jams: motorwayEvents(road).filter((e) => e.kind === "warning").length, roadworks: listing.filter((r) => r.kind === "roadworks").length };
+};
 /** A road's Ampel from its summary: red with a closure, amber with a jam or warning, green otherwise. */
 const lampOf = (s: SummaryRow): "red" | "amber" | "green" => (s.closures > 0 ? "red" : s.jams + s.warnings > 0 ? "amber" : "green");
 const situationsOf = (s: SummaryRow): number => s.closures + s.jams + s.warnings + s.roadworks;
@@ -611,10 +635,14 @@ export function motorwayParking(road: string): readonly unknown[] {
     id, name, operator: null, kind, location: { lat: q.lat + 0.002, lon: q.lon - 0.002 }, distanceM: null, occupancy, termsRequired: false, sourceFamily: family,
     amenities: { present: [], absent: [] }, nearbyAmenities: [], alsoSourceFamilies: [], road: null, capacityTruck: truck,
   });
-  const shareAlike = [
-    sa("p:8001", "Truckpark Beispielfeld", "truck_parking", "park_trucklounge_static", { free: 14, total: 120, state: "free", observedAt: ago(6) }, 110),
-    sa("p:8002", "P+R Bahnhof Musterstadt", "park_and_ride", "park_nrw_pr", null, null),
-  ];
+  // at production scale a heavy road carries as many share-alike sites as production's parking card counts beside its
+  // listed rows and OpenStreetMap's car parks (`MOTORWAY_PROFILE_CARDS.parking`); the e2e scale keeps the fixture's two
+  const saN = PRODUCTION_SCALE && heavy(road) ? Math.max(2, (MOTORWAY_PROFILE_CARDS["parking"] ?? 0) - PARKING_CARD_CAPS.listed - PARKING_CARD_CAPS.osm) : 2;
+  const shareAlike = Array.from({ length: saN }, (_, k) =>
+    k % 2 === 0
+      ? sa(`p:${String(8001 + k)}`, k === 0 ? "Truckpark Beispielfeld" : `Truckpark Beispielfeld ${String(k)}`, "truck_parking", "park_trucklounge_static", { free: 14 - (k % 9), total: 120, state: "free", observedAt: ago(6) }, 110)
+      : sa(`p:${String(8001 + k)}`, k === 1 ? "P+R Bahnhof Musterstadt" : `P+R Bahnhof Musterstadt ${String(k)}`, "park_and_ride", "park_nrw_pr", null, null),
+  );
   return [...Array.from({ length: n }, (_, i) => {
     const p = pts[(i * 7) % pts.length]!;
     const car = i % 15 === 0;
