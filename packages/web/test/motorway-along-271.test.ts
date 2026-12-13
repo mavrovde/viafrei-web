@@ -9,6 +9,8 @@ import { all, classesIn, first, text } from "@viafrei/design/testing";
 import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
+import { sweepEntries } from "../e2e/entry-sweep.js";
+import { resolveMapApps } from "../src/blocks/map-app.js";
 import { alongCards, bordersCard, bridgesCard, camerasCard, coverageHtml, detoursCard, exitWaysHtml, lorryCard, lorryKindOf, lorryWhatHtml, messagesCard, MESSAGES_SHOWN, STANDING_SHOWN } from "../src/blocks/motorway-along.js";
 import { fetchMotorwayPageFromApi } from "../src/blocks/motorway-page.js";
 import { renderPlaceCards, LEZ_GREEN_PLAQUE, type PlaceCardReads } from "../src/blocks/place-cards.js";
@@ -44,6 +46,20 @@ describe("the messages card (listMotorwayAlong messages)", () => {
     const en = messagesCard("en", "A101", r, NOW);
     expect(first(en, "q")).toBeNull();
     expect(en).toContain(BLOCKS_COPY.en.mw.messages.wordingGerman);
+  });
+
+  it("a placed message carries its map links on its source line, as every entry does (#1061's sweep); one without a point has none", () => {
+    const base = (exampleOf<Envelope>("listMotorwayAlong", "messages").data["messages"] as { items: Record<string, unknown>[] }).items[0] ?? {};
+    const card = (item: Record<string, unknown>) => messagesCard("de", "A101", along("messages", { messages: { outcome: "ok", items: [item], detours: [], policeSight: [], toldByLand: 0, truncated: false } }), NOW);
+    // as a page serves it: the map-app slot resolved to the platform's link (the middleware, `resolveMapApps`)
+    const placed = resolveMapApps(card({ ...base, location: { lat: 52.5, lon: 13.4 } }), "other");
+    expect(all(placed, "#mw-m0 .entry__where a")).toHaveLength(1);
+    expect(sweepEntries(placed).placedNoMap).toEqual([]);
+    expect(all(placed, "#mw-m0 .entry__src a").map((a) => a.attrs["href"] ?? "")).toEqual([expect.stringContaining("openstreetmap.org/?mlat=52.50000&mlon=13.40000"), expect.stringContaining("google.com/maps/search/?api=1&query=52.50000%2C13.40000")]);
+    expect(all(placed, "#mw-m0 .entry__what a")).toEqual([]);
+    expect(text(first(placed, "#mw-m0 .entry__src") ?? { text: "" })).toMatch(/^Karte · Google Maps$/u);
+    const bare = card({ ...base, location: null });
+    expect(first(bare, "#mw-m0 .entry__src")).toBeNull();
   });
 
   it("caps the rows, counts the rest, says the relayed, the truncated, the delay, both directions, the folded copies and who else told it", () => {

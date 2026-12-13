@@ -154,7 +154,14 @@ async function borderCrossingsAt(lang: Lang, point: string, o: PlaceApiOptions):
 /** The cards around a point: its nearest Gemeinde's (`snap`: that Gemeinde's own page cards), `far` for none near. */
 async function pointCardsFromApi(lang: Lang, point: string, o: PlaceApiOptions): Promise<PlaceApiAnswer> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
-  const where = await o.cache.get<unknown>("/v1/location", { at: point }, { apiLang: apiLangOf(lang), ...t });
+  // #1166: one deadline for the cards, as the slug path's. The point is known before it is described, so its own cards
+  // are asked beside the description; only the Gemeinde's (its neighbouring towns, its zone) wait for its name, with what
+  // is left of the deadline then. A snapped point reads its Gemeinde's page cards instead.
+  const endsAt = Date.now() + (o.timeoutMs ?? API_MAX_TIMEOUT_MS);
+  // the description first and on the first lane, as the slug path's lookup: the cards asked beside it never hold it back
+  const described = o.cache.get<unknown>("/v1/location", { at: point }, { apiLang: apiLangOf(lang), first: true, ...t });
+  const cardReads = o.snap === true ? undefined : readPlaceCards(o.cache, lang, point, t);
+  const where = await described;
   if (where.state !== "fresh" && where.state !== "stale") return { kind: "failed" };
   const g = gemeindeOf(where.envelope.data, { nearest: true });
   if (g === null) {
@@ -167,7 +174,7 @@ async function pointCardsFromApi(lang: Lang, point: string, o: PlaceApiOptions):
     const r = await slugCardsFromApi(lang, g.slug, o);
     return r.kind === "place" ? { kind: "place", place: { ...r.place, ...outside } } : r;
   }
-  const area = await placeCardsArea(o.cache, lang, point, g.label, { ...t, place: g, ...(o.now === undefined ? {} : { now: o.now() }) });
+  const area = await placeCardsArea(o.cache, lang, point, g.label, { ...t, endsAt, place: g, ...(cardReads === undefined ? {} : { cardReads }), ...(o.now === undefined ? {} : { now: o.now() }) });
   if (area.kind !== "ok") return { kind: "failed" };
   return { kind: "place", place: { html: area.html, at: `pt:${point}`, label: g.label, point: true, ...outside } };
 }

@@ -2166,19 +2166,29 @@ export async function placeCardsArea(
     readonly outside?: PlaceOutside;
     /** #1081: the charging filter the page's address names (a station's page): the charging card's bar and choice. */
     readonly chargingFilter?: ChargingFilter;
+    /**
+     * #1166: where the caller's one deadline for these cards ends (epoch ms): every read here gets what is left of it,
+     * never a fresh `timeoutMs` of its own after the caller's earlier reads. Absent, each read has `timeoutMs`.
+     */
+    readonly endsAt?: number;
+    /** The point's own card reads (`readPlaceCards` at `at`), already asked by the caller beside its earlier reads. */
+    readonly cardReads?: Promise<PlaceCardReads>;
   } = {},
 ): Promise<ObjectArea> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
+  const left = (): { readonly timeoutMs?: number } => (o.endsAt === undefined ? t : { timeoutMs: Math.max(1, o.endsAt - Date.now()) });
   // the point's Gemeinde beside the cards' reads: the link by which the page's script reads the fuel card's prices, the
   // place whose neighbouring towns are listed and whose zone entry is read. `place`: the caller's own `describeLocation`
   // read of the same point (a station's, a charging site's), so the point is described once per page, or null for none;
   // else read here (a page's own point is kept, `SITE_CACHE_RULES`).
   const place = Promise.resolve(o.place === undefined ? gemeindeOfPoint(cache, lang, at, { ...t, nearest: true }) : o.place);
   const singleReads = async (): Promise<PlaceCardReads> => {
-    const aroundPoint = place.then((g) =>
-      Promise.all([g === null ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: g.slug }, t), readBlock(cache, lang, ZONE_PATH, zoneQuery(at, g?.label ?? null), t)]),
-    );
-    const [cardReads, [neighbours, zone]] = await Promise.all([readPlaceCards(cache, lang, at, t), aroundPoint]);
+    // the Gemeinde's own cards are asked once it is named, with what is left of the deadline then
+    const aroundPoint = place.then((g) => {
+      const l = left();
+      return Promise.all([g === null ? Promise.resolve(undefined) : readBlock(cache, lang, NEIGHBOURS_PATH, { placeId: g.slug }, l), readBlock(cache, lang, ZONE_PATH, zoneQuery(at, g?.label ?? null), l)]);
+    });
+    const [cardReads, [neighbours, zone]] = await Promise.all([o.cardReads ?? readPlaceCards(cache, lang, at, left()), aroundPoint]);
     return { ...cardReads, ...(neighbours === undefined ? {} : { neighbours }), zone };
   };
   const evReads = o.chargingFilter === undefined ? Promise.resolve(null) : placeChargingReads(cache, lang, at, o.chargingFilter, t);
@@ -2190,7 +2200,7 @@ export async function placeCardsArea(
   ]);
   // no card answered inside the deadline (a 5xx, a refusal, the deadline): the loading state, asked again by the page
   if (blockReads(reads).every((x) => x === null || x === undefined)) return { kind: "loading", html: areaLoading(lang) };
-  const stations = await stationLinksOf(cache, reads.stops, o.timeoutMs);
+  const stations = await stationLinksOf(cache, reads.stops, left().timeoutMs);
   return {
     kind: "ok",
     html: renderPlaceCards(lang, reads, { label, slug: null, now: placeCardsNow(reads, o.now ?? new Date()), ...(o.chargingFilter === undefined ? {} : { chargingFilter: placeChargingFilter(o.chargingFilter, reads.charging, ev) }), ...(o.open === undefined ? {} : { open: o.open }), ...(o.outside === undefined ? {} : { outside: o.outside }), ...(stations === undefined ? {} : { stations }), ...(fuel === undefined ? {} : { fuel }), ...(g === null ? {} : { pageSlug: g.slug, town: g.label }), ...(o.ownCharging === undefined ? {} : { ownCharging: o.ownCharging }), ...(o.ownStation === undefined ? {} : { ownStation: o.ownStation }) }),
