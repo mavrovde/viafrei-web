@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DESK_FROM_PX, DESK_JS, connectDesk, deskScript, homeDesk, placeDesk, roadDesk, stationDesk } from "../src/lib/desk.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
+import { HOME_LIVE_MAP_SLOT } from "../src/lib/live-map.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 
 const CSS = readFileSync(fileURLToPath(new URL("../src/styles/site.css", import.meta.url)), "utf8");
@@ -36,10 +37,12 @@ describe("#1180: what a desktop folds", () => {
     // the fuel tile is never named (FS5): it carries no fold of its own (`NationalBand`'s `folds`)
     expect(fold).not.toMatch(/fuel/u);
   });
-  it("the home's heat strip is the two most-affected lists, moved into the strip; the star and then the ask box go under each map", () => {
+  it("the home's heat strip is the two most-affected lists, moved into the strip, the live map's slot last; the star and then the ask box go under each map", () => {
     expect(homeDesk("de").move).toEqual([
       ["#now-roads > .now__widefold", "#desk-heat"],
       ["#now-rail > .now__widefold", "#desk-heat"],
+      // last: the figure the loader brings after the first paint moves nothing of the strip (a layout shift above the rail list)
+      [`#${HOME_LIVE_MAP_SLOT}`, "#desk-heat"],
     ]);
     expect(roadDesk("de").move).toEqual([["p.star", roadDesk("de").map], ["#desk-ask", roadDesk("de").map]]);
     expect(placeDesk("de").move).toEqual([["p.star", placeDesk("de").map], ["#desk-ask", placeDesk("de").map]]);
@@ -54,6 +57,21 @@ describe("#1180: what a desktop folds", () => {
       expect(roadDesk(lang).more, lang).toContain("{n}");
       expect(placeDesk(lang).more, lang).toBe(roadDesk(lang).more);
     }
+  });
+});
+
+describe("#1180: the dashboard's width from the first paint", () => {
+  const layout = (name: string): string => readFileSync(fileURLToPath(new URL(`../src/layouts/${name}.astro`, import.meta.url)), "utf8");
+  it("every layout that draws a dashboard says so to the shell, and the stylesheet reads the body's class, not the grid under it", () => {
+    // read from `body:has(.desk)`, the header widened once the grid was parsed: a layout shift of the whole header row
+    expect(CSS).not.toMatch(/:has\(\.desk\)/u);
+    expect(CSS).toMatch(/body\.has-desk \{ --max: /u);
+    for (const name of ["Home", "PlacePage", "MotorwayPage", "StationPage", "ConnectPage", "NewsPage"]) {
+      const src = layout(name);
+      expect(src, name).toMatch(/class="desk desk--/u);
+      expect(/<Base\b[^>]*\bdesk=\{true\}/u.test(src), `${name} passes desk`).toBe(true);
+    }
+    expect(layout("Base")).toContain('class={desk ? "has-desk" : undefined}');
   });
 });
 

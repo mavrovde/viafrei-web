@@ -81,7 +81,7 @@ const headerPlace = blockHeaderPlace(lang, { source: here.source, place: here.pl
 const sprite = here.place === null ? "" : iconSprite(here.place.html);
 ---
 
-<Base lang={lang} page="start" place={headerPlace} refresh={HOME_REFRESH_S} refreshTo={refreshTo} robots={filtered ? "noindex, follow, noarchive" : "noarchive"}>
+<Base lang={lang} page="start" desk={true} place={headerPlace} refresh={HOME_REFRESH_S} refreshTo={refreshTo} robots={filtered ? "noindex, follow, noarchive" : "noarchive"}>
   {/* #990: the h1 first, then the visitor's place ("Für <Ort>", local), then every national figure in one band ("Deutschland jetzt"), the questions, the news, and one "Loslegen" block */}
   {/* #1088: the place block in the first screen — the hero's head (tagline, pitch, connect), the place, then the hero's rest */}
   {/* #1180: from 1024 px a dashboard of three columns — the hero's head and the place on the left, the heat strip in the

@@ -94,7 +94,7 @@ const sprite = iconSprite(head.html + (area.kind === "ok" ? area.html : ""));
 const pageCss = (stationPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="stations" robots={variant || loading.static ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : undefined} dynamic={{ ...meta, path, alternates, jsonLd: stationJsonLd(lang, name, path, facts) }}>
+<Base lang={lang} page="stations" desk={true} robots={variant || loading.static ? (archive ? "noindex, follow, noarchive" : "noindex, follow") : archive ? "noarchive" : undefined} dynamic={{ ...meta, path, alternates, jsonLd: stationJsonLd(lang, name, path, facts) }}>
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={stationCrumbs(lang, name, path, facts)} />
   {/* #1180: from 1024 px a dashboard — the board and the station's cards on the left, the nearby stops' map sticky on the right */}

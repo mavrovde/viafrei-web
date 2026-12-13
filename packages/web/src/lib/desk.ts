@@ -31,6 +31,7 @@
  * id for the page's life); a section without one is a new element to the script and folds again.
  */
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
+import { HOME_LIVE_MAP_SLOT } from "./live-map.js";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { PLACE_CARD_IDS } from "./topic-filter.js";
@@ -173,6 +174,9 @@ export function homeDesk(lang: Lang): DeskConfig {
     move: [
       ["#now-roads > .now__widefold", "#desk-heat"],
       ["#now-rail > .now__widefold", "#desk-heat"],
+      // the national live map's slot last in the strip: the loader fills it after the first paint (#1183), and above
+      // the rail list its closed fold pushed that list ~78 px down, a layout shift; last, nothing of the strip moves
+      [`#${HOME_LIVE_MAP_SLOT}`, "#desk-heat"],
     ],
   };
 }
@@ -287,7 +291,9 @@ export const DESK_JS = `function (C) {
     });
     (C.move || []).forEach(function (m) {
       var b = document.querySelector(m[0]), into = document.querySelector(m[1]);
-      if (!b || !into || into.contains(b)) return;
+      // a block already a child of its target stays; one nested deeper (the home map's slot inside the roads
+      // list moved before it) is moved to the end of the target; never into a block of its own
+      if (!b || !into || b.parentNode === into || b.contains(into)) return;
       var mark = document.createComment("desk");
       b.before(mark);
       held.push([b, mark, m[1]]);

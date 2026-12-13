@@ -67,6 +67,7 @@ const headerPlace = blockHeaderPlace(lang, { source: "page", place, path: placeP
 <Base
   lang={lang}
   page="start"
+  desk={true}
   place={headerPlace}
   robots={opened || filtered ? "noindex, noarchive" : "noarchive"}
   dynamic={{ ...placeMeta(place.label, lang, placeNowOf(lifted.first), land), path: placePath(lang, slug), alternates, jsonLd: placeJsonLd(lang, place.label, placePath(lang, slug), land) }}
