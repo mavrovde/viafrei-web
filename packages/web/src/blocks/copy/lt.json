@@ -1096,7 +1096,16 @@
         "travelator": "Judantieji takai",
         "other": "Kiti įrenginiai"
       },
-      "outOfService": "neveikia"
+      "outOfService": "neveikia",
+      "punct": {
+        "share": "vėluojančių reisų: {late} iš {observed} ({pct} %) — {area}",
+        "skipped": "reisų, praleidžiančių stotelę: {n}",
+        "busTram": "Skaičiuojami autobusai ir tramvajai iš VRN realaus laiko duomenų; traukinių juose nėra.",
+        "withheld": "Šiuo metu nerodome dalies vietovei {area}: praneštų duomenų tam nepakanka.",
+        "window": "pastarosios 30 minučių, vėlavimu laikoma daugiau nei 5 minutės",
+        "kreis": "apskritis {n}",
+        "error": "Šiuo metu negalime pateikti vėluojančių reisų dalies."
+      }
     },
     "needs": {
       "lead": "Artimiausi {d} spinduliu, pagal OpenStreetMap",
@@ -1399,7 +1408,8 @@
       "heavyTransportNote": "Negabaritinių ir sunkiasvorių krovinių tinklas padeda teikiant paraišką VEMAGS sistemoje ir nėra leidimas: negabaritiniam ar sunkiasvoriam kroviniui reikia atskiro leidimo ar išimties (§ 29 Abs. 3, § 46 Abs. 1 StVO), ir galioja ženklai vietoje. Tinklas yra LBV dažniausiai reikalingų maršrutų rinkinys; jame nenurodyti leidžiami matmenys, masės ar ašių apkrovos, o maršrutą, kuriuo krovinys gali važiuoti, nustato jo leidimas.",
       "noneListed": "{km} km spinduliu ({who}) sunkvežimių ribojimų nenurodyta — tai nereiškia, kad jų nėra, galioja ženklai vietoje",
       "direction": "kryptis {dir}"
-    }
+    },
+    "badgeAttention": "Dėmesio"
   },
   "board": {
     "colTime": "Laikas",

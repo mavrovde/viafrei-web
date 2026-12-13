@@ -1096,7 +1096,16 @@
         "travelator": "Pohyblivé chodníky",
         "other": "Ďalšie zariadenia"
       },
-      "outOfService": "mimo prevádzky"
+      "outOfService": "mimo prevádzky",
+      "punct": {
+        "share": "meškajúce jazdy: {late} z {observed} ({pct} %) – {area}",
+        "skipped": "jazdy s vynechanou zastávkou: {n}",
+        "busTram": "Počítajú sa autobusy a električky z dát VRN v reálnom čase; vlaky v nich nie sú.",
+        "withheld": "Pre oblasť {area} teraz neukazujeme podiel: hlásené dáta naň nestačia.",
+        "window": "posledných 30 minút, viac ako 5 minút sa počíta ako meškanie",
+        "kreis": "okres {n}",
+        "error": "Podiel meškajúcich jázd teraz nevieme uviesť."
+      }
     },
     "needs": {
       "lead": "Najbližšie v okruhu {d}, podľa OpenStreetMap",
@@ -1399,7 +1408,8 @@
       "heavyTransportNote": "Sieť pre nadrozmernú a ťažkú prepravu pomáha pri žiadosti vo VEMAGS a nie je povolením: nadrozmerná alebo ťažká preprava potrebuje vlastné povolenie alebo výnimku (§ 29 Abs. 3, § 46 Abs. 1 StVO) a platí značenie na mieste. Sieť je súhrn trás, ktoré LBV najčastejšie potrebuje; neuvádza prípustné rozmery, hmotnosti ani zaťaženia náprav a trasu, po ktorej smie preprava ísť, určuje jej povolenie.",
       "noneListed": "do {km} km nie je uvedené žiadne obmedzenie pre kamióny ({who}) – to nie je uvoľnenie, platí značenie na mieste",
       "direction": "smer {dir}"
-    }
+    },
+    "badgeAttention": "Pozor"
   },
   "board": {
     "colTime": "Čas",

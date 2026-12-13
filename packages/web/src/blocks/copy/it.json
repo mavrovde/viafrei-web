@@ -1032,7 +1032,16 @@
         "travelator": "Tappeti mobili",
         "other": "Altri impianti"
       },
-      "outOfService": "fuori servizio"
+      "outOfService": "fuori servizio",
+      "punct": {
+        "share": "corse in ritardo: {late} su {observed} ({pct}%) — {area}",
+        "skipped": "corse che saltano una fermata: {n}",
+        "busTram": "Sono contati autobus e tram dai dati in tempo reale del VRN; i treni non sono compresi.",
+        "withheld": "Per {area} al momento non mostriamo alcuna percentuale: i dati segnalati non sono sufficienti.",
+        "window": "ultimi 30 minuti, conta come ritardo oltre 5 minuti",
+        "kreis": "circondario di {n}",
+        "error": "Al momento non possiamo indicare la percentuale di corse in ritardo."
+      }
     },
     "needs": {
       "lead": "I più vicini entro {d}, secondo OpenStreetMap",
@@ -1328,7 +1337,8 @@
       "heavyTransportNote": "La rete per trasporti eccezionali e pesanti aiuta nella domanda su VEMAGS e non è un’autorizzazione: un trasporto eccezionale o pesante richiede una propria autorizzazione o un proprio permesso (§ 29, comma 3, § 46 Abs. 1 StVO), e vale la segnaletica sul posto. La rete è la raccolta dell’LBV dei percorsi più spesso richiesti; non indica dimensioni, pesi o carichi per asse ammessi, e il percorso che un trasporto può seguire è quello stabilito dalla sua autorizzazione.",
       "noneListed": "nessuna limitazione per mezzi pesanti registrata entro {km} km ({who}) — non è un via libera, vale la segnaletica sul posto",
       "direction": "direzione {dir}"
-    }
+    },
+    "badgeAttention": "Attenzione"
   },
   "board": {
     "colTime": "Ora",

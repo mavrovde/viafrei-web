@@ -1101,7 +1101,16 @@
         "travelator": "Chodniki ruchome",
         "other": "Inne urządzenia"
       },
-      "outOfService": "nieczynne"
+      "outOfService": "nieczynne",
+      "punct": {
+        "share": "opóźnione kursy: {late} z {observed} ({pct}%) — {area}",
+        "skipped": "kursy z pominiętym przystankiem: {n}",
+        "busTram": "Liczone są autobusy i tramwaje z danych w czasie rzeczywistym VRN; nie ma w nich pociągów.",
+        "withheld": "Dla obszaru {area} nie pokazujemy teraz udziału: zgłoszone dane nie wystarczają.",
+        "window": "ostatnie 30 minut, ponad 5 minut liczy się jako opóźnienie",
+        "kreis": "powiat {n}",
+        "error": "Nie możemy teraz podać udziału opóźnionych kursów."
+      }
     },
     "needs": {
       "lead": "Najbliższe w promieniu {d}, według OpenStreetMap",
@@ -1407,7 +1416,8 @@
       "heavyTransportNote": "Sieć dla transportów ponadgabarytowych i ciężkich pomaga przy wniosku w VEMAGS i nie jest zezwoleniem: transport ponadgabarytowy lub ciężki potrzebuje własnego zezwolenia lub pozwolenia (§ 29 Abs. 3, § 46 Abs. 1 StVO), a obowiązują znaki na miejscu. Sieć to zestawienie LBV najczęściej potrzebnych tras; nie podaje dopuszczalnych wymiarów, mas ani nacisków osi, a trasę, którą transport może jechać, wyznacza jego zezwolenie.",
       "noneListed": "w promieniu {km} km brak zarejestrowanego ograniczenia dla ciężarówek ({who}) — to nie jest zgoda na przejazd, obowiązują znaki na miejscu",
       "direction": "kierunek {dir}"
-    }
+    },
+    "badgeAttention": "Uwaga"
   },
   "board": {
     "colTime": "Godzina",

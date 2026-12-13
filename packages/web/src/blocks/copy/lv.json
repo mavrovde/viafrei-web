@@ -1066,7 +1066,16 @@
         "travelator": "Slīdošie celiņi",
         "other": "Citas iekārtas"
       },
-      "outOfService": "nedarbojas"
+      "outOfService": "nedarbojas",
+      "punct": {
+        "share": "kavēti braucieni: {late} no {observed} ({pct} %) — {area}",
+        "skipped": "braucieni, kas izlaiž pieturu: {n}",
+        "busTram": "Skaitīti autobusi un tramvaji no VRN reāllaika datiem; vilcienu tajos nav.",
+        "withheld": "Pašlaik nerādām daļu teritorijai {area}: ziņoto datu tam nepietiek.",
+        "window": "pēdējās 30 minūtes, par kavējumu uzskata vairāk nekā 5 minūtes",
+        "kreis": "apriņķis {n}",
+        "error": "Pašlaik nevaram sniegt kavēto braucienu daļu."
+      }
     },
     "needs": {
       "lead": "Tuvākie {d} rādiusā, pēc OpenStreetMap datiem",
@@ -1367,7 +1376,8 @@
       "heavyTransportNote": "Lielgabarīta un smagsvara pārvadājumu tīkls palīdz ar pieteikumu sistēmā VEMAGS un nav atļauja: lielgabarīta vai smagsvara pārvadājumam vajadzīga sava atļauja vai izņēmuma atļauja (§ 29 Abs. 3, § 46 Abs. 1 StVO), un spēkā ir zīmes uz vietas. Tīkls ir LBV apkopojums ar biežāk vajadzīgajiem maršrutiem; tajā nav norādīti atļautie izmēri, masas vai asu slodzes, un maršrutu, pa kuru pārvadājums drīkst braukt, nosaka tā atļauja.",
       "noneListed": "{km} km rādiusā ({who}) nav norādīts neviens kravas automašīnu ierobežojums — tas nenozīmē, ka to nav, spēkā ir zīmes uz vietas",
       "direction": "virziens {dir}"
-    }
+    },
+    "badgeAttention": "Uzmanību"
   },
   "board": {
     "colTime": "Laiks",

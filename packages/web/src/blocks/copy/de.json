@@ -1031,7 +1031,16 @@
         "travelator": "Fahrsteige",
         "other": "Weitere Anlagen"
       },
-      "outOfService": "außer Betrieb"
+      "outOfService": "außer Betrieb",
+      "punct": {
+        "share": "{late} von {observed} Fahrten verspätet ({pct} %) — {area}",
+        "skipped": "{n} Fahrten lassen einen Halt aus",
+        "busTram": "Gezählt sind Busse und Straßenbahnen aus den Echtzeitdaten des VRN; Züge sind darin nicht enthalten.",
+        "withheld": "Für {area} zeigen wir gerade keinen Anteil: die gemeldeten Daten reichen dafür nicht.",
+        "window": "letzte 30 Minuten, mehr als 5 Minuten zählt als verspätet",
+        "kreis": "Kreis {n}",
+        "error": "Den Anteil verspäteter Fahrten können wir gerade nicht nennen."
+      }
     },
     "needs": {
       "lead": "Die nächsten im Umkreis von {d}, laut OpenStreetMap",
@@ -1327,7 +1336,8 @@
       "heavyTransportNote": "Das Großraum- und Schwertransport-Netz hilft beim Antrag in VEMAGS und ist keine Erlaubnis: ein Großraum- oder Schwertransport braucht seine eigene Erlaubnis oder Genehmigung (§ 29 Abs. 3, § 46 Abs. 1 StVO), und es gilt die Beschilderung vor Ort. Das Netz ist die Zusammenstellung des LBV der am häufigsten benötigten Strecken; es nennt keine zulässigen Maße, Gewichte oder Achslasten, und welche Strecke ein Transport fahren darf, legt seine Erlaubnis fest.",
       "noneListed": "im Umkreis von {km} km keine Lkw-Beschränkung verzeichnet ({who}) — das ist keine Freigabe, es gilt die Beschilderung vor Ort",
       "direction": "Richtung {dir}"
-    }
+    },
+    "badgeAttention": "Achtung"
   },
   "board": {
     "colTime": "Zeit",

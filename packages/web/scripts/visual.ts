@@ -94,6 +94,10 @@ export function relatedShotName(what: (typeof RELATED_SHOTS)[number], width: num
  * display; the twelve `station` page shots are the catalogue, which carries no board) at the issue's phone widths and
  * a desktop, and the place card's buses and trains (each stop's table) at 360 px, the width #1115 measures. German,
  * light and dark. Every clock and countdown is masked: the rows count down from the digest's own clock.
+ *
+ * Both are Köln's, so both are shot on the stand-in's `equalData` world (owner 2026-12-11): Köln's stops, messages and
+ * freshness as web 0.11.7's harness held them, so each shot compares against 0.11.7 on the same data. Every other shot
+ * keeps the plain world.
  */
 export const BOARD_SHOTS = [
   { what: "station-board", path: "/de/station/koeln-hbf", card: "#pcard-station-board", widths: [320, 360, 390, 1280] },
@@ -230,12 +234,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     process.exit(2);
   }
   const api = await startApiStandIn();
+  // the board shots' world: Köln as 0.11.7's harness held it (`BOARD_SHOTS`)
+  const equalApi = await startApiStandIn({ equalData: true });
   // 2.6.60 cut: the server's clock is the browser's (src/site/clock.ts), so a card's stated end passing on the
   // calendar never changes a shot.
   const frozen = FROZEN_AT.toISOString();
   const shell = await startShell(18990, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   // #1032: the around block's shell (its map needs the flag and a position)
   const around = await startShell(18991, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  const equal = await startShell(18992, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: equalApi.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   const browser = await chromium.launch();
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
@@ -372,7 +379,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     for (const b of BOARD_SHOTS) for (const width of b.widths) for (const scheme of SCHEMES) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: "reduce", userAgent: PERSON_UA });
       const page = await frozenPage(ctx);
-      await page.goto(`http://127.0.0.1:18990${b.path}`, { waitUntil: "networkidle" });
+      await page.goto(`http://127.0.0.1:18992${b.path}`, { waitUntil: "networkidle" });
       await settled(page);
       await unfold(page);
       const target = page.locator(b.card);
@@ -402,8 +409,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     lines.push(`✗ visual: could not check — ${(e as Error).message}`);
   } finally {
     await browser.close();
+    equal.kill();
     around.kill();
     shell.kill();
+    await equalApi.close();
     await api.close();
   }
   for (const l of lines) console.log(l);

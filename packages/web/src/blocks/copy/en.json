@@ -1031,7 +1031,16 @@
         "travelator": "Moving walkways",
         "other": "Other units"
       },
-      "outOfService": "out of service"
+      "outOfService": "out of service",
+      "punct": {
+        "share": "{late} of {observed} trips late ({pct} %) — {area}",
+        "skipped": "{n} trips skip a stop",
+        "busTram": "Counted are buses and trams from VRN's realtime data; it carries no trains.",
+        "withheld": "We show no share for {area} right now: the reported data is not enough for one.",
+        "window": "last 30 minutes, more than 5 minutes counts as late",
+        "kreis": "district of {n}",
+        "error": "We cannot give the share of late trips right now."
+      }
     },
     "needs": {
       "lead": "The nearest within {d}, according to OpenStreetMap",
@@ -1327,7 +1336,8 @@
       "heavyTransportNote": "The oversize and heavy transport network helps with an application in VEMAGS and is no permit: an oversize or heavy transport needs its own permit or authorisation (§ 29(3), § 46(1) StVO), and the signs on site apply. The network is the LBV's compilation of the routes most often needed; it names no permitted dimensions, weights or axle loads, and the route a transport may take is the one its permit sets.",
       "noneListed": "no lorry restriction listed within {km} km ({who}) — this is not an all-clear, the signs on site apply",
       "direction": "direction {dir}"
-    }
+    },
+    "badgeAttention": "Attention"
   },
   "board": {
     "colTime": "Time",

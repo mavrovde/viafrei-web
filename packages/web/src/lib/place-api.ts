@@ -12,6 +12,7 @@
  */
 import type { ApiCache } from "../api/cache.js";
 import { API_MAX_TIMEOUT_MS, apiLangOf } from "../api/client.js";
+import { readPlacePunctuality } from "../blocks/place-punctuality.js";
 import { PLACE_CARDS_BUNDLE, placeCardsArea, placeChargingFilter, placeChargingReads, type PlaceOutside, placeCardsNow, readPlaceCards, readPlaceCardsBundle, renderPlaceCards, stationLinksOf, ZONE_PATH, zoneQuery } from "../blocks/place-cards.js";
 import { chargingFilterOf } from "../blocks/charging-filter-bar.js";
 import { contextOf, creditsOf, readBlock } from "../blocks/common.js";
@@ -25,7 +26,7 @@ import { withDeadline } from "./fill.js";
 import { personAsks, type AskingRequest } from "./fuel-refresh.js";
 import type { PlaceFragment } from "./place.js";
 import { PLACE_ASKS_SSR_MS, readPlaceAsks, spliceAnswers } from "./place-asks.js";
-import { slugOfAgs } from "./place-catalogue.js";
+import { agsOfSlug, slugOfAgs } from "./place-catalogue.js";
 import { withRefreshHooks } from "./card-hooks.js";
 
 export type PlaceApiOptions = {
@@ -75,6 +76,8 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const t0 = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   // one deadline for the cards: the reads after the place's own lookup are given what is left of it
   const endsAt = Date.now() + (o.timeoutMs ?? API_MAX_TIMEOUT_MS);
+  // the place's official key (the held place index) beside the overview: the stations card's region lead is read by it
+  const agsRead = agsOfSlug(o.cache, slug, o.timeoutMs ?? API_MAX_TIMEOUT_MS);
   const ov = await o.cache.get<unknown>("/v1/places/{placeId}/overview", { placeId: slug }, { apiLang: apiLangOf(lang), first: true, ...t0 });
   if (ov.state === "not-found") return { kind: "missing" };
   if (ov.state !== "fresh" && ov.state !== "stale") return { kind: "failed" };
@@ -90,9 +93,11 @@ export async function slugCardsFromApi(lang: Lang, slug: string, o: PlaceApiOpti
   const zoneRead = bundled === null ? readBlock(o.cache, lang, ZONE_PATH, zoneQuery(at, name), left) : bundled.then((r) => r.zone);
   // #1081: the charging card's filter over its circle, read once beside the cards (and, for a choice, narrowed by the API)
   const filter = chargingFilterOf(new URLSearchParams(o.ev ?? ""));
-  const [cardReads, zone, ev] = await Promise.all([cards, zoneRead, placeChargingReads(o.cache, lang, at, filter, left)]);
+  // the region lead's two reads start with the cards' and share their deadline; a failed one leaves the lead out or says so
+  const punctRead = agsRead.then((key) => readPlacePunctuality(o.cache, lang, typeof key === "string" ? key.slice("ags:".length) : null, { timeoutMs: Math.max(1, endsAt - Date.now()) }));
+  const [cardReads, zone, ev, punct] = await Promise.all([cards, zoneRead, placeChargingReads(o.cache, lang, at, filter, left), punctRead]);
   const chargingFilter = placeChargingFilter(filter, cardReads.charging, ev);
-  const reads = { ...cardReads, zone };
+  const reads = { ...cardReads, zone, ...(punct ?? {}) };
   const stations = await stationLinksOf(o.cache, reads.stops, Math.max(1, endsAt - Date.now()));
   const now = o.now?.() ?? new Date();
   const asks = answers === null ? EMPTY_ASKS : await withDeadline(answers, o.asksMs ?? PLACE_ASKS_SSR_MS, EMPTY_ASKS);
@@ -151,6 +156,9 @@ async function borderCrossingsAt(lang: Lang, point: string, o: PlaceApiOptions):
   return { crossings, credit: lcl.length === 0 ? "" : creditsOf(contextOf(lang, r), lcl) };
 }
 
+/** The Gemeinde's official key (`LocationData.gemeinde.code`, eight digits) as the stations card's region lead reads it, when named. */
+const gemeindeKeyOf = (gem: unknown): { readonly ags?: string } => (isRec(gem) && typeof gem["code"] === "string" && /^\d{8}$/u.test(gem["code"]) ? { ags: gem["code"] } : {});
+
 /** The cards around a point: its nearest Gemeinde's (`snap`: that Gemeinde's own page cards), `far` for none near. */
 async function pointCardsFromApi(lang: Lang, point: string, o: PlaceApiOptions): Promise<PlaceApiAnswer> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
@@ -182,7 +190,7 @@ async function pointCardsFromApi(lang: Lang, point: string, o: PlaceApiOptions):
     const r = await slugCardsFromApi(lang, g.slug, o);
     return r.kind === "place" ? { kind: "place", place: { ...r.place, ...outside } } : r;
   }
-  const area = await placeCardsArea(o.cache, lang, point, g.label, { ...t, endsAt, place: g, ...(cardReads === undefined ? {} : { cardReads }), ...(o.now === undefined ? {} : { now: o.now() }) });
+  const area = await placeCardsArea(o.cache, lang, point, g.label, { ...t, endsAt, place: { ...g, ...gemeindeKeyOf(gem) }, regionLead: true, ...(cardReads === undefined ? {} : { cardReads }), ...(o.now === undefined ? {} : { now: o.now() }) });
   if (area.kind !== "ok") return { kind: "failed" };
   return { kind: "place", place: { html: area.html, at: `pt:${point}`, label: g.label, point: true, ...outside } };
 }

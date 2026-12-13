@@ -172,13 +172,17 @@ describe("parity: a page renders the same bundled and read card by card", () => 
 
 /** The held station catalogue's reads on a cold page: the mock's unrecorded catalogue, its first page and the second its cursor asks. */
 const CATALOGUE_READS = 2;
+/** The held place index's reads on a cold place page (`agsOfSlug`, the region lead's key): the mock answers its first page with no place list. */
+const PLACE_INDEX_READS = 1;
 
 describe("the read count of a cold page", () => {
   it("the place page: its overview and ONE card read, where the single reads are eleven and more", async () => {
     const bundled = await placePage("de", true);
     // and the held station catalogue the stations card links its stops' pages against (its pages, held after); no
     // whereabouts read: the Gemeinde key it gave the digest's refresh is no longer asked (the fuel slot asks its point)
-    expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS });
+    // and the held place index the stations card's region lead takes the place's key from (one read here: the mock's
+    // catalogue answers no place list, so no key and no punctuality read follow)
+    expect(counts(bundled.m)).toEqual({ getPlaceOverview: 1, listPlaceCards: 1, listCatalogue: CATALOGUE_READS + PLACE_INDEX_READS });
     const single = await placePage("de", false);
     const cardReads = single.m.calls.filter((c) => c.operationId !== "getPlaceOverview" && c.operationId !== "describeLocation" && c.operationId !== "listCatalogue");
     expect(cardReads.length).toBeGreaterThanOrEqual(11);

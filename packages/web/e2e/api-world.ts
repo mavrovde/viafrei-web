@@ -20,6 +20,7 @@ import { CAR_PARK_FAMILY, nearby, parkingOptions, PLACE_REQUESTS, roadLorry } fr
 import { addressesList, locationGemeinde, locationOutside, placeOverview, placesList, poiPicked, poisList, PLACES_REQUESTS } from "./api-world-places.js";
 import { autohofCharging, autohofFuel, CHARGING_REQUESTS, chargingOptions, ENERGY_REQUESTS } from "./api-world-energy.js";
 import { germanyNowTopics } from "./api-world-home.js";
+import { transitDisruptions } from "./api-world-punctuality.js";
 import { affectedStations, attributionOf, STATION_REQUESTS, stationDepartures, stationFacilities, stationPage, stationsNear, stopBoards } from "./api-world-station.js";
 
 
@@ -272,6 +273,8 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
     const around = { osmCarParks: [], osmDataAsOf: null, roadContext: [], shareAlike: null };
     return { data: rows, page: { limit: Number(q.get("limit") ?? "20"), hasMore: false }, meta: { ...NO_NOTES, around, attribution: attributionOf({ sources: [...fams] }) } };
   }
+  // each Land's punctuality as 0.11.7's fixture recorded it: the stations card's region lead
+  if (path === "/v1/transit-disruptions") return transitDisruptions(q);
   if (path === "/v1/nearby") {
     const n = nearby(q);
     const own = new Set((n.meta["attribution"] as readonly Record<string, unknown>[]).map((a) => a["family"]));
@@ -456,4 +459,5 @@ export const WORLD_REQUESTS: readonly { readonly template: string; readonly url:
   ...ENERGY_REQUESTS,
   ...CHARGING_REQUESTS,
   { template: "/v1/germany/now", url: "/v1/germany/now?needs=reports,punctuality,jams,station", only: "topics" },
+  { template: "/v1/transit-disruptions", url: "/v1/transit-disruptions?area=05&limit=1", only: "punctuality" },
 ];

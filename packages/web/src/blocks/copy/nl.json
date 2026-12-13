@@ -1031,7 +1031,16 @@
         "travelator": "Rolpaden",
         "other": "Andere installaties"
       },
-      "outOfService": "buiten gebruik"
+      "outOfService": "buiten gebruik",
+      "punct": {
+        "share": "{late} van {observed} ritten te laat ({pct}%) — {area}",
+        "skipped": "ritten die een halte overslaan: {n}",
+        "busTram": "Geteld zijn bussen en trams uit de realtimegegevens van de VRN; treinen zitten daar niet in.",
+        "withheld": "Voor {area} tonen we nu geen aandeel: de gemelde gegevens zijn daarvoor niet genoeg.",
+        "window": "laatste 30 minuten, meer dan 5 minuten telt als te laat",
+        "kreis": "district {n}",
+        "error": "Het aandeel vertraagde ritten kunnen we nu niet geven."
+      }
     },
     "needs": {
       "lead": "De dichtstbijzijnde binnen {d}, volgens OpenStreetMap",
@@ -1327,7 +1336,8 @@
       "heavyTransportNote": "Het net voor exceptioneel en zwaar transport helpt bij een aanvraag in VEMAGS en is geen vergunning: een exceptioneel of zwaar transport heeft een eigen vergunning of ontheffing nodig (§ 29 Abs. 3, § 46 Abs. 1 StVO), en de bebording ter plaatse geldt. Het net is de samenstelling door het LBV van de vaakst benodigde routes; het noemt geen toegestane afmetingen, gewichten of aslasten, en de route die een transport mag rijden, legt zijn vergunning vast.",
       "noneListed": "binnen {km} km geen beperking voor vrachtwagens vermeld ({who}) — dit is geen vrijgave, de bebording ter plaatse geldt",
       "direction": "richting {dir}"
-    }
+    },
+    "badgeAttention": "Let op"
   },
   "board": {
     "colTime": "Tijd",

@@ -1066,7 +1066,16 @@
         "travelator": "Pokretne trake",
         "other": "Ostali uređaji"
       },
-      "outOfService": "izvan pogona"
+      "outOfService": "izvan pogona",
+      "punct": {
+        "share": "kasni {late} od {observed} vožnji ({pct} %) — {area}",
+        "skipped": "vožnje koje preskaču stanicu: {n}",
+        "busTram": "Broje se autobusi i tramvaji iz podataka VRN-a u stvarnom vremenu; vlakovi nisu uključeni.",
+        "withheld": "Za {area} trenutačno ne prikazujemo udio: prijavljeni podaci nisu dovoljni.",
+        "window": "posljednjih 30 minuta, više od 5 minuta računa se kao kašnjenje",
+        "kreis": "okrug {n}",
+        "error": "Udio vožnji s kašnjenjem trenutačno ne možemo navesti."
+      }
     },
     "needs": {
       "lead": "Najbliži u krugu od {d}, prema OpenStreetMapu",
@@ -1367,7 +1376,8 @@
       "heavyTransportNote": "Mreža za izvanredne i teške prijevoze pomaže pri zahtjevu u sustavu VEMAGS i nije dozvola: izvanredni ili teški prijevoz treba vlastitu dozvolu ili odobrenje (§ 29 Abs. 3, § 46 Abs. 1 StVO), a vrijedi signalizacija na licu mjesta. Mreža je kompilacija LBV-a najčešće potrebnih ruta; ne navodi dopuštene dimenzije, mase ni osovinska opterećenja, a rutu kojom prijevoz smije ići određuje njegova dozvola.",
       "noneListed": "u krugu od {km} km nije navedeno ograničenje za kamione ({who}) — to nije odobrenje, vrijedi signalizacija na licu mjesta",
       "direction": "smjer {dir}"
-    }
+    },
+    "badgeAttention": "Pozor"
   },
   "board": {
     "colTime": "Vrijeme",

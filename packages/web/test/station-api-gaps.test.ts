@@ -443,10 +443,14 @@ describe("the stations card links a stop's page against the held catalogue, a ma
   });
 
   it("the catalogue is read within the time its caller has: the page's what is left of it, the area's its own", async () => {
+    // the station catalogue's reads (the place page also reads its place index, by kind places, for the stations
+    // card's region lead: within the same deadline, asserted below)
     const asked: (number | undefined)[] = [];
+    const others: (number | undefined)[] = [];
+    const kindOf = (q: unknown): unknown => (typeof q === "object" && q !== null ? (q as Record<string, unknown>)["kind"] : undefined);
     const timed = (cat: Env) => {
       const base = mock(cat).cache;
-      return new Proxy(base, { get: (c, k) => (k === "get" ? (path: string, q: unknown, o: { timeoutMs?: number }) => (path.startsWith("/v1/catalogue") && asked.push(o.timeoutMs), c.get(path as never, q as never, o as never)) : Reflect.get(c, k)) });
+      return new Proxy(base, { get: (c, k) => (k === "get" ? (path: string, q: unknown, o: { timeoutMs?: number }) => (path.startsWith("/v1/catalogue") && (kindOf(q) === "places" ? others : asked).push(o.timeoutMs), c.get(path as never, q as never, o as never)) : Reflect.get(c, k)) });
     };
     const stops = read({ data: { stops: [{ name: "Halt", slug: "koeln-hbf", distanceM: 10, departures: [] }] }, meta: snap("getStationPage").meta });
     await stationLinksOf(timed(catalogue(ROWS)), stops, 1_234);
@@ -457,6 +461,7 @@ describe("the stations card links a stop's page against the held catalogue, a ma
     expect(asked).toHaveLength(1);
     expect(asked[0]).toBeGreaterThan(0);
     expect(asked[0]).toBeLessThanOrEqual(4_321);
+    expect(others.every((t) => t !== undefined && t > 0 && t <= 4_321)).toBe(true);
     asked.length = 0;
     await placeCardsArea(timed(catalogue([MATCHED, ...ROWS])), "de", "50.94130,6.95810", "Köln Hbf", { now: NOW, place: null, timeoutMs: 2_345 });
     expect(asked).toEqual([2_345]);
