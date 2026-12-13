@@ -123,15 +123,19 @@ describe("tile embedding and isolation", () => {
     const BOARD = /^\/v1\/fuel\/board$/u;
     for (const behaviour of [{ fail: BOARD }, { garble: BOARD }, { hang: true }]) {
       await withApi(behaviour);
-      for (const lang of LIVE_LANGS) {
-        const res = await fetch(`http://127.0.0.1:${PORT}/${lang}/fuel`);
-        expect(res.status, lang).toBe(200);
-        const html = await res.text();
-        expect(all(html, "p.lead.fuel-page__unavailable").map(nodeText), `${lang}: the not-available line`).toContain(`${t(lang, "fuelPage.unavailable")}`);
-        // (the page's meta description is the lead, as for every page; the visible lead is what may not promise)
-        expect(all(html, "p.lead").filter((p) => nodeText(p).startsWith(t(lang, "fuelPage.lead"))), `${lang}: no lead promising a list`).toHaveLength(0);
-        expect(html, lang).toContain('id="tile-fuel"');
-      }
+      // every language at once, as visitors come: under the hang each page waits the board's own 2 s deadline, and one
+      // after another the 22 languages stood ~44 s of the test's minute in that wait alone (a timeout under a loaded host)
+      await Promise.all(
+        LIVE_LANGS.map(async (lang) => {
+          const res = await fetch(`http://127.0.0.1:${PORT}/${lang}/fuel`);
+          expect(res.status, lang).toBe(200);
+          const html = await res.text();
+          expect(all(html, "p.lead.fuel-page__unavailable").map(nodeText), `${lang}: the not-available line`).toContain(`${t(lang, "fuelPage.unavailable")}`);
+          // (the page's meta description is the lead, as for every page; the visible lead is what may not promise)
+          expect(all(html, "p.lead").filter((p) => nodeText(p).startsWith(t(lang, "fuelPage.lead"))), `${lang}: no lead promising a list`).toHaveLength(0);
+          expect(html, lang).toContain('id="tile-fuel"');
+        }),
+      );
     }
   });
 
