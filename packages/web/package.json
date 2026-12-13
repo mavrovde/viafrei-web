@@ -1,7 +1,7 @@
 {
   "name": "@viafrei/web",
   "version": "0.0.0",
-  "description": "ViaFrei, the German Real-Time Mobility Context Platform for AI: the viafrei.de site shell (Astro SSR with Svelte islands). Reads no database — tiles come from packages/digest as HTML fragments.",
+  "description": "ViaFrei, the German Real-Time Mobility Context Platform for AI: the viafrei.de site shell (Astro SSR with Svelte islands). Reads no database: everything it shows comes from viafrei-api.",
   "private": true,
   "type": "module",
   "scripts": {
