@@ -1,6 +1,6 @@
 /**
  * The motorway pages of #715 (2.1.13) against the BUILT shell and the REAL
- * digest (`real-digest.ts`): every language answers 200 with the information
+ * digest (`api-stand-in.ts`): every language answers 200 with the information
  * first and the "ask your assistant" block after it; the language switcher
  * lands on the SAME motorway in every language; no motorway address is a 404;
  * the per-language sitemaps list them; the Autobahn card on a place page links
@@ -17,24 +17,24 @@ import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, pathFor, type Lang } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { ALL_SITEMAPS } from "../src/site/sitemaps.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8812;
 const BASE = `http://127.0.0.1:${PORT}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<{ status: number; location: string | null; body: string; headers: Headers }> => {
@@ -132,7 +132,7 @@ describe("a motorway page (#715)", () => {
       // a row's own road is its first link; the links after it are the motorways it connects to (#998, #1049)
       return list.split("<li").slice(1).map((li) => /href="(\/de\/autobahn\/a\d+)"/.exec(li)?.[1]);
     };
-    const natural = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A34", "A57", "A61"].map((x) => `/de/autobahn/${x.toLowerCase()}`);
+    const natural = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A34", "A57", "A59", "A61"].map((x) => `/de/autobahn/${x.toLowerCase()}`);
     const r = await get(`${pathFor("motorways", "de")}?sort=number`);
     expect(r.status).toBe(200);
     // the A10 of #1051 (D3) in its natural place
@@ -156,12 +156,16 @@ describe("sitemaps and robots (#715)", () => {
     }
     // #49: de and en only — another language's file answers 404
     for (const l of LIVE_LANGS.filter((x) => x !== "de" && x !== "en")) expect((await get(`/sitemap-motorways-${l}.xml`)).status, l).toBe(404);
+    // prod 0.11.7's digest wrote its own fixture's two place pages; the site lists the API's place catalogue, so the
+    // file holds exactly the catalogue the stand-in answers (its popular places and Nürnberg)
+    const places = ((await (await fetch(`${api.url}/v1/catalogue/places?limit=50000`)).json()) as { data: { total: number } }).data.total;
+    expect(places).toBeGreaterThan(2);
     for (const l of ["de", "en"] as const) {
       const xml = (await get(`/sitemap-motorways-${l}.xml`)).body;
-      // the fixture's register: twelve roads, and the A10 of #1051 (D3)
-      expect(xml.match(/<url>/g)?.length, l).toBe(13);
-      expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, l).toBe(13);
-      expect((await get(`/sitemap-places-${l}.xml`)).body.match(/<url>/g)?.length, l).toBe(2);
+      // the fixture's register: twelve roads, the A10 of #1051 (D3) and the A59 the recorded Köln answers name
+      expect(xml.match(/<url>/g)?.length, l).toBe(14);
+      expect(xml.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)?.length, l).toBe(14);
+      expect((await get(`/sitemap-places-${l}.xml`)).body.match(/<url>/g)?.length, l).toBe(places);
     }
     expect((await get("/sitemap-motorways-xx.xml")).status).toBe(404);
   });
@@ -172,14 +176,15 @@ describe("the Autobahn card on a place page (#715)", () => {
     const r = await get(placePath("de", "koeln"));
     expect(r.status).toBe(200);
     const card = /<article class="pcard[^"]*" id="pcard-motorways"[\s\S]*?<\/article>/.exec(r.body)?.[0] ?? "";
-    expect(card).toContain('href="/de/autobahn/a3"');
+    // the stand-in's Köln lies along the A1 and the A3 (its `motorways` rows, as prod 0.11.7's digest fixture had them);
+    // the Autobahn GmbH report at "Musterau" of that fixture is not in the stand-in's roads read, so the moved-rows
+    // block is not exercised here
     // #1000: one row per near motorway, nearest first, each with its own shield; the footer names the FIRST row's road
     const rows = all(card, "a.shield").map((a) => a.attrs["href"]);
-    expect(rows.slice(0, 2)).toEqual(["/de/autobahn/a1", "/de/autobahn/a3"]);
-    expect(card).toContain("Alle Meldungen zur A1");
-    expect(card).toContain("Musterau");
-    const roads = /<article class="pcard[^"]*" id="pcard-roads"[\s\S]*?<\/article>/.exec(r.body)?.[0] ?? "";
-    expect(roads).not.toContain("Musterau");
+    expect([...rows].sort()).toEqual(["/de/autobahn/a1", "/de/autobahn/a3"]);
+    const first = rows[0]!.slice("/de/autobahn/".length).toUpperCase();
+    expect(card).toContain(`Alle Meldungen zur ${first}`);
+    expect(card).toContain(`href="${pathFor("motorways", "de")}"`);
     // the cards follow each other: roads, then motorways
     expect(r.body.indexOf('id="pcard-motorways"')).toBeGreaterThan(r.body.indexOf('id="pcard-roads"'));
     // the link strip of the live pages

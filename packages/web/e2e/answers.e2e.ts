@@ -14,22 +14,24 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
-import { startStubDigest } from "./stub-digest.js";
-import { startAsksStub, withAsks } from "./asks-stub.js";
+import { startApiStandIn } from "./api-stand-in.js";
+import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 
 const PORT = 8807;
 let browser: Browser;
 let shell: ChildProcess | undefined;
-let stub: Awaited<ReturnType<typeof startStubDigest>> | undefined;
-let asks: Awaited<ReturnType<typeof startAsksStub>> | undefined;
+let stub: Awaited<ReturnType<typeof startApiStandIn>> | undefined;
+let asks: Awaited<ReturnType<typeof startMcpStub>> | undefined;
 
 beforeAll(async () => {
   browser = await chromium.launch();
-  stub = await startStubDigest();
+  stub = await startApiStandIn();
   // #744: with production's live assistant answers, so the "Heute" pairs are held to the same rule as every question
-  asks = await startAsksStub();
-  shell = await startShell(PORT, { DIGEST_URL: (await withAsks(stub.url, asks.url)).url });
-});
+  asks = await startMcpStub();
+  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, WEB_MCP_URL: asks.url, ...EXAMPLES_FIRST_PASS_ENV });
+  // the shell holds the examples from its first pass on, as a running site does
+  await examplesHeld(`http://127.0.0.1:${String(PORT)}`, asks);
+}, 30_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();

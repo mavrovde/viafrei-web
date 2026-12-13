@@ -8,7 +8,13 @@ import { roadHits, SEARCH_KINDS } from "../../../.pinned/app/packages/digest/dis
 import { landOf } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/html.js";
 import { renderSiteSearch } from "../../../.pinned/app/packages/digest/dist/src/presentation/site-search-html.js";
 import { HEADER_SITE_KINDS, mergeSuggest } from "../src/lib/header-suggest.js";
-import { DIGEST_KINDS, parseDigest, renderResults } from "../src/lib/site-search.js";
+import { SEARCHED_KINDS, renderResults, type Results } from "../src/lib/site-search.js";
+
+/** The main app's answer read back as the merge takes it: its groups (the API path writes the same items, `blocks/site-search.ts`). */
+function parseDigest(html: string): Results | null {
+  const groups = [...html.matchAll(/<section class="ss-group ss-group--([a-z]+) ss-best-([0-3]) ss-total-(\d+)"><ul class="place-suggest__list">([\s\S]*?)<\/ul><\/section>/g)].map((m) => ({ kind: m[1] as Results["groups"][number]["kind"], best: Number(m[2]), total: Number(m[3]), items: m[4] ?? "" }));
+  return /^<div class="place-suggest/.test(html) ? { groups, partial: [], credits: "" } : null;
+}
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { all, text } from "@viafrei/design/testing";
@@ -20,8 +26,8 @@ const answer = (lang: "de" | "en", q: string): string => {
 };
 
 describe("#1111 the road kind in the shell", () => {
-  it("the shell's digest kinds ARE the digest's, in its order", () => {
-    expect([...DIGEST_KINDS]).toEqual([...SEARCH_KINDS]);
+  it("the shell's searched kinds ARE the main app's, in its order", () => {
+    expect([...SEARCHED_KINDS]).toEqual([...SEARCH_KINDS]);
     expect(HEADER_SITE_KINDS).toContain("road");
   });
 
@@ -29,7 +35,7 @@ describe("#1111 the road kind in the shell", () => {
     for (const lang of ["de", "en"] as const) {
       const site = parseDigest(answer(lang, "B51"));
       expect(site?.groups.map((g) => [g.kind, g.best, g.total])).toEqual([["road", 3, 2]]);
-      const html = mergeSuggest(lang, "B51", null, site);
+      const html = mergeSuggest(lang, "B51", site);
       expect(all(html, "a.place-opt").map((a) => a.attrs.href)[0]).toBe(`/${lang}/road/b51`);
       expect(html).toContain(t(lang, "search.kind.road"));
     }

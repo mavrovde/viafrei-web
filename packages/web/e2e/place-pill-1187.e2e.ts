@@ -1,7 +1,7 @@
 /**
  * #1187 (owner 2026-11-04: "When I already have my current position in the header panel and switch between pages
  * like train stations, federal states or fuel stations, the header loses my position. It should be stable."). Against
- * the REAL built shell and a stand-in digest (`stub-digest.ts`, which answers one page of every type), in a real
+ * the REAL built shell and viafrei-api's contract mock over HTTP (`api-stand-in.ts`), in a real
  * browser with an emulated position:
  *
  *  - AC 1: "use my location" on the home, then one page of each type — place, station, fuel station, charging site,
@@ -19,7 +19,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn, type ApiStandIn } from "./api-stand-in.js";
 import { t } from "../src/i18n/index.js";
 import { pathFor } from "../src/site/pages.js";
 import { motorwayPath } from "../src/site/motorways.js";
@@ -47,17 +47,17 @@ const PAGES: readonly { path: string; road?: string }[] = [
 ];
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let api: ApiStandIn;
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true, around: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** A context whose every wait gives up after 2 s (owner 2026-10-26), at `p` with the permission granted if given. */
@@ -84,11 +84,11 @@ const pill = async (page: Page): Promise<[string, string]> => [((await page.loca
 const kept = (page: Page): Promise<string | null> => page.evaluate(() => localStorage.getItem("viafrei.place"));
 
 /** Every page type, then the home after a reload: the pill is `label`, said as `how`, and nothing is written by a load. */
-async function sameEverywhere(page: Page, label: string, how: string): Promise<void> {
+async function sameEverywhere(page: Page, label: string, how: string, onRoad: string = label): Promise<void> {
   const before = await kept(page);
   for (const p of PAGES) {
     await open(page, p.path);
-    await expect.poll(() => pill(page), { timeout: 2000 }).toEqual([p.road === undefined ? label : `${p.road} · ${label}`, how]);
+    await expect.poll(() => pill(page), { timeout: 2000 }).toEqual([p.road === undefined ? label : `${p.road} · ${onRoad}`, how]);
     expect(await kept(page), p.path).toBe(before);
   }
   await open(page, HOME);
@@ -107,7 +107,12 @@ describe("#1187 the place pill stays the visitor's place on every page type", ()
     const [label, how] = await pill(page);
     expect(label).toContain("Teststadt");
     expect(how).toBe(t("de", "place.how.exact"));
-    await sameEverywhere(page, label, how);
+    // a position is no choice: on the motorway its "around you" names the stretch by the nearest junction's town (#1198),
+    // the API's around answer for this position names it (the stand-in's world: the A7's nearest junction to it), asked
+    // as the page asks it; the pill says that name, never one of its own
+    const around = (await (await fetch(`${api.url}/v1/motorways/A7/around?at=${String(STREET.lat)},${String(STREET.lon)}&radius_m=25000&how=browser`)).json()) as { data: { place: { name: string } } };
+    expect(around.data.place.name).not.toBe("");
+    await sameEverywhere(page, label, how, around.data.place.name);
     await ctx.close();
   });
 

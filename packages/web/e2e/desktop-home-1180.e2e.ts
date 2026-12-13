@@ -32,7 +32,7 @@ import { placePath } from "../src/site/places.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { HOME_REFRESH_CONTENT, pathFor } from "../src/site/pages.js";
 import { homeReload } from "../src/lib/auto-reload.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
 
@@ -52,23 +52,30 @@ const HOME_AT = (lang: "de" | "en"): string => `${pathFor("start", lang)}?at=ags
 const NEVER_FOLDED = ["#pcard-roads", "#pcard-warnings", "#pcard-fuel"] as const;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const url = (path: string): string => `http://127.0.0.1:${String(PORT)}${path}`;
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  // the eight-screen cap is measured on the card data web 0.11.7 measured it on (owner 2026-12-11, `api-world-equal.ts`)
+  api = await startApiStandIn({ equalData: true });
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
+/**
+ * A person's desktop browser. Headless Chromium names itself an automation client, and the home withholds the national
+ * fuel tile from those, as the fuel board does (condition 10 of the viafrei-api#345 ruling): the desk is a person's.
+ */
+const DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
 async function open(path: string, viewport: { readonly width: number; readonly height: number }, scheme: "light" | "dark" = "light"): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
-  const ctx = await browser.newContext({ viewport, colorScheme: scheme });
+  const ctx = await browser.newContext({ viewport, colorScheme: scheme, userAgent: DESKTOP_UA });
   ctx.setDefaultTimeout(2_000);
   await ctx.route(THIRD_PARTY, (r) => r.fulfill({ status: 204, body: "" }));
   const page = await ctx.newPage();

@@ -14,7 +14,7 @@ import type { ApiCache, CachedReadOptions } from "../api/cache.js";
 import { MOTORWAY_REGISTER, compareMotorways, motorwayPath } from "../site/motorways.js";
 import { pathFor, type Lang } from "../site/pages.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
-import { atOf, berlinWhen, contextOf, creditsOf, readBlock, sourcesFoot, type BlockRead } from "./common.js";
+import { atOf, berlinWhen, contextOf, creditsOf, foldLongCredits, readBlock, sourcesFoot, type BlockRead } from "./common.js";
 
 /** How many motorways a phone lists; a desktop's heat strip twice as many (the main app's HOME_WORST_MAX/DESK). */
 export const MOTORWAY_TOP_MAX = 5;
@@ -85,6 +85,8 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
   if (r.meta.asOf === null) return note(c.liveError, "unavailable");
   const stand = berlinWhen(lang, new Date(r.meta.asOf), at);
   if (r.stale) return note(fill(c.stale, { t: stand }), "stale");
+  // prod 0.11.7's motorway foot (the digest's `motorwayFootHtml`): the "Daten:" line, the lines that stay in view
+  // (`mustShow`: a condition, a note) in view, the rest under "Quellen und Lizenzen" (FS-2026-11-06 FS9 (c))
   const foot = `<footer class="motorway__foot">${sourcesFoot(lang, creditsOf(contextOf(lang, r)))}</footer>`;
   const top = rows.filter(troubled).sort(worstFirst).slice(0, MOTORWAY_TOP_DESK);
   if (top.length === 0) return { html: `${open}<p class="motorway__none">${esc(fill(c.none, { t: stand }))}</p>${all}${foot}</section>`, state: "empty" };
@@ -92,11 +94,18 @@ export function renderMotorwayTop(lang: Lang, r: BlockRead | null): BlockHtml {
     const route = x.ends === null ? "" : `<span class="mwcard__r" translate="no">${esc(x.ends.from)} – ${esc(x.ends.to)}</span>`;
     return `<li${i < MOTORWAY_TOP_MAX ? "" : ' class="is-desk"'}><a class="mwcard" href="${esc(motorwayPath(lang, x.road))}">${motorwayBadge(esc(x.road), { href: null })}${route}<span class="mwcard__c">${topChips(lang, x.counts, x.worstDelayS)}</span></a></li>`;
   });
-  return { html: `${open}<p class="motorway-top__lead">${esc(fill(c.lead, { t: stand }))}</p><ol class="motorway-top__list" aria-label="${esc(c.listLabel)}">${lis.join("")}</ol>${all}${foot}</section>`, state: "ok" };
+  const lead = esc(fill(c.lead, { t: stand }));
+  const list = `<ol class="motorway-top__list" aria-label="${esc(c.listLabel)}">${lis.join("")}</ol>`;
+  // owner 2026-12-11: a credit block longer than `WEB_FOLD_CREDIT_LINES` folds whole with the list (FS1–FS4), the heading
+  // standing and the lead the fold's summary (it carries the time only, no figure: FS4), the call to every motorway after
+  // it; at or under the limit the block stands as prod 0.11.7 showed it
+  const folded = foldLongCredits(lang, list + foot, `<span class="motorway-top__lead">${lead}</span>`);
+  if (folded !== list + foot) return { html: `${open}${folded}${all}</section>`, state: "ok" };
+  return { html: `${open}<p class="motorway-top__lead">${lead}</p>${list}${all}${foot}</section>`, state: "ok" };
 }
 
 /**
- * The block as the home places it, by today's rule (`lib/motorway.ts` `fetchMotorwayTop`, `NationalBand.astro`): a
+ * The block as the home places it, by the rule the digest's panel had (`NationalBand.astro`): a
  * block that did not arrive (no answer and nothing kept) is left out of the page, and the live map's loader with it;
  * the list of every motorway stays in the band's road links. Every other state is shown as written.
  */

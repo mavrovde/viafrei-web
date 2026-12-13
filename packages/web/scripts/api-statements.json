@@ -21,6 +21,9 @@
   "/v1/fuel-options": {
     "statements": {}
   },
+  "/v1/fuel-options/{fuelId}": {
+    "statements": {}
+  },
   "/v1/fuel/board": {
     "statements": {
       "api_fuel_board": {
@@ -30,6 +33,9 @@
         "execMsPerCall": null
       }
     }
+  },
+  "/v1/fuel/national": {
+    "statements": {}
   },
   "/v1/germany": {
     "statements": {}
@@ -49,7 +55,13 @@
   "/v1/map/layers/motorways": {
     "statements": {}
   },
+  "/v1/map/layers/rail-delays": {
+    "statements": {}
+  },
   "/v1/map/layers/rail-stations": {
+    "statements": {}
+  },
+  "/v1/map/layers/towns": {
     "statements": {}
   },
   "/v1/map/layers/weather-districts": {
@@ -62,6 +74,9 @@
     "statements": {}
   },
   "/v1/motorways/{road}/along": {
+    "statements": {}
+  },
+  "/v1/motorways/{road}/around": {
     "statements": {}
   },
   "/v1/motorways/{road}/car-parks": {
@@ -77,6 +92,9 @@
     "statements": {}
   },
   "/v1/motorways/{road}/exits/{exitId}": {
+    "statements": {}
+  },
+  "/v1/motorways/{road}/fuel-options": {
     "statements": {}
   },
   "/v1/motorways/{road}/parking-options": {
@@ -248,6 +266,9 @@
   "/v1/places": {
     "statements": {}
   },
+  "/v1/places/by-ags/{ags}": {
+    "statements": {}
+  },
   "/v1/places/{placeId}/neighbours": {
     "statements": {}
   },
@@ -257,6 +278,9 @@
   "/v1/pois": {
     "statements": {}
   },
+  "/v1/pois/{poiId}": {
+    "statements": {}
+  },
   "/v1/pressure": {
     "statements": {}
   },
@@ -264,6 +288,9 @@
     "statements": {}
   },
   "/v1/road-conditions": {
+    "statements": {}
+  },
+  "/v1/roads/{road}/situations": {
     "statements": {}
   },
   "/v1/speed-cameras": {

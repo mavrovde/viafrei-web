@@ -123,7 +123,13 @@
       "google": "Google Maps",
       "apple": "Apple Maps",
       "android": "Otvoriť v aplikácii máp"
-    }
+    },
+    "germanOnlyText": "Text iba v nemčine",
+    "translationPending": "preklad sa pripravuje",
+    "fullText": "Celý text",
+    "autoTranslation": "Automatický preklad",
+    "originalGerman": "Originál (po nemecky)",
+    "translatedNote": "Automaticky preložené službou ViaFrei; záväzný je nemecký originál."
   },
   "mw": {
     "page": {
@@ -145,6 +151,10 @@
       "byDirection": "Podľa smeru",
       "direction": "{dir}: {counts}",
       "noDirection": "bez uvedeného smeru",
+      "nextClosure": "Najbližšia plánovaná úplná uzávierka: {where}, od {t}",
+      "jamTotalsHead": "Zdržanie podľa smeru",
+      "jamTotal": "{dir}: +{m} min ({n})",
+      "jamTotalNoDelay": "{dir}: {n}",
       "lead": "Diaľnica {road} teraz: kolóny, uzávierky a práce na ceste, naživo od Autobahn GmbH – so všetkými križovatkami a diaľničnými uzlami.",
       "stand": "stav {t}",
       "n": {
@@ -203,7 +213,11 @@
       "title": "{road} {exit}: kolóny, práce, uzávierky teraz – ViaFrei",
       "plain": "{road} {exit}: uzávierky, kolóny a práce na ceste pri tejto križovatke, naživo od prevádzkovateľa diaľnic.",
       "introNow": "{junction} ({road}) – teraz hlásené: {counts} ({stand}).",
-      "introQuiet": "{junction} ({road}) – momentálne nič nie je hlásené ({stand})."
+      "introQuiet": "{junction} ({road}) – momentálne nič nie je hlásené ({stand}).",
+      "nav": "Po diaľnici {road}",
+      "prev": "Predchádzajúci: {junction}",
+      "next": "Ďalší: {junction}",
+      "whole": "Celá diaľnica {road}"
     },
     "cards": {
       "kind": {
@@ -245,6 +259,7 @@
       "dataDate": "stav údajov: {d}",
       "sources": "zdroje: {list}",
       "quiet": "Nič nenahlásené:",
+      "refBlock": "Mosty a hranice",
       "checked": "skontrolované {t}",
       "never": "zatiaľ nenačítané",
       "onAsk": "ceny na požiadanie"
@@ -287,6 +302,20 @@
       "more": "Ďalšie dôvody v zoznamoch nižšie: {n}.",
       "grouped": "{n} ×",
       "reasonsLabel": "Dôvody",
+      "how": {
+        "head": "Ako sa určuje semafor",
+        "red": "Červená pri úplnej uzávierke vozovky, vodičovi v protismere, predmetoch, osobách alebo zvieratách na vozovke, nehode s uzávierkou, varovaní pred počasím stupňa {red} alebo kolóne so zdržaním {m} minút a viac.",
+        "yellow": "Žltá pri kratšej kolóne, prácach na ceste so zúžením, inom dopravnom varovaní, varovaní pred počasím stupňa {yellow}, šmykľavej vozovke podľa predpovede stavu vozovky, uzavretom nájazde alebo zjazde – alebo keď zdroj chýba či je zastaraný.",
+        "green": "Zelená, len keď nič z toho nie je hlásené a hlásenia Autobahn GmbH, varovania Deutscher Wetterdienst a pre každú krajinu v oblasti vlastný zdroj polície sú aktuálne. Zelená nie je zárukou voľnej cesty.",
+        "position": "S vašou polohou sa počíta všetko vo zvolenom okruhu pozdĺž diaľnice, čo je pred vami vo zvolenom smere jazdy; čo je za vami alebo v protismere, sa nepočíta. Ak ste viac ako {km} od diaľnice, počíta sa od najbližšej križovatky.",
+        "read": "Čítame: Autobahn GmbH (uzávierky, kolóny, dopravné varovania, práce na ceste), dopravné hlásenia polície a krajín (pre krajiny, pre ktoré máme vlastný zdroj), stav mostov v Šlezvicku-Holštajnsku a Deutscher Wetterdienst (varovania, počasie na ceste).",
+        "notRead": "Bez vplyvu na farbu: obchádzky, hraničné priechody, siete pre kamióny, parkovanie a nabíjanie. Krajina bez aktuálneho vlastného zdroja polície drží semafor na žltej."
+      },
+      "pos": {
+        "here": "na vašej polohe",
+        "ahead": "{km} pred vami",
+        "away": "vo vzdialenosti {km}"
+      },
       "sight": {
         "autobahnStale": "Obmedzený výhľad: hlásenia Autobahn GmbH môžu byť zastarané (stav {t})",
         "autobahnMissing": "Obmedzený výhľad: hlásenia Autobahn GmbH sa teraz nedajú načítať"
@@ -321,6 +350,7 @@
       "note": "Semafor druhej diaľnice je ten, ktorý pre túto križovatku ukazuje jej vlastná stránka, podľa toho istého pravidla; sivá znamená, že sme ho práve neprečítali.",
       "connects": "prepojená s {roads}",
       "relatedHead": "Prepojené bez križovatky",
+      "relatedRows": "Odbočky a prerušenia",
       "relatedLink": "{road} na tomto mieste",
       "spur": "odbočuje z {road} pri {junction}",
       "joins": "{road} na nej začína alebo končí pri {junction}",
@@ -373,7 +403,13 @@
       "osmCap": "Zobrazené: {n} z {m}, v poradí na trase. Vyberte úsek, ak chcete vidieť všetky.",
       "osm": "Ďalšie parkoviská a parkovacie domy podľa OpenStreetMap",
       "offer": "Tieto záznamy pochádzajú z našej databázy odvodenej z OpenStreetMap. Úplnú strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 pošleme na požiadanie bezplatne – kontakt nájdete v {link}.",
-      "offerLink": "tiráži"
+      "offerLink": "tiráži",
+      "sa": {
+        "headTrucklounge": "Parkoviská pre kamióny z databázy „{db}“ (ODbL), vedené samostatne – neporovnané s údajmi vyššie",
+        "headNrwPr": "Parkoviská P+R z {db} ({lic}), vedené samostatne – neporovnané s údajmi vyššie",
+        "offer": "Tieto záznamy pochádzajú z našej databázy odvodenej z „{db}“. Databázu, ktorú verejne používame – bez záznamov, ktoré vydavateľ označuje ako dôverné –, pošleme ako strojovo čitateľnú kópiu (CSV) pod licenciou ODbL 1.0 na požiadanie bezplatne – kontakt nájdete v {link}.",
+        "notHeld": "nemáme aktuálnu obsadenosť"
+      }
     },
     "charging": {
       "head": "Nabíjanie",
@@ -458,6 +494,7 @@
       "title": "Schematická mapa diaľnice {road}",
       "desc": "Diaľnica {road} v úseku {a} – {b}, nakreslená schematicky cez jej križovatky, s hlásenými uzávierkami, prácami na ceste a kolónami.",
       "schematic": "Schematicky: čiara spája body Location Code List v ich poradí – nie v mierke, nie je to navigačná mapa. Kde má zoznam medzeru, je prerušená aj čiara.",
+      "gap": "Prerušené v úseku {a} – {b}: Location Code List tam neuvádza priebeh, preto tam nekreslíme čiaru.",
       "sources": "Zdroje mapy",
       "legend": "Legenda",
       "closure": "Uzávierka",
@@ -467,8 +504,11 @@
       "notDrawn": "Hlásenia príliš ďaleko od čiary, len v zoznamoch: {n}.",
       "stand": "Stav {t}",
       "parking": "Odpočívadlo alebo parkovisko pre kamióny",
+      "amenities": "Vybavenie podľa vydavateľa",
       "charging": "Nabíjacia stanica",
-      "weather": "Cestná meteorologická stanica"
+      "weather": "Cestná meteorologická stanica",
+      "warning": "Úsek s úradným varovaním DWD",
+      "marksCredit": "Značky varovaní:"
     },
     "rules": {
       "head": "Na každej diaľnici",
@@ -560,7 +600,42 @@
         "playground": "detské ihrisko: nie je",
         "wifi": "Wi-Fi: nie je",
         "security": "strážený areál: nie je"
-      }
+      },
+      "chips": {
+        "legend": "Zobraziť len zariadenia s:",
+        "truck": "Miesta pre kamióny",
+        "free": "teraz voľné",
+        "nearLegend": "V okolí podľa OpenStreetMap:",
+        "nearHint": "Vzdušnou čiarou, v pevnom okruhu okolo zariadenia, nie od vydavateľa. Kde nie je nič uvedené: neznáme, nie vylúčené — OpenStreetMap pozná len pomenované objekty.",
+        "stated": {
+          "n_zero": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          },
+          "n_one": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          },
+          "n_few": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          },
+          "n_many": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          },
+          "n_other": {
+            "other": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "one": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené.",
+            "few": "Vybavenie uvedené: {k} z {n} — pri ostatných je neznáme, nie vylúčené."
+          }
+        }
+      },
+      "nearRoad": "Neďaleko podľa OpenStreetMap (vzdušnou čiarou, dostupnosť neoverená): {list}"
     },
     "intro": {
       "route": "{road} vedie v trase {a} – {b}",
@@ -577,6 +652,14 @@
         "few": " (z toho {n} diaľničné uzly)",
         "many": " (z toho {n} diaľničného uzla)",
         "other": " (z toho {n} diaľničných uzlov)"
+      },
+      "gap": "; priebeh je prerušený v úseku {a} – {b}",
+      "gaps2": "; priebeh je prerušený v úsekoch {a} – {b} a {c} – {d}",
+      "gapsN": {
+        "one": "; priebeh je prerušený na {n} mieste",
+        "few": "; priebeh je prerušený na {n} miestach",
+        "many": "; priebeh je prerušený na {n} miestach",
+        "other": "; priebeh je prerušený na {n} miestach"
       },
       "end": "."
     },
@@ -737,6 +820,68 @@
         "weihnacht1": "1. sviatok vianočný",
         "weihnacht2": "2. sviatok vianočný"
       }
+    },
+    "filter": {
+      "head": "Úsek a smer",
+      "from": "Od",
+      "to": "Po",
+      "start": "Začiatok",
+      "end": "Koniec",
+      "dir": "Smer",
+      "both": "oba smery",
+      "towards": "smer {name}",
+      "layers": "Zobraziť",
+      "layer": {
+        "events": "Hlásenia",
+        "parking": "Parkovanie",
+        "charging": "Nabíjanie",
+        "weather": "Počasie",
+        "cameras": "Kamery"
+      },
+      "apply": "Zobraziť",
+      "whole": "Celá diaľnica",
+      "shown": "Zobrazené: {a} – {b}",
+      "shownDir": "len smer {name}",
+      "noDirection": "Hlásenia bez rozpoznateľného smeru zostávajú viditeľné v oboch smeroch.",
+      "noLayer": "Nie je vybraná žiadna vrstva – hore zvoľte, čo sa má zobraziť.",
+      "all": "Všetky",
+      "none": "Žiadna",
+      "allLabel": "Vybrať všetky vrstvy",
+      "noneLabel": "Žiadna – zrušiť výber všetkých vrstiev",
+      "typed": {
+        "AS": "križovatka {n}",
+        "AK": "diaľničný uzol {n}",
+        "AD": "diaľničné rozvetvenie {n}"
+      },
+      "radiusStart": "Začiatok okruhu ({a})",
+      "radiusEnd": "Koniec okruhu ({b})"
+    },
+    "you": {
+      "youLabel": "Ste tu",
+      "youBetween": "medzi križovatkami {a} a {b}",
+      "youAt": "pri križovatke {a}",
+      "youEntry": "Ak vojdete na diaľnicu na najbližšom nájazde {junction} ({km} od vašej polohy), budete tu",
+      "youEntryPlace": "Ak vojdete na diaľnicu na najbližšom nájazde {junction} ({km} od miesta {place}), budete tu",
+      "towards": "{km} smer {to}",
+      "towardsEntry": "{km} od nájazdu smerom na {to}",
+      "here": "tu, kde ste",
+      "hereEntry": "pri nájazde",
+      "crow": "vzdušnou čiarou",
+      "mapEntry": "Najbližší nájazd {junction} – spojený prerušovanou čiarou s vašou polohou",
+      "mapEntryIp": "Najbližší nájazd {junction} – spojený prerušovanou čiarou s vašou približnou polohou",
+      "mapEntryChosen": "Najbližší nájazd {junction} – spojený prerušovanou čiarou so zvoleným miestom",
+      "ahead": "{km} pred vami",
+      "behind": "{km} za vami",
+      "aheadEntry": "{km} od nájazdu, pred vami",
+      "behindEntry": "{km} od nájazdu, za vami",
+      "behindMore": {
+        "one": "{n} za vami",
+        "few": "{n} za vami",
+        "many": "{n} za vami",
+        "other": "{n} za vami"
+      },
+      "mapAhead": "Úsek pred vami",
+      "mapBehind": "Úsek za vami"
     }
   },
   "fuel": {
@@ -866,9 +1011,14 @@
       "free": "voľné: {n}",
       "pct": "obsadené na {p} %",
       "full": "plné",
-      "closed": "zatvorené"
+      "closed": "zatvorené",
+      "near": {
+        "osm": "Neďaleko podľa OpenStreetMap (vzdušnou čiarou): {list}",
+        "charger": "Neďaleko (vzdušnou čiarou): {list}"
+      }
     },
     "stations": {
+      "here": "táto stanica",
       "none": "Podľa cestovného poriadku nie je do {d} žiadna zastávka.",
       "error": "Zastávky v okolí a ich odchody teraz nevieme uviesť.",
       "mode": {
@@ -895,7 +1045,58 @@
         "stand": "nást. {p}",
         "noForecast": "bez prognózy"
       },
-      "timetable": "cestovný poriadok"
+      "timetable": "cestovný poriadok",
+      "survey": {
+        "label": "Prieskum BFRK, neoverený",
+        "labelChecked": "Prieskum BFRK",
+        "labelBy": "prieskum: {by}",
+        "lifts": {
+          "one": "{n} výťah",
+          "few": "{n} výťahy",
+          "many": "{n} výťahu",
+          "other": "{n} výťahov"
+        },
+        "ramps": {
+          "one": "{n} rampa",
+          "few": "{n} rampy",
+          "many": "{n} rampy",
+          "other": "{n} rámp"
+        },
+        "guidance": {
+          "one": "{n} nástupište s vodiacim pásom pre nevidiacich",
+          "few": "{n} nástupištia s vodiacim pásom pre nevidiacich",
+          "many": "{n} nástupišťa s vodiacim pásom pre nevidiacich",
+          "other": "{n} nástupíšť s vodiacim pásom pre nevidiacich"
+        },
+        "boardingLevel": {
+          "one": "{n} nástupište s bezbariérovým nástupom",
+          "few": "{n} nástupištia s bezbariérovým nástupom",
+          "many": "{n} nástupišťa s bezbariérovým nástupom",
+          "other": "{n} nástupíšť s bezbariérovým nástupom"
+        },
+        "boardingLimited": {
+          "one": "{n} nástupište čiastočne bezbariérové",
+          "few": "{n} nástupištia čiastočne bezbariérové",
+          "many": "{n} nástupišťa čiastočne bezbariérového",
+          "other": "{n} nástupíšť čiastočne bezbariérových"
+        },
+        "boardingNone": {
+          "one": "{n} nástupište bez bezbariérového nástupu",
+          "few": "{n} nástupištia bez bezbariérového nástupu",
+          "many": "{n} nástupišťa bez bezbariérového nástupu",
+          "other": "{n} nástupíšť bez bezbariérového nástupu"
+        },
+        "stepFreeYes": "bezbariérové",
+        "stepFreePartial": "čiastočne bezbariérové"
+      },
+      "facilities": "Vybavenie",
+      "facility": {
+        "elevator": "Výťahy",
+        "escalator": "Eskalátory",
+        "travelator": "Pohyblivé chodníky",
+        "other": "Ďalšie zariadenia"
+      },
+      "outOfService": "mimo prevádzky"
     },
     "needs": {
       "lead": "Najbližšie v okruhu {d}, podľa OpenStreetMap",
@@ -947,10 +1148,19 @@
     "ampel": {
       "head": "Semafor pre {place}",
       "scope": "Do {km} od {place}.",
-      "sightRoads": "Obmedzený výhľad: dopravné hlásenia pre toto miesto teraz nemožno prečítať"
+      "sightRoads": "Obmedzený výhľad: dopravné hlásenia pre toto miesto teraz nemožno prečítať",
+      "map": {
+        "title": "Mapa: okruh {km}",
+        "desc": "Dôvody vyznačené na mape: {n}. Zoznam dôvodov je mapa v slovách.",
+        "caption": "Schematická mapa – nie na navigáciu.",
+        "stand": "Stav {t}"
+      }
     },
     "motorways": {
-      "lead": "Diaľnice do {d}, najbližšia najprv"
+      "lead": "Diaľnice do {d}, najbližšia najprv",
+      "pageLink": "Všetky hlásenia na diaľnici {road} →",
+      "indexLink": "Všetky diaľnice",
+      "near": "V okolí"
     },
     "neighbours": {
       "lead": "Najbližšie veľké a stredne veľké mestá do {d}, každé so semaforom svojich diaľnic:",
@@ -1168,6 +1378,27 @@
         "noOccupancy": "mesto nezverejňuje obsadenosť – či je miesto voľné, nie je známe",
         "onSite": "platí značenie na mieste"
       }
+    },
+    "lorry": {
+      "head": "Pre kamióny",
+      "block": "Obmedzenia pre kamióny do {km} km ({who}):",
+      "odblHeld": "samostatne vedená databáza pod ODbL 1.0",
+      "more": "Ďalšie záznamy v okruhu: {n}",
+      "moreUnnamed": "z toho bez uvedenej ulice: {m}",
+      "unnamedOnly": "Záznamy v okruhu, všetky bez uvedenej ulice: {n}",
+      "notAllClear": "To nie je uvoľnenie: platí značenie na mieste.",
+      "priority": "Prednostná sieť pre kamióny: najbližší úsek {d}",
+      "priorityRoads": "Prednostné trasy pre kamióny v okruhu: {roads} (najbližší úsek {d})",
+      "long": "Pozitívna sieť pre dlhé kamióny v okolí: {roads}",
+      "hamburg2015": "Hamburg, stav 2015",
+      "binding": "Záväzná je príloha k § 2 Abs. 1 LKWÜberlStVAusnV.",
+      "notice": "Vydavateľ uvádza, že dáta si nenárokujú úplnosť ani správnosť, nemajú právny ani úradný význam a nie sú vhodné na navigáciu ani podobné účely.",
+      "hbCondition": "Výšky a hmotnosti od VMZ Bremen sú uvedené tak, ako boli zverejnené (načítané {date}). Záväzné je len dopravné značenie na mieste; dáta nie sú určené na navádzanie po trase. Chýbajúci údaj neznamená, že obmedzenie neexistuje.",
+      "banNote": "Zákazy jazdy nákladných vozidiel sú tu ako informácia, nie právne poradenstvo: koho a kedy zákaz viaže, určuje len značenie na mieste.",
+      "heavyTransport": "Sieť pre nadrozmernú a ťažkú prepravu: najbližší úsek {d}",
+      "heavyTransportNote": "Sieť pre nadrozmernú a ťažkú prepravu pomáha pri žiadosti vo VEMAGS a nie je povolením: nadrozmerná alebo ťažká preprava potrebuje vlastné povolenie alebo výnimku (§ 29 Abs. 3, § 46 Abs. 1 StVO) a platí značenie na mieste. Sieť je súhrn trás, ktoré LBV najčastejšie potrebuje; neuvádza prípustné rozmery, hmotnosti ani zaťaženia náprav a trasu, po ktorej smie preprava ísť, určuje jej povolenie.",
+      "noneListed": "do {km} km nie je uvedené žiadne obmedzenie pre kamióny ({who}) – to nie je uvoľnenie, platí značenie na mieste",
+      "direction": "smer {dir}"
     }
   },
   "board": {
@@ -1257,6 +1488,7 @@
       "liftUnknown": "stav neznámy",
       "liftReason": "Dôvod: {r}",
       "liftNumber": "zariadenie č. {n}",
+      "liftPlatform": "koľaj {p}",
       "liftsNone": "Pre túto stanicu nie sú evidované žiadne výťahy ani eskalátory.",
       "liftsError": "Výťahy a eskalátory sa teraz nedajú prečítať.",
       "liftKind": {
@@ -1293,6 +1525,7 @@
         "track": "Koľaj {p}",
         "stop": "Nástupište {p}",
         "stand": "Autobusové stanovište {p}",
+        "standSev": "Autobusové stanovište {p} (náhradná doprava)",
         "groups": {
           "track": "Koľaj",
           "stop": "Nástupište",
@@ -1371,7 +1604,9 @@
       "roadsNone": "Žiadne dopravné hlásenie do {d}.",
       "roadsError": "Dopravné hlásenia sa teraz nedajú načítať.",
       "map": "Mapa: stanica v strede, zastávky s ich písmenami",
-      "alerts": "Hlásenia na tejto zastávke"
+      "alerts": "Hlásenia na tejto zastávke",
+      "back": "Späť na {name}",
+      "stopLead": "{d} od stanice {name}"
     },
     "parkingCharging": {
       "title": "Parkovanie a nabíjanie",
@@ -1395,7 +1630,10 @@
       "found": "Výsledky pre „{q}“: {n}",
       "none": "Žiadna stanica nezodpovedá „{q}“.",
       "allIn": "Všetky stanice: {land}",
-      "count": "Stanice: {n}"
+      "count": "Stanice: {n}",
+      "nearHead": "Stanice vo vašom okolí",
+      "nearLead": "Najbližšie stanice pri {place}, vzdušnou čiarou:",
+      "nearNone": "V okruhu {km} km okolo {place} nepoznáme žiadnu stanicu."
     }
   },
   "state": {
@@ -1423,6 +1661,7 @@
     "indexTitle": "16 nemeckých spolkových krajín: diaľnice teraz",
     "indexDescription": "Všetkých 16 spolkových krajín s hláseniami na ich diaľniciach, stav k {stand}.",
     "indexLead": "16 nemeckých spolkových krajín, každá s vlastnou stránkou: diaľnice teraz, najväčšie mestá a susedné spolkové krajiny.",
+    "indexMap": "Mapa 16 spolkových krajín, každá so svojím semaforom",
     "indexNothing": "nič nehlásené",
     "firstLine": "Diaľnice v {land}: {counts}",
     "roads": "Cesty",
@@ -1504,7 +1743,19 @@
     "outOfOrder": "mimo prevádzky",
     "staleOnly": "stav z {t} – možno zastaraný",
     "type2": "Typ 2",
-    "stand": "stav {t}"
+    "stand": "stav {t}",
+    "fuelTitle": "{name} v {town}: čerpacia stanica",
+    "fuelTitleNoTown": "{name}: čerpacia stanica",
+    "fuelDescription": "Čerpacia stanica {name}, {address}: adresa, naposledy hlásené ceny pohonných látok s časom, nabíjacie stanice a diaľničný zjazd v okolí.",
+    "fuelLead": "Čerpacia stanica s adresou, naposledy hlásenými cenami a tým, čo je v okolí.",
+    "prices": "Ceny pohonných látok",
+    "loading": "Načítavajú sa ceny …",
+    "failed": "Ceny teraz nie je možné získať.",
+    "noScript": "Na načítanie cien potrebuje táto stránka JavaScript.",
+    "wholeDay": "Otvorené nonstop",
+    "around": "V okolí",
+    "nearFuel": "Čerpacie stanice v okolí",
+    "allFuel": "Ceny pohonných látok v Nemecku"
   },
   "lmap": {
     "layers": "Vrstvy",
@@ -1541,5 +1792,109 @@
     "mapHot": "s uzávierkou alebo kolónou teraz",
     "mapHead": "Prehľad",
     "nothing": "nič nehlásené"
+  },
+  "road": {
+    "lead": "Uzávierky a stavby na ceste {road} podľa hlásení správ ciest a polície.",
+    "leadLand": "Uzávierky a stavby na ceste {road} (spolková krajina {land}) podľa hlásení správ ciest a polície.",
+    "closures": "Uzávierky: {n}",
+    "works": "Stavby: {n}",
+    "now": "Platí teraz",
+    "soon": "Ohlásené",
+    "ended": "Ukončené za posledných 7 dní",
+    "none": "Na ceste {road} momentálne nie je hlásená žiadna uzávierka ani stavba.",
+    "since": "od {t}",
+    "until": "do {t}",
+    "endedAt": "ukončené {t}",
+    "near": "pri obci {place}",
+    "noPoint": "Vydavateľ neuviedol miesto.",
+    "germanOnly": "Text hlásenia je na nemeckej stránke.",
+    "detour": "Obchádzka cez {via}",
+    "more": "Ďalšie hlásenia: {n}",
+    "stand": "Stav k {t}",
+    "places": "Obce na ceste {road}",
+    "sources": "Zdroje",
+    "title": "{road} {place}: aktuálne uzávierky a stavby",
+    "titleNoPlace": "{road}: aktuálne uzávierky a stavby",
+    "descNow": "{road} teraz: {counts}. Miesta, termíny a obchádzky, stav k {stand}.",
+    "descQuiet": "{road}: momentálne nie je hlásená žiadna uzávierka ani stavba, stav k {stand}."
+  },
+  "mwIndex": {
+    "townHits": "„{q}“ na týchto diaľniciach",
+    "atJunctions": "pri {junctions}",
+    "near": "Diaľnice do {d} od miesta {place}:",
+    "nearNone": "Žiadna diaľnica do {d} od miesta {place}.",
+    "hint": "Podľa čísla, výjazdu alebo mesta, napríklad 7.",
+    "noMatch": "Diaľnica, výjazd ani mesto „{q}“ sa nenašli.",
+    "page": {
+      "nothing": "nič nehlásené",
+      "liveError": "Živé čísla sa teraz nedajú načítať; stránky diaľnic možno áno.",
+      "stale": "Čísla k {t} – nie sú aktuálne, preto sa neukazujú.",
+      "countsNote": "Tieto čísla počítame raz pri každom načítaní z Autobahn GmbH, tými istými dotazmi, z ktorých odpovedá váš AI asistent; stránka každej diaľnice uvádza každé hlásenie zvlášť."
+    },
+    "extras": {
+      "search": "Hľadať diaľnicu",
+      "searchButton": "Hľadať",
+      "sort": "Poradie",
+      "sortWorst": "Najviac postihnuté teraz najprv",
+      "sortNumber": "Podľa čísla",
+      "found": {
+        "one": "{n} diaľnica pre „{q}“",
+        "few": "{n} diaľnice pre „{q}“",
+        "many": "{n} diaľnice pre „{q}“",
+        "other": "{n} diaľnic pre „{q}“"
+      },
+      "noMatch": "Žiadna diaľnica s číslom „{q}“.",
+      "showAll": "Zobraziť všetky",
+      "worstNote": "Najprv diaľnice s najväčším počtom uzávierok a kolón spolu, potom podľa najdlhšieho hláseného zdržania, ostatných varovaní a prác na ceste.",
+      "mapHead": "Prehľad"
+    },
+    "seo": {
+      "description": "Práce na ceste a uzávierky na nemeckých diaľniciach teraz: {list} – každá diaľnica s mapou, naživo od prevádzkovateľa.",
+      "head": "Teraz na diaľniciach",
+      "on": "{what}: {roads}",
+      "none": {
+        "closures": "žiadna uzávierka",
+        "jams": "žiadna kolóna",
+        "roadworks": "žiadne práce"
+      },
+      "unread": "Bez aktuálnych čísel: {roads}"
+    },
+    "connects": "prepojená s {roads}",
+    "label": "Všetky diaľnice"
+  },
+  "refresh": {
+    "label": "Obnoviť túto kartu",
+    "updated": "Karta aktualizovaná",
+    "failed": "Stav {t} – aktualizácia zlyhala"
+  },
+  "sid": {
+    "head": "Obsadenosť parkovísk pre nákladné vozidlá (Toll Collect, SID)",
+    "button": "Zobraziť obsadenosť",
+    "accept": "Kliknutím súhlasíte s {terms} (oddiel 2, parkovanie nákladných vozidiel).",
+    "terms": "podmienkami používania",
+    "noScript": "Obsadenosť sa načíta až po kliknutí, na čo je potrebný JavaScript.",
+    "loading": "Načítava sa obsadenosť …",
+    "error": "Obsadenosť teraz nie je k dispozícii.",
+    "none": "Pre tieto parkoviská pre nákladné vozidlá teraz nie je hlásená obsadenosť.",
+    "notice": "Údaje môžu byť nepresné, neúplné alebo zastarané; bez záruky. Platia {terms} ViaFrei, oddiel 2."
+  },
+  "pager": {
+    "more": "Ďalšie odchody",
+    "loaded": "Ďalšie odchody načítané",
+    "end": "Podľa cestovného poriadku žiadne ďalšie odchody do {t}",
+    "limit": "Na ďalšie odchody sa opýtajte svojho AI asistenta s ViaFrei",
+    "refreshed": "Údaje aktualizované, zoznam znova načítaný",
+    "failed": "Nepodarilo sa načítať – pre nový pokus otvorte znova",
+    "listNext": "Ďalších {k} ({a}–{b} z {n})",
+    "listShow": "Zobraziť záznamy {a}–{b}",
+    "listEnd": "Koniec zoznamu (záznamov: {n})",
+    "listLoaded": "Načítané ďalšie záznamy: {k}"
+  },
+  "fuelRefresh": {
+    "refreshed": "Ceny sa práve znova zistili.",
+    "pending": "Aktuálne ceny sa práve zisťujú.",
+    "queued": "Vaša požiadavka na ceny čaká v poradí na pozícii {n} a odošle sa asi o {t} – poskytovateľ povoľuje jednu požiadavku za minútu.",
+    "unavailable": "Ceny sa teraz nepodarilo znova zistiť. Toto je posledný známy stav s časom.",
+    "paused": "Živá aktualizácia je pozastavená: náš rozpočet dopytov na živé aktualizácie je vyčerpaný. Tu sú posledné uložené ceny, každá so svojím časom."
   }
 }

@@ -1,11 +1,11 @@
 /**
  * #1166 against the REAL built shell, at the production deadline (`WEB_PLACE_TIMEOUT_MS` unset: 2 000 ms): a place
- * page whose cards the digest does not give in time answers 200 inside two seconds, titled by the place index and
+ * page whose cards the API does not give in time answers 200 inside two seconds, titled by the place index and
  * addressed by its slug, with the cards as the placeholder the page's filler fetches — the filler on the page under
  * this request's nonce, the page never kept, and without JavaScript a link asking for the page again. An unknown slug
  * stays the 404; a slug whose key does not arrive is, since #1205, a person's degraded 200 and a crawler's 503 with
- * Retry-After, both inside the ceiling. The digest is a stub on
- * loopback that holds the cards (and one slug's key) for longer than the ceiling. No wait above 2 s per request.
+ * Retry-After, both inside the ceiling. The API is a front on loopback over the API stand-in (`api-stand-in.ts`)
+ * that holds the cards (and one slug's key) for longer than the ceiling. No wait above 2 s per request.
  */
 import type { ChildProcess } from "node:child_process";
 import { createServer, type Server, type ServerResponse } from "node:http";
@@ -13,6 +13,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { first, text } from "@viafrei/design/testing";
 import { startShell } from "./server.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const PORT = 8966;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
@@ -24,39 +25,34 @@ const CEILING_MS = 2_000;
  */
 const TRANSPORT_MS = 50;
 let shell: ChildProcess;
-let digest: Server;
+let front: Server;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 const held: ServerResponse[] = [];
 
 beforeAll(async () => {
-  digest = createServer((req, res) => {
+  api = await startApiStandIn();
+  front = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "stub:/");
-    const html = { "content-type": "text/html; charset=utf-8" };
-    if (url.pathname === "/internal/place/key") {
-      const slug = url.searchParams.get("slug");
-      if (slug === "koeln") res.writeHead(200, html).end('<p class="place-key">ags:05315000</p>');
-      else if (slug === "stauhausen") held.push(res); // a key that does not arrive
-      else res.writeHead(404, html).end("<p>no</p>");
-      return;
-    }
-    if (url.pathname === "/internal/place/index") {
-      res.writeHead(200, html).end('<ul class="place-index"><li><a href="/de/place/koeln">Köln</a></li><li><a href="/de/place/stauhausen">Stauhausen</a></li></ul>');
-      return;
-    }
-    // the saturated person pool: the cards never come within the ceiling
-    if (url.pathname === "/internal/place/cards") {
+    // the saturated person pool: the cards never come within the ceiling; nor does the slug "stauhausen"'s own place (its overview names its point)
+    if (url.pathname === "/v1/place-cards" || url.pathname === "/v1/places/stauhausen/overview") {
       held.push(res);
       return;
     }
-    res.writeHead(404, { "content-type": "text/plain" }).end("no");
+    const headers: Record<string, string> = {};
+    for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string" && k !== "host") headers[k] = v;
+    fetch(`${api.url}${req.url ?? "/"}`, { headers, signal: AbortSignal.timeout(1_500) })
+      .then(async (r) => res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" }).end(Buffer.from(await r.arrayBuffer())))
+      .catch(() => res.writeHead(502).end());
   });
-  await new Promise<void>((r) => digest.listen(0, "127.0.0.1", () => r()));
-  const url = `http://127.0.0.1:${String((digest.address() as AddressInfo).port)}`;
-  shell = await startShell(PORT, { DIGEST_URL: url, WEB_TILE_TIMEOUT_MS: "", WEB_PLACE_TIMEOUT_MS: "" });
+  await new Promise<void>((r) => front.listen(0, "127.0.0.1", () => r()));
+  const url = `http://127.0.0.1:${String((front.address() as AddressInfo).port)}`;
+  shell = await startShell(PORT, { VIAFREI_API_URL: url, WEB_TILE_TIMEOUT_MS: "", WEB_PLACE_TIMEOUT_MS: "" });
 });
 afterAll(async () => {
   shell?.kill();
   for (const r of held) r.destroy();
-  await new Promise<void>((r) => (digest ? digest.close(() => r()) : r()));
+  await new Promise<void>((r) => (front ? front.close(() => r()) : r()));
+  await api?.close();
 });
 
 const get = async (path: string, extra: Record<string, string> = {}): Promise<{ status: number; ms: number; headers: Headers; body: string }> => {

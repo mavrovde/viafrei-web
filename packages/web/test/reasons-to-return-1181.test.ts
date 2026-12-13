@@ -5,10 +5,12 @@
  */
 import { Script, createContext, runInContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import { createApiCache } from "../src/api/cache.js";
 import { commuteCard, commuteRoute, PAGE_FIRST_CLOSE, PAGE_FIRST_OPEN } from "../src/lib/commute.js";
 import { contentSecurityPolicy } from "../src/security/csp.js";
 import { manifest, serviceWorkerSource, SW_CACHE, SW_MAX_PAGES, SW_NEVER } from "../src/lib/pwa.js";
 import { commuteScript, sinceMarks, STAR_STORE, starScript } from "../src/lib/star.js";
+import { API_BASE, createApiMock } from "./api-mock.js";
 
 describe("since your last visit (#1181 feature 3)", () => {
   const a = { k: "jam|A|N", l: 10, n: "Köln-Ost" };
@@ -95,7 +97,8 @@ describe("my commute (#1181 feature 4)", () => {
     expect(commuteCard("de", "A3", "<section></section>")).toBeNull();
   });
   it("answers a POST only, and refuses a road or a language it does not know before asking anyone", async () => {
-    const o = { baseUrl: "http://digest.invalid", timeoutMs: 1 };
+    const m = createApiMock();
+    const o = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} });
     expect((await commuteRoute(new Request("http://x/fragment/commute"), o)).status).toBe(405);
     const post = (b: unknown) => new Request("http://x/fragment/commute", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
     for (const b of [{ lang: "de", road: "B1" }, { lang: "xx", road: "A3" }, { lang: "de" }]) {
@@ -103,6 +106,7 @@ describe("my commute (#1181 feature 4)", () => {
       expect(r.status, JSON.stringify(b)).toBe(400);
       expect(r.headers.get("cache-control")).toBe("no-store");
     }
+    expect(m.calls).toEqual([]);
   });
   it("the home's script reads the store but writes none, asks for the newest starred road and shows only the card", async () => {
     const js = commuteScript("de");
@@ -152,9 +156,9 @@ const html = (headers: Record<string, string> = {}, body = '<html lang="de"><hea
 };
 
 describe("the installable site (#1181 feature 7)", () => {
-  it("the worker parses and never answers a fragment, an internal read or an asset", async () => {
+  it("the worker parses and never answers a fragment or an asset", async () => {
     expect(() => new Script(serviceWorkerSource())).not.toThrow();
-    for (const p of ["/fragment/commute", "/internal/tiles/x", "/_a/site.css"]) {
+    for (const p of ["/fragment/commute", "/_a/site.css"]) {
       expect(SW_NEVER.test(p), p).toBe(true);
       expect((await navigate(p, html())).answered, p).toBeNull();
     }

@@ -935,6 +935,8 @@
     },
     "germany": "Visa Vācija",
     "outsideFar": "Jūsu atrašanās vieta ir ārpus Vācijas. Rādām visu Vāciju – izvēlieties vietu, lai redzētu tās kartītes.",
+    "outsideLead": "Ārpus Vācijas — tuvākā Vācijas apdzīvotā vieta: {place}, {d}",
+    "outsideCrossings": "Tuvākās automaģistrāļu robežšķērsošanas vietas uz Vāciju",
     "choose": "Izvēlieties vietu",
     "loaded": "Ielādētas kartītes: {place}",
     "failed": "Šo vietu tikko neizdevās ielādēt.",
@@ -1186,7 +1188,8 @@
     },
     "offerOsm": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no OpenStreetMap. Pēc pieprasījuma bez maksas nosūtām pilnu mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
     "offerDb": "Šie ieraksti nāk no mūsu datubāzes, kas atvasināta no „{db}“. Mūsu publiski izmantoto datubāzi – bez ierakstiem, ko izdevējs atzīmē kā konfidenciālus – pēc pieprasījuma bez maksas nosūtām kā mašīnlasāmu kopiju (CSV) saskaņā ar ODbL 1.0 – kontaktinformācija ir {link}.",
-    "offerLink": "rekvizītos"
+    "offerLink": "rekvizītos",
+    "shareAlike": "Šie dati ir pieejami ar {source} (līdzīga koplietošana), kā tos licencē avots; mūsu apstrādi nododam tālāk ar {licence}: kas to nodod tālāk vai no tās atvasina ko jaunu, rezultāts jānodod ar to pašu licenci un ar šo avota norādi."
   },
   "connectNote": {
     "text": "Šo atbildi jūsu MI asistents sniedz tikai tad, ja ViaFrei ir pievienots.",
@@ -1216,7 +1219,7 @@
     "next": "Tālāk",
     "pageOf": "Lapa {page} no {pages}",
     "pager": "Rezultātu lapas",
-    "none": "Par “{q}” neko neatradām.",
+    "none": "Par „{q}“ neko neatradām.",
     "nearest": "Līdzīga rakstība:",
     "motorwayIndex": "Visas automaģistrāles",
     "kind": {

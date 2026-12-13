@@ -935,6 +935,8 @@
     },
     "germany": "Tüm Almanya",
     "outsideFar": "Konumunuz Almanya dışında. Tüm Almanya'yı gösteriyoruz – kartlarını görmek için bir yer seçin.",
+    "outsideLead": "Almanya dışında — en yakın Alman yerleşimi: {place}, {d}",
+    "outsideCrossings": "Yakındaki Almanya'ya otoyol sınır kapıları",
     "choose": "Bir yer seçin",
     "loaded": "{place} için kartlar yüklendi",
     "failed": "Bu yer şu anda yüklenemedi.",
@@ -1132,7 +1134,7 @@
     "weatherLand": {
       "question": "Bavyera'da (Bayern) şu anda resmî bir hava durumu uyarısı yürürlükte mi?",
       "none": "{place}: Yürürlükte resmî DWD uyarısı yok; şimdi ve sonraki {hours} saat için kontrol edildi.",
-      "warn": "{place}: Yürürlükte {count} resmî uyarı var, en yüksek seviye 4 üzerinden {level}, aralarında „{event}“."
+      "warn": "{place}: Yürürlükte {count} resmî uyarı var, en yüksek seviye 4 üzerinden {level}, aralarında “{event}”."
     },
     "transit": {
       "question": "Kuzey Ren-Vestfalya'da (Nordrhein-Westfalen) otobüs ve trenler şu anda ne kadar dakik?",
@@ -1162,7 +1164,7 @@
     "weather": {
       "question": "Burada resmî bir hava durumu uyarısı var mı?",
       "none": "Yürürlükte resmî DWD uyarısı yok; şimdi ve sonraki {hours} saat için kontrol edildi.",
-      "warn": "Yürürlükte {count} resmî uyarı var, en yüksek seviye 4 üzerinden {level}, aralarında „{event}“."
+      "warn": "Yürürlükte {count} resmî uyarı var, en yüksek seviye 4 üzerinden {level}, aralarında “{event}”."
     },
     "nearby": {
       "question": "Buraya yakın neler var?",
@@ -1186,7 +1188,8 @@
     },
     "offerOsm": "Bu bilgiler, OpenStreetMap'ten türetilmiş veritabanımızdan gelir. ODbL 1.0 lisansıyla tam, makinece okunabilir bir kopyayı (CSV) istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
     "offerDb": "Bu bilgiler, “{db}”tan türetilmiş veritabanımızdan gelir. Herkese açık kullandığımız veritabanını – yayıncının gizli olarak işaretlediği kayıtlar hariç – ODbL 1.0 lisansıyla makinece okunabilir bir kopya (CSV) olarak istek üzerine ücretsiz gönderiyoruz – iletişim bilgileri {link} sayfasında.",
-    "offerLink": "Künye"
+    "offerLink": "Künye",
+    "shareAlike": "Bu veriler, kaynağın lisansladığı gibi {source} (share-alike) kapsamındadır; işlenmiş halini {licence} ile paylaşıyoruz: onu paylaşan ya da ondan yeni bir şey türeten herkes, sonucu aynı lisansla ve bu kaynak belirtimiyle paylaşmalıdır."
   },
   "connectNote": {
     "text": "Yapay zekâ asistanınız bu yanıtı yalnızca ViaFrei bağlıyken verir.",

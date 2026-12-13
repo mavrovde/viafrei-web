@@ -129,7 +129,8 @@
     "places.carparks": "Parkings et P+R en ville",
     "tile.withheld": "non disponible",
     "tile.withheldNote": "La licence de cette source ne nous permet pour l’instant rien afficher ici ; nous n’affichons donc rien.",
-    "tile.timeoutNote": "Cette source n’a pas répondu à temps. Nous préférons ne rien afficher plutôt qu’un ancien chiffre présenté comme nouveau."
+    "tile.timeoutNote": "Cette source n’a pas répondu à temps. Nous préférons ne rien afficher plutôt qu’un ancien chiffre présenté comme nouveau.",
+    "parking.hamburgNote": "Places libres des parkings de Hambourg : l’éditeur précise {quote} — ces données en temps réel ne sont pas vérifiées."
   },
   "cityNames": {
     "berlin": "Berlin",

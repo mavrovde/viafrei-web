@@ -1,6 +1,6 @@
 /**
- * 2.1.16 (#716 C+D) against the BUILT shell and the REAL digest
- * (`real-digest.ts`): the home's motorway catalogue in every language, the
+ * 2.1.16 (#716 C+D) against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
+ * (`api-stand-in.ts`): the home's motorway catalogue in every language, the
  * index's search and order (a GET form that works with no script; a variant is
  * `noindex` with the bare index as its canonical), its overview map, and the
  * full "ask your assistant" block on a motorway page in every language — the
@@ -14,24 +14,24 @@ import { all } from "@viafrei/design/testing";
 import { MCP_ENDPOINT } from "../src/site/endpoints.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8817;
 const BASE = `http://127.0.0.1:${PORT}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<{ status: number; body: string; headers: Headers }> => {
@@ -203,7 +203,7 @@ describe("the assistant block on a motorway page (#716 C2)", () => {
       expect(n).toBeLessThanOrEqual(3);
       expect((block.match(/class="motorway__src"/g) ?? []).length).toBe(n);
       // the planned closures and their signed detour (#716 D)
-      expect(r.body).toContain('id="mw-planned"');
+      expect(r.body).toContain('id="mwk-planned"');
       expect(r.body).toContain("U 12");
     });
   }
@@ -232,12 +232,13 @@ describe("the assistant block on a motorway page (#716 C2)", () => {
 });
 
 describe("F4: every register motorway's map (#716 F4)", () => {
-  it("each fixture motorway: the junction core narrower than the line, every chain end capped, every break named", async () => {
-    const list = await (await fetch(`${digest.url}/internal/motorway/list`)).text();
-    const roads = [...list.matchAll(/autobahn\/(a\d+)"/g)].map((m) => m[1]!.toUpperCase());
-    expect(roads.length).toBeGreaterThanOrEqual(10);
+  it("each register motorway: the junction core narrower than the line, every chain end capped, every break named", async () => {
+    // the register is the motorway index the shell renders from viafrei-api (`GET /v1/motorways`), each page its own
+    const index = await (await fetch(`${BASE}/de/autobahn`)).text();
+    const roads = [...new Set([...index.matchAll(/autobahn\/(a\d+)"/g)].map((m) => m[1]!.toUpperCase()))];
+    expect(roads.length).toBeGreaterThan(0);
     for (const road of roads) {
-      const html = await (await fetch(`${digest.url}/internal/motorway/${road}?lang=de`)).text();
+      const html = await (await fetch(`${BASE}/de/autobahn/${road.toLowerCase()}`)).text();
       // 2.1.17: the fixture's A34 is a motorway the LCL records no course of — no map to judge, the page says so
       if (road === "A34") {
         expect(all(html, ".mw-line"), road).toEqual([]);

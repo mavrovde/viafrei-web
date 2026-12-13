@@ -1,7 +1,6 @@
 /**
  * #1076 AC "Page budget (500 KB / 200 KB gzip) on the biggest site (a motorway Autohof with 20+ charge points)": the
- * heaviest station pages the digest can render, planted for the page-weight gate (`scripts/budget.ts`) and the shell's
- * fixture digest (`e2e/real-digest.ts`).
+ * heaviest station pages the digest can render, planted for the page-weight gate (`scripts/budget.ts`) and its unit suite (`budget.test.ts`).
  *
  * The charging site is an Autohof hub of `AUTOHOF_POINTS` charge points — more than the page lists one by one
  * (`ENERGY_POINTS_SHOWN`), so the table is at its longest and the "+N" line is printed — every point with four plug

@@ -23,7 +23,7 @@ import type { NodeResult, Result } from "axe-core";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { placePath } from "../src/site/places.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { openEveryFold, stickAt, stickyWalk } from "./sticky-bound.js";
 import { startShell } from "./server.js";
 
@@ -44,19 +44,20 @@ const MAP = "#place-ampel";
 const NEVER_FOLDED = ["#pcard-roads", "#pcard-warnings", "#pcard-fuel"] as const;
 
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 let shell: ChildProcess;
 const url = (path: string): string => `http://127.0.0.1:${String(PORT)}${path}`;
 
 beforeAll(async () => {
-  digest = await startRealDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  // the eight-screen cap is measured on the card data web 0.11.7 measured it on (owner 2026-12-11, `api-world-equal.ts`)
+  api = await startApiStandIn({ equalData: true });
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(path: string, viewport: { readonly width: number; readonly height: number }, scheme: "light" | "dark" = "light"): Promise<{ readonly ctx: BrowserContext; readonly page: Page }> {
@@ -139,11 +140,19 @@ describe("row ↔ marker on a place (#1180 AC 3)", () => {
     const lit = (): Promise<readonly string[]> => page.evaluate(() => [...document.querySelectorAll(".desk .is-hot")].filter((e) => !e.closest("svg")).map((r) => r.id));
     await page.locator(`${MAP} a.map-link[href="#${row}"]`).first().focus();
     expect(await lit(), "the mark's focus lights its row alone").toEqual([row]);
-    // and the pointer on a row in view (a folded card's rows are not) lights its mark
+    // and the pointer on a row in view (a folded card's rows are not) lights its mark; a long data card folded whole on a
+    // desktop (`WEB_FOLD_CARD_ROWS`, owner 2026-12-11) holds its rows behind its lead: the reader opens it first, by its summary
+    if (!(await page.evaluate((xs) => xs.some((id) => { const e = document.getElementById(id); return e?.matches(".pcard") === false && e.checkVisibility(); }), hrefs))) {
+      const inFold = await page.evaluate((xs) => xs.find((id) => document.getElementById(id)?.closest("details.fold--long:not([open])") != null) ?? "", hrefs);
+      expect(inFold, "a mark names a row of a long-card fold").not.toBe("");
+      await page.locator(`details.fold--long:not([open]):has([id="${inFold}"]) > summary`).first().click();
+    }
     const shown = await page.evaluate((xs) => xs.find((id) => { const e = document.getElementById(id); return e?.matches(".pcard") === false && e.checkVisibility(); }) ?? "", hrefs);
     expect(shown, "a mark of the fixture names a row in view").not.toBe("");
     await page.locator(`[id="${shown}"]`).first().hover();
     expect(await page.evaluate(() => [...document.querySelectorAll(".desk svg .is-hot")].map((a) => a.getAttribute("href"))), "the row lights its mark").toContain(`#${shown}`);
+    // a long-card fold opened above closes again, so the page stands as loaded before Enter on the mark opens its card
+    await page.evaluate(() => { for (const d of document.querySelectorAll("details.fold--long[open]")) (d as HTMLDetailsElement).open = false; });
     await page.locator(`${MAP} a.map-link[href="#${row}"]`).first().focus();
     await page.keyboard.press("Enter");
     await expect.poll(() => page.locator(`[id="${row}"]`).first().isVisible(), { timeout: 1_500 }).toBe(true);

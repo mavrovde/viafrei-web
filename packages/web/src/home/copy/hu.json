@@ -129,7 +129,8 @@
     "places.carparks": "Parkolóházak és P+R a városokban",
     "tile.withheld": "nem érhető el",
     "tile.withheldNote": "E forrás licence most nem enged itt semmit megjeleníteni, ezért semmit sem mutatunk.",
-    "tile.timeoutNote": "Ez a forrás nem válaszolt időben. Inkább nem mutatunk semmit, mint hogy egy régi számot újnak mutassunk."
+    "tile.timeoutNote": "Ez a forrás nem válaszolt időben. Inkább nem mutatunk semmit, mint hogy egy régi számot újnak mutassunk.",
+    "parking.hamburgNote": "Szabad helyek a hamburgi parkolóházakban: a kiadó közli: {quote} — ezek a valós idejű adatok nincsenek ellenőrizve."
   },
   "cityNames": {
     "berlin": "Berlin",

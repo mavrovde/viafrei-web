@@ -1,16 +1,18 @@
 /**
- * viafrei-web#97: the live map's three routes written from viafrei-api (`WEB_API_SOURCES=map`) — the home's figure,
+ * viafrei-web#97: the live map's three routes written from viafrei-api — the home's figure,
  * the overlay and the two geometry layers — in the same shape, headers and checks as the digest's pass-through
- * (`live-map.ts`), so the one script makes either live. The CC BY-SA delay layer is not in the API: its route stays
- * the digest's (`mapLayerRoute`).
+ * (`live-map.ts`), so the one script makes either live. The CC BY-SA delay layer (`l=sa`) is the API's
+ * `getMapRailDelays`, kept apart from every other layer and credited by its own lines (`saLayerOf`).
  */
 import { createHash } from "node:crypto";
 import type { ApiCache } from "../api/cache.js";
 import { HOME_LIVE_MAP_ID, kreiseLayerSvg, liveMapHtml, overlayPayload, railLayerSvg, readLiveMap, readOverlay } from "../blocks/live-map.js";
-import { readBlock } from "../blocks/common.js";
+import { contextOf, creditsOf, readBlock, type BlockRead } from "../blocks/common.js";
 import { BLOCKS_COPY } from "../blocks/copy.js";
+import { esc } from "./answer-html.js";
 import { isLang } from "../i18n/index.js";
-import { homeMapFold, isGeoLayer, isHomeFigure, isOverlay } from "./live-map.js";
+import type { Lang } from "../site/pages.js";
+import { homeMapFold, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "./live-map.js";
 
 export type MapApi = { readonly cache: ApiCache; readonly timeoutMs: number };
 
@@ -68,7 +70,15 @@ export async function mapLayerFromApi(req: Request, api: MapApi): Promise<Respon
   const q = new URL(req.url).searchParams;
   const lang = q.get("lang") ?? "";
   const l = q.get("l") ?? "";
-  if (!isLang(lang) || (l !== "rail" && l !== "kreise") || [...q.keys()].some((k) => k !== "lang" && k !== "l")) return empty(400);
+  if (!isLang(lang) || (l !== "rail" && l !== "kreise" && l !== "sa") || [...q.keys()].some((k) => k !== "lang" && k !== "l")) return empty(400);
+  if (l === "sa") {
+    // the share-alike layer: revalidated on every ask, as before; a read that did not answer is a 503 the script asks again
+    const r = await readBlock(api.cache, lang, "/v1/map/layers/rail-delays", undefined, { timeoutMs: api.timeoutMs });
+    if (r === null) return empty(503, { "retry-after": "1" });
+    const sa = saLayerOf(lang, r);
+    if (sa === null || !isSaLayer(sa)) return empty(502);
+    return send(req, sa, "sa", { "content-type": "application/json; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "no-cache" });
+  }
   let body: string;
   if (l === "kreise") body = kreiseLayerSvg();
   else {
@@ -78,4 +88,42 @@ export async function mapLayerFromApi(req: Request, api: MapApi): Promise<Respon
   }
   if (!isGeoLayer(l, body)) return empty(502);
   return send(req, body, l, { "content-type": "image/svg+xml; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "public, max-age=86400" });
+}
+
+const SA_LICENCE = "CC BY-SA 4.0";
+
+/** The dataset the share-alike notice names when no credited text quotes one (the platform's and the API's fallback). */
+const SA_DATASET = "DELFI-Realtime SIRI ET";
+
+/**
+ * The layer's share-alike notice in the page's language (`lmap.saLicence`): the dataset is the first one a credited
+ * attribution text quotes („…“), as the platform and viafrei-api name it. The API's own `data.lines` carries the same
+ * notice as plain text in German or English only, so the site writes it from its own copy and the structured credits.
+ */
+function saNoticeHtml(lang: Lang, texts: readonly string[]): string {
+  const db = texts.map((x) => /„([^“]+)“/u.exec(x)?.[1]).find((x) => x !== undefined) ?? SA_DATASET;
+  const licence = `<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">${SA_LICENCE}</a>`;
+  return `<p class="lmap__sa-licence">${esc(BLOCKS_COPY[lang].lmap.saLicence).replace("{db}", () => `<span lang="de">${esc(db)}</span>`).replace("{licence}", () => licence)}</p>`;
+}
+
+/**
+ * The CC BY-SA delay layer's payload (LM12) from `getMapRailDelays`: its licence, `[slug, state, label]` per station and
+ * its credit block — the share-alike notice, then a line per family the answer credits (`meta.attribution`: the
+ * realtime timetables' families and DB's station register), as the platform's layer. A layer drawing no station
+ * credits nothing (the API's `lines` is then empty). Null when the answer does not hold: another licence, `lines` no
+ * text, stations without a share-alike family to credit them by, or a row that is not a station's page and state.
+ */
+export function saLayerOf(lang: Lang, r: BlockRead): string | null {
+  const d = r.data as { licence?: unknown; lines?: unknown; items?: unknown } | null;
+  if (d === null || typeof d !== "object" || d.licence !== SA_LICENCE || typeof d.lines !== "string" || !Array.isArray(d.items)) return null;
+  const stations: [string, string, string][] = [];
+  for (const it of d.items as unknown[]) {
+    const o = (typeof it === "object" && it !== null ? it : {}) as { slug?: unknown; state?: unknown; label?: unknown };
+    if (typeof o.slug !== "string" || !/^[a-z0-9-]+$/u.test(o.slug) || (o.state !== "late" && o.state !== "bad") || typeof o.label !== "string") return null;
+    stations.push([o.slug, o.state, o.label]);
+  }
+  if (stations.length === 0) return JSON.stringify({ license: SA_LICENCE, stations, credits: "" });
+  const lines = r.meta.attribution;
+  if (!lines.some((a) => a.shareAlike)) return null;
+  return JSON.stringify({ license: SA_LICENCE, stations, credits: saNoticeHtml(lang, lines.map((a) => a.text)) + creditsOf(contextOf(lang, r), lines) });
 }

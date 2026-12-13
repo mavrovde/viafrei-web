@@ -1,6 +1,6 @@
 /**
  * #1186 (owner 2026-11-04): every recent place keeps its type hidden and opens the page of that type. Against the
- * REAL built shell and a stand-in digest (`stub-digest.ts`) whose `/internal/spot` knows Eschweiler Hbf, in a real
+ * REAL built shell and an API stand-in (`api-stand-in.ts`) whose `POST /v1/spot` knows Eschweiler Hbf, in a real
  * browser with an emulated position:
  *
  *  - AC 1: "use my location" at Eschweiler Hbf opens the station; its ★ there keeps it, and the chip opens
@@ -17,12 +17,12 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest, type StubSpot } from "./stub-digest.js";
+import { startApiStandIn, type StandInSpot } from "./api-stand-in.js";
 import { pathFor } from "../src/site/pages.js";
 
 const PORT = 8994;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
-const HBF: StubSpot = { lat: 50.81679, lon: 6.24661, path: "station/eschweiler-hbf", label: "Eschweiler Hbf" };
+const HBF: StandInSpot = { lat: 50.81679, lon: 6.24661, path: "station/eschweiler-hbf", label: "Eschweiler Hbf" };
 const STREET = { lat: 52.000123, lon: 9.000456 };
 /** A person's browser: the lookup asks only for a person (#1171 C3). */
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -30,17 +30,17 @@ const M = 24321; // a month stamp inside the keep window
 const NEWS = pathFor("news", "de");
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true, spots: [HBF] });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn({ spots: [HBF] });
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** A context whose every wait gives up after 2 s (owner 2026-10-26), at `p` if given, with `recent` stored first. */

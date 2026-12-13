@@ -72,6 +72,7 @@ class El {
   querySelectorAll(sel: string): El[] { return this.all().filter((e) => e.matches(sel, this)); }
   querySelector(sel: string): El | null { return this.querySelectorAll(sel)[0] ?? null; }
   closest(sel: string): El | null { return this.matches(sel) ? this : (this.parentNode?.closest(sel) ?? null); }
+  contains(o: El | null): boolean { for (let e = o; e; e = e.parentNode) if (e === this) return true; return false; }
 }
 
 /** A compound selector (`tag.class[attr="v"]`), optionally `:scope > X` or `A > B`. */
@@ -99,6 +100,7 @@ class Doc {
   rootStyle: Record<string, string> = {};
   constructor() { this.body = new El(this, "body"); }
   createElement(t: string): El { return new El(this, t); }
+  createComment(): El { return new El(this, "#comment"); }
   querySelector(s: string): El | null { return this.body.querySelector(s); }
   querySelectorAll(s: string): El[] { return this.body.querySelectorAll(s); }
   getElementById(id: string): El | null { return this.body.all().find((e) => e.id === id) ?? null; }
@@ -109,7 +111,7 @@ class Doc {
   }
 }
 
-const C: DeskConfig = { fold: ".f", cap: [], map: "#nomap", more: "alle {n} anzeigen" };
+const C: DeskConfig = { fold: ".f", cap: [], map: "#nomap", more: "alle {n} anzeigen", named: "{x} anzeigen" };
 
 function section(doc: Doc, id?: string): El {
   const s = new El(doc, "section", ["f"], id ? { id } : {});
@@ -118,7 +120,7 @@ function section(doc: Doc, id?: string): El {
   return s;
 }
 
-function boot(src: string, desktop: boolean, observer = true) {
+function boot(src: string, desktop: boolean, observer = true, cfg: DeskConfig = C) {
   const doc = new Doc();
   const head = new El(doc, "header", ["site-head"]);
   head.rect = { height: 101 };
@@ -136,7 +138,7 @@ function boot(src: string, desktop: boolean, observer = true) {
   const mq = { matches: desktop, addEventListener: () => undefined };
   const run = (): void => {
     // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- running the shipped script is the point
-    new Function("document", "window", "matchMedia", "location", "ResizeObserver", `(${src})(${JSON.stringify(C)})`)(
+    new Function("document", "window", "matchMedia", "location", "ResizeObserver", `(${src})(${JSON.stringify(cfg)})`)(
       doc, window, () => mq, { hash: "" }, window.ResizeObserver,
     );
   };
@@ -180,6 +182,44 @@ for (const [name, src] of [["source", DESK_JS], ["shipped", INLINE_SCRIPTS.desk]
       expect(a2.querySelector(".desk__more")!.hidden).toBe(true);
       // one with no id of its own is a new section to the script: folded
       expect(n2.getAttribute("data-desk")).toBe("folded");
+    });
+    it("a section with no row to count folds behind a button named by its heading, never \"alle 0 anzeigen\"", () => {
+      const p = boot(src, true);
+      const a = new El(p.doc, "section", ["f"], { id: "station-connections" });
+      const h = new El(p.doc, "h2");
+      h.textContent = " Verbindungen ";
+      a.append(h);
+      a.append(new El(p.doc, "p"));
+      const bare = new El(p.doc, "section", ["f"]);
+      bare.append(new El(p.doc, "p"));
+      const b = section(p.doc);
+      p.root.append(a);
+      p.root.append(bare);
+      p.root.append(b);
+      p.run();
+      expect(a.getAttribute("data-desk")).toBe("folded");
+      expect(a.querySelector(".desk__more")!.textContent).toBe("Verbindungen anzeigen");
+      expect(bare.querySelector(".desk__more")!.textContent).toBe("alle anzeigen");
+      expect(b.querySelector(".desk__more")!.textContent).toBe("alle 1 anzeigen");
+    });
+    it("a block nested in one moved before it goes to the end of the target, once (the home map's slot after the rail list)", () => {
+      const cfg: DeskConfig = { ...C, fold: "", move: [['[id="roads"] > .wide', '[id="heat"]'], ['[id="rail"] > .wide', '[id="heat"]'], ['[id="slot"]', '[id="heat"]']] };
+      const p = boot(src, true, true, cfg);
+      const heat = new El(p.doc, "div", [], { id: "heat" });
+      const [roads] = ["roads", "rail"].map((id) => {
+        const g = new El(p.doc, "section", [], { id });
+        const w = new El(p.doc, "div", ["wide"], { id: `${id}-w` });
+        g.append(w);
+        p.root.append(g);
+        return w;
+      });
+      const slot = new El(p.doc, "div", [], { id: "slot" });
+      roads!.append(slot);
+      p.root.append(heat);
+      p.run();
+      expect(heat.children.map((e) => e.id)).toEqual(["roads-w", "rail-w", "slot"]);
+      p.doc.fire("vf:loaded");
+      expect(heat.children.map((e) => e.id)).toEqual(["roads-w", "rail-w", "slot"]);
     });
     it("a phone runs none of it: no --desk-top, no observer, no resize listener, nothing folded", () => {
       const p = boot(src, false);

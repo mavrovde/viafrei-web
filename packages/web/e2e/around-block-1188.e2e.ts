@@ -1,5 +1,5 @@
 /**
- * #1188 AC 1, against the REAL built shell and the REAL digest: every object page — a station's (Köln Hbf), a charging
+ * #1188 AC 1, against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP): every object page — a station's (Köln Hbf), a charging
  * site's and a fuel station's (the Autohof Kitzingen of `energy-autohof.ts`), a motorway exit's (the planted A4's AS
  * Köln-Lövenich: what happens there in both directions) — shows the object first, then "In der Nähe": the ONE around block (`[data-vf-around]`, `components/AroundBlock.astro`) holding the cards' region
  * (`section#place-cards[aria-labelledby=place-title]`) headed by its `h2`, in German and in English. A crawler's copy of
@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { stationPath } from "../src/site/stations.js";
 import { energyPath } from "../src/site/energy.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG } from "./energy-autohof.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8941;
@@ -22,17 +22,17 @@ const BASE = `http://127.0.0.1:${String(PORT)}`;
 const BOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest({ energy: "autohof" });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The planted A4's AS Köln-Lövenich, as the motorway page links it (the slug is the register's, never typed here). */

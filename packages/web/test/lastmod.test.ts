@@ -202,6 +202,11 @@ describe("the content rule is unchanged (#934 A3)", () => {
     expect(closure(ENTRY.connect)).toContain("src/layouts/ConnectPage.astro");
     expect(pageHash("connect", "de")).toMatch(/^[0-9a-f]{64}$/);
     expect(pageHash("connect", "de")).not.toBe(pageHash("connect", "en"));
+    // `allHashes` hashes a page's files once and copies that state per language: byte for byte `pageHash`'s own hash
+    for (const k of ["connect:de", "connect:en", "fuel:tr", "place:de", "motorway:uk"] as const) {
+      const [page, lang] = k.split(":") as [Parameters<typeof pageHash>[0], Parameters<typeof pageHash>[1]];
+      expect(live[k], k).toBe(pageHash(page, lang));
+    }
   });
 
   it("refuses an import that resolves to nothing rather than hashing less", () => {

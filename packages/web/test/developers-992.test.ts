@@ -1,7 +1,7 @@
 /**
  * #992: the developers page — the quickstart, the try-it and the tool catalogue, as rendered in every language over
  * loopback stubs (no live call: the try-it's recorded `tools/call` is `test/fixtures/try-it.json`, served by
- * `e2e/asks-stub.ts`), and the parts the page is built from.
+ * `mcp-stub.ts`), and the parts the page is built from.
  *
  *   - the catalogue IS the server's: the cards' `data-tool` list equals `contract.json`'s tools, which equal what the
  *     booted server registers (`mcp:contract --names` boots the same `connectInMemory`; `contract-992.test.ts`);

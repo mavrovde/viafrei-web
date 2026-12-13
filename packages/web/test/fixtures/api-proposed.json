@@ -7,8 +7,10 @@
     "x-proposed-parameters": "Parameters proposed for released operations, by <operationId>.<parameter>.",
     "x-api-fixes": "Differences between the released document, production's answers and the live site that are fixes, not proposals.",
     "shared": "The API serves viafrei-mcp and viafrei-web alike and never forks for one (owner decision 8): every proposal is plain data an MCP tool can use as well, reuses what viafrei-mcp's overlay proposes (nothing today), is additive (x-breaksConsumers false; true would name the reason), and names its consumers (x-consumers).",
-    "fuel": "data-steward's Tankerkoenig ruling (api#345): fuel reaches only the site key, only area-bounded (listFuelOptions, radius at most 25 km, nearest first, the fuel card's limit). No national fuel is proposed; the home's fuel tile and the fuel page's board show the withheld state, as production does.",
-    "final": "x-final true: the group that reads it renders from the mock and its shape will not change; the API may build it now. false: still open to change while its pages are ported."
+    "fuel": "data-steward's Tankerkoenig ruling (api#345): fuel reaches only the site key. Owner 2026-12-10: the home's national fuel tile reads its own site-key-only operation, GET /v1/fuel/national (median, cheapest with its station, sample and window per grade); listFuelOptions stays area-bounded and the board per Land.",
+    "final": "x-final true: the group that reads it renders from the mock and its shape will not change; the API may build it now. false: still open to change while its pages are ported.",
+    "x-proposed-changes": "Changes to a parameter a released operation already declares, by <operationId>.<parameter>: a wider enum (values) or other bounds (schema). The mock answers the released bounds unless a test offers <operationId>.<parameter>.",
+    "release-a": "Release A (owner 2026-12-10): the web reads no digest route. Every proposal marked x-release \"A\" is what it needs; test/api-mock.ts RELEASE_A offers them together."
   },
   "paths": {},
   "x-proposed-fields": {
@@ -28,65 +30,58 @@
       "x-breaksConsumers": false,
       "x-final": false
     },
-    "StationPageEnvelope.data.odblDatabases": {
-      "schema": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "description": "The ODbL databases the page shows data of: OpenStreetMap for a station whose page exists only because a stop was matched to an underground OpenStreetMap station (osm_underground_stations credited in meta.attribution); empty otherwise. The site prints the match's ODbL notice in the sources card.",
-      "x-source": "the main app's digest, presentation/osm-station-notice",
+    "RoadSituation.translation": {
       "x-consumers": [
-        "web"
+        "web",
+        "mcp"
       ],
       "x-breaksConsumers": false,
-      "x-final": true
+      "x-final": false,
+      "x-release": "A",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "done",
+          "pending",
+          "none"
+        ]
+      },
+      "description": "For an answer asked in a language other than German: whether headline and description are in that language (done, from the translation cache), still German while a translation is being made (pending), or German for good (none: the publisher's terms or licence leave the text untranslated). Absent or done for German.",
+      "x-source": "the main app's digest, translation/attach.ts (planMessage, mayTranslateMessageOf, TRANSLATION_CACHE_READ_SQL)"
     },
-    "StationPageEnvelope.data.odblOffer": {
+    "RoadSituation.originalHeadline": {
+      "x-consumers": [
+        "web",
+        "mcp"
+      ],
+      "x-breaksConsumers": false,
+      "x-final": false,
+      "x-release": "A",
       "schema": {
         "type": [
           "string",
           "null"
         ]
       },
-      "description": "The offer of a machine-readable copy of odblDatabases under the ODbL 1.0, in the answer's language; null when odblDatabases is empty. The site prints its own words of it in every language, the Impressum linked.",
-      "x-source": "the main app's digest, presentation/osm-station-notice",
+      "description": "The publisher's own German headline beside a translated one; null when headline is the original.",
+      "x-source": "the main app's digest, translation/attach.ts"
+    },
+    "RoadSituation.originalDescription": {
       "x-consumers": [
-        "web"
+        "web",
+        "mcp"
       ],
       "x-breaksConsumers": false,
-      "x-final": true
-    },
-    "CatalogueEntry.odblDatabases": {
-      "schema": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "description": "The ODbL databases the entry is shown by: OpenStreetMap for a station whose page exists only because of the OpenStreetMap match; empty otherwise and for every other kind. The station index carries the notice once when it lists such a station.",
-      "x-source": "the main app's digest, presentation/osm-station-notice",
-      "x-consumers": [
-        "web"
-      ],
-      "x-breaksConsumers": false,
-      "x-final": true
-    },
-    "CatalogueData.odblOffer": {
+      "x-final": false,
+      "x-release": "A",
       "schema": {
         "type": [
           "string",
           "null"
         ]
       },
-      "description": "The offer of a machine-readable copy of the ODbL databases the page's entries name, in the answer's language; null when no entry names one.",
-      "x-source": "the main app's digest, presentation/osm-station-notice",
-      "x-consumers": [
-        "web"
-      ],
-      "x-breaksConsumers": false,
-      "x-final": true
+      "description": "The publisher's own German description beside a translated one; null when description is the original or there is none.",
+      "x-source": "the main app's digest, translation/attach.ts"
     }
   },
   "x-proposed-operations": {},
@@ -119,7 +114,5 @@
       "x-final": false
     }
   },
-  "components": {
-    "schemas": {}
-  }
+  "x-proposed-changes": {}
 }

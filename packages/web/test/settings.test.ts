@@ -120,8 +120,8 @@ describe("the cross-checks", () => {
   it("the heap shares: at most 1 together, the headroom left, under the live bound", () => {
     expect(() => readSettings({ ...env("heapShareApi", "0.9"), ...env("heapShareSearch", "0.2") })).toThrow(/heap shares .* must sum to at most 1/u);
     expect(() => readSettings(env("heapShareApi", "0.3"))).toThrow(/must leave WEB_HEAP_HEADROOM_FRACTION/u);
-    expect(() => readSettings(env("liveMaxFraction", "0.3"))).toThrow(/WEB_LIVE_MAX_FRACTION .* must hold the heap shares/u);
-    expect(HEAP_SHARE_KEYS.reduce((a, k) => a + SETTING_DEFAULTS[k], 0)).toBeCloseTo(0.4, 9);
+    expect(() => readSettings(env("liveMaxFraction", "0.25"))).toThrow(/WEB_LIVE_MAX_FRACTION .* must hold the heap shares/u);
+    expect(HEAP_SHARE_KEYS.reduce((a, k) => a + SETTING_DEFAULTS[k], 0)).toBeCloseTo(0.28, 9);
   });
 
   it("the background cap below the calls in flight", () => {
@@ -178,7 +178,7 @@ describe("at boot", () => {
     expect(SEARCH_HELD_RULE).toEqual({ freshMs: SETTINGS.searchHeldFreshMs, maxStaleMs: SETTINGS.searchHeldMaxStaleMs });
     expect(CATALOGUE_RULE).toEqual({ freshMs: SETTINGS.catalogueFreshMs, maxStaleMs: SETTINGS.catalogueMaxStaleMs });
     expect([SEARCH_HELD_TIMEOUT_MS, SITEMAP_API_TIMEOUT_MS]).toEqual([8_000, 8_000]);
-    expect(HEAP_SHARES).toEqual({ api: 0.16, search: 0.06, sitemap: 0.06, motorway: 0.07, station: 0.03, place: 0.02 });
+    expect(HEAP_SHARES).toEqual({ api: 0.16, search: 0.06, sitemap: 0.06 });
     expect([HEAP_HEADROOM_FRACTION, LIVE_MAX_FRACTION]).toEqual([0.6, 0.8]);
     expect([API_MAX_IN_FLIGHT, API_MAX_IN_FLIGHT_ENV, DEFAULT_TILE_TIMEOUT_MS, DEFAULT_PLACE_TIMEOUT_MS]).toEqual([4, "VIAFREI_API_MAX_IN_FLIGHT", 2_000, 2_000]);
     expect([SETTINGS.upstreamIdleMs, SETTINGS.keepAliveTimeoutMs, SETTINGS.headersTimeoutMs]).toEqual([UPSTREAM_IDLE_MS, KEEP_ALIVE_TIMEOUT_MS, HEADERS_TIMEOUT_MS]);

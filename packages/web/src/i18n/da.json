@@ -935,6 +935,8 @@
     },
     "germany": "Hele Tyskland",
     "outsideFar": "Din position er uden for Tyskland. Vi viser hele Tyskland – vælg et sted for at se dets kort.",
+    "outsideLead": "Uden for Tyskland — nærmeste tyske by: {place}, {d}",
+    "outsideCrossings": "Motorvejsgrænseovergange til Tyskland i nærheden",
     "choose": "Vælg et sted",
     "loaded": "Kort for {place} indlæst",
     "failed": "Dette sted kunne ikke indlæses lige nu.",
@@ -1186,7 +1188,8 @@
     },
     "offerOsm": "Disse poster stammer fra vores database, der er afledt af OpenStreetMap. En fuldstændig, maskinlæsbar kopi (CSV) under ODbL 1.0 sender vi gratis på forespørgsel – kontaktoplysninger i {link}.",
     "offerDb": "Disse poster stammer fra vores database, der er afledt af „{db}“. Den database, vi bruger offentligt – uden de poster, udgiveren markerer som fortrolige – sender vi som maskinlæsbar kopi (CSV) under ODbL 1.0 gratis på forespørgsel – kontaktoplysninger i {link}.",
-    "offerLink": "kolofonen"
+    "offerLink": "kolofonen",
+    "shareAlike": "Disse data er under {source} (del på samme vilkår), som kilden licenserer dem; vores bearbejdning videregiver vi under {licence}: den, der videregiver den eller afleder noget nyt af den, skal videregive resultatet under samme licens og med denne kildeangivelse."
   },
   "connectNote": {
     "text": "Din AI-assistent giver kun dette svar, når ViaFrei er forbundet.",
@@ -1216,7 +1219,7 @@
     "next": "Næste",
     "pageOf": "Side {page} af {pages}",
     "pager": "Resultatsider",
-    "none": "Vi fandt intet for “{q}”.",
+    "none": "Vi fandt intet for „{q}“.",
     "nearest": "Stavet lignende:",
     "motorwayIndex": "Alle motorveje",
     "kind": {

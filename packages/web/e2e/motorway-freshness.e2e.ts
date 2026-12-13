@@ -1,5 +1,5 @@
 /**
- * #986 against the BUILT shell and the REAL digest (`real-digest.ts`): on /de/autobahn/a7 every panel's head shows
+ * #986 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`api-stand-in.ts`): on /de/autobahn/a7 every panel's head shows
  * one freshness sign — its shape, its word and a time — in a real browser; the relative age beside an absolute time is
  * written by the page's island script and moves with the clock without a reload (Playwright's clock); and with
  * JavaScript off the absolute `<time datetime>` is still there, which is never wrong.
@@ -8,7 +8,7 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8897;
@@ -19,17 +19,17 @@ const A7 = motorwayPath("de", "A7");
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: digest.url });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function open(o: { js: boolean; clockAt?: Date; path?: string }): Promise<{ ctx: BrowserContext; page: Page }> {

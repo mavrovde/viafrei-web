@@ -13,7 +13,6 @@ import { planReport, renderPlanReport, type GhIssue } from "../scripts/news-plan
 import { atomFeed, berlinDay, feedPath, feedResponse } from "../src/news/atom.js";
 import { CREDITS_BEFORE_NEWS, entriesFor, NEWS_DRAFTS, HOME_NEWS, HOME_NEWS_COUNT, homeNewsFor, NEWS_ENTRIES, NEWS_KINDS, newestNewsDate, uncoveredCredits, type NewsEntry } from "../src/news/entries.js";
 import { t } from "../src/i18n/index.js";
-import { fetchNewsTraffic } from "../src/lib/news.js";
 import { NEWS_TEXTS } from "../src/news/i18n/index.js";
 import { LIVE_LANGS, pageAt, pathFor } from "../src/site/pages.js";
 
@@ -301,24 +300,6 @@ describe("the page and its feed (#588)", () => {
     expect(feedResponse("xx", "news").status).toBe(404);
     expect(feedResponse("en", "news").headers.get("content-type")).toBe("application/atom+xml; charset=utf-8");
     expect(await feedResponse("tr", "news").text()).toContain('xml:lang="tr"');
-  });
-});
-
-describe("the traffic fragment fetch (#588)", () => {
-  const respond = (body: string, status = 200, type = "text/html; charset=utf-8") => ({
-    baseUrl: "http://digest",
-    timeoutMs: 200,
-    fetchImpl: () => Promise.resolve(new Response(body, { status, headers: { "content-type": type } })),
-  });
-  it("accepts the list, the none and the error shapes", async () => {
-    expect(await fetchNewsTraffic("de", respond('<ul class="news-list news-traffic"><li class="news-entry">x</li></ul>'))).toContain("news-entry");
-    expect(await fetchNewsTraffic("de", respond('<p class="news-traffic news-traffic--none">Keine.</p>'))).toContain("--none");
-  });
-  it("refuses anything else: a 500, another fragment, a script", async () => {
-    expect(await fetchNewsTraffic("de", respond("<p>news unavailable</p>", 500))).toBeNull();
-    expect(await fetchNewsTraffic("de", respond('<section class="tile">x</section>'))).toBeNull();
-    expect(await fetchNewsTraffic("de", respond('<ul class="news-list news-traffic"><script>x</script></ul>'))).toBeNull();
-    expect(await fetchNewsTraffic("de", respond("{}", 200, "application/json"))).toBeNull();
   });
 });
 

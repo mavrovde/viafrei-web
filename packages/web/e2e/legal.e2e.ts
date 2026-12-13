@@ -14,7 +14,7 @@ import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, parse, text as nodeText } from "@viafrei/design/testing";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 
 const ID = { IMPRESSUM_NAME: "Legal Probe", IMPRESSUM_STREET: "Probeweg 2", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "legal@example.invalid" };
@@ -27,17 +27,17 @@ const PENDING = 8809;
 const AROUND = 8861;
 
 const shells: ChildProcess[] = [];
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 let browser: Browser;
 const url = (port: number, path: string): string => `http://127.0.0.1:${port}${path}`;
 
 beforeAll(async () => {
-  stub = await startStubDigest({});
-  shells.push(await startShell(NO_TAG, { ...ID, DIGEST_URL: stub.url, GOOGLE_TAG: "" }));
-  shells.push(await startShell(TAG, { ...ID, DIGEST_URL: stub.url, GOOGLE_TAG: "G-0" }));
-  shells.push(await startShell(NO_ID, { ...ID, IMPRESSUM_NAME: "", DIGEST_URL: stub.url, GOOGLE_TAG: "" }));
-  shells.push(await startShell(AROUND, { ...ID, DIGEST_URL: stub.url, GOOGLE_TAG: "", VF_MOTORWAY_AROUND: "1" }));
-  shells.push(await startShell(PENDING, { ...ID, IMPRESSUM_STREET: "[Straße folgt]", IMPRESSUM_CITY: "[PLZ Ort folgt]", DIGEST_URL: stub.url, GOOGLE_TAG: "" }));
+  stub = await startApiStandIn();
+  shells.push(await startShell(NO_TAG, { ...ID, VIAFREI_API_URL: stub.url, GOOGLE_TAG: "" }));
+  shells.push(await startShell(TAG, { ...ID, VIAFREI_API_URL: stub.url, GOOGLE_TAG: "G-0" }));
+  shells.push(await startShell(NO_ID, { ...ID, IMPRESSUM_NAME: "", VIAFREI_API_URL: stub.url, GOOGLE_TAG: "" }));
+  shells.push(await startShell(AROUND, { ...ID, VIAFREI_API_URL: stub.url, GOOGLE_TAG: "", VF_MOTORWAY_AROUND: "1" }));
+  shells.push(await startShell(PENDING, { ...ID, IMPRESSUM_STREET: "[Straße folgt]", IMPRESSUM_CITY: "[PLZ Ort folgt]", VIAFREI_API_URL: stub.url, GOOGLE_TAG: "" }));
   browser = await chromium.launch();
 });
 

@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { API_GET_OPERATIONS, PENDING_GET_OPERATIONS, PENDING_GET_PARAMETERS, RELEASED_GET_OPERATIONS, apiUrlOf, type ApiGetPath } from "../src/api/client.js";
 import { PENDING_KEY_PARAMETERS, PROPOSED_QUERY, keyNotFound } from "../src/api/pending-operations.js";
 import { readFileSync, readdirSync } from "node:fs";
-import { API_BASE, OPS, PROPOSED, RECORDED, RELEASED, UNRECORDED, createApiMock, exampleOf, opById, PROPOSED_FIELDS, rowsOf, snapshotOf, withAddedFields } from "./api-mock.js";
+import { API_BASE, OPS, PROPOSED_CHANGES, RELEASE_A, PROPOSED, RECORDED, RELEASED, UNRECORDED, createApiMock, exampleOf, opById, PROPOSED_FIELDS, rowsOf, snapshotOf, withAddedFields } from "./api-mock.js";
 
 type Schema = { readonly properties?: Readonly<Record<string, Schema & { readonly "x-proposed"?: boolean; readonly "x-source"?: string; readonly description?: string }>>; readonly "x-proposed"?: boolean };
 
@@ -47,9 +47,9 @@ describe("the mock answers the contract and nothing else", () => {
     const m = createApiMock();
     expect((await m.fetch(`${API_BASE}/v1/germany?nope=1`, { headers: {}, signal: AbortSignal.timeout(1000) })).status).toBe(400);
     expect((await m.fetch(`${API_BASE}/v1/germany/now?needs=`, { headers: {}, signal: AbortSignal.timeout(1000) })).status).toBe(400);
-    await expect(m.fetch(`${API_BASE}/internal/tiles/fuel`, { headers: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(/no operation answers/);
+    await expect(m.fetch(`${API_BASE}/v1/no-such-read`, { headers: {}, signal: AbortSignal.timeout(1000) })).rejects.toThrow(/no operation answers/);
     expect(m.refused).toEqual(["getNationalSummary: nope", "getGermanyNow: needs"]);
-    expect(() => m.assertClean()).toThrow(/unmatched .*internal\/tiles/);
+    expect(() => m.assertClean()).toThrow(/unmatched .*no-such-read/);
   });
 
   it("refuses a value outside the contract's enum with 400 (lesson §345), a list's items one by one", async () => {
@@ -60,6 +60,19 @@ describe("the mock answers the contract and nothing else", () => {
     expect(await get("/v1/nearby?at=52.5,13.4&categories=fuel,charging")).toBe(200);
     expect(await get("/v1/nearby?at=52.5,13.4&categories=fuel,nope")).toBe(400);
     expect(m.refused).toEqual(["listPlaces: kind", "listNearby: categories"]);
+  });
+
+  it("serves what Release A took into the contract with nothing offered: the 22 languages, the POI and the national fuel", async () => {
+    const today = createApiMock();
+    const get = (m: ReturnType<typeof createApiMock>, p: string) => m.fetch(`${API_BASE}${p}`, { headers: {}, signal: AbortSignal.timeout(1000) }).then((r) => r.status);
+    expect(await get(today, "/v1/place-cards?at=50.9,6.9&lang=ru")).toBe(200);
+    expect(await get(today, "/v1/road-conditions?at=50.9,6.9&lang=lv")).toBe(200);
+    expect(await get(today, "/v1/road-conditions?at=50.9,6.9&lang=xx")).toBe(400);
+    expect(await get(today, "/v1/pois/4711")).toBe(200);
+    expect(await get(today, "/v1/fuel/national")).toBe(200);
+    // the contract holds every widening the proposals asked for: none is left to offer
+    expect(Object.keys(PROPOSED_CHANGES)).toEqual([]);
+    for (const k of RELEASE_A) expect(PROPOSED_CHANGES[k] ?? OPS.find((o) => o.operationId === k)?.proposed, k).toBeTruthy();
   });
 
   it("matches a literal segment before a parameter", async () => {
@@ -159,8 +172,8 @@ describe("the site's client against the API's document", () => {
     const doc = PROPOSED as unknown as Readonly<Record<string, Readonly<Record<string, unknown>> | undefined>>;
     const released = new Set(Object.values(RELEASED.paths).flatMap((p) => Object.values(p ?? {}).map((o) => (o as { operationId?: string }).operationId)));
     for (const [k, v] of Object.entries(doc["x-proposed-operations"] ?? {})) {
-      expect(k, k).toMatch(/^GET \/v1\//u);
-      expect(Object.keys(RELEASED.paths), `${k} is released`).not.toContain(k.slice(4));
+      expect(k, k).toMatch(/^(?:GET|POST) \/v1\//u);
+      expect(Object.keys(RELEASED.paths), `${k} is released`).not.toContain(k.split(" ")[1]);
       expect((v as { description?: string }).description, k).toMatch(/\w/u);
       expect((v as { "x-source"?: string })["x-source"], k).toMatch(/main app's digest/u);
     }
@@ -201,7 +214,7 @@ describe("the site's client against the API's document", () => {
 
   it("keeps the examples' frame: every proposed example names itself synthetic", () => {
     expect(Object.keys(opById("getGermanyNow").examples).sort()).toEqual(["example"]);
-    expect(Object.keys(UNRECORDED.answers).sort()).toEqual(["getGermanyNow", "getMotorwayTimeline", "getStateFacts", "getStateTimeline", "listCatalogue", "listMotorwayCrossings", "listMotorwayRoadWeather", "listMotorwayWeatherWarnings", "listNeighbouringPlaces"]);
+    expect(Object.keys(UNRECORDED.answers).sort()).toEqual(["getFuelNational", "getGermanyNow", "getMapRailDelays", "getMotorwayAround", "getMotorwayTimeline", "getPlaceByAgs", "getPoi", "getStateFacts", "getStateTimeline", "listCatalogue", "listMotorwayCrossings", "listMotorwayFuelOptions", "listMotorwayRoadWeather", "listMotorwayWeatherWarnings", "listNeighbouringPlaces", "listRoadSituations"]);
     for (const [id, exs] of Object.entries(UNRECORDED.answers)) {
       expect(OPS.find((o) => o.operationId === id)?.proposed, `${id} is served`).toBe(false);
       expect(snapshotOf(id), `${id} is recorded: its unrecorded answer leaves`).toBeUndefined();
@@ -216,6 +229,7 @@ describe("the site's client against the API's document", () => {
 
   it("gives a proposed field's example rows the API recorded, and adds only that field to them", () => {
     const withExample = Object.entries(PROPOSED_FIELDS).filter(([, f]) => f["x-example"] !== undefined);
+    // ChargingSite.terms, the one proposed field with an example, is the contract's now (an UNRECORDED field)
     expect(withExample.map(([k]) => k).sort()).toEqual([]);
     for (const [k, f] of [...withExample, ...Object.entries(UNRECORDED.fields)]) {
       const ex = f["x-example"];
@@ -238,7 +252,7 @@ describe("the site's client against the API's document", () => {
   });
 
   it("adds a field the contract serves and the recording predates: declared by the contract, never proposed", () => {
-    expect(Object.keys(UNRECORDED.fields).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "BoardWindow.choices", "ChargingSite.bay", "ChargingSite.sourceEnded", "Departure.origin", "FuelStation.address", "FuelStation.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "StateConditionsData.roads", "Station.slug", "StopBoard.alerts", "StopBoard.lines", "StopBoard.slug"]);
+    expect(Object.keys(UNRECORDED.fields).sort()).toEqual(["AffectedStation.displayName", "AffectedStation.slug", "AreaPunctuality.slug", "BoardWindow.choices", "ChargingFamilySummary.register", "ChargingSite.bay", "ChargingSite.sourceEnded", "ChargingSite.terms", "Departure.origin", "FuelStation.address", "FuelStation.slug", "MotorwayRow.counts", "MotorwayRow.ends", "MotorwayRow.worstDelayS", "PlaceItem.slug", "Poi.id", "RoadSituation.eventKey", "RoadSituation.state", "RoadSituation.town", "StateConditionsData.roads", "Station.slug", "StopBoard.alerts", "StopBoard.lines", "StopBoard.slug", "SummaryCount.spaces"]);
     const schemas = (RELEASED.components?.schemas ?? {}) as Readonly<Record<string, Schema>>;
     for (const k of Object.keys(UNRECORDED.fields)) {
       const [schema, field] = k.split(".");

@@ -6,8 +6,11 @@
  * POST with a small JSON body like the place route (`lib/fragment-route.ts`):
  * the position travels in the body, never in the access-logged URL. The key is
  * the cell the DEVICE rounded (`pt:` on the ~500 m grid) or a chosen Gemeinde
- * (`ags:`/`slug:`); the digest refuses anything finer. The answer is the
- * digest's HTML fragment, `no-store`.
+ * (`ags:`/`slug:`, a slug turned into its Gemeinde by `getPlaceOverview`). The
+ * block is written here (`blocks/motorway-around.ts`) from viafrei-api's
+ * `getMotorwayAround`, read per visitor (never kept), and the road's junctions of
+ * `listMotorways`; the main block for the radius's stretch is the motorway page's
+ * own (`fetchMotorwayPageFromApi`). The answer is `no-store`.
  */
 import { chargingFilterForward } from "./charging-filter.js";
 import { isLang } from "../i18n/index.js";
@@ -17,14 +20,24 @@ import { isPlaceKey } from "../location/ladder.js";
 import { motorwayIpCell } from "../location/server.js";
 import { placeScopeOf } from "./place-scope.js";
 import { bodyOf } from "./fragment-route.js";
-import { getFragment, placeKeyOfSlug } from "./place.js";
-import { mapQuery, type TileFetchOptions } from "./tiles.js";
+import type { ApiCache } from "../api/cache.js";
+import { apiLangOf } from "../api/client.js";
+import { aroundJunctionsOf, aroundNoCourseHtml, aroundOf, renderMotorwayAround, type AroundHow } from "../blocks/motorway-around.js";
+import { readBlock, type BlockRead } from "../blocks/common.js";
+import { metaOf } from "../home/germany-now.js";
+import { fetchMotorwayPageFromApi } from "../blocks/motorway-page.js";
+import { pageYouOf } from "../blocks/motorway-you.js";
+import { chargingAskOf } from "../blocks/motorway-pager.js";
+import { choiceJunctionsOf, choiceOf } from "./motorway-choice.js";
+import { isPlaceSlug } from "../site/places.js";
+import { agsOfSlug } from "./place-catalogue.js";
 import { MOTORWAY_LAYERS } from "./motorway.js";
 import { budgetLeft } from "./page-budget.js";
 import { motorwayHeadOf } from "./motorway-head.js";
+import { filterCardsOf } from "./motorway-filter.js";
 import { SETTINGS } from "./settings.js";
 
-/** The radius chips (km) and the default — the digest's `RADIUS_CHIPS_KM`/`RADIUS_DEFAULT_KM`, pinned by test/motorway-around.test.ts. */
+/** The radius chips (km) and the default, pinned by test/motorway-around.test.ts. */
 export const AROUND_CHIPS_KM = [5, 10, 25, 50, 100] as const;
 export const AROUND_DEFAULT_KM = 25;
 export const AROUND_MIN_KM = 1;
@@ -50,14 +63,12 @@ export function aroundRadius(params: URLSearchParams): { readonly km: number; re
 }
 
 /**
- * The digest's answer: the around block, and (#890, 2.3.8) the page's main block rendered for the radius's stretch —
- * since #901 D12 also with a stretch in the address (narrowed inside the radius), null when the digest sent none (`main=0`). The main block is the fragment as the page
+ * The around block, and (2.3.8) the page's main block written for the radius's stretch, also with a stretch in the
+ * address (narrowed inside the radius); null when none was asked for or the answer had no stretch. The main block is as the page
  * would embed it (`motorwayHeadOf`: its head attributes and intro taken off, the page keeps its static ones, G5.4).
  */
 export type AroundFragment = { readonly html: string; readonly main: string | null; readonly key: string; readonly label: string };
 
-/** Where the main block starts in the digest's answer. */
-const MAIN_START = '<section class="motorway" id="motorway"';
 /** The element the POST answer carries the main block in, for the island to swap (a template: inert, never rendered where it lies). */
 export const MAIN_NEXT_ID = "mw-main-next";
 
@@ -65,7 +76,6 @@ export const MAIN_NEXT_ID = "mw-main-next";
 const layersOf = (v: unknown): readonly string[] | null =>
   Array.isArray(v) && v.length <= MOTORWAY_LAYERS.length && v.every((x) => typeof x === "string" && (MOTORWAY_LAYERS as readonly string[]).includes(x)) ? (v as string[]) : null;
 
-/** The digest's block for one key; null when it did not answer or the key is not one it takes. */
 const SEG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /**
  * The address's view segments after the road (`nesselwang-to-kempten`, `towards-kempten`, or both, `/`-joined):
@@ -84,31 +94,93 @@ export function viewSegments(s: unknown): { readonly stretch: string | null; rea
 }
 const isStretch = (s: unknown): s is string => typeof s === "string" && s.length <= 160;
 
-export async function fetchMotorwayAround(road: string, at: string, r: string, how: string, lang: Lang, o: TileFetchOptions, stretch: string | null = null, layers: readonly string[] | null = null, withMain = true, ev = ""): Promise<AroundFragment | null> {
+/** What an around read needs: the site's API cache and the read's deadline. */
+export type AroundReadOptions = { readonly api: ApiCache; readonly timeoutMs: number; readonly now?: () => Date };
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/**
+ * The block for one key, and the main block for the radius's stretch when `withMain`; null when the API did not answer
+ * or the key is not one it takes. `stretch`: the address's view segments (a stretch, a direction), which the API reads
+ * as `from_exit`, `to_exit` and `direction` against the road's junctions.
+ */
+export async function fetchMotorwayAround(road: string, at: string, r: string, how: string, lang: Lang, o: AroundReadOptions, stretch: string | null = null, layers: readonly string[] | null = null, withMain = true, ev = ""): Promise<AroundFragment | null> {
   if (!/^(?:pt|ags):/.test(at) || !isPlaceKey(at)) return null;
-  const q = `at=${encodeURIComponent(at)}&r=${encodeURIComponent(r)}&how=${HOWS.has(how) ? how : "manual"}&lang=${lang}${(() => {
-    const v = viewSegments(stretch);
-    return `${v.stretch !== null ? `&stretch=${v.stretch}` : ""}${v.towards !== null ? `&towards=${v.towards}` : ""}`;
-  })()}${layers === null ? "" : `&f=1${layers.map((l) => `&layer=${l}`).join("")}`}${withMain ? "" : "&main=0"}${((fwd) => (fwd === "" ? "" : `&${fwd}`))(chargingFilterForward(new URLSearchParams(ev)))}${mapQuery(o)}`;
-  const f = await getFragment(`${o.baseUrl}/internal/motorway/${encodeURIComponent(road)}/around?${q}`, o, /^<section class="mwa" id="motorway-around"/, "</section>");
-  if (!f.ok) return null;
-  let label = "";
-  try {
-    label = decodeURIComponent(f.headers.get("place-label") ?? "");
-  } catch {
-    label = "";
-  }
-  const i = f.html.indexOf(MAIN_START);
-  const html = i < 0 ? f.html : f.html.slice(0, i);
-  if (!html.trimEnd().endsWith("</section>")) return null;
-  const main = i < 0 ? null : motorwayHeadOf(road, f.html.slice(i)).html;
-  return { html, main, key: f.headers.get("place-key") ?? at, label: label.slice(0, 200) };
+  const km = /^\d{1,3}$/.test(r) ? Number(r) : NaN;
+  const radius = km >= AROUND_MIN_KM && km <= AROUND_MAX_KM ? { km, fallback: false } : { km: AROUND_DEFAULT_KM, fallback: true };
+  const t = { timeoutMs: o.timeoutMs };
+  const list = await readBlock(o.api, lang, "/v1/motorways", { road }, { ...t, first: true });
+  if (list === null) return null;
+  const junctions = aroundJunctionsOf(list.data, road);
+  const cj = choiceJunctionsOf(list.data, road);
+  const view = viewSegments(stretch);
+  const choice = cj === null ? null : choiceOf(cj, { stretch: view.stretch, towards: view.towards });
+  // how the position was found, as the visitor's page found it (only `ip` changes the answer: an area, not a point)
+  const found = (HOWS.has(how) ? how : "manual") as AroundHow;
+  const params = { road, at: at.startsWith("pt:") ? at.slice("pt:".length) : at, radius_m: radius.km * 1000, how: found, ...(choice?.query ?? {}) };
+  const res = await o.api.get<unknown>("/v1/motorways/{road}/around", params, { apiLang: apiLangOf(lang), timeoutMs: o.timeoutMs, visitor: true });
+  if (res.state !== "fresh" && res.state !== "stale") return null;
+  const data = res.envelope.data;
+  const place = isObj(data) && isObj(data["place"]) ? data["place"] : {};
+  const label = (typeof place["name"] === "string" ? place["name"] : "").slice(0, 200);
+  // the answer's meta as every block reads it (its notes by family, its attributions), held for no time: never kept
+  const meta = isObj(res.envelope) && isObj(res.envelope["meta"]) ? metaOf(res.envelope["meta"]) : null;
+  if (meta === null) return null;
+  const read: BlockRead = { data, meta, heldMs: res.ageMs, stale: res.state === "stale" };
+  const now = (o.now ?? (() => new Date()))();
+  const dir = choice?.dir ?? null;
+  const a = aroundOf(road, data, junctions, dir);
+  const v = { how: found, radius, dir };
+  if (a === null) return { html: aroundNoCourseHtml(lang, road, v), main: null, key: at, label };
+  // the lists below follow the radius (its stretch, narrowed to the address's own stretch inside it), unless asked not to
+  const chosen = choice?.stretch ?? null;
+  const chosenInside = chosen !== null && a.stretch !== null && chosen.lo >= a.stretch.lo && chosen.hi <= a.stretch.hi;
+  const reset = chosen !== null && !chosenInside && withMain;
+  const span = chosenInside ? chosen : a.stretch;
+  const idsOf = (sp: { readonly lo: number; readonly hi: number }): { readonly lo: string; readonly hi: string } | null => {
+    const lo = junctions[sp.lo]?.id;
+    const hi = junctions[sp.hi]?.id;
+    return lo === undefined || hi === undefined ? null : { lo, hi };
+  };
+  const code = (j: number | undefined): string | null => (j === undefined ? null : (junctions[j]?.id.split(":").pop() ?? null));
+  const main =
+    !withMain || span === null
+      ? null
+      : await fetchMotorwayPageFromApi(lang, road, o.api, {
+          timeoutMs: o.timeoutMs,
+          choice: { from: code(span.lo), to: code(span.hi), ...(dir === null ? {} : { dir }) },
+          layers: layers === null ? null : new Set(layers),
+          charging: chargingAskOf(new URLSearchParams(ev)),
+          // the form's radius variant (prod 0.11.7's digest `filterHtml` with `radiusKm`): the radius's junctions, the
+          // address's own stretch preselected only inside it, its path kept by the layer links
+          radius: {
+            km: radius.km,
+            within: a.stretch === null ? null : idsOf(a.stretch),
+            chosen: chosenInside && chosen !== null && cj !== null ? { lo: cj[chosen.lo]?.id ?? "", hi: cj[chosen.hi]?.id ?? "" } : null,
+            keptPath: choice?.path ?? "",
+          },
+          // the position, so the cards keep the answer's own rows and the map draws it (#901, #982)
+          you: pageYouOf(a, found, label === "" ? null : label, dir),
+        }).catch(() => null);
+  const mainHtml = main !== null && main.kind === "page" ? motorwayHeadOf(road, main.html).html : null;
+  // #901's one rule: the count line says what the cards below it say, kind by kind (the cards' own counts, the
+  // share-alike sites and the rows a card keeps out never counted), so the count and the filter summary agree
+  const cards = mainHtml === null ? [] : filterCardsOf(mainHtml).filter((c) => c.n !== null && c.n > 0);
+  const counted = cards.length === 0 ? a : { ...a, counts: new Map(cards.map((c) => [c.kind, c.n!] as const)) };
+  const html = renderMotorwayAround(lang, counted, { ...v, chosen, mainFollows: mainHtml !== null, wholeShown: withMain && span === null, chosenInside: mainHtml !== null && chosenInside, reset: mainHtml !== null && reset, liveUnavailable: res.state === "stale" }, read, now);
+  return { html, main: mainHtml, key: at, label };
 }
 
 const empty = (status: number): Response => new Response(null, { status, headers: { "cache-control": "no-store" } });
 
+/** A place slug's Gemeinde key (`ags:` and its eight digits), from the place catalogue: null when the slug names none, undefined when the API did not answer. */
+async function agsOfPlace(slug: string, o: AroundReadOptions): Promise<string | null | undefined> {
+  // the catalogue's place pages carry the Gemeinde key (`municipalityCode`); the overview names no Gemeinde
+  return isPlaceSlug(slug) ? agsOfSlug(o.api, slug, o.timeoutMs) : null;
+}
+
 /** POST `/fragment/motorway-around`: `{ at, road, r, how, lang }`. */
-export async function motorwayAroundRoute(req: Request, o: TileFetchOptions, on: boolean = motorwayAroundOn()): Promise<Response> {
+export async function motorwayAroundRoute(req: Request, o: AroundReadOptions, on: boolean = motorwayAroundOn()): Promise<Response> {
   if (req.method !== "POST") return empty(405);
   if (!on) return empty(404);
   const b = await bodyOf(req);
@@ -116,8 +188,10 @@ export async function motorwayAroundRoute(req: Request, o: TileFetchOptions, on:
   const road = canonicalMotorway(b["road"]);
   if (road === null || motorwaySlug(road) !== b["road"].toLowerCase()) return empty(400);
   let at = b["at"];
+  // the answer is the asked key's: a place picked by its page (`slug:`) stays that pick, so the island keeps its name (#1198)
+  const asked = at;
   if (at.startsWith("slug:")) {
-    const key = await placeKeyOfSlug(at.slice("slug:".length), o);
+    const key = await agsOfPlace(at.slice("slug:".length), o);
     if (key === undefined) return empty(503);
     if (key === null) return empty(404);
     at = key;
@@ -129,7 +203,7 @@ export async function motorwayAroundRoute(req: Request, o: TileFetchOptions, on:
   const f = await fetchMotorwayAround(road, at, r, typeof b["how"] === "string" ? b["how"] : "manual", b["lang"], o, isStretch(b["s"]) ? b["s"] : null, layersOf(b["l"]), b["main"] !== false, ev);
   if (f === null) return empty(404);
   // The main block rides in an inert <template> after the around block; the island moves it into the page (2.3.8).
-  return new Response(f.main === null ? f.html : `${f.html}<template id="${MAIN_NEXT_ID}">${f.main}</template>`, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "place-key": f.key, "place-label": encodeURIComponent(f.label) } });
+  return new Response(f.main === null ? f.html : `${f.html}<template id="${MAIN_NEXT_ID}">${f.main}</template>`, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "place-key": asked, "place-label": encodeURIComponent(f.label) } });
 }
 
 /**
@@ -140,7 +214,7 @@ export const AROUND_MIN_MS = SETTINGS.aroundMinMs;
 
 /**
  * What the motorway page's first HTML holds for the position bar: null when the feature is off (G5); otherwise the
- * radius, and the IP rung's cell with the block the digest rendered for it (the address is looked up and dropped).
+ * radius, and the IP rung's cell with the block written for it (the address is looked up and dropped).
  * `o.endsAt` (#1166): where the request's budget ends — each read gets what is left of it, none when less than
  * `AROUND_MIN_MS` is left, so the page's own read and these never add up past two seconds.
  */
@@ -149,7 +223,7 @@ export async function aroundFirstRender(
   road: string,
   lang: Lang,
   params: URLSearchParams,
-  o: TileFetchOptions & { readonly geoipFile: string | undefined; readonly endsAt?: number | undefined },
+  o: AroundReadOptions & { readonly geoipFile: string | undefined; readonly endsAt?: number | undefined },
   on: boolean = motorwayAroundOn(),
   stretch: string | null = null,
 ): Promise<{
@@ -160,7 +234,7 @@ export async function aroundFirstRender(
 } | null> {
   if (!on) return null;
   // The read's options under what is left of the budget, or null: too little left to ask.
-  const budgeted = (): TileFetchOptions | null => {
+  const budgeted = (): AroundReadOptions | null => {
     const left = budgetLeft(o.endsAt);
     return left < AROUND_MIN_MS ? null : { ...o, timeoutMs: Math.min(o.timeoutMs, left) };
   };

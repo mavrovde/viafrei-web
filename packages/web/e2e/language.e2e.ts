@@ -1,8 +1,7 @@
 /**
  * #449, the owner's rule (2026-10-05): every translated page speaks only its
  * own language. Renders the home, /connect, /developers and /business in
- * every live language but German — and the 404 page — against the BUILT shell and the REAL digest
- * (`real-digest.ts`: the production renderer over a fixture snapshot), and
+ * every live language but German — and the 404 page — against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP), and
  * judges each page with `language-purity.ts`.
  *
  * Measured against production before the fix (2026-10-05, v1.7.4): 152
@@ -23,8 +22,15 @@ import { placePath } from "../src/site/places.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { stationPath } from "../src/site/stations.js";
 import { COLLECT_JS, LATIN_COMMON, LATIN_PHRASES, judge, type PageText } from "./language-purity.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
+import { startMcpStub } from "../test/mcp-stub.js";
+import { readFileSync } from "node:fs";
+
+/** The stand-in's own credit texts: viafrei-api's synthetic example lines ("Synthetic data from family alpha, …"). */
+const STAND_IN_ATTRIBUTIONS: readonly string[] = [
+  ...new Set(["api-openapi.json", "api-unrecorded.json"].flatMap((f) => readFileSync(new URL(`../test/fixtures/${f}`, import.meta.url), "utf8").match(/Synthetic data from family [^"]*/gu) ?? [])),
+];
 
 const PORT = 8806;
 const PAGES: readonly PageId[] = ["start", "connect", "developers", "business", "fuel", "news", "motorways", "404"];
@@ -35,6 +41,8 @@ const VERBATIM: readonly string[] = [
   // A publisher's condition of use, printed German under its credit (#454, the RVWD line).
   // A dated condition (the VMZ Bremen lines, #641) is printed on a register page with its date named, never as {date}.
   ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote === undefined ? [] : [conditionAsRegistered(r.conditionNote.de, "de")])),
+  // ... and its English form, which the register fixes as well and the API prints on a page it has no words of its own for
+  ...Object.values(ATTRIBUTION).flatMap((r) => (r.conditionNote?.en === undefined ? [] : [conditionAsRegistered(r.conditionNote.en, "en")])),
   ...Object.values(LICENCE_CATALOGUE).map((r) => datedAttribution(r.attribution ?? "", new Date())),
   // The weather card's credit for a summarised DWD warning: German on every card, as the DWD's own words are (#564).
   DWD_SUMMARY_LINE,
@@ -45,6 +53,9 @@ const VERBATIM: readonly string[] = [
   DWD_TRANSLATED_LINE,
   // #716 (steward M25/M26): a motorway page names a DWD warning's level by the DWD's own German Warnstufe name, with our gloss beside it.
   ...DWD_LEVEL_NAMES,
+  // The API stand-in answers with viafrei-api's own example attributions (its public document's synthetic lines), which
+  // stand where production prints the register's German line in the same `lang="de"` credit: fixture text, not copy.
+  ...STAND_IN_ATTRIBUTIONS,
 ];
 // #746: the publishers a later example answer names as standing above it ("Ebenso aus den Quellen oben: ..."), each a
 // `<span translate="no" lang="de">` holding exactly `shortSource` of its register line, derived here the same way
@@ -53,18 +64,22 @@ const PUBLISHERS: ReadonlySet<string> = new Set(catalogue.credits.map((c) => sho
 const USED = new Set<string>();
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
+// the example answers the pages print, from the loopback MCP stub (never the public server)
+let asks: Awaited<ReturnType<typeof startMcpStub>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  asks = await startMcpStub();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_MCP_URL: asks.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
+  await asks?.close();
 });
 
 describe("translated pages speak only their own language (#449)", () => {
@@ -210,6 +225,9 @@ describe("the check itself can say NO", () => {
     expect(on("ru", ["Спросите: «Свободна ли A8 в сторону Мюнхена?»"])).toEqual([]);
     expect(on("ru", ["Подключите ViaFrei в Claude: Connectors → Add custom connector, 3 min назад, 150 kW, A8, S1."])).toEqual([]);
     expect(on("bg", ["Попитайте: „Свободна ли е A8?“"])).toEqual([]);
+    // a platform's sector range and a pump's pressure are no words of any language
+    expect(on("ru", ["Путь 8 D-G (1)"])).toEqual([]);
+    expect(on("el", ["700 bar για φορτηγά"])).toEqual([]);
     expect(on("en", [], { otherLang: [{ lang: "de", text: MTSK_CONSUMER_NOTE }] })).toEqual([]);
   });
   it("leaves the German page alone", () => {

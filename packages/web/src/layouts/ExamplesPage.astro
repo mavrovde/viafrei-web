@@ -29,8 +29,6 @@ import LiveAsk from "../components/LiveAsk.astro";
 import LiveCard from "../components/LiveCard.astro";
 import RoadSign from "../components/RoadSign.astro";
 import { t, type MessageKey } from "../i18n/index.js";
-import { readEnv } from "../lib/env.js";
-import { PANEL_DEADLINE_MS } from "../lib/fill.js";
 import { answerParts, fetchAsks } from "../lib/ask.js";
 import { ARCHIVE_DOMAINS, archiveEntries, creditsOf, type ArchiveDomain, type ArchiveEntry } from "../site/example-archive.js";
 import { EXAMPLES_OPEN, foldSourcesFor, splitFold } from "../lib/fold-credits.js";
@@ -41,8 +39,7 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const env = readEnv();
-const asks = await fetchAsks({ baseUrl: env.digestUrl, timeoutMs: Math.min(env.tileTimeoutMs, PANEL_DEADLINE_MS) });
+const asks = await fetchAsks();
 const now = new Date();
 const entries = archiveEntries();
 const of = (d: ArchiveDomain): readonly ArchiveEntry[] => entries.filter((e) => e.domain === d);

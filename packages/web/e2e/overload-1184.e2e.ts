@@ -1,5 +1,5 @@
 /**
- * #1184 phase 2 against the REAL built shell (data-steward ruling 2026-11-04, P2, P4, P6): while the digest says its
+ * #1184 phase 2 against the REAL built shell (data-steward ruling 2026-11-04, P2, P4, P6): while viafrei-api says its
  * person pool is saturated, a place page is the interim page — a 503 with `no-store`, `X-Robots-Tag: noindex`, the
  * Impressum and Datenschutz links and no analytics — and a real browser passes it with NO interaction: the page's
  * script solves the challenge, the shell sets `__Host-vf_pass`, and the reload lands on the place page itself. A
@@ -11,7 +11,7 @@
  * client of its own — a documentation address (RFC 5737) in `X-Forwarded-For`, the one header the shell reads it from
  * — that first spends its share (`spend`, each of those pages asserted 200) and is then asked the question.
  *
- * The digest is the stand-in of `stub-digest.ts` behind a small front that answers `/internal/pressure` (`saturated`
+ * The API is the stand-in of `api-stand-in.ts` behind a small front that answers `GET /v1/pressure` (`saturated`
  * on one shell, `ok` on the other) and forwards everything else. Loopback only; no wait above 2 s.
  *
  * NOTE (not run on macOS, owner rule): `__Host-` needs `Secure`; Chromium treats http://127.0.0.1 as a potentially
@@ -24,7 +24,7 @@ import type { AddressInfo } from "node:net";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { POPULAR_PLACES, popularSlug } from "../src/site/places.js";
 import { pathFor } from "../src/site/pages.js";
 import { PASS_COOKIE } from "../src/overload/pass.js";
@@ -38,7 +38,7 @@ const SLUG = popularSlug(POPULAR_PLACES[0]!);
 const PLACE = `/de/place/${SLUG}`;
 const url = (port: number, path: string): string => `http://127.0.0.1:${String(port)}${path}`;
 
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 const fronts: Server[] = [];
 const shells: ChildProcess[] = [];
 let browser: Browser;
@@ -59,11 +59,11 @@ async function spend(ip: string, ua = "curl/8.0"): Promise<void> {
 /** Headers a forwarding front must not copy: the body is re-sent whole and decoded. */
 const HOP = new Set(["connection", "keep-alive", "transfer-encoding", "content-length", "content-encoding"]);
 
-/** A front for the stub digest that answers the pressure route with `answer` and forwards the rest. */
+/** A front for the API stand-in that answers the pressure route with `answer` and forwards the rest. */
 async function front(answer: "saturated" | "ok"): Promise<string> {
   const s = createServer((req, res) => {
-    if ((req.url ?? "").split("?")[0] === "/internal/pressure") {
-      res.writeHead(200, { "content-type": "text/plain" }).end(`${answer}\n`);
+    if ((req.url ?? "").split("?")[0] === "/v1/pressure") {
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ data: { state: answer } }));
       return;
     }
     const chunks: Buffer[] = [];
@@ -74,8 +74,7 @@ async function front(answer: "saturated" | "ok"): Promise<string> {
       fetch(`${stub.url}${req.url ?? "/"}`, { method: req.method ?? "GET", headers, ...(chunks.length > 0 ? { body: Buffer.concat(chunks) } : {}), signal: AbortSignal.timeout(1_500) })
         .then(async (r) => {
           const body = Buffer.from(await r.arrayBuffer());
-          // the digest's answer headers too (`place-key`, `place-label`, …): without them the shell cannot read the
-          // cards, defers them, and a place page whose name no index gives is a 503 — on the CALM shell as well
+          // the API's answer headers too (`etag`, …), as the shell would read them unfronted
           const out: Record<string, string> = {};
           r.headers.forEach((v, k) => {
             if (!HOP.has(k)) out[k] = v;
@@ -91,9 +90,9 @@ async function front(answer: "saturated" | "ok"): Promise<string> {
 }
 
 beforeAll(async () => {
-  stub = await startStubDigest({}, 1_500, { fullCards: true });
-  shells.push(await startShell(SATURATED, { ...ID, DIGEST_URL: await front("saturated"), GOOGLE_TAG: "G-0" }));
-  shells.push(await startShell(CALM, { ...ID, DIGEST_URL: await front("ok"), GOOGLE_TAG: "G-0" }));
+  stub = await startApiStandIn();
+  shells.push(await startShell(SATURATED, { ...ID, VIAFREI_API_URL: await front("saturated"), GOOGLE_TAG: "G-0" }));
+  shells.push(await startShell(CALM, { ...ID, VIAFREI_API_URL: await front("ok"), GOOGLE_TAG: "G-0" }));
   browser = await chromium.launch();
 });
 afterAll(async () => {

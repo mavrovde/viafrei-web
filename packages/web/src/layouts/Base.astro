@@ -69,8 +69,14 @@ interface Props {
   place?: HeaderPlace;
   /** #1153: the search page's query, shown in the header's one search field. */
   searchQuery?: string;
+  /**
+   * #1180: the page is a desktop dashboard (`.desk`). The root element says so from its first byte (`html.has-desk`; the body's tag stays the Clarity mask's alone), so the header
+   * stands at the dashboard's width (`--max`) at the first paint: read from `body:has(.desk)`, it widened once the grid
+   * under it was parsed, a layout shift of the whole header row.
+   */
+  desk?: boolean;
 }
-const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery } = Astro.props;
+const { lang, page, refresh, refreshTo, withAlternates = true, robots, dynamic, feed, measure = false, description: liveDescription, place, searchQuery, desk = false } = Astro.props;
 const here = dynamic?.path ?? pathFor(page, lang);
 const alternateOf = (l: Lang): string => dynamic?.alternates[l] ?? pathFor(page, l);
 const tag = Astro.locals.googleTag;
@@ -123,7 +129,7 @@ const consentStates = { none: t(lang, "consent.state.none"), denied: t(lang, "co
 ---
 
 <!doctype html>
-<html lang={htmlLangOf(lang)}>
+<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

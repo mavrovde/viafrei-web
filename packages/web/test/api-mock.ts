@@ -119,6 +119,34 @@ const PROPOSED_PARAMS: Readonly<Record<string, readonly string[]>> = Object.keys
   return acc;
 }, {});
 
+/**
+ * Release A's changes to parameters released operations already declare (`x-proposed-changes`, `<operationId>.<name>`):
+ * a wider enum (`values`, the 22 site languages on the message operations) or other bounds. The mock answers the
+ * released bounds unless a test offers `<operationId>.<name>`.
+ */
+export const PROPOSED_CHANGES = ((PROPOSED as unknown as { "x-proposed-changes"?: Readonly<Record<string, { readonly values?: readonly string[] }>> })["x-proposed-changes"] ?? {}) as Readonly<Record<string, { readonly values?: readonly string[]; readonly description: string }>>;
+
+/**
+ * Everything Release A proposes (owner 2026-12-10: the site reads no digest route), as `offered` entries: the proposed
+ * operations marked `x-release: "A"`, the proposed parameters and the parameter changes. A test of a page that
+ * renders from Release A offers these (`createApiMock({ offered: RELEASE_A, fields: "all" })`).
+ */
+export const RELEASE_A: readonly string[] = [
+  ...Object.values(PROPOSED.paths).flatMap((item) => {
+    const op = item["get"] as (OpDoc & { readonly "x-release"?: string }) | undefined;
+    return op?.operationId !== undefined && op["x-release"] === "A" ? [op.operationId] : [];
+  }),
+  ...Object.keys((PROPOSED as unknown as { "x-proposed-parameters"?: Readonly<Record<string, unknown>> })["x-proposed-parameters"] ?? {}),
+  ...Object.keys(PROPOSED_CHANGES),
+];
+
+/**
+ * The language parameter's widening (Release A: every message read takes the site's 22 languages). The site passes
+ * its page's language to every read since the move off the digest, so every mock serves it — a test of the narrower
+ * contract offers nothing else of Release A, and keeps its own `offered` list for the rest.
+ */
+export const RELEASE_A_LANGS: readonly string[] = Object.keys(PROPOSED_CHANGES).filter((k) => k.endsWith(".lang"));
+
 const resolve = (p: Param): Param => (p.$ref === undefined ? p : (SPEC.components?.parameters?.[p.$ref.split("/").pop() ?? ""] ?? p));
 
 /** Every GET operation of the contract, with its declared query parameters and its 200 examples by name (its unrecorded synthetic answers where it has some). */
@@ -172,7 +200,8 @@ const MATCHERS = OPS.map((o) => ({ op: o, re: matcher(o.path) }))
  * `[path, params]` for the bundle's `at`, `place` and `city`.
  */
 export const PLACE_CARD_QUERIES: Readonly<Record<string, (at: string, place: string, city: string | null) => readonly [string, Readonly<Record<string, string>>]>> = {
-  roads: (at) => ["/v1/road-conditions", { at, radius_m: "5000", limit: "20" }],
+  // the bundle names the town to the road read, as the page's own read names its place (viafrei-api 2.10.2-53)
+  roads: (at, _place, city) => ["/v1/road-conditions", { at, radius_m: "5000", limit: "20", ...(city === null ? {} : { place: city }) }],
   weather: (at) => ["/v1/weather-risk", { at }],
   parking: (at) => ["/v1/parking-options", { at, radius_m: "5000", limit: "20" }],
   lorryParks: (at) => ["/v1/parking-options", { at, radius_m: "15000", limit: "3", kind: "truck" }],
@@ -218,7 +247,8 @@ export const problem = (status: number, code: string, detail = code): MockReply 
  * released operations it carries, proposed or served after the recording (`withAddedFields`; none, as recorded, or `"all"`). `respond`: a test's own answer
  * for one operation, by id; it runs after the parameter check, as the API's own handler would.
  */
-export function createApiMock(o: { readonly offered?: readonly string[]; readonly fields?: readonly string[] | "all"; readonly respond?: Readonly<Record<string, (url: URL) => MockReply>> } = {}): ApiMock {
+export function createApiMock(given: { readonly offered?: readonly string[]; readonly fields?: readonly string[] | "all"; readonly respond?: Readonly<Record<string, (url: URL) => MockReply>> } = {}): ApiMock {
+  const o = { ...given, offered: [...(given.offered ?? []), ...RELEASE_A_LANGS] };
   const calls: MockCall[] = [];
   const unhandled: string[] = [];
   const refused: string[] = [];
@@ -259,10 +289,12 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
       const [path, params] = ask(at, place ?? "", city);
       const single = new URL(`${API_BASE}${path}`);
       for (const [k, v] of Object.entries(params)) single.searchParams.set(k, v);
-      const lang = q.get("lang");
-      if (lang !== null) single.searchParams.set("lang", lang);
       const op = MATCHERS.find((m) => m.re.test(single.pathname))?.op;
       if (op === undefined) throw new Error(`api mock: card ${card} asks ${path}, which no operation answers`);
+      // a card reads in the bundle's language where its operation takes it (Release A's 22 for message reads), else in
+      // the API's own two (German for German, English otherwise), as the site's own card-by-card read asks it
+      const lang = q.get("lang");
+      if (lang !== null) single.searchParams.set("lang", PROPOSED_CHANGES[`${op.operationId}.lang`] !== undefined || lang === "de" || lang === "en" ? lang : "en");
       const unknown = [...single.searchParams.keys()].filter((k) => !op.query.includes(k));
       if (unknown.length > 0) throw new Error(`api mock: card ${card} asks ${op.operationId} with ${unknown.join(", ")}, which it does not declare`);
       const r = await answerOf(op, single);
@@ -297,7 +329,8 @@ export function createApiMock(o: { readonly offered?: readonly string[]; readonl
     const keys = [...new Set(url.searchParams.keys())];
     // lesson §345, a fake refuses what it does not know: a value outside the contract's enum is answered 400, as the API's check answers it
     const outside = (k: string): boolean => {
-      const e = op.enums[k];
+      const changed = (o.offered ?? []).includes(`${op.operationId}.${k}`) ? PROPOSED_CHANGES[`${op.operationId}.${k}`]?.values : undefined;
+      const e = changed === undefined ? op.enums[k] : { values: changed, list: false };
       return e !== undefined && url.searchParams.getAll(k).some((v) => (e.list ? v.split(",") : [v]).some((x) => x !== "" && !e.values.includes(x)));
     };
     const bad = [...keys.filter((k) => !op.query.includes(k)), ...keys.filter((k) => url.searchParams.getAll(k).some((v) => v === "")), ...keys.filter(outside)];

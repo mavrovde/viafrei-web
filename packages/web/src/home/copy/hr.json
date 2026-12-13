@@ -129,7 +129,8 @@
     "places.carparks": "Garaže i P+R u gradovima",
     "tile.withheld": "nije dostupno",
     "tile.withheldNote": "Licencija ovog izvora trenutačno nam ne dopušta da ovdje išta prikažemo, pa ne prikazujemo ništa.",
-    "tile.timeoutNote": "Ovaj izvor nije odgovorio na vrijeme. Radije ne prikazujemo ništa nego stari broj kao novi."
+    "tile.timeoutNote": "Ovaj izvor nije odgovorio na vrijeme. Radije ne prikazujemo ništa nego stari broj kao novi.",
+    "parking.hamburgNote": "Slobodna mjesta u hamburškim garažama: izdavač navodi {quote} — ovi podaci u stvarnom vremenu nisu provjereni."
   },
   "cityNames": {
     "berlin": "Berlin",

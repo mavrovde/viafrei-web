@@ -9,9 +9,10 @@
  * The groups are a grid whose columns follow the number of panels (`auto-fit`), so no cell is ever empty: a fact or a
  * tile that did not answer is simply not there, and a group with nothing in it is not printed.
  */
-import { PAGE_HEAD_COPY, foldTile, foldWhole } from "@viafrei/design";
+import { PAGE_HEAD_COPY } from "@viafrei/design";
 import RoadLinks from "./RoadLinks.astro";
 import { HOME_LIVE_MAP_SLOT } from "../lib/live-map.js";
+import { nowFolded, nowPanelFolds } from "../lib/now-fold.js";
 import { catalogue, t } from "../i18n/index.js";
 import type { PageTiles, TileResult } from "../lib/tiles.js";
 import { pathFor, type Lang } from "../site/pages.js";
@@ -25,7 +26,8 @@ interface Props {
   stationTop: string | null;
 }
 const { lang, tiles, motorwayTop, stationTop } = Astro.props;
-const fact = (id: string): TileResult | undefined => tiles.facts.find((f) => f.id === `fact-${id}`);
+/** A fact that answered; one that did not is left out of the band (the business page shows it as its error state, #992). */
+const fact = (id: string): TileResult | undefined => tiles.facts.find((f) => f.id === `fact-${id}` && f.fetched === "ok");
 const live = (r: TileResult | null | undefined): r is TileResult => r !== null && r !== undefined;
 /** The domains, in the order of a journey: the road, the train, the energy, the parking. One heading each. */
 type NowGroup = { readonly key: "roads" | "rail" | "energy" | "parking"; readonly title: string; readonly panels: readonly TileResult[] };
@@ -40,10 +42,10 @@ type NowGroup = { readonly key: "roads" | "rail" | "energy" | "parking"; readonl
  * beside the fold (FS8). The fuel tile never folds (its sample, qualifier and MTS-K note may not, #423, FS5).
  */
 const esc = (s: string): string => s.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
-const folded = (html: string, label: string, cls: string): string => foldTile(lang, html, esc(label), cls) ?? foldWhole(lang, html, esc(label), cls);
-const folds = (p: TileResult, i: number): boolean => i > 0 && p.id !== "fuel" && !p.html.includes("credit--fuel");
+const folded = (html: string, label: string, cls: string): string => nowFolded(lang, html, esc(label), cls);
+const folds = (p: TileResult, i: number): boolean => nowPanelFolds(p, i);
 const words = catalogue(lang);
-const show = (title: string): string => PAGE_HEAD_COPY[lang].showCounted.replace("{x}", title);
+const show = (title: string): string => PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => title);
 const panelTitle = (p: TileResult, g: NowGroup): string => words[`tiles.${p.id}`] ?? g.title;
 const groups: readonly NowGroup[] = [
   { key: "roads", title: t(lang, "tools.groups.roads"), panels: [fact("roads"), tiles.reports, tiles.jams].filter(live) },

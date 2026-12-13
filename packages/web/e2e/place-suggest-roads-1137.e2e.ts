@@ -1,7 +1,7 @@
 /**
- * #1137: the home's place box lists a motorway the query names (the digest's line, `stub-digest.ts` `stubSuggest`), and
+ * #1137: the home's place box lists a motorway the query names (the API's suggestion), and
  * clicking it OPENS the motorway's page — the island does not read it as a place key — while a place line beside it is
- * still chosen in place. A real browser against the REAL built shell and a stand-in digest; no network.
+ * still chosen in place. A real browser against the REAL built shell and an API stand-in; no network.
  *
  * Run in the pinned Linux image (laptop results are not evidence): `npx vitest run --config packages/web/vitest.e2e.config.ts place-suggest-roads-1137`.
  */
@@ -9,24 +9,24 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { motorwayPath } from "../src/site/motorways.js";
 
 const PORT = 8971;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 2000, { fullCards: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 async function home(page: Page): Promise<void> {

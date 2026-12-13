@@ -5,31 +5,13 @@
  * Since #49 it names the indexable languages' files only (de, en: `SITEMAP_LANGS` in `site/sitemaps.ts`) and no charging part file.
  */
 import type { APIRoute } from "astro";
-import { fromApi, readEnv } from "../lib/env.js";
+import { readEnv } from "../lib/env.js";
 import { readIndexDays, sitemapApiCache } from "../lib/sitemap-api.js";
-import { fetchExitRegister } from "../lib/motorway.js";
-import { STATION_LIST_TIMEOUT_MS, fetchStationList } from "../lib/station.js";
-import { ROAD_LIST_TIMEOUT_MS, fetchRoadList } from "../lib/road-page.js";
-import { STATE_LIST_TIMEOUT_MS, fetchStateList } from "../lib/state-page.js";
-import { XML_HEADERS, indexFiles, newestDay, sitemapIndexXml } from "../site/sitemaps.js";
-import { INDEX_TIMEOUT_MS } from "./sitemap-places.xml.js";
+import { XML_HEADERS, indexFiles, sitemapIndexXml } from "../site/sitemaps.js";
 
 export const GET: APIRoute = async () => {
   const env = readEnv();
-  // viafrei-web#13: WEB_API_SOURCES=sitemaps dates the files from the API's catalogue (the same cache as the files')
-  if (fromApi(env, "sitemaps")) {
-    const d = await readIndexDays(sitemapApiCache(env.apiUrl));
-    return new Response(sitemapIndexXml(indexFiles(d.exits, d.stations, d.roads, d.states)), { headers: XML_HEADERS });
-  }
-  // #1041: the station files' lastmod is the newest day of the station list; a list that does not answer leaves them the template's day
-  // #1027: and the road files' from the road list; #1074: the Land files' from the Land list
-  // #49 A: no charging part file — a charging site's page is in no sitemap
-  const [exits, stations, roads, states] = await Promise.all([
-    fetchExitRegister({ baseUrl: env.digestUrl, timeoutMs: INDEX_TIMEOUT_MS }),
-    fetchStationList({ baseUrl: env.digestUrl, timeoutMs: STATION_LIST_TIMEOUT_MS }),
-    fetchRoadList({ baseUrl: env.digestUrl, timeoutMs: ROAD_LIST_TIMEOUT_MS }),
-    fetchStateList({ baseUrl: env.digestUrl, timeoutMs: STATE_LIST_TIMEOUT_MS }),
-  ]);
-  const day = (xs: readonly { readonly day: string | null }[] | null): string | null => (xs === null ? null : newestDay(xs.map((x) => x.day)));
-  return new Response(sitemapIndexXml(indexFiles(day(exits), day(stations), day(roads), day(states))), { headers: XML_HEADERS });
+  // viafrei-web#13: dates the files from the API's catalogue (the same cache as the files')
+  const d = await readIndexDays(sitemapApiCache(env.apiUrl));
+  return new Response(sitemapIndexXml(indexFiles(d.exits, d.stations, d.roads, d.states)), { headers: XML_HEADERS });
 };

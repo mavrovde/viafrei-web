@@ -33,8 +33,8 @@ import {
   type LiveMapReads,
 } from "../src/blocks/live-map.js";
 import type { BlockRead } from "../src/blocks/common.js";
-import { liveMapFigureFromApi, mapLayerFromApi, motorwayOverlayFromApi } from "../src/lib/live-map-api.js";
-import { hasLiveMap, isGeoLayer, isHomeFigure, isOverlay } from "../src/lib/live-map.js";
+import { liveMapFigureFromApi, mapLayerFromApi, motorwayOverlayFromApi, saLayerOf } from "../src/lib/live-map-api.js";
+import { hasLiveMap, isGeoLayer, isHomeFigure, isOverlay, isSaLayer } from "../src/lib/live-map.js";
 import { metaOf } from "../src/home/germany-now.js";
 import { resolveStatePageFromApi } from "../src/lib/state-page.js";
 import { API_BASE, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
@@ -244,7 +244,7 @@ describe("the geometry layers", () => {
   });
 });
 
-describe("the routes behind WEB_API_SOURCES=map", () => {
+describe("the live map's routes", () => {
   it("the home's figure: 200 in its fold with an ETag, 304 for the same tag, 504 without the lines", async () => {
     const { api } = mockApi();
     const r = await liveMapFigureFromApi(get("/fragment/live-map?lang=de"), api);
@@ -273,14 +273,50 @@ describe("the routes behind WEB_API_SOURCES=map", () => {
     expect((await motorwayOverlayFromApi(get("/fragment/motorway-overlay?lang=en&h=24"), api)).status).toBe(400);
   });
 
-  it("the layers: rail from the stations read, Kreise from the asset, the CC BY-SA layer not here", async () => {
+  it("the layers: rail from the stations read, Kreise from the asset", async () => {
     const { api } = mockApi();
     const rail = await mapLayerFromApi(get("/fragment/map-layer?l=rail&lang=de"), api);
     expect(rail.status).toBe(200);
     expect(rail.headers.get("cache-control")).toBe("public, max-age=86400");
     expect(await rail.text()).toContain("lms-koeln-hbf");
     expect((await mapLayerFromApi(get("/fragment/map-layer?l=kreise&lang=de"), api)).status).toBe(200);
-    expect((await mapLayerFromApi(get("/fragment/map-layer?l=sa&lang=de"), api)).status).toBe(400);
+    expect((await mapLayerFromApi(get("/fragment/map-layer?l=sa&x=1&lang=de"), api)).status).toBe(400);
+  });
+
+  it("the CC BY-SA delay layer from its own API layer, kept apart: its licence, its stations, its share-alike line; revalidated on every ask", async () => {
+    const m = createApiMock({ offered: ["getMapRailDelays"] });
+    mocks.push(m);
+    const api = { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 2_000 };
+    const r = await mapLayerFromApi(get("/fragment/map-layer?l=sa&lang=de"), api);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("cache-control")).toBe("no-cache");
+    const body = await r.text();
+    expect(isSaLayer(body)).toBe(true);
+    const p = JSON.parse(body) as { license: string; stations: unknown[]; credits: string };
+    expect(p.license).toBe("CC BY-SA 4.0");
+    expect(p.stations).toEqual([["koeln-hbf", "late", "Köln Hbf"], ["hamburg-hbf", "bad", "Hamburg Hbf"]]);
+    expect(p.credits).toContain("DELFI");
+    // as the platform's layer: the share-alike notice naming the dataset the SIRI ET credit quotes, then every family credited, DB's register too
+    expect(p.credits).toMatch(/^<p class="lmap__sa-licence">[^<]*<span lang="de">DELFI-Realtime SIRI ET<\/span>[^<]*<a href="https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/" rel="license">CC BY-SA 4\.0<\/a>/u);
+    expect(p.credits).toContain("Bahnhofsdaten: Deutsche Bahn AG");
+    expect(m.calls.map((c) => c.operationId)).toEqual(["getMapRailDelays"]);
+    // the same tag again: 304
+    expect((await mapLayerFromApi(get("/fragment/map-layer?l=sa&lang=de", { "if-none-match": r.headers.get("etag") ?? "" }), api)).status).toBe(304);
+  });
+
+  it("the delay layer: stations without a share-alike line, another licence or no lines text is a 502; no station is an empty layer", () => {
+    const read = (data: unknown, attribution: unknown[]): BlockRead => ({ data, meta: { ...metaOf(exampleOf("getMapRailDelays").meta)!, attribution: attribution as BlockRead["meta"]["attribution"] }, heldMs: 0, stale: false });
+    const ex = exampleOf<{ data: { items: unknown[] }; meta: { attribution: unknown[] } }>("getMapRailDelays");
+    expect(saLayerOf("de", read(ex.data, ex.meta.attribution))).not.toBeNull();
+    expect(saLayerOf("de", read(ex.data, []))).toBeNull();
+    expect(saLayerOf("de", read({ ...ex.data, licence: "CC BY 4.0" }, ex.meta.attribution))).toBeNull();
+    expect(saLayerOf("de", read({ ...ex.data, items: [{ slug: "Köln", state: "late", label: "x" }] }, ex.meta.attribution))).toBeNull();
+    expect(saLayerOf("de", read({ ...ex.data, lines: null }, ex.meta.attribution)), "lines is text").toBeNull();
+    // a layer drawing no station: lines empty, nothing credited — an empty layer, never a 502
+    const none = exampleOf<{ data: unknown; meta: { attribution: unknown[] } }>("getMapRailDelays", "none");
+    expect(JSON.parse(saLayerOf("en", read(none.data, none.meta.attribution))!)).toEqual({ license: "CC BY-SA 4.0", stations: [], credits: "" });
+    // the notice in the page's language, from the site's copy (the API words it in German or English only)
+    expect(saLayerOf("en", read(ex.data, ex.meta.attribution))).toContain("The rail layer with delay colours");
   });
 
   it("an overlay without the states answer is a 504", async () => {

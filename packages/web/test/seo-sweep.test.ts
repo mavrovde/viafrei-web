@@ -337,11 +337,11 @@ describe("6. the 2.3 News entry (#1020)", () => {
   });
 });
 
-const DIGEST_LANGS = LIVE_LANGS as unknown as readonly Parameters<typeof motorwayDescriptionOf>[0][];
+const SITE_LANGS = LIVE_LANGS as unknown as readonly Parameters<typeof motorwayDescriptionOf>[0][];
 
 describe("7. place and motorway snippets match what searchers type (#1020 round 2, the Search Console baseline)", () => {
   it("the motorway title keeps the live pattern: the road first, then the state words of its language, ≤ 60 once fitted", () => {
-    for (const lang of DIGEST_LANGS) {
+    for (const lang of SITE_LANGS) {
       for (const road of MOTORWAY_REGISTER) {
         const title = motorwayTitleOf(lang, { road, course: true });
         expect(new RegExp(`(^|\\s)${road}(\\s|:|$)`).test(title), `${lang} ${road}: ${title}`).toBe(true);
@@ -351,7 +351,7 @@ describe("7. place and motorway snippets match what searchers type (#1020 round 
     expect(motorwayTitleOf("de", { road: "A24", course: true })).toBe("A24 Stau aktuell: Baustellen, Sperrung, Karte – ViaFrei");
   });
   it("#1310 B2: the motorway description is evergreen — the road and what the page offers, 120–160, no count, no Stand, no clock", () => {
-    for (const lang of DIGEST_LANGS)
+    for (const lang of SITE_LANGS)
       for (const road of MOTORWAY_REGISTER) {
         const d = motorwayDescriptionOf(lang, { road, lands: [] });
         expect(d.length, `${lang} ${road}: ${d}`).toBeLessThanOrEqual(160);

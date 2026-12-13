@@ -4,68 +4,67 @@
  *
  * Every pre-#892 address answers ONE 301 to the exact new address — never a
  * chain, never a loop — each hit is counted by its rule's name alone (no
- * address, no query value, no client), and a lookup the digest cannot answer
- * passes the request on rather than guessing.
+ * address, no query value, no client), and a lookup the place catalogue (or,
+ * for a stretch, the API's junctions) cannot answer passes the request on rather than guessing.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { clearHeldPlaceIndex } from "../src/lib/place-page.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LEGACY_FIXED, LEGACY_RULES, legacyDecision, legacyRedirect } from "../src/lib/legacy-redirects.js";
 import { setLogSink } from "../src/lib/log.js";
-import { resetPlaceNameIndex } from "../src/lib/place-page.js";
+import { catalogueOf, placeApi } from "./place-api-fake.js";
 import { LIVE_LANGS, PAGES, pageAt, pathFor } from "../src/site/pages.js";
 import { isPlaceSlug } from "../src/site/places.js";
-import type { FetchLike } from "../src/lib/tiles.js";
+import { createApiCache, type ApiCache } from "../src/api/cache.js";
+import { API_BASE, exampleOf, problem, type MockReply } from "./api-mock.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = join(HERE, "..", "src");
-const html = { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) };
 
-/** The digest: `?ags=` names the stored slug (Köln, Neustadt an der Weinstraße); a motorway answers the path its choice has. */
-function digest(asked: string[], o: { status?: number; throws?: boolean } = {}): FetchLike {
-  return (url) => {
-    asked.push(url);
-    if (o.throws === true) return Promise.reject(new Error("ECONNREFUSED"));
-    const st = o.status ?? 200;
-    const ags = /\/internal\/place\/key\?ags=(\d{8})$/.exec(url)?.[1];
-    if (ags !== undefined) {
-      const slug = ({ "05315000": "koeln", "07316000": "neustadt-an-der-weinstrasse" } as Record<string, string>)[ags];
-      const s = st !== 200 ? st : slug === undefined ? 404 : 200;
-      return Promise.resolve({ status: s, headers: html, text: () => Promise.resolve(s === 200 ? `<p class="place-slug">${slug!}</p>` : "") });
-    }
-    if (url.endsWith("/internal/place/index")) {
-      const items = [["koeln", "Köln"], ["frankfurt-am-main", "Frankfurt am Main"], ["frankfurt-oder", "Frankfurt (Oder)"]];
-      const body = `<ul class="place-index">${items.map(([s, n]) => `<li><a href="/de/place/${s!}">${n!}</a></li>`).join("")}</ul>`;
-      return Promise.resolve({ status: st, headers: html, text: () => Promise.resolve(st === 200 ? body : "") });
-    }
-    const mw = /\/internal\/motorway\/(A\d+)\?lang=([a-z]{2})(.*)$/.exec(url);
-    if (mw !== null) {
-      const known = /from=20010/.test(mw[3]!) && /to=20040/.test(mw[3]!);
-      const towards = /dir=pos/.test(mw[3]!) ? "/towards-wuerzburg" : "";
-      const path = `/${mw[2]!}/autobahn/${mw[1]!.toLowerCase()}${known ? "/nesselwang-to-kempten" : ""}${towards}`;
-      const headers = { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : n === "motorway-path" ? path : null) };
-      return Promise.resolve({ status: st, headers, text: () => Promise.resolve(st === 200 ? '<section class="motorway" id="motorway"><h1>A7</h1></section>' : "") });
-    }
-    return Promise.resolve({ status: 404, headers: html, text: () => Promise.resolve("") });
+/** The lookups read only the API cache; the request's options carry the deadline. */
+const opts = (_asked: string[] = []) => ({ baseUrl: "http://unused.test", timeoutMs: 500 });
+/** Every Gemeinde's page with its key (Release A `min_population=0`): Köln, Neustadt an der Weinstraße, two Frankfurts. */
+const PLACES = [["koeln", "Köln", "05315000"], ["frankfurt-am-main", "Frankfurt am Main", "06412000"], ["frankfurt-oder", "Frankfurt (Oder)", "12053000"], ["neustadt-an-der-weinstrasse", "Neustadt an der Weinstraße", "07316000"]] as const;
+const down = (status: number) => (): MockReply => ({ status, body: { type: "about:blank", title: "Unavailable", status } });
+/** The API cache over the mock: the place catalogue and the A7's junctions; `status`: both answer that status instead. */
+const index = (status?: number): { readonly cache: ApiCache; readonly calls: () => readonly URL[] } => {
+  const p = placeApi({ respond: { listCatalogue: status === undefined ? catalogueOf(PLACES) : down(status), listMotorways: a7(status ?? 200) } });
+  return { cache: p.cache, calls: () => p.mock.calls.filter((c) => c.operationId === "listCatalogue").map((c) => c.url) };
+};
+const u = (p: string): URL => new URL(`https://viafrei.de${p}`);
+/** The API's A7 junctions in the road's order (each id ending in its location code), or its failure (`status`). */
+function a7(status: number): () => MockReply {
+  const exits = [
+    { id: "58:1:20010", number: "1", name: "AS Nesselwang", kind: "junction", state: "09", lat: 47.6, lon: 10.5, km: 0, order: 1 },
+    { id: "58:1:20040", number: "2", name: "AS Kempten", kind: "junction", state: "09", lat: 47.7, lon: 10.3, km: 20.4, order: 2 },
+    { id: "58:1:20090", number: "3", name: "AS Würzburg", kind: "junction", state: "09", lat: 49.8, lon: 9.9, km: 280.1, order: 3 },
+  ];
+  return () => {
+    if (status !== 200) return problem(status, "unavailable");
+    const ex = exampleOf<{ data: Record<string, unknown>[]; meta: Record<string, unknown> }>("listMotorways");
+    ex.data = [{ ...ex.data[0], road: "A7", exits }];
+    return { status: 200, body: ex };
   };
 }
-const opts = (asked: string[] = [], o: { status?: number; throws?: boolean } = {}) => ({ baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest(asked, o) });
-const u = (p: string): URL => new URL(`https://viafrei.de${p}`);
+/** The cache with the A7's junctions answering `status` (the catalogue answering alike). */
+const apiOf = (status: number): ApiCache => index(status === 200 ? undefined : status).cache;
 
 let lines: string[] = [];
 let restore: () => void = () => undefined;
 beforeEach(() => {
-  resetPlaceNameIndex();
+  // the place index is held per process: each test starts from a cold one
+  clearHeldPlaceIndex();
   lines = [];
   restore = setLogSink((l) => void lines.push(l));
 });
 afterEach(() => restore());
 
 /** The 301's target, asserting the status and that exactly one hit was counted under `rule`. */
-async function hop(path: string, rule: (typeof LEGACY_RULES)[number], asked: string[] = []): Promise<string> {
+async function hop(path: string, rule: (typeof LEGACY_RULES)[number], asked: string[] = [], cache: ApiCache = index().cache): Promise<string> {
   const before = lines.length;
-  const r = await legacyRedirect(u(path), opts(asked));
+  const r = await legacyRedirect(u(path), opts(asked), undefined, cache);
   expect(r, path).not.toBeNull();
   expect(r!.status, path).toBe(301);
   const counted = lines.slice(before).map((l) => JSON.parse(l) as Record<string, unknown>);
@@ -74,7 +73,7 @@ async function hop(path: string, rule: (typeof LEGACY_RULES)[number], asked: str
   return r!.headers.get("location") ?? "";
 }
 
-/** Whether a target is itself a legacy address — a chain (pure: no digest asked). */
+/** Whether a target is itself a legacy address — a chain (pure: nothing asked). */
 const isLegacy = (to: string): boolean => legacyDecision(u(to)) !== null;
 
 describe("the fixed legacy addresses: the pre-#892 page words, in every language", () => {
@@ -127,30 +126,33 @@ describe("the place pages: /de/ort/* and the AGS addresses → /<lang>/place/<st
     expect(await hop("/en/ort/Frankfurt%20am%20Main", "place-ort")).toBe("/en/place/frankfurt-am-main");
     // a name two pages carry: the page route offers the choice (a 200 page, not a second redirect)
     expect(await hop("/de/ort/Frankfurt", "place-ort")).toBe("/de/place/Frankfurt");
-    // an index the digest does not give: the same fallback, still one counted 301
-    resetPlaceNameIndex();
+    // a catalogue that does not answer: the same fallback, still one counted 301
     const hits = (): number => lines.filter((l) => l.includes('"legacy_redirect"')).length;
     const before = hits();
-    const r = await legacyRedirect(u("/de/ort/K%C3%B6ln"), opts([], { status: 500 }));
+    const r = await legacyRedirect(u("/de/ort/K%C3%B6ln"), opts(), undefined, index(500).cache);
     expect([r?.status, r?.headers.get("location")]).toEqual([301, "/de/place/K%C3%B6ln"]);
     expect(hits()).toBe(before + 1);
   });
-  it("an AGS address, with or without its old name, asks the digest for the STORED slug — one hop, the namesake's qualifier included", async () => {
+  it("an AGS address, with or without its old name, finds the STORED slug in the place catalogue — one hop, the namesake's qualifier included", async () => {
     const asked: string[] = [];
-    expect(await hop("/de/ort/05315000-koeln", "place-ags", asked)).toBe("/de/place/koeln");
-    expect(await hop("/en/place/05315000-cologne", "place-ags", asked)).toBe("/en/place/koeln");
-    expect(await hop("/tr/place/07316000", "place-ags", asked)).toBe("/tr/place/neustadt-an-der-weinstrasse");
-    expect(asked).toEqual(["05315000", "05315000", "07316000"].map((a) => `http://digest/internal/place/key?ags=${a}`));
+    const idx = index();
+    expect(await hop("/de/ort/05315000-koeln", "place-ags", asked, idx.cache)).toBe("/de/place/koeln");
+    expect(await hop("/en/place/05315000-cologne", "place-ags", asked, idx.cache)).toBe("/en/place/koeln");
+    expect(await hop("/tr/place/07316000", "place-ags", asked, idx.cache)).toBe("/tr/place/neustadt-an-der-weinstrasse");
+    // the catalogue of every Gemeinde (min_population=0), read once and kept; the motorway page never asked
+    expect(asked).toEqual([]);
+    expect(idx.calls().length).toBeGreaterThan(0);
+    for (const c of idx.calls()) expect([c.pathname, c.searchParams.get("min_population")]).toEqual(["/v1/catalogue/places", "0"]);
     for (const to of ["/de/place/koeln", "/tr/place/neustadt-an-der-weinstrasse"]) {
       expect(isLegacy(to), to).toBe(false);
       expect(isPlaceSlug(to.split("/").at(-1)!)).toBe(true);
     }
   });
-  it("a Gemeinde the digest does not know, or a digest that does not answer, passes the request on — nothing counted", async () => {
-    for (const o of [{}, { status: 500 }, { throws: true }] as const) {
+  it("a Gemeinde the catalogue does not list, or a catalogue that does not answer, passes the request on — nothing counted", async () => {
+    for (const st of [undefined, 500, 503] as const) {
       const before = lines.filter((l) => l.includes("legacy_redirect")).length;
-      expect(await legacyRedirect(u("/de/ort/09999999-x"), opts([], o))).toBeNull();
-      if (o !== undefined && Object.keys(o).length > 0) expect(await legacyRedirect(u("/de/ort/05315000-koeln"), opts([], o))).toBeNull();
+      expect(await legacyRedirect(u("/de/ort/09999999-x"), opts(), undefined, index(st).cache)).toBeNull();
+      if (st !== undefined) expect(await legacyRedirect(u("/de/ort/05315000-koeln"), opts(), undefined, index(st).cache)).toBeNull();
       expect(lines.filter((l) => l.includes("legacy_redirect")).length).toBe(before);
     }
   });
@@ -160,28 +162,28 @@ describe("the place pages: /de/ort/* and the AGS addresses → /<lang>/place/<st
 });
 
 describe("the stretch: ?from=<code>&to=<code>&dir=… → the stretch's path", () => {
-  it("the digest names the path the codes' stretch has now; the layers stay the query; one hop from either word", async () => {
+  it("the API's junctions name the path the codes' stretch has now; the layers stay the query; one hop from either word", async () => {
     expect(await hop("/de/autobahn/a7?from=20010&to=20040&dir=pos", "stretch-lcl")).toBe("/de/autobahn/a7/nesselwang-to-kempten/towards-wuerzburg");
     expect(await hop("/en/motorway/a7?from=20010&to=20040&f=1&layer=events&layer=bogus", "stretch-lcl")).toBe("/en/autobahn/a7/nesselwang-to-kempten?f=1&layer=events");
-    // codes the digest no longer knows: the road's page, never a 404 for a link that used to work
+    // codes the road no longer holds: the road's page, never a 404 for a link that used to work
     expect(await hop("/de/autobahn/a7?from=1&to=2", "stretch-lcl")).toBe("/de/autobahn/a7");
     expect(isLegacy("/de/autobahn/a7/nesselwang-to-kempten/towards-wuerzburg")).toBe(false);
   });
-  it("the form's junction slugs are not legacy (the page answers its 303); a digest that does not answer passes on", async () => {
+  it("the form's junction slugs are not legacy (the page answers its 303); an API that does not answer passes on", async () => {
     expect(legacyDecision(u("/de/autobahn/a7?from=nesselwang&to=kempten&dir=pos"))).toBeNull();
     // the form always sends both ends, blank or not: a form submission is never a legacy direction link
     expect(legacyDecision(u("/de/autobahn/a7?from=&to=&dir=pos"))).toBeNull();
-    expect(await legacyRedirect(u("/de/autobahn/a7?from=20010&to=20040"), opts([], { status: 500 }))).toBeNull();
+    expect(await legacyRedirect(u("/de/autobahn/a7?from=20010&to=20040"), opts(), undefined, apiOf(500))).toBeNull();
   });
   it("review 2.3.4: a bare ?dir= is a pre-#892 direction link — one counted 301 from either word, never two hops", async () => {
     expect(await hop("/de/autobahn/a7?dir=pos", "stretch-lcl")).toBe("/de/autobahn/a7/towards-wuerzburg");
     expect(await hop("/en/motorway/a7?dir=pos&f=1&layer=events", "stretch-lcl")).toBe("/en/autobahn/a7/towards-wuerzburg?f=1&layer=events");
     expect(legacyDecision(u("/de/autobahn/a7?dir=up"))).toBeNull();
   });
-  it("review 2.3.4: a /motorway/ address the digest cannot answer still leaves the old word in one hop, counted as `motorway`", async () => {
-    for (const o of [{ status: 500 }, { throws: true }] as const) {
+  it("review 2.3.4: a /motorway/ address the API cannot answer still leaves the old word in one hop, counted as `motorway`", async () => {
+    for (const api of [apiOf(500), undefined]) {
       const before = lines.length;
-      const r = await legacyRedirect(u("/en/motorway/a7?from=20010&to=20040"), opts([], o));
+      const r = await legacyRedirect(u("/en/motorway/a7?from=20010&to=20040"), opts(), undefined, api);
       expect([r?.status, r?.headers.get("location")]).toEqual([301, "/en/autobahn/a7?from=20010&to=20040"]);
       const counted = lines.slice(before).map((l) => JSON.parse(l) as Record<string, unknown>).filter((c) => c["kind"] === "legacy_redirect");
       expect(counted.map((c) => c["key"])).toEqual(["motorway"]);
@@ -231,8 +233,8 @@ describe("wired at ONE place (#892 owner ruling): no legacy handling outside the
 
 describe("#1166: the lookup and the page after it share the request's two seconds", () => {
   afterEach(() => vi.useRealTimers());
-  /** A digest that never answers, and honours the abort as fetch does. */
-  const hang: FetchLike = (_url, init) =>
+  /** A source that never answers, and honours the abort as fetch does. */
+  const hang = (_url: string, init: { readonly signal: AbortSignal }): Promise<never> =>
     new Promise<never>((_, reject) =>
       init.signal.addEventListener("abort", () => {
         const e = new Error("aborted");
@@ -244,14 +246,14 @@ describe("#1166: the lookup and the page after it share the request's two second
     it(`${rule}: a lookup gets only what is left of the request's budget, not a fresh 2 s`, async () => {
       vi.useFakeTimers();
       let done = false;
-      void legacyRedirect(u(path), { baseUrl: "http://digest", timeoutMs: 2_000, fetchImpl: hang }, Date.now() + 300).then(() => (done = true));
+      void legacyRedirect(u(path), { timeoutMs: 2_000 }, Date.now() + 300, createApiCache({ baseUrl: API_BASE, fetchImpl: hang as never, env: {} })).then(() => (done = true));
       await vi.advanceTimersByTimeAsync(300);
       expect(done).toBe(true);
     });
   }
   it("the middleware opens the budget first and hands the lookup that one, and the place route reads under it too", () => {
     const mw = readFileSync(join(SRC, "middleware.ts"), "utf8");
-    expect(mw).toMatch(/context\.locals\.budgetEndsAt = budgetFrom\(Date\.now\(\), currentAgentClass\(\)\);[\s\S]*legacyRedirect\(context\.url, \{[^}]*\}, context\.locals\.budgetEndsAt\)/);
+    expect(mw).toMatch(/context\.locals\.budgetEndsAt = budgetFrom\(Date\.now\(\), currentAgentClass\(\)\);[\s\S]*legacyRedirect\(context\.url, \{[^}]*\}, context\.locals\.budgetEndsAt[,)]/);
     const place = readFileSync(join(SRC, "pages", "[lang]", "place", "[slug].astro"), "utf8");
     expect(place).toContain("endsAt: Astro.locals.budgetEndsAt");
   });

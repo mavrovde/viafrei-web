@@ -1,5 +1,5 @@
 /**
- * 2.4.1's search pages against the BUILT shell and the REAL digest (`real-digest.ts`) — #1025, #1026, #1028:
+ * 2.4.1's search pages against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (`api-stand-in.ts`) — #1025, #1026, #1028:
  *
  *   - an exit page's head in German and English: its own title, the exit rule's robots, its canonical and alternates,
  *     the breadcrumbs (visible and in the JSON-LD, the same steps), the junction as a Place with the LCL's credit;
@@ -18,7 +18,7 @@ import { LCL_CREDIT } from "../src/site/lcl-credit.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { isSitemapLang, SITEMAP_LANGS } from "../src/site/sitemaps.js";
 import { firstScreen } from "./first-screen.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8862;
@@ -26,17 +26,17 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const ORIGIN = "https://viafrei.de";
 let shell: ChildProcess;
 let browser: Browser;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const get = async (path: string): Promise<{ status: number; body: string; location: string | null; headers: Headers }> => {
@@ -70,7 +70,8 @@ const unreached = (required: readonly string[], reached: ReadonlySet<string>): s
 async function liveExit(lang: "de" | "en"): Promise<string> {
   const a7 = await get(`/${lang}/autobahn/a7`);
   const faq = /<section class="motorway-faq"[\s\S]*?<\/section>/.exec(a7.body)?.[0] ?? "";
-  const href = /<a href="(a7\/exit-[a-z0-9-]+)"/.exec(faq)?.[1];
+  // prod 0.11.7 links a motorway page's exits by their full path (`motorwayExitPath`), not relative to the page
+  const href = new RegExp(`<a href="(/${lang}/autobahn/a7/exit-[a-z0-9-]+)"`, "u").exec(faq)?.[1];
   expect(href, "the A7's questions name a junction").toBeDefined();
   return new URL(href!, `${BASE}/${lang}/autobahn/a7`).pathname;
 }
@@ -150,7 +151,8 @@ describe("an exit page's head (#1025), German and English", () => {
     const path = await liveExit("de");
     const v = await get(`${path}?layers=events`);
     expect(v.status).toBe(200);
-    expect(one(v.body, /<meta name="robots" content="([^"]+)"/)).toBe("noindex, follow");
+    // noindex, follow — with `noarchive` exactly when the junction's block carries the fuel card (#1188)
+    expect(robotsOf(v.body)).toBe(exitRobots(false, v.body));
     expect(one(v.body, /<link rel="canonical" href="([^"]+)"/)).toBe(`${ORIGIN}${path}`);
     for (const p of ["/de/autobahn/a7/", `${path}/`]) {
       const r = await get(p);
@@ -174,9 +176,10 @@ describe("the exit sitemaps (#1025)", () => {
     }
     expect((await get("/sitemap-exits-xx.xml")).status).toBe(404);
   });
-  it("answer 503 with a Retry-After while the digest's register has not completed a lap — never an empty urlset", async () => {
-    const early = await startRealDigest({ exits: "none" });
-    const s = await startShell(PORT + 1, { DIGEST_URL: early.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
+  it("answer 503 with a Retry-After while the API's exit catalogue cannot answer — never an empty urlset", async () => {
+    // the digest era's "register has not completed a lap" is, with the API, an exit catalogue that does not answer
+    const early = await startApiStandIn({ exits: "down" });
+    const s = await startShell(PORT + 1, { VIAFREI_API_URL: early.url, IMPRESSUM_NAME: "Seo Probe", IMPRESSUM_STREET: "Probeweg 7", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "seo@example.invalid" });
     try {
       for (const l of ["de", "en"]) {
         const r = await fetch(`http://127.0.0.1:${String(PORT + 1)}/sitemap-exits-${l}.xml`);

@@ -1,83 +1,140 @@
 /**
  * #938 E1 in the shell: a stop's next departures go through the ONE card fragment route `/fragment/more`
- * (`card=departures`, English words) — the stop and the cursor validated here (#938 B3), asked of the digest
- * directly (a live list after a person's cursor: past the fragment cache), answered no-store and noindex; the place
- * page's no-script `?stop=<id>&departures=N` reaches the digest as `open=departures:N@<id>`; the card refresh keeps a
+ * (`card=departures`, English words) — the stop, its point and the cursor validated here (#938 B3), read from
+ * viafrei-api's `/v1/stop-boards` (row #14), answered no-store and noindex; the card refresh keeps a
  * stop's opened steps; and the pager script is unchanged — no new script carries the steps.
  */
 import { describe, expect, it } from "vitest";
-import { CARD_MORE_HEADERS, DEPARTURES_MORE_HEADERS, cardMoreRoute, cardMoreTarget, carriesDeparturesFold, carriesPager, placeOpenOf } from "../src/lib/card-more.js";
+import { all, first, text } from "@viafrei/design/testing";
+import { DEPARTURES_MORE_HEADERS, DEPARTURES_STEPS_MAX, cardMoreRoute, carriesDeparturesFold, carriesPager, departuresFold, openDeparturesSteps, placeOpenOf } from "../src/lib/card-more.js";
+import { createApiCache } from "../src/api/cache.js";
+import { API_BASE, createApiMock, problem, snapshotOf, type MockReply } from "./api-mock.js";
+import { renderPlaceCards, type PlaceCardReads } from "../src/blocks/place-cards.js";
 import { REFRESH_JS } from "../src/lib/card-refresh.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
 
-const o = { baseUrl: "http://digest:8791", timeoutMs: 1000 };
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
-const STOP = encodeURIComponent("de:05315:11201");
-const AFTER = "0.1793000000.dDE";
-
-function stub(status: number, body = ""): { calls: string[]; fetchImpl: NonNullable<Parameters<typeof cardMoreRoute>[1]["fetchImpl"]> } {
-  const calls: string[] = [];
-  return {
-    calls,
-    fetchImpl: (url) => {
-      calls.push(url);
-      return Promise.resolve({ status, headers: { get: () => null }, text: () => Promise.resolve(body) });
-    },
+type Row = Record<string, unknown>;
+const recorded = snapshotOf<{ data: { stops: Row[]; window: Row }; meta: Row }>("listStopBoards")!;
+const STOP = "de:05315:11201";
+const AT = "50.943030,6.958729";
+const AFTER = "2026-12-01T18:50:00Z";
+const NOW = new Date("2026-12-01T18:45:00Z");
+const dep = (i: number, at: string): Row => ({ ...(recorded.data.stops[0]!["departures"] as Row[])[0], id: `j${String(i)}`, line: `L${String(i)}`, plannedAt: at, expectedAt: at, plannedAtLocal: null });
+/** The API's board from the cursor: the stop's departures from `from` on (one at the cursor itself, already shown). */
+function boards(times: readonly string[]) {
+  return (url: URL): MockReply => {
+    const from = url.searchParams.get("from") ?? "";
+    const stops = recorded.data.stops.map((s) => (s["stopId"] === STOP ? { ...s, departures: times.filter((t) => t >= from).map((t, i) => dep(i, t)) } : s));
+    return { status: 200, body: { data: { ...recorded.data, stops, window: { ...recorded.data.window, until: "2026-12-01T19:50:00Z" } }, meta: recorded.meta } };
   };
 }
+function api(reply: (url: URL) => MockReply = boards([AFTER, "2026-12-01T18:55:00Z", "2026-12-01T19:05:00Z"])) {
+  const m = createApiMock({ fields: "all", respond: { listStopBoards: reply } });
+  return { m, o: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), timeoutMs: 1000, now: () => NOW } };
+}
+const ask = (qs: string) => new Request(`https://viafrei.de/fragment/more?${qs}`);
+const STEP = `card=departures&lang=de&at=${encodeURIComponent(AT)}&stop=${encodeURIComponent(STOP)}&after=${encodeURIComponent(AFTER)}&steps=1`;
 
-describe("#938 E1: a stop's next departures through /fragment/more", () => {
-  it("asks the digest's departures route of the place, with the stop and the cursor", () => {
-    expect(cardMoreTarget(q(`place=koeln&card=departures&lang=tr&stop=${STOP}&after=${AFTER}`), o)).toBe(`http://digest:8791/internal/place/koeln/departures?lang=tr&stop=${STOP}&after=${AFTER}`);
+describe("#938 E1: a stop's next departures through /fragment/more, from viafrei-api (row #14)", () => {
+  it("the place's stations card puts the fold under each stop's board, from its last departure", () => {
+    const r = recorded;
+    const reads = { roads: null, weather: null, parking: null, lorry: null, charging: null, nearby: null, stops: { data: r.data, meta: { ...r.meta, notesByFamily: {} }, heldMs: 0, stale: false }, speed: null } as unknown as PlaceCardReads;
+    const html = renderPlaceCards("de", reads, { label: "Köln", slug: "koeln", now: NOW });
+    const last = ((r.data.stops[0]!["departures"] as Row[]).map((d) => String(d["plannedAt"])).sort().pop() ?? "").replace(/\.\d+Z$/u, "Z");
+    expect(html).toContain(`data-more="/fragment/more?card=departures&amp;lang=de&amp;at=50.943030%2C6.958729&amp;stop=de%3A05315%3A11201&amp;after=${encodeURIComponent(last)}&amp;steps=1"`);
+    expect(carriesDeparturesFold(html)).toBe(true);
+    expect(carriesPager(html)).toBe(false);
   });
 
-  it("B3: a missing or malformed stop or cursor, a road, or an unknown place is refused before the digest is asked", () => {
-    for (const bad of [
-      `place=koeln&card=departures&lang=de&stop=${STOP}`,
-      `place=koeln&card=departures&lang=de&after=${AFTER}`,
-      `place=koeln&card=departures&lang=de&stop=${STOP}&after=garbage`,
-      `place=koeln&card=departures&lang=de&stop=${STOP}&after=1.17.dDE`,
-      `place=koeln&card=departures&lang=de&stop=..%2Fx&after=${AFTER}`,
-      `place=koeln&card=departures&lang=de&stop=a%20b&after=${AFTER}`,
-      `road=A3&card=departures&lang=de&stop=${STOP}&after=${AFTER}`,
-      `place=K%C3%B6ln&card=departures&lang=de&stop=${STOP}&after=${AFTER}`,
-      `place=koeln&card=departures&lang=xx&stop=${STOP}&after=${AFTER}`,
-    ]) {
-      expect(cardMoreTarget(q(bad), o), bad).toBeNull();
-    }
-  });
-
-  it("200: passed on no-store and noindex, asked directly of the digest (never through the fragment cache)", async () => {
-    // the digest's step as it writes it (#1115 B): the stop's board, its header for a screen reader only
-    const s = stub(200, '<table class="pcard__board"><thead class="visually-hidden"><tr><th scope="col">Zeit</th></tr></thead><tbody><tr class="pcard__dep"><td>x</td></tr></tbody></table>');
-    const r = await cardMoreRoute(new Request(`https://viafrei.de/fragment/more?place=koeln&card=departures&lang=de&stop=${STOP}&after=${AFTER}`), { ...o, fragmentUrl: "http://fragcache:8080", fetchImpl: s.fetchImpl });
+  it("reads /v1/stop-boards at the stop's point from the cursor: the departures after it, then the next fold; no-store and noindex", async () => {
+    const { m, o } = api();
+    const r = await cardMoreRoute(ask(STEP), o);
     expect(r.status).toBe(200);
     expect(r.headers.get("cache-control")).toBe("no-store");
-    expect(r.headers.get("x-robots-tag")).toBe(CARD_MORE_HEADERS["X-Robots-Tag"]);
-    expect(DEPARTURES_MORE_HEADERS["X-Robots-Tag"]).toBe("noindex, nofollow");
-    expect(s.calls).toEqual([`http://digest:8791/internal/place/koeln/departures?lang=de&stop=${STOP}&after=${AFTER}`]);
+    expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(DEPARTURES_MORE_HEADERS["Cache-Control"]).toBe("no-store");
+    const body = await r.text();
+    expect(body).toMatch(/^<table class="pcard__board">/u);
+    expect(body.match(/<tr class="pcard__dep/gu)?.length).toBe(2);
+    expect(body).toContain(`after=${encodeURIComponent("2026-12-01T19:05:00Z")}&amp;steps=2"`);
+    expect(m.calls.map((c) => [c.operationId, c.url.searchParams.get("at"), c.url.searchParams.get("from")])).toEqual([["listStopBoards", AT, AFTER]]);
   });
 
-  it("a refused request is a 400, a stop the card does not list a 404, a failed read a 502 — every refusal no-store", async () => {
-    const url = `https://viafrei.de/fragment/more?place=koeln&card=departures&lang=de&stop=${STOP}&after=${AFTER}`;
-    expect((await cardMoreRoute(new Request(url.replace(AFTER, "x")), { ...o, fetchImpl: stub(200).fetchImpl })).status).toBe(400);
-    const missing = await cardMoreRoute(new Request(url), { ...o, fetchImpl: stub(404).fetchImpl });
-    expect(missing.status).toBe(404);
-    expect(missing.headers.get("cache-control")).toBe("no-store");
-    expect((await cardMoreRoute(new Request(url), { ...o, fetchImpl: stub(500).fetchImpl })).status).toBe(502);
-    expect((await cardMoreRoute(new Request(url), { ...o, fetchImpl: stub(200, "<p>place unavailable</p>").fetchImpl })).status).toBe(502);
-    // a list is another card's page, never a departures step
-    expect((await cardMoreRoute(new Request(url), { ...o, fetchImpl: stub(200, '<ul class="pcard__list"><li>x</li></ul>').fetchImpl })).status).toBe(502);
+  it("no departure after the cursor: the end of the window; at the step limit: the pointer to the assistant", async () => {
+    const end = await (await cardMoreRoute(ask(STEP), api(boards([AFTER])).o)).text();
+    expect(end).toMatch(/^<p class="pcard__note pager__end">Keine weiteren Abfahrten bis 20:50 laut Fahrplan<\/p>$/u);
+    const limit = await (await cardMoreRoute(ask(STEP.replace("steps=1", `steps=${String(DEPARTURES_STEPS_MAX)}`)), api().o)).text();
+    expect(limit).toContain('<p class="pcard__note pager__end">Weitere Abfahrten im KI-Assistenten mit ViaFrei abfragen</p>');
+    expect(limit).not.toContain("<details");
   });
 
-  it("the no-script ?stop=<id>&departures=N (1..6) is the digest's open=departures:N@<id>; anything else is nothing", () => {
-    expect(placeOpenOf(q("stop=de:05315:11201&departures=1"))).toBe("departures:1@de:05315:11201");
-    expect(placeOpenOf(q("departures=6&stop=de:05315:11201"))).toBe("departures:6@de:05315:11201");
-    for (const x of ["departures=2", "stop=de:05315:11201", "stop=de:05315:11201&departures=0", "stop=de:05315:11201&departures=7", "stop=a/b&departures=2", "stop=de:05315:11201&departures=x"]) {
-      expect(placeOpenOf(q(x)), x).toBeNull();
+  it("B3: a malformed stop, point, cursor or step, a road, or another card is refused before anything is read", async () => {
+    const { m, o } = api();
+    for (const bad of [
+      STEP.replace(`stop=${encodeURIComponent(STOP)}`, "stop="),
+      STEP.replace(`stop=${encodeURIComponent(STOP)}`, "stop=a%20b"),
+      STEP.replace(`at=${encodeURIComponent(AT)}`, "at=K%C3%B6ln"),
+      STEP.replace(`after=${encodeURIComponent(AFTER)}`, "after=0.1793000000.dDE"),
+      STEP.replace("steps=1", "steps=7"),
+      STEP.replace("lang=de", "lang=xx"),
+      STEP.replace("card=departures", "card=roads"),
+    ]) {
+      const r = await cardMoreRoute(ask(bad), o);
+      expect([r.status, r.headers.get("cache-control")], bad).toEqual([400, "no-store"]);
     }
-    // a card's own ?<card>=N is unchanged
-    expect(placeOpenOf(q("stations=2"))).toBe("stations:2");
+    expect(m.calls).toEqual([]);
+  });
+
+  it("a stop the board no longer lists is a 404, a failed read a 502, both no-store", async () => {
+    const gone = await cardMoreRoute(ask(STEP.replace(encodeURIComponent(STOP), encodeURIComponent("de:00000:1"))), api().o);
+    expect([gone.status, gone.headers.get("cache-control")]).toEqual([404, "no-store"]);
+    const failed = await cardMoreRoute(ask(STEP), api(() => problem(503, "x")).o);
+    expect([failed.status, failed.headers.get("cache-control")]).toEqual([502, "no-store"]);
+  });
+
+  it("the fold is the pager's own details, with the step words", () => {
+    expect(departuresFold("en", AT, STOP, AFTER, 1)).toMatch(/^<details class="pcard__more pager" data-deps="1" data-more="[^"]+" data-loaded="More departures loaded" data-refreshed="[^"]+" data-failed="[^"]+"><summary class="pcard__moresum">More departures<\/summary>/u);
+  });
+
+  it("without a script: the fold holds a nofollow link to the page with the stop's step opened", () => {
+    const fold = departuresFold("de", AT, STOP, AFTER, 1);
+    const link = first(fold, "div.pcard__morebody a");
+    expect(link?.attrs).toMatchObject({ href: `?stop=${encodeURIComponent(STOP)}&departures=1`, rel: "nofollow" });
+    expect(link === null ? null : text(link)).toBe("Weitere Abfahrten");
+    expect(departuresFold("de", AT, STOP, AFTER, 3)).toContain("&amp;departures=3\" rel=\"nofollow\"");
+  });
+
+  it("without a script: ?stop=<id>&departures=N opens the stop's first N steps in place, each read as the script reads it, the last one's fold linking to N+1", async () => {
+    // twenty departures a minute apart from 18:51: more than two steps of eight
+    const times = Array.from({ length: 20 }, (_, i) => new Date(Date.parse("2026-12-01T18:51:00Z") + i * 60_000).toISOString().replace(".000Z", "Z"));
+    const { m, o } = api(boards(times));
+    const page = `<ul><li>${departuresFold("de", AT, STOP, AFTER, 1)}</li><li>${departuresFold("de", AT, "de:other", AFTER, 1)}</li></ul>`;
+    expect(await openDeparturesSteps(page, null, o)).toBe(page);
+    expect(await openDeparturesSteps(page, "stations:2", o)).toBe(page);
+    expect(m.calls).toHaveLength(0);
+    const two = await openDeparturesSteps(page, `departures:2@${STOP}`, o);
+    // each step where its fold stood: two boards of eight, then the third step's fold
+    expect(two.match(/<table class="pcard__board">/gu)?.length).toBe(2);
+    expect(two.match(/<details class="pcard__more pager" data-deps="1"/gu)?.length).toBe(2);
+    expect(two.match(/<tr class="pcard__dep/gu)?.length).toBe(16);
+    // the third step stays a fold, its link asking for three; the other stop is untouched
+    expect(two).toContain(`?stop=${encodeURIComponent(STOP)}&amp;departures=3`);
+    expect(two).toContain(departuresFold("de", AT, "de:other", AFTER, 1));
+    expect(m.calls.map((c) => c.operationId)).toEqual(["listStopBoards", "listStopBoards"]);
+  });
+
+  it("without a script: the window's end closes the list; a read that fails leaves the fold and its link", async () => {
+    const end = await openDeparturesSteps(departuresFold("de", AT, STOP, AFTER, 1), `departures:6@${STOP}`, api(boards([AFTER])).o);
+    expect(all(end, "p.pcard__note.pager__end").map(text)).toEqual(["Keine weiteren Abfahrten bis 20:50 laut Fahrplan"]);
+    const failed = api(() => problem(500, "internal"));
+    const fold = departuresFold("de", AT, STOP, AFTER, 1);
+    expect(await openDeparturesSteps(fold, `departures:2@${STOP}`, failed.o)).toBe(fold);
+  });
+
+  it("the no-script ?stop=<id>&departures=N (1..6) is open=departures:N@<id>; anything else is nothing", () => {
+    expect(placeOpenOf(q(`stop=${encodeURIComponent(STOP)}&departures=2`))).toBe(`departures:2@${STOP}`);
+    for (const x of ["departures=2", "stop=x", "stop=x&departures=7", "stop=x&departures=0", "stop=a%20b&departures=2"]) expect(placeOpenOf(q(x)), x).toBeNull();
   });
 });
 

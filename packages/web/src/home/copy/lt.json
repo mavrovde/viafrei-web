@@ -129,7 +129,8 @@
     "places.carparks": "Automobilių stovėjimo aikštelės ir P+R miestuose",
     "tile.withheld": "nepasiekiama",
     "tile.withheldNote": "Šio šaltinio licencija dabar neleidžia čia nieko rodyti, todėl nieko nerodome.",
-    "tile.timeoutNote": "Šis šaltinis neatsakė laiku. Geriau nieko nerodyti, nei seną skaičių pateikti kaip naują."
+    "tile.timeoutNote": "Šis šaltinis neatsakė laiku. Geriau nieko nerodyti, nei seną skaičių pateikti kaip naują.",
+    "parking.hamburgNote": "Laisvos vietos Hamburgo automobilių stovėjimo aikštelėse: leidėjas nurodo {quote} — šie realaus laiko duomenys nepatikrinti."
   },
   "cityNames": {
     "berlin": "Berlynas",

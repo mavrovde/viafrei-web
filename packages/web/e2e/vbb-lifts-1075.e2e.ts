@@ -1,18 +1,18 @@
 /**
- * #1075 against the REAL built shell and the REAL digest, in a real browser: a VBB station-entrance row (the step-free
+ * #1075 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP), in a real browser: a VBB station-entrance row (the step-free
  * survey table's `vbb_haltestellenzugaenge`) rides on its stop in the place page's stations card, said as the VBB's
  * survey with its lift count — never as working lifts, never with a BFRK data status — and the VBB's own credit line
  * travels with the card, in German and in English. (A page without the row names no VBB: the card's unit suite holds
  * that; the fixture's switch is process-wide, so one process serves one shape.)
  *
- * The row is the fixture's (`startRealDigest({ survey: "vbb" })`, at the Köln fixture's Dom/Hbf stop): the browser
+ * The row is the fixture's: the browser
  * layer is what is judged here; the parser, the pairing and the tool are judged in their own suites. Run in the pinned
  * Linux image (`e2e-arm.sh`); every wait is under the two-second ceiling.
  */
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8879;
@@ -21,17 +21,17 @@ const CREDIT = "Aufzüge und Zugänge: VBB Verkehrsverbund Berlin-Brandenburg Gm
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest({ survey: "vbb" });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The place page with every fold opened, as a person's click opens it. */

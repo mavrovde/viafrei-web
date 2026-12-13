@@ -935,6 +935,8 @@
     },
     "germany": "Cijela Njemačka",
     "outsideFar": "Vaš je položaj izvan Njemačke. Prikazujemo cijelu Njemačku – odaberite mjesto da biste vidjeli njegove kartice.",
+    "outsideLead": "Izvan Njemačke — najbliže njemačko mjesto: {place}, {d}",
+    "outsideCrossings": "Granični prijelazi na autocesti prema Njemačkoj u blizini",
     "choose": "Odaberite mjesto",
     "loaded": "Kartice za {place} su učitane",
     "failed": "Ovo mjesto trenutačno se nije moglo učitati.",
@@ -1186,7 +1188,8 @@
     },
     "offerOsm": "Ovi unosi dolaze iz naše baze podataka izvedene iz OpenStreetMapa. Cjelovitu strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0 šaljemo besplatno na zahtjev – kontakt je u {link}.",
     "offerDb": "Ovi unosi dolaze iz naše baze podataka izvedene iz „{db}“. Bazu podataka koju javno koristimo – bez unosa koje izdavač označava kao povjerljive – šaljemo kao strojno čitljivu kopiju (CSV) pod licencom ODbL 1.0, besplatno na zahtjev – kontakt je u {link}.",
-    "offerLink": "impresumu"
+    "offerLink": "impresumu",
+    "shareAlike": "Ovi podaci su pod {source} (dijeli pod istim uvjetima), kako ih licencira izvor; našu obradu dijelimo pod {licence}: tko je dijeli dalje ili iz nje izvede nešto novo, mora rezultat dijeliti pod istom licencom i s ovim navodom izvora."
   },
   "connectNote": {
     "text": "Ovaj odgovor vaš AI asistent daje samo kada je ViaFrei povezan.",
@@ -1216,7 +1219,7 @@
     "next": "Dalje",
     "pageOf": "Stranica {page} od {pages}",
     "pager": "Stranice rezultata",
-    "none": "Za „{q}” nismo ništa pronašli.",
+    "none": "Za „{q}“ nismo ništa pronašli.",
     "nearest": "Slično napisano:",
     "motorwayIndex": "Sve autoceste",
     "kind": {

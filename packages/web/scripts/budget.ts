@@ -1,6 +1,6 @@
 /**
  * The page-weight gate (#381 item 2): for every page of `pages.ts` in every
- * live language, against the BUILT shell fed by the REAL digest renderer over
+ * live language, against the BUILT shell fed by viafrei-api's contract mock (`e2e/api-stand-in.ts`; until the site left the digest, the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)) over
  * the fixture snapshot (production markup, fixture figures) — at production's
  * SIZE: the fuel board covers all sixteen Länder at three stations each (the
  * snapshot held two Länder until v1.8.18, so this gate was green while every
@@ -52,7 +52,8 @@
  *     shell started without production's `VF_MOTORWAY_AROUND`), and the A1,
  *     production's heaviest, was never measured. The motorway pages are now
  *     the A1 and the A7 at the fixture's PRODUCTION scale
- *     (`startRealDigest({ scale: "production" })`), each without and with the
+ *     (the digest's fixture at production scale until the site left it; the API stand-in has no production scale yet),
+ *     each without and with the
  *     IP rung, in every language (`motorwayPlan`).
  * And one defect (exit 1): a fuel page carrying an analytics script or the
  * consent island — the page is not one of the four measured ones
@@ -78,12 +79,11 @@ import { PAGES, LIVE_LANGS, pathFor, type PageId } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { AUTOHOF_CHARGING_SLUG, AUTOHOF_FUEL_SLUG, AUTOHOF_POINTS } from "../e2e/energy-autohof.js";
 import { energyPath } from "../src/site/energy.js";
 import { ENERGY_POINTS_SHOWN } from "../../../.pinned/app/packages/digest/dist/src/presentation/energy-page-html.js";
 import { startShell } from "../e2e/server.js";
-import { startAsksStub, withAsks } from "../e2e/asks-stub.js";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -329,7 +329,7 @@ export const ENERGY_PAGES = [
 ] as const;
 
 /**
- * #1188: a motorway exit's page — the planted A4's AS Köln-Lövenich (`e2e/real-digest.ts` `A4_POINTS`), its junction's
+ * #1188: a motorway exit's page — the planted A4's AS Köln-Lövenich, its junction's
  * two directions first (`#exit-ways`), then the cards around the junction. Measured in every language.
  */
 export const EXIT_PAGE = { road: "A4", segment: exitSlug({ no: "8", name: "Köln-Lövenich" }), label: " [exit page]", expect: /id="exit-ways"/ } as const;
@@ -371,17 +371,14 @@ async function measure(base: string, page: PageId, path: string, cache: Map<stri
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = 18_900 + randomInt(90); // spreads parallel runs over ports; not a secret
-  // #1064: the fixture at production's size (the motorway pages' cards at production's profile)
-  const digest = await startRealDigest({ scale: "production", energy: "autohof" });
-  // #744: production's recorded assistant answers, from a stand-in for the digest's example routes (the main app's 2.6.60), in front
-  const mcp = await startAsksStub();
-  const front = await withAsks(digest.url, mcp.url);
+  // the site reads viafrei-api alone: its contract mock over HTTP
+  const api = await startApiStandIn();
   const geoDir = mkdtempSync(join(tmpdir(), "vf-budget-geo-"));
   const here = fileURLToPath(new URL(".", import.meta.url));
   execFileSync("node", [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
   const shell = await startShell(port, {
     GEOIP_FILE: join(geoDir, "geoip.vfgeo"),
-    DIGEST_URL: front.url,
+    VIAFREI_API_URL: api.url,
     IMPRESSUM_NAME: "Budget Probe",
     IMPRESSUM_STREET: "Probestraße 1",
     IMPRESSUM_CITY: "00000 Probe",
@@ -423,9 +420,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`✗ budget: could not check — ${(e as Error).message}`);
   } finally {
     shell.kill();
-    await digest.close();
-    await mcp.close();
-    await front.close();
+    await api.close();
     rmSync(geoDir, { recursive: true, force: true });
   }
   process.exit(code);

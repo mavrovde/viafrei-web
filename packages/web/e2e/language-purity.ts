@@ -151,8 +151,8 @@ export const LATIN_PHRASES: readonly string[] = [
   "CC BY-SA 4.0",
   // 1.9 (#535): the home and connect privacy lines name the one third-party measurement by its product name
   "Google Analytics",
-  // 2.1.x: the transit card's licence line names the two DELFI data products by their own names
-  "DELFI GTFS-RT", "DELFI SIRI ET",
+  // 2.1.x: the transit card's licence line names the DELFI data product by its own name
+  "DELFI SIRI ET",
   // 2.1.0/2.1.3 News entries: operators named by their brands, which they write in Latin script everywhere
   "H2 Mobility", "EWE Go",
   // 2.2 News entries: the publishers named by their own names, which they write in Latin script
@@ -168,7 +168,7 @@ export const LATIN_PHRASES: readonly string[] = [
   // 2.6.16 News entry's example question: the Berlin coach station by its own name
   "Berlin ZOB",
   // 2.4.3 News entries and the motorway SID block (#707, #904): the operator, its service and the truck stop by their own names
-  "Toll Collect GmbH", "Toll Collect", "Stellplatz-Informationsdienst", "Autohof Thiersheim",
+  "Toll Collect GmbH", "Stellplatz-Informationsdienst", "Autohof Thiersheim",
   // #1106: the connect page's phone section names Microsoft's product by its own name (the capture's alt text names
   // the publisher's full name, "Autobahn GmbH des Bundes", above)
   "Copilot Studio",
@@ -219,8 +219,6 @@ export const LATIN_COMMON: readonly string[] = [
   "SID", "viafrei.de",
   // and the Greek News question names the town by its own name, as the motorway pages' junctions do (#904)
   "Thiersheim",
-  // and the SID block's no-script note names what the click needs by its product name
-  "JavaScript",
   // 2.0.2 (#43): the News entry names the federal agency BASt by its own acronym, like DWD and BKG above,
   // and the TMC location list by the protocol's name, like HTTP
   "BASt", "TMC",
@@ -256,7 +254,7 @@ export const LATIN_COMMON: readonly string[] = [
 ];
 
 /** International unit symbols, as on road signs and timetables (#235): neutral, and data-dependent, so not under the usage assertion. */
-const UNITS = new Set(["s", "min", "h", "d", "m", "cm", "km", "kW", "km/h", "kWh"]); // km/h and kWh since #766, cm since #1042 (a platform's height): SI symbols, like kW
+const UNITS = new Set(["s", "min", "h", "d", "m", "cm", "km", "kW", "km/h", "kWh", "bar", "t"]); // km/h and kWh since #766, cm since #1042 (a platform's height): SI symbols, like kW; bar (a hydrogen pump's pressure, #449): the unit the SI admits beside its own; t (a lorry weight limit, Release B): the tonne, the same
 const LATIN_OK: Readonly<Record<string, ReadonlySet<string>>> = {
   ru: new Set(LATIN_COMMON),
   uk: new Set(LATIN_COMMON),
@@ -265,8 +263,8 @@ const LATIN_OK: Readonly<Record<string, ReadonlySet<string>>> = {
   el: new Set(LATIN_COMMON),
 };
 
-/** A road, line or route number, or a figure with a unit: language-neutral. */
-const NEUTRAL_TOKEN = /^(?:[A-Z]{1,2}\d{1,4}[a-z]?|v?\d[\d.,:]*[A-Za-z%]{0,3}|[A-Z])$/u;
+/** A road, line or route number, a figure with a unit, or a platform's sector or sector range ("D", "D-G"): language-neutral. */
+const NEUTRAL_TOKEN = /^(?:[A-Z]{1,2}\d{1,4}[a-z]?|v?\d[\d.,:]*[A-Za-z%]{0,3}|[A-Z](?:-[A-Z])?)$/u;
 
 /** Common German words — function words and the road vocabulary of the feeds. Whole words, case-sensitive. */
 const STOP =
@@ -415,10 +413,15 @@ export function judge(lang: string, page: PageText, verbatim: readonly string[],
     const w = NAME_WORDS.exec(name);
     // #1051: a publisher's name as its own register line writes it ("Freie und Hansestadt Hamburg", the freshness sign's
     // source list) is that line's text, which is accepted verbatim — a sentence still cannot hide as a name
-    if (w !== null && name.length > 3 && verbatim.some((v) => norm(v).includes(norm(name)))) continue;
+    // a publisher's words quoted („…“, a note's binding original) are judged without the quote marks
+    const bare = name.replace(/^„([\s\S]*)“$/u, "$1");
+    if (w !== null && bare.length > 3 && verbatim.some((v) => norm(v).includes(norm(bare)))) continue;
     if (w !== null) findings.push({ where: '[translate="no"]', text: name, why: `German "${w[0]}" inside a name` });
   }
   for (const { lang: other, text } of page.otherLang) {
+    // a publisher's condition printed verbatim in the API's English (a register's own English form, its German binding
+    // original quoted inside), which the site has no words of its own for: licence text, as its German form is
+    if (other.split("-")[0] === "en" && licence.includes(norm(text))) continue;
     if (other.split("-")[0] !== "de") {
       findings.push({ where: `[lang="${other}"]`, text, why: `an element in "${other}" on a "${lang}" page` });
       continue;

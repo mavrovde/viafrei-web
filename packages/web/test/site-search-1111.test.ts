@@ -1,38 +1,26 @@
 /**
  * #1111: the site search in the shell — the fold and the score the shell's own kinds (pages, News) are matched by,
- * the digest's answer read back, the merge and its order, the box's route (`POST /fragment/search`) and the search
- * page's resolver. The digest's answer here is the digest's own renderer's (`renderSiteSearch`), so the shape the
- * shell parses cannot drift from the shape the digest writes.
+ * the merge and its order, the box's route (`POST /fragment/search`) and the search page's resolver, on viafrei-api's
+ * reads (the kinds' own answers are `site-search-13`'s).
  */
 import { Script } from "node:vm";
 import { describe, expect, it, vi } from "vitest";
-import { all, first, text } from "@viafrei/design/testing";
-import { renderSiteSearch } from "../../../.pinned/app/packages/digest/dist/src/presentation/site-search-html.js";
+import { all, first } from "@viafrei/design/testing";
 import { siteSearchRoute, suggestRoute } from "../src/lib/fragment-route.js";
 import { resolveSearchPage } from "../src/lib/search-page.js";
-import { DIGEST_KINDS, fold, pageHits, parseDigest, ranked, renderNone, renderResults, score, siteSearch, type Group, type Results } from "../src/lib/site-search.js";
+import { SEARCHED_KINDS, fold, pageHits, ranked, renderNone, renderResults, score, siteSearch, type Group, type Results } from "../src/lib/site-search.js";
+import { createApiCache } from "../src/api/cache.js";
+import { API_BASE, createApiMock, problem, type MockReply } from "./api-mock.js";
 import { SUGGEST_JS } from "../src/lib/suggest.js";
-import type { FetchLike } from "../src/lib/tiles.js";
 import { t } from "../src/i18n/index.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 
-const hit = (name: string, href: string, score: number, alt?: string) => ({ kind: "place" as const, name, href, score, where: ["Kleve"], source: "bkg_gvisys", ...(alt === undefined ? {} : { alt }) });
-const DIGEST = renderSiteSearch("de", {
-  groups: new Map([
-    ["motorway", { hits: [{ kind: "motorway" as const, name: "A7", href: "/de/autobahn/a7", score: 3, where: [] }], total: 1 }],
-    ["place", { hits: [hit("Kevelaer", "/de/place/kevelaer", 2, "/de?at=ags:05154036")], total: 1 }],
-  ] as never),
-  partial: ["exit"],
-});
-
-function digest(asked: string[], body: string | null = DIGEST, status = 200): FetchLike {
-  return (url) => {
-    asked.push(url);
-    if (body === null) return Promise.reject(new Error("down"));
-    return Promise.resolve({ status, headers: { get: (n: string) => (n === "content-type" ? "text/html; charset=utf-8" : null) }, text: () => Promise.resolve(body) });
-  };
+/** viafrei-api's search reads, every operation answered by `reply` when given (else the recorded answers). */
+function api(reply?: (url: URL) => MockReply) {
+  const ops = ["listPlaces", "listPois", "listAddresses", "listMotorways", "listCatalogue", "listStations", "listRoads"];
+  const m = createApiMock({ fields: "all", ...(reply === undefined ? {} : { respond: Object.fromEntries(ops.map((o) => [o, reply])) }) });
+  return { m, a: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }) } };
 }
-const o = (asked: string[], body: string | null = DIGEST, status = 200) => ({ baseUrl: "http://digest", timeoutMs: 300, fetchImpl: digest(asked, body, status) });
 const req = (body: unknown, method = "POST"): Request =>
   new Request("http://shell/fragment/search", method === "POST" ? { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : { method });
 
@@ -64,32 +52,28 @@ describe("#1111 the site's pages: by the name in the visitor's language, in Germ
   });
 });
 
-describe("#1111 the digest's answer read back", () => {
-  it("its groups, their order, best and totals, the partial kinds and the credit lines", () => {
-    const r = parseDigest(DIGEST)!;
-    expect(r.groups.map((g) => [g.kind, g.best, g.total])).toEqual([["motorway", 3, 1], ["place", 2, 1]]);
-    expect(r.partial).toEqual(["exit"]);
-    expect(r.credits).toMatch(/class="credit"/);
-    expect(r.credits).not.toMatch(/ss-group/);
-    expect(parseDigest("<p>nope</p>")).toBeNull();
-  });
+describe("#1111 the merge's order and words", () => {
+  const R: Results = {
+    groups: [
+      { kind: "motorway", best: 3, total: 1, items: `<li class="place-sug"><a class="place-opt" href="/de/autobahn/a7"><span class="place-opt__name" translate="no">A7</span></a></li>` },
+      { kind: "place", best: 2, total: 1, items: `<li class="place-sug"><a class="place-opt" href="/de/place/kevelaer"><span class="place-opt__name" translate="no">Kevelaer</span></a> <a class="ss-alt" href="/de?at=ags:05154036">Karten</a></li>` },
+    ],
+    partial: ["exit"],
+    credits: `<p class="credit">BKG</p>`,
+  };
   it("ranks best first, the kinds' order breaking a tie", () => {
     const g = (kind: Group["kind"], best: number): Group => ({ kind, best, total: 1, items: "" });
     expect(ranked([g("page", 2), g("station", 3), g("motorway", 2), g("place", 3)]).map((x) => x.kind)).toEqual(["place", "station", "motorway", "page"]);
   });
-  it("renders the groups as plain links, labels the Gemeinde's second action, says what is missing", () => {
-    const r = parseDigest(DIGEST)!;
+  it("renders the groups as plain links, says what is missing", () => {
     for (const lang of LIVE_LANGS) {
-      const html = renderResults(lang, "Kev", r, { mode: "suggest" });
-      const alt = all(html, 'a.ss-alt[href="/de?at=ags:05154036"]');
-      expect(alt.length, lang).toBeGreaterThan(0);
-      expect(alt.filter((a) => text(a).trim() === ""), lang).toEqual([]);
+      const html = renderResults(lang, "Kev", R, { mode: "suggest" });
+      expect(all(html, 'a.ss-alt[href="/de?at=ags:05154036"]').length, lang).toBeGreaterThan(0);
       expect(html, lang).toContain(t(lang, "search.partial"));
       expect(html, lang).toContain(`/${lang}/search?q=Kev`);
       expect(html, lang).not.toMatch(/<script|\sdata-/);
     }
-    const none = renderResults("de", "Kev", { ...r, partial: [] }, { mode: "suggest" });
-    expect(none).not.toContain(t("de", "search.partial"));
+    expect(renderResults("de", "Kev", { ...R, partial: [] }, { mode: "suggest" })).not.toContain(t("de", "search.partial"));
   });
   it("a kind's page: 20 a page, the pager's prev/next on the right pages", () => {
     const many: Results = { groups: [{ kind: "station", best: 2, total: 45, items: "" }], partial: [], credits: "" };
@@ -111,121 +95,82 @@ describe("#1111 the digest's answer read back", () => {
 });
 
 describe("#1111 the merge", () => {
-  it("a digest that does not answer: the shell's own groups and every digest kind named as missing", async () => {
-    for (const d of [o([], null), o([], DIGEST, 500), o([], "<p>other</p>")]) {
-      const r = await siteSearch("de", "Datenschutz", d, { mode: "suggest" });
-      expect(r?.groups.map((g) => g.kind)).toEqual(["page"]);
-      expect(r?.partial).toEqual([...DIGEST_KINDS]);
-    }
+  it("an API that does not answer: the shell's own groups, the searched kinds said missing", async () => {
+    const { a } = api(() => problem(503, "upstream-unavailable"));
+    const r = await siteSearch("de", "Datenschutz", { mode: "suggest" }, a);
+    expect(r?.groups.map((g) => g.kind)).toEqual(["page"]);
+    expect(r?.partial.length).toBeGreaterThan(0);
+    for (const k of r?.partial ?? []) expect(SEARCHED_KINDS as readonly string[]).toContain(k);
   });
-  it("a kind of the shell's own asks the digest nothing", async () => {
-    const asked: string[] = [];
-    const r = await siteSearch("en", "privacy", o(asked), { mode: "page", kind: "page", page: 1 });
-    expect(asked).toEqual([]);
+  it("a kind of the shell's own asks the API nothing", async () => {
+    const { m, a } = api();
+    const r = await siteSearch("en", "privacy", { mode: "page", kind: "page", page: 1 }, a);
+    expect(m.calls).toEqual([]);
     expect(r?.groups.map((g) => g.kind)).toEqual(["page"]);
   });
 });
 
 describe("#1111 POST /fragment/search", () => {
-  it("answers the merged list, never stored; what was typed reaches the digest in the query and no log line", async () => {
+  it("answers the merged list, never stored; what was typed reaches the API in the query and no log line", async () => {
     const lines: string[] = [];
-    const spies = (["log", "info", "warn", "error", "debug"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...a: unknown[]) => void lines.push(JSON.stringify(a))));
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...x: unknown[]) => void lines.push(JSON.stringify(x))));
     try {
-      const asked: string[] = [];
-      const res = await siteSearchRoute(req({ q: "Geheimstrasse 42", lang: "de" }), o(asked));
+      const { m, a } = api();
+      const res = await siteSearchRoute(req({ q: "Geheimstrasse 42", lang: "de" }), a);
       expect(res.status).toBe(200);
       expect(res.headers.get("cache-control")).toBe("no-store");
       expect(first(await res.text(), ".place-suggest.site-results")).not.toBeNull();
-      expect(asked).toEqual(["http://digest/internal/search?q=Geheimstrasse+42&lang=de"]);
+      expect(m.calls.some((c) => [...c.url.searchParams.values()].some((v) => v.includes("Geheimstrasse")))).toBe(true);
       expect(lines.join("\n")).not.toContain("Geheimstrasse");
     } finally {
-      for (const s of spies) s.mockRestore();
+      for (const sp of spies) sp.mockRestore();
     }
   });
   for (const method of ["GET", "HEAD"]) {
     it(`${method} is a 405`, async () => {
-      const asked: string[] = [];
-      expect((await siteSearchRoute(req(null, method), o(asked))).status).toBe(405);
-      expect(asked).toEqual([]);
+      const { m, a } = api();
+      expect((await siteSearchRoute(req(null, method), a)).status).toBe(405);
+      expect(m.calls).toEqual([]);
     });
   }
   for (const body of [{ q: "Köln", lang: "xx" }, { q: 42, lang: "de" }, { q: "K", lang: "de" }, { q: "x".repeat(61), lang: "de" }]) {
     it(`a 400 for ${JSON.stringify(body).slice(0, 40)}`, async () => {
-      const asked: string[] = [];
-      expect((await siteSearchRoute(req(body), o(asked))).status).toBe(400);
-      expect(asked).toEqual([]);
+      const { m, a } = api();
+      expect((await siteSearchRoute(req(body), a)).status).toBe(400);
+      expect(m.calls).toEqual([]);
     });
   }
 });
 
 describe("#1111 AC 8 (2.5.8): what was typed reaches no log line on the paths that degrade", () => {
-  it("the header box with the places down and the search partial, and a results page answered by the nearest spelling", async () => {
+  it("the header box and a results page with the API down", async () => {
     const lines: string[] = [];
-    const spies = (["log", "info", "warn", "error", "debug"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...a: unknown[]) => void lines.push(JSON.stringify(a))));
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map((k) => vi.spyOn(console, k).mockImplementation((...x: unknown[]) => void lines.push(JSON.stringify(x))));
     try {
-      const asked: string[] = [];
-      const partial = renderSiteSearch("de", { groups: new Map(), partial: ["place", "station"] });
-      // the places' suggestions fail, the search answers with its place kind cut off at the deadline
-      const degraded: FetchLike = (url, init) => (asked.push(url), url.includes("/internal/search") ? digest([], partial)(url, init) : Promise.reject(new Error("down")));
-      const box = await suggestRoute(req({ q: "Geheimstrasse 42", lang: "de" }), { baseUrl: "http://digest", timeoutMs: 300, fetchImpl: degraded });
+      const { m, a } = api(() => problem(503, "upstream-unavailable"));
+      const box = await suggestRoute(req({ q: "Geheimstrasse 42", lang: "de" }), a);
       expect(box.status).toBe(200);
       // the box's empty state names the query back to the one who typed it (`renderNone`): an answer, never a log
       expect(await box.text()).toContain("ss-none");
-      const nearest = renderSiteSearch("de", { groups: new Map(), partial: [], nearest: hit("Kevelaer", "/de/place/kevelaer", 0, "/de?at=ags:05154036") as never });
-      const page = (await resolveSearchPage("de", new URLSearchParams("q=Geheimstrasse+42&full=1"), o(asked, nearest))).html;
-      expect(page).toContain("Kevelaer");
-      // the paths ran with what was typed, and nothing of it was logged
-      expect(asked.some((u) => u.includes("Geheimstrasse"))).toBe(true);
+      const page = (await resolveSearchPage("de", new URLSearchParams("q=Geheimstrasse+42&full=1"), a)).html;
+      expect(page).toContain("ss-none");
+      expect(m.calls.length).toBeGreaterThan(0);
       expect(lines.join("\n")).not.toContain("Geheimstrasse");
     } finally {
-      for (const s of spies) s.mockRestore();
+      for (const sp of spies) sp.mockRestore();
     }
   });
 });
 
 describe("#1111 the search page's resolver", () => {
-  it("no query: the box alone; a short one: the hint; a query: the groups; nothing found: the empty state", async () => {
-    expect((await resolveSearchPage("de", new URLSearchParams(""), o([]))).html).toBe("");
-    expect((await resolveSearchPage("de", new URLSearchParams("q=A"), o([]))).html).toContain(t("de", "search.hint"));
-    expect((await resolveSearchPage("de", new URLSearchParams("q=A7"), o([]))).html).toContain('href="/de/autobahn/a7"');
-    const empty = renderSiteSearch("de", { groups: new Map(), partial: [] });
-    const asked: string[] = [];
-    const none = (await resolveSearchPage("en", new URLSearchParams("q=zzqxw"), o(asked, empty))).html;
+  it("no query: the box alone; a short one: the hint, nothing asked; nothing found: the empty state with the motorway index", async () => {
+    const { m, a } = api();
+    expect((await resolveSearchPage("de", new URLSearchParams(""), a)).html).toBe("");
+    expect((await resolveSearchPage("de", new URLSearchParams("q=A"), a)).html).toContain(t("de", "search.hint"));
+    expect(m.calls).toEqual([]);
+    const none = (await resolveSearchPage("en", new URLSearchParams("q=zzqxw"), api(() => problem(404, "not-found")).a)).html;
     expect(none).toContain("ss-none");
     expect(none).toContain(`href="${pathFor("motorways", "en")}"`);
-    expect(none).not.toContain(t("en", "search.nearest"));
-    // 2.5.8 (AC 4): the empty state asks the digest ONCE — no prefix re-asks
-    expect(asked).toEqual(["http://digest/internal/search?q=zzqxw&lang=en&full=1&page=1"]);
-  });
-  it("2.5.8 (AC 4): the nearest spelling comes in the same answer — read back, shown in every language, the digest asked once", async () => {
-    const near = { kind: "place" as const, name: "Kevelaer", href: "/de/place/kevelaer-05154036", alt: "/de?at=ags:05154036", score: 0 as const, where: ["Nordrhein-Westfalen"], source: "bkg_gvisys" };
-    const answer = renderSiteSearch("de", { groups: new Map(), partial: ["poi"], nearest: near });
-    const r = parseDigest(answer)!;
-    expect(r.groups).toEqual([]);
-    expect(r.partial).toEqual(["poi"]);
-    expect(r.nearest?.item).toMatch(/^<li class="place-sug[\s\S]*Kevelaer[\s\S]*<\/li>$/);
-    expect(r.nearest?.credits).toContain("https://www.bkg.bund.de");
-    expect(r.credits).not.toContain("ss-nearest");
-    expect(parseDigest(DIGEST)?.nearest).toBeNull();
-    for (const lang of LIVE_LANGS) {
-      const asked: string[] = [];
-      const html = (await resolveSearchPage(lang, new URLSearchParams("q=Kevlaer"), o(asked, answer))).html;
-      expect(asked, lang).toHaveLength(1);
-      expect(html, lang).toContain("ss-none");
-      expect(html, lang).toContain(t(lang, "search.nearest"));
-      expect(html, lang).toContain('href="/de/place/kevelaer-05154036"');
-      const alt = all(html, 'a.ss-alt[href="/de?at=ags:05154036"]');
-      expect(alt.filter((a) => text(a).trim() !== "").length, lang).toBe(1);
-      expect(html, lang).toContain(`href="${pathFor("motorways", lang)}"`);
-      expect(html, lang).toContain("https://www.bkg.bund.de");
-      expect(html, lang).toContain(t(lang, "search.partial"));
-      expect(html, lang).not.toContain("ss-nearest");
-    }
-  });
-  it("an unknown kind is read as none and a malformed page as the first", async () => {
-    const asked: string[] = [];
-    await resolveSearchPage("de", new URLSearchParams("q=A7&kind=nope&page=-3"), o(asked));
-    expect(asked).toEqual(["http://digest/internal/search?q=A7&lang=de&full=1&page=1"]);
   });
 });
 

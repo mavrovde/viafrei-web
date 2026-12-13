@@ -20,19 +20,16 @@
  * exactly the digest's.
  *
  * viafrei-web#110 (owner 2026-12-05: through viafrei-api, never a call to the MCP from the site): on the API path
- * (`WEB_API_SOURCES` `place`) the same five answers are read from the API's released operations at the place's point
+ * the same five answers are read from the API's released operations at the place's point
  * (`readPlaceAsks`) and said by the same sentences, credited through the register as the MCP's are.
  */
 import type { ApiCache } from "../api/cache.js";
 import { atOf, readBlock, type BlockRead } from "../blocks/common.js";
-import type { PlaceCardReads } from "../blocks/place-cards.js";
+import { placeParam, type PlaceCardReads } from "../blocks/place-cards.js";
 import catalogue from "../generated/catalogue.json" with { type: "json" };
 import type { Lang } from "../site/pages.js";
 import { answerHtml } from "./answer-html.js";
-import { parseAsk, type AskEntry, type AskKey, type AskProjection, type AskSet } from "./ask.js";
-import type { FetchLike } from "./tiles.js";
-import { digestFetch } from "./agent-class.js";
-import { readDeadline } from "./read-deadline.js";
+import { type AskEntry, type AskKey, type AskProjection, type AskSet } from "./ask.js";
 import { SETTINGS } from "./settings.js";
 
 /** Which local answer answers which card's question. */
@@ -41,32 +38,6 @@ export const PLACE_CARD_ASK: Readonly<Record<string, AskKey>> = { warnings: "wea
 /** How long a first render waits for a place's answers, ms; the background fill waits longer. */
 export const PLACE_ASKS_SSR_MS = SETTINGS.placeAsksSsrMs;
 export const PLACE_ASKS_FILL_MS = SETTINGS.placeAsksFillMs;
-
-export const LOCAL_ASKS_PATH = "/internal/examples/local";
-
-/** The answers for one Gemeinde (`ags:` + 8 digits), keyed; anything else, an error or a slow answer is the empty map. */
-export async function fetchLocalAsks(at: string, o: { readonly baseUrl: string | undefined; readonly timeoutMs: number; readonly fetchImpl?: FetchLike }): Promise<ReadonlyMap<AskKey, AskEntry>> {
-  const empty = new Map<AskKey, AskEntry>();
-  if (o.baseUrl === undefined || !/^ags:\d{8}$/u.test(at)) return empty;
-  const f: FetchLike = o.fetchImpl ?? ((url, init) => digestFetch(url, init));
-  const deadline = readDeadline(o.timeoutMs);
-  try {
-    const r = await f(`${o.baseUrl}${LOCAL_ASKS_PATH}?at=${at}`, { signal: deadline.signal, headers: { accept: "application/json" } });
-    if (r.status !== 200) return empty;
-    const body = JSON.parse(await r.text()) as unknown;
-    const list = typeof body === "object" && body !== null ? (body as { answers?: unknown }).answers : undefined;
-    if (!Array.isArray(list)) return empty;
-    for (const x of list) {
-      const e = parseAsk(x);
-      if (e !== null && !empty.has(e.key)) empty.set(e.key, e);
-    }
-    return empty;
-  } catch {
-    return empty;
-  } finally {
-    deadline.clear();
-  }
-}
 
 /**
  * The cards' HTML with each answer placed right after its card's question line. A card without a question line (an
@@ -259,10 +230,10 @@ export function parkingAsk(free: BlockRead | null, around: BlockRead | null): As
  * closures and restrictions counted by kind, the nearest car park with free spaces, the nearest pharmacy. An answer
  * whose read failed, or that cannot be said, is left out: its card keeps its question alone.
  */
-export async function readPlaceAsks(cache: ApiCache, lang: Lang, at: string, cards: Promise<PlaceCardReads>, o: { readonly timeoutMs?: number } = {}): Promise<AskSet> {
+export async function readPlaceAsks(cache: ApiCache, lang: Lang, at: string, cards: Promise<PlaceCardReads>, o: { readonly timeoutMs?: number; readonly placeName?: string } = {}): Promise<AskSet> {
   const t = o.timeoutMs === undefined ? {} : { timeoutMs: o.timeoutMs };
   const ring = PLACE_ASKS_RING_M;
-  const road = (kinds: string) => readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: ring, limit: 1, kinds }, t);
+  const road = (kinds: string) => readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: ring, limit: 1, kinds, ...placeParam(o.placeName) }, t);
   const [reads, jams, closures, restrictions, free, pharmacy] = await Promise.all([
     cards,
     road("jam"),

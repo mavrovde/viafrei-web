@@ -1,5 +1,5 @@
 /**
- * The station page from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=station`): `getStationPage` by the page's slug
+ * The station page from viafrei-api (viafrei-web#13): `getStationPage` by the page's slug
  * (the proposed `getStationPage.stationId`, its SYNTHETIC header example), `listStationDepartures` and
  * `listStationFacilities` as recorded at Köln (`api-snapshots/`), the place cards of the station's point. Today's
  * sections in today's order are held by `station-parity.test.ts`. Every outcome: the page, an unknown slug (404 once the API takes slugs, 503 while proposed), a failed read (503), another spelling and a renamed station
@@ -13,12 +13,14 @@ import { createApiCache } from "../src/api/cache.js";
 import type { BlockRead } from "../src/blocks/common.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { aroundItemsOf, renderStationPage, STATION_LIMITS, type StationReads } from "../src/blocks/station-page.js";
-import { AREA_SHAPE } from "../src/lib/object-area.js";
 import { liftPlaceFirst, stationNowOf } from "../src/lib/place-head.js";
 import { stationHeadOf } from "../src/lib/station-head.js";
-import { apiRendersStation, resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
 import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+
+/** An around block's shape: the place cards' section. */
+const AREA_SHAPE = /^<section class="place" id="place-cards"/;
 
 type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: string } };
 const snap = (id: string): Env => {
@@ -135,7 +137,7 @@ describe("the station page from the API", () => {
     // the page asked the slug once, each part by the same slug; DB's train board is no card of today's page
     const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
     expect(q("getStationPage")).toEqual(["/v1/stations/koeln-hbf/page?departures=1&lang=de"]);
-    expect(q("listStationDepartures")).toEqual([`/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&lang=de`, `/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&direction=arrivals&lang=de`]);
+    expect(q("listStationDepartures")).toEqual([`/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&choices=true&lang=de`, `/v1/stations/koeln-hbf/departures?limit=${String(STATION_LIMITS.board)}&direction=arrivals&choices=true&lang=de`]);
     // around and connections: the place cards' bundled read carries the nearby answer (no read of its own), the town at the point, the stations near it
     expect(q("listNearby")).toEqual([]);
     expect(q("listPlaceCards")).toEqual(["/v1/place-cards?at=50.94181%2C6.95761&lang=de"]);
@@ -157,7 +159,9 @@ describe("the station page from the API", () => {
     expect(lifts.attrs["class"]).toContain("pcard--attention");
     expect(text(one(lifts, ".stpage__lead"))).toBe("Anlagen an diesem Bahnhof: 4");
     expect(all(lifts, ".stlive__lift").map((x) => (x.attrs["class"] ?? "").split(" ")[1])).toEqual(["stlive__lift--inactive", "stlive__lift--active", "stlive__lift--active", "stlive__lift--active"]);
-    expect(text(one(lifts, ".stlive__lift"))).toBe("🛗Aufzug Aufzug 04 - HÜ 011 (Dom/HBf.): ⛔außer Betrieb");
+    // a KVB unit by its Kennung, never KVB's own description (#487, 0.11.7's `kvbUnitLabel`)
+    expect(text(one(lifts, ".stlive__lift"))).toBe("🛗Aufzug Anlage Nr. 011-04: ⛔außer Betrieb");
+    expect(text(lifts)).not.toContain("HÜ 011");
     // the recorded answer holds no platforms and no alert: each says so
     expect(text(one(one(a.html, "#pcard-station-platforms"), ".stpage__lead"))).toBe(BLOCKS_COPY.de.station.platforms.none);
     expect(text(one(one(a.html, "#pcard-station-alerts"), ".stpage__lead"))).toBe(fill(BLOCKS_COPY.de.station.live.alertsNone, { t: "19:45" }));
@@ -243,7 +247,8 @@ describe("the station page from the API", () => {
     // a reason of a kind the page does not know is left out, never a blank part
     const all5 = renderStationPage("en", reads({ page: blockOf(amp({ lamp: "red", trips: 40, reasons: [...reasons, { kind: "newkind", lamp: "red", n: 1 }], lines: [] })), lifts: null }), NOW);
     expect(text(one(all5?.html ?? "", ".statusline__text"))).toBe("More than 5 min late: 16 of 40 · Median delay: 15 min · Platform changes: 3 · Disruption notices: 2 · Limited view: real-time data may be out of date · as of 19:45");
-    // the lifts: out of service, working, unknown, a shared name by its number, the operator's reason
+    // the lifts: out of service, working, unknown, a shared name by its number; a translated page names a unit by the
+    // tracks its German position names and never prints the operator's German reason (0.11.7's `placeOf`/`liftItem`)
     const f = snap("listStationFacilities") as Env & { data: Record<string, unknown> };
     const base = { id: "x", kind: "escalator", position: "zu Gleis 1", sourceFamily: "kvb_aufzugsstoerung", equipmentNo: "011-51", stateExplanation: null, nameShared: false };
     const facilities = [
@@ -253,7 +258,7 @@ describe("the station page from the API", () => {
       { ...base, state: "active", kind: "travelator", position: null, equipmentNo: null },
     ];
     const lifts = one(render("en", { lifts: blockOf({ ...f, data: { ...f.data, facilities, counts: { active: 2, inactive: 1, unknown: 1 } } }) }), "#pcard-station-lifts");
-    expect(all(lifts, ".stlive__lift").map(text)).toEqual(["↗Escalator zu Gleis 1: ⛔out of service · Reason: under maintenance", "🛗Lift zu Gleis 1: ?state unknown", "↗Escalator unit no. 011-51: ✓working", "→Travelator ✓working"]);
+    expect(all(lifts, ".stlive__lift").map(text)).toEqual(["↗Escalator platform 1: ⛔out of service", "🛗Lift platform 1: ?state unknown", "↗Escalator unit no. 011-51: ✓working", "→Travelator ✓working"]);
     // the platforms: the inventory's rows with their facts; an unassessed one's facts are unknown, never no
     const platforms = { releasedOn: "2026-11-30", stations: [{ name: "Köln Hbf", station: null, stepFreeCounts: { yes: 1, partial: 0, no: 0, unknown: 1 }, total: 2, list: [
       { name: null, tracks: ["1"], stated: true, facts: { stepFree: "yes", wheelchair: "yes", tactileGuidance: "partial", levelBoarding: "no" }, heightCm: { min: 76, max: 76 } },
@@ -294,13 +299,11 @@ describe("the station page from the API", () => {
     }
   });
 
-  it("answers from the API only behind WEB_API_SOURCES=station, for the bare address or the board's choices alone", () => {
+  it("answers every address from the API: the board's choices, the charging filter, the step-free view as the board's", () => {
     const src = readFileSync(new URL("../src/pages/[lang]/station/[slug].astro", import.meta.url), "utf8");
-    expect(src).toMatch(/const a = fromApi\(env, "station"\) && apiRendersStation\(Astro\.url\.searchParams\) \? await resolveStationPageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: env\.tileTimeoutMs \}, Astro\.url\.searchParams\) : await resolveStationPage\(/u);
-    // every board key is the API's; anything else (the step-free view, the charging filter, a stop) stays the digest's
-    expect(apiRendersStation(new URLSearchParams(""))).toBe(true);
-    expect(apiRendersStation(new URLSearchParams("side=arr&mode=bus&platform=b85&to=Bonn&line=U2&time=30&at=07:30&issues=1&stepfree=1"))).toBe(true);
-    for (const q of ["access=1", "ev=ccs", "mode=bus&access=1", "stop=x"]) expect(apiRendersStation(new URLSearchParams(q)), q).toBe(false);
+    expect(src).toMatch(/const a = await resolveStationPageFromApi\(lang, Astro\.params\["slug"\] \?\? "", \{ cache: siteApiCache\(env\.apiUrl\), timeoutMs: withinBudget\(/u);
+    expect(src).toMatch(/if \(params\.get\("access"\) === "1" && !params\.has\("stepfree"\)\) params\.set\("stepfree", "1"\);/u);
+    expect(src).not.toMatch(/resolveStationPage\(/u);
   });
 });
 

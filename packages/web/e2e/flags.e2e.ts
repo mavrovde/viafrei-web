@@ -28,19 +28,19 @@ import { flagsOf, labelOf, reviewedLocales } from "../src/i18n/locales.js";
 import type { Lang } from "../src/site/pages.js";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 
 const PORT = 8889;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const GOLDEN = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "test", "__golden__", "langmenu-before-989.json"), "utf8")) as Record<string, string[]>;
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 let browser: Browser;
 
 beforeAll(async () => {
-  stub = await startStubDigest({});
+  stub = await startApiStandIn();
   shell = await startShell(PORT, {
-    DIGEST_URL: stub.url,
+    VIAFREI_API_URL: stub.url,
     IMPRESSUM_NAME: "Flag Probe",
     IMPRESSUM_STREET: "Probeweg 4",
     IMPRESSUM_CITY: "00000 Probe",

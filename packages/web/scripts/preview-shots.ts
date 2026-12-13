@@ -15,7 +15,7 @@ import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startApiStandIn } from "../e2e/api-stand-in.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pkg = join(here, "..");
@@ -36,11 +36,10 @@ async function waitFor(url: string, ms: number): Promise<void> {
   throw new Error(`server did not answer on ${url} within ${ms} ms`);
 }
 
-// Tiles come from the REAL digest renderer over a fixture snapshot
-// (e2e/real-digest.ts): production's markup and size, fixture figures.
-const stub = await startRealDigest();
+// The cards read viafrei-api's contract mock over HTTP (e2e/api-stand-in.ts): fixture figures.
+const stub = await startApiStandIn();
 const server = spawn(process.execPath, [join(pkg, "dist", "server", "entry.mjs")], {
-  env: { ...process.env, HOST: "127.0.0.1", PORT: String(PORT), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", DIGEST_URL: stub.url },
+  env: { ...process.env, HOST: "127.0.0.1", PORT: String(PORT), ASTRO_NODE_LOGGING: "disabled", GOOGLE_TAG: "", VIAFREI_API_URL: stub.url },
   stdio: "inherit",
 });
 try {

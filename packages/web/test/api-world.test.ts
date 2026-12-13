@@ -1,0 +1,118 @@
+/**
+ * The browser suites' world (`e2e/api-world.ts`) answers in the contract's shape: every keyed request, asked through
+ * the stand-in the suites run over, gives a body that validates against its operation's 200 schema in
+ * `fixtures/api-openapi.json` (the mock's frame with the world's `data` and `meta.page`), and answers what it keys.
+ * The validator reads the keywords the contract uses (`$ref`, `type`, `properties`, `required`,
+ * `additionalProperties`, `items`, `minItems`, `maxItems`, `enum`, `minimum`, `maximum`, and the formats `int64`, `date-time`, `date`);
+ * a keyword it does not read fails the test, so the check never passes on a schema it skipped.
+ */
+import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { startApiStandIn, type ApiStandIn } from "../e2e/api-stand-in.js";
+import { WORLD_REQUESTS } from "../e2e/api-world.js";
+
+type Schema = Readonly<Record<string, unknown>>;
+const spec = JSON.parse(readFileSync(new URL("./fixtures/api-openapi.json", import.meta.url), "utf8")) as {
+  readonly paths: Readonly<Record<string, { readonly get?: { readonly responses: Readonly<Record<string, { readonly content?: Readonly<Record<string, { readonly schema?: Schema }>> }>> } }>>;
+  readonly components: { readonly schemas: Readonly<Record<string, Schema>> };
+};
+
+/** The keywords the validator reads, and those that only describe. */
+const READ = new Set(["$ref", "type", "properties", "required", "additionalProperties", "items", "enum", "minimum", "maximum", "minItems", "maxItems", "format", "pattern"]);
+const DESCRIBE = new Set(["description", "examples", "title", "deprecated", "x-proposed", "x-release"]);
+const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+const typeOf = (v: unknown): string => (v === null ? "null" : Array.isArray(v) ? "array" : typeof v === "number" ? (Number.isInteger(v) ? "integer" : "number") : typeof v);
+
+/** The paths in `v` where it breaks `s`; empty when it conforms. */
+export function violations(v: unknown, s: Schema, at = "$"): string[] {
+  const out: string[] = [];
+  for (const k of Object.keys(s)) if (!READ.has(k) && !DESCRIBE.has(k) && !k.startsWith("x-")) out.push(`${at}: the schema keyword ${k} is not read`);
+  if (typeof s["$ref"] === "string") {
+    const name = s["$ref"].replace("#/components/schemas/", "");
+    const target = spec.components.schemas[name];
+    return target === undefined ? [...out, `${at}: no schema ${name}`] : [...out, ...violations(v, target, at)];
+  }
+  const t = typeOf(v);
+  if (s["type"] !== undefined) {
+    const types = (Array.isArray(s["type"]) ? s["type"] : [s["type"]]) as string[];
+    if (!types.includes(t) && !(t === "integer" && types.includes("number"))) return [...out, `${at}: ${t}, not ${types.join("|")}`];
+  }
+  if (Array.isArray(s["enum"]) && !s["enum"].includes(v)) out.push(`${at}: ${JSON.stringify(v)} is not one of the enum`);
+  if (typeof v === "number") {
+    if (typeof s["minimum"] === "number" && v < s["minimum"]) out.push(`${at}: below ${String(s["minimum"])}`);
+    if (typeof s["maximum"] === "number" && v > s["maximum"]) out.push(`${at}: above ${String(s["maximum"])}`);
+    if (s["format"] === "int64" && !Number.isInteger(v)) out.push(`${at}: not an integer`);
+  }
+  if (typeof v === "string" && s["format"] === "date-time" && !DATE_TIME.test(v)) out.push(`${at}: not a date-time`);
+  if (typeof v === "string" && s["format"] === "date" && !DATE.test(v)) out.push(`${at}: not a date`);
+  if (typeof v === "string" && typeof s["pattern"] === "string" && !new RegExp(s["pattern"], "u").test(v)) out.push(`${at}: does not match ${s["pattern"]}`);
+  if (t === "array" && typeof s["maxItems"] === "number" && (v as unknown[]).length > s["maxItems"]) out.push(`${at}: more than ${String(s["maxItems"])} items`);
+  if (t === "array" && typeof s["minItems"] === "number" && (v as unknown[]).length < s["minItems"]) out.push(`${at}: fewer than ${String(s["minItems"])} items`);
+  if (t === "array" && s["items"] !== undefined) (v as unknown[]).forEach((x, i) => out.push(...violations(x, s["items"] as Schema, `${at}[${String(i)}]`)));
+  if (t === "object") {
+    const o = v as Record<string, unknown>;
+    const props = (s["properties"] ?? {}) as Readonly<Record<string, Schema>>;
+    for (const r of (s["required"] ?? []) as string[]) if (!(r in o)) out.push(`${at}.${r}: required, absent`);
+    for (const [k, x] of Object.entries(o)) {
+      const p = props[k];
+      if (p !== undefined) out.push(...violations(x, p, `${at}.${k}`));
+      else if (s["additionalProperties"] === false) out.push(`${at}.${k}: not in the schema`);
+      else if (typeof s["additionalProperties"] === "object") out.push(...violations(x, s["additionalProperties"] as Schema, `${at}.${k}`));
+    }
+  }
+  return out;
+}
+
+let api: ApiStandIn;
+beforeAll(async () => {
+  api = await startApiStandIn();
+});
+afterAll(async () => {
+  await api.close();
+});
+
+describe("the browser suites' world answers in the contract's shape", () => {
+  it("keys at least one request (never passes on nothing)", () => {
+    expect(WORLD_REQUESTS.length).toBeGreaterThan(0);
+  });
+  it.each(WORLD_REQUESTS.map((r) => [r.url, r.template, ((r as { readonly only?: string }).only ?? null)] as const))("%s validates against %s's 200 schema", async (url, template, only) => {
+    const schema = spec.paths[template]?.get?.responses["200"]?.content?.["application/json"]?.schema;
+    expect(schema, `${template} has a 200 schema`).toBeDefined();
+    const r = await fetch(api.url + url);
+    expect(r.status).toBe(200);
+    const body = (await r.json()) as { readonly data: Readonly<Record<string, unknown>> };
+    // a merged answer: the world's own field of `data` (the rest is the mock's recording)
+    const deref = (s: Schema | undefined): Schema | undefined => (typeof s?.["$ref"] === "string" ? spec.components.schemas[s["$ref"].replace("#/components/schemas/", "")] : s);
+    const sub = only === null ? undefined : deref((deref(deref(schema)?.["properties"] as Schema | undefined)?.["data"] as Schema | undefined) as Schema | undefined);
+    const field = sub === undefined ? undefined : (sub["properties"] as Readonly<Record<string, Schema>> | undefined)?.[only ?? ""];
+    if (only !== null) expect(field, `${template}'s data has ${only}`).toBeDefined();
+    const found = only === null ? violations(body, schema!) : violations(body.data[only], field!, `$.data.${only}`);
+    expect(found, found.join("\n")).toEqual([]);
+  });
+  it("the validator refuses what breaks a schema (it is no pass-through)", () => {
+    const s = { type: "object", additionalProperties: false, required: ["a"], properties: { a: { type: "integer", format: "int64", minimum: 1 }, b: { type: ["string", "null"], format: "date-time" } } };
+    expect(violations({ a: 1, b: null }, s)).toEqual([]);
+    expect(violations({ a: 0, b: "yesterday", c: 1 }, s)).toEqual(["$.a: below 1", "$.b: not a date-time", "$.c: not in the schema"]);
+    expect(violations({}, s)).toEqual(["$.a: required, absent"]);
+    expect(violations(1, { oneOf: [] })).toEqual(["$: the schema keyword oneOf is not read"]);
+    expect(violations("3412", { type: "string", pattern: "^\\d{5}$" })).toEqual(["$: does not match ^\\d{5}$"]);
+    expect(violations([1], { type: "array", minItems: 2 })).toEqual(["$: fewer than 2 items"]);
+  });
+});
+
+describe("the catalogues are the fixture's, whole, on one page", () => {
+  it.each([
+    ["stations", 5],
+    ["places", 13],
+    ["roads", 2],
+    ["states", 16],
+  ] as const)("%s: %i entries, total equal, cursor ended", async (kind, n) => {
+    const b = (await (await fetch(`${api.url}/v1/catalogue/${kind}?limit=50000`)).json()) as { data: { kind: string; total: number; items: unknown[] }; meta: { page: { hasMore: boolean; nextCursor: string | null } } };
+    expect(b.data.kind).toBe(kind);
+    expect(b.data.items).toHaveLength(n);
+    expect(b.data.total).toBe(n);
+    expect(b.meta.page).toMatchObject({ hasMore: false, nextCursor: null });
+  });
+});

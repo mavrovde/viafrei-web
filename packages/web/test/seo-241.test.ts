@@ -6,7 +6,6 @@
 import { describe, expect, it } from "vitest";
 import de from "../src/i18n/de.json" with { type: "json" };
 import { t } from "../src/i18n/index.js";
-import { fetchExitRegister, parseExitRegister } from "../src/lib/motorway.js";
 import { motorwayHeadOf, motorwayIndexHeadOf } from "../src/lib/motorway-head.js";
 import { lastmodOf } from "../src/site/lastmod.js";
 import { LCL_CREDIT } from "../src/site/lcl-credit.js";
@@ -19,28 +18,6 @@ import { exitJsonLd, motorwayCrumbs, motorwayJsonLd, motorwaysCrumbs, placeCrumb
 
 type Graph = { readonly "@graph": Record<string, unknown>[] };
 const locs = (xml: string): string[] => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
-
-describe("the exit register (#1025): read line by line, a malformed line dropped, a failed read null", () => {
-  it("keeps every well-formed line, the day or none", () => {
-    expect(parseExitRegister("A7\texit-4-probeort-3\t2026-10-14\nA24\texit-1-hamburg-horn\t-\n")).toEqual([
-      { road: "A7", slug: "exit-4-probeort-3", day: "2026-10-14" },
-      { road: "A24", slug: "exit-1-hamburg-horn", day: null },
-    ]);
-  });
-  it("drops a line that is not ours: another road, another segment, another day, another column count", () => {
-    const bad = ["B7\texit-1-x\t-", "A7\tnesselwang-to-kempten\t-", "A7\texit-1-X\t-", "A7\texit-1-x\t14.10.2026", "A7\texit-1-x", "A7\texit-1-x\t-\textra", "", "A7\texit-\t-"];
-    expect(parseExitRegister(bad.join("\n"))).toEqual([]);
-  });
-  it("null on anything but a 200 text/plain answer (the first lap, a failure, a timeout), never an empty list", async () => {
-    const answer = (status: number, type: string, body = "A7\texit-1-x\t-\n") => () => Promise.resolve(new Response(body, { status, headers: { "content-type": type } }));
-    const o = (f: () => Promise<Response>) => ({ baseUrl: "http://digest", timeoutMs: 50, fetchImpl: f });
-    expect(await fetchExitRegister(o(answer(200, "text/plain; charset=utf-8")))).toEqual([{ road: "A7", slug: "exit-1-x", day: null }]);
-    expect(await fetchExitRegister(o(answer(503, "text/plain")))).toBeNull();
-    expect(await fetchExitRegister(o(answer(200, "text/html")))).toBeNull();
-    expect(await fetchExitRegister(o(() => Promise.reject(new Error("down"))))).toBeNull();
-    expect(await fetchExitRegister(o(answer(200, "text/plain", "")))).toEqual([]);
-  });
-});
 
 describe("the exit sitemaps (#1025)", () => {
   const exits = [

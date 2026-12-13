@@ -1,7 +1,7 @@
 /**
  * #1158 (owner 2026-11-03): a recent place opens its own target, a station picked in the search is kept as a station,
- * and the header reads the same on a phone and a desktop. Against the REAL built shell and a stand-in digest
- * (`stub-digest.ts`).
+ * and the header reads the same on a phone and a desktop. Against the REAL built shell and an API stand-in
+ * (`api-stand-in.ts`).
  *
  *  - the rows, top to bottom, in the order the keyboard walks them: "live for" and the radios (the status one line
  *    under them), "use my location", the search, the recent places as a vertical list, the foot line;
@@ -17,7 +17,7 @@ import { type ChildProcess } from "node:child_process";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
@@ -26,7 +26,7 @@ const PORT = 8993;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startStubDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 const M = 24321; // a month stamp inside the keep window (2026)
 const RECENT = [
@@ -36,14 +36,14 @@ const RECENT = [
 ];
 
 beforeAll(async () => {
-  digest = await startStubDigest({}, 5000, { fullCards: true, around: true });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000", VF_MOTORWAY_AROUND: "1" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** A context whose every wait gives up after 2 s (owner 2026-10-26: no test timeout above 2 s), with recent places. */

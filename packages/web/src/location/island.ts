@@ -610,8 +610,8 @@ export function placeIsland(w: any, cfg: IslandRunConfig, askAgain: typeof AskAg
         if (next !== null && p) {
           swapMain(String(next.innerHTML));
           aroundMain = true;
-        } else if (!p && aroundMain && plainMain !== null) {
-          // no position any more: the whole road's main block again
+        } else if ((!p || slot.querySelector?.("[data-mw-whole]") != null) && aroundMain && plainMain !== null) {
+          // no position any more, or (#901 review 2) a radius holding no junction: the whole road's main block again
           swapMain(plainMain);
           aroundMain = false;
         }

@@ -29,7 +29,6 @@ const snap = (id: string): Body => {
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 const NOW = new Date(snap("listMotorways").meta.generatedAt);
-const NO_DIGEST = { baseUrl: "http://127.0.0.1:9", timeoutMs: 50 };
 const PAGE: ApiSearchAsk = { full: true, kind: null, page: 1 };
 
 const OSM = snap("describeLocation").meta.attribution.find((a) => a.family === "osm");
@@ -78,7 +77,7 @@ const search = async (q: string, r: Respond) => {
 };
 const page = async (q: string, r: Respond) => {
   const { cache } = apiOf(r);
-  return (await resolveSearchPage("en", new URLSearchParams({ q }), NO_DIGEST, { cache })).html;
+  return (await resolveSearchPage("en", new URLSearchParams({ q }), { cache })).html;
 };
 const names = (html: string) => all(first(html, ".ss-group--area") ?? "", ".place-opt__name").map(text);
 const hrefs = (html: string) => all(first(html, ".ss-group--area") ?? "", "a.place-opt").map((a) => a.attrs["href"]);

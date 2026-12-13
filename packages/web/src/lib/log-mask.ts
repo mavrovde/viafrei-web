@@ -24,7 +24,7 @@
  *   2. a UUID, any case → `<uuid>` (MCP session ids, Tankerkönig station ids);
  *   3. `Bearer …`, a `Cookie:`/`Set-Cookie:` value, URL userinfo, a run of 32
  *      or more token characters and a hex run of 24 or more → `<token>` — a
- *      run that is a PATH (`/internal/motorway/a1/exit-84-dortmund-unna`) is
+ *      run that is a PATH (`/x/motorway/a1/exit-84-dortmund-unna`) is
  *      judged segment by segment instead (#1310 H, `maskTokenRun`), so the
  *      fragment behind a `fragment_timeout` is named while a token inside a
  *      segment is still masked;
@@ -83,7 +83,7 @@ const QUOTES: ReadonlyMap<string, readonly string[]> = new Map([
 
 /**
  * Step 3's run rule (#1310 H): a run of 32 or more token characters is a `<token>` — unless it is a PATH. Before, a
- * whole fragment path (`/internal/station/<slug>/area`) was one run and went as one `<token>`, so 2 594 of ~2 850
+ * whole fragment path (`/x/station/<slug>/area`) was one run and went as one `<token>`, so 2 594 of ~2 850
  * `fragment_timeout` rows of 2026-11-14 named no fragment. A path is a run that STARTS with `/` (a pathname, never the
  * middle of a base64 value, which the maximal run would have joined) and carries no `+` or `=` (base64's marks). Each of
  * its segments is then judged alone: a segment of 32 or more characters, of 16 or more that mixes upper case, lower

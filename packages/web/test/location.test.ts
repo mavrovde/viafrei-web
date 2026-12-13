@@ -24,13 +24,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { CELL_DEG as DIGEST_CELL } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
+import { CELL_DEG as PLATFORM_CELL } from "../../../.pinned/app/packages/digest/dist/src/analysis/place.js";
 import { placePath as digestPlacePath } from "../../../.pinned/app/packages/digest/dist/src/cards/shared/paths.js";
 import { SPOT_MAX_ACC } from "../../../.pinned/app/packages/digest/dist/src/analysis/spot.js";
 import { openGeoIp, parseIp, type GeoIp } from "../src/location/geoip.js";
 import { RETRY_WAITS_MS } from "../src/lib/fragment-retry.js";
 import { CELL_DEG, cellKey, isPlaceKey, serverRung } from "../src/location/ladder.js";
 import { clientIp } from "../src/location/client-ip.js";
+import { placeApi } from "./place-api-fake.js";
 import { homePlace } from "../src/location/server.js";
 import { islandScript, placeIsland, type IslandConfig } from "../src/location/island.js";
 import { minifyInline } from "../scripts/inline-min.js";
@@ -38,7 +39,6 @@ import { islandLabels } from "../src/location/labels.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
 import { slugify } from "../src/site/slug.js";
-import type { FetchLike } from "../src/lib/tiles.js";
 import { SETTINGS } from "../src/lib/settings.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -158,79 +158,63 @@ describe("the server rung", () => {
     expect(serverRung({ country: "DE", lat: null, lon: null })).toEqual({ kind: "none" });
   });
 
-  const fakeDigest = (asked: string[]): FetchLike => (url) => {
-    asked.push(url);
-    // 2.4.2 review A 9: the shell asks no `/internal/place/border` (retired); every answer here is a place's cards
-    expect(url).not.toContain("/border");
-    const body = '<section class="place" id="place-cards"><h2>Köln</h2></section>';
-    return Promise.resolve({
-      status: 200,
-      headers: { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "ags:05315000", "place-label": encodeURIComponent("Köln"), "place-point": "0" })[n] ?? null },
-      text: () => Promise.resolve(body),
-    });
-  };
   const req = (ip: string, ua = "Mozilla/5.0"): { get(n: string): string | null } => ({ get: (n) => (n === "x-forwarded-for" ? ip : n === "user-agent" ? ua : null) });
+  /** What reached the API, every query as asked: an address must never be among them. */
+  const asked = (m: ReturnType<typeof placeApi>["mock"]): string => m.calls.map((c) => c.url.toString()).join(" ");
 
-  it("German IP, first visit, no JavaScript: the first HTML holds the IP place's cards — the address never reaches the digest", async () => {
-    const asked: string[] = [];
-    const r = await homePlace(req("192.0.2.77"), "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: fakeDigest(asked), geoipFile: undefined, geo });
+  it("German IP, first visit, no JavaScript: the first HTML holds the IP place's cards — the address never reaches the API", async () => {
+    const { mock, cache } = placeApi();
+    const r = await homePlace(req("192.0.2.77"), "de", { api: cache, timeoutMs: 2_000, geoipFile: undefined, geo });
     expect(r.source).toBe("ip");
     expect(r.place?.label).toBe("Köln");
     expect(r.usedGeoIp).toBe(true);
-    expect(asked).toEqual([`http://digest/internal/place/cards?at=${encodeURIComponent(cellKey(50.94, 6.96))}&lang=de&snap=gemeinde&fuelRows=0`]);
-    expect(asked.join(" ")).not.toContain("192.0.2.77");
+    // the IP rung answers the point as its Gemeinde: the cell's point is described, then the Gemeinde's page cards read
+    expect(mock.calls[0]?.operationId).toBe("describeLocation");
+    expect(mock.calls[0]?.url.searchParams.get("at")).toBe("50.94000,6.96000");
+    expect(mock.calls.map((c) => c.operationId)).toContain("getPlaceOverview");
+    expect(asked(mock)).not.toContain("192.0.2.77");
   });
 
   // #1070: the IP rung follows the browser's rule — a neighbour's point near the border is its nearest German place,
-  // headed honestly by the digest; one far from Germany, or any other country's address, is "Ganz Deutschland".
+  // headed honestly; one far from Germany, or any other country's address, is "Ganz Deutschland".
   it("a Basel address near the border gets its nearest German place's cards (#1070); a US address all of Germany", async () => {
-    const asked: string[] = [];
-    const border: FetchLike = (url) => {
-      asked.push(url);
-      return Promise.resolve({
-        status: 200,
-        headers: { get: (n: string) => ({ "content-type": "text/html; charset=utf-8", "place-key": "ags:08336091", "place-label": encodeURIComponent("Weil am Rhein"), "place-point": "0", "place-outside": "border" })[n] ?? null },
-        text: () => Promise.resolve('<section class="place" id="place-cards"><h2>Weil am Rhein</h2></section>'),
-      });
-    };
-    const basel = await homePlace(req("198.51.100.7"), "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: border, geoipFile: undefined, geo });
+    const { mock, cache } = placeApi({ gemeinde: { name: "Weil am Rhein", slug: "weil-am-rhein", code: "08336091", inside: false } });
+    const basel = await homePlace(req("198.51.100.7"), "de", { api: cache, timeoutMs: 2_000, geoipFile: undefined, geo });
     expect(basel.source).toBe("ip");
-    expect(basel.place).toMatchObject({ label: "Weil am Rhein", at: "ags:08336091", outside: "border" });
-    expect(asked).toHaveLength(1);
-    expect(asked[0]).toMatch(/^http:\/\/digest\/internal\/place\/cards\?at=pt%3A47\.\d+%2C7\.\d+&lang=de&snap=gemeinde&fuelRows=0$/);
-    expect(asked.join(" ")).not.toContain("198.51.100.7");
-    const us = await homePlace(req("203.0.113.9"), "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: fakeDigest([]), geoipFile: undefined, geo });
+    expect(basel.place).toMatchObject({ at: "slug:weil-am-rhein", outside: "border" });
+    expect(mock.calls[0]?.url.searchParams.get("at")).toMatch(/^47\.\d+,7\.\d+$/u);
+    expect(asked(mock)).not.toContain("198.51.100.7");
+    const us = await homePlace(req("203.0.113.9"), "de", { api: placeApi().cache, timeoutMs: 2_000, geoipFile: undefined, geo });
     expect(us).toEqual({ source: "outside", place: null, usedGeoIp: true });
   });
 
-  it("a neighbour's address far from Germany (the digest says far) is all of Germany, never an error (#1070)", async () => {
-    const far: FetchLike = () => Promise.resolve({ status: 404, headers: { get: (n: string) => (n === "place-outside" ? "far" : null) }, text: () => Promise.resolve("<p>no such place in Germany</p>") });
-    const r = await homePlace(req("198.51.100.7"), "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: far, geoipFile: undefined, geo });
+  it("a neighbour's address far from Germany (no Gemeinde near the point) is all of Germany, never an error (#1070)", async () => {
+    const r = await homePlace(req("198.51.100.7"), "de", { api: placeApi({ gemeinde: null }).cache, timeoutMs: 2_000, geoipFile: undefined, geo });
     expect(r).toEqual({ source: "outside", place: null, usedGeoIp: true });
   });
 
   it("an objection signal (Sec-GPC: 1 or DNT: 1) stops the lookup: Germany-wide, the file not even consulted", async () => {
     for (const sig of ["sec-gpc", "dnt"]) {
-      const asked: string[] = [];
+      const { mock, cache } = placeApi();
       const h = { get: (n: string): string | null => (n === "x-forwarded-for" ? "192.0.2.77" : n === sig ? "1" : null) };
-      const r = await homePlace(h, "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: fakeDigest(asked), geoipFile: undefined, geo });
+      const r = await homePlace(h, "de", { api: cache, timeoutMs: 500, geoipFile: undefined, geo });
       expect(r, sig).toEqual({ source: "none", place: null, usedGeoIp: false });
-      expect(asked).toEqual([]);
+      expect(mock.calls).toEqual([]);
     }
   });
 
   it("an unknown address, no file, or a crawler: Germany-wide, nothing asked", async () => {
     for (const [ip, ua, g] of [["10.0.0.1", "Mozilla/5.0", geo], ["192.0.2.77", "Mozilla/5.0", null], ["192.0.2.77", "Mozilla/5.0 (compatible; Googlebot/2.1)", geo]] as const) {
-      const asked: string[] = [];
-      const r = await homePlace(req(ip, ua), "de", { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: fakeDigest(asked), geoipFile: undefined, geo: g });
+      const { mock, cache } = placeApi();
+      const r = await homePlace(req(ip, ua), "de", { api: cache, timeoutMs: 500, geoipFile: undefined, geo: g });
       expect(r.source, `${ip} ${ua}`).toBe("none");
-      expect(asked).toEqual([]);
+      expect(mock.calls).toEqual([]);
     }
   });
 });
 
 describe("pins to the digest, which the site may not import at runtime", () => {
-  it("the cell grid is the digest's", () => expect(CELL_DEG).toEqual(DIGEST_CELL));
+  it("the cell grid is the digest's", () => expect(CELL_DEG).toEqual(PLATFORM_CELL));
   it("the place slug and paths are the digest's, in every language", () => {
     // #892: with no stored slug loaded, the digest's link is the name through THE builder — the site's copy of it
     for (const [ags, name, slug] of [["05315000", "Köln", "koeln"], ["15002000", "Halle (Saale)", "halle-saale"], ["16055000", "Weißenfels", "weissenfels"]] as const) {

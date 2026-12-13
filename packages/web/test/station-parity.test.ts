@@ -16,7 +16,7 @@ import { calendarDay } from "../src/lib/dates.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { chipsOf, renderStationPage, sectionsOf, sourcesCard, STATION_AROUND_ROWS, STATION_CHARGING_CIRCLE, STATION_NEARBY, STATION_PARKING_CHARGING_M, type StationReads } from "../src/blocks/station-page.js";
 import { liftPlaceFirst } from "../src/lib/place-head.js";
-import { apiRendersStation, resolveStationPageFromApi } from "../src/lib/station-page.js";
+import { resolveStationPageFromApi } from "../src/lib/station-page.js";
 import { departuresOf } from "../src/blocks/departures.js";
 import { chipsHtml, lineGroupsOf, linesHereHtml, mapPoint, nearbyMapSvg, railLinesHtml, reasonHref, reasonText, servedOf, STATION_FIRST_DEPARTURES } from "../src/blocks/station-first.js";
 import { chargingFilterOf, connectorOf, operatorKeyOf, powerBandOf } from "../src/blocks/charging-filter-bar.js";
@@ -358,11 +358,23 @@ describe("parking and charging: today's card", () => {
 
 // ---------------------------------------------------------------- the sources
 
+/** An HTML fragment's words, as a person reads them: no tags, entities read, spaces folded. */
+const plainText = (h: string): string => h.replace(/<[^>]*>/gu, " ").replace(/&quot;/gu, '"').replace(/&#39;/gu, "'").replace(/&lt;/gu, "<").replace(/&gt;/gu, ">").replace(/&amp;/gu, "&").replace(/\s+/gu, " ").trim();
+
 describe("the sources: today's card", () => {
   const c = BLOCKS_COPY.de.station;
-  it("every source the page's answers credit, once, with its Stand where the answer states one; never Tankerkönig", () => {
-    const html = outer(render("de"), "station-sources");
-    const fams = new Set((snap("getStationPage").meta["attribution"] as { family: string }[]).map((a) => a.family));
+  it("the station's record and its platform inventory, once, with its Stand where the answer states one; never Tankerkönig; every other source on its own card", () => {
+    // prod 0.11.7's digest credited here the record, the platform inventory, OpenStreetMap under the places around and
+    // BASt under the junctions (analysis/station-page.ts lines 130–145 at v2.6.65); the live parts credit on their cards
+    const page = render("de");
+    const html = outer(page, "station-sources");
+    const answer = snap("getStationPage") as unknown as { data: { sections: { id: string; sources?: string[] }[] }; meta: { attribution: { family: string; text: string }[] } };
+    const own = new Set(answer.data.sections.filter((x) => x.id === "header" || x.id === "platforms").flatMap((x) => x.sources ?? []));
+    const fams = new Set(answer.meta.attribution.map((a) => a.family).filter((f) => own.has(f)));
+    expect(fams.size).toBeGreaterThan(0);
+    // licence: a source this card leaves to a part still stands on the page with its own line
+    const rest = page.replace(html, "");
+    for (const a of answer.meta.attribution.filter((x) => !own.has(x.family))) expect(plainText(rest), a.family).toContain(plainText(a.text));
     const check = (h: string): void => {
       expect(text(one(h, "h2"))).toBe(c.sources.title);
       expect(text(one(h, ".stpage__lead"))).toBe(c.sources.lead);
@@ -371,7 +383,7 @@ describe("the sources: today's card", () => {
       expect(all(h, ".stpage__stand").length).toBeGreaterThan(0);
       expect(text(one(h, "ul"))).not.toMatch(/Tankerk/u);
     };
-    turnsRed(check, html, html.replace(/<li>[\s\S]*?<\/li>/u, ""));
+    turnsRed(check, html, html.replace(/<li\b[^>]*>[\s\S]*?<\/li>/u, ""));
   });
 
   it("the Stand is the Europe/Berlin day: late in the UTC evening it is already the next day", () => {
@@ -382,6 +394,16 @@ describe("the sources: today's card", () => {
       expect(text(one(h, ".stpage__stand"))).toBe(fill(c.page.stand, { t: calendarDay("2026-12-01", "de") }));
     };
     turnsRed(check, html, sourcesCard("de", [{ ...late, meta: { ...late.meta, freshness: late.meta.freshness.map((f) => ({ ...f, dataAsOf: "2026-11-30T22:30:00Z" })) } }]));
+  });
+
+  it("a line kept in view beside its data (ALWAYS_SHOWN) is marked, so the desktop's fold of the register leaves it standing (FS4)", () => {
+    const r = env("listStationDepartures");
+    const a = r.meta.attribution[0]!;
+    const read = (text: string): typeof r => ({ ...r, meta: { ...r.meta, attribution: [{ ...a, text }] } });
+    const check = (h: string): void => {
+      expect(all(h, "ul.stpage__sources li.stpage__keep")).toHaveLength(1);
+    };
+    turnsRed(check, sourcesCard("de", [read("© OpenStreetMap-Mitwirkende")]), sourcesCard("de", [read("Deutsche Bahn AG")]));
   });
 
   it("a station the register knows carries no ODbL notice (a matched one: station-api-gaps.test.ts)", () => {
@@ -661,14 +683,12 @@ describe("parking and charging: today's charging filter bar", () => {
     turnsRed(check, html, half("ev_kw=hpc", block("listChargingOptions", full.slice(1))));
   });
 
-  it("reads the address's choices by their shape and drops what it does not know; the terms of use stay with today's page", () => {
+  it("reads the address's choices by their shape and drops what it does not know", () => {
     expect(chargingFilterOf(new URLSearchParams("ev_kw=ac,zz&ev_plug=ccs2&ev_plug=schuko&ev_free=1&ev_op=EnBW"))).toEqual({ operators: ["enbw"], bands: ["ac"], plugs: ["ccs2"], freeNow: true });
     expect(chargingFilterOf(new URLSearchParams("ev_op=a b"))).toEqual({ operators: [], bands: [], plugs: [], freeNow: false });
     expect(powerBandOf(22.08)).toBe("ac");
     expect([powerBandOf(0), powerBandOf(40), powerBandOf(149), powerBandOf(150)]).toEqual([null, "mid", "fast", "hpc"]);
     expect(["CCS2", "Typ 2", "Type 2", "CHAdeMO", "MCS", "Schuko"].map(connectorOf)).toEqual(["ccs2", "type2", "type2", "chademo", "mcs", null]);
-    expect(apiRendersStation(new URLSearchParams("ev_kw=ac&line=5"))).toBe(true);
-    expect(apiRendersStation(new URLSearchParams("ev_term=card"))).toBe(false);
   });
 });
 
@@ -710,5 +730,121 @@ describe("the station's around block carries today's neighbouring towns and low-
     expect(all(a.area.html, "h3").map((h) => text(h)).at(-1)).toBe(BLOCKS_COPY.de.place.zone.head);
     expect(m.calls.filter((c) => c.operationId === "listNeighbouringPlaces").map((c) => c.url.pathname)).toEqual(["/v1/places/koeln/neighbours"]);
     expect(m.calls.filter((c) => c.operationId === "getDrivingRules").map((c) => c.url.searchParams.get("city"))).toEqual(["Köln"]);
+  });
+});
+
+describe("licence: every family whose data the station page shows has its credit on the page", () => {
+  // SYNTHETIC lez answer, as above: the station's point inside the national register's zone of its town, crediting the
+  // register as the API does (the zone read's families join the answer's attribution: viafrei-api's rules handler)
+  const KEY = "uba_umweltzonen/de:zone:DE_NW_23";
+  const UBA = (snap("describeLocation").meta["attribution"] as { family: string }[]).filter((x) => x.family === "uba_umweltzonen");
+  const zone = (): MockReply => {
+    const e0 = exampleOf<Env>("getDrivingRules");
+    const e = { ...e0, meta: { ...e0.meta, attribution: [...(e0.meta["attribution"] as unknown[]), ...UBA] } };
+    const data = { ...(e.data as Record<string, unknown>), topic: "lez", zones: [{ key: KEY, role: "zone", name: "DE_NW_23", city: "Köln", publisher: "Umweltbundesamt", inside: true, distanceM: 0, sameZone: [], sourceFamily: "uba_umweltzonen" }], zoneVerdict: { kind: "inside", zone: KEY, transfer: null, exemptRoad: null, distanceM: null, plaque: { from: "curated_entry", entry: "Köln", plakette: "green", covered: true }, liftedOn: null, dataDate: "2025-06-24", boundaryReadAt: null }, zoneCity: { name: "Köln", zone: null, plakette: "green", covered: true } };
+    return ok({ ...e, data });
+  };
+  // the released contract's gemeinde.slug (the recording predates it): the town the connections card links
+  const location = (): MockReply => {
+    const s = snap("describeLocation");
+    const d = s.data as Record<string, unknown>;
+    return ok({ ...s, data: { ...d, gemeinde: { ...(d["gemeinde"] as object), slug: "koeln" } } });
+  };
+  type Credit = { family: string; text: string };
+  type Answer = { data: unknown; meta: { attribution: Credit[] } };
+  const isAnswer = (x: unknown): x is Answer => typeof x === "object" && x !== null && "data" in x && "meta" in x && Array.isArray((x as { meta: { attribution?: unknown } }).meta.attribution);
+  /** Every answer a body holds: itself, or the bundle's cards. */
+  const answersIn = (x: unknown): Answer[] => (isAnswer(x) ? [x] : typeof x === "object" && x !== null ? Object.values(x).flatMap(answersIn) : []);
+  /** A value a person reads: words, never a key, an id, an instant or an address of the web. */
+  const shown = (s: string): boolean => s.length >= 4 && /\p{L}/u.test(s) && !/^[a-z0-9_:./-]+$/u.test(s) && !/^[A-Z0-9_:./-]+$/u.test(s) && !/^\d{4}-\d\d/u.test(s) && !/^https?:/u.test(s);
+  const leaves = (x: unknown): string[] => (typeof x === "string" ? [x] : Array.isArray(x) ? x.flatMap(leaves) : typeof x === "object" && x !== null ? Object.values(x).flatMap(leaves) : []);
+  /** The values of an answer's data by the family they come from: a row's `sourceFamily` or its key's register, a section's `sources`. */
+  const valuesByFamily = (data: unknown, out = new Map<string, Set<string>>()): Map<string, Set<string>> => {
+    if (Array.isArray(data)) for (const x of data) valuesByFamily(x, out);
+    else if (typeof data === "object" && data !== null) {
+      const o = data as Record<string, unknown>;
+      const key = typeof o["zoneKey"] === "string" ? o["zoneKey"] : typeof o["key"] === "string" ? o["key"] : null;
+      const fams = [
+        ...(typeof o["sourceFamily"] === "string" ? [o["sourceFamily"]] : []),
+        ...(key !== null && key.includes("/") ? [key.slice(0, key.indexOf("/"))] : []),
+        ...(Array.isArray(o["sources"]) ? o["sources"].filter((x): x is string => typeof x === "string") : []),
+      ];
+      for (const f of fams) {
+        const set = out.get(f) ?? new Set<string>();
+        for (const v of leaves(o).filter(shown)) set.add(v);
+        out.set(f, set);
+      }
+      for (const v of Object.values(o)) valuesByFamily(v, out);
+    }
+    return out;
+  };
+  /** The page without its credits: what a family's data, not its credit, puts on the page. */
+  const dataHtml = (html: string): string => html.replace(/<section[^>]*id="station-sources"[\s\S]*?<\/section>/u, "").replace(/<footer[\s\S]*?<\/footer>/gu, "").replace(/<p class="credit"[\s\S]*?<\/p>/gu, "");
+  const dataText = (html: string): string => plainText(dataHtml(html));
+  /** The page's text nodes, each as a person reads it: a value is shown when one of them is that value (never a part of another word). */
+  const textNodes = (html: string): Set<string> => new Set(dataHtml(html).split(/<[^>]*>/u).map(plainText).filter((x) => x !== ""));
+  /**
+   * The families whose data the page shows, each with one value it shows. A value two families both hold (a platform
+   * "4 A-C" of the timetable and of the DB board; "Hamm (Westf), Hauptbahnhof", which the board writes "Hamm (Westf)
+   * Hbf", the DB board's own word) tells neither apart: only a value one family alone holds counts.
+   */
+  const renderedFamilies = (html: string, answers: readonly Answer[]): Map<string, string> => {
+    const nodes = textNodes(html);
+    const holders = new Map<string, Set<string>>();
+    const credited = answers.flatMap((a) => [...valuesByFamily(a.data)].filter(([f]) => a.meta.attribution.some((c) => c.family === f)));
+    const same = (v: string): string => plainText(v).toLowerCase().replace(/hauptbahnhof/gu, "hbf").replace(/bahnhof/gu, "bf").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    for (const [f, vs] of credited) for (const v of vs) holders.set(same(v), (holders.get(same(v)) ?? new Set()).add(f));
+    const out = new Map<string, string>();
+    for (const [f, vs] of credited) {
+      const v = [...vs].find((x) => holders.get(same(x))?.size === 1 && nodes.has(plainText(x)));
+      if (v !== undefined && !out.has(f)) out.set(f, v);
+    }
+    return out;
+  };
+
+  it("de: each rendered family's credit line stands on the page (the station's fragment and its area)", async () => {
+    const answers: Answer[] = [];
+    const m = createApiMock({ fields: ["StopBoard.slug"], respond: { getStationPage: () => ok(pageOf()), listNearby: () => ok(nearby()), getDrivingRules: zone, describeLocation: location } });
+    mocks.push(m);
+    const fetchImpl: typeof m.fetch = async (u, init) => {
+      const r = await m.fetch(u, init);
+      const body = await r.json();
+      answers.push(...answersIn(body));
+      return { status: r.status, headers: r.headers, json: () => Promise.resolve(body) };
+    };
+    const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl, env: {} }), now: () => NOW });
+    if (a.kind !== "page") throw new Error(`no page: ${a.kind}`);
+    if (a.area.kind !== "ok") throw new Error(`no area: ${a.area.kind}`);
+    const html = a.html + a.area.html;
+    const credits = new Map(answers.flatMap((x) => x.meta.attribution).map((c) => [c.family, c.text]));
+    const rendered = renderedFamilies(html, answers);
+    // the trace. The town: the connections card links the Gemeinde, BKG's row of the description (gemeinde.sourceFamily);
+    // its name is every town's word, so it is followed by where it stands, not by its value. The zone: the area's zone
+    // block is the lez answer's, which credits the national register. GeoNames: the description's municipality and
+    // district are its only GeoNames rows, and no part of the page reads them.
+    const town = (h: string): boolean => /<section[^>]*id="station-connections"[\s\S]*?href="\/de\/place\/koeln"/u.test(h);
+    const zoneShown = (h: string): boolean => /<aside class="place__rules"/u.test(h);
+    // the lifts: a row of the lifts card is a facility of the facilities answer, each its family's (sourceFamily); its
+    // position is the publisher's own wording, so it is followed by where it stands, as the town and the zone
+    const liftFamilies = [...new Set(answers.flatMap((x) => (typeof x.data === "object" && x.data !== null && Array.isArray((x.data as { facilities?: unknown }).facilities) ? (x.data as { facilities: { sourceFamily?: unknown }[] }).facilities.map((f) => f.sourceFamily).filter((f): f is string => typeof f === "string") : [])))];
+    const liftShown = (h: string): boolean => /<li class="stlive__lift/u.test(h);
+    expect(liftShown(html)).toBe(true);
+    expect(liftFamilies).toContain("kvb_aufzugsstoerung");
+    expect(town(html)).toBe(true);
+    expect(zoneShown(html)).toBe(true);
+    expect(rendered.has("geonames"), `GeoNames shown: ${rendered.get("geonames") ?? ""}`).toBe(false);
+    expect(dataText(html)).not.toMatch(/Altstadt Nord|Kreisfreie Stadt/u);
+    const check = (h: string): void => {
+      const text = plainText(h);
+      const shownFamilies = new Map([...renderedFamilies(h, answers), ...(town(h) ? [["bkg_gvisys", "the town"] as const] : []), ...(zoneShown(h) ? [["uba_umweltzonen", "the zone"] as const] : []), ...(liftShown(h) ? liftFamilies.map((f) => [f, "a lift"] as const) : [])]);
+      for (const [f, v] of shownFamilies) expect(text, `${f} shows "${v}" without its credit`).toContain(plainText(credits.get(f) ?? f));
+    };
+    // mutants: the town's credit, the zone's and the lifts' taken off the page
+    const without = (h: string, f: string): string => h.replaceAll(/<p class="credit"[\s\S]*?<\/p>/gu, (p) => (plainText(p).includes(plainText(credits.get(f) ?? "\u0000")) ? "" : p));
+    turnsRed(check, html, without(html, "bkg_gvisys"));
+    turnsRed(check, html, without(html, "uba_umweltzonen"));
+    turnsRed(check, html, without(html, "kvb_aufzugsstoerung"));
+    // and every family the page shows by value (the board's, the lifts', the places around): each one's credit taken off
+    for (const f of rendered.keys()) turnsRed(check, html, without(html, f));
   });
 });

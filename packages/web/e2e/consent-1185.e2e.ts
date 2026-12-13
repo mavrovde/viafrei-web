@@ -19,7 +19,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { placePath } from "../src/site/places.js";
 
 const ID = { IMPRESSUM_NAME: "Consent Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "consent@example.invalid" };
@@ -36,13 +36,13 @@ const DECIDED = Date.parse("2026-01-10T12:00:00.000Z");
 const day = (n: number): number => DECIDED + n * 86_400_000;
 
 let shell: ChildProcess | undefined;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
 let browser: Browser;
 const url = (path: string): string => `http://127.0.0.1:${String(PORT)}${path}`;
 
 beforeAll(async () => {
-  stub = await startStubDigest({});
-  shell = await startShell(PORT, { ...ID, DIGEST_URL: stub.url, GOOGLE_TAG: "G-0" });
+  stub = await startApiStandIn();
+  shell = await startShell(PORT, { ...ID, VIAFREI_API_URL: stub.url, GOOGLE_TAG: "G-0" });
   browser = await chromium.launch();
 });
 

@@ -75,7 +75,7 @@ export const CSP_NO_SCRIPT =
  * 2.4.6 gave it a script by accident. `script-src 'none'` is unchanged.
  */
 export function noScriptPolicy(nonce: string): string {
-  return CSP_NO_SCRIPT.replace("style-src 'self';", `style-src 'self' 'nonce-${nonce}';`);
+  return CSP_NO_SCRIPT.replace("style-src 'self';", () => `style-src 'self' 'nonce-${nonce}';`);
 }
 
 /** 16 random bytes, base64url — one per request, never reused. */
@@ -101,7 +101,7 @@ const PWA = "manifest-src 'self'; worker-src 'self'";
 
 export function contentSecurityPolicy(nonce: string, googleTag: string | undefined, hasScript = false, hasForm = false, clarity = false): string {
   const p = policy(nonce, googleTag, hasScript, clarity);
-  return hasForm ? p.replace("form-action 'none'", formAction(true)) : p;
+  return hasForm ? p.replace("form-action 'none'", () => formAction(true)) : p;
 }
 
 function policy(nonce: string, googleTag: string | undefined, hasScript: boolean, clarity: boolean): string {

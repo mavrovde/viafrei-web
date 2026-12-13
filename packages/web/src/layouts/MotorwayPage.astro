@@ -1,10 +1,8 @@
 ---
 /**
  * A motorway page (#715, 2.1.13): `/<lang>/autobahn/<road>` (#892), and its
- * stretches as paths below it (`/<lang>/autobahn/a7/nesselwang-to-kempten`). The header line and the lists are the digest's
- * fragment (`/internal/motorway/<road>`), which reads the per-motorway summary
- * for the header and `check_road_status {road}`'s pinned statement for the
- * lists, and puts the "ask your assistant" block AFTER the information.
+ * stretches as paths below it (`/<lang>/autobahn/a7/nesselwang-to-kempten`). The header line and the lists are
+ * written from viafrei-api (`lib/motorway-page.ts`), with the "ask your assistant" block AFTER the information.
  *
  * Reads no database (A2). Measured since #716 (G1): with consent, by the
  * explicit `measure` flag, a page view of the canonical path only (G3). A
@@ -37,8 +35,10 @@ import MotorwayPlace from "../components/MotorwayPlace.astro";
 import PageHead from "../components/PageHead.astro";
 import { aroundFirstRender, aroundReadVisitor, rebindOnMainSwap } from "../lib/motorway-around.js";
 import { readEnv } from "../lib/env.js";
+import { siteApiCache } from "../home/from-api.js";
 import { motorwayHeaderPlace } from "../lib/header-place.js";
 import { ampelSwapScript, liftAmpel, liftAroundAmpel } from "../lib/motorway-ampel.js";
+import { iconSprite } from "../lib/motorway-icons.js";
 import { filterCardsOf, motorwayFilterHtml, motorwayFilterScript, showOf } from "../lib/motorway-filter.js";
 import { cardPagerScript, carriesPager } from "../lib/card-more.js";
 import { sidScript } from "../lib/sid.js";
@@ -120,9 +120,9 @@ const env = readEnv();
 const chosenStretch = tail.replace(/^\//, "") === "" ? null : tail.replace(/^\//, "");
 // The block is an extra on a page that must not wait for it (review 2.3.6): each of its reads waits at most the tile
 // deadline AND only what is left of the request's two seconds after the page's own read (#1166, `endsAt`) — too little
-// left and it is not asked at all. A slow or dead digest renders the page without it; the island still offers the position.
+// left and it is not asked at all. A slow or dead API renders the page without it; the island still offers the position.
 // #1188: an exit page's "around" is its junction's (the block below the junction), never the visitor's position as well
-const around = await aroundFirstRender(Astro.request.headers, road, lang, Astro.url.searchParams, { baseUrl: env.digestUrl, timeoutMs: env.tileTimeoutMs, geoipFile: env.geoipFile, mapPlatform: Astro.locals.mapPlatform, endsAt: Astro.locals.budgetEndsAt }, undefined, chosenStretch);
+const around = await aroundFirstRender(Astro.request.headers, road, lang, Astro.url.searchParams, { api: siteApiCache(env.apiUrl), timeoutMs: env.tileTimeoutMs, geoipFile: env.geoipFile, endsAt: Astro.locals.budgetEndsAt }, undefined, chosenStretch);
 // #1205 review B1: a block placed by the visitor's address is about one client — the page is then never held for a crawler
 if (aroundReadVisitor(around)) Astro.locals.perVisitor = true;
 // #895: with a position the top shows ITS Ampel (radius, direction); the page's waits in a template for when the position goes.
@@ -132,6 +132,9 @@ const topAmpel = aroundLift?.ampel ?? lifted.ampel;
 // #901 D3/D4/D9: the type filter, one box per card the fragment holds; `?show=` checks the boxes as asked. Rendered
 // hidden and shown by the script right after it, which runs before the cards below are parsed (no shift, D10).
 const filterBar = motorwayFilterHtml(lang, filterCardsOf(html), showOf(Astro.url.searchParams));
+// the icons' sprite, unless the body already carries one: the symbols the filter bar and the cards use
+// (and the freshness signs of the around block's cards)
+const sprite = html.includes('class="mwi-sprite"') ? "" : iconSprite(`${filterBar}${html}${aroundHtml ?? ""}${aroundArea?.kind === "ok" ? aroundArea.html : ""}`);
 // #901: the cards' and the filter's rules ride on this page only (the shared stylesheet is the home's budget too);
 // the middleware writes the request's nonce onto this <style> like onto every other.
 // 2.4.4 review B2: the charging block's filter sends itself on change (its Apply is in <noscript>); this page carries no
@@ -146,12 +149,12 @@ const headerPlace = aroundServer === null ? undefined : motorwayHeaderPlace(lang
 const pageCss = (motorwayPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 ---
 
-<Base lang={lang} page="motorways" measure={true} place={headerPlace} robots={robots} dynamic={{ ...meta, path: canonical, alternates, jsonLd }}>
+<Base lang={lang} page="motorways" measure={true} desk={true} place={headerPlace} robots={robots} dynamic={{ ...meta, path: canonical, alternates, jsonLd }}>
   <style is:inline slot="head" set:html={pageCss}></style>
   <Crumbs lang={lang} crumbs={crumbs} />
   {/* #1180: the desktop dashboard — one grid from 1024 px, the page's own blocks in the left column in their DOM order and
       the road's map sticky in the right (`site.css`, "desktop"); below 1024 px the grid is not there and nothing moves. */}
-  <div class="desk desk--road">
+  <div class="desk desk--road desk--wait">
   <PageHead class="motorway-page__head" h1={h1} first={head.first}>
     {head.intro !== null ? <p class="lead motorway__intro" set:html={head.intro} /> : <p class="lead">{exitRef !== null ? meta.description : t(lang, "seo.motorwayLead", { road })}</p>}
     {head.note !== null && <p class="motorway__note" set:html={head.note} />}
@@ -161,6 +164,7 @@ const pageCss = (motorwayPageCss + freshnessCss).replace(/\/\*[\s\S]*?\*\//g, ""
   {topAmpel !== null && <div class="wrap ampel-slot" id="ampel-slot" set:html={topAmpel} />}
   {around !== null && lifted.ampel !== null && <template id="ampel-whole" set:html={lifted.ampel} />}
   {around !== null && <MotorwayPlace lang={lang} road={road} radiusKm={around.radiusKm} server={aroundServer!} html={aroundHtml} usedGeoIp={around.ip.usedGeoIp} stretch={chosenStretch} layers={around.layers} />}
+  {sprite !== "" && <Fragment set:html={sprite} />}
   {filterBar !== "" && <Fragment set:html={filterBar} />}
   {(filterBar !== "" || carriesMotorwayForm(html)) && <script is:inline set:html={motorwayFilterScript(lang)} />}
   <div class="wrap motorway-page" id="motorway-main" set:html={keepChoicesInChargingForm(html, Astro.url.searchParams)} />

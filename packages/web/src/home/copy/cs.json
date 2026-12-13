@@ -129,7 +129,8 @@
     "places.carparks": "Parkovací domy a P+R ve městech",
     "tile.withheld": "není k dispozici",
     "tile.withheldNote": "Licence tohoto zdroje nám teď nedovoluje zde nic zobrazit, proto nezobrazujeme nic.",
-    "tile.timeoutNote": "Tento zdroj neodpověděl včas. Raději nezobrazíme nic, než abychom staré číslo vydávali za nové."
+    "tile.timeoutNote": "Tento zdroj neodpověděl včas. Raději nezobrazíme nic, než abychom staré číslo vydávali za nové.",
+    "parking.hamburgNote": "Volná místa v parkovacích domech Hamburku: vydavatel uvádí {quote} — tato data v reálném čase nejsou ověřena."
   },
   "cityNames": {
     "berlin": "Berlín",

@@ -5,7 +5,7 @@
 #     operator, the street, two 22 kW Type 2 points last seen hours ago, the town, the Land, the nearest junction and
 #     two charging sites nearby, each with a page): its h2 outline, the order of its sections, its li and link counts,
 #     its facts and the links of the sites nearby;
-#   - the page's around block (the main app's `/internal/charging/<slug>/area` route over the planted world of its
+#   - the page's around block (the main app's charging around route, `charging/<slug>/area`, over the planted world of its
 #     around-block test): its heading and whether the page's own site is a row of its charging card.
 # Never typed by hand; the API path's page is held to it (test/charging-parity.test.ts).
 #
@@ -102,7 +102,7 @@ describe("charging outline export", () => {
       area[lang] = { h3: all(point, "h3").map((h) => text(h)), h2: all(a, "h2").map((h) => text(h)), ownInCharging: cardHtml(a, "charging").includes("Ionity Autohofx"), otherInCharging: cardHtml(a, "charging").includes("EnBW Marktx") };
     }
     const own = chargingPage().row;
-    const about = "The outline of today's charging site page, recorded from the main app at commit $SHA in every language it renders: the fragment of its packages/digest/src/presentation/energy-page-html.ts renderChargingPage over a site that mirrors the API mock's charging test site (TankE GmbH, Ludwigstr. 6, Köln; two 22 kW Type 2 points last seen hours before; the town, the Land, the junction A57 30 Köln-Ehrenfeld; two charging sites nearby with a page), and the around block of its /internal/charging/<slug>/area route over the planted world of its packages/digest/src/server/object-area-1188.test.ts (the site IONITY, Autohof 1, in Kitzingen); each around entry's h3 are the headings of that block's render (packages/digest/src/presentation/place-tiles.ts renderPlace, as the route renders it) over the same world at a point in Köln that also holds a neighbouring town and the published zone the point lies in. Written by packages/web/scripts/record-todays-charging-outline.sh <checkout of the main app>, never by hand; the API path's page is held to it (charging-parity.test.ts).";
+    const about = "The outline of today's charging site page, recorded from the main app at commit $SHA in every language it renders: the fragment of its packages/digest/src/presentation/energy-page-html.ts renderChargingPage over a site that mirrors the API mock's charging test site (TankE GmbH, Ludwigstr. 6, Köln; two 22 kW Type 2 points last seen hours before; the town, the Land, the junction A57 30 Köln-Ehrenfeld; two charging sites nearby with a page), and the around block of its charging around route (charging/<slug>/area) over the planted world of its packages/digest/src/server/object-area-1188.test.ts (the site IONITY, Autohof 1, in Kitzingen); each around entry's h3 are the headings of that block's render (packages/digest/src/presentation/place-tiles.ts renderPlace, as the route renders it) over the same world at a point in Köln that also holds a neighbouring town and the published zone the point lies in. Written by packages/web/scripts/record-todays-charging-outline.sh <checkout of the main app>, never by hand; the API path's page is held to it (charging-parity.test.ts).";
     writeFileSync(process.env.VF_OUTLINE_OUT ?? "", JSON.stringify({ _about: about, area: { slug: OWN_CHARGING, operator: own.operator, name: own.name, street: own.street, town: PLACE.name }, fragment, around: area }, null, 2) + "\\n");
   });
 });

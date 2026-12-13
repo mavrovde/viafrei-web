@@ -13,9 +13,9 @@ import { createClientTrip } from "./trip.js";
 
 let deps: OverloadDeps | undefined;
 
-/** The API's pressure word when the site reads viafrei-api (`VIAFREI_API_URL`), the digest's otherwise. */
-function pressureOf(env: { readonly digestUrl: string; readonly apiUrl?: string | undefined }) {
-  return env.apiUrl === undefined ? createPressure({ baseUrl: env.digestUrl }) : createPressure({ baseUrl: env.apiUrl, api: true });
+/** viafrei-api's pressure word (`VIAFREI_API_URL`), the site's one source. */
+function pressureOf(env: { readonly apiUrl: string }) {
+  return createPressure({ baseUrl: env.apiUrl });
 }
 
 /** The pass book's key: the replicas' shared one when the host set it (#1205). */

@@ -97,7 +97,7 @@ const aboveIds = (m: Moment, i: 2 | 3): readonly string[] => {
   const printed = liveFor(m) === undefined || first.every((id) => catalogue.credits.some((c) => c.id === id)) ? first : [];
   return [...printed, ...(i === 3 ? (m.answers[1]?.credits ?? []) : [])];
 };
-const show = (title: string): string => PAGE_HEAD_COPY[lang].showCounted.replace("{x}", title);
+const show = (title: string): string => PAGE_HEAD_COPY[lang].showCounted.replace("{x}", () => title);
 /** The live answer a moment's first question shows, or undefined: only one that renders in this language. */
 const liveFor = (m: Moment) => {
   const e = m.live === undefined ? undefined : asks.get(m.live);

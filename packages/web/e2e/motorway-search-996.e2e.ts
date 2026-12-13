@@ -1,5 +1,5 @@
 /**
- * #996 (2.3.23): the motorway page's search in a real browser, against the BUILT shell and the REAL digest.
+ * #996 (2.3.23): the motorway page's search in a real browser, against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP).
  *
  *  - typing shows the results without a reload (the page's own script asks the page with `?find=` and swaps in its
  *    search section; the box keeps focus), the count is announced through the one status region, the first result
@@ -7,14 +7,14 @@
  *  - with JavaScript off, the same results through the form;
  *  - axe finds no serious or critical violation on the page with results.
  *
- * The fixture's A7 (`real-digest.ts`) names its junctions "Musterstadt-<side> <n>".
+ * The fixture's A7 (`api-stand-in.ts`) names its junctions "Musterstadt-<side> <n>".
  */
 import type { ChildProcess } from "node:child_process";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8818;
@@ -22,17 +22,17 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const QUERY = "Musterstadt-Ost 3";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 describe("#996: search as you type on /de/autobahn/a7", () => {

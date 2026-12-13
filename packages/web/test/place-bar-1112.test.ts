@@ -1,5 +1,5 @@
 /**
- * #1112: the position bar as rendered — Astro's container over the e2e fixture digest (loopback, no database, no
+ * #1112: the position bar as rendered — Astro's container over the API mock (`held-api.ts`: loopback, no database, no
  * network), on the three page types that carry it (the home, a place page, a motorway page), in every live language:
  * no `<dialog>` anywhere in the location flow, and the bar server-side with its search box (a GET form to the site
  * search, #1111), "use my location" (hidden until the island runs), the chip row ("Beliebt" with the popular places
@@ -12,7 +12,7 @@ import { createServer, type ViteDevServer } from "vite";
 import { getViteConfig } from "astro/config";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { all, text as nodeText } from "@viafrei/design/testing";
-import { startHeldDigest } from "./held-digest.js";
+import { startHeldApi } from "./held-api.js";
 import { t } from "../src/i18n/index.js";
 import { SITE_ORIGIN } from "../src/site/endpoints.js";
 import { LIVE_LANGS, type Lang } from "../src/site/pages.js";
@@ -25,33 +25,34 @@ const FILES = {
   place: "/src/pages/[lang]/place/[slug].astro",
   motorway: "/src/pages/[lang]/autobahn/[road]/[...rest].astro",
 } as const;
-let digest: Awaited<ReturnType<typeof startHeldDigest>> | undefined;
 let vite: ViteDevServer | undefined;
 let container: AstroContainer;
-const saved = process.env["DIGEST_URL"];
+let api: Awaited<ReturnType<typeof startHeldApi>> | undefined;
+// the place page reads viafrei-api (the mock's contract and fixtures, on loopback)
+const savedApi = process.env["VIAFREI_API_URL"];
 // the motorway page carries the bar while its "around you" switch is on (#890, `motorwayAroundOn`)
 const savedAround = process.env["VF_MOTORWAY_AROUND"];
 
 beforeAll(async () => {
-  digest = await startHeldDigest();
-  process.env["DIGEST_URL"] = digest.url;
+  api = await startHeldApi();
+  process.env["VIAFREI_API_URL"] = api.url;
   process.env["VF_MOTORWAY_AROUND"] = "1";
   const config = await (getViteConfig({}, { root: ROOT, logLevel: "error" }) as (e: { mode: string; command: "serve" | "build" }) => Promise<Record<string, unknown>>)({ mode: "test", command: "serve" });
   vite = await createServer({ ...config, configFile: false, root: ROOT, logLevel: "error", server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   container = await AstroContainer.create();
   for (const f of Object.values(FILES)) await vite.ssrLoadModule(f);
   // every page of every case rendered once before the cases, so a case's reads are answered from the front's memory and
-  // a loaded machine cannot push one past the page's own deadline (`held-digest.ts`); the warm-up has the time it needs
-  await digest.warm(async () => {
+  // a loaded machine cannot push one past the page's own deadline (`held-api.ts`); the warm-up has the time it needs
+  await api.warm(async () => {
     for (const lang of LIVE_LANGS) for (const p of pages(lang)) await render(p.file, p.params, `${SITE_ORIGIN}${p.path}`, lang);
   });
 }, 180_000);
 
 afterAll(async () => {
   await vite?.close();
-  await digest?.close();
-  if (saved === undefined) delete process.env["DIGEST_URL"];
-  else process.env["DIGEST_URL"] = saved;
+  await api?.close();
+  if (savedApi === undefined) delete process.env["VIAFREI_API_URL"];
+  else process.env["VIAFREI_API_URL"] = savedApi;
   if (savedAround === undefined) delete process.env["VF_MOTORWAY_AROUND"];
   else process.env["VF_MOTORWAY_AROUND"] = savedAround;
 });

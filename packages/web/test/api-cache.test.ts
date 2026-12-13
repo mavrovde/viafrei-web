@@ -378,10 +378,17 @@ describe("AC6: per-visitor answers are never cached", () => {
 
 describe("AC6: the built-in classes", () => {
   /** Every GET operation of the contract and its class, stated here: a new operation fails until it is placed. */
-  const CLASSES: Readonly<Record<ApiGetPath, "shared" | "never">> = {
+  const CLASSES: Readonly<Record<ApiGetPath, "shared" | "never" | "answer">> = {
     "/v1/addresses": "shared",
+    "/v1/pois/{poiId}": "shared",
+    "/v1/fuel/national": "never",
     "/v1/affected-stations": "shared",
-    "/v1/fuel/board": "never",
+    // the fuel page's national board: held only as the API's answer says (owner 2026-12-11, FB8 amended)
+    "/v1/fuel/board": "answer",
+    // the stations along a motorway with their prices: a person's view only, private, never kept
+    "/v1/motorways/{road}/fuel-options": "never",
+    "/v1/roads/{road}/situations": "shared",
+    "/v1/map/layers/rail-delays": "shared",
     "/v1/place-cards": "shared",
     "/v1/charging-options": "shared",
     "/v1/catalogue/{kind}": "shared",
@@ -391,6 +398,7 @@ describe("AC6: the built-in classes", () => {
     "/v1/motorways/{road}/road-weather": "shared",
     "/v1/motorways/{road}/places": "shared",
     "/v1/motorways/{road}/along": "shared",
+    "/v1/motorways/{road}/around": "shared",
     "/v1/motorways/{road}/exits/{exitId}": "shared",
     "/v1/motorways/{road}/plans": "shared",
     "/v1/lorry-rules/outlook": "shared",
@@ -426,6 +434,7 @@ describe("AC6: the built-in classes", () => {
     "/v1/parking-bays": "shared",
     "/v1/parking-options": "shared",
     "/v1/places": "shared",
+    "/v1/places/by-ags/{ags}": "shared",
     "/v1/places/{placeId}/overview": "shared",
     "/v1/places/resolve": "shared",
     "/v1/places/coverage": "shared",
@@ -453,8 +462,8 @@ describe("AC6: the built-in classes", () => {
 
   it("places every GET operation of the contract in a class", () => {
     expect(Object.keys(CLASSES).sort()).toEqual(Object.keys(API_GET_OPERATIONS).sort());
-    for (const [p, c] of Object.entries(CLASSES) as [ApiGetPath, "shared" | "never"][]) expect(cacheClassOf(p), p).toBe(c);
-    expect([...NEVER_CACHED].sort()).toEqual(["/v1/fuel/board", "/v1/key", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
+    for (const [p, c] of Object.entries(CLASSES) as [ApiGetPath, "shared" | "never" | "answer"][]) expect(cacheClassOf(p), p).toBe(c);
+    expect([...NEVER_CACHED].sort()).toEqual(["/v1/fuel/national", "/v1/key", "/v1/motorways/{road}/fuel-options", "/v1/pressure", "/v1/refreshes/{id}", "/v1/watch"]);
   });
 
   it("never keeps a never path, even when the caller's rules say otherwise", async () => {

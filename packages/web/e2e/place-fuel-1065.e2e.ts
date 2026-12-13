@@ -1,6 +1,6 @@
 /**
- * #1065 against the REAL built shell and the REAL digest renderer over the
- * fixture (no database, no network): a place page's HTML — and the home's
+ * #1065 against the REAL built shell and the API stand-in (`api-stand-in.ts`: the contract
+ * mock's answers over HTTP; no database, no network): a place page's HTML — and the home's
  * place block at the IP rung — carries the fuel card's frame with no price,
  * no station price row and no MTS-K figure, in de and en, with JavaScript on
  * or off; in a person's browser the prices appear in the same card with NO
@@ -10,8 +10,6 @@
  */
 import { execFileSync, type ChildProcess } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +19,7 @@ import { PLACE_FUEL_PATH } from "../src/lib/place-fuel.js";
 import { all } from "@viafrei/design/testing";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 import { API, BEARER } from "../test/refresh-api.js";
 
@@ -29,55 +27,35 @@ const PORT = 8853;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 const NAV = { "user-agent": CHROME, "sec-fetch-mode": "navigate", "sec-fetch-dest": "document", "sec-fetch-site": "none", "sec-fetch-user": "?1", accept: "text/html" };
-/** The fixture's Köln prices (de "1,610", en "1.610"), a station of the fuel card, the MTS-K note. */
-const PRICE = /1[,.](?:610|670|730)/;
+/** A price of the API's recorded fuel stations (`listFuelOptions`: 1.71 to 1.85, shown "1,71<sup>0</sup>" and "1,710 €/l"). */
+const PRICE = /1[,.](?:7[1-9]|8[1-5])(?:<sup>)?0/;
 const FUEL_DATA = /€\/l|EUR\/l|MTS-K|Markttransparenzstelle|Beispiel-Tankstelle/;
 
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
 let mcp: { url: string; refreshes: string[]; close(): Promise<void> };
 let geoDir: string;
 
+/** viafrei-api's stand-in: the contract mock's answers, and `POST /v1/refreshes` recorded behind the site key (401 without it). */
 async function startMcp(): Promise<typeof mcp> {
-  const refreshes: string[] = [];
-  const server = createServer((req, res) => {
-    if (req.method === "POST" && req.url === "/v1/refreshes") {
-      // viafrei-api refuses a refresh without the site's key (401), so a site that stopped sending it is refused here too.
-      if (req.headers.authorization !== BEARER) {
-        res.writeHead(401, { "content-type": "application/problem+json" }).end(JSON.stringify({ title: "Unauthorized", status: 401 }));
-        return;
-      }
-      let body = "";
-      req.on("data", (c: Buffer) => (body += c.toString("utf8")));
-      req.on("end", () => {
-        refreshes.push(body);
-        res.writeHead(201, { "content-type": "application/json" }).end(JSON.stringify({ data: { id: "1", source: "fuel-prices-de", state: "refreshed", createdAt: new Date().toISOString(), settledAt: new Date().toISOString(), reason: null, reused: false, queue: null } }));
-      });
-      return;
-    }
-    res.writeHead(404, { "content-type": "application/json" }).end("{}");
-  });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
-  return { url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, refreshes, close: () => new Promise<void>((r) => server.close(() => r())) };
+  const s = await startApiStandIn({ refreshAuth: BEARER });
+  return { url: s.url, refreshes: s.refreshes, close: () => s.close() };
 }
 
 /** The fuel card's article out of a page. */
 const fuelCard = (html: string): string => /<article class="pcard[^"]*" id="pcard-fuel"[\s\S]*?<\/article>/.exec(html)?.[0] ?? "";
 
 beforeAll(async () => {
-  digest = await startRealDigest();
   mcp = await startMcp();
   geoDir = mkdtempSync(join(tmpdir(), "vf-1065-geo-"));
   const here = fileURLToPath(new URL(".", import.meta.url));
   execFileSync("node", [join(here, "..", "..", "..", "scripts", "geoip-build.mjs"), "--release", "2026-10", "--out", join(geoDir, "geoip.vfgeo"), "--min-de-ranges", "1"], { input: readFileSync(join(here, "..", "test", "fixtures", "geoip-fixture.csv")), stdio: ["pipe", "ignore", "inherit"] });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: API.key, GEOIP_FILE: join(geoDir, "geoip.vfgeo"), WEB_TILE_TIMEOUT_MS: "2000" });
+  shell = await startShell(PORT, { VIAFREI_API_URL: mcp.url, VIAFREI_API_KEY: API.key, GEOIP_FILE: join(geoDir, "geoip.vfgeo"), WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
   await mcp?.close();
   if (geoDir) rmSync(geoDir, { recursive: true, force: true });
 });
@@ -180,7 +158,8 @@ describe("#1065: a person's view shows the prices with no click", () => {
     expect(asked).toHaveLength(1);
     expect(asked[0]).toContain(`${PLACE_FUEL_PATH}?place=koeln&lang=de`);
     expect(mcp.refreshes).toHaveLength(1);
-    expect(mcp.refreshes[0]).toBe(JSON.stringify({ source: "fuel-prices-de", subject: { at: "ags:05315000" } }));
+    // asked at Köln's point, answered as Köln (`snap`), the point the slot's fragment reads the prices at
+    expect(JSON.parse(mcp.refreshes[0] ?? "{}")).toMatchObject({ source: "fuel-prices-de", subject: { at: expect.stringMatching(/^pt:50\.9\d*,6\.9\d*$/u), snap: true } });
     await ctx.close();
   });
 
@@ -243,8 +222,8 @@ const stationCountWords = (lang: string): string => {
  * sentence of another card that merely contains the word ("Вне станций: 2 велосипеда", shared bikes) is not one.
  */
 const templateRe = (tpl: string, slot: string): RegExp => new RegExp(`(?:^|>|·)\\s*${tpl.split(slot).map((w) => escapeRe(w)).join("\\d[\\d\\s.,:]*")}`, "i");
-/** The fixture's synthetic Tankerkönig-shaped stations near Köln: names, brands, streets, postcodes. */
-const STATION = /Beispiel-Tankstelle 1(?:15|49)|Beispielweg 1(?:15|49)/;
+/** The API's recorded synthetic stations (`listFuelOptions`): "Beispiel-Tankstelle 1" on "Beispielweg 1", and so on. */
+const STATION = /Beispiel-Tankstelle \d+|Beispielweg \d+/;
 const FIGURE = /\b[12][.,]\d{3}\s*(?:€|EUR)|€\/l|EUR\/l|tankerk|MTS-K|Markttransparenzstelle|Verbraucherinformation/i;
 /** The head's crawlable text: the title, every meta content, every JSON-LD block. */
 const headParts = (html: string): string[] => [
@@ -271,9 +250,10 @@ describe("#1065 steward C3: no place page, in any live language, carries a fuel 
         const html = await res.text();
         const card = fuelCard(html);
         expect(all(card, ".pcard__fuelslot").length, `${lang}: the fuel card is framed`).toBe(1);
-        // #1088: the card's place chip ("Köln · 5,0 km") names the place and the radius — a distance, not a fuel figure.
+        // #1088: the card's place chip names the place. The API-written frame reads no fuel row (M14), so it names no ring
+        // (38df48a: only the cards that read a ring of their own carry one); the digest's chip gave the nearest station's.
         const chip = /<a class="pcard__at"[\s\S]*?<\/a>/.exec(card)?.[0] ?? "";
-        expect(chip.replace(/<[^>]+>/g, ""), `${lang}: the place chip`).toMatch(/^Köln · \d+[.,]\d km$/u);
+        expect(chip.replace(/<[^>]+>/g, ""), `${lang}: the place chip`).toBe("Köln");
         expect(card.replace(chip, "").replace(/<[^>]+>/g, ""), `${lang}: the fuel card holds no figure`).not.toMatch(/\d/);
         expect(html, lang).not.toMatch(PRICE);
         expect(html, lang).not.toMatch(FIGURE);
@@ -296,7 +276,7 @@ describe("#1065 steward C3: no place page, in any live language, carries a fuel 
 /**
  * #1116 AC4 in a person's browser: the grade switch above the fuel rows puts the chosen grade's column first (the sort
  * of the stations by it is `place-tiles.test.ts`'s, over a fixture of several stations — the shell's fixture holds one
- * priced station near Köln), keeps the choice on the device only after the click, never on load, and the next visit
+ * priced station near Köln; the API's recorded answer, several), keeps the choice on the device only after the click, never on load, and the next visit
  * asks with it. Every grade is a 44 px target.
  */
 describe("#1116 AC4: the fuel grade switch in a person's browser", () => {
@@ -314,7 +294,8 @@ describe("#1116 AC4: the fuel grade switch in a person's browser", () => {
     expect(await page.evaluate(() => localStorage.getItem("viafrei.fuelgrade")), "nothing stored on load").toBeNull();
     expect(asked).toHaveLength(1);
     expect(asked[0]).not.toContain("grade=");
-    expect(await heads()).toEqual([["Super E5", "Super E10", "Diesel"]]);
+    // every station's table: the recorded answer lists several stations near Köln
+    expect(new Set((await heads()).map((h) => h.join("|")))).toEqual(new Set(["Super E5|Super E10|Diesel"]));
     expect(await page.locator("#pcard-fuel .fuelg__opt").evaluateAll((bs) => bs.map((b) => [(b as HTMLButtonElement).value, b.getAttribute("aria-pressed")]))).toEqual([
       ["e5", "false"],
       ["e10", "false"],
@@ -328,7 +309,7 @@ describe("#1116 AC4: the fuel grade switch in a person's browser", () => {
     await page.locator('#pcard-fuel .fuelg__opt[value="diesel"]').click();
     await page.waitForSelector('#pcard-fuel .fuelg__opt[value="diesel"][aria-pressed="true"]', { timeout: 2_000 });
     expect(asked.at(-1)).toContain("grade=diesel");
-    expect(await heads()).toEqual([["Diesel", "Super E5", "Super E10"]]);
+    expect(new Set((await heads()).map((h) => h.join("|")))).toEqual(new Set(["Diesel|Super E5|Super E10"]));
     expect(await page.evaluate(() => localStorage.getItem("viafrei.fuelgrade")), "stored after the click").toBe("diesel");
 
     const before = asked.length;
@@ -336,7 +317,7 @@ describe("#1116 AC4: the fuel grade switch in a person's browser", () => {
     await page.locator("#pcard-fuel .pcard__fuelslot").scrollIntoViewIfNeeded();
     await page.waitForSelector('#pcard-fuel .fuelg__opt[value="diesel"][aria-pressed="true"]', { timeout: 2_000 });
     expect(asked.slice(before).every((u) => u.includes("grade=diesel"))).toBe(true);
-    expect(await heads()).toEqual([["Diesel", "Super E5", "Super E10"]]);
+    expect(new Set((await heads()).map((h) => h.join("|")))).toEqual(new Set(["Diesel|Super E5|Super E10"]));
     await ctx.close();
   });
 });

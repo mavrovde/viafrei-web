@@ -120,7 +120,7 @@ export function foldSourcesFromTexts(lang: PageHeadLang, texts: readonly string[
 function sourcesLineHtml(lang: PageHeadLang, names: readonly string[]): string {
   if (names.length === 0) return "";
   const list = names.map((n) => `<span translate="no">${escape(n)}</span>`).join(", ");
-  return `<span class="fold__sources">${escape(PAGE_HEAD_COPY[lang].sources).replace("{list}", list)}</span>`;
+  return `<span class="fold__sources">${escape(PAGE_HEAD_COPY[lang].sources).replace("{list}", () => list)}</span>`;
 }
 
 /** One publisher a page's first block names (FS11a): its name, read off a register line, and where its credits stand. */
@@ -147,7 +147,7 @@ export function pageSourcesHtml(lang: PageHeadLang, sources: readonly PageSource
   for (const s of sources) if (s.name !== "" && !seen.has(s.name)) seen.set(s.name, s.href);
   if (seen.size === 0) return "";
   const list = [...seen].map(([n, href]) => `<a class="pagefirst__src" href="${escape(href)}"><span translate="no">${escape(n)}</span></a>`).join(", ");
-  return `<p class="pagefirst__sources">${escape(PAGE_HEAD_COPY[lang].sources).replace("{list}", list)}</p>`;
+  return `<p class="pagefirst__sources">${escape(PAGE_HEAD_COPY[lang].sources).replace("{list}", () => list)}</p>`;
 }
 
 /**

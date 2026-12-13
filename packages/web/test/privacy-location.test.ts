@@ -60,7 +60,7 @@ describe("the privacy notice on the place (#564)", () => {
       expect(rule).toContain("export const SPOT_MAX_ACC = Math.max(");
       // in the body: the one fetch with the position is a POST whose body carries it
       expect(island).toMatch(/w\.fetch\("\/fragment\/spot", \{ method: "POST", [^}]*\}, body: JSON\.stringify\(\{ lat, lon, acc, lang: cfg\.lang \}\)/);
-      expect(spot).toContain('body: JSON.stringify({ lat, lon, acc, lang })');
+      expect(spot).toContain('body: JSON.stringify({ lat, lon, acc, lang: apiLangOf(lang) })');
     });
 
     it("names the four kinds of object — exactly the kinds the lookup can open", () => {

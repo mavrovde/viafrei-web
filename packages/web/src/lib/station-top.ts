@@ -1,27 +1,13 @@
 /**
- * #1087 parts 2 and 3: the home's station block (#1199: "Bahnhöfe jetzt: Ausfälle, Verspätungen, …") — the digest's
- * `/internal/station/top` fragment (the stations most disrupted now, the station search and the link to every
- * station), fetched under the panel deadline like the motorway block (`fetchMotorwayTop`) — from the digest itself: the
- * block is rendered per request (`no-store`) and the fragment cache serves no `/internal/station/` path (2.4.6: asked
- * through it, every render was the cache's own 404 and the block its error state).
- *
- * A block that did not arrive is answered from the home's own last good one (`lib/home-kept.ts`) for as long as the
- * digest would answer its own held read (`STATION_TOP_STALE_S`); with nothing kept it is THIS block's error state —
- * its heading, the error note, the station search and the link to every station (both work without the digest) —
- * never a missing block and never a broken page.
+ * #1087 parts 2 and 3: the home's and the catalogue's station block (#1199: "Bahnhöfe jetzt: Ausfälle, Verspätungen,
+ * …"), read from viafrei-api (`blocks/station-top.ts`). Its parts here: the station search, the block's error state —
+ * its heading, the error note, the station search and the link to every station — and the catalogue's splice
+ * (`withStationTop`): never a missing block and never a broken page.
  */
 import { esc } from "@viafrei/design";
 import { t } from "../i18n/index.js";
 import { pathFor, type Lang } from "../site/pages.js";
-import { getFragment } from "./place.js";
-import type { TileFetchOptions } from "./tiles.js";
-import { declareHomeSlots, keepHome, keptHome } from "./home-kept.js";
-import { SETTINGS } from "./settings.js";
-
-/** The block's kept age, s: the digest's `STATION_TOP_STALE_S` (the shell imports no digest module; the test holds them equal). */
-export const STATION_TOP_KEPT_SECONDS = SETTINGS.stationTopKeptSeconds;
-/** The block's root, as the digest writes it (`STATION_TOP_OPEN`). */
-export const STATION_TOP_SHAPE = /^<section class="station-top" id="station-top" aria-labelledby="station-top-t">/;
+import { declareHomeSlots } from "./home-kept.js";
 
 declareHomeSlots(["station-top"]);
 
@@ -49,17 +35,6 @@ export function stationTopError(lang: Lang): string {
     searchForm(lang) +
     `<p class="station-top__cta"><a class="btn btn--primary" href="${esc(pathFor("stations", lang))}">${esc(t(lang, "now.stationTop.all"))} →</a></p></section>`
   );
-}
-
-/** The block for the home: the digest's, else the kept one, else its error state. Never throws. */
-export async function fetchStationTop(lang: Lang, o: TileFetchOptions): Promise<StationTopFetched> {
-  const r = await getFragment(`${o.baseUrl}/internal/station/top?lang=${lang}`, o, STATION_TOP_SHAPE, "</section>").catch(() => ({ ok: false as const }));
-  if (r.ok) {
-    keepHome("station-top", lang, r.html, STATION_TOP_KEPT_SECONDS);
-    return { kind: "ok", html: r.html };
-  }
-  const k = keptHome("station-top", lang);
-  return k === null ? { kind: "error", html: stationTopError(lang) } : { kind: "kept", html: k.html };
 }
 
 /**

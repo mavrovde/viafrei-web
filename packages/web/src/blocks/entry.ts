@@ -33,6 +33,20 @@ export type Situation = {
   readonly headline: string;
   readonly description: string | null;
   readonly textLanguage: string;
+  /**
+   * Release A: on a page asked in another language than German, whether headline and description are in it (`done`),
+   * still German while the API's translation is being made (`pending`), or German for good (`none`). Absent: as `done`.
+   */
+  readonly translation?: "done" | "pending" | "none";
+  /**
+   * The API's translation of `description` into the page's language (`MessageTranslation`): present only on a page in
+   * another language than German when the licence permits; `pending` while it is made, `none` when it never will be.
+   */
+  readonly descriptionTranslation?: MessageTranslation | null;
+  /** The road the situation is on ("A3", "B9"); null or absent off a numbered road. */
+  readonly road?: string | null;
+  /** The platform's stable key of the event (`source:sourceId#sourceKey`); null for a situation of no such record. */
+  readonly eventKey?: string | null;
   readonly blocked: boolean;
   readonly closureScope: "ramp" | "carriageway" | null;
   readonly position: {
@@ -41,13 +55,24 @@ export type Situation = {
     /** The junctions' numbers in the BASt register. */
     readonly junctionFromNumber?: string | null;
     readonly junctionToNumber?: string | null;
+    /** What each junction is (interchange, triangle, junction): the API names it bare, its type word comes from here. */
+    readonly junctionFromKind?: string | null;
+    readonly junctionToKind?: string | null;
   } | null;
   readonly sourceFamily: string;
+  /**
+   * Release B: the Autobahn GmbH list a situation comes from — `warning`, `roadworks`, `closure`, `closure_entry_exit`
+   * (an open enumeration); null for another publisher, absent while the API does not state it.
+   */
+  readonly autobahnList?: string | null;
   /** The Land's two-digit code. */
   readonly state?: string | null;
   /** The nearest town, with its slug for the place page. */
   readonly town?: { readonly name: string; readonly slug: string | null } | null;
 };
+
+/** viafrei-api's `MessageTranslation`: a publisher's text in the page's language, `machine` when the engine made it. */
+export type MessageTranslation = { readonly language: string; readonly machine: boolean; readonly state: "done" | "pending" | "none"; readonly text: string | null };
 
 export type EntryInput = {
   readonly situation: Situation;
@@ -57,6 +82,8 @@ export type EntryInput = {
   readonly id?: string;
   /** The what line in a card's own words (a roadworks row's published title), instead of the kind. */
   readonly what?: string;
+  /** The wording line already written (a road card's message text, `messageTextHtml`), instead of `wordingHtml`. */
+  readonly wordingHtml?: string;
   /** Leave the publisher's wording out (a card that says it in its own detail line). */
   readonly wordingHidden?: boolean;
   /** Extra HTML after the lines (a card's detail, as the main app's motorway jam rows carry). */
@@ -66,6 +93,7 @@ export type EntryInput = {
 };
 
 const name = (n: string): string => `<span translate="no">${esc(n)}</span>`;
+import { junctionNameHtml, wholeJunction } from "./junction-name.js";
 
 /** A template with HTML slots: the template escaped, the slots put in as given. */
 function fillHtml(template: string, slots: Readonly<Record<string, string>>): string {
@@ -85,19 +113,24 @@ export function whereHtml(lang: Lang, s: Situation, junctionHref: EntryInput["ju
   const b = p?.junctionTo ?? null;
   // two equal numbers say nothing (the register numbers an exit and its interchange alike): the pair is named bare
   const bare = (p?.junctionFromNumber ?? null) !== null && p?.junctionFromNumber === p?.junctionToNumber;
-  const plain = (n: string, no: string | null | undefined): string => (bare || no === null || no === undefined || no === "" ? name(n) : `${name(n)} (${name(no)})`);
+  // a junction named whole ("AS Köln-Mülheim") in the page's own words (#449): the type word never stands on a translated page
+  // (0.11.7's `junctionNamed`): its type word from the kind the API states beside the bare name, then its number
+  const plain = (n: string, no: string | null | undefined, kind: string | null | undefined): string => {
+    const whole = junctionNameHtml(lang, wholeJunction({ name: n, kind: kind ?? null }));
+    return bare || no === null || no === undefined || no === "" ? whole : `${whole} (${name(no)})`;
+  };
   // on a road page, today's row links the junction to its exit page
-  const named = (n: string, no: string | null | undefined): string => {
+  const named = (n: string, no: string | null | undefined, kind: string | null | undefined): string => {
     const href = junctionHref?.(n, no) ?? null;
-    return href === null ? plain(n, no) : `<a href="${esc(href)}">${plain(n, no)}</a>`;
+    return href === null ? plain(n, no, kind) : `<a href="${esc(href)}">${plain(n, no, kind)}</a>`;
   };
   const head =
     a !== null && b !== null && a !== b
-      ? fillHtml(c.where.between, { a: named(a, p?.junctionFromNumber), b: named(b, p?.junctionToNumber) })
+      ? fillHtml(c.where.between, { a: named(a, p?.junctionFromNumber, p?.junctionFromKind), b: named(b, p?.junctionToNumber, p?.junctionToKind) })
       : a !== null
-        ? fillHtml(c.where.at, { a: named(a, p?.junctionFromNumber) })
+        ? fillHtml(c.where.at, { a: named(a, p?.junctionFromNumber, p?.junctionFromKind) })
         : b !== null
-          ? fillHtml(c.where.at, { a: named(b, p?.junctionToNumber) })
+          ? fillHtml(c.where.at, { a: named(b, p?.junctionToNumber, p?.junctionToKind) })
           : "";
   const town = s.town === null || s.town === undefined ? "" : fillHtml(c.where.near, { town: s.town.slug === null ? name(s.town.name) : `<a href="/${lang}/${ROUTE_WORDS.place}/${esc(s.town.slug)}">${name(s.town.name)}</a>` });
   const land = s.state === null || s.state === undefined ? "" : esc((c.lands as Readonly<Record<string, string>>)[s.state] ?? "");
@@ -170,13 +203,117 @@ export const whatText = (lang: Lang, s: Situation): string => {
   return kinds[s.kind] ?? BLOCKS_COPY[lang].entries.kinds.other;
 };
 
-/** The publisher's wording, quoted once: its headline and text, German on a translated page. */
+/**
+ * The publisher's wording, quoted once: its headline and text. A German text is never printed on a page in another
+ * language (#449, one language per page; today's `messageTextHtml`, #1031): the line says the text is German only,
+ * and "translation pending" while the API's translation is being made.
+ */
 export function wordingHtml(lang: Lang, s: Situation): string {
   const words = [s.headline, s.description ?? ""].map((x) => x.trim()).filter((x) => x !== "");
   const text = [...new Set(words)].join(" — ");
   if (text === "") return "";
+  if (lang !== "de" && s.textLanguage === "de") {
+    const c = BLOCKS_COPY[lang].entries;
+    return `${esc(c.wording)}: ${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}`;
+  }
   const other = s.textLanguage !== lang ? ` lang="${esc(s.textLanguage)}"` : "";
-  return `${esc(BLOCKS_COPY[lang].entries.wording)}: <q${other}>${esc(text)}</q>`;
+  return `${esc(BLOCKS_COPY[lang].entries.wording)}: <q${other}>${esc(text)}</q>${translationNoteHtml(lang, s)}`;
+}
+
+/**
+ * The note beside a publisher's German text on a page in another language (as the digest printed it): "Text only in
+ * German", and "translation pending" while the API's translation is being made. Nothing on the German page or for a
+ * translated text.
+ */
+export function translationNoteHtml(lang: Lang, s: Pick<Situation, "translation" | "textLanguage">): string {
+  if (lang === "de" || s.textLanguage === lang || (s.translation !== "pending" && s.translation !== "none")) return "";
+  const c = BLOCKS_COPY[lang].entries;
+  return ` <small class="entry__lang">${esc(c.germanOnlyText)}${s.translation === "pending" ? ` · ${esc(c.translationPending)}` : ""}</small>`;
+}
+
+/** A message text longer than this is folded after its first sentence (three lines on a phone; the digest's rule). */
+export const MESSAGE_FOLD_CHARS = 180;
+
+/** A message text on one line: its runs of white space one space. */
+const noteText = (t: string): string => t.replace(/\s+/gu, " ").trim();
+
+/** The first sentence of a text, or its first `MESSAGE_FOLD_CHARS` characters cut at a word when no sentence ends there. */
+export function firstSentence(text: string): string {
+  const m = /^.{20,}?[.!?](?=\s+\p{Lu})/u.exec(text);
+  if (m !== null && m[0].length <= MESSAGE_FOLD_CHARS) return m[0];
+  return text.slice(0, MESSAGE_FOLD_CHARS).replace(/\s+\S*$/u, "");
+}
+
+/** A disclosure inside a card: the summary a full-size target, the body what it hides. */
+const more = (summary: string, body: string): string =>
+  `<details class="pcard__more"><summary class="pcard__moresum">${summary}</summary><div class="pcard__morebody">${body}</div></details>`;
+
+/**
+ * A message's anchor on the page (#1031, prod web 0.11.7's `messageAnchor`): `m-` and eight hex digits of FNV-1a over
+ * the event's stable key, the same on the German page and on every other, so "Original (German) →" lands on the same
+ * message there whatever the rows' order.
+ */
+export function messageAnchor(key: string): string {
+  let h = 0x811c9dc5;
+  for (const ch of key) {
+    h ^= ch.codePointAt(0) ?? 0;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `m-${h.toString(16).padStart(8, "0")}`;
+}
+
+/**
+ * A traffic message's own text as the road card's wording line (prod web 0.11.7's digest road card, #1031), its line
+ * and the fold below the entry:
+ *
+ *  - German page: the publisher's description whole (the headline stays in the row's what line); a description past
+ *    `MESSAGE_FOLD_CHARS` shows its first sentence and folds the whole behind "Ganzer Text".
+ *  - Any other page: never the German words. With the API's translation (`done`) the line says "Automatic translation",
+ *    quotes it (a long one folded like the German) and links "Original (German) →", the same row on the German page;
+ *    without one it says the text is German only, linked the same way, and "translation pending" while it is made.
+ *    Each link is named for its row (its road, else its kind), the arrow hidden from the accessible name.
+ *
+ * Null when the situation carries no description (its entry then keeps the shared wording line).
+ */
+export function messageTextHtml(lang: Lang, s: Pick<Situation, "description" | "descriptionTranslation" | "road" | "kind">, germanHref: string | null): { readonly line: string; readonly fold: string } | null {
+  const text = noteText(s.description ?? "");
+  if (text === "") return null;
+  const c = BLOCKS_COPY[lang].entries;
+  if (lang === "de") {
+    if (text.length <= MESSAGE_FOLD_CHARS) return { line: `${esc(c.wording)}: <q>${esc(text)}</q>`, fold: "" };
+    return { line: `${esc(c.wording)}: <q>${esc(firstSentence(text))} …</q>`, fold: more(esc(c.fullText), `<q>${esc(text)}</q>`) };
+  }
+  const row = (s.road ?? "").trim() !== "" ? (s.road ?? "").trim() : whatText(lang, s as Situation);
+  const arrow = ' <span aria-hidden="true">→</span>';
+  const linked = (label: string): string =>
+    germanHref === null ? esc(label) : `<a href="${esc(germanHref)}" hreflang="de" aria-label="${esc(`${label}: ${row}`)}">${esc(label)}${arrow}</a>`;
+  const tr = s.descriptionTranslation ?? null;
+  const t = tr?.state === "done" ? noteText(tr.text ?? "") : "";
+  if (t !== "") {
+    const original = `<span class="entry__original">${linked(c.originalGerman)}</span>`;
+    const label = `<span class="entry__machine">${esc(c.autoTranslation)}</span>`;
+    if (t.length <= MESSAGE_FOLD_CHARS) return { line: `${label}: <q lang="${lang}">${esc(t)}</q> · ${original}`, fold: "" };
+    return { line: `${label}: <q lang="${lang}">${esc(firstSentence(t))} …</q> · ${original}`, fold: more(esc(c.fullText), `<q lang="${lang}">${esc(t)}</q>`) };
+  }
+  const pending = tr?.state === "pending" ? ` · <span class="entry__pending">${esc(c.translationPending)}</span>` : "";
+  return { line: `${esc(c.wording)}: ${linked(c.germanOnlyText)}${pending}`, fold: "" };
+}
+
+/** The credit of the translation engine's models (CC BY 4.0), said under a list that shows one of its texts. */
+export const OPUS_MT_CREDIT = "Opus-MT, Helsinki-NLP (Tiedemann, Thottingal)";
+
+/**
+ * The note under a road card that shows a translated message (#1031 part 2): ours, automatic, the German binding, and,
+ * when the engine made a text, the models' credit (CC BY 4.0). Null on the German page or with no translated row.
+ */
+export function translatedNoteHtml(lang: Lang, rows: readonly Pick<Situation, "descriptionTranslation">[]): string | null {
+  if (lang === "de") return null;
+  const done = rows.map((s) => s.descriptionTranslation ?? null).filter((t): t is MessageTranslation => t?.state === "done" && (t.text ?? "").trim() !== "");
+  if (done.length === 0) return null;
+  const credit = done.some((t) => t.machine)
+    ? ` <span translate="no" lang="en">${esc(OPUS_MT_CREDIT)}</span> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>)`
+    : "";
+  return `${esc(BLOCKS_COPY[lang].entries.translatedNote)}${credit}`;
 }
 
 /** The map link of the situation's point, or nothing when it has none (or one outside Germany's box). */
@@ -189,7 +326,8 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
   const s = input.situation;
   const c = BLOCKS_COPY[lang].entries;
   const line = (open: string, html: string): string => (html === "" ? "" : `${open}${html}</span>`);
-  const sources = input.sources.length === 0 ? "" : esc(fill(c.sources, { list: input.sources.join(", ") }));
+  // the publishers' names as every publisher name on the site: proper names a page does not translate
+  const sources = input.sources.length === 0 ? "" : fillHtml(c.sources, { list: input.sources.map(name).join(", ") });
   const src = [sources, mapHtml(lang, s)].filter((x) => x !== "").join(" · ");
   return (
     `<div class="entry"${input.id === undefined ? "" : ` id="${esc(input.id)}"`}>` +
@@ -200,7 +338,7 @@ export function entryHtml(lang: Lang, input: EntryInput, now: Date): string {
     line('<span class="entry__l entry__what">', esc(input.what ?? whatText(lang, s))) +
     line('<span class="entry__l entry__src">', src) +
     line('<span class="entry__l">', delayText(lang, s)) +
-    line('<span class="entry__l entry__wording">', input.wordingHidden === true ? "" : wordingHtml(lang, s)) +
+    line('<span class="entry__l entry__wording">', input.wordingHidden === true ? "" : (input.wordingHtml ?? wordingHtml(lang, s))) +
     (input.tail ?? "") +
     `</div>`
   );

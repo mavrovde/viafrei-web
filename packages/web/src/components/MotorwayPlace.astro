@@ -133,8 +133,8 @@ const labels = {
         var zo = document.querySelector("#motorway-around .mwz__out");
         var a = finer(r), b = coarser(r);
         // aria-disabled, not disabled: an end button stays focusable, so a keyboard user's focus survives the last step
-        if (zi) { zi.setAttribute("aria-disabled", String(a === null)); zi.setAttribute("aria-label", a === null ? zinEnd : zin.replace("{r}", String(a))); zi.title = zi.getAttribute("aria-label"); }
-        if (zo) { zo.setAttribute("aria-disabled", String(b === null)); zo.setAttribute("aria-label", b === null ? zoutEnd : zout.replace("{r}", String(b))); zo.title = zo.getAttribute("aria-label"); }
+        if (zi) { zi.setAttribute("aria-disabled", String(a === null)); zi.setAttribute("aria-label", a === null ? zinEnd : zin.replace("{r}", function () { return String(a); })); zi.title = zi.getAttribute("aria-label"); }
+        if (zo) { zo.setAttribute("aria-disabled", String(b === null)); zo.setAttribute("aria-label", b === null ? zoutEnd : zout.replace("{r}", function () { return String(b); })); zo.title = zo.getAttribute("aria-label"); }
       }
       function mark(r) {
         shownR = r;

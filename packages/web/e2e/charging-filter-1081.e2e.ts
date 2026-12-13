@@ -1,7 +1,6 @@
 /**
- * #1081 (2.5.8), the browser layer of the charging filter, against the BUILT shell and the REAL digest renderer over
- * the fixture (`real-digest.ts`, whose charging reads are functions of their parameters and apply ingest's own rule,
- * `siteUnderFilter`) — no database, no network. Every wait is bounded at 2 s.
+ * #1081 (2.5.8), the browser layer of the charging filter, against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's
+ * answers over HTTP) — no database, no network. Every wait is bounded at 2 s.
  *
  *  - D1/D9, JavaScript off: the bar is a GET form; its submit puts the choice in the address (`ev_kw`), the page says
  *    what the filter kept, is `noindex, noarchive` and its canonical is the unfiltered page;
@@ -9,7 +8,8 @@
  *    box, and the count is in a polite live region ("N von M");
  *  - C2: a filter nothing in the circle matches names the filters and offers the way back, which leads to the
  *    unfiltered card;
- *  - C7: the pager continues the FILTERED list to its end, never an unfiltered row (a digest page size of 1);
+ *  - C7: the filtered card holds the FILTERED list to its end, never an unfiltered row (the API's card carries its whole
+ *    list; any link continuing it keeps the choice);
  *  - the station page's charging card carries the same bar, and a filtered station page is `noindex, follow, noarchive`.
  */
 import type { ChildProcess } from "node:child_process";
@@ -17,7 +17,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { placePath } from "../src/site/places.js";
 import { stationPath } from "../src/site/stations.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 /** #1176: on a phone a place's cards after the first (a station's area: every card) are folded; a person opens a card's fold first. */
@@ -40,14 +40,14 @@ const NOT_FAST = "Parkhaus Cäcilienstraße";
 let browser: Browser;
 let shell: ChildProcess | undefined;
 let paged: ChildProcess | undefined;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
-let pagedDigest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
+let pagedApi: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  [digest, pagedDigest] = await Promise.all([startRealDigest(), startRealDigest({ pageSize: 1 })]);
+  [api, pagedApi] = await Promise.all([startApiStandIn(), startApiStandIn()]);
   [shell, paged] = await Promise.all([
-    startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" }),
-    startShell(PAGED_PORT, { DIGEST_URL: pagedDigest.url, WEB_TILE_TIMEOUT_MS: "2000" }),
+    startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" }),
+    startShell(PAGED_PORT, { VIAFREI_API_URL: pagedApi.url, WEB_TILE_TIMEOUT_MS: "2000" }),
   ]);
   browser = await chromium.launch();
   // a first render warms the shell and the digest's caches, so no test meets a card still loading (and swapped in place)
@@ -57,12 +57,12 @@ afterAll(async () => {
   await browser?.close();
   shell?.kill();
   paged?.kill();
-  await Promise.all([digest?.close(), pagedDigest?.close()]);
+  await Promise.all([api?.close(), pagedApi?.close()]);
 });
 
 const card = "#pcard-charging";
 const names = (page: Page): Promise<string[]> =>
-  page.locator(`${card} li:has(> [id]) .evst__head strong`).evaluateAll((xs) => xs.map((x) => (x.textContent ?? "").trim()));
+  page.locator(`${card} li[id^="charging-r"] .evst__head strong`).evaluateAll((xs) => xs.map((x) => (x.textContent ?? "").trim()));
 const robots = (page: Page): Promise<string | null> => page.locator('meta[name="robots"]').getAttribute("content");
 const canonical = (page: Page): Promise<string | null> => page.locator('link[rel="canonical"]').getAttribute("href");
 
@@ -137,28 +137,19 @@ describe("#1081 the charging filter in a browser", () => {
   });
 
   for (const js of [true, false]) {
-    it(`C7, JavaScript ${js ? "on" : "off"}: the pager continues the filtered list to its end and shows no unfiltered row`, async () => {
+    // the API's card carries its whole list (no pager since the place cards read viafrei-api): the promise is the same —
+    // the filtered card holds the whole filtered list and never an unfiltered row, and no link leaves the filter
+    it(`C7, JavaScript ${js ? "on" : "off"}: the filtered card holds the filtered list to its end and shows no unfiltered row`, async () => {
       const ctx = await browser.newContext({ viewport: PHONE, javaScriptEnabled: js });
       ctx.setDefaultTimeout(2_000);
       const page = await ctx.newPage();
       await page.goto(`${PAGED}${PLACE}?ev_kw=fast`);
       await unfold(page);
-      expect(await names(page)).toEqual(FAST.slice(0, 1));
-      for (let i = 0; i < 4 && (await page.locator(`${card} .pager__end`).count()) === 0; i++) {
-        const before = (await names(page)).length;
-        const fold = page.locator(`${card} details.pager:not([open]) > summary`).last();
-        if (js) {
-          await fold.click();
-          await page.waitForFunction(([sel, n]) => document.querySelectorAll(sel).length > n, [`${card} li:has(> [id])`, before] as const, { timeout: 2_000 });
-        } else {
-          const link = page.locator(`${card} details.pager a[rel="nofollow"]`).last();
-          await fold.click();
-          await Promise.all([page.waitForURL(() => true, { timeout: 2_000, waitUntil: "domcontentloaded" }), link.click()]);
-          expect(new URL(page.url()).searchParams.get("ev_kw")).toBe("fast");
-        }
-      }
-      expect(await page.locator(`${card} .pager__end`).count()).toBe(1);
       expect(await names(page)).toEqual(FAST);
+      expect((await page.locator(card).innerText()).includes(NOT_FAST)).toBe(false);
+      // any link that continues the card's list keeps the choice
+      const more = await page.locator(`${card} details.pager a[rel="nofollow"]`).evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+      for (const href of more) expect(new URL(href).searchParams.get("ev_kw")).toBe("fast");
       await ctx.close();
     });
   }

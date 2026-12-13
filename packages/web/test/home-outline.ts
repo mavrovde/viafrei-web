@@ -1,7 +1,7 @@
 /**
  * The home's outline as a reader sees it, from the rendered page: every heading (h1 to h4) in page order, its id
  * and its text with figures replaced by `#`, and the panels of "Deutschland jetzt" (`#now`) in page order. Shared by
- * the recorder of today's outline (`scripts/record-todays-home-outline.sh`) and the API path's parity test
+ * the recorder of the frozen outline (retired with the digest path) and the API path's parity test
  * (`home-parity.test.ts`), so both read a page the same way. Not a test file.
  */
 import { all, elements, parse, text } from "@viafrei/design/testing";

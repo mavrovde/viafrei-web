@@ -1,6 +1,5 @@
 /**
- * #1193 against the BUILT shell and the REAL digest (`startRealDigest({ lorry: "sevas" })`: SEVAS's lorry restrictions
- * around the place): the road card printed SEVAS's credit line twice, one under the other — inside its lorry block and
+ * #1193 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP): the road card printed SEVAS's credit line twice, one under the other — inside its lorry block and
  * again in the card's footer — on a phone (390 px), folded, in German and English. Each register line is on the card
  * once: in the DOM a phone renders with the card folded, and with its fold opened; and the fold's
  * "Quellen" line names the publisher once (FS3), and so does the opened card's short sources line (#1120). The line
@@ -10,7 +9,7 @@ import type { ChildProcess } from "node:child_process";
 import { LICENCE_CATALOGUE } from "@viafrei/ingest";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8973;
@@ -18,17 +17,17 @@ const BASE = `http://127.0.0.1:${String(PORT)}`;
 const SEVAS_LINE = LICENCE_CATALOGUE["lorry_sevas_nrw"]?.attribution ?? "";
 let browser: Browser;
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest({ lorry: "sevas" });
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const times = (s: string, needle: string): number => s.split(needle).length - 1;

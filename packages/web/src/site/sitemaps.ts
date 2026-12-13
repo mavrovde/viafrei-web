@@ -43,6 +43,7 @@ import { motorwayExitPath, motorwayPath } from "./motorways.js";
 import { stationPath } from "./stations.js";
 import { roadPath } from "./roads.js";
 import { statePath } from "./states.js";
+import { codeUnitOrder } from "../lib/text-scan.js";
 
 /** #49: the languages a sitemap lists — de and en; every other language's sitemap is retired. */
 export const SITEMAP_LANGS: readonly Lang[] = ["de", "en"];
@@ -136,7 +137,7 @@ export function statesLangXml(lang: Lang, states: readonly { readonly slug: stri
 }
 
 /** The newest of some days, or null when none is known. */
-export const newestDay = (days: readonly (string | null)[]): string | null => days.filter((d): d is string => d !== null).sort().at(-1) ?? null;
+export const newestDay = (days: readonly (string | null)[]): string | null => days.filter((d): d is string => d !== null).sort(codeUnitOrder).at(-1) ?? null;
 
 /** A sitemap index: each file with the newest lastmod of what it lists. */
 export function sitemapIndexXml(files: readonly { readonly path: `/${string}`; readonly lastmod: string | null }[]): string {

@@ -19,14 +19,15 @@ export const PENDING_GET_OPERATIONS = {} as const;
  * `test/api-mock.test.ts` holds each added name to the proposals and fails once the released document declares it.
  */
 export const PENDING_GET_PARAMETERS = {} as const;
-/** The proposed names of `PENDING_GET_PARAMETERS`, by operation id (none since the contract at ecee25e5). */
+/** The proposed names of `PENDING_GET_PARAMETERS`, by operation id. */
 export const PROPOSED_QUERY: Readonly<Record<string, readonly string[]>> = {};
 
 /**
  * Released operations whose path parameter the site proposes should also take a record's stable key
  * (`api-proposed.json`, `x-proposed-parameters`). None is pending: since the contract at ecee25e5 `getPlaceOverview.placeId`
  * takes `koeln`, `getStationPage`, `listStationDepartures` and `listStationFacilities` take `koeln-hbf`, and
- * `getChargingSite.chargingId` the site's slug, so each one's 404 is the 404 page. Until the API releases one, its 404 for a key says "this
+ * `getChargingSite.chargingId` the site's slug, and since the release-A contract (2.10.2-25-gb6025d7b)
+ * `getFuelStation.fuelId` the fuel station page's slug, so each one's 404 is the 404 page. Until the API releases one, its 404 for a key says "this
  * API does not take keys yet", not "no such record": a page reads it as unavailable (503), never as the 404 page that
  * would tell an index the page is gone. `test/api-mock.test.ts` holds this list equal to those proposals; once the
  * released document takes the key, the proposal and its entry here are deleted and the 404 is the 404 page again.

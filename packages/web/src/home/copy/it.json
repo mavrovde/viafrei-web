@@ -129,7 +129,8 @@
     "places.carparks": "Parcheggi multipiano e P+R in città",
     "tile.withheld": "non disponibile",
     "tile.withheldNote": "La licenza di questa fonte non ci consente ora di mostrare nulla qui, quindi non mostriamo nulla.",
-    "tile.timeoutNote": "Questa fonte non ha risposto in tempo. Preferiamo non mostrare nulla piuttosto che un dato vecchio come nuovo."
+    "tile.timeoutNote": "Questa fonte non ha risposto in tempo. Preferiamo non mostrare nulla piuttosto che un dato vecchio come nuovo.",
+    "parking.hamburgNote": "Posti liberi nei parcheggi di Amburgo: l’editore precisa {quote} — questi dati in tempo reale non sono verificati."
   },
   "cityNames": {
     "berlin": "Berlino",

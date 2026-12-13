@@ -2,7 +2,7 @@
  * #1001 (owner 2026-10-24: "It should be clear that it will work only with
  * ViaFrei connected"): every example answer the site renders carries EXACTLY
  * ONE "works only with ViaFrei connected" note, read from the browser against
- * the BUILT shell, the REAL digest (the A7 at production's size) and a
+ * the BUILT shell, the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP) (the A7 at production's size) and a
  * stand-in for the MCP listener serving production's recorded answers — the
  * home, a place page, a motorway page, the examples, connect and business
  * pages, in German and in English.
@@ -29,9 +29,6 @@
  * breaks inside the host.
  */
 import type { ChildProcess } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Result } from "axe-core";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
@@ -40,10 +37,10 @@ import { connectClients } from "../src/site/connect-clients.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { pathFor } from "../src/site/pages.js";
 import { placePath } from "../src/site/places.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
+import { EXAMPLES_FIRST_PASS_ENV, examplesHeld, startMcpStub } from "../test/mcp-stub.js";
 import { startShell } from "./server.js";
 import { gotoSettled } from "./settle.js";
-import { withAsks } from "./asks-stub.js";
 
 const PORT = 8851;
 const TAG_PORT = 8852;
@@ -52,45 +49,26 @@ const TAGGED = `http://127.0.0.1:${String(TAG_PORT)}`;
 /** A person's browser: a crawler (the headless default user agent) is asked nothing on a place page. */
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const ID = { IMPRESSUM_NAME: "Note Probe", IMPRESSUM_STREET: "Probeweg 6", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "note@example.invalid" };
-const KOELN = "ags:05315000";
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
-let mcp: { url: string; close(): Promise<void> };
-
-/** The MCP listener's stand-in: production's recorded site answers, and one local answer for Köln's place cards. */
-async function startMcpStub(): Promise<{ url: string; close(): Promise<void> }> {
-  const recorded = JSON.parse(readFileSync(new URL("../test/fixtures/asks.json", import.meta.url), "utf8")) as { examples: { askedAt: string; projection: { asOf: string } }[] };
-  const server = createServer((req, res) => {
-    const url = new URL(req.url ?? "/", "stub:/");
-    const at = new Date(Date.now() - 4 * 60_000).toISOString();
-    if (url.pathname === "/internal/examples") {
-      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ examples: recorded.examples.map((e) => ({ ...e, askedAt: at, projection: { ...e.projection, asOf: at } })) }));
-      return;
-    }
-    if (url.pathname === "/internal/examples/local" && url.searchParams.get("at") === KOELN) {
-      const parking = { key: "parking", tool: "find_parking", askedAt: at, projection: { variant: "unpublished", values: {}, names: { place: "Köln" }, asOf: at, attribution: "Parkhäuser: Stadt Köln", sources: ["koeln_parkhaeuser"] } };
-      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ answers: [parking] }));
-      return;
-    }
-    res.writeHead(404, { "content-type": "application/json" }).end("{}");
-  });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
-  return { url: `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`, close: () => new Promise<void>((r) => server.close(() => r())) };
-}
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
+let mcp: Awaited<ReturnType<typeof startMcpStub>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
+  api = await startApiStandIn();
   mcp = await startMcpStub();
-  shells.push(await startShell(PORT, { ...ID, DIGEST_URL: (await withAsks(digest.url, mcp.url)).url, WEB_TILE_TIMEOUT_MS: "2000" }));
-  shells.push(await startShell(TAG_PORT, { ...ID, DIGEST_URL: (await withAsks(digest.url, mcp.url)).url, WEB_TILE_TIMEOUT_MS: "2000", GOOGLE_TAG: "G-0" }));
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", ...EXAMPLES_FIRST_PASS_ENV }));
+  shells.push(await startShell(TAG_PORT, { ...ID, VIAFREI_API_URL: api.url, WEB_MCP_URL: mcp.url, WEB_TILE_TIMEOUT_MS: "2000", GOOGLE_TAG: "G-0", ...EXAMPLES_FIRST_PASS_ENV }));
+  // each shell holds the examples from its first pass on, as a running site does
+  await examplesHeld(BASE, mcp);
+  await examplesHeld(TAGGED, mcp);
   browser = await chromium.launch();
-});
+}, 40_000);
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();
-  await digest?.close();
+  await api?.close();
   await mcp?.close();
 });
 

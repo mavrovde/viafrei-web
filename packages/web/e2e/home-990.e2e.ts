@@ -1,5 +1,5 @@
 /**
- * #990 against the REAL built shell, a stand-in digest answering every tile, fact and the motorway panel, and the
+ * #990 against the REAL built shell, an API stand-in answering every tile, fact and the motorway panel, and the
  * assistant-answers stub: the h1 is the first heading of <main>; every national figure is inside "Deutschland jetzt"
  * and nowhere else; each domain is ONE group there and the moments carry no tile; the blocks stand in HOME_BLOCKS
  * order; at 375, 768, 1280 and 1600 px no grid of the band has an empty cell or an empty column; the render-then-fill
@@ -9,8 +9,8 @@ import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startShell } from "./server.js";
-import { startStubDigest } from "./stub-digest.js";
-import { startAsksStub, withAsks } from "./asks-stub.js";
+import { startApiStandIn } from "./api-stand-in.js";
+import { startMcpStub } from "../test/mcp-stub.js";
 import { EMBEDDED_TILES, FACTS } from "../src/lib/tiles.js";
 import { TILE_SHOW_BY_MS } from "../src/lib/fill.js";
 import { HOME_BLOCKS } from "../src/site/pages.js";
@@ -19,13 +19,13 @@ const PORT = 8903;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 let browser: Browser;
 let shell: ChildProcess;
-let stub: Awaited<ReturnType<typeof startStubDigest>>;
-let asks: Awaited<ReturnType<typeof startAsksStub>>;
+let stub: Awaited<ReturnType<typeof startApiStandIn>>;
+let asks: Awaited<ReturnType<typeof startMcpStub>>;
 
 beforeAll(async () => {
-  stub = await startStubDigest();
-  asks = await startAsksStub();
-  shell = await startShell(PORT, { DIGEST_URL: (await withAsks(stub.url, asks.url)).url, WEB_TILE_TIMEOUT_MS: "2000" });
+  stub = await startApiStandIn();
+  asks = await startMcpStub();
+  shell = await startShell(PORT, { VIAFREI_API_URL: stub.url, WEB_MCP_URL: asks.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
@@ -60,7 +60,8 @@ describe("#990: the home, one topic in one place", () => {
         const headings = Array.from(main?.querySelectorAll("h1, h2, h3, h4, h5, h6") ?? []).filter((h) => (h as HTMLElement).offsetParent !== null || h.closest("details") !== null);
         const panels = Array.from(document.querySelectorAll('section[id^="tile-"], section[id^="fact-"], #motorway-top')).map((e) => ({
           id: e.id,
-          group: e.closest(".now__group")?.id ?? null,
+          // #1180: on a desktop the wide lists (the motorway list) stand in the heat strip beside the groups
+          group: e.closest(".now__group")?.id ?? (e.closest("#desk-heat") === null ? null : "desk-heat"),
           inDay: e.closest("#day") !== null,
         }));
         const ids = ["hero", "place", "now", "start", "day", "news", "tools", "audience", "sources"].map((id) => {
@@ -79,11 +80,12 @@ describe("#990: the home, one topic in one place", () => {
       }
       expect(r.dayTiles).toBe(0);
       expect(r.groups).toEqual(["now-roads", "now-rail", "now-energy", "now-parking"]);
-      // the stand-in digest serves every tile and fact; the motorway panel is the real digest's (`motorway-2116.e2e.ts` places it in the roads group)
+      // the API stand-in serves every tile and fact; the motorway panel is the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)'s (`motorway-2116.e2e.ts` places it in the roads group)
       expect(Object.keys(DOMAIN).filter((id) => id !== "motorway-top" && !r.panels.some((p) => p.id === id))).toEqual([]);
       for (const p of r.panels) {
         expect(p.inDay, p.id).toBe(false);
-        expect(p.group, p.id).toBe(`now-${DOMAIN[p.id] ?? "?"}`);
+        if (p.id === "motorway-top") expect(["now-roads", "desk-heat"], p.id).toContain(p.group);
+        else expect(p.group, p.id).toBe(`now-${DOMAIN[p.id] ?? "?"}`);
       }
       // each national panel once
       expect(new Set(r.panels.map((p) => p.id)).size).toBe(r.panels.length);

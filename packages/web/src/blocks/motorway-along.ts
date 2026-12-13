@@ -22,6 +22,7 @@ import { creditsFor, listMore } from "./motorway-layers.js";
 import { distanceText } from "./place-fuel.js";
 import { numberFormat } from "../lib/intl-formats.js";
 import { TAGS } from "../lib/dates.js";
+import { junctionNameHtml } from "./junction-name.js";
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const arr = (v: unknown): readonly Record<string, unknown>[] => (Array.isArray(v) ? v.filter(isObj) : []);
@@ -71,9 +72,9 @@ const mapOf = (lang: Lang, v: unknown): string => {
 };
 
 /** A junction named as today's rows name it, linked to its row in the route ("Sausneskamp (1)"). */
-function junctionLinkHtml(j: AlongJunction): string {
+function junctionLinkHtml(lang: Lang, j: AlongJunction): string {
   const no = j.number === null ? "" : ` (${nameHtml(j.number)})`;
-  return `<a class="mw-in" href="#${esc(junctionAnchor(j))}">${nameHtml(j.name)}${no}</a>`;
+  return `<a class="mw-in" href="#${esc(junctionAnchor(j))}">${junctionNameHtml(lang, j.name)}${no}</a>`;
 }
 
 /** The where line of a row placed between two junctions (or at one), with its Land, as the page's entries write it. */
@@ -345,7 +346,7 @@ function lorryRowHtml(lang: Lang, where: string, what: string, hours: string, pu
 }
 
 /** The ODbL offer of the networks' derived databases (today's `lorryOfferHtml`), the Impressum linked. */
-function lorryOfferHtml(lang: Lang, dbs: readonly string[]): string {
+export function lorryOfferHtml(lang: Lang, dbs: readonly string[]): string {
   if (dbs.length === 0) return "";
   const l = BLOCKS_COPY[lang].mw.lorry;
   const link = `<a href="${esc(pathFor("impressum", lang))}">${esc(BLOCKS_COPY[lang].mw.parking.offerLink)}</a>`;
@@ -354,7 +355,7 @@ function lorryOfferHtml(lang: Lang, dbs: readonly string[]): string {
     dbs.length === 1
       ? fill(l.odblOffer, { db: dbs.join(""), link: "\u0000" })
       : fill(l.odblOfferMany, { dbs: `${dbs.slice(0, -1).map(q).join(", ")} ${l.and} ${dbs.slice(-1).map(q).join("")}`, link: "\u0000" });
-  return `<p class="tile__licence">${esc(text).replace("\u0000", link)}</p>`;
+  return `<p class="tile__licence">${esc(text).replace("\u0000", () => link)}</p>`;
 }
 
 /**
@@ -443,12 +444,14 @@ export function camerasCard(lang: Lang, r: BlockRead | null, now: Date): string 
   const c = BLOCKS_COPY[lang].mw;
   const rows = items.map((x, k) => {
     const j = junctionOf(x["junction"]);
-    const at = j === null ? esc(c.parking.along) : fillHtml(c.parking.at, { junction: junctionLinkHtml(j) });
+    const at = j === null ? esc(c.parking.along) : fillHtml(c.parking.at, { junction: junctionLinkHtml(lang, j) });
     return `<li id="mw-cam${String(k)}">${nameHtml(strOr(x["label"], ""))} · ${at}${mapOf(lang, x["location"])}</li>`;
   });
   const viewOn = str(p["viewOn"]);
-  const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${esc(c.cameras.viewOn)}</a>. `;
-  return cardHtml(lang, "cameras", c.cards.kind.cameras, rows.length, freshHtml(lang, r, now), listHtml(rows) + `<p class="motorway__note">${link}${esc(c.cameras.caveat)}</p>` + creditsFor(lang, r, new Set([CAMERA_FAMILY])));
+  // the portal's and the control centre's own names stay as their publisher writes them (#449): never translated
+  const named = (t: string): string => (lang === "de" ? esc(t) : esc(t).replace(/Verkehrsportal Hamburg|Verkehrsleitzentrale/gu, (m) => `<span translate="no">${m}</span>`));
+  const link = viewOn === null ? "" : `<a href="${esc(viewOn)}" rel="noopener noreferrer nofollow">${named(c.cameras.viewOn)}</a>. `;
+  return cardHtml(lang, "cameras", c.cards.kind.cameras, rows.length, freshHtml(lang, r, now), listHtml(rows) + `<p class="motorway__note">${link}${named(c.cameras.caveat)}</p>` + creditsFor(lang, r, new Set([CAMERA_FAMILY])));
 }
 
 /** Every card the along answer gives, in today's order: messages, bridges, detours, borders, then the lorry networks; the cameras stand with the layers. */

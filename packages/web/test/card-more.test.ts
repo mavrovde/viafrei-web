@@ -3,66 +3,22 @@
  * 409 (the summary version moved) passes through so the pager restarts, a body that is not a card list is 502, and
  * every answer is noindex; the pager script is the minified one and keeps its hooks.
  */
-import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
-import { CARD_MORE_HEADERS, cardMoreRoute, cardMoreTarget, cardPagerScript, carriesPager, placeOpenOf } from "../src/lib/card-more.js";
+import { CARD_MORE_HEADERS, cardMoreRoute, cardPagerScript, carriesPager, motorwayMoreAskOf, placeOpenOf } from "../src/lib/card-more.js";
+import { createApiCache } from "../src/api/cache.js";
+import { API_BASE, createApiMock } from "./api-mock.js";
 import { INLINE_SCRIPTS } from "../src/lib/inline-scripts.js";
-import { motorwayChoice } from "../src/lib/motorway.js";
 
-const o = { baseUrl: "http://digest:8791", timeoutMs: 1000 };
 const q = (s: string): URLSearchParams => new URLSearchParams(s);
+const api = () => ({ cache: createApiCache({ baseUrl: API_BASE, fetchImpl: createApiMock({ fields: "all" }).fetch, env: {} }), timeoutMs: 1000 });
 
-function stub(status: number, body = ""): { calls: string[]; fetchImpl: NonNullable<Parameters<typeof cardMoreRoute>[1]["fetchImpl"]> } {
-  const calls: string[] = [];
-  return {
-    calls,
-    fetchImpl: (url) => {
-      calls.push(url);
-      return Promise.resolve({ status, headers: { get: () => null }, text: () => Promise.resolve(body) });
-    },
-  };
-}
-
-describe("the card fragment route (#1061)", () => {
-  it("asks the digest for the card's next entries, pinned to the version", () => {
-    expect(cardMoreTarget(q("road=A3&card=roadworks&lang=de&from=13&v=42"), o)).toBe("http://digest:8791/internal/motorway/A3/more/roadworks?lang=de&from=13&v=42");
-  });
-
-  it("a negative, empty or non-numeric from is the start; a malformed road, card or language is refused", () => {
-    for (const f of ["-3", "", "abc", "0"]) expect(cardMoreTarget(q(`road=A3&card=roadworks&lang=de&from=${f}`), o), f).toContain("&from=1");
-    expect(cardMoreTarget(q("road=B3&card=roadworks&lang=de"), o)).toBeNull();
-    expect(cardMoreTarget(q("road=A3&card=../x&lang=de"), o)).toBeNull();
-    expect(cardMoreTarget(q("road=A3&card=roadworks&lang=xx"), o)).toBeNull();
-  });
-
-  it("200 with a card list: passed on, cached a minute, noindex", async () => {
-    const s = stub(200, '<ul class="pcard__list motorway__list"><li>x</li></ul>');
-    const r = await cardMoreRoute(new Request("https://viafrei.de/fragment/more?road=A3&card=roadworks&lang=de&from=13&v=1"), { ...o, fetchImpl: s.fetchImpl });
-    expect(r.status).toBe(200);
-    expect(r.headers.get("x-robots-tag")).toBe(CARD_MORE_HEADERS["X-Robots-Tag"]);
-    expect(r.headers.get("cache-control")).toBe("public, max-age=60");
-    expect(all(await r.text(), "li").map(text)).toEqual(["x"]);
-  });
-
-  it("409 passes through (the pager restarts), 404 stays 404, another body is 502, a bad request 400", async () => {
-    const req = new Request("https://viafrei.de/fragment/more?road=A3&card=roadworks&lang=de&from=13&v=1");
-    expect((await cardMoreRoute(req, { ...o, fetchImpl: stub(409).fetchImpl })).status).toBe(409);
-    expect((await cardMoreRoute(req, { ...o, fetchImpl: stub(404).fetchImpl })).status).toBe(404);
-    expect((await cardMoreRoute(req, { ...o, fetchImpl: stub(200, "<p>motorway unavailable</p>").fetchImpl })).status).toBe(502);
-    expect((await cardMoreRoute(req, { ...o, fetchImpl: stub(500).fetchImpl })).status).toBe(502);
-    expect((await cardMoreRoute(new Request("https://viafrei.de/fragment/more?road=A3"), { ...o, fetchImpl: stub(200).fetchImpl })).status).toBe(400);
-  });
-
-  it("the no-script ?<card>=N reaches the digest as a choice; ?roadworks=1 and other values do not", () => {
-    expect(motorwayChoice(q("roadworks=2"))).toContain("roadworks=2");
-    expect(motorwayChoice(q("roadworks=1"))).not.toContain("roadworks");
-    expect(motorwayChoice(q("roadworks=x"))).not.toContain("roadworks");
-  });
-
-  it("a place page's card (#1061 \"the same rules for the places pages also\"): its own digest route; a bad slug or card, or road and place together, refused", () => {
-    expect(cardMoreTarget(q("place=koeln&card=neighbours&lang=tr&from=13&v=4242"), o)).toBe("http://digest:8791/internal/place/koeln/neighbours?lang=tr&from=13&v=4242");
-    expect(cardMoreTarget(q("place=koeln&card=neighbours&lang=de&from=-1"), o)).toContain("&from=1");
-    for (const bad of ["place=K%C3%B6ln&card=neighbours&lang=de", "place=koeln&card=roadworks&lang=de", "place=koeln&road=A3&card=roads&lang=de", "place=../x&card=roads&lang=de", "card=roads&lang=de"]) expect(cardMoreTarget(q(bad), o), bad).toBeNull();
+describe("the card fragment route (#1061; rows #14 and #21 on viafrei-api)", () => {
+  it("a place card's page, or a motorway step without its list's length, is no request (400, no-store, noindex)", async () => {
+    for (const bad of ["road=A7&card=roadworks&lang=de&from=13", "place=koeln&card=neighbours&lang=de&from=13", "place=koeln&card=fuel&lang=de", "card=roads&lang=de"]) {
+      const r = await cardMoreRoute(new Request(`https://viafrei.de/fragment/more?${bad}`), api());
+      expect([r.status, r.headers.get("cache-control"), r.headers.get("x-robots-tag")], bad).toEqual([400, "no-store", "noindex, nofollow"]);
+    }
+    expect(CARD_MORE_HEADERS["Cache-Control"]).toBe("no-store");
   });
 
   it("a place page's no-script ?<card>=N is the digest's open=<card>:<N>; ?roads=1, a value or a card it does not know are nothing", () => {
@@ -76,5 +32,28 @@ describe("the card fragment route (#1061)", () => {
     for (const x of ["data-more", "toggle", "vf-pager-live", "aria-live", "focus", "location.reload"]) expect(INLINE_SCRIPTS.pager, x).toContain(x);
     expect(carriesPager('<details class="pcard__more pager" data-more="/x">')).toBe(true);
     expect(carriesPager('<details class="pcard__more">')).toBe(false);
+  });
+
+  it("#1061 a motorway step: the card, the road, the exit, the list's length and a row one past a whole page; anything else is no request", () => {
+    expect(motorwayMoreAskOf(q("card=parking&lang=de&road=A7&n=53&from=13"))).toEqual({ lang: "de", road: "A7", exit: null, kind: "parking", n: 53, from: 13 });
+    expect(motorwayMoreAskOf(q("card=roadworks&lang=en&road=A3&exit=exit-115-passau-nord&n=30&from=25"))).toMatchObject({ exit: "exit-115-passau-nord", from: 25 });
+    for (const bad of [
+      "card=parking&lang=de&road=A7&n=53&from=1",
+      "card=parking&lang=de&road=A7&n=53&from=14",
+      "card=parking&lang=de&road=A7&n=12&from=13",
+      "card=parking&lang=de&road=A7&from=13",
+      "card=parking&lang=xx&road=A7&n=53&from=13",
+      "card=parking&lang=de&road=a7&n=53&from=13",
+      "card=parking&lang=de&road=A7&exit=junk&n=53&from=13",
+      "card=neighbours&lang=de&road=A7&n=53&from=13",
+    ])
+      expect(motorwayMoreAskOf(q(bad)), bad).toBeNull();
+  });
+
+  it("#1061 a motorway step for a list whose length changed is a 409 (the script reloads); a card the page holds no list of a 404; both no-store, noindex", async () => {
+    const changed = await cardMoreRoute(new Request("https://viafrei.de/fragment/more?card=crossings&lang=de&road=A3&n=9999&from=13"), api());
+    expect([changed.status, changed.headers.get("cache-control"), changed.headers.get("x-robots-tag")]).toEqual([409, "no-store", "noindex, nofollow"]);
+    const none = await cardMoreRoute(new Request("https://viafrei.de/fragment/more?card=fuel&lang=de&road=A3&n=20&from=13"), api());
+    expect([none.status, none.headers.get("cache-control")]).toEqual([404, "no-store"]);
   });
 });

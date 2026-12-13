@@ -129,7 +129,8 @@
     "places.carparks": "Parkeringshuse og P+R i byer",
     "tile.withheld": "kan ikke vises",
     "tile.withheldNote": "Denne kildes licens tillader os lige nu ikke at vise noget her, så vi viser intet.",
-    "tile.timeoutNote": "Denne kilde svarede ikke i tide. Vi viser hellere intet end et gammelt tal som nyt."
+    "tile.timeoutNote": "Denne kilde svarede ikke i tide. Vi viser hellere intet end et gammelt tal som nyt.",
+    "parking.hamburgNote": "Ledige pladser i Hamborgs parkeringshuse: udgiveren oplyser {quote} — disse realtidsdata er ikke kontrolleret."
   },
   "cityNames": {
     "berlin": "Berlin",

@@ -1,5 +1,5 @@
 /**
- * The sitemaps from viafrei-api (viafrei-web#13, `WEB_API_SOURCES=sitemaps`): GET /v1/catalogue/{kind} (the proposal,
+ * The sitemaps from viafrei-api (viafrei-web#13): GET /v1/catalogue/{kind} (the proposal,
  * final, with its SYNTHETIC shape: no recorded answer exists) for the place, exit, station, road and Land files and the
  * index, and the recorded GET /v1/motorways for the motorway file. For the same input rows the API's path writes the
  * same files, byte for byte, as the digest's lists do. Every outcome: a list (several pages too), an empty one, a stale
@@ -12,13 +12,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { APIContext } from "astro";
 import { createApiCache } from "../src/api/cache.js";
 import { CATALOGUE_MAX_PAGES, CATALOGUE_RULE, SITEMAP_API_BUDGET_BYTES, SITEMAP_API_TIMEOUT_MS, clearHeldExits, clearSitemapApiCache, exitEntriesOf, exitListed, warmExitCatalogue, placeSlugsOf, readCatalogue, readIndexDays, readMotorwayRoads, roadEntriesOf, sitemapApiCache, stateEntriesOf, stationEntriesOf, type CatalogueRow, type SitemapCatalogueKind } from "../src/lib/sitemap-api.js";
-import { fetchExitRegister, fetchMotorwayList } from "../src/lib/motorway.js";
-import { fetchStationList } from "../src/lib/station.js";
-import { fetchRoadList } from "../src/lib/road-page.js";
-import { fetchStateList } from "../src/lib/state-page.js";
-import { fetchPlaceIndex } from "../src/lib/place.js";
 import { clearHeldSitemaps } from "../src/lib/sitemap-held.js";
-import { ALL_SITEMAPS, SITEMAP_LANGS, exitsLangXml, indexFiles, motorwaysLangXml, placesLangXml, roadsLangXml, sitemapIndexXml, stationsLangXml, statesLangXml } from "../src/site/sitemaps.js";
+import { ALL_SITEMAPS, indexFiles, sitemapIndexXml } from "../src/site/sitemaps.js";
 import { STATES } from "../src/site/states.js";
 import { robotsBody } from "../src/pages/robots.txt.js";
 import { GET as placesRoute } from "../src/pages/sitemap-places-[lang].xml.js";
@@ -47,28 +42,6 @@ const ROWS: Readonly<Record<SitemapCatalogueKind, readonly CatalogueRow[]>> = {
   // the catalogue's Länder by slug; the file lists them by their code, as the digest's list does
   states: [...STATES].sort((a, b) => a.slug.localeCompare(b.slug)).map((s, i) => ({ slug: s.slug, lastModified: `2026-11-${String(10 + i).padStart(2, "0")}T12:00:00.000Z` })),
 };
-/** The same rows as the digest's lists state them (its days: the exits' Berlin day, the others' UTC day). */
-const DIGEST: Readonly<Record<string, string>> = {
-  "/internal/motorway/exits": "A1\texit-1-hamburg-horn\t2026-12-01\nA1\texit-2-hamburg-billstedt\t-\nA7\texit-nesselwang\t2026-12-01\n",
-  "/internal/station/list": "aachen-hbf\t2026-11-30\tAachen Hbf\nkoeln-hbf\t2026-12-01\tKöln Hbf\n",
-  "/internal/road/list": "b51\t2026-11-01\nnw/l249\t2026-11-02\n",
-  "/internal/state/list": STATES.map((s) => `${s.slug}\t${ROWS.states.find((r) => r.slug === s.slug)?.lastModified?.slice(0, 10) ?? ""}\n`).join(""),
-};
-const ROADS = (snapshotOf<{ data: { road: string }[] }>("listMotorways")?.data ?? []).map((m) => m.road);
-const digestHtml = (path: string): string | null =>
-  path === "/internal/place/index"
-    ? `<ul class="place-index">${ROWS.places.map((p) => `<li><a href="/de/place/${p.slug}">${p.slug}</a></li>`).join("")}</ul>`
-    : path === "/internal/motorway/list"
-      ? `<ul class="motorway-list">${ROADS.map((r) => `<li><a href="/de/autobahn/${r.toLowerCase()}">${r}</a></li>`).join("")}</ul>`
-      : null;
-const digestFetch = (u: string): Promise<Response> => {
-  const path = new URL(u).pathname;
-  const html = digestHtml(path);
-  if (html !== null) return Promise.resolve(new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } }));
-  const text = DIGEST[path];
-  return Promise.resolve(text === undefined ? new Response(null, { status: 404 }) : new Response(text, { headers: { "content-type": "text/plain; charset=utf-8" } }));
-};
-const digest = { baseUrl: "http://digest.test", timeoutMs: 1000, fetchImpl: digestFetch };
 
 type Envelope = { data: { kind: string; total: number; items: CatalogueRow[] }; meta: Record<string, unknown> };
 /** The catalogue's answer in its proposed shape, `perPage` records a page behind an offset cursor. */
@@ -103,24 +76,6 @@ const must = <T,>(x: T | null | undefined): T => {
 };
 
 describe("the same input rows give the same files as the digest's lists", () => {
-  it.each(SITEMAP_LANGS)("%s: places, motorways, exits, stations, roads and Länder byte for byte", async (lang) => {
-    const { cache, m } = apiOf();
-    const places = must(placeSlugsOf(must(await readCatalogue(cache, "places"))));
-    expect(placesLangXml(lang, places)).toBe(placesLangXml(lang, must(await fetchPlaceIndex(digest)).map((p) => p.slug)));
-    expect(motorwaysLangXml(lang, must(await readMotorwayRoads(cache)))).toBe(motorwaysLangXml(lang, must(await fetchMotorwayList(digest))));
-    expect(exitsLangXml(lang, exitEntriesOf(must(await readCatalogue(cache, "exits"))))).toBe(exitsLangXml(lang, must(await fetchExitRegister(digest))));
-    expect(stationsLangXml(lang, must(stationEntriesOf(must(await readCatalogue(cache, "stations")))))).toBe(stationsLangXml(lang, must(await fetchStationList(digest))));
-    expect(roadsLangXml(lang, must(roadEntriesOf(must(await readCatalogue(cache, "roads")))))).toBe(roadsLangXml(lang, must(await fetchRoadList(digest))));
-    expect(statesLangXml(lang, must(stateEntriesOf(must(await readCatalogue(cache, "states")))))).toBe(statesLangXml(lang, must(await fetchStateList(digest))));
-    // the places asked with the main app's floor; the catalogue asked once per kind, never the charging sites
-    expect(m.calls.filter((c) => c.operationId === "listCatalogue").map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`)).toEqual([
-      "/v1/catalogue/places?limit=50000&min_population=10000",
-      "/v1/catalogue/exits?limit=50000",
-      "/v1/catalogue/stations?limit=50000",
-      "/v1/catalogue/roads?limit=50000",
-      "/v1/catalogue/states?limit=50000",
-    ]);
-  });
 
   it("an exit's day is the Berlin day of its change, a station's the UTC day, as the digest's lists state them", () => {
     expect(exitEntriesOf(ROWS.exits)[0]).toEqual({ road: "A1", slug: "exit-1-hamburg-horn", day: "2026-12-01" });
@@ -214,7 +169,7 @@ describe("every outcome of a list", () => {
   });
 });
 
-describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
+describe("the sitemap routes", () => {
   let m: ApiMock;
   let respond: (url: URL) => MockReply;
   beforeEach(() => {
@@ -225,7 +180,6 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     clearHeldSitemaps();
     clearHeldExits();
     vi.stubEnv("VIAFREI_API_URL", API_BASE);
-    vi.stubEnv("WEB_API_SOURCES", "sitemaps,exit");
     vi.stubGlobal("fetch", (u: string, init: { headers: Record<string, string>; signal: AbortSignal }) => m.fetch(u, init));
   });
   afterEach(() => {
@@ -241,36 +195,6 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     return { status: res.status, text: await res.text(), degraded: res.headers.get("x-vf-degraded") };
   };
 
-  it.each(SITEMAP_LANGS)("%s: every file from the API, the same as the digest's for the same rows, no fuel anywhere", async (lang) => {
-    const files = await Promise.all([placesRoute, motorwaysRoute, exitsRoute, stationsRoute, roadsRoute, statesRoute].map(async (r) => body(r(ctx(lang)) as Promise<Response>)));
-    expect(files.map((f) => f.status)).toEqual([200, 200, 200, 200, 200, 200]);
-    expect(files.map((f) => f.text)).toEqual([
-      placesLangXml(lang, must(await fetchPlaceIndex(digest)).map((p) => p.slug)),
-      motorwaysLangXml(lang, must(await fetchMotorwayList(digest))),
-      exitsLangXml(lang, must(await fetchExitRegister(digest))),
-      stationsLangXml(lang, must(await fetchStationList(digest))),
-      roadsLangXml(lang, must(await fetchRoadList(digest))),
-      statesLangXml(lang, must(await fetchStateList(digest))),
-    ]);
-    for (const f of files) {
-      expect(f.text).not.toMatch(FUEL);
-      for (const u of locs(f.text)) expect(u.startsWith(`https://viafrei.de/${lang}/`), u).toBe(true);
-    }
-    expect(m.calls.some((c) => /fuel|charging/u.test(c.url.pathname))).toBe(false);
-  });
-
-  it("switched off, the places file is the digest's list, the API asked nothing", async () => {
-    vi.stubEnv("WEB_API_SOURCES", "");
-    const asked: string[] = [];
-    vi.stubGlobal("fetch", (u: string) => {
-      asked.push(u);
-      return digestFetch(u.replace(/^https?:\/\/[^/]+/u, "http://digest.test"));
-    });
-    const r = await body(placesRoute(ctx("de")) as Promise<Response>);
-    expect(r.status).toBe(200);
-    expect(r.text).toBe(placesLangXml("de", ROWS.places.map((p) => p.slug)));
-    expect(asked.every((u) => !u.startsWith(API_BASE))).toBe(true);
-  });
 
   it("the index: the same de and en files robots.txt names, dated from the catalogue, no charging file", async () => {
     const r = await body(indexRoute(ctx("de")) as Promise<Response>);
@@ -291,7 +215,7 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
   });
 
   it("robots.txt is the same with the switch on: the de and en files, no charging file", () => {
-    const on = robotsBody({ VIAFREI_API_URL: API_BASE, WEB_API_SOURCES: "sitemaps" });
+    const on = robotsBody({ VIAFREI_API_URL: API_BASE });
     expect(on).toBe(robotsBody({}));
     expect(on.split("\n").filter((l) => l.startsWith("Sitemap: "))).toHaveLength(15);
     expect(on).not.toMatch(/Sitemap: .*(?:charging|energy)/u);
@@ -363,7 +287,7 @@ describe("the routes behind WEB_API_SOURCES=sitemaps", () => {
     expect(m.calls.filter((c) => c.url.pathname === "/v1/catalogue/exits")).toHaveLength(1);
     // asked from every request of a process whose exit pages read the API (idempotent), the way the station list is
     const mw = readFileSync(new URL("../src/middleware.ts", import.meta.url), "utf8");
-    expect(mw).toMatch(/if \(fromApi\(env, "exit"\)\) warmExitCatalogue\(env\.apiUrl\);/);
+    expect(mw).toMatch(/^  warmExitCatalogue\(env\.apiUrl\);$/mu);
   });
 
   it("another language answers 404 before the API is asked", async () => {

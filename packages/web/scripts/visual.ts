@@ -2,7 +2,7 @@
  * The visual gate (#381 item 6; owner 2026-10-03: "Linux baselines in CI").
  *
  * Every page of the map in German and English, at 375, 768 and 1280 px, light
- * and dark — 84 full-page screenshots of the BUILT shell fed by the real digest
+ * and dark — 84 full-page screenshots of the BUILT shell fed by the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP)
  * renderer over the fixture snapshot (fixed clock) — compared with the
  * committed baselines in `e2e/__screenshots__/linux/`, at most 0.2 % of the
  * pixels of any image may differ (`MAX_DIFF_RATIO`). The BROWSER's clock is
@@ -31,7 +31,8 @@ import { fileURLToPath } from "node:url";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import { chromium, type BrowserContext, type Page } from "playwright";
-import { NOW as FIXTURE_NOW, startRealDigest } from "../e2e/real-digest.js";
+import { NOW as FIXTURE_NOW } from "../e2e/fixture-world.js";
+import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { startShell } from "../e2e/server.js";
 import { connectExamples } from "../src/site/live-examples.js";
 import { motorwayPath } from "../src/site/motorways.js";
@@ -228,13 +229,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`✗ visual: could not check — no baselines in ${BASELINE_DIR}. Bootstrap: run with --update on the runner and commit the images.`);
     process.exit(2);
   }
-  const digest = await startRealDigest();
+  const api = await startApiStandIn();
   // 2.6.60 cut: the server's clock is the browser's (src/site/clock.ts), so a card's stated end passing on the
   // calendar never changes a shot.
   const frozen = FROZEN_AT.toISOString();
-  const shell = await startShell(18990, { VF_FROZEN_NOW: frozen, DIGEST_URL: digest.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  const shell = await startShell(18990, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: api.url, IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   // #1032: the around block's shell (its map needs the flag and a position)
-  const around = await startShell(18991, { VF_FROZEN_NOW: frozen, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
+  const around = await startShell(18991, { VF_FROZEN_NOW: frozen, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1", IMPRESSUM_NAME: "Visual Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "visual@example.invalid" });
   const browser = await chromium.launch();
   const lines: string[] = [];
   let code: 0 | 1 | 2 = 0;
@@ -403,7 +404,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     await browser.close();
     around.kill();
     shell.kill();
-    await digest.close();
+    await api.close();
   }
   for (const l of lines) console.log(l);
   if (shots !== ((PAGES.length * WIDTHS.length + MENUS.length * MENU_WIDTHS.length) * LANGS.length + QUIET_WIDTHS.length + RELATED_SHOTS.length * RELATED_WIDTHS.length + BOARD_SHOT_COUNT + 1) * SCHEMES.length) { code = 2; console.log(`✗ visual: could not check — ${shots} screenshots taken`); }

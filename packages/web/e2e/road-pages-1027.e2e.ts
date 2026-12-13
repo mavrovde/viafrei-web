@@ -1,6 +1,5 @@
 /**
- * The road pages of #1027 against the BUILT shell and the REAL digest (`real-digest.ts`, whose road rows are read by the
- * digest's own `createRoadService` and rendered by its own `renderRoadPage`): the two examples llms.txt names answer
+ * The road pages of #1027 against the BUILT shell and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP): the two examples llms.txt names answer
  * 200 in every language with the road's own title; the per-language roads sitemap lists exactly the indexable roads;
  * another spelling is a 301 and a road with no page the 404 page; and the two states the shell answers 503 for — the
  * digest holding no road, and the digest not answering — are each a 503 with a Retry-After, never an empty urlset.
@@ -11,22 +10,22 @@ import { all, text as nodeText } from "@viafrei/design/testing";
 import { LIVE_LANGS } from "../src/site/pages.js";
 import { roadPath } from "../src/site/roads.js";
 import { isSitemapLang } from "../src/site/sitemaps.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8927;
 const BASE = `http://127.0.0.1:${String(PORT)}`;
 const ENV = { IMPRESSUM_NAME: "Road Probe", IMPRESSUM_STREET: "Probeweg 9", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "road@example.invalid" };
 let shell: ChildProcess;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, ...ENV });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, ...ENV });
 });
 afterAll(async () => {
   shell?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 /** The road ids a roads sitemap lists in its language (`<loc>https://viafrei.de/<lang>/road/<id></loc>`). */
@@ -84,9 +83,10 @@ describe("the roads sitemaps (#1027)", () => {
 
   for (const state of ["empty", "down"] as const) {
     it(`a digest whose road read is ${state}: the sitemaps answer 503 with a Retry-After, never an empty urlset`, async () => {
-      const d = await startRealDigest({ roads: state });
+      // the API holding no road (an empty catalogue and empty road reads), or its road reads answering 503
+      const d = await startApiStandIn({ roads: state });
       const port = PORT + (state === "empty" ? 1 : 2);
-      const s = await startShell(port, { DIGEST_URL: d.url, ...ENV });
+      const s = await startShell(port, { VIAFREI_API_URL: d.url, ...ENV });
       const base = `http://127.0.0.1:${String(port)}`;
       try {
         for (const lang of ["de", "en"] as const) {

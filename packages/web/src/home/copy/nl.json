@@ -129,7 +129,8 @@
     "places.carparks": "Parkeergarages en P+R in steden",
     "tile.withheld": "niet beschikbaar",
     "tile.withheldNote": "De licentie van deze bron laat ons hier nu niets tonen, dus tonen we niets.",
-    "tile.timeoutNote": "Deze bron antwoordde niet op tijd. We tonen liever niets dan een oud getal als nieuw."
+    "tile.timeoutNote": "Deze bron antwoordde niet op tijd. We tonen liever niets dan een oud getal als nieuw.",
+    "parking.hamburgNote": "Vrije plaatsen in de parkeergarages van Hamburg: de uitgever vermeldt {quote} — deze realtimegegevens zijn ongecontroleerd."
   },
   "cityNames": {
     "berlin": "Berlijn",

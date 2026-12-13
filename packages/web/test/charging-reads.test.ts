@@ -1,5 +1,5 @@
 /**
- * The API reads of one charging page (`WEB_API_SOURCES=charging`), counted on the API mock: the count per operation is
+ * The API reads of one charging page, counted on the API mock: the count per operation is
  * pinned, so a read added to the page is a decision a test sees. And a refused read: a card's is that card's error
  * line on a page that stands (200); the site's own, the one read the page cannot stand without, is asked again when the
  * API's admission refuses it (429) and nothing is held.
@@ -85,18 +85,21 @@ describe("the API reads of one charging page", () => {
     expect(m.calls).toHaveLength(14);
   });
 
-  it("a crawler's sweep of one page in the 22 site languages asks 28 reads, not 22 x 14: the 21 that ask lang=en share theirs, the whereabouts too", async () => {
+  it("a crawler's sweep of one page in the 22 site languages asks 48 reads, not 22 x 14: the 21 that ask lang=en share theirs but the message read, the whereabouts too", async () => {
     const m = mockOf();
     const cache = createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {}, rules: SITE_CACHE_RULES });
     expect(LIVE_LANGS).toHaveLength(22);
     for (const l of LIVE_LANGS) expect((await resolveChargingPageFromApi(l, SLUG, { cache, now: () => NOW, cardsBundle: false })).kind, l).toBe("page");
-    // German 14; English 14 shared by 21 languages, the whereabouts (`/v1/location` at the site's own point) too:
-    // 14 + 14 (before this change the whereabouts were never kept: 48 reads)
-    expect(m.calls).toHaveLength(28);
+    // German 14; English 14 shared by 21 languages, the whereabouts (`/v1/location` at the site's own point) too; the
+    // one message read (Release A: its texts in the page's own language, translated in the API) once more for each of
+    // the 20 other languages: 14 + 14 + 20
+    expect(m.calls).toHaveLength(48);
     expect(m.calls.filter((c) => c.operationId === "describeLocation")).toHaveLength(2);
-    // every other URL is asked at most twice, once with lang=de and once with lang=en
+    // every other URL is asked at most twice, once with lang=de and once with lang=en; the message read once per language
+    const message = new Set(m.calls.filter((c) => String(c.url).includes("lang=ru")).map((c) => c.operationId));
+    expect(message.size).toBe(1);
     const byUrl = new Map<string, number>();
-    for (const c of m.calls.filter((x) => x.operationId !== "describeLocation")) {
+    for (const c of m.calls.filter((x) => x.operationId !== "describeLocation" && !message.has(x.operationId))) {
       const u = new URL(c.url);
       u.searchParams.delete("lang");
       byUrl.set(u.toString(), (byUrl.get(u.toString()) ?? 0) + 1);

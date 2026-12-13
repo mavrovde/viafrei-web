@@ -23,6 +23,7 @@ import type { Situation } from "./entry.js";
 import { distanceText } from "./place-fuel.js";
 import { metresBetween } from "./site-search.js";
 import type { PlacedReport } from "./motorway-sections.js";
+import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
 
 /** A junction of the road as viafrei-api lists it (`/v1/motorways`, `exits`); since 2.7.1 with its schematic kilometre and its place in the road's order (null where the register holds none). */
 export type RoadJunction = { readonly id: string; readonly number: string | null; readonly name: string; readonly kind: string; readonly state: string | null; readonly lat: number; readonly lon: number; readonly km?: number | null; readonly order?: number | null };
@@ -72,7 +73,7 @@ export function stretchOf(s: Situation): string | null {
 }
 
 /** Since or until when a report holds, as the first block says it. */
-function whenOf(lang: Lang, card: PlacedReport["card"], from: Date, until: Date | null, now: Date): Exclude<TopItem["when"], undefined> {
+export function whenOf(lang: Lang, card: PlacedReport["card"], from: Date, until: Date | null, now: Date): Exclude<TopItem["when"], undefined> {
   const h = PAGE_HEAD_COPY[lang];
   const since = (d: Date): string => esc(fill(h.since, { t: berlinWhen(lang, d, now) }));
   const till = (d: Date): string => esc(fill(h.until, { t: berlinWhen(lang, d, now) }));
@@ -181,6 +182,56 @@ export function roadKm(lines: BlockRead | null, road: string): number | null {
 
 type Chain = readonly (readonly number[])[];
 
+/** A chain of at most this many points is a stub, and a SPUR when it touches the road's long chains (the platform's `STUB_MAX_POINTS`). */
+const STUB_MAX_POINTS = 2;
+/** How near a stub must come to a long chain to be its spur, and a junction to a chain to stand on it (the platform's `SPUR_TOUCH_M`). */
+const SPUR_TOUCH_M = 1_000;
+
+/** The road's chains of the lines layer, in the layer's (the road's) order, as [lon, lat] points. */
+function roadChains(lines: BlockRead | null, road: string): readonly Chain[] {
+  const data = lines?.data;
+  const features = typeof data === "object" && data !== null && Array.isArray((data as { features?: unknown }).features) ? ((data as { features: unknown[] }).features as { geometry?: { type?: string; coordinates?: unknown }; properties?: { road?: unknown } }[]) : [];
+  return features.filter((f) => f.properties?.road === road).flatMap((f) => chainsOf(f.geometry)).filter((c) => c.length > 0);
+}
+
+const near = (p: readonly number[], lat: number, lon: number): number => metresBetween({ lat: p[1]!, lon: p[0]! }, { lat, lon });
+
+/**
+ * F4b (today's `chainGaps`): the breaks of the road's line, each named by the last junction before it and the first after
+ * it in the road's order — one between each two consecutive chains that are not spurs. A junction stands on the chain it is
+ * nearest to, within {@link SPUR_TOUCH_M}; a break with no junction on either side, or the same one, is not named.
+ */
+export function roadGaps(lines: BlockRead | null, road: string, junctions: readonly RoadJunction[]): readonly { readonly a: RoadJunction; readonly b: RoadJunction }[] {
+  const chains = roadChains(lines, road);
+  const long = chains.filter((c) => c.length > STUB_MAX_POINTS).flat();
+  const kept = chains.filter((c) => c.length > STUB_MAX_POINTS || long.length === 0 || !c.some((p) => long.some((q) => near(q, p[1]!, p[0]!) <= SPUR_TOUCH_M)));
+  if (kept.length < 2) return [];
+  const on = junctions.map((j) => {
+    let best = -1;
+    let bestM = SPUR_TOUCH_M;
+    kept.forEach((c, k) => {
+      for (const p of c) {
+        const m = near(p, j.lat, j.lon);
+        if (m <= bestM) {
+          bestM = m;
+          best = k;
+        }
+      }
+    });
+    return best;
+  });
+  const out: { a: RoadJunction; b: RoadJunction }[] = [];
+  for (let k = 1; k < kept.length; k += 1) {
+    const before = on.flatMap((c, i) => (c >= 0 && c < k ? [i] : []));
+    const after = on.flatMap((c, i) => (c >= k ? [i] : []));
+    if (before.length === 0 || after.length === 0) continue;
+    const a = Math.max(...before);
+    const b = Math.min(...after);
+    if (a !== b) out.push({ a: junctions[a]!, b: junctions[b]! });
+  }
+  return out;
+}
+
 /** A line's chains: a LineString's one, a MultiLineString's each, none of anything else. */
 function chainsOf(g: { type?: string; coordinates?: unknown } | undefined): readonly Chain[] {
   if (g?.type === "LineString") return [g.coordinates as Chain];
@@ -250,7 +301,7 @@ export function happeningHtml(lang: Lang, i: Pick<IntroInput, "road" | "junction
     .slice(0, INTRO_JUNCTIONS_MAX)
     .map((k) => {
       const j = js[k]!;
-      return `<a href="${esc(motorwayExitPath(lang, i.road, i.slug(j)))}" translate="no">${esc(j.name)}</a>`;
+      return junctionLinkHtml(lang, wholeJunction(j), motorwayExitPath(lang, i.road, i.slug(j)));
     });
   return at.length === 0 ? "" : fillHtml(BLOCKS_COPY[lang].mw.faq.at, { list: at.join(", ") });
 }
@@ -270,7 +321,7 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
     const after = happening === "" ? "" : " " + happening;
     return `<p class="lead motorway__intro">${thumb}${esc(i.fallback)}${after}</p>`;
   }
-  const parts = [fillHtml(c.route, { road: nameHtml(i.road), a: link(junctionAnchor(first), nameHtml(first.name)), b: link(junctionAnchor(last), nameHtml(last.name)) })];
+  const parts = [fillHtml(c.route, { road: nameHtml(i.road), a: link(junctionAnchor(first), junctionNameHtml(lang, wholeJunction(first))), b: link(junctionAnchor(last), junctionNameHtml(lang, wholeJunction(last))) })];
   const km = roadKm(i.lines, i.road);
   if (km !== null) parts.push(fillHtml(c.km, { km: link("mw-route", esc(distanceText(lang, km * 1000))) }));
   const names = BLOCKS_COPY[lang].entries.lands as Readonly<Record<string, string>>;
@@ -284,8 +335,15 @@ export function motorwayIntroHtml(lang: Lang, i: IntroInput): string {
     parts.push(fillHtml(c.lands, { list }));
   }
   parts.push(linkFigure(plural(lang, c.junctions, js.length), "mw-junctions", link));
-  const k = js.filter((j) => j.kind === "AK" || j.kind === "AD" || /^(?:AK|AD)\b/u.test(j.name)).length;
+  // an interchange or a triangle by its kind (the API names it bare) or by the type word a whole name carries
+  const k = js.filter((j) => /^(?:AK|AD)\b/u.test(wholeJunction(j))).length;
   if (k > 0) parts.push(linkFigure(plural(lang, c.interchanges, k), "mwk-crossings", link));
+  // F4b: where the road's line breaks, named by the junctions on either side (three or more: counted)
+  const gaps = roadGaps(i.lines, i.road, js);
+  const jn = (j: RoadJunction): string => link(junctionAnchor(j), junctionNameHtml(lang, wholeJunction(j)));
+  if (gaps.length === 1) parts.push(fillHtml(c.gap, { a: jn(gaps[0]!.a), b: jn(gaps[0]!.b) }));
+  else if (gaps.length === 2) parts.push(fillHtml(c.gaps2, { a: jn(gaps[0]!.a), b: jn(gaps[0]!.b), c: jn(gaps[1]!.a), d: jn(gaps[1]!.b) }));
+  else if (gaps.length > 2) parts.push(esc(plural(lang, c.gapsN, gaps.length)));
   const under = happening === "" ? "" : `<p class="motorway__note">${happening}</p>`;
   return `<p class="lead motorway__intro">${thumb}${parts.join("")}${esc(c.end)}</p>${under}`;
 }

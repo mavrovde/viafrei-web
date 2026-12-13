@@ -129,7 +129,8 @@
     "places.carparks": "Car parks and P+R in cities",
     "tile.withheld": "not available",
     "tile.withheldNote": "This source's licence leaves nothing we may show here right now, so we show nothing.",
-    "tile.timeoutNote": "This source did not answer in time. We would rather show nothing than show an old figure as new."
+    "tile.timeoutNote": "This source did not answer in time. We would rather show nothing than show an old figure as new.",
+    "parking.hamburgNote": "Free spaces of the Hamburg car parks: the publisher states {quote} — these real-time figures are unverified."
   },
   "cityNames": {
     "berlin": "Berlin",

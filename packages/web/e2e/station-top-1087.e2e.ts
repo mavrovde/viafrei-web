@@ -1,22 +1,22 @@
 /**
- * #1087 parts 2 and 3 against the REAL built shell and the REAL digest (`real-digest.ts`: Köln Hbf with two
+ * #1087 parts 2 and 3 against the REAL built shell and viafrei-api's contract mock (`api-stand-in.ts`; the rows once planted: Köln Hbf with two
  * cancellations, a late departure and a lift out, Aachen Hbf with three late departures):
  *  - the home in every live language carries the station block in the rail group, each row one link to its station
  *    page, the search and the link to every station;
  *  - #1199: its heading names what a station is counted by (the language's own words), and each chip says what it
  *    counts — Aachen Hbf's service alert is a chip of its own;
  *  - from the home a visitor reaches Aachen Hbf in two steps: search "Aachen", follow the hit;
- *  - a dead digest: the home still answers 200, and the block is its error state with the search still there.
+ *  - a dead API: the home still answers 200, and the block is its error state with the search still there.
  * Measured in the Linux image only (owner 2026-10-26); no wait above 2 s.
  */
 import type { ChildProcess } from "node:child_process";
 import { chromium, type Browser } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { all, first, text } from "@viafrei/design/testing";
-import { STATION_COPY } from "../../../.pinned/app/packages/digest/dist/src/presentation/i18n-station.js";
+import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { stationPath } from "../src/site/stations.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn, type ApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8935;
@@ -26,18 +26,18 @@ const WAIT = { timeout: 2000 } as const;
 let browser: Browser;
 let shell: ChildProcess;
 let dead: ChildProcess | undefined;
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: ApiStandIn;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shell = await startShell(PORT, { DIGEST_URL: digest.url, WEB_TILE_TIMEOUT_MS: "2000" });
+  api = await startApiStandIn();
+  shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_TILE_TIMEOUT_MS: "2000" });
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   shell?.kill();
   dead?.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 const home = async (base: string, lang: string): Promise<{ status: number; body: string }> => {
@@ -57,7 +57,7 @@ describe("#1087 part 2: the home's station block", () => {
       expect(rows.length, lang).toBeGreaterThanOrEqual(1);
       expect(rows, lang).toEqual([stationPath(lang, "koeln-hbf"), stationPath(lang, "aachen-hbf")]);
       // #1199: the heading is the one for departures and alerts, never the lifts' and never "most affected"
-      expect(text(first(r.body, "#station-top h2.station-top__h")!), lang).toBe(STATION_COPY[lang].top.head);
+      expect(text(first(r.body, "#station-top h2.station-top__h")!), lang).toBe(BLOCKS_COPY[lang].stationTop.head);
       const kinds = all(r.body, "#station-top a.sttop").map((a) => all(a, ".sttop__chip").map((c) => c.attrs["data-kind"]));
       expect(kinds, lang).toEqual([["cancelled", "late", "lifts"], ["late", "alerts"]]);
       expect(first(r.body, "#station-top form.station-top__search")!.attrs.action, lang).toBe(pathFor("stations", lang));
@@ -84,9 +84,9 @@ describe("#1087 part 3: a station from the home in two steps", () => {
   });
 });
 
-describe("#1087 part 2: a dead digest", () => {
+describe("#1087 part 2: a dead API", () => {
   it("the home answers 200 and the block is its error state, the search still there — never a missing block", async () => {
-    dead = await startShell(DEAD_PORT, { DIGEST_URL: "http://127.0.0.1:1", WEB_TILE_TIMEOUT_MS: "500" });
+    dead = await startShell(DEAD_PORT, { VIAFREI_API_URL: "http://127.0.0.1:1", WEB_TILE_TIMEOUT_MS: "500" });
     for (const lang of ["de", "en", "uk"] as const) {
       const r = await home(`http://127.0.0.1:${String(DEAD_PORT)}`, lang);
       expect(r.status, lang).toBe(200);

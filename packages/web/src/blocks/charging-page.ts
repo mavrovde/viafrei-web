@@ -1,5 +1,5 @@
 /**
- * One charging site's page from viafrei-api (`WEB_API_SOURCES` `charging`, viafrei-web#13), written in the main app's
+ * One charging site's page from viafrei-api (viafrei-web#13), written in the main app's
  * charging page fragment contract (`renderChargingPage` in its digest), so `energyHeadOf` and `EnergyPage.astro` render
  * it unchanged: the root carries the head (`data-h1`, `data-title`, `data-description`, `data-name`, `data-street`,
  * `data-postcode`, `data-city`), then the first block (the lamp, "2/4 frei · 150 kW · CCS2, Typ 2", the Stand, the map
@@ -9,7 +9,7 @@
  * The reads:
  *   - `getChargingSite` by the page's slug (`getChargingSite.chargingId` takes it), with
  *     `ChargingSite.slug`, `ChargingSite.address` and `ChargePoint.connectors`. The page stands or falls with it: its
- *     404 is the 404 page (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), another slug in the answer a 301, any other failure a 503.
+ *     404 is the 404 page (`keyNotFound`; the operation takes the slug since the contract at ecee25e5), another slug in the answer the 404 page too (never a 301), any other failure a 503.
  *   - `describeLocation` at the site's point: the town (its place page by `LocationData.gemeinde.slug`),
  *     the Land, the nearest junction (its exit page by `LocationData.junction.number`), each credited to
  *     the family the answer names for it.
@@ -27,14 +27,14 @@ import { keyNotFound } from "../api/pending-operations.js";
 import { metaOf, type Attribution } from "../home/germany-now.js";
 import { creditLine, momentText } from "../home/tiles-render.js";
 import { TAGS } from "../lib/dates.js";
-import { dateTimeFormat, numberFormat, relativeTimeFormat } from "../lib/intl-formats.js";
+import { dateTimeFormat, numberFormat } from "../lib/intl-formats.js";
 import { energyPath } from "../site/energy.js";
 import { motorwayExitPath, MOTORWAY_NUMBER } from "../site/motorways.js";
 import type { Lang } from "../site/pages.js";
 import { isPlaceSlug, placePath } from "../site/places.js";
 import { exitSlug } from "../site/slug.js";
 import { STATES, statePath } from "../site/states.js";
-import { berlinWhen, contextOf, withRows, type BlockRead } from "./common.js";
+import { berlinWhen, berlinWhenDay, contextOf, withRows, type BlockRead } from "./common.js";
 import { BLOCKS_COPY, fill, plural } from "./copy.js";
 import { distanceText, gemeindeOf } from "./place-fuel.js";
 import { isSpace, runEnd, runStart, trimEndWhere } from "../lib/text-scan.js";
@@ -237,14 +237,6 @@ export function chargingLamp(t: Tally): StatusLamp {
   return t.available > 0 ? "green" : "amber";
 }
 
-/** The main app's `berlinWhenDay`: yesterday by its word, else `berlinWhen`. */
-function berlinWhenDay(lang: Lang, d: Date, now: Date): string {
-  const day = (x: Date): number => Date.parse(`${dateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(x)}T00:00:00Z`);
-  if ((day(d) - day(now)) / 86_400_000 !== -1) return berlinWhen(lang, d, now);
-  const word = relativeTimeFormat(TAGS[lang], { numeric: "auto" }).format(-1, "day");
-  return `${word}, ${dateTimeFormat(TAGS[lang], { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(d)}`;
-}
-
 /** One point's state in words: "free" only for a current `available`, never for an unknown or stale point. */
 function pointStateText(lang: Lang, p: Point, now: Date): string {
   const e = BLOCKS_COPY[lang].energy;
@@ -395,7 +387,7 @@ function chargingPowerLine(lang: Lang, s: Site): string {
   const power: string[] = [];
   if (maxKw !== null && cls !== null) {
     const kw = `<span class="evst__kw num">${esc(numberFormat(TAGS[lang], { maximumFractionDigits: 0 }).format(maxKw))}</span>`;
-    const upTo = esc(fill(k.upTo, { kw: "\u0000" })).replace("\u0000", kw);
+    const upTo = esc(fill(k.upTo, { kw: "\u0000" })).replace("\u0000", () => kw);
     power.push(`<span class="evst__max">${upTo}</span>`, `<span class="evst__class" translate="no">${POWER_CLASS_NAME[cls]}</span>`);
   }
   if (s.points.length > 0) power.push(`<span class="evst__pts">${esc(plural(lang, k.points, s.points.length))}</span>`);
@@ -593,7 +585,7 @@ export function areaLabelOf(s: Pick<Site, "operator" | "name" | "street">, town:
   return t === "" || t === name ? name : `${name}, ${t}`;
 }
 
-/** What the page's address resolves to: the page, the 404 page, a 301 to the site's current slug, or a 503. */
+/** What the page's address resolves to: the page, the 404 page (also for an answer under another slug, never a 301), or a 503. */
 export type ChargingResolved =
   | {
       readonly kind: "page";
@@ -606,7 +598,6 @@ export type ChargingResolved =
       readonly cards?: PlaceCardReads;
     }
   | { readonly kind: "missing" }
-  | { readonly kind: "moved"; readonly slug: string }
   | { readonly kind: "failed" };
 
 /** The around block's cards of the site's point, read once its Gemeinde is known (the bundled read), within `timeoutMs`. */
@@ -641,7 +632,7 @@ export async function readChargingPage(cache: ApiCache, lang: Lang, slug: string
   const site = blockOf(answer);
   const s = site === null ? null : siteOf(site.data);
   if (site === null || s === null) return { kind: "failed" };
-  if (s.slug !== null && s.slug !== slug) return { kind: "moved", slug: s.slug };
+  if (s.slug !== null && s.slug !== slug) return { kind: "missing" };
   const at = s.lat === null || s.lon === null ? null : `${s.lat.toFixed(5)},${s.lon.toFixed(5)}`;
   // the page's own whereabouts (its town, its Gemeinde): started before any card read when calls queue
   const whereabouts = (p: string): Promise<BlockRead | null> => cache.get<unknown, typeof LOCATION_PATH>(LOCATION_PATH, { at: p }, { apiLang, first: true, timeoutMs: Math.max(1, endsAt - Date.now()) }).then((a) => blockOf(a));

@@ -8,7 +8,7 @@
  * place pages town by town and every GET became a `list.php`; a document
  * request cannot tell that client from a person, so the document asks nothing
  * and the ask moves to the page's own script, which such a client never runs:
- *   1. the cards are read from the digest with the HELD prices and their time
+ *   1. the cards are read from viafrei-api (`lib/place-api.ts`) with the HELD prices and their time
  *      (no fuel note: nothing was asked);
  *   2. for a person's navigation (`personAsks(…, "document")`: no crawler, no
  *      prefetch, no HEAD, not the meta refresh) they are wrapped with a FILL
@@ -39,16 +39,17 @@ import type { Lang } from "../site/pages.js";
 import { t } from "../i18n/index.js";
 import { PANEL_DEADLINE_MS, placeFill, withDeadline } from "./fill.js";
 import { HELD, personAsks, type AskingRequest, type FuelNote, type How } from "./fuel-refresh.js";
-import { fetchPlaceAnswer, type PlaceFragment } from "./place.js";
-import { fetchLocalAsks, PLACE_ASKS_SSR_MS, spliceAnswers } from "./place-asks.js";
-import type { FetchLike, TileFetchOptions } from "./tiles.js";
+import type { PlaceFragment } from "./place.js";
+import { placeAnswerFromApi } from "./place-api.js";
+import type { ApiCache } from "../api/cache.js";
 import { budgetLeft } from "./page-budget.js";
 import { SETTINGS } from "./settings.js";
 
 export type FirstRenderOptions = {
-  /** The MCP internal listener, for the cards' live answers (#745); undefined: the cards as the digest made them. */
-  readonly asksUrl?: string | undefined;
-  readonly asksFetch?: FetchLike;
+  /** The site's API cache the cards and their live answers are read through. */
+  readonly api: ApiCache;
+  /** Each read's own deadline. */
+  readonly timeoutMs: number;
   /** The panel deadline; tests shorten it. */
   readonly deadlineMs?: number;
   /**
@@ -92,8 +93,7 @@ export function placeCardsPlaceholder(at: string, lang: Lang, o: CardsAsk): stri
 export async function placeFirstRender(
   at: string,
   lang: Lang,
-  o: TileFetchOptions &
-    FirstRenderOptions & {
+  o: FirstRenderOptions & {
       readonly snap?: boolean;
       readonly how: How;
       readonly request: AskingRequest;
@@ -113,22 +113,15 @@ export async function placeFirstRender(
   // #981 C1: whether the PAGE's script will ask, never whether this render asks — it asks nothing.
   const asks = personAsks(o.request, "document");
   const fuel: FuelNote | null = null;
-  // #1065: a document's fuel card is its frame alone — no price, no station row, no MTS-K line in the HTML.
-  const read = fetchPlaceAnswer(at, lang, { ...o, fuel, deferFuel: true });
-  // #745: a person's view of a Gemeinde asks for the cards' live answers beside the cards' read (a place page knows its
-  // key already; the IP rung learns it from the cards). Never for a crawler, a prefetch or a HEAD.
-  const local = (key: string) => fetchLocalAsks(key, { baseUrl: o.asksUrl, timeoutMs: PLACE_ASKS_SSR_MS, ...(o.asksFetch === undefined ? {} : { fetchImpl: o.asksFetch }) });
-  const early = asks && /^ags:\d{8}$/u.test(at) ? local(at) : null;
+  // #1065: a document's fuel card is its frame alone — no price, no station row, no MTS-K line in the HTML. #745: a
+  // person's view asks the cards' live answers beside the cards' reads (`placeAnswerFromApi`); the answers still out
+  // when the page's budget ends are left out — the cards with their questions alone, never a later page.
+  const asksMs = o.endsAt === undefined ? undefined : Math.max(0, budgetLeft(o.endsAt));
+  const read = placeAnswerFromApi(at, lang, { cache: o.api, timeoutMs: o.timeoutMs, request: o.request, ...(o.snap === true ? { snap: true } : {}), ...(asks && asksMs !== undefined ? { asksMs } : {}), ...(typeof o.ev === "string" && o.ev !== "" ? { ev: o.ev } : {}) });
   // #1166: the floor is the cards' own; the page's budget (`endsAt`) caps it.
   const cardsMs = Math.min(Math.max(CARDS_MIN_MS, deadline - (Date.now() - t0)), budgetLeft(o.endsAt));
   const r = await withDeadline(read, cardsMs, "late" as const);
   if (r === "late" || (r.kind === "failed" && o.deferFailed === true)) return { kind: "deferred", html: placeCardsPlaceholder(at, lang, o), fuel };
   if (r.kind !== "place") return r;
-  const pending = asks ? (early ?? local(r.place.at)) : null;
-  // #1166: answers still out when the budget ends are left out — the cards as the digest made them, never a later page.
-  const answers = pending === null ? new Map() : o.endsAt === undefined ? await pending : await withDeadline(pending, budgetLeft(o.endsAt), new Map());
-  const cards = spliceAnswers(r.place.html, lang, answers);
-  // #1065: no fill marker on cards that arrived — the marker existed for the fuel ask alone, and that ask is now the
-  // fuel card's own `/fragment/place-fuel`, made by the page's script when the card is in view (a person's view).
-  return { kind: "place", place: { ...r.place, html: cards }, fuel };
+  return { kind: "place", place: r.place, fuel };
 }

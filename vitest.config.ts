@@ -27,7 +27,8 @@ export default defineConfig({
       // repository (it is to be public, and the payloads' terms are viafrei's) — so they are not run here.
       "packages/web/test/place-asks.test.ts", // packages/digest/src/server/site-examples.fixture.json
     ],
-    setupFiles: ["./test/offline-setup.ts"],
+    // the API mock on loopback for a page rendered as the site renders it (the site reads viafrei-api alone)
+    setupFiles: ["./test/offline-setup.ts", "./packages/web/test/api-env-setup.ts"],
     testTimeout: 20_000,
     hookTimeout: 30_000,
     // This repository's own code only: the pinned viafrei-app under .pinned/ is private compiled code,
@@ -39,8 +40,10 @@ export default defineConfig({
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
       include: ["packages/**", "scripts/**"],
-      // a test's goldens and a fixture folder's NOTICE are data, not sources: read as code they only fail to parse
-      exclude: [".pinned/**", "**/node_modules/**", "**/dist/**", "**/*.test.ts", "**/*.e2e.ts", "**/__golden__/**", "**/fixtures/**/NOTICE"],
+      // a test's goldens and a fixture folder's NOTICE are data, not sources: read as code they only fail to parse.
+      // So is every file there that is no script or module (a shell script, a page template, a table, a note, an
+      // image): V8 counts none of them, and each one only failed to parse and was left out with an error
+      exclude: [".pinned/**", "**/node_modules/**", "**/dist/**", "**/build/**", "**/*.test.ts", "**/*.e2e.ts", "**/__golden__/**", "**/fixtures/**/NOTICE", "**/*.{sh,astro,svelte,md,txt,tsv,csv,json,html,css,svg,png,webp,ico,allow,map,tsbuildinfo}", "**/.gitignore"],
     },
   },
 });

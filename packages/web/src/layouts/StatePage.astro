@@ -2,8 +2,8 @@
 /**
  * A Land page (#1074): `/<lang>/state/bayern` — the motorways now (counts, the longest jams, the motorways with
  * reports), the facts (area, capital, neighbours), the largest towns, each a link, and a plain link to the fuel page:
- * the digest's fragment (`/internal/state/<slug>`). The title, description and the Land's name are the fragment's
- * (`lib/state-page.ts` `stateHeadOf`). Unmeasured, like a station page. `no-store`: the page carries a per-request CSP
+ * written from viafrei-api (`blocks/state-page.ts`). The title, description and the Land's name are the rendered
+ * page's (`lib/state-page.ts` `stateHeadOf`). Unmeasured, like a station page. `no-store`: the page carries a per-request CSP
  * nonce. #1182: the H1 and the fragment's first block through `PageHead` (#1173 order). The language switcher points at the SAME Land in every language (the slug is the same in all). The JSON-LD
  * (`stateJsonLd`) is built from the name and the table, never from a card: no fuel data, no figure (MF1).
  */

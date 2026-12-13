@@ -6,23 +6,20 @@
  * address, and the deferred fuel fragment's headers, gate and off switch
  * (steward M16 a–h).
  */
+import { MOTORWAY_REGISTER as INGEST_REGISTER } from "@viafrei/ingest";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LAYER_IDS } from "@viafrei/digest";
-import { MOTORWAY_REGISTER as INGEST_REGISTER } from "@viafrei/ingest";
 import { describe, expect, it } from "vitest";
 import { cleanLocation, clickEvent, factsOf, LIVE_BLOCKS, pageView } from "../src/analytics/listener.js";
-import { aroundFirstRender, motorwayAroundOn } from "../src/lib/motorway-around.js";
 import { islandScript, type IslandConfig } from "../src/location/island.js";
 import { islandLabels } from "../src/location/labels.js";
-import { MOTORWAY_FUEL_FRAGMENT_ON, MOTORWAY_FUEL_HEADERS, MOTORWAY_FUEL_PATH, fuelAskOf, fuelQuery, isFuelFragment, motorwayFuelRoute, motorwayFuelScript } from "../src/lib/motorway-fuel.js";
-import { type PostLike } from "../src/lib/fuel-refresh.js";
-import { MOTORWAY_FORM_MARK, MOTORWAY_LAYERS, MOTORWAY_SEARCH_FORM_MARK, carriesMotorwayForm, motorwayChoice, motorwayIndexChoice, motorwayViewQuery } from "../src/lib/motorway.js";
+import { MOTORWAY_FUEL_FRAGMENT_ON, MOTORWAY_FUEL_PATH, motorwayFuelScript } from "../src/lib/motorway-fuel.js";
+import { MOTORWAY_FORM_MARK, MOTORWAY_LAYERS, MOTORWAY_SEARCH_FORM_MARK, carriesMotorwayForm, motorwayIndexChoice, motorwayViewQuery } from "../src/lib/motorway.js";
 import { contentSecurityPolicy } from "../src/security/csp.js";
 import { MOTORWAY_REGISTER, motorwayPageAt, motorwayPath } from "../src/site/motorways.js";
 import { LIVE_LANGS } from "../src/site/pages.js";
-import { API, apiAnswer, type RefreshOutcome } from "./refresh-api.js";
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..", "src");
 const NONCE = "abcdefghijklmnopqrstuv";
@@ -277,18 +274,6 @@ describe("G5 as amended 2026-10-21 (#890): a measured motorway page with a posit
     expect(island).toMatch(/remember\(at, pillRaw \|\| label, "manual", null, up\)/);
   });
 
-  it("G5.1: with the switch on the page renders the position bar and stays measured, consent unchanged", async () => {
-    expect(motorwayAroundOn({ VF_MOTORWAY_AROUND: "1" })).toBe(true);
-    expect(motorwayAroundOn({})).toBe(false);
-    // On in production since G5.7 holds (owner, 2026-10-21): production's compose file is viafrei-infra's, so
-    // "the prod web service sets it, and no other service does" is the skipped case below.
-    const o = { baseUrl: "http://digest", timeoutMs: 1, geoipFile: undefined };
-    expect(await aroundFirstRender(new Headers(), "A7", "de", new URLSearchParams("r=5"), o, true)).toMatchObject({ radiusKm: 5 });
-    expect(await aroundFirstRender(new Headers(), "A7", "de", new URLSearchParams("r=abc"), o, true)).toMatchObject({ radiusKm: 25 });
-    const page = readSrc("layouts", "MotorwayPage.astro");
-    expect(page).toContain('<Base lang={lang} page="motorways" measure={true}');
-    expect(page).toContain("{around !== null && <MotorwayPlace ");
-  });
 
   // cross-repo(viafrei-infra): production's compose file is viafrei-infra's
   it.skip("G5.1 (production): the prod web service sets VF_MOTORWAY_AROUND, and no other service does", () => {});
@@ -515,19 +500,7 @@ describe("the filter form (M30)", () => {
     }
   });
 
-  it("the choice sent to the digest holds only the known names, each by its own shape, in a fixed order", () => {
-    expect(motorwayChoice(new URLSearchParams(""))).toBe("");
-    expect(motorwayChoice(new URLSearchParams("dir=neg&to=20040&from=20010&utm_source=x"))).toBe("from=20010&to=20040&dir=neg");
-    expect(motorwayChoice(new URLSearchParams("from=../x&dir=up&layer=parking"))).toBe("");
-    expect(motorwayChoice(new URLSearchParams("f=1&layer=cameras&layer=parking&layer=evil"))).toBe("f=1&layer=parking&layer=cameras");
-  });
-
   it("#996: the page's search rides as `find` — cleaned by the digest's rule, sent, and kept by a redirect; `q` is not it", () => {
-    expect(motorwayChoice(new URLSearchParams("find=Kassel-Nord"))).toBe("find=Kassel-Nord");
-    expect(motorwayChoice(new URLSearchParams("find=Würzburg%20<script>"), ["exit-33-kassel-nord"])).toBe(`stretch=exit-33-kassel-nord&find=${encodeURIComponent("Würzburg script")}`);
-    expect(motorwayChoice(new URLSearchParams(`find=${"x".repeat(90)}`))).toBe(`find=${"x".repeat(60)}`);
-    expect(motorwayChoice(new URLSearchParams("q=Kassel"))).toBe("");
-    expect(motorwayChoice(new URLSearchParams("find=%20%20"))).toBe("");
     expect(motorwayViewQuery(new URLSearchParams("find=AS 33"))).toBe("find=AS%2033");
     // the form mark is the digest's own, and a fragment with only the search form still allows form-action 'self'
     const digestSource = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../.pinned/app/packages/digest/dist/src/presentation/motorway-search-html.js"), "utf8");
@@ -546,73 +519,13 @@ describe("the filter form (M30)", () => {
 });
 
 describe("the deferred fuel fragment (M16)", () => {
-  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
-  const BODY = '<div class="motorway-fuel"><p>Preise</p></div>';
-  const call = async (path: string, headers: Record<string, string>, method = "GET", body = BODY) => {
-    const asked: string[] = [];
-    const res = await motorwayFuelRoute(new Request(`https://viafrei.de${path}`, { method, headers }), {
-      baseUrl: "http://digest",
-      timeoutMs: 500,
-      fetchImpl: (u) => {
-        asked.push(u);
-        return Promise.resolve({ status: 200, headers: { get: () => null }, text: () => Promise.resolve(body) });
-      },
-    });
-    return { res, asked };
-  };
-
   it("(h) the off switch is a constant, on", () => {
     expect(MOTORWAY_FUEL_FRAGMENT_ON).toBe(true);
     expect(MOTORWAY_FUEL_PATH).toBe("/fragment/motorway-fuel");
   });
 
-  it("(b) every answer carries private, no-store and the full X-Robots-Tag — a refusal, a 404 and a 502 too", async () => {
-    const cases = [
-      await call(`${MOTORWAY_FUEL_PATH}?road=A7&lang=de`, PERSON),
-      await call(`${MOTORWAY_FUEL_PATH}?road=A7&lang=de`, { "user-agent": "Googlebot/2.1" }),
-      await call(`${MOTORWAY_FUEL_PATH}?road=B27&lang=de`, PERSON),
-      await call(`${MOTORWAY_FUEL_PATH}?road=A7&lang=de`, PERSON, "GET", "{\"price\":1.7}"),
-    ];
-    expect(cases.map((c) => c.res.status)).toEqual([200, 200, 404, 502]);
-    for (const { res } of cases) {
-      expect(res.headers.get("cache-control")).toBe("private, no-store");
-      expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive, nosnippet");
-      expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
-    }
-    expect(MOTORWAY_FUEL_HEADERS["x-robots-tag"]).toBe("noindex, nofollow, noarchive, nosnippet");
-  });
 
-  it("(c) the D4 gate: a person on this origin gets the stations; a crawler, no user agent, a cross-site fetch or a prefetch gets the sentence only", async () => {
-    const ok = await call(`${MOTORWAY_FUEL_PATH}?road=A7&lang=de&stretch=nesselwang-to-kempten&towards=towards-wuerzburg&from=20010&x=1`, PERSON);
-    expect(ok.asked).toEqual(["http://digest/internal/motorway/A7/fuel?lang=de&stretch=nesselwang-to-kempten&towards=towards-wuerzburg"]);
-    const refused: Record<string, string>[] = [
-      { ...PERSON, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" },
-      { ...PERSON, "user-agent": "GPTBot/1.2" },
-      { "sec-fetch-site": "same-origin" },
-      { ...PERSON, "sec-fetch-site": "cross-site" },
-      { ...PERSON, "sec-fetch-site": "none" },
-      { ...PERSON, "sec-purpose": "prefetch" },
-      { ...PERSON, purpose: "prefetch" },
-      // #981 review B1: a navigation's headers replayed on the fragment (a no-JS walk forging same-origin)
-      { ...PERSON, "sec-fetch-mode": "navigate", "sec-fetch-dest": "document" },
-      { ...PERSON, "sec-fetch-dest": "document" },
-      { ...PERSON, "sec-fetch-mode": "no-cors" },
-      { "user-agent": PERSON["user-agent"], "sec-fetch-site": "same-origin" },
-    ];
-    for (const h of refused) {
-      const r = await call(`${MOTORWAY_FUEL_PATH}?road=A7&lang=de&from=20010`, h);
-      expect(r.asked, JSON.stringify(h)).toEqual(["http://digest/internal/motorway/A7/fuel?lang=de&refused=1"]);
-    }
-    const head = await call(`${MOTORWAY_FUEL_PATH}?road=A7&lang=de`, PERSON, "HEAD");
-    expect(head.asked).toEqual(["http://digest/internal/motorway/A7/fuel?lang=de&refused=1"]);
-  });
 
-  it("(f) HTML of the one shape only — no JSON, no script, no image", () => {
-    expect(isFuelFragment(BODY)).toBe(true);
-    for (const b of ['{"a":1}', '<div class="motorway-fuel"><script>x</script></div>', '<div class="motorway-fuel"><img src=x></div>', '<p>x</p>']) expect(isFuelFragment(b), b).toBe(false);
-    expect(fuelQuery(new URL("https://viafrei.de/fragment/motorway-fuel?road=a7&lang=de"))).toBeNull();
-    expect(fuelQuery(new URL("https://viafrei.de/fragment/motorway-fuel?road=A7&lang=xx"))).toBeNull();
-  });
 
   it("(d) the script fetches only when the card is in a person's view — never on load, never a prefetch (PF2 on this layer, owner 2026-10-26)", () => {
     const s = motorwayFuelScript();
@@ -636,91 +549,3 @@ describe("the deferred fuel fragment (M16)", () => {
   });
 });
 
-/**
- * #712, owner 2026-10-15: "a person's click on a motorway page's fuel layer is
- * a person's request". An empty stretch (no price inside the cache window)
- * makes the digest name ONE point (`Fuel-Ask`); the route — for a person's
- * click only — asks the MCP site door about it, shows the queue place, and
- * wraps the layer to be re-read, like the place card.
- */
-describe("a click on an empty fuel layer asks, through the same queue (#712)", () => {
-  const PERSON = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 OPR/115.0.0.0", "sec-fetch-site": "same-origin", "sec-fetch-mode": "cors", "sec-fetch-dest": "empty" };
-  const ASK = "pt:50.8123,6.1234";
-  /** The digest stub: empty with a Fuel-Ask point until `priced`, then the stations; the note echoed in the body. */
-  function digest(o: { ask?: string | null; priced?: boolean } = {}) {
-    const asked: string[] = [];
-    const f = (u: string) => {
-      asked.push(u);
-      const note = /[?&]fuel=([a-z]+)(?:&fuelPos=(\d+)&fuelEta=(\d+))?/.exec(u);
-      const body = o.priced === true ? '<div class="motorway-fuel"><ul class="motorway__list"><li>ARAL 1,689</li></ul></div>' : `<div class="motorway-fuel">${note === null ? "" : `<p class="pcard__fresh pcard__fresh--${note[1] ?? ""}">${note[2] ?? ""}/${note[3] ?? ""}</p>`}</div>`;
-      const ask = o.priced === true ? null : (o.ask === undefined ? ASK : o.ask);
-      return Promise.resolve({ status: 200, headers: { get: (n: string) => (n === "fuel-ask" ? ask : null) }, text: () => Promise.resolve(body) });
-    };
-    return { asked, f };
-  }
-  function mcp(answer: RefreshOutcome) {
-    const asked: string[] = [];
-    const f: PostLike = (url, init) => {
-      asked.push(`${url} ${init.body}`);
-      return Promise.resolve(apiAnswer(init, answer));
-    };
-    return { asked, f };
-  }
-  const call = (path: string, headers: Record<string, string>, d: ReturnType<typeof digest>, m: ReturnType<typeof mcp>) =>
-    motorwayFuelRoute(new Request(`https://viafrei.de${path}`, { headers }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f, refreshUrl: API, refreshFetch: m.f });
-  const PATH = `${MOTORWAY_FUEL_PATH}?road=A4&lang=de&stretch=koeln-ost-to-koeln-sued`;
-
-  it("a person's click on an empty stretch asks the site door about the ONE point the digest named, and the layer says the queue place, wrapped to be re-read", async () => {
-    const d = digest();
-    const m = mcp({ state: "pending", settledAt: null, reused: false, queue: { position: 2, etaMs: 118_000 } });
-    const res = await call(PATH, PERSON, d, m);
-    expect(res.status).toBe(200);
-    // #775 W3: the body says the point is the stretch's public anchor, so a wide refresh is sent about it as it is
-    expect(m.asked).toEqual([`http://api:8080/v1/refreshes {"source":"fuel-prices-de","subject":{"at":"${ASK}","anchor":true}}`]);
-    expect(d.asked).toEqual(["http://digest/internal/motorway/A4/fuel?lang=de&stretch=koeln-ost-to-koeln-sued", "http://digest/internal/motorway/A4/fuel?lang=de&stretch=koeln-ost-to-koeln-sued&fuel=pending&fuelPos=2&fuelEta=118"]);
-    const body = await res.text();
-    expect(body).toBe('<div class="motorway-fuel" data-vf-refill="119500" data-vf-polls="1" data-vf-head="0"><p class="pcard__fresh pcard__fresh--pending">2/118</p></div>');
-    // the point never reaches the browser
-    expect(body).not.toContain("50.8123");
-    expect(res.headers.get("fuel-ask")).toBeNull();
-  });
-
-  it("a re-read still pending is wrapped again with the next poll, however many came before; only a failed entry says 'unavailable'; a settled ask shows the stations", async () => {
-    const pending = mcp({ state: "pending", settledAt: null, reused: true, queue: { position: 1, etaMs: 20_000 } });
-    expect(await (await call(`${PATH}&polls=3`, PERSON, digest(), pending)).text()).toMatch(/data-vf-polls="4"/);
-    for (const polls of [30, 31, 999]) expect(await (await call(`${PATH}&polls=${String(polls)}`, PERSON, digest(), pending)).text(), String(polls)).toMatch(/^<div class="motorway-fuel" data-vf-refill="21500" data-vf-polls="\d+" data-vf-head="1"><p class="pcard__fresh pcard__fresh--pending">1\/20<\/p>/);
-    const failed = await (await call(`${PATH}&polls=3`, PERSON, digest(), mcp({ state: "failed", settledAt: null, reused: true }))).text();
-    expect(failed).toBe('<div class="motorway-fuel"><p class="pcard__fresh pcard__fresh--unavailable">/</p></div>');
-    // settled: the digest read again holds the stations
-    const done = digest();
-    const settled = mcp({ state: "refreshed", settledAt: 1_760_270_000_000, reused: false });
-    const r = await (await call(PATH, PERSON, { asked: done.asked, f: (u: string) => (done.asked.length === 0 ? done.f(u) : digest({ priced: true }).f(u)) }, settled)).text();
-    expect(r).toContain("ARAL 1,689");
-    expect(r).not.toContain("data-vf-refill");
-  });
-
-  it("a crawler, a prefetch, a cross-site fetch or a HEAD never asks — the existing D4 gate", async () => {
-    for (const h of [{ ...PERSON, "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" }, { ...PERSON, "user-agent": "GPTBot/1.2" }, { ...PERSON, "sec-purpose": "prefetch" }, { ...PERSON, "sec-fetch-site": "cross-site" }]) {
-      const m = mcp({ state: "pending" });
-      const d = digest();
-      await call(PATH, h, d, m);
-      expect(m.asked, JSON.stringify(h)).toEqual([]);
-      expect(d.asked).toEqual(["http://digest/internal/motorway/A4/fuel?lang=de&refused=1"]);
-    }
-    const m = mcp({ state: "pending" });
-    await motorwayFuelRoute(new Request(`https://viafrei.de${PATH}`, { method: "HEAD", headers: PERSON }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: digest().f, refreshUrl: API, refreshFetch: m.f });
-    expect(m.asked).toEqual([]);
-  });
-
-  it("a stretch WITH prices, an empty answer the digest names no point for, or no refresh door: nothing is asked", async () => {
-    const m = mcp({ state: "pending" });
-    await call(PATH, PERSON, digest({ priced: true }), m);
-    await call(PATH, PERSON, digest({ ask: null }), m);
-    await call(PATH, PERSON, digest({ ask: "pt:1,2;drop" }), m);
-    const d = digest();
-    await motorwayFuelRoute(new Request(`https://viafrei.de${PATH}`, { headers: PERSON }), { baseUrl: "http://digest", timeoutMs: 500, fetchImpl: d.f });
-    expect(m.asked).toEqual([]);
-    expect(fuelAskOf("pt:50.8123,6.1234")).toBe("pt:50.8123,6.1234");
-    for (const bad of ["ags:05334002", "pt:50.81234,6.1", "pt:x,y", "", null]) expect(fuelAskOf(bad), String(bad)).toBeNull();
-  });
-});

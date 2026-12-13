@@ -1,7 +1,7 @@
 /**
  * The Lighthouse gate (#381 item 7): mobile profile, the MEDIAN of five runs,
  * on /de, /en, /de/connect, /de/developers, /de/business, /de/fuel and /de/examples of the BUILT shell
- * fed by the real digest renderer over the fixture snapshot. Floors:
+ * fed by the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP). Floors:
  * performance ≥ 95, accessibility = 100, SEO ≥ 95, best practices ≥ 95.
  *
  * No audit is skipped. The home's 20-minute reload (owner 2026-10-03, D3 amended) is a script since the perf round
@@ -31,7 +31,7 @@ import * as chromeLauncher from "chrome-launcher";
 import lighthouse from "lighthouse";
 import { chromium } from "playwright";
 import { startGzipFront } from "../e2e/gzip-front.js";
-import { startRealDigest } from "../e2e/real-digest.js";
+import { startApiStandIn } from "../e2e/api-stand-in.js";
 import { startShell } from "../e2e/server.js";
 import { HOME_REFRESH_CONTENT, LIVE_LANGS, pathFor } from "../src/site/pages.js";
 import { homeReload } from "../src/lib/auto-reload.js";
@@ -150,8 +150,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const port = 18_960;
   /** The shell's own port behind the gzip front (`port`), which is what Lighthouse loads. */
   const shellPort = 18_959;
-  const digest = await startRealDigest();
-  const shell = await startShell(shellPort, { DIGEST_URL: digest.url });
+  const api = await startApiStandIn();
+  const shell = await startShell(shellPort, { VIAFREI_API_URL: api.url });
   const front = await startGzipFront(port, shellPort);
   const runs = new Map<string, Scores[]>();
   let code: 0 | 1 | 2 = 2;
@@ -184,7 +184,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   } finally {
     await new Promise<void>((done) => front.close(() => done()));
     shell.kill();
-    await digest.close();
+    await api.close();
   }
   process.exit(code);
 }

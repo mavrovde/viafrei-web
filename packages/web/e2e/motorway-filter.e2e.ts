@@ -1,6 +1,6 @@
 /**
  * #901 D3/D4/D5/D8/D9/D10: the motorway page's type filter and its cards, in a real browser against the BUILT shell
- * and the real digest (`real-digest.ts`: the fixture A7), at 1200 and 390 px, in German and English.
+ * and the API stand-in (`api-stand-in.ts`: the contract mock's answers over HTTP), at 1200 and 390 px, in German and English.
  *
  *   - D5: the cards stand several per row at 1200 px and in one column at 390 px; the Ampel first, full width.
  *   - D3/D4: one checkbox per card; unticking hides the card (the `hidden` attribute), its rows in the around block and
@@ -13,7 +13,7 @@
  *   - D12: with the visitor's position the from/to selectors list only the radius's junctions (10 km fewer than
  *     50 km, "Ganz Deutschland" every one); a chosen stretch narrows the page inside the radius; a smaller radius the
  *     stretch reaches outside of resets the page to the radius with a short notice.
- *   - D13: on the planted A4 (`real-digest.ts`) between AS Düren (5) and AS Kerpen (6), towards Köln: every card in
+ *   - D13: on the planted A4 (`api-stand-in.ts`) between AS Düren (5) and AS Kerpen (6), towards Köln: every card in
  *     road order with "Sie sind hier – zwischen AS Düren (5) und AS Kerpen (6)", a badge on each row, the rows behind
  *     folded under "1 hinter Ihnen", the map shading the stretch ahead and behind with its legend; none of it without
  *     a position.
@@ -24,14 +24,14 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { junctionSlugs, stretchSlug, towardsSlug } from "@viafrei/ingest";
 import { motorwayPath } from "../src/site/motorways.js";
-import { startRealDigest } from "./real-digest.js";
+import { startApiStandIn } from "./api-stand-in.js";
 import { startShell } from "./server.js";
 
 const PORT = 8873;
 const BASE = `http://127.0.0.1:${PORT}`;
 /** Between AS Düren (5) and AS Kerpen (6) on the planted A4, on its line. */
 const A4_POS = { latitude: 50.8603, longitude: 6.5805, accuracy: 20 };
-/** The planted A4's junctions (`real-digest.ts` A4_POINTS) and the direction towards its last, Köln-Lövenich. */
+/** The planted A4's junctions and the direction towards its last, Köln-Lövenich. */
 const A4_JUNCTIONS = [["1", "Aachen-Laurensberg"], ["2", "Aachen"], ["3", "Eschweiler-West"], ["4", "Weisweiler"], ["5", "Düren"], ["6", "Kerpen"], ["7", "Frechen"], ["8", "Köln-Lövenich"]].map(([no, name]) => ({ no: no!, name: name! }));
 const TOWARDS_KOELN = towardsSlug(junctionSlugs(A4_JUNCTIONS)[A4_JUNCTIONS.length - 1]!);
 const PERSON_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -41,17 +41,17 @@ const ON = { latitude: 52.5512, longitude: 9.4513, accuracy: 20 };
 
 let browser: Browser;
 const shells: ChildProcess[] = [];
-let digest: Awaited<ReturnType<typeof startRealDigest>>;
+let api: Awaited<ReturnType<typeof startApiStandIn>>;
 
 beforeAll(async () => {
-  digest = await startRealDigest();
-  shells.push(await startShell(PORT, { ...ID, DIGEST_URL: digest.url, VF_MOTORWAY_AROUND: "1" }));
+  api = await startApiStandIn();
+  shells.push(await startShell(PORT, { ...ID, VIAFREI_API_URL: api.url, VF_MOTORWAY_AROUND: "1" }));
   browser = await chromium.launch();
 });
 afterAll(async () => {
   await browser?.close();
   for (const s of shells) s.kill();
-  await digest?.close();
+  await api?.close();
 });
 
 type Seen = { requests: string[] };
@@ -126,6 +126,25 @@ describe("D3/D4/D10: one checkbox per card, the whole page follows, nothing sent
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await ctx.close();
     });
+
+  // the stand-in's A7 holds what prod 0.11.7's fixture held for it (no towns, no speed-camera site, no border crossing):
+  // the reference block and those cards are filtered on the A9, which carries them
+  it("#1049 on the A9: the towns, the speed cameras and the border crossings (the reference block) have their box, and it hides them", async () => {
+    const { ctx, page } = await open(motorwayPath("de", "A9"), { width: 1200 });
+    await page.waitForSelector("#mwf:not([hidden])");
+    const cards = await page.$$eval("#motorway-main .mwk", (cs) => cs.map((c) => c.id.slice(4)));
+    const offered = await page.$$eval("#mwf input[name=show]", (bs) => bs.map((b) => (b as HTMLInputElement).value));
+    expect(offered).toEqual(cards);
+    for (const k of ["cities", "speed", "borders"]) expect(offered, k).toContain(k);
+    expect(await page.$eval("#mw-ref", (r) => r.querySelector("#mwk-borders") !== null)).toBe(true);
+    for (const k of ["cities", "speed", "borders"]) {
+      await page.uncheck(box(k));
+      expect(await page.$eval(`#mwk-${k}`, (c) => (c as HTMLElement).hidden), k).toBe(true);
+      expect(await kindsShown(page)).not.toContain(k);
+    }
+    expect(new URL(page.url()).searchParams.get("show")).toBe(offered.filter((k) => !["cities", "speed", "borders"].includes(k)).join(","));
+    await ctx.close();
+  });
 
   it("the keyboard: Tab reaches the boxes, Space toggles one, the summary is a polite live region", async () => {
     const { ctx, page } = await open(motorwayPath("de", "A7"));

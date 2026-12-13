@@ -31,6 +31,7 @@
  * id for the page's life); a section without one is a new element to the script and folds again.
  */
 import { INLINE_SCRIPTS } from "./inline-scripts.js";
+import { HOME_LIVE_MAP_SLOT } from "./live-map.js";
 import { PAGE_HEAD_COPY } from "@viafrei/design";
 import type { Lang } from "../site/pages.js";
 import { PLACE_CARD_IDS } from "./topic-filter.js";
@@ -48,6 +49,8 @@ export type DeskConfig = {
   readonly map: string;
   /** "alle {n} anzeigen" in the page's language. */
   readonly more: string;
+  /** "{x} anzeigen" in the page's language: the button of a section with no row to count, {x} its heading's words. */
+  readonly named: string;
   /**
    * Blocks the desktop shows in another column: each `[block, into]` is appended to `into` from 1024 px and put back in
    * its place below (a comment holds it), so the phone's order is the HTML's. The home's heat strip, the star and the
@@ -82,6 +85,7 @@ export function roadDesk(lang: Lang): DeskConfig {
     ],
     map: ".motorway__map",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
     move: [STAR_INTO(".motorway__map"), ASK_INTO(".motorway__map")],
   };
 }
@@ -108,25 +112,29 @@ export function placeDesk(lang: Lang): DeskConfig {
     cap: [["#place-ampel ol.ampel__why", 2]],
     map: "#place-ampel",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
     move: [STAR_INTO("#place-ampel"), ASK_INTO("#place-ampel")],
   };
 }
 
 /**
  * A station page's (#1175 on a phone: the station's own block first and open, every card of its area folded): the same
- * on a desktop — the board and the station's live cards stand in the left column, its platforms and facilities as their
- * head, their sources and one button; the area under them, the full width, its cards closed on their own fold (their
+ * on a desktop — the board and the station's live cards stand in the left column, its platforms, facilities, the places
+ * around it and its connections as their head, their sources and one button; the area under them, the full width, its cards closed on their own fold (their
  * summary carries the FS3 line) except the fuel (FS-2026-11-06 FS5), its Ampel's reasons cut to two and its map behind
  * its line as on a phone. The map is the nearby-stops card, sticky in the right column beside the station: its marks are
  * the stops' links (#1043), paired with the rows.
  */
 export function stationDesk(lang: Lang): DeskConfig {
   return {
-    // the station's static facts (its platforms, its facilities) stand as their head, their sources and one button
-    fold: ["#pcard-station-platforms", "#station-facilities", ...PLACE_CARD_IDS.filter((id) => id !== "fuel").map((id) => `.place__cards > #pcard-${id}`)].join(", "),
+    // the station's static facts (its platforms, its facilities, the places around it, its connections) stand as their
+    // head, their sources and one button; the register of its sources as its head, the lines kept in view beside data
+    // (FS4, `stpage__keep`) and one button (owner 2026-12-11 "Fold everything needed")
+    fold: ["#pcard-station-platforms", "#station-facilities", "#station-around", "#station-connections", "#station-sources", ...PLACE_CARD_IDS.filter((id) => id !== "fuel").map((id) => `.place__cards > #pcard-${id}`)].join(", "),
     cap: [["#place-ampel ol.ampel__why", 2]],
     map: "#pcard-station-nearby",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
     move: [STAR_INTO("#pcard-station-nearby"), ASK_INTO("#pcard-station-nearby")],
   };
 }
@@ -162,9 +170,13 @@ export function homeDesk(lang: Lang): DeskConfig {
     ],
     map: "#place-ampel",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
     move: [
       ["#now-roads > .now__widefold", "#desk-heat"],
       ["#now-rail > .now__widefold", "#desk-heat"],
+      // the national live map's slot last in the strip: the loader fills it after the first paint (#1183), and above
+      // the rail list its closed fold pushed that list ~78 px down, a layout shift; last, nothing of the strip moves
+      [`#${HOME_LIVE_MAP_SLOT}`, "#desk-heat"],
     ],
   };
 }
@@ -183,12 +195,17 @@ export function connectDesk(lang: Lang): DeskConfig {
     cap: [["#answers .cards", 3]],
     map: "#endpoint",
     more: PAGE_HEAD_COPY[lang].showAll,
+    named: PAGE_HEAD_COPY[lang].showCounted,
   };
 }
 
 export const DESK_JS = `function (C) {
   var root = document.querySelector(".desk");
-  if (!root || !window.matchMedia) return;
+  if (!root) return;
+  // laid out (or nothing to lay out here): the grid may be painted now. site.css holds a waiting grid's blocks
+  // unpainted until this mark, so it is set on every way out, a throw included: none costs the page its safety's 2 s
+  function on() { root.setAttribute("data-desk-on", ""); }
+  if (!window.matchMedia) return on();
   var mq = matchMedia("(min-width: ${String(DESK_FROM_PX)}px)");
   var hit = null, io = null, ro = null;
   // a generated section id is unique for the page's life, not per run: a run after a swap (\`vf:main\`, \`vf:loaded\`,
@@ -214,7 +231,11 @@ export const DESK_JS = `function (C) {
     b.className = "btn desk__more";
     b.setAttribute("aria-expanded", "false");
     b.setAttribute("aria-controls", s.id);
-    b.textContent = C.more.replace("{n}", count(s));
+    // a section with no row to count (paragraphs, no list: a station's connections that are only its town) is named by
+    // its heading, never "alle 0 anzeigen"
+    var n = count(s), h = s.querySelector("h2, h3");
+    var name = h ? (h.textContent || "").trim() : "";
+    b.textContent = n !== "0" ? C.more.replace("{n}", function () { return n; }) : name !== "" ? C.named.replace("{x}", function () { return name; }) : C.more.split("{n}").join("").replace("  ", " ").trim();
     b.addEventListener("click", function () { open(s, true, b); });
     return b;
   }
@@ -274,7 +295,9 @@ export const DESK_JS = `function (C) {
     });
     (C.move || []).forEach(function (m) {
       var b = document.querySelector(m[0]), into = document.querySelector(m[1]);
-      if (!b || !into || into.contains(b)) return;
+      // a block already a child of its target stays; one nested deeper (the home map's slot inside the roads
+      // list moved before it) is moved to the end of the target; never into a block of its own
+      if (!b || !into || b.parentNode === into || b.contains(into)) return;
       var mark = document.createComment("desk");
       b.before(mark);
       held.push([b, mark, m[1]]);
@@ -426,7 +449,11 @@ export const DESK_JS = `function (C) {
   if (mq.addEventListener) mq.addEventListener("change", run);
   // a swap of the page's main fragment (a road page) or of the place's cards (the island, the home) is collapsed again
   ["vf:main", "vf:loaded", "vf:swapped"].forEach(function (n) { document.addEventListener(n, run); });
-  run();
+  try {
+    run();
+  } finally {
+    on();
+  }
 }`;
 
 /** The text a desk page carries: the minified function called with the page's configuration. */
