@@ -450,6 +450,13 @@ export type CachedReadOptions = {
   readonly essential?: boolean;
   /** A read of the page's own (a place's lookup, its whereabouts): started before any card read when calls queue. */
   readonly first?: boolean;
+  /**
+   * This caller gives the read up when `signal` aborts (a place fill whose point turned out failed, far or a border's):
+   * it is answered at once as a missed read (the copy held within the rule's stale time, else an error). The API read
+   * itself, queued or in flight, is dropped only when every caller waiting on it gave it up: a read another page joined
+   * (single-flight) runs on for that page. An answer that already landed is stored as any other.
+   */
+  readonly signal?: AbortSignal;
   /** The API permits the read costs at the key's admission (`ApiLimiter`; default 1): the bundled cards' share. */
   readonly permits?: number;
   /**
@@ -515,6 +522,12 @@ export type ApiCache = {
 
 /** A part's last good answer and when it was read (`CacheRule.partsOf`). */
 type Part = { readonly value: unknown; readonly at: number };
+/**
+ * A running read of a key: whether it is an ahead refresh (a visitor never waits on one while a fresh copy is held);
+ * `endsAt`, when its whole deadline ends (a verified crawler's can be past a person's, `crawlerWaitMs`); `stop`, which
+ * drops it; `waiting`, the callers that may still give it up; `kept`, whether a caller that never gives up waits on it.
+ */
+type Flight = { readonly p: Promise<CachedAnswer<unknown>>; readonly ahead: boolean; readonly endsAt: number; readonly crawler: boolean; readonly stop: AbortController; waiting: number; kept: boolean };
 type Entry = { envelope: ApiEnvelope<unknown>; etag: string | null; storedAt: number; readonly bytes: number; freshMs: number; readonly parts?: ReadonlyMap<string, Part>; pinned?: true };
 type Read =
   | { readonly kind: "ok"; readonly envelope: ApiEnvelope<unknown>; readonly etag: string | null; readonly bytes: number; readonly cacheControl: string | null; readonly age: string | null }
@@ -562,9 +575,8 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   const limiter = o.limiter ?? createApiLimiter(o.maxInFlight ?? API_MAX_IN_FLIGHT);
   const trim = o.trim ?? ((_p: ApiGetPath, e: ApiEnvelope<unknown>) => e);
   const entries = new Map<string, Entry>();
-  // a running read of a key, and whether it is an ahead refresh (a visitor never waits on one while a fresh copy is held)
-  // `endsAt`: when the running read's whole deadline ends (a verified crawler's can be past a person's, `crawlerWaitMs`)
-  const inflight = new Map<string, { readonly p: Promise<CachedAnswer<unknown>>; readonly ahead: boolean; readonly endsAt: number; readonly crawler: boolean }>();
+  // the running reads by key (`Flight`)
+  const inflight = new Map<string, Flight>();
   const pinPercent = o.pinPercent ?? PIN_SHARE_PERCENT;
   if (!(pinPercent > 0 && pinPercent <= 100)) throw new Error("api cache: the pinned share must be a percentage above zero");
   const pinCapBytes = Math.floor((budgetBytes * pinPercent) / 100);
@@ -625,11 +637,19 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
   // `callMs` (a verified crawler's wait may be longer than its call, `crawlerWaitMs`). A read that cannot start with
   // `LIMITER_MIN_START_MS` left fails at once (counted as the limiter's); a 429 or a 503 is counted by its problem type,
   // on the request's page line
-  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs): Promise<Read> => {
+  // `stop`: every caller gave the read up (`CachedReadOptions.signal`): queued, it leaves the queue; in flight, its call is
+  // aborted. Neither is a refusal, so neither is counted as the limiter's.
+  const read = async (url: string, path: ApiGetPath, etag: string | null, timeoutMs: number, lane: ApiLane, permits: number, callMs: number = timeoutMs, stop?: AbortSignal): Promise<Read> => {
     const t0 = performance.now();
     const waitMs = timeoutMs - LIMITER_MIN_START_MS;
     // a verified crawler's read may queue through its whole budget, so it leaves the queue when its client is gone
-    const release = await limiter.acquire(lane, waitMs, permits, currentAgentClass() === "search" ? currentRequestSignal() : undefined);
+    const gone = currentAgentClass() === "search" ? currentRequestSignal() : undefined;
+    const waitSignal = gone === undefined ? stop : stop === undefined ? gone : AbortSignal.any([gone, stop]);
+    const release = await limiter.acquire(lane, waitMs, permits, waitSignal);
+    if (stop?.aborted === true) {
+      release?.();
+      return { kind: "fail" };
+    }
     // what the limiter held at a refusal, on the page's own line (`LIMITER_DIAGNOSTICS`)
     const refuse = (): Read => {
       noteApiProblem(LIMITER_PROBLEM);
@@ -652,7 +672,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     if (etag !== null) headers["if-none-match"] = etag;
     const deadline = readDeadline(Math.max(1, Math.ceil(Math.min(callMs, timeoutMs - (performance.now() - t0)))));
     try {
-      const res = await fetchImpl(url, { headers, signal: deadline.signal });
+      const res = await fetchImpl(url, { headers, signal: stop === undefined ? deadline.signal : AbortSignal.any([deadline.signal, stop]) });
       if (res.status === 429 || res.status === 503) noteApiProblem(`${res.status} ${problemTypeOf(await res.json().catch(() => null))}`);
       if (res.status === 304) return etag === null ? { kind: "fail" } : { kind: "not-modified", cacheControl: res.headers.get("cache-control"), age: res.headers.get("age") };
       if (isDefinitive4xx(res.status)) return { kind: "gone", notFound: res.status === 404 || res.status === 410 };
@@ -703,7 +723,32 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     return age <= rule.maxStaleMs ? { state: "stale", envelope: last.envelope, ageMs: age, ...partsNow(rule, last.parts) } : { state: "error" };
   };
 
-  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, callMs: number, essential: boolean, first: boolean, permits: number, aheadMs?: number): Promise<CachedAnswer<unknown>> => {
+  // one caller's wait on a running read: with no `signal` the read is kept for it; with one, the caller is answered as a
+  // missed read when it aborts, and the read is dropped once no caller is left waiting on it
+  const waitOn = async (f: Flight, signal: AbortSignal | undefined, key: string, rule: CacheRule): Promise<CachedAnswer<unknown>> => {
+    if (signal === undefined) {
+      f.kept = true;
+      return f.p;
+    }
+    f.waiting++;
+    let leave: (() => void) | undefined;
+    const given = new Promise<CachedAnswer<unknown>>((resolve) => {
+      leave = (): void => {
+        f.waiting--;
+        if (!f.kept && f.waiting === 0) f.stop.abort();
+        resolve(missOf(key, rule));
+      };
+      if (signal.aborted) leave();
+      else signal.addEventListener("abort", leave, { once: true });
+    });
+    try {
+      return await Promise.race([f.p, given]);
+    } finally {
+      if (leave !== undefined) signal.removeEventListener("abort", leave);
+    }
+  };
+
+  const answer = async (key: string, url: string, path: ApiGetPath, rule: CacheRule, timeoutMs: number, callMs: number, essential: boolean, first: boolean, permits: number, aheadMs?: number, stop?: AbortSignal): Promise<CachedAnswer<unknown>> => {
     const ahead = aheadMs !== undefined;
     const held = entries.get(key);
     // a fresh copy answers; an ahead refresh asks only when the copy has `aheadMs` or less of its fresh time left
@@ -712,18 +757,18 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       return { state: "fresh", envelope: held.envelope, ageMs: now() - held.storedAt, ...partsNow(rule, held.parts) };
     }
     const started = now();
-    let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first ? "first" : o.background === true ? "background" : "card", permits, callMs);
+    let r = await read(url, path, held?.etag ?? null, timeoutMs, essential || first ? "first" : o.background === true ? "background" : "card", permits, callMs, stop);
     // an essential read the API's admission refused, with no copy to answer from: asked again after a pause (at least
     // the refusal's Retry-After), every attempt within the one deadline of the caller (`timeoutMs` in all); no attempt
     // when what is left of it is less than the pause and `ESSENTIAL_MIN_ATTEMPT_MS`, and none when the Retry-After alone
     // is longer than what is left: the read fails at once rather than wait to fail
-    for (let n = 1; essential && held === undefined && r.kind === "fail" && r.refused === true && n <= ESSENTIAL_RETRIES; n++) {
+    for (let n = 1; essential && stop?.aborted !== true && held === undefined && r.kind === "fail" && r.refused === true && n <= ESSENTIAL_RETRIES; n++) {
       const left = timeoutMs - (now() - started);
       if (r.retryAfterMs !== undefined && r.retryAfterMs > left) break;
       const pause = Math.max(ESSENTIAL_RETRY_PAUSE_MS * n, r.retryAfterMs ?? 0);
       if (left < pause + ESSENTIAL_MIN_ATTEMPT_MS) break;
       await sleep(pause);
-      r = await read(url, path, null, left - pause, "first", permits, callMs);
+      r = await read(url, path, null, left - pause, "first", permits, callMs, stop);
     }
     // the rule's fresh time, or the answer's own max-age when the rule honours it and it is shorter
     const freshOf = (cc: string | null): number => {
@@ -792,7 +837,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
     const consent = (params as Readonly<Record<string, unknown>> | undefined)?.[CONSENT_PARAM] !== undefined;
     if (opt.visitor === true || consent || policy === "never" || NEVER_CACHED.has(path)) {
       // a per-visitor read is never the background's: a visitor waits on it
-      const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card", opt.permits ?? 1, callMs);
+      const r = await read(url, path, null, timeoutMs, opt.essential === true || opt.first === true ? "first" : "card", opt.permits ?? 1, callMs, opt.signal);
       if (r.kind === "ok") return { state: "fresh", envelope: r.envelope as ApiEnvelope<T>, ageMs: 0 };
       return r.kind === "gone" && r.notFound ? { state: "not-found" } : { state: "error" };
     }
@@ -810,7 +855,7 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
       // within the rule's stale time, else an error; any other running read is joined as before
       const ownMs = Math.ceil(timeoutMs);
       if (!running.crawler || now() + ownMs >= running.endsAt) {
-        const joined = (await running.p) as CachedAnswer<T>;
+        const joined = (await waitOn(running, opt.signal, key, policy)) as CachedAnswer<T>;
         // a verified crawler that joined a shorter read (a person's) does not take that read's miss as its own: with
         // its budget left past a permit's minimum it reads the key itself, once, within what is left
         const left = timeoutMs - (now() - t0);
@@ -823,16 +868,18 @@ export function createApiCache(o: ApiCacheOptions): ApiCache {
         timer = setTimeout(() => resolve(missOf(key, policy)), ownMs);
       });
       try {
-        return (await Promise.race([running.p, own])) as CachedAnswer<T>;
+        return (await Promise.race([waitOn(running, opt.signal, key, policy), own])) as CachedAnswer<T>;
       } finally {
         clearTimeout(timer);
       }
     }
     // an ahead refresh is the page's own read, so it starts before the cards' when calls queue
     const ahead = opt.aheadMs !== undefined;
-    const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs).finally(() => inflight.delete(key));
-    inflight.set(key, { p, ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs });
-    return (await p) as CachedAnswer<T>;
+    const stop = new AbortController();
+    const p = answer(key, url, path, policy, timeoutMs, callMs, opt.essential === true, opt.first === true || ahead, opt.permits ?? 1, opt.aheadMs, stop.signal).finally(() => inflight.delete(key));
+    const flight: Flight = { p, ahead, endsAt: now() + timeoutMs, crawler: timeoutMs > callMs, stop, waiting: 0, kept: false };
+    inflight.set(key, flight);
+    return (await waitOn(flight, opt.signal, key, policy)) as CachedAnswer<T>;
   };
   return {
     get: <T, P extends ApiGetPath = ApiGetPath>(path: P, params: ApiParams<P> | undefined, opt: CachedReadOptions) => get<T, P>(path, params, opt, true),
