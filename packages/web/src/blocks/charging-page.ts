@@ -446,14 +446,14 @@ export function whereaboutsOf(data: unknown): Whereabouts {
 
 /** The other sites nearby, each a page: the site itself and a site without a page left out, the nearest first. */
 export type NearSite = { readonly slug: string; readonly label: string; readonly metres: number; readonly family: string };
-export function nearSitesOf(data: unknown, own: Site): readonly NearSite[] {
+export function nearSitesOf(data: unknown, own: Pick<Site, "slug" | "id"> | null): readonly NearSite[] {
   return arr(data)
     .filter(isObj)
     .flatMap((x): NearSite[] => {
       const slug = str(x["slug"]);
       const metres = num(x["distanceM"]);
       const family = str(x["sourceFamily"]);
-      if (slug === null || slug === own.slug || str(x["id"]) === own.id || metres === null || family === null) return [];
+      if (slug === null || (own !== null && (slug === own.slug || str(x["id"]) === own.id)) || metres === null || family === null) return [];
       const a = isObj(x["address"]) ? x["address"] : {};
       const who = str(x["operator"]) ?? str(x["name"]) ?? "";
       const label = [who, str(a["street"]) ?? ""].filter((s) => s !== "").join(", ");
@@ -502,7 +502,7 @@ export function renderChargingPage(lang: Lang, reads: ChargingReads, now: Date):
 }
 
 /** A nearby site's list item: its page link and its distance. */
-function nearItem(lang: Lang, n: NearSite): string {
+export function nearItem(lang: Lang, n: NearSite): string {
   return `<li>${link(energyPath("charging", lang, n.slug), n.label)} <span class="energypage__dist">${esc(distanceText(lang, n.metres))}</span></li>`;
 }
 
