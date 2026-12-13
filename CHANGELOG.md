@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.1](https://github.com/mavrovde/viafrei-web/compare/v0.12.0...v0.12.1) (2026-12-13)
+
+
+### Fixed
+
+* the budget run asks the MCP stub and a production-scale API world; the fuel page lists nearby charging ([#179](https://github.com/mavrovde/viafrei-web/issues/179)) ([09c1431](https://github.com/mavrovde/viafrei-web/commit/09c143126559605774b4dae4f0eb5ab5004d037d))
+
 ## [0.12.0](https://github.com/mavrovde/viafrei-web/compare/v0.11.11...v0.12.0) (2026-12-13)
 
 
