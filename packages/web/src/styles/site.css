@@ -2260,6 +2260,18 @@ p.proof__cell.is-error { background: var(--error-bg); color: var(--error); borde
    dashboard's "Frag deine KI" box, which the script puts under the sticky map of a road, place or station page. */
 .desk__col, .desk__stick, .desk__top { display: contents; }
 .desk__heat { display: none; }
+/* #1180: no paint of a dashboard before the desk script laid it out. The script moves blocks above the fold (the
+   home's heat strip out of "Deutschland jetzt", the star and the ask box under a map) and folds sections; a paint
+   before it (a busy device paints while the grid is still parsed) showed the blocks in the phone's order first, and
+   the move then shifted the whole column under them (CLS 0.11-0.14 on the home). The grid's children stay unpainted
+   until the script marks the grid (`data-desk-on`, at the end of its first run, in the same task as the parse), so
+   the first paint is the laid-out dashboard. Only where a script runs; below 1024 px nothing moves and nothing
+   waits. The animation is the safety: a script that never ran shows the blocks after 2 s, also under reduced motion
+   (it moves nothing; this rule outranks the reduced-motion reset). */
+@media (min-width: 1024px) and (scripting: enabled) {
+  .desk:not([data-desk-on]) > * { visibility: hidden; animation: desk-show 0s linear 2s forwards !important; }
+}
+@keyframes desk-show { to { visibility: visible; } }
 /* #1181 feature 5: below 1024 px the box stands at the end of the page, its questions each with ChatGPT, Claude and copy */
 /* owner 2026-12-10 (390 px round): the box keeps the page's gutter (`.wrap`'s width) — it stands outside every `.wrap`,
    and its heading, questions and buttons sat at the screen's left edge */

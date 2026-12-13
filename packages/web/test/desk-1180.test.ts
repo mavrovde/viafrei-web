@@ -62,7 +62,7 @@ describe("#1180: what a desktop folds", () => {
 
 describe("#1180: the dashboard's width from the first paint", () => {
   const layout = (name: string): string => readFileSync(fileURLToPath(new URL(`../src/layouts/${name}.astro`, import.meta.url)), "utf8");
-  it("every layout that draws a dashboard says so to the shell, and the stylesheet reads the body's class, not the grid under it", () => {
+  it("every layout that draws a dashboard says so to the shell, and the stylesheet reads the root's class, not the grid under it", () => {
     // read from `body:has(.desk)`, the header widened once the grid was parsed: a layout shift of the whole header row
     expect(CSS).not.toMatch(/:has\(\.desk\)/u);
     expect(CSS).toMatch(/html\.has-desk \{ --max: /u);
@@ -72,6 +72,13 @@ describe("#1180: the dashboard's width from the first paint", () => {
       expect(/<Base\b[^>]*\bdesk=\{true\}/u.test(src), `${name} passes desk`).toBe(true);
     }
     expect(layout("Base")).toContain('<html lang={htmlLangOf(lang)} class={desk ? "has-desk" : undefined}>');
+  });
+  it("no block of a dashboard is painted before the script laid it out: the grid's blocks wait for its mark, with a safety, only where a script runs", () => {
+    // a paint while the grid was still parsed showed the phone's order first, and the script's moves then shifted the
+    // column under them (CLS 0.11-0.14 on a busy device)
+    expect(CSS).toMatch(/@media \(min-width: 1024px\) and \(scripting: enabled\) \{\n {2}\.desk:not\(\[data-desk-on\]\) > \* \{ visibility: hidden; animation: desk-show 0s linear 2s forwards !important; \}/u);
+    expect(CSS).toMatch(/@keyframes desk-show \{ to \{ visibility: visible; \} \}/u);
+    expect(DESK_JS).toMatch(/ {2}run\(\);\n[^]*root\.setAttribute\("data-desk-on", ""\);\n\}$/u);
   });
 });
 

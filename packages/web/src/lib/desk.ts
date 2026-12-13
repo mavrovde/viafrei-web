@@ -446,6 +446,9 @@ export const DESK_JS = `function (C) {
   // a swap of the page's main fragment (a road page) or of the place's cards (the island, the home) is collapsed again
   ["vf:main", "vf:loaded", "vf:swapped"].forEach(function (n) { document.addEventListener(n, run); });
   run();
+  // laid out: the grid may be painted now (site.css holds its blocks unpainted until this mark, so no block moves
+  // after the first paint)
+  root.setAttribute("data-desk-on", "");
 }`;
 
 /** The text a desk page carries: the minified function called with the page's configuration. */
