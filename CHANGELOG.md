@@ -2,6 +2,13 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.12.2](https://github.com/mavrovde/viafrei-web/compare/v0.12.1...v0.12.2) (2026-12-13)
+
+
+### Fixed
+
+* message map links on the source line; the place fill reads its cards beside the location read ([#181](https://github.com/mavrovde/viafrei-web/issues/181)) ([0162412](https://github.com/mavrovde/viafrei-web/commit/01624125ac63b25f398a4ecc7fcd3664e8e5a36f))
+
 ## [0.12.1](https://github.com/mavrovde/viafrei-web/compare/v0.12.0...v0.12.1) (2026-12-13)
 
 
